@@ -8,7 +8,7 @@
   "from": "1896-08-06",
   "to": "1960-06-25"
  },
- "polityNote": "Colony of Madagascar and Dependencies (1896-08-06) to the day before independence (MDG.json continues). First level: Gallieni's provinces and military cercles (1896–1926) and the régions (1926/1932–1946) are not settled (no dated membership lists were found); the five provinces from 1946 (decree of 25 Oct or 9 Nov 1946) and six from Decree 57-462 of 1957-04-04 (Diégo-Suarez formed from Tamatave's and Majunga's northern districts). The provinces are unions of the Müller-Crepon 1937 district polygons (CC0): each polygon is placed by the 1951 district seats it contains (Oct 1951 census list of every district by province; the January 1962 Code officiel géographique keeps that order, which shows the 1957 transfers). The 22 regions of 2004 cannot carry the colonial lines. Area checks against post-independence figures: Tananarive −4.3%, Diégo-Suarez −4.1%.",
+ "polityNote": "Madagascar and Dependencies from the law of 6 August 1896 to the day before independence. This dossier covers the island of Madagascar and its coastal islands. The pre-1927 provinces and military cercles are reconstructed from colonial yearbooks and comparable records; from 1932, official notices and the March 1933 map attest régional administration. Date and membership gaps are recorded below. Five provinces follow the 1946 reform; six follow decree 57-462 of 4 April 1957. The unit outlines combine the 1937 district shapes by documented memberships or seats; sources and approximate lines are recorded by interval.",
  "units": [
   {
    "id": "MDG:Majunga@1898",
@@ -191,7 +191,7 @@
      "precision": "year",
      "to": "1899-06-30",
      "atoms": [
-      "MC-912"
+      "MC-912-nosy-be"
      ],
      "sources": [
       {
@@ -209,7 +209,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Cercles and provinces of the 1898 and 1899 Annuaires; the four military territories grouping the cercles are not drawn as units (the cercle is the first level here), and the cercle of Tsiafahy has no polygon of its own. Drawn from 1898, the first year this list is attested, to the creation of the Province of Tananarive on 30 June 1899. Units are placed on the 1937 district polygons by their seats and districts. The cercle of Marolaka is given MC-981 and MC-986 (the Tsiroanomandidy side of western Imerina), and Mandritsara (MC-976) is drawn with Analalava, which no 1898 list separates from it. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; it is drawn with Nossi-Bé, and the province or commune of Sainte-Marie has no polygon of its own."
+      "note": "Cercles and provinces of the 1898 and 1899 Annuaires; the four military territories grouping the cercles are not drawn as units (the cercle is the first level here), and the cercle of Tsiafahy has no polygon of its own. Drawn from 1898, the first year this list is attested, to the creation of the Province of Tananarive on 30 June 1899. Units are placed on the 1937 district polygons by their seats and districts. The cercle of Marolaka is given MC-981 and MC-986 (the Tsiroanomandidy side of western Imerina), and Mandritsara (MC-976) is drawn with Analalava, which no 1898 list separates from it. Nossi-Bé is the Nosy Be component of the 1937 multipolygon; the separate islands are accounted for independently."
      }
     },
     {
@@ -217,7 +217,7 @@
      "precision": "day",
      "to": "1901-05-01",
      "atoms": [
-      "MC-912"
+      "MC-912-nosy-be"
      ],
      "sources": [
       {
@@ -235,7 +235,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Layout of the 1900 Annuaire (situation at 1 January 1900), drawn from 30 June 1899, when the Province of Tananarive replaced the 3rd military territory, to the dissolution of the cercle des Bara on 1 May 1901; when Marolaka joined Miarinarivo and the Territoire sakalave was formed within that interval is not dated, and the Commandement supérieur du Sud (1900) grouped the southern units without replacing them. Units are placed on the 1937 district polygons by their seats and districts. Cercles-annexes listed among the independent cercles (Mandritsara, Grande-Terre, Fort-Dauphin) are drawn as units, and those of a territory as units of that territory. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; it is drawn with Nossi-Bé, and the province or commune of Sainte-Marie has no polygon of its own."
+      "note": "Layout of the 1900 Annuaire (situation at 1 January 1900), drawn from 30 June 1899, when the Province of Tananarive replaced the 3rd military territory, to the dissolution of the cercle des Bara on 1 May 1901; when Marolaka joined Miarinarivo and the Territoire sakalave was formed within that interval is not dated, and the Commandement supérieur du Sud (1900) grouped the southern units without replacing them. Units are placed on the 1937 district polygons by their seats and districts. Cercles-annexes listed among the independent cercles (Mandritsara, Grande-Terre, Fort-Dauphin) are drawn as units, and those of a territory as units of that territory. Nossi-Bé is the Nosy Be component of the 1937 multipolygon; the separate islands are accounted for independently."
      }
     },
     {
@@ -243,7 +243,7 @@
      "precision": "day",
      "to": "1903",
      "atoms": [
-      "MC-912"
+      "MC-912-nosy-be"
      ],
      "sources": [
       {
@@ -255,7 +255,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Layout of the 1902 Annuaire, drawn from the dissolution of the cercle des Bara on 1 May 1901 to 1903; Ihosy (MC-952) was in the cercle of Tuléar until 1 January 1902 and is drawn with Fianarantsoa for the whole span, and Ivohibe with Midongy joined Farafangana by arrêté of 31 December 1901. Units are placed on the 1937 district polygons by their seats and districts. The cercle of the Tsiribihina is drawn with Morondava, which the 1902 list names alone with Maintirano and the Mahavavy in the Territoire sakalave. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; it is drawn with Nossi-Bé, and the province or commune of Sainte-Marie has no polygon of its own."
+      "note": "Layout of the 1902 Annuaire, drawn from the dissolution of the cercle des Bara on 1 May 1901 to 1903; Ihosy (MC-952) was in the cercle of Tuléar until 1 January 1902 and is drawn with Fianarantsoa for the whole span, and Ivohibe with Midongy joined Farafangana by arrêté of 31 December 1901. Units are placed on the 1937 district polygons by their seats and districts. The cercle of the Tsiribihina is drawn with Morondava, which the 1902 list names alone with Maintirano and the Mahavavy in the Territoire sakalave. Nossi-Bé is the Nosy Be component of the 1937 multipolygon; the separate islands are accounted for independently."
      }
     },
     {
@@ -263,7 +263,7 @@
      "precision": "year",
      "to": "1904-03-26",
      "atoms": [
-      "MC-912",
+      "MC-912-nosy-be",
       "MC-914"
      ],
      "sources": [
@@ -282,7 +282,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Layout of the 1903 Annuaire, drawn from 1903 to the suppression of the cercle of the Mahavavy on 26 March 1904; the Antankara secteur (MC-911, Ambilobe) is drawn with Diégo-Suarez for the whole span although it moved from Nosi-Bé–Grande-Terre on 4 March 1903. Units are placed on the 1937 district polygons by their seats and districts. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; it is drawn with Nossi-Bé, and the province or commune of Sainte-Marie has no polygon of its own."
+      "note": "Layout of the 1903 Annuaire, drawn from 1903 to the suppression of the cercle of the Mahavavy on 26 March 1904; the Antankara secteur (MC-911, Ambilobe) is drawn with Diégo-Suarez for the whole span although it moved from Nosi-Bé–Grande-Terre on 4 March 1903. Units are placed on the 1937 district polygons by their seats and districts. Nossi-Bé is the Nosy Be component of the 1937 multipolygon; the separate islands are accounted for independently."
      }
     },
     {
@@ -290,7 +290,7 @@
      "precision": "day",
      "to": "1905",
      "atoms": [
-      "MC-912",
+      "MC-912-nosy-be",
       "MC-914"
      ],
      "sources": [
@@ -309,7 +309,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Layout of the 1904 Annuaire (Imerina provinces renamed, Ambatondrazaka joined to Angavo-Mangoro) with the cercle of the Mahavavy shared out as of 26 March 1904: Mitsinjo and Soalala (MC-921, MC-922) to Majunga and Besalampy (MC-923) to Maintirano, as the 1905 Annuaire records; the renaming of the Imerina provinces is dated only by the 1904 list, so the switch is placed at that arrêté. Units are placed on the 1937 district polygons by their seats and districts. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; it is drawn with Nossi-Bé, and the province or commune of Sainte-Marie has no polygon of its own."
+      "note": "Layout of the 1904 Annuaire (Imerina provinces renamed, Ambatondrazaka joined to Angavo-Mangoro) with the cercle of the Mahavavy shared out as of 26 March 1904: Mitsinjo and Soalala (MC-921, MC-922) to Majunga and Besalampy (MC-923) to Maintirano, as the 1905 Annuaire records; the renaming of the Imerina provinces is dated only by the 1904 list, so the switch is placed at that arrêté. Units are placed on the 1937 district polygons by their seats and districts. Nossi-Bé is the Nosy Be component of the 1937 multipolygon; the separate islands are accounted for independently."
      }
     },
     {
@@ -317,7 +317,7 @@
      "precision": "year",
      "to": "1906",
      "atoms": [
-      "MC-912",
+      "MC-912-nosy-be",
       "MC-914",
       "MC-911"
      ],
@@ -331,7 +331,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Layout of the 1905 Annuaire, drawn from 1905 to the 1906-1907 Guide-annuaire; the Antankara secteur (MC-911) is back with Nossi-Bé, and Fénérive is merged into the Betsimisaraka du Centre (Tamatave). Units are placed on the 1937 district polygons by their seats and districts. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; it is drawn with Nossi-Bé, and the province or commune of Sainte-Marie has no polygon of its own."
+      "note": "Layout of the 1905 Annuaire, drawn from 1905 to the 1906-1907 Guide-annuaire; the Antankara secteur (MC-911) is back with Nossi-Bé, and Fénérive is merged into the Betsimisaraka du Centre (Tamatave). Units are placed on the 1937 district polygons by their seats and districts. Nossi-Bé is the Nosy Be component of the 1937 multipolygon; the separate islands are accounted for independently."
      }
     }
    ]
@@ -5419,7 +5419,7 @@
      "precision": "year",
      "to": "1910",
      "atoms": [
-      "MC-912",
+      "MC-912-nosy-be",
       "MC-914",
       "MC-911"
      ],
@@ -5433,7 +5433,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Membership read from the 1906-1907 Guide-annuaire district lists and placed on the 1937 district polygons by their seats; the polygons are a 1937 digitisation, and the switch to the next layout in 1910 is a midpoint between the 1907 list and the first attestations of the next layout (1911-1913). MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; within present-day Madagascar it is drawn with the unit holding Nosy Be, the larger of the two islands."
+      "note": "Membership read from the 1906-1907 Guide-annuaire district lists and placed on the 1937 district polygons by their seats; the polygons are a 1937 digitisation, and the switch to the next layout in 1910 is a midpoint between the 1907 list and the first attestations of the next layout (1911-1913). Nosy Be uses its own island component of the 1937 multipolygon."
      }
     }
    ]
@@ -6499,7 +6499,7 @@
      "precision": "year",
      "to": "1927-11-15",
      "atoms": [
-      "MC-912",
+      "MC-912-nosy-be",
       "MC-914"
      ],
      "sources": [
@@ -6530,7 +6530,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Unit list of the 1916-1919 levy (Annales de médecine coloniale 1920) with memberships from the 1906-1907 districts as moved by the attested changes (Maintirano into Morondava by 1913, Besalampy into Majunga by 1920, Ambatondrazaka with Moramanga, the Mahafaly cercle with Tuléar); start 1910 is a midpoint between the 1907 layout and the attestations of 1911-1913, and the layout is carried to the arrêté of 15 Nov 1927 although district moves between 1920 and 1927 are not dated. MC-912 is one multipolygon holding Nosy Be with Sainte-Marie and the Comoros; within present-day Madagascar it is drawn with the unit holding Nosy Be, the larger of the two islands."
+      "note": "Unit list of the 1916-1919 levy (Annales de médecine coloniale 1920) with memberships from the 1906-1907 districts as moved by the attested changes (Maintirano into Morondava by 1913, Besalampy into Majunga by 1920, Ambatondrazaka with Moramanga, the Mahafaly cercle with Tuléar); start 1910 is a midpoint between the 1907 layout and the attestations of 1911-1913, and the layout is carried to the arrêté of 15 Nov 1927 although district moves between 1920 and 1927 are not dated. Nosy Be uses its own island component of the 1937 multipolygon."
      }
     }
    ]
@@ -7079,7 +7079,8 @@
       "MC-961",
       "MC-965",
       "MC-967",
-      "MC-978"
+      "MC-978",
+      "MC-912-sainte-marie"
      ],
      "sources": [
       {
@@ -7129,11 +7130,23 @@
        "title": "Haut Commissariat de Madagascar et Dépendances, Service de statistique générale — Recensement de la population non autochtone de Madagascar et Dépendances, octobre 1951 (IREDA/CEPED copy), Tableau 1-1 \"Répartition par districts\"",
        "says": "Lists the districts of each of the five provinces in Oct 1951. Tananarive: Tananarive urbain, Tananarive suburbain, Ambohidratrimo, Ankazobe, Arivonimamo, Manjakandriana, Anjozorobe, Antsirabe, Betafo, Ambatolampy, Tsiroanomandidy, Miarinarivo, Soavinandriana. Fianarantsoa: Fianarantsoa, Ambatofinandrahana, Ambositra, Fandriana, Ambalavao, Ifanadiana, Nosy-Varika, Ambohimahasoa, Mananjary, Manakara, Fort-Carnot, Vohipeno, Farafangana, Vangaindrano, Midongy du Sud, Ihosy. Tamatave: Tamatave, Sainte-Marie, Maroantsetra, Mananara, Fénérive, Brickaville, Vatomandry, Mahanoro, Marolambo, Antalaha, Sambava, Andapa, Ambatondrazaka, Moramanga. Majunga: Majunga, Besalampy, Soalala, Maevatanana, Ambato-Boéni, Marovoay, Mitsinjo, Tsaratanana, Port-Bergé, Mandritsara, Analalava, Befandriana, Antsohihy, Bealanana, Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja. Tuléar: Tuléar, Manja, Beroroha, Morombe, Ankazoabo, Betioky, Ampanihy, Morondava, Mahabo, Belo-sur-Tsiribihina, Miandrivazo, Antsalova, Maintirano, Morafenobe, Fort-Dauphin, Androy-Ambovombe, Betroka, Bekily (80 districts).",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+       "title": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+       "says": "Eight région seats: Diego-Suarez, Majunga, Tamatave, Tananarive, Morondava, Fianarantsoa, Tulear, Fort-Dauphin. The map shows Morondava with Mahabo, Belo, Miandrivazo, Antsalova, Maintirano and Morafenobe. Ihosy, Ivohibe, Iakora, Betroka, Bekily and Ambovombe are on the Fort-Dauphin side of the red region line; Sainte-Marie is shown as a district off the Tamatave coast. The Comoros are shown separately to the northwest.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.instat.mg/documents/upload/main/Annuaire_statistique_1938-1951.pdf#page=15",
+       "title": "Service de statistique générale, Annuaire statistique de Madagascar 1938–1951, territorial organisation tables (INSTAT facsimile)",
+       "says": "Lists the island district of Sainte-Marie under the province of Tamatave and Nosy-Bé separately; the table describes the later provincial organisation.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces."
+      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. The 1933 administrative map marks Sainte-Marie off the Tamatave coast as a district and the official statistical table later places it under Tamatave."
      }
     }
    ]
@@ -7239,7 +7252,7 @@
       "MC-913",
       "MC-914",
       "MC-968",
-      "MC-912"
+      "MC-912-nosy-be"
      ],
      "sources": [
       {
@@ -7289,11 +7302,17 @@
        "title": "Haut Commissariat de Madagascar et Dépendances, Service de statistique générale — Recensement de la population non autochtone de Madagascar et Dépendances, octobre 1951 (IREDA/CEPED copy), Tableau 1-1 \"Répartition par districts\"",
        "says": "Lists the districts of each of the five provinces in Oct 1951. Tananarive: Tananarive urbain, Tananarive suburbain, Ambohidratrimo, Ankazobe, Arivonimamo, Manjakandriana, Anjozorobe, Antsirabe, Betafo, Ambatolampy, Tsiroanomandidy, Miarinarivo, Soavinandriana. Fianarantsoa: Fianarantsoa, Ambatofinandrahana, Ambositra, Fandriana, Ambalavao, Ifanadiana, Nosy-Varika, Ambohimahasoa, Mananjary, Manakara, Fort-Carnot, Vohipeno, Farafangana, Vangaindrano, Midongy du Sud, Ihosy. Tamatave: Tamatave, Sainte-Marie, Maroantsetra, Mananara, Fénérive, Brickaville, Vatomandry, Mahanoro, Marolambo, Antalaha, Sambava, Andapa, Ambatondrazaka, Moramanga. Majunga: Majunga, Besalampy, Soalala, Maevatanana, Ambato-Boéni, Marovoay, Mitsinjo, Tsaratanana, Port-Bergé, Mandritsara, Analalava, Befandriana, Antsohihy, Bealanana, Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja. Tuléar: Tuléar, Manja, Beroroha, Morombe, Ankazoabo, Betioky, Ampanihy, Morondava, Mahabo, Belo-sur-Tsiribihina, Miandrivazo, Antsalova, Maintirano, Morafenobe, Fort-Dauphin, Androy-Ambovombe, Betroka, Bekily (80 districts).",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+       "title": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+       "says": "Eight région seats: Diego-Suarez, Majunga, Tamatave, Tananarive, Morondava, Fianarantsoa, Tulear, Fort-Dauphin. The map shows Morondava with Mahabo, Belo, Miandrivazo, Antsalova, Maintirano and Morafenobe. Ihosy, Ivohibe, Iakora, Betroka, Bekily and Ambovombe are on the Fort-Dauphin side of the red region line; Sainte-Marie is shown as a district off the Tamatave coast. The Comoros are shown separately to the northwest.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. Nosy Be (MC-912) is drawn with Diégo-Suarez by its neighbour Ambanja; no source names its région."
+      "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. The March 1933 map shows the Nosy Be and Ambanja district seats north of the regional boundary with Majunga."
      }
     }
    ]
@@ -7386,7 +7405,7 @@
     {
      "from": "1932-07-01",
      "precision": "day",
-     "to": "1946",
+     "to": "1933-03",
      "atoms": [
       "MC-934",
       "MC-935",
@@ -7450,19 +7469,100 @@
       "certainty": "approximate",
       "note": "Régions drawn on the 1937 district polygons; districts named with their région in a 1934-1942 source are placed as stated, the others by their 1951 province (the régions became the 1946 provinces), and the start on 1 July 1932 is the effective date of the arrêté of 23 May 1932 while the end year 1946 is the creation of the provinces. Fort-Dauphin région: Vondrozo is stated (1940) and Fort-Dauphin is its seat; Farafangana, Vangaindrano, Midongy, Ranomafana and Tsivory are drawn with it because they join Vondrozo to Fort-Dauphin, which is an inference from contiguity."
      }
+    },
+    {
+     "from": "1933-03",
+     "precision": "month",
+     "to": "1946",
+     "atoms": [
+      "MC-934",
+      "MC-935",
+      "MC-936",
+      "MC-939",
+      "MC-940",
+      "MC-938",
+      "MC-937",
+      "MC-933",
+      "MC-941",
+      "MC-942",
+      "MC-947",
+      "MC-951",
+      "MC-952",
+      "MC-932"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/les-instruments-de-musique-a-madagascar-curt-sachs-1938",
+       "title": "C. Sachs, Les instruments de musique de Madagascar (Institut d'ethnologie, Paris 1938), based on a questionnaire answered by région and district heads; index « Peuples, pays et villes de Madagascar »",
+       "says": "Région de Diégo-Suarez: Diégo-Suarez, Ambanja, Ambilobe, Antalaha, Vohémar. Région de Majunga: Ambato-Boéni, Analalava, Antsohihy, Bealanana, Befandriana, Kandreho, Maevatanana, Marovoay, Mitsinjo, Port-Bergé, Soalala. Région de Morondava: Antsalova, Belo-sur-Tsiribihina, Mahabo, Maintirano, Morondava. Région de Tuléar: Ampanihy, Ankazoabo, Beroroha, Betioky, Manja, Morombe, Sakaraha (also Tsaratanana named as a district).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/sim_journal-officiel-de-la-republique-francaise_1941-11-22",
+       "title": "Journal officiel de la République française, 22 Nov 1941 (lists of prisoners of war)",
+       "says": "« district de Maroantsetra, canton de Rantabe, région de Tamatave »; « district d'Ambohidratrimo, région de Tananarive ».",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/sim_journal-officiel-de-la-republique-francaise_1942-04-23_97",
+       "title": "Journal officiel de la République française, 23 Apr 1942",
+       "says": "Land at Manakara-Ville, « district de Manakara, région de Fianarantsoa ».",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/sim_journal-officiel-de-la-republique-francaise_1942-09-26_230",
+       "title": "Journal officiel de la République française, 26 Sep 1942",
+       "says": "Land at Marovoay-Ville, « district de Marovoay, région de Majunga ».",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bulletin-de-la-societe-de-pathologie-exotique_1936-04-01_29_4",
+       "title": "Bulletin de la Société de pathologie exotique 29 (1936), no. 4",
+       "says": "« village d'Ampanihira, district de Besalampy, région de Majunga » (soldier called up April 1934).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bulletin-de-la-societe-de-pathologie-exotique_1940-01-10_33_1",
+       "title": "Bulletin de la Société de pathologie exotique 33 (1940), no. 1",
+       "says": "« canton d'Anoroteza, district de Vondrozo, région de Fort-Dauphin ».",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.persee.fr/doc/outre_0300-9513_1973_num_60_219_1683_t1_0282_0000_5",
+       "title": "Review of M. Massiot, L'administration publique à Madagascar (1971), Revue française d'histoire d'outre-mer 60 (1973)",
+       "says": "With Olivier then Cayla, from 1926, deconcentration through the creation of régions; the régions became the « provinces » (of 1946 and of the Republic), the former provinces becoming départements.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.ireda.afristat.org/ressources/mdg-1951-rec-ad_population_non_autochtone.pdf",
+       "title": "Haut Commissariat de Madagascar et Dépendances, Service de statistique générale — Recensement de la population non autochtone de Madagascar et Dépendances, octobre 1951 (IREDA/CEPED copy), Tableau 1-1 \"Répartition par districts\"",
+       "says": "Lists the districts of each of the five provinces in Oct 1951. Tananarive: Tananarive urbain, Tananarive suburbain, Ambohidratrimo, Ankazobe, Arivonimamo, Manjakandriana, Anjozorobe, Antsirabe, Betafo, Ambatolampy, Tsiroanomandidy, Miarinarivo, Soavinandriana. Fianarantsoa: Fianarantsoa, Ambatofinandrahana, Ambositra, Fandriana, Ambalavao, Ifanadiana, Nosy-Varika, Ambohimahasoa, Mananjary, Manakara, Fort-Carnot, Vohipeno, Farafangana, Vangaindrano, Midongy du Sud, Ihosy. Tamatave: Tamatave, Sainte-Marie, Maroantsetra, Mananara, Fénérive, Brickaville, Vatomandry, Mahanoro, Marolambo, Antalaha, Sambava, Andapa, Ambatondrazaka, Moramanga. Majunga: Majunga, Besalampy, Soalala, Maevatanana, Ambato-Boéni, Marovoay, Mitsinjo, Tsaratanana, Port-Bergé, Mandritsara, Analalava, Befandriana, Antsohihy, Bealanana, Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja. Tuléar: Tuléar, Manja, Beroroha, Morombe, Ankazoabo, Betioky, Ampanihy, Morondava, Mahabo, Belo-sur-Tsiribihina, Miandrivazo, Antsalova, Maintirano, Morafenobe, Fort-Dauphin, Androy-Ambovombe, Betroka, Bekily (80 districts).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+       "title": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+       "says": "Eight région seats: Diego-Suarez, Majunga, Tamatave, Tananarive, Morondava, Fianarantsoa, Tulear, Fort-Dauphin. The map shows Morondava with Mahabo, Belo, Miandrivazo, Antsalova, Maintirano and Morafenobe. Ihosy, Ivohibe, Iakora, Betroka, Bekily and Ambovombe are on the Fort-Dauphin side of the red region line; Sainte-Marie is shown as a district off the Tamatave coast. The Comoros are shown separately to the northwest.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The March 1933 official map places Ambovombe, Iakora, Ivohibe, Bekily, Betroka and Ihosy on the Fort-Dauphin side of the regional boundary. The 1937 district outlines supply their approximate geometry; Vondrozo remains attested in Fort-Dauphin in 1940. Beloha is a post on the Fort-Dauphin side of the printed boundary. The later polygon is approximate near the coast, where the sheet has a second thin red annotation."
+     }
     }
    ]
   },
   {
-   "id": "MDG:MorondavaRegion@1935",
+   "id": "MDG:MorondavaRegion@1933",
    "names": {
     "en": "Région of Morondava",
     "local": "Région de Morondava"
    },
    "spans": [
     {
-     "from": "1935",
-     "precision": "year",
+     "from": "1933-03",
+     "precision": "month",
      "to": "1946",
      "atoms": [
       "MC-927",
@@ -7497,11 +7597,17 @@
        "title": "Haut Commissariat de Madagascar et Dépendances, Service de statistique générale — Recensement de la population non autochtone de Madagascar et Dépendances, octobre 1951 (IREDA/CEPED copy), Tableau 1-1 \"Répartition par districts\"",
        "says": "Lists the districts of each of the five provinces in Oct 1951. Tananarive: Tananarive urbain, Tananarive suburbain, Ambohidratrimo, Ankazobe, Arivonimamo, Manjakandriana, Anjozorobe, Antsirabe, Betafo, Ambatolampy, Tsiroanomandidy, Miarinarivo, Soavinandriana. Fianarantsoa: Fianarantsoa, Ambatofinandrahana, Ambositra, Fandriana, Ambalavao, Ifanadiana, Nosy-Varika, Ambohimahasoa, Mananjary, Manakara, Fort-Carnot, Vohipeno, Farafangana, Vangaindrano, Midongy du Sud, Ihosy. Tamatave: Tamatave, Sainte-Marie, Maroantsetra, Mananara, Fénérive, Brickaville, Vatomandry, Mahanoro, Marolambo, Antalaha, Sambava, Andapa, Ambatondrazaka, Moramanga. Majunga: Majunga, Besalampy, Soalala, Maevatanana, Ambato-Boéni, Marovoay, Mitsinjo, Tsaratanana, Port-Bergé, Mandritsara, Analalava, Befandriana, Antsohihy, Bealanana, Diégo-Suarez, Vohémar, Ambilobe, Nossi-Bé, Ambanja. Tuléar: Tuléar, Manja, Beroroha, Morombe, Ankazoabo, Betioky, Ampanihy, Morondava, Mahabo, Belo-sur-Tsiribihina, Miandrivazo, Antsalova, Maintirano, Morafenobe, Fort-Dauphin, Androy-Ambovombe, Betroka, Bekily (80 districts).",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+       "title": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+       "says": "Eight région seats: Diego-Suarez, Majunga, Tamatave, Tananarive, Morondava, Fianarantsoa, Tulear, Fort-Dauphin. The map shows Morondava with Mahabo, Belo, Miandrivazo, Antsalova, Maintirano and Morafenobe. Ihosy, Ivohibe, Iakora, Betroka, Bekily and Ambovombe are on the Fort-Dauphin side of the red region line; Sainte-Marie is shown as a district off the Tamatave coast. The Comoros are shown separately to the northwest.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "First attested in 1935 (Antsalova) and in Sachs 1938; Morafenobe (MC-980) and Miandrivazo (MC-962), which Sachs does not place, are drawn here by contiguity with Maintirano, Antsalova, Belo and Mahabo; the end year 1946 is the creation of the provinces."
+      "note": "The March 1933 official map shows the region and its seven district areas; the union uses the 1937 district outlines. The 1935 attestation and Sachs’s district index support continuation before the provincial reorganisation."
      }
     }
    ]
@@ -7681,7 +7787,8 @@
       "MC-972",
       "MC-973",
       "MC-974",
-      "MC-978"
+      "MC-978",
+      "MC-912-sainte-marie"
      ],
      "sources": [
       {
@@ -7713,13 +7820,19 @@
        "title": "Clio — Chronologie de Madagascar",
        "says": "Treaty of Tamatave 17 Dec 1885; protectorate treaty 1 Oct 1895; law of 6 Aug 1896 declares Madagascar and dependent islands a French colony; Commandement supérieur du Sud (Lyautey, Fianarantsoa) 1900-1902; 1902 division into provinces, districts and cantons; 1912 Comoros attached administratively; 1946 Comoros separated; decree of 25 Oct 1946 divides Madagascar into five provinces with own assemblies; loi-cadre 23 Jun 1956.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.instat.mg/documents/upload/main/Annuaire_statistique_1938-1951.pdf#page=15",
+       "title": "Service de statistique générale, Annuaire statistique de Madagascar 1938–1951, territorial organisation tables (INSTAT facsimile)",
+       "says": "Lists the island district of Sainte-Marie under the province of Tamatave and Nosy-Bé separately; the table describes the later provincial organisation.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-971 (no 1951 seat; 88.2% inside 1960 Toamasina (11.8% Mahajanga); neighbours Mananara/Fénérive/Ambatondrazaka (Tamatave) and Mandritsara (Majunga)).  MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
      },
-     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End: Antalaha, Sambava, Andapa (MC-968) pass to Diégo-Suarez (Decree 57-462, 1957-04-04; vote 1956-11-11). Sainte-Marie lies inside MC-912, drawn with Nosy Be (Majunga) — Sainte-Marie is therefore drawn in the wrong province (approximation)."
+     "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code). End: Antalaha, Sambava, Andapa (MC-968) pass to Diégo-Suarez (Decree 57-462, 1957-04-04; vote 1956-11-11). Sainte-Marie has its own island outline and is assigned to Tamatave by the 1951 table."
     },
     {
      "from": "1957-04-04",
@@ -7736,7 +7849,8 @@
       "MC-972",
       "MC-973",
       "MC-974",
-      "MC-978"
+      "MC-978",
+      "MC-912-sainte-marie"
      ],
      "sources": [
       {
@@ -7768,11 +7882,17 @@
        "title": "Müller-Crepon, C. — Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0)",
        "says": "replication.zip → data/col_units_full.geojson; Madagascar: 81 polygons labelled year 1937 (MC-910..MC-990), no région attribute, names normalised to present-day place names; source map for Madagascar not stated in the codebook. Licence CC0 1.0.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.instat.mg/documents/upload/main/Annuaire_statistique_1938-1951.pdf#page=15",
+       "title": "Service de statistique générale, Annuaire statistique de Madagascar 1938–1951, territorial organisation tables (INSTAT facsimile)",
+       "says": "Lists the island district of Sainte-Marie under the province of Tamatave and Nosy-Bé separately; the table describes the later provincial organisation.",
+       "accessed": "2026-12-03"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-971 (no 1951 seat; 88.2% inside 1960 Toamasina (11.8% Mahajanga); neighbours Mananara/Fénérive/Ambatondrazaka (Tamatave) and Mandritsara (Majunga)). Sainte-Marie (inside MC-912) is drawn with Diégo-Suarez. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-971 (no 1951 seat; 88.2% inside 1960 Toamasina (11.8% Mahajanga); neighbours Mananara/Fénérive/Ambatondrazaka (Tamatave) and Mandritsara (Majunga)). The later statistical table places Sainte-Marie under Tamatave. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
      },
      "dateNote": "1951 list minus Antalaha/Sambava/Andapa (1962 code 7-10..7-12, gap 3-10..3-12)."
     }
@@ -7794,7 +7914,7 @@
      "atoms": [
       "MC-910",
       "MC-911",
-      "MC-912",
+      "MC-912-nosy-be",
       "MC-913",
       "MC-914",
       "MC-915",
@@ -7846,7 +7966,7 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: MC-912 (one MultiPolygon holding Nosy Be (Nossi-Bé district, Majunga in 1951) plus Sainte-Marie (Tamatave in 1951) and the Comoros (separate territory from 1946); drawn with Nosy Be). MC-912 (Nosy Be) also carries Sainte-Marie (Tamatave) and the Comoros, which were a separate territory from 1946; drawn with Nosy Be. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
+      "note": "Assigned by majority overlap with the 1960 provinces, not by a 1951 seat: The Nosy Be island component is the Nossi-Bé district of Majunga in the 1951 census. MC polygon lines are a 1937 digitisation; several seat-assigned polygons cross the 1960 provincial lines by 5-25%."
      },
      "dateNote": "Start: provinces created by the 1946 reform — Clio gives a decree of 25 Oct 1946, Decree 57-462 cites Decree 46-2509 of 9 Nov 1946; year precision. Composition is attested only at the Oct 1951 census; it is carried back to 1946 because no transfer is recorded and the 1962 code still numbers the old districts in the 1951 order (only the transfers listed in this file break that order). Each MC polygon is assigned by the 1951 district seat it contains (OSM point-in-polygon) or, where it contains none, by all its seat-holding neighbours lying in one province (inference, corroborated by the 1962 code)."
     },
@@ -8012,7 +8132,7 @@
       "MC-913",
       "MC-914",
       "MC-968",
-      "MC-912"
+      "MC-912-nosy-be"
      ],
      "sources": [
       {
@@ -8054,9 +8174,63 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "MC-912 carries Nosy Be but also Sainte-Marie (Tamatave) and the Comoros (not part of Madagascar after 1946); MC-915 (45% on this side of the 1960 line) is drawn in Majunga."
+      "note": "The Nosy Be island component is drawn with Diégo-Suarez; MC-915 (45% on this side of the 1960 line) is drawn in Majunga."
      },
-     "dateNote": "Decree 57-462 of 1957-04-04 (vote 1956-11-11). Members per 1962 code 7-10..7-12 (Antalaha, Sambava, Andapa = MC-968) and 7-15..7-19 (Diégo-Suarez MC-910, Vohémar MC-913, Ambilobe MC-911, Nossi-Bé in MC-912, Ambanja MC-914)."
+     "dateNote": "Decree 57-462 of 1957-04-04 (vote 1956-11-11). Members per 1962 code 7-10..7-12 (Antalaha, Sambava, Andapa = MC-968) and 7-15..7-19 (Diégo-Suarez MC-910, Vohémar MC-913, Ambilobe MC-911, Nossi-Bé in MC-912-nosy-be, Ambanja MC-914)."
+    }
+   ]
+  },
+  {
+   "id": "MDG:SainteMarie@1898",
+   "names": {
+    "en": "Province of Sainte-Marie",
+    "ja": "サント・マリー州",
+    "local": "Province de Sainte-Marie"
+   },
+   "spans": [
+    {
+     "from": "1898",
+     "precision": "year",
+     "to": "1927-11-15",
+     "atoms": [
+      "MC-912-sainte-marie"
+     ],
+     "sources": [
+      {
+       "url": "https://ordiecole.com/mada2012/gallieni_1896_1899.pdf#page=198",
+       "title": "Joseph Gallieni, Rapport d’ensemble sur la pacification, l’organisation et la colonisation de Madagascar, 1900",
+       "says": "The separately organised establishments of Diégo-Suarez, Nossi-Bé and Sainte-Marie were attached to Madagascar by decree of 28 January 1896.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/annuairedemadag00unkngoog",
+       "title": "Annuaire général de Madagascar et dépendances, 1898 (Tananarive, Imprimerie officielle; Google scan on archive.org), list of the territorial subdivisions",
+       "says": "Lists the provinces of Majunga, Nossi-Bé, Diégo-Suarez, Vohémar, Maroantsetra, Fénérive, Sainte-Marie, Tamatave, the Territoire des Betsimisaraka du Sud, Mananjary, Farafangana, Ambositra and Betsileo (Fianarantsoa); the military territories 1st (Manjakandriana: cercles of Ambatondrazaka, Tsiafahy, Anjozorobe, Moramanga), 2nd (Soavinandriana: Betafo, Miarinarivo, Marolaka, Betsiriry, Morondava), 3rd (Tananarive: cercle and town of Tananarive, Arivonimamo), 4th (Ankazobe: Ankazobe, Andriamena, Maevatanana, Mahavavy, Maintirano); and the independent cercles of Analalava, Grande-Terre, the Bara, Fort-Dauphin and Tuléar.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.geneanet.org/fonds/bibliotheque/?collection_id=bibliotheque_premium_3183842&go=1&nom=de+MADAGASCAR&nom_collection=Journal+officiel+de+Madagascar+et+d%C3%A9pendances+-+1911%2F08%2F05+%28Ann%C3%A9e+27%2C+N%C2%B01323%29&size=50",
+       "title": "Journal officiel de Madagascar et dépendances, 5 August 1911, no. 1323 (Geneanet searchable transcription)",
+       "says": "The notice names Ambodifotatra in the province de Sainte Marie de Madagascar.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.scribd.com/doc/70999247/Bulletin-de-l-Academie-Malgache-V-1920-21",
+       "title": "Bulletin de l’Académie malgache V (1920–1921), Tableau XVIII and notes on churches",
+       "says": "Counts Sainte-Marie among the thirteen provinces whose total is one place of worship per 3,889 inhabitants.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/IA41551507_0036",
+       "title": "P. Delteil, Le Fokon'olona (commune malgache) et les conventions de fokon'olona, thèse, Paris 1931",
+       "says": "Cites arrêtés for the provinces of Ambositra and Fianarantsoa (3 May 1911), Nosy-Be (12 Dec 1911), Analalava (13 Jan 1912), Majunga (11 May 1912), the secteur of Ambato-Boéni in the province of Maevatanana (16 Nov 1912), Betroka (12 July 1913), Tulear (24 Nov 1915), and the province of Morondava with the district of Besalampy (province of Majunga) (3 Nov 1920). The arrêté of 15 Nov 1927 (Governor-General Olivier) divides Madagascar (Comoros excepted) into six régions of control and coordination, each divided into provinces; « région » replaces the former « province » and « province » the former « district ». It does not name the six régions or list their provinces.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The mapped island is the Sainte-Marie component of the 1937 trace. Provincial status is attested in 1898, 1911 and 1920–1921 and is extended to the general reorganisation of 1927."
+     }
     }
    ]
   }
@@ -8307,6 +8481,18 @@
      "accessed": "2026-12-02"
     }
    ]
+  },
+  {
+   "date": "1933-03",
+   "what": "First verifiable map of the eight régions and their district boundaries; Morondava and Fort-Dauphin are separate from Tuléar.",
+   "sources": [
+    {
+     "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+     "title": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+     "says": "Eight région seats: Diego-Suarez, Majunga, Tamatave, Tananarive, Morondava, Fianarantsoa, Tulear, Fort-Dauphin. The map shows Morondava with Mahabo, Belo, Miandrivazo, Antsalova, Maintirano and Morafenobe. Ihosy, Ivohibe, Iakora, Betroka, Bekily and Ambovombe are on the Fort-Dauphin side of the red region line; Sainte-Marie is shown as a district off the Tamatave coast. The Comoros are shown separately to the northwest.",
+     "accessed": "2026-12-03"
+    }
+   ]
   }
  ],
  "counts": [
@@ -8335,7 +8521,20 @@
    ]
   }
  ],
- "atomsOutside": [],
+ "atomsOutside": [
+  {
+   "atom": "MC-912-moheli",
+   "why": "Mohéli lies in the Comoros archipelago, geographically outside this Madagascar dossier. Temporary membership in the wider colony is a separate jurisdiction and does not put it in Nosy Be."
+  },
+  {
+   "atom": "MC-912-anjouan",
+   "why": "Anjouan lies in the Comoros archipelago, geographically outside this Madagascar dossier. Temporary membership in the wider colony is a separate jurisdiction and does not put it in Nosy Be."
+  },
+  {
+   "atom": "MC-912-grande-comore",
+   "why": "Grande Comore lies in the Comoros archipelago, geographically outside this Madagascar dossier. Temporary membership in the wider colony is a separate jurisdiction and does not put it in Nosy Be."
+  }
+ ],
  "unresolved": [
   {
    "what": "Circumscriptions of the colony from the annexation to the first Annuaire (1898)",
@@ -8343,7 +8542,8 @@
    "atoms": [
     "MC-910",
     "MC-911",
-    "MC-912",
+    "MC-912-nosy-be",
+    "MC-912-sainte-marie",
     "MC-913",
     "MC-914",
     "MC-915",
@@ -8452,12 +8652,13 @@
    "needs": "the Journal officiel de Madagascar of 1896-1897 (arrêtés creating the military territories and cercles, among them that of 13 September 1897)"
   },
   {
-   "what": "The six régions of the arrêté of 15 Nov 1927, until the arrêté of 23 May 1932 took effect",
+   "what": "Régions between the order of 15 Nov 1927 and the effective date of the order of 23 May 1932",
    "unit": "MDG régions 1927-1932",
    "atoms": [
     "MC-910",
     "MC-911",
-    "MC-912",
+    "MC-912-nosy-be",
+    "MC-912-sainte-marie",
     "MC-913",
     "MC-914",
     "MC-915",
@@ -8540,12 +8741,13 @@
    "from": "1927-11-15",
    "to": "1932-07-01",
    "reason": "unstated-in-every-source",
-   "why": "Sources state that six régions were created in November 1927 and replaced in 1932, but none read names them or lists the provinces (former districts) each comprised, so no polygon can be given to a named région.",
+   "why": "The 1927 order created six régions. The IRD atlas dates a further reorganisation to an order of 12 November 1930 and reports eight régions from that reform. The names and district lists for the layouts in force before July 1932 are still missing.",
    "checked": [
     "Delteil 1931",
     "Agir avec Madagascar (Cayla)",
     "L'Express de Madagascar 2018",
-    "Massiot review (Persée)"
+    "Massiot review (Persée)",
+    "Atlas de Madagascar, ORSTOM, Carton 8 explanation, text indexed for page 80"
    ],
    "searched": [
     {
@@ -8567,12 +8769,17 @@
      "source": "Review of Massiot, L'administration publique à Madagascar",
      "url": "https://www.persee.fr/doc/outre_0300-9513_1973_num_60_219_1683_t1_0282_0000_5",
      "lacks": "says régions were created from 1926 without listing them"
+    },
+    {
+     "source": "Atlas de Madagascar, ORSTOM, Carton 8 (indexed map commentary)",
+     "url": "https://horizon.documentation.ird.fr/exl-doc/pleins_textes/2025-10/010009454.pdf#page=80",
+     "lacks": "Identifies the order of 12 November 1930 and states eight régions then. The indexed text does not give names or memberships, and the repository currently serves a maintenance page in place of the full scanned atlas."
     }
    ],
-   "needs": "the text of the arrêté of 15 Nov 1927 (Journal officiel de Madagascar 1927) or an Annuaire of 1928-1931"
+   "needs": "Texts and annexes of the orders of 15 Nov 1927, 12 Nov 1930 and 23 May 1932, or the 1927 and 1930 administrative maps reproduced by Massiot."
   },
   {
-   "what": "Morondava districts between the arrêté of 1932 and the first attestation of the Morondava région",
+   "what": "Morondava districts between the effective date of the 1932 order and the March 1933 map",
    "unit": "Tuléar, Majunga or a Morondava région",
    "atoms": [
     "MC-927",
@@ -8584,13 +8791,14 @@
     "MC-962"
    ],
    "from": "1932-07-01",
-   "to": "1935",
+   "to": "1933-03",
    "reason": "unstated-in-every-source",
-   "why": "The région list of the 1932-33 notices does not include Morondava, while a Morondava région holding Antsalova is attested from 1935; which région held Morondava, Mahabo, Belo, Antsalova, Maintirano, Morafenobe and Miandrivazo in 1932-1934 is not stated.",
+   "why": "The March 1933 official map shows the Morondava région, including these districts. The administrative notices read for 1932 omit Morondava, and the actual date of creation or transfer before the map has not been found.",
    "checked": [
     "Sachs 1938",
     "Bulletin SPE 1935",
-    "Bulletin SPE 1936"
+    "Bulletin SPE 1936",
+    "Service géographique de Madagascar, administrative map, March 1933 imprint"
    ],
    "searched": [
     {
@@ -8607,12 +8815,17 @@
      "source": "Agir avec Madagascar — Cayla",
      "url": "https://agir-avec-madagascar.over-blog.com/article-madagascar-prend-son-essor-sous-cayla-108849624.html",
      "lacks": "no list of the 1932 régions"
+    },
+    {
+     "source": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+     "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+     "lacks": "Shows Morondava in March 1933 but does not date its formation or the earlier assignment of the districts."
     }
    ],
    "needs": "the arrêté of 23 May 1932 with its table of régions and districts"
   },
   {
-   "what": "Southern districts whose région 1932-1946 is not stated: Androy (Ambovombe, Beloha), Bekily, Betroka, Ihosy, Iakora, Ivohibe, Vohipeno-Karianga",
+   "what": "Southern district assignments between the effective date of the 1932 order and the March 1933 map",
    "unit": "Fort-Dauphin, Fianarantsoa or Tuléar région",
    "atoms": [
     "MC-932",
@@ -8625,14 +8838,15 @@
     "MC-943"
    ],
    "from": "1932-07-01",
-   "to": "1946",
+   "to": "1933-03",
    "reason": "unstated-in-every-source",
-   "why": "These districts lie between three régions (Fianarantsoa, Tuléar and the Fort-Dauphin région, which reached Vondrozo); their 1951 provinces differ from the 1932-1946 régions in this corner of the island, and no source read says which région held them.",
+   "why": "The March 1933 official map places seven of the district areas in Fort-Dauphin and shows the printed boundary cutting Vohipeno–Karianga. The notices read for 1932 do not establish that those seven areas already belonged to Fort-Dauphin on 1 July.",
    "checked": [
     "Sachs 1938",
     "Bulletin SPE 1940",
     "JORF 1941-1942",
-    "Agir avec Madagascar"
+    "Agir avec Madagascar",
+    "Service géographique de Madagascar, administrative map, March 1933 imprint"
    ],
    "searched": [
     {
@@ -8654,9 +8868,37 @@
      "source": "Agir avec Madagascar, on the 1927 and 1932 reorganisations",
      "url": "https://agir-avec-madagascar.over-blog.com/article-madagascar-prend-son-essor-sous-cayla-108849624.html",
      "lacks": "gives no list of régions or of their districts"
+    },
+    {
+     "source": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+     "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+     "lacks": "Shows the 1933 lines and seats, with no independent date for the change before this issue."
     }
    ],
    "needs": "a 1932-1946 list of the districts of the Fort-Dauphin and Tuléar régions"
+  },
+  {
+   "what": "The 1933 regional boundary through the lower Vohipeno–Karianga area",
+   "unit": "Fort-Dauphin or Fianarantsoa région",
+   "atoms": [
+    "MC-943"
+   ],
+   "from": "1933-03",
+   "to": "1946",
+   "reason": "stated-otherwise",
+   "why": "The red regional line on the March 1933 official map runs across the 1937 district outline; the coastal Vohipeno district seat is on the Fianarantsoa side and the red line enters the later footprint inland near Karianga. Assigning the whole later polygon would put part of it under the wrong region.",
+   "checked": [
+    "March 1933 map with separate region and district symbology",
+    "1937 outline of MC-943 overlaid on the map using its Paris-meridian graticule"
+   ],
+   "searched": [
+    {
+     "source": "Service géographique de Madagascar, Madagascar : carte administrative, 1:2,500,000, March 1933 imprint, BnF GE C-5883 (public-domain facsimile)",
+     "url": "https://commons.wikimedia.org/wiki/File:Madagascar._Carte_administrative_-_btv1b530668346.jpg",
+     "states": "Shows the Fianarantsoa and Fort-Dauphin regional boundary running through the later footprint; a district-wide assignment would straddle it."
+    }
+   ],
+   "needs": "Trace the printed March 1933 regional boundary from Karianga toward the coast in a georeferenced copy of the administrative map."
   }
  ]
 }

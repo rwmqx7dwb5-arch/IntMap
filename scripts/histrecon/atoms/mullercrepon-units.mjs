@@ -29,11 +29,10 @@
  * through what is now another country is kept and only sea is removed. Nothing is added where the traced shore
  * falls short. Rings are cleaned (consecutive duplicates dropped, closed) and snapped to 1e-9°, as in the other sets.
  *
- * LICENCE. The dataset is published under CC0 1.0 (Dataverse API latestVersion.license.name, checked 2026-11-17
- * by scripts/histsurveys/mullercrepon.mjs, which re-reads it on every fetch). The publisher drew some outer frames
- * after CShapes 2.0 (scripts/histsurveys/mullercrepon.mjs --frames measures which); this set takes the publisher's
- * own label, CC0, as the user's data policy directs (2026-12-02: only data marked non-commercial is excluded), and
- * replaces the outer frame against the sea with Natural Earth's coast as described above.
+ * LICENCE. Dataverse labels V1.0 CC0 1.0. The existing survey import flags frames that coincide with CShapes 2.0
+ * (CC BY-NC-SA 4.0); see scripts/histsurveys/mullercrepon.mjs --frames. Clipping to Natural Earth land only removes
+ * sea. Where the geometry reproduces a CShapes frame, this still needs independent boundary evidence and geometry
+ * before it is suitable for a new release under the project's data policy.
  * ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -109,11 +108,12 @@ export function snapshotGroups(features) {
   return group;
 }
 
-/* The two snapshots trace each island separately but bundle the outlines under one name.
-   Keep the source outlines and distinguish their historical memberships in the dossiers.
-   Indices are zero-based in the pinned V1.0 MultiPolygon: Mafia, Unguja, Pemba. */
+/* Some snapshots group separate islands under a single name. Keep their source outlines
+   and distinguish their historical memberships in the dossiers. Names are in the order
+   of the zero-based polygon indices in the pinned V1.0 file. */
 const REVIEWED_COMPONENTS = new Map([
   [551, ['Mafia', 'Unguja', 'Pemba']],
+  [912, ['Sainte-Marie', 'Nosy-Be', 'Moheli', 'Anjouan', 'Grande-Comore']],
   [1575, ['Mafia', 'Unguja', 'Pemba']],
 ]);
 
