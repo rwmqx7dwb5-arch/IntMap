@@ -3076,6 +3076,14 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。
 どの記録を照合できるかの根拠（今の線からの距離の分布）は `--errors` が出す。
 
+### `npm run check:histlineprecision` — 描かれている歴史の線を、新しく足す線と同じ精度の基準で測る（目標 0 km）
+`scripts/hist-line-precision.mjs --check`（オフライン・`data/border-detail` が要る）。`data/border-coast.js` が印を付ける全束について、
+描かれる環の長さを 2 種類の欠陥として記録ごとに数える。**generation**＝切り方（宣言された許容値＋座標が示す丸め）が詳細線の基準
+（0.0005°・5 桁）より粗く、その行に詳細線（`data/border-detail`）も無い環。**source**＝位置そのものが数 km ずれると継ぎ目で実測された記録
+（`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
+台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
+増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
 境界照会・区域統計の回帰では、円内の小さな飛地、資料の部分取得、日付変更線をまたぐ分割区域を測る。地点履歴では愛知県の公式年版の共通域と最終観測後の推定を照合し、編入や主権の切替日を確認する。衛星比較では観測率と欠測の意味が、Atlas から GIS の区域統計・書き出し・保存復元まで同じ値を保つことを測る。
@@ -3125,6 +3133,18 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 - ③ **被覆の分母は「地図が政体の中に置いている陸地」である。** 国境記録が薄い年は分母も薄い——
   紀元前の数 % は「区分が無い」だけでなく「その年に描かれている政体がほとんど無い」ことも意味する。
   年をまたいで割合を比べるときは、分母が同じ記録から来ているかを先に見ること。
+
+### `npm run check:histnotdrawn` — 描かない記録の 1 件ごとに、認める理由と調べた典拠を要求する
+
+`scripts/hist-not-drawn.mjs --check`（オフライン・1 秒未満）は上の門の**反対側**。上の門は「述べられていないことを描く」を
+拒み、こちらは「描けたのに描かない」を拒む（正本 `.agents/rules/history-coverage.md` §3）。`scripts/hist*` の
+ディレクトリを**発見して**歩き、手書きの記録（スクリプトが `writeFileSync` する生成物は除く）の中の描かない欄
+（`unresolved`・`stillUnresolved`・`notDrawn`・`withheld`・`deferred`・`pending`・`skip`・`skipped`）を深さを問わず全件読む。
+1 件ごとに: `reason` が認める 3 コードのどれかで、根拠を持つ（`unstated-in-every-source` は `{source, url, lacks}` を
+異なる URL で 2 典拠以上）／認めない理由（部品に合わない・一覧が不完全・ライセンス不明・上流に日付が無い・後の PR・精度が足りない）を
+コードでも文でも述べていない。規則より前の記録は `scripts/hist-not-drawn-loans.json` の**貸し**（ファイルと欄ごとの件数と
+期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
+検査は `tests/no-retreat-gate-checks.test.mjs`。
 
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
 
