@@ -183,7 +183,7 @@ export function jobFacts(job, tasks, tasksError = '') {
       /* (gis-result-handoff) what the piece MADE (its output's id, version, count, columns, sources, where it is kept) and which outputs it READ —
          the structured result, not only its summary; the features themselves are read with client.output when they are wanted */
       output: outputOf(r), intermediate: r.intermediate === true,
-      reads: Array.isArray(r.reads) ? r.reads.map((x) => ({ id: s(x && x.id, 120), version: s(x && x.version, 40), count: Number(x && x.count) || 0, ok: !!(x && x.ok) })) : [],
+      reads: Array.isArray(r.reads) ? r.reads.map((x) => ({ id: s(x && x.id, 120), version: String(x?.version ?? ''), count: Number(x && x.count) || 0, ok: !!(x && x.ok) })) : [],
       requestVersion: Number(r.requestVersion) || 0, conditionsVersion: r.conditionsVersion == null ? Number(r.requestVersion) || 0 : Number(r.conditionsVersion) || 0,
     };
   });
@@ -217,7 +217,7 @@ function outputOf(r) {
   if (!o || typeof o !== 'object') return null;
   const geometryTypes = Array.isArray(o.geometryTypes) ? o.geometryTypes :
     Array.isArray(data.result?.features) ? jobGeometryTypes(data.result.features) : null;
-  return { id: s(o.id, 120), version: s(o.version, 40), count: Number(o.count) || 0, columns: Array.isArray(o.columns) ? o.columns.slice(0, 60).map((c) => s(c, 80)) : [],
+  return { id: s(o.id, 120), version: String(o.version ?? ''), count: Number(o.count) || 0, columns: Array.isArray(o.columns) ? o.columns.slice(0, 60).map((c) => s(c, 80)) : [],
     kind: o.kind, ref: o.ref, path: o.path, origin: o.origin, provenance: o.provenance, format: o.format,
     geometryTypes, sources: Array.isArray(o.sources) ? o.sources.filter((u) => typeof u === 'string') : [], bytes: Number(o.bytes) || 0, stored: o.stored === 'artifact' ? 'artifact' : 'inline', parts: Number(o.parts) || 0 };
 }

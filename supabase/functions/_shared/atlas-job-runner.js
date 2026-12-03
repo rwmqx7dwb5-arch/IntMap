@@ -52,22 +52,26 @@ function annotateJobDataset(value, src) {
 
 const outputEncoder = new TextEncoder();
 const jsonBytes = (json) => outputEncoder.encode(json).length;
+/* Header holds the empty array. Each additional block also needs one intervening comma. */
+const collectionBytes = (header, parts, payloadBytes) => Number.isFinite(payloadBytes)
+  ? jsonBytes(JSON.stringify({ ...header, features: [] })) + payloadBytes + Math.max(0, parts - 1) : undefined;
 
 // Keep the allocation bound to one artifact part. The JSON stream remains available when a
 // single feature cannot fit in an artifact part.
 function* featureParts(features, budget) {
-  let rows = [], bytes = 128;
+  const envelope = 128;
+  let rows = [], bytes = envelope;
   for (const feature of features) {
     const n = jsonBytes(JSON.stringify(feature)) + 1;
-    if (n + 128 > INLINE_OUTPUT_BYTES) throw Object.assign(new Error("feature exceeds one part"), { code: "feature_exceeds_part" });
+    if (n + envelope > INLINE_OUTPUT_BYTES) throw Object.assign(new Error("feature exceeds one part"), { code: "feature_exceeds_part" });
     if (rows.length && bytes + n > budget) {
-      yield rows;
-      rows = []; bytes = 128;
+      yield { rows, payloadBytes: bytes - envelope - 1 };
+      rows = []; bytes = envelope;
     }
     rows.push(feature);
     bytes += n;
   }
-  if (rows.length) yield rows;
+  if (rows.length) yield { rows, payloadBytes: bytes - envelope - 1 };
 }
 
 async function putFeatures(ctx, task, part, features) {
@@ -97,10 +101,12 @@ async function keepOutput(ctx, task, data, sources, firstPart = 0, origin, force
   for (const feature of features) for (const name of Object.keys(feature?.properties || {})) columnNames.add(name);
   const columns = [...columnNames];
   const partVersions = [];
+  let payloadBytes = 0;
   try {
-    for (const part of featureParts(features, inlineBytes)) {
+    for (const { rows: part, payloadBytes: payload } of featureParts(features, inlineBytes)) {
       if (!forceParts && !partVersions.length && part.length === features.length && jsonBytes(JSON.stringify(data.result)) <= inlineBytes) break;
       partVersions.push(await putFeatures(ctx, task, firstPart + partVersions.length, part));
+      payloadBytes += payload;
     }
   } catch (error) {
     if (error.code !== "feature_exceeds_part") throw error;
@@ -113,7 +119,7 @@ async function keepOutput(ctx, task, data, sources, firstPart = 0, origin, force
     return { ...data, output: { ...output, columns, bytes: jsonBytes(JSON.stringify(data.result)), stored: "inline" } };
   }
   const output = await featureArtifact(ctx, task, { header, columns, count: features.length, geometryTypes: jobGeometryTypes(features),
-    sources, provenance, origin, first: firstPart, partVersions });
+    sources, provenance, origin, first: firstPart, partVersions, bytes: collectionBytes(header, partVersions.length, payloadBytes) });
   return { ...data, result: null, output };
 }
 
@@ -326,7 +332,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   const scope = await digestJobPart([task.contract, readsOf(inputs), cp.amends || []]);
   const saved = task.progress?.scope === scope && task.progress?.kind === "gis-parts" ? task.progress : null;
   const state = saved || { kind: "gis-parts", scope, conditionsVersion: (cp.amends || []).length, index: 0, offset: 0,
-    count: 0, partVersions: [], columns: [], geometryTypes: [], resources: {} };
+    count: 0, partVersions: [], payloadBytes: 0, columns: [], geometryTypes: [], resources: {} };
   const save = (yielding) => rpc(ctx.db, "atlas_job_task_progress", { p_job: ctx.job.id, p_holder: ctx.holder,
     p_task: task.task_id, p_progress: state, p_yield: yielding });
 
@@ -366,7 +372,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
         return { state: await save(true) === true ? "yielded" : "lost" };
       }
       const selected = rows.slice(offset, offset + spec.rows);
-      const value = annotateJobDataset({ ...source.header, features: selected }, { from: matching?.from,
+      const value = annotateJobDataset({ ...source.header, features: selected }, { from: matching?.from || x,
         artifact: source, sources: matching?.sources || source.sources.map((url) => ({ url })) });
       const ref = { id: source.id, version: source.version, index, offset, count: selected.length,
         digest: remote ? await digestJobPart(selected) : undefined };
@@ -381,8 +387,9 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
         return { out };
       }
       const fc = out.data.result;
-      for (const part of featureParts(fc.features, ctx.inlineOutputBytes ?? INLINE_OUTPUT_BYTES)) {
+      for (const { rows: part, payloadBytes: payload } of featureParts(fc.features, ctx.inlineOutputBytes ?? INLINE_OUTPUT_BYTES)) {
         state.partVersions.push(await putFeatures(ctx, task, first + state.partVersions.length, part));
+        if (Number.isFinite(state.payloadBytes)) state.payloadBytes += payload;
       }
       state.count += fc.features.length;
       const names = new Set(state.columns);
@@ -430,7 +437,8 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   const header = { type: "FeatureCollection", intmap: { dataset: { ...dataset, fields } } };
   const sources = matching?.sources || source.sources.map((url) => ({ url }));
   const output = await featureArtifact(ctx, task, { header, columns: state.columns, count: state.count,
-    geometryTypes: state.geometryTypes, sources, provenance, first, partVersions: state.partVersions });
+    geometryTypes: state.geometryTypes, sources, provenance, first, partVersions: state.partVersions,
+    bytes: collectionBytes(header, state.partVersions.length, state.payloadBytes) });
   return { out: { ok: true, text: a.op + " -> " + state.count + " feature(s).", sources, data: {
     op: a.op, count: state.count, columns: state.columns, result: null, output, provenance,
     execution: { location: remote ? "compute-worker" : "edge", complete: !state.failedGeometry, source: source.id,

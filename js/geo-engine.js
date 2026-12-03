@@ -2676,7 +2676,7 @@ function _redrawLocalGlyphs(m,cover){
        (#R179) A SECOND view must NOT come through here — see createSubView. */
     createView(o){
       initFailure=null;
-      if(typeof globalThis.maplibregl?.Map!=='function'){
+      if(typeof maplibregl==='undefined'||typeof maplibregl.Map!=='function'){
         initFailure={stage:'module',reason:'renderer_module_unavailable'};
         return null;
       }

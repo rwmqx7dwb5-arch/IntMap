@@ -272,7 +272,7 @@ test('a saved Atlas dashboard uses the same controls and dataset version after r
       { type: 'Feature', id: 'b', geometry: { type: 'Point', coordinates: [2, 3] }, properties: { name: 'Recorded Beta', level: 8 } },
     ] }).id;
     await window.IntMapConsole.runDirect('Show a gauge dashboard', [{ type: 'dashboard', title: 'Gauge dashboard', blocks: [
-      { kind: 'text', md: '## Gauge observations\n\n`Gauge`\n\n> This applies only to the surveyed area.\n\n```js\nif (true) {\n  console.log(4);\n}\n```\n\n$$\\frac{1}{2}$$' },
+      { kind: 'text', md: '## Gauge observations\n\n`Gauge`\n\n> This applies only to the surveyed area.\n\n```js\nif (true) {\n  console.log("' + 'Readings along the surveyed reach. '.repeat(8).trim() + '");\n}\n```\n\n$$\\frac{1}{2}$$' },
       { kind: 'controls', items: [
         { kind: 'button', label: 'Ask about this gauge', run: 'What is this gauge?' },
         { kind: 'tabs', label: 'Calendar', options: [

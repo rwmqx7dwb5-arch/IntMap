@@ -1884,7 +1884,7 @@ export function makeGisWarp() {
        the day it is reopened, and until this round nothing recorded which one that was — #R749 built
        both this file and the version machinery and did not connect them. The keeper is
        scripts/gis-kernel-versions.mjs; js/gis-project.js records it beside the ops version. */
-    const KERNEL_VERSION = 'warp-3';
+    const KERNEL_VERSION = 'warp-4';
     const API = {
       /* which implementation answered — see KERNEL_VERSION above */
       version: () => KERNEL_VERSION,

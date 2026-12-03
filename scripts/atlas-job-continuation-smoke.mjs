@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
-import { readJobArtifactFeatures, verifiedJobCollection } from '../supabase/functions/_shared/atlas-job-core.js';
+import { digestJobPart, segmentedVersion, verifiedJobCollection } from '../js/atlas-job-core.js';
 
 const POINTS = [[12.75, 48.125], [13.25, 48.5], [15.25, 48.75]];
 const TERMINAL = new Set(['done', 'partial', 'failed', 'cancelled']);
@@ -40,29 +40,29 @@ export async function verifyContinuation({ job, tasks, events, artifacts }) {
   assert.ok(saved.parts > 1);
   assert.equal(saved.count, POINTS.length);
   assert.ok(saved.version);
-  const db = {
-    from() {
-      const filters = [];
-      const select = {
-        select: () => select,
-        eq(key, value) { filters.push(row => row[key] === value); return select; },
-        gte(key, value) { filters.push(row => row[key] >= value); return select; },
-        lt(key, value) { filters.push(row => row[key] < value); return select; },
-        order() { return { data: artifacts.filter(row => filters.every(check => check(row))).sort((a, b) => a.part - b.part) }; },
-        maybeSingle() { return { data: artifacts.find(row => filters.every(check => check(row))) }; },
-      };
-      return select;
-    },
-  };
   async function readTask(taskId) {
     const { output, result } = byId.get(taskId).result.data;
     if (output.stored === 'inline') {
       assert.ok(verifiedJobCollection(result, output), taskId + ' inline output did not match its receipt');
       return result.features;
     }
-    const read = await readJobArtifactFeatures(db, 'atlas_job_artifacts', job.id, taskId, output);
-    assert.equal(read.ok, true, taskId + ' artifact parts did not match their receipt');
-    return read.features;
+    const first = output.first ?? 0;
+    const parts = artifacts.filter(row => row.job_id === job.id && row.task_id === taskId &&
+      row.part >= first && row.part < first + output.parts).sort((a, b) => a.part - b.part);
+    const message = taskId + ' artifact parts did not match their receipt';
+    assert.equal(parts.length, output.parts, message);
+    assert.ok(parts.every((row, index) => row.part === first + index &&
+      row.body?.type === 'FeatureCollection' && Array.isArray(row.body.features)), message);
+    if (output.partVersions) {
+      assert.equal(await segmentedVersion(output), output.version, message);
+      const versions = await Promise.all(parts.map(row => digestJobPart(row.body.features)));
+      assert.deepEqual(versions, output.partVersions, message);
+      assert.deepEqual(parts.map(row => row.body.version), versions, message);
+    }
+    const features = parts.flatMap(row => row.body.features);
+    assert.equal(features.length, output.count, message);
+    if (!output.partVersions) assert.ok(verifiedJobCollection({ ...output.header, type: 'FeatureCollection', features }, output), message);
+    return features;
   }
   assert.deepEqual(coordinates(await readTask('load')), POINTS);
 

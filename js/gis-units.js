@@ -680,7 +680,7 @@ export function makeGisUnits({ publish = true } = {}) {
        now computed in exact integers (0 °C → 31.999999999999986 °F became 32), so a replayed
        temperature step can land one unit in the last place from where it did. `ftUS`, `tsubo` (坪),
        `mmHg` and `inHg` turn refusals into answers and move no existing one. */
-    const KERNEL_VERSION = 'units-5';
+    const KERNEL_VERSION = 'units-6';
     /* ⚠ ONLY THE CODES THAT LEAVE HERE AS `ok:false`. The `quantity-*` and `summing-*` codes below
        are VERDICTS a caller reads and reports in its own words — they are not this kernel refusing an
        op, and declaring them here would tell tests/geo-gis-datasets-checks.test.mjs #R729 ④ to look for a sentence in js/gis-panel.js
