@@ -144,7 +144,7 @@ test('⑤ a successful run registers its outputs, with the code as their recipe'
   }, D);
   const r = await C.run({ code: 'result=...\ncoef=...', inputs: ['csv-1'], outputs: ['result', 'coef'], title: 'OLS' });
   assert.equal(r.ok, true, JSON.stringify(r));
-  assert.equal(JSON.parse(sent.inputsJson)[0].id, 'csv-1', 'the inputs crossed as one JSON document');
+  assert.equal(JSON.parse(new TextDecoder().decode(sent.inputBytes))[0].id, 'csv-1', 'the inputs crossed as one JSON document');
   assert.deepEqual(sent.outputs, ['result', 'coef']);
   assert.equal(r.datasets.length, 1);
   assert.equal(r.values.coef.value.slope, 2);
@@ -342,7 +342,7 @@ test('raster reuse follows actual pixels and missing samples on the same grid', 
   let starts = 0;
   const host = sandbox((worker, job) => {
     starts++;
-    const values = JSON.parse(job.inputsJson)[0].bands[0].values.filter(Number.isFinite);
+    const values = JSON.parse(new TextDecoder().decode(job.inputBytes))[0].bands[0].values.filter(Number.isFinite);
     worker.send({ t: 'done', ok: true, outputs: { result: JSON.stringify({ v: values.reduce((a, b) => a + b, 0) / values.length }) } });
   }, registry);
   const run = () => host.run({ code: 'result = sum(readings) / len(readings)', inputs: [grid.id], reuse: 'pure' });

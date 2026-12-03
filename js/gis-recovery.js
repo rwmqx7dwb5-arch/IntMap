@@ -115,7 +115,8 @@ async function save(record, version, stillCurrent) {
   }
   try {
     const {id, kind, title, sourceCrs, provenance, time, timeRefused, createdAt, fields} = record;
-    const source = {id, kind, title, sourceCrs, provenance, time, timeRefused, createdAt, fields};
+    const source = {id, kind, title, sourceCrs, provenance, time, timeRefused, createdAt, fields,
+      declarations: record.checkpointDeclarations?.()};
     let format, parts;
     if (kind === 'raster') {
       const {width, height, bands, grid} = record;
@@ -245,10 +246,19 @@ async function restore(saved, registry, id) {
     else if (format === 'vector') spec.features = await restoreVector(parts);
     else return null;
     if (registry.get(id)) return heldVersion(registry, id, version);
-    const record = registry.add(spec);
-    record.time = source.time;
-    record.timeRefused = source.timeRefused;
-    if (source.fields) record.fields = source.fields;
+    const checkpointState = { fields: source.fields, time: source.time, timeRefused: source.timeRefused };
+    if (source.kind === 'vector') {
+      // Legacy manifests carried reader statements only on the measured fields.
+      const declarations = source.declarations ?? Object.fromEntries((source.fields || []).flatMap(field => {
+        const type = field.typeStatedBy === 'reader' ? field.typeStated : null;
+        const unit = field.unitStated === 'reader' ? field.unit : null;
+        const quantity = field.quantityStated === 'reader' ? field.quantity : null;
+        const refused = field.typeRefused ?? null;
+        return type || unit || quantity || refused ? [[field.name, { type, unit, quantity, refused, at: null }]] : [];
+      }));
+      checkpointState.declarations = declarations;
+    }
+    const record = registry.add({ ...spec, checkpointState });
     if (id === saved.id) savedVersions.set(record, new Map([[version, Promise.resolve(saved)]]));
     return record;
   } catch (_) { return null; }

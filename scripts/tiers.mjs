@@ -200,6 +200,21 @@ function gitLines(args) {
     .split('\n').map((s) => s.trim()).filter(Boolean);
 }
 
+/** The browser journeys that declare a product surface, re-selected when that surface changes. */
+export function impactedSpecs(paths, declared = JSON.parse(readFileSync(join(ROOT, 'tests/browser-impact.json'), 'utf8'))) {
+  const exists = new Set(allSpecs().map(bare));
+  const changed = paths.map(path => path.replace(/\\/g, '/'));
+  return Object.entries(declared).flatMap(([spec, sources]) => {
+    if (!exists.has(spec)) throw new Error('browser-impact: unknown browser journey ' + spec);
+    if (!Array.isArray(sources) || sources.some(pattern => typeof pattern !== 'string' || !/^[\w./-]+\*?$/u.test(pattern))) {
+      throw new Error('browser-impact: use repository paths or path prefixes ending in * for ' + spec);
+    }
+    const affected = sources.some(source => changed.some(path => source.endsWith('*')
+      ? path.startsWith(source.slice(0, -1)) : path === source));
+    return affected ? [spec] : [];
+  });
+}
+
 /** the specs (as basenames) this change added or edited — see above for where the answer comes from */
 export function changedSpecs(env = process.env) {
   const exists = new Set(allSpecs().map(bare));
@@ -207,19 +222,16 @@ export function changedSpecs(env = process.env) {
     .filter((n) => exists.has(n)).sort();
   if (env.IM_CHANGED_SPECS != null) return keep(String(env.IM_CHANGED_SPECS).split(/\s+/).filter(Boolean).map((p) => (p.startsWith('tests/') ? p : 'tests/' + p)));
   if (env === process.env && changedCache) return changedCache;
-  let out;
+  let paths = [];
   if (env.IM_DIFF_BASE) {
-    try { out = keep(gitLines(['diff', '--name-only', '--diff-filter=d', env.IM_DIFF_BASE, 'HEAD', '--', 'tests'])); }
+    try { paths = gitLines(['diff', '--name-only', env.IM_DIFF_BASE, 'HEAD']); }
     catch (e) { throw new Error(`scripts/tiers.mjs: IM_DIFF_BASE=${env.IM_DIFF_BASE} could not be diffed (${String(e.message || e).split('\n')[0]}) — refusing to call that «no spec changed»`); }
-  } else if (env.CI) {
-    out = [];
-  } else {
-    const paths = [];
-    try { paths.push(...gitLines(['diff', '--name-only', '--diff-filter=d', 'origin/main...HEAD', '--', 'tests'])); } catch { /* no origin/main here */ }
-    try { paths.push(...gitLines(['diff', '--name-only', '--diff-filter=d', 'HEAD', '--', 'tests'])); } catch { /* not a checkout */ }
-    try { paths.push(...gitLines(['ls-files', '--others', '--exclude-standard', '--', 'tests'])); } catch { /* not a checkout */ }
-    out = keep(paths);
+  } else if (!env.CI) {
+    try { paths.push(...gitLines(['diff', '--name-only', 'origin/main...HEAD'])); } catch { /* no origin/main here */ }
+    try { paths.push(...gitLines(['diff', '--name-only', 'HEAD'])); } catch { /* not a checkout */ }
+    try { paths.push(...gitLines(['ls-files', '--others', '--exclude-standard'])); } catch { /* not a checkout */ }
   }
+  const out = [...new Set([...keep(paths), ...impactedSpecs(paths)])].sort();
   if (env === process.env) changedCache = out;
   return out;
 }

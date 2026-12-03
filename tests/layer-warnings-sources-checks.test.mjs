@@ -104,7 +104,8 @@ test('R266 ⑭: the alert relay is an allow-list, not an open proxy', () => {
   /* Canada sends its own ACAO — a relay that is not needed is another thing to be down */
   assert.ok(!/api\.weather\.gc\.ca/.test(s.slice(s.indexOf('function allowed'), s.indexOf('Deno.serve'))),
     'Canada is being relayed even though it sends ACAO');
-  assert.match(read('js/world-packs.js'), /fetch\('https:\/\/api\.weather\.gc\.ca/);
+  /* (exempting-ledgers-fetch) read directly — through js/fetch-deadline.js under the host's clock, not through the relay */
+  assert.match(read('js/world-packs.js'), /const fu='https:\/\/api\.weather\.gc\.ca[^']*', r=await readWithin\(fu,/);
 });
 }
 
@@ -144,7 +145,12 @@ test('R268 ⑨ every live warning fetch bypasses the HTTP cache', () => {
   const start = s.indexOf('function alerts(');
   const end = s.indexOf('4 · TIDES') > 0 ? s.indexOf('STATE.alertsLegend') : s.length;
   const body = s.slice(start, end);
-  const fetches = [...body.matchAll(/fetch\((?:'|")https?:[^)]*\)/g)].map((m) => m[0]);
+  /* (exempting-ledgers-fetch) a live warning is read as \`const fu='<url>', r=await readWithin(fu,clockFor(fu),<init>,…)\`;
+     the literal URL and the init are taken from that, and any read still written with the URL inline is taken as before */
+  const fetches = [
+    ...[...body.matchAll(/const fu=(['"])(https?:[^'"]*)\1, r=await readWithin\(fu,clockFor\(fu\),([^)]*)\)/g)].map((m) => m[2] + ' ' + m[3]),
+    ...[...body.matchAll(/(?:fetch|readWithin)\((?:'|")https?:[^)]*\)/g)].map((m) => m[0]),
+  ];
   /* ⚠ ONLY THE WARNINGS. `area.json` is JMA's list of area CODES AND NAMES and the geoBoundaries
      files are prefecture OUTLINES — reference data that changes on a scale of years, and telling the
      browser not to cache them would cost a megabyte a minute for nothing. */

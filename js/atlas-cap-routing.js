@@ -414,7 +414,7 @@ export default [
               /* ⚠ (#R298) …and the SAME SHAPE: the chosen card OPENS, exactly as it does in the panel.
                  It was a sibling block here and an in-card block there — one renderer, two layouts. */
               body=window.IntMapRouteCards.altCards(alts,Object.assign(_cardOpt(),{sel:selI,setId:r.routeSetId,transit:true,
-                detail:(i2,a2)=>window.IntMapRouteCards.legRows(a2.legs,_cardOpt())}));
+                detail:(i2,a2)=>IntMapSafe.trusted(window.IntMapRouteCards.legRows(a2.legs,_cardOpt()))}));
             } else { body='<div style="font-size:13px;margin:3px 0 3px;">'+summ+'</div><div style="font-size:12px;margin-bottom:4px;">'+seq+'</div><div style="max-height:220px;overflow:auto;">'+legHtml+'</div>'; }
             /* the own-timetable answer: whose timetable, scheduled-not-live, which walks are estimates, and any border crossed */
             const ttNote=()=>{ const t=r.timetable||{}; const at=(t.attribution||[]).map(x=>L('Timetables','時刻表')+': '+x.publisher+', '+x.licence+', '+x.via).join(' / ');
@@ -463,7 +463,7 @@ export default [
           if(ralts){ h+='<div style="font-size:11px;color:var(--text-muted);margin:2px 0 5px;">'+ralts.length+' '+L('routes — tap one to show it on the map','経路候補 — タップで地図に表示','Routen — zum Anzeigen antippen','маршрутов — нажмите, чтобы показать','rutas — toca para ver en el mapa')+'</div>'
               /* ⚠ (#R291) THE SAME CARDS THE PANEL DRAWS (§17), with the same `data-rset` / `data-ai`. */
               +window.IntMapRouteCards.altCards(ralts,Object.assign(_cardOpt2(),{sel:0,setId:r.routeSetId,transit:false,
-                detail:(i2,a2)=>_stepList(a2.steps)}));   /* (#R298) the card opens — see routing-cards.refreshDetail */
+                detail:(i2,a2)=>IntMapSafe.trusted(_stepList(a2.steps))}));   /* (#R298) the card opens — see routing-cards.refreshDetail */
           } else { h+='<div style="font-size:13px;margin:3px 0 5px;"><b>'+_rdur(r.duration)+'</b> · '+_rkm(r.distance)+'</div>'
               +'<div style="max-height:220px;overflow:auto;font-size:11.5px;line-height:1.5;" class="atl-rsteps" data-rset="'+esc(r.routeSetId||'')+'">'+_stepList(r.steps)+'</div>'; }
           h+=note(r.provider==='valhalla'

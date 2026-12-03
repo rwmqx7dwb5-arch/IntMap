@@ -119,35 +119,35 @@ export function communityBoard(HOST){
     const jp=HOST.lang==='jp', mine=HOST.user&&post.userId===HOST.user.id;
     const canDel = HOST.user && mine;
     const cat=commCatById(post.category||'general');
-    const imgHtml=post.img?`<img class="comm-post-img" src="${IntMapSafe.html(IntMapSafe.url(post.img,{allowData:true}))}" data-id="${post.id}" alt="" role="button" tabindex="0" aria-label="${IntMapSafe.html(IntMapLang.t(HOST.lang,'View image','画像を表示'))}">`:'';   /* (#R138 SEC) post.img is user-controlled (direct Supabase insert) → scheme-validate + quote-escape (stored XSS, auto-fires on feed render) */
+    const imgHtml=post.img?`<img class="comm-post-img" src="${IntMapSafe.html(IntMapSafe.url(post.img,{allowData:true}))}" data-id="${IntMapSafe.html(post.id)}" alt="" role="button" tabindex="0" aria-label="${IntMapSafe.html(IntMapLang.t(HOST.lang,'View image','画像を表示'))}">`:'';   /* (#R138 SEC) post.img is user-controlled (direct Supabase insert) → scheme-validate + quote-escape (stored XSS, auto-fires on feed render) */
     const edited=post.editedTs?` · <span class="comm-edited">${HOST.t('commEdited')}</span>`:'';
     const cmts=post.comments||[];
-    return `<div class="comm-post" id="comm-post-${post.id}">
+    return `<div class="comm-post" id="comm-post-${IntMapSafe.html(post.id)}">
       <div class="comm-post-top">
-        <span class="comm-author-link" role="button" tabindex="0" data-uid="${post.userId||''}" data-author="${HOST.escapeHtml(post.author||'')}" style="display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0;flex:1;">
+        <span class="comm-author-link" role="button" tabindex="0" data-uid="${IntMapSafe.html(post.userId||'')}" data-author="${HOST.escapeHtml(post.author||'')}" style="display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0;flex:1;">
         ${commAvatar(post.author)}
         <div class="comm-post-idn">
           <div class="comm-post-author">${HOST.escapeHtml(post.author||(IntMapLang.t(HOST.lang,'Anonymous','匿名','Anonym','Анонимно','Anónimo')))}</div>
-          <div class="comm-post-sub">${relTime(post.ts)}${edited} · <span class="comm-post-loc" role="button" tabindex="0" data-lat="${post.lat}" data-lng="${post.lng}">${icon('pin')} ${post.lat.toFixed(1)}°, ${post.lng.toFixed(1)}°</span></div>
+          <div class="comm-post-sub">${relTime(post.ts)}${edited} · <span class="comm-post-loc" role="button" tabindex="0" data-lat="${+post.lat}" data-lng="${+post.lng}">${icon('pin')} ${post.lat.toFixed(1)}°, ${post.lng.toFixed(1)}°</span></div>
         </div></span>
-        <span class="comm-cat-tag" style="--cc:${cat.color}">${icon(cat.icon)} ${commCatLabel(post.category||'general')}</span>
+        <span class="comm-cat-tag" style="--cc:${IntMapSafe.html(cat.color)}">${icon(cat.icon)} ${IntMapSafe.html(commCatLabel(post.category||'general'))}</span>
       </div>
       ${post.title?`<div class="comm-post-title">${HOST.escapeHtml(post.title)}</div>`:''}
       ${imgHtml}
       ${post.body?`<div class="comm-post-body">${linkify(post.body)}</div>`:''}
       <div class="comm-post-actions">
-        <button class="vote-btn ${post.voted?'voted':''}" data-effect="outward" data-id="${post.id}" title="${IntMapLang.t(HOST.lang,'Upvote','役に立った','Hilfreich','Полезно','Útil')}">▲ ${post.votes||0}</button>
-        <button class="cmt-toggle" data-id="${post.id}">${icon('chat')} ${cmts.length}</button>
-        <button class="locate-btn" data-id="${post.id}">${icon('world')} ${HOST.t('commLocate')}</button>
-        ${mine?`<button class="edit-btn" data-id="${post.id}">${HOST.t('commEdit')}</button>`:''}
-        <button class="report-btn" data-effect="outward" data-id="${post.id}" title="${IntMapLang.t(HOST.lang,'Report','通報','Melden','Пожаловаться','Denunciar')}">⚑</button>
-        ${canDel?`<button class="del-btn" data-effect="destructive" data-id="${post.id}">${HOST.t('commDelete')}</button>`:''}
+        <button class="vote-btn ${post.voted?'voted':''}" data-effect="outward" data-id="${IntMapSafe.html(post.id)}" title="${IntMapLang.t(HOST.lang,'Upvote','役に立った','Hilfreich','Полезно','Útil')}">▲ ${Number(post.votes)||0}</button>
+        <button class="cmt-toggle" data-id="${IntMapSafe.html(post.id)}">${icon('chat')} ${cmts.length}</button>
+        <button class="locate-btn" data-id="${IntMapSafe.html(post.id)}">${icon('world')} ${HOST.t('commLocate')}</button>
+        ${mine?`<button class="edit-btn" data-id="${IntMapSafe.html(post.id)}">${HOST.t('commEdit')}</button>`:''}
+        <button class="report-btn" data-effect="outward" data-id="${IntMapSafe.html(post.id)}" title="${IntMapLang.t(HOST.lang,'Report','通報','Melden','Пожаловаться','Denunciar')}">⚑</button>
+        ${canDel?`<button class="del-btn" data-effect="destructive" data-id="${IntMapSafe.html(post.id)}">${HOST.t('commDelete')}</button>`:''}
       </div>
-      <div class="comm-comments ${HOST.commCollapsed[post.id]?'collapsed':''}" data-cwrap="${post.id}">
+      <div class="comm-comments ${HOST.commCollapsed[post.id]?'collapsed':''}" data-cwrap="${IntMapSafe.html(post.id)}">
         ${threadHTML(post)}
         ${HOST.user?`<div class="comm-comment-add">
-          <input type="text" placeholder="${HOST.t('commWrite')}" data-pid="${post.id}" maxlength="280" data-effect="outward">
-          <button data-pid="${post.id}" data-effect="outward">${HOST.t('commPost')}</button></div>`:''}
+          <input type="text" placeholder="${HOST.t('commWrite')}" data-pid="${IntMapSafe.html(post.id)}" maxlength="280" data-effect="outward">
+          <button data-pid="${IntMapSafe.html(post.id)}" data-effect="outward">${HOST.t('commPost')}</button></div>`:''}
       </div>
     </div>`;
   }
@@ -165,20 +165,20 @@ export function communityBoard(HOST){
     const mine=HOST.user&&c.userId===HOST.user.id, canDel=HOST.user&&mine;
     const edited=c.editedTs?` · ${HOST.t('commEdited')}`:'';
     const cv=HOST.commCaps&&HOST.commCaps.commentVotes, th=HOST.commCaps&&HOST.commCaps.threads;
-    return `<div class="comm-comment ${isReply?'reply':''}" id="comm-c-${c.id}">
+    return `<div class="comm-comment ${isReply?'reply':''}" id="comm-c-${IntMapSafe.html(c.id)}">
       <div class="comm-comment-meta">${commAvatar(c.author)} <b>${HOST.escapeHtml(c.author||'')}</b> · ${relTime(c.ts)}${edited}</div>
       <div class="comm-comment-body">${linkify(c.text)}</div>
       <div class="comm-comment-actions">
-        ${cv?`<button class="cvote-btn ${c.voted?'voted':''}" data-effect="outward" data-cid="${c.id}">▲ ${c.votes||0}</button>`:''}
-        ${th&&HOST.user?`<button class="creply-btn" data-cid="${c.id}" data-pid="${c.postId}">${HOST.t('commReply')}</button>`:''}
-        ${mine?`<button class="cedit-btn" data-effect="outward" data-cid="${c.id}">${HOST.t('commEdit')}</button>`:''}
-        ${canDel?`<button class="cdel-btn" data-effect="destructive" data-cid="${c.id}">${HOST.t('commDelete')}</button>`:''}
+        ${cv?`<button class="cvote-btn ${c.voted?'voted':''}" data-effect="outward" data-cid="${IntMapSafe.html(c.id)}">▲ ${Number(c.votes)||0}</button>`:''}
+        ${th&&HOST.user?`<button class="creply-btn" data-cid="${IntMapSafe.html(c.id)}" data-pid="${IntMapSafe.html(c.postId)}">${HOST.t('commReply')}</button>`:''}
+        ${mine?`<button class="cedit-btn" data-effect="outward" data-cid="${IntMapSafe.html(c.id)}">${HOST.t('commEdit')}</button>`:''}
+        ${canDel?`<button class="cdel-btn" data-effect="destructive" data-cid="${IntMapSafe.html(c.id)}">${HOST.t('commDelete')}</button>`:''}
       </div>
     </div>`;
   }
   function renderComposeCats(){
     const wrap=document.getElementById('compose-cats'); if(!wrap) return;
-    wrap.innerHTML=HOST.COMM_CATEGORIES.map(c=>`<button type="button" class="comm-cat-chip ${HOST.composeCat===c.id?'active':''}" data-cc="${c.id}" style="--cc:${c.color}">${icon(c.icon)} ${commCatLabel(c.id)}</button>`).join('');
+    wrap.innerHTML=HOST.COMM_CATEGORIES.map(c=>`<button type="button" class="comm-cat-chip ${HOST.composeCat===c.id?'active':''}" data-cc="${IntMapSafe.html(c.id)}" style="--cc:${IntMapSafe.html(c.color)}">${icon(c.icon)} ${IntMapSafe.html(commCatLabel(c.id))}</button>`).join('');
     wrap.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{ HOST.composeCat=b.dataset.cc; renderComposeCats(); });
   }
   function openComposeModal(editPost){

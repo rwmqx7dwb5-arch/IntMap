@@ -9,14 +9,11 @@
  *  by js/proxy-fetch.js `clockFor` — and the audit that opened this round found it used by about a
  *  fifth of the reads: 150 bare `fetch(` calls in js/ carried no signal of any kind.
  *
- *  This is the instrument that keeps that number from growing while it is brought down. It counts,
- *  PER FILE and from the parser, every call of the global `fetch` whose options carry no `signal`,
- *  and compares the counts with tests/fetch-deadline-baseline.json:
- *    · a file with MORE than its ledger fails — a new read with no end has to go through the clock
- *      (or carry a signal of its own), not be slipped in;
- *    · a file with FEWER fails too — the ledger has stopped asserting what it says, and `--update`
- *      records the smaller number (#R194: a ceiling raised once and never lowered asserts nothing).
- *  Per file, not one total: a total lets a new unbounded read hide behind one that was fixed.
+ *  This is the gate that holds that number at ZERO. It finds, from the parser, every call of the
+ *  global `fetch` whose options carry no `signal`, and fails on any one of them, named by file and
+ *  line — a read with no end is a defect whether or not it was there before. (It held a per-file
+ *  ledger «no more than before» until the last 111 were given clocks; a defect that is counted is not
+ *  thereby excused.)
  *
  *  WHAT COUNTS AS BOUNDED is decided by the shape the parser sees, not by a list of files:
  *    · `fetch(u, { …, signal: … })` — any object literal among the options that names `signal`
@@ -34,17 +31,15 @@
  *  every edit above it).
  *
  *      node scripts/fetch-deadlines.mjs            report (per file)
- *      node scripts/fetch-deadlines.mjs --check    compare with the ledger (exit 1 on any difference)
- *      node scripts/fetch-deadlines.mjs --update   rewrite the ledger from the tree
- *  scripts/static-checks.mjs runs the comparison as its `fetch-deadline` rule.
+ *      node scripts/fetch-deadlines.mjs --check    exit 1 if any fetch() has no signal
+ *  scripts/static-checks.mjs runs the check as its `fetch-deadline` rule.
  * ==========================================================================*/
-import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as acorn from 'acorn';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-export const LEDGER = join(ROOT, 'tests', 'fetch-deadline-baseline.json');
 const DIRS = ['js', 'src'];
 
 /* { file, arg, why } — `arg` is the first argument's source text, exactly as written. Empty today:
@@ -115,58 +110,35 @@ export function bareFetches(src, file) {
   return out;
 }
 
-/** { 'js/x.js': n, … } over js/ and src/, EXEMPT rows removed; files with none are absent. */
-export function measure(root) {
+/** [{ file, line, arg }] over js/ and src/, EXEMPT rows removed. */
+export function bare(root) {
   const R = root || ROOT;
-  const perFile = {};
+  const out = [];
   const exempt = new Set(EXEMPT.map((e) => e.file + '\u0000' + e.arg));
   for (const d of DIRS) {
     if (!existsSync(join(R, d))) continue;
     for (const f of readdirSync(join(R, d)).filter((x) => x.endsWith('.js')).sort()) {
       const rel = d + '/' + f;
-      const n = bareFetches(readFileSync(join(R, d, f), 'utf8'), rel).filter((b) => !exempt.has(rel + '\u0000' + b.arg)).length;
-      if (n) perFile[rel] = n;
+      for (const b of bareFetches(readFileSync(join(R, d, f), 'utf8'), rel)) if (!exempt.has(rel + '\u0000' + b.arg)) out.push({ file: rel, ...b });
     }
   }
-  return perFile;
+  return out;
 }
 
-const total = (m) => Object.values(m).reduce((a, b) => a + b, 0);
-
-/** @returns {{ ok: boolean, lines: string[] }} */
-export function check(root, ledgerPath) {
+/** ZERO, NOT A LEDGER: any fetch() with no signal fails, named by file and line.
+ *  @returns {{ ok: boolean, lines: string[], total: number }} */
+export function check(root) {
   const lines = [];
   const bad = EXEMPT.filter((e) => !e || !e.file || typeof e.arg !== 'string' || !String(e.why || '').trim());
   bad.forEach((e) => lines.push(`EXEMPT row without a reason: ${JSON.stringify(e)}`));
-  const P = ledgerPath || LEDGER;
-  if (!existsSync(P)) return { ok: false, lines: lines.concat(`no ledger at ${P} — run: node scripts/fetch-deadlines.mjs --update`) };
-  const was = JSON.parse(readFileSync(P, 'utf8')).files || {};
-  const now = measure(root);
-  for (const f of Array.from(new Set([...Object.keys(was), ...Object.keys(now)])).sort()) {
-    const a = was[f] || 0, b = now[f] || 0;
-    if (b > a) lines.push(`${f}: ${b} fetch() call(s) with no signal, ledger allows ${a} — read it through js/fetch-deadline.js (readWithin/jsonWithin + clockFor) or give it a signal`);
-    else if (b < a) lines.push(`${f}: ${b} fetch() call(s) with no signal, ledger still says ${a} — lower the ledger: node scripts/fetch-deadlines.mjs --update`);
-  }
-  return { ok: lines.length === 0, lines, files: now, total: total(now), ledgerTotal: total(was) };
+  const found = bare(root);
+  for (const x of found) lines.push(`${x.file}:${x.line} fetch(${x.arg}) carries no signal — read it through js/fetch-deadline.js (readWithin/jsonWithin + clockFor) or give it a signal`);
+  return { ok: lines.length === 0, lines, total: found.length };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const arg = process.argv[2] || '';
-  if (arg === '--update') {
-    const m = measure();
-    writeFileSync(LEDGER, JSON.stringify({
-      '//': 'written by scripts/fetch-deadlines.mjs --update — fetch() calls with no signal, per file; ratcheted both ways by check:static',
-      total: total(m), files: m,
-    }, null, 1) + '\n');
-    console.log(`fetch-deadlines: ledger written — ${total(m)} across ${Object.keys(m).length} files`);
-  } else if (arg === '--check') {
-    const r = check();
-    r.lines.forEach((l) => console.log('  · ' + l));
-    console.log(r.ok ? `fetch-deadlines: ${r.total} unbounded fetch() calls, as the ledger says` : 'fetch-deadlines: FAILED');
-    process.exit(r.ok ? 0 : 1);
-  } else {
-    const m = measure();
-    Object.entries(m).sort((a, b) => b[1] - a[1]).forEach(([f, n]) => console.log(String(n).padStart(4) + '  ' + f));
-    console.log(`total ${total(m)} across ${Object.keys(m).length} files`);
-  }
+  const r = check();
+  r.lines.forEach((l) => console.log('  · ' + l));
+  console.log(r.ok ? 'fetch-deadlines: every fetch() carries a signal' : `fetch-deadlines: FAILED — ${r.total} with no signal`);
+  if (process.argv[2] === '--check') process.exit(r.ok ? 0 : 1);
 }

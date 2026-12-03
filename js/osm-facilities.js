@@ -37,6 +37,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { anchorToLngLat } from './popup-anchor.js';
 import * as bus from './bus.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the shipped snapshot, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 export function facilities(HOST){
   const GE=()=>IntMapGeoEngine;
@@ -465,7 +467,7 @@ export function facilities(HOST){
       if(bundle||bundleTried||!SET.global) return Promise.resolve(bundle);
       bundleTried=true;
       const u=(()=>{ try{ return new URL(SET.global,document.baseURI).toString(); }catch(_){ return SET.global; } })();
-      return fetch(u).then(r=>r.json()).then(j=>{
+      return jsonWithin(u,clockFor(u),undefined,{idle:true}).then(j=>{
         bundleAt=j.built||'';
         bundle=(j.features||[]).map(f=>({type:'Feature',geometry:{type:'Point',coordinates:[f.x,f.y]},
           properties:{ n:f.n||(SET.buckets[f.k]||SET.buckets.other)[1][0], k:f.k, col:col(f.k),

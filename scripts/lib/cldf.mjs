@@ -16,19 +16,25 @@ import path from 'node:path';
 
 /* ── RFC-4180 (and the same with another separator: the EU sanctions file is «;»-separated and quoted). Quoted fields carry commas, newlines and doubled quotes — Glottolog's names really
       do contain all three («Tonga (Tonga Islands)», «Hai//om-Akhoe»). ─────────────────────────── */
-export function parseCSV(text, sep = ',') {
-  const rows = []; let field = '', row = [], quoted = false;
+export function parseCSV(text, sep = ',', { strict = false } = {}) {
+  const rows = []; let field = '', row = [], quoted = false, closedQuote = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
-      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else { quoted = false; closedQuote = true; } }
       else field += c;
-    } else if (c === '"') quoted = true;
-    else if (c === sep) { row.push(field); field = ''; }
-    else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; }
+    } else if (strict && closedQuote && c !== sep && c !== '\n' && c !== '\r') {
+      throw new Error('unexpected character after quoted field');
+    } else if (c === '"') {
+      if (strict && field.length) throw new Error('quote inside an unquoted field');
+      quoted = true;
+    }
+    else if (c === sep) { row.push(field); field = ''; closedQuote = false; }
+    else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; closedQuote = false; }
     else if (c !== '\r') field += c;
   }
-  if (field.length || row.length) { row.push(field); rows.push(row); }
+  if (strict && quoted) throw new Error('unterminated quoted field');
+  if (field.length || row.length || closedQuote) { row.push(field); rows.push(row); }
   return rows;
 }
 

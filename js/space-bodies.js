@@ -52,8 +52,12 @@ window.IntMapSpaceBodies = (function () {
     if (store[which]) return Promise.resolve(store[which]);
     if (pending[which]) return pending[which];
     status[which] = 'loading';
-    pending[which] = fetch(url(FILES[which]))
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    /* (fetch-deadline-layer) under the host's clock (js/proxy-fetch.js `clockFor`), idle: the longest silence of a
+       file up to 0.7 MB, not its length. Reached through `window.IntMapFetchWithin` (js/app-body.js), not an import:
+       tests/engine-space-checks.test.mjs evaluates this file with `new Function`, where an `import` line cannot stand.
+       A refusal, a body that is not JSON and the deadline all throw into the same `catch` — the population is 'error'. */
+    const u = url(FILES[which]);
+    pending[which] = Promise.resolve().then(() => { const FW = window.IntMapFetchWithin; return FW.jsonWithin(u, FW.clockFor(u), undefined, { idle: true }); })
       .then(j => { store[which] = j; status[which] = 'ok'; prepare(which, j); return j; })
       .catch(e => { status[which] = 'error'; store[which] = null; pending[which] = null; throw e; });
     return pending[which];

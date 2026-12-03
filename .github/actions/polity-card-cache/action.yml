@@ -1,0 +1,23 @@
+name: Cache polity page cards
+description: Restore or save the content-addressed card store shared by CI and manual Pages builds
+inputs:
+  phase:
+    description: Whether to restore or save the store
+    required: true
+runs:
+  using: composite
+  steps:
+    # The renderer keys individual cards by their inputs and prunes unused ones after rendering.
+    - name: Restore polity cards
+      if: inputs.phase == 'restore'
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ~/.cache/intmap-data-cards
+        key: intmap-polity-cards-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: intmap-polity-cards-
+    - name: Save polity cards
+      if: inputs.phase == 'save' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+      with:
+        path: ~/.cache/intmap-data-cards
+        key: intmap-polity-cards-${{ github.run_id }}-${{ github.run_attempt }}

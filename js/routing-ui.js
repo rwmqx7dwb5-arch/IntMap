@@ -217,7 +217,7 @@ export function routeUi(HOST) {
         + '</header>'
         + '<div class="rtp-fixed">'
         + '<div class="rtp-modes" role="group" aria-label="' + T(L('Travel mode', '交通手段', 'Verkehrsmittel', 'Способ передвижения', 'Modo de transporte')) + '">'
-        + ST().MODES.map((m) => '<button type="button" class="rtp-mode" data-m="' + m + '" aria-pressed="false">'
+        + ST().MODES.map((m) => '<button type="button" class="rtp-mode" data-m="' + T(m) + '" aria-pressed="false">'
           /* (#R298) 18, not 20 — the mode switch gave up 10 px of the panel to the fields below it */
           + '<span class="rtp-mode-ic" aria-hidden="true">' + CD().glyph(m, { size: 18 }) + '</span>'
           + '<span class="rtp-mode-tx">' + T(CD().modeLabel(m, opt())) + '</span></button>').join('')
@@ -661,9 +661,10 @@ export function routeUi(HOST) {
          and one route is what most journeys come back with — so the arrangement the reader asked to
          be rid of was the one they saw most often. A list of one is a list; the card still opens. */
       const alts = (r.alternatives && r.alternatives.length) ? r.alternatives : [r];
+      /* a markup object — the card (js/routing-cards.js altCards) escapes a detail that is not one */
       const detailFor = (a2) => (r.transit
-        ? '<div class="rtp-legs">' + CD().legRows(a2.legs || r.legs, opt()) + '</div>'
-        : '<div class="rtp-steps" role="list">' + CD().stepRows(a2.steps || r.steps || [], Object.assign(opt(), { maneuver: (x) => RT().maneuver(x), step: s.step })) + '</div>');
+        ? window.IntMapSafe.markup`<div class="rtp-legs">${window.IntMapSafe.trusted(CD().legRows(a2.legs || r.legs, opt()))}</div>`
+        : window.IntMapSafe.markup`<div class="rtp-steps" role="list">${window.IntMapSafe.trusted(CD().stepRows(a2.steps || r.steps || [], Object.assign(opt(), { maneuver: (x) => RT().maneuver(x), step: s.step })))}</div>`);
       let h = CD().altCards(alts, Object.assign(opt(), {
         sel: Math.max(0, Math.min(alts.length - 1, s.sel | 0)), setId: r.routeSetId, transit: !!r.transit, startMs: departMs(),
         detail: (i2, a2) => detailFor(a2),
@@ -1022,7 +1023,7 @@ export function routeUi(HOST) {
           const b = O.borders(coords);
           opOut((!b || b.err)
             ? '<div class="rtp-err">' + esc(L('Country outlines are not loaded yet — open the Countries tab once and try again.', '国境データが未読み込みです。Countries タブを一度開いてから再試行してください。', 'Ländergrenzen noch nicht geladen.', 'Границы стран ещё не загружены.', 'Contornos de países no cargados.')) + '</div>'
-            : '<h4>' + esc(L('Border crossings', '国境通過', 'Grenzübertritte', 'Пересечения границ', 'Cruces de frontera')) + ': ' + b.count + '</h4>'
+            : '<h4>' + esc(L('Border crossings', '国境通過', 'Grenzübertritte', 'Пересечения границ', 'Cruces de frontera')) + ': ' + (+b.count) + '</h4>'
             + (b.segments.length ? ('<p>' + b.segments.map((sg) => esc(sg.name) + ' <span class="rtp-dim">' + esc(mfmt(sg.m)) + '</span>').join(' → ') + '</p>') : '')
             + '<p class="rtp-help">' + esc(L('From the app’s own country outlines, sampled every ' + b.sampleStepM + ' m. They are simplified for drawing, so a very short transit can be the outline’s resolution rather than a real crossing — the length beside each country is what tells them apart.',
               'アプリの国境ポリゴンを ' + b.sampleStepM + ' m 間隔で判定。描画用に簡略化された境界のため、ごく短い通過は実際の越境ではなく境界の解像度である可能性があります。',

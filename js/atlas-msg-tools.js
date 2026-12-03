@@ -29,6 +29,7 @@
  * ==========================================================================*/
 
 import { iconNode } from './icons.js';
+import './safe-html.js';   /* the one output encoder — publishes globalThis.IntMapSafe (the button labels below are escaped with it) */
 
 /* the desktop rules, in the order and the wording they had inside the kernel's style string */
 export const MSG_TOOLS_CSS = ''
@@ -118,7 +119,7 @@ export function makeMsgTools(CTX){
       const cpSvg='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
       const b=document.createElement('button');
       b.type='button';
-      b.innerHTML=cpSvg+'<span>'+L('Copy','コピー','Kopieren','Копировать','Copiar')+'</span>';
+      b.innerHTML=cpSvg+'<span>'+IntMapSafe.html(L('Copy','コピー','Kopieren','Копировать','Copiar'))+'</span>';
       b.title=L('Copy message','メッセージをコピー','Nachricht kopieren','Скопировать','Copiar mensaje');
       b.onclick=()=>{ const sp=b.querySelector('span'); const t2=sp?sp.textContent:'';
         /* the check mark is shown only once the clipboard has taken the text */
@@ -139,7 +140,7 @@ export function makeMsgTools(CTX){
       try{ e.box.remove(); st(e.b,e.bd); st(e.bar,e.rd); }catch(_){} }
     function _atlEdGrow(ta){ try{ ta.style.height='auto'; ta.style.height=Math.min(220,Math.max(38,ta.scrollHeight+(ta.offsetHeight-ta.clientHeight)))+'px'; ta.style.overflowY=(ta.scrollHeight>ta.clientHeight+2)?'auto':'hidden'; }catch(_){} }   /* the box follows the text, like .atl-in's autoGrow */
     function editBtn(src,ed){ const b=document.createElement('button'); b.type='button';
-      b.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>'+L('Edit','編集','Bearbeiten','Изменить','Editar')+'</span>';
+      b.innerHTML='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>'+IntMapSafe.html(L('Edit','編集','Bearbeiten','Изменить','Editar'))+'</span>';
       b.title=L('Edit message','メッセージを編集','Nachricht bearbeiten','Изменить сообщение','Editar mensaje');
       b.onclick=()=>_atlEdOpen(src,ed); return b; }
     function originalAttachments(ids, container){
@@ -225,7 +226,7 @@ export function makeMsgTools(CTX){
         reply.onclick=()=>CTX.replyTo(aiEl);
         bar.appendChild(reply);
       }
-      if((q||attachmentIds.length)&&!aiEl.__atlResume?.budgetBlocked){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+L('Retry','再試行','Erneut','Повторить','Reintentar')+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
+      if((q||attachmentIds.length)&&!aiEl.__atlResume?.budgetBlocked){ const rt=document.createElement('button'), resume=aiEl.__atlResume; rt.innerHTML=rtSvg+'<span>'+IntMapSafe.html(L('Retry','再試行','Erneut','Повторить','Reintentar'))+'</span>'; if(resume){ rt.classList.add('atl-msg-continue'); rt.querySelector('span').textContent=L('Continue','続ける'); } rt.title=resume?L('Continue this request','この依頼の残りを続ける'):L('Run this request again','この指示をもう一度実行','Erneut ausführen','Выполнить снова','Ejecutar de nuevo');
         rt.onclick=()=>{
           if(resume) { continueRequest(resume, bar); return; }
           if(rt.disabled) return;
@@ -245,7 +246,7 @@ export function makeMsgTools(CTX){
       if(aiEl.__viewSnap){
         const vSvg='<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><circle cx="12" cy="12" r="2.6"/></svg>';
         const vb=document.createElement('button'); vb.type='button';
-        vb.innerHTML=vSvg+'<span>'+L('Restore map view','この回答の表示に戻す')+'</span>';
+        vb.innerHTML=vSvg+'<span>'+IntMapSafe.html(L('Restore map view','この回答の表示に戻す'))+'</span>';
         vb.title=L('Put the camera, the year and the shapes back the way they were when this answer was written','カメラ・年代・重ねた図形を、この回答を書いたときの状態に戻す');
         vb.onclick=async()=>{ if(vb.disabled) return; vb.disabled=true; const sp=vb.querySelector('span'); const was=sp?sp.textContent:'';
           const say=(t)=>{ if(!sp) return; sp.textContent=t; setTimeout(()=>{ try{ sp.textContent=was; }catch(_){} },2600); };

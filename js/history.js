@@ -9,6 +9,9 @@
  *  mutated in place, so it is passed by reference as an explicit factory parameter.
  * ========================================================================== */
 import { IntMapLang } from './lang-registry.js';
+/* (fetch-deadline-layer) the Maddison table is read under a clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 
 export function maddison(){
     let data=null, promise=null;
@@ -20,7 +23,8 @@ export function maddison(){
        cannot disagree. The literal below is only what is answered BEFORE the file arrives. */
     let _minY=1850;
     function load(){ if(data) return Promise.resolve(data); if(promise) return promise;
-      promise=fetch('data/maddison.json').then(r=>r.ok?r.json():null).then(j=>{ data=j||{};
+      const u='data/maddison.json';   /* idle: the clock bounds the longest silence, not the 0.3 MB read */
+      promise=jsonWithin(u,clockFor(u),undefined,{idle:true}).then(j=>{ data=j||{};
         try{ let lo=Infinity; for(const c of Object.keys(data)) for(const y of Object.keys(data[c])){ const n=+y; if(n<lo) lo=n; }
              if(isFinite(lo)) _minY=lo; }catch(_){}
         return data; }).catch(()=>{ data={}; return data; });

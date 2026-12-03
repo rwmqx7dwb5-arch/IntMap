@@ -20,7 +20,8 @@
  *
  *  The CSS stays in css/intmap.css; this file adds no <style>.
  * ==========================================================================*/
-import { noteResourceFetch } from './fetch-deadline.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the index, a profile and a store network are read under the clock — and the index's observer rides on it */
+import { clockFor } from './proxy-fetch.js';
 import { IntMapLang } from './lang-registry.js';
 
 export function companyData(HOST) {
@@ -145,9 +146,7 @@ export function companyData(HOST) {
     /* ── index ───────────────────────────────────────────────────────────── */
     function index(observationSignal) {
       if (_indexP) return _indexP;
-      noteResourceFetch(observationSignal, INDEX_URL);
-      _indexP = fetch(INDEX_URL)
-        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      _indexP = jsonWithin(INDEX_URL, clockFor(INDEX_URL), undefined, { idle: true, observationSignal })
         .then((j) => {
           const list = (j && Array.isArray(j.companies)) ? j.companies : [];
           _index = { generatedAt: (j && j.generatedAt) || '', companies: list };
@@ -241,8 +240,8 @@ export function companyData(HOST) {
       if (!id) return Promise.reject(new Error('company id required'));
       if (_profiles.has(id)) return Promise.resolve(_profiles.get(id));
       if (_profileP.has(id)) return _profileP.get(id);
-      const p = fetch(PROFILE_DIR + encodeURIComponent(id) + '.json')
-        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      const pu = PROFILE_DIR + encodeURIComponent(id) + '.json';
+      const p = jsonWithin(pu, clockFor(pu), undefined, { idle: true })
         .then((j) => {
           const prof = decorate(j);
           _profiles.set(id, prof);
@@ -317,8 +316,8 @@ export function companyData(HOST) {
     const hasStores = (prof) => !!(prof && prof.storeNetwork && prof.storeNetwork.count > 0);
     function stores(id) {
       if (_stores.has(id)) return Promise.resolve(_stores.get(id));
-      return fetch(STORE_DIR + encodeURIComponent(id) + '.json')
-        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      const su = STORE_DIR + encodeURIComponent(id) + '.json';
+      return jsonWithin(su, clockFor(su), undefined, { idle: true })
         .then((j) => { _stores.set(id, j); return j; });
     }
 
