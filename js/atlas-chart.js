@@ -46,6 +46,7 @@
  *  the module EVALUATES rather than merely parses (#R505).
  * ==========================================================================*/
 import { IntMapLang } from './lang-registry.js';
+import './safe-html.js';   /* publishes globalThis.IntMapSafe — the figure leaves as a markup object */
 
 export function atlasChart(HOST, CTX) {
   /* Self-sufficient by construction: js/lazy-modules.js mounts a lazy module with HOST alone, and a
@@ -55,7 +56,7 @@ export function atlasChart(HOST, CTX) {
      ⚠ The bare `L` binding is shape ④ of scripts/i18n-helpers.mjs: `npm run check:i18n` reads the
      five positional arguments below, and a language added later needs no edit in this file. */
   const L = (CTX && CTX.L) || IntMapLang.pick(function () { try { return HOST ? HOST.lang : 'en'; } catch (_) { return 'en'; } });
-  const esc = (CTX && CTX.esc) || ((s) => window.IntMapSafe.html(s));
+  const esc = (s) => (CTX && CTX.esc ? CTX.esc(s) : window.IntMapSafe.html(s));
 
   /* ⚠ EVERY PLOTTED MARK CARRIES `data-mark`. The chart observer (js/atlas-capabilities.js) counts
      them IN THE EMITTED HTML and holds the total against the count the renderer reports, so what is
@@ -145,6 +146,7 @@ export function atlasChart(HOST, CTX) {
 
   /* ── the figure shell. Title, the drawing, a legend when there is more than one series, and the
         caption that carries the source and any dropped rows. ─────────────────────────────────── */
+  /* a MARKUP OBJECT (js/safe-html.js): every label below goes through esc() and the rest is this file's own SVG/HTML */
   function figure(inner, o) {
     const legend = (o.legend || []).length > 1
       ? '<div class="atl-ch-lg">' + o.legend.map((s, i) =>
@@ -157,28 +159,28 @@ export function atlasChart(HOST, CTX) {
         '{n} строк(и) без пригодного значения не показаны',
         '{n} fila(s) sin valor utilizable no se dibujan').split('{n}').join(o.dropped)
       : '';
-    return '<figure class="atl-ch" style="max-width:' + MAXW + 'px;">'
+    return globalThis.IntMapSafe.trusted('<figure class="atl-ch" style="max-width:' + MAXW + 'px;">'
       + (o.title ? '<div class="atl-ch-t">' + esc(o.title) + '</div>' : '')
       + inner + legend
       + '<figcaption class="atl-ch-c">' + esc(String(o.source == null ? '' : o.source).trim() || L('source not stated', '出典の記載なし', 'Quelle nicht angegeben', 'источник не указан', 'fuente no indicada')) + esc(drops) + (o.note ? ' · ' + esc(o.note) : '') + '</figcaption>'
-      + '</figure>';
+      + '</figure>');
   }
 
   /* the plot frame shared by every numeric kind */
   function frame(H, pad, yS, xLabels, opts) {
-    const iw = VBW - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const pl = +pad.l, iw = VBW - pl - pad.r, ih = H - pad.t - pad.b;
     let g = '';
     yS.ticks.forEach((t) => {
       const y = pad.t + ih * (1 - (t - yS.lo) / (yS.hi - yS.lo));
-      g += '<line class="atl-ch-g" x1="' + pad.l + '" x2="' + (pad.l + iw) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'
-        + '<text class="atl-ch-ax" x="' + (pad.l - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + esc(tick(t)) + '</text>';
+      g += '<line class="atl-ch-g" x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/>'
+        + '<text class="atl-ch-ax" x="' + (pl - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end">' + esc(tick(t)) + '</text>';
     });
     if (yS.lo < 0 && yS.hi > 0) {
       const z = pad.t + ih * (1 - (0 - yS.lo) / (yS.hi - yS.lo));
-      g += '<line class="atl-ch-0" x1="' + pad.l + '" x2="' + (pad.l + iw) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
+      g += '<line class="atl-ch-0" x1="' + pl + '" x2="' + (pl + iw) + '" y1="' + z.toFixed(1) + '" y2="' + z.toFixed(1) + '"/>';
     }
     (xLabels || []).forEach((t) => {
-      g += '<text class="atl-ch-ax" x="' + t.x.toFixed(1) + '" y="' + (H - pad.b + 12) + '" text-anchor="' + (t.anchor || 'middle') + '">' + esc(t.text) + '</text>';
+      g += '<text class="atl-ch-ax" x="' + t.x.toFixed(1) + '" y="' + (H - pad.b + 12) + '" text-anchor="' + esc(t.anchor || 'middle') + '">' + esc(t.text) + '</text>';
     });
     if (opts && opts.yTitle) g += '<text class="atl-ch-ax" x="2" y="' + (pad.t - 4) + '">' + esc(opts.yTitle) + '</text>';
     return g;
@@ -385,7 +387,9 @@ export function atlasChart(HOST, CTX) {
       if (!result.ok) return result;
       const { title, source, x, y, series, events }=spec;
       const saved=esc(JSON.stringify({kind,title,source,x,y,series,events}));
-      return { ...result, html:result.html.replace('<figure ', '<figure data-atl-chart="'+saved+'" ') };
+      /* the figure leaves as a MARKUP OBJECT (js/safe-html.js — figure() made it one; the attribute added here is esc()'d), so a
+         reader in another file takes it into a template as it is */
+      return { ...result, html:globalThis.IntMapSafe.trusted(String(result.html).replace('<figure ', '<figure data-atl-chart="'+saved+'" ')) };
     } catch (e) { return refuse('render_failed', (e && e.message) || 'error'); }
   }
 

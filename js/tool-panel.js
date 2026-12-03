@@ -134,7 +134,7 @@ export function toolPanel(HOST){
         rect:_L('Drag from one corner to the opposite one.','一方の角から対角へドラッグしてください。','Von einer Ecke zur gegenüberliegenden ziehen.','Потяните от одного угла к противоположному.','Arrastra de una esquina a la contraria.') };
       const shapeRow=`<div class="v3d-shapes" id="v3d-shapes">`+SHAPES.map(s=>`<button type="button" class="v3d-shape${st.shape===s[0]?' on':''}" data-shape="${s[0]}">${s[1]}</button>`).join('')+`</div>`;
       body=shapeRow
-        +`<div class="tp-row"><span>${HOST.t('points')}</span><b id="v3d-pts">${st.points}</b></div>`
+        +`<div class="tp-row"><span>${HOST.t('points')}</span><b id="v3d-pts">${Number(st.points)}</b></div>`
         +`<div class="tp-row"><span>${HOST.t('area')}</span><b id="v3d-area">—</b></div>`
         /* (#R172) the band's unit is the user's choice now — the heading says which one is in the fields */
         +`<div class="v3d-band"><span class="tp-sub" id="v3d-unit-lbl" style="margin:0;min-width:0;">${_L('Altitude band above sea level','高度の範囲（海抜）','Höhenband über NN','Диапазон высот над уровнем моря','Franja de altitud sobre el nivel del mar')}</span>`
@@ -142,17 +142,17 @@ export function toolPanel(HOST){
         /* (#R171) the fields are STACKED under their labels in a 2-column grid with min-width:0 — laid out
            side by side they were 160 px each inside a 282 px panel and the second one was cut off.
            (#R172) no min/max: the altitude has no ceiling any more ("上限の高度は無しに"). */
-        +`<div class="v3d-alt"><label><span>${_L('from','下端','von','от','desde')}</span><input type="number" id="v3d-base" step="${V?V.fieldStep():100}" inputmode="decimal" value="${V?V.fieldValue(st.base):Math.round(st.base)}"></label>`
-        +`<label><span>${_L('to','上端','bis','до','hasta')}</span><input type="number" id="v3d-top" step="${V?V.fieldStep():100}" inputmode="decimal" value="${V?V.fieldValue(st.top):Math.round(st.top)}"></label></div>`
+        +`<div class="v3d-alt"><label><span>${_L('from','下端','von','от','desde')}</span><input type="number" id="v3d-base" step="${V?Number(V.fieldStep()):100}" inputmode="decimal" value="${V?Number(V.fieldValue(st.base)):Math.round(st.base)}"></label>`
+        +`<label><span>${_L('to','上端','bis','до','hasta')}</span><input type="number" id="v3d-top" step="${V?Number(V.fieldStep()):100}" inputmode="decimal" value="${V?Number(V.fieldValue(st.top)):Math.round(st.top)}"></label></div>`
         +`<div class="tp-row"><span>${_L('Thickness','厚さ','Dicke','Толщина','Grosor')}</span><b id="v3d-thick">—</b></div>`
         +`<div class="tp-row" id="v3d-gnd-row" style="display:none;"><span>${_L('Ground below','地表面の標高','Boden darunter','Высота земли','Suelo debajo')}</span><b id="v3d-gnd">—</b></div>`
         +`<div class="tp-row"><span>${_L('Volume','体積','Volumen','Объём','Volumen')}</span><b id="v3d-vol">—</b></div>`
         /* (#R171) colour + opacity, mirroring the radius tool's controls so the two feel like one app */
         +`<div class="v3d-style"><span class="v3d-slbl">${HOST.t('color')}</span>`
         +`<div class="rad-presets">${V3D_COLORS.map(c=>`<button type="button" class="rad-preset${String(st.color).toLowerCase()===c?' on':''}" data-v3dcol="${c}" style="background:${c}"></button>`).join('')}</div>`
-        +`<input type="color" id="v3d-color" value="${st.color}" title="${_L('Custom color','カスタム色','Eigene Farbe','Свой цвет','Color personalizado')}"></div>`
+        +`<input type="color" id="v3d-color" value="${IntMapSafe.html(st.color)}" title="${_L('Custom color','カスタム色','Eigene Farbe','Свой цвет','Color personalizado')}"></div>`
         +`<div class="v3d-style"><span class="v3d-slbl" id="v3d-op-lbl">${HOST.t('opacity')}</span>`
-        +`<input type="range" id="v3d-op" aria-labelledby="v3d-op-lbl" min="0.05" max="0.95" step="0.05" value="${st.opacity}" style="flex:1;min-width:0;accent-color:var(--primary-color);"></div>`
+        +`<input type="range" id="v3d-op" aria-labelledby="v3d-op-lbl" min="0.05" max="0.95" step="0.05" value="${Number(st.opacity)}" style="flex:1;min-width:0;accent-color:var(--primary-color);"></div>`
         /* (#R174) The "Solid" checkbox is GONE ("わざわざSolidを選択制なんてするな") — a volume is a closed
            body, full stop. In its place, the thing a clicked polygon actually lacked: an END. */
         +`<button class="ai-action-btn" id="v3d-seal" style="display:none;"></button>`
@@ -166,16 +166,16 @@ export function toolPanel(HOST){
         +`<div id="v3d-objs"></div>`;
     } else if(HOST.toolMode==='radius'){
       let opts=`<option value="">${HOST.t('presetNone')}</option>`;
-      RADIUS_PRESETS.forEach(grp=>{ opts+=`<optgroup label="${IntMapLang.pick(()=>HOST.lang).arr(grp.g)}">`+grp.items.map(it=>`<option value="${it[1]}">${it[0]} — ${it[1]} km</option>`).join('')+`</optgroup>`; });
+      RADIUS_PRESETS.forEach(grp=>{ opts+=`<optgroup label="${IntMapSafe.html(IntMapLang.pick(()=>HOST.lang).arr(grp.g))}">`+grp.items.map(it=>`<option value="${Number(it[1])}">${IntMapSafe.html(it[0])} — ${Number(it[1])} km</option>`).join('')+`</optgroup>`; });
       let list='';
       if(HOST.radiusItems.length){
-        list=`<div class="tp-sub">${HOST.radiusItems.length} ${HOST.t('radius')}</div><div class="radius-list">`+HOST.radiusItems.map((c,i)=>`<div class="radius-list-item"><span class="rl-sw" style="background:${c.color}"></span><span class="rl-main">${c.radiusKm} km · ${c.center[1].toFixed(2)}°,${c.center[0].toFixed(2)}°</span><button aria-label="${IntMapLang.t(HOST.lang,'Delete','削除','Löschen','Удалить','Eliminar')}" class="rl-del" data-radiusdel="${IntMapSafe.html(c.id)}">×</button></div>`).join('')+`</div><button class="tp-clear" data-im-click="radiusClearAll" style="margin-top:6px;">${HOST.t('removeAll')}</button>`;
+        list=`<div class="tp-sub">${HOST.radiusItems.length} ${HOST.t('radius')}</div><div class="radius-list">`+HOST.radiusItems.map((c,i)=>`<div class="radius-list-item"><span class="rl-sw" style="background:${IntMapSafe.html(c.color)}"></span><span class="rl-main">${Number(c.radiusKm)} km · ${c.center[1].toFixed(2)}°,${c.center[0].toFixed(2)}°</span><button aria-label="${IntMapLang.t(HOST.lang,'Delete','削除','Löschen','Удалить','Eliminar')}" class="rl-del" data-radiusdel="${IntMapSafe.html(c.id)}">×</button></div>`).join('')+`</div><button class="tp-clear" data-im-click="radiusClearAll" style="margin-top:6px;">${HOST.t('removeAll')}</button>`;
       }
-      body=`<div class="tp-row radius-control"><input type="range" id="radius-range" aria-label="${HOST.t('radius')}" min="1" max="20000" step="10" value="${Math.min(20000,HOST.radiusKm)}"><div class="radius-row"><button type="button" id="radius-dec" class="rad-step" title="${IntMapLang.t(HOST.lang,'Decrease','小さく','Kleiner','Мельче','Reducir')}">−</button><input type="number" id="radius-num" aria-label="${HOST.t('radius')}" min="1" value="${HOST.radiusKm}"><button type="button" id="radius-inc" class="rad-step" title="${IntMapLang.t(HOST.lang,'Increase','大きく','Größer','Крупнее','Aumentar')}">＋</button><select id="radius-unit" aria-label="${IntMapLang.t(HOST.lang,'Unit','単位')}" style="background:var(--input-bg);color:var(--text-main);border:1px solid var(--glass-border,rgba(128,128,128,0.25));border-radius:6px;padding:2px 4px;font-size:11.5px;"><option value="km">km</option><option value="mi">mi</option></select></div></div>
+      body=`<div class="tp-row radius-control"><input type="range" id="radius-range" aria-label="${HOST.t('radius')}" min="1" max="20000" step="10" value="${Math.min(20000,HOST.radiusKm)}"><div class="radius-row"><button type="button" id="radius-dec" class="rad-step" title="${IntMapLang.t(HOST.lang,'Decrease','小さく','Kleiner','Мельче','Reducir')}">−</button><input type="number" id="radius-num" aria-label="${HOST.t('radius')}" min="1" value="${Number(HOST.radiusKm)}"><button type="button" id="radius-inc" class="rad-step" title="${IntMapLang.t(HOST.lang,'Increase','大きく','Größer','Крупнее','Aumentar')}">＋</button><select id="radius-unit" aria-label="${IntMapLang.t(HOST.lang,'Unit','単位')}" style="background:var(--input-bg);color:var(--text-main);border:1px solid var(--glass-border,rgba(128,128,128,0.25));border-radius:6px;padding:2px 4px;font-size:11.5px;"><option value="km">km</option><option value="mi">mi</option></select></div></div>
         <div class="rad-stats"><div class="rad-stat"><label>${HOST.t('circumference')}</label><b id="rad-c">${HOST.distHTML(2*Math.PI*HOST.radiusKm)}</b></div><div class="rad-stat"><label>${HOST.t('area')}</label><b id="rad-a">${HOST.areaHTML(Math.PI*HOST.radiusKm*HOST.radiusKm)}</b></div></div><!-- (#R147) dropped the redundant Radius tile (already shown in the slider + number field) to declutter ("項目数が増え、煩雑…UIを整理") -->
         <details class="tp-more"><summary>${IntMapLang.t(HOST.lang,'Style &amp; presets','スタイル・プリセット','Stil und Vorlagen','Стиль и пресеты','Estilo y ajustes')}</summary>
         <div class="tp-sub" id="radius-preset-lbl" style="margin-top:4px;">${HOST.t('presetLbl')}</div><select class="tp-select" id="radius-preset" aria-labelledby="radius-preset-lbl">${opts}</select>
-        <div class="radius-color-row"><span>${HOST.t('color')}</span><div class="rad-presets">${RADIUS_COLOR_PRESETS.map(c=>`<button type="button" class="rad-preset${HOST.radiusColor.toLowerCase()===c.col?' on':''}" data-col="${c.col}" title="${c.lbl}" style="background:${c.col}"></button>`).join('')}</div><input type="color" id="radius-color" value="${HOST.radiusColor}" title="${IntMapLang.t(HOST.lang,'Custom color','カスタム色','Eigene Farbe','Свой цвет','Color personalizado')}"><span class="tp-sub" id="radius-op-lbl" style="margin:0;">${HOST.t('opacity')}</span><input type="range" id="radius-op" aria-labelledby="radius-op-lbl" min="0" max="0.6" step="0.02" value="${HOST.radiusOpacity}" style="flex:1; accent-color:var(--primary-color);"></div></details>
+        <div class="radius-color-row"><span>${HOST.t('color')}</span><div class="rad-presets">${RADIUS_COLOR_PRESETS.map(c=>`<button type="button" class="rad-preset${HOST.radiusColor.toLowerCase()===c.col?' on':''}" data-col="${c.col}" title="${c.lbl}" style="background:${c.col}"></button>`).join('')}</div><input type="color" id="radius-color" value="${IntMapSafe.html(HOST.radiusColor)}" title="${IntMapLang.t(HOST.lang,'Custom color','カスタム色','Eigene Farbe','Свой цвет','Color personalizado')}"><span class="tp-sub" id="radius-op-lbl" style="margin:0;">${HOST.t('opacity')}</span><input type="range" id="radius-op" aria-labelledby="radius-op-lbl" min="0" max="0.6" step="0.02" value="${Number(HOST.radiusOpacity)}" style="flex:1; accent-color:var(--primary-color);"></div></details>
         ${HOST.radiusItems.length?'':`<div class="tp-hint">${HOST.t('radiusHint')}</div>`}${list}${HOST.radiusItems.length?`<div class="rad-actions"><button class="rad-act" id="tp-pop-btn"><span class="ra-l">${HOST.t('popInArea')}</span></button><button class="rad-act" id="news-area-btn"><span class="ra-l">${icon('pin')} ${HOST.t('newsInArea')}</span></button><button class="rad-act" id="ai-summarize-btn"><span class="ra-l">${icon('news')} ${HOST.t('aiSumBtn')}</span></button></div>`:''}<div class="tp-row" id="tp-pop-row" style="display:none;"><span>${HOST.t('popInArea')}</span><b id="tp-pop-val">—</b></div>`;   /* (#R40/#R142/#R146) circles persist; style/colour/opacity in the "Style" disclosure; 3 area actions in a compact grid (not stacked); usage hint hidden once a circle exists */
     }
     const footBtns = (HOST.toolMode!=='radius')
@@ -203,7 +203,7 @@ export function toolPanel(HOST){
     { const pb2=p.querySelector('#tp-pop-btn');
       const pbL=(txt)=>{ if(!pb2) return; const l=pb2.querySelector('.ra-l'); if(l) l.textContent=txt; else pb2.textContent=txt; };   /* (#R146) label lives in a .ra-l span (grid ellipsis) — update the span, not the button */
       const showRes=(popv,yr,src,multi)=>{ const row=p.querySelector('#tp-pop-row'), val=p.querySelector('#tp-pop-val');
-        if(row&&val){ row.style.display=''; val.innerHTML=Number(popv).toLocaleString()+' <span style="font-size:10px;color:var(--text-muted);">('+src+' '+yr+(multi?' · Σ':'')+')</span>'; } };
+        if(row&&val){ row.style.display=''; val.innerHTML=Number(popv).toLocaleString()+' <span style="font-size:10px;color:var(--text-muted);">('+IntMapSafe.html(src)+' '+IntMapSafe.html(yr)+(multi?' · Σ':'')+')</span>'; } };
       /* (#R122/#R139) PROGRESS BAR — the WorldPop summation runs as a server-side task (~10-30 s). The old
          time-based ease-out DECELERATED toward 92% and snapped to 100%, which read as meaningless
          ("100%に近づくほど遅くなる／グラフの意味を成さない"); every number here is measured instead.
@@ -272,12 +272,12 @@ export function toolPanel(HOST){
       const _L=IntMapLang.pick(()=>HOST.lang);
       const sync=()=>{ if(!V) return; const st=V.state();
         const set=(id,html)=>{ const el=p.querySelector(id); if(el) el.innerHTML=html; };
-        set('#v3d-pts', String(st.points));
+        set('#v3d-pts', String(Number(st.points)));
         set('#v3d-area', st.areaM2>0?HOST.areaHTML(st.areaM2/1e6):'—');
-        set('#v3d-thick', V.fmtAlt(st.thickness));
-        set('#v3d-vol', V.fmtVolume());
+        set('#v3d-thick', IntMapSafe.html(V.fmtAlt(st.thickness)));
+        set('#v3d-vol', IntMapSafe.html(V.fmtVolume()));
         const gr=p.querySelector('#v3d-gnd-row');
-        if(gr){ if(st.ground!=null){ gr.style.display=''; set('#v3d-gnd', V.fmtAlt(st.ground)); } else gr.style.display='none'; }
+        if(gr){ if(st.ground!=null){ gr.style.display=''; set('#v3d-gnd', IntMapSafe.html(V.fmtAlt(st.ground))); } else gr.style.display='none'; }
         const hint=p.querySelector('#v3d-hint');
         if(hint&&st.terrain&&st.ground==null&&st.points>=3) hint.textContent=_L('Reading the terrain elevation…','地表面の標高を取得中…','Geländehöhe wird gelesen…','Чтение высоты рельефа…','Leyendo la altitud del terreno…');
         else if(hint&&st.sealed) hint.textContent=_L('Footprint finished — map clicks no longer add points.','底面の描画を完了しました。地図をクリックしても点は追加されません。','Grundfläche fertig — Klicks fügen keine Punkte mehr hinzu.','Основание готово — клики больше не добавляют точки.','Base terminada: los clics ya no añaden puntos.');
@@ -307,24 +307,24 @@ export function toolPanel(HOST){
         const sel=V.selected();
         const esc=(s)=>window.IntMapSafe.html(s);
         box.innerHTML=`<div class="tp-sub" style="margin-top:8px;">${objs.length} ${_L('objects','オブジェクト','Objekte','объектов','objetos')}`
-          +` · ${_L('total','合計','gesamt','всего','total')} <b style="color:var(--text-main);">${V.fmtVolumeOf(V.totalVolumeM3())}</b></div>`
+          +` · ${_L('total','合計','gesamt','всего','total')} <b style="color:var(--text-main);">${esc(V.fmtVolumeOf(V.totalVolumeM3()))}</b></div>`
           +`<div class="radius-list">`+objs.map(o=>
-            `<div class="radius-list-item${o.id===sel?' v3d-sel':''}" role="button" tabindex="0" aria-pressed="${o.id===sel?'true':'false'}" data-v3d="${o.id}" style="${o.id===sel?'outline:1.5px solid var(--primary-color);border-radius:8px;':''}cursor:pointer;">`
-            +`<span class="rl-sw" style="background:${o.color};${o.visible?'':'opacity:0.25;'}"></span>`
+            `<div class="radius-list-item${o.id===sel?' v3d-sel':''}" role="button" tabindex="0" aria-pressed="${o.id===sel?'true':'false'}" data-v3d="${esc(o.id)}" style="${o.id===sel?'outline:1.5px solid var(--primary-color);border-radius:8px;':''}cursor:pointer;">`
+            +`<span class="rl-sw" style="background:${esc(o.color)};${o.visible?'':'opacity:0.25;'}"></span>`
             +`<span class="rl-main" style="${o.visible?'':'opacity:0.45;'}">${esc(o.name)}<br>`
-            +`<span style="font-size:10px;color:var(--text-muted);">${o.band} · ${o.volume}</span></span>`
-            +`<button class="rl-del" data-v3dvis="${o.id}" title="${o.visible?_L('Hide','非表示','Ausblenden','Скрыть','Ocultar'):_L('Show','表示','Einblenden','Показать','Mostrar')}">${o.visible?icon('eye'):'⚊'}</button>`
-            +`<button class="rl-del" data-v3ddel="${o.id}" title="${_L('Delete','削除','Löschen','Удалить','Eliminar')}">×</button></div>`).join('')
+            +`<span style="font-size:10px;color:var(--text-muted);">${esc(o.band)} · ${esc(o.volume)}</span></span>`
+            +`<button class="rl-del" data-v3dvis="${esc(o.id)}" title="${o.visible?_L('Hide','非表示','Ausblenden','Скрыть','Ocultar'):_L('Show','表示','Einblenden','Показать','Mostrar')}">${o.visible?icon('eye'):'⚊'}</button>`
+            +`<button class="rl-del" data-v3ddel="${esc(o.id)}" title="${_L('Delete','削除','Löschen','Удалить','Eliminar')}">×</button></div>`).join('')
           +`</div>`
           +(sel?(()=>{ const o=objs.find(x=>x.id===sel); if(!o) return '';
               /* editing a SAVED body afterwards: the same three controls the draft has, bound to it */
               return `<div class="v3d-alt" style="margin-top:6px;">`
-                +`<label><span>${_L('from','下端','von','от','desde')}</span><input type="number" id="v3d-o-base" step="${V.fieldStep()}" inputmode="decimal" value="${V.fieldValue(o.low)}"></label>`
-                +`<label><span>${_L('to','上端','bis','до','hasta')}</span><input type="number" id="v3d-o-top" step="${V.fieldStep()}" inputmode="decimal" value="${V.fieldValue(o.high)}"></label></div>`
+                +`<label><span>${_L('from','下端','von','от','desde')}</span><input type="number" id="v3d-o-base" step="${Number(V.fieldStep())}" inputmode="decimal" value="${Number(V.fieldValue(o.low))}"></label>`
+                +`<label><span>${_L('to','上端','bis','до','hasta')}</span><input type="number" id="v3d-o-top" step="${Number(V.fieldStep())}" inputmode="decimal" value="${Number(V.fieldValue(o.high))}"></label></div>`
                 +`<div class="v3d-style"><span class="v3d-slbl">${HOST.t('color')}</span>`
-                +`<input type="color" id="v3d-o-color" aria-label="${HOST.t('color')}" value="${o.color}"></div>`
+                +`<input type="color" id="v3d-o-color" aria-label="${HOST.t('color')}" value="${esc(o.color)}"></div>`
                 +`<div class="v3d-style"><span class="v3d-slbl">${HOST.t('opacity')}</span>`
-                +`<input type="range" id="v3d-o-op" aria-label="${HOST.t('opacity')}" min="0.05" max="0.95" step="0.05" value="${o.opacity}" style="flex:1;min-width:0;accent-color:var(--primary-color);"></div>`; })():'')
+                +`<input type="range" id="v3d-o-op" aria-label="${HOST.t('opacity')}" min="0.05" max="0.95" step="0.05" value="${Number(o.opacity)}" style="flex:1;min-width:0;accent-color:var(--primary-color);"></div>`; })():'')
           +`<button class="tp-clear" id="v3d-clearall" style="margin-top:6px;">${HOST.t('removeAll')}</button>`;
         box.querySelectorAll('[data-v3d]').forEach(el=>{ el.onclick=(ev)=>{ if(ev.target.closest('button')) return;
           V.select(el.getAttribute('data-v3d')===V.selected()?null:el.getAttribute('data-v3d')); v3dList(); }; });
@@ -343,7 +343,7 @@ export function toolPanel(HOST){
            #R171's defect, which is why the draft's fields refresh in place too. */
         const retext=()=>{ const now=V.list(); const hd=box.querySelector('.tp-sub');
           if(hd) hd.innerHTML=`${now.length} ${_L('objects','オブジェクト','Objekte','объектов','objetos')}`
-            +` · ${_L('total','合計','gesamt','всего','total')} <b style="color:var(--text-main);">${V.fmtVolumeOf(V.totalVolumeM3())}</b>`;
+            +` · ${_L('total','合計','gesamt','всего','total')} <b style="color:var(--text-main);">${esc(V.fmtVolumeOf(V.totalVolumeM3()))}</b>`;
           now.forEach(o=>{ const row=box.querySelector('[data-v3d="'+o.id+'"] .rl-main span'); if(row) row.textContent=o.band+' · '+o.volume; }); };
         const applyO=()=>{ V.updateObj(sel,{base:_toM2(ob&&ob.value),top:_toM2(ot&&ot.value)}); retext(); };
         if(ob) ob.oninput=applyO; if(ot) ot.oninput=applyO;

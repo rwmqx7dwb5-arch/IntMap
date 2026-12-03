@@ -18,6 +18,7 @@
 | 製品固有の作法 | `CLAUDE.md` §A / `.codex/config.toml` の `developer_instructions` | 自動 | **要 trust** |
 | セッション開始時に何を伝えるか | **`.agents/session-start.json`** | `.claude/settings.json` の `hooks.SessionStart`（生成） | `.codex/hooks.json`（生成・**要 trust ＋ `/hooks` 承認**） |
 | 蓄積メモリ | **`scripts/agent-memory.mjs` が出すディレクトリ**（1 か所） | **自動で読む**（hook は要らない） | 上の正本の `products` が Codex だけに配る |
+| 作業ごとの状態（引き継ぎ） | **`scripts/work-state.mjs` が出すディレクトリ**（メモリの隣・1 か所） | `worktree.mjs status --brief`（hook）が補助の変更を出す | `AGENTS.md` §0 の 6 が `node scripts/work-state.mjs` を打たせる（hook の trust に依らない）・§13 |
 
 **生成物は編集しない。** `.claude/agents/`・`.claude/skills/`・`.codex/agents/`・**両製品の SessionStart hook** は
 `node scripts/agent-sync.mjs --write` が `.agents/` から書き、`npm run check:agents` が照合する（直す場所は `.agents/` の側）。
@@ -106,6 +107,8 @@ IntMap の worktree 作成と片付けは、原本の `launch.json` を同じロ
 
 **git の外にあるデータ**（data-outside-git）: `worktree.mjs new` は `node_modules` と同じ扱いで `data-assets.json` の集合も
 用意する（その worktree の目録で `data:pull`。ディレクトリ集合は `%LOCALAPPDATA%intmap-data` の 1 部への junction）。
+⚠ この置き場は**製品ごとに別の実体**になる（§13 の MSIX の振り替え）。中身は内容のハッシュで決まる写しなので結果は同じで、
+違うのはディスクの量と初回の取得時間だけ——共有が要る待ち行列と worktree の置き場だけを §13 の共有の根へ移した。
 `done` は削除の前にその junction を外す。ハーネスの worktree では自分で `npm run data:pull` を走らせる（走らせなければ
 門が赤くなってそう言う）。
 
@@ -196,7 +199,7 @@ worktree は分かれていても、次の場所は全セッションで 1 つ�
 | 原本を信頼する初回 | **もう手作業ではない** | `[projects.'…\IntMap'] trust_level = "trusted"` が実在し、`scripts/worktree.mjs` が作業場に同じ形を書く |
 | モデル / reasoning effort | **残る（アプリが所有する鍵）** | `config.toml` に書いても、起動中の Codex が UI の選択で書き戻す（`high` が数分後に `low` へ）。**UI で選ぶ**のが唯一の与え方で、`codex-setup.mjs` は書かずに食い違いを報告する。仕事ごとに変える手段も無い（`[projects."…"]` が持てるのは `trust_level` だけ・絞れる単位は profile のみ） |
 | 承認とサンドボックス | **もう手作業ではない** | `codex-setup.mjs --apply` が `workspace-write` ＋ `network_access = true` ＋ `approval_policy = "on-failure"` を書く（`AGENTS.md` §5.1 の追加承認不要に合わせる） |
-| workspace の外へ書くこと | **もう手作業ではない** | メモリの正本と `%LOCALAPPDATA%\Temp\intmap-worktrees` を `codex-setup.mjs` が導出して `writable_roots` に入れる。USB ミラーだけは入れない（ドライブ文字はバックアップ時にラベルで見つけるもの）——そこは `approval_policy` が 1 回訊く |
+| workspace の外へ書くこと | **もう手作業ではない** | メモリの正本（とその隣の作業の状態ファイル）・共有の根 `~/.intmap`（worktree と待ち行列・§13）・旧い worktree の置き場を `codex-setup.mjs` が導出して `writable_roots` に入れる。USB ミラーだけは入れない（ドライブ文字はバックアップ時にラベルで見つけるもの）——そこは `approval_policy` が 1 回訊く |
 | Codex アプリの "Choose project" | **残る** | 設定ファイルにも CLI にもキーが無く、アプリ所有の state（`~/.codex/.codex-global-state.json` の `selected-project`）だけ。リポジトリからは書かない |
 | Claude Code 側の `@` import の確認 | 残る | 新しいセッションで `/context` を開き、Memory files に `CLAUDE.md` と `AGENTS.md` が並ぶことを見る |
 
@@ -275,7 +278,7 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
 `radiation-feed` / `reader-reports` / `refresh-news` / `routing-relay` / `sv-cov` / `usage-count` / `volcano-feed` / `web-browse` / `who-don` / `world-graph-ingest`）。26 本すべてが
 `supabase/config.toml` に `[functions.*]` として宣言されている。
 **`_shared/` は関数ではない**——ライブラリ用ディレクトリ（`ai-provider.js`・`ai-quota-class.js`・`embedding-provider.js`・`newsgeo.js`・`relay-guard.js`・`rate-limit.js`・
-`atlas-persona.js`・`atlas-job-core.js`・`atlas-claim-evidence.js`・`atlas-evidence.js`・`atlas-job-runner.js`・`atlas-server-caps.js`・`atlas-cap-classes.js`・`aviation-codec.js`・`aviation-model.js`・`news-cluster.js`・`news-entities.js`・`news-history.js`・`news-backfill.js`・`news-geo-prompt.js`・
+`atlas-persona.js`・`atlas-job-core.js`・`atlas-claim-evidence.js`・`atlas-evidence.js`・`atlas-job-runner.js`・`atlas-server-caps.js`・`atlas-compute-client.js`・`atlas-cap-classes.js`・`aviation-codec.js`・`aviation-model.js`・`news-cluster.js`・`news-entities.js`・`news-history.js`・`news-backfill.js`・`news-geo-prompt.js`・
 `news-ingest.js`・`radiation-sources.js`・`volcano-parse.js`・`web-browse.js`・`web-render.js`・`web-render-network.js`・`web-session.js`・`who-don-extract.js`・`bbox.js`・`gis-headless.js`・`gis-units.js`・`gis-input-fetch.js`・`gis-loader.js`・`read-budget.js`・`connection-policy.js`・`connection-vault.js`・`connection-gateway.js`・`client-error-shape.js`・`site-origin.js`・`fetch-relay-policy.js`・`gis-fetch-policy.js`・`mcp-relay-policy.js`・`ai-ledger.js`・`ai-usage.js`・`atlas-grade-schema.js`・`ai-stream.js`・`plans.js`・`inquiry-shape.js`・`correction-shape.js`・`place-watch.js`・`great-circle.js`・`atlas-input-limits.js`・`supabase-keys.js`・`world-graph-ports.js`・`world-graph-identity.js`）で、import した関数の中に CLI がバンドルする。`[functions._shared]` を書いてはならない。
 
 `AGENTS.md` の天井のため、測定の詳細も名簿もここが正本で、`AGENTS.md` は 1 行で指すだけ。**数と名前を 2 か所に置かない。**
@@ -341,7 +344,7 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
   `build-hist-clio.mjs` 23.2 GB・`build-hist-admin-recon.mjs --report` 9.9 GB と 5.3 GB で空き物理メモリ 0.0 GB・コミット
   109〜112 / 127.5 GB になり、デスクトップアプリが固まった。調整は無かった。暫定の `mkdir %LOCALAPPDATA%\intmap-locks\heavy-build`
   は、知らされたセッションにしか効かず、300 MB の検査も 23 GB の build の後ろに並べ、持ち主が死ぬと永久に残った。
-  ⇒ 重い入口が自分で `%LOCALAPPDATA%\intmap-locks\heavy\` の FIFO に切符を置き、**「今の空き − 実行中の各プロセスがまだ
+  ⇒ 重い入口が自分で共有の根の `locks\heavy\`（`~/.intmap`・§13。2026-12-03 までは `%LOCALAPPDATA%` の下で、製品ごとに分かれていた）の FIFO に切符を置き、**「今の空き − 実行中の各プロセスがまだ
   伸びうる分（観測ピーク − 今の working set）− 先に並ぶ者の必要量」に自分の必要量が収まる**ときだけ始まる。実行中が
   無ければ必ず始まる（待ち行列自身では詰まらない）。必要量は**このマシンで同じコマンドが直近に使ったピーク**
   （終了時に測る。Windows ではピークの private bytes——負荷下では working set が刈り込まれ、実測 1.7 GB 対 30.1 GB と過小になるため）で、固定の同時実行数は無い。PID が生きた node でなくなった切符は捨てる。
@@ -364,11 +367,10 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
   1 回の登録が全セッションに効き、Codex で hook が未 trust でも `new` と `--sync` が書く。**登録は「git が読み返した」で
   判定する**——`master-sync.mjs` はどのモードでも終了前に登録し、`--sync` の後は原本の新しい `merge-driver.mjs --install`
   でもう一度。読み返せなければ `--check` も `--sync` も赤（同テスト ⑨ が一時 clone で全経路を走らせる）。
-- 台帳の行ごとの規則は書き手が持つ（`intmap-clash-by=<script>` の `mergeClash(keys)`）。`tests/perf-baseline.json` は数
-  （`requests`・`modules`）を合算し、量は main の値を取る。
+- 台帳の行ごとの規則は書き手が持てる（`intmap-clash-by=<script>` の `mergeClash(keys)`。いま宣言している台帳は無い）。
 - **driver が走る間、作業ツリーは merge 後の木ではない**（git 2.54・merge-ort 実測）。だから driver は記録だけして、
   merge／rebase の後に `node scripts/merge-driver.mjs --finish` が生成器を走らせる（待っているものは `worktree.mjs status`
-  が言う。build・ブラウザ・ネットワークが要る生成器——`perf-budget.mjs --update` など——はコマンドを印字する）。
+  が言う。build・ブラウザ・ネットワークが要る生成器はコマンドを印字する）。
 - **どちらが main か**は操作で逆になる（`git merge origin/main` では %B、`git rebase origin/main` では %A）。driver は
   rebase／cherry-pick の最中かと `main` 上にいるかで判定する。
 - **GitHub 側の merge（DIRTY 判定・Update branch・squash）は driver を使わない。** 解くのは手元の `git rebase origin/main`
@@ -386,3 +388,45 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
   台帳は**全部の動きが締める方向（数が減る・名前やキーが消える）のときだけ**結果を残し、緩む方向は元のバイトに戻して名指す
   （`--update` は木にあるものを何でも受け入れるから）。`intmap-tighten-info=<key>` は門が読まない参考値。宣言の無い台帳
   （実測値・上へ締める床）には触れない。並列で約 25 秒（直列 2 分 13 秒）。
+
+---
+
+## 13. 引き継ぎ——どちらの製品からでも、同じ作業を同じ状態から続ける
+
+正本の規則は [`.agents/rules/agent-handoff.md`](../.agents/rules/agent-handoff.md)、仕組みは `scripts/work-state.mjs`。ここは製品ごとの配線と、
+引き継ぎを妨げていた差の始末。
+
+### 置き場（両製品が同じ実体を見るもの）
+
+| もの | 場所（導出） | 理由 |
+|---|---|---|
+| 作業ごとの状態ファイル | `<メモリの親>/work-state/work/<slug>.json`（`scripts/work-state.mjs` の `handoffDir`） | メモリと同じ持ち主・同じ寿命。OneDrive の外・worktree の外（`done` の後も残る） |
+| worktree の置き場 | `~/.intmap/worktrees`（`scripts/lib/worktree-base.mjs`） | 下の MSIX の振り替え |
+| 重い処理の待ち行列 | `~/.intmap/locks/heavy`（`scripts/heavy-lock.mjs` の `LOCK_DIR`） | 同上 |
+| 蓄積メモリ | `node scripts/agent-memory.mjs --path`（§7） | もともとユーザーフォルダの下で、振り替えを受けない |
+
+⚠ **`%LOCALAPPDATA%` は製品ごとに別物である（2026-12-03 実測）。** Claude Code（`Packages\Claude_…`）と Codex
+（`Packages\OpenAI.Codex_…`）はどちらも MSIX のアプリで、パッケージの中のプロセスが AppData に書くと Windows がそれを
+`Packages\<アプリ>\LocalCache\Local\…` へ振り替える。中からは自分の写しと実体が重ねて見えるので、どちらの製品の中からも
+差は見えない——WMI で両パッケージの外のプロセスから列挙して分かった: 実体の `intmap-locks\heavy` に切符 0 枚、Claude Code の
+写しに 9 枚。**「マシンに 1 つ」の待ち行列は製品ごとに 1 つ**で、Claude Code が作った worktree は Codex の `worktreeBase()`
+の下に無かった。ユーザーフォルダ直下は振り替えられない（`~/.claude`・`~/.codex` を両アプリが読めているのと同じ）ので、
+共有するものの根は `~/.intmap`（`scripts/lib/shared-root.mjs`・`INTMAP_SHARED_ROOT` で上書きできる）。既存の worktree は動かさない
+（git が実体のパスで記録しているので、どちらの製品からも開ける）。移行の間、古い branch のまま動くセッションは旧い待ち行列に
+並ぶ。**それでも待ち行列は割れない**: 新しい側は旧い置き場の切符も読んで 1 本の列として扱い、自分の切符を旧い置き場にも
+写す（旧いコードはそれを先に並ぶ 1 本として数える・終了時に両方から消す）。`heavy-lock.mjs` の `LEGACY_LOCK_DIRS`。
+
+### 製品ごとの配線
+
+| 事項 | Claude Code | Codex |
+|---|---|---|
+| 進行中の作業の一覧 | `node scripts/work-state.mjs` | 同じ（`AGENTS.md` §0 の 6 が打たせる。hook に依らない） |
+| 1 本を続ける | 1 作業 1 セッション。最初に `resume <slug>` | 1 作業 1 チャット。一覧が印字する 1 行を新しいチャットの最初に送る |
+| 調整役 | 子セッションを起動して報告を受ける | 一覧を開いたチャットが残り、振り分け・`show` での確認・統合だけを行う（子セッションの代わりにチャット） |
+| 自分が誰か | `CLAUDECODE`・`CLAUDE_CODE_HOST_SESSION_ID`（セッション ID）・`CLAUDE_PID` を自動で読む | `CODEX_THREAD_ID` などがあれば読む。無ければ `--as codex --session <チャット ID>` |
+| 戻ったときに知らされる | SessionStart hook の `worktree.mjs status --brief` が「補助が触り、担当が未確認の作業」と「この作業の保持者が別の製品」を出す | 同じ hook（**`/hooks` で trust 済みのときだけ**走る・§7）。未 trust でも `work-state.mjs` が同じものを出す |
+| preview | `show`／`resume` が `preview_start <名前>` を印字 | 同じ行が、その worktree で打つ `node scripts/serve.mjs …` を印字する（同じポート） |
+| サンドボックス | — | 状態ファイル（メモリの隣）と `~/.intmap` は `codex-setup.mjs` の `writable_roots` に入る。`danger-full-access` なら元から書ける |
+
+**hook のコマンドは増やしていない。** 戻りの表示は既存の `worktree.mjs status --brief` の中に入れたので、`.codex/hooks.json` の hash は
+変わらず、Codex の `/hooks` の承認をやり直す必要は無い。

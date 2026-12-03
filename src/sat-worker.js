@@ -30,8 +30,22 @@
    the whole app. This module worker has its own instance of it, so its own `refused` flag: a key this
    worker saw refused falls back here independently of the page, which is what a refusal needs. */
 import { imageryTileUrl, imageryKeyed, imageryRefused, isImageryReply, isImageryPlaceholder } from '../js/esri-imagery.js';
+import { clockFor } from '../js/proxy-fetch.js';   /* the tile host's clock when no config has named one — see FETCH_MS */
 
 let RAW_MAX = 1200, DEPTH_MAX = 4000;
+/* (fetch-deadline-layer) ONE TILE READ OF A HOST THAT STOPPED ANSWERING MUST END: a fetch that never settles holds one of
+   the host's `LANES` below for the session, and twelve of them stop the imagery. #R196 still stands — nothing that is
+   still answering is cancelled; this ends only a read the host's own clock calls silent. The number is the page's
+   (js/proxy-fetch.js `clockFor`), handed over in `config` by js/sat-proto.js — no second copy of it here. Until a
+   config has said otherwise the worker asks the same `clockFor` the page would (exempting-ledgers-fetch: a tile read
+   before, or without, the page's number is still a read that ends). */
+let FETCH_MS = 0;
+const tileDeadline = (u) => {
+  const ms = FETCH_MS > 0 ? FETCH_MS : clockFor(u);
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms);
+  if (typeof AbortController !== 'function') return undefined;
+  const c = new AbortController(); setTimeout(() => { try { c.abort(); } catch (_) { /* already done */ } }, ms); return c.signal;
+};
 const raw = new Map();            /* z/x/y → {buf, placeholder} — the ANCESTORS are what is worth keeping */
 const depth = new Map();          /* z10 neighbourhood → {have, stop} */
 /* the floor's reprojection is loaded the first time a floor tile is asked for (a dynamic import: most sessions on a
@@ -155,7 +169,9 @@ function start(e) {
     for (let tries = 0; tries < 2; tries++) {
       const keyed = imageryKeyed();
       /* a speculative fetch says so to the browser too: below a visible one in its own queue (where supported) */
-      r = await fetch(u, e.spec ? { mode: 'cors', credentials: 'omit', priority: 'low' } : { mode: 'cors', credentials: 'omit' });
+      const init = { mode: 'cors', credentials: 'omit', signal: tileDeadline(u) };   /* a fresh clock per try */
+      if (e.spec) init.priority = 'low';
+      r = await fetch(u, init);
       if (!keyed || (r.ok && isImageryReply(r))) break;
       imageryRefused(r.ok ? String(r.headers.get('content-type')) : String(r.status));
       u = imageryTileUrl(e.z, e.y, e.x);
@@ -370,6 +386,7 @@ self.onmessage = async (ev) => {
   if (m.type === 'config') { if (m.rawMax) RAW_MAX = m.rawMax; if (m.depthMax) DEPTH_MAX = m.depthMax;
     if (m.lanes != null && isFinite(m.lanes)) LANES = +m.lanes;
     if (m.specCap != null && isFinite(m.specCap)) SPEC_CAP = +m.specCap;
+    if (m.fetchMs != null && isFinite(m.fetchMs)) FETCH_MS = +m.fetchMs;
     pump(); return; }
   if (m.type === 'stats') { self.postMessage({ id: m.id, ok: true, stats: { ...sched, waiting: waiting.length, live: [...lanesLive.values()].reduce((p, c) => p + c, 0), lanes: LANES, specCap: SPEC_CAP, specQueued: specDest.length + specRing.length } }); return; }
   /* speculation: the destination ('dest') and the ring around the view ('ring') — see `specPump` */

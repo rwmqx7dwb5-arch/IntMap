@@ -92,12 +92,19 @@ export function fromEvent(ev, kind) {
   return { kind: 'error', message, stack: (e && typeof e.stack === 'string') ? e.stack : '' };
 }
 
+/* (fetch-deadline-layer) SEND_DEADLINE_MS — derived, not measured: one send carries ONE report (createReporter above), and
+   supabase/functions/client-errors/index.ts then makes two limiter takes and one record_client_error call, each a database
+   RPC bounded at 3 s (_shared/rate-limit.js RPC_TIMEOUT_MS) = 9 s at worst, plus the round trip. Nothing awaits this send;
+   the clock only stops a stalled one from holding a keep-alive connection for the session. Expires with those bounds. */
+const SEND_DEADLINE_MS = 15000;
+
 function beacon(url, text) {
   try {
     if (navigator.sendBeacon && navigator.sendBeacon(url, new Blob([text], { type: 'text/plain' }))) return true;
   } catch (_) { /* fall through to fetch */ }
   try {
-    fetch(url, { method: 'POST', body: text, keepalive: true, mode: 'cors', credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(() => {});
+    fetch(url, { method: 'POST', body: text, keepalive: true, mode: 'cors', credentials: 'omit', headers: { 'content-type': 'text/plain' },
+      signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(SEND_DEADLINE_MS) : undefined }).catch(() => {});
     return true;
   } catch (_) {
     return false;

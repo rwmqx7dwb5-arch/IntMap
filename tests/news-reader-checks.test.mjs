@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { readLF } from '../scripts/eol.mjs';
 import { codeOnly } from '../scripts/code-only.mjs';
 import { readFileSync } from 'node:fs';
+import '../js/safe-html.js';   /* publishes globalThis.IntMapSafe — the shared bar reads the markup tag off window */
 
 /* ════════ #R435 — from tests/r435-checks.test.mjs ════════ */
 {
@@ -306,8 +307,13 @@ test('R451 ① the reading surface bar is built in one place, and it carries the
   const HOST = { lang: 'jp', escForReader: (s) => String(s).replace(/</g, '&lt;') };
   /* (module-graph) the lifted function reads the bare imported `IntMapLang` now; it is handed in by name */
   const LANG = { t: (lang, ...forms) => (lang === 'jp' ? forms[1] : forms[0]) };
-  const win = { IntMapLang: LANG };
-  const html = new Function('HOST', 'window', 'IntMapLang', bar + '\nreturn readerBar;')(HOST, win, LANG)({ publisher: 'NHK <World>' });
+  const win = { IntMapLang: LANG, IntMapSafe: globalThis.IntMapSafe };
+  const make = new Function('HOST', 'window', 'IntMapLang', bar + '\nreturn readerBar;')(HOST, win, LANG);
+  const html = make({ publisher: 'NHK <World>' });
+  /* `extra` is a markup object the surface built (js/safe-html.js); a plain string is text, never markup */
+  assert.ok(make({ extra: globalThis.IntMapSafe.markup`<button id="x">${'a<b'}</button>` }).includes('<button id="x">a&lt;b</button>'),
+    'the bar carries a markup extra as it is');
+  assert.ok(make({ extra: '<img src=x onerror=alert(1)>' }).includes('&lt;img src=x onerror=alert(1)&gt;'), 'a string extra is escaped as text');
   assert.match(html, /^<div class="nrp-bar">/, 'the shared bar is one nrp-bar');
   assert.match(html, /<button class="nrp-back" id="nrp-back-btn">‹ 戻る<\/button>/, 'the shared bar no longer draws the back button');
   assert.match(html, /<button class="nrp-atlas" type="button" title="Atlasに聞く">Atlasに聞く<\/button><\/div>$/,

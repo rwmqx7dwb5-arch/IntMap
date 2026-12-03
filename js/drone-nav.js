@@ -465,7 +465,7 @@ export function drone(HOST){
 
   /* ---- formatting --------------------------------------------------------------------------- */
   function fmtM(m){ if(m==null||!isFinite(m)) return '—';
-    try{ return HOST.fmtElevVal(m); }catch(_){ return Math.round(m).toLocaleString()+' m'; } }
+    try{ return esc(HOST.fmtElevVal(m)); }catch(_){ return Math.round(m).toLocaleString()+' m'; } }
   function fmtKm(m){ if(m==null||!isFinite(m)) return '—';
     const km=m/1000; return (km<1?Math.round(m).toLocaleString()+' m':km.toFixed(km<10?2:1)+' km'); }
   function fmtT(s){ if(s==null||!isFinite(s)) return '—';
@@ -630,7 +630,7 @@ export function drone(HOST){
         +row(L('Battery','バッテリー消費','Akku','Батарея','Batería'), st.energyWh.toFixed(1)+' Wh · '+Math.round(st.batteryPct)+' %');
     const vio=!st?'':(st.violations.length
       ? `<div class="dn-vio-h">${L('Conditions not met','飛行条件を満たさない点','Nicht erfüllte Bedingungen','Невыполненные условия','Condiciones no cumplidas')} (${st.violations.length})</div>`
-        +st.violations.map(v=>`<div class="dn-vio dn-${esc(v.severity)}" role="button" tabindex="0" data-at="${v.at}"><b>${esc(kindLabel(v.kind))}</b> <span class="dn-vio-at">${v.toKm?('· '+v.fromKm.toFixed(2)+'–'+v.toKm.toFixed(2)+' km'):''}</span><br>${esc(v.text)}</div>`).join('')
+        +st.violations.map(v=>`<div class="dn-vio dn-${esc(v.severity)}" role="button" tabindex="0" data-at="${+v.at}"><b>${esc(kindLabel(v.kind))}</b> <span class="dn-vio-at">${v.toKm?('· '+v.fromKm.toFixed(2)+'–'+v.toKm.toFixed(2)+' km'):''}</span><br>${esc(v.text)}</div>`).join('')
       : `<div class="dn-ok">✓ ${L('Every condition is met.','すべての飛行条件を満たしています。','Alle Bedingungen erfüllt.','Все условия выполнены.','Se cumplen todas las condiciones.')}</div>`);
     const specRows=SPEC_FIELDS.map(f=>`<label class="dn-spec"><span>${esc(specLabel(f))}</span><input type="number" data-spec="${f.k}" step="${f.step}" min="${f.min}" max="${f.max}" inputmode="decimal" value="${esc(route.spec[f.k])}"><i>${f.unit}</i></label>`).join('');
     const saved=routes.length?`<div class="dn-saved">${routes.map(r=>`<div class="dn-saved-row"><button type="button" class="dn-open" data-open="${esc(r.id)}">${esc(r.name)}</button><span>${(r.wp||[]).length}</span><button aria-label="${IntMapLang.t(HOST.lang,'Delete','削除','Löschen','Удалить','Eliminar')}" type="button" class="dn-del" data-drop="${esc(r.id)}">×</button></div>`).join('')}</div>`:'';
@@ -708,13 +708,13 @@ export function drone(HOST){
     let out='';
     if(opsOut&&opsOut.kind==='compare'&&opsOut.data){
       out='<table class="dn-cmp"><tr><th></th><th>'+L('Length','距離','Länge','Длина','Longitud')+'</th><th>'+L('Time','時間','Zeit','Время','Tiempo')+'</th><th>Wh</th><th>'+L('Clear.','余裕','Abst.','Зазор','Marg.')+('</th><th>'+icon('warning')+'</th><th></th></tr>')
-        +opsOut.data.variants.map(v=>`<tr><td>${esc(v.name)}</td><td>${fmtKm(v.dist3DM)}</td><td>${fmtT(v.timeS)}</td><td>${v.energyWh.toFixed(1)}</td><td>${v.minClearance==null?'—':fmtM(v.minClearance)}</td><td>${v.violations}</td><td><button type="button" class="acp-mini" data-opuse="${esc(v.id)}">${L('Use','採用','Nutzen','Взять','Usar')}</button></td></tr>`).join('')
+        +opsOut.data.variants.map(v=>`<tr><td>${esc(v.name)}</td><td>${fmtKm(v.dist3DM)}</td><td>${fmtT(v.timeS)}</td><td>${v.energyWh.toFixed(1)}</td><td>${v.minClearance==null?'—':fmtM(v.minClearance)}</td><td>${+v.violations}</td><td><button type="button" class="acp-mini" data-opuse="${esc(v.id)}">${L('Use','採用','Nutzen','Взять','Usar')}</button></td></tr>`).join('')
         +'</table>';
     } else if(opsOut&&opsOut.kind==='conflicts'&&opsOut.data){
       const d=opsOut.data;
       out=d.checked===0
         ? `<div class="tp-hint">${L('No other saved route to check against — save a second route first.','照合できる保存済みの経路がありません。まず2本目の経路を保存してください。','Keine zweite gespeicherte Route zum Vergleich.','Нет второго сохранённого маршрута для сверки.','No hay otra ruta guardada con la que comparar.')}</div>`
-        : d.minima.map(m=>`<div class="dn-vio dn-${m.conflict?'error':'info'}"><b>${esc(m.name||m.route)}</b><br>${L('Closest approach','最接近','Dichteste Annäherung','Наибольшее сближение','Máxima aproximación')}: ${Math.round(m.horizM)} m ${L('apart','水平','horizontal','по горизонтали','horizontal')} · ${Math.round(m.vertM)} m ${L('vertically','垂直','vertikal','по вертикали','vertical')} · ${Math.round(m.timeS)} s ${L('apart in time','の時間差','Zeitabstand','разница по времени','de diferencia')}${m.conflict?(' — '+L('inside the '+d.separation.horizM+' m / '+d.separation.vertM+' m / '+d.separation.timeS+' s separation minimum','離隔基準 '+d.separation.horizM+' m・'+d.separation.vertM+' m・'+d.separation.timeS+' 秒の内側です','innerhalb des Mindestabstands','внутри минимума эшелонирования','dentro de la separación mínima')):''}</div>`).join('')
+        : d.minima.map(m=>`<div class="dn-vio dn-${m.conflict?'error':'info'}"><b>${esc(m.name||m.route)}</b><br>${L('Closest approach','最接近','Dichteste Annäherung','Наибольшее сближение','Máxima aproximación')}: ${Math.round(m.horizM)} m ${L('apart','水平','horizontal','по горизонтали','horizontal')} · ${Math.round(m.vertM)} m ${L('vertically','垂直','vertikal','по вертикали','vertical')} · ${Math.round(m.timeS)} s ${L('apart in time','の時間差','Zeitabstand','разница по времени','de diferencia')}${m.conflict?(' — '+L('inside the '+(+d.separation.horizM)+' m / '+(+d.separation.vertM)+' m / '+(+d.separation.timeS)+' s separation minimum','離隔基準 '+(+d.separation.horizM)+' m・'+(+d.separation.vertM)+' m・'+(+d.separation.timeS)+' 秒の内側です','innerhalb des Mindestabstands','внутри минимума эшелонирования','dentro de la separación mínima')):''}</div>`).join('')
           ||`<div class="dn-ok">✓ ${L('No conflict with any other saved route.','ほかの保存済み経路との干渉はありません。','Kein Konflikt mit anderen Routen.','Конфликтов с другими маршрутами нет.','Sin conflicto con otras rutas.')}</div>`;
     } else if(opsOut&&opsOut.kind==='rth'&&opsOut.data){
       out=opsOut.data.alreadyHome

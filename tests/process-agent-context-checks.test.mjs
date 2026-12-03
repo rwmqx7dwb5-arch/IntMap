@@ -929,7 +929,7 @@ test('#R762 ④ codex-setup names only the directories that still exist outside 
   try {
     writeFileSync(join(home, 'config.toml'), 'model = "x"\n');
     const localdata = join(home, 'localdata'); /* pinned: the work-place root is derived from LOCALAPPDATA / XDG_DATA_HOME, not from HOME */
-    const env = { ...process.env, CODEX_HOME: home, HOME: home, USERPROFILE: home, LOCALAPPDATA: localdata, XDG_DATA_HOME: localdata };
+    const env = { ...process.env, CODEX_HOME: home, HOME: home, USERPROFILE: home, LOCALAPPDATA: localdata, XDG_DATA_HOME: localdata, INTMAP_SHARED_ROOT: join(home, 'shared') };
     const setup = (...a) => execFileSync(process.execPath, [resolve(ROOT, 'scripts/codex-setup.mjs'), ...a], { cwd: ROOT, encoding: 'utf8', env });
     setup('--apply');
     const toml = readFileSync(join(home, 'config.toml'), 'utf8');
@@ -937,7 +937,8 @@ test('#R762 ④ codex-setup names only the directories that still exist outside 
     assert.ok(m, '--apply wrote no writable_roots — the list has no reader');
     const roots = JSON.parse(m[1]).map((p) => resolve(p).toLowerCase());
     const memory = execFileSync(process.execPath, [resolve(ROOT, 'scripts/agent-memory.mjs'), '--path'], { cwd: ROOT, encoding: 'utf8', env }).trim();
-    assert.deepEqual(roots.sort(), [dirname(memory), ...worktreeRoots(env)].map((p) => resolve(p).toLowerCase()).sort(),
+    /* (agent-handoff) plus the shared root: the heavy-work queue lives there, outside every workspace */
+    assert.deepEqual(roots.sort(), [...new Set([dirname(memory), ...worktreeRoots(env), join(home, 'shared')])].map((p) => resolve(p).toLowerCase()).sort(),
       `writable_roots is ${m[1]}; #R762 left the memory store and the worktree root`);
     assert.ok(!roots.some((p) => /handoff/.test(p)), 'a handoff directory is still a writable root');
     const row = JSON.parse(setup('--json')).rows.find((r) => r.name === 'sandbox.writable_roots');

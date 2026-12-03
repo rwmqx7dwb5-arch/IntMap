@@ -14,6 +14,19 @@ import { simple } from 'acorn-walk';
 import { asClassicScript } from './app-source.mjs';
 import { importModule } from './helpers/import-module.mjs';
 
+/* (exempting-ledgers-fetch) js/hist-cities.js imports its reader (js/fetch-deadline.js jsonWithin) and the host's clock
+   (js/proxy-fetch.js clockFor). Run here as a classic script, asClassicScript turns those imports into reads of
+   `window.<name>`, so the sandbox lends them: the read goes to the sandbox's own `fetch` (looked up at call time —
+   a case may swap it), a non-2xx or an unreadable body rejects, as the real jsonWithin does. */
+function lendReaders(ctx) {
+  const w = ctx.window || ctx;
+  w.jsonWithin = (u, ms, init) => Promise.resolve().then(() => w.fetch(u, init)).then((r) => {
+    if (!r || !r.ok) throw Object.assign(new Error('http ' + (r && r.status)), { reason: 'http' });
+    return r.json();
+  });
+  w.clockFor = () => 60000;
+}
+
 const rd = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const ui = rd('js/map-ui.js'), borders = rd('js/time-borders.js');
 const ast = source => parse(source, { ecmaVersion: 'latest', sourceType: 'module' });
@@ -108,7 +121,7 @@ async function harness({ mount = true, backgroundFirst = false } = {}) {
       const data = JSON.parse(rd('data/hist-cities.json'));
       win.fetch = async () => ({ ok: true, json: async () => data });
       win.IntMapTime = { isLive: () => !date, when: () => date, on: noop };
-      vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
+      lendReaders(ctx); vm.runInContext(asClassicScript(rd('js/hist-cities.js')), ctx);
       await win.IntMapHistCities.ensure();
       return data;
     },

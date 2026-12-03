@@ -12,9 +12,11 @@ globalThis.document = globalThis.document || {
   addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; },
   createElement() { return { style: {}, appendChild() {}, remove() {} }; },
 };
-const R = makeAtlasReply({}, {
+const R0 = makeAtlasReply({}, {
   L: (en) => en, esc, fitTo: (x) => x, fmtVal: (x) => x, highlight: (x) => x, note: () => {}, warn: () => {},
 });
+/* mdMini hands its reader a MARKUP OBJECT (js/safe-html.js); what these tests read is the markup it carries */
+const R = { ...R0, mdMini: (s) => String(R0.mdMini(s)) };
 const PUA = new RegExp("[\uE000-\uF8FF]");
 
 test('KaTeX is requested when the first formula appears, once, and retried after a failure', async () => {

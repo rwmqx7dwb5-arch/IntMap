@@ -59,6 +59,7 @@ import { fetchAtlasEval, atlasEvalLine } from './lib/nightly-status.mjs';
 import { updateSettings, updateSettingsLocked, withSettingsLock } from './lib/local-settings.mjs';
 import { trustCodexProject } from './lib/codex-settings.mjs';
 import { reapProcessesUsing } from './lib/worktree-processes.mjs';
+import { briefLines as handoffBrief, save as handoffSave, whoAmI, handoffDir, listWorks } from './work-state.mjs';
 /* (field-speed) NOT a static import: scripts/field-speed.mjs reads the counter's rule from supabase/functions/usage-count/shape.js,
    and a tree without that file (a partial checkout, the minimal tree tests/r771 builds) would lose the WHOLE status to one
    missing line. Loaded once, and a failure is said as «could not be read» while the rest of the status goes on. */
@@ -587,6 +588,9 @@ async function status(brief) {
     const pw = pendingWork(master);
     if (pw.items.length) console.log(`⚠ 前回までの未了: ${pw.items.join(' / ')}  → node scripts/worktree.mjs status`);
     for (const l of mergeDriverLines(md)) console.log(l);
+    /* (agent-handoff) what an assistant (the other product) left on a work its owner has not looked at,
+       and whether the work this session stands in is held by someone else — only when there is one. */
+    try { for (const l of handoffBrief(master, { here })) console.log(l); } catch { /* the store unreadable = nothing to name */ }
     console.log('実行戦略は .agents/rules/execution-strategy.md ／ 手順は .agents/skills/intmap-round/。');
     return;
   }
@@ -684,6 +688,13 @@ async function status(brief) {
   if (!pw.items.length && d.known && v.known && !v.none && c.known) {
     console.log('    → 読めた3つ（本番到達・本番検証・原本）は全部済んでいる。');
   }
+
+  /* (agent-handoff) the record of every piece of work in progress — outside any worktree, read by both products */
+  try {
+    const works = listWorks(handoffDir(master)).filter((w) => w.state === 'active');
+    console.log(`\n  作業の状態ファイル ${works.length} 本（${handoffDir(master)}）  → node scripts/work-state.mjs`);
+    for (const l of handoffBrief(master, { here })) console.log('    ' + l);
+  } catch (e) { console.log('\n  作業の状態ファイル  読めなかった: ' + e.message); }
 
   const wts = q(['worktree', 'list']).split('\n').filter(Boolean);
   console.log(`\n  worktree ${wts.length}本（${wts.length - 1}本は別セッションのものかもしれない——触らない）`);
@@ -789,6 +800,13 @@ async function makeNew(slug) {
   } catch (e) { console.log('  ⚠ launch.json を更新できなかった: ' + e.message); }
 
   await trustWithCodex(dir);
+
+  /* (agent-handoff) the work's state file exists from the first minute, so a limit hit before anyone
+     wrote it down still leaves the slug, the owner and the worktree for whoever continues. */
+  try {
+    await handoffSave(master, slug, whoAmI(), { worktree: dir, kind: 'new', note: 'worktree を作った' }, { quiet: true });
+    console.log(`  ✓ 状態ファイル  node scripts/work-state.mjs save ${slug} --purpose "…" --instructions-stdin（手を進めるたびに --done/--next）`);
+  } catch (e) { console.log('  ⚠ 状態ファイルを作れなかった: ' + e.message); }
 
   console.log('\n  作業ディレクトリ（以降の編集は全部この中で）:');
   console.log('    ' + dir);
@@ -907,6 +925,15 @@ async function done() {
   } catch { try { rmdirSync(nm); } catch { /* leave it; git worktree remove --force handles it */ } }
 
   placeData(here, 'unlink');
+
+  /* (agent-handoff) the record stays (it outlives the worktree on purpose) and says it is finished */
+  {
+    const slug = (String(branch).match(/^feat\/(.+)$/) || [])[1];
+    if (slug) {
+      try { await handoffSave(master, slug, whoAmI(), { state: 'done', kind: 'done', note: 'worktree.mjs done', worktree: here }, { quiet: true }); console.log('  ✓ 状態ファイルを「済み」にした'); }
+      catch (e) { console.log('  ⚠ 状態ファイルを更新できなかった: ' + e.message); }
+    }
+  }
 
   /* the preview entries `new` wrote — the master's absolute one outlives the worktree otherwise */
   {
