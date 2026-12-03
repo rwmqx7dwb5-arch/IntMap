@@ -177,7 +177,15 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
     if (row && (f.fn !== FETCH_RELAY_FUNCTION || fetchRelayRule(f.inner))) return (row.ms && row.ms(f.inner)) || PROXY_TIMEOUT_MS;
     return EDGE_RESPONSE_START_MS + RELAY_ROUND_TRIP_MS;
   };
-  const directMsFor = (u) => { const f = ownFunction(u); return f ? functionMs(f) : (gdeltRelayable(u) ? GDELT_DIRECT_MS : worldBank(u) ? WORLDBANK_DIRECT_MS : DIRECT_TIMEOUT_MS); };
+  /* (exempting-ledgers-finish) THE DWD GEOSERVER (German weather warnings, js/world-packs.js DWD_WFS) BUILDS ITS WFS
+     ANSWER BEFORE IT SENDS A BYTE. Observation, production 2026-12-04: 12 of 25 reads in a 110 s stretch were cut by
+     the 6 s default at status 0, and the same URL measured from here took 12–16 s to the first byte and 16–21 s in
+     all (905 kB) — the idle clock counts that first silence too, so Germany's warnings went to 'error'. 30 s covers
+     the observed first byte with room for the same again. Lapses if DWD answers from a cache or the read moves to a
+     relay of ours (then that relay's row is the clock). Canonical here: the per-host table is directMsFor's. */
+  const DWD_DIRECT_MS = 30000;
+  const dwd = (u) => /^https:\/\/maps\.dwd\.de\//.test(String(u || ''));
+  const directMsFor = (u) => { const f = ownFunction(u); return f ? functionMs(f) : (gdeltRelayable(u) ? GDELT_DIRECT_MS : worldBank(u) ? WORLDBANK_DIRECT_MS : dwd(u) ? DWD_DIRECT_MS : DIRECT_TIMEOUT_MS); };
 
   /* ⚠⚠⚠ (#R452) THE CLOCK HAS TO COVER THE BODY, AND IT DID NOT. `clearTimeout` ran in a `.finally`
      on the `fetch` promise — i.e. THE MOMENT THE HEADERS ARRIVED — so a relay that answered 200 and

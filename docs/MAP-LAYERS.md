@@ -1147,10 +1147,16 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   CARTO 基図なら CARTO ＋ OpenStreetMap、衛星なら Esri。衛星の上に「© CARTO」を出すのは
   省略より悪い偽の帰属である。⚠ capture mode でも消さない（スクリーンショットこそ帰属が
   一緒に旅する必要のある成果物）。
-- **過去の日付でも基図は Now と同じ**。CARTO のラスタは現代の国境が画素に焼き込まれているので、国境が今と違う日付だけ
-  `js/historical-basemap.js` が OpenFreeMap の水・地面に差し替えるが、**色は CARTO の陸と海（明 `#fafaf8`/`#d4dadc`・暗 `#0e0e0e`/`#2c353c`、
-  実測）に揃え**、地被の着色はしない。基図由来の道路・鉄道・海岸・地名（`cb-roads` 他の OFM 行）は、地物の不在を述べる典拠が無いかぎり
-  過去でも現在と同じに描く（`js/layer-time-decl.js` の `presentStands` → 判定は `carried`）。既定は「今と同じ」で、違う描き方には証拠が要る。
+- **過去の日付でも基図は Now と同じ絵**。CARTO のラスタは現代の国境が画素に焼き込まれているので、国境が今と違う日付だけ
+  `js/historical-basemap.js` が基図を差し替えるが、差し替え先は **CARTO 自身の公開スタイル**（`positron-nolabels-gl-style`・
+  `dark-matter-nolabels-gl-style`。CC BY 4.0）を **CARTO のベクタタイル**で描いたもので、**境界層（`boundaries`）だけを除く**
+  ——Now のラスタを描いているのと同じスタイルなので、陸・海・道路・鉄道・建物・公園の絵が一致する（スタイルは初回に取得し、
+  届くまでと取得失敗時は CARTO の陸と海の実測色〔明 `#fafaf8`/`#d4dadc`・暗 `#0e0e0e`/`#2c353c`〕の平面を描く）。
+  比較窓（`js/compare.js`）も同じ層を使う。出典表記は CARTO ＋ OpenFreeMap ＋ OpenMapTiles ＋ OpenStreetMap。
+  基図由来の道路・鉄道・海岸・地名と OSM 由来の行は、地物の不在を述べる典拠が無いかぎり過去でも現在と同じに描く
+  （`js/layer-time-decl.js` の `presentStands` → 判定は `carried`・凡例が「現在の一覧」と述べる）。
+  既定は「今と同じ」で、違う描き方には証拠が要る。地物に日付が無いダム・海底ケーブル・データセンター、登録年を持つ世界遺産は
+  従来どおり過去では描かない（存在の日付がデータに無い／登録は制度）。
 - **基盤切替**：`btn-view-map/sat` と `applyTheme()` ＋ `_reassertBase()`（スタイルロード競合に強い
   ポーリング再適用）。⚠ `applyTheme` は `styledata` を同期で発火しうるので**再入禁止フラグ**を持つ。
 - **投影**：Flat (mercator) / Globe。3D 地形は terrarium DEM（複数ホストで並列取得。携帯は maxzoom 13）。
@@ -1245,6 +1251,10 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   `IntMapTimeBorders.active()`、区分名側は `IntMapTimeAdmin1.active()`。国境は CShapes が 2019 年で
   終わるので旗はそこで false へ戻るが、区分の記録は現在まで続く——1枚の旗で両方を隠していると、
   **2020〜2025 年に現代の県名と当時の区分名が同じ点へ二重に出る**。
+- **過去の日付でも、今と同じ国は今の国名ラベル（`ofm-country`）で名指す。** 層ごと隠さず、`js/time-borders.js`
+  `countryNames` がその日付に今の国として描く国（`tagSame` が今の行から名前を取った地物の `_nowA2`、
+  OpenMapTiles の `iso_a2`）だけに絞る。`imtb-lbl2` はそれらを名指さない（1 国に名前は 1 つ）。
+  改名・消滅した政体は当時の名前（`imtb-lbl`）のまま。区分名の `presentNames` と同じ、地物ごとの判断。
 - **ポップアップは名前を2つ出す**：「現地名（地図がそう描いた名前）」。`showPopup(…,{title})` は
   **見出しだけ**を差し替え、`name`（コピー・Wikipedia 照会・AI ブリーフ・境界検索が使う識別子）は
   タイルの `name` のまま。2つ目の名前は `applyLabelLang()` が `text-field` を組むのと**同じ**
@@ -3340,7 +3350,11 @@ historical-basemaps のスナップショット（束が答えない年だけ通
 | 1886–2019 | `data/cshapes.js`（CShapes 2.0） | 日単位 |
 | **1689–1885** | **`data/hist-borders.js`（OpenHistoricalMap・CC0 1.0）** | **日単位** |
 | **1688 以下** | **`data/hist-eras.js`（aourednik/historical-basemaps・GPL-3.0）** | **年ごとの枚（54枚・うち17枚は紀元前）** |
-| どれかの束が読めなかったとき | historical-basemaps のスナップショット（`nearest()`・実行時に GitHub から） | 年の飛び飛び |
+| 同梱の記録でその時点の国境を組み立てられないとき | historical-basemaps のスナップショット（`nearest()`・実行時に GitHub から） | 年の飛び飛び |
+
+同じ日に使う記録の一部が取得できない場合、取得済みの資料から国境を組み立て、欠けた資料を記録する。
+Chronos は同じ時点を表示している間、再試行の間隔を 4 秒から最大 60 秒まで延ばし、資料がそろえば描き直す。
+別の時点を選んでから 1 秒以内に新しい国境が届かない場合は、前の時点の国境と名称を地図から退く。
 
 ⚠ **2020 年以降と `Now` では層ごと消す**（現代の国境のほうが正確なので）。
 ⚠⚠ **1886–2019 年の国名に宗主国の括弧が付くかどうかは、CShapes の記録が変わる日で決まる**

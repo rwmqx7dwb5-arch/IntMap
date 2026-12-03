@@ -614,8 +614,9 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
        (not gated by the modern-border toggle, which previously left the map border-less). */
     ((TB&&TB.layerIds)||[]).forEach(id=>{ if(GE().layers.has(id)) GE().layers.setLayout(id,'visibility',traveling?'visible':'none'); });
     /* modern country labels off while travelling — the era names come from imtb-lbl. */
-    if(GE().layers.has('ofm-country')){ if(traveling){ if(_imbOfmWas===null){ try{ _imbOfmWas=GE().layers.getLayout('ofm-country','visibility')||'visible'; }catch(_){ _imbOfmWas='visible'; } } GE().layers.setLayout('ofm-country','visibility','none'); }
-      else if(_imbOfmWas!==null){ GE().layers.setLayout('ofm-country','visibility',_imbOfmWas); _imbOfmWas=null; } }
+    /* (hist-border-labels) …except the countries the date draws as today's: js/time-borders.js `countryNames` narrows the layer to them */
+    if(GE().layers.has('ofm-country')){ if(traveling){ if(_imbOfmWas===null){ try{ _imbOfmWas=GE().layers.getLayout('ofm-country','visibility')||'visible'; }catch(_){ _imbOfmWas='visible'; } } if(TB.countryNames) TB.countryNames(_imbOfmWas==='visible'); else GE().layers.setLayout('ofm-country','visibility','none'); }
+      else if(_imbOfmWas!==null){ try{ TB&&TB.countryNames&&TB.countryNames(false); }catch(_){} GE().layers.setLayout('ofm-country','visibility',_imbOfmWas); _imbOfmWas=null; } }
     /* CARTO nolabels still contains modern boundaries; use physical vector geography. */
     try{ ensurePlaceLabels();
       const mc=window.imMapColor||'auto';
