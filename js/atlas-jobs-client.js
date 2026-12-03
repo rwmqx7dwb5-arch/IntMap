@@ -74,6 +74,25 @@ export function makeJobsClient(o) {
       if (!reads.has(id)) reads.set(id, readJob(id).finally(() => reads.delete(id)));
       return reads.get(id);
     },
+    async providerReceipts(facts) {
+      const db = need();
+      const stages = [];
+      const pageSize = 250;
+      for (let start = 0; ; start += pageSize) {
+        const { data, error } = await db.from('atlas_job_events').select('id,at,data').eq('job_id', facts.id)
+          .eq('kind', 'task.provider').order('id').range(start, start + pageSize - 1);
+        if (error) return { state: 'unavailable', stages };
+        const rows = data || [];
+        stages.push(...rows.map((row) => ({ eventId: row.id, at: row.at, ...row.data })));
+        if (rows.length < pageSize) break;
+      }
+      return { state: stages.length ? 'observed' : 'no_receipts',
+        jobId: facts.id, requestKey: facts.requestKey, spentUsd: facts.spentUsd, unknownCostCalls: facts.unknownCostCalls, stages,
+        outputs: facts.tasks.filter((task) => task.output || task.research).map((task) => ({
+          task: task.id, conditionsVersion: task.conditionsVersion, requestVersion: task.requestVersion, endedAt: task.endedAt,
+          id: (task.output || task.research).id, version: (task.output || task.research).version,
+        })) };
+    },
     async cancel(id) { const r = await need().rpc('atlas_job_cancel', { p_job: id }); if (r.error) return { ok: false, code: s(r.error.message, 80) }; return { ok: true, state: r.data }; },
     /* resume(id, only?) — put back in the queue what did not finish (failed, refused, cancelled); done pieces are never run again (RPC atlas_job_resume) → { ok, state } where state is the RPC's word: queued | running | nothing_to_resume | disabled | not_found */
     async resume(id, only) { const r = await need().rpc('atlas_job_resume', { p_job: id, p_only: Array.isArray(only) && only.length ? only.map((x) => s(x, 64)).slice(0, 8) : null }); if (r.error) return { ok: false, code: s(r.error.message, 80) }; return { ok: r.data === 'queued', state: r.data }; },

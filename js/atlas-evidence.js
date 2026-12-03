@@ -210,6 +210,8 @@ export function makeAtlasEvidence() {
         .filter((field) => f[field] != null).map((field) => [field, String(f[field])])),
       value: Number.isFinite(value) || ['string', 'boolean'].includes(typeof value) ? value : null,
       ...(f.datasetScope ? { datasetScope: true } : {}),
+      ...Object.fromEntries(['geographyLabels', 'conceptLabels'].filter((field) => Array.isArray(f[field]))
+        .map((field) => [field, f[field].filter((label) => typeof label === 'string' && label.trim())])),
       ...(f.sourceUrl && canonicalizeUrl(f.sourceUrl).ok ? { sourceUrl: f.sourceUrl } : {}),
     };
   }

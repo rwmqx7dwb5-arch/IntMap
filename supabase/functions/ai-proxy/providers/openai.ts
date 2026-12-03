@@ -23,6 +23,8 @@ import type { TurnReq, TurnItem } from "../turn.ts";
    ISOLATE, so an entitlement granted later is picked up without a deploy. */
 let summaryRefused = false;
 const retentionRefused = new Set<string>();   /* (atlas-orchestration-efficiency) a model refused prompt_cache_retention: stop sending it from this isolate */
+const appendToolsRefused = new Set<string>();
+const configurationRefused = new Set<string>();
 
 export async function callOpenAI(model: string, key: string, prompt: string, system: string, imgs: ImgPart[], files: FilePart[], docs: DocPart[], web: boolean, maxTokens: number, wantJson: boolean, forceWeb: boolean, effort: string, imageDetail = "auto", noFallback = false, schemaFormat: Record<string, unknown> | null = null, turn: TurnReq | null = null, cacheKey = "", meter?: Meter, sink?: StreamSink): Promise<{ text: string; finishReason: string; incompleteReason: string | null; webAttached: boolean; webUsed: boolean; webCount: number; webSources: number | null; webFailure?: string; citations: WebCitation[]; schemaAttached: boolean; served?: string; reasoningEffort?: string; inputTransformations?: Array<{ type: string; reason?: string; id?: string }>; output?: TurnItem[] }> {
   // GPT-6 models (gpt-6.2-sol / gpt-6.1-terra / gpt-6-luna) work best through the Responses API. `max_output_tokens`
@@ -54,6 +56,18 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
      the isolate remembers the refusal so the next step does not pay for it again. */
   let summary = !!(turn && sink) && !summaryRefused;
   let retention = !!turn && !retentionRefused.has(model);
+  const fns = turn ? turn.tools.map((t) => { const f = fnParameters(t); return { type: "function", name: t.name, description: f.description, parameters: f.parameters, strict: false }; }) : [];
+  const byName = new Map(fns.map((fn) => [fn.name, fn]));
+  const addedNames = new Set(turn?.items.flatMap((item) => item.type === "additional_tools" ? item.names : []));
+  const supportsUpdates = /^gpt-6(?:[.\-]|$)/.test(model);
+  const hasAdditions = addedNames.size > 0 && turn?.tools.every((tool) => !tool.promoted || addedNames.has(tool.name));
+  const hasUpdates = turn?.initialEffort !== undefined && turn?.items.some((item) => item.type === "configuration_update");
+  let appendTools = !!hasAdditions && supportsUpdates && !appendToolsRefused.has(model);
+  let appendConfiguration = !!hasUpdates && supportsUpdates && !configurationRefused.has(model);
+  const initialEffort = turn?.initialEffort ?? "medium"; // atlas_turn task default
+  const transportChanges: Array<{ type: string; reason: string }> = [];
+  if (hasAdditions && !appendTools) transportChanges.push({ type: "tools_compatibility", reason: "append_not_supported" });
+  if (hasUpdates && !appendConfiguration) transportChanges.push({ type: "configuration_compatibility", reason: "append_not_supported" });
   const turnInput = (): unknown[] => {
     const out: unknown[] = [];
     for (const it of placeAttachments<unknown>(turn!.items, (ch) => {
@@ -67,6 +81,12 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
       if (it.type === "message") out.push({ role: it.role, content: it.content, ...(it.role === "assistant" && it.phase ? { phase: it.phase } : {}) });
       else if (it.type === "function_call") out.push({ type: "function_call", call_id: it.call_id, name: it.name, arguments: it.arguments });
       else if (it.type === "function_call_output") out.push({ type: "function_call_output", call_id: it.call_id, output: it.output });
+      else if (it.type === "additional_tools" && appendTools) {
+        const tools = it.names.flatMap((name) => byName.get(name) || []);
+        if (tools.length) out.push({ type: "additional_tools", role: "developer", tools });
+      } else if (it.type === "configuration_update" && appendConfiguration) {
+        out.push({ type: "configuration_update", reasoning: { effort: it.effort ?? "medium" } });
+      }
       else if (it.type === "reasoning" && replay && !skippedReasoning.has(it.id)) out.push({ type: "reasoning", id: it.id, encrypted_content: it.encrypted_content, summary: [] });
       else if (it.type === "item_reference") {
         if (!skippedReferences.has(it.id)) out.push({ type: "item_reference", id: it.id });
@@ -80,7 +100,6 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     }
     return out;
   };
-  const fns = turn ? turn.tools.map((t) => { const f = fnParameters(t); return { type: "function", name: t.name, description: f.description, parameters: f.parameters, strict: false }; }) : [];
 
   /* jsonMode: "schema" = the caller's shape, enforced; "object" = bare must-be-JSON (what every
      call did before #R397); "off" = prose, the client parser strips fences. */
@@ -96,7 +115,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
       model,
       input: turn ? turnInput() : [{ role: "user", content }],
       max_output_tokens: Math.min(outputRoof, maxTokens + (effort === "xhigh" ? 8_000 : effort === "high" ? 5_000 : effort === "medium" ? 3_500 : 1_500)),
-      reasoning: { effort: effort === "xhigh" ? "xhigh" : effort === "high" ? "high" : effort === "medium" ? "medium" : "low", ...(summary ? { summary: "auto" } : {}) },   /* (#R117) pass "high" through (the old mapping silently crushed anything ≠ medium down to low) · (atlas-live-stream) summary — see `summary` above */
+      reasoning: { effort: appendConfiguration ? initialEffort : effort, ...(summary ? { summary: "auto" } : {}) },
       store: !!turn,   /* (atlas-search-carry) a turn's step is kept so its searches can be referenced by the next; every other call keeps nothing */
     };
     if (system) (b.input as unknown[]).unshift({ role: "developer", content: system });
@@ -109,7 +128,7 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     /* (atlas-native-tools) …and a turn's functions ride beside it. They are never dropped by the ladder: the
        rungs below take away what an answer can do without (the hosted search, the JSON shape), and a
        turn without its functions could no longer operate IntMap at all. */
-    const all: unknown[] = fns.slice();
+    const all: unknown[] = appendTools ? fns.filter((fn) => !addedNames.has(fn.name)) : fns.slice();
     if (tools) all.push({ type: "web_search" });
     if (all.length) b.tools = all;
     if (tools && choice) b.tool_choice = choice;
@@ -164,6 +183,12 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
       (/item_reference|web_search_call|\bws_[a-zA-Z0-9_-]+\b/.test(problem) ? "item_reference" : /encrypted_content|reasoning item/.test(problem) ? "reasoning" : "") : "");
     if (usedJson !== "off" && (/^text\.format(?:\.|$)|^response_format(?:\.|$)/.test(param) || (!param && /json.schema|json_object|text\.format|response_format/i.test(problem)))) {
       usedJson = usedJson === "schema" ? "object" : "off";
+    } else if (appendTools && (kind === "additional_tools" || /additional_tools/.test(problem))) {
+      appendTools = false; appendToolsRefused.add(model);
+      transportChanges.push({ type: "tools_compatibility", reason: "provider_rejected_append" });
+    } else if (appendConfiguration && (kind === "configuration_update" || /configuration_update/.test(problem))) {
+      appendConfiguration = false; configurationRefused.add(model);
+      transportChanges.push({ type: "configuration_compatibility", reason: "provider_rejected_append" });
     } else if (summary && (/^reasoning\.summary/.test(param) || (!param && /reasoning summar(?:y|ies)|reasoning\.summary/i.test(problem)))) {
       summary = false; summaryRefused = true;
     } else if (retention && /prompt_cache_(?:retention|options)/.test(param || problem)) {
@@ -291,8 +316,9 @@ export async function callOpenAI(model: string, key: string, prompt: string, sys
     if (refused) throw new ProviderError("provider_blocked", "Blocked by the provider's safety filter.", 502, false, { finishReason });
     if (!incompleteReason || !turn) throw new ProviderError("provider_empty", "Empty response from OpenAI.", 502, true, { finishReason });
   }
-  const inputTransformations = Array.isArray(j?.input_transformations) ? j.input_transformations.flatMap((item: { type?: unknown; reason?: unknown; id?: unknown }) =>
+  const observedTransforms = Array.isArray(j?.input_transformations) ? j.input_transformations.flatMap((item: { type?: unknown; reason?: unknown; id?: unknown }) =>
     typeof item?.type === "string" ? [{ type: item.type.slice(0, 80), ...(typeof item.reason === "string" ? { reason: item.reason.slice(0, 80) } : {}),
-      ...(typeof item.id === "string" && CALL_ID_OK.test(item.id) ? { id: item.id } : {}) }] : []) : undefined;
+      ...(typeof item.id === "string" && CALL_ID_OK.test(item.id) ? { id: item.id } : {}) }] : []) : [];
+  const inputTransformations = [...observedTransforms, ...transportChanges];
   return { text, finishReason, incompleteReason, inputTransformations, reasoningEffort: effort, webAttached: usedTools, webUsed: webCount > 0, webCount, webSources, ...(webFailure ? { webFailure } : {}), citations, schemaAttached: usedJson === "schema", served: String(j?.model || ""), output };
 }

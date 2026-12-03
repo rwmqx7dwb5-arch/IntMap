@@ -1477,6 +1477,8 @@ export function atlasConsole(HOST){
       try{ tail+=ATTACH_LOG.declare(_curTurn,sentNames,true); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
       try{ tail+=PLAN.promptBlock(); }catch(_){}   /* (atlas-plan-on-map) Atlas's own plan with each step's OBSERVED state, on every step and every later turn — js/atlas-plan.js */
       if(req?.hasNumberEvidence) tail+='When using a value from details.numberEvidence, write its value and unit followed by [[num:ID]] with that record’s exact id. Match the subject, period and source version.\n'; if(req&&req.final) tail+='[Answer the reader now. Do not call any more tools.]\n';
+      if(tail.trim()===c0.sentContext) tail='';
+      if(req) req.sentContext=tail.trim();
       return AGENT.composeInput({ history:AGENT.historyItems(_hist),   /* ⚠ (#R413) `_hist` is bounded in ONE place (`recordTurn`, 48) and read whole here; what the budget gives up is said by composeInput, never cut silently. (#R298) an entry is {t,s} */
         stable:c0.stable, wire:c0.wire ??= {}, memory:c0.mem, memoryOutside:(function(){ try{ return WM.carriesOutside(); }catch(_){ return false; } })(), request:c0.text+'[REQUEST]\n'+q+(_imgCtx||''), transcript:(req&&req.messages)||[], tail,
         requestOutside:!!(_wctx&&_wctx.topic&&_wctx.topicOutside), tailOutside:!!(PLAN&&PLAN.carriesOutside&&PLAN.carriesOutside()), fence:POLICY.turnMechanics.fence }); }   /* ⚠ (atlas-outside-mark) WHICH CARRIERS STILL HOLD WORDS A MARKED TURN WROTE — the history lines (`o`, set by recordTurn from the turn record), the working context's topic and Atlas's plan. composeInput answers `outside` for what it actually kept, and the model adapter hands it to the loop as `contextOutside` (docs/SECURITY-ARCHITECTURE.md §8 item 16) */   /* ⚠ (#R801) the fence travels with the composer: every tool output is wrapped in it (js/atlas-agent.js) */
@@ -1552,7 +1554,7 @@ export function atlasConsole(HOST){
        say so when the answer chains two of them into one sentence. */
     function _statsFacts(codes){ try{ return (codes||[]).map(cd=>{ const s2=countryStats[cd]; if(!s2) return null;
       const facts=[]; for(const k in METRICS){ const v=METRICS[k].get(s2); if(v==null||isNaN(v)) continue;
-        const stamp=figure(s2,k); facts.push({ seriesId:'intmap.country.'+k, concept:lx(METRICS[k].label), value:+v, unit:k, basis:'reported', geography:nm(s2), period:stamp?.y==null?'':String(stamp.y), publisher:stamp?.publisher||stamp?.src, sourceUrl:stamp?.url }); }
+        const stamp=figure(s2,k); facts.push({ seriesId:'intmap.country.'+k, concept:lx(METRICS[k].label), conceptLabels:METRICS[k].label, value:+v, unit:k, basis:'reported', geography:nm(s2), geographyLabels:[s2.nameEn,s2.nameJp], period:stamp?.y==null?'':String(stamp.y), publisher:stamp?.publisher||stamp?.src, sourceUrl:stamp?.url }); }
       return facts.length?{ title:nm(s2), publisher:'IntMap', dateType:'valid_time', supportFacts:facts }:null;
     }).filter(Boolean); }catch(_){ return []; } }
     /* (#R74) LIVE incumbent lookup ("まだ現在の首相名等をAtlasは間違えている"): the model's memory is stale by
@@ -2529,7 +2531,7 @@ export function atlasConsole(HOST){
         if(bdo){ void import('./atlas-reply-widget-actions.js').then(actions=>actions.openReplyBoard(bdo,{registry:datasetRegistry,need:needModule,board:()=>window.IntMapBoard,L,changed:()=>persistReplyAppearance(bdo.closest('.atl-b.a'))})); return; }
         const stab=e.target.closest&&e.target.closest('.atl-ctl-tab'); if(stab){ void SWITCH.press(stab).then(()=>persistReplyAppearance(stab.closest('.atl-b.a'))); return; }
         const bt=e.target.closest&&e.target.closest('.atl-ctl-btn');
-        if(bt){ const cmd=decodeURIComponent(bt.getAttribute('data-run')||''); if(cmd) run(cmd); return; }
+        if(bt){ void import('./atlas-reply-widget-actions.js').then(({widgetCommand})=>{ const cmd=widgetCommand(bt); if(cmd) run(cmd); }); return; }
         const ch=e.target.closest&&e.target.closest('.atl-choice');
         if(ch){ const v=decodeURIComponent(ch.getAttribute('data-choice')||''); if(v){ _choiceAnswered(ch); run(v); } return; }   /* (#R313) */
         const cg=e.target.closest&&e.target.closest('.atl-choice-go');
@@ -3663,7 +3665,7 @@ export function atlasConsole(HOST){
       const capture=(out,plan)=>{ const budgetCode=out.stopInfo?.code ?? out.trace?.transportErrorInfo?.code; return TCONT.checkpoint(out,plan,turn,request,resume,requestKey,{
         owner:HOST.user?.id, requestId:_turnKey, mapObjectIds:[...new Set([...(resume?.mapObjectIds || []),...(out.mapObjectIds || [])])], costTurnIds:[...new Set([...(resume?.costTurnIds||[]),_turnKey])],
         planState:plan?.thisTurn ? PLAN.checkpoint() : resume?.planState, sources:webEvidence.checkpoint(_turnKey).concat(resume?.sources||[]),
-        jobIds:[...jobIds], results:[...results.values()], fileIds:[...fileIds], datasets:[...datasets.values()], attachmentIds:attachmentIds.length?attachmentIds:resume?.attachmentIds,
+        jobIds:[...jobIds], results:[...results.values()], delivery:out.run?.delivery ?? resume?.delivery, fileIds:[...fileIds], datasets:[...datasets.values()], attachmentIds:attachmentIds.length?attachmentIds:resume?.attachmentIds,
         imageAttachmentIds, hadImages:!!(imgs.length||resume?.hadImages), imageReading,
         ...(out.stopped==='budget' && {budgetCode, budgetBlocked:!AGENT.canContinueBudgetStop(budgetCode)}),
         reusable:plan?.thisTurn?plan.steps.filter(step=>step.state==='completed').map(step=>step.title):resume?.reusable||[],
@@ -3674,6 +3676,7 @@ export function atlasConsole(HOST){
         return updateCost=(cost)=>{
           if(!cost||Number(cost.cost_micros)<checkpoint.observedCostMicros) return;
           ai.__atlRequestCost=cost; checkpoint.observedCostMicros=cost.cost_micros;
+          if(_atlasDbg?.measurement?.turnKey===_turnKey) _atlasDbg.measurement.settledCost=cost;
           const line=ai.querySelector('.atl-request-cost');
           if(line) line.textContent=requestCostLine(cost,L);
           if(ai===latestSavedBubble&&ai.__resumeAnswer) void saveAnswer(ai,ai.__resumeAnswer);
@@ -3792,26 +3795,33 @@ export function atlasConsole(HOST){
          providers (scripts/release-state.mjs: 21 of 21 functions matched the source on 2026-10-01), so that path
          was reachable only by a malformed answer — which it then misread as an old server. An answer that is not
          protocol 2 is now a transport failure (js/ai-core.js aiCallServerFull), reported as one. */
-      let _heldPhotos=[], _heldFiles=[];
+      let _heldPhotos=[], _heldFiles=[], initialEffort, lastEffort;
       const _model=async(req)=>{ if(gen!==_runGen||req?.signal?.aborted) return null; try{ PROG.phase(ai,req?.final?'write':'think'); }catch(_){}
         const _tImgs=turnAttachmentImages(VFRAMES.urls(),_atlRecallImgs.concat(_heldPhotos),_turnPhotos,VFRAMES.recalledFrameIndices());
         const effortHint=_experiment?.next?_experiment.next(req?.effort):(_mode==='auto'&&req?.effort)||_effort;
         const _o={task:'atlas_turn',files:turnTextFiles(_atts.recalledFiles,_heldFiles.concat(_atts.files)),
           docs:_atts.docRefs?undefined:_atts.docs,docRefs:_atts.docRefs,webMode:'auto',effortHint,
           maxOutputHint:req?.maxOutput||undefined,turnId:_turnKey,signal:_abortCtl?.signal,stream:LIVE.hooks(ai)};
-        const built=_agentInput(req,TCONT.resumeRequest(request,resume,typed),_c0,[..._o.files,..._atts.docs,...(_tImgs||[])].map(f=>f.name));
-        const env=await askAIJSONEnvelope('',_sys,_tImgs,Object.assign({},_o,{ protocol:2, input:built.input, schema:AGENT.FINAL_SCHEMA, toolChoice:(req&&req.final)?'none':undefined,
-            tools:((req&&req.tools)||[]).concat((built.cut||built.recallable)?[AGENT.READ_RESULT_TOOL]:[]).map(t=>({name:t.name,description:t.description,parameters:t.parameters,promoted:t.promoted?true:undefined})) }));   /* ⚠ (#R493) `_tImgs`: THE THIRD ARGUMENT WAS `null` AND IS NOW THE FRAMES — the vision channel js/ai-core.js has had since #R149 and supabase/functions/ai-proxy turns into `input_image`. Nothing new is built for it: from the step after an `inspect`, the model is reading the reader's actual screen. */   /* read_result only on a step whose input was cut: the tool list is the start of the cached prefix */
+        if(initialEffort===undefined) initialEffort=lastEffort=effortHint||null;
+        const change=(effortHint||null)===lastEffort ? [] : [{type:'configuration_update',effort:effortHint||null}];
+        const wireReq={...req,messages:(req?.messages||[]).concat(change.map(item=>({role:'protocol',item})))};
+        const built=_agentInput(wireReq,TCONT.resumeRequest(request,resume,typed),_c0,[..._o.files,..._atts.docs,...(_tImgs||[])].map(f=>f.name));
+        const env=await askAIJSONEnvelope('',_sys,_tImgs,Object.assign({},_o,{ protocol:2, input:built.input, initialEffort, schema:AGENT.FINAL_SCHEMA, toolChoice:(req&&req.final)?'none':undefined,
+            tools:[AGENT.READ_RESULT_TOOL,...(req?.tools||[])].map(t=>({name:t.name,description:t.description,parameters:t.parameters,promoted:t.promoted?true:undefined})) }));
         if(gen!==_runGen||req?.signal?.aborted) return null;
         _atts.files=ATTACH_LOG.delivered(turn,_o.files,env?.meta?.attachmentReceipt,_atts.files); _heldFiles=_o.files.filter(f=>f.window&&(_atts.recalledFiles.concat(_heldFiles)).some(r=>ATTACH_LOG.covers(r,f,f.text.length))); _heldPhotos=_atlRecallImgs.concat(_heldPhotos).filter(img=>env?.meta?.attachmentReceipt?.images?.some(r=>r.name===img.name)); _atts.recalledFiles.length=0; _atlRecallImgs.length=0; try{ if(env&&env.meta&&Array.isArray(env.meta.docRefs)&&env.meta.docRefs.length) _atts.docRefs=env.meta.docRefs; }catch(_){}   /* (atlas-mainloop-reliability) the turn's later model calls name its documents instead of re-sending them */
         try{ if(env&&env.meta&&env.meta.delegationPolicy&&typeof env.meta.delegationPolicy==='object') _delegationPolicy=Object.assign({},env.meta.delegationPolicy,Array.isArray(env.meta.delegationModels)?{models:env.meta.delegationModels}:{}); }catch(_){}
+        lastEffort=effortHint||null;
+        if(wireReq.sentContext) _c0.sentContext=wireReq.sentContext;
         try{ _curPlanCites=(Array.isArray(env&&env.citations)?env.citations:[]).filter(c=>c&&_atlCleanUrl(c.url)); }catch(_){ _curPlanCites=[]; } try{ webEvidence.note(_curPlanCites,{via:'turn',turn:_turnKey}); }catch(_){}   /* what this step's own hosted search cited is known to the workers and to web.evidence, so it is opened rather than searched for again */
         try{ _curPlanCites.forEach(c=>WM.addEvidence({ url:_atlCleanUrl(c.url), title:c.title, publisher:c.publisher||c.host, retrievedAt:new Date().toISOString().slice(0,10), turnId:turn })); }catch(_){}   /* (atlas-working-memory) a source a turn read stays reachable */
-        const _r=AGENT.readReply(env&&env.data, env&&env.text, aiParseJSON, env&&env.meta, env&&env.output); _r.contextOutside=!!(built&&built.outside);   /* (atlas-outside-mark) what this reply was written from still carried outside content — js/atlas-agent.js event ④ */ if(built.trim.droppedHistory||built.cut) _r.inputTrim=built.trim; try{ if(_atlasDbg) _atlasDbg.replies.push({ step:req&&req.step, final:!!(req&&req.final), text:String(_r.text||''), turnState:_r.turnState||'', answerMode:_r.answerMode||'', ...(_r.deliverables&&{deliverables:_r.deliverables}), webUsed:!!_r.webUsed, toolCalls:(_r.toolCalls||[]).map(c=>({ id:c.id, name:c.name, arguments:c.arguments })) }); }catch(_){} return _r; };   /* (#R801) THIS call's meta (webUsed/webAttached), not window._aiLastMeta — the #R350 reason, one reader over. (atlas-native-tools) `output` = the provider's items; `inputTrim` = what the composer gave up, recorded in the trace by runTurn */
+        const _r=AGENT.readReply(env&&env.data, env&&env.text, aiParseJSON, env&&env.meta, env&&env.output); _r.sentProtocol=change; _r.sentContext=wireReq.sentContext; _r.contextOutside=!!(built&&built.outside);   /* (atlas-outside-mark) what this reply was written from still carried outside content — js/atlas-agent.js event ④ */ if(built.trim.droppedHistory||built.cut) _r.inputTrim=built.trim; try{ if(_atlasDbg) _atlasDbg.replies.push({ step:req&&req.step, final:!!(req&&req.final), text:String(_r.text||''), turnState:_r.turnState||'', answerMode:_r.answerMode||'', ...(_r.deliverables&&{deliverables:_r.deliverables}), webUsed:!!_r.webUsed, toolCalls:(_r.toolCalls||[]).map(c=>({ id:c.id, name:c.name, arguments:c.arguments })) }); }catch(_){} return _r; };   /* (#R801) THIS call's meta (webUsed/webAttached), not window._aiLastMeta — the #R350 reason, one reader over. (atlas-native-tools) `output` = the provider's items; `inputTrim` = what the composer gave up, recorded in the trace by runTurn */
       try{
         let out=await AGENT.runTurn({ runLedger:_ledger, model:_model, tools:_tools, execute:TOOLS.makeExecute(_tools,AGENT,_runOne), footprint:(c)=>TOOLS.footprintOf(c,_tools), identify:(c)=>TOOLS.identityOf(c,_tools), prefetch:(c)=>TOOLS.prefetchOf(c,_tools,capDeps()), promote:TOOLS.promotionsOf,   /* (atlas-turn-engine) which calls of one reply may run together, and what find_capability makes callable by name — js/atlas-agent.js */ externalContent:!!((_atts.files&&_atts.files.length)||(_atts.docs&&_atts.docs.length)),   /* (#R801) an attachment's text or a document is outside content in the FIRST model input — js/atlas-agent.js `turn` starts true */
           system:_sys, messages:[{role:'user',content:request+_imgCtx}], signal:_turnSignal, plan:PLAN, memory:WM, memoryTurn:turn, verifierContext:_c0.verifierContext, requestVersion:_turnKey, request, resume, drawingPresent:(ids)=>TCONT.drawingPresent(ASTATE.snapshot().objects?.items,ids),
-          canReuseResult:(id,args)=>id!=='view.inspect'||!args?.frameId||VFRAMES.isAttached(args.frameId),
+          canReuseResult:(id,args,receipt)=>(id!=='view.inspect'||!args?.frameId||VFRAMES.isAttached(args.frameId))
+            && (receipt?.datasets || []).every(row=>!row.version || datasetRegistry()?.versionOf?.(row.id)===row.version),
+          readContextVersion:fp=>fp?.readOnly && (!fp.reads || fp.reads.some(key=>/^(map|camera|object|time|cursor|layer)(?:\.|$)/.test(key))) ? stateContext() : undefined,
           verify:makeGoalVerify({ observe:((since)=>{ const a=makeTurnObserver(since, undefined, _turnKey, { turn, initial:ASTATE.focusObjects(initialMap.objects), describe:ASTATE.describeMapObject }), b=makeHeldObserver(since); return (ctx)=>{
             const routeGeometry=ASTATE.snapshot({only:['routeGeometry']}).routeGeometry;
             return a(ctx).concat(b(ctx),routeReceiptLines(routeGeometry,ctx));

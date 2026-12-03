@@ -66,6 +66,23 @@ test('the discovery path distinguishes browser readiness from a declared durable
   assert.equal(pageOnly.durableJob.supported, false);
 });
 
+test('an inconclusive meaning search exposes leads and browsing without making them executable matches', async () => {
+  const { capabilities, surface } = setup({ semantic: async (_query, catalogue) => ({
+    state: 'ok', sims: Object.fromEntries(catalogue.entries.map((entry, index) => [entry.id, index % 19 / 100])),
+  }) });
+  const term = 'qzxnvblmpcrk';
+  const reply = await surface.find(term, { category: capabilities.resolve('time.travel').category });
+  assert.equal(reply.search.status, 'below_threshold');
+  assert.equal(reply.search.lexicalMatches, 0);
+  assert.equal(reply.search.semanticMatches, 0);
+  assert.ok(reply.exploration.length);
+  assert.ok(reply.browse.some((item) => item.id === 'time.travel'));
+  assert.equal(reply.matches.length, 0);
+  assert.equal(surface.promotionsOf(reply).length, 0);
+  assert.match(reply.note, /Try a different description/);
+  assert.ok((await surface.find('time.travel')).matches.find((match) => match.id === 'time.travel').schema);
+});
+
 test('bilingual edits find a compatible existing shape and its stable ID without promoting it for other searches', async () => {
   const line = { id: 'trace-12', kind: 'line', editable: ['color', 'width'] };
   const area = { id: 'area-24', kind: 'area', selectedAt: '2026-12-01T00:00:00Z', editable: ['opacity'] };
