@@ -5639,3 +5639,18 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### 公共交通の運行種別・時刻・到達停留所
 
 `tests/transit-service-continuity-checks.test.mjs` は、夏時間切替をまたぐ複数時計の時刻表で、期限指定の経路と到達圏を公表停留所 ID で照合する。公開 ZIP の24時超の時刻、乗降時の徒歩距離、具体種別や運行事業者の条件も試す。`tests/transit-station-handoff-checks.test.mjs` は、Atlas が駅の別名・代表点・配布版に対応する公表 ID を経路から公開 ZIP に渡すことを検査する。
+
+### `npm run check:presentchanges` — 2020 年以後の変更が一件残らず判定されているか
+
+2020 年以後、地図は今の線で描く（js/time-borders.js `modernAt`）。これが正しいのは、2019 年より後の変更を全部捕まえて判定している間だけである。
+
+- 検出: `scripts/build-present-changes.mjs`（ネットワークを使う）。次の 3 つを読み、国と日付でまとめて `data/present-changes.json` の `found` に書く。
+  - ISO 3166/MA の OBP の変更行（Wikipedia の「ISO 3166-2:XX」の表から）
+  - Wikidata の P571/P576（国、承認の限られた国家、第一級区画）
+  - OpenHistoricalMap の admin_level 2〜4 の start/end
+- 判定: `reviewed`。種類は boundary / claim / control / rename / maritime / subdivision で、それぞれに history と出典を付ける。
+- 門: `scripts/present-changes.mjs --check`（オフライン）。次のどれかがあると赤になる。
+  - 判定されていない群
+  - 消えた群を判定した項目
+  - 線が動いた（boundary）のに、前の線を描く localCourses を名指さず、描いていない理由（`pending`）も書いていない
+- 検査: `tests/present-changes-2020-checks.test.mjs`。2022 年の併合宣言を claim、2020 年のナゴルノ＝カラバフを control、Hans Island を boundary として捕まえていることを確かめる。
