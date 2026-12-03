@@ -56,7 +56,7 @@ export function loadNetwork(b, streetLinks) {
         maxServiceSeconds = Math.max(maxServiceSeconds, seconds + (frequency?.get(t)?.[0] || 0));
       }
     }
-    return { id: pi, r: p.r, s: Int32Array.from(p.s), f: p.f ? Int32Array.from(p.f) : null, h: p.h || '', shapeId:p.g, directionId:p.d, along:p.a, tripIdentities:p.i, scopedTrips:b.transferTripIds ? p.j?.map(tripScope) : p.j, shapeBreaks:p.x, frequency, timeResolution:b.timeResolution || 'minute', len, nt, arr, dep, mask };
+    return { id: pi, r: p.r, s: Int32Array.from(p.s), f: p.f ? Int32Array.from(p.f) : null, h: p.h || '', shapeId:p.g, directionId:p.d, along:p.a, tripIdentities:p.i, scopedTrips:b.transferTripIds ? p.j?.map(tripScope) : p.j, shapeBreaks:p.x, untimedStops:p.u, estimatedStops:p.e, frequency, timeResolution:b.timeResolution || 'minute', len, nt, arr, dep, mask };
   });
   const transfers = b.transferTripIds ? b.transfers.map(([a,z,type,min,from,to]) => [a,z,type,min,tripScope(from),tripScope(to)]) : b.transfers;
   const net = { ...indexNetwork(b, lng, lat, group, pats, transfers), maxServiceSeconds };

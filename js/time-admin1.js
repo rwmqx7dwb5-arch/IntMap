@@ -1078,7 +1078,7 @@ export function timeAdmin1(HOST) {
           return { tier: cfg.key, file: gap ? gap.file : cfg.file, ix: i, level: f[1],
             record: gap ? { gap: true, derived: !!gap.derived, reconstructed: !!gap.reconstructed, nonCommercial: !!gap.nonCommercial } : { gap: false, derived: false },
             id: Object.assign(f[10] != null ? { relation: f[10] } : { row: f[11] }, dates && dates.wikidata ? { qid: dates.wikidata } : {}),
-            name: (f[9] && f[9].en) || f[0] || '', label: nameOf(f), names: f[9] || null, s, e,
+            name: (f[9] && f[9].en) || f[0] || anyLabel(f[9]), label: nameOf(f), names: f[9] || null, s, e,
             sEdge: edge(dates && dates.start, false), eEdge: edge(dates && dates.end, f[5] >= 9999), dates };
         });
         return changes ? changes.history(rows, lng, lat, IntMapLang.htmlTag(HOST.lang)) : rows;
@@ -1105,7 +1105,15 @@ export function timeAdmin1(HOST) {
       const nm = f[9] || {};
       let tag = 'en';
       try { tag = IntMapLang.htmlTag(HOST.lang) || 'en'; } catch (_) { try { tag = String(HOST.lang || 'en'); } catch (__) {} }
-      return nm[tag] || nm.en || f[0] || '';
+      return nm[tag] || nm.en || f[0] || anyLabel(nm);
+    }
+    /* (hist-region-cover) a unit the source names only in another language (Turgay Oblast: ru only) kept
+       its label off the en/ja map — an erased name. The source's own label is shown rather than none
+       (CONSTITUTION.md §7: source labels are carried in every language the source wrote).
+       check:histregioncover counts drawn units left without any label. */
+    function anyLabel(nm) {
+      for (const k in (nm || {})) { const v = nm[k]; if (typeof v === 'string' && v.trim()) return v; }
+      return '';
     }
 
     /* ⚠ (#R604) `lo`/`hi` ARE THE SAME LEVELS THE BUNDLE WAS BUILT FROM, and they are stated here

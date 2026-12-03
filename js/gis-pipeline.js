@@ -87,6 +87,8 @@ export function makeGisPipeline(deps) {
   /* ── the ledger ───────────────────────────────────────────────────────────────────────────────── */
 
   const rows = new Map();   /* ref → {ref, parent, stages:{name:{status, at, why?, kind?, say?, detail?, facts?}}} */
+  const latestAttempts = new Map();
+  let attemptNumber = 0;
   const health = new Map(); /* catalogue id → {asked, answered, unanswered, lastWhy, lastMs, lastAt} */
 
   const blank = () => { const s = {}; for (const k of STAGES) s[k] = { status: 'pending' }; return s; };
@@ -95,6 +97,13 @@ export function makeGisPipeline(deps) {
     if (!rows.has(k)) rows.set(k, { ref: k, parent: null, stages: blank() });
     return rows.get(k);
   };
+
+  function begin(ref, request) {
+    const id = String(ref) + '#read-' + (++attemptNumber);
+    rowOf(id).attempt = { id, ref: String(ref), request: structuredClone(request) };
+    latestAttempts.set(String(ref), id);
+    return id;
+  }
 
   /* outcome = {status, why?, kind?, say?, detail?, facts?}. ⚠ A stage cannot be recorded `ok` with a reason of
      failure, nor a failure without one: the two ways to write a lie into a ledger. */
@@ -149,6 +158,7 @@ export function makeGisPipeline(deps) {
       retryable: !!(stuck && stuck.facts && stuck.facts.retryable),
       stages: JSON.parse(JSON.stringify(r.stages)), say: say,
       ...(r.observationQuery && { observationQuery: structuredClone(r.observationQuery) }),
+      ...(r.attempt && { attempt: structuredClone(r.attempt) }),
     };
   }
   /* ── the two ends of EVERY read, shared by the door and by anything that reads (js/gis-atlas.js, the live probe) ── */
@@ -161,7 +171,7 @@ export function makeGisPipeline(deps) {
   }
   /* bytes came back: access held; the source's own coverage says whether ALL of what was asked came; the inspection says what is in it.
      ⚠ A grid read at the caller's resolution is a sample BY CONSTRUCTION (js/gis-sources.js 'sample') — that is not a shortfall. */
-  function readSucceeded(key, cov, insp, dsId) {
+  function readSucceeded(key, cov, insp, dsId, version) {
     record(key, 'access', { status: 'ok', say: 'an anonymous read returned data' });
     const complete = !cov || cov.completeness === 'all' || cov.completeness === 'sample';
     record(key, 'fetched', complete
@@ -171,7 +181,7 @@ export function makeGisPipeline(deps) {
     /* a content that failed inspection is recorded as a dataset that must NOT be analysed (it may still be registered: that is the registry's behaviour, not a verdict) */
     record(key, 'dataset', insp.status === 'failed'
       ? { status: 'failed', why: insp.why, say: 'the content failed inspection, so it must not be analysed', facts: { id: dsId } }
-      : { status: insp.status === 'partial' ? 'partial' : 'ok', say: 'registered as ' + dsId, facts: { id: dsId, missing: insp.missing || undefined } });
+      : { status: insp.status === 'partial' ? 'partial' : 'ok', say: 'registered as ' + dsId, facts: { id: dsId, version, missing: insp.missing || undefined } });
   }
 
   /* ── one thing read in PARTS (a window across ±180 is two files) ───────────────────────────────────
@@ -301,7 +311,8 @@ export function makeGisPipeline(deps) {
 
   return {
     STAGES: STAGES.slice(), STATUSES: STATUSES.slice(),
-    classify, record, recordFailure, readFailed, readSucceeded, link, combine, verdict, list, summary, forget,
+    classify, begin, latest: (ref) => verdict(latestAttempts.get(String(ref)) || ref),
+    record, recordFailure, readFailed, readSucceeded, link, combine, verdict, list, summary, forget,
     noteCatalog, catalogHealth, noteObservationQuery, inspectRaster, inspectFeatures, splitAtAntimeridian,
     /* the codes classify() answers by name — read by the check that walks every reader's declared refusals */
     kinds: () => ['unresponsive', 'cancelled', 'cors', 'relay-refused', 'unreachable', 'login', 'redirected-away', 'forbidden', 'needs-signing', 'gone', 'rate-limited', 'upstream-error', 'http-error', 'budget', 'too-large', 'not-a-catalogue', 'not-public', 'unknown-reference', 'bad-request', 'other'],

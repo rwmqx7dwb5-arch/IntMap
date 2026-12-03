@@ -46,12 +46,13 @@
  * ==========================================================================*/
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_URL } from '../supabase/functions/_shared/site-origin.js';
 import { BUILD_INFO_FILE, CONTRACT_FILE, verifyReleaseFiles } from './lib/release-files.mjs';
+import { repositorySource } from './lib/edge-source-body.mjs';
 
 /* ---------------------------------------------------------------- 導出（手で書かない） */
 
@@ -137,32 +138,40 @@ export const commentsOnly = (diffText) => {
 /** 配備されたファイル木とリポジトリの木を、1 ファイルずつ中身で比べる。
  *  ⚠ 歩くのは**配備された木**である。deploy が束ねるのは import で到達したものだけなので、
  *  リポジトリにしか無いファイル（到達されていない控えなど）は食い違いではない。 */
-const eol = (buf) => buf.toString('utf8').replace(/\r\n/g, '\n');
+const eol = (buf) => {
+  const text = buf.toString('utf8');
+  return Buffer.from(text).equals(buf) ? text.replace(/\r\n/g, '\n') : null;
+};
 export const compareTrees = (deployedDir, repoRoot, git) => {
   const files = walk(deployedDir);
+  return compareFiles(files.map(rel => [rel, path.join(deployedDir, rel)]), repoRoot, git);
+};
+
+function compareFiles(files, repoRoot, git, tracked = null) {
   const same = [], differs = [], missingInRepo = [];
-  for (const rel of files) {
-    const a = path.join(deployedDir, rel);
+  for (const [rel, a] of files) {
     const b = path.join(repoRoot, rel);
-    if (!existsSync(b)) { missingInRepo.push(rel); continue; }
+    if ((tracked && !tracked.has(rel)) || !existsSync(b)) { missingInRepo.push(rel); continue; }
     /* ⚠⚠⚠ 判定はバイトそのものに付ける。git は「何行動いたか」を飾るためだけに呼ぶ。
        この関数の最初の版は `git diff --numstat` の出力が空かどうかで一致を決めていて、
        渡された呼び出し側が失敗時に空文字列を返す作りだったため、**違っている 17 本すべてが
        「一致」として報告された**。「読めなかった」が「同じだ」の証拠として通る形は、
        上流でも自分の道具の中でも同じように壊れる（memory: intmap-one-store-was-asked）。 */
-    if (readFileSync(a).equals(readFileSync(b))) { same.push(rel); continue; }
+    const deployed = readFileSync(a), expected = readFileSync(b);
+    if (deployed.equals(expected)) { same.push(rel); continue; }
     /* the same source checked out on Windows (CRLF) and on the CI runner (LF): every line «differs» and
        nothing does. Measured 2026-09-29: the nightly check said 20 of 20 functions differed, +N/-N on every
        whole file, while the same comparison on the deploying machine said 20 of 20 matched. The runtime reads
        the same program either way, so line endings are not a difference — anything else still is. */
-    if (eol(readFileSync(a)) === eol(readFileSync(b))) { same.push(rel); continue; }
+    const normalized = eol(deployed);
+    if (normalized != null && normalized === eol(expected)) { same.push(rel); continue; }
     const num = git(['diff', '--no-index', '--numstat', '--', a, b]);
     const [plus, minus] = String(num || '').split(/\s+/);
     const body = git(['diff', '--no-index', '-U0', '--', a, b]);
     differs.push({ file: rel, plus: Number(plus) || 0, minus: Number(minus) || 0, commentsOnly: commentsOnly(body) });
   }
   return { files: files.length, same, differs, missingInRepo };
-};
+}
 
 /** 突き合わせの結果から、その 1 本についての判定を出す。
  *  ⚠ **0 ファイルは「一致」ではない**——取り寄せられなかったということ。ここを `differs.length`
@@ -307,7 +316,47 @@ function frontendDataVersion(sha, known) {
 
 const downloadFunction = (slug, dest) => run('supabase', ['functions', 'download', slug, '--project-ref', REF, '--workdir', dest, '--use-api'], { timeout: 120_000 });
 
-const measureEdge = (selected = []) => {
+async function acquireFunction(slug, dest, expectedVersion) {
+  try {
+    downloadFunction(slug, dest);
+    const base = path.join(dest, 'supabase/functions');
+    return { basis: 'cli', root: path.join(ROOT, 'supabase/functions'), entries: walk(base).map(rel => [rel, path.join(base, rel)]) };
+  } catch (error) {
+    const diagnostic = acquisitionDiagnostic(error, 'download_edge_source');
+    const token = process.env.SUPABASE_ACCESS_TOKEN;
+    if (!token || !['unsafe_archive_path', 'archive_handling'].includes(diagnostic.reason)) return { diagnostic };
+  }
+
+  const phase = 'read_edge_source_body';
+  const url = new URL('/v1/projects/' + encodeURIComponent(REF) + '/functions/' + encodeURIComponent(slug), 'https://api.supabase.com');
+  const get = (address, accept) => fetch(address, { redirect: 'error', signal: AbortSignal.timeout(120_000),
+    headers: { authorization: 'Bearer ' + process.env.SUPABASE_ACCESS_TOKEN, accept } });
+  let response, source;
+  try {
+    response = await get(url.href + '/body', 'multipart/form-data');
+    if (!response.ok) return { diagnostic: { phase, reason: 'http_error', httpStatus: response.status } };
+    const bytes = Buffer.from(await response.arrayBuffer());
+    try { source = repositorySource(response.headers.get('content-type') || '', bytes, slug); }
+    catch (error) { return { diagnostic: { phase, reason: error.message } }; }
+    if (expectedVersion != null) {
+      const after = await get(url, 'application/json');
+      if (!after.ok) return { diagnostic: { phase, reason: 'version_check_failed', httpStatus: after.status } };
+      if ((await after.json()).version !== expectedVersion) return { diagnostic: { phase, reason: 'deployment_changed_during_read' } };
+    }
+  } catch { return { diagnostic: { phase, reason: 'transport' } }; }
+  try {
+    const tracked = new Set(git(['ls-files', '-z'], { allowFail: false }).split('\0'));
+    const entries = [...source].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([rel, bytes], index) => {
+      // Only a locally assigned filename is written. The response supplies bytes and the comparison key.
+      const file = path.join(dest, 'source-' + index);
+      writeFileSync(file, bytes, { flag: 'wx' });
+      return [rel, file];
+    });
+    return { basis: 'management_api', root: ROOT, entries, tracked };
+  } catch { return { diagnostic: { phase, reason: 'source_staging_failed' } }; }
+}
+
+const measureEdge = async (selected = []) => {
   const all = edgeRoster(ROOT);
   const roster = selected.length ? selected : all;
   if (!REF) return { state: 'unknown', why: 'src/vendor.js から Supabase の project ref を読めなかった', roster };
@@ -338,20 +387,17 @@ const measureEdge = (selected = []) => {
       mkdirSync(dest, { recursive: true });
       const timestamp = new Date(meta.updated_at);
       const deployment = { slug, version: meta.version ?? null, updatedAt: Number.isFinite(+timestamp) ? timestamp.toISOString() : null, verifyJwt: meta.verify_jwt };
-      try {
-        downloadFunction(slug, dest);
-      } catch (error) {
-        const diagnostic = acquisitionDiagnostic(error, 'download_edge_source');
+      const acquired = await acquireFunction(slug, dest, deployment.version);
+      if (acquired.diagnostic) {
+        const { diagnostic } = acquired;
         rows.push({ ...deployment, ...unavailable(diagnostic.phase, diagnostic.reason, diagnostic) });
         continue;
       }
-      const sourceDir = path.join(dest, 'supabase/functions');
       let cmp, sourceSha256;
       try {
-        cmp = compareTrees(sourceDir, path.join(ROOT, 'supabase/functions'), git);
-        const names = walk(sourceDir);
-        if (names.length) {
-          const entries = names.map(name => [name, createHash('sha256').update(readFileSync(path.join(sourceDir, name))).digest('hex')]);
+        cmp = compareFiles(acquired.entries, acquired.root, git, acquired.tracked);
+        if (acquired.entries.length) {
+          const entries = acquired.entries.map(([name, file]) => [name, createHash('sha256').update(readFileSync(file)).digest('hex')]);
           sourceSha256 = createHash('sha256').update(JSON.stringify(entries)).digest('hex');
         }
       } catch (error) {
@@ -360,7 +406,7 @@ const measureEdge = (selected = []) => {
         continue;
       }
       rows.push({
-        ...deployment, sourceSha256,
+        ...deployment, sourceSha256, sourceBasis: acquired.basis,
         ...(cmp.files ? { state: edgeState(cmp) } : unavailable('locate_downloaded_edge_source', 'empty_source_tree')),
         ...cmp,
       });
@@ -393,17 +439,22 @@ const measureDb = () => {
 
 /* --------- --diff <slug>: 1 本の実際の差分 */
 
-const showDiff = (slug) => {
+const showDiff = async (slug) => {
   if (!REF) { console.error('project ref を読めない'); process.exit(2); }
   const tmp = mkdtempSync(path.join(tmpdir(), 'intmap-release-'));
   try {
     mkdirSync(path.join(tmp, slug), { recursive: true });
-    downloadFunction(slug, path.join(tmp, slug));
-    const base = path.join(tmp, slug, 'supabase/functions');
-    for (const rel of walk(base)) {
-      const a = path.join(base, rel), b = path.join(ROOT, 'supabase/functions', rel);
+    const source = await acquireFunction(slug, path.join(tmp, slug));
+    if (source.diagnostic) {
+      console.error('Edge source unmeasured (' + source.diagnostic.reason + ')');
+      process.exitCode = 2;
+      return;
+    }
+    for (const [rel, a] of source.entries) {
+      const b = path.join(source.root, rel);
       console.log(`\n--- 配備 ${rel}\n+++ リポジトリ ${rel}`);
-      console.log(git(['diff', '--no-index', '--', a, b]) || '  （一致）');
+      if ((source.tracked && !source.tracked.has(rel)) || !existsSync(b)) console.log('  （リポジトリに無い）');
+      else console.log(git(['diff', '--no-index', '--', a, b]) || '  （一致）');
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 };
@@ -457,12 +508,12 @@ const main = async () => {
     process.exitCode = 2;
     return;
   }
-  if (diffSlug) { showDiff(diffSlug); return; }
+  if (diffSlug) { await showDiff(diffSlug); return; }
 
   const out = { observation: { schema: 'intmap-release-observation/1', startedAt: new Date().toISOString(), comparisonCommit: git(['rev-parse', 'HEAD']) || null } };
   const defaultFaces = !selected.length;
   if (flag('--observe-web') || (WANT.has('web') && (defaultFaces || flag('--web')))) out.web = await measureWeb();
-  if (selected.length || WANT.has('edge')) out.edge = measureEdge(selected);
+  if (selected.length || WANT.has('edge')) out.edge = await measureEdge(selected);
   if (WANT.has('db') && (defaultFaces || flag('--db'))) out.db = measureDb();
 
   out.observation.finishedAt = new Date().toISOString();

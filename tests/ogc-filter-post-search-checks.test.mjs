@@ -76,14 +76,23 @@ test('④ STAC POST: the body carries the query; a POST next link is followed wi
   assert.equal(r.coverage.completeness, 'all');
 });
 
-test('⑤ STAC POST that stops with more to come says so and gives no URL cursor', async () => {
+test('⑤ STAC POST resumes across calls using the original body', async () => {
   const g = await mod(); const s = stacServer(5);
-  const r = await g.readItems('https://stac.example.org/search', { search: true, method: 'POST', limit: 1, fetch: s.fetch });
+  const url = 'https://stac.example.org/search';
+  const r = await g.readItems(url, { search: true, method: 'POST', limit: 1, bounds: [1, 2, 3, 4], fetch: s.fetch });
   assert.ok(r.ok);
-  assert.equal(r.next, null);
   assert.equal(r.coverage.completeness, 'partial');
-  assert.match(r.coverage.reason, /post-next-not-resumable/);
   assert.equal(r.coverage.continues, true);
+  const resumed = await g.readItems(url, { search: true, cursor: r.next, fetch: s.fetch });
+  assert.deepEqual(resumed.features.map(f => f.id), [1]);
+  assert.deepEqual(resumed.coverage.requested, [1, 2, 3, 4]);
+  await g.readItems(url, { search: true, cursor: resumed.next, fetch: s.fetch });
+  assert.deepEqual(s.seen.map(x => x.body), [
+    { bbox: [1, 2, 3, 4], limit: 1 },
+    { bbox: [1, 2, 3, 4], limit: 1, token: 't1' },
+    { bbox: [1, 2, 3, 4], limit: 1, token: 't2' },
+  ]);
+  assert.equal((await g.readItems(url + '-elsewhere', { search: true, cursor: r.next, fetch: s.fetch })).ok, false);
 });
 
 test('⑥ POST on a Features collection, a POST with a cursor and a bad method are refused', async () => {

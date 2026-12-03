@@ -64,6 +64,7 @@ export const ANSWER_SCHEMA = {
               seriesId: { type: "STRING" }, concept: { type: "STRING" },
               value: { type: "NUMBER" }, unit: { type: "STRING" }, basis: { type: "STRING" },
               adjustment: { type: "STRING" }, geography: { type: "STRING" }, period: { type: "STRING" },
+              definition: { type: "STRING" }, scope: { type: "STRING" }, comparisonSet: { type: "STRING" },
             },
           },
           evidenceIds: { type: "ARRAY", items: { type: "STRING" } },

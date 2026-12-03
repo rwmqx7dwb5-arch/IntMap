@@ -58,6 +58,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 /* project ref の導出と functions list の読み方は release-state.mjs が正本（同じ判断を 2 か所に持たない） */
 import { supabaseRefFrom, parseFunctionsList, parseMigrationTable } from './release-state.mjs';
+import { edgeLocalDependencies } from './lib/edge-local-dependencies.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /* この script 自身のリポジトリ内の位置（過去の commit の中の自分を `git show` で読むのに使う） */
@@ -84,12 +85,13 @@ export const parseNameStatus = (text) => String(text || '').split(/\r?\n/)
   .map((c) => ({ status: c[0][0], file: c[c.length - 1] }));
 
 /** 差分から「何を出すか」。 */
-export const planDeploy = (changes, roster) => {
+export const planDeploy = (changes, roster, outsideImports = new Map()) => {
   const fns = new Set();
   let all = null;
   const unknownDirs = new Set();
   const added = [], editedApplied = [];
   for (const { status, file } of changes) {
+    for (const slug of outsideImports.get(file) ?? []) fns.add(slug);
     if (file === 'supabase/config.toml') { all = all || 'supabase/config.toml changed (verify_jwt and per-function settings live there)'; continue; }
     let m = /^supabase\/functions\/([^/]+)\//.exec(file);
     if (m) {
@@ -274,7 +276,7 @@ const main = () => {
   } else {
     const d = sh('git', ['diff', '--name-status', '--no-renames', base, head]);
     if (d.code !== 0) { err(`git diff ${base}..${head} failed:\n${d.out}`); process.exit(1); }
-    plan = { ...planDeploy(parseNameStatus(d.out), roster), base: `${base} — ${baseWhy || 'given by --base'}` };
+    plan = { ...planDeploy(parseNameStatus(d.out), roster, edgeLocalDependencies(ROOT, roster)), base: `${base} — ${baseWhy || 'given by --base'}` };
   }
 
   console.log(JSON.stringify({ ref: REF, head, ...plan }, null, 2));

@@ -46,6 +46,13 @@
    (window.IntMapSafe in the browser) when imported, in Node as in the app. */
 import './safe-html.js';
 
+/** Apply the reply's code grammar before prose is inspected or rendered. */
+export function mapReplyCode(source, fenced, inline) {
+  return String(source ?? '')
+    .replace(/(?<!`)(`{3,})([\w+#.\-]*)[ \t]*\r?\n?([\s\S]*?)\1(?!`)/g, (_match, _fence, lang, code) => fenced(code,lang))
+    .replace(/(?<!`)(`+)(?!`)([^\n]*?[^`\n]|[^`\n])\1(?!`)/g, (_match, _ticks, code) => inline(code));
+}
+
 export function makeAtlasMarkdown(CTX) {
   const esc = CTX.esc;
 

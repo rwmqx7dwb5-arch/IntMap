@@ -292,11 +292,8 @@ test('R543 ⑪: every catalogue block exists — a stray comma makes a hole that
    snapshot carried was the view — the camera, and for this app above all THE CLOCK. A reply about
    1950 whose shapes are repainted over a 2026 basemap is not that reply's map. ⚠ The assertion
    that matters most here is the negative one: layers the reader turned on afterwards stay on. */
-function mkDoc(active, layers) {
+function mkDoc(layers) {
   const els = {};
-  ['btn-view-sat', 'btn-view-3d', 'btn-view-flat'].forEach((id) => {
-    els[id] = { id, clicked: 0, classList: { contains: (c) => c === 'active' && active.includes(id) }, click() { els[id].clicked++; } };
-  });
   Object.keys(layers).forEach((id) => { els[id] = { id, checked: layers[id], click() { els[id].checked = true; } }; });
   return { getElementById: (id) => els[id] || null, querySelectorAll: () => Object.keys(layers).map((id) => els[id]), _els: els };
 }
@@ -306,33 +303,39 @@ const SNAP = {
   activeLayers: [{ id: 'dl-wars' }, { id: 'dl-borders' }],
 };
 
-test('R543 ⑫: the view is restored exactly — and a layer the reader added afterwards is LEFT ON and reported', () => {
-  const flights = [], times = [], execs = [];
-  const doc = mkDoc([], { 'dl-wars': true, 'dl-borders': false, 'dl-quakes': true });
-  const AV = makeAtlasAnswerView({}, {
-    GE: () => ({ camera: { flyTo: (o) => flights.push(o) } }),
-    time: { set: (d, o) => times.push([d.toISOString(), o && o.source]) },
-    os: { exec: (cap, a) => execs.push([cap, a.params.id]) },
+test('R543 ⑫: the view is restored exactly — and a layer the reader added afterwards is LEFT ON and reported', async () => {
+  const host = { mapType: 'map', proj: 'globe', terrain3D: false }, execs = [], times = [];
+  const doc = mkDoc({ 'dl-wars': true, 'dl-borders': false, 'dl-quakes': true });
+  let current = { center: [0, 0], zoom: 2, bearing: 0, pitch: 0 }, time = null;
+  const AV = makeAtlasAnswerView(host, {
+    GE: () => ({ camera: {
+      getCenter: () => ({ lng: current.center[0], lat: current.center[1] }), getZoom: () => current.zoom,
+      getBearing: () => current.bearing, getPitch: () => current.pitch, jumpTo: (next) => { current = next; },
+    } }),
+    time: { isLive: () => time == null, get: () => time, set: (d, o) => { time = d; times.push([d.toISOString(), o.source]); } },
+    os: { exec: (cap, a) => {
+      execs.push([cap, a.params?.id]);
+      if (cap === 'view.base.sat') host.mapType = 'sat';
+      if (cap === 'view.proj.flat') host.proj = 'flat';
+      if (cap === 'layer.on') doc._els[a.params.id].checked = true;
+    } },
     doc,
   });
-  const r = AV.apply(SNAP, { duration: 0 });
+  const r = await AV.apply(SNAP, { duration: 0 });
 
   assert.equal(r.ok, true);
   assert.deepEqual(r.skipped, [], 'nothing was skipped when everything was present');
-  assert.equal(doc._els['btn-view-sat'].clicked, 1, 'the basemap it was drawn on');
-  assert.equal(doc._els['btn-view-flat'].clicked, 1, 'and the projection');
-  assert.equal(doc._els['btn-view-3d'].clicked, 0, 'the projection it was NOT drawn in is left alone');
-  assert.deepEqual(times, [['1950-06-25T00:00:00.000Z', 'ui']], 'the clock goes back to the instant the answer was written at');
-  assert.deepEqual(flights[0].center, [127, 37.5]);
-  assert.equal(flights[0].zoom, 6.2);
+  assert.deepEqual(host, { mapType: 'sat', proj: 'flat', terrain3D: false });
+  assert.deepEqual(times, [['1950-06-25T00:00:00.000Z', 'restore']], 'the clock goes back to the instant the answer was written at');
+  assert.deepEqual(current, { center: [127, 37.5], zoom: 6.2, bearing: 10, pitch: 30 });
 
   /* ⚠⚠ the negative assertions — this is the behaviour the header commits to */
-  assert.deepEqual(execs, [['layer.on', 'dl-borders']], 'only the layer that was missing is switched on');
+  assert.deepEqual(execs, [['view.base.sat', undefined], ['view.proj.flat', undefined], ['layer.on', 'dl-borders']], 'only the layer that was missing is switched on');
   assert.equal(doc._els['dl-quakes'].checked, true, 'a layer the reader enabled AFTER this answer is not switched off');
   assert.deepEqual(r.extraLayers, ['dl-quakes'], '…and the caller is told, so it can say so instead of claiming an identical view');
 });
 
-test('R543 ⑬: what it could not do is reported, never claimed — and an empty snapshot is not a success', () => {
+test('R543 ⑬: what it could not do is reported, never claimed — and an empty snapshot is not a success', async () => {
   /* a page with none of the controls on it, no renderer, no clock and no kernel */
   const bare = { getElementById: () => null, querySelectorAll: () => [] };
   const AV = makeAtlasAnswerView({}, { GE: () => null, time: null, os: null, doc: bare });
@@ -342,14 +345,14 @@ test('R543 ⑬: what it could not do is reported, never claimed — and an empty
   const pageWindow = globalThis.window;
   let r;
   globalThis.window = {};
-  try { r = AV.apply(SNAP, { duration: 0 }); } finally { globalThis.window = pageWindow; }
+  try { r = await AV.apply(SNAP, { duration: 0 }); } finally { globalThis.window = pageWindow; }
   assert.equal(r.ok, false, 'nothing could be applied, so it does not report success');
   assert.ok(r.skipped.some((s) => s.startsWith('time')), 'a missing clock is skipped with a reason');
   assert.ok(r.skipped.some((s) => s.startsWith('camera')), 'so is a missing renderer');
   assert.ok(r.skipped.some((s) => s.startsWith('basemap')), '…and a control that is not on the page');
   assert.deepEqual(r.applied, [], 'nothing is claimed');
 
-  const nothing = AV.apply(null);
+  const nothing = await AV.apply(null);
   assert.equal(nothing.ok, false);
 
   /* the module is reachable the same way the renderer is */

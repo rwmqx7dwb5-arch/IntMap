@@ -124,9 +124,44 @@ export function stacRequestInit(request) {
     ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
 }
 
-export async function* stacItemPages(first, getJson, { signal, maxPages = Infinity } = {}) {
+/* STAC 1.0 Raster uses raster:bands with plain keys. STAC 1.1 bands
+   use Common Metadata and namespaced raster-specific fields. */
+export function stacRasterBands(asset) {
+  const bands = Array.isArray(asset?.bands) ? asset.bands : asset?.['raster:bands'];
+  if (!Array.isArray(bands)) return null;
+  return bands.map(b => {
+    const scale = b?.['raster:scale'] ?? b?.scale;
+    const offset = b?.['raster:offset'] ?? b?.offset;
+    const nodata = b?.nodata;
+    return {
+      name: b?.name ?? null, data_type: b?.data_type ?? null, unit: b?.unit ?? null,
+      nodata: Number.isFinite(nodata) || ['nan', 'inf', '-inf'].includes(nodata) ? nodata : null,
+      scale: Number.isFinite(scale) ? scale : null,
+      offset: Number.isFinite(offset) ? offset : null,
+      spatial_resolution: b?.gsd ?? b?.['raster:spatial_resolution'] ?? b?.spatial_resolution ?? null,
+    };
+  });
+}
+
+export function stacContinuation(endpoint, first, next, query) {
+  return 'stac-request:' + JSON.stringify({ endpoint, first, next, query });
+}
+
+export function readStacContinuation(token, endpoint) {
+  if (typeof token !== 'string' || !token.startsWith('stac-request:')) return null;
+  try {
+    const saved = JSON.parse(token.slice('stac-request:'.length));
+    if (saved.endpoint !== endpoint) return { ok: false };
+    const base = { url: endpoint, method: 'GET' };
+    const first = stacNextRequest(base, base, { ...saved.first, href: saved.first?.url, merge: false });
+    const next = stacNextRequest(base, base, { ...saved.next, href: saved.next?.url, merge: false });
+    return first?.ok && next?.ok ? { ok: true, first, next, query: saved.query } : { ok: false };
+  } catch (_) { return { ok: false }; }
+}
+
+export async function* stacItemPages(first, getJson, { signal, start = first, maxPages = Infinity } = {}) {
   const seen = new Set();
-  let request = first, pages = 0;
+  let request = start, pages = 0;
   while (request) {
     if (signal?.aborted) { yield { ok: false, why: 'cancelled', pages }; return; }
     const init = stacRequestInit(request);
@@ -148,7 +183,7 @@ export async function* stacItemPages(first, getJson, { signal, maxPages = Infini
     const link = result.json.links?.find?.(value => value?.rel === 'next') ?? null;
     const next = stacNextRequest(first, { url: result.url || request.url }, link);
     pages++;
-    yield { ok: true, items, pages, next: link, nextRequest: next?.ok ? next : null,
+    yield { ok: true, items, url: result.url || request.url, pages, next: link, nextRequest: next?.ok ? next : null,
       matched: result.json.numberMatched ?? result.json.context?.matched ?? null };
     if (next && !next.ok) { yield next; return; }
     request = next;

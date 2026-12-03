@@ -49,30 +49,54 @@
  *  EXIT  0 ok / dry run completed · 1 nothing could be measured, or the page did not boot · 2 usage
  *        (a non-dry run with no token) · 3 measured, and something regressed or a recorded defect is back
  * ==========================================================================*/
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { boundRegistry, reachOf, turnReach, discoverySearches, observedEvidence, observedSourceVersions, compareSourceVersions } from './atlas-eval/reach.mjs';
 import { execFileSync } from 'node:child_process';
-import {
-  capOfCall, judgeTurn, judgeProbe, metricsOf, badnessOf, advance, verdictOf, renderMarkdown, validateQuestionSet,
-} from './atlas-eval/judge.mjs';
-import { rubricRequest, readRubric, validateAnswerKey } from './atlas-eval/grade.mjs';
-import { goldenOf, productModules } from './atlas-eval/replay.mjs';
-import { SITE_URL } from '../supabase/functions/_shared/site-origin.js';
-import { historyOf, loadOpenCases, renderTrend } from './atlas-eval/lab.mjs';
-import { eraReference, sectionsRead } from './atlas-eval/map-state.mjs';
-import { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestedDeliverables, requestSpend } from './atlas-eval/deliverables.mjs';
-import { expressionOf, factsLine, initiativeOf, drawnSwitches } from './atlas-eval/initiative.mjs';   /* (atlas-ui-parts) the initiative axis */
+import { checkoutOf, offlineReport, writeOffline } from './atlas-eval/offline-report.mjs';
+export { offlineReport };
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const PROD_URL = SITE_URL;   // (domain-portable) the address is site-origin.js, written nowhere else
 export const ALARM_TITLE = 'Atlas evaluation (nightly) is red';
 
 const argv = process.argv.slice(2);
 const has = (k) => argv.includes(k);
 const arg = (k, d = '') => { const i = argv.indexOf(k); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
+const isEntry = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const offlineOut = () => resolve(arg('--out', join(ROOT, 'test-results', 'atlas-eval')));
+function stopOffline(phase, reason) {
+  writeOffline(offlineOut(), offlineReport({ ...checkoutOf(ROOT), unavailable: [{ phase, reason }] }));
+  process.exit(2);
+}
+if (isEntry && has('--offline') && arg('--offline-unavailable')) {
+  stopOffline(arg('--offline-unavailable'), 'runner_setup_failed');
+}
+const [
+  { boundRegistry, reachOf, turnReach, discoverySearches, observedEvidence, observedSourceVersions, compareSourceVersions },
+  { capOfCall, judgeTurn, judgeProbe, metricsOf, badnessOf, advance, verdictOf, renderMarkdown, validateQuestionSet },
+  { rubricRequest, readRubric, validateAnswerKey },
+  { CASE_SETS, goldenOf, productModules },
+  { SITE_URL },
+  { historyOf, loadOpenCases, loadUserCases, renderTrend },
+  { eraReference, sectionsRead },
+  { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestedDeliverables, requestSpend },
+  { expressionOf, factsLine, initiativeOf, drawnSwitches },
+] = await Promise.all([
+  import('./atlas-eval/reach.mjs'),
+  import('./atlas-eval/judge.mjs'),
+  import('./atlas-eval/grade.mjs'),
+  import('./atlas-eval/replay.mjs'),
+  import('../supabase/functions/_shared/site-origin.js'),
+  import('./atlas-eval/lab.mjs'),
+  import('./atlas-eval/map-state.mjs'),
+  import('./atlas-eval/deliverables.mjs'),
+  import('./atlas-eval/initiative.mjs'),
+]).catch(error => {
+  if (isEntry && has('--offline')) stopOffline('load_evaluation', error?.code === 'ERR_MODULE_NOT_FOUND' ? 'missing_dependency' : 'module_load_failed');
+  throw error;
+});
+export const PROD_URL = SITE_URL;
 
 /* The rules IntMap keeps, from where it keeps them. The modules touch `window` only inside try, and
    publish nothing we read here — the shim only gives those try blocks something to write to. */
@@ -94,11 +118,12 @@ export function loadAnswerKey() {
 }
 /** askable(which) — the questions a run asks, each tagged with the set it came from. An answer-key row
  *  judges by its answer (judge.mjs grades `q.answer`); it has no recorded expectations of its own. */
-export function askable(which = 'all') {
+export function askable(which = 'all', privateCases) {
   const out = [];
   if (which === 'all' || which === 'records') for (const q of loadQuestions().questions) out.push(Object.assign({ set: 'records' }, q));
   if (which === 'all' || which === 'answers') for (const q of loadAnswerKey().questions) out.push(Object.assign({ set: 'answers', sendable: true, expect: {}, unset: {} }, q));
   if (which === 'all' || which === 'open') for (const q of loadOpenCases(ROOT)) out.push(Object.assign({ set: 'open', sendable: true, expect: {}, unset: {} }, q));
+  if (which === 'all' || which === 'user') for (const q of loadUserCases(privateCases)) out.push(Object.assign({}, q, { set: 'user', sendable: true, expect: {}, unset: {} }));
   return out;
 }
 
@@ -448,13 +473,31 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
     const suffix = /\.[a-z0-9]{1,12}$/i.exec(name)?.[0] ?? '';
     const file = encodeURIComponent(manual.id) + '-export-' + (downloads.length + 1) + suffix;
     downloads.push(download.saveAs(join(manual.outDir, file)).then(
-      () => ({ name, file, sha256: createHash('sha256').update(readFileSync(join(manual.outDir, file))).digest('hex') }),
+      () => {
+        const bytes = readFileSync(join(manual.outDir, file));
+        return { name, file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+      },
       () => ({ name, unavailable: 'download_unavailable' }),
     ).catch(() => ({ name, unavailable: 'download_read_failed' })));
   };
   if (manual) page.on('download', observeDownload);
   let a;
-  try { a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images); }
+  try {
+    a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images);
+    if (!a.unmeasured && manual?.files?.length) {
+      const links = page.locator('#atlas-panel .atl-b.a').last().locator('a[download]');
+      for (const target of manual.files) {
+        const matches = name => name && (!target.name || target.name === name) && name.toLowerCase().endsWith('.' + target.extension.toLowerCase());
+        if ((await Promise.all(downloads)).some(row => matches(row.name))) continue;
+        for (let i = 0, n = await links.count(); i < n; i++) {
+          const link = links.nth(i);
+          if (!matches(await link.getAttribute('download'))) continue;
+          await Promise.allSettled([page.waitForEvent('download', { timeout: 10_000 }), link.click({ timeout: 10_000 })]);
+          break;
+        }
+      }
+    }
+  }
   finally { if (manual) page.off('download', observeDownload); }
   const manualCapture = manual && { ...manual, downloads };
   if (a.unmeasured) return { unmeasured: a.unmeasured, ...(manual && { capture: await captureReview(page, manualCapture, sections) }) };
@@ -636,7 +679,7 @@ function reviewCost(measurement) {
 export function evaluationTurn(q, obs, rules, capture = null) {
   const turn = {
     ...judgeTurn(q, obs, rules),
-    deliverables: deliverablesOfTurn(q, obs, rules),
+    deliverables: deliverablesOfTurn(q, capture ? { ...obs, artifacts: capture.before?.exports } : obs, rules),
     mapDelivery: mapDeliveryOfTurn(q, obs, rules),
   };
   const row = obs?.measurement?.row;
@@ -763,8 +806,11 @@ async function evaluate() {
   const set = loadQuestions();
   const rules = await productRules();
   const which = arg('--set', 'all');
-  if (!['all', 'records', 'answers', 'open'].includes(which)) { console.error('atlas-eval: --set is all, records, answers or open'); process.exit(2); }
-  const questions = askable(which).filter((q) => !only || only.has(q.id));
+  const privateCases = arg('--private-cases');
+  if ((which !== 'all' && !CASE_SETS.includes(which)) || (which === 'user' && !privateCases)) {
+    throw new Error('--set must be all or one of ' + CASE_SETS.join(', ') + '. The user set requires --private-cases.');
+  }
+  const questions = askable(which, privateCases).filter((q) => !only || only.has(q.id));
   const registry = boundRegistry(await productModules((path) => import(pathToFileURL(join(ROOT, path)).href)));
   const lexical = new Map(reachOf(questions, registry).byQuestion.map((row) => [row.id, row]));
   if (Object.keys(images).some((id) => !questions.some((q) => q.id === id))) throw new Error('Every --effort-images case must be selected.');
@@ -824,7 +870,7 @@ async function evaluate() {
       const expectsMap = requestedDeliverables(q).some(target => target.kind === 'map');
       const asked = await askOnFreshPage(S, q.text, { patienceMs, effortPolicy, searchPolicy, requestCost: manual || expectsMap || !!effortPolicy,
         images: Object.hasOwn(images, q.id) ? images[q.id] : undefined, earlier: (q.earlier || []).map((e) => e.text),
-        sections, manual: manual ? { outDir, id: q.id } : null });
+        sections, manual: manual ? { outDir, id: q.id, files: requestedDeliverables(q).filter(target => target.kind === 'file') } : null });
       if (asked.unmeasured) { turns.push({ ...readTurn(q, asked.unmeasured, asked.capture), ...(effortPolicy ? { effort: null } : {}) }); continue; }
       const obs = observeTurn(q, asked.raw, asked.askRes, asked.earlier);
       /* (atlas-quality-lab) the independent grade — only for a question with a verified answer, only when
@@ -854,7 +900,18 @@ async function evaluate() {
           stages: row.effortStages || [],
         } : null;
       }
-      if (recordDir) { const c = cassetteOf(q, obs, judged, { url, build, when: new Date().toISOString(), runUrl: arg('--run-url') || '' }); if (c) recorded.push(c); }
+      if (recordDir) {
+        const c = cassetteOf(q, obs, judged, { url, build, when: new Date().toISOString(), runUrl: arg('--run-url') || '' });
+        if (c) {
+          const exports = asked.capture?.before?.exports?.filter(row => row.file);
+          if (exports?.length) c.artifacts = exports;
+          const recovery = asked.capture?.after;
+          if (recovery) c.recovery = recovery.snapshot ? {
+            snapshot: recovery.snapshot, answer: recovery.answer, observedAt: recovery.frontend?.at ?? null,
+          } : { unavailable: recovery.unavailable || 'reload_not_observed' };
+          recorded.push(c);
+        }
+      }
       if (obs.measured) judged.record = { operations: obs.operations, calls: obs.calls ? trimCalls(obs.calls) : null, steps: obs.steps, reply: obs.reply, snapshot: obs.snapshot,
         completion: obs.completion, unmet: obs.unmet,   /* (atlas-completion-verdict) the declaration as the turn recorded it — deliverables claimBasis says when it was derived */
         before: obs.before, earlier: obs.earlier ? obs.earlier.map((e) => (e.measured ? { stopped: e.stopped, reply: e.reply, operations: e.operations, snapshot: e.snapshot } : { unmeasured: e.unmeasured, detail: e.detail })) : undefined };
@@ -913,7 +970,14 @@ async function evaluate() {
   writeFileSync(join(outDir, 'atlas-eval.md'), markdown + '\n');
   if (recordDir) {
     mkdirSync(recordDir, { recursive: true });
-    for (const c of recorded) writeFileSync(join(recordDir, c.id + '.json'), JSON.stringify(c, null, 2) + '\n');
+    for (const c of recorded) {
+      for (const artifact of c.artifacts || []) {
+        const oldName = artifact.file;
+        artifact.file = c.id + '-' + oldName;
+        copyFileSync(join(outDir, oldName), join(recordDir, artifact.file));
+      }
+      writeFileSync(join(recordDir, c.id + '.json'), JSON.stringify(c, null, 2) + '\n');
+    }
     console.log('  recorded ' + recorded.length + ' cassette(s) → ' + recordDir + ' (copy the ones worth keeping into scripts/atlas-eval/cassettes/)');
   }
   const rtOut = arg('--rotated-token-out');
@@ -934,7 +998,7 @@ async function evaluate() {
   process.exit(verdict === 'ok' || verdict === 'observed' ? 0 : verdict === 'regressed' ? 3 : 1);
 }
 
-export function compareEffortReports(baseline, candidate) {
+export function compareEffortReports(baseline, candidate, { axis = 'policy' } = {}) {
   const policies = (r) => ({ effort: r?.effortComparison?.policy, search: r?.effortComparison?.searchPolicy ?? 'model' });
   const left = policies(baseline), right = policies(candidate);
   for (const p of [left, right]) {
@@ -942,7 +1006,9 @@ export function compareEffortReports(baseline, candidate) {
       throw new Error('Each report needs a recognized effort and search policy.');
     }
   }
-  if (left.effort === right.effort && left.search === right.search) throw new Error('Choose different search or effort policies.');
+  const samePolicy = left.effort === right.effort && left.search === right.search;
+  if (axis === 'model' && !samePolicy) throw new Error('Model comparison requires the same effort and search policies.');
+  if (axis !== 'model' && samePolicy) throw new Error('Choose different search or effort policies.');
   const build = (r) => typeof r.build === 'string' ? r.build : r.build?.sha || r.build?.commit;
   if (!build(baseline) || build(baseline) !== build(candidate) || baseline.url !== candidate.url) {
     throw new Error('Both reports must cover the same site and build.');
@@ -984,11 +1050,17 @@ export function compareEffortReports(baseline, candidate) {
       };
     };
     const x = read(a), y = read(b);
-    const delta = Object.fromEntries(Object.keys(x).map((k) => [k, Number.isFinite(x[k]) && Number.isFinite(y[k]) ? x[k] - y[k] : null]));
+    const models = row => [...new Set(row.stages.filter(stage => stage?.model).map(stage => stage.model))].sort();
+    const observed = { baseline: models(x), candidate: models(y) };
+    const servedModels = !observed.baseline.length || !observed.candidate.length ? 'unobserved'
+      : JSON.stringify(observed.baseline) === JSON.stringify(observed.candidate) ? 'same' : 'different';
+    const comparable = axis !== 'model' || servedModels === 'different';
+    const delta = Object.fromEntries(Object.keys(x).map((k) => [k, comparable && Number.isFinite(x[k]) && Number.isFinite(y[k]) ? x[k] - y[k] : null]));
     const legacy = left.effort === 'auto' && right.effort === 'high-fixed' && left.search === 'model' && right.search === 'model';
-    return { id: a.id, observedSources: compareSourceVersions(x.sourceVersions, y.sourceVersions), baseline: x, candidate: y, ...(legacy ? { auto: x, highFixed: y } : {}), delta };
+    return { id: a.id, observedSources: compareSourceVersions(x.sourceVersions, y.sourceVersions),
+      servedModels, observedModelIds: observed, baseline: x, candidate: y, ...(legacy ? { auto: x, highFixed: y } : {}), delta };
   });
-  return { build: build(baseline), url: baseline.url, policies: { baseline: left, candidate: right }, pairs };
+  return { axis, build: build(baseline), url: baseline.url, policies: { baseline: left, candidate: right }, pairs };
 }
 
 /* ── the alarm: ONE issue, rewritten with the latest verdict, closed when a run is clean ──────────
@@ -1047,7 +1119,10 @@ async function replayAll() {
   const { evaluateCassettes, loadCassettes, loadSets, renderReplay } = await import('./atlas-eval/lab.mjs');
   const { pathToFileURL } = await import('node:url');
   const P = await productModules((p) => import(pathToFileURL(join(ROOT, p)).href));
-  const res = await evaluateCassettes(loadCassettes(ROOT), { P, sets: loadSets(ROOT) });
+  const records = arg('--cassettes');
+  const res = await evaluateCassettes(loadCassettes(ROOT, records && resolve(records)), {
+    P, sets: loadSets(ROOT, arg('--private-cases')), root: ROOT,
+  });
   const md = renderReplay(res);
   const outDir = resolve(arg('--out', join(ROOT, 'test-results', 'atlas-eval')));
   mkdirSync(outDir, { recursive: true });
@@ -1055,12 +1130,6 @@ async function replayAll() {
   console.log(md);
   return res.some((r) => r.problems.length) ? 1 : 0;
 }
-
-const OFFLINE_MEANING = {
-  replay: 'Replays checked-in scripted or reviewed recorded responses through current code and compares the observed behavior with fixture expectations.',
-  reach: 'Measures expected capability occurrences found by lexical search of the original question. The model cannot rewrite the query and semantic search is unavailable.',
-  live: 'Model responses, end-user answer quality, live availability, and production success rates are unmeasured.',
-};
 
 function offlineInputs(root) {
   const dir = join(root, 'scripts', 'atlas-eval');
@@ -1070,32 +1139,10 @@ function offlineInputs(root) {
   return { corpusSha256: fingerprint(sets), cassettesSha256: fingerprint(cassettes.map(name => 'cassettes/' + name)) };
 }
 
-export function offlineReport({ replay, reach, at, commit, versions = null, unavailable = [] }) {
-  return {
-    schema: 'intmap-atlas-eval-offline/2', at, commit: commit || null, versions, meaning: OFFLINE_MEANING,
-    state: !replay && !reach ? 'unmeasured' : unavailable.length ? 'partial'
-      : replay.some(row => row.problems.length) ? 'regression' : 'measured',
-    unavailable,
-    replay: replay && { cassettes: replay.length, clean: replay.filter(r => !r.problems.length).length,
-      scripted: replay.filter(r => r.origin?.kind === 'scripted').length,
-      recorded: replay.filter(r => r.origin?.kind === 'recorded').length,
-      problems: replay.filter(r => r.problems.length).map(r => ({ id: r.id, problems: r.problems.slice(0, 3) })) },
-    reach: reach && { basis: reach.basis, questions: reach.measured, allFound: reach.allFound,
-      pairs: reach.byQuestion.reduce((n, b) => n + b.expected.length, 0),
-      reached: reach.byQuestion.reduce((n, b) => n + b.expected.filter(e => e.rank != null).length, 0),
-      reachedInFirstFive: reach.byQuestion.reduce((n, b) => n + b.expected.filter(e => e.position != null && e.position <= 5).length, 0),
-      reachedAtRankFiveOrBetter: reach.byQuestion.reduce((n, b) => n + b.expected.filter(e => e.rank != null && e.rank <= 5).length, 0),
-      missedCaps: reach.missedCaps, byQuestion: reach.byQuestion },
-  };
-}
-
 async function offlineAll() {
-  let commit = null, workingTreeDirty = null;
-  const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  try {
-    commit = git('rev-parse', 'HEAD');
-    workingTreeDirty = Boolean(git('status', '--porcelain'));
-  } catch { /* A checkout failure leaves the intended CI commit as context only. */ }
+  const privateCases = arg('--private-cases');
+  const records = arg('--cassettes');
+  const checkout = checkoutOf(ROOT);
   const unavailable = [];
   const attempt = async (phase, work) => {
     try { return await work(); }
@@ -1104,50 +1151,44 @@ async function offlineAll() {
       return null;
     }
   };
-  const precondition = arg('--offline-unavailable');
-  if (precondition) unavailable.push({ phase: precondition, reason: 'runner_setup_failed' });
-  const versions = precondition ? null : await attempt('version_inputs', () => offlineInputs(ROOT));
+  const versions = await attempt('version_inputs', () => {
+    const versions = offlineInputs(ROOT);
+    if (privateCases) versions.privateCorpusSha256 = createHash('sha256').update(readFileSync(privateCases)).digest('hex');
+    if (records) {
+      const paths = readdirSync(records).filter(name => name.endsWith('.json')).sort();
+      versions.cassettesSha256 = hashOf(paths.map(name => [name, createHash('sha256').update(readFileSync(join(records, name))).digest('hex')]));
+    }
+    return versions;
+  });
   let replay = null, reach = null;
   const details = [];
-  if (!precondition) {
+  {
     const common = await attempt('load_modules_and_corpus', async () => {
       const lab = await import('./atlas-eval/lab.mjs');
       const P = await productModules(path => import(pathToFileURL(join(ROOT, path)).href));
-      return { lab, P, sets: lab.loadSets(ROOT) };
+      return { lab, P, sets: lab.loadSets(ROOT, privateCases) };
     });
     if (common) {
       const { lab, P, sets } = common;
-      replay = await attempt('replay', () => lab.evaluateCassettes(lab.loadCassettes(ROOT), { P, sets, root: ROOT }));
+      replay = await attempt('replay', () => lab.evaluateCassettes(lab.loadCassettes(ROOT, records && resolve(records)), { P, sets, root: ROOT }));
       reach = await attempt('lexical_reach', () => reachOf(sets.answers.questions, boundRegistry(P)));
       if (replay) details.push(lab.renderReplay(replay));
       if (reach) details.push((await import('./atlas-eval/reach.mjs')).renderReach(reach));
     }
   }
-  if (!commit) unavailable.push({ phase: 'identify_checkout', reason: 'no_checkout_commit' });
-  const rep = offlineReport({ replay, reach, at: new Date().toISOString(), commit, versions, unavailable });
-  rep.requestedCommit = process.env.GITHUB_SHA || commit;
-  rep.workingTreeDirty = workingTreeDirty;
-  const outDir = resolve(arg('--out', join(ROOT, 'test-results', 'atlas-eval')));
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, 'atlas-eval-offline.json'), JSON.stringify(rep, null, 2) + '\n');
-  const md = ['# Atlas offline checks', '', 'State: ' + rep.state + ' · ' + rep.at,
-    'Checkout: ' + (rep.commit || 'unobserved') + ' · requested ' + (rep.requestedCommit || 'unobserved')
-      + (rep.workingTreeDirty ? ' · working tree has changes' : ''),
-    ...(versions ? ['Corpus SHA-256: ' + versions.corpusSha256, 'Cassette SHA-256: ' + versions.cassettesSha256] : []), '',
-    ...Object.entries(rep.meaning).map(([metric, meaning]) => '- ' + metric + ': ' + meaning),
-    ...unavailable.map(row => '- Unmeasured: ' + row.phase + ' (' + row.reason + (row.kind ? ', ' + row.kind : '') + ')'),
-    '', ...details].join('\n\n');
-  writeFileSync(join(outDir, 'atlas-eval-offline.md'), md + '\n');
-  console.log('atlas offline: ' + rep.state + (unavailable.length ? ' (' + unavailable.map(row => row.phase + ': ' + row.reason).join(', ') + ')' : ''));
+  if (!checkout.commit) unavailable.push({ phase: 'identify_checkout', reason: 'no_checkout_commit' });
+  const rep = offlineReport({ replay, reach, ...checkout, versions, unavailable });
+  writeOffline(offlineOut(), rep, details);
   return unavailable.length ? 2 : rep.state === 'regression' ? 1 : 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (has('--compare-effort')) {
-    const p = argv.indexOf('--compare-effort');
+if (isEntry) {
+  if (has('--compare-effort') || has('--compare-model')) {
+    const model = has('--compare-model');
+    const p = argv.indexOf(model ? '--compare-model' : '--compare-effort');
     try {
       const [baseline, candidate] = argv.slice(p + 1, p + 3).map((path) => JSON.parse(readFileSync(path, 'utf8')));
-      console.log(JSON.stringify(compareEffortReports(baseline, candidate), null, 2));
+      console.log(JSON.stringify(compareEffortReports(baseline, candidate, { axis: model ? 'model' : 'policy' }), null, 2));
     } catch (e) { console.error('atlas-eval: ' + e.message); process.exitCode = 2; }
   } else if (has('--alarm')) alarm();
   else if (has('--replay')) process.exit(await replayAll());

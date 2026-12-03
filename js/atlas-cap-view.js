@@ -103,14 +103,16 @@ export default [
   },
   {
     row: ['view.terrain3d',             'terrain3d',      '',                                                            'view',    'layer',   'map.terrain',            'map',                 'session', 'none',   '',         ''],
+    commands: ['view.terrain.set'],
     ui: { at: ['#btn-view-3d'] },
     doc: [
       { in: 'navigation-view', at: 60, text: '{"type":"terrain3d","on":bool}; ' },
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool() } }),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, _featTogHtml = K._featTogHtml, warn = K.warn;
-      { const ok=(a.on===false)?clickId('btn-view-globe'):clickId('btn-view-3d'); return R(ok, ok?note('✓ 3D '+(a.on===false?'off':'on'))+_featTogHtml('terrain3d'):warn('')); }
+    async run(a, dctx, K) { const { kexec, R, note, _featTogHtml, warn } = K;
+      const on = a.on !== false, ok = kexec('view.terrain.set', null, { on });
+      return R(ok, ok ? note('✓ 3D ' + (on ? 'on' : 'off')) + _featTogHtml('terrain3d') : warn(''));
     },
   },
   {

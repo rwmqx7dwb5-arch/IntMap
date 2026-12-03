@@ -64,11 +64,10 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacContinuation, readStacContinuation } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
-let acquisitionSeq = 0;
 
 export function makeGisRemote(deps) {
   return (function () {
@@ -127,11 +126,22 @@ export function makeGisRemote(deps) {
     }
 
     /* the one https address a bucket URL stands for, DERIVED and said to be: s3://b/k → virtual-hosted */
-    function resolveHref(href) {
+    function resolveHref(href, base) {
       const s = String(href == null ? '' : href);
       const m = /^s3:\/\/([^/]+)\/(.+)$/.exec(s);
       if (m) return { href: 'https://' + m[1] + '.s3.amazonaws.com/' + m[2], derivedFrom: s };
+      if (s && base) {
+        try {
+          const u = new URL(s, base).href;
+          return { href: u, derivedFrom: u === s ? null : s };
+        } catch (_) { /* keep the original address for the caller's refusal */ }
+      }
       return { href: s, derivedFrom: null };
+    }
+
+    function itemBase(item, responseUrl) {
+      const self = item.links?.find?.(link => link?.rel === 'self' && link.href);
+      return self ? resolveHref(self.href, responseUrl).href : responseUrl;
     }
 
     /* ── the wire ─────────────────────────────────────────────────────────────────────────────── */
@@ -140,6 +150,7 @@ export function makeGisRemote(deps) {
     const CALL_MS = 25000;                      /* a catalogue that has not answered in 25 s is not-answered, said as such */
 
     async function fetchJson(url, init, signal) {
+      if (signal?.aborted) return refuse('cancelled');
       const ok = publicUrl(url);
       if (!ok.ok) return ok;
       const doFetch = reachingFetch(D.fetch);
@@ -160,9 +171,11 @@ export function makeGisRemote(deps) {
           if (timedOut) return refuse('timeout', { url: ok.url, ms: D.timeoutMs || CALL_MS });
           return refuse('fetch-failed', Object.assign({ url: ok.url }, await explainFetchFailure(ok.url, doFetch, e, ctl?.signal || signal)));
         }
+        if (signal?.aborted) return refuse('cancelled');
         if (!res || !res.ok) return refuse('http-status', Object.assign({ url: ok.url, status: res ? res.status : null }, res ? await describeResponse(ok.url, res) : {}));
         let text;
         try { text = await res.text(); } catch (e) { return refuse('fetch-failed', { url: ok.url, reason: 'body: ' + String((e && e.message) || e) }); }
+        if (signal?.aborted) return refuse('cancelled');
         if (text.length > MAX_JSON_BYTES) return refuse('response-too-large', { url: ok.url, chars: text.length, limit: MAX_JSON_BYTES });
         try { return { ok: true, json: JSON.parse(text), url: res.url || ok.url }; }
         catch (_) { return refuse('not-json', { url: ok.url }); }
@@ -361,11 +374,10 @@ export function makeGisRemote(deps) {
     /* ── inspect() ────────────────────────────────────────────────────────────────────────────── */
 
     const isCogType = (t) => /tiff/i.test(String(t || ''));
-    function assetRow(key, a) {
-      const r = resolveHref(a && a.href);
+    function assetRow(key, a, base) {
+      const r = resolveHref(a && a.href, base);
       const type = a && a.type ? String(a.type) : null;
-      const metadata = a?.bands || a?.['raster:bands'];
-      const bands = Array.isArray(metadata) ? metadata.map((b) => ({ data_type: b?.data_type || null, unit: b?.unit || null, nodata: b?.nodata ?? null, spatial_resolution: b?.gsd ?? b?.['raster:spatial_resolution'] ?? b?.spatial_resolution ?? null })) : null;
+      const bands = stacRasterBands(a);
       return {
         key: key, type: type, roles: Array.isArray(a && a.roles) ? a.roles.slice() : [], title: a && a.title ? String(a.title) : null,
         href: r.href, hrefDerivedFrom: r.derivedFrom,
@@ -411,7 +423,7 @@ export function makeGisRemote(deps) {
             const props = f.properties || {};
             sample = {
               id: f.id, datetime: props.datetime || null, epsg: props['proj:epsg'] === undefined ? null : props['proj:epsg'], gsd: props.gsd === undefined ? null : props.gsd,
-              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k])),
+              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url))),
               propertyNames: Object.keys(props),
             };
           }
@@ -585,29 +597,32 @@ export function makeGisRemote(deps) {
       if (!p.ok) return p;
       if (p.cat.kind !== 'stac') return refuse('bad-param', { param: 'ref', reason: 'item search is a STAC API operation; this catalogue is ' + p.cat.kind });
       const o = opts || {};
-      const request = itemRequest(p, o);
+      const endpoint = p.cat.url + '/search';
+      const saved = readStacContinuation(o.cursor, endpoint);
+      if (o.cursor && (!saved?.ok || saved.first.body?.collections?.join() !== p.collection)) return refuse('bad-param', { param: 'cursor', reason: 'cursor-of-another-search' });
+      const request = saved?.first || itemRequest(p, o);
       if (!request.ok) return request;
       const refKey = p.cat.id + '/' + p.collection;
-      const asked = { bbox: request.box, time: o.time == null || o.time === '' ? null : String(o.time),
-        limit: request.body.limit, maxCloud: isNum(o.maxCloud) ? o.maxCloud : null };
-      const { value: raw } = await stacItemPages(request, fetchJson, o).next();
-      const r = raw.ok ? itemPage(o, raw) : raw;
+      const asked = saved?.query || { bbox: request.box, time: o.time == null || o.time === '' ? null : String(o.time),
+        limit: request.body.limit, maxCloud: isNum(o.maxCloud) ? o.maxCloud : null, strict: !!o.strict };
+      const { value: raw } = await stacItemPages(request, fetchJson, { signal: o.signal, start: saved?.next }).next();
+      const r = raw.ok ? itemPage(asked, raw) : raw;
       if (!r.ok) {
         PIPE()?.noteObservationQuery?.(refKey, { asked, state: 'unobserved', why: r.why });
         return r;
       }
       const { next, ...page } = r;
-      const complete = !page.continues && (page.matched == null || page.matched <= page.returned);
+      const complete = !saved && !page.continues && (page.matched == null || page.matched <= page.returned);
       PIPE()?.noteObservationQuery?.(refKey, { asked, complete, state: page.items.length ? 'returned' : complete ? 'none-returned' : 'unobserved',
         items: page.items.map(({ id, datetime, bbox }) => ({ id, datetime, bbox })) });
-      return { ...page, ref: refKey, asked };
+      return { ...page, ref: refKey, asked, next: raw.nextRequest ? stacContinuation(endpoint, request, raw.nextRequest, asked) : null };
     }
 
     function itemRequest(p, o) {
       const box = (o.bbox == null) ? null : asBox(o.bbox);
       if (o.bbox != null && !box) return refuse('bad-param', { param: 'bbox', value: o.bbox });
       const limit = (isNum(o.limit) && o.limit > 0) ? Math.min(Math.floor(o.limit), 100) : 10;
-      const body = { collections: [p.collection], limit };
+      const body = { collections: [p.collection], limit, ...(o.item != null ? { ids: [String(o.item)] } : {}) };
       if (box && box.w === box.e && box.s === box.n) body.intersects = { type: 'Point', coordinates: [box.w, box.s] };
       else if (box) body.bbox = boundsOf(box);
       if (o.time != null && o.time !== '') {
@@ -624,7 +639,7 @@ export function makeGisRemote(deps) {
       let rows = feats.map((f) => {
         const pr = f.properties || {};
         const bbox = asBox(f.bbox);
-        const assets = Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k]));
+        const assets = Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, raw.url)));
         return {
           id: f.id, hasGeometry: f.geometry === null ? false : undefined, datetime: pr.datetime || (pr.start_datetime ? pr.start_datetime + '/' + (pr.end_datetime || '..') : null),
           gsd: pr.gsd === undefined ? null : pr.gsd, cloud: itemCloud(pr['eo:cloud_cover']),
@@ -905,25 +920,32 @@ export function makeGisRemote(deps) {
       const P = PIPE();
       if (!P) return refuse('bad-param', { param: 'pipeline', reason: 'no ledger was handed to this module' });
       const o = opts || {};
+      if (o.signal?.aborted) return refuse('cancelled');
       const p = parseRef(ref);
       if (!p.ok) return p;
       const key = p.cat.id + '/' + p.collection;
       const box = asBox(o.bbox);
       if (!box) return refuse('bad-param', { param: 'bbox', reason: 'acquire reads a window; state it (bounds:[w,s,e,n])' });
       for (const k of ['maxGsd', 'minGsd', 'maxCloud']) if (o[k] != null && !(isNum(o[k]) && o[k] >= 0)) return refuse('bad-param', { param: k, value: o[k] });
+      const { signal, ...request } = o;
+      const scope = P.begin(key, request);
       const collection = collectionKnown ? { ok: true } : await collectionOf(p, o.signal);
-      if (!collection.ok) { P.recordFailure(key, 'discovered', collection.why, collection.detail); return { ok: true, ref: key, state: P.verdict(key), datasets: [], parts: [] }; }
-      P.record(key, 'discovered', { status: 'ok', say: 'the catalogue states this collection (' + p.cat.id + ')' });
+      if (o.signal?.aborted) { P.recordFailure(scope, 'discovered', 'cancelled'); return refuse('cancelled'); }
+      if (!collection.ok) { P.recordFailure(scope, 'discovered', collection.why, collection.detail); return { ok: true, ref: key, state: P.verdict(scope), datasets: [], parts: [] }; }
+      P.record(scope, 'discovered', { status: 'ok', say: 'the catalogue states this collection (' + p.cat.id + ')' });
 
       /* features: the collection IS the dataset (OGC API – Features, or a STAC collection read as items) */
       if (p.cat.kind !== 'stac') {
         if (typeof D.readFeatures !== 'function') return refuse('bad-param', { param: 'readFeatures', reason: 'no reader was handed to this module' });
         const url = collectionUrl(p.cat, p.collection);
-        const r = await D.readFeatures(url, { bounds: [box.w, box.s, box.e, box.n], limit: o.limit, time: o.time });
         const k = 'ogc:' + url;
-        if (!P.verdict(k).known) { if (!r.ok) P.recordFailure(k, 'fetched', r.why, r.detail); }
-        P.combine(key, [{ key: k, label: 'features' }]);
-        return { ok: true, ref: key, state: P.verdict(key), datasets: r.ok && r.id ? [r.id] : [], datasetsCreated: r.ok && r.id && r.version != null ? [{ id: r.id, version: r.version }] : [], parts: [{ label: 'features', ref: k }] };
+        const args = { bounds: boundsOf(box), limit: o.limit, time: o.time, cursor: o.cursor, filter: o.filter };
+        const ledgerKey = P.begin(k, args);
+        const r = await D.readFeatures(url, { ...args, signal, ledgerKey });
+        if (!r.ok) P.recordFailure(ledgerKey, 'fetched', r.why, r.detail);
+        P.combine(scope, [{ key: ledgerKey, label: 'features' }]);
+        if (signal?.aborted) return refuse('cancelled', r.detail);
+        return { ok: true, ref: key, state: P.verdict(scope), datasets: r.ok && r.id ? [r.id] : [], datasetsCreated: r.ok && r.id && r.version != null ? [{ id: r.id, version: r.version }] : [], parts: [{ label: 'features', ref: k, state: P.verdict(ledgerKey) }] };
       }
 
       if (typeof D.readGrid !== 'function') return refuse('bad-param', { param: 'readGrid', reason: 'no reader was handed to this module' });
@@ -934,17 +956,19 @@ export function makeGisRemote(deps) {
       const spanTotal = windows.reduce((t, w) => t + (w.box.e - w.box.w), 0) || 1;
       const area = windows.reduce((sum, w) => sum + boxArea(w.box), 0);
       if (!(area > 0)) return refuse('bad-param', { param: 'bbox', reason: 'a raster window needs positive area' });
-      const scope = key + '#read-' + (++acquisitionSeq);
       let partSeq = 0;
-      const newPart = (label, window) => {
-        const ledgerKey = scope + '/' + (++partSeq);
+      const newPart = (label, window, ledgerKey = scope + '/' + (++partSeq)) => {
         P.record(ledgerKey, 'discovered', { status: 'ok', say: 'a part of ' + key });
         return { label, bounds: boundsOf(window), ref: ledgerKey, ledgerKey };
       };
       const readPart = async (label, window, item, asset, matches) => {
-        const part = newPart(label, window);
         const url = asset.href, uk = 'url:' + url;
-        const { ledgerKey } = part;
+        const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
+        const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
+        const observation = { collection: key, item: item.id, asset: asset.key, datetime: item.datetime, cloud: item.cloud, gsd: matches.gsd };
+        const selection = { bounds: boundsOf(window), width, height, band: o.band, observation };
+        const ledgerKey = P.begin(uk, selection);
+        const part = newPart(label, window, ledgerKey);
         Object.assign(part, { item: item.id, asset: asset.key, ref: uk, datetime: item.datetime, cloud: item.cloud, gsd: matches.gsd, sceneGsd: item.gsd, matches: { cloud: matches.cloud, resolution: matches.resolution, temporal: matches.temporal } });
         /* may an anonymous reader take it? asked of the file itself, in the host's words */
         const pr = await probeAsset(url, { signal: o.signal || null });
@@ -952,18 +976,7 @@ export function makeGisRemote(deps) {
           P.recordFailure(ledgerKey, 'access', pr.why, pr.detail);
           return part;
         }
-        const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
-        const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
-        const observation = { collection: key, item: item.id, asset: asset.key, datetime: item.datetime, cloud: item.cloud, gsd: matches.gsd };
-        const r = await D.readGrid(url, { bounds: part.bounds, width, height, band: o.band, signal: o.signal || null, ledgerKey, observation });
-        if (P.verdict(ledgerKey).stages.access.status === 'pending') {
-          /* Existing readers can still write the URL's record. Snapshot that read under this window's key. */
-          const stages = P.verdict(uk).stages;
-          const sameRead = r?.ok && r.id ? stages.dataset.facts?.id === r.id : false;
-          if (sameRead || !r?.ok) for (const stage of P.STAGES) {
-            if (stage !== 'discovered' && stages[stage].status !== 'pending') P.record(ledgerKey, stage, stages[stage]);
-          }
-        }
+        const r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands });
         if (!r?.ok && P.verdict(ledgerKey).stages.fetched.status === 'pending') P.readFailed(ledgerKey, r?.why || 'no-window-read', r?.detail);
         const state = P.verdict(ledgerKey);
         const coverage = r?.ok && r.id ? D.data?.get?.(r.id)?.provenance?.coverage : null;
@@ -981,12 +994,14 @@ export function makeGisRemote(deps) {
       };
       const readWindow = async ({ label, box: window }) => {
         let gaps = [window];
+        let pixelGaps = [];
         const parts = [];
         const first = itemRequest(p, { ...o, bbox: window, limit: 5 });
         let stop = null, droppedByCloud = 0, pages = 0, intersecting = 0, candidates = 0;
         const rejected = { time: 0, resolution: 0, assets: 0 };
         const fallback = [];
         const toCandidates = (item) => {
+          if (o.item != null && String(item.id) !== String(o.item)) return [];
           const tile = asBox(item.bbox);
           const footprints = tile ? extentIntersections([tile], window).map(asBox).filter(hasArea) : [window];
           if (!footprints.length) return [];
@@ -1008,10 +1023,24 @@ export function makeGisRemote(deps) {
           });
         };
         const readCandidate = async (c) => {
-          if (o.signal?.aborted || !gaps.some((gap) => { const hit = intersectBox(gap, c.footprint); return hit && hasArea(hit); })) return;
+          const intersects = bounds => { const hit = intersectBox(bounds, c.footprint); return hit && hasArea(hit); };
+          if (o.signal?.aborted || (!gaps.some(intersects) && !pixelGaps.some(p =>
+            p.datetime != null && p.datetime === c.item.datetime && p.asset === c.asset.key && intersects(asBox(p.servedBounds))))) return;
           const part = await readPart(label, c.footprint, c.item, c.asset, c.matches);
           parts.push(part);
-          if (part.servedBounds) gaps = gaps.flatMap((g) => subtractBox(g, asBox(part.servedBounds)));
+          if (!part.servedBounds) return;
+          const served = asBox(part.servedBounds);
+          gaps = gaps.flatMap(g => subtractBox(g, served));
+          if (part.validPixelFraction < 1) {
+            if (part.validPixelFraction != null) pixelGaps.push(part);
+          } else if (part.readResolution?.meets !== false) {
+            pixelGaps = pixelGaps.filter(p => {
+              const sameObservation = p.datetime != null && p.datetime === part.datetime && p.asset === part.asset;
+              const covered = sameObservation && !subtractBox(asBox(p.servedBounds), served).length;
+              if (covered) p.supersededBy = part.id;
+              return !covered;
+            });
+          }
         };
         /* Prefer observations that verify the requested limits; an unknown value is an explicit fallback. */
         const unknowns = ({ matches }) => Object.values(matches).filter((m) => m === 'unstated').length;
@@ -1028,7 +1057,7 @@ export function makeGisRemote(deps) {
             if (unknowns(c)) fallback.push(c);
             else await readCandidate(c);
           }
-          if (!gaps.length) break;
+          if (!gaps.length && !pixelGaps.length) break;
         }
         fallback.sort((a, b) => unknowns(a) - unknowns(b));
         for (const c of fallback) await readCandidate(c);
@@ -1047,25 +1076,29 @@ export function makeGisRemote(deps) {
             parts.push(part);
           }
         }
-        return { parts, gaps };
+        return { parts, gaps, pixelGaps };
       };
       const results = await Promise.all(windows.filter(({ box: w }) => hasArea(w)).map(readWindow));
       const parts = results.flatMap((r) => r.parts).map(({ ledgerKey, ...p }) => ({ ...p, state: P.verdict(ledgerKey) }));
       const missing = results.flatMap((r) => r.gaps);
-      const datasets = parts.flatMap((p) => p.id ? [p.id] : []);
-      const counted = datasets.length ? parts.filter((p) => p.id || p.ref === p.state.ref) : parts;
+      const pixelGaps = results.flatMap((r) => r.pixelGaps);
+      const selected = parts.filter(p => p.id && !p.supersededBy);
+      const datasets = selected.map(p => p.id);
+      const counted = datasets.length ? parts.filter((p) => !p.supersededBy && (p.id || p.ref === p.state.ref)) : parts;
       const coverage = {
-        completeness: missing.length ? (datasets.length ? 'partial' : 'none') : 'all',
+        completeness: missing.length || pixelGaps.length ? (datasets.length ? 'partial' : 'none') : 'all',
         fraction: Math.max(0, Math.min(1, 1 - missing.reduce((sum, b) => sum + boxArea(b), 0) / area)),
         areaBasis: 'spherical', servedBounds: parts.flatMap((p) => p.servedBounds ? [p.servedBounds] : []), missingBounds: missing.map(boundsOf),
+        incompleteObservations: pixelGaps.map(p => ({ id: p.id, datetime: p.datetime, asset: p.asset, validPixelFraction: p.validPixelFraction })),
       };
-      P.combine(key, counted.map((p) => ({ key: p.state.ref, label: p.label })));
+      P.combine(scope, counted.map((p) => ({ key: p.state.ref, label: p.label })));
+      if (signal?.aborted) return refuse('cancelled');
       if (!missing.length && counted.some((p) => Object.values(p.matches || {}).includes('unstated'))) {
-        const state = P.verdict(key);
-        P.record(key, 'dataset', { ...state.stages.dataset, status: 'partial', say: 'some observations do not state a requested acquisition condition' });
+        const state = P.verdict(scope);
+        P.record(scope, 'dataset', { ...state.stages.dataset, status: 'partial', say: 'some observations do not state a requested acquisition condition' });
       }
       const datasetsCreated = parts.filter((p) => p.id && p.version != null).map(({ id, version }) => ({ id, version }));
-      return { ok: true, ref: key, state: P.verdict(key), datasets, datasetsCreated, parts, coverage, acrossAntimeridian: !!sides };
+      return { ok: true, ref: key, state: P.verdict(scope), datasets, datasetsCreated, parts, coverage, acrossAntimeridian: !!sides };
     }
 
     const API = {
