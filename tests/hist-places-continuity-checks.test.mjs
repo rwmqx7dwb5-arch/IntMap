@@ -39,10 +39,17 @@ test('modern-period names are today\'s names: no Pleiades label in 2023 or 1900 
   }
 });
 
-test('the places reported from production (2023, Europe) draw nothing', () => {
-  const titles = new Set(shown(2023).map(p => p.title));
-  for (const t of [/Ambrussum/, /Seeb/, /Castra Ad Lunam/, /Gergovie/, /Vertault/, /Tiberio/]) {
-    for (const p of data.places) if (t.test(p.title)) assert.ok(!titles.has(p.title), p.title + ' drawn in 2023');
+test('all six names reported from production are in the bundle and excluded in 1900 and 2023', () => {
+  // Match the name assertions. The source title is often different, and the renderer adds the question mark.
+  const reported = ['Castra Ad Lunam', 'Vertault', 'Gergovie', 'Pont-Ambroix (Ambrussum)',
+    'Antro di Tiberio', 'Römischer Gutshof Seeb'];
+  for (const literal of reported) {
+    const matches = data.places.flatMap(p => p.names.filter(n => n.r === literal || n.a === literal));
+    assert.ok(matches.length, 'source fixture missing: ' + literal);
+    assert.ok(matches.some(n => n.s <= 2023 && 2023 <= n.e), 'old filter must have shown: ' + literal);
+    for (const year of [1900, 2023]) {
+      assert.ok(matches.every(n => !nameShownAt(n, year)), literal + ' drawn in ' + year);
+    }
   }
 });
 
