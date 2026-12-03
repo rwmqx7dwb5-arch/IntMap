@@ -1156,11 +1156,15 @@ export function timeBorders(HOST){
          keyed before it arrived (`ce-1`) is never reused after */
       coursesLoad();
       /* a record's rows at `t`, built once the names they carry (`hnFor`) are there — as collectionAt awaited them before */
-      const part=(load,bnd,pre,build)=>Promise.all([load(),hnLoad()]).then(async([d])=>{ if(!d) return { d:null };
-        const k=pre+_epochKey(bnd(),t); let fc=cache.get(k); if(!fc){ fc=await build(d,year,mon,day); cache.set(k,fc); } return { d, k, fc }; });
+      const part=(src,load,bnd,pre,build)=>{
+        const pending=Promise.all([load(),hnLoad()]).then(async([d])=>{ if(!d) return { d:null };
+          const k=pre+_epochKey(bnd(),t); let fc=cache.get(k); if(!fc){ fc=await build(d,year,mon,day); cache.set(k,fc); } return { d, k, fc }; });
+        // Report a failed row read even when the index loaded, then let the other record compose.
+        return observeBoundarySource(sources,src,pending,r=>!!r.fc).catch(()=>({d:null}));
+      };
       const s={
-        ol:observeBoundarySource(sources,{id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},part(olLoad,()=>_olBnd,'ol',olFC),r=>!!r.fc),
-        cl:observeBoundarySource(sources,{id:'clio',file:'data/hist-clio.js',kind:'shapes'},part(clLoad,()=>_clBnd,'cl',clFC),r=>!!r.fc),
+        ol:part({id:'ohm-late',file:'data/hist-borders-late.js',kind:'shapes'},olLoad,()=>_olBnd,'ol',olFC),
+        cl:part({id:'clio',file:'data/hist-clio.js',kind:'shapes'},clLoad,()=>_clBnd,'cl',clFC),
         snk:_snapEpoch(t)
       };
       s.snIx=observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},s.snk.then(k=>k?_snIxAt(k,t):null));
@@ -1173,19 +1177,22 @@ export function timeBorders(HOST){
     async function csComposite(csKey,csfc,year,mon,day,side){ try{
       side=side||csSide(year,mon,day);
       const [o,c]=await Promise.all([side.ol,side.cl]); if(!c.d&&!o.d) return null;
+      const missing=[]; if(!o.d) missing.push('ohm-late'); if(!c.d) missing.push('clio');
       const t=_ymd(year,mon,day), parts=[], keys=[];
       let ol=null; if(o.d){ ol=o.fc; if(ol&&ol.features.length){ parts.push(ol); keys.push(o.k); } else ol=null; }
       let cl=null; if(c.d){ cl=c.fc; if(cl&&cl.features.length){ parts.push(cl); keys.push(c.k); } else cl=null; }
       if(!parts.length) return null;
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
-      const snk=await side.snk; if(snk) keys.push(snk);
-      const key='cp:'+csKey+'|'+keys.join('|')+'|ce'+_courseEp(t);
+      const snk=await side.snk; if(snk) keys.push(snk); else missing.push('coast-snap');
+      let key='cp:'+csKey+'|'+keys.join('|')+'|ce'+_courseEp(t);
       let fc=cache.get(key);
-      if(!fc){ const base=csfc.features.concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t,side.snIx):null;
+      if(!fc){ const base=csfc.features.concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t,side.snIx):[];
+        // The draw key must change when the rows recover even if the index already gave us the epoch.
+        if(sn===null){ missing.push('coast-snap'); key+='|sn-unread'; }
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:_linesFor(csfc,t).features.concat(...parts.map(p=>_linesFor(p,t).features))}]]));
-        _made.set(fc,{cs:csfc.features.length,ohm:ol?ol.features.length:0,late:!!ol,clio:cl?cl.features.length:0,sheet:null}); cache.set(key,fc); }
-      return { key, fc, corr:false, tier:'composite', sheet:null, record:_recordFor(_made.get(fc)) }; }catch(_){ return null; } }
+        _made.set(fc,{cs:csfc.features.length,ohm:ol?ol.features.length:0,late:!!ol,clio:cl?cl.features.length:0,sheet:null}); if(sn!==null) cache.set(key,fc); }
+      return { key, fc, corr:false, tier:'composite', sheet:null, record:_recordFor(_made.get(fc)), ...(missing.length?{missing}:{}) }; }catch(_){ return null; } }
     /* (hist-colonial-era-borders) data/hist-borders-late.js — OpenHistoricalMap's relations on CShapes' days, less the
        ground CShapes states, cut by scripts/build-hist-clio.mjs. Its reach is the bundle's own `window`; nothing here
        copies it (a year past it simply has no rows). Ends are EXCLUSIVE, as in data/hist-borders.js. The names travel
@@ -1278,15 +1285,15 @@ export function timeBorders(HOST){
     /* the snap record's epoch at `t` — a part of the composition's cache key (null when the record cannot be read) */
     async function _snapEpoch(t){ try{ const d=await snLoad(); return (d&&_snH)?'sn'+_epochKey(_snBnd,t):null; }catch(_){ return null; } }
     /* the snap pieces in force at `t` whose parents are among `features` (the shapes the composition draws then) → the
-       features ([] when nothing is in force or the record cannot be read) */
+       features ([] when nothing is in force, null when the record cannot be read) */
     async function _snapsFor(features,t,ixP){ try{   /* `ixP`: the rows in force, already asked for (csSide) */
-      let d=await snLoad(); if(!d||!_snH) return [];
+      let d=await snLoad(); if(!d||!_snH) return null;
       const ix=await (ixP||_snH.at(t,'exclusive')), feats=[]; d=_snH.view?.(ix)||d;
       if(!ix||!ix.length) return feats;
       const by=new Map(); for(const f of features){ const r=f.geometry?_rowOf.get(f.geometry):null, pk=_snParentKey(r); if(pk&&!by.has(pk)) by.set(pk,[f,r]); }
       for(const i of ix){ const m=d.feats[i][9]||{}, hit=by.get(m.t+':'+(m.y!=null?m.y+':':'')+m.i); if(!hit) continue;
         feats.push({type:'Feature',geometry:_snGeomOf(d,i,hit[1]),properties:Object.assign({},hit[0].properties,{_coastSnap:1,_coastSrc:_snCoast(d,m)})}); }
-      return feats; }catch(_){ return []; } }
+      return feats; }catch(_){ return null; } }   /* (hist-border-partial-records) null: the rows could not be read — not «no piece here» */
     let _rsD=null,_rsP=null,_rsH=null;
     function rsLoad(){ if(_rsD) return Promise.resolve(_rsD); if(_rsP) return _rsP;
       _rsP=Promise.resolve().then(()=>HB().open({file:'data/hist-eras-rest.js',global:'__HISTERASREST'}))
@@ -1306,31 +1313,38 @@ export function timeBorders(HOST){
         observeBoundarySource(sources,{id:'sheet',file:'data/hist-eras-rest.js',kind:'shapes'},rsLoad()),
         bcLoad(),hnLoad(),spLoad()
       ]);
-      if(!cd||!rd) return null;
+      /* ⚠ (hist-border-partial-records) A RECORD THAT COULD NOT BE READ LEAVES ITS OWN GROUND UNDRAWN, NOT THE OTHERS'.
+         Until this round either Cliopatria or the sheet unreadable made the whole composition null, and the chain below
+         drew OpenHistoricalMap alone (the production report: 1750 with no Cliopatria and no sheet, two openings in one)
+         — the ground the readable record states was dropped with the one that failed. Like `csComposite`, the records
+         that were read compose; the answer says which did not (`missing`), and `go` asks again for it. */
+      const missing=[]; if(!cd) missing.push('clio'); if(!rd) missing.push('sheet');
       const parts=[], keys=[], made={ohm:0,clio:0,sheet:null};
       if(year>=HB_MIN&&year<=HB_MAX){ const hd=await observeBoundarySource(sources,{id:'ohm',file:'data/hist-borders.js',kind:'shapes'},hbLoad());
+        if(!hd) missing.push('ohm');
         if(hd){ let k; try{ k='hb'+hbEpoch(hd,year,mon,day); }catch(_){ k='hb'+year; }
           let fc=cache.get(k); if(!fc){ try{ fc=await hbFC(hd,year,mon,day); cache.set(k,fc); }catch(_){ fc=null; } }
-          if(fc){ parts.push(fc); keys.push(k); made.ohm=fc.features.length; } } }
-      { const k='cl'+_epochKey(_clBnd,_ymd(year,mon,day));
+          if(fc){ parts.push(fc); keys.push(k); made.ohm=fc.features.length; } else missing.push('ohm'); } }
+      if(cd){ const k='cl'+_epochKey(_clBnd,_ymd(year,mon,day));
         let fc=cache.get(k); if(!fc){ try{ fc=await clFC(cd,year,mon,day); cache.set(k,fc); }catch(_){ fc=null; } }
-        if(!fc) return null;
-        parts.push(fc); keys.push(k); made.clio=fc.features.length; }
+        if(fc){ parts.push(fc); keys.push(k); made.clio=fc.features.length; } else missing.push('clio'); }
       let corr=false;
-      const ys=rsYears(rd), ny=ys.length?nearest(year,ys):null;
+      const ys=rd?rsYears(rd):[], ny=ys.length?nearest(year,ys):null;
       if(ny!=null){ const raw=await rsFC(rd,ny);
-        if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } }
+        if(raw){ corr=_eraState(raw,year); const shown=_eraShow(raw,year); parts.push(shown); keys.push('rs'+ny); made.sheet=ny; } else missing.push('sheet'); }
+      if(!parts.length) return null;
       const t=_ymd(year,mon,day);
       /* (coast-snap-gaps) the land the records' coasts left out, under the one polity that bounds it */
       const snk=await observeBoundarySource(sources,{id:'coast-snap',file:'data/hist-coast-snap.js',kind:'shapes'},_snapEpoch(t));
-      if(snk) keys.push(snk);
-      const key='cp:'+keys.join('|')+'|'+corr+'|ce'+_courseEp(t);
+      if(snk) keys.push(snk); else missing.push('coast-snap');
+      let key='cp:'+keys.join('|')+'|'+corr+'|ce'+_courseEp(t);
       let fc=cache.get(key);
-      if(!fc){ const base=[].concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t):null;
+      if(!fc){ const base=[].concat(...parts.map(p=>p.features)), sn=snk?await _snapsFor(base,t):[];
+        if(sn===null){ missing.push('coast-snap'); key+='|sn-unread'; }
         fc={type:'FeatureCollection',features:base.concat(sn||[])}; _tOf.set(fc,t);
         _lnOf.set(fc,new Map([[_courseEp(t),{type:'FeatureCollection',features:[].concat(...parts.map(p=>_linesFor(p,t).features))}]]));
-        _made.set(fc,made); cache.set(key,fc); }
-      return { key, fc, corr, tier:'composite', sheet:made.sheet, record:_recordFor(_made.get(fc)) }; }
+        _made.set(fc,made); if(sn!==null) cache.set(key,fc); }
+      return { key, fc, corr, tier:'composite', sheet:made.sheet, record:_recordFor(_made.get(fc)), ...(missing.length?{missing}:{}) }; }
     /* ══ (place-through-time) WHO HELD ONE POINT, AND WHEN — THE PIECES OF «この場所の歴史» ═══════════════════════════
        js/place-history.js composes the timeline; the pieces come from HERE because every rule that decides what the map
        SAYS at a point lives in this module: which record is drawn in which years (`collectionAt` — CShapes with
@@ -2611,7 +2625,11 @@ export function timeBorders(HOST){
                nothing there (or cannot be read) the answer is CShapes' alone, as before. */
             const cc=await csComposite(key,fc,year,mon,day,side);
             if(o.sources) await Promise.allSettled(Object.values(side));
-            return localCollection(cc||{ key, fc, corr:false, tier:'cshapes' },t); }
+            /* (hist-border-partial-records) CShapes alone because neither side record could be read is a partial answer, not a final one */
+            let alone=null; if(!cc){ const [ol,cl]=await Promise.all([side.ol,side.cl]);
+              const missing=[]; if(!ol.d) missing.push('ohm-late'); if(!cl.d) missing.push('clio');
+              alone={ key, fc, corr:false, tier:'cshapes', ...(missing.length?{missing}:{}) }; }
+            return localCollection(cc||alone,t); }
           o.sources?.push({id:'cshapes',file:'data/cshapes.js',kind:'shapes',status:'unavailable',reason:'geometry-unavailable'});
         }
         if(o.sources) await Promise.allSettled(Object.values(side));
@@ -2619,7 +2637,10 @@ export function timeBorders(HOST){
       /* (hist-coverage-expansion) below CShapes, the composed world — OHM, then Cliopatria, then the
          sheet, each on the ground the ones above leave. Null (a record that could not be read) falls
          through to the band-by-band chain below, which is unchanged. */
-      if(year<CS_MIN){ try{ const c=await compositeAt(year,mon,day,o.sources); if(c) return c; }catch(_){} }
+      /* (hist-border-partial-records) the composition not answering means none of its records could be read: what the
+         chain below draws is a stand-in, so it says so (`missing`) and `go` asks the instant again */
+      let below=null;
+      if(year<CS_MIN){ try{ const c=await compositeAt(year,mon,day,o.sources); if(c) return c; }catch(_){} below=['composite']; }
       /* (#R518, widened #R690) HB_MIN–1885 → the same day-exact treatment, off data/hist-borders.js.
          ⚠ AND THE FALL-THROUGH IS PER INSTANT, NOT PER BAND — `fc.features.length`. #R690 widened the
          band by nearly two centuries and the record does not fill it evenly, so a day inside the
@@ -2628,7 +2649,7 @@ export function timeBorders(HOST){
         const d=(await Promise.all([ohm,bcLoad(),hnLoad()]))[0];   /* (#R531) as above */
         if(d){ let key; try{ key='hb'+hbEpoch(d,year,mon,day); }catch(_){ key='hb'+year; }
           let fc=cache.get(key); if(!fc){ try{ fc=await hbFC(d,year,mon,day); cache.set(key,fc); }catch(_){ fc=null; } }
-          if(fc&&fc.features.length) return { key, fc, corr:false, tier:'ohm' }; } }
+          if(fc&&fc.features.length) return { key, fc, corr:false, tier:'ohm', ...(below?{missing:below}:{}) }; } }
       /* (#R679) the reach comes from the record, so the seventeen pre-common-era snapshots are
          selectable the moment the bundle is there and the fallback list still answers without it. */
       const _erd=await observeBoundarySource(o.sources,{id:'snapshot',file:'data/hist-eras.js',kind:'shapes'},erLoad());
@@ -2651,7 +2672,7 @@ export function timeBorders(HOST){
       const fc=await fetchFC(ny);
       if(!_erd || !fc) o.sources?.push({id:'snapshot-fallback',kind:'shapes',status:fc?'read':'unavailable',...(!fc?{reason:'unreadable'}:{})});
       if(!fc) return null;
-      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot' }; }
+      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot', ...(below?{missing:below}:{}) }; }
     /* (#R421) `go` takes the INSTANT now, not the year. Callers that still hand it a number keep the old
        meaning (that year's July 1) so nothing that predates this round has to change.
        (time-compare-lapse) It draws what `collectionAt` answers; the choice of record is no longer here. */
@@ -2673,15 +2694,40 @@ export function timeBorders(HOST){
     let _turnRes=null, _turnP=Promise.resolve();
     function _turnOpen(){ if(!_turnRes) _turnP=new Promise(r=>{ _turnRes=r; }); }
     function _turnClose(){ const r=_turnRes; _turnRes=null; if(r) r(); }
-    async function go(when){ active=true; const my=++seq; try{
+    /* ══ (hist-border-partial-records) AN ANSWER WITH A RECORD MISSING IS DRAWN, AND ASKED AGAIN ══════════════════════
+       A record whose read failed (a Range the network dropped, a clock that ran out) used to leave the instant drawn
+       without it until the reader moved the clock — and moving it back did not help when the same read failed again.
+       `collectionAt` now names the records it could not read (`missing`); `go` draws what was read and asks the same
+       instant again, later each time (4 s doubling to a minute, RETRY_TRIES times — about five minutes; after that the
+       next move of the clock asks afresh), while the clock stays there. The loaders forget a
+       failed read (`_clP=null` …), so the next question reads it afresh; a complete answer has another key and replaces
+       the partial one on screen. */
+    const RETRY_MS=4000, RETRY_MAX_MS=60000, RETRY_TRIES=8;
+    /* ══ (hist-border-partial-records) THE MAP DOES NOT KEEP DRAWING AN INSTANT THE CLOCK HAS LEFT ═══════════════════════
+       Production report 2026-12-03: 1900 → 1750 left Germany and Austria-Hungary of 1900 on the map for 25 s — the new
+       instant's records were being read (each read's clock is 6 s, and before this round a failed one fell to the next
+       tier and waited again), and nothing took the old answer off while they were. An answer that comes within
+       WITHDRAW_MS (a cached epoch, a year step inside one) simply replaces it; past that, the drawing is withdrawn and
+       the map shows no era borders until the instant's own answer arrives. OBSERVATION: a one-year step inside an epoch
+       answers from the cache in well under a second; a cold instant took 5–16 s with nothing failing. */
+    const WITHDRAW_MS=1000;
+    function _withdraw(){ shownY=null; shownCorr=false; shownFC=null; shownBase=null; shownSheet=null; _drawnWhen=null; _prTiles=null; _pr={fc:null,region:null};
+      _writeNote(); _blankClose();
+      for(const id of ['imtb-src','imtb-ln-src','imtb-now-src','imtb-lbl-src']){ try{ if(GE().layers.hasSource(id)) GE().layers.setSourceData(id,{type:'FeatureCollection',features:[]}); }catch(_){} } }
+    /* the retry's own state, handed to the next go() by the timer that schedules it: a call from the clock reads none */
+    let _retryOf=null;
+    async function go(when){ active=true; const my=++seq; const rt=_retryOf; _retryOf=null; const again=rt?rt.wait:0, tries=rt?rt.n:0; try{
       const isD=(when instanceof Date)&&!isNaN(when.getTime());
       const year=isD?when.getFullYear():Math.round(+when);
       _provWhen=when; shownYear=year;   /* (#R410) the reader's year, set BEFORE any early return — `shownY` is a snapshot key and one snapshot answers many years. ⚠ (#R421) it is derived from the INSTANT now, so it still answers "which year is on screen" while the borders under it moved to day precision. */
-      const r=await collectionAt(when); if(my!==seq||!active) return;
+      const wd=(!again&&shownY!=null)?setTimeout(()=>{ try{ if(active&&my===seq) _withdraw(); }catch(_){} },WITHDRAW_MS):null;
+      let r; try{ r=await collectionAt(when); } finally { clearTimeout(wd); } if(my!==seq||!active) return;
       /* (#R126) nothing answered (a network hiccup on the first, uncached travel, or a deep year whose bundle has not
          arrived) → the map stayed border-less with no retry until the user moved the year again. Retry this same
          request once conditions allow. */
       if(!r){ setTimeout(()=>{ try{ if(active&&my===seq) go(when); }catch(_){} },4000); return; }
+      if(r.missing&&!r.modern&&tries<RETRY_TRIES){ const wait=Math.min(RETRY_MAX_MS,(again||RETRY_MS/2)*2), n=tries+1;
+        setTimeout(()=>{ try{ if(active&&seq===my&&_drawnWhen===when){ _retryOf={wait,n}; go(when); } }catch(_){} },wait); }
       if(r.modern){ clear(); return; }
       /* (#R140) the same collection already on screen: don't re-push it — and don't silently give up when the style is
          mid-load, retry once ready instead of latching absent borders */
