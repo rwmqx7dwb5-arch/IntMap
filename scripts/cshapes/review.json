@@ -421,6 +421,68 @@
     { "cite": "Carpatho-Ukraine (English Wikipedia): the invasion of 14-18 March 1939 and the annexation of 16 March, read 2026-10-13", "url": "https://en.wikipedia.org/wiki/Carpatho-Ukraine" },
     { "cite": "Carpathian Ruthenia (English Wikipedia): the Soviet takeover, 28 October 1944, read 2026-10-13", "url": "https://en.wikipedia.org/wiki/Carpathian_Ruthenia" }
    ]
+  },
+  {
+   "id": "korea-38n-north",
+   "from": 732,
+   "to": 731,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "region": "korea-north-of-38n",
+   "history": "From the Japanese surrender the two occupation zones, and from 1948 the Republic of Korea and the Democratic People's Republic, were divided along the 38th parallel (General Order No. 1); the Military Demarcation Line of the armistice replaced it on 27 July 1953. CShapes 2.0 draws the 1953 line from 15 August 1945, so Inje, Yanggu, Hwacheon, Cheorwon, Yeoncheon and the coast north of Yangyang lie in the South for 1945-1953 and Kaesong and the Ongjin peninsula in the North.",
+   "sources": [
+    {
+     "cite": "General Order No. 1 (Supreme Commander for the Allied Powers), 2 September 1945, paragraphs 1(b) and 1(e): Japanese forces in Korea north of 38 north latitude surrender to the Soviet command, those south of it to the United States command",
+     "url": "https://en.wikisource.org/wiki/General_Order_No._1"
+    },
+    {
+     "cite": "Korean Armistice Agreement, 27 July 1953, Article I, paragraph 1 (the Military Demarcation Line replaces the parallel)",
+     "url": "https://en.wikisource.org/wiki/Korean_Armistice_Agreement"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (present-day borders carried back where no change is coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
+  },
+  {
+   "id": "korea-38n-south",
+   "from": 731,
+   "to": 732,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "region": "korea-south-of-38n",
+   "history": "From the Japanese surrender the two occupation zones, and from 1948 the Republic of Korea and the Democratic People's Republic, were divided along the 38th parallel (General Order No. 1); the Military Demarcation Line of the armistice replaced it on 27 July 1953. CShapes 2.0 draws the 1953 line from 15 August 1945, so Inje, Yanggu, Hwacheon, Cheorwon, Yeoncheon and the coast north of Yangyang lie in the South for 1945-1953 and Kaesong and the Ongjin peninsula in the North.",
+   "sources": [
+    {
+     "cite": "General Order No. 1 (Supreme Commander for the Allied Powers), 2 September 1945, paragraphs 1(b) and 1(e): Japanese forces in Korea north of 38 north latitude surrender to the Soviet command, those south of it to the United States command",
+     "url": "https://en.wikisource.org/wiki/General_Order_No._1"
+    },
+    {
+     "cite": "Korean Armistice Agreement, 27 July 1953, Article I, paragraph 1 (the Military Demarcation Line replaces the parallel)",
+     "url": "https://en.wikisource.org/wiki/Korean_Armistice_Agreement"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (present-day borders carried back where no change is coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
   }
  ],
  "regions": {
@@ -460,6 +522,60 @@
   "carpatho-ukraine-1939": {
    "of": { "minus": [ { "ohm": 2747872 }, { "ohm": 2747873 } ] },
    "is": "The rest of Subcarpathian Ruthenia (Carpatho-Ukraine), occupied by Hungary in March 1939: OpenHistoricalMap's Hungary of 14 March to 4 April 1939 less its Hungary of 2 November 1938."
+  },
+  "korea-north-of-38n": {
+   "of": {
+    "line": [
+     [
+      124,
+      38
+     ],
+     [
+      131.5,
+      38
+     ],
+     [
+      131.5,
+      38.8
+     ],
+     [
+      124,
+      38.8
+     ],
+     [
+      124,
+      38
+     ]
+    ]
+   },
+   "is": "The Korean peninsula north of the 38th parallel, the zone boundary General Order No. 1 (1945) states. The box's other three edges lie in the Yellow Sea, the Sea of Japan and north of every point the Republic of Korea's outline reaches (38.63°N), so the parallel is the only line it draws on that outline."
+  },
+  "korea-south-of-38n": {
+   "of": {
+    "line": [
+     [
+      124,
+      37.4
+     ],
+     [
+      131.5,
+      37.4
+     ],
+     [
+      131.5,
+      38
+     ],
+     [
+      124,
+      38
+     ],
+     [
+      124,
+      37.4
+     ]
+    ]
+   },
+   "is": "The Korean peninsula south of the 38th parallel (Kaesong, the Ongjin peninsula). The box's other three edges lie in the Yellow Sea, the Sea of Japan and south of every point the Democratic People's Republic's outline reaches (37.68°N), so the parallel is the only line it draws on that outline."
   }
  },
  "notes": [
@@ -676,6 +792,44 @@
    "e": [1944, 10, 27],
    "en": "Hungary is drawn with Uzhhorod, Mukachevo and Berehove from the First Vienna Award (2 November 1938), and with the rest of Carpatho-Ukraine from its annexation on 16 March 1939, until the Soviet offensive of October 1944; the line is OpenHistoricalMap's. CShapes 2.0, the source of this outline, leaves this ground in Czechoslovakia.",
    "jp": "ハンガリーは、第一次ウィーン裁定（1938 年 11 月 2 日）からウジホロド・ムカチェヴォ・ベレホヴェを、1939 年 3 月 16 日の併合からはカルパト・ウクライナの残りも含めて、1944 年 10 月のソ連軍の攻勢まで描いている。線は OpenHistoricalMap による。この輪郭の出典 CShapes 2.0 は、この土地をチェコスロバキアに残している。"
+  },
+  {
+   "about": [
+    "korea-38n-north",
+    "korea-38n-south"
+   ],
+   "gw": 731,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "en": "Until the armistice of 27 July 1953 the border is drawn on the 38th parallel, the line General Order No. 1 (1945) set between the two zones. CShapes 2.0, the source of this outline, draws the 1953 Military Demarcation Line from 1945.",
+   "jp": "1953 年 7 月 27 日の休戦協定までは、境界を北緯 38 度線で描いている。一般命令第 1 号（1945 年）が二つの占領地域の間に定めた線である。この輪郭の出典 CShapes 2.0 は、1953 年の軍事境界線を 1945 年から使っている。"
+  },
+  {
+   "about": [
+    "korea-38n-north",
+    "korea-38n-south"
+   ],
+   "gw": 732,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "en": "Until the armistice of 27 July 1953 the border is drawn on the 38th parallel, the line General Order No. 1 (1945) set between the two zones. CShapes 2.0, the source of this outline, draws the 1953 Military Demarcation Line from 1945.",
+   "jp": "1953 年 7 月 27 日の休戦協定までは、境界を北緯 38 度線で描いている。一般命令第 1 号（1945 年）が二つの占領地域の間に定めた線である。この輪郭の出典 CShapes 2.0 は、1953 年の軍事境界線を 1945 年から使っている。"
   }
  ],
  "examined": [
