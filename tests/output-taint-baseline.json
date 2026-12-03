@@ -1,26 +1,12 @@
 {
  "//": "written by scripts/output-taint.mjs --update — values reaching an HTML sink (innerHTML/outerHTML/insertAdjacentHTML/setHTML, and the argument of a function found to write it into one) that the analysis cannot show to be markup-free, per file; ratcheted both ways by check:static",
- "sinks": 818,
- "total": 37,
+ "sinks": 831,
+ "total": 7,
  "files": {
-  "js/analysis-edu.js": 6,
-  "js/article-reader.js": 1,
-  "js/atlas-briefing.js": 1,
-  "js/atlas-console.js": 6,
-  "js/atlas-file-make.js": 1,
-  "js/atlas-live.js": 2,
-  "js/atlas-notebook.js": 2,
-  "js/atlas-reply-recovery.js": 1,
-  "js/atlas-turn-continuity.js": 4,
-  "js/cesium-engine.js": 3,
-  "js/geo-engine.js": 1,
-  "js/map-tooltip.js": 1,
-  "js/map-ui.js": 1,
-  "js/news-events.js": 1,
-  "js/news-ui.js": 2,
-  "js/routing-cards.js": 1,
-  "js/routing-ui.js": 1,
-  "js/seismic.js": 1,
+  "js/atlas-console.js": 3,
+  "js/atlas-notebook.js": 1,
+  "js/atlas-reply.js": 1,
+  "js/atlas-verify.js": 1,
   "js/world-packs-rows.js": 1
  }
 }

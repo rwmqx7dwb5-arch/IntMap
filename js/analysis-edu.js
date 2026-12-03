@@ -33,7 +33,7 @@ export function analysisEdu(HOST){
     /* (#R21) Renamed to QUIZ MODE; flags render via flagcdn images (Windows shows emoji flags as
        bare letters like "DE"); 4 new quiz types: country→capital, population duel, area duel,
        country silhouette. */
-    const flagH=(s,h)=>window.imFlagHTML?window.imFlagHTML(s&&s.flag,h||20):((s&&s.flag)||'');
+    const flagH=(s,h)=>window.imFlagHTML?window.imFlagHTML(s&&s.flag,h||20):window.IntMapSafe.flag(s&&s.flag);   /* (output-taint) a former state's flag is an image, an emoji is text — IntMapSafe.flag tells them apart */
     function header(){ return '<div class="tp-header" style="cursor:move;"><span class="tp-title">'+icon('graduation')+' '+(IntMapLang.t(HOST.lang,"Quiz mode","クイズモード","Quizmodus","Режим викторины","Modo cuestionario"))+'</span><button class="tp-close" title="'+t('close')+'">×</button></div>'+
       '<div style="font-size:11px;color:var(--text-muted);margin:0 0 8px;">'+(IntMapLang.t(HOST.lang,"Score ","スコア ","Punkte ","Счёт ","Puntuación "))+score+'/'+total+' · '+(IntMapLang.t(HOST.lang,"streak ","連続正解 ","Serie ","серия ","racha "))+streak+'</div>'; }
     function wire(){ panel.querySelector('.tp-close').onclick=closeP; try{ makeDraggable(panel,panel.querySelector('.tp-header')); }catch(_){} }

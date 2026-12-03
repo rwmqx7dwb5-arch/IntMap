@@ -329,8 +329,11 @@ export function makeAtlasReply(HOST, CTX) {
          ⚠ (#R494) …and it now walks SEMANTIC elements rather than a chain of styled <div>s. Nothing about
          where it stands changes: it still sees finished HTML with code, maths and tables held out of it. */
       if(AN){ try{ html=annotateAtlasHTML(html,AN); }catch(_){} }
-      /* 4) restore protected blocks (may hold inline placeholders) THEN inlines */
-      return html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||''); }
+      /* 4) restore protected blocks (may hold inline placeholders) THEN inlines — and hand the result on as a MARKUP OBJECT
+         (IntMapSafe.trusted): every author text run above went through esc(), the parser and the annotation pass emit only
+         their own tags, and the held blocks are our code/table markup and KaTeX output (trust:false). A reader in another
+         file interpolates it into a template, which takes this object as it is and escapes anything that is not one. */
+      return globalThis.IntMapSafe.trusted(html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||'')); }
     mdMini.withProseTransform=mdMini;
     /* (#R156) ONE-TIME wiring for the renderer's interactive bits, at document level so it works in EVERY Atlas
        surface (floating panel, sidebar tab, workspace window): (a) a Copy button on each code block copies the raw

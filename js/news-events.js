@@ -1147,8 +1147,8 @@ export function newsEvents(HOST) {
     const starLbl = L('Bookmark', 'ブックマーク');
     const shareLbl = L('Share this event', 'この出来事を共有');
     const on0 = isSaved(ev.publicId);
-    const extra = '<button type="button" class="nrp-mode ev-bar-btn ev-star' + (on0 ? ' on' : '') + '" id="ev-star" data-effect="private" aria-pressed="' + (on0 ? 'true' : 'false') + '" title="' + S(starLbl) + '" aria-label="' + S(starLbl) + '">' + String(icon('star')) + '</button>' +
-      '<button type="button" class="nrp-mode ev-bar-btn" id="ev-share" title="' + S(shareLbl) + '" aria-label="' + S(shareLbl) + '">' + String(icon('share')) + '</button>';
+    /* a markup object — the bar (js/article-reader.js readerBar) escapes an `extra` that is not one */
+    const extra = window.IntMapSafe.markup`<button type="button" class="nrp-mode ev-bar-btn ev-star${on0 ? ' on' : ''}" id="ev-star" data-effect="private" aria-pressed="${on0 ? 'true' : 'false'}" title="${starLbl}" aria-label="${starLbl}">${icon('star')}</button><button type="button" class="nrp-mode ev-bar-btn" id="ev-share" title="${shareLbl}" aria-label="${shareLbl}">${icon('share')}</button>`;
     let html = HOST.readerBar({ back, backId: 'ev-back', extra });
     html += '<div class="ev-detail">';
     html += '<div class="ev-d-head">';

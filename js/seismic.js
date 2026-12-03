@@ -4598,7 +4598,7 @@ export function seismic(HOST){
        legible. */
     function legend(){ const el=panel&&panel.querySelector('.sq-leg'); if(!el) return;
       const cls=(scale==='jma')?JMA_CLASSES:MMI_CLASSES;
-      el.innerHTML=cls.map(k=>'<span class="sq-lgc" style="background:'+k.col+';color:'+_onCol(k.col)+';">'+HOST.escapeHtml((scale==='jma')?jmaLabel(k.id):k.id)+'</span>').join('');
+      el.innerHTML=cls.map(k=>'<span class="sq-lgc" style="background:'+HOST.escapeHtml(k.col)+';color:'+_onCol(k.col)+';">'+HOST.escapeHtml((scale==='jma')?jmaLabel(k.id):k.id)+'</span>').join('');
     }
     /* black or white, whichever the fill can carry (sRGB relative luminance, the WCAG split point) */
     function _onCol(hex){

@@ -3872,9 +3872,11 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
      flag emoji's regional-indicator pair and serves a flagcdn.com PNG, with the emoji as alt/fallback. */
   window.imFlagISO2=function(fl){ try{ const cps=[...String(fl||'')].map(c=>c.codePointAt(0)).filter(c=>c>=0x1F1E6&&c<=0x1F1FF);
     if(cps.length===2) return String.fromCharCode(cps[0]-0x1F1E6+65,cps[1]-0x1F1E6+65).toLowerCase(); }catch(_){} return null; };
-  window.imFlagHTML=function(fl,h){ const c=window.imFlagISO2(fl); h=h||20;
-    if(!c) return '<span>'+(fl||icon('flag'))+'</span>';
-    return '<img src="https://flagcdn.com/h'+(h<=24?'24':h<=40?'40':'80')+'/'+c+'.png" alt="'+(fl||'')+'" style="height:'+h+'px;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(128,128,128,0.25);" loading="lazy">'; };
+  /* the flag value is the country record's `flag` — an emoji, or the inline-SVG image of a former state: it reaches the
+     markup through IntMapSafe.flag (the one place that tells the two apart) and the alt as an escaped value */
+  window.imFlagHTML=function(fl,h){ const html=window.IntMapSafe.markup, c=window.imFlagISO2(fl); h=h||20;
+    if(!c) return html`<span>${fl?window.IntMapSafe.trusted(window.IntMapSafe.flag(fl)):icon('flag')}</span>`;
+    return html`<img src="https://flagcdn.com/h${h<=24?'24':h<=40?'40':'80'}/${c}.png" alt="${fl||''}" style="height:${h}px;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(128,128,128,0.25);" loading="lazy">`; };
 
   /* ===== (#R19) Apple-style SIDEBAR widgets — shown ONLY in the no-tab-selected blank state.
      Per the spec: default = NONE; the user adds widgets from a gallery ("+"), iOS-widget look

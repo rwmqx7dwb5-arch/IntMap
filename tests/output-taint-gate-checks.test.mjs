@@ -27,7 +27,8 @@
  * ==========================================================================*/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSource, walk } from './helpers/ast.mjs';
@@ -104,7 +105,9 @@ test('①e a local builder is judged per parameter, and a local helper\'s parame
   assert.deepEqual(leavesOf(row + `function f(p){ el.innerHTML = row(p.label, 'x'); }`), ['p.label'], 'k is not');
   const bubble = `function bubble(h){ box.innerHTML = h; }`;
   assert.deepEqual(leavesOf(bubble + `bubble('<b>ok</b>'); bubble(location.hash);`), ['location.hash'], 'what the callers pass');
-  assert.deepEqual(leavesOf(bubble + `bubble('<b>ok</b>'); window.b = bubble;`), ['h'], 'a helper handed out has callers this file cannot see');
+  assert.deepEqual(leavesOf(bubble + `bubble('<b>ok</b>'); register(bubble);`), ['h'], 'a helper handed out has callers no file shows');
+  /* published on window, its callers ARE every call of window.b, judged where they are written (①r) */
+  assert.deepEqual(leavesOf({ 'js/x.js': bubble + `bubble('<b>ok</b>'); window.b = bubble;`, 'js/y.js': `window.b(location.hash);` }), ['location.hash']);
 });
 
 test('①f a destructured escaper is judged by every function offered under that name in js/', () => {
@@ -129,15 +132,16 @@ test('①g every kind of sink is read; an element of an inert document is not a 
    its callers in every other file — discovered, never listed; a same-named method of some other object is not it */
 test('①h a sink by proxy: the published wrapper\'s callers in other files are judged at the call', () => {
   const tip = { 'js/tip.js': `(function(){ function setTip(el, html){ el.innerHTML = html; } window.setTip = setTip; })();` };
-  assert.deepEqual(leavesOf({ ...tip, 'js/u.js': `function f(p){ window.setTip(el, '<b>' + p.title + '</b>'); }` }), ['html', 'p.title'],
-    'the caller\'s raw field is judged at the call (the definition keeps its own leaf for callers no rule can name)');
-  assert.deepEqual(leavesOf({ ...tip, 'js/u.js': `function f(p){ window.setTip(el, '<b>' + window.IntMapSafe.html(p.title) + '</b>'); setTip(el, 'x'); }` }), ['html']);
-  assert.deepEqual(leavesOf({ ...tip, 'js/u.js': `function f(p){ other.setTip(el, p.title); }` }), ['html'],
+  /* (the wrapper's own parameter is not counted again in its body once every way to it is a judged call — ①r) */
+  assert.deepEqual(leavesOf({ ...tip, 'js/u.js': `function f(p){ window.setTip(el, '<b>' + p.title + '</b>'); }` }), ['p.title'],
+    'the caller\'s raw field is judged at the call');
+  assert.deepEqual(leavesOf({ ...tip, 'js/u.js': `function f(p){ window.setTip(el, '<b>' + window.IntMapSafe.html(p.title) + '</b>'); setTip(el, 'x'); }` }), []);
+  assert.deepEqual(leavesOf({ ...tip, 'js/u.js': `function f(p){ other.setTip(el, p.title); }` }), [],
     'a method of another object that happens to share the name is not the published function');
   const mod = { 'js/m.js': `export function paint(el, h){ el.innerHTML = h; }` };
-  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import { paint as P } from './m.js'; function f(p){ P(el, p.name); }` }), ['h', 'p.name'], 'reached through an import');
-  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import * as M from './m.js'; function f(p){ M.paint(el, p.name); }` }), ['h', 'p.name'], 'and through a namespace import');
-  assert.deepEqual(leavesOf({ ...tip, 'js/w.js': `function outer(el, s){ window.setTip(el, s); } window.outer = outer;`, 'js/u.js': `function f(p){ window.outer(el, p.x); }` }).sort(), ['html', 'p.x', 's'],
+  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import { paint as P } from './m.js'; function f(p){ P(el, p.name); }` }), ['p.name'], 'reached through an import');
+  assert.deepEqual(leavesOf({ ...mod, 'js/u.js': `import * as M from './m.js'; function f(p){ M.paint(el, p.name); }` }), ['p.name'], 'and through a namespace import');
+  assert.deepEqual(leavesOf({ ...tip, 'js/w.js': `function outer(el, s){ window.setTip(el, s); } window.outer = outer;`, 'js/u.js': `function f(p){ window.outer(el, p.x); }` }).sort(), ['p.x'],
     'a wrapper of a wrapper is found in the next round');
   /* the real tree: js/map-tooltip.js setMapTooltipHTML is found, and un-escaping a country name in its caller is red */
   assert.ok(scan().wrappers.some((w) => w.key === 'global:setMapTooltipHTML' && w.file === 'js/map-tooltip.js'), 'setMapTooltipHTML is discovered');
@@ -265,8 +269,33 @@ test('①p a store filled only through literal-only calls is authored markup; on
 test('①q the reading pages\' documents are verified as authored — and one non-literal value in a locale file undoes it', () => {
   assert.equal((measure(ROOT, TREE).counts['js/page-i18n.js'] || 0), 0, 'every js/locales/pages.*.js hands define a literal');
   const f = Object.keys(TREE).find((k) => /^js\/locales\/pages\.fr\.js$/.test(k));
-  const bad = withFile(f, (s) => s.replace(/(\btitle:\s*)'/, '$1location.hash + \''));
+  const bad = withFile(f, (s) => s.replace(/(\btitle:\s*)(['"])/, '$1location.hash + $2'));
   assert.ok((measure(ROOT, bad).counts['js/page-i18n.js'] || 0) > 0, 'a name in one locale document makes every value read from the store unjudged');
+});
+
+test('①r a wrapper\'s own parameter is not counted again only when every way to the wrapper is a judged call', () => {
+  const tip = `(function(){ function setTip(el, html){ el.innerHTML = html; } window.setTip = setTip; })();`;
+  const call = { 'js/u.js': `function f(){ window.setTip(el, '<b>x</b>'); }` };
+  assert.deepEqual(leavesOf({ 'js/tip.js': tip, ...call }), [], 'published, and only ever called: the body adds nothing');
+  assert.deepEqual(leavesOf({ 'js/tip.js': tip, ...call, 'js/v.js': `register(window.setTip);` }), ['html'], 'handed away: a caller no rule sees');
+  assert.deepEqual(leavesOf({ 'js/tip.js': tip, ...call, 'js/v.js': `const T = window.setTip; T.call(null, el, location.hash);` }), ['html'], 'applied through .call');
+  assert.deepEqual(leavesOf({ 'js/tip.js': `function setTip(el, html){ el.innerHTML = html; } window.setTip = setTip; setTip(el, location.hash);`, ...call }), ['location.hash'],
+    'a direct call in its own file is judged at that call');
+  assert.deepEqual(leavesOf({ 'js/tip.js': `function mk(){ function setTip(el, html){ el.innerHTML = html; } return { setTip }; } window.mk = mk;`, 'js/u.js': `const T = window.mk(); T.setTip(el, '<b>x</b>');` }), [],
+    'returned from a published function: its channel is the call\'s result, and that is judged too');
+  assert.deepEqual(leavesOf({ 'js/tip.js': `function mk(){ function setTip(el, html){ el.innerHTML = html; } return { setTip }; } window.mk = mk;`, 'js/u.js': `const T = window.mk(); keep(T);` }), ['html'],
+    'the returned object handed away');
+  assert.deepEqual(leavesOf({ 'js/tip.js': `function setTip(el, html){ el.innerHTML = html; } export function g(){ return 1; } setTip(el, '<b>x</b>'); later(setTip);` }), ['html'],
+    'never published and handed on: nothing finds its callers');
+  /* by METHOD NAME: every definition under the name is a wrapper of the argument, and the name is only ever called */
+  const eng = { 'js/e1.js': `window.E1 = { addPopup(o, ll, html){ const p = new Popup(o); p.setHTML(html); return p; } };`,
+    'js/e2.js': `function make(){ return { addPopup: (o, ll, html) => { const p = mk(o); p.setHTML(html); return p; } }; } keep(make());` };
+  assert.deepEqual(leavesOf({ ...eng, 'js/u.js': `function f(G){ G.addPopup({}, [0, 0], '<b>x</b>'); }` }), []);
+  assert.deepEqual(leavesOf({ ...eng, 'js/u.js': `function f(G, p){ G.addPopup({}, [0, 0], p.name); }` }), ['p.name'], 'the call through any receiver is judged');
+  assert.deepEqual(leavesOf({ ...eng, 'js/u.js': `function f(G){ const a = G.addPopup; a({}, [0, 0], location.hash); }` }).sort(), ['html', 'html'],
+    'the name read without calling it: calls by name are no longer all the calls');
+  assert.deepEqual(leavesOf({ ...eng, 'js/e3.js': `window.E3 = { addPopup(o, ll, html){ return html.length; } };`, 'js/u.js': `function f(G, p){ G.addPopup({}, [0, 0], p.name); }` }).sort(), ['html', 'html'],
+    'one definition under the name that is not a wrapper: the name is not a sink, and the bodies keep their leaves');
 });
 
 /* ══ ② the declarations ══════════════════════════════════════════════════════════════════════════ */
@@ -290,9 +319,12 @@ test('③ the ledger agrees with the tree, and moves only when the tree does', (
   /* a new raw value in a real file */
   const added = check(ROOT, LEDGER, withFile('js/cameras.js', (s) => s + `\nfunction __probe(p){ document.body.innerHTML = '<b>' + p.name + '</b>'; }\n`));
   assert.ok(added.lines.some((l) => l.startsWith('js/cameras.js:') && /p\.name/.test(l)), added.lines.join('\n'));
-  /* an unjudged value escaped without lowering the ledger */
-  const f = Object.keys(ledger.files).find((k) => k === 'js/beta-overlays.js');
-  const lowered = check(ROOT, LEDGER, withFile(f, (s) => s.replace("L.arr(BLBL[k])", "window.IntMapSafe.html(L.arr(BLBL[k]))")));
+  /* an unjudged value fixed without lowering the ledger: a ledger that still counts one more than the tree
+     holds (whichever file it is — the files left change as they are fixed) */
+  const f = Object.keys(ledger.files)[0];
+  const stale = join(mkdtempSync(join(tmpdir(), 'taint-ledger-')), 'ledger.json');
+  writeFileSync(stale, JSON.stringify({ ...ledger, files: { ...ledger.files, [f]: ledger.files[f] + 1 } }));
+  const lowered = check(ROOT, stale, TREE);
   assert.ok(lowered.lines.some((l) => l.startsWith(f + ':') && /lower it/.test(l)), lowered.lines.join('\n'));
 });
 

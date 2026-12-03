@@ -690,8 +690,9 @@ export function newsUi(HOST){
      route to Atlas belong to every reading surface and come from the builder. */
   function readerBar(item,mode){
     const back=IntMapLang.t(HOST.lang,'Back','戻る','Zurück','Назад','Atrás');
-    const other=mode==='reader'?((icon('world')+' '+IntMapLang.t(HOST.lang,'Web','ページ表示','Web','Веб','Web'))):((icon('book')+' '+IntMapLang.t(HOST.lang,'Reader','リーダー','Leseansicht','Читалка','Lector')));
-    const extra=`<button class="nrp-mode" id="nrp-mode-btn">${other}</button>${mode==='reader'?`<button class="nrp-mode" id="nrp-translate-btn">${icon('sparkle')} ${HOST.t('aiTranslate')}</button>`:''}`;
+    const html=window.IntMapSafe.markup;   /* the bar takes `extra` as a markup object (js/article-reader.js readerBar) */
+    const other=mode==='reader'?html`${icon('world')} ${IntMapLang.t(HOST.lang,'Web','ページ表示','Web','Веб','Web')}`:html`${icon('book')} ${IntMapLang.t(HOST.lang,'Reader','リーダー','Leseansicht','Читалка','Lector')}`;
+    const extra=html`<button class="nrp-mode" id="nrp-mode-btn">${other}</button>${mode==='reader'?html`<button class="nrp-mode" id="nrp-translate-btn">${icon('sparkle')} ${HOST.t('aiTranslate')}</button>`:''}`;
     return HOST.readerBar({back,extra,publisher:item.publisher});
   }
 

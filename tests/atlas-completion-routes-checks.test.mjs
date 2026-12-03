@@ -273,7 +273,7 @@ async function pinPass(paint) {
   let pois = [];
   const pin = V.makePinReplyPlaces({ GE: () => GE, GEOBJ, L: (en) => en, geocode, ledger: null,
     paintPois: () => paint(pois), getPois: () => pois, setPois: (v) => { pois = v; } });
-  return pin(JAPAN, { text: '', citations: [], contentClass: 'geographic' });
+  return String(await pin(JAPAN, { text: '', citations: [], contentClass: 'geographic' }));   /* the note is a markup object (js/safe-html.js) */
 }
 const mappedN = (html) => { const m = /(\d+) places? from this answer mapped/.exec(html); return m ? +m[1] : 0; };
 const notDrawn = (html) => { const i = html.indexOf('Located but not drawn on the map: '); return i < 0 ? [] : html.slice(i + 34, html.indexOf('<', i)).split(', '); };

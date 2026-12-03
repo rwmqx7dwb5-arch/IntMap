@@ -272,7 +272,8 @@ window.IntMapRouteCards = (function () {
            the steps inside are ordinary buttons in ordinary markup.
            ⚠ `data-ai` and `.rt-alt` are UNCHANGED, so every existing handler and test still addresses
            the same thing; only the tag and the extra child are new. `o.detail` is a function so the
-           unselected cards cost nothing to render. */
+           unselected cards cost nothing to render; it returns a MARKUP OBJECT (IntMapSafe.markup / trusted) —
+           anything else is escaped as text. */
         var det = (on && typeof o.detail === 'function') ? (o.detail(i, a) || '') : '';
         return '<div class="rt-alt' + (on ? ' on' : '') + '" role="radio" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="' + (on ? '0' : '-1') + '"'
           + ' data-ai="' + i + '" aria-label="' + esc(aria) + '">'
@@ -286,7 +287,7 @@ window.IntMapRouteCards = (function () {
              emoji), so it cannot arrive in the wrong language or fail to load. */
           + (on ? '<span class="rt-alt-tick" aria-hidden="true"></span>' : '')
           + '</span>'
-          + (det ? ('<div class="rt-alt-detail">' + det + '</div>') : '') + '</div>';
+          + (det ? window.IntMapSafe.markup`<div class="rt-alt-detail">${det}</div>` : '') + '</div>';
       }).join('') + '</div>';
   }
 
@@ -358,11 +359,10 @@ window.IntMapRouteCards = (function () {
       var source = l.geometrySource;
       if (l.walkBasis === 'osm-foot-network') geometry = L('Walking route and source', '徒歩経路と出典');
       var href = window.IntMapSafe.url(source?.url || '');
-      var credit = source && [source.publisher, source.licence, source.updated].filter(Boolean).join(' · ');
-      if (href && /^https?:\/\//i.test(href)) {
-        credit = '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">'
-          + esc(credit || L('Source', '出典')) + '</a>';
-      } else credit = esc(credit || '');
+      var creditText = source && [source.publisher, source.licence, source.updated].filter(Boolean).join(' · ');
+      var credit = (href && /^https?:\/\//i.test(href))
+        ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(creditText || L('Source', '出典')) + '</a>'
+        : esc(creditText || '');
       return '<div class="rt-leg"><span class="rt-leg-ic" style="color:' + esc(l.color || '#7a7f87') + ';" aria-hidden="true">' + glyph(k, { size: 16 }) + '</span>'
         + '<span class="rt-leg-bar" style="background:' + esc(l.color || '#7a7f87') + ';" aria-hidden="true"></span>'
         + '<span class="rt-leg-tx"><span class="rt-sr">' + esc(vehicleLabel(l.mode, o)) + '. </span>' + head + est
@@ -431,8 +431,8 @@ window.IntMapRouteCards = (function () {
       if (!alts.length) return false;
       var transit = box.getAttribute('data-kind') === 'transit';
       var det = function (i2, a2) {
-        return transit ? legRows(a2.legs, o)
-          : stepRows(a2.steps, Object.assign({}, o, { maneuver: function (s) { return window.IntMapRouting.maneuver(s); } }));
+        return window.IntMapSafe.trusted(transit ? legRows(a2.legs, o)
+          : stepRows(a2.steps, Object.assign({}, o, { maneuver: function (s) { return window.IntMapRouting.maneuver(s); } })));
       };
       box.outerHTML = altCards(alts, Object.assign({}, o, { sel: ai | 0, setId: setId, transit: transit, detail: det }));
       return true;

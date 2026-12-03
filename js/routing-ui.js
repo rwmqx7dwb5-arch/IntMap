@@ -661,9 +661,10 @@ export function routeUi(HOST) {
          and one route is what most journeys come back with — so the arrangement the reader asked to
          be rid of was the one they saw most often. A list of one is a list; the card still opens. */
       const alts = (r.alternatives && r.alternatives.length) ? r.alternatives : [r];
+      /* a markup object — the card (js/routing-cards.js altCards) escapes a detail that is not one */
       const detailFor = (a2) => (r.transit
-        ? '<div class="rtp-legs">' + CD().legRows(a2.legs || r.legs, opt()) + '</div>'
-        : '<div class="rtp-steps" role="list">' + CD().stepRows(a2.steps || r.steps || [], Object.assign(opt(), { maneuver: (x) => RT().maneuver(x), step: s.step })) + '</div>');
+        ? window.IntMapSafe.markup`<div class="rtp-legs">${window.IntMapSafe.trusted(CD().legRows(a2.legs || r.legs, opt()))}</div>`
+        : window.IntMapSafe.markup`<div class="rtp-steps" role="list">${window.IntMapSafe.trusted(CD().stepRows(a2.steps || r.steps || [], Object.assign(opt(), { maneuver: (x) => RT().maneuver(x), step: s.step })))}</div>`);
       let h = CD().altCards(alts, Object.assign(opt(), {
         sel: Math.max(0, Math.min(alts.length - 1, s.sel | 0)), setId: r.routeSetId, transit: !!r.transit, startMs: departMs(),
         detail: (i2, a2) => detailFor(a2),

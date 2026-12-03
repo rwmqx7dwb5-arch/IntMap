@@ -570,6 +570,12 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       const o = channelOf(n.object, loose, depth + 1);
       return o == null ? null : joinCh(o, stepOf(n));
     }
+    if (n.type === 'CallExpression') {
+      /* `mapTooltip()` / `window.X.make(…)`: what a published function RETURNS is its channel + '()' — its writers are
+         the function's returns (publish), so a member of it is read the way a member of any channel is */
+      const cc = n.callee.type === 'Identifier' || n.callee.type === 'MemberExpression' ? channelOf(n.callee, loose, depth + 1) : null;
+      if (cc && cc !== 'global:' && !cc.endsWith('#') && !(n.callee.type === 'Identifier' && bindingOf(n.callee) && !importOf(n.callee))) return cc + '()';
+    }
     if (n.type === 'CallExpression' && !n.arguments.length && n.callee.type === 'Identifier') {
       /* `CD()` where CD only ever returns one channel: `const CD = () => window.IntMapRouteCards` */
       const b = bindingOf(n.callee);
@@ -707,9 +713,9 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       case 'AssignmentExpression': return n.operator === '=' ? leaves(n.right, ctx) : (n.operator === '+=' ? [...leaves(n.left, ctx), ...leaves(n.right, ctx)] : []);
       case 'ChainExpression': return leaves(n.expression, ctx);
       case 'ParenthesizedExpression': return leaves(n.expression, ctx);
-      case 'Identifier': return identOk(n, ctx) ? [] : [n];
-      case 'MemberExpression': return memberOk(n, ctx) ? [] : [n];
-      case 'CallExpression': return callLeaves(n, ctx);
+      case 'Identifier': return (identOk(n, ctx) || isAuthored(n)) ? [] : [n];
+      case 'MemberExpression': return (memberOk(n, ctx) || isAuthored(n)) ? [] : [n];
+      case 'CallExpression': { const r = callLeaves(n, ctx); return (r.length && isAuthored(n)) ? [] : r; }
       case 'NewExpression': return (n.callee.type === 'Identifier' && n.callee.name === 'Date') ? [] : [n];
       case 'TaggedTemplateExpression': return fnValue(n.tag, ctx) === 'unconditional' ? [] : [n];
       case 'ArrayExpression': return n.elements.flatMap((e) => (!e ? [] : e.type === 'SpreadElement' ? (arrayOk(e.argument, ctx) ? [] : [e]) : leaves(e, ctx)));
@@ -963,6 +969,8 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
   const importOf = (id) => { const s = ownerOf(id); return (s === ast && imports.has(id.name)) ? imports.get(id.name) : null; };
   /* the channel keys a call reaches its function by — '' when it reaches none this rule can name */
   function callKey(c) {
+    { const ch = channelOf(c); if (ch && ch !== 'global:' && !ch.endsWith('#') && !ch.endsWith('()') && (ch.startsWith('global:') || ch.startsWith('module:'))
+        && !(c.type === 'Identifier' && bindingOf(c) && !importOf(c))) return ch; }
     if (c.type === 'Identifier') {
       const im = importOf(c); if (im) return im.name === '*' ? '' : 'module:' + im.mod + '#' + im.name;
       return bindingOf(c) ? '' : 'global:' + c.name;
@@ -989,9 +997,12 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
           else if (k === 'setHTML') found.push([k, n.arguments[0]]);
           else if (TRUSTED_PATH.test(pathOf(n.callee))) found.push(['trusted', n.arguments[0]]);
         }
-        const key = via && via.size ? callKey(n.callee) : '';
-        const ix = key && via.get(key);
-        if (ix) for (const i of [...ix].sort()) if (n.arguments[i] && n.arguments[i].type !== 'SpreadElement') found.push(['via ' + key, n.arguments[i]]);
+        /* a call through a channel a wrapper is published on, or through a METHOD NAME every definition of which in js/
+           is such a wrapper (validated in scan(): 'method:addPopup') — the same argument is judged once */
+        for (const key of via && via.size ? [callKey(n.callee), methodKey(n.callee)] : []) {
+          const ix = key && via.get(key);
+          if (ix) for (const i of [...ix].sort()) if (n.arguments[i] && n.arguments[i].type !== 'SpreadElement' && !found.some(([, v]) => v === n.arguments[i])) found.push(['via ' + key, n.arguments[i]]);
+        }
       } else if (n.type === 'MemberExpression' && TRUSTED_PATH.test(pathOf(n))) {
         const p = parent.get(n);
         if (!(p && ((p.type === 'CallExpression' && p.callee === n) || (p.type === 'MemberExpression' && p.object === n)))) {
@@ -1000,17 +1011,109 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
         continue;
       }
       for (const [kind, value] of found) {
-        const bad = value ? [...new Set(leaves(value, EMPTY).flatMap((l) => lift(l, 0, new Set())))] : [];
+        const bad = value ? [...new Set(leaves(value, EMPTY).flatMap((l) => lift(l, 0, new Set())).flatMap(uncover))] : [];
         out.push({ line: n.loc.start.line, kind, bad });
       }
     }
     return out;
+  }
+  /* a leaf that is the parameter of a covered wrapper → the arguments of its direct calls here (the rest are judged at theirs) */
+  function uncover(x) {
+    if (x.type !== 'Identifier' || !covered.size) return [x];
+    const b = bindingOf(x); if (!b || !b.e.param || !b.scope || !covered.has(b.scope)) return [x];
+    const c = covered.get(b.scope); const i = b.scope.params.findIndex((q) => q.type === 'Identifier' && q.name === x.name);
+    if (i < 0 || !c.indices.has(i)) return [x];
+    return c.localCalls.flatMap((call) => (call.arguments[i] ? (call.arguments[i].type === 'SpreadElement' ? [call.arguments[i]] : leaves(call.arguments[i], EMPTY)) : []));
   }
   function sinks(via) {
     return rawSinks(via).map((s) => ({ line: s.line, kind: s.kind, leaves: s.bad.map((x) => (s.verbatim
       ? { line: x.loc.start.line, text: text(x), why: () => [{ line: x.loc.start.line, text: text(x) }] }
       : { line: x.loc.start.line, text: text(x).replace(/\s+/g, ' ').slice(0, 80), why: () => explain(x) })) }));
   }
+  /* ══ METHOD NAMES — a wrapper reached as `x.addPopup(o, ll, html)` on an object no channel names ══════════════════
+     The receiver cannot be resolved (an engine handed in), so the call is matched by NAME — which alone is wrong
+     (`open` is 143 functions in js/; matching it turned `window.open` into a sink). A name is used only when EVERY
+     function this repository defines under it is a wrapper of the same argument, and no read of `.name` anywhere
+     is anything but a call: then whatever function `x.name(…)` reaches writes that argument into a sink. */
+  const methodKey = (c) => (c && c.type === 'MemberExpression' && (!c.computed || (c.property.type === 'Literal' && typeof c.property.value === 'string')) ? 'method:' + stepOf(c) : '');
+  function methodNamesOf(fn) {
+    const p = parent.get(fn); const out = [];
+    if (p && p.type === 'Property' && p.value === fn && !p.computed && p.kind === 'init') out.push(p.key.type === 'Identifier' ? p.key.name : String(p.key.value));
+    if (p && p.type === 'AssignmentExpression' && p.right === fn && p.left.type === 'MemberExpression' && !p.left.computed) out.push(p.left.property.name);
+    return out;
+  }
+  /* every definition (a function under the name) and every other use of each method name in this file */
+  function methodUses() {
+    const defs = new Map(), escapes = new Map();
+    const bump = (k) => escapes.set(k, (escapes.get(k) || 0) + 1);
+    for (const n of all) {
+      if (FN.has(n.type)) { for (const k of methodNamesOf(n)) { if (!defs.has(k)) defs.set(k, []); defs.get(k).push(n); } continue; }
+      if (n.type === 'MemberExpression') {
+        const k = methodKey(n); if (!k) continue;
+        const p = parent.get(n);
+        if (p && p.type === 'CallExpression' && p.callee === n) continue;
+        if (p && p.type === 'AssignmentExpression' && p.left === n && FN.has(p.right.type)) continue;   /* a definition */
+        if (p && p.type === 'UnaryExpression' && p.operator === 'typeof') continue;
+        if (p && p.type === 'LogicalExpression' && p.left === n && p.operator === '&&') continue;
+        if (p && p.type === 'ChainExpression') { const q = parent.get(p); if (q && q.type === 'CallExpression' && q.callee === p) continue; }
+        bump(k.slice(7));
+      } else if (n.type === 'Property' && !n.computed && (parent.get(n) || {}).type === 'ObjectPattern') bump(n.key.type === 'Identifier' ? n.key.name : String(n.key.value));
+      else if (n.type === 'Property' && !n.computed && !FN.has(n.value.type) && (parent.get(n) || {}).type === 'ObjectExpression') bump(n.key.type === 'Identifier' ? n.key.name : String(n.key.value));
+    }
+    return { defs, escapes };
+  }
+  /* ══ THE BODY OF A WRAPPER — the same value is not counted twice ══════════════════════════════════════════
+     `setMapTooltipHTML(el, html){ el.innerHTML = html }` leaves `html` unjudged here, and every call of it is judged
+     where it is written (via). Counting `html` too is the value counted twice — but only when EVERY way of reaching
+     the function is one of those judged calls: each reference to it here is a direct call (its argument is judged
+     here, as lift() does) or a publication on channels that are all judged sinks and that nothing anywhere uses
+     except to call them; and an object it is published in goes nowhere else. Anything else — a wrapper no channel
+     names, a channel handed away, the object returned from an unpublished function — and `html` stays a leaf. */
+  let covered = new Map();   /* fn → Set(index) whose callers are all judged */
+  const setCovered = (m) => { covered = m; };
+  function coverageCandidates(via) {
+    const out = [];
+    for (const w of sinkParams(via)) {
+      const fn = w.fn; const keys = channelsOf(fn);
+      if (!keys.length || !keys.every((k) => via.has(k) && via.get(k).has(w.index))) continue;
+      /* every reference to the function here: a direct call, or a publication whose object goes nowhere else */
+      let e = null; const p = parent.get(fn);
+      if (fn.type === 'FunctionDeclaration' && fn.id) e = decls.get(scopeOf(fn)).get(fn.id.name);
+      else if (p && p.type === 'VariableDeclarator' && p.id.type === 'Identifier') e = decls.get(scopeOf(p)).get(p.id.name);
+      const refs = e ? (refsByBinding.get(e) || []) : [];
+      /* an object literal holding the function under \`key\`: handed only to channels, or read here for other members */
+      const objOk = (o, key) => {
+        if (publishedRoots.has(o)) return true;
+        const q = parent.get(o);
+        if (!(q && q.type === 'VariableDeclarator' && q.init === o && q.id.type === 'Identifier')) return false;
+        const be = decls.get(scopeOf(q)).get(q.id.name);
+        return (refsByBinding.get(be) || []).every((r) => {
+          if (publishedRoots.has(r)) return true;
+          const pr = parent.get(r);
+          return !!pr && pr.type === 'MemberExpression' && pr.object === r && stepOf(pr) !== key;
+        });
+      };
+      const keyOf = (q) => (q.key.type === 'Identifier' ? q.key.name : String(q.key.value));
+      const holderOk = (node) => {
+        const q = parent.get(node);
+        if (q && q.type === 'Property' && (q.value === node || (q.shorthand && q.key === node))) return !q.computed && objOk(parent.get(q), keyOf(q));   /* (a shorthand `{ f }` is reached by its key node too) */
+        return publishedRoots.has(node) || (q && q.type === 'AssignmentExpression' && q.right === node);
+      };
+      /* reached by a validated METHOD NAME, every `.name(…)` in js/ is a judged call whatever object it hangs on — where
+         the object goes no longer matters (what is not read here: a member reached reflectively, `o[k]` / Object.values) */
+      const byName = keys.some((k) => k.startsWith('method:'));
+      let ok = byName || fn.type === 'FunctionDeclaration' || (p && p.type === 'VariableDeclarator') || holderOk(fn);
+      for (const r of refs) {
+        const q = parent.get(r);
+        if (q && q.type === 'CallExpression' && q.callee === r) continue;
+        if (q && q.type === 'ExportSpecifier') continue;
+        if (!holderOk(r)) { ok = false; break; }
+      }
+      if (ok) out.push({ fn, index: w.index, keys, localCalls: refs.map((r) => parent.get(r)).filter((q) => q && q.type === 'CallExpression') });
+    }
+    return out;
+  }
+
   /* the channels `fn` is published on (see above) */
   function channelsOf(fn) {
     const out = new Set();
@@ -1022,6 +1125,8 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       if (top && top.type === 'ExportNamedDeclaration') out.add('module:' + file + '#' + p.id.name);
     } else if (p && p.type === 'AssignmentExpression' && p.right === fn && p.left.type === 'MemberExpression') { const g = globalName(p.left); if (g) out.add('global:' + g); }
     else if (p && p.type === 'ExportDefaultDeclaration') out.add('module:' + file + '#default');
+    for (const k of methodNamesOf(fn)) out.add('method:' + k);
+    for (const x of pubList) if (x.node === fn || (e && x.node && x.node.type === 'Identifier' && (refsByBinding.get(e) || []).includes(x.node))) if (!x.key.endsWith('()')) out.add(x.key);
     if (e && e.fns.length === 1 && !e.defs.length) for (const r of refsByBinding.get(e) || []) {
       const q = parent.get(r);
       if (q && q.type === 'AssignmentExpression' && q.right === r && q.left.type === 'MemberExpression') { const g = globalName(q.left); if (g) out.add('global:' + g); }
@@ -1037,7 +1142,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       if (!b || !b.e.param || b.e.opaque || b.e.defs.length || b.e.mut.length || !b.scope || b.scope === ast) continue;
       const i = b.scope.params.findIndex((q) => q.type === 'Identifier' && q.name === x.name);
       if (i < 0) continue;
-      for (const key of channelsOf(b.scope)) out.push({ key, index: i, line: b.scope.loc.start.line });
+      for (const key of channelsOf(b.scope)) out.push({ key, index: i, line: b.scope.loc.start.line, fn: b.scope });
     }
     return out;
   }
@@ -1128,6 +1233,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
      '<channel>.*' so no member of it is read as known. Found from the syntax alone (the same in every round); each
      round judges them again under the index of the round before (publicationVerdicts). */
   const pubList = [];
+  const publishedRoots = new Set();   /* the values handed to a channel as a whole (`window.X = API`, `return API` of a published function) */
   {
     const addPub = (key, node) => pubList.push({ key, node });
     const objectsOf = (v, depth = 0) => {
@@ -1149,6 +1255,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     };
     const publish = (key, v, depth = 0) => {
       if (!v || depth > 3) return;
+      if (depth === 0) publishedRoots.add(v);
       /* members written into a local name after it was made: `api.point = f` before `window.X = api` */
       const extraProps = (x) => { if (x.type !== 'Identifier') return; const b = bindingOf(x); if (!b) return;
         for (const [k, vs] of b.e.props) for (const w of vs) publish(key + '.' + k, w, depth + 1);
@@ -1165,6 +1272,12 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       addPub(key, v);
       const isFn = FN.has(v.type) || (v.type === 'Identifier' && (() => { const b = bindingOf(v); return !!b && !b.e.param && !b.e.opaque && b.e.fns.length > 0 && !b.e.defs.length; })());
       if (isFn) extraProps(v); else addPub(key + '.*', null);   /* a value this file cannot open: none of its members is known */
+      /* what a published function returns is published too, one call deeper (`mapTooltip()` → its API object) */
+      if (isFn && !key.endsWith('()')) {
+        const fnsOf = FN.has(v.type) ? [v] : bindingOf(v).e.fns;
+        for (const fn of fnsOf) for (const r of returnsOf(fn)) { publishedRoots.add(r); publish(key + '()', r, depth + 1); }
+        if (fnsOf.some((fn) => fn.body.type !== 'BlockStatement' ? false : !returnsOf(fn).length)) addPub(key + '()', null);
+      }
     };
     const writable = (ch) => ch && ch !== 'global:' && !ch.endsWith('#');
     for (const n of all) {
@@ -1195,11 +1308,185 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     }
   }
   /* each publication judged: as a function, and as a value */
+  /* ══ AN AUTHORED STORE — markup this repository wrote, verified at every door it comes in by ═══════════════
+     A local name S that starts empty (`Object.create(null)` / `{}` / `[]`) and is written ONLY as `S[k] = p`, where p
+     is a parameter of a function D, holds exactly what D's callers hand it. D is reached only through a channel
+     (`window.X = { define }` → 'global:X.define') or a direct call here. If EVERY call of that channel in js/ and the
+     pages — and every local call — passes a PURE LITERAL there (strings, numbers, nested object / array literals,
+     `+` of literals; no name, no call, no template with an expression, no spread, no computed key, no method), then
+     everything read out of S is text a file of this repository spells out, with whatever markup it chose to write
+     (`<b>`, `<a href>`, `&amp;`): AUTHORED, and safe to parse. One call with anything else, one use of the
+     channel that is not a call (handed away, `.call`, `[k]`), one other use of S (passed, returned whole, written
+     another way) — and nothing read from S is authored.
+     This is rule ③ (a parameter is what its callers pass) and rule ④ (a channel is every one of its writers) run
+     across files in the other direction: from a channel to the calls INTO it. What it does not see: a writer
+     outside js/ and the pages; the CONTENTS of S changed after they are stored by a file holding a reference to
+     them (the store's owner may freeze them — that is a guarantee at run time, not one read here). */
+  const pureLiteral = (n) => {
+    if (!n) return false;
+    switch (n.type) {
+      case 'Literal': return true;
+      case 'TemplateLiteral': return n.expressions.length === 0;
+      case 'ParenthesizedExpression': return pureLiteral(n.expression);
+      case 'UnaryExpression': return (n.operator === '-' || n.operator === '+' || n.operator === '!') && pureLiteral(n.argument);
+      case 'BinaryExpression': return n.operator === '+' && pureLiteral(n.left) && pureLiteral(n.right);
+      case 'ArrayExpression': return n.elements.every((e) => e === null || (e.type !== 'SpreadElement' && pureLiteral(e)));
+      case 'ObjectExpression': return n.properties.every((q) => q.type === 'Property' && q.kind === 'init' && !q.computed && !q.method && !q.shorthand && pureLiteral(q.value));
+      default: return false;
+    }
+  };
+  const emptyStart = (d) => (d.type === 'ObjectExpression' && !d.properties.length) || (d.type === 'ArrayExpression' && !d.elements.length)
+    || (d.type === 'CallExpression' && pathOf(d.callee) === 'Object.create' && d.arguments.length === 1 && d.arguments[0].type === 'Literal' && d.arguments[0].value === null);
+  /* the stores of this file and the channels their writer is reached by — from the syntax alone */
+  let storeList = null;
+  function authoredStores() {
+    if (storeList) return storeList;
+    storeList = [];
+    for (const [, m] of decls) for (const [, e] of m) {
+      if (e.param || e.opaque || e.fns.length || e.nestedMut || !e.defs.length || !e.defs.every(emptyStart) || !e.mut.length) continue;
+      const refs = refsByBinding.get(e) || [];
+      let writer = null, index = -1, bad = false;
+      for (const r of refs) {
+        const p = parent.get(r);
+        if (!(p && p.type === 'MemberExpression' && p.object === r)) { bad = true; break; }   /* S itself handed on, returned or aliased */
+        const q = parent.get(p);
+        if (q && q.type === 'AssignmentExpression' && q.left === p) {
+          if (q.operator !== '=' || q.right.type !== 'Identifier') { bad = true; break; }
+          const pb = bindingOf(q.right);
+          if (!pb || !pb.e.param || pb.e.opaque || pb.e.defs.length || pb.e.mut.length || !pb.scope || !FN.has(pb.scope.type)) { bad = true; break; }
+          const i = pb.scope.params.findIndex((x) => x.type === 'Identifier' && x.name === q.right.name);
+          if (i < 0 || (writer && (writer !== pb.scope || index !== i))) { bad = true; break; }
+          writer = pb.scope; index = i;
+        } else if (q && ((q.type === 'UpdateExpression' && q.argument === p) || (q.type === 'UnaryExpression' && q.operator === 'delete'))) { bad = true; break; }
+        else if (q && q.type === 'CallExpression' && q.callee === p) { bad = true; break; }   /* S.method(…) may write */
+      }
+      if (bad || !writer || e.mut.length !== refs.filter((r) => { const q = parent.get(parent.get(r)); return q && q.type === 'AssignmentExpression' && q.left === parent.get(r); }).length) continue;
+      /* how the writer is reached: each reference is a direct call here, or the value of a published member */
+      const fnE = (() => { const p = parent.get(writer);
+        if (writer.type === 'FunctionDeclaration' && writer.id) return decls.get(scopeOf(writer)).get(writer.id.name);
+        if (p && p.type === 'VariableDeclarator' && p.id.type === 'Identifier') return decls.get(scopeOf(p)).get(p.id.name);
+        return null; })();
+      if (!fnE || fnE.fns.length !== 1 || fnE.defs.length || fnE.mut.length) continue;
+      const keys = new Set(); const localArgs = []; let reachable = true;
+      for (const r of refsByBinding.get(fnE) || []) {
+        const p = parent.get(r);
+        if (p && p.type === 'CallExpression' && p.callee === r) { localArgs.push(p.arguments[index] || null); continue; }
+        const pubs = pubList.filter((x) => x.node === r);
+        if (p && p.type === 'Property' && p.value === r && pubs.length) { for (const x of pubs) keys.add(x.key); continue; }
+        reachable = false; break;
+      }
+      if (!reachable) continue;
+      for (const x of pubList) if (x.node === writer) keys.add(x.key);
+      storeList.push({ e, keys: [...keys], index, localOk: localArgs.every((a) => a === null || pureLiteral(a)) });
+    }
+    return storeList;
+  }
+  /* every use, in THIS file, of the given channels: calls (is argument i a pure literal?) and escapes */
+  function channelUses(wanted) {
+    const out = new Map();
+    const note = (key) => { if (!out.has(key)) out.set(key, { calls: [], escapes: 0 }); return out.get(key); };
+    const prefixOf = (ch) => [...wanted.keys()].filter((k) => k !== ch && k.startsWith(ch) && /[.#]/.test(k.charAt(ch.length)));
+    for (const n of all) {
+      if (n.type !== 'Identifier' && n.type !== 'MemberExpression') continue;
+      const p = parent.get(n);
+      if (n.type === 'Identifier' && p && ((p.type === 'MemberExpression' && p.property === n && !p.computed) || (p.type === 'Property' && p.key === n)
+        || (p.type === 'VariableDeclarator' && p.id === n) || (FN.has(p.type) && (p.id === n || p.params.includes(n)))
+        || /^(?:Import|Export)(?:Default|Namespace)?Specifier$/.test(p.type))) continue;   /* (the name an import binds is not a use) */
+      const ch = channelOf(n, true);
+      if (!ch || ch === 'global:' || ch.endsWith('#')) continue;
+      if (wanted.has(ch)) {
+        const u = note(ch);
+        if (p && p.type === 'CallExpression' && p.callee === n) { const a = p.arguments[wanted.get(ch)]; u.calls.push(!a || pureLiteral(a)); }
+        else if (!(p && p.type === 'AssignmentExpression' && p.left === n)) u.escapes++;   /* handed on, .call/.apply, aliased */
+        continue;
+      }
+      const pre = prefixOf(ch); if (!pre.length) continue;
+      /* the object the channel hangs on: harmless as the base of a NAMED member, an alias read back through
+         channelOf, a truth test, or the `X = X || {…}` default; anything else may reach the member unseen */
+      const harmless = p && (
+        (p.type === 'MemberExpression' && p.object === n && (!p.computed || p.property.type === 'Literal'))
+        || (p.type === 'VariableDeclarator' && p.init === n && p.id.type === 'Identifier' && channelOf(p.id, true) === ch)
+        || (p.type === 'LogicalExpression' && p.left === n && (p.operator === '&&' || (parent.get(p) && parent.get(p).type === 'AssignmentExpression' && channelOf(parent.get(p).left, true) === ch)))
+        || (p.type === 'UnaryExpression' && (p.operator === '!' || p.operator === 'typeof'))
+        || ((p.type === 'IfStatement' || p.type === 'ConditionalExpression' || p.type === 'WhileStatement') && p.test === n)
+        || (p.type === 'AssignmentExpression' && p.left === n)
+        || (p.type === 'BinaryExpression' && /^[!=]==?$/.test(p.operator)));
+      if (!harmless) for (const k of pre) note(k).escapes++;
+    }
+    return out;
+  }
+  let verified = new Set();
+  const setVerifiedStores = (es) => { verified = new Set(es); authoredMemo.clear(); };
+  /* is the value of n made only of what verified stores hold, literals and numbers? (context-free: a parameter is
+     what every caller here passes; an element is its array) — a cycle assumes «yes» and only its head is kept */
+  const authoredMemo = new Map(); const authoredBusy = new Map(); let aLow = Infinity;
+  const isAuthored = (n) => verified.size > 0 && authored(n);
+  const aos = (n) => !n || authored(n) || ok(n, EMPTY);
+  function authored(n) {
+    if (!n) return true;
+    if (authoredMemo.has(n)) return authoredMemo.get(n);
+    if (authoredBusy.has(n)) { aLow = Math.min(aLow, authoredBusy.get(n)); return true; }
+    const depth = authoredBusy.size; authoredBusy.set(n, depth); const outer = aLow; aLow = Infinity;
+    let r; try { r = authoredNow(n); } finally { authoredBusy.delete(n); }
+    if (aLow >= depth) authoredMemo.set(n, r);
+    aLow = Math.min(outer, aLow >= depth ? Infinity : aLow);
+    return r;
+  }
+  function authoredNow(n) {
+    switch (n.type) {
+      case 'Literal': return true;
+      case 'TemplateLiteral': return n.expressions.every(aos);
+      case 'BinaryExpression': return n.operator !== '+' || (aos(n.left) && aos(n.right));
+      case 'UnaryExpression': case 'UpdateExpression': return true;
+      case 'LogicalExpression': return (n.operator === '&&' || aos(n.left)) && aos(n.right);
+      case 'ConditionalExpression': return aos(n.consequent) && aos(n.alternate);
+      case 'SequenceExpression': return aos(n.expressions[n.expressions.length - 1]);
+      case 'AssignmentExpression': return aos(n.right);
+      case 'ParenthesizedExpression': case 'ChainExpression': return aos(n.expression);
+      case 'ArrayExpression': return n.elements.every((e) => !e || aos(e.type === 'SpreadElement' ? e.argument : e));
+      case 'ObjectExpression': return n.properties.every((q) => q.type === 'Property' ? (q.kind === 'init' && aos(q.value)) : aos(q.argument));
+      case 'MemberExpression': return propName(n) === 'length' || authored(n.object);
+      case 'Identifier': {
+        const b = bindingOf(n); if (!b) return SAFE_GLOBAL_NAMES.has(n.name);
+        const e = b.e;
+        if (verified.has(e)) return true;
+        if (e.fns.length || e.nestedMut) return false;
+        if (e.param) {
+          const fn = b.scope; if (!fn || !FN.has(fn.type)) return false;
+          const i = fn.params.findIndex((q) => (q.type === 'Identifier' ? q : q.type === 'AssignmentPattern' ? q.left : null)?.name === n.name);
+          if (i < 0) return false;
+          const call = iterCall(fn);
+          let from;
+          if (call) from = i === 1 ? true : (i === 0 || i === 2) ? authored(call.callee.object) : false;
+          else { const calls = localCallers(fn); from = !!calls && calls.every((c) => { const a = c.arguments[i]; return !a || (a.type !== 'SpreadElement' && aos(a)); }); }
+          return from && e.defs.every(aos) && e.mut.every((m) => !m.__spread && aos(m));
+        }
+        if (e.opaque) return !e.srcUnknown && e.src.length > 0 && e.src.every((x) => aos(x.expr)) && e.mut.every((m) => !m.__spread && aos(m));
+        return e.defs.length > 0 && e.defs.every(aos) && e.mut.every((m) => (m.__spread ? aos(m.__spread) : aos(m)));
+      }
+      case 'CallExpression': {
+        const c = n.callee;
+        let fns = null;
+        if (FN.has(c.type)) fns = [c];
+        else if (c.type === 'Identifier') { const b = bindingOf(c); if (b && !b.e.param && !b.e.opaque && !b.e.defs.length && b.e.fns.length) fns = b.e.fns; }
+        if (fns) return fns.every((fn) => returnsOf(fn).every(aos));
+        if (c.type === 'MemberExpression') {
+          const m = propName(c), cp = pathOf(c);
+          if (cp === 'Object.keys' || cp === 'Object.values' || cp === 'Object.entries') return authored(n.arguments[0]);
+          if (cp === 'Object.create') return n.arguments.length === 1 && n.arguments[0].type === 'Literal' && n.arguments[0].value === null;
+          if ((m === 'map' || m === 'flatMap') && n.arguments[0] && FN.has(n.arguments[0].type)) return authored(c.object) && returnsOf(n.arguments[0]).every(aos);
+          if (STR_THROUGH.has(m) || ARR_THROUGH.has(m) || m === 'join') return authored(c.object) && n.arguments.every((a) => a.type !== 'SpreadElement' && aos(a));
+        }
+        return false;
+      }
+      default: return false;
+    }
+  }
   const publicationVerdicts = () => pubList.map(({ key, node }) => ({ key, fn: node ? fnValue(node, EMPTY) : null, val: node && ok(node, EMPTY) ? 'unconditional' : null }));
   const calledPaths = new Set();
   for (const n of all) if (n.type === 'CallExpression') { const p = pathOf(n.callee); if (p) calledPaths.add(p); }
   /* the index changes between rounds of scan(); every verdict computed under the old one is dropped */
-  const setNames = (fnOrNull, pubOrNull = null) => { names = fnOrNull; published = pubOrNull; memo.clear(); };
+  const setNames = (fnOrNull, pubOrNull = null) => { names = fnOrNull; published = pubOrNull; memo.clear(); authoredMemo.clear(); };
   /* the unjudged leaves of what a named function RETURNS — for markup that is built in one place and
      written into a sink somewhere else (a tooltip builder handed to a shared tooltip) */
   function functionLeaves(name) {
@@ -1230,7 +1517,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     }
     return out;
   }
-  return { sinks, sinkParams, definedFunctions, publicationVerdicts, calledPaths, file, setNames, functionLeaves, templateProblems };
+  return { sinks, sinkParams, definedFunctions, publicationVerdicts, authoredStores, channelUses, setVerifiedStores, methodUses, coverageCandidates, setCovered, calledPaths, file, setNames, functionLeaves, templateProblems };
 }
 
 /* ══ the repository ══════════════════════════════════════════════════════════════════════════════ */
@@ -1296,6 +1583,23 @@ export function scan(root = ROOT, sources = null, pages = sources ? {} : discove
     if (agree(es.map((e) => e.t)) && es.some((e) => e.grounded)) return 'transparent';
     return agree(es.map((e) => e.grounded));
   };
+  /* authored stores (see analyse): a store is verified when every call into its writer's channels, in every file,
+     passes a pure literal, and nothing uses those channels any other way. Syntax only — decided once. */
+  {
+    const stores = Object.values(A).flatMap((a) => a.authoredStores().map((st) => ({ a, st })));
+    const wanted = new Map(); for (const { st } of stores) for (const k of st.keys) wanted.set(k, st.index);
+    const uses = new Map();
+    if (wanted.size) for (const a of Object.values(A)) for (const [k, u] of a.channelUses(wanted)) {
+      if (!uses.has(k)) uses.set(k, { calls: [], escapes: 0 });
+      const t = uses.get(k); t.calls.push(...u.calls); t.escapes += u.escapes;
+    }
+    const byA = new Map();
+    for (const { a, st } of stores) {
+      const good = st.localOk && st.keys.every((k) => { const u = uses.get(k); return !u || (u.escapes === 0 && u.calls.every(Boolean)); });
+      if (good) { if (!byA.has(a)) byA.set(a, []); byA.get(a).push(st.e); }
+    }
+    for (const a of Object.values(A)) a.setVerifiedStores(byA.get(a) || []);
+  }
   /* the channels (see channelOf in analyse): what every file writes into each, judged in the round before */
   const POISONED = { fn: null, val: null };
   const published = (key) => {
@@ -1322,16 +1626,63 @@ export function scan(root = ROOT, sources = null, pages = sources ? {} : discove
      hand a parameter to one of those, until nothing new is found (each round can only add a name; the bound is a guard) */
   let via = new Map(), vsig = '';
   const wrappers = [];
-  for (let round = 0; round < 8; round++) {
+  /* an analyser is reused across scans of the same text: nothing a previous scan concluded about its wrappers stands */
+  for (const a of Object.values(A)) a.setCovered(new Map());
+  /* method names (see methodKey in analyse): every definition and every non-call use, over the whole repository */
+  const mDefs = new Map(), mEsc = new Map();
+  for (const a of Object.values(A)) { const u = a.methodUses();
+    for (const [k, fs] of u.defs) { if (!mDefs.has(k)) mDefs.set(k, []); mDefs.get(k).push(...fs); }
+    for (const [k, c] of u.escapes) mEsc.set(k, (mEsc.get(k) || 0) + c); }
+  const pass = (v) => {
     const next = new Map(); const found = [];
-    for (const [k, a] of Object.entries(A)) for (const w of a.sinkParams(via)) {
+    for (const [k, a] of Object.entries(A)) for (const w of a.sinkParams(v)) {
+      if (w.key.startsWith('method:') && (mEsc.get(w.key.slice(7)) || 0) > 0) continue;   /* a name used other than by calling it */
       if (!next.has(w.key)) next.set(w.key, new Set());
       next.get(w.key).add(w.index); found.push({ file: fileOf[k], ...w });
     }
-    const sig = JSON.stringify([...next].map(([n, ix]) => [n, [...ix].sort()]).sort());
-    via = next; wrappers.length = 0; wrappers.push(...found);
+    return { next, found };
+  };
+  const sigOf = (m) => JSON.stringify([...m].map(([n, ix]) => [n, [...ix].sort()]).sort());
+  /* ① discovery, taking every method name as a sink until shown otherwise (a wrapper of a wrapper is found next round) */
+  let found = [];
+  for (let round = 0; round < 8; round++) {
+    const r = pass(via); found = r.found;
+    const sig = sigOf(r.next); via = r.next;
     if (sig === vsig) break;
     vsig = sig;
+  }
+  /* ② a method name is a sink only for an argument EVERY definition under that name writes — drop the rest, and what
+     only they made a wrapper, until nothing more falls */
+  for (let round = 0; round < 16; round++) {
+    let fell = false;
+    for (const [key, ix] of [...via]) {
+      if (!key.startsWith('method:')) continue;
+      for (const i of [...ix]) if (!(mDefs.get(key.slice(7)) || []).every((fn) => found.some((w) => w.fn === fn && w.key === key && w.index === i))) { ix.delete(i); fell = true; }
+      if (!ix.size) via.delete(key);
+    }
+    if (!fell) break;
+    const r = pass(via);
+    for (const [key, ix] of [...r.next]) if (key.startsWith('method:')) { const keep = via.get(key); for (const i of [...ix]) if (!keep || !keep.has(i)) ix.delete(i); if (!ix.size) r.next.delete(key); }
+    via = r.next; found = r.found.filter((w) => via.has(w.key) && via.get(w.key).has(w.index));
+  }
+  wrappers.length = 0; wrappers.push(...found);
+  /* a wrapper whose every caller is judged at its call: its own parameter is not counted again in its body. A global
+     or module channel must be used by nobody except to call it (channelUses); a method name is validated above. */
+  {
+    const cands = Object.values(A).map((a) => ({ a, cs: a.coverageCandidates(via) }));
+    const wanted = new Map();
+    for (const { cs } of cands) for (const c of cs) for (const k of c.keys) if (!k.startsWith('method:')) wanted.set(k, c.index);
+    const esc = new Map();
+    if (wanted.size) for (const a of Object.values(A)) for (const [k, u] of a.channelUses(wanted)) esc.set(k, (esc.get(k) || 0) + u.escapes);
+    for (const { a, cs } of cands) {
+      const m = new Map();
+      for (const c of cs) {
+        if (!c.keys.every((k) => k.startsWith('method:') || !esc.get(k))) continue;
+        if (!m.has(c.fn)) m.set(c.fn, { indices: new Set(), localCalls: c.localCalls });
+        m.get(c.fn).indices.add(c.index);
+      }
+      a.setCovered(m);
+    }
   }
   const files = {}; const called = new Set(); const templates = [];
   for (const [k, a] of Object.entries(A)) {
