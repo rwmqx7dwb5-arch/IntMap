@@ -789,10 +789,10 @@
    "cadenceBasis": "measured",
    "asOf": null,
    "describes": {
-    "extent": "6,698 Pleiades places with 12,646 dated name assertions (measured on the bundle)",
+    "extent": "10,287 Pleiades places with 18,276 dated name assertions (measured on the bundle)",
     "method": "One representative point per place, as Pleiades computes it: usually a centroid of the geometries of all the place's published locations, the same coordinates as the location when there is a single point, and possibly a point that matches no single location when the place has lines, polygons or conflicting locations",
     "resolution": "one representative point per place; each dated name carries a start and an end year taken from Pleiades (approximate-source-period, as the bundle marks it)",
-    "completeness": "A selection of Pleiades, not the gazetteer: places under CC BY 3.0 (not share-alike) typed settlement, with a representative point and at least one dated name that ends before the snapshot year; places the hist-cities bundle already ships are left out",
+    "completeness": "A selection of Pleiades, not the gazetteer: places under a Creative Commons Attribution licence (share-alike kept and marked offeredUnder; non-commercial and no-derivatives refused) that are typed settlement or have a located Point, with a representative point and at least one dated name that ends before the snapshot year; rivers, roads, regions, peoples and unlocated places have no point to label and are left out; places the hist-cities bundle already ships are left out. Each place carries the span of its own dated locations (u) when the editors state one",
     "accuracy": "Pleiades states no formal accuracy figure for representative points and warns that large Barrington Atlas bounding-box polygons (about 0.5 to 1.0 degrees) can put the point very far from the actual site"
    },
    "unstated": [

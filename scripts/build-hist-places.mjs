@@ -52,24 +52,49 @@ export const GOVERNANCE = {
     ...PLEIADES,
     /* (describes.*) Pleiades' own help page (pleiades.stoa.org/help/representative-points, read 2026-11-20) for the point,
        and the bundle's measured contents (snapshot read 2026-09-11) for the rest. No period is declared: the name
-       assertions' years run from -2600000 to 2100 and a year that long is not a span a reader can join on. */
-    extent: '6,698 Pleiades places with 12,646 dated name assertions (measured on the bundle)',
+       assertions' years run from -2600000 to 2100 and a year that long is not a span a reader can join on; the site's own period (`u`) is per place. */
+    extent: '10,287 Pleiades places with 18,276 dated name assertions (measured on the bundle)',
     method: 'One representative point per place, as Pleiades computes it: usually a centroid of the geometries of all the place\'s published locations, the same coordinates as the location when there is a single point, and possibly a point that matches no single location when the place has lines, polygons or conflicting locations',
     resolution: 'one representative point per place; each dated name carries a start and an end year taken from Pleiades (approximate-source-period, as the bundle marks it)',
-    completeness: 'A selection of Pleiades, not the gazetteer: places under CC BY 3.0 (not share-alike) typed settlement, with a representative point and at least one dated name that ends before the snapshot year; places the hist-cities bundle already ships are left out',
+    completeness: 'A selection of Pleiades, not the gazetteer: places under a Creative Commons Attribution licence (share-alike kept and marked offeredUnder; non-commercial and no-derivatives refused) that are typed settlement or have a located Point, with a representative point and at least one dated name that ends before the snapshot year; rivers, roads, regions, peoples and unlocated places have no point to label and are left out; places the hist-cities bundle already ships are left out. Each place carries the span of its own dated locations (u) when the editors state one',
     accuracy: 'Pleiades states no formal accuracy figure for representative points and warns that large Barrington Atlas bounding-box polygons (about 0.5 to 1.0 degrees) can put the point very far from the actual site',
     builtBy: 'scripts/build-hist-places.mjs',
   },
 };
 
+/* THE LICENCE LINE IS ONE LINE (.agents/rules/data-licence-policy.md): a record is used unless it states
+   a non-commercial or no-derivatives term. Share-alike is used and carried in the row (`offeredUnder`),
+   so that the bundle can be offered under the same terms (LICENSE §5). Every Pleiades record states a
+   Creative Commons Attribution licence; one (Ancient World Mapping Center) is Attribution-Share Alike. */
+export function licenceOf(rights) {
+  const text = String(rights || '');
+  if (!/creative commons attribution/i.test(text) || /non.?commercial|no.?deriv/i.test(text)) return null;
+  return /share.?alike/i.test(text) ? 'CC-BY-SA-3.0' : 'CC-BY-3.0';
+}
+/* WHAT A POINT LABEL MAY BE. Not a list of Pleiades place types: the place is a settlement (Pleiades' own
+   word for an inhabited place, as before) or has a located POINT in its record. A river, a road or an
+   aqueduct is a line, a region or a people an area or nothing at all, and a representative point of
+   those is not a place a label can name. Measured 2026-12-03 on the 42,440-place snapshot: 8,315
+   settlements + 4,795 other places with a Point location, against 5,975 that have neither. */
+export function isPointPlace(place) {
+  return (place.types || []).some(t => /(^|-)settlement(-|$)/.test(t))
+    || (place.loc || []).some(l => l && l.g === 'Point');
+}
 export function eligible(place, year) {
   return /^\d+$/.test(String(place.id))
     && Array.isArray(place.rp) && place.rp.length === 2
     && place.rp.every(Number.isFinite) && Math.abs(place.rp[0]) <= 180 && Math.abs(place.rp[1]) <= 90
-    && /creative commons attribution 3\.0/i.test(place.rights || '')
-    && !/share.?alike/i.test(place.rights || '')
-    && (place.types || []).some(t => /(^|-)settlement(-|$)/.test(t))
+    && licenceOf(place.rights) !== null
+    && isPointPlace(place)
     && (place.names || []).some(n => datedName(n) && n.e < year);
+}
+/* THE YEARS THE SITE WAS IN USE, as the editors state them for its locations (Pleiades Editorial
+   Guidelines): from the earliest dated location start to the latest dated location end. A name's own
+   period only says when a text used that name; this is when there was a place to label. Absent when no
+   location carries both years: nothing is inferred from a missing date. */
+export function usedSpan(place) {
+  const dated = (place.loc || []).filter(l => l && Number.isInteger(l.s) && Number.isInteger(l.e) && l.s <= l.e);
+  return dated.length ? [Math.min(...dated.map(l => l.s)), Math.max(...dated.map(l => l.e))] : null;
 }
 function datedName(n) {
   return !!String(n.r || n.a || '').trim() && Number.isInteger(n.s) && Number.isInteger(n.e)
@@ -81,7 +106,7 @@ export function selectRecords(places, year) {
   for (const p of places) {
     if (!eligible(p, year)) continue;
     const row = { id: String(p.id), title: p.title, rights: p.rights, types: p.types,
-      rp: p.rp, names: p.names };
+      rp: p.rp, names: p.names, loc: p.loc };
     if (found.has(row.id) && JSON.stringify(found.get(row.id)) !== JSON.stringify(row))
       throw new Error('Conflicting upstream records for Pleiades ' + row.id);
     found.set(row.id, row);
@@ -97,8 +122,12 @@ export function compile(record, renamedPlaceIds = new Set()) {
   if (JSON.stringify(record.source) !== JSON.stringify(SOURCE)) throw new Error('Source declaration drift');
   return { v: 1, source: record.source, asOf: record.asOf,
     datePrecision: 'approximate-source-period', coordinatePrecision: 'source-representative-point',
-    places: rows.filter(p => !renamedPlaceIds.has('pl-' + p.id)).map(p => ({ id: 'pl-' + p.id, title: p.title, lon: p.rp[0], lat: p.rp[1],
-      names: p.names.filter(datedName).map(n => ({ r: n.r, a: n.a, l: n.l, s: n.s, e: n.e })) })) };
+    places: rows.filter(p => !renamedPlaceIds.has('pl-' + p.id)).map(p => {
+      const u = usedSpan(p), lic = licenceOf(p.rights);
+      return { id: 'pl-' + p.id, title: p.title, lon: p.rp[0], lat: p.rp[1],
+        ...(u ? { u } : {}), ...(lic === 'CC-BY-SA-3.0' ? { offeredUnder: lic } : {}),
+        names: p.names.filter(datedName).map(n => ({ r: n.r, a: n.a, l: n.l, s: n.s, e: n.e })) };
+    }) };
 }
 
 export function main(args = process.argv.slice(2)) {
@@ -110,7 +139,7 @@ export function main(args = process.argv.slice(2)) {
     const all = JSON.parse(bytes), places = selectRecords(all, Number(asOf.slice(0, 4)));
     const record = { v: 1, source: SOURCE, asOf, harvest: { inputRecords: all.length,
       inputSha256: createHash('sha256').update(bytes).digest('hex'),
-      selection: 'CC BY 3.0 settlement with a representative point and a dated name ending before the snapshot year; exclude only identities actually shipped by hist-cities at compile time' }, places };
+      selection: 'Creative Commons Attribution (share-alike kept, non-commercial and no-derivatives refused) settlement or place with a located Point, with a representative point and a dated name ending before the snapshot year; exclude only identities actually shipped by hist-cities at compile time' }, places };
     mkdirSync(path.dirname(RECORD), { recursive: true });
     writeFileSync(RECORD, JSON.stringify(record) + '\n');
   }
