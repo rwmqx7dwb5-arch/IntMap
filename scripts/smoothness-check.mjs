@@ -95,7 +95,9 @@ export function profileGaps(p, S = SMOOTHNESS) {
 export const RUNNER_SECTION = 'interactionRunner';
 export const LOCAL_SECTION = 'interaction';
 export const RUNNER_HOST = 'github-actions';
-/* The verdict on the committed record. Pure (head is passed in). errors → red; notes → said, not judged. */
+/* The verdict on the committed record. Pure (head is passed in). errors → red; notes → said. `complete` is true only
+   when every finger phase was measured on every limit: an absent phase or metric is NOT OBSERVED, which is not a
+   pass (.agents/rules/one-pass-or-a-reason.md §5), so the CLI fails on it too. */
 export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
   const errors = [], notes = [];
   const I = L && L[RUNNER_SECTION];
@@ -105,18 +107,20 @@ export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
   }
   if (!I || !I.phases) {
     notes.push('phone smoothness: NOT MEASURED ON THE RUNNER — tests/perf-phone-ledger.json has no `' + RUNNER_SECTION + '` record. Nothing here says the finger phases are smooth; measure: gh workflow run mobile-smoothness.yml --ref <branch>, then copy the ledger from its artifact');
-    return { errors, notes, observed: false };
+    return { errors, notes, observed: false, complete: false };
   }
   const gaps = profileGaps(I.profile, S);
   if (I.profile && I.profile.host !== RUNNER_HOST) gaps.push(`host=${I.profile.host} (the verdict is taken on host=${RUNNER_HOST})`);
   if (gaps.length) {
     notes.push(`phone smoothness: NOT JUDGED — the runner record is not of the phone profile: ${gaps.join(', ')}`);
-    return { errors, notes, observed: false };
+    return { errors, notes, observed: false, complete: false };
   }
+  let complete = true;
   const where = `record ${I.commit}, ${I.measuredAt}, ${I.profile.renderer || 'renderer not stated'}`;
   for (const p of S.phases) {
     const { over, unmeasured } = judgeSmoothness(p, I.phases[p], S);
     for (const o of over) errors.push(`phone smoothness: ${o.phase} ${o.metric} ${o.value} — the limit is ${o.limit} (SMOOTHNESS in scripts/smoothness-check.mjs; ${where})`);
+    if (!I.phases[p] || unmeasured.length) complete = false;
     if (!I.phases[p]) notes.push(`phone smoothness: ${p} is absent from the record — not measured, not passed`);
     else if (unmeasured.length) notes.push(`phone smoothness: ${p} has no ${unmeasured.join(' / ')} in the record — those limits were not observed`);
   }
@@ -125,7 +129,7 @@ export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
   else if (!I.commit || !head.startsWith(short(I.commit)) || /\+uncommitted$/.test(I.commit || '')) {
     notes.push(`phone smoothness: the record is of ${I.commit || '(no commit)'} (${I.measuredAt}), not of this tree (${head.slice(0, 9)}) — it is judged as the latest observation; this tree's own smoothness is measured by .github/workflows/mobile-smoothness.yml`);
   }
-  return { errors, notes, observed: true };
+  return { errors, notes, observed: true, complete };
 }
 
 /* ── the gate ── guarded: tests import the functions above without running it */
@@ -133,7 +137,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const L = readPhoneLedger();
   let head = null;
   try { head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { head = null; }
-  const { errors, notes, observed } = judgePhoneLedger(L, head);
+  const { errors, notes, observed, complete } = judgePhoneLedger(L, head);
   console.log(`\nIntMap · phone smoothness (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')})`);
   for (const [sec, what] of [[RUNNER_SECTION, 'runner — judged'], [LOCAL_SECTION, 'local — attribution only']]) {
     const I = L && L[sec];
@@ -152,5 +156,9 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     for (const e of errors) console.error('  · ' + e);
     process.exit(1);
   }
-  console.log(observed ? '\ncheck:smoothness: every finger phase is inside its limits.\n' : '\ncheck:smoothness: NOT OBSERVED (see above) — not a pass.\n');
+  if (!observed || !complete) {
+    console.error('\ncheck:smoothness FAILED — NOT OBSERVED (see above). A phase or limit nobody measured is not a pass.\n');
+    process.exit(1);
+  }
+  console.log('\ncheck:smoothness: every finger phase was measured and is inside its limits.\n');
 }

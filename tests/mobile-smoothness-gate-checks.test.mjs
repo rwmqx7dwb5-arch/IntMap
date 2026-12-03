@@ -185,15 +185,19 @@ test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over re
   assert.match(src('scripts/ci-gates.mjs'), /\(isRequired\(g\) \? failed : notYet\)\.push\(g\)/);
   assert.match(src('scripts/ci-gates.mjs'), /for \(const g of notYet\) console\.log\(/);
   assert.match(src('scripts/test-parallel.mjs'), /code !== 0 && required === false/);
-  /* the CLI, end to end, on a ledger over its limits — exit 1, and on none — exit 0 with «NOT OBSERVED» */
+  /* the CLI's rule, end to end: over a limit — exit 1; nothing measured, or a phase missing — exit 1 (NOT OBSERVED is not a pass); complete and inside — exit 0 */
   const dir = mkdtempSync(join(tmpdir(), 'mobile-smoothness-cli-'));
   try {
     const run = (ledger) => {
       const p = join(dir, 'ledger.json'); writeFileSync(p, JSON.stringify(ledger));
-      return spawnSync(process.execPath, ['-e', `import('${new URL('../scripts/smoothness-check.mjs', import.meta.url).href}').then(m=>{const L=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));const v=m.judgePhoneLedger(L,'abc1234');process.exit(v.errors.length?1:0)})`, p], { encoding: 'utf8' });
+      return spawnSync(process.execPath, ['-e', `import('${new URL('../scripts/smoothness-check.mjs', import.meta.url).href}').then(m=>{const L=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));const v=m.judgePhoneLedger(L,'abc1234');process.exit(v.errors.length||!v.observed||!v.complete?1:0)})`, p], { encoding: 'utf8' });
     };
     assert.equal(run(record(allPhases(() => ({ ...atLimit(), fps: 20 })))).status, 1);
     assert.equal(run(record(allPhases(atLimit))).status, 0);
+    assert.equal(run({}).status, 1, 'no runner record is not a pass');
+    const partial = record(allPhases(atLimit)); const first = Object.keys(partial.interactionRunner.phases)[0]; delete partial.interactionRunner.phases[first];
+    assert.equal(run(partial).status, 1, 'a phase nobody measured is not a pass');
+    assert.match(src('scripts/smoothness-check.mjs'), /if \(!observed \|\| !complete\) \{[\s\S]{0,200}process\.exit\(1\)/, 'the CLI fails on NOT OBSERVED');
   } finally { rmSync(dir, { recursive: true, force: true }); }
   /* check:perf prints the ledger and leaves the verdict */
   const pb = src('scripts/perf-budget.mjs');
