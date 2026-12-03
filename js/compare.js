@@ -368,7 +368,7 @@ export function compare(HOST){
       _eraBaseIds.forEach(id=>setVis(id,baseKind==='map'&&era)); }
     /* is this window's instant one an era record answers? — js/time-borders.js `modernAt`, the rule the main map uses */
     function eraAt(clock){ try{ return !window.IntMapTimeBorders.modernAt(clock.when(),clock.isLive()); }catch(_){ return false; } }
-    let _eraBaseIds=[], _eraLight=null;
+    let _eraBaseIds=[], _eraLight=null; const _eraAdded=new Set();   /* ids this window has been given — asked of OUR list, not of `layers.has()`, which does not see a layer the style has queued but not yet taken: asking it made every pass add again, and the passes chain without ever yielding (the page froze) */
     function ensureEraBase(light){ const HB=window.IntMapHistoricalBasemap; if(!HB||!HB.definitions) return;
       try{
         if(!cmap.layers.hasSource('cmp-ofm')) cmap.layers.addSource('cmp-ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenFreeMap © OpenMapTiles © OSM'});
@@ -385,7 +385,7 @@ export function compare(HOST){
           try{ if(!cmap.layers.hasSource('cmp-carto')) cmap.layers.addSource('cmp-carto',st.source); }catch(_){}
           /* one layer at a time: a layer the style refuses must not take the rest with it */
           st.layers.forEach(l=>{ const id='cmp-c'+k+'-'+l.id; ids.push(id);
-            try{ if(!cmap.layers.has(id)){ cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto'}:{}),before); added++; } }catch(_){} });
+            try{ if(!_eraAdded.has(id)){ cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto'}:{}),before); _eraAdded.add(id); added++; } }catch(_){} });
           _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(ids);
           /* applyBase() asks again (ensureEraBase), so it runs only when this pass put something on the map: the next pass adds nothing and the chain ends;
              a layer that is missing again later (the window's style reloaded) is added by the next applyBase() */
