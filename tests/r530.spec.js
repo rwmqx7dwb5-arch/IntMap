@@ -90,7 +90,9 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
      天井を上げさせない）、畳んだままにして**この1本にだけ**時間を与える。 */
   test.setTimeout(180_000);
   const page = app.page;
-  await page.evaluate((c) => window.__imap.jumpTo(c), CAMERA);
+  /* ⚠ jumpTo() returns the map; an arrow that returns it hands Playwright the whole map to serialize — measured 2026-12-04:
+     35 s on the page and the context lost ("destroyed, most likely because of a navigation") at z6.2. Return nothing. */
+  await page.evaluate((c) => { window.__imap.jumpTo(c); }, CAMERA);
   const modernDrawn = () => page.waitForFunction(() => {
     try {
       const m = window.__imap;
@@ -314,7 +316,7 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
      余白がほとんど無い（scripts/test-budget.mjs）。「z6 を越えたら取りに行き、境界の run を積む」までが
      この層の約束で、その source から線レイヤーが描くことは tests/r564-checks ④ が別に測っている。
      ⚠ この最後に置くのは、ズームを戻さずに済ませるため——以下の節はどちらのカメラでも成り立つ。 */
-  await page.evaluate(() => window.__imap.jumpTo({ center: [10.4, 51.0], zoom: 6.2 }));
+  await page.evaluate(() => { window.__imap.jumpTo({ center: [10.4, 51.0], zoom: 6.2 }); });
   /* ⚠ (#R604) 待つ対象が変わった。#R564 のときは第2層の線は束から来ていたので「線コレクションが
      載ったか」が正しい待ちだった。いまは線はタイルから来るので、**待つのは第2層が描かれたこと**で
      あり、これは 14.9 MB の解決を待たない。束（＝第2層のラベルとクリック）が z6 を越えて初めて
@@ -343,7 +345,7 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
      単位は 1 つも入っていない）。つまり 1500 年は**到達できず、到達しても空**だった。
      ⚠ 名前も測るのは、線だけの無名の地図は「全時代に対応した」ではないから——そして
      九言語の名前はタイルに無い（`name` 一つだけ）ので、そこは束が答える。 */
-  await page.evaluate(() => window.__imap.jumpTo({ center: [10.4, 51.0], zoom: 5.1 }));
+  await page.evaluate(() => { window.__imap.jumpTo({ center: [10.4, 51.0], zoom: 5.1 }); });
   await page.evaluate(() => window.IntMapTime.setYear(1500, { source: 'r604-spec' }));
   await eraDrawn(page);
   const deep = await page.evaluate(() => ({
