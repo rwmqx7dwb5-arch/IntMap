@@ -285,7 +285,7 @@ export function judgeTurn(q, obs, ctx) {
   if (q.answer) {
     const g = gradeAnswer(q.answer, reply);
     metrics.grade = g;
-    if (g.verdict !== 'correct') fail('answer', g.verdict === 'absent'
+    if (g.verdict === 'incorrect' || g.verdict === 'absent') fail('answer', g.verdict === 'absent'
       ? (q.answer.kind === 'declines' ? 'the reply never says it has no shape for it' : 'the reply states no ' + (q.answer.kind === 'name' ? 'accepted name' : q.answer.kind === 'date' ? 'date' : 'value in ' + (q.answer.unit || 'the asked unit'))) + ' — expected ' + g.expected
       : 'the reply states ' + g.stated.slice(0, 4).join(', ') + ' — expected ' + g.expected);
   }
@@ -463,8 +463,8 @@ function tally(rows, keyOf) {
   for (const t of rows) {
     for (const k of [].concat(keyOf(t))) {
       if (!k) continue;
-      const o = out[k] || (out[k] = { n: 0, correct: 0, incorrect: 0, absent: 0, rubricPass: 0, rubricGraded: 0 });
-      o.n++;
+      const o = out[k] || (out[k] = { n: 0, correct: 0, incorrect: 0, absent: 0, unresolved: 0, rubricPass: 0, rubricGraded: 0 });
+      if (t.metrics.grade.verdict !== 'unresolved') o.n++;
       o[t.metrics.grade.verdict]++;
       if (t.metrics.rubric && t.metrics.rubric.measured) { o.rubricGraded++; if (t.metrics.rubric.verdict === 'pass') o.rubricPass++; }
     }
@@ -478,7 +478,8 @@ export function answersOf(m) {
   const g = m.filter((t) => t.metrics && t.metrics.grade);
   const r = m.filter((t) => t.metrics && t.metrics.rubric && t.metrics.rubric.measured);
   return {
-    graded: g.length,
+    graded: g.filter((t) => t.metrics.grade.verdict !== 'unresolved').length,
+    unresolved: g.filter((t) => t.metrics.grade.verdict === 'unresolved').length,
     correct: g.filter((t) => t.metrics.grade.verdict === 'correct').length,
     incorrect: g.filter((t) => t.metrics.grade.verdict === 'incorrect').length,
     absent: g.filter((t) => t.metrics.grade.verdict === 'absent').length,
@@ -507,7 +508,7 @@ export function badnessOf(turns, probes) {
     b[id + ':overBudget'] = x.overBudget ? 1 : 0;
     if (x.secondOfSameOp !== null) b[id + ':secondOfSameOp'] = x.secondOfSameOp;
     b[id + ':expectationFailures'] = t.failures.filter((f) => !GRADED[f.kind]).length;
-    if (x.grade) b[id + ':answer'] = x.grade.verdict === 'correct' ? 0 : 1;
+    if (x.grade && x.grade.verdict !== 'unresolved') b[id + ':answer'] = x.grade.verdict === 'correct' ? 0 : 1;
     if (x.rubric && x.rubric.measured) b[id + ':rubric'] = x.rubric.verdict === 'pass' ? 0 : 1;
     /* the map axis: only an observed verdict is a fact that can regress (unobserved produces no key) */
     if (x.map && x.map.verdict !== 'unobserved') b[id + ':map'] = x.map.verdict === 'match' ? 0 : 1;
@@ -648,12 +649,13 @@ export function renderMarkdown(r) {
     L.push('| resources fetched again on a follow-up | ' + (d.refetchedResources ?? '—') + ' · ' + d.refetchAttemptsObserved + ' / ' + d.refetchAttempts + ' linked follow-ups measured |');
   }
   const A = M.answers;
-  if (A && (A.graded || A.rubric.graded || A.rubric.unmeasured)) {
+  if (A && (A.graded || A.unresolved || A.rubric.graded || A.rubric.unmeasured)) {
     const pc = (o) => (o.n ? Math.round((100 * o.correct) / o.n) + '% (' + o.correct + '/' + o.n + ')' : '—');
     L.push('');
     L.push('## Answers — graded against the verified answer key');
     L.push('');
     L.push('* right: **' + A.correct + ' / ' + A.graded + '** · wrong: ' + A.incorrect + ' · no answer stated: ' + A.absent
+      + (A.unresolved ? ' · interpretation unresolved: ' + A.unresolved : '')
       + ' · independent grader pass: ' + (A.rubric.graded ? A.rubric.pass + ' / ' + A.rubric.graded : '—') + (A.rubric.unmeasured ? ' (' + A.rubric.unmeasured + ' not graded)' : '')
       + (A.wrongLanguage.length ? ' · answered in another language: ' + A.wrongLanguage.join(', ') : ''));
     for (const [title, by] of [['kind of question', A.byCategory], ['language', A.byLang], ['capability', A.byCapability]]) {

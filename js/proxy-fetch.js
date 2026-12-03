@@ -150,7 +150,34 @@ export const { fetchViaProxy, ownRelayUrl, peekOwnRelay, clockFor } = (() => {
      retry after a network failure (js/wb-indicators.js); that read takes the relay rule's clock, clockFor(u, 'relay'). */
   const WORLDBANK_DIRECT_MS = 20000;
   const worldBank = (u) => /^https:\/\/api\.worldbank\.org\/v2\//.test(String(u || ''));
-  const directMsFor = (u) => (gdeltRelayable(u) ? GDELT_DIRECT_MS : worldBank(u) ? WORLDBANK_DIRECT_MS : DIRECT_TIMEOUT_MS);
+  /* (exempting-ledgers-fetch) OUR OWN EDGE FUNCTIONS ARE THE THIRD ROW, AND THEIR CLOCK IS THE GATEWAY'S.
+     A read of `${SUPABASE_URL}/functions/v1/<fn>` that no relay row above describes (alerts-relay, ais-feed,
+     delete-account, …) is waiting on a function whose own deadline we do not hold here — but the platform
+     does: the gateway answers 504 when a response has not STARTED within this window, so no answer can
+     arrive after it. Observation: https://supabase.com/docs/guides/functions/limits, read 2026-11-20.
+     Lapses if Supabase moves that number. ⚠ The canonical value is supabase/functions/_shared/ai-provider.js
+     `EDGE_RESPONSE_START_MS` (a Deno module the page cannot import); tests/fetch-deadline-layer-checks.test.mjs
+     reads both files and fails when this copy differs. The round trip is RELAY_ROUND_TRIP_MS, as for every
+     relay of ours. A function URL whose relay IS a row above keeps that row's clock (the ladder's). */
+  const EDGE_RESPONSE_START_MS = 150000;
+  const ownFunction = (u) => {
+    const base = supaBase(), s = String(u || '');
+    if (!base || s.indexOf(base + '/') !== 0) return null;
+    /* `window.SUPABASE_URL + '/functions/v1/…'` is how most callers build it, so a base that ends in '/' gives '//' */
+    const m = /^\/+functions\/v1\/([A-Za-z0-9_-]+)(?:\?(.*))?$/.exec(s.slice(base.length).split('#')[0]);
+    if (!m) return null;
+    let q = null;
+    try { q = new URLSearchParams(m[2] || ''); } catch (_) { q = null; }
+    return { fn: m[1], inner: (q && q.get('u')) || '', article: !!q && q.get('as') === 'article' };
+  };
+  const functionMs = (f) => {
+    if (f.fn === 'gdelt-relay') return OWN_RELAY_TIMEOUT_MS;
+    if (f.fn === FETCH_RELAY_FUNCTION && f.article) return ARTICLE_RULE.timeoutMs + RELAY_ROUND_TRIP_MS;
+    const row = OWN_RELAYS.find((r) => r.fn === f.fn);
+    if (row && (f.fn !== FETCH_RELAY_FUNCTION || fetchRelayRule(f.inner))) return (row.ms && row.ms(f.inner)) || PROXY_TIMEOUT_MS;
+    return EDGE_RESPONSE_START_MS + RELAY_ROUND_TRIP_MS;
+  };
+  const directMsFor = (u) => { const f = ownFunction(u); return f ? functionMs(f) : (gdeltRelayable(u) ? GDELT_DIRECT_MS : worldBank(u) ? WORLDBANK_DIRECT_MS : DIRECT_TIMEOUT_MS); };
 
   /* ⚠⚠⚠ (#R452) THE CLOCK HAS TO COVER THE BODY, AND IT DID NOT. `clearTimeout` ran in a `.finally`
      on the `fetch` promise — i.e. THE MOMENT THE HEADERS ARRIVED — so a relay that answered 200 and

@@ -1,17 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { installHermeticRouting } from './helpers/network.js';
-import { checkAttachmentSaveRetry } from './atlas-attachment-save-retry.js';
+import { checkAttachmentSaveRetry, routeRecoveryFixture } from './atlas-attachment-save-retry.js';
 
 const fixture = 'https://atlas-recovery-assets.test';
 const deployed=process.env.INTMAP_VERIFY_RECOVERY_URL;
 
 async function openFixture(page) {
-  await page.context().route(fixture+'/**',async route=>{
-    const path=new URL(route.request().url()).pathname;
-    if (!path.startsWith('/js/')) return route.fulfill({contentType:'text/html',body:'<!doctype html>'});
-    return route.fulfill({contentType:'text/javascript',body:await readFile(new URL('..'+path,import.meta.url))});
-  });
+  await routeRecoveryFixture(page.context(), fixture);
   await page.goto(fixture);
 }
 

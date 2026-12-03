@@ -4,6 +4,7 @@ import { captureCards, restoreCards } from './atlas-entity-cards.js';
 import { makeAtlasAnswerRender } from './atlas-answer-render.js';
 import { controlRows, viewBlockHtml } from './atlas-ui-render.js';
 import { boardHtml } from './atlas-ui-spec.js';
+import './safe-html.js';   /* publishes globalThis.IntMapSafe — a restored chart is taken as the markup object js/atlas-chart.js render returns */
 
 const tags=new Set('div section span b strong em i p br small details summary table caption thead tbody tr th td ul ol li a code pre h1 h2 h3 h4 h5 h6 blockquote'.split(' '));
 const presentation=new Set('atlas-gis-result atlas-gis-detail atl-tablewrap atl-md-table atl-c-wrap atl-fold atl-geo-ref atl-geo-n atl-cmp-l atl-cmp-rels atl-cmp-rel atl-cmp-arr atl-ui atl-ui-t atl-ui-b atl-ui-bt'.split(' '));

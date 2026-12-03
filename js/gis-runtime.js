@@ -179,7 +179,7 @@ function applyExternals(scope, given) {
   const closed = !!(given && typeof given === 'object');
   /* (#R819) `wrote` is what THIS call put on the scope, so releasing the context can take exactly
      those back off — and leave anything the page or another caller owns where it is. */
-  const present = [], absent = [], missing = [], conflicts = [], wrote = [];
+  const present = [], absent = [], missing = [], conflicts = [], planned = [];
   for (const d of EXTERNALS) {
     if (!closed) {
       /* The live scope is the supplier. Nothing is written and nothing is refused: the kernels ask
@@ -190,8 +190,7 @@ function applyExternals(scope, given) {
     }
     const handed = Object.prototype.hasOwnProperty.call(given, d.name) && given[d.name] != null;
     if (handed) {
-      try { scope[d.global] = given[d.name]; } catch (e) { return { closed, present, absent, conflicts, wrote, missing: [{ name: d.name, global: d.global, for: d.for, why: 'scope-not-writable', detail: e && e.message }] }; }
-      wrote.push({ name: d.name, global: d.global, value: given[d.name] });
+      planned.push({ ...d, value: given[d.name] });
       present.push(d.name);
       continue;
     }
@@ -202,7 +201,28 @@ function applyExternals(scope, given) {
     absent.push(d.name);
     if (d.need === 'required') missing.push({ name: d.name, global: d.global, for: d.for });
   }
-  return { closed, present, absent, missing, conflicts, wrote };
+  return { closed, present, absent, missing, conflicts, planned };
+}
+
+function installExternals(scope, planned) {
+  const before = new Map();
+  const restore = () => {
+    for (const [key, descriptor] of before) {
+      if (descriptor) Reflect.defineProperty(scope, key, descriptor);
+      else Reflect.deleteProperty(scope, key);
+    }
+  };
+  for (const d of planned) {
+    try {
+      before.set(d.global, Object.getOwnPropertyDescriptor(scope, d.global));
+      scope[d.global] = d.value;
+      if (scope[d.global] !== d.value) throw new Error('assigned dependency is not readable');
+    } catch (e) {
+      restore();
+      return { missing: [{ name: d.name, global: d.global, for: d.for, why: 'scope-not-writable', detail: e.message }] };
+    }
+  }
+  return { restore };
 }
 
 /* ══ (#R819) ONE SLOT BECAME A TABLE OF NAMED CONTEXTS ══════════════════════════════════════════
@@ -267,8 +287,13 @@ function makeGisRuntime(deps) {
   if (ext.missing.length) {
     return { ok: false, why: 'dependency-missing', detail: { missing: ext.missing } };
   }
+  const installedExternals = installExternals(s.scope, ext.planned);
+  if (installedExternals.missing) return { ok: false, why: 'dependency-missing', detail: { missing: installedExternals.missing } };
   if (s.install) {
-    try { globalThis.window = s.scope; } catch (e) { return { ok: false, why: 'scope-install-failed', detail: { message: e && e.message } }; }
+    try { globalThis.window = s.scope; } catch (e) {
+      installedExternals.restore();
+      return { ok: false, why: 'scope-install-failed', detail: { message: e && e.message } };
+    }
   }
   const context = { id: wantId || ('gis:' + (++CTX_SEQ)), scopeSource: s.install ? 'installed' : 'live' };
   const mounted = mountGis(s.scope, host, context);
@@ -276,6 +301,7 @@ function makeGisRuntime(deps) {
      not write: a global left standing for an assembly that does not exist is a scope with no kernels
      in it, and the next caller would be refused with `scope-conflict` about it. */
   if (!mounted.ok) {
+    installedExternals.restore();
     if (s.install) { try { delete globalThis.window; } catch (_) { } }
     return mounted;
   }
@@ -294,7 +320,7 @@ function makeGisRuntime(deps) {
        scope; a copy of it in this file would go stale on the day a sixteenth kernel is mounted, and
        release() would leave that one behind under a name the next assembly is about to publish. */
     published: (mounted.published || []).slice(),
-    injected: (ext.wrote || []).slice(),
+    injected: ext.planned,
     installed: !!s.install,
   };
   CONTEXTS.push(entry);

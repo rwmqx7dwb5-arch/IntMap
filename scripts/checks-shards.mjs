@@ -48,7 +48,8 @@ import { ROOT, medianOf, lpt } from './gate-universe.mjs';
 /* (checks-cost-from-main) CI points this at the ledger main's last run measured (restored from the
    cache into $RUNNER_TEMP — outside the checkout, which the clean-tree assertions in this same job
    read). The committed file stays the fallback: a cache miss plans exactly as before. */
-export const LEDGER = process.env.IM_CHECKS_COST || join(ROOT, '.github', 'checks-cost.json');
+const committedLedger = join(ROOT, '.github', 'checks-cost.json');
+export const LEDGER = process.env.IM_CHECKS_COST || committedLedger;
 
 const posix = (p) => p.split('\\').join('/');
 
@@ -69,7 +70,7 @@ export function readLedger(path = LEDGER) {
  */
 export function planShards(files, of, seconds = readLedger().seconds || {}) {
   const known = files.map((f) => seconds[f]).filter((n) => Number.isFinite(n));
-  const median = medianOf(known.length ? known : Object.values(seconds), 1);
+  const median = medianOf(known, 1);
   const cost = (f) => (Number.isFinite(seconds[f]) ? seconds[f] : median);
   const bins = lpt(files, of, cost, (f) => f).map((b) => ({ files: b.items.slice().sort(), cost: b.cost }));
   return { bins, median, unmeasured: files.filter((f) => !Number.isFinite(seconds[f])) };
@@ -123,7 +124,8 @@ async function cli(argv) {
     if (missing.length) problems.push(`どの shard にも入っていないファイル: ${missing.join(', ')}`);
     const dupes = planned.filter((f, k) => planned.indexOf(f) !== k);
     if (dupes.length) problems.push(`2つ以上の shard に入ったファイル: ${[...new Set(dupes)].join(', ')}`);
-    const stale = Object.keys(readLedger().seconds || {}).filter((f) => !files.includes(f));
+    // Restored measurements come from another revision. Validate the ledger shipped with this checkout.
+    const stale = Object.keys(readLedger(committedLedger).seconds || {}).filter((f) => !files.includes(f));
     if (stale.length) problems.push(`.github/checks-cost.json に、もう存在しないファイルがある: ${stale.join(', ')}`);
     if (problems.length) { for (const p of problems) console.error('✗ ' + p); return 1; }
     console.log(`✓ ${files.length} ファイルが ${of} 台にちょうど1回ずつ（未計測 ${unmeasured.length} 件は中央値 ${median}s で見積もり）`);

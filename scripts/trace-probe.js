@@ -217,6 +217,11 @@
   setTimeout(() => clearInterval(poll), 180_000);
 
   /* ── the ping loop: main-thread busy without a longtask observer ─────────── */
+  /* ⚠ (mobile-smoothness-gate) THE LOOP IS ITSELF MAIN-THREAD WORK — millions of tasks per run, multiplied by
+     the CPU throttle like everything else — so whether it moves the frame numbers is a question the run has
+     to be able to ask. `window.__imTraceNoPing` (set by mobile-trace.mjs --no-ping before this script runs)
+     leaves it out; busy / blocking are then reported as UNMEASURED (`pingOff`), never as 0. */
+  S.pingOff = !!window.__imTraceNoPing;
   let last = NOW();
   const mc = new MessageChannel();
   mc.port1.onmessage = () => {
@@ -244,7 +249,7 @@
     if (g >= 100) S.gap100++;
     mc.port2.postMessage(0);
   };
-  mc.port2.postMessage(0);
+  if (!S.pingOff) mc.port2.postMessage(0);
 
   /* ── frame intervals ─────────────────────────────────────────────────────
      ⚠ index.html's `?rafshim=1` replaces requestAnimationFrame with a 33 ms timer and would make
@@ -265,7 +270,7 @@
       t: NOW(),
       self: Object.assign({}, S.self), calls: Object.assign({}, S.calls), lat: Object.assign({}, S.lat),
       pings: S.pings, gapSum: S.gapSum, busy: S.busy, blocking: S.blocking, gap50: S.gap50, gap100: S.gap100, maxGap: S.maxGap,
-      frames: S.frames.length,
+      frames: S.frames.length, pingOff: S.pingOff,
     };
   };
   S.framesSince = function (n) { return S.frames.slice(n); };

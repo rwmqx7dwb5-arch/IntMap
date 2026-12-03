@@ -52,7 +52,7 @@ function maddison(file) {
   const load = M.load;
   M.load = () => {
     const prev = globalThis.fetch;
-    globalThis.fetch = async () => ({ ok: true, json: async () => file });
+    globalThis.fetch = async () => ({ ok: true, json: async () => file, text: async () => JSON.stringify(file) });
     try { return load(); } finally { globalThis.fetch = prev; }
   };
   return M;

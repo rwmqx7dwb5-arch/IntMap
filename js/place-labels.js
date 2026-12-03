@@ -797,7 +797,9 @@ export function placeLabels(HOST){
     const _travelingAdm=!!(_TA&&_TA.active&&_TA.active()&&!(_TA.presentNames&&_TA.presentNames().length));
     ['ofm-country','ofm-admin1','ofm-city','ofm-other'].forEach(id=>{ if(!GE().layers.has(id)) return;
       const _showThis=((id==='ofm-country'&&_travelingLbl)||(id==='ofm-admin1'&&_travelingAdm))?false:show;
-      GE().layers.setLayout(id,'visibility',_showThis?'visible':'none');
+      /* (hist-border-labels) on a past date the country tier is narrowed to today's countries, not hidden: its owner decides */
+      if(id==='ofm-country'&&_travelingLbl&&window.IntMapTimeBorders.countryNames) window.IntMapTimeBorders.countryNames(show);
+      else GE().layers.setLayout(id,'visibility',_showThis?'visible':'none');
       let _fld=(id==='ofm-country')?countryExpr:nameExpr, _gen=false;
       if(id==='ofm-city'){ try{ const HC=window.IntMapHistCities; if(HC){ _fld=HC.textField(nameExpr,HOST.lang,mode); _gen=!!(HC.built&&HC.built(_fld)); } }catch(_){ _fld=nameExpr; _gen=false; } }
       const _lyr=(id==='ofm-city')?GE().layers.get(id):null;

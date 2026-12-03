@@ -649,7 +649,10 @@ test('#R707 the record answered every tier, so the checks below are looking at s
   const WALK = await walk();
   assert.equal(WALK.length, SHEETS.length, 'a sheet produced no label collection at all');
   const keys = new Set(WALK.map((s) => String(s.key).replace(/[0-9-]/g, '')));
-  assert.ok(keys.has('cs') && keys.has('hb'), 'the CShapes and OpenHistoricalMap tiers did not both answer: ' + [...keys].join('/'));
+  /* (hist-border-partial-records) below CShapes the answer is the composite, whose key names each record it read
+     between `|` — OpenHistoricalMap answered when `hb` is one of them, alone or composed */
+  const read = (k, rec) => k === rec || String(k).split(/[:|]/).includes(rec);
+  assert.ok([...keys].some((k) => read(k, 'cs')) && [...keys].some((k) => read(k, 'hb')), 'the CShapes and OpenHistoricalMap tiers did not both answer: ' + [...keys].join('/'));
   assert.ok(WALK.some((s) => s.parts.size > 60), 'no sheet decoded to a plausible number of polities');
 });
 

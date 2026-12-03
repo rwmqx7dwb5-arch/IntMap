@@ -396,9 +396,9 @@ export const IMAGE_MIME = new Set(["image/png", "image/jpeg", "image/webp", "ima
    (images/files/docs, textPerFile/textTotal, docBytes/docsBytes) and tests/atlas-attach-checks.test.mjs (#R540) asserts the two are
    EQUAL rather than re-stating either — a client that trims to a wider bound than the server
    enforces is precisely how an attachment gets cut silently again. */
-export const MAX_FILES = 8;                             // text attachments in ONE request
-export const MAX_FILE_TEXT = 120_000;                   // ONE extracted file
-export const MAX_FILES_TEXT = 400_000;                  // …and all of them together
+export const MAX_FILES = INPUT_LIMITS.TEXT_ATTACHMENTS.files;                             // text attachments in ONE request
+export const MAX_FILE_TEXT = INPUT_LIMITS.TEXT_ATTACHMENTS.item;                   // ONE extracted file
+export const MAX_FILES_TEXT = INPUT_LIMITS.TEXT_ATTACHMENTS.total;                  // …and all of them together
 export const MAX_DOCS = 4;                              // provider-native documents in ONE request
 export const MAX_DOC_BYTES = 8 * 1024 * 1024;           // ONE document, decoded
 export const MAX_DOCS_BYTES = 12 * 1024 * 1024;         // …and all of them together, decoded

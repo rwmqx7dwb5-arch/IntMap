@@ -38,6 +38,8 @@ test('the surface and reach report distinguish a tied rank, its presented positi
   const trace = { calls: [{ name: 'find_capability', args: { query }, result: reply },
     { name: 'run_capability', args: { id, args: {} }, result: { capability: id, status: 'failed', code: 'no_coverage' } }],
   replies: [{ toolCalls: [{ name: 'run_capability', arguments: { id, args: {} } }] }],
+  nativeDiscovery: { promoted: [{ step: 1, tool: reply.matches[position - 1].tool }],
+    calls: [{ capability: id, status: 'failed', result: 'observed-result' }] },
   operations: [{ capabilityId: id, status: 'failed', code: 'no_coverage' }] };
   const [receipt] = discoverySearches(trace);
   assert.equal(receipt.matches[position - 1].position, position);
@@ -50,6 +52,8 @@ test('the surface and reach report distinguish a tied rank, its presented positi
   assert.equal(stage.modelChoices.length, 1);
   assert.equal(stage.calls[0].code, 'no_coverage');
   assert.equal(stage.execution[0].status, 'failed');
+  assert.equal(stage.promoted[0].step, 1);
+  assert.equal(stage.nativeExecutions[0].result, 'observed-result');
 });
 
 test('the discovery path distinguishes browser readiness from a declared durable twin', async () => {
@@ -62,8 +66,37 @@ test('the discovery path distinguishes browser readiness from a declared durable
   assert.equal(twin.durableJob.available, null, 'discovery makes no Edge request');
   assert.ok(twin.durableJob.requires.includes('gis'));
   assert.ok(twin.durableJob.datasetSlots.includes('inputs'));
+  const optional = (await surface.find('compute.run')).matches.find(row => row.id === 'compute.run').execution.durableJob;
+  assert.equal(optional.place, 'compute_worker');
+  assert.equal(optional.available, null);
+  assert.equal(optional.configurationRequired, true);
+  assert.deepEqual(optional.checkWith, { capability: 'jobs.status', args: { capabilities: true } });
   const pageOnly = (await surface.find('view.pitch')).matches.find(row => row.id === 'view.pitch').execution;
   assert.equal(pageOnly.durableJob.supported, false);
+});
+
+test('an inconclusive meaning search exposes leads and browsing without making them executable matches', async () => {
+  const { capabilities, surface } = setup({ semantic: async (_query, catalogue) => ({
+    state: 'ok', sims: Object.fromEntries(catalogue.entries.map((entry, index) => [entry.id, index % 19 / 100])),
+  }) });
+  const term = 'qzxnvblmpcrk';
+  const reply = await surface.find(term, { category: capabilities.resolve('time.travel').category });
+  assert.equal(reply.search.status, 'below_threshold');
+  assert.equal(reply.search.lexicalMatches, 0);
+  assert.equal(reply.search.semanticMatches, 0);
+  assert.ok(reply.exploration.length);
+  assert.ok(reply.browse.some((item) => item.id === 'time.travel'));
+  assert.equal(reply.matches.length, 0);
+  assert.equal(surface.promotionsOf(reply).length, 0);
+  const [receipt] = discoverySearches({ calls: [{ name: 'find_capability', args: { query: term }, result: reply }] });
+  assert.equal(receipt.status, 'below_threshold');
+  assert.equal(receipt.lexicalMatches, 0);
+  assert.equal(receipt.semanticMatches, 0);
+  assert.equal(receipt.matches.length, 0);
+  assert.deepEqual(receipt.exploration.map(row => row.id), reply.exploration.map(row => row.id));
+  assert.ok(receipt.browsed.some(row => row.id === 'time.travel'));
+  assert.match(reply.note, /Try different wording, a category/);
+  assert.ok((await surface.find('time.travel')).matches.find((match) => match.id === 'time.travel').schema);
 });
 
 test('bilingual edits find a compatible existing shape and its stable ID without promoting it for other searches', async () => {

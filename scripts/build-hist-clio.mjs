@@ -85,8 +85,8 @@ import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coa
 import { simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE } from './histclio/coast-snap.mjs';
-import { heavyEntry, peakOfThisProcessMB } from './heavy-lock.mjs';
-await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
+import { heavyEntry, peakOfThisProcessMB, reserveWorkerMemory, waitForWorkerMemory } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url, { elastic: true });   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');
@@ -862,7 +862,7 @@ async function wdFetch(url, accept) {
     await new Promise((res) => setTimeout(res, wait * 1000));
   }
 }
-async function fetchUpstream() {
+async function fetchShapeArchive() {
   mkdirSync(CACHE, { recursive: true });
   const zip = join(CACHE, UPSTREAM.file);
   if (!existsSync(zip) || sha(zip) !== UPSTREAM.sha256) {
@@ -875,6 +875,10 @@ async function fetchUpstream() {
   /* Windows' own bsdtar reads zip; a GNU tar first on PATH (Git Bash) reads «C:» as a remote host */
   if (!existsSync(join(CACHE, UPSTREAM.member))) execFileSync(process.platform === 'win32' ? join(process.env.SystemRoot || 'C:' + String.fromCharCode(92) + 'Windows', 'System32', 'tar.exe') : 'unzip', process.platform === 'win32' ? ['-xf', zip, '-C', CACHE] : ['-o', '-q', zip, '-d', CACHE]);
   console.error('cliopatria: ' + join(CACHE, UPSTREAM.member));
+}
+
+async function fetchUpstream() {
+  await fetchShapeArchive();
   const rows = readUpstream().map((f) => f.properties).filter((p) => p.Type === 'POLITY');
   /* the SECOND identity statement each row makes: the English Wikipedia article it names, resolved to the
      item that article belongs to (its enwiki sitelink — a fact about the article, not a spelling match) */
@@ -1146,23 +1150,31 @@ function jobKey(job, ohmSha) {
    ⚠ WHAT A THREAD "HOLDS" IS ITS PRIVATE BYTES, NOT ITS V8 HEAP. A first version budgeted each thread at the heap it reported
    (`getHeapStatistics`) and reached 16 threads and 30.1 GB private while the process's working set read 1.7 GB — both readings
    were small, the commitment was not. So a thread is budgeted at THREAD_HEAP_MB, the ceiling the thread is started with, until
-   a build on this machine has measured the real figure: the process's peak private bytes divided by the threads that ran
-   (main thread included, so it errs high), kept in the cache directory for the next build (FOOTPRINT). */
+   a build on this machine has measured the process's peak private bytes divided by its peak concurrent worker count.
+   This empirical average includes the main thread but can miss variation between workers. It stays separate from the
+   V8 old-generation ceiling and is kept in the cache directory for the next build (FOOTPRINT). */
 const THREAD_HEAP_MB = 4096;
 const FOOTPRINT = join(CACHE, 'thread-footprint.json');
 function pool(ohm) {
   const N = Math.max(1, Math.min(16, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 2));
-  const MBy = 1024 * 1024;
   let learned = null; try { learned = JSON.parse(readFileSync(FOOTPRINT, 'utf8')).mb; } catch (_) { /* first cold build here */ }
-  const per = Math.min(THREAD_HEAP_MB, learned > 0 ? learned : THREAD_HEAP_MB) * MBy;
-  const workers = [];   /* { w, now } — `now` the heap the thread last reported (below its real use, so the budget errs high) */
-  let most = 0;   /* the most threads that ran at once */
-  const start = () => {
-    const r = { w: new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm }, resourceLimits: { maxOldGenerationSizeMb: THREAD_HEAP_MB } }), now: 0 };
-    workers.push(r); most = Math.max(most, workers.length); return r;
+  const per = Number.isFinite(learned) && learned > 0 ? learned : THREAD_HEAP_MB;
+  const workers = [];
+  let most = 0;
+  const start = (release) => {
+    let worker;
+    try {
+      worker = new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm },
+        resourceLimits: { maxOldGenerationSizeMb: THREAD_HEAP_MB } });
+    } catch (error) {
+      void release();
+      throw error;
+    }
+    const row = { w: worker, release };
+    workers.push(row);
+    most = Math.max(most, workers.length);
+    return row;
   };
-  const measure = (r) => r.w.getHeapStatistics().then((h) => { r.now = h.total_heap_size + (h.external_memory || 0); }, () => {});
-  const fits = () => os.freemem() - workers.reduce((t, r) => t + Math.max(0, per - r.now), 0) >= per;
   mkdirSync(JOBS, { recursive: true });
   const LAND = ':land:' + LAND_W + ':' + LAND_SHARE + ':tiled2:shore:' + inlandKmFor('__HISTCLIO') + '/' + inlandKmFor(SHEETS) + '/' + inlandKmFor() + ':' + sha(join(ROOT, 'data', 'coastline.json.gz'));
   const ohmSha = sha(HB) + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
@@ -1176,7 +1188,15 @@ function pool(ohm) {
     if (!left) return resolve(out);
     let next = 0;
     const feed = (r) => { if (next >= todo.length) return; const id = todo[next++]; r.w.postMessage({ id, job: jobs[id] }); };
-    const grow = () => { while (workers.length < N && next < todo.length && fits()) { const r = start(); attach(r); feed(r); } };
+    const grow = () => {
+      while (workers.length < N && next < todo.length) {
+        const release = reserveWorkerMemory(per);
+        if (!release) break;
+        const worker = start(release);
+        attach(worker);
+        feed(worker);
+      }
+    };
     const attach = (r) => {
       r.w.removeAllListeners('message'); r.w.removeAllListeners('error');
       r.w.on('message', (m) => {
@@ -1186,20 +1206,23 @@ function pool(ohm) {
         if (--left % 100 === 0) console.error(`  … ${jobs.length - left} / ${jobs.length} (${((Date.now() - t0) / 1000).toFixed(0)} s, ${workers.length} threads)`);
         if (!left) return resolve(out);
         feed(r);
-        measure(r).then(grow);
+        grow();
       });
       r.w.on('error', reject);
     };
-    if (!workers.length) start();
-    for (const r of workers) { attach(r); feed(r); }
+    const begin = async () => {
+      if (!workers.length) start(await waitForWorkerMemory(per));
+      for (const r of workers) { attach(r); feed(r); }
+    };
+    begin().catch(reject);
   });
   const close = () => {
     if (most) {
       const peak = peakOfThisProcessMB();
-      console.error(`subtraction threads: at most ${most} of ${N} ran at once (budgeted ${Math.round(per / MBy)} MB each); process peak ${Math.round(peak)} MB`);
+      console.error(`subtraction threads: at most ${most} of ${N} ran at once (budgeted ${Math.round(per)} MB each); process peak ${Math.round(peak)} MB`);
       try { writeFileSync(FOOTPRINT, JSON.stringify({ mb: Math.ceil(peak / most), threads: most, at: new Date().toISOString() })); } catch (_) { /* only the next build's first budget */ }
     }
-    return Promise.all(workers.map((r) => r.w.terminate()));
+    return Promise.all(workers.map(async r => { try { await r.w.terminate(); } finally { await r.release(); } }));
   };
   return { run, close, N };
 }
@@ -1561,6 +1584,7 @@ const arg = process.argv.slice(2);
 if (!isMainThread && workerData && workerData.role === 'clip') workerMain();
 else if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.url))) {
   if (arg.includes('--check')) check();
+  else if (arg.includes('--fetch-shapes')) await fetchShapeArchive();
   else if (arg.includes('--fetch')) await fetchUpstream();
   else if (arg.includes('--ohm-late')) await lateOnly();
   else if (arg.includes('--identities')) identities();

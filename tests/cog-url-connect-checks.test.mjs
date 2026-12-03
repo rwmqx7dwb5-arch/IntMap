@@ -72,7 +72,7 @@ function server(bytes, opts) {
     s.sent += part.length;
     return new Response(part, {
       status: 206,
-      headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + from + '-' + to + '/' + bytes.length, etag: '"fixture-tiff-v1"' },
+      headers: { 'content-type': 'image/tiff', 'content-range': 'bytes ' + from + '-' + to + '/' + bytes.length, etag: o.etag || '"fixture-tiff-v1"' },
     });
   };
   return s;
@@ -175,6 +175,23 @@ test('④ through data.gis a url: ref is a registered raster dataset; a feature 
     assert.equal(ds.provenance.url, URL_OK);
     assert.equal(ds.provenance.coverage.completeness, 'all');
 
+    const afterFirst = srv.calls;
+    const reused = await atlas.resolve('url:' + URL_OK, 0, { kinds: ['raster'] }, action);
+    assert.equal(reused.id, ds.id);
+    assert.equal(reused.reused, true);
+    assert.ok(srv.calls - afterFirst < afterFirst, 'the validated repeat did not reread TIFF tiles');
+    const beforeOverlap = srv.calls;
+    const overlap = await atlas.resolve('url:' + URL_OK, 0, { kinds: ['raster'] }, {
+      ...action, acquire: { bounds: [131.1, 38.1, 132, 38.9], width: 30, height: 20 },
+    });
+    assert.notEqual(overlap.id, ds.id);
+    assert.equal(data.get(overlap.id).width, 30);
+    assert.equal(srv.calls - beforeOverlap, 1, 'only the fresh source version check is needed for held TIFF blocks');
+    globalThis.fetch = server(buildCog(), { etag: '"fixture-tiff-v2"' }).fetch;
+    const refreshed = await atlas.resolve('url:' + URL_OK, 0, { kinds: ['raster'] }, action);
+    assert.notEqual(refreshed.id, ds.id);
+    assert.equal(data.get(refreshed.id).provenance.source.etag, '"fixture-tiff-v2"');
+
     /* the acquisition-only step answers with the row, and the row says where it came from */
     const got = await atlas.run({ inputs: ['url:' + URL_OK], acquire: action.acquire, kind: 'raster' });
     assert.equal(got.ok, true, JSON.stringify(got.why) + JSON.stringify(got.detail));
@@ -242,6 +259,64 @@ test('STAC acquisition derives coverage and pixel quality from two actual GeoTIF
   } finally { globalThis.fetch = prevFetch; }
 });
 
+test('STAC reads the asset observation and searches past a geographically complete coarse file', async () => {
+  const { w } = await boot();
+  const { makeGisDatasets } = await import('../js/gis-datasets.js');
+  const { makeGisAtlas } = await import('../js/gis-atlas.js');
+  const base = 'https://fixtures.test/stac', type = 'image/tiff; application=geotiff; profile=cloud-optimized';
+  const bbox = [131, 38, 132, 39];
+  const item = (id, datetime, bands) => ({
+    id, bbox, properties: { datetime: null, start_datetime: '2024-01-01T00:00:00Z', end_datetime: '2024-12-31T00:00:00Z' },
+    assets: { data: { href: 'https://fixtures.test/' + id + '.tif', type, datetime, ...bands } },
+  });
+  const instant = '2024-04-12T12:00:00Z';
+  const coarse = item('coarse', instant);
+  const later = item('later', '2024-10-12T12:00:00Z');
+  const inherited = item('fine', instant, { 'raster:scale': 0.1, 'raster:offset': -30, nodata: 100100, unit: 'm', bands: [{ name: 'height' }] });
+  const local = item('fine', instant, { bands: [{ name: 'height', 'raster:scale': 0.1, 'raster:offset': -30, nodata: 100100, unit: 'm' }] });
+  let expected;
+  const complete = item('fine', instant);
+  for (const [first, second, full] of [[coarse, inherited, false], [local, coarse, false], [coarse, complete, true], [complete, coarse, true]]) {
+    const data = makeGisDatasets();
+    const layers = { acquireFields: () => ['bounds', 'width', 'height'] };
+    const atlas = makeGisAtlas({ data, layers, warp: w.IntMapGisWarp, crs: w.IntMapGisCrs });
+    const files = {
+      '/coarse.tif': server(buildCog(null, { x0: 130, y0: 40, px: 0.04 })),
+      '/fine.tif': server(buildCog(null, { x0: 130, y0: 40, px: 0.01 })),
+    };
+    const prevFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      const path = new URL(url).pathname;
+      if (path === '/stac/collections/imagery') return Response.json({ id: 'imagery' });
+      if (path === '/stac/search') return Response.json({ features: [later, first], links: [{ rel: 'next', href: base + '/next' }] });
+      if (path === '/stac/next') return Response.json({ features: [second] });
+      assert.ok(files[path], 'a file from another observation date was accessed: ' + path);
+      return files[path].fetch(url, init);
+    };
+    try {
+      await atlas.remote({ action: 'add', kind: 'stac', url: base, id: 'test-stac' });
+      const result = await atlas.remote({ action: 'acquire', ref: 'test-stac/imagery', bounds: bbox, time: '2024-04-12', width: 100, height: 100 });
+      if (full) {
+        assert.equal(result.datasets.length, 1, JSON.stringify(result.parts?.map(p => [p.item, p.state.analysis])));
+        assert.equal(result.coverage.completeness, 'all');
+      }
+      const dataset = result.datasets.map(data.get).find(ds => ds.provenance.observation.item === 'fine');
+      assert.equal(dataset.provenance.observation.item, 'fine');
+      assert.equal(dataset.provenance.observation.datetimeSource, 'asset');
+      assert.equal(dataset.time.start, Date.parse(instant));
+      assert.equal(dataset.provenance.coverage.resolution.meets, true);
+      if (full) continue;
+      assert.equal(dataset.bands[0].unit, 'm');
+      assert.equal(dataset.bands[0].measurementSource.stac.unit, second === inherited ? 'asset' : 'band');
+      const values = Array.from(dataset.read(0));
+      assert.ok(Number.isNaN(values[0]));
+      assert.equal(values[1], 100101 * 0.1 - 30);
+      if (expected) assert.deepEqual(values, expected);
+      expected = values;
+    } finally { globalThis.fetch = prevFetch; }
+  }
+});
+
 test('⑤ a UTM file is read: only its tiles, on the right ground, and the central meridian is where UTM says', async () => {
   const { w, cog } = await boot();
   const X0 = 470000, Y0 = 4100000, PXM = 100;
@@ -263,6 +338,11 @@ test('⑤ a UTM file is read: only its tiles, on the right ground, and the centr
     checked++;
   }
   assert.ok(checked > 40);
+  for (let row = 0; row < height; row++) for (let col = 0; col < width; col++) {
+    const [x, y] = w.IntMapGisCrs.fromWgs84(win[0] + (col + 0.5) * pxL, win[3] - (row + 0.5) * pxT, 'EPSG:32654');
+    const expected = Math.floor((x - X0) / PXM) + 1000 * Math.floor((Y0 - y) / PXM);
+    assert.equal(cells[row * width + col], expected, 'original pixel at ' + col + ',' + row);
+  }
   assert.equal(r.coverage.completeness, 'all');
   assert.equal(r.source.fileBoundsCrs, 'EPSG:32654');
 

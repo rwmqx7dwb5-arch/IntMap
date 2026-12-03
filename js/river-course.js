@@ -218,9 +218,13 @@ window.IntMapRiverCourse=(function(){
          because this file may contain no top-level declarations (tests/layer-boot-graph-checks.test.mjs (#R175) #4), and it is
          the SAME module instance the ES-module callers import, so the counter really is shared. */
       const _g=window.IntMapNominatimGate; if(_g) await _g.nominatimSlot();
-      const r=await fetch(NOMINATIM+'?format=jsonv2&limit=8&polygon_geojson=1&polygon_threshold=0.0008&q='+encodeURIComponent(name),{headers:{Accept:'application/json'}});
+      /* (exempting-ledgers-fetch) …and the read ends: Nominatim's answer to a client it does not like is to stop answering, so it
+         is read under that host's clock of silence (js/fetch-deadline.js through `window.IntMapFetchWithin`, js/app-body.js —
+         this file may not import). A read that ends without an answer is the catch below: no Nominatim line, as before. */
+      const FW=window.IntMapFetchWithin, u=NOMINATIM+'?format=jsonv2&limit=8&polygon_geojson=1&polygon_threshold=0.0008&q='+encodeURIComponent(name);
+      const r=await FW.readWithin(u,FW.clockFor(u),{headers:{Accept:'application/json'}},{idle:true});
       if(!r.ok) return null;
-      const j=await r.json(); if(!Array.isArray(j)) return null;
+      const j=JSON.parse(r.text); if(!Array.isArray(j)) return null;
       /* waterway results only, and only the ones that actually run past the river we already have */
       const cands=j.filter(isWaterwayLine);
       const keep=[]; let bestD=Infinity;

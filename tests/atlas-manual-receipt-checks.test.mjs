@@ -153,7 +153,8 @@ test('manual provider observation reads events from the exact linked durable req
       eq(column, value) { assert.deepEqual([column, value], ['kind', 'task.provider']); return query; },
       order(key) { assert.equal(key, 'id'); return query; },
       async limit() {
-        return { data: [{ job_id: 'job-1', at, data: { task: 'verify', round: 2, model: 'provider-model-v2', confirmedMicros: 12 } }] };
+        return { data: [{ job_id: 'job-1', at, data: { task: 'verify', round: 2, model: 'provider-model-v2', confirmedMicros: 12,
+          usage: { cached_read: 35 }, conditionsVersion: 3 } }] };
       },
     };
     return query;
@@ -162,7 +163,8 @@ test('manual provider observation reads events from the exact linked durable req
     const receipt = await PAGE.jobProviderStages('request-1');
     assert.equal(receipt.state, 'observed');
     assert.deepEqual(receipt.stages, [{ jobId: 'job-1', at, task: 'verify', round: 2,
-      modelReported: 'provider-model-v2', effectiveEffort: null, confirmedMicros: 12 }]);
+      modelReported: 'provider-model-v2', effectiveEffort: null, confirmedMicros: 12,
+      usage: { cached_read: 35 }, conditionsVersion: 3 }]);
   } finally {
     if (priorWindow === undefined) delete globalThis.window;
     else globalThis.window = priorWindow;

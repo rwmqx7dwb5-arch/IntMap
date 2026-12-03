@@ -84,9 +84,11 @@ test('production smoke reads the two real runner slices and rejects incomplete r
   assert.notEqual(receipt.inputVersion, receipt.outputVersion);
   assert.equal(receipt.spentMicros, 0);
   const rows = { job, tasks: [...db.st.tasks.values()], events, artifacts: db.st.artifacts };
-  assert.throws(() => verifyContinuation({ ...rows, events: events.filter(e => e.data?.holder !== 'edge:second') }), /distinct second lease/);
-  assert.throws(() => verifyContinuation({ ...rows, artifacts: db.st.artifacts.slice(1) }), /saved.parts/);
+  await assert.rejects(verifyContinuation({ ...rows, events: events.filter(e => e.data?.holder !== 'edge:second') }), /distinct second lease/);
+  await assert.rejects(verifyContinuation({ ...rows, artifacts: db.st.artifacts.slice(1) }), /load artifact parts/);
   const wrong = structuredClone(rows);
-  wrong.tasks.find(t => t.task_id === 'filter').result.data.result.features[0].geometry.coordinates = [0, 0];
-  assert.throws(() => verifyContinuation(wrong), /deep-equal/);
+  const { output, result } = wrong.tasks.find(t => t.task_id === 'filter').result.data;
+  const corruptedFeatures = result?.features || wrong.artifacts.find(p => p.task_id === 'filter' && p.part === (output.first ?? 0)).body.features;
+  corruptedFeatures[0].geometry.coordinates = [0, 0];
+  await assert.rejects(verifyContinuation(wrong), /filter .*output|filter artifact parts/);
 });

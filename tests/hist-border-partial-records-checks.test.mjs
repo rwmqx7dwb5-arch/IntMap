@@ -1,0 +1,156 @@
+/* (hist-border-partial-records) a record whose read fails leaves its own ground undrawn — never the ground the records
+   that WERE read state — and the answer names it so `go` asks again (js/time-borders.js `compositeAt`, `csComposite`,
+   `collectionAt`). Production report 2026-12-03: 1750 opened with OpenHistoricalMap alone, Cliopatria and the sheet
+   gone, on one opening in two; moving the clock away and back did not bring them. */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { setImmediate as nextTask } from 'node:timers/promises';
+import { timeBorders } from '../scripts/histeras/time-borders.mjs';
+import { repoFetch } from '../scripts/hist-fidelity.mjs';
+
+/* the repository's files, except those of the records named — as a dropped Range or a refused request looks */
+const failing = (names) => async (u) => {
+  if (names.some((n) => String(u).includes(n))) throw Object.assign(new TypeError('Failed to fetch'), { reason: 'network' });
+  return repoFetch(u);
+};
+/* the records a composition drew, read off its key (`hb…` OpenHistoricalMap, `cl…` Cliopatria, `rs…` the sheet) — the
+   OpenHistoricalMap rows carry no `_rec` of their own */
+const recs = (c) => { const k = String(c.key).replace(/^cp:/, '').split('|'), r = new Set();
+  for (const [p, n] of [['hb', 'ohm'], ['cl', 'clio'], ['rs', 'sheet']]) if (k.some((x) => x.startsWith(p) && c.fc.features.length)) r.add(n);
+  return r; };
+
+test('1750 with Cliopatria unreadable: OpenHistoricalMap and the sheet are still drawn, and Cliopatria is named missing', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: failing(['hist-clio']) });
+  const c = await api.compositeAt(1750, 7, 1);
+  assert.ok(c && c.fc, 'the composition answers without Cliopatria');
+  const r = recs(c);
+  assert.ok(r.has('ohm'), 'OpenHistoricalMap is drawn');
+  assert.ok(r.has('sheet'), 'the sheet is drawn');
+  assert.ok(!r.has('clio'));
+  assert.deepEqual(c.missing, ['clio']);
+});
+
+test('1750 with the sheet unreadable: OpenHistoricalMap and Cliopatria are drawn, the sheet is named missing', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: failing(['hist-eras-rest']) });
+  const c = await api.compositeAt(1750, 7, 1);
+  assert.ok(c && c.fc);
+  const r = recs(c);
+  assert.ok(r.has('ohm') && r.has('clio'));
+  assert.deepEqual(c.missing, ['sheet']);
+});
+
+test('every record read: the answer is complete and names nothing missing', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: repoFetch });
+  const c = await api.compositeAt(1750, 7, 1);
+  const r = recs(c);
+  assert.ok(r.has('ohm') && r.has('clio') && r.has('sheet'));
+  assert.equal(c.missing, undefined);
+});
+
+test('1900 with both of CShapes\' side records unreadable: CShapes is drawn and both are named missing', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: failing(['hist-clio', 'hist-borders-late']) });
+  const c = await api.collectionAt(new Date(1900, 6, 1));
+  assert.ok(c && c.fc && c.fc.features.some((f) => f.properties._gw != null), 'CShapes answers');
+  assert.deepEqual([...c.missing].sort(), ['clio', 'ohm-late']);
+});
+
+test('a coast-snap read that failed is not kept under the complete answer\'s key: asked again, the pieces arrive', async () => {
+  let down = true;
+  const fetch = async (u) => { if (down && String(u).includes('hist-coast-snap')) throw Object.assign(new TypeError('Failed to fetch'), { reason: 'network' }); return repoFetch(u); };
+  const { api } = await timeBorders({ lang: 'en', fetch });
+  const a = await api.compositeAt(1650, 6, 15);
+  assert.ok(a && a.missing && a.missing.includes('coast-snap'), 'the answer names the snap record missing');
+  assert.ok(!a.fc.features.some((f) => f.properties._coastSnap));
+  down = false;
+  const b = await api.compositeAt(1650, 6, 15);
+  assert.ok(b.fc.features.some((f) => f.properties._coastSnap), 'the same instant asked again draws the pieces');
+  assert.equal(b.missing, undefined);
+});
+
+const fixtureHandle = (feats, firstDay) => ({
+  data: { feats, rings: [[[0, 0], [1, 0], [1, 1], [0, 0]]], src: 'fixture' },
+  edges: async () => [firstDay],
+  at: async () => feats.map((_, i) => i),
+});
+
+test('1900 with late OHM rows unreadable after its index arrived: readable Cliopatria still draws', async () => {
+  const span = [1886, 1, 1, 2019, 12, 31, [[0]]];
+  const late = fixtureHandle([[{ en: 'Late OHM' }, null, ...span]], 18860101);
+  late.at = async () => { throw new Error('late OHM rows could not be read after the index arrived'); };
+  const records = {
+    __CSHAPES: fixtureHandle([['CShapes', 1, ...span]], 18860101),
+    __HISTBLATE: late,
+    __HISTCLIO: fixtureHandle([[{ en: 'Cliopatria' }, null, ...span]], 18860101),
+    __HISTCOASTSNAP: fixtureHandle([], 18860101),
+  };
+  const { api, window } = await timeBorders({ lang: 'en' });
+  window.IntMapHistBundles = { open: async ({ global }) => records[global] ?? null };
+  const sources = [];
+  const c = await api.collectionAt(new Date(1900, 5, 15), { sources });
+  assert.deepEqual(c.fc.features.map((f) => f.properties.NAME), ['CShapes', 'Cliopatria']);
+  assert.deepEqual(c.missing, ['ohm-late']);
+  assert.equal(sources.find((source) => source.id === 'ohm-late').status, 'unavailable');
+  assert.equal(sources.find((source) => source.id === 'clio').status, 'read');
+});
+
+test('the map redraws coast-snap pieces when the rows recover under the same epoch key', async (t) => {
+  const when = new Date(1750, 5, 15);
+  const row = [{ en: 'Fixture' }, null, 1700, 1, 1, 1800, 1, 1, [[0]]];
+  const snap = fixtureHandle([[...row, { t: 'ohm', i: 0 }]], 17000101);
+  const at = snap.at;
+  let unavailable = true;
+  snap.at = async () => {
+    if (unavailable) throw new Error('coast-snap rows could not be read after the index arrived');
+    return at();
+  };
+  const records = {
+    __HISTB: fixtureHandle([row], 17000101),
+    __HISTCLIO: fixtureHandle([], 17000101),
+    __HISTERASREST: { data: { snaps: [], src: 'fixture' } },
+    __HISTCOASTSNAP: snap,
+  };
+  const { api, window } = await timeBorders({ lang: 'en' });
+  window.IntMapHistBundles = { open: async ({ global }) => records[global] ?? null };
+
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  await api._go(when);
+  assert.ok(api.currentFC().features.length, 'the readable OHM ground is drawn');
+  assert.ok(!api.currentFC().features.some((f) => f.properties._coastSnap));
+  unavailable = false;
+  t.mock.timers.tick(4000);
+  await nextTask(); // The fixture reads settle through promises in this turn.
+  assert.ok(api.currentFC().features.some((f) => f.properties._coastSnap), 'the recovered rows are on the map');
+});
+
+test('the map does not keep drawing an instant the clock has left while the new one is being read', async (t) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  const records = {
+    __CSHAPES: fixtureHandle([['Later', 1, 1886, 1, 1, 2019, 12, 31, [[0]]]], 18860101),
+    __HISTB: fixtureHandle([[{ en: 'Earlier' }, null, 1689, 1, 1, 1886, 1, 1, [[0]]]], 16890101),
+  };
+  const { api, window } = await timeBorders({ lang: 'en' });
+  window.IntMapHistBundles = { open: async ({ global }) => {
+    if (global === '__HISTB') await held;
+    return records[global] ?? null;
+  } };
+  await api._go(new Date(1900, 6, 1));
+  const k1900 = api.current();
+  assert.ok(k1900, '1900 is drawn');
+  // Install the test clock after the harness has stubbed the browser timers.
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const going = api._go(new Date(1750, 6, 1));
+  try {
+    t.mock.timers.tick(999);
+    assert.equal(api.current(), k1900, '1900 stays drawn until the withdrawal delay elapses');
+    t.mock.timers.tick(1);
+    assert.equal(api.current(), null, '1900 is withdrawn while 1750 is still being read');
+    assert.equal(api.currentFC(), null);
+    assert.equal(api.drawnAt(), null);
+  } finally {
+    release();
+    await going;
+  }
+  assert.ok(api.current() && api.current() !== k1900, '1750 is drawn when it arrives');
+  assert.equal(api.currentFC().features[0].properties.NAME, 'Earlier');
+});

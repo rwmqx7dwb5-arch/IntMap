@@ -138,7 +138,7 @@ test('applyWhen sets a clock the way Chronos sets a year, a month and a day', ()
 const cities = JSON.parse(read('data/hist-cities.json'));
 const places = JSON.parse(read('data/hist-places.json'));
 globalThis.document = { baseURI: new URL('./', ROOT).href };
-globalThis.fetch = async (u) => ({ ok: true, json: async () => JSON.parse(readFileSync(new URL(String(u))), 'utf8') });
+globalThis.fetch = async (u) => { const t = readFileSync(new URL(String(u)), 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; };   /* the reader is js/fetch-deadline.js, which takes the body as text */
 await import('../js/hist-cities.js');
 await window.IntMapHistCities.ensure();
 window.IntMapHistPlaces = { ensure: async () => places, records: () => places.places };

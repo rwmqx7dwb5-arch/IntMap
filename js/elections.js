@@ -37,6 +37,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
 import { cellOf, decodeCells } from './election-cover.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the shipped election files, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 export function elections(HOST) {
   /* (#R251) the array form of the language helper — a bare array literal is invisible to the i18n
@@ -109,9 +111,10 @@ export function elections(HOST) {
     loading = (async () => {
       try {
         const base = (document.baseURI || './');
-        const r = await fetch(new URL('data/elections/index.json', base).href);
+        const u = new URL('data/elections/index.json', base).href;
+        const r = await readWithin(u, clockFor(u), undefined, { idle: true });
         if (!r.ok) return false;
-        index = await r.json();
+        index = JSON.parse(r.text);
         if (!index || !Array.isArray(index.elections) || !index.elections.length) { index = null; return false; }
         return true;
       } catch (_) { index = null; return false; } finally { loading = null; }
@@ -122,9 +125,10 @@ export function elections(HOST) {
     const cache = /\.geo\.json$/.test(name) ? geoCache : resCache;
     if (cache.has(name)) return cache.get(name);
     const base = (document.baseURI || './');
-    const r = await fetch(new URL('data/elections/' + name, base).href);
+    const u = new URL('data/elections/' + name, base).href;
+    const r = await readWithin(u, clockFor(u), undefined, { idle: true });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    const v = await r.json();
+    const v = JSON.parse(r.text);
     cache.set(name, v);
     return v;
   }
@@ -456,7 +460,7 @@ export function elections(HOST) {
       if (r.pct != null) detail.push(r.pct.toFixed(1) + '%');
       return '<div class="elec-row">'
         + '<span class="elec-nm"><i style="background:' + esc(col) + ';"></i><b>' + esc(partyName(r.p)) + '</b></span>'
-        + '<span class="elec-ev">' + (r.seats != null ? r.seats : '') + '</span>'
+        + '<span class="elec-ev">' + (r.seats != null ? +r.seats : '') + '</span>'
         + '<span class="elec-bar"><i style="width:' + w + '%;background:' + esc(col) + ';"></i></span>'
         + '<span class="elec-pv">' + esc(detail.join(' · ')) + '</span>'
         + '</div>';
@@ -487,7 +491,7 @@ export function elections(HOST) {
       + '<div class="elec-head">' + esc(election.date) + ' · '
         + (byPct ? L('Share of the vote', '得票率', 'Stimmenanteil', 'Доля голосов', 'Porcentaje de votos')
                  : L('Seats', '議席', 'Sitze', 'Места', 'Escaños'))
-        + (need ? (' · ' + L('majority', '過半数', 'Mehrheit', 'большинство', 'mayoría') + ' ' + need + '/' + total) : '') + '</div>'
+        + (need ? (' · ' + L('majority', '過半数', 'Mehrheit', 'большинство', 'mayoría') + ' ' + need + '/' + (+total)) : '') + '</div>'
       + swingHtml()
       + rows
       /* ⚠ THE LEGEND SAYS WHAT THE COLOUR MEANS, because in most of these systems the party that

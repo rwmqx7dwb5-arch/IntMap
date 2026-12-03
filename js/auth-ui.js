@@ -13,6 +13,8 @@
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
 import { askInApp } from './ask-dialog.js';   /* the one in-app asker — see _acctAsk below */
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the breach range and the deletion request both end */
+import { clockFor } from './proxy-fetch.js';
 
 export function authUi(HOST){
   /* ---------- DATA: geo_pins -> geoRaw -> rebuildGeoIndex ---------- */
@@ -49,9 +51,9 @@ export function authUi(HOST){
     if(!(window.crypto&&crypto.subtle&&crypto.subtle.digest)) return 0;
     const buf=await crypto.subtle.digest('SHA-1', new TextEncoder().encode(String(pw||'')));
     const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
-    const r=await fetch('https://api.pwnedpasswords.com/range/'+hex.slice(0,5));
+    const ru='https://api.pwnedpasswords.com/range/'+hex.slice(0,5), r=await readWithin(ru,clockFor(ru));
     if(!r.ok) return 0;
-    const suffix=hex.slice(5), txt=await r.text();
+    const suffix=hex.slice(5), txt=r.text;
     for(const line of txt.split('\n')){ const p=line.trim().split(':'); if(p[0]===suffix) return parseInt(p[1],10)||1; }
     return 0;
   }catch(_){ return 0; } }
@@ -572,8 +574,12 @@ export function authUi(HOST){
         msg.textContent=_authL('Deleting your account…','アカウントを削除中…','Konto wird gelöscht…','Удаление аккаунта…','Eliminando tu cuenta…');
         try{
           const sres=await HOST.DB.auth.getSession(); const session=sres&&sres.data&&sres.data.session;
-          const r=await fetch(window.SUPABASE_URL+'/functions/v1/delete-account',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+((session&&session.access_token)||''),'apikey':window.SUPABASE_ANON_KEY},body:JSON.stringify({confirm:'DELETE'})});
-          const j=await r.json().catch(()=>({}));
+          /* (fetch-deadline-layer) the clock is the platform's own: an Edge Function that has not STARTED its response within the
+             gateway's window is answered 504 — so a silence longer than that is a dead connection, not a deletion in progress.
+             The number is clockFor's (js/proxy-fetch.js, held equal to _shared/ai-provider.js EDGE_RESPONSE_START_MS by a test). */
+          const du=window.SUPABASE_URL+'/functions/v1/delete-account';
+          const r=await readWithin(du,clockFor(du),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+((session&&session.access_token)||''),'apikey':window.SUPABASE_ANON_KEY},body:JSON.stringify({confirm:'DELETE'})});
+          let j={}; try{ j=JSON.parse(r.text); }catch(_){ j={}; }
           /* (security-audit) the function deletes only after a RECENT sign-in (supabase/functions/delete-account/
              recent-sign-in.js — ten minutes). Nothing was touched; the way on is the sign-in sheet every method
              already uses (password, Google, passkey), with the reason on it. The session is kept: signing in

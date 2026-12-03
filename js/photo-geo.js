@@ -439,7 +439,7 @@ export function photoGeo(HOST) {
       h += '<button class="pg-btn pg-primary" data-act="pick">' + esc(T_.choose) + '</button><div class="pg-hint">' + esc(T_.dropHint) + '</div>';
     } else {
       h += '<div class="pg-photowrap"><img class="pg-photo" src="' + esc(window.IntMapSafe.url(state.orig.url, { allowData: true })) + '" alt=""><canvas class="pg-ov"></canvas></div>';
-      h += '<div class="pg-meta">' + esc(state.file.name) + ' · ' + state.orig.width + '×' + state.orig.height + ' · ' + fmtBytes(state.file.size) + '</div>';
+      h += '<div class="pg-meta">' + esc(state.file.name) + ' · ' + (+state.orig.width) + '×' + (+state.orig.height) + ' · ' + fmtBytes(state.file.size) + '</div>';
       h += exifBlock();
       h += '<button class="pg-btn" data-act="pick">' + esc(L('Change photo', '写真を変える', 'Foto wechseln', 'Сменить фото', 'Cambiar foto')) + '</button>';
     }
@@ -507,8 +507,8 @@ export function photoGeo(HOST) {
     let h = '<div class="pg-plan">';
     if (pl) {
       h += '<div>' + esc(L('Area', '範囲', 'Bereich', 'Область', 'Área')) + ': ' + fmtKm(pl.areaWidthM) + ' × ' + fmtKm(pl.areaHeightM) + '</div>';
-      h += '<div>' + esc(L('Grid spacing', '探索間隔', 'Rasterabstand', 'Шаг сетки', 'Paso de la malla')) + ': <b>' + Math.round(pl.spacingM) + ' m</b> · ' + pl.coarsePoints.toLocaleString() + ' ' + esc(L('grid points', '地点', 'Rasterpunkte', 'точек сетки', 'puntos de malla')) + '</div>';
-      h += '<div>' + esc(L('Terrain data', '地形データ', 'Geländedaten', 'Данные рельефа', 'Datos del terreno')) + ': ' + pl.tiles + ' ' + esc(L('tiles', 'タイル', 'Kacheln', 'тайлов', 'teselas')) + ' ≈ ' + fmtBytes(pl.approxDownloadBytes) + ' · ' + fmtBytes(pl.approxTerrainMemoryBytes) + ' ' + esc(L('in memory', 'メモリ', 'im Speicher', 'в памяти', 'en memoria')) + '</div>';
+      h += '<div>' + esc(L('Grid spacing', '探索間隔', 'Rasterabstand', 'Шаг сетки', 'Paso de la malla')) + ': <b>' + Math.round(pl.spacingM) + ' m</b> · ' + esc(pl.coarsePoints.toLocaleString()) + ' ' + esc(L('grid points', '地点', 'Rasterpunkte', 'точек сетки', 'puntos de malla')) + '</div>';
+      h += '<div>' + esc(L('Terrain data', '地形データ', 'Geländedaten', 'Данные рельефа', 'Datos del terreno')) + ': ' + (+pl.tiles) + ' ' + esc(L('tiles', 'タイル', 'Kacheln', 'тайлов', 'teselas')) + ' ≈ ' + fmtBytes(pl.approxDownloadBytes) + ' · ' + fmtBytes(pl.approxTerrainMemoryBytes) + ' ' + esc(L('in memory', 'メモリ', 'im Speicher', 'в памяти', 'en memoria')) + '</div>';
       h += '<div>' + esc(L('Terrain is read out to', '地形の取得半径', 'Gelände bis', 'Рельеф до', 'Terreno hasta')) + ' ' + fmtKm(pl.horizonRadiusM) + ' ' + esc(L('beyond the rectangle', '矩形の外側まで', 'über das Rechteck hinaus', 'за пределы прямоугольника', 'más allá del rectángulo')) + '</div>';
       if (pl.spacingIsCoarse) h += '<div class="pg-warn">' + esc(L('This area is large, so the grid is coarse. Narrow the rectangle for a finer search.', '範囲が広いため間隔が粗くなっています。矩形を狭めると精密になります。', 'Der Bereich ist groß, das Raster daher grob. Verkleinern Sie das Rechteck.', 'Область велика, сетка груба. Уменьшите прямоугольник.', 'El área es grande y la malla es gruesa. Reduzca el rectángulo.')) + '</div>';
     }
@@ -563,7 +563,7 @@ export function photoGeo(HOST) {
       (state.skyline.vision && state.skyline.vision.confidence != null
         ? ' · ' + esc(L('model confidence', 'モデルの確信度', 'Modellvertrauen', 'уверенность модели', 'confianza del modelo')) + ' ' + Math.round(state.skyline.vision.confidence * 100) + '%' : '') + '</div>';
     if (state.visionNote) h += '<div class="pg-hint">' + esc(state.visionNote) + '</div>';
-    h += '<div class="pg-meta">' + esc(L('Usable columns', '使用可能な列', 'Nutzbare Spalten', 'Пригодных столбцов', 'Columnas utilizables')) + ': ' + usable + ' / ' + state.analysis.width +
+    h += '<div class="pg-meta">' + esc(L('Usable columns', '使用可能な列', 'Nutzbare Spalten', 'Пригодных столбцов', 'Columnas utilizables')) + ': ' + usable + ' / ' + (+state.analysis.width) +
       ' · ' + esc(L('edge', 'エッジ', 'Kante', 'край', 'borde')) + ' ' + q.meanEdge.toFixed(2) +
       ' · ' + esc(L('separation', '分離度', 'Trennung', 'разделение', 'separación')) + ' ' + q.separation.toFixed(1) + '</div>';
     return h;
@@ -580,7 +580,7 @@ export function photoGeo(HOST) {
       fine: L('Refining the best places', '有望地点を精査中', 'Beste Stellen werden verfeinert', 'Уточнение лучших мест', 'Refinando los mejores lugares')
     };
     let h = '<div class="pg-prog"><div class="pg-bar" style="width:' + (frac * 100).toFixed(1) + '%"></div></div>';
-    h += '<div class="pg-meta">' + esc(names[pr.phase] || pr.phase) + ' · ' + pr.done + ' / ' + pr.total + '</div>';
+    h += '<div class="pg-meta">' + esc(names[pr.phase] || pr.phase) + ' · ' + (+pr.done) + ' / ' + (+pr.total) + '</div>';
     return h;
   }
   function renderProgress() {
@@ -741,16 +741,16 @@ export function photoGeo(HOST) {
         'Se envió una copia reducida de su fotografía al proveedor de IA que IntMap utiliza, para trazar la cresta, y no se almacenó. Todo lo demás se ejecutó en este navegador y las teselas de elevación se pidieron por coordenada.')) + '</div>'
       : '<div class="pg-ok">' + esc(L('Your photograph stayed on this device. Only public elevation tiles were fetched, by coordinate.', 'この写真は端末の外に出ていません。取得したのは座標で指定した公開の標高タイルだけです。', 'Ihr Foto hat dieses Gerät nicht verlassen. Geholt wurden nur öffentliche Höhenkacheln, nach Koordinate.', 'Фотография не покидала это устройство. Загружались только общедоступные тайлы высот по координатам.', 'Su fotografía no salió de este dispositivo. Solo se descargaron teselas públicas de elevación, por coordenada.')) + '</div>';
     h += '<div>' + esc(L('Elevation data', '標高データ', 'Höhendaten', 'Данные высот', 'Datos de elevación')) + ': ' + esc(a.name) + ' — ' + esc(a.sources) + '</div>';
-    h += '<div>' + esc(L('Native resolution', '元解像度', 'Native Auflösung', 'Исходное разрешение', 'Resolución nativa')) + ': ≈' + a.nativeResolutionM + ' m · ' + esc(L('sharp summits read low', '鋭い山頂は低めに出ます', 'scharfe Gipfel werden zu niedrig gemessen', 'острые вершины занижены', 'las cumbres afiladas se leen bajas')) + '</div>';
-    h += '<div>' + esc(L('Searched', '探索済み', 'Durchsucht', 'Пройдено', 'Explorado')) + ': ' + s.coarsePointsVisited + ' / ' + s.coarsePointsPlanned + ' ' +
+    h += '<div>' + esc(L('Native resolution', '元解像度', 'Native Auflösung', 'Исходное разрешение', 'Resolución nativa')) + ': ≈' + (+a.nativeResolutionM) + ' m · ' + esc(L('sharp summits read low', '鋭い山頂は低めに出ます', 'scharfe Gipfel werden zu niedrig gemessen', 'острые вершины занижены', 'las cumbres afiladas se leen bajas')) + '</div>';
+    h += '<div>' + esc(L('Searched', '探索済み', 'Durchsucht', 'Пройдено', 'Explorado')) + ': ' + (+s.coarsePointsVisited) + ' / ' + (+s.coarsePointsPlanned) + ' ' +
       esc(L('points at', '地点・間隔', 'Punkte,', 'точек, шаг', 'puntos, paso')) + ' ' + Math.round(s.spacingM) + ' m, ' +
-      esc(L('then', 'その後', 'dann', 'затем', 'luego')) + ' ' + s.shortlist + ' ' + esc(L('places at', '地点を', 'Stellen bei', 'мест с шагом', 'lugares a')) + ' ' + Math.round(s.fineSpacingM) + ' m</div>';
+      esc(L('then', 'その後', 'dann', 'затем', 'luego')) + ' ' + (+s.shortlist) + ' ' + esc(L('places at', '地点を', 'Stellen bei', 'мест с шагом', 'lugares a')) + ' ' + Math.round(s.fineSpacingM) + ' m</div>';
     h += '<div>' + esc(L('Terrain read to', '地形の取得半径', 'Gelände bis', 'Рельеф до', 'Terreno hasta')) + ' ' + fmtKm(s.horizonRadiusM) + ' · ' +
-      esc(L('observer height', '目線の高さ', 'Beobachterhöhe', 'высота наблюдателя', 'altura del observador')) + ' ' + s.observerHeightM + ' m · ' +
-      esc(L('tolerance', '許容差', 'Toleranz', 'допуск', 'tolerancia')) + ' ' + s.tauDeg + '°</div>';
+      esc(L('observer height', '目線の高さ', 'Beobachterhöhe', 'высота наблюдателя', 'altura del observador')) + ' ' + (+s.observerHeightM) + ' m · ' +
+      esc(L('tolerance', '許容差', 'Toleranz', 'допуск', 'tolerancia')) + ' ' + (+s.tauDeg) + '°</div>';
     const voidPct = s.terrainCells ? (s.terrainVoidCells / s.terrainCells * 100) : 0;
     h += '<div>' + esc(L('Terrain cells with no data', '欠損した地形セル', 'Geländezellen ohne Daten', 'Ячейки без данных', 'Celdas sin datos')) + ': ' + voidPct.toFixed(2) + '%' +
-      (r.tiles ? ' · ' + esc(L('tiles', 'タイル', 'Kacheln', 'тайлов', 'teselas')) + ' ' + r.tiles.decoded + '/' + r.tiles.requested + (r.tiles.failed ? ' (' + r.tiles.failed + ' ' + esc(L('failed', '失敗', 'fehlgeschlagen', 'не загружено', 'fallidas')) + ')' : '') : '') + '</div>';
+      (r.tiles ? ' · ' + esc(L('tiles', 'タイル', 'Kacheln', 'тайлов', 'teselas')) + ' ' + (+r.tiles.decoded) + '/' + (+r.tiles.requested) + (r.tiles.failed ? ' (' + (+r.tiles.failed) + ' ' + esc(L('failed', '失敗', 'fehlgeschlagen', 'не загружено', 'fallidas')) + ')' : '') : '') + '</div>';
     h += '<div>' + esc(L('Time', '所要時間', 'Dauer', 'Время', 'Tiempo')) + ': ' + ((r.elapsedMs || s.elapsedMs) / 1000).toFixed(1) + ' s' +
       (state.usingWorker === false ? ' · ' + esc(L('on the page (no Worker)', 'ページ上で実行（Worker なし）', 'auf der Seite (kein Worker)', 'на странице (без Worker)', 'en la página (sin Worker)')) : '') + '</div>';
     h += '<div class="pg-hint">' + esc(L('The agreement figure is not a probability. A best-scoring candidate always exists, whether or not the photograph was taken inside the rectangle.',

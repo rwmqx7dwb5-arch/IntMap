@@ -221,10 +221,11 @@ async function runCard({ facts }) {
       fetches.push(String(url));
       if (/country-facts\.json/.test(String(url))) {
         if (!facts) throw new Error('offline');
-        return { ok: true, json: async () => JSON.parse(JSON.stringify(facts)) };
+        /* js/countries-ui.js reads through js/fetch-deadline.js, which takes the body as text */
+        return { ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(facts)), text: async () => JSON.stringify(facts) };
       }
       /* Wikipedia の要約（_fillCountryIntro）——このテストの主題ではない */
-      return { ok: false, json: async () => null };
+      return { ok: false, status: 404, json: async () => null, text: async () => '' };
     },
     turf: { area: () => 1e12 },
     navigator: {}, requestIdleCallback: (fn) => setTimeout(fn, 0),
