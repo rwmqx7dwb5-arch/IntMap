@@ -215,7 +215,7 @@ export const PAGE = {
       stages: events.data.slice(0, 500).map(({ job_id, at, data }) => ({
         jobId: job_id, at, task: data?.task ?? null, round: data?.round ?? null,
         modelReported: data?.model ?? null, effectiveEffort: data?.effectiveEffort ?? null,
-        confirmedMicros: data?.confirmedMicros ?? null,
+        confirmedMicros: data?.confirmedMicros ?? null, usage: data?.usage ?? null, conditionsVersion: data?.conditionsVersion ?? null,
       })) };
   },
   stop: () => { try { window.IntMapConsole.stopRun(); } catch (_) { } },
@@ -289,6 +289,7 @@ export const PAGE = {
       steps: (dbg && Array.isArray(dbg.steps)) ? dbg.steps.map((s) => ({ step: s.step, calls: s.calls || [] })) : [],
       stopped: dbg ? dbg.stopped : null,
       measurement: dbg?.measurement || null,
+      nativeDiscovery: dbg?.discovery ? { ...dbg.discovery, promoted: dbg.promoted ?? null } : null,
       calls: window.__atlasEvalCalls || [],
       /* (atlas-quality-lab) the two sides of the turn js/atlas-console.js keeps for --record */
       replies: (dbg && Array.isArray(dbg.replies)) ? dbg.replies : null,
@@ -393,7 +394,7 @@ export function observeTurn(q, raw, askRes, earlier) {
     pressed: Array.isArray(raw.pressed) ? raw.pressed : null,   /* (atlas-controls-receipts) each drawn switch pressed, and the map after each option */
     completion: t.completion || null,   /* (atlas-completion-rate) what the turn's own trace declared — read only to compare with what existed */
     unmet: Array.isArray(t.unmet) ? t.unmet : null,   /* (atlas-completion-verdict) what `completion` is computed from — deliverables.mjs claimOf derives the claim from it when `completion` is missing, and says so */
-    replies: raw.replies || null, dispatches: raw.dispatches || null,
+    replies: raw.replies || null, dispatches: raw.dispatches || null, nativeDiscovery: raw.nativeDiscovery ?? null,
     aiCalls: raw.measurement?.row?.model_calls ?? (Number.isFinite(+t.aiCalls) ? +t.aiCalls : null),
     measurement: raw.measurement || null,
     ...conversationOf(earlier),
@@ -702,8 +703,11 @@ export function evaluationTurn(q, obs, rules, capture = null) {
     const attempt = obs?.measured ? {
       stopped: obs.stopped, completion: obs.completion, reply: obs.reply, unmet: obs.unmet, operations: obs.operations,
       sourceVersions: turn.sourceVersions, evidence: observedEvidence(obs), discovery: discoverySearches(obs),
+      nativeDiscovery: obs.nativeDiscovery ?? null, delivery: row?.delivery ?? null,
       servedModels: { browserProviderStages: (row?.effortStages || []).map(stage => ({
-        task: stage.task, served: stage.model ?? null, effort: stage.effort ?? null,
+        task: stage.task, lane: stage.lane ?? null, callId: stage.callId ?? null,
+        served: stage.model ?? null, effort: stage.effort ?? null, cache: stage.cache ?? null,
+        costUsd: stage.costUsd ?? null, costKnown: stage.costKnown ?? null,
       })), durableJobs: obs.measurement?.jobProviderStages ?? null },
       snapshot: obs.snapshot, answer: obs.answerSurface ?? null,
       firstUsefulMs: turn.firstUsefulMs, totalMs: row?.total_ms ?? obs.ms ?? null, cost: reviewCost(obs.measurement),

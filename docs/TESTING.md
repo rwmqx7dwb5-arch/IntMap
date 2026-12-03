@@ -1302,7 +1302,7 @@ From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to
 
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
-The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank, search basis and semantic availability, selection, and execution. For a requested map, the report separates first useful display from active work time through the first observed correct map.
+The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank and position, search basis, lexical and semantic match counts, and the separate inspection leads. A recorded turn connects promotion and execution to the returned search results and records the model, effective effort, cache usage, the request’s accounted cost and the delivery state when observed. For a requested map, the report separates first useful display from active work time through the first observed correct map.
 
 An unresolved deterministic interpretation is reported without adding an answer failure. The independent grader receives the complete answer inline or in ordered text attachments. The client checks the accepted attachment ranges and records an unmeasured verdict if it cannot establish that the complete reply arrived.
 
