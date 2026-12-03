@@ -43,9 +43,11 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hostSample, pressureSince, processTrees } from './lib/host-resources.mjs';
+import { sharedRoot } from './lib/shared-root.mjs';
 
-export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR
-  || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'intmap-locks', 'heavy');
+/* ⚠ NOT %LOCALAPPDATA% (2026-12-03): each agent product is a packaged app whose AppData writes land in its own
+   package, so the one queue per machine was one queue per product (scripts/lib/shared-root.mjs). */
+export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR || path.join(sharedRoot(), 'locks', 'heavy');
 const MB = 1024 * 1024;
 const POLL_MS = Number(process.env.INTMAP_HEAVY_POLL_MS) || 2000;
 const SAMPLE_MS = 5000;
