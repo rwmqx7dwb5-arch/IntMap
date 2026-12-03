@@ -643,7 +643,7 @@
             "certainty": "approximate",
             "note": "The Kassala and Red Sea lines of 1948–94 are known only on the 1994 state lines; the old line through the Butana and the Red Sea hills is not established."
           },
-          "dateNote": "The Hala'ib locality is included until 1994-02-14 as the last date before this record withholds it; Egypt asserted control over the part north of 22°N from the early 1990s (see unresolved)."
+          "dateNote": "The Hala'ib locality is included, as Sudan claims it; Egypt asserted control over the triangle north of 22°N from the early 1990s and also claims it (drawn there by the EGY record)."
         }
       ]
     },
@@ -718,7 +718,7 @@
             "certainty": "approximate",
             "note": "The Kassala and Red Sea lines of 1948–94 are known only on the 1994 state lines; the old line through the Butana and the Red Sea hills is not established."
           },
-          "dateNote": "The Hala'ib locality is included until 1994-02-14 as the last date before this record withholds it; Egypt asserted control over the part north of 22°N from the early 1990s (see unresolved)."
+          "dateNote": "The Hala'ib locality is included, as Sudan claims it; Egypt asserted control over the triangle north of 22°N from the early 1990s and also claims it (drawn there by the EGY record)."
         }
       ]
     },
@@ -1623,7 +1623,8 @@
             "SDN-ADM2-16777658B42019308608710",
             "SDN-ADM2-16777658B58699373531896",
             "SDN-ADM2-16777658B46905215541980",
-            "SDN-ADM2-16777658B45805430370558"
+            "SDN-ADM2-16777658B45805430370558",
+            "SDN-ADM2-16777658B65142556264342"
           ],
           "sources": [
             {
@@ -1637,9 +1638,19 @@
               "title": "Sudan states — WorldStatesmen.org (Ben Cahoon)",
               "says": "14 Feb 1994: the nine states divided into 26 new states.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Hala%27ib_Triangle",
+              "title": "Hala'ib Triangle (en.wikipedia)",
+              "says": "The triangle north of 22°N, administered by Sudan from 1902, is claimed by both Sudan and Egypt; Egypt has controlled it since the 1990s (troops 1992, full administration by 2000).",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Hala'ib locality withheld (it straddles 22°N: the Hala'ib triangle north of it under Egyptian control since the 1990s) — see unresolved."
+          "dateNote": "Includes the Hala'ib locality as Sudan claims it. The triangle north of 22°N is contested: Egypt has administered it since the 1990s and the EGY record draws it in Red Sea governorate, so both claims are drawn.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Hala'ib triangle north of 22°N is contested with Egypt, which administers it; drawn whole as Sudan's claim."
+          }
         }
       ]
     },
@@ -2510,7 +2521,7 @@
         {
           "from": "2009-07-22",
           "precision": "day",
-          "to": "2011-07-09",
+          "to": null,
           "atoms": [
             "SDN-ADM2-16777658B69119058579524"
           ],
@@ -2520,9 +2531,19 @@
               "title": "Abyei — en.wikipedia, oldid 1374768879",
               "says": "The 2004 Abyei Protocol put Abyei under special administrative status governed directly by the Presidency; the arbitral award of 22 July 2009 fixed the Abyei Area's boundaries.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Abyei",
+              "title": "Abyei (en.wikipedia)",
+              "says": "Since South Sudan's independence on 9 July 2011 the Abyei Area is claimed by both Sudan and South Sudan; the referendum of the 2004 Abyei Protocol has not been held, and UNISFA has been deployed since June 2011.",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "From the 2009 award the area has the boundary of this atom (OCHA «Abyei PCA area»). Ends with South Sudan's independence, after which its final status is undetermined (see unresolved)."
+          "dateNote": "From the 2009 award the area has the boundary of this atom (OCHA «Abyei PCA area»). After South Sudan's independence on 2011-07-09 its final status is undetermined: it is drawn as Sudan's claim, and South Sudan also claims it.",
+          "line": {
+            "certainty": "approximate",
+            "note": "After 9 July 2011 the area is contested between Sudan and South Sudan; drawn as Sudan's claim, not as settled territory."
+          }
         }
       ]
     },
@@ -2848,27 +2869,41 @@
   "counts": [
     {
       "date": "2012-06-01",
-      "n": 17,
+      "n": 18,
       "sources": [
         {
           "url": "https://en.wikipedia.org/w/index.php?oldid=1366540825",
           "title": "States of Sudan — en.wikipedia, oldid 1366540825",
           "says": "January 2012: Central and East Darfur created — 17 states.",
           "accessed": "2026-10-06"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Abyei",
+          "title": "Abyei (en.wikipedia)",
+          "says": "The Abyei Area keeps a special administrative status under the Presidency, outside the states; after July 2011 South Sudan also claims it.",
+          "accessed": "2026-12-04"
         }
-      ]
+      ],
+      "note": "The states, plus the Abyei Area (special administrative status, outside the states), which this record draws as Sudan claims it."
     },
     {
       "date": "2015-11-28",
-      "n": 18,
+      "n": 19,
       "sources": [
         {
           "url": "https://www.statoids.com/usd.html",
           "title": "Sudan States — Statoids (Gwillim Law; change history 1919–2015, last updated 2015-11-28)",
           "says": "Sudan is divided into 18 wilayat (states).",
           "accessed": "2026-10-06"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Abyei",
+          "title": "Abyei (en.wikipedia)",
+          "says": "The Abyei Area keeps a special administrative status under the Presidency, outside the states; after July 2011 South Sudan also claims it.",
+          "accessed": "2026-12-04"
         }
-      ]
+      ],
+      "note": "The states, plus the Abyei Area (special administrative status, outside the states), which this record draws as Sudan claims it."
     }
   ],
   "atomsOutside": [],
@@ -2886,34 +2921,6 @@
         "en.wikipedia Kafia Kingi oldid 1377801384 (1951 Sudan Survey sheets 64L, 65I show the pre-1960 line)"
       ],
       "needs": "the pre-1960 line as an atom boundary (Sudan Survey 1:250,000 sheets 64L Birka Khadra and 65I Hofrat en Nahas)"
-    },
-    {
-      "what": "Hala'ib locality since 1994 (Hala'ib triangle under Egyptian control)",
-      "atoms": [
-        "SDN-ADM2-16777658B65142556264342"
-      ],
-      "from": "1994-02-14",
-      "to": null,
-      "why": "The OCHA locality reaches from 20.0°N to 23.1°N; the triangle north of 22°N (administered by Sudan from 1902) came under Egyptian control during the 1990s, while the locality's southern part is Sudanese. The atom therefore straddles the line of actual administration, whose date is not settled to the day.",
-      "checked": [
-        "statoids usd (change history 1919–2015)",
-        "geometry of the OCHA locality (latitude range 20.03–23.14°N)"
-      ],
-      "needs": "an atom boundary at 22°N inside Hala'ib locality and the date of Egyptian control"
-    },
-    {
-      "what": "Abyei Area after South Sudan's independence",
-      "atoms": [
-        "SDN-ADM2-16777658B69119058579524"
-      ],
-      "from": "2011-07-09",
-      "to": null,
-      "why": "Final status undetermined; claimed by Sudan and South Sudan, under interim arrangements and UNISFA since 2011. Neither country's first-level unit.",
-      "checked": [
-        "en.wikipedia Abyei oldid 1374768879",
-        "OCHA map note «Final Status of Abyei Area is not yet determined» (2012)"
-      ],
-      "needs": "a polity decision for Abyei (country layer), not finer atoms"
     },
     {
       "what": "Anglo-Egyptian provinces before 1948 (Berber, Dongola, Halfa, Fung, White Nile, Nuba Mountains, Red Sea … merged into the 1948 layout during the 1920s–30s)",
