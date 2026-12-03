@@ -95,7 +95,7 @@ test('an inconclusive meaning search exposes leads and browsing without making t
   assert.equal(receipt.matches.length, 0);
   assert.deepEqual(receipt.exploration.map(row => row.id), reply.exploration.map(row => row.id));
   assert.ok(receipt.browsed.some(row => row.id === 'time.travel'));
-  assert.match(reply.note, /Try a different description/);
+  assert.match(reply.note, /Try different wording, a category/);
   assert.ok((await surface.find('time.travel')).matches.find((match) => match.id === 'time.travel').schema);
 });
 
