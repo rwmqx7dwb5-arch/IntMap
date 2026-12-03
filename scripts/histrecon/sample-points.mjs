@@ -3,7 +3,7 @@
  *
  * The same points scripts/build-hist-admin-fill.mjs `samplePoints` returns — the cells of a GRID lattice over the
  * unit's box whose centres lie inside it, capped to MAX_SAMPLE by an even stride, else the unit's own vertices —
- * decided by ONE even-odd scanline pass (js/hist-knowledge.js `scan`) instead of one ray cast per cell.
+ * decided by ONE even-odd pass per lattice row (the crossings of each ring, sorted once) instead of one ray cast per cell.
  *
  * WHY: MEASURED 2026-10-06 (hist-recon-expand) — a full reconstruction build ran past two hours. Indonesia alone
  * spent 218 s of 295 s in samplePoints → inPolys: regencies of tens of thousands of vertices, every lattice cell of
@@ -16,8 +16,28 @@
  *   decided differently; tests/hist-recon-expand-checks.test.mjs compares the two on real units and requires
  *   identity. The fill keeps its own function (its rows are not rebuilt by this change).
  * ========================================================================== */
-import { scan } from '../../js/hist-knowledge.js';
 import { GRID, MAX_SAMPLE } from '../build-hist-admin-fill.mjs';
+
+/* ⚠ (hist-region-americas) THE ROW IS DECIDED WITH THE FILL'S OWN ARITHMETIC, NOT js/hist-knowledge.js `scan`.
+   MEASURED 2026-12-04 on the shipped data/hist-admin-recon.js: 4 of 3,639 rows came back different from
+   samplePoints (RUE:Irkutsk@1851 twice, UGA:Lira@1997 60 vs 61 points, MDG:Atsinanana@2009 191 vs 189). `scan`
+   places a row at y0 + (j + 0.5)·res and a cell boundary at ceil((x − x0)/res − 0.5), while samplePoints walks
+   ACCUMULATED centres (x += GRID) and asks inRing's strict `x < crossing`; a centre within rounding of an edge
+   fell on different sides. The test sampled every ⌊n/400⌋-th row, so which rows it saw depended on how many
+   rows the bundle had — main passed by not landing on them. So each row here is asked at the same accumulated
+   y, each edge crosses by the same predicate ((yi > y) !== (yj > y)) and at the same expression
+   ((xj − xi)·(y − yi)/(yj − yi) + xi, with j the previous vertex), and a cell is inside a ring when an odd
+   number of crossings lie strictly to its right — inRing's count, sorted once per row instead of per cell. */
+function rowCrossings(r, y) {
+  const out = [];
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+    if ((yi > y) !== (yj > y)) out.push((xj - xi) * (y - yi) / (yj - yi) + xi);
+  }
+  return out.sort((a, b) => a - b);
+}
+/* how many of the sorted crossings lie strictly right of x (inRing toggles on x < crossing) */
+function rightOf(cs, x) { let lo = 0, hi = cs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (cs[m] > x) hi = m; else lo = m + 1; } return cs.length - lo; }
 
 export function samplePointsFast(polys) {
   const rings = polys.map((p) => p[0]);
@@ -30,11 +50,20 @@ export function samplePointsFast(polys) {
   let out = [];
   if (xs.length && ys.length) {
     const inside = new Uint8Array(xs.length * ys.length);
-    const win = { x0: mnx, y0: mny, res: GRID, NX: xs.length, NY: ys.length };
-    for (const p of polys) {
-      const mask = new Uint8Array(xs.length * ys.length);
-      scan(win, p, (j, i0, i1) => { for (let i = i0; i <= i1; i++) mask[i * ys.length + j] = 1; });
-      for (let k = 0; k < mask.length; k++) if (mask[k]) inside[k] = 1;
+    const pb = polys.map((p) => { let a = Infinity, b = -Infinity; for (const q of p[0]) { if (q[1] < a) a = q[1]; if (q[1] > b) b = q[1]; } return [a, b]; });
+    for (let j = 0; j < ys.length; j++) {
+      const y = ys[j];
+      for (let k = 0; k < polys.length; k++) {
+        if (y < pb[k][0] || y > pb[k][1]) continue;
+        const poly = polys[k], outer = rowCrossings(poly[0], y);
+        if (!outer.length) continue;
+        const holes = poly.slice(1).map((h) => rowCrossings(h, y)).filter((h) => h.length);
+        for (let i = 0; i < xs.length; i++) {
+          if (inside[i * ys.length + j] || !(rightOf(outer, xs[i]) & 1)) continue;
+          if (holes.some((h) => rightOf(h, xs[i]) & 1)) continue;
+          inside[i * ys.length + j] = 1;
+        }
+      }
     }
     for (let i = 0; i < xs.length; i++) for (let j = 0; j < ys.length; j++) if (inside[i * ys.length + j]) out.push([xs[i], ys[j], i, j]);
   }
