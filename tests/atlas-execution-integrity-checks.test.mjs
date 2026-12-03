@@ -150,7 +150,8 @@ test('worker cost and late updates preserve the observed amount, unknown calls a
   assert.equal(history.all()[0].costUsd, 0.25);
   assert.equal(history.all()[0].costUnknownCalls, 1);
   assert.equal(history.all()[0].wallMs, 50);
-  assert.deepEqual(history.all()[0].stages, [{ task: 'vision_read', model: 'reader', effort: 'high' }]);
+  assert.deepEqual(history.all()[0].stages, [{ task: 'vision_read', model: 'reader', effort: 'high',
+    lane: 'parent', callId: undefined, ms: 0, costUsd: 0.05, costKnown: true }]);
 });
 
 test('evaluation keeps capability search, selection and execution distinct', () => {
