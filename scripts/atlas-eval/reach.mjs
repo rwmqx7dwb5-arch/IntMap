@@ -70,6 +70,9 @@ function searchReceipt(call, result) {
   const { query = '', have, want, objectId } = call.args || {};
   return { query, have, want, objectId, matches: candidatesOf(result.matches), basis: result.basis ?? null,
     semantic: result.semantic ?? null, objectContext: result.objectContext ?? null,
+    status: result.search?.status ?? null, lexicalMatches: result.search?.lexicalMatches ?? null,
+    semanticMatches: result.search?.semanticMatches ?? null,
+    exploration: candidatesOf(result.exploration || []), browsed: candidatesOf(result.browse || []),
     ...(result.matches.some(row => row?.execution) && { execution: result.matches.filter(row => row?.execution)
       .map(row => ({ id: row.id, ...row.execution })) }),
     ...(Array.isArray(result.mcpTools) && { external: result.mcpTools.map(row => ({ id: row.id, execution: row.execution ?? null })) }),
@@ -106,6 +109,8 @@ export function turnReach(expected, trace, capabilityOf) {
     const modelChoices = choices.filter((call) => call.id === id);
     return {
       id, originalLexicalRank: rank ?? null, originalLexicalPosition: position ?? null,
+      nativeExecutions: trace.nativeDiscovery?.calls?.filter(call => call.capability === id) ?? null,
+      promoted: trace.nativeDiscovery?.promoted?.filter(row => toolIds.get(row.tool) === id) ?? null,
       searches: searches.map(({ matches, ...search }) => {
         const match = matches.find((candidate) => candidate.id === id);
         return { ...search, rank: match?.rank ?? null, position: match?.position ?? null, firstCandidates: matches.slice(0, 5) };

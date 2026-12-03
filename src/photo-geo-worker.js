@@ -19,6 +19,9 @@
 import '../js/photo-geo-terrain.js';
 import '../js/photo-geo-match.js';
 import '../js/photo-geo-search.js';
+/* (fetch-deadline-layer) a DEM tile is read under the host's clock: one silent host held `loadTiles`, and so the whole search, for ever */
+import { readWithin } from '../js/fetch-deadline.js';
+import { clockFor } from '../js/proxy-fetch.js';
 import '../js/mem-budget.js';   /* (#R668) how many decoded tiles this device may hold. It attaches to `globalThis`, touches no DOM and asks no media query, which is what lets the page and this worker share ONE answer instead of keeping two ceilings that disagree. */
 
 (function () {
@@ -49,9 +52,11 @@ import '../js/mem-budget.js';   /* (#R668) how many decoded tiles this device ma
     if (tileCache.has(key)) return tileCache.get(key);
     var el = null;
     try {
-      var r = await fetch(T.demURL(z, x, y), { mode: 'cors' });
+      /* idle: the clock bounds the longest silence of the read; the deadline throws into the `catch` below — a missing tile, as a refusal was */
+      var u = T.demURL(z, x, y);
+      var r = await readWithin(u, clockFor(u), { mode: 'cors' }, { idle: true, bytes: true });
       if (r.ok) {
-        var blob = await r.blob();
+        var blob = new Blob([r.bytes], { type: r.type });
         var bmp = await createImageBitmap(blob);
         var cv = new OffscreenCanvas(256, 256);
         var cx = cv.getContext('2d', { willReadFrequently: true });

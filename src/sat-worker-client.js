@@ -52,7 +52,7 @@ window.IntMapSatWorker=(function(){
     /* `depth` is called with [[cellKey, have, stop], …] whenever the worker learns something */
     configure(o){ o=o||{}; if(typeof o.depth==='function') onDepth=o.depth;
       const it=worker(); if(!it) return false;
-      try{ it.postMessage({type:'config', rawMax:o.rawMax, depthMax:o.depthMax, lanes:o.lanes, specCap:o.specCap}); }catch(_){}
+      try{ it.postMessage({type:'config', rawMax:o.rawMax, depthMax:o.depthMax, lanes:o.lanes, specCap:o.specCap, fetchMs:o.fetchMs}); }catch(_){}
       return true; },
     /* one tile. Returns a promise for {data: ImageBitmap|ArrayBuffer, mode}, or null when there is
        no worker to ask — null and a rejected promise mean different things to the caller. */

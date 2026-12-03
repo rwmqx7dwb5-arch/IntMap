@@ -387,7 +387,8 @@ const GLOSSED = ROWS.filter((r) => eraNameRule().split(r.name));
 async function live(lang) {
   const { api } = await timeBorders({ lang });
   api.eraLocName.constructor('j',
-    'fetch=function(){return Promise.resolve({ok:true,json:function(){return Promise.resolve(j);}});}')(TABLE);
+    /* the module reads through js/fetch-deadline.js, which takes the body as text */
+    'fetch=function(){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(j);},text:function(){return Promise.resolve(JSON.stringify(j));}});}')(TABLE);
   await api.loadHistNames();
   assert.ok(api.histNames() && api.histNames().byName, 'the shipped table did not reach the module');
   return api;

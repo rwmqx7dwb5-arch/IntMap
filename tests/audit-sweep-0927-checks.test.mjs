@@ -136,7 +136,7 @@ test('④ a workflow that lands on main with GITHUB_TOKEN also starts the deploy
   }
   const landers = files.filter((f) => f.startsWith('.github/workflows/')).filter((f) => merges.has(f)
     || [...live(f).matchAll(/uses:\s*\.\/(\.github\/actions\/[^\s/]+)/g)].some((m) => merges.has(m[1] + '/action.yml')));
-  for (const want of ['.github/workflows/tle-refresh.yml', '.github/workflows/perf-ceiling.yml']) {
+  for (const want of ['.github/workflows/tle-refresh.yml']) {
     assert.ok(landers.includes(want), `the sweep found ${want} among the landers (${landers.join(', ')})`);
   }
 });

@@ -352,7 +352,7 @@ export function makeTurnRecorder(opt) {
       if (q && active === rec) lastTask.done = row.completion === 'complete';
       if (active === rec) active = null;
       if (turn && !announced) { announced = true; emit({ turn, row, ...(extra?.onRequestCost ? { onRequestCost: extra.onRequestCost } : {}) }); }
-      return out?.run?.stages?.length ? { ...row, effortStages: out.run.stages } : row;
+      return out?.run?.delivery || out?.run?.stages?.length ? { ...row, effortStages: out.run.stages, delivery: out.run.delivery } : row;
     },
     recordFailure(error, turnKey, run) {
       if (announced) return null;

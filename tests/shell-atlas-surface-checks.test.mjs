@@ -162,8 +162,8 @@ test('R296 ⑪ a reader’s own message can be copied, by the same button', () =
   assert.match(cp[1], /<\/svg>$/, '…and CLOSES as one');
   assert.equal((cp[1].match(/</g) || []).length, (cp[1].match(/>/g) || []).length,
     'every tag in the icon is terminated — an unterminated one eats whatever follows it');
-  assert.match(m, /b\.innerHTML=cpSvg\+'<span>'\+L\('Copy'/, 'the label follows the icon…');
-  assert.match(m, /'Copiar'\)\+'<\/span>'/, '…and the span is closed');
+  assert.match(m, /b\.innerHTML=cpSvg\+'<span>'\+(?:IntMapSafe\.html\()?L\('Copy'/, 'the label follows the icon…');
+  assert.match(m, /'Copiar'\)\)?\+'<\/span>'/, '…and the span is closed');
   /* ⚠ and the auto-scroll that assumed the reply's previous sibling IS the user message still works */
   assert.match(m, /while\(ub&&ub\.classList&&ub\.classList\.contains\('atl-msgt'\)\) ub=ub\.previousElementSibling;/,
     'the scroll walk skips the copy bar it now has to step over');

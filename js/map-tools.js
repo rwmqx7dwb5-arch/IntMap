@@ -19,6 +19,8 @@
  * ==========================================================================*/
 import { everyTick } from './runtime.js';   /* the one timer wheel — js/runtime.js */
 import { overpassQuery } from './overpass.js';   /* the one Overpass client, with a clock — js/overpass.js */
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the outline tool's Nominatim reads end, under the host's clock */
+import { clockFor } from './proxy-fetch.js';
 import { NominatimGate } from './nominatim-gate.js';   /* (#R489) the one Nominatim floor — js/nominatim-gate.js. The outline tool asks for `polygon_geojson` up to ten results at a time; that is exactly the shape the host's policy is about. */
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
@@ -140,7 +142,7 @@ export function projView(HOST){
       const bar=document.createElement('div'); bar.className='proj-bar';
       titleEl=document.createElement('span'); titleEl.className='proj-title';
       sel=document.createElement('select');
-      sel.innerHTML=Object.keys(PROJS).map(k=>`<option value="${k}">${LP.arr(PROJS[k].name)}</option>`).join('');
+      sel.innerHTML=Object.keys(PROJS).map(k=>`<option value="${k}">${window.IntMapSafe.html(LP.arr(PROJS[k].name))}</option>`).join('');
       sel.onchange=()=>{ cur=sel.value; zoom=1;panx=0;pany=0; if(entry)entry.value=cur; updateTitle(); render(); };
       const zin=document.createElement('button'); zin.textContent='＋'; zin.title=IntMapLang.t(HOST.lang,'Zoom in','ズームイン'); zin.onclick=()=>{ zoom=Math.min(8,zoom*1.25); render(); };
       const zout=document.createElement('button'); zout.textContent='－'; zout.title=IntMapLang.t(HOST.lang,'Zoom out','ズームアウト'); zout.onclick=()=>{ zoom=Math.max(0.5,zoom/1.25); render(); };
@@ -309,7 +311,7 @@ export function drawTool(HOST){
         `<div class="tp-row"><span>${IntMapLang.t(HOST.lang,"Area (loops)","面積（閉領域）","Fläche (geschlossen)","Площадь (замкнутые)","Superficie (cerrado)")}</span><b>${lockedArea>0?areaHTML(lockedArea):'—'}</b></div>`+
         `<div class="tp-row"><span>${IntMapLang.t(HOST.lang,"Points (simpl/raw)","点数（簡略/元）","Punkte (vereinfacht/roh)","Точки (упрощ./исходн.)","Puntos (simplif./bruto)")}</span><b>${simplified.length}/${raw.length}</b></div>`+
         `<div class="tp-row" style="flex-direction:column;align-items:stretch;gap:5px;"><span id="draw-res-lbl">${IntMapLang.t(HOST.lang,"Resolution (right = coarser)","解像度（右ほど粗く）","Auflösung (rechts = gröber)","Разрешение (правее — грубее)","Resolución (derecha = más basto)")}</span>`+
-          `<input type="range" id="draw-res" aria-labelledby="draw-res-lbl" min="0" max="100" step="1" value="${resolution}" style="width:100%;accent-color:var(--primary-color);"></div>`+
+          `<input type="range" id="draw-res" aria-labelledby="draw-res-lbl" min="0" max="100" step="1" value="${Number(resolution)}" style="width:100%;accent-color:var(--primary-color);"></div>`+
         `<div class="tp-hint">${hint}</div>`+
         /* (#R123) POPULATION inside the drawn loop(s) — same WorldPop 100m grid as the measure/radius tools, now
            available for the freehand Draw tool too ("Drawでも使えるように"). Shown once the trace encloses an area. */
@@ -397,7 +399,7 @@ export function drawTool(HOST){
       const onProg=(f)=>P.set(f);
       btn.disabled=true; const orig=btn.textContent; btn.textContent=t('popCalcing');
       try{ const r=await window.IntMapPopArea.estimate(geom, onProg); P.done(); setTimeout(()=>{ box.style.display='none'; },450);
-        const row=p.querySelector('#draw-pop-row'), val=p.querySelector('#draw-pop-val'); if(row&&val){ row.style.display=''; val.innerHTML=Number(r.pop).toLocaleString()+' <span style="font-size:10px;color:var(--text-muted);">('+r.src+' '+r.year+(rings.length>1?' · Σ':'')+')</span>'; }
+        const row=p.querySelector('#draw-pop-row'), val=p.querySelector('#draw-pop-val'); if(row&&val){ row.style.display=''; val.innerHTML=Number(r.pop).toLocaleString()+' <span style="font-size:10px;color:var(--text-muted);">('+window.IntMapSafe.html(r.src)+' '+window.IntMapSafe.html(r.year)+(rings.length>1?' · Σ':'')+')</span>'; }
         btn.style.display='none';
       }catch(e){ box.style.display='none'; btn.disabled=false; btn.textContent=t('popFail'); setTimeout(()=>{ try{ btn.textContent=orig; }catch(_){} },2600); }
     }
@@ -833,8 +835,8 @@ export function seaRoute(HOST){
     function refreshPanel(){ const p=buildPanel(); p.style.cssText='display:block;left:24px;top:74px;right:auto;bottom:auto;z-index:calc(var(--z-sheet) - 50);width:248px;';
       p.innerHTML='<div class="tp-header"><span class="tp-title">'+icon('ship')+' '+(IntMapLang.t(HOST.lang,"Sea route","洋上ルート","Seeroute","Морской маршрут","Ruta marítima"))+'</span><button class="tp-close" title="'+t('close')+'">×</button></div>'
         +'<div class="tp-row" style="flex-direction:column;align-items:stretch;gap:6px;font-size:12px;">'
-        +'<div>'+(IntMapLang.t(HOST.lang,"Start","始点","Start","Начало","Inicio"))+': <b>'+(start?fmtLL(start[0],start[1]):'—')+'</b></div>'
-        +'<div>'+(IntMapLang.t(HOST.lang,"End","終点","Ziel","Конец","Fin"))+': <b>'+(end?fmtLL(end[0],end[1]):'—')+'</b></div>'
+        +'<div>'+(IntMapLang.t(HOST.lang,"Start","始点","Start","Начало","Inicio"))+': <b>'+(start?window.IntMapSafe.html(fmtLL(start[0],start[1])):'—')+'</b></div>'
+        +'<div>'+(IntMapLang.t(HOST.lang,"End","終点","Ziel","Конец","Fin"))+': <b>'+(end?window.IntMapSafe.html(fmtLL(end[0],end[1])):'—')+'</b></div>'
         +'<label style="display:flex;align-items:center;gap:7px;color:var(--text-muted);"><input type="checkbox" id="route-pure"'+(pureDist?' checked':'')+'> '+(IntMapLang.t(HOST.lang,"Pure shortest distance (ignore land)","純粋な最短距離（陸地無視）","Reine kürzeste Distanz (Land ignorieren)","Чистое кратчайшее расстояние (игнорируя сушу)","Distancia más corta pura (ignorar la tierra)"))+'</label>'
         +'<label style="display:flex;align-items:center;gap:7px;color:var(--text-muted);"><input type="checkbox" id="route-nogo-add"'+(addNoGoMode?' checked':'')+'> '+(IntMapLang.t(HOST.lang,"Click map to add a no-go zone","地図クリックで禁止域を追加","Karte anklicken, um eine Sperrzone hinzuzufügen","Кликните по карте, чтобы добавить запретную зону","Haga clic en el mapa para añadir una zona prohibida"))+'</label>'
         +'</div>'
@@ -940,9 +942,9 @@ export function outline(HOST){
         .slice(0,4).map(e=>(e.type==='relation'?'R':'W')+e.id).join(',');
       try{
         await NominatimGate.nominatimSlot();
-        const r=await fetch('https://nominatim.openstreetmap.org/lookup?osm_ids='+encodeURIComponent(ids)
-          +'&polygon_geojson=1&polygon_threshold=0.0003&format=jsonv2',{headers:{Accept:'application/json'}});
-        const j=await r.json(); if(!Array.isArray(j)) return null;
+        const lu='https://nominatim.openstreetmap.org/lookup?osm_ids='+encodeURIComponent(ids)
+          +'&polygon_geojson=1&polygon_threshold=0.0003&format=jsonv2', r=await readWithin(lu,clockFor(lu),{headers:{Accept:'application/json'}},{idle:true});
+        const j=JSON.parse(r.text); if(!Array.isArray(j)) return null;
         const polys=j.filter(o=>o.geojson&&/Polygon/.test(o.geojson.type||''));
         if(!polys.length) return null;
         const inside=polys.filter(o=>_pipGeo(lng,lat,o.geojson));
@@ -953,7 +955,7 @@ export function outline(HOST){
     async function fetchPolygon(name, ctx){ const q=String(name||'').trim(); if(!q) return null;
       const thr=(ctx&&ctx.threshold!=null)?ctx.threshold:0.0003;   /* (#R54) high-res shape, not 9 straight points */
       const located=!!(ctx&&isFinite(ctx.lng)&&isFinite(ctx.lat));
-      const _ask=async(vb)=>{ try{ await NominatimGate.nominatimSlot(); const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&polygon_geojson=1&polygon_threshold='+thr+'&q='+encodeURIComponent(q)+vb,{headers:{Accept:'application/json'}}); const j=await r.json(); return Array.isArray(j)?j:[]; }catch(_){ return []; } };
+      const _ask=async(vb)=>{ try{ await NominatimGate.nominatimSlot(); const su='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&polygon_geojson=1&polygon_threshold='+thr+'&q='+encodeURIComponent(q)+vb, r=await readWithin(su,clockFor(su),{headers:{Accept:'application/json'}},{idle:true}); const j=JSON.parse(r.text); return Array.isArray(j)?j:[]; }catch(_){ return []; } };
       /* pick THIS place's boundary out of an answer — identical rule for both passes */
       const _pick=(j)=>{ const polys=j.filter(o=>o.geojson&&/Polygon/.test(o.geojson.type||''));
         if(!polys.length) return null;   /* (#R59) NO rectangle fallback — if there is no real boundary, draw NOTHING */
@@ -1284,7 +1286,7 @@ export function isochrone(HOST){
             ? LL('Time — the rail model solves one budget, so the largest is used','時間 — 鉄道モデルは1つの持ち時間を解くため、最大値を使います','Zeit — das Bahnmodell löst ein Budget, also gilt der größte Wert','Время — ж/д модель решает один бюджет: берётся максимум','Tiempo — el modelo ferroviario resuelve un solo presupuesto: se usa el mayor')
             : LL('Time — tap to add/remove (max 3)','時間 — タップで追加/削除（最大3）','Zeit — antippen (max. 3)','Время — нажмите (макс. 3)','Tiempo — toca (máx. 3)'))+'</div>'
         +'<div style="display:flex;flex-wrap:wrap;gap:5px;">'+presets.map(v=>'<button class="iso-min" data-v="'+v+'" style="flex:1;min-width:38px;'+bs+(mins.indexOf(v)>=0?'background:var(--primary-fill);color:#fff;border-color:var(--primary-color);':'')+'">'+v+'</button>').join('')+'</div>'
-        +(busy?'<div style="font-size:11.5px;color:var(--text-muted);">'+LL('Computing…','計算中…','Berechne…','Расчёт…','Calculando…')+'</div>':(state==='err'?'<div style="font-size:11.5px;color:#ff9f0a;">'+LL('Could not compute (service busy) — try again','算出できませんでした（混雑）— 再試行を','Fehlgeschlagen — erneut versuchen','Не удалось — снова','No se pudo — reintenta')+'</div>':(lastMinutes.length?'<div style="display:flex;flex-direction:column;gap:3px;">'+lastMinutes.slice().sort((a,b)=>a-b).map((v,i)=>'<div style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-main);"><span style="width:13px;height:13px;border-radius:3px;background:'+PAL[Math.min(PAL.length-1,i)]+';opacity:0.75;"></span>'+ICON[mode]+' '+v+' '+LL('min','分','Min','мин','min')+'</div>').join('')+'</div>':'')))
+        +(busy?'<div style="font-size:11.5px;color:var(--text-muted);">'+LL('Computing…','計算中…','Berechne…','Расчёт…','Calculando…')+'</div>':(state==='err'?'<div style="font-size:11.5px;color:#ff9f0a;">'+LL('Could not compute (service busy) — try again','算出できませんでした（混雑）— 再試行を','Fehlgeschlagen — erneut versuchen','Не удалось — снова','No se pudo — reintenta')+'</div>':(lastMinutes.length?'<div style="display:flex;flex-direction:column;gap:3px;">'+lastMinutes.slice().sort((a,b)=>a-b).map((v,i)=>'<div style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--text-main);"><span style="width:13px;height:13px;border-radius:3px;background:'+PAL[Math.min(PAL.length-1,i)]+';opacity:0.75;"></span>'+ICON[mode]+' '+Number(v)+' '+LL('min','分','Min','мин','min')+'</div>').join('')+'</div>':'')))
         +'<div style="font-size:10px;color:var(--text-muted);line-height:1.4;">'+(mode==='transit'
             ? LL('Rides the real rail network (OpenStreetMap), at typical speeds per line class — not a published timetable. Walk to the nearest station is included.','実在の鉄道網（OpenStreetMap）を路線種別の標準速度で辿った範囲です（公表時刻表ではありません）。最寄駅までの徒歩を含みます。','Über das echte Schienennetz (OSM), mit typischen Geschwindigkeiten je Linienklasse — kein Fahrplan. Fußweg zum nächsten Bahnhof inklusive.','По реальной ж/д сети (OSM), по типовым скоростям — не расписание. Включён пеший подход к станции.','Por la red ferroviaria real (OSM), a velocidades típicas por clase de línea — no un horario publicado. Incluye el paseo hasta la estación.')
             : LL('Follows the real road network (Valhalla / OpenStreetMap) — not a distance circle.','実際の道路網に沿った範囲（Valhalla／OpenStreetMap）— 距離の円ではありません。','Entlang des echten Straßennetzes (Valhalla/OSM) — kein Distanzkreis.','По реальной дорожной сети (Valhalla/OSM) — не круг расстояния.','Sigue la red vial real (Valhalla/OSM) — no un círculo.'))+'</div>';

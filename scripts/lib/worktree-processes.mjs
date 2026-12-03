@@ -15,8 +15,12 @@ import path from 'node:path';
 /** every process: { pid, ppid, cmd } */
 export function listProcesses() {
   if (process.platform === 'win32') {
+    /* ⚠ UTF-8 out, explicitly (agent-handoff, measured 2026-12-03): Windows PowerShell 5.1 writes stdout in the console code
+       page (CP932 here). A command line holding Japanese — a commit message passed to `git commit -m` — came out in Shift_JIS,
+       whose trail byte 0x5C is a backslash (表 = 95 5C), so the JSON string it sat in was broken and every listing failed
+       («Unexpected token … is not valid JSON») while the parallel sessions were committing. */
     const out = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command',
-      'Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress'],
+      '[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,CommandLine | ConvertTo-Json -Compress'],
     { encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: 60000 });
     return [].concat(JSON.parse(out || '[]')).map((p) => ({ pid: p.ProcessId, ppid: p.ParentProcessId, cmd: p.CommandLine || '' }));
   }

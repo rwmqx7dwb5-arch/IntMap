@@ -36,6 +36,7 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the photo lookup's clock covers the body, not only the headers */
 
 export function aircraftDetail(HOST){
   const GE=()=>IntMapGeoEngine;   /* (#R178) the renderer, through the contract — never the raw handle */
@@ -173,17 +174,14 @@ export function aircraftDetail(HOST){
     if(photoCache.has(k)) return photoCache.get(k);
     const fa=photoFailedAt.get(k); if(fa&&Date.now()-fa<PHOTO_RETRY_MS) return null;
     let out=null, failed=false;
-    const ac=(typeof AbortController==='function')?new AbortController():null;
-    const tm=ac?setTimeout(()=>{ try{ ac.abort(); }catch(_){} },PHOTO_DEADLINE_MS):null;
     try{
-      const r=await fetch('https://api.planespotters.net/pub/photos/hex/'+encodeURIComponent(k),ac?{signal:ac.signal}:undefined);
+      const r=await readWithin('https://api.planespotters.net/pub/photos/hex/'+encodeURIComponent(k),PHOTO_DEADLINE_MS);
       if(!r.ok) failed=true;
-      else{ const j=await r.json(); const ph=(j&&Array.isArray(j.photos))?j.photos[0]:null;
+      else{ const j=JSON.parse(r.text); const ph=(j&&Array.isArray(j.photos))?j.photos[0]:null;
         if(ph){ const im=ph.thumbnail_large||ph.thumbnail||null;
           if(im&&im.src) out={ src:im.src, w:(im.size&&im.size.width)||420, h:(im.size&&im.size.height)||280,
                                link:ph.link||'', by:ph.photographer||'' }; } }
     }catch(_){ failed=true; /* offline / blocked / timed out — the card says there is no photo for now */ }
-    finally{ if(tm) clearTimeout(tm); }
     if(failed){ photoFailedAt.set(k,Date.now()); return null; }
     photoFailedAt.delete(k); photoCache.set(k,out); return out;
   }

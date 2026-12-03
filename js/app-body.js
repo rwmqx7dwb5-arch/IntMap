@@ -1053,7 +1053,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
           {id:'tool-poly-preview',type:'line',source:'tool-source',filter:['all',['==','$type','Polygon'],['==','preview',true]],paint:{'line-color':'#007aff','line-width':2,'line-opacity':0.7,'line-dasharray':[2,2]}},
           {id:'tool-snap',type:'circle',source:'tool-source',filter:['==',['get','snap'],true],paint:{'circle-radius':16,'circle-color':'rgba(0,122,255,0.18)','circle-stroke-width':2.5,'circle-stroke-color':'#0a84ff'}},
           {id:'tool-point',type:'circle',source:'tool-source',filter:['==','$type','Point'],paint:{'circle-radius':['case',['==',['get','snap'],true],8,6],'circle-color':['case',['==',['get','snap'],true],'#0a84ff',['coalesce',['get','color'],'#ff3b30']],'circle-stroke-width':2,'circle-stroke-color':'#fff'}} ] } });
-  }catch(e){ console.warn('MapLibre init failed:',e); }
+  }catch(e){ console.warn('Map renderer initialization failed:',e); }
   /* (#R178) HAND THE RENDERER TO THE ENGINE THE MOMENT IT EXISTS. This used to happen inside
      map.on('load'), which was fine while the engine was built there too — but every module below is
      now written against IntMapGeoEngine, and their factories run immediately. The engine reads the
@@ -1078,7 +1078,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
      a blocked chunk) the launch screen must not sit there forever waiting for events that will
      never fire, so say ready now and let the app show whatever it can. */
   try{ if(window.__imBoot){ if(GE().hasRenderer()) window.__imBoot.set(58,'renderer');
-    else { console.warn('[boot] no renderer — revealing the app without waiting for the map'); window.__imBoot.done('no-renderer'); } } }catch(_){}
+    else { console.warn('[boot] no renderer — revealing the app without waiting for the map',GE().render.diagnostics()); window.__imBoot.done('no-renderer'); } } }catch(_){}
 
   /* ── (#R168) SEVENTH SPLIT — six SUBJECT modules carved out of the core (Architecture.md §3.1 #R168).
    *  #R167 emptied the file of self-contained BLOCKS; what remained was one dense core in which no
@@ -2652,7 +2652,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
     if(!active){ return; }
     if(compareSet.size===0){ panel.innerHTML=`<div class="scf-empty">${t('compareEmpty')}</div>`; return; }
     const items=[...compareSet].map(c=>countryStats[c]).filter(Boolean);
-    const chips=items.map((s)=>`<span class="scb-chip">${s.flag?window.IntMapSafe.flag(s.flag):icon('flag')} ${cName(s)}<button aria-label="${IntMapLang.t(currentLang,'Remove','削除','Entfernen','Удалить','Quitar')}" data-cmptoggle="${IntMapSafe.html(s.code)}">×</button></span>`).join('');
+    const chips=items.map((s)=>`<span class="scb-chip">${s.flag?window.IntMapSafe.flag(s.flag):icon('flag')} ${IntMapSafe.html(cName(s))}<button aria-label="${IntMapLang.t(currentLang,'Remove','削除','Entfernen','Удалить','Quitar')}" data-cmptoggle="${IntMapSafe.html(s.code)}">×</button></span>`).join('');
     let head=`<div class="scf-head"><span class="scf-title">${t('compare')} (${compareSet.size}/10)</span><div style="display:flex;gap:6px;">`+
       (compareSet.size>=2?`<button class="scf-view" data-im-click="compareShow">${t('compareView')}</button>`:'')+
       `<button data-im-click="compareClear">${t('compareClear')}</button></div></div>`;
@@ -3190,7 +3190,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
     const pm=pin.meta||{}, pmT=String(pm.title||'').trim(), pmD=String(pm.description||'').trim(), pmS=[String(pm.when||'').trim(),String(pm.source||'').trim()].filter(Boolean).join(' · '), pmU=pm.url?IntMapSafe.url(String(pm.url)):'';   /* ⚠ (#R489) EVERY VALUE HERE IS AN ATLAS-SUPPLIED STRING, so every one reaches innerHTML through IntMapSafe.html and the link through IntMapSafe.url — http(s)/mailto/tel only (index.html). A pin with no meta renders byte-identically to what it always did. */ const pmH=(pmD?`<div style="font-size:11.5px;line-height:1.55;margin:-2px 0 6px;opacity:.9;">${IntMapSafe.html(pmD)}</div>`:'')+(pmS?`<div style="font-size:10.5px;color:var(--text-muted);margin:-3px 0 6px;">${IntMapSafe.html(pmS)}</div>`:'')+(pmU?`<div style="font-size:10.5px;margin:-3px 0 6px;"><a href="${IntMapSafe.html(pmU)}" target="_blank" rel="noopener" style="color:var(--primary-color);text-decoration:none;">${IntMapLang.t(currentLang,'source','出典','Quelle','источник','fuente')} ↗</a></div>`:'');
     el.innerHTML=`<button aria-label="${IntMapLang.t(currentLang,'Close','閉じる','Schließen','Закрыть','Cerrar')}" class="pin-popup-close" data-im-click="pinPopupClose">×</button>
       <div style="font-weight:600; margin-bottom:6px;">${icon('pin')} ${pmT?IntMapSafe.html(pmT):`${IntMapLang.t(currentLang,'Pin','ピン','Pin','Метка','Pin')} #${idx+1}`}</div>${pmH}
-      <div class="pin-popup-row"><span>${t('coords')}</span><b>${fmtLL(pin.lng,pin.lat)}</b></div>
+      <div class="pin-popup-row"><span>${t('coords')}</span><b>${IntMapSafe.html(fmtLL(pin.lng,pin.lat))}</b></div>
       <div class="pin-popup-row"><span>${pin.elev!=null&&pin.elev<0?t('depth'):t('elev')}</span>${elevHTML}</div>
       ${distHTML2}
       <div class="pin-popup-actions"><button data-pinact="save" data-effect="private" data-pinid="${IntMapSafe.html(pin.id)}"${pm.savedPlaceId?' aria-pressed="true"':''}>${pm.savedPlaceId?IntMapLang.t(currentLang,'In My places','マイプレイスに保存済み'):IntMapLang.t(currentLang,'Save','保存')}</button><button data-pinact="measure" data-pinid="${IntMapSafe.html(pin.id)}">${t('measure')}</button><button data-pinact="radius" data-pinid="${IntMapSafe.html(pin.id)}">${icon('radius')} ${t('radius')}</button><button style="background:var(--info-mil); color:#fff;" data-pinact="remove" data-pinid="${IntMapSafe.html(pin.id)}">${t('deletePin')}</button></div>`;
@@ -3872,9 +3872,11 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
      flag emoji's regional-indicator pair and serves a flagcdn.com PNG, with the emoji as alt/fallback. */
   window.imFlagISO2=function(fl){ try{ const cps=[...String(fl||'')].map(c=>c.codePointAt(0)).filter(c=>c>=0x1F1E6&&c<=0x1F1FF);
     if(cps.length===2) return String.fromCharCode(cps[0]-0x1F1E6+65,cps[1]-0x1F1E6+65).toLowerCase(); }catch(_){} return null; };
-  window.imFlagHTML=function(fl,h){ const c=window.imFlagISO2(fl); h=h||20;
-    if(!c) return '<span>'+(fl||icon('flag'))+'</span>';
-    return '<img src="https://flagcdn.com/h'+(h<=24?'24':h<=40?'40':'80')+'/'+c+'.png" alt="'+(fl||'')+'" style="height:'+h+'px;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(128,128,128,0.25);" loading="lazy">'; };
+  /* the flag value is the country record's `flag` — an emoji, or the inline-SVG image of a former state: it reaches the
+     markup through IntMapSafe.flag (the one place that tells the two apart) and the alt as an escaped value */
+  window.imFlagHTML=function(fl,h){ const html=window.IntMapSafe.markup, c=window.imFlagISO2(fl); h=h||20;
+    if(!c) return html`<span>${fl?window.IntMapSafe.trusted(window.IntMapSafe.flag(fl)):icon('flag')}</span>`;
+    return html`<img src="https://flagcdn.com/h${h<=24?'24':h<=40?'40':'80'}/${c}.png" alt="${fl||''}" style="height:${h}px;border-radius:3px;vertical-align:-3px;box-shadow:0 0 0 1px rgba(128,128,128,0.25);" loading="lazy">`; };
 
   /* ===== (#R19) Apple-style SIDEBAR widgets — shown ONLY in the no-tab-selected blank state.
      Per the spec: default = NONE; the user adds widgets from a gallery ("+"), iOS-widget look

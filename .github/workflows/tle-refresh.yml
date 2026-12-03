@@ -147,7 +147,7 @@ jobs:
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "pr=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" >> "$GITHUB_OUTPUT"
       # (perf-baseline-auto-tighten) THE LANDING LIVES IN .github/actions/land-bot-pr — moved there, not
-      # copied, when a second workflow (perf-ceiling.yml) needed it. Approving the parked runs, waiting
+      # copied, when a second workflow (companies-refresh.yml) needed it. Approving the parked runs, waiting
       # for them, telling «not reported yet» and «cancelled» apart from red, merging, and dispatching
       # deploy.yml are all there, with the measurements that put each of them there.
       - name: Approve the checks this job caused, wait for them, and land the catalogue

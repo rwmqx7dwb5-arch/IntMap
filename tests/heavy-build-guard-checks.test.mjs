@@ -11,7 +11,8 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { decide, commandKey, sizedCommandKey } from '../scripts/heavy-lock.mjs';
+import { decide, commandKey, sizedCommandKey, tryMutex, workerAllowance } from '../scripts/heavy-lock.mjs';
+import { verifyReceipt } from '../scripts/heavy-job.mjs';
 import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +71,56 @@ test('commandKey: the script and its flags, not their values (a --check and a bu
   assert.equal(commandKey(['node', '/x/scripts/a.mjs', '--report=big', 'pos']), 'a.mjs --report');
 });
 
+test('worker growth reserves physical and private memory together and yields to queued work', () => {
+  const own = T('own', 1, 'running', 8192);
+  const running = T('other', 2, 'running', 4096);
+  const waiting = T('next', 3, 'waiting', 1024);
+  const input = { id: 'own', tickets: [own, running, waiting], live: new Map([[1, 512], [2, 1024], [3, 0]]),
+    privateUsage: new Map([[1, 2048], [2, 3072], [3, 0]]), freeMB: 16_384, commitFreeMB: 12_288 };
+  assert.equal(workerAllowance(input), 4096);
+  assert.equal(workerAllowance({ ...input, tickets: [own, running], commitFreeMB: 16_384 }), 5632);
+  assert.equal(workerAllowance({ ...input, freeMB: 512 }), 0);
+  assert.equal(workerAllowance({ ...input, cpuSaturated: true }), 0);
+  assert.notEqual(commandKey(['node', 'job.mjs', '--rows', '1000']), commandKey(['node', 'job.mjs', '--rows=1000000']));
+  assert.equal(commandKey(['node', 'job.mjs', '--rows', '1000']), commandKey(['node', 'job.mjs', '--rows=1000']));
+});
+
+test('remote build receipts bind the output bytes to the requested revision and input manifests', () => {
+  const patch = Buffer.from('verified build patch');
+  const expected = { revision: 'revision-1', dataManifest: 'datasets-1', packageLock: 'dependencies-1' };
+  const request = 'f'.repeat(24);
+  const receipt = { version: 1, name: 'hist-clio', request, ...expected,
+    patchSha256: createHash('sha256').update(patch).digest('hex') };
+  assert.ok(verifyReceipt(receipt, 'hist-clio', request, expected, patch));
+  assert.equal(verifyReceipt(receipt, 'hist-clio', request, { ...expected, revision: 'new' }, patch), false);
+  assert.equal(verifyReceipt(receipt, 'hist-clio', '0'.repeat(24), expected, patch), false);
+  assert.equal(verifyReceipt(receipt, 'hist-clio', request, expected, Buffer.alloc(0)), false);
+});
+
+test('a mutex being deleted or replaced waits; filesystem failures still surface', () => {
+  /* 2026-12-03: two history builds died with EPERM on mkdir …\heavy\mutex before admission. */
+  const err = (code) => () => { throw Object.assign(new Error(code), { code }); };
+  const unexpectedWrite = () => assert.fail('a contender cannot publish the owner');
+  for (const code of ['EPERM', 'EACCES', 'EBUSY']) {
+    assert.equal(tryMutex({ mkdir: err(code), writeFile: unexpectedWrite }), false, code);
+  }
+  assert.throws(() => tryMutex({ mkdir: err('ENOSPC'), writeFile: unexpectedWrite }), { code: 'ENOSPC' });
+
+  const mkdir = () => {};
+  for (const code of ['EPERM', 'EACCES', 'EBUSY', 'ENOENT', 'EEXIST']) {
+    assert.equal(tryMutex({ mkdir, writeFile: err(code) }), false, code);
+  }
+  assert.throws(() => tryMutex({ mkdir, writeFile: err('ENOSPC') }), { code: 'ENOSPC' });
+  assert.equal(tryMutex({
+    mkdir,
+    writeFile(file, value, options) {
+      assert.equal(path.basename(file), 'owner');
+      assert.equal(value, String(process.pid));
+      assert.equal(options.flag, 'wx', 'never overwrite a successor’s owner');
+    },
+  }), true);
+});
+
 /* ── real processes against a private lock dir ── */
 const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-type=module', '-e',
   `import { registerHooks } from 'node:module';
@@ -110,13 +161,47 @@ test('an impossible ticket exits with a sizing diagnosis and leaves no queue fil
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-test('a holder that died holding the slot does not block the next one', async () => {
+test('a dead holder and an interrupted owner write do not block the next process', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
   const gone = spawnSync(process.execPath, ['-e', 'process.stdout.write(String(process.pid))']).stdout.toString();
   fs.writeFileSync(path.join(dir, 't-000000000000001-0000001.json'),
     JSON.stringify({ id: 't-000000000000001-0000001', pid: Number(gone), key: 'dead', state: 'running', expectMB: 10 ** 7 }));
+  const mutex = path.join(dir, 'mutex');
+  fs.mkdirSync(mutex);
+  fs.writeFileSync(path.join(mutex, 'owner'), '');
+  fs.utimesSync(mutex, 1, 1);
   const t = await times(holder(dir, 10));
   assert.ok(t.IN, 'admitted despite the dead holder');
+  assert.equal(fs.existsSync(mutex), false, 'the abandoned mutex was replaced and then released');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a mutex held past the stale bound by a LIVE owner does not stall the queue (2026-12-03: 18:04→19:13)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const mutex = path.join(dir, 'mutex');
+  fs.mkdirSync(mutex);
+  fs.writeFileSync(path.join(mutex, 'owner'), String(process.pid));     /* alive for the whole test */
+  fs.utimesSync(mutex, 1, 1);
+  const t = await times(holder(dir, 10));
+  assert.ok(t.IN, 'admitted although the stale mutex names a live process');
+  assert.equal(fs.existsSync(mutex), false);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a holder releases only the mutex that still names it', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
+  const mutex = path.join(dir, 'mutex');
+  /* the child takes the mutex, a waiter reaps it as stale and a successor (pid 1) takes it; the child's release
+     must leave the successor's mutex in place */
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `import fs from 'node:fs'; import path from 'node:path';
+     const { tryMutex, releaseMutex } = await import(${JSON.stringify(LOCK)});
+     if (!tryMutex()) throw new Error('could not take a free mutex');
+     fs.writeFileSync(path.join(${JSON.stringify(mutex)}, 'owner'), '1');
+     releaseMutex(); process.stdout.write('ok');`],
+  { env: { ...process.env, INTMAP_HEAVY_LOCK_DIR: dir }, encoding: 'utf8' });
+  assert.equal(r.stdout, 'ok', r.stderr);
+  assert.ok(fs.existsSync(mutex));
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -134,7 +219,7 @@ test('every history generator and every script that declares a bigger heap carri
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
   const declared = Object.values(pkg.scripts).flatMap(s => [...s.matchAll(/--max-old-space-size=\d+\s+(scripts\/\S+\.mjs)/g)].map(m => m[1]));
   const family = fs.readdirSync(path.join(ROOT, 'scripts')).filter(n => /^build-hist-.*\.mjs$/.test(n)).map(n => `scripts/${n}`);
-  const missing = [...new Set([...declared, ...family])].filter(f => !/await heavyEntry\(import\.meta\.url\)/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  const missing = [...new Set([...declared, ...family])].filter(f => !/await heavyEntry\(import\.meta\.url(?:[,)])/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   assert.ok(declared.length > 0 && family.length > 0);
   assert.deepEqual(missing, []);
 });
