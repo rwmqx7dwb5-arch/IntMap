@@ -38,6 +38,8 @@ export function makeAtlasSwitch(deps) {
     const root = el.closest('.atl-ctl-row'); if (!root) return;
     root.querySelectorAll('.atl-ctl-tab').forEach((b) => { const on = (+b.getAttribute('data-i') === idx); b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     root.querySelectorAll('.atl-ctl-stops span').forEach((s, j) => s.classList.toggle('on', j === idx));
+    const range = root.querySelector('.atl-ctl-step');
+    if (range) range.value = String(idx);
   }
   function say(el, text) {
     const root = el.closest('.atl-ctl-row'); if (!root) return;
@@ -73,7 +75,7 @@ export function makeAtlasSwitch(deps) {
     const root = el.closest('.atl-ctl-row'); if (!root) return null;
     const tab = optionEl(el, idx);
     if (tab) return callsOf(tab);
-    const step = root.querySelector('.atl-ctl-step'); if (step) return callsOf({ classList: { contains: () => true }, getAttribute: (k) => step.getAttribute(k.replace(/^data-cd+$/, 'data-c' + idx)), value: idx });
+    const step = root.querySelector('.atl-ctl-step'); if (step) return callsOf({ classList: { contains: () => true }, getAttribute: (k) => step.getAttribute(k), value: idx });
     return null;
   }
   async function runAll(calls) {
@@ -107,11 +109,19 @@ export function makeAtlasSwitch(deps) {
     el.classList.add('busy');
     chain = chain.then(async () => {
       const before = confirmedOf(el);   /* the last state the map CONFIRMED, after every earlier press has settled */
-      const failed = await runAll(calls);
+      const bind = (c) => deps.prepare ? Promise.resolve(deps.prepare(el,c)).catch(()=>null) : c;
+      const prepared = await bind(calls);
       el.classList.remove('busy');
+      if (!prepared) {
+        if (before != null) mark(el,before);
+        say(el,L('The saved dataset version is unavailable.','保存されたデータセットの版を利用できません。'));
+        return;
+      }
+      const failed = await runAll(prepared);
       if (!failed) { setConfirmed(el, idx); mark(el, idx); return; }
       /* part of this option may have run: put the map back to the last confirmed option before saying anything is selected */
-      const back = before != null ? callsOfIndex(el, before) : null;
+      const prior = before != null ? callsOfIndex(el, before) : null;
+      const back = prior && await bind(prior);
       if (back && back.length && before !== idx) {
         const again = await runAll(back);
         if (!again) { setConfirmed(el, before); mark(el, before); say(el, L('Could not switch (' + failed + '); the map is back on the previous option.', '切り替えに失敗しました（' + failed + '）。地図は前の選択に戻しました。')); return; }

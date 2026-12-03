@@ -1935,7 +1935,7 @@ export function atlasConsole(HOST){
       const out = {}; Object.keys(f.properties).forEach((k) => { const m = /^NAME_([A-Z]{2,3})$/.exec(k); const v = f.properties[k]; if (!m || !v || typeof v !== 'string') return; out['name:' + (m[1] === 'ZHT' ? 'zh-Hant' : m[1].toLowerCase())] = v; });
       if (typeof f.properties.NAME === 'string') out.name = f.properties.NAME; return Object.keys(out).length ? out : null; } catch (_) { return null; } };
     const COMPOSE = makeAtlasMapCompose({ GE, L, esc, geocode, lang: () => HOST.lang, countryLabels, highlightState: () => HLDOOR.state(), highlightEpoch: () => HLDOOR.epoch(), highlightHide: (ids, h) => HLDOOR.hide(ids, h), highlightHidden: (id) => HLDOOR.hidden(id), countryCode: (name) => resolveCountrySync(name)?.code || '', countryInfo: (code) => countryStats[code], histResolve: (n, w) => import('./where-when.js').then((m) => m.placeAt(n, w, HOST.lang)), verifyPlaces: (names, ms) => geoVerifyMany(names, { turnId: _curTurnKey, timeoutMs: ms }), verifyStrong: _gvStrong, ledger: GLEDGER, geoObject: GEOBJ.geoObject, parseColor, dispatch: (x) => dispatch(x), countryCodeAt: (lng, lat) => { try { return (typeof codeAtPoint === 'function') ? (codeAtPoint(lng, lat) || '') : ''; } catch (_) { return ''; } }, resolveShape: (nm, want, where) => resolveShape(nm, want, { area: (n) => resolveHlTarget(n), basin: async (n) => { const b=basinIntent(n); if(!b) return null; const r=await buildBasin(b.base,{outlineOnly:true,target:n}); return r.basin?{ok:true,geometry:r.basin.geo,basis:r.approx?'derived':'real',..._shapeSources.get(r.basin.geo)}:{ok:false,reason:'not_found'}; }, countries: (codes) => _codesGeo(codes).geo, extent: (n) => _nomExtent(n), river: (n) => fetchRiverLine(n), isRiver: riverIntent, countryCode: (c) => { const x = resolveCountrySync(c); return x && x.code; }, countryAt: (lng, lat) => codeAtPoint(lng, lat) }, where) });   /* (atlas-real-shapes) `resolveShape`: an item asked as an AREA or a LINE gets its real geometry through the same ladders the highlight uses — js/atlas-shape-resolve.js */   /* (#R511) js/atlas-map-compose.js — the ledger it files into is the one the pin audit and `pin` read, so a place composed here is data for the next turn. `dispatch` is hoisted; the lambda is read at run time. */
-    const SWITCH = makeAtlasSwitch({ dispatch: (x) => dispatch(x), execute: EXEC ? (x) => { const c = CAPS.resolve(x.type), a = {}; Object.keys(x).forEach((k) => { if (k !== 'type' && k.slice(0, 2) !== '__') a[k] = x[k]; }); return EXEC.execute(c ? c.id : x.type, a, { source: 'ui' }); } : null, CAPS, L });   /* (atlas-controls-receipts) a press is the reader's own act (source 'ui'), observed like any call */   /* (atlas-ui-parts) pressing a tabs/steps option runs its calls through this same dispatch */
+    const SWITCH = makeAtlasSwitch({ dispatch: (x) => dispatch(x), execute: EXEC ? (x) => { const c = CAPS.resolve(x.type), a = {}; Object.keys(x).forEach((k) => { if (k !== 'type' && k.slice(0, 2) !== '__') a[k] = x[k]; }); return EXEC.execute(c ? c.id : x.type, a, { source: 'ui' }); } : null, prepare:async (el,calls)=>(await import('./atlas-reply-widget-actions.js')).prepareWidgetCalls(el,calls,{registry:datasetRegistry,need:needModule}), CAPS, L });
     /* ---- dispatch (every action maps to REAL existing engine code — "IntMapの全動作") ---- */
     /* (atlas-capability-modules) THE DISPATCH IS ONE LOOKUP. What each capability does used to be a `case` of a
        2,190-line switch here; it is now the `run` of that capability's entry in js/atlas-cap-<namespace>.js, beside its
@@ -2461,7 +2461,7 @@ export function atlasConsole(HOST){
          row than the one the action actually toggled. Each control now carries the real checkbox id (data-cb)
          and resolves by id first; the label is only a fallback for pre-R74 replies still in the chat. */
       const _ctlLayer=el=>{ try{ const cid=el.getAttribute('data-cb');
-        if(cid){ const cb=document.getElementById(cid); if(cb&&cb.type==='checkbox') return {cb,label:el.getAttribute('data-layer')||cid}; }
+        if(cid){ const cb=document.getElementById(cid); return cb?.type==='checkbox'?{cb,label:el.getAttribute('data-layer')||cid}:null; }
         return resolveLayer(el.getAttribute('data-layer')||''); }catch(_){ return null; } };
       /* ⚠ (#R313) THE ANSWER IS GIVEN — TAKE THE PICKER AWAY, LEAVE THE QUESTION AND THE ANSWER.
          `run(v)` writes the reader's choice as an ordinary user bubble, so the exchange is still
@@ -2525,10 +2525,9 @@ export function atlasConsole(HOST){
           if(ugo.hasAttribute('data-lat')&&ugo.hasAttribute('data-lng')&&isFinite(la)&&isFinite(ln)){ act.lat=la; act.lng=ln; } else if(pl) act.place=pl; else return;
           if(z!=null&&z!==''&&isFinite(+z)) act.zoom=+z;
           runDirect((ugo.textContent||'').trim()||pl,[act]); return; }
-        /* (board-map-link) the card a `board` block of ui.compose draws: the spec was staged with IntMapBoard, the button holds only its key */
         const bdo=e.target.closest&&e.target.closest('.atl-ui-bdo');
-        if(bdo){ const k=bdo.getAttribute('data-bd')||''; Promise.resolve(needModule('board')).then(()=>{ const B=window.IntMapBoard; return B&&B.openStaged&&B.openStaged(k); }).catch(()=>{}); return; }
-        const stab=e.target.closest&&e.target.closest('.atl-ctl-tab'); if(stab){ SWITCH.press(stab); return; }   /* (atlas-ui-parts) */
+        if(bdo){ void import('./atlas-reply-widget-actions.js').then(actions=>actions.openReplyBoard(bdo,{registry:datasetRegistry,need:needModule,board:()=>window.IntMapBoard,L,changed:()=>persistReplyAppearance(bdo.closest('.atl-b.a'))})); return; }
+        const stab=e.target.closest&&e.target.closest('.atl-ctl-tab'); if(stab){ void SWITCH.press(stab).then(()=>persistReplyAppearance(stab.closest('.atl-b.a'))); return; }
         const bt=e.target.closest&&e.target.closest('.atl-ctl-btn');
         if(bt){ const cmd=decodeURIComponent(bt.getAttribute('data-run')||''); if(cmd) run(cmd); return; }
         const ch=e.target.closest&&e.target.closest('.atl-choice');
@@ -2539,7 +2538,7 @@ export function atlasConsole(HOST){
         if(ri&&!(e.target.closest&&e.target.closest('a'))){ const p=_pois[+ri.getAttribute('data-i')]; if(p&&isFinite(p.lng)){ GE().camera.flyTo({center:[p.lng,p.lat],zoom:Math.max(GE().camera.getZoom(),7.5),duration:900}); } return; }
       }catch(_){} });
       panel.addEventListener('input',e=>{ try{
-        const sst=e.target.closest&&e.target.closest('.atl-ctl-step'); if(sst){ SWITCH.press(sst); return; }   /* (atlas-ui-parts) */
+        const sst=e.target.closest&&e.target.closest('.atl-ctl-step'); if(sst){ void SWITCH.press(sst).then(()=>persistReplyAppearance(sst.closest('.atl-b.a'))); return; }
         const sl=e.target.closest&&e.target.closest('.atl-ctl-op'); if(!sl||!mapAvailable()) return;
         const rl=_ctlLayer(sl); if(!rl) return;
         writeLayerOpacity(rl.cb.id,Number(sl.value));
@@ -2569,8 +2568,8 @@ export function atlasConsole(HOST){
         panel.querySelectorAll('.atl-ctl-op[data-layer],.atl-ctl-op[data-cb]').forEach(sl=>{
           const cb=_ctlLayer(sl)?.cb;
           if(!cb||(id&&cb.id!==id)) return;
-          sl.disabled=!available;
           const value=readLayerOpacity(cb.id);
+          sl.disabled=!available||value==null;
           const row=sl.closest('.atl-layer-opacity'); if(row) row.style.display=cb.checked&&value!=null?'':'none';
           if(value==null) return;
           sl.step='any';
@@ -2606,6 +2605,7 @@ export function atlasConsole(HOST){
         const view=restoredReplyView?.answers?.[saved.turn];
         if(view&&delivered) {
           delivered.hiddenFigures=view.hiddenFigures;
+          delivered.widgetState=view.widgetState ?? delivered.widgetState;
           for(const row of delivered.maps || []) {
             const on=view.maps[row.kinds.join(',')];
             if(typeof on==='boolean') row.on=on;
@@ -2630,7 +2630,7 @@ export function atlasConsole(HOST){
         regions.head+=TCONT.unfinishedHtml(delivered?.unmet?.length?delivered.unmet:checkpoint?.unmet,L,esc);
         _patchRegions(answer,{...regions,body:esc(saved.body || ''),ops:controls}); replyRecovery.showReplyRecovery(answer,saved.recovery,L);
         const renderBody=()=>{
-          replyRecovery.restoreReplyBody(answer,delivered,safeUrl,datasetRegistry(),window.IntMapAtlasChart?.render,{L,esc,hidden:id=>cardFigureHidden(answer,id)});
+          replyRecovery.restoreReplyBody(answer,delivered,safeUrl,datasetRegistry(),window.IntMapAtlasChart?.render,{L,esc,hidden:id=>cardFigureHidden(answer,id),ui:{L,esc,mdMini,linkCards,CAPS,HOST,resolveLayer,readLayerOpacity}});
           bindReplyMap(answer);
         };
         renderBody();
@@ -4117,11 +4117,13 @@ export function atlasConsole(HOST){
     const answerArchive=new Map();
     const answerWrites=new Map();
     const restoredReplyView=readCheckpoint('atlasView');
+    const replyTurn=bubble=>Number(bubble?.__resumeAnswer?.turn ?? bubble?.dataset?.turn);
     let pendingReplyView=restoredReplyView, restoredLastTurn;
     function collectReplyAppearance(bubble) {
-      const row=answerArchive.get(Number(bubble.dataset?.turn));
+      const row=answerArchive.get(replyTurn(bubble));
       if(!row?.delivered) return;
       row.delivered.hiddenFigures=[...(bubble.__atlHiddenFigures || [])];
+      row.delivered.widgetState=replyRecovery?.replyWidgetState(bubble);
       for(const mapControl of row.delivered.maps || []){
         const control=[...bubble.querySelectorAll('.atl-mapctl')].find(el=>el.dataset.ovls===mapControl.kinds.join(','));
         if(control) mapControl.on=control.querySelector('.atl-map-toggle')?.classList.contains('on');
@@ -4130,12 +4132,12 @@ export function atlasConsole(HOST){
       return row;
     }
     function persistReplyAppearance(bubble){
-      const latestTurn=Number(latestSavedBubble?.dataset.turn);
+      const latestTurn=replyTurn(latestSavedBubble);
       const views={...pendingReplyView?.answers};
       for(const answer of chatEl?.querySelectorAll('.atl-b.a') || []) {
         if(answer.__atlRecovered&&!answer.__atlMapInteracted&&answer!==bubble) continue;
         const row=collectReplyAppearance(answer);
-        if(row) views[row.turn]={hiddenFigures:row.delivered.hiddenFigures,
+        if(row) views[row.turn]={hiddenFigures:row.delivered.hiddenFigures,widgetState:row.delivered.widgetState,
           maps:Object.fromEntries((row.delivered.maps || []).map(({kinds,on})=>[kinds.join(','),on]))};
       }
       const latest=answerArchive.get(latestTurn);
@@ -4175,7 +4177,7 @@ export function atlasConsole(HOST){
         if(mapAvailable()&&!finished.provisional) for(const answer of chatEl?.querySelectorAll('.atl-b.a') || []) {
           if(!answer.__atlRecovered || answer.__atlMapInteracted) collectReplyAppearance(answer);
         }
-        const latest=bubble===latestSavedBubble?row:answerArchive.get(Number(latestSavedBubble?.dataset.turn));
+        const latest=bubble===latestSavedBubble?row:answerArchive.get(replyTurn(latestSavedBubble));
         if(!latest) return false;
         const previousAnswers=[...answerArchive.values()].filter(answer=>answer.turn<latest.turn).sort((a,b)=>a.turn-b.turn);
         const document={...latest,previousAnswers,history:_hist};

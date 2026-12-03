@@ -847,7 +847,7 @@ export default [
              BODY — call ids, audit codes and counts only, so turning it on in production leaks
              nothing. window.IntMapAtlasDev is the same switch the rest of Atlas debugging uses. */
           try{ if(window.IntMapAtlasDev) window.IntMapAtlasTrace=Object.assign({},RES.trace,{errors:RES.audit.errors.map(x=>x.code),warnings:RES.audit.warnings.map(x=>x.code)}); }catch(_){}
-          let html='<div class="atl-md">'+renderAnswer(_env,_reg,{L,esc,mdMini,linkCards})+'</div>';
+          let html=renderAnswer(_env,_reg,{L,esc,mdMini,linkCards,recoverable:true});
           /* (#R150) prose↔map reconciliation is unchanged in intent — it now reads the STRUCTURE's
              places instead of a JSON line scraped off the end of the prose. */
           /* ⚠ (#R397) PASS THE PLACE, NOT THREE OF ITS FIELDS. This re-flattened every place to
@@ -873,9 +873,10 @@ export default [
              document retrieved so far with its id — so a search that failed or found nothing can be followed by a
              lookup another way, from what is already in hand, rather than only by the caveat. */
           const _am=auditMeta(_env);
+          const {bindings: _visibleBindings, ...citationQuality}=RES.audit.citationQuality;
           const _webMeta={ web:_web||{state:'unreported',reason:null,searches:0,sources:null}, finish:RES.finish||null,
             retrieved:(RES.retrieved||[]).map(r=>({id:r.id,url:r.url,title:r.title,origin:r.origin,retrievedAt:r.retrievedAt,validTime:r.validTime,validUntil:r.validUntil,sourceVersion:r.sourceVersion})),
-            citationQuality:RES.audit?.citationQuality,
+            citationQuality,
             citedOrigins:_cited.map(r=>r.origin),
             webNote:(_webShort?(webOutcomeLine(_web,(en)=>en)+' '):'')+groundsLine(_cited,(en)=>en) };
           return R(true,html,{meta:Object.assign({},_am||{},_webMeta)}); }   /* ⚠ (#R419/#R472) THE ANSWER IS RENDERED IN FULL AND ATLAS IS TOLD WHAT THE AUDIT NOTICED — codes, not a verdict, and never a claim that something was removed (nothing is). auditMeta() in js/atlas-answer-pipeline.js. */

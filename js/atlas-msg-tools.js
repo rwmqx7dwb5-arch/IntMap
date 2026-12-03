@@ -247,19 +247,20 @@ export function makeMsgTools(CTX){
         const vb=document.createElement('button'); vb.type='button';
         vb.innerHTML=vSvg+'<span>'+L('Restore map view','この回答の表示に戻す')+'</span>';
         vb.title=L('Put the camera, the year and the shapes back the way they were when this answer was written','カメラ・年代・重ねた図形を、この回答を書いたときの状態に戻す');
-        vb.onclick=async()=>{ const sp=vb.querySelector('span'); const was=sp?sp.textContent:'';
+        vb.onclick=async()=>{ if(vb.disabled) return; vb.disabled=true; const sp=vb.querySelector('span'); const was=sp?sp.textContent:'';
           const say=(t)=>{ if(!sp) return; sp.textContent=t; setTimeout(()=>{ try{ sp.textContent=was; }catch(_){} },2600); };
           try{
             await window.IntMapLazy.need('atlasAnswerView');
             const AV=window.IntMapAnswerView;
             if(!AV){ say(L('Unavailable','利用できません','Nicht verfügbar','Недоступно','No disponible')); return; }
-            const r=AV.apply(aiEl.__viewSnap);
+            const r=await AV.apply(aiEl.__viewSnap);
             if(!r||!r.ok){ say(L('Could not restore','戻せませんでした','Nicht wiederherstellbar','Не удалось вернуть','No se pudo restaurar')); return; }
             /* ⚠ honest about the one thing it deliberately did NOT do: layers the reader turned on
                after this answer stay on, because switching them off destroys their work silently. */
             if(r.extraLayers&&r.extraLayers.length) say(L('Restored ({n} later layer(s) left on)','戻しました（後から追加の {n} レイヤーはそのまま）','Wiederhergestellt ({n} spätere Ebene(n) bleiben an)','Восстановлено (позже включённых слоёв: {n} — оставлены)','Restaurado ({n} capa(s) posterior(es) siguen activas)').split('{n}').join(r.extraLayers.length));
             else say(L('Restored','戻しました','Wiederhergestellt','Восстановлено','Restaurado'));
-          }catch(_){ say(L('Could not restore','戻せませんでした','Nicht wiederherstellbar','Не удалось вернуть','No se pudo restaurar')); } };
+          }catch(_){ say(L('Could not restore','戻せませんでした','Nicht wiederherstellbar','Не удалось вернуть','No se pudo restaurar')); }
+          finally{ vb.disabled=false; } };
         bar.appendChild(vb); }
       aiEl.insertAdjacentElement('afterend',bar);
     }catch(_){} }

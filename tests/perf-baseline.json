@@ -30,7 +30,7 @@
       "atlas-caps": 7364,
       "atlas-caps-modules": 65,
       "atlas-chart": 10472,
-      "atlas-console": 1612569,
+      "atlas-console": 1626058,
       "atlas-delegate": 31392,
       "atlas-delegate-worker": 20148,
       "atlas-executor": 79428,
@@ -50,7 +50,7 @@
       "atlas-orchestrate": 10721,
       "atlas-query": 59126,
       "atlas-reasoning": 21289,
-      "atlas-reply-recovery": 14759,
+      "atlas-reply-recovery": 16873,
       "atlas-run-ledger": 6106,
       "atlas-server-caps": 11610,
       "atlas-text-map": 6440,
@@ -270,7 +270,7 @@
   "dist": {
     "total": 1674916659,
     "data": 1306634547,
-    "assets": 26181311
+    "assets": 26320059
   },
   "phone": {
     "bytes": 342631,
