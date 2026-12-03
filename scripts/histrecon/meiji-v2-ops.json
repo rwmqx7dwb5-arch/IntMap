@@ -3,10 +3,10 @@
   "transfers": {
     "1880 海西郡 (愛知県)": { "fromRef": "三重県/桑名郡/多度村", "note": "三重県令布達 明治13年5月10日 says the 15 villages were handed to 愛知県 on 5月7日 (D0); the map uses 1880-05-07, the notice date 05-10 is a note." },
     "1887 海西郡 (愛知県)": { "fromRef": "愛知県/海部郡/十四山村" },
-    "1887 中島郡 (愛知県)": { "fromRef": "岐阜県/羽島郡/上中島村", "note": "day inferred (07-12, paired 松山中島村 exchange; stillUnresolved U0) — only 明治20年7月 is attested" },
+    "1887 中島郡 (愛知県)": { "fromRef": "岐阜県/羽島郡/上中島村", "note": "1887-07-12: 明治20年勅令第34号 (愛知岐阜兩縣内管轄替ノ件) — one act for both exchanges (date D2)" },
     "1889 安八郡": { "fromRef": "岐阜県/安八郡/北平野村" },
     "1887 海西郡 (岐阜県)": { "fromRef": "愛知県/海部郡/十四山村" },
-    "1887 中島郡 (岐阜県)": { "fromRef": "岐阜県/羽島郡/上中島村", "note": "day inferred (U0)" },
+    "1887 中島郡 (岐阜県)": { "fromRef": "岐阜県/羽島郡/上中島村", "note": "1887-07-12: 明治20年勅令第34号 (date D2)" },
     "1882 神崎郡 (滋賀県)": { "fromRef": "滋賀県/蒲生郡/安土村", "window": ["1882-01-01", "1883-01-01"], "windowBasis": "明治15年（1882年） only (D4)" },
     "1879 安濃郡 (三重県)": { "fromRef": "三重県/一志郡/久居町", "date": "1872-04-24", "dateBasis": "meiji-v3-research.json: 明治5年3月17日（1872-04-24）、三重県改称と同じ項で相川境界・4町村移属 <https://ja.wikipedia.org/w/index.php?oldid=108676806> / 一志郡の記事は明治5年とだけ書き、月日なし <https://ja.wikipedia.org/w/index.php?oldid=104954585> — ⚠ ⚠ 根拠が弱い：安濃郡の記事が三重県への改称と同じ箇条に書いているだけで、出典（三重県史・津市史・久居市史）は確認できていない。ほかの資料と食い違えば unresolvable として扱うこと" },
     "1872 一志郡": { "fromRef": "三重県/一志郡/久居町", "date": "1872-04-24", "dateBasis": "meiji-v3-research.json: 明治5年3月17日（1872-04-24）、三重県改称と同じ項で相川境界・4町村移属 <https://ja.wikipedia.org/w/index.php?oldid=108676806> / 一志郡の記事は明治5年とだけ書き、月日なし <https://ja.wikipedia.org/w/index.php?oldid=104954585> — ⚠ ⚠ 根拠が弱い：安濃郡の記事が三重県への改称と同じ箇条に書いているだけで、出典（三重県史・津市史・久居市史）は確認できていない。ほかの資料と食い違えば unresolvable として扱うこと" },
@@ -29,7 +29,7 @@
     "1880 入間郡": { "fromRefByMuni": { "東京府/北多摩郡/東村山村": "埼玉県/入間郡/入間川町" } },
     "1907-04-01 北多摩郡": { "fromRef": "埼玉県/北足立郡/志木町" },
     "1907-04-01 北足立郡": { "fromRef": "埼玉県/北足立郡/志木町" },
-    "1875 橘樹郡": { "skip": "research: crosses_prefecture_at_time=false; 旧高旧領取調帳 already lists 中野島 under 橘樹郡 (its side 1871-12-25..1872-01-03 is called uncertain by the research, a 9-day window) — no prefecture effect drawn" },
+    "1875 橘樹郡": { "skip": { "why": "research: crosses_prefecture_at_time=false; 旧高旧領取調帳 already lists 中野島 under 橘樹郡 (its side 1871-12-25..1872-01-03 is called uncertain by the research, a 9-day window) — no prefecture effect drawn", "reason": "drawn-elsewhere", "drawnBy": "the 橘樹郡 block rows of meiji-prefectures.json: the land sits in its 1920 町村 and is drawn with the block (no prefecture line is crossed)" } },
     "1899-04-01 稲敷郡 / 香取郡": { "fromRef": "千葉県/香取郡/佐原町" },
     "1896 北相馬郡 / 筑波郡 (長崎村)": { "fromRef": "茨城県/北相馬郡/取手町" },
     "1878 東茨城郡 / 鹿島郡 (磯浜村・大貫村)": { "fromRef": "茨城県/鹿島郡/大同村", "note": "date inferred (1878-12-02, 郡区町村編制法 施行; U13). Side 1871-12-25..1875-05-07 = 新治県 by the research's inference from the 鹿島郡 article (U12)" },
@@ -48,8 +48,8 @@
     "1896 佐用郡": { "fromRef": "岡山県/英田郡/大野村" },
     "1876 幡多郡": { "fromRef": "愛媛県/南宇和郡/御荘村" },
     "1896 有馬郡": { "fromRef": "兵庫県/川辺郡/伊丹町" },
-    "1907 芦品郡": { "skip": "1949-04-01 (D29): after the 1920 survey; the land is in its 1920 町村 already" },
-    "1912 御調郡": { "skip": "1949-04-01 (D29)" },
+    "1907 芦品郡": { "skip": { "why": "1949-04-01 (D29): after the 1920 survey; the land is in its 1920 町村 already", "reason": "drawn-elsewhere", "drawnBy": "its 1920 町村 (御調郡 block rows of meiji-prefectures.json), drawn with the block" } },
+    "1912 御調郡": { "skip": { "why": "1949-04-01 (D29): after the 1920 survey", "reason": "drawn-elsewhere", "drawnBy": "its 1920 町村 (御調郡 block rows of meiji-prefectures.json), drawn with the block" } },
     "1871 東囎唹郡": { "fromRef": "鹿児島県/囎唹郡/志布志町", "window": ["1872-05-08", "1872-06-06"], "windowBasis": "明治5年4月 only (1872-05-08..1872-06-05, D-E)" },
     "1872 曽於郡": { "fromRef": "鹿児島県/囎唹郡/志布志町", "window": ["1872-05-08", "1872-06-06"], "windowBasis": "明治5年4月 only" },
     "1881 下益城郡": { "fromRef": "熊本県/飽託郡/中島村", "window": ["1880-01-01", "1882-01-01"], "windowBasis": "明治14年 (角川) vs 明治13年 (下益城郡誌) (U24)" },
@@ -67,7 +67,10 @@
     { "id": "C29", "op": "drop", "gun": "胆沢郡", "thenIs": "和賀郡", "before": "1876-04-18", "basis": "C29: the «陸中国和賀郡（東和賀郡に当たる部分）in 盛岡県/岩手県» rows are spurious (金ケ崎町六原 = old 相去村 land, moved only in 1954). Whole block: 一関県 → 水沢県 → 磐井県 → 岩手県." },
     { "id": "C29", "op": "unsplit", "gun": "胆沢郡", "before": "1876-04-18", "basis": "C29 (the remaining 胆沢郡 rows hold the whole block)" },
     { "id": "D31/C52", "op": "drop", "kuni": "琉球", "pref": "鹿児島県", "before": "1872-10-16", "basis": "D31: until 明治5年9月14日 (1872-10-16) 琉球 was a 付庸国 under 鹿児島県 所管 — «no 郡, not 県 territory»; drawn as land without a prefecture, not as 鹿児島県." },
-    { "id": "C43", "op": "redate", "gun": "小豆郡", "date": "1872-03-05", "to": "1872-03-04", "basis": "C43/D25: 明治5年1月25日 = 1872-03-04 (北条県 article); 小豆郡 article's 3月5日 is a one-day slip." }
+    { "id": "C43", "op": "redate", "gun": "小豆郡", "date": "1872-03-05", "to": "1872-03-04", "basis": "C43/D25: 明治5年1月25日 = 1872-03-04 (北条県 article); 小豆郡 article's 3月5日 is a one-day slip." },
+    { "id": "D35", "op": "redate", "gun": "占守郡", "date": "1876-01-14", "to": "1875-11-28", "basis": "D35: 明治8年太政官布告第180号 put the クリル諸島 under 開拓使 on 1875-11-28; the 郡 (1876-01-14) were set up inside land 開拓使 already held." },
+    { "id": "D35", "op": "redate", "gun": "新知郡", "date": "1876-01-14", "to": "1875-11-28", "basis": "D35 (as 占守郡)" },
+    { "id": "D35", "op": "redate", "gun": "得撫郡", "date": "1876-01-14", "to": "1875-11-28", "basis": "D35 (as 占守郡)" }
   ],
   "unassigned": [
     { "id": "D32/C53", "munis": ["沖縄県/島尻郡/北大東島", "沖縄県/島尻郡/南大東島"], "until": "1885-08-31", "basis": "D32: 北大東島・南大東島 claimed 1885 (国標建設 8月31日; the act itself not found, U25); uninhabited and never part of 琉球王国. Before that day they are not Japanese land. 沖大東島 (1900) is not in N03-1920." }
@@ -89,7 +92,10 @@
     "能美郡 白山麓": "split resolution 能美郡",
     "南足立郡 area 1871-12-25 → 1872-01-08": "date D15: de jure 1871-12-25 (1872-01-08 is the 大区小区制 date); 舎人村 handled as an extra transfer",
     "島尻郡 and 大東諸島": "dates D32/D33: 北大東島・南大東島 unassigned before 1885-08-31; 沖大東島 not in N03-1920",
-    "琉球 1871-12-25 → 1872-10-16": "date D31: not prefectural territory (rows dropped)"
+    "琉球 1871-12-25 → 1872-10-16": "date D31: not prefectural territory (rows dropped)",
+    "北千島 (占守・新知・得撫郡) before 1876-01-14": "date D35: Russian until the 樺太・千島交換条約 took effect (1875-08-22); 開拓使 from 1875-11-28 (rowOps D35); 1875-08-22..1875-11-28 Japanese without a 府県/開拓使",
+    "city 那覇区": "date D36: no 郡 existed in 沖縄県 before 1896-04-01, and 勅令第13号 drew the 5 郡 around the 区 — the 区 has no parent 郡; its land is 沖縄県 throughout 1879-04-04..",
+    "city 首里区": "date D36 (as 那覇区)"
   },
   "cityParents": {"新潟市":[{"gun":"中蒲原郡","kuni":"越後国","role":"annex","date":"1914-04-01","villages":"沼垂町","sources":[{"url":"https://ja.wikipedia.org/w/index.php?title=%E6%B2%BC%E5%9E%82%E7%94%BA&oldid=102555006","quote":"中蒲原郡沼垂町、1914年4月1日に新潟市へ編入(官報1914-03-13)"},{"url":"https://dl.ndl.go.jp/info:ndljp/pid/2952584/16","quote":"官報1914年3月13日『町廃止及市区域変更』"},{"url":"https://ja.wikipedia.org/wiki/%E4%B8%AD%E8%92%B2%E5%8E%9F%E9%83%A1","quote":"旧高旧領で沼垂町村は新発田藩領、支配の欄は新潟県"},{"url":"https://ja.wikipedia.org/wiki/%E4%B8%AD%E8%92%B2%E5%8E%9F%E9%83%A1","quote":"明治4年11月20日(1871-12-31)に全域が新潟県の管轄"}]}]},
   "custodyNotes": [

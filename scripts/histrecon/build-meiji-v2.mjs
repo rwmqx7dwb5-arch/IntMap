@@ -626,6 +626,10 @@ for (const c of F.cities) for (const p of c.parents) {
 }
 for (const u of F.unresolved) {
   const m = /^city\s+(.+)$/.exec(u.what); if (!m) continue;
+  /* a settled city entry (ops `unresolved`) is drawn by its settlement (ops `cityParents`, above) — the same test R3
+     makes. Measured 2026-12-03: without it «city 新潟市», settled to 中蒲原郡, still held 新潟市 and every 郡 around it
+     («other side unknown: all neighbours») — 1,206 km² of 新潟県 withheld 1871-12-31..1873-06-10. */
+  if (OPS.unresolved[u.what]) continue;
   const city = [...rowsByUnit.values()].find((rs) => stripParen(rs[0].gun) === stripParen(m[1]) && rs[0]._blocks);
   const ds = dateSpans(u.why); if (!city || !ds.length) continue;
   addTransfer({ article: u.what + ' (unresolved: origin 郡 not stated)', date: ds.map((d) => d[1]).sort().slice(-1)[0] }, ds.map((d) => d[1]).sort().slice(-1)[0], city[0]._blocks, [], null);

@@ -59462,7 +59462,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%97%E5%A4%9A%E6%91%A9%E9%83%A1&oldid=105292242",
      "quote": "11月14日（1871年12月25日） - 品川県の管轄区域の一部（下一分方村・二分方村・下恩方村・山入村・小津村）が入間県に、残部が神奈川県にそれぞれ移管。なお、神奈川県に移管された区域に関しては、当初は東京府に移管される予定が、横浜に居"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «多摩郡 1871-12-25 → 1872-03-08»: split resolution «多摩郡 1871-12-25 → 1872-03-08» (de jure by order)"
   },
   {
    "what": "置賜郡 1871-12-13 → 1876-08-21",
@@ -59476,7 +59478,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E7%BD%AE%E8%B3%9C%E9%83%A1&oldid=109717005",
      "quote": "11月2日（1871年12月13日） - 第1次府県統合により置賜県の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «置賜郡 1871-12-13 → 1876-08-21»: split resolution «置賜郡 …» (中川村 remains a PART case)"
   },
   {
    "what": "渡島国 福島・津軽・檜山・爾志 4郡 → 開拓使 (date)",
@@ -59494,7 +59498,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E9%9D%92%E6%A3%AE%E7%9C%8C&oldid=111207112",
      "quote": "明治5年10月10日（1872年11月10日） - 福島郡など北海道側の県域（旧・館県 = たてけん）が開拓使に移管。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «渡島国 福島・津軽・檜山・爾志 4郡 → 開拓使 (date)»: date D20: 1872-10-22 (明治5年9月20日 無號御沙汰), as the table already has"
   },
   {
    "what": "東蒲原郡 福島県 → 新潟県 (date)",
@@ -59504,7 +59510,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%BB%83%E8%97%A9%E7%BD%AE%E7%9C%8C&oldid=111035138",
      "quote": "1887年（明治20年）5月25日 - 福島県のうち越後国東蒲原郡（新潟県）"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «東蒲原郡 福島県 → 新潟県 (date)»: date D7: 1886-05-25, as the table already has (1887 is a year error)"
   },
   {
    "what": "福井県 → 足羽県 rename date",
@@ -59514,7 +59522,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%BB%83%E8%97%A9%E7%BD%AE%E7%9C%8C&oldid=111035138",
      "quote": "12月20日（1872年2月8日） - 福井県（足羽県）"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «福井県 → 足羽県 rename date»: date D8: 1872-01-29, as the table already has"
   },
   {
    "what": "琉球藩 → 沖縄県 date",
@@ -59524,7 +59534,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E6%B2%96%E7%B8%84%E7%9C%8C&oldid=111068883",
      "quote": "1879年（明治12年）3月27日 - 琉球藩を廃止し、沖縄県を設置（なお、太政官布告は同年4月4日付けで出されている）、4月5日、鍋島直彬が初代県令に就任（琉球処分）。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «琉球藩 → 沖縄県 date»: date D30: 1879-04-04 (太政官布告第14号), as the table already has; 03-27 is the 通達"
   },
   {
    "what": "菱刈郡・桑原郡・姶良郡 1871-12-25 → 1872-06-20",
@@ -59538,11 +59550,15 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E8%8F%B1%E5%88%88%E9%83%A1&oldid=103768660",
      "quote": "明治4年7月14日（1871年8月29日） - 廃藩置県により鹿児島県の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «菱刈郡・桑原郡・姶良郡 1871-12-25 → 1872-06-20»: split resolutions 姶良郡/伊佐郡 (C51)"
   },
   {
    "what": "桑原郡 栗野郷・横川郷 (part moved 1872-06-20)",
-   "why": "Named by 郷 only; village composition of the 郷 not given in the cited sources."
+   "why": "Named by 郷 only; village composition of the 郷 not given in the cited sources.",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «桑原郡 栗野郷・横川郷 (part moved 1872-06-20)»: split resolution 姶良郡 (栗野村・横川村 by name)"
   },
   {
    "what": "宇多郡 1871-12-13 → 1876-04-18",
@@ -59552,7 +59568,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%AE%87%E5%A4%9A%E9%83%A1&oldid=92947349",
      "quote": "11月2日（1871年12月13日） - 第1次府県統合により、中村県域・福島県域が平県の、角田県域が仙台県（第2次）の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «宇多郡 1871-12-13 → 1876-04-18»: split resolution 相馬郡"
   },
   {
    "what": "日向国 那珂郡・宮崎郡・諸県郡 1871-12-25 → 1873-01-15",
@@ -59562,7 +59580,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E8%AB%B8%E7%9C%8C%E9%83%A1&oldid=101986469",
      "quote": "11月14日（1871年12月25日） - 第1次府県統合により、概ね大淀川以北（高岡郷・野尻郷・須木郷および小林郷のうち東方村）が美々津県、残部が都城県の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «日向国 那珂郡・宮崎郡・諸県郡 1871-12-25 → 1873-01-15»: split resolutions 宮崎郡・南那珂郡・東諸県郡・北諸県郡・西諸県郡・囎唹郡"
   },
   {
    "what": "伊予国 浮穴郡・伊予郡・風早郡 1871-12-26 → 1873-02-20",
@@ -59572,7 +59592,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E4%BC%8A%E4%BA%88%E9%83%A1&oldid=107983756",
      "quote": "5月15日（1872年6月20日） - 重信川以南（保免村・余戸村・垣生村・市坪村を除く3町37村）が宇和島県の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «伊予国 浮穴郡・伊予郡・風早郡 1871-12-26 → 1873-02-20»: split resolutions 上浮穴郡・伊予郡・温泉郡・松山市"
   },
   {
    "what": "小豆郡 western part 北条県",
@@ -59582,7 +59604,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B0%8F%E8%B1%86%E9%83%A1&oldid=107993282",
      "quote": "11月15日（1872年1月6日） - 第1次府県統合により、津山県の管轄地域（小豆島西部）が北条県、残部が香川県（第1次）の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «小豆郡 western part 北条県»: split resolution 小豆郡 + dates D24/D25"
   },
   {
    "what": "能美郡 白山麓",
@@ -59592,7 +59616,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E8%83%BD%E7%BE%8E%E9%83%A1&oldid=109471939",
      "quote": "11月17日（1872年12月17日） - 足羽県管轄の白山麓18村が石川県へ移管となり、また越前国大野郡所属の白山麓16村が本郡に編入され、本郡全域が石川県の管轄となる。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «能美郡 白山麓»: split resolution 能美郡"
   },
   {
    "what": "南足立郡 area 1871-12-25 → 1872-01-08",
@@ -59602,21 +59628,9 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E8%B6%B3%E7%AB%8B%E9%83%A1&oldid=109547337",
      "quote": "11月28日（1872年1月8日） - 小菅県・浦和県のうち後の南足立郡域が東京府（第2次）に移管。"
     }
-   ]
-  },
-  {
-   "what": "統合 announcement vs. handover",
-   "why": "Membership \"from\" dates are the 布告 dates of the 第1次府県統合 (1871-12-10 … 1872-01-02); 廃藩置県 itself warns that some handovers and enclave transfers were dated differently.",
-   "sources": [
-    {
-     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%BB%83%E8%97%A9%E7%BD%AE%E7%9C%8C&oldid=111035138",
-     "quote": "は若干の異同があり、飛地領の管轄に対する指示も日付が前後している部分がある。また合併の期日も、資料によってはこれと異なるものもある。"
-    }
-   ]
-  },
-  {
-   "what": "1871 統合 list omissions",
-   "why": "The 廃藩置県 list omits 名草郡, 大住郡, 菊多郡, 楢葉郡, 奄芸郡, 小城郡, 大島郡(大隅); their assignment comes from each 郡 article (cited per row). The 1883 佐賀県 list also omits 小城郡 (taken from the 小城郡 article)."
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «南足立郡 area 1871-12-25 → 1872-01-08»: date D15: de jure 1871-12-25 (1872-01-08 is the 大区小区制 date); 舎人村 handled as an extra transfer"
   },
   {
    "what": "島尻郡 and 大東諸島",
@@ -59626,11 +59640,32 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B3%B6%E5%B0%BB%E9%83%A1&oldid=101471344",
      "quote": "1900年（明治33年） - 沖大東島が日本領に編入（9月26日）、島尻郡に属する（10月17日）。"
     }
-   ]
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «島尻郡 and 大東諸島»: dates D32/D33: 北大東島・南大東島 unassigned before 1885-08-31; 沖大東島 not in N03-1920"
   },
   {
    "what": "北千島 (占守・新知・得撫郡) before 1876-01-14",
-   "why": "Not Japanese before the 1875 樺太・千島交換条約; rows start at 郡 establishment 1876-01-14."
+   "why": "Not Japanese before the 1875 樺太・千島交換条約; rows start at 郡 establishment 1876-01-14.",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "樺太千島交換條約 (Wikisource)",
+     "url": "https://ja.wikisource.org/w/index.php?title=%E6%A8%BA%E5%A4%AA%E5%8D%83%E5%B3%B6%E4%BA%A4%E6%8F%9B%E6%A2%9D%E7%B4%84&oldid=206734",
+     "states": "the islands belong to the new sovereign from the exchange of ratifications (1875-08-22) — Russian before"
+    },
+    {
+     "source": "明治8年太政官布告第180号 (Wikisource)",
+     "url": "https://ja.wikisource.org/w/index.php?title=%E3%82%AF%E3%83%AA%E3%83%AB%E8%AB%B8%E5%B3%B6%E3%83%B2%E9%96%8B%E6%8B%93%E4%BD%BF%E3%83%8B%E6%96%BC%E3%83%86%E7%AE%A1%E3%82%B9&oldid=207979",
+     "states": "クリル諸島 put under 開拓使 (1875-11-28)"
+    },
+    {
+     "source": "ja.wikipedia 千島国",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%83%E5%B3%B6%E5%9B%BD&oldid=111165169",
+     "states": "1875-11-28 開拓使管下クリル列島"
+    }
+   ],
+   "drawnBy": "meiji-v2-ops.json rowOps D35: 開拓使 from 1875-11-28"
   },
   {
    "what": "琉球 1871-12-25 → 1872-10-16",
@@ -59640,39 +59675,86 @@
      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%BB%83%E8%97%A9%E7%BD%AE%E7%9C%8C&oldid=111035138",
      "quote": "鹿児島県 - 大隅国のうち熊毛郡・馭謨郡、薩摩国一円、ほか琉球国"
     }
-   ]
-  },
-  {
-   "what": "village-level transfers 1872-1920",
-   "why": "villageTransfers is an automated sweep of 郡 articles (direction and village names parsed heuristically; review each against its quote). It is not exhaustive: transfers not described in a 郡 article are not captured. Entries with prefectureBoundaryRisk change prefecture membership for land inside a 1920 郡 block; riskChecked=false means the two 郡 could not both be identified, so absence of risk is not established."
-  },
-  {
-   "what": "1920 unit list",
-   "why": "Derived from the Japanese Wikipedia 郡 categories per prefecture (current and 消滅) and 消滅した郡の一覧 (dates of abolition/creation), excluding 郡 created after 1920-10-01 (三方上中郡・加賀郡・北群馬郡・二海郡・鳳珠郡・隠岐郡・日高郡(北海道)・安芸郡(三重県)) and 樺太; 木曽郡 is given under its 1920 name 西筑摩郡 and 曽於郡 as 囎唹郡. It has not been joined against N03 1920 here; the consumer should join by (1920 prefecture, 郡 name) and treat any miss as unresolved. 1878–1884 splits absent from 消滅した郡の一覧 (白川→東白川, 白河→西白河, 岩手/九戸/和賀→北南・東西, 勢多/群馬/甘楽, 埴生, 北諸県→東西諸県, 筑摩→西筑摩, 新川→中新川 1896, 射水→氷見 1896) were linked by the child article own statement where one exists (中新川郡・氷見郡: no quote found; linkage is to the 1878-era parent of the same 国 and both were in one prefecture throughout)."
-  },
-  {
-   "what": "seat",
-   "why": "県庁所在地 not compiled in this pass (null)."
-  },
-  {
-   "what": "wikidata / en names",
-   "why": "wikidata is given only where a ja article titled exactly with the prefecture name exists; for 第2次/第3次 incarnations the item is the modern prefecture. en is the Wikidata English label, null where no own item."
+   ],
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «琉球 1871-12-25 → 1872-10-16»: date D31: not prefectural territory (rows dropped)"
   },
   {
    "what": "city 新潟市",
-   "why": "1914年の沼垂町との合併は新潟市の記事が述べるが、沼垂町の所属郡を述べる記事を取得できなかった（北蒲原郡の記事に当該行無し）"
+   "why": "1914年の沼垂町との合併は新潟市の記事が述べるが、沼垂町の所属郡を述べる記事を取得できなかった（北蒲原郡の記事に当該行無し）",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-ops.json unresolved «city 新潟市»: meiji-v3-research.json: 沼垂町 was in 中蒲原郡 (annexed 1914-04-01, 官報 1914-03-13); 中蒲原郡 was wholly 新潟県 from 1871-12-31 — ops.cityParents"
   },
   {
    "what": "city 那覇区",
-   "why": "区そのものの母体の郡は記事が述べない（那覇四町・久米村・泊村から成る区として発足）。島尻郡からの編入のみ記録"
+   "why": "区そのものの母体の郡は記事が述べない（那覇四町・久米村・泊村から成る区として発足）。島尻郡からの編入のみ記録",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "明治29年勅令第13号 沖繩縣ノ郡編制ニ關スル件 (Wikisource)",
+     "url": "https://ja.wikisource.org/w/index.php?title=%E6%B2%96%E7%B9%A9%E7%B8%A3%E3%83%8E%E9%83%A1%E7%B7%A8%E5%88%B6%E3%83%8B%E9%97%9C%E3%82%B9%E3%83%AB%E4%BB%B6&oldid=100863",
+     "states": "the five 郡 are drawn excluding the 那覇・首里 区 — the 区 were never in a 郡"
+    },
+    {
+     "source": "ja.wikipedia 島尻郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B3%B6%E5%B0%BB%E9%83%A1&oldid=101471344",
+     "states": "島尻郡 began as an administrative unit in 1896 — no 郡 before"
+    }
+   ]
   },
   {
    "what": "city 首里区",
-   "why": "区そのものの母体は記事が述べない（郡区制で首里区となる）。中頭郡からの編入のみ記録"
+   "why": "区そのものの母体は記事が述べない（郡区制で首里区となる）。中頭郡からの編入のみ記録",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "明治29年勅令第13号 沖繩縣ノ郡編制ニ關スル件 (Wikisource)",
+     "url": "https://ja.wikisource.org/w/index.php?title=%E6%B2%96%E7%B9%A9%E7%B8%A3%E3%83%8E%E9%83%A1%E7%B7%A8%E5%88%B6%E3%83%8B%E9%97%9C%E3%82%B9%E3%83%AB%E4%BB%B6&oldid=100863",
+     "states": "the five 郡 are drawn excluding the 那覇・首里 区 — the 区 were never in a 郡"
+    },
+    {
+     "source": "ja.wikipedia 島尻郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B3%B6%E5%B0%BB%E9%83%A1&oldid=101471344",
+     "states": "島尻郡 began as an administrative unit in 1896 — no 郡 before"
+    }
+   ]
   }
  ],
  "method": {
   "coverageGaps": 0,
-  "corroboration": "each row was compared against dated statements in the 郡 articles of its then-郡 (684 agreeing statements; disagreements are listed in unresolved or explained by later names used anachronistically)"
+  "corroboration": "each row was compared against dated statements in the 郡 articles of its then-郡 (684 agreeing statements; disagreements are listed in unresolved or explained by later names used anachronistically)",
+  "caveats": [
+   {
+    "what": "統合 announcement vs. handover",
+    "why": "Membership \"from\" dates are the 布告 dates of the 第1次府県統合 (1871-12-10 … 1872-01-02); 廃藩置県 itself warns that some handovers and enclave transfers were dated differently.",
+    "sources": [
+     {
+      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%BB%83%E8%97%A9%E7%BD%AE%E7%9C%8C&oldid=111035138",
+      "quote": "は若干の異同があり、飛地領の管轄に対する指示も日付が前後している部分がある。また合併の期日も、資料によってはこれと異なるものもある。"
+     }
+    ]
+   },
+   {
+    "what": "1871 統合 list omissions",
+    "why": "The 廃藩置県 list omits 名草郡, 大住郡, 菊多郡, 楢葉郡, 奄芸郡, 小城郡, 大島郡(大隅); their assignment comes from each 郡 article (cited per row). The 1883 佐賀県 list also omits 小城郡 (taken from the 小城郡 article)."
+   },
+   {
+    "what": "village-level transfers 1872-1920",
+    "why": "villageTransfers is an automated sweep of 郡 articles (direction and village names parsed heuristically; review each against its quote). It is not exhaustive: transfers not described in a 郡 article are not captured. Entries with prefectureBoundaryRisk change prefecture membership for land inside a 1920 郡 block; riskChecked=false means the two 郡 could not both be identified, so absence of risk is not established."
+   },
+   {
+    "what": "1920 unit list",
+    "why": "Derived from the Japanese Wikipedia 郡 categories per prefecture (current and 消滅) and 消滅した郡の一覧 (dates of abolition/creation), excluding 郡 created after 1920-10-01 (三方上中郡・加賀郡・北群馬郡・二海郡・鳳珠郡・隠岐郡・日高郡(北海道)・安芸郡(三重県)) and 樺太; 木曽郡 is given under its 1920 name 西筑摩郡 and 曽於郡 as 囎唹郡. It has not been joined against N03 1920 here; the consumer should join by (1920 prefecture, 郡 name) and treat any miss as unresolved. 1878–1884 splits absent from 消滅した郡の一覧 (白川→東白川, 白河→西白河, 岩手/九戸/和賀→北南・東西, 勢多/群馬/甘楽, 埴生, 北諸県→東西諸県, 筑摩→西筑摩, 新川→中新川 1896, 射水→氷見 1896) were linked by the child article own statement where one exists (中新川郡・氷見郡: no quote found; linkage is to the 1878-era parent of the same 国 and both were in one prefecture throughout)."
+   },
+   {
+    "what": "seat",
+    "why": "県庁所在地 not compiled in this pass (null)."
+   },
+   {
+    "what": "wikidata / en names",
+    "why": "wikidata is given only where a ja article titled exactly with the prefecture name exists; for 第2次/第3次 incarnations the item is the modern prefecture. en is the Wikidata English label, null where no own item."
+   }
+  ],
+  "caveatsNote": "Moved out of `unresolved` 2026-12-03: these describe how the table was made (dates are the 布告 dates; 郡 assignments from 郡 articles; the village sweep is not exhaustive; attributes seat/wikidata/en) and withhold no ground — build-meiji-v2.mjs found no land for any of them (report unresolvedApplied: applied false, 0 intervals)."
  }
 }

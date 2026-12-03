@@ -1006,29 +1006,5 @@
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-prefectures.json",
-  "field": "unresolved",
-  "count": 26,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-resolutions.json",
-  "field": "stillUnresolved",
-  "count": 26,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-v2-ops.json",
-  "field": "skip",
-  "count": 3,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  }
 ]
