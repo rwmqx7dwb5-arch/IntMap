@@ -34,6 +34,9 @@ const LA = /** @type {(...a: string[]) => string[]} */ (IntMapLang.pickArgs());
 const OSM = Object.freeze({
   kind: 'snapshot', asOf: 'fetch', period: 'P1D', by: 'scripts/lib/upstream-cadence.mjs OPENSTREETMAP',
   says: LA('OpenStreetMap (today’s map)', 'OpenStreetMap（現在の地図）'),
+  /* the default is «same as today»: OSM features carry no start dates here, and nothing in this repository dates their absence */
+  presentStands: true,
+  why: LA('Drawn as today unless a source dates a feature’s absence; the features carry no per-feature dates, and the legend says it is today’s list', '地物の不在を述べる典拠がない限り現在と同じに描きます。地物ごとの日付はなく、凡例が「現在の一覧」と述べます'),
 });
 /* the base map's vector tiles (OpenFreeMap, built from OpenStreetMap) — the same statement about time */
 const OFM = Object.freeze(Object.assign({}, OSM, {
@@ -199,7 +202,7 @@ export const TIME = Object.freeze({
     says: LA('NASA Black Marble night lights (2012, 2016)', 'NASA Black Marble 夜間光（2012・2016 年）') },
   'dl-tfr': { kind: 'series', from: 1960, carry: 'last', by: 'js/time-countries.js WB_FLOOR', follows: 'js/time-countries.js WB_FLOOR',
     says: LA('Total fertility rate (World Bank, from 1960)', '合計特殊出生率（世界銀行、1960 年〜）') },
-  'dl-pop': { kind: 'series', from: 1850, to: 2018, carry: 'last', grain: 'P1Y', geoBasis: Object.freeze({ borders: 'present' }), by: 'data/maddison.json (its smallest and largest year; units are today’s countries — dev-notes/2026-11-19-spatiotemporal-1914.md §3)', follows: 'js/time-countries.js MFLOOR',
+  'dl-pop': { kind: 'series', from: 1850, to: 2018, carry: 'last', grain: 'P1Y', geoBasis: Object.freeze({ borders: 'present' }), by: 'data/maddison.json (its smallest and largest year; units are today’s countries — dev-notes/2026-11-19-spatiotemporal-1914.md §3)', follows: 'js/time-countries.js overlay',
     says: LA('Population (Maddison Project 2020, 1850–2018)', '人口（マディソン・プロジェクト 2020、1850〜2018 年）') },
   'bx-wbpopgrow': WB, 'bx-wbaging': WB, 'bx-wbfert': WB, 'bx-wbadofert': WB, 'bx-wburb': WB, 'bx-wbrural': WB, 'bx-wbdensity': WB, 'bx-wbref': WB,
 
@@ -269,7 +272,7 @@ export const TIME = Object.freeze({
   'fac-dl-osmtelecom': OSM,
 
   /* ── economy ── */
-  'dl-gdppc': { kind: 'series', from: 1850, to: 2018, carry: 'last', by: 'data/maddison.json (its smallest and largest year)', follows: 'js/time-countries.js MFLOOR',
+  'dl-gdppc': { kind: 'series', from: 1850, to: 2018, carry: 'last', by: 'data/maddison.json (its smallest and largest year)', follows: 'js/time-countries.js overlay',
     says: LA('GDP per capita (Maddison Project 2020, 1850–2018)', '1人当たりGDP（マディソン・プロジェクト 2020、1850〜2018 年）') },
   'wp-dl-trade': { kind: 'series', from: 1995, to: 2024, carry: 'last', by: 'js/world-packs.js YMIN', follows: 'js/world-packs-rows.js onYear',
     says: LA('Trade flows (CEPII BACI 1995–2024)', '貿易フロー（CEPII BACI 1995〜2024 年）') },
