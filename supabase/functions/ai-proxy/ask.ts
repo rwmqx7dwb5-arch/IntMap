@@ -818,7 +818,7 @@ export async function ask(req: Request): Promise<Response> {
         maxOutput: maxTokens,   /* (atlas-unbounded-turns) the visible-output budget this request ran with — the task's, or the one Atlas chose */
         ...(outputFitted ? { maxOutputFitted: outputFitted } : {}),   /* …and, when the money fences could not hold the one asked, what was asked and what ran */
         /* The provider token cost across all observed attempts; costComplete distinguishes a known total from a floor. */
-        costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, spend: spendState || undefined,
+        costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, usage: meter.total(), meteringId: callId || undefined, spend: spendState || undefined,
         ...(atlasRoot && !isGloss ? { spendPolicy: {
           account: isDev ? "developer" : "standard", requestCostCapMicros, reservation: spendState || null,
         } } : {}),
@@ -846,7 +846,7 @@ export async function ask(req: Request): Promise<Response> {
     /* (atlas-delegation) the row of a failure: what the provider billed before failing is in it. "refused" is IntMap's own
        ceiling saying no (provider-call.ts sets meta.ceiling only for those); everything else the provider or the network did is "failed". */
     const costComplete = priced && meter.total().unmetered === 0 && meter.total().calls >= attempts;
-    const costMeta = { costUsd: meteredCost / 1e6, costComplete, priceKnown: priced };
+    const costMeta = { costUsd: meteredCost / 1e6, costComplete, priceKnown: priced, usage: meter.total(), meteringId: callId || undefined };
     await journal(e instanceof ProviderError && e.code === "provider_quota" && e.meta && e.meta.ceiling ? "refused" : "failed",
       e instanceof ProviderError ? e.code : "unclassified", e instanceof ProviderError ? e.http : 502,
       { model: fellBackTo || model, latencyMs: Date.now() - startedAt, total: meter.total(), costMicros: meteredCost, costComplete });

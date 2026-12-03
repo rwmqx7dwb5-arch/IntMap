@@ -59,6 +59,9 @@ import './space-events.js';
 import './space-bodies.js';
 import './space-cosmos.js';
 import { IntMapTime } from './chronos.js';
+/* (fetch-deadline-layer) the planet names and the moon table are read under the host's clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon, iconNode } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
@@ -593,7 +596,7 @@ export function spaceBody(HOST){
       if(names||namesLoading) return;
       namesLoading=true;
       let url; try{ url=new URL('data/planet-names.json',document.baseURI).toString(); }catch(_){ url='data/planet-names.json'; }
-      fetch(url).then(r=>r.json()).then(j=>{ names=j; namesLoading=false; })
+      jsonWithin(url,clockFor(url),undefined,{idle:true}).then(j=>{ names=j; namesLoading=false; })
         .catch(e=>{ namesLoading=false; lastErr='names: '+((e&&e.message)||e); });
     }
 
@@ -1043,7 +1046,7 @@ export function spaceBody(HOST){
       if(moons||moonsLoading) return;
       moonsLoading=true;
       let url; try{ url=new URL('data/moons.json',document.baseURI).toString(); }catch(_){ url='data/moons.json'; }
-      fetch(url).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      jsonWithin(url,clockFor(url),undefined,{idle:true})
         .then(d=>{ moons=d; moonsLoading=false; })
         .catch(e=>{ moons={planets:{}}; moonsLoading=false; moonsErr=(e&&e.message)||String(e); });
     }

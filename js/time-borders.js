@@ -929,7 +929,8 @@ export function timeBorders(HOST){
          `fetch` at all in the node harnesses that evaluate this module — and a synchronous throw
          here would reject the promise the era tier awaits. */
       try{
-        return fetch('data/histnames.json').then(r=>r.ok?r.json():null)
+        const u='data/histnames.json';   /* (fetch-deadline-layer) under the host's clock, idle: the longest silence, not the 0.4 MB read */
+        return jsonWithin(u,clockFor(u),undefined,{idle:true})
           .then(j=>{ _hn=j||{}; return _hn; })
           .catch(()=>{ _hn={}; return _hn; });
       }catch(_){ _hn={}; return Promise.resolve(_hn); } }
@@ -1102,9 +1103,11 @@ export function timeBorders(HOST){
          rather than answered with the nearest year the old list happened to hold. */
       if(year<1) return null;
       if(window.IntMapCache){ try{ const c=await window.IntMapCache.get('hb_'+year); if(c&&Array.isArray(c.features)){ await _union(); const cc=_correctEra(_asSheet(c),year); cache.set(year,cc); return cc; } }catch(_){} }
-      for(const wrap of PROX){ try{ const ctrl=('AbortController'in window)?new AbortController():null, to=ctrl?setTimeout(()=>{try{ctrl.abort();}catch(_){}} ,20000):null;
-        const r=await fetch(wrap('https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_'+year+'.geojson'),ctrl?{signal:ctrl.signal}:undefined); if(to) clearTimeout(to);
-        if(!r.ok) continue; const j=await r.json(); if(!j||!Array.isArray(j.features)) continue;
+      /* (fetch-deadline-layer) the body is read INSIDE the host's clock (idle: the longest silence of a multi-MB sheet);
+         the hand-written 20 s used to be cleared at the headers, leaving `r.json()` with no end. A refusal or a body
+         that is not JSON throws into the same `catch` the old `!r.ok` / `r.json()` reached. */
+      for(const wrap of PROX){ try{ const u=wrap('https://raw.githubusercontent.com/aourednik/historical-basemaps/master/geojson/world_'+year+'.geojson');
+        const j=await jsonWithin(u,clockFor(u),undefined,{idle:true}); if(!j||!Array.isArray(j.features)) continue;
         await _union(); const cj=_correctEra(_asSheet(j),year); cache.set(year,cj); try{ window.IntMapCache&&window.IntMapCache.set('hb_'+year,cj); }catch(_){} return cj;
       }catch(_){} } return null; }
     /* ══ ⚠⚠⚠ (hist-coverage-expansion) BELOW 1886 THE WORLD IS A COMPOSITION, NOT A BAND ══════════════

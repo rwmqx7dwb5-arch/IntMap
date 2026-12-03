@@ -13,6 +13,8 @@ import { IntMapLang } from './lang-registry.js';
 import { requestFix, FIX_FAILURE } from './locate-me.js';   /* (installable-app) the ONE reading of the device position — IntMapLocate.start below, Atlas's view.locate and 「現在地から…」 */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the OurAirports files are read under an idle clock — the runway finder's load */
+import { clockFor } from './proxy-fetch.js';
 import { fillFromAlpha } from './object-opacity.js';   /* what the Objects list's Opacity slider means for a fill */
 
 
@@ -191,8 +193,8 @@ export function annotations(HOST){
     function repr(geom){ try{ if(geom.type==='LineString'){ const c=geom.coordinates; return c[Math.floor(c.length/2)]; } if(geom.type==='Polygon'){ const r=geom.coordinates[0]; let x=0,y=0; r.forEach(p=>{x+=p[0];y+=p[1];}); return [x/r.length,y/r.length]; } }catch(_){} return [0,0]; }
     function openPop(id, ll){ const it=items.find(x=>x.id===id); if(!it) return; try{ if(popup) popup.remove(); }catch(_){}
       const at=ll||repr(it.geom);
-      const valHtml = it.value ? '<div style="font-size:13px;color:var(--primary-color);font-weight:700;margin:0 0 6px;">'+it.value+'</div>' : '';
-      const html='<div style="min-width:172px;">'+valHtml+'<input class="annot-name" aria-label="'+(IntMapLang.t(HOST.lang,"Name","名前","Name","Название","Nombre"))+'" value="'+String(it.name).replace(/"/g,'&quot;')+'" style="width:100%;box-sizing:border-box;font-weight:700;font-size:13px;background:var(--input-bg);border:1px solid rgba(128,128,128,0.25);border-radius:7px;color:var(--text-main);padding:5px 7px;margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;"><input type="color" class="annot-color" aria-label="'+(IntMapLang.t(HOST.lang,"Color","色","Farbe","Цвет","Color"))+'" value="'+it.color+'"><span style="font-size:11px;color:var(--text-muted);">'+(IntMapLang.t(HOST.lang,"Color","色","Farbe","Цвет","Color"))+'</span><button class="annot-del" style="margin-left:auto;background:var(--info-mil);color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">'+(IntMapLang.t(HOST.lang,"Delete","削除","Löschen","Удалить","Eliminar"))+'</button></div></div>';
+      const valHtml = it.value ? '<div style="font-size:13px;color:var(--primary-color);font-weight:700;margin:0 0 6px;">'+window.IntMapSafe.html(it.value)+'</div>' : '';
+      const html='<div style="min-width:172px;">'+valHtml+'<input class="annot-name" aria-label="'+(IntMapLang.t(HOST.lang,"Name","名前","Name","Название","Nombre"))+'" value="'+window.IntMapSafe.html(it.name)+'" style="width:100%;box-sizing:border-box;font-weight:700;font-size:13px;background:var(--input-bg);border:1px solid rgba(128,128,128,0.25);border-radius:7px;color:var(--text-main);padding:5px 7px;margin-bottom:6px;"><div style="display:flex;align-items:center;gap:8px;"><input type="color" class="annot-color" aria-label="'+(IntMapLang.t(HOST.lang,"Color","色","Farbe","Цвет","Color"))+'" value="'+window.IntMapSafe.html(it.color)+'"><span style="font-size:11px;color:var(--text-muted);">'+(IntMapLang.t(HOST.lang,"Color","色","Farbe","Цвет","Color"))+'</span><button class="annot-del" style="margin-left:auto;background:var(--info-mil);color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;">'+(IntMapLang.t(HOST.lang,"Delete","削除","Löschen","Удалить","Eliminar"))+'</button></div></div>';
       popup=GE().ui.attach(GE().ui.popup({closeButton:true,closeOnClick:false,className:'plc-popup',maxWidth:'260px'}).setLngLat(at).setHTML(html));
       setTimeout(()=>{ const el=popup&&popup.getElement&&popup.getElement(); if(!el) return;
         const nm=el.querySelector('.annot-name'); if(nm) nm.oninput=()=>{ it.name=nm.value; it.edited={author:'user',at:Date.now()}; };
@@ -297,7 +299,7 @@ export function runwaySearch(HOST){
         let cached=null; try{ if(window.IntMapCache&&window.IntMapCache.get) cached=await window.IntMapCache.get('runways_v2'); }catch(_){}   /* (#R119) v2 rows carry BOTH runway-end coordinates (for the flight sim's real-threshold spawn + landing corridor) */
         if(cached&&cached.length){ data=cached; loading=false; return data; }
         const base='https://davidmegginson.github.io/ourairports-data/';
-        const got=await Promise.all([ fetch(base+'runways.csv').then(r=>r.text()), fetch(base+'airports.csv').then(r=>r.text()) ]);
+        const csv=(u)=>readWithin(u,clockFor(u),undefined,{idle:true}).then(r=>r.text); const got=await Promise.all([ csv(base+'runways.csv'), csv(base+'airports.csv') ]);
         const rw=got[0], ap=got[1];
         const A=rows(ap), ah=A[0], ai=n=>ah.indexOf(n); const aId=ai('ident'),aNm=ai('name'),aMu=ai('municipality');
         const by={}; for(let i=1;i<A.length;i++){ const r=A[i]; if(!r||!r[aId]) continue; const nm=r[aNm]||''; by[r[aId]]={name:nm,muni:r[aMu]||'',mil:MIL.test(nm)}; }
@@ -330,10 +332,10 @@ export function runwaySearch(HOST){
       if(d.muni) rws.push((IntMapLang.t(HOST.lang,"Municipality","所在地","Gemeinde","Муниципалитет","Municipio"))+': <b>'+esc(d.muni)+'</b>');
       rws.push((IntMapLang.t(HOST.lang,"Type","種別","Art","Тип","Tipo"))+': <b>'+(d.mil?(IntMapLang.t(HOST.lang,"Military","軍用","Militärisch","Военный","Militar")):(IntMapLang.t(HOST.lang,"Civil","民間","Zivil","Гражданский","Civil")))+'</b>');
       if(d.len) rws.push((IntMapLang.t(HOST.lang,"Longest runway","最長滑走路","Längste Start-/Landebahn","Самая длинная ВПП","Pista más larga"))+': <b>'+lenFmt(d.len)+'</b>');
-      if(d.n) rws.push((IntMapLang.t(HOST.lang,"Runways","滑走路数","Start-/Landebahnen","ВПП","Pistas"))+': <b>'+d.n+'</b>');
+      if(d.n) rws.push((IntMapLang.t(HOST.lang,"Runways","滑走路数","Start-/Landebahnen","ВПП","Pistas"))+': <b>'+esc(d.n)+'</b>');
       if(d.rwy) rws.push((IntMapLang.t(HOST.lang,"Runway","滑走路","Start-/Landebahn","ВПП","Pista"))+': <b>'+esc(d.rwy)+'</b>');
       rws.push((IntMapLang.t(HOST.lang,"Coords","座標","Koordinaten","Координаты","Coordenadas"))+': <b>'+(+d.coords[1]).toFixed(4)+', '+(+d.coords[0]).toFixed(4)+'</b>');
-      const html='<div style="min-width:170px;"><div style="font-weight:700;font-size:14px;color:var(--text-main);margin-bottom:6px;">'+(d.mil?icon('shield'):icon('plane'))+' '+title+'</div><div style="font-size:12px;color:var(--text-main);line-height:1.65;">'+rws.join('<br>')+'</div><a href="'+wikiLink(d.name||d.apt)+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:var(--primary-color);font-weight:600;font-size:12px;text-decoration:none;">'+icon('book')+' '+(IntMapLang.t(HOST.lang,"Read on Wikipedia ↗","Wikipediaで見る ↗","Auf Wikipedia lesen ↗","Читать в Википедии ↗","Leer en Wikipedia ↗"))+'</a></div>';
+      const html='<div style="min-width:170px;"><div style="font-weight:700;font-size:14px;color:var(--text-main);margin-bottom:6px;">'+(d.mil?icon('shield'):icon('plane'))+' '+title+'</div><div style="font-size:12px;color:var(--text-main);line-height:1.65;">'+rws.join('<br>')+'</div><a href="'+esc(wikiLink(d.name||d.apt))+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;color:var(--primary-color);font-weight:600;font-size:12px;text-decoration:none;">'+icon('book')+' '+(IntMapLang.t(HOST.lang,"Read on Wikipedia ↗","Wikipediaで見る ↗","Auf Wikipedia lesen ↗","Читать в Википедии ↗","Leer en Wikipedia ↗"))+'</a></div>';
       try{ rwyPopup=GE().ui.attach(GE().ui.popup({closeButton:true,closeOnClick:true,maxWidth:'280px',className:'plc-popup'}).setLngLat(d.coords).setHTML(html)); }catch(_){}
     }
     function ensureLayers(){ if(GE().layers.hasSource(SRC)) return; try{ GE().layers.addSource(SRC,{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -351,7 +353,7 @@ export function runwaySearch(HOST){
         const res=search({center:center,radiusKm:radiusKm,use:use,minLenM:minLenM,mode:mode}); renderMarks(res,mode);
         if(!res.length){ list.innerHTML=IntMapLang.t(HOST.lang,"No matches","該当なし","Keine Treffer","Совпадений нет","Sin resultados"); return; }
         const shown=res.slice(0,120);
-        list.innerHTML=shown.map((r,idx)=>{ const dd=distFmtKm(r._d), len=lenFmt(mode==='airport'?r.maxLen:r.lenM), nm=esc(mode==='airport'?r.name:(r.apt+' '+r.rwy)), extra=mode==='airport'?(jp()?(r.n+'本'):(r.n+' rwy')):'', flag=r.mil?icon('shield'):icon('plane');
+        list.innerHTML=shown.map((r,idx)=>{ const dd=distFmtKm(r._d), len=lenFmt(mode==='airport'?r.maxLen:r.lenM), nm=esc(mode==='airport'?r.name:(r.apt+' '+r.rwy)), extra=mode==='airport'?(jp()?((+r.n)+'本'):((+r.n)+' rwy')):'', flag=r.mil?icon('shield'):icon('plane');
           return '<div class="rwy-item" role="button" tabindex="0" data-idx="'+idx+'" style="display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-radius:6px;cursor:pointer;"><span>'+flag+' '+nm+'</span><span style="color:var(--text-muted);white-space:nowrap;">'+len+' · '+dd+' '+extra+'</span></div>'; }).join('');
         list.querySelectorAll('.rwy-item').forEach(it=>{ it.onclick=()=>{ const r=shown[+it.getAttribute('data-idx')]; if(!r) return; GE().camera.flyTo({center:[r.lo,r.la],zoom:Math.max(GE().camera.getZoom(),11)}); showRwyPopup({ name:r.name, apt:r.apt, muni:r.muni, mil:r.mil, len:(mode==='airport'?r.maxLen:r.lenM), n:(mode==='airport'?r.n:0), rwy:(mode==='runway'?r.rwy:''), coords:[r.lo,r.la] }); }; });
       });

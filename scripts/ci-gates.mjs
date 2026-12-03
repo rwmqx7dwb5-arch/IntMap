@@ -75,7 +75,7 @@ import { join } from 'node:path';
    the «reads the build» test and the packing live in scripts/gate-universe.mjs, which
    scripts/test-parallel.mjs imports too — so the gates CI runs and the gates a local run runs are
    one answer, not two lists that happen to agree today. */
-import { ROOT, BUILD, declaredGates, scriptFileOf, needsBuild, medianOf, lpt, gateEnv } from './gate-universe.mjs';
+import { ROOT, BUILD, declaredGates, scriptFileOf, needsBuild, medianOf, lpt, gateEnv, isRequired, NOT_YET_REQUIRED } from './gate-universe.mjs';
 
 const LEDGER = join(ROOT, '.github', 'gate-cost.json');
 
@@ -172,7 +172,7 @@ function cmdShard(spec, timingsOut) {
 
   const bin = plan(of, POOL)[i - 1];
   const measured = {};
-  const failed = [];
+  const failed = [], notYet = [];
   console.log(`── shard ${i}/${of} · ${bin.tasks.reduce((a, t) => a + t.gates.length, 0)} gates ──`);
 
   for (const t of bin.tasks) {
@@ -194,7 +194,7 @@ function cmdShard(spec, timingsOut) {
     }
     for (const g of t.gates) {
       console.log(`\n── ${g} ──`);
-      try { measured[g] = run('npm', ['run', g], gateEnv()); } catch { failed.push(g); }   // the network refused (gate-universe.mjs gateEnv)
+      try { measured[g] = run('npm', ['run', g], gateEnv()); } catch { (isRequired(g) ? failed : notYet).push(g); }   // the network refused (gate-universe.mjs gateEnv)
     }
   }
 
@@ -202,6 +202,8 @@ function cmdShard(spec, timingsOut) {
   for (const [k, v] of Object.entries(measured)) console.log(`  ${k}  ${v.toFixed(1)}s`);
   if (timingsOut) writeFileSync(timingsOut, JSON.stringify(measured, null, 2));
 
+  /* (mobile-smoothness-gate) a red NOT_YET_REQUIRED gate is said, with its reason — never silently green */
+  for (const g of notYet) console.log(`\n△ ${g} は赤（まだ必須ではない — ${NOT_YET_REQUIRED[g]}）`);
   if (failed.length) {
     console.error(`\n✗ shard ${i}/${of} で落ちたゲート ${failed.length} 件: ${failed.join(', ')}`);
     process.exit(1);

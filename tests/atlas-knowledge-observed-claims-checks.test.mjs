@@ -104,7 +104,7 @@ test('GIS verification reads the exact registered dataset observation and its pe
   assert.equal(saved.sources[0].proof.version, receipt.version);
   assert.equal(saved.sources[0].proof.measurement.seriesId, 'gis.' + id + '.' + field + '.min');
   assert.equal(dataset.declareField(id, field, { unit: 'km' }).ok, true);
-  assert.equal(dataset.versionOf(id), receipt.version, 'the registry version does not cover declarations');
+  assert.notEqual(dataset.versionOf(id), receipt.version, 'a changed unit must invalidate the earlier observation version');
   assert.equal((await remember(original.replace('1750センチメートル', '17.5 km'), [evidence])).ok, false);
   dataset.remove(id);
   add(18, 2000, Date.UTC(2024, 2, 14), Date.UTC(2024, 2, 15) - 1);

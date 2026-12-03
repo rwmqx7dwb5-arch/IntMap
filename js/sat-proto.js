@@ -26,6 +26,8 @@
  * ==========================================================================*/
 import { IntMapGeoEngine } from './geo-engine.js';
 import { imageryTileUrl, imageryKeyed, imageryRefused, isImageryReply, isImageryPlaceholder } from './esri-imagery.js';   /* (sat-arcgis-3d) where World Imagery comes from, and what to do when a key is refused */
+/* (fetch-deadline-layer) the imagery host's clock, here and — through `config` — in src/sat-worker.js */
+import { clockFor } from './proxy-fetch.js';
 
 export function satProto(HOST){
   const GE=()=>IntMapGeoEngine;   /* (#R178) the renderer, through the contract */
@@ -109,16 +111,18 @@ export function satProto(HOST){
     /* ⚠ (sat-arcgis-3d) a refused key never blanks the map — the same rule, and the same one retry, as
        src/sat-worker.js `start`: a keyed reply that is not an image (200 + JSON for an expired or
        over-quota token) switches this page to the keyless hosts and asks for the same tile again. */
-    async function _satGet(z,y,x){ let r=null;
+    /* (fetch-deadline-layer) `clock` is the host's (js/proxy-fetch.js `clockFor`): a read of a host that stopped answering
+       ends — #R196 above still holds for everything that is still answering. A fresh clock per try. */
+    async function _satGet(z,y,x,clock){ let r=null;
       for(let tries=0; tries<2; tries++){ const keyed=imageryKeyed();
-        r=await fetch(_satUrl(z,y,x),{mode:'cors',credentials:'omit'});
+        r=await fetch(_satUrl(z,y,x),{mode:'cors',credentials:'omit',signal:(clock>0&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(clock):undefined});
         if(!keyed||(r.ok&&isImageryReply(r))) break;
         imageryRefused(r.ok?String(r.headers.get('content-type')):String(r.status)); }
       return r; }
     function _satFetch(z,y,x){ const rk=z+'/'+x+'/'+y; const c=_satRaw.get(rk); if(c){ _satRaw.delete(rk); _satRaw.set(rk,c); return Promise.resolve(c); }
       const live=_satFly.get(rk); if(live) return live;
       const p=(async()=>{
-        const r=await _satGet(z,y,x); if(!r.ok) throw new Error('sat http '+r.status); const buf=await r.arrayBuffer();
+        const r=await _satGet(z,y,x,clockFor(_satUrl(z,y,x))); if(!r.ok) throw new Error('sat http '+r.status); const buf=await r.arrayBuffer();
         const out={buf, placeholder: isImageryPlaceholder(buf)}; _satRaw.set(rk,out); if(_satRaw.size>_SAT_RAW_MAX){ const f=_satRaw.keys().next().value; _satRaw.delete(f); }
         return out; })().finally(()=>{ _satFly.delete(rk); });
       _satFly.set(rk,p); return p; }
@@ -253,6 +257,7 @@ export function satProto(HOST){
       if(!W||!W.available()) return null;
       if(!_satWReady){ _satWReady=true;
         W.configure({ rawMax:_SAT_RAW_MAX, depthMax:_SAT_DEPTH_MAX, lanes:_satTune.lanes, specCap:_satTune.specCap,
+          fetchMs:clockFor(_satUrl(0,0,0)),   /* (fetch-deadline-layer) the imagery host's clock, for the worker's tile reads */
           /* the worker learned how deep the imagery goes — keep the MIRROR current, because
              `depth()` and `wouldStitch()` below answer synchronously and the tests ask them that way */
           depth:(rows)=>{ for(const [k,have,stop] of rows){

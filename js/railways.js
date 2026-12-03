@@ -212,7 +212,7 @@ export function railways(HOST) {
     if (cellIndex) return Promise.resolve(cellIndex);
     if (cellIndexPending) return cellIndexPending;
     const epoch = generation;
-    cellIndexPending = fetch(BASE + 'index.json').then((r) => r.json()).then((j) => {
+    cellIndexPending = loadData(BASE + 'index.json').then((j) => {
       if (epoch === generation) { cellIndex = j; cellIndexPending = null; }
       return j;
     }).catch(() => {
@@ -260,7 +260,7 @@ export function railways(HOST) {
     if (stIndex) return Promise.resolve(stIndex);
     if (stIndexPending) return stIndexPending;
     const epoch = generation;
-    stIndexPending = fetch(BASE + 'st-index.json').then((r) => r.json()).then((j) => {
+    stIndexPending = loadData(BASE + 'st-index.json').then((j) => {
       if (epoch === generation) { stIndex = j; stIndexPending = null; }
       return j;
     }).catch(() => {

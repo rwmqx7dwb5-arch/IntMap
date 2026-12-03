@@ -583,6 +583,24 @@ test('new search citations bind only to the claim naming that document or carryi
   }
 });
 
+test('a rendered clause cites its own observation when another clause in the block conflicts', async () => {
+  const fact = { seriesId: 'fixture:power', concept: 'output', value: 3, unit: 'MW', geography: 'Hill Station', period: '2024', version: 'survey-2' };
+  const supported = 'In 2024, Hill Station had an output of 3 MW';
+  const changed = 'Hill Station’s output was 300 MW in 2024';
+  const answer = { directAnswer: { text: supported + ', while ' + changed + '.', claimIds: ['output'] },
+    claims: [{ id: 'output', text: 'Hill Station output was 3 MW in 2024.', claimType: 'fact',
+      importance: 'primary', dimension: 'level', evidenceIds: ['e1'], metric: { ...fact, kind: 'statistic' } }] };
+  const opts = pipelineOpts(async (_p, _s, { callId }) => ({ callId, data: answer, text: JSON.stringify(answer) }));
+  opts.appFacts = [{ title: 'Station measurements', publisher: 'Station survey', supportFacts: [fact] }];
+  const out = await PL.runStructuredAnswer(opts);
+  const pairs = out.audit.citationQuality.pairs;
+  assert.ok(pairs.some((part) => part.attached && part.span.text === supported && part.sourceVersion === 'survey-2'));
+  assert.ok(pairs.some((part) => part.state === 'contradicted' && part.span.text.includes(changed)));
+  const html = RN.renderAnswer(out.env, out.registry, UI);
+  assert.ok(html.indexOf('class="atl-cite') > html.indexOf(supported));
+  assert.ok(html.indexOf('class="atl-cite') < html.indexOf(changed));
+});
+
 test('model current conditions use the UTC timestamp supplied by Open-Meteo', async () => {
   const { modelConditions } = await import('../js/atlas-evidence.js');
   const stamp = Date.parse('2026-11-29T03:00Z');

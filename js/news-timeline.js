@@ -594,7 +594,7 @@ export function newsTimeline(HOST){
          they are not at. Same derivation as the ruler, same reason (#R337: the
          position has to be COMPUTED from the value, and this row cannot compute
          one — so at least it must not carry more labels than it can place). */
-      const yTicks=()=>_yearTicks(YMIN(),2000).slice(0,8).map(y=>'<span>'+yLabel(y)+'</span>').join('');
+      const yTicks=()=>_yearTicks(YMIN(),2000).slice(0,8).map(y=>'<span>'+IntMapSafe.html(yLabel(y))+'</span>').join('');
       scale.innerHTML=(mode==='year')
         ? yTicks()+'<span>'+now+'</span>'
         : (mode==='time')
@@ -773,7 +773,7 @@ export function newsTimeline(HOST){
         for(const y of want){ if(y<a||y>=curY) continue;
           const p=y2p(y), lbl=(p-lastLbl)>=LBL&&(YPOS-p)>=LBL; if(lbl) lastLbl=p;
           h+='<span class="ntl-tk'+(lbl?' maj':'')+(y===a?' first':'')+'" style="--p:'
-            +(p/YPOS).toFixed(4)+'"><i></i>'+(lbl?('<b>'+yLabel(y)+'</b>'):'')+'</span>'; }
+            +(p/YPOS).toFixed(4)+'"><i></i>'+(lbl?('<b>'+IntMapSafe.html(yLabel(y))+'</b>'):'')+'</span>'; }
         h+='<span class="ntl-tk maj last" style="--p:1.0000"><i></i><b>'+L5('Now','現在','Jetzt','Сейчас','Ahora')+'</b></span>';
         ticks.innerHTML=h; ticks.style.display=''; if(scale) scale.style.display='none'; _thinLbl(ticks); return;
       }

@@ -73,6 +73,8 @@
  *                  module directly; the satellite layer calls its detail card)
  *  ⚠ Order is the order the boot guard reports in; it carries no other meaning. */
 import { IntMapLang } from './lang-registry.js';
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the build check's read of the document ends — see fetchDoc */
+import { clockFor } from './proxy-fetch.js';
 import { layerState } from './layer-state.js';   /* (restored-layer-catchup) a row given up on keeps why — see lazyRowFailed */
 
 export const LAZY_REGISTRY = Object.freeze({
@@ -348,7 +350,7 @@ export const makeChunkFailureCheck = (io) => {
     try {
       window.__imChunkFailed = makeChunkFailureCheck({
         mine: () => String(/** @type {any} */ (window).__imBuild || ''),
-        fetchDoc: () => fetch(location.href, { cache: 'reload' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status)))),
+        fetchDoc: () => readWithin(location.href, clockFor(location.href), { cache: 'reload' }).then((r) => (r.ok ? r.text : Promise.reject(new Error('HTTP ' + r.status)))),
         prompt: (v) => { const w = /** @type {any} */ (window); if (typeof w.__imReloadPrompt === 'function') w.__imReloadPrompt(false, v === 'same-build'); },
       });
     } catch (_) { }

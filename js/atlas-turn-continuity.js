@@ -57,6 +57,8 @@
  *  tests/atlas-turn-checks.test.mjs (#R419) drives THIS module, the one the browser runs, with no browser.
  * ==========================================================================*/
 
+import './safe-html.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe; markCancelled takes its note as markup */
+
 export function makeAtlasTurnContinuity() {
   return (function () {
 
@@ -117,12 +119,13 @@ export function makeAtlasTurnContinuity() {
     /**
      * markCancelled(el, noteHtml) — say that this turn stopped, WITHOUT erasing what it did.
      *
-     * `el` is the reply bubble; `noteHtml` is the caller's own neutral 「停止しました」 fragment, so
+     * `el` is the reply bubble; `noteHtml` is the caller's own neutral 「停止しました」 fragment — a MARKUP
+     * OBJECT (IntMapSafe.markup); anything else is escaped as text — so
      * this module carries no translation table of its own (js/atlas-console.js owns that one, and
      * #R142 needs the Stop button and the supersede path to paint the identical thing).
      */
     function markCancelled(el, noteHtml) {
-      const note = String(noteHtml || '');
+      const note = globalThis.IntMapSafe.markup`${noteHtml}`;
       try {
         if (!el) return;
         /* the thinking dots ARE the unfinished part — replace exactly them */
@@ -153,6 +156,7 @@ export function makeAtlasTurnContinuity() {
         turnId: previous?.turnId ?? turnId,
         request: inputs ? question : (plan?.thisTurn && plan.request ? plan.request : previous?.request || question),
         mapReceipts: out.mapReceipts ?? previous?.mapReceipts,
+        readReceipts: out.readReceipts ?? previous?.readReceipts,
         failureReceipts: out.failureReceipts ?? previous?.failureReceipts,
         unmet: out.unmet ?? previous?.unmet,
         goalLedger: out.goalLedger ?? previous?.goalLedger,

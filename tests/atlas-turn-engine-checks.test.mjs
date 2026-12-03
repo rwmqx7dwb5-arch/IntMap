@@ -373,7 +373,7 @@ test('atlas-turn-engine ④ the ceiling on declared functions is the proxy\'s, a
   const { seen } = await turn([
     /* (atlas-child-loop-reuse) a query that NAMES its capabilities (two strong matches): a search that names none spells nothing out and promotes nothing, so it could not show where promotion stops */
     calls({ name: 'find_capability', args: { query: 'route from Tokyo to Osaka by rail' } }),
-    (req) => { found = req.messages[req.messages.length - 1].content[0]; return answer('ok'); },
+    (req) => { found = req.messages.findLast((message) => message.role === 'tool').content[0]; return answer('ok'); },
   ], async () => ok(), { limits: { maxOfferedTools: room } });
   assert.equal(seen[1].tools.filter((t) => t.promoted).length, 1);
   assert.match(found.promotionNote, /reach them with run_capability/, 'what was not offered is named, with the way to reach it');

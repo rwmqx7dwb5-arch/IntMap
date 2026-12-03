@@ -55,7 +55,7 @@ const IntMapTime = new Proxy({
 const WARS = readFileSync(new URL('../data/wars.json', import.meta.url), 'utf8');
 const globals = {
   window, document, location: { href: 'http://intmap.test/' },
-  fetch: async (u) => (String(u).endsWith('data/wars.json') ? { ok: true, json: async () => JSON.parse(WARS) } : { ok: false, json: async () => null }),
+  fetch: async (u) => (String(u).endsWith('data/wars.json') ? { ok: true, json: async () => JSON.parse(WARS), text: async () => WARS } : { ok: false, json: async () => null, text: async () => '' }),
 };
 const HOST = { lang: 'en', canDraw: () => true, escapeHtml: (s) => s, imToast() { } };
 

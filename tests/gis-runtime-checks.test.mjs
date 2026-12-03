@@ -231,6 +231,56 @@ test('④ 断り方は #R783 のまま — 依存の欠落・注入していな�
   assert.equal(makeGisRuntime.contexts().length, 0, '断りが context 表に残骸を残した');
 });
 
+test('a failed dependency injection leaves the scope available for a corrected retry', async () => {
+  const { makeGisRuntime } = await core();
+  const scope = {};
+  const layers = {};
+  const missing = makeGisRuntime({ scope, externals: { layers } });
+  assert.equal(missing.why, 'dependency-missing');
+  assert.deepEqual(Object.keys(scope), []);
+  const retry = makeGisRuntime({ scope, externals: { geodesy: geodesyModule() } });
+  assert.equal(retry.ok, true, retry.why);
+  assert.equal(scope.IntMapLayers, undefined);
+  makeGisRuntime.release(retry);
+});
+
+test('an aborted layer acquisition cannot register a late supplier result, and a new attempt can', async () => {
+  const { makeGisRuntime } = await core();
+  const runtime = makeGisRuntime({ scope: {}, externals: { geodesy: geodesyModule() } });
+  assert.equal(runtime.ok, true, runtime.why);
+  const { atlas, data, sources } = runtime.gis;
+  const stopping = new AbortController();
+  const progress = () => {};
+  let requests = 0;
+  let sent;
+  let finish;
+  const started = new Promise(resolve => { sent = resolve; });
+  sources.supply('survey', async request => {
+    requests++;
+    if (requests === 1) {
+      sent(request);
+      await new Promise(resolve => { finish = resolve; });
+    }
+    return { ok: true, features: FEATURES(2), coverage: { complete: true }, next: null };
+  });
+  try {
+    const action = { inputs: ['layer:survey'], kind: 'vector' };
+    const pending = atlas.run(action, { signal: stopping.signal, onProgress: progress });
+    const received = await started;
+    assert.equal(received.signal, stopping.signal);
+    assert.equal(received.onProgress, progress);
+    stopping.abort();
+    finish();
+    const stopped = await pending;
+    assert.equal(stopped.why, 'cancelled');
+    assert.deepEqual(data.list(), []);
+    const next = await atlas.run(action, { signal: new AbortController().signal });
+    assert.equal(next.ok, true, JSON.stringify(next.detail));
+    assert.equal(data.list().length, 1);
+    assert.equal(next.dataset.count, 2);
+  } finally { makeGisRuntime.release(runtime); }
+});
+
 test('④ ブラウザ入口は同じもの — window があるだけで組み上がり、context は既定の名前を持つ', async () => {
   const mod = await core();
   const w = {}; w.IntMapGeodesy = geodesyModule();

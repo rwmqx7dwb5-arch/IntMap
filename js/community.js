@@ -44,7 +44,7 @@ export function community(HOST){
         </div>
         <div class="comm-cat-row">
           ${catChip('all',HOST.t('commCatAll'),'var(--primary-color)')}
-          ${HOST.COMM_CATEGORIES.map(c=>catChip(c.id,icon(c.icon)+' '+HOST.commCatLabel(c.id),c.color)).join('')}
+          ${HOST.COMM_CATEGORIES.map(c=>catChip(HOST.escapeHtml(c.id),icon(c.icon)+' '+HOST.escapeHtml(HOST.commCatLabel(c.id)),HOST.escapeHtml(c.color))).join('')}
         </div>${loginHint}
         <div id="comm-list"></div>
       </div>

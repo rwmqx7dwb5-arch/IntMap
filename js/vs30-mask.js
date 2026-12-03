@@ -65,8 +65,12 @@ window.IntMapVs30=(function(){
     const own=()=>{ try{ return window.matchMedia('(pointer:coarse)').matches && !window.matchMedia('(any-pointer:fine)').matches; } catch(_){ return false; } };
     try{ return !!window.IntMapMemBudget.deviceIsPhone(own); }catch(_){ return own(); }
   }
+  /* (exempting-ledgers-fetch) the manifest is read under our own origin's clock of silence — js/fetch-deadline.js, reached
+     through `window.IntMapFetchWithin` (js/app-body.js) because this file declares nothing at the top level. A read that
+     ends without the manifest is the `catch` below, as a refused one always was: the grid stays unread. */
   function loadManifest(){
-    return fetch(url('data/vs30.json')).then(r=>r.ok?r.json():null).then((m)=>{
+    return Promise.resolve().then(()=>{ const FW=window.IntMapFetchWithin, u=url('data/vs30.json');
+      return FW.readWithin(u,FW.clockFor(u),undefined,{idle:true}); }).then(r=>r.ok?JSON.parse(r.text):null).then((m)=>{
       if(!m) return;
       manifest=m;
       const phone=isPhone()&&m.phone;

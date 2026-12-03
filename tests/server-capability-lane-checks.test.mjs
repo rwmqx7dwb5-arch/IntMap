@@ -219,9 +219,12 @@ test('a slice that ends mid-loop hands the task back WITH its progress; the next
   assert.equal(r1.outcome, 'more', 'the slice releases the job for the next one');
   const t = db.st.tasks.get('w');
   assert.equal(t.status, 'queued', 'the task was handed back');
-  assert.equal(t.progress.entries.length, 1);
+  assert.deepEqual(t.progress.entries, []);
+  assert.deepEqual(t.progress.pendingCalls.map(({ capability, args }) => ({ capability, args })), [
+    { capability: 'research.object', args: { name: 'Rotterdam' } },
+  ]);
   assert.equal(t.progress.calls, 1);
-  assert.deepEqual(db.st.progressWrites, [true]);
+  assert.equal(db.st.progressWrites.at(-1), true);
   db.st.job.lease_holder = 'h1';   /* the next slice claims the job */
   const r2 = await runWith(db, model, { now: () => clock });
   assert.equal(r2.outcome, 'finished');

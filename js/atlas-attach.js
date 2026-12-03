@@ -34,6 +34,7 @@ import { ATTACH_STORE, ATTACH_VIEW } from './atlas-file-view.js';
 import { VIDEO, videoCaption } from './atlas-video-frames.js';   /* (atlas-multimodal) a clip becomes one contact-sheet image */
 import './ui-device.js';   /* (atlas-ui-owners) the phone/desktop boundary is window.IntMapDevice.COMPACT (js/ui-device.js), which that file installs on window when one exists and on globalThis otherwise (Node); in the browser they are the same object, and a Node harness may swap window after the import */
 import { IntMapLang } from './lang-registry.js';
+import { INPUT_LIMITS } from '../supabase/functions/_shared/atlas-input-limits.js';
 
 /** THE ONE ENTRY POINT: delegate from the chat element, once. Every picture the conversation will
  *  ever hold is covered, nothing is attached per image, and nothing leaks when the panel is rebuilt.
@@ -239,8 +240,10 @@ export const ATL_FILE = (function () {
      trusting that someone edited both (#R504 — "そろえた" is not two copies of a number, it is a
      check that the two are equal). Provenance of each: see ai-proxy's ATTACHMENT BOUNDS block. */
   const LIMITS = Object.freeze({
-    images: 4, files: 8, docs: 4,
-    textPerFile: 120000, textTotal: 400000,
+    images: 4, docs: 4,
+    files: INPUT_LIMITS.TEXT_ATTACHMENTS.files,
+    textPerFile: INPUT_LIMITS.TEXT_ATTACHMENTS.item,
+    textTotal: INPUT_LIMITS.TEXT_ATTACHMENTS.total,
     docBytes: 8 * 1024 * 1024, docsBytes: 12 * 1024 * 1024,
     /* ⚠ THE CEILING ON WHAT IS EVEN READ INTO MEMORY, and it has no server half — the server never
        sees these bytes. Every question below needs the WHOLE file (a text decode, a ZIP central

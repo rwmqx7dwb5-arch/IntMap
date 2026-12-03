@@ -58,7 +58,7 @@ function atlasFile() {
   async function figureToPng(html) {
     const host = document.createElement('div'), bg = getComputedStyle(document.body).backgroundColor || '#fff';
     host.style.cssText = 'position:fixed;left:-9999px;top:0;width:680px;padding:12px;box-sizing:border-box;background:' + bg;
-    host.innerHTML = html; document.body.appendChild(host);
+    host.innerHTML = window.IntMapSafe.markup`${html}`; document.body.appendChild(host);   /* the figure is a markup object (js/atlas-chart.js render) */
     try {
       const V = window.IntMapVendor; if (V) await V.html2canvas();
       if (typeof html2canvas === 'undefined') return { problem: 'chart-raster:html2canvas-unavailable' };

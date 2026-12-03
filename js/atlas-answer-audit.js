@@ -32,7 +32,7 @@
  * ==========================================================================*/
 
 import { compareQuantity, observeDocumentExcerpt } from './atlas-evidence.js';
-import { compareDocumentClaim, compareObservedClaim, observedValueInUnit } from './atlas-claim-evidence.js';
+import { compareDocumentClaim, compareObservedClaim, observedValueInUnit, visibleClaimSpans } from './atlas-claim-evidence.js';
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 import { mapReplyCode } from './atlas-markdown.js';
 
@@ -155,38 +155,53 @@ export function makeAtlasAnswerAudit() {
     for (const [index, block] of blocks.entries()) {
       if (!block?.text?.trim()) continue;
       const where = index === 0 ? 'directAnswer' : 'block ' + index;
-      const binding = bindings[index] = { text: block.text, evidenceIds: [] };
+      const binding = bindings[index] = { text: block.text, evidenceIds: [], occurrences: [], claims: [] };
+      const spans = visibleClaimSpans(block.text);
       for (const id of new Set(block.claimIds || [])) {
         const claim = byId.get(id);
         if (!claim) continue;
         const records = [...new Set(claimEvidence(claim, registry))];
         const factClaim = claim.claimType === 'fact' || claim.claimType === 'calculation';
         if (factClaim) required++;
-        const sameWording = citationWording(block.text) === citationWording(claim.text);
         let bound = false, incompatible = false;
         for (const r of records) {
           const page = r.finalUrl && heldText?.(r);
-          const doc = observeDocumentExcerpt(page, block.text);
           const dimensions = { geography: claim.metric?.geography, period: claim.metric?.period };
-          const document = doc && compareDocumentClaim(block.text, page, { ...dimensions, observation: doc });
           const measured = claim.metric?.value != null ? matchFact(claim.metric, [r]) : null;
-          const observation = measured?.comparison.matches && compareObservedClaim(block.text, measured.fact, dimensions);
-          const contradicted = document?.status === 'contradicted' || observation?.status === 'contradicted';
-          const state = contradicted ? 'contradicted'
-            : document?.status === 'supported' ? (doc.paragraph ? 'verbatim_paragraph' : 'matched_passage')
-            : observation?.status === 'supported' ? 'matched_quantity' : 'unevaluated';
-          const attached = !contradicted && (state !== 'unevaluated' || sameWording && !r.supportFacts?.length && !doc);
-          incompatible ||= contradicted;
-          bound ||= attached;
-          if (attached) {
-            binding.evidenceIds.push(r.id);
-            if (state === 'unevaluated') unevaluated++;
-            else confirmed++;
+          const candidates = spans.map((span) => {
+            const doc = observeDocumentExcerpt(page, span.text);
+            const document = doc && compareDocumentClaim(span.text, page, { ...dimensions, observation: doc });
+            const observation = measured?.comparison.matches && compareObservedClaim(span.text, measured.fact, dimensions);
+            const contradicted = document?.status === 'contradicted' || observation?.status === 'contradicted';
+            const state = contradicted ? 'contradicted'
+              : document?.status === 'supported' ? (doc.paragraph ? 'verbatim_paragraph' : 'matched_passage')
+              : observation?.status === 'supported' ? 'matched_quantity' : 'unevaluated';
+            const sameWording = citationWording(span.text) === citationWording(claim.text);
+            const attached = !contradicted && (state !== 'unevaluated' || sameWording && !r.supportFacts?.length && !doc);
+            return { span, state, attached, doc, qualification: document?.qualification };
+          });
+          const located = [];
+          for (const candidate of candidates.filter((c) => c.attached || c.state === 'contradicted')
+            .sort((a, b) => a.span.text.length - b.span.text.length || a.span.start - b.span.start)) {
+            const { start, end } = candidate.span;
+            if (!located.some((c) => c.state === candidate.state && c.span.start >= start && c.span.end <= end)) located.push(candidate);
           }
-          pairs.push({ claimId: id, evidenceId: r.id, sourceVersion: r.sourceVersion, where, state, attached,
-            ...(attached && doc?.context ? { paragraph: doc.context } : {}), ...(document?.qualification ? { qualification: document.qualification } : {}) });
+          for (const { span, state, attached, doc, qualification } of located.length ? located : [candidates.find((c) => c.qualification) || { state: 'unevaluated', attached: false }]) {
+            incompatible ||= state === 'contradicted';
+            bound ||= attached;
+            if (attached) {
+              if (!binding.evidenceIds.includes(r.id)) binding.evidenceIds.push(r.id);
+              binding.occurrences.push({ claimId: id, evidenceId: r.id, ...span });
+              if (state === 'unevaluated') unevaluated++;
+              else confirmed++;
+            }
+            pairs.push({ claimId: id, evidenceId: r.id, sourceVersion: r.sourceVersion || measured?.fact?.sourceVersion || measured?.fact?.version,
+              where, state, attached, ...(span && { span }),
+              ...(attached && doc?.context ? { paragraph: doc.context } : {}), ...(qualification ? { qualification } : {}) });
+          }
         }
         if (factClaim && bound) cited++;
+        binding.claims.push({ id, state: incompatible ? 'contradicted' : bound ? 'bound' : records.length ? 'unbound' : 'no_evidence' });
         if (incompatible) push('evidence.visible_claim_contradicted', where + ': the visible wording conflicts with cited evidence', id);
         else if (records.length && !bound) push('evidence.visible_claim_unbound', where + ': the cited evidence could not be bound to the visible wording', id);
       }
@@ -210,7 +225,10 @@ export function makeAtlasAnswerAudit() {
         const converted = observedValueInUnit(sourceValue, fact.unit, metric.unit);
         const value = converted ?? sourceValue;
         if (!near(metric.value, value)) continue;
-        const comparison = compareQuantity(metric, { ...fact, value, unit: converted == null ? fact.unit : metric.unit }, near);
+        const matchesLabel = (field) => fact[field + 'Labels']?.some((label) => citationWording(label) === citationWording(metric[field]));
+        const comparison = compareQuantity(metric, { ...fact, value, unit: converted == null ? fact.unit : metric.unit,
+          concept: matchesLabel('concept') ? metric.concept : fact.concept,
+          geography: matchesLabel('geography') ? metric.geography : fact.geography }, near);
         const hit = { fact, comparison };
         if (comparison.matches) return hit;
         if (!candidate || comparison.mismatch.length < candidate.comparison.mismatch.length) candidate = hit;

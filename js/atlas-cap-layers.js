@@ -339,6 +339,10 @@ export default [
          map is not showing. */
     async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc, GE = K.GE, geocode = K.geocode;
       {
+          let mapCenter = null;
+          try { const center = GE().camera.getCenter(); mapCenter = { lng: center.lng, lat: center.lat }; } catch (_) {}
+          const pinned = K._herePoint;
+          const herePoint = pinned ? { lng: pinned.lng, lat: pinned.lat, name: pinned.name } : null;
           await window.IntMapLazy.need('satellitesLive'); const A=window.IntMapSatellites; if(!A) return R(false,warn(''));   /* (#R311) on-demand, and the OFF branch reads A too */
           const offS=(a.on===false)||/^(off|hide|stop|clear|none)$/i.test(String(a.mode||''));
           if(offS){ try{ const cb=document.getElementById('dl-sats'); if(cb&&cb.checked){ cb.checked=false; cb.dispatchEvent(new Event('change',{bubbles:true})); } else A.stop(); }catch(_){}
@@ -375,11 +379,18 @@ export default [
               +' — '+L('the loaded catalog is','読み込み中のカタログは','geladener Katalog:','загруженный каталог:','el catálogo cargado es')+' '+esc(A.group())));
             try{ A.select(found.id); }catch(_){}
             try{ window.IntMapSatPanel&&window.IntMapSatPanel.open(found.id); }catch(_){}
-            try{ GE().camera.easeTo({center:[found.lng,found.lat],duration:900}); }catch(_){} const {obsPt,obsLabel}=await resolveObserver(a,{geocode,herePoint:(typeof K._herePoint!=='undefined')?K._herePoint:null,L}); const det=satelliteFacts(A,found,obsPt,obsLabel,L);   /* the place the reader named, else their pin, else the map centre; the sub-satellite point and NEXT PASS ride on the result (js/atlas-result-facts.js) */
+            try{ GE().camera.easeTo({center:[found.lng,found.lat],duration:900}); }catch(_){}
+            const observer = await resolveObserver(a, { geocode, herePoint, mapCenter, L });
+            const det = satelliteFacts(A, found, observer.obsPt, observer.obsLabel, L);
+            const unmet = observer.requested && observer.status !== 'resolved';
+            const observerMessage = unmet ? warn(esc(observer.requested) + ' — ' + (observer.status === 'ambiguous'
+              ? L('Several places match the observation site.', '観測地点に複数の候補があります。')
+              : L('The observation site could not be located.', '観測地点を特定できませんでした。'))) : '';
             /* ⚠ (#R747) WHAT IS ON THE MAP, SAID IN THE RESULT — the reply claimed 「a single marker」
                for a map holding thousands, and how many are drawn is not Atlas's to guess. */
             let _satCat=''; try{ const _st=A.state(); _satCat=' · '+esc(A.groups().filter(g=>g.id===A.group()).map(g=>g.name)[0]||A.group())+(_st&&_st.catalogue?(' · '+_st.catalogue.toLocaleString()+' '+L('objects','機','Objekte','объектов','objetos')):''); }catch(_){}
-            return R(true,note('✓ '+esc(found.name||('#'+found.id))+esc(det))+note(_satCat.replace(/^ · /,'')));
+            return R(!unmet, note('✓ '+esc(found.name||('#'+found.id))+esc(det))+note(_satCat.replace(/^ · /,''))+observerMessage,
+              { ...(unmet ? { why: 'observer-' + observer.status } : {}), meta: { observer } });
           }
           const st=A.state();
           return R(okS, okS?note('✓ '+L('Live satellites on','人工衛星レイヤーを表示しました','Live-Satelliten an','Спутники включены','Satélites en vivo activados')
