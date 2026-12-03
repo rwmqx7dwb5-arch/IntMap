@@ -141,6 +141,9 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
     historicalNames: typeof window.IntMapHistPlaces?.records === 'function',
   }))).toEqual({ hasWebGL: false, renderer: false, historicalNames: true });
   await expect(panel.locator('.atl-map-status')).toBeVisible();
+  expect(await page.evaluate(() => window.IntMapGeoEngine.render.diagnostics())).toMatchObject({
+    state: 'initialization_failed', failure: { stage: 'construction', reason: expect.any(String) },
+  });
   await expect(page.locator('#btn-account .acct-av')).toBeAttached({ timeout: 15_000 });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.evaluate(() => window.IntMapConsole.runDirect('Explain the shoreline survey', [
@@ -241,7 +244,9 @@ test('text stays available during real context loss and the camera works again a
   await ask(panel, 'Which days does the ferry service operate?');
   await expect(panel.locator('.atl-r-head .atl-md').last()).toContainText(ANSWER, { timeout: 20_000 });
 
+  expect(await page.evaluate(() => window.IntMapGeoEngine.render.diagnostics())).toMatchObject({ state: 'context_lost' });
   await page.evaluate(() => window.__restoreMapContext());
+  await expect.poll(() => page.evaluate(() => window.IntMapGeoEngine.render.diagnostics().state)).toBe('ready');
   await page.waitForFunction(() => window.IntMapGeoEngine?.canDraw());
   await expect(status).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.IntMapGeoEngine.render.ticking(1500))).toBe(true);

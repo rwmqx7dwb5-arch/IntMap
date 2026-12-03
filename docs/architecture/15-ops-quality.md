@@ -44,6 +44,8 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
   `window.__imErrors`（error / rejection のリングバッファ）が常に動き、Bug Report が添付する。
 - **STAGING リボン**（`*.pages.dev` / `?staging=1` / meta フラグのときだけ表示）。
 
+地図が起動できない場合、接続診断は描画エンジンから初期化失敗の段階と理由を読み取る。描画の途中でコンテキストが失われた場合には描画停止を返し、復旧後は現在の状態を読み直す。Atlas はこの診断結果を受け取り、地図以外の作業を続けられる。
+
 ### 15.4 リリース（現行）
 
 **本番は CI ゲート付きの GitHub Actions ワークフローで公開される**（手順の正本は [`docs/RELEASE.md`](../RELEASE.md)）。Pages の Source は **GitHub Actions**、リポジトリ変数

@@ -809,8 +809,7 @@ function _redrawLocalGlyphs(m,cover){
     _builtInProjection(opts);   /* (opening-projection) built in the projection it opens in — see above */
     const wantCredit=!!(opts.credit||opts.attributionControl||opts.customAttribution), extra=opts.customAttribution;
     delete opts.credit; delete opts.customAttribution; opts.attributionControl=false;
-    let mm=null; try{ mm=new maplibregl.Map(opts); }catch(_){ return null; }
-    if(!mm) return null;
+    const mm=new maplibregl.Map(opts);
     if(!_dedupeGlyphDraws(mm)){ try{ mm.once('styledata',()=>_dedupeGlyphDraws(mm)); }catch(_){} }
     try{ _smoothWheel(mm); }catch(_){}   /* (map-motion) the wheel's zoom travels on a spring — see above */
     try{ _applyGlide(mm,null); }catch(_){}   /* (map-motion) …and a drag's glide starts at its release speed */
@@ -963,6 +962,7 @@ function _redrawLocalGlyphs(m,cover){
      part of it (tests/news-module-split-checks.test.mjs (#R168)); nothing in that module names the renderer, so the
      coupling gate is untouched. See its header for what is measured and what ships switched on. */
   /** @returns {import('../types/geo-engine').MapLibreAdapter} */ function makeMapLibreAdapter(_m){
+    /** @type {{stage:string, reason:string}|null} */ let initFailure=null;
     let _dprFollowing=false;   /* (globe-polish) followDevicePixelRatio installs its listeners once per adapter */
   /* (#R173) the live custom-layer objects behind layers.addSolid — keyed by layer id */
   const _solids={};
@@ -2674,7 +2674,19 @@ function _redrawLocalGlyphs(m,cover){
        the engine itself is bound to (`window.__imap`), so app-body.js constructs it here and
        publishes it, and every later call goes through the contract. Exactly one caller.
        (#R179) A SECOND view must NOT come through here — see createSubView. */
-    createView(o){ const v=_newMap(o); return v?v.mm:null; },
+    createView(o){
+      initFailure=null;
+      if(typeof globalThis.maplibregl?.Map!=='function'){
+        initFailure={stage:'module',reason:'renderer_module_unavailable'};
+        return null;
+      }
+      try{ return _newMap(o).mm; }
+      catch(error){
+        initFailure={stage:'construction',reason:String(error?.message||error)};
+        return null;
+      }
+    },
+    initFailure:()=>initFailure,
     /* (#R179) AN ADDITIONAL VIEW, as a scoped engine rather than a raw handle.
        The compare pane, the flight simulator's minimap and the geo-guessing game each build one,
        and until now `createView` handed them the renderer itself — so all three drove it with raw
@@ -2685,7 +2697,7 @@ function _redrawLocalGlyphs(m,cover){
        Map is. `.raw()` remains for the handful of places that genuinely need the handle (a
        container element to attach to), and the gate counts those. */
     createSubView(o){
-      const made=_newMap(o); if(!made) return null;
+      let made; try{ made=_newMap(o); }catch(_){ return null; }
       let mm=made.mm;
       const sub=makeMapLibreAdapter(()=>mm);
       const view=engineFacade(()=>sub);
@@ -3032,6 +3044,19 @@ function _redrawLocalGlyphs(m,cover){
     /* (#R160/#R161) render surface — resize / repaint / canvas / container + size / cursor */
     render:{ resize:()=>A().resize(), triggerRepaint:()=>A().triggerRepaint(), canvas:()=>A().getCanvas(),
       available:()=>rendererAvailable(A()),
+      /** @returns {ReturnType<import('../types/geo-engine').GeoEngineRender['diagnostics']>} */
+      diagnostics(){
+        const a=A(), engine=a?.id??null;
+        if(!a?.raw()){
+          const failure=a?.initFailure?.();
+          return { state:failure?'initialization_failed':'not_initialized', engine, ...(failure?{failure}:{}) };
+        }
+        const canvas=a.getCanvas?.(), context=canvas?renderContexts.get(canvas):null;
+        if(!rendererAvailable(a)){
+          return { state:context?.isContextLost?.()||a.contextUsable?.()===false?'context_lost':'unavailable', engine };
+        }
+        return { state:drawable(a)?'ready':'style_pending', engine };
+      },
       onAvailability(fn){
         const canvas=A().getCanvas();
         const changed=()=>fn(rendererAvailable(A()));

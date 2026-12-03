@@ -131,6 +131,9 @@ never be mistaken for production. Production never shows it.
 - **Some of `data/` is not in git (data-outside-git).** `data/border-detail/` and `data/hist-eras.js` are named
   by `data-assets.json` — the sha256 of their content and the GitHub Release asset that carries it —
   and the build job fetches them first (`.github/actions/data-assets`, cached by the manifest's hash).
+  The shared `.github/actions/polity-card-cache` action restores the content-addressed card store before both
+  the CI build and a manual Pages build and saves it after a successful main build. The renderer validates
+  each entry by its drawing inputs and prunes unused cards.
   `vite.config.js` copies them into `dist/` as bytes (`dereference`), and `check:assets` fails a
   `dist/` that lacks a set, holds different bytes, or holds a link. See "Dataset releases" below.
 - **Fallback (not the current state):** if `ENABLE_PAGES_DEPLOY` is ever unset, the `pages` job in

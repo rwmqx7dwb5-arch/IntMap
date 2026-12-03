@@ -100,7 +100,7 @@ place field offering places only).
 
 **The tiers, measured** (`node scripts/test-budget.mjs`, 2026-10-04): the **core** tier that
 gates a push is **0.3 min** (its file count is derived: `node scripts/tiers.mjs --sizes`) against a ceiling of 0.3 min — that is the FIXED gate; a PR
-also runs, in core, **every spec it added or edited** (read from the diff, `scripts/tiers.mjs`
+also runs, in core, **every spec it added or edited and each browser journey affected by a product change** (read from the diff, `scripts/tiers.mjs`
 `changedSpecs()`), which has no ceiling of its own on purpose (`scripts/test-budget.mjs`, `BUDGET_S`); the **whole** suite is
 **87.9 min** (5,271 s) of serial browser time over the measured specs (their count is derived, not written: `node scripts/tiers.mjs --sizes`) against a ceiling of 87.5 min (the 68 s made
 by re-measuring two deep entries that stood high — the ledger row `2026-10-08 atlas-product` in `scripts/test-budget.mjs` —
@@ -1150,7 +1150,7 @@ request, turn, call and stage independently.
 
 `npm test` runs the **core** tier — the gate a push waits for. Everything else is the **deep**
 tier: `npm run test:deep`, a count `node scripts/tiers.mjs --sizes` derives (no document restates it) against core's fixed part (plus, on a PR, whatever that PR added or
-edited — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
+edited or affects through a browser journey declared in the impact file — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
 from a hand-kept list into a **price** (`scripts/tiers.mjs`, `CORE_MAX_S = 1`): a spec may stand in
 front of a push only if it costs at most one second, so nearly every per-round regression file is
 deep. Nothing is deleted by being deep — every assertion still runs.
@@ -1294,6 +1294,10 @@ Browser checks use real MapLibre pixels for overlapping features with expression
 
 The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank, search basis and semantic availability, selection, and execution. For a requested map, the report separates first useful display from active work time through the first observed correct map.
 
+An unresolved deterministic interpretation is reported without adding an answer failure. The independent grader receives the complete answer inline or in ordered text attachments. The client checks the accepted attachment ranges and records an unmeasured verdict if it cannot establish that the complete reply arrived.
+
+For a file deliverable, manual capture and replay read the downloaded GeoJSON, JSON, CSV or TSV independently. Declare optional `content` checks on a file or result via `rowsAt`, `minRows`, `maxRows`, `bbox`, `fields` for document values and `each` for each row. Field checks identify the value by `path` and can constrain `equals`, required array items via `includes`, a numeric range via `min` / `max`, or a time range via `from` / `through`. An observed missing link differs from an offered download that could not be read. Replay checks the saved file digest before it interprets the contents.
+
 The browser observer also records the completed answer surface, including the visible switches, sources, uncertainty and continuation controls. `tests/atlas-cited-answers.spec.js` shares one browser boot and opens the shipped composer to compare direct and recovered route answers, a requested layer comparison and a partial result. The upstream model responses are scripted, so the spec uses no paid calls. Set `INTMAP_VERIFY_ANSWER_URL` to run the same browser interactions on a published build.
 
 `tests/atlas-renderer-recovery.spec.js` starts Chromium with WebGL disabled and also loses and restores the active WebGL context
@@ -1317,7 +1321,7 @@ coming back. This section is the 正本 for the instrument.
 | `.github/workflows/atlas-offline.yml` | **Offline checks** (05:27 UTC or dispatch). Publishes a versioned JSON and Markdown receipt. |
 | `tests/atlas-eval-harness-checks.test.mjs` | feeds the judge records shaped like the ones the manual rounds read off the page and requires each recorded defect to be **detected**. |
 | `scripts/atlas-eval/answer-key.json` | **the answer key** — questions with an objective answer (distance, duration, population, date, area, elevation, length, count, name; jp and en), each with the value, its tolerance or range, and the source URL it was **verified at**. A drifting answer is pinned by the question (the census year, the survey edition). |
-| `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
+| `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent` / `unresolved`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
 | `scripts/atlas-eval/map-state.mjs` | **is the map right** (grading is pure) — a question's `mapState` against the final map's snapshot: `match` / `mismatch` / `unobserved`, a separate axis from the answer (below). Its vocabulary (layer ids, snapshot sections, drawing fields, object kinds, historical units) is discovered from the product. |
 | `scripts/atlas-eval/replay.mjs`, `lab.mjs`, `cassettes/`, `scripted-cassettes.mjs` | **the replay** — a recorded turn run again with no model and no browser (below). |
 | `tests/atlas-research-evidence-checks.test.mjs` | signed and bounded claims in both worker orders, source observation stages, version-sensitive reuse, complete GIS statistics, calculation receipts, rejected names and Japanese discovery of capabilities. |
@@ -1896,7 +1900,7 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
 
 - **No regex literal has lost its backslash** (`regex-escape`; `scripts/regex-escapes.mjs`) — a
   pattern that BEGINS with a bare `s`/`d`/`w` (or `S`/`D`/`W`) under a quantifier (`/s+/g`,
-  `/^d{4}$/`) is a lost `\`. Measured 2026-11-27: five such literals were written months apart, and
+  `/^d{4}$/`) is a lost ``. Measured 2026-11-27: five such literals were written months apart, and
   one handed Atlas's independent verifier English with every «s» erased, so it found finished
   turns unmet. The rule reads acorn's token, not the call site, so it covers code not yet written.
 

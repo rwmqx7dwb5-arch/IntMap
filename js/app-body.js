@@ -1053,7 +1053,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
           {id:'tool-poly-preview',type:'line',source:'tool-source',filter:['all',['==','$type','Polygon'],['==','preview',true]],paint:{'line-color':'#007aff','line-width':2,'line-opacity':0.7,'line-dasharray':[2,2]}},
           {id:'tool-snap',type:'circle',source:'tool-source',filter:['==',['get','snap'],true],paint:{'circle-radius':16,'circle-color':'rgba(0,122,255,0.18)','circle-stroke-width':2.5,'circle-stroke-color':'#0a84ff'}},
           {id:'tool-point',type:'circle',source:'tool-source',filter:['==','$type','Point'],paint:{'circle-radius':['case',['==',['get','snap'],true],8,6],'circle-color':['case',['==',['get','snap'],true],'#0a84ff',['coalesce',['get','color'],'#ff3b30']],'circle-stroke-width':2,'circle-stroke-color':'#fff'}} ] } });
-  }catch(e){ console.warn('MapLibre init failed:',e); }
+  }catch(e){ console.warn('Map renderer initialization failed:',e); }
   /* (#R178) HAND THE RENDERER TO THE ENGINE THE MOMENT IT EXISTS. This used to happen inside
      map.on('load'), which was fine while the engine was built there too — but every module below is
      now written against IntMapGeoEngine, and their factories run immediately. The engine reads the
@@ -1078,7 +1078,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
      a blocked chunk) the launch screen must not sit there forever waiting for events that will
      never fire, so say ready now and let the app show whatever it can. */
   try{ if(window.__imBoot){ if(GE().hasRenderer()) window.__imBoot.set(58,'renderer');
-    else { console.warn('[boot] no renderer — revealing the app without waiting for the map'); window.__imBoot.done('no-renderer'); } } }catch(_){}
+    else { console.warn('[boot] no renderer — revealing the app without waiting for the map',GE().render.diagnostics()); window.__imBoot.done('no-renderer'); } } }catch(_){}
 
   /* ── (#R168) SEVENTH SPLIT — six SUBJECT modules carved out of the core (Architecture.md §3.1 #R168).
    *  #R167 emptied the file of self-contained BLOCKS; what remained was one dense core in which no
