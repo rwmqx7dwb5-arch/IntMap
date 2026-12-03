@@ -52,3 +52,34 @@ test('1900 with both of CShapes\' side records unreadable: CShapes is drawn and 
   assert.ok(c && c.fc && c.fc.features.some((f) => f.properties._gw != null), 'CShapes answers');
   assert.deepEqual([...c.missing].sort(), ['clio', 'ohm-late']);
 });
+
+test('a coast-snap read that failed is not kept under the complete answer\'s key: asked again, the pieces arrive', async () => {
+  let down = true;
+  const fetch = async (u) => { if (down && String(u).includes('hist-coast-snap')) throw Object.assign(new TypeError('Failed to fetch'), { reason: 'network' }); return repoFetch(u); };
+  const { api } = await timeBorders({ lang: 'en', fetch });
+  const a = await api.compositeAt(1650, 6, 15);
+  assert.ok(a && a.missing && a.missing.includes('coast-snap'), 'the answer names the snap record missing');
+  assert.ok(!a.fc.features.some((f) => f.properties._coastSnap));
+  down = false;
+  const b = await api.compositeAt(1650, 6, 15);
+  assert.ok(b.fc.features.some((f) => f.properties._coastSnap), 'the same instant asked again draws the pieces');
+  assert.equal(b.missing, undefined);
+});
+
+test('the map does not keep drawing an instant the clock has left while the new one is being read', async () => {
+  let hold = false, release; const held = new Promise((r) => { release = r; });
+  const fetch = async (u) => { if (hold && /hist-(clio|borders|eras-rest)/.test(String(u))) await held; return repoFetch(u); };
+  const realTimeout = globalThis.setTimeout, realClear = globalThis.clearTimeout;
+  const { api } = await timeBorders({ lang: 'en', fetch });
+  /* the harness stills every timer (scripts/histeras/time-borders.mjs); this question is about one, so it runs */
+  globalThis.setTimeout = realTimeout; globalThis.clearTimeout = realClear;
+  await api._go(new Date(1900, 6, 1));
+  const k1900 = api.current();
+  assert.ok(k1900, '1900 is drawn');
+  hold = true;
+  const going = api._go(new Date(1750, 6, 1));
+  await new Promise((r) => realTimeout(r, 1500));
+  assert.equal(api.current(), null, '1900 is withdrawn while 1750 is still being read');
+  release(); await going;
+  assert.ok(api.current() && api.current() !== k1900, '1750 is drawn when it arrives');
+});
