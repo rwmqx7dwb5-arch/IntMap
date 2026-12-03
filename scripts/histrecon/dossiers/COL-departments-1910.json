@@ -4667,7 +4667,7 @@
    "wikidata": "Q5779061",
    "spans": [
     {
-     "from": "1943-09-16",
+     "from": "1943-02-25",
      "precision": "day",
      "to": "1953",
      "atoms": [
@@ -4703,7 +4703,7 @@
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
      },
-     "dateNote": "From the fixing of its limits with Nariño (16 Sep 1943)."
+     "dateNote": "From Ley 2 of 25 Feb 1943, which left Putumayo a comisaría beside the new Amazonas comisaría. Its limit with Nariño was fixed only on 16 Sep 1943, so between those dates the Nariño side of the outline is approximate."
     },
     {
      "from": "1957",
@@ -4838,11 +4838,24 @@
    "from": "1911-06-07",
    "to": "1915-08",
    "why": "The comisarías of Urabá (from Antioquia and Chocó) and Juradó (Decreto 540 of 7 Jun 1911) existed until Jul 1915; their limits are not stated in the sources read, so which of today's municipalities they held is not established.",
-   "checked": [
-    "es.wikipedia Comisarías de Colombia oldid 174729047",
-    "es.wikipedia Historia territorial de Colombia oldid 175072011"
+   "needs": "the decrees creating the Urabá and Juradó comisarías with their limits",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Wikipedia (es) — Comisarías de Colombia (oldid 174729047)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=174729047",
+     "lacks": "names Decreto 540 of 7 Jun 1911 and the July 1915 end, but not the limits of either comisaría"
+    },
+    {
+     "source": "Wikipedia (es) — Historia territorial de Colombia (oldid 175072011)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=175072011",
+     "lacks": "lists the two comisarías for 1912 and their removal by 1916, without limits or municipalities"
+    }
    ],
-   "needs": "the decrees creating the Urabá and Juradó comisarías with their limits"
+   "checked": [
+    "Wikipedia (es) — Comisarías de Colombia (oldid 174729047)",
+    "Wikipedia (es) — Historia territorial de Colombia (oldid 175072011)"
+   ]
   },
   {
    "what": "Casanare 1910–1973",
@@ -4871,12 +4884,30 @@
    "from": "1910-05-01",
    "to": "1973-11-28",
    "why": "In 1910 Decreto 340 left Casanare under its existing authority (the 1905 Meta intendancy had absorbed the Casanare intendancy, while the 1905 Tundama department listed Casanare municipalities); a Comisaría Especial del Casanare existed briefly about 1950. Whether the land was Boyacá's or a national territory in each year is not settled.",
-   "checked": [
-    "Decreto 340 de 1910 art. 5",
-    "es.wikipedia Intendencia del Casanare oldid 176264012",
-    "es.wikipedia Intendencia del Meta oldid 173965651"
+   "needs": "the instruments placing Casanare under Boyacá or a territory between 1910 and 1973",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Decreto 340 de 1910, art. 5",
+     "url": "https://idesc.cali.gov.co/download/acuerdos/ordenanzas/1910-04-16_decreto_340_creacion_depto_valle_del_cauca.pdf",
+     "lacks": "leaves Casanare under the authority governing it on 16 Apr 1910 without naming that authority"
+    },
+    {
+     "source": "Wikipedia (es) — Intendencia del Casanare (oldid 176264012)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=176264012",
+     "lacks": "does not say whether the land was Boyacá's or a national territory in each year 1910–1973"
+    },
+    {
+     "source": "Wikipedia (es) — Intendencia del Meta (oldid 173965651)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=173965651",
+     "lacks": "says the Meta intendancy absorbed the Casanare intendancy in 1905, without saying when Casanare left it"
+    }
    ],
-   "needs": "the instruments placing Casanare under Boyacá or a territory between 1910 and 1973"
+   "checked": [
+    "Decreto 340 de 1910, art. 5",
+    "Wikipedia (es) — Intendencia del Casanare (oldid 176264012)",
+    "Wikipedia (es) — Intendencia del Meta (oldid 173965651)"
+   ]
   },
   {
    "what": "Vaupés, Guaviare and Guainía before the Vaupés comisaría",
@@ -4905,11 +4936,24 @@
    "from": "1910-05-01",
    "to": "1910-12-15",
    "why": "Until Decreto 1131 of 15 Dec 1910 this land was part of the Caquetá territory, whose authority in 1910 Decreto 340 left as it was; its extent is not stated.",
-   "checked": [
-    "Decreto 340 de 1910 art. 5",
-    "es.wikipedia Comisarías de Colombia oldid 174729047"
+   "needs": "the authority and limits of the Caquetá territory in 1910",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Decreto 340 de 1910, art. 5",
+     "url": "https://idesc.cali.gov.co/download/acuerdos/ordenanzas/1910-04-16_decreto_340_creacion_depto_valle_del_cauca.pdf",
+     "lacks": "leaves the Caquetá territory under its existing authority without naming that authority or its extent"
+    },
+    {
+     "source": "Wikipedia (es) — Comisarías de Colombia (oldid 174729047)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=174729047",
+     "lacks": "dates the Vaupés comisaría (Decreto 1131, 15 Dec 1910) but not who administered the land before it"
+    }
    ],
-   "needs": "the authority and limits of the Caquetá territory in 1910"
+   "checked": [
+    "Decreto 340 de 1910, art. 5",
+    "Wikipedia (es) — Comisarías de Colombia (oldid 174729047)"
+   ]
   },
   {
    "what": "Caquetá before 1943",
@@ -4934,12 +4978,25 @@
    ],
    "from": "1910-05-01",
    "to": "1943-09-16",
-   "why": "The Caquetá territory (1910–1912), the 1912 comisaría (Decreto 642 or 320 — the sources disagree), Decreto 82 of 1920 and the 1928 transfer to Amazonas moved its lines with Putumayo and Amazonas along rivers that today's municipalities do not follow.",
-   "checked": [
-    "es.wikipedia Intendencia del Caquetá oldid 176267124",
-    "es.wikipedia Comisaría del Caquetá oldid 157685016"
+   "why": "The Caquetá territory (1910–1912), the 1912 comisaría (Decreto 642 or 320 — the sources disagree), Decreto 82 of 1920 and the 1928 transfer to Amazonas moved its limits with Putumayo and Amazonas along rivers; none of the sources read gives those river limits, so which land each unit held in each year is not stated.",
+   "needs": "the 1912, 1920 and 1928 instruments with their river limits",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Wikipedia (es) — Intendencia del Caquetá (oldid 176267124)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=176267124",
+     "lacks": "names the 1912 decree (as 320) and the 1920 and 1928 changes but not the river limits they set"
+    },
+    {
+     "source": "Wikipedia (es) — Comisaría del Caquetá (oldid 157685016)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=157685016",
+     "lacks": "names the 1912 decree (as 642) and says the south went to Amazonas in 1928, without the limit"
+    }
    ],
-   "needs": "the 1912, 1920 and 1928 instruments with their river limits"
+   "checked": [
+    "Wikipedia (es) — Intendencia del Caquetá (oldid 176267124)",
+    "Wikipedia (es) — Comisaría del Caquetá (oldid 157685016)"
+   ]
   },
   {
    "what": "Putumayo and Amazonas before 1943",
@@ -4973,38 +5030,30 @@
    "from": "1910-05-01",
    "to": "1943-02-25",
    "why": "The Putumayo comisaría (1912) held land south of the Caquetá including land ceded to Peru (1922, handed over 1929) and Brazil (1928); the Amazonas comisaría (1928) and intendancy (1931) were cut from it along rivers. Which unit held which of today's municipalities before 1943 is not settled.",
+   "needs": "the 1912, 1920, 1928 and 1931 instruments and the 1929 handover act",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Wikipedia (es) — Intendencia del Putumayo (oldid 164768348)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=164768348",
+     "lacks": "says Decreto 82 of 1920 and the 1928 law moved the limits, not where"
+    },
+    {
+     "source": "Wikipedia (es) — Comisaría del Amazonas (oldid 176399961)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=176399961",
+     "lacks": "says the 1928 comisaría was the Leticia trapezium and that it grew in 1931, without the 1931 limit"
+    },
+    {
+     "source": "Wikipedia (es) — Intendencia del Amazonas (oldid 157486938)",
+     "url": "https://es.wikipedia.org/w/index.php?oldid=157486938",
+     "lacks": "says Ley 2 of 1931 extended it north, without the line"
+    }
+   ],
    "checked": [
-    "es.wikipedia Intendencia del Putumayo oldid 164768348",
-    "es.wikipedia Comisaría del Amazonas oldid 176399961",
-    "es.wikipedia Intendencia del Amazonas oldid 157486938"
-   ],
-   "needs": "the 1912, 1920, 1928 and 1931 instruments and the 1929 handover act"
-  },
-  {
-   "what": "Putumayo 1943-02-25 – 1943-09-16",
-   "unit": "COL:ComisariaPutumayo@1912",
-   "atoms": [
-    "COL-ADM2-7082276B98098551259160",
-    "COL-ADM2-7082276B64544196905368",
-    "COL-ADM2-7082276B87047054998240",
-    "COL-ADM2-7082276B6069538576370",
-    "COL-ADM2-7082276B97476971281230",
-    "COL-ADM2-7082276B25468013916959",
-    "COL-ADM2-7082276B42533804398270",
-    "COL-ADM2-7082276B4639527364844",
-    "COL-ADM2-7082276B12408702465478",
-    "COL-ADM2-7082276B85477944676343",
-    "COL-ADM2-7082276B38703124782657",
-    "COL-ADM2-7082276B24911475844532",
-    "COL-ADM2-7082276B56868740164332"
-   ],
-   "from": "1943-02-25",
-   "to": "1943-09-16",
-   "why": "Its limits with Nariño were fixed only on 16 Sep 1943.",
-   "checked": [
-    "es.wikipedia Intendencia del Putumayo oldid 164768348"
-   ],
-   "needs": "the limits in force before 16 Sep 1943"
+    "Wikipedia (es) — Intendencia del Putumayo (oldid 164768348)",
+    "Wikipedia (es) — Comisaría del Amazonas (oldid 176399961)",
+    "Wikipedia (es) — Intendencia del Amazonas (oldid 157486938)"
+   ]
   }
  ]
 }
