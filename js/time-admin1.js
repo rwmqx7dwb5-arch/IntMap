@@ -1028,10 +1028,10 @@ export function timeAdmin1(HOST) {
       try { tag = IntMapLang.htmlTag(HOST.lang) || 'en'; } catch (_) { try { tag = String(HOST.lang || 'en'); } catch (__) {} }
       return nm[tag] || nm.en || f[0] || anyLabel(nm);
     }
-    /* (hist-continuity) a unit the source names only in another language (Turgay Oblast: ru only) kept
+    /* (hist-region-cover) a unit the source names only in another language (Turgay Oblast: ru only) kept
        its label off the en/ja map — an erased name. The source's own label is shown rather than none
        (CONSTITUTION.md §7: source labels are carried in every language the source wrote).
-       check:histcontinuity counts drawn units left without any label. */
+       check:histregioncover counts drawn units left without any label. */
     function anyLabel(nm) {
       for (const k in (nm || {})) { const v = nm[k]; if (typeof v === 'string' && v.trim()) return v; }
       return '';

@@ -1,4 +1,4 @@
-/* tests/hist-continuity-gate-checks.test.mjs — check:histcontinuity (scripts/hist-continuity.mjs) and the bundle
+/* tests/hist-region-cover-checks.test.mjs — check:histregioncover (scripts/hist-region-cover.mjs) and the bundle
    readers of check:histnotdrawn (scripts/hist-not-drawn.mjs collectBundles).
    Written against the defect, not the fix: ground that is the same as Now and is left blank in a past year must be
    counted, a new erasure must be red, an expired loan must be red, a drawn unit with no label must be red; and a
@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cellErased, hasLabel, judge, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-continuity.mjs';
+import { cellErased, hasLabel, judge, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
 import { collectBundles, evaluate, BUILDER_REASONS, REFUSED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

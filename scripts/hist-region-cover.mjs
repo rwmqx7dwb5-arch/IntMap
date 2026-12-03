@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ============================================================================
- *  IntMap · scripts/hist-continuity.mjs — check:histcontinuity
+ *  IntMap · scripts/hist-region-cover.mjs — check:histregioncover
  *  «今と同じ所は Now と同じ絵になるか» — the erasure side of the history map, measured.
  * ----------------------------------------------------------------------------
  *  The rule (.agents/rules/history-coverage.md §2): continuity with the present is the default. A past
@@ -31,12 +31,12 @@
  *  Before 1886 the polity names are a different vocabulary (OHM / Clio), so «the same polity as Now»
  *  cannot be asked by name; the script says so instead of measuring it.
  *
- *  THE GATE: the erased km² today are a debt, not a baseline. scripts/hist-continuity-ledger.json lends
+ *  THE GATE: the erased km² today are a debt, not a baseline. scripts/hist-region-cover-ledger.json lends
  *  each year its measured km² until `expires`; red when a year erases more than it was lent (a new
  *  erasure), when the loan has expired with any erasure left, or when a drawn unit is nameless.
  *  `--update` rewrites the ledger DOWNWARD only (a repaid km² is not lent again).
  *
- *  Usage:  node scripts/hist-continuity.mjs [--check] [--update] [--json] [--years 1890,1950]
+ *  Usage:  node scripts/hist-region-cover.mjs [--check] [--update] [--json] [--years 1890,1950]
  * ==========================================================================*/
 import fs from 'node:fs';
 import path from 'node:path';
@@ -44,7 +44,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const LEDGER = path.join(ROOT, 'scripts', 'hist-continuity-ledger.json');
+export const LEDGER = path.join(ROOT, 'scripts', 'hist-region-cover-ledger.json');
 /* the CShapes window: the polity layer names the same state by the same name across it (hist-fidelity
    politiesAt). Changes when the polity source changes. */
 export const SWEEP_FROM = 1886, SWEEP_TO = 2019;
@@ -161,7 +161,7 @@ async function main() {
   const ledger = fs.existsSync(LEDGER) ? JSON.parse(fs.readFileSync(LEDGER, 'utf8')) : null;
   const today = new Date().toISOString().slice(0, 10);
   if (args.includes('--json')) { console.log(JSON.stringify(rows, null, 1)); return; }
-  console.log(`check:histcontinuity — the same ground as Now, ${years[0]}–${years[years.length - 1]} (every ${SWEEP_STEP} y; before ${SWEEP_FROM} the polity names cannot be matched to Now and are not measured)`);
+  console.log(`check:histregioncover — the same ground as Now, ${years[0]}–${years[years.length - 1]} (every ${SWEEP_STEP} y; before ${SWEEP_FROM} the polity names cannot be matched to Now and are not measured)`);
   for (const r of rows) {
     const top = Object.entries(r.byIso).slice(0, 5).map(([k, v]) => `${k} ${v}`).join(', ');
     console.log(`  ${r.year}  erased ${String(r.erasedKm2).padStart(9)} km² of ${r.sameKm2} km² unchanged${top ? '  — ' + top : ''}${r.nameless ? `  nameless ${r.nameless}` : ''}`);
