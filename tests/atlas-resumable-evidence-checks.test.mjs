@@ -177,7 +177,7 @@ test('the Responses adapter appends tools and reasoning changes without changing
     { ceiling: { take: async () => ({ ok: true }) }, add() {}, startedAt: Date.now() });
   try {
     await ask(earlier, [fixed], 'low');
-    const second = await ask([...earlier, ...continuation], [fixed, addition], 'high');
+    const second = await ask([...earlier, ...continuation], [fixed, addition], 'low');
     await ask([...earlier, ...continuation, { type: 'message', role: 'user', content: 'Now summarize' }], [fixed, addition], 'high');
     assert.deepEqual(seen[1].tools, seen[0].tools);
     assert.deepEqual(seen[1].reasoning, seen[0].reasoning);
