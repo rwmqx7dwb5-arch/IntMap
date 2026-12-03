@@ -150,14 +150,20 @@ export default [
     ui: { none: '2026-11-20' },
     phrases: () => ['調査の状況', '裏で動いている仕事', '結果はどうなった', '途中経過'].concat(['job status', 'how is the research going', 'what did the background job find', 'my jobs']),
     doc: [
-      { in: 'research.analyze', at: 37, text: 'LOOK AT BACKGROUND JOBS: {"type":"jobStatus","id"?:job id,"limit"?:1-30,"outputTask"?:task id} = with an id, THAT job: its state, each piece and what it found SO FAR (a job that is still running already carries the pieces that ended), the cost, and the combined result once it is done. To read one saved artifact whole, specify outputTask with its job ID. Large results can be paged with read_result. Saved GIS outputs carry their GeoJSON geometry types and the work/product IDs for work.job restore; without an id, the reader\'s recent jobs (newest first). Use it when the reader comes back — 「さっきの調査どうなった」「結果を見せて」 — and when they ask what is running. A running job is not waited for: report what has ended and say the rest is still running.' },
+      { in: 'research.analyze', at: 37, text: 'LOOK AT BACKGROUND JOBS: {"type":"jobStatus","id"?:job id,"limit"?:1-30,"outputTask"?:task id,"capabilities"?:bool} = With capabilities:true, read the deployed durable capability catalogue and the configured compute engines without starting a job. With an id, THAT job: its state, each piece and what it found SO FAR (a job that is still running already carries the pieces that ended), the cost, and the combined result once it is done. To read one saved artifact whole, specify outputTask with its job ID. Large results can be paged with read_result. Saved GIS outputs carry their GeoJSON geometry types and the work/product IDs for work.job restore; without an id, the reader\'s recent jobs (newest first). Use it when the reader comes back — 「さっきの調査どうなった」「結果を見せて」 — and when they ask what is running. A running job is not waited for: report what has ended and say the rest is still running.' },
     ],
-    schema: () => ({ type: 'object', properties: { id: str(), limit: int(1, 30), outputTask: str(), outputKind: one('research'), outputVersion: str() } }),
+    schema: () => ({ type: 'object', properties: { id: str(), limit: int(1, 30), outputTask: str(), outputKind: one('research'), outputVersion: str(), capabilities: { type: 'boolean' } } }),
     async run(a, dctx, K) {
       const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
       const client = pageJobsClient();
       if (!client) return R(false, warn(esc(refusal(L, 'no_session'))), { meta: { status: 'failed', code: 'no_session' } });
       try {
+        if (a?.capabilities === true) {
+          const result = await client.catalogue();
+          if (!result.ok) return R(false, warn(esc(L('Could not read the background capabilities.', 'バックグラウンドで利用できる機能を確認できませんでした。'))), { meta: { status: 'unobserved', code: result.code } });
+          return R(true, '', { meta: { status: 'completed', produced: ['explanation'],
+            record: JSON.stringify(result.capabilities), capabilities: result.capabilities } });
+        }
         if (a && a.id) {
           let f = await client.get(String(a.id));
           if (!f) return R(false, warn(esc(L('No such job of yours.', 'その仕事は見つかりません。'))), { meta: { status: 'failed', code: 'job_not_found' } });

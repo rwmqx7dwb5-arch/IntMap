@@ -66,6 +66,11 @@ test('the discovery path distinguishes browser readiness from a declared durable
   assert.equal(twin.durableJob.available, null, 'discovery makes no Edge request');
   assert.ok(twin.durableJob.requires.includes('gis'));
   assert.ok(twin.durableJob.datasetSlots.includes('inputs'));
+  const optional = (await surface.find('compute.run')).matches.find(row => row.id === 'compute.run').execution.durableJob;
+  assert.equal(optional.place, 'compute_worker');
+  assert.equal(optional.available, null);
+  assert.equal(optional.configurationRequired, true);
+  assert.deepEqual(optional.checkWith, { capability: 'jobs.status', args: { capabilities: true } });
   const pageOnly = (await surface.find('view.pitch')).matches.find(row => row.id === 'view.pitch').execution;
   assert.equal(pageOnly.durableJob.supported, false);
 });

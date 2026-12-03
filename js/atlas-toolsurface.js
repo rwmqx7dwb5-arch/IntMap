@@ -334,11 +334,14 @@ export function makeAtlasToolSurface(deps) {
         if (!cap) continue;
         let readiness = null;
         try { readiness = cap.availability?.() ?? null; } catch { /* no readiness observation */ }
-        const twin = server?.SERVER_CAPS[row.id];
+        const declaration = server?.serverCapabilityDeclaration(row.id);
+        const twin = declaration?.capability;
         row.execution = {
           browser: { place: 'browser', registry: readiness, headless: cap.facets?.headless ?? null,
             lazyModules: cap.lazyModules || [], contractVersion: cap.version ?? null, outputKinds: cap.produces || [] },
-          durableJob: twin ? { place: 'supabase_edge', supported: true, available: null,
+          durableJob: twin ? { place: declaration.conditional ? 'compute_worker' : 'supabase_edge', supported: true, available: null,
+            ...(declaration.conditional && { configurationRequired: true, placement: twin.placement,
+              checkWith: { capability: 'jobs.status', args: { capabilities: true } } }),
             requires: ['intmap_session', 'network', ...(twin.needs || [])], inputContract: twin.args,
             parts: twin.parts ?? null, datasetSlots: twin.datasetArgs ?? [], savedResultFormat: 'json' }
             : { supported: server ? false : null, parkedForBrowser: classes ? classes.capClass(row.id) === 'parkable' : null },

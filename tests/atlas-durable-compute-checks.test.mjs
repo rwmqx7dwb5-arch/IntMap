@@ -180,6 +180,20 @@ test('versioned GIS parts survive a stopped process and feed a later operation',
 });
 
 
+test('the authenticated job catalogue reports only the configured program engines', async () => {
+  const caps = makeServerCaps({ executor: { programs: ['duckdb'], program: async () => { assert.fail('a catalogue does not start a program'); } } });
+  const client = makeJobsClient({ endpoint: 'https://example.invalid/atlas-jobs', authHeaders: async () => ({
+    Authorization: 'Bearer session',
+  }), fetch: async (_, request) => {
+    assert.equal(request.headers.Authorization, 'Bearer session');
+    assert.deepEqual(JSON.parse(request.body), { op: 'catalogue' });
+    return Response.json({ ok: true, capabilities: caps.catalogue() });
+  } });
+  const catalogue = await client.catalogue();
+  assert.equal(catalogue.ok, true);
+  assert.deepEqual(catalogue.capabilities.find(row => row.id === 'compute.run').placement.engines, ['duckdb']);
+});
+
 test('a configured program saves a typed result and resumes an MCP task with its original ID', async () => {
   const seen = [];
   const executor = { programs: ['duckdb', 'mcp'], program: async (args) => {

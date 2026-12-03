@@ -246,6 +246,8 @@ const gisJob = {
   },
 };
 
+const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "mcp"]);
+
 function computeTwin(engines) {
   return {
     id: "compute.run",
@@ -284,6 +286,14 @@ function computeTwin(engines) {
 
 export const SERVER_CAPS = Object.freeze({ [spaceWeather.id]: spaceWeather, [worldObject.id]: worldObject, [worldRelated.id]: worldRelated, [gisJob.id]: gisJob });
 
+// Expose placement declarations without claiming what is configured on a deployed worker.
+const CONDITIONAL_CAPS = Object.freeze({ "compute.run": computeTwin(PROGRAM_ENGINES) });
+export function serverCapabilityDeclaration(id) {
+  const found = Object.hasOwn(SERVER_CAPS, id) ? SERVER_CAPS[id] : null;
+  const conditional = Object.hasOwn(CONDITIONAL_CAPS, id) ? CONDITIONAL_CAPS[id] : null;
+  return found ? { capability: found, conditional: false } : conditional ? { capability: conditional, conditional: true } : null;
+}
+
 /* serverCapabilityIds() — what a job may name as a capability task */
 export function serverCapabilityIds() { return Object.keys(SERVER_CAPS); }
 
@@ -296,7 +306,7 @@ export function makeServerCaps(o) {
   const gis = (o && o.gis) || null;
   const fetchGeoJson = (o && o.fetchGeoJson) || null;
   const executor = o?.executor;
-  const engines = (executor?.programs || []).filter((name) => ["python", "duckdb", "mcp"].includes(name));
+  const engines = (executor?.programs || []).filter((name) => PROGRAM_ENGINES.includes(name));
   const registry = engines.length ? { ...SERVER_CAPS, "compute.run": computeTwin(engines) } : SERVER_CAPS;
   return {
     partitionedGis: !!gis,

@@ -281,12 +281,18 @@ async function chain() {
 // deno-lint-ignore no-explicit-any
 const waitUntil = (p: Promise<unknown>) => { try { (globalThis as any).EdgeRuntime?.waitUntil?.(p); } catch (_) { /* nothing to hold it */ } return p; };
 
+async function authenticatedUser(req: Request) {
+  const authHeader = req.headers.get("Authorization") || "";
+  const client = createClient(env("SUPABASE_URL"), publishableKey(denoEnv), {
+    global: { headers: { Authorization: authHeader } }, auth: { persistSession: false },
+  });
+  const { data } = await client.auth.getUser();
+  return data?.user;
+}
+
 async function create(req: Request, body: Record<string, unknown>): Promise<Response> {
   const url = env("SUPABASE_URL");
-  const authHeader = req.headers.get("Authorization") || "";
-  const userClient = createClient(url, publishableKey(denoEnv), { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } });
-  const { data: ud } = await userClient.auth.getUser();
-  const user = ud?.user;
+  const user = await authenticatedUser(req);
   if (!user) return json({ error: "auth", message: "Login required." }, 401);
   const probe = body.probe === true;
   if (probe && (user.id !== env("ATLAS_JOBS_PROBE_USER_ID") || !hasTickSecret(req))) return json({ error: "unauthorized" }, 401);
@@ -362,10 +368,7 @@ async function create(req: Request, body: Record<string, unknown>): Promise<Resp
    built on them and marks the kept ones (public.atlas_job_revise). Nothing is decided here about which pieces hold. */
 const REVISE_REFUSALS: Record<string, string> = { "-1": "not_found", "-2": "too_many_changes", "-3": "task_running", "-4": "keep_not_finished", "-5": "disabled" };
 async function revise(req: Request, body: Record<string, unknown>): Promise<Response> {
-  const authHeader = req.headers.get("Authorization") || "";
-  const userClient = createClient(env("SUPABASE_URL"), publishableKey(denoEnv), { global: { headers: { Authorization: authHeader } }, auth: { persistSession: false } });
-  const { data: ud } = await userClient.auth.getUser();
-  const user = ud?.user;
+  const user = await authenticatedUser(req);
   if (!user) return json({ error: "auth", message: "Login required." }, 401);
   const jobId = String(body.jobId || "");
   const note = String(body.note || "").trim().slice(0, 1000);
@@ -415,6 +418,11 @@ Deno.serve(async (req) => {
     const op = String(body.op || "");
     if (op === "create") return await create(req, body);
     if (op === "revise") return await revise(req, body);
+    if (op === "catalogue") {
+      if (!await authenticatedUser(req)) return json({ error: "auth", message: "Login required." }, 401);
+      if (env("ATLAS_JOBS").toLowerCase() === "off") return json({ error: "disabled" }, 503);
+      return json({ ok: true, capabilities: makeServerCaps({ executor: compute() }).catalogue() });
+    }
     if (op === "tick") {
       const secret = env("ATLAS_JOBS_SECRET");
       if (!secret) return json({ error: "not_configured" }, 503);
