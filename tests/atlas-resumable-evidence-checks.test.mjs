@@ -7,6 +7,7 @@ import { observedAbsence, selectJobData } from '../js/atlas-job-core.js';
 import { compareObservedClaim, visibleClaimSpans } from '../js/atlas-claim-evidence.js';
 import { controlRows, viewBlockHtml } from '../js/atlas-ui-render.js';
 import { widgetCommand } from '../js/atlas-reply-widget-actions.js';
+import { makeRunLedger } from '../js/atlas-run-ledger.js';
 import { callOpenAI } from '../supabase/functions/ai-proxy/providers/openai.ts';
 import { normalizeTurn } from '../supabase/functions/ai-proxy/turn.ts';
 
@@ -110,6 +111,25 @@ test('display spans match measured facts while retaining periods, definition, ca
   const content = 'District Birch’s energy stood at 5 MWh (2024), while District Ash’s energy was 9 MWh (2024).';
   const spans = visibleClaimSpans(content).filter(({ text }) => compareObservedClaim(text, measured).status === 'supported');
   assert.deepEqual(spans.map(({ start, end }) => content.slice(start, end)), ['District Birch’s energy stood at 5 MWh (2024)']);
+  const mixed = 'District Birch’s energy stood at 5 MWh (2024), while District Ash’s energy was not 9 MWh (2024).';
+  assert.equal(visibleClaimSpans(mixed).filter(({ text }) => compareObservedClaim(text, measured).status === 'supported').length, 1);
+});
+
+test('provider observations attribute cached usage and charge a replay only to its original request', async () => {
+  const ledger = makeRunLedger({ now: () => 0 });
+  const meta = { modelServed: 'effective-model', reasoningEffort: 'high', cache: {},
+    usage: { input: 20, cached_read: 200, cache_write: 50 }, costUsd: 0.02, meteringId: 'original' };
+  await ledger.ask(async () => ({ meta }), 'atlas_turn', 'original');
+  await ledger.ask(async () => ({ meta: { ...meta, replay: { kind: 'replayed' } } }), 'atlas_delegate', 'new-replay', 'worker');
+  const summary = ledger.summary();
+  assert.equal(summary.costUsd, 0.02);
+  assert.deepEqual(summary.providerCallIds, ['original']);
+  const [original, reused] = summary.stages;
+  assert.deepEqual(original.cache, { read: 200, write: 50, uncachedInput: 20, unmeteredCalls: 0 });
+  assert.equal(original.effort, 'high');
+  assert.equal(original.model, 'effective-model');
+  assert.equal(reused.meteringId, 'original');
+  assert.equal(reused.costUsd, 0);
 });
 
 test('tables and restored metric cards keep nonzero values and buttons execute the complete stored instruction', () => {

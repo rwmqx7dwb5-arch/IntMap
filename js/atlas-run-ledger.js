@@ -23,10 +23,13 @@ import { bindRequestObserver, requestObserverOf } from './fetch-deadline.js';
 const num = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : 0; };
 const str = (v, n) => String(v == null ? '' : v).slice(0, n || 80);
 
-export function proxyUsage(meta) {
-  return meta ? { model: meta.modelServed || meta.model, costUsd: typeof meta.costUsd === 'number' ? meta.costUsd : undefined,
-    served: meta.modelServed, effort: meta.reasoningEffort, usage: meta.usage,
-    costComplete: meta.costComplete, priceKnown: meta.priceKnown } : undefined;
+export function proxyUsage(meta, callId) {
+  if (!meta) return undefined;
+  const replayed = meta.replay?.kind === 'replayed';
+  const elsewhere = replayed && callId && meta.meteringId && meta.meteringId !== callId;
+  return { model: meta.modelServed || meta.model, costUsd: elsewhere ? 0 : typeof meta.costUsd === 'number' ? meta.costUsd : undefined,
+    served: meta.modelServed, effort: meta.reasoningEffort, usage: meta.usage, replayed, meteringId: meta.meteringId,
+    costComplete: elsewhere ? true : meta.costComplete, priceKnown: elsewhere ? true : meta.priceKnown };
 }
 
 /* peakConcurrency(spans) — the most intervals [start,end) alive at one instant. Sweep over the ends: a span that ends where another begins does not overlap it. */
@@ -169,7 +172,7 @@ export function makeRunLedger(opt) {
         throw e;
       } finally {
         if (lane === 'parent') modelPending--;
-        this.model({ task, lane, callId, ...proxyUsage(meta), model: meta?.modelServed || meta?.model || task,
+        this.model({ task, lane, callId, ...proxyUsage(meta, callId), model: meta?.modelServed || meta?.model || task,
           ms: now() - began, web: meta?.webUsed, spendPolicy: meta?.spendPolicy });
       }
     },
@@ -178,6 +181,7 @@ export function makeRunLedger(opt) {
       c = c || {};
       const id = str(c.model, 80) || 'unknown';
       if (c.task || c.served || c.usage) stages.push({ task: str(c.task, 80), lane: c.lane || 'parent', callId: c.callId,
+        ...(c.replayed && { replayed: true, meteringId: c.meteringId }),
         model: str(c.served, 80) || null, effort: str(c.effort, 20) || null, ms: num(c.ms),
         costUsd: Number.isFinite(c.costUsd) ? c.costUsd : null,
         costKnown: Number.isFinite(c.costUsd) && c.costComplete !== false && c.priceKnown !== false,

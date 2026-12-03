@@ -187,7 +187,9 @@ export function visibleClaimSpans(body) {
   for (const sentence of body.matchAll(sentences)) {
     const value = sentence[0];
     add(value, sentence.index);
-    if (claimQualification(value) || /\b(?:not|never|neither|unless|if|whether)\b|(?:ではな|でなく|ではありません)/iu.test(value)) continue;
+    const first = claimReadings(value).readings.find((reading) => reading.unit);
+    const context = first ? value.slice(0, first.index) : value;
+    if (claimQualification(context) || /\b(?:unless|if|whether|not the case that|not true that)\b/iu.test(context)) continue;
     const boundaries = [...value.matchAll(/\s*[,;、；]\s*(?:(?:and|but|while|whereas)\s+|一方[、 ]*)?|\s+(?:and|but|while|whereas)\s+/giu)];
     // Only an independently measurable statement on each side makes a clause boundary.
     const breaks = boundaries.filter((m) => {
