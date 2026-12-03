@@ -4,6 +4,41 @@
   "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_Tasmania&oldid=1325878611",
   "says": "The 18 counties use the same names and boundaries as the land districts used for cadastral purposes today; the counties in the east and centre were proclaimed by 1850, the western counties during the 1850s."
  },
+ "westernEvidence": {
+  "lincolnNotice": {
+   "title": "Sale of Crown Lands, The Hobart Town Courier and Van Diemen's Land Gazette, 22 November 1839, supplement p. 1 (transcription)",
+   "url": "https://historybylarzus.wordpress.com/2015/07/",
+   "archiveUrl": "https://trove.nla.gov.au/newspaper/article/8748010",
+   "says": "The transcription places River Nive lots 385 and 386 in the County of Lincoln. It records use of the county name in a land sale, without specifying the county's extent or when it was proclaimed."
+  },
+  "guide1858": {
+   "title": "Hugh Munro Hull, The Guide to Tasmania (1858), p. 1",
+   "url": "https://files02.sl.nsw.gov.au/fotoweb/pdf/1368/136887010.pdf",
+   "says": "The guide counts fourteen counties and 217 parishes at publication. The count does not identify which of the seven western counties were then in force."
+  },
+  "map1859": {
+   "title": "James Sprent and William Hogan, This Map of Tasmania in 1859 (National Museum of Australia)",
+   "url": "https://digital-classroom.nma.gov.au/images/map-tasmania-james-sprent-1859",
+   "says": "The Surveyor-General's contemporary map shows named outlines for Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington."
+  },
+  "list1870": {
+   "title": "Tasmania in 1870, table of contents and county list",
+   "url": "https://files02.sl.nsw.gov.au/fotoweb/pdf/1655/165512120.pdf#page=14",
+   "says": "The contemporary account enumerates all eighteen counties by name, including Arthur, Franklin, Lincoln, Montagu, Montgomery, Russell and Wellington."
+  }
+ },
+ "islandEvidence": {
+  "survey1896": {
+   "title": "Tasmania Department of Lands and Surveys, 1896 report, survey district returns",
+   "url": "https://www.parliament.tas.gov.au/__data/assets/pdf_file/0019/32653/1896s2pp47.pdf#page=7",
+   "says": "The return names King Island and Mersey & Flinders Island as survey districts, without defining the cadastral bounds of either island district."
+  },
+  "sales1891To1900": {
+   "title": "Tasmania Department of Lands and Surveys, 1900–1901 report, table no. 7",
+   "url": "https://www.parliament.tas.gov.au/__data/assets/pdf_file/0023/21974/1901pp47.pdf#page=21",
+   "says": "The table of 1891–1900 country land sales lists Flinders Island and King Island in the County column, without dating their establishment or delimiting their coverage."
+  }
+ },
  "counties": [
   {
    "name": "Buckingham",

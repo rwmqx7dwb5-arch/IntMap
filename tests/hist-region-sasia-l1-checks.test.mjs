@@ -75,9 +75,10 @@ test('Tasmania: all 18 counties are drawn — the 1836 eleven from the proclamat
   assert.deepEqual(T.units.map((u) => u.id).sort(), counties.map((c) => 'AUS:TAS-county:' + c.name).sort());
   for (const u of T.units) {
     const c = counties.find((x) => 'AUS:TAS-county:' + x.name === u.id);
-    /* the eleven proclaimed 1836-01-15 begin that day; the western seven, «proclaimed during the 1850s», begin when all were in force */
+    /* the eleven proclaimed 1836-01-15 begin that day; the western seven begin in the first full year after all are shown on the contemporary map */
     assert.equal(u.spans[0].from, c.proclaimed ? '1836-01-15' : '1860', u.id);
     assert.equal(u.spans[0].to, '1901-01-01');
+    if (!c.proclaimed) assert.ok(u.spans[0].sources.some((s) => s.url === F.westernEvidence.map1859.url), u.id + ' cites the 1859 county map');
     assert.ok(u.spans[0].sources.some((s) => /thelist\.tas\.gov\.au/.test(s.url)), u.id + ' cites the layer its line comes from');
   }
   /* every record of what is not drawn carries an allowed reason and its evidence (check:histnotdrawn) */
@@ -86,4 +87,12 @@ test('Tasmania: all 18 counties are drawn — the 1836 eleven from the proclamat
     assert.ok(!x.atoms.includes(undefined), x.what);
     if (x.reason === 'unstated-in-every-source') assert.ok(new Set(x.searched.map((s) => s.url)).size >= 2, x.what + ' names at least two sources read');
   }
+  const islands = T.unresolved.find((x) => x.what.includes('Bass Strait'));
+  assert.ok(islands.searched.some((s) => s.url === F.islandEvidence.sales1891To1900.url), 'late colonial land returns list both islands');
+  assert.equal(islands.reason, 'unstated-in-every-source');
+  const lincoln = T.units.find((u) => u.id === 'AUS:TAS-county:Lincoln').spans[0].atoms[0];
+  const saleDate = '1839-11-22';
+  const claimedAbsent = T.unresolved.some((x) => x.reason === 'stated-otherwise' && x.atoms.includes(lincoln)
+    && norm(x.from) <= saleDate && saleDate < norm(x.to));
+  assert.equal(claimedAbsent, false, 'the 1839 sale notice already used the name Lincoln for land by the River Nive');
 });

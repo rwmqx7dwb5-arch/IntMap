@@ -1,5 +1,5 @@
 ---
-title: 植民地期オーストラリアの第 1 層を郡で描いた——NSW の郡 141（1829〜1900）と Tasmania の郡 11（1836〜1900）
+title: 植民地期オーストラリアの第 1 層を郡で復元する——NSW の郡 141 と Tasmania の郡 18
 date: 2026-12-03
 ---
 
@@ -24,15 +24,26 @@ date: 2026-12-03
   - 設置前の土地は牧畜区・土地区の中にあり、その線を運ぶ部品が無いので、7 群を `unresolved` に置いた。
 - `scripts/histrecon/dossiers/sasia-oceania/AUS-tas-counties-1836.json`（生成器は `tas-counties.mjs`）:
   - 1836-01-15 の Arthur 総督の布告（Hobart Town Courier）に載る東部・中部の 11 郡を、その日から 1901 年まで描く。
-  - 西部 7 郡は「1850 年代」としか書かれておらず、日付が無い。Bass 海峡の 2 地区は郡ではない。どちらも `unresolved` にした。
-- 地域 `sasia-oceania` を `RECON_REGIONS` に足した（地域分割の branch の上に積んでいる）。束は `data/hist-admin-recon-sasia-oceania.js`（152 行・0.63 MB）。
-- 出典は `js/reference-data.js` に 1 行と、`GOVERNANCE` の上流 1 件。どちらも層ごとの出版者・ライセンスを述べ、各記録の sources に層の URL と取得日を持たせた。
+    1804 年の Buckinghamshire・Cornwall は別の区分。[州立図書館収蔵の命令](https://acms.sl.nsw.gov.au/_transcript/2015/D36393/a1492.html) は南緯 42 度を境にし、
+    [州法の沿革](https://www.legislation.tas.gov.au/lt/historicalnotes) は両管轄の行政統合を 1812-07-01 とする。
+  - 西部 7 郡の表示は、測量総監の 1859 年地図に 7 郡の名前と輪郭がそろった翌年の 1860 年から。1870 年の同時代資料は 18 郡全部を実名で列挙する。
+    [オーストラリア国立博物館所蔵の地図](https://digital-classroom.nma.gov.au/images/map-tasmania-james-sprent-1859)
+  - 1858 年の Hull は 14 郡と数える。1839-11-22 の王領地売却公告の転記は River Nive の 385・386 番地を Lincoln 郡と記す。
+    その時点で Lincoln の名が使われたことは確認できる。西部の郡名が実際に使われ始めた時期と、後年の郡境の成立時期は資料の上で区別した。
+  - 1860 年以前の西部 7 郡の範囲と、Bass 海峡に浮かぶ Flinders・King Island の地籍区分の成立時期と範囲は `unresolved` に記録した。
+    [1891〜1900 年の土地売却台帳](https://www.parliament.tas.gov.au/__data/assets/pdf_file/0023/21974/1901pp47.pdf#page=21) は両島を郡と同じ欄に載せる。
+- 地域 `sasia-oceania` を `RECON_REGIONS` に足した（地域分割の branch の上に積んでいる）。束は `data/hist-admin-recon-sasia-oceania.js`。
+- 出典は `js/reference-data.js` に出版者別の 2 行と、`GOVERNANCE` の上流 2 件。各記録の sources に層の URL と取得日を持たせた。
   申し立てがあれば、その層の行だけを外せる。
 - `docs/HIST-RECONSTRUCTION.md` の部品集合の表に 1 行足した。検査は `tests/hist-region-sasia-l1-checks.test.mjs`。
 
-## 2. 年と場所を名指して読んだもの（`hist-fidelity.mjs --year Y --in 140,-44,154,-28`）
-- **1850**: 65 郡（NSW 54、Tasmania 11）。1850 年までに設置された NSW の郡と、1836 年の Tasmania の郡だけが出る。
-- **1886・1900**: 149 郡（NSW 138、Tasmania 11）。
+## 2. 地域束で年と場所を名指して読んだもの（`hist-fidelity.mjs --year Y --in 140,-44,154,-28`）
+
+地域束は 152 行から 159 行になった。
+- **1850** は 65 郡（NSW 54、Tasmania 11）。Tasmania の東部・中部の 11 郡が出る。
+- **1860** は 72 郡（NSW 54、Tasmania 18）。Tasmania の西部 7 郡が加わる。
+- **1886・1900** は 156 郡（NSW 138、Tasmania 18）。
+- Tasmania 政体内の現行地籍陸地を分母とし、計器と同じ 0.25 度の格子で旧束と比較すると、1850 年は 57.16% のまま、1860 年は 57.16% → 95.60%、1886・1900 年は 56.05% → 95.49%。被覆の増加は各年約 25,842 km²。
 - NSW の 3 郡（Buller・Cadell・Culgoa）は 1886〜1900 年に検査 3 で保留された。CShapes の植民地境界が粗く、22〜24% が隣の植民地にはみ出す。
   郡の線は正しいので、直すのは時代地図の線の側（国境の連続性の作業）。
 
