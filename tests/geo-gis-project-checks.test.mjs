@@ -78,6 +78,33 @@ describe('§ #R749 · persistence', () => {
   const pt = (lng, lat, p) => feat({ type: 'Point', coordinates: [lng, lat] }, p);
   const row = (p) => feat(null, p);
 
+  test('dataset and derived measurements keep their definitions through a fresh project load', async () => {
+    const { makeGisSemantics } = await import('../js/gis-semantics.js');
+    const first = await boot(), semantics = makeGisSemantics();
+    const ds = first.data.add({ features: [row({ population: 2000 })] });
+    const spec = { definition: 'usual residents', scope: { kind: 'admin-area' }, basis: 'as-of-time',
+      columns: { population: { definition: 'residents on the register date' } } };
+    const previousVersion = first.data.versionOf(ds.id);
+    assert.equal(semantics.declare(ds.id, spec).ok, true);
+    assert.notEqual(first.data.versionOf(ds.id), previousVersion);
+    const result = await first.ops.run({ op: 'filter', inputs: [ds.id], params: {
+      where: [{ field: 'population', op: '>', value: 1000 }],
+    } });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    const child = result.dataset.id;
+    assert.equal(semantics.declare(child, { ...spec, definition: 'subset of usual residents' }).ok, true);
+    const saved = await first.project.save('definitions');
+    assert.equal(saved.ok, true, JSON.stringify(saved));
+    const reopened = await boot(), reopenedSemantics = makeGisSemantics();
+    reopened.w.indexedDB = globalThis.indexedDB = fakeIDB(first.store);
+    const loaded = await reopened.project.load(saved.id);
+    assert.equal(loaded.ok, true, JSON.stringify(loaded));
+    assert.deepEqual(loaded.declarationsRefused, []);
+    assert.deepEqual(reopened.data.get(ds.id).provenance.declaredSemantics, spec);
+    assert.equal(reopenedSemantics.describe(ds.id).declaredBy, 'declared');
+    assert.equal(reopenedSemantics.describe(child).definition.value, 'subset of usual residents');
+  });
+
   /* ══ ① 読み直したあと、利用者が述べた型と単位が失われていない ═══════════════════════════════ */
 
   test('R749 ① a save and a reload do not lose the type and the unit the reader stated', async () => {

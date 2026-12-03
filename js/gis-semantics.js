@@ -74,13 +74,6 @@ export function makeGisSemantics() {
     const AGG_RULES = ['sum', 'mean', 'weightedMean', 'areaWeightedMean', 'min', 'max', 'median', 'majority', 'none'];
     const SEVERITIES = ['caution', 'note'];
 
-    /* ── the declarations ───────────────────────────────────────────────────────────────────────
-       Held beside the registry, not inside it: the registry's own contract (a measured record) has
-       no place for a claim that cannot be measured, and putting a free-text field into every record
-       would give every reader a field nobody verifies. A supplier states one here, or in
-       `provenance.semantics` of the record it registers (read by declared()). */
-    const DECL = new Map();
-
     const refuse = (why, detail) => ({ ok: false, why, detail: detail || {} });
 
     function oneOf(v, list) { return list.indexOf(v) >= 0; }
@@ -137,21 +130,24 @@ export function makeGisSemantics() {
       if (!rec) return refuse('dataset-missing', { id });
       const bad = validate(spec, rec);
       if (bad) return bad;
-      DECL.set(id, JSON.parse(JSON.stringify(spec)));
+      const declaredSemantics = structuredClone(spec);
+      const previous = rec.provenance || {};
+      if (JSON.stringify(previous.declaredSemantics) !== JSON.stringify(declaredSemantics)) {
+        rec.provenance = { ...previous, declaredSemantics, semanticRevision: (previous.semanticRevision || 0) + 1 };
+      }
       return { ok: true, id };
     }
 
-    /* What a record's supplier stated: the side store first (a reader or Atlas declared it on THIS
-       session), then `provenance.semantics` (a loader stated it at registration). A malformed one
-       is not used and is reported, never half-applied. */
+    /* Reader and source statements live on the record and are validated
+       against the current fields, including when a project is reopened. */
     function declared(rec) {
       if (!rec) return { spec: null, from: null, refused: null };
-      if (DECL.has(rec.id)) return { spec: DECL.get(rec.id), from: 'declared', refused: null };
-      const p = rec.provenance && rec.provenance.semantics;
+      const reader = rec.provenance?.declaredSemantics;
+      const p = reader ?? rec.provenance?.semantics;
       if (p != null) {
         const bad = validate(p, rec);
         if (bad) return { spec: null, from: null, refused: bad };
-        return { spec: p, from: 'provenance', refused: null };
+        return { spec: p, from: reader != null ? 'declared' : 'provenance', refused: null };
       }
       return { spec: null, from: null, refused: null };
     }
