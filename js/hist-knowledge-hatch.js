@@ -3,7 +3,7 @@ import { KNOW, measure, polysOf, scan } from './hist-knowledge.js';
 import area from '@turf/area';
 import bboxClip from '@turf/bbox-clip';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import { difference as preciseDifference, intersect as preciseIntersection } from '@turf/turf';
+import { difference as preciseDifference, geojsonRbush, intersect as preciseIntersection } from '@turf/turf';
 import preciseUnion from '@turf/union';
 import polygonClipping from 'polygon-clipping';
 
@@ -62,11 +62,14 @@ function indexObservations(evidence) {
       const kind = row.properties?.surface;
       if (kind !== 'land' && kind !== 'water') continue;
       for (const poly of polysOf(row.geometry)) {
-        levels.get(priority).push({ kind, poly, box: bboxOf([poly]), receipt });
+        levels.get(priority).push({
+          type: 'Feature', geometry: { type: 'Polygon', coordinates: poly }, bbox: bboxOf([poly]),
+          properties: { kind, receipt },
+        });
       }
     }
   }
-  return [...levels].sort(([a], [b]) => a - b).map(([, rows]) => rows);
+  return [...levels].sort(([a], [b]) => a - b).map(([, rows]) => geojsonRbush().load(rows));
 }
 
 const decimalClipper = {
@@ -82,10 +85,10 @@ const decimalClipper = {
 function applyObservationLevel(clipper, polygon, reference, rows) {
   const land = [], water = [], sources = new Set();
   for (const row of rows) {
-    const inside = clipper.intersection([polygon], [row.poly]);
+    const inside = clipper.intersection([polygon], [row.geometry.coordinates]);
     if (!inside.length) continue;
-    (row.kind === 'land' ? land : water).push(inside);
-    sources.add(row.receipt);
+    (row.properties.kind === 'land' ? land : water).push(inside);
+    sources.add(row.properties.receipt);
   }
   if (!sources.size) return { reference, sources };
   // Equal-precision disagreements leave the lower-precision/reference surface in place.
@@ -99,8 +102,8 @@ function applyObservationLevel(clipper, polygon, reference, rows) {
 }
 
 function applyObservations(polygon, box, reference, observations, sources) {
-  for (const rows of observations) {
-    const nearby = rows.filter(row => overlaps(box, row.box));
+  for (const index of observations) {
+    const nearby = index.search(box).features.filter(row => overlaps(box, row.bbox));
     if (!nearby.length) continue;
     let result;
     try { result = applyObservationLevel(polygonClipping, polygon, reference, nearby); }
