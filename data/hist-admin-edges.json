@@ -3298,6 +3298,106 @@
     200875323
    ],
    "tiles": "Measured 2026-12-04 on the OpenHistoricalMap vector tile 9/447/177 (land_ohm_lines): ways 198642878, 199970475 and 200875323 carry an admin_level 4 line dated 1858-05-28 to 2004-10-14, the relation's own dates, and no other admin_level 4 line with that start string; its other member ways 198641946 and 199970474 carry only an open-ended admin_level 4 line from 1858-05-28 (another relation, left as it is, so they are not listed), and 198641947 carries no admin_level 4 line."
+  },
+  {
+   "id": 2900819,
+   "name": "Intendencia del Amazonas",
+   "level": 4,
+   "edge": "end",
+   "raw": "1943",
+   "at": "1943-03-06",
+   "history": "Ley 2 de 1943 (article 2, paragraph 2) reclassified Amazonas as a comisaría within its existing boundaries. Under article 21 it took effect on promulgation in the Diario Oficial of 6 March 1943, when the intendencia became the comisaría.",
+   "sources": [
+    {
+     "cite": "Ley 2 de 1943, art. 2 par. 2 and art. 21 (Diario Oficial 25197, 6 March 1943): Amazonas became a comisaría at promulgation and retained its existing boundaries",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201943/Ley%202%20de%201943.pdf#page=1"
+    },
+    {
+     "cite": "OpenHistoricalMap relations 2900819 and 2900820, whose 21 outer ways are identical. This relation's end date is the year 1943 (read 2026-12-04).",
+     "url": "https://www.openhistoricalmap.org/relation/2900819"
+    },
+    {
+     "cite": "OpenHistoricalMap vector tile 5/9/16: all 21 shared member ways have a level 4 line continuous across 6 March 1943 in land_ohm_lines",
+     "url": "https://vtiles.openhistoricalmap.org/maps/ohm/5/9/16.pbf"
+    }
+   ],
+   "lineContinuity": {
+    "with": 2900820,
+    "ways": [
+     54045102,
+     41872771,
+     201939534,
+     201939537,
+     200816833,
+     201985261,
+     200816834,
+     179281013,
+     186378083,
+     186378082,
+     179281089,
+     186378183,
+     201985258,
+     201939545,
+     201939535,
+     201939542,
+     178703070,
+     90894914,
+     202005533,
+     186400983,
+     186400982
+    ]
+   },
+   "tiles": "Measured 2026-12-04 on OpenHistoricalMap vector tiles 5/9/16, 7/37–39/63–65 and 9/155/260, 9/156/261, 9/157/257, 9/153/256, 9/149/256, 9/157/258. All 21 shared outer ways have a land_ohm_lines admin_level 4 line in force on 5, 6 and 7 March 1943. No matching member line carries either source edge as the string 1943. That date occurs on the relation centroids. Some shared ways also carry a Brazilian level 4 line ending 1943-09-13, which retains its date."
+  },
+  {
+   "id": 2900820,
+   "name": "Comisaría del Amazonas",
+   "level": 4,
+   "edge": "start",
+   "raw": "1943",
+   "at": "1943-03-06",
+   "history": "Ley 2 de 1943 (article 2, paragraph 2) reclassified Amazonas as a comisaría within its existing boundaries. Under article 21 it took effect on promulgation in the Diario Oficial of 6 March 1943, when the intendencia became the comisaría.",
+   "sources": [
+    {
+     "cite": "Ley 2 de 1943, art. 2 par. 2 and art. 21 (Diario Oficial 25197, 6 March 1943): Amazonas became a comisaría at promulgation and retained its existing boundaries",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201943/Ley%202%20de%201943.pdf#page=1"
+    },
+    {
+     "cite": "OpenHistoricalMap relations 2900819 and 2900820, whose 21 outer ways are identical. This relation's start date is the year 1943 (read 2026-12-04).",
+     "url": "https://www.openhistoricalmap.org/relation/2900820"
+    },
+    {
+     "cite": "OpenHistoricalMap vector tile 5/9/16: all 21 shared member ways have a level 4 line continuous across 6 March 1943 in land_ohm_lines",
+     "url": "https://vtiles.openhistoricalmap.org/maps/ohm/5/9/16.pbf"
+    }
+   ],
+   "lineContinuity": {
+    "with": 2900819,
+    "ways": [
+     54045102,
+     41872771,
+     201939534,
+     201939537,
+     200816833,
+     201985261,
+     200816834,
+     179281013,
+     186378083,
+     186378082,
+     179281089,
+     186378183,
+     201985258,
+     201939545,
+     201939535,
+     201939542,
+     178703070,
+     90894914,
+     202005533,
+     186400983,
+     186400982
+    ]
+   },
+   "tiles": "Measured 2026-12-04 on OpenHistoricalMap vector tiles 5/9/16, 7/37–39/63–65 and 9/155/260, 9/156/261, 9/157/257, 9/153/256, 9/149/256, 9/157/258. All 21 shared outer ways have a land_ohm_lines admin_level 4 line in force on 5, 6 and 7 March 1943. No matching member line carries either source edge as the string 1943. That date occurs on the relation centroids. Some shared ways also carry a Brazilian level 4 line ending 1943-09-13, which retains its date."
   }
  ]
 }
