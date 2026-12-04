@@ -5,13 +5,18 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { jobMatrix, verifyReceipt } from '../scripts/heavy-job.mjs';
+import { jobMatrix, previousBuild, verifyReceipt } from '../scripts/heavy-job.mjs';
 import { RECON_REGIONS } from '../js/border-coast.js';
+import { topShards } from '../scripts/histrecon/top-shards.mjs';
 import { checkedRows, readPinnedArchive, readPinnedRows } from '../scripts/histrecon/source-cache.mjs';
 
 test('the developer build requests each configured reconstruction region exactly once', () => {
   const jobs = jobMatrix('hist-recon');
-  assert.deepEqual(jobs, ['top-level', ...RECON_REGIONS].map(region => 'hist-recon-region-' + region));
+  const shards = topShards();
+  assert.deepEqual(jobs, [...RECON_REGIONS.map(region => 'hist-recon-region-' + region), ...shards.map(part => part.name)]);
+  const countries = shards.flatMap(part => part.countries);
+  assert.equal(new Set(countries).size, countries.length);
+  assert.deepEqual(jobMatrix(shards[0].name), [shards[0].name]);
   assert.equal(new Set(jobs).size, jobs.length);
   assert.deepEqual(jobMatrix('hist-clio'), ['hist-clio']);
   assert.throws(() => jobMatrix('hist-recon-region-../../elsewhere'), /Available builds/);
@@ -64,4 +69,15 @@ test('archive cache retries a temporary response and stores only verified bytes'
     /does not match pinned SHA-256/,
   );
   await assert.rejects(readFile(join(dir, 'changed.zip')), { code: 'ENOENT' });
+});
+
+test('a resumed run must be from the developer workflow at the same revision', () => {
+  const revision = 'a'.repeat(40);
+  const request = 'b'.repeat(24);
+  const run = { path: '.github/workflows/developer-build.yml', event: 'workflow_dispatch',
+    head_sha: revision, display_title: 'Developer build ' + request };
+  assert.equal(previousBuild(run, revision), request);
+  for (const field of Object.keys(run)) {
+    assert.throws(() => previousBuild({ ...run, [field]: 'different' }, revision), /not a developer build/);
+  }
 });

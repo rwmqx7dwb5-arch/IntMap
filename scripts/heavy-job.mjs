@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { closeSync, copyFileSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, copyFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
 import { heavySlot } from './heavy-lock.mjs';
 import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
 import { withheldFile, withheldPartFile } from './histrecon/withheld-file.mjs';
+import { topShards, shardFile } from './histrecon/top-shards.mjs';
 
 const RECON = 'hist-recon';
 const RECON_SCRIPT = 'scripts/build-hist-admin-recon.mjs';
 const REGIONS = ['top-level', ...RECON_REGIONS];
+const lookupShard = name => topShards().find(shard => shard.name === name);
 const partName = region => `${RECON}-region-${region}`;
 const regionOutputs = region => [
   HIST_ADMIN_GAPS.find(gap => gap.reconstructed && (gap.region || 'top-level') === region).file,
@@ -69,8 +71,9 @@ export function verifyReceipt(result, name, request, expected, patch) {
 }
 
 export function jobMatrix(name) {
-  if (!Object.hasOwn(JOBS, name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
-  return name === RECON ? REGIONS.map(partName) : [name];
+  if (name === RECON) return [...RECON_REGIONS.map(partName), ...topShards().map(shard => shard.name)];
+  if (!Object.hasOwn(JOBS, name) && !lookupShard(name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  return [name];
 }
 
 function trackedChanges() {
@@ -131,7 +134,17 @@ function requireCleanRequest(request, revision) {
 
 async function produce(name, out, request, revision) {
   requireCleanRequest(request, revision);
-  const region = REGIONS.find(region => partName(region) === name);
+  const shard = lookupShard(name);
+  if (shard) {
+    const started = Date.now();
+    mkdirSync(out, { recursive: true });
+    const file = join(out, 'top-shard.json');
+    node([RECON_SCRIPT, '--top-shard', name, '--shard-file', file]);
+    return writeArtifact(name, out, request, [], {
+      shardSha256: await digestFile(file), elapsedMs: Date.now() - started,
+    });
+  }
+  const region = RECON_REGIONS.find(region => partName(region) === name);
   if (region) {
     const started = Date.now();
     node([RECON_SCRIPT, '--region', region, '--part-only']);
@@ -152,7 +165,7 @@ async function assemble(out, request, revision, partsRoot) {
   requireCleanRequest(request, revision);
   const expected = input();
   const parts = [];
-  for (const region of REGIONS) {
+  for (const region of RECON_REGIONS) {
     const name = partName(region);
     const dir = join(partsRoot, name);
     const patch = join(dir, 'result.patch');
@@ -162,6 +175,18 @@ async function assemble(out, request, revision, partsRoot) {
       result.withheldSha256 !== await digestFile(withheld)) throw new Error('Cannot verify the regional artifacts for ' + region);
     parts.push({ region, patch, withheld, changed: validatePatch(patch, regionOutputs(region)), elapsedMs: result.elapsedMs });
   }
+  const shards = [];
+  for (const { name } of topShards()) {
+    const dir = join(partsRoot, name);
+    const patch = join(dir, 'result.patch');
+    const file = join(dir, 'top-shard.json');
+    const result = JSON.parse(readFileSync(join(dir, 'receipt.json'), 'utf8'));
+    if (!matchesReceipt(result, name, request, expected, await digestFile(patch)) ||
+        result.shardSha256 !== await digestFile(file) || statSync(patch).size > 0) {
+      throw new Error('Cannot verify the country shard ' + name);
+    }
+    shards.push({ name, file, elapsedMs: result.elapsedMs });
+  }
   const started = Date.now();
   const work = join(out, 'withheld-parts');
   mkdirSync(work, { recursive: true });
@@ -170,6 +195,10 @@ async function assemble(out, request, revision, partsRoot) {
     if (part.changed) git('apply', part.patch);
     copyFileSync(part.withheld, partFile(part.region));
   }
+  const shardDir = join(out, 'shards');
+  mkdirSync(shardDir);
+  for (const part of shards) copyFileSync(part.file, shardFile(shardDir, part.name));
+  node([RECON_SCRIPT, '--join-top-shards', shardDir]);
   node([RECON_SCRIPT, '--assemble-parts']);
   const withheld = join(out, 'withheld.json');
   copyFileSync(withheldFile(), withheld);
@@ -179,9 +208,10 @@ async function assemble(out, request, revision, partsRoot) {
   const tileSha256 = {};
   for (const file of readdirSync(tiles).sort()) tileSha256[file] = await digestFile(join(tiles, file));
   const regionMilliseconds = Object.fromEntries(parts.map(part => [part.region, part.elapsedMs]));
-  console.log('Regional duration (ms): ' + JSON.stringify(regionMilliseconds) + '; serial assembly: ' + (Date.now() - started));
+  const shardMilliseconds = Object.fromEntries(shards.map(part => [part.name, part.elapsedMs]));
+  console.log('Regional duration (ms): ' + JSON.stringify(regionMilliseconds) + '; country shards (ms): ' + JSON.stringify(shardMilliseconds) + '; serial assembly: ' + (Date.now() - started));
   await writeArtifact(RECON, out, request, RECON_OUTPUTS, {
-    withheldSha256: await digestFile(withheld), tileSha256, regionMilliseconds, assemblyMilliseconds: Date.now() - started,
+    withheldSha256: await digestFile(withheld), tileSha256, regionMilliseconds, shardMilliseconds, assemblyMilliseconds: Date.now() - started,
   });
 }
 
@@ -202,10 +232,37 @@ async function remoteBuild(name, job) {
     if (!id) await setTimeout(2000);
   }
   if (!id) throw new Error('GitHub did not return a run for request ' + request);
+  await collectRemoteBuild(name, job, id, request, expected);
+}
+
+export function previousBuild(run, revision) {
+  const match = /^Developer build ([0-9a-f]{24})$/u.exec(run.display_title);
+  if (!match || run.path?.split('@', 1)[0] !== '.github/workflows/' + WORKFLOW ||
+      run.event !== 'workflow_dispatch' || run.head_sha !== revision) {
+    throw new Error('The selected run is not a developer build for this worktree revision.');
+  }
+  return match[1];
+}
+
+async function collectRemoteBuild(name, job, id, request, expected, status, conclusion) {
   console.log('Waiting for developer build ' + id + ' at ' + expected.revision);
-  execFileSync('gh', ['run', 'watch', String(id), '--exit-status'], { stdio: 'inherit' });
-  const out = resolve('test-results', 'developer-build', request);
-  gh('run', 'download', String(id), '--name', 'developer-build', '--dir', out);
+  if (status !== 'completed') {
+    try {
+      execFileSync('gh', ['run', 'watch', String(id), '--exit-status', '--interval', '60'], { stdio: 'inherit' });
+    } catch (error) {
+      throw new Error(error.message + '\nInspect the run or retry collection with: node scripts/heavy-job.mjs ' + name + ' --resume ' + id);
+    }
+  } else if (conclusion !== 'success') {
+    throw new Error('Developer build ' + id + ' ended with ' + conclusion + '.');
+  }
+  const parent = resolve('test-results', 'developer-build', request);
+  mkdirSync(parent, { recursive: true });
+  const out = mkdtempSync(join(parent, 'download-'));
+  try {
+    gh('run', 'download', String(id), '--name', 'developer-build', '--dir', out);
+  } catch (error) {
+    throw new Error(error.message + '\nRetry collection with: node scripts/heavy-job.mjs ' + name + ' --resume ' + id);
+  }
   const patchPath = join(out, 'result.patch');
   const patchSha256 = await digestFile(patchPath);
   const result = JSON.parse(readFileSync(join(out, 'receipt.json'), 'utf8'));
@@ -216,6 +273,10 @@ async function remoteBuild(name, job) {
   if (name === RECON && result.withheldSha256 !== await digestFile(join(out, 'withheld.json'))) {
     throw new Error('The assembled withheld ground does not match the receipt.');
   }
+  if (lookupShard(name) && result.shardSha256 !== await digestFile(join(out, 'top-shard.json'))) {
+    throw new Error('The returned country shard does not match the receipt.');
+  }
+  console.log('Verified artifacts: ' + out);
   if (!validatePatch(patchPath, job.outputs)) {
     console.log('Verified remote build produced identical outputs.');
     return;
@@ -232,11 +293,20 @@ async function main([name, option, out, request, revision]) {
   if (name === 'produce') return produce(option, out, request, revision);
   if (name === 'assemble') return assemble(option, out, request, revision);
   jobMatrix(name);
-  const job = JOBS[name];
+  const job = JOBS[name] ?? { outputs: [] };
+  const shard = lookupShard(name);
 
   dedicatedCheckout();
-  if (option === '--remote' || (name === RECON && !option)) return remoteBuild(name, job);
-  if (option && option !== '--local') throw new Error('Select --local, --remote or omit the option for automatic placement.');
+  if (option === '--resume') {
+    if (!/^[1-9][0-9]*$/u.test(out ?? '') || request) throw new Error('Select one developer build run ID.');
+    const expected = input();
+    const run = JSON.parse(gh('api', 'repos/{owner}/{repo}/actions/runs/' + out));
+    const requestId = previousBuild(run, expected.revision);
+    return collectRemoteBuild(name, job, out, requestId, expected, run.status, run.conclusion);
+  }
+  if (option === '--remote' || ((name === RECON || shard) && !option)) return remoteBuild(name, job);
+  if (option && option !== '--local') throw new Error('Select --local, --remote, --resume <run-id> or omit the option for automatic placement.');
+  if (shard) throw new Error('Country shards use a cloud runner.');
   const slot = await heavySlot({ key: job.script, elastic: true, ...(option ? {} : { maxWaitMs: 5_000 }) })
     .catch(error => {
       if (option || error.code !== 'HEAVY_ADMISSION') throw error;

@@ -47,7 +47,7 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
         build: ${{ fromJSON(needs.plan.outputs.builds) }}
     runs-on: ubuntu-latest
@@ -63,7 +63,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
       - name: Reuse the pinned N03 source files
-        if: matrix.build == 'hist-recon-region-top-level'
+        if: startsWith(matrix.build, 'hist-recon-top-')
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ runner.temp }}/intmap-recon-sources/n03-1920
@@ -100,7 +100,7 @@ jobs:
       - uses: ./.github/actions/data-assets
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          pattern: hist-recon-region-*
+          pattern: hist-recon-*
           path: ${{ runner.temp }}/intmap-recon-parts
       - name: Verify the regional artifacts and regenerate delivery tiles
         env:
