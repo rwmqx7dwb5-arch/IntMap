@@ -29,7 +29,7 @@ const JOBS = Object.freeze({
   'hist-surveys-central': {
     script: 'scripts/build-hist-admin-surveys.mjs',
     outputs: ['data/hist-admin-surveys.js'],
-    steps: [['--extend-new', '--fetch']],
+    surveyExtension: true,
     verify: ['--check'],
   },
   'hist-surveys-detail': {
@@ -84,6 +84,19 @@ const input = () => ({
 
 function receipt(name, request, patch) {
   return { version: 1, name, request, ...input(), patchSha256: digest(patch), runtime: process.version, platform: process.platform };
+}
+
+function selectSurveySources(job, keys) {
+  if (!job.surveyExtension) {
+    if (keys) throw new Error('This build does not select survey publishers');
+    return job;
+  }
+  const publishers = keys?.split(',') ?? [];
+  if (!publishers.length || new Set(publishers).size !== publishers.length ||
+      publishers.some(key => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(key))) {
+    throw new Error('List distinct survey publisher keys separated by commas');
+  }
+  return {...job, surveySources: keys, steps: [['--extend', keys, '--fetch']]};
 }
 
 export function verifyReceipt(result, name, request, expected, patch) {
@@ -171,18 +184,21 @@ async function produce(name, job, out, request) {
     : Buffer.alloc(0);
   writeFileSync(join(out, 'result.patch'), patch);
   const result = receipt(name, request, patch);
+  if (job.surveySources) result.surveySources = job.surveySources;
   if (original) result.surveyDetail = packSurveyDetail(out, original);
   writeFileSync(join(out, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
 }
 
 async function remoteBuild(name, job) {
   const ref = git('symbolic-ref', '--short', 'HEAD');
-  const expected = input();
+  const expected = {...input(), ...(job.surveySources ? {surveySources: job.surveySources} : {})};
   if (git('ls-remote', 'origin', 'refs/heads/' + ref).split(/\s+/u)[0] !== expected.revision) {
     throw new Error('Push the exact worktree commit before moving the build to a runner.');
   }
   const request = randomBytes(12).toString('hex');
-  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name, '--raw-field', 'request=' + request);
+  const fields = ['--raw-field', 'job=' + name, '--raw-field', 'request=' + request];
+  if (job.surveySources) fields.push('--raw-field', 'survey_sources=' + job.surveySources);
+  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, ...fields);
   let id = response.match(/\/actions\/runs\/(\d+)/u)?.[1];
   const started = Date.now();
   while (!id && Date.now() - started < 60_000) {
@@ -200,7 +216,7 @@ async function remoteBuild(name, job) {
   const patch = readFileSync(patchPath);
   const result = JSON.parse(readFileSync(join(out, 'receipt.json'), 'utf8'));
   dedicatedCheckout();
-  if (!verifyReceipt(result, name, request, input(), patch) || expected.revision !== result.revision) {
+  if (!verifyReceipt(result, name, request, expected, patch) || input().revision !== result.revision) {
     throw new Error('The returned build does not match the local revision or input digests.');
   }
   if (job.surveyDetail) {
@@ -219,11 +235,11 @@ async function remoteBuild(name, job) {
   console.log('Verified and applied outputs from developer build ' + id + '.');
 }
 
-async function main([name, option, out, request]) {
+async function main([name, option, out, request, surveySources]) {
   const producing = name === 'produce';
   const jobName = producing ? option : name;
-  const job = Object.hasOwn(JOBS, jobName) ? JOBS[jobName] : null;
-  if (!job) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  if (!Object.hasOwn(JOBS, jobName)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  const job = selectSurveySources(JOBS[jobName], producing ? surveySources : out);
   if (producing) return produce(jobName, job, out, request);
 
   dedicatedCheckout();
