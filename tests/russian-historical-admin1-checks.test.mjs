@@ -5,6 +5,7 @@ import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { surveyAnswers } from '../scripts/build-hist-admin-surveys.mjs';
 import { histScale } from '../scripts/hist-fidelity.mjs';
 import { spanLines } from '../scripts/histadmin/spans.mjs';
+import { ptInPoly } from '../js/routing-ops.js';
 
 const box = [0, 0, 10, 10];
 const points = Array.from({ length: 10 }, (_, i) => [i + 0.5, 5]);
@@ -21,6 +22,23 @@ test('a containing republic cannot answer for its own subdivisions', () => {
 test('a few points of same-tier overlap do not withdraw the rest of the surveyed polygon', () => {
   assert.deepEqual(surveyAnswers({ peerLevel: 4 }, points, box, [covering(4, 3)], start, end).spans, []);
   assert.deepEqual(surveyAnswers({ peerLevel: 4 }, points, box, [covering(4, 10)], start, end).spans, [[start, end]]);
+});
+
+test('the 1914 Uralsk record contains its own districts and stops short of Turgay', () => {
+  const path = new URL('../data/hist-admin-surveys-ristat-rsfsr.js', import.meta.url);
+  const window = {};
+  new Function('window', fs.readFileSync(path, 'utf8'))(window);
+  const data = Object.values(window)[0];
+  const on = (r, i) => r[i] * 10000 + r[i + 1] * 100 + r[i + 2];
+  const i = data.feats.findIndex(r => r[11] === 'ristat-rsfsr:81' && on(r, 2) <= 19140615 && on(r, 5) > 19140615);
+  assert.ok(i >= 0);
+  const row = data.feats[i];
+  const geometry = { type: 'MultiPolygon', coordinates: row[8].map(poly => poly.map(ring => data.rings[ring])) };
+  for (const point of [[51.37, 51.23], [51.91, 47.10], [57.13, 49.14]]) {
+    assert.ok(ptInPoly(point, geometry));
+  }
+  assert.equal(ptInPoly([57.18, 50.28], geometry), false);
+  assert.match(data.dates[i].start.basis, /1914 Atlas of Asiatic Russia/);
 });
 
 test('the Volga German correction targets its tile claim and preserves neighbouring claims on the same way', () => {
