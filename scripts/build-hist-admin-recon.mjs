@@ -380,8 +380,7 @@ function readLock() {
   }
   return out;
 }
-function writeLock(mods, region = null) {
-  const CATALOGUE_LOCK = lockFileOf(region);
+function writeLock(mods, region = null, CATALOGUE_LOCK = lockFileOf(region)) {
   const sets = {};
   for (const [set, { cat, countries }] of [...mods].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
     sets[set] = {};
@@ -392,14 +391,15 @@ function writeLock(mods, region = null) {
 }
 
 /* `region` undefined → every dossier (the gate); a region key or TOP → that region's dossiers only (its build) */
-export async function loadDossiers({ fromLock = false, region } = {}) {
+export async function loadDossiers({ fromLock = false, region, keys = null } = {}) {
   const out = [], mods = new Map(), bad = [];
   const lock = fromLock ? readLock() : null;
   if (fromLock && !lock) bad.push(path.relative(ROOT, CATALOGUE_LOCK) + ' is missing — run node scripts/build-hist-admin-recon.mjs');
   if (region === undefined) bad.push(...regionProblems());
   const want = region === undefined ? null : (region === TOP ? null : region);
   const read = dossierFiles().map((f) => ({ f, D: JSON.parse(fs.readFileSync(f, 'utf8')) }))
-    .filter(({ f, D }) => (!ONLY || D.country === ONLY) && (region === undefined || regionOf(f) === want));
+    .filter(({ f, D }) => (!keys || keys.has(path.basename(f, '.json'))) && (!ONLY || D.country === ONLY)
+      && (region === undefined || regionOf(f) === want));
   /* an atom set is asked only for the countries its dossiers name (geoBoundaries has 459 datasets) */
   const countriesOf = new Map();
   for (const { D } of read) { if (!countriesOf.has(D.atomSet)) countriesOf.set(D.atomSet, new Set()); for (const c of atomCountriesOf(D)) countriesOf.get(D.atomSet).add(c); }
@@ -630,11 +630,12 @@ export function clipSpanBounds(polys, bounds, label) {
 
 /* the era map and the records the reconstruction yields to, read once however many regions one run builds */
 let ERA = null, REC = null;
-async function build(region = TOP) {
-  const { dossiers, mods, bad } = await loadDossiers({ region });
+async function build(region = TOP, { keys = null, output = null } = {}) {
+  const { dossiers, mods, bad } = await loadDossiers({ region, keys });
   const layout = regionProblems();
   if (bad.length || layout.length) { console.error('✖ dossiers refused:\n  ' + bad.concat(layout).join('\n  ')); process.exit(1); }
-  if (!ONLY) writeLock(mods, region);
+  if (output) writeLock(mods, region, path.join(output, 'lock.json'));
+  else if (!ONLY) writeLock(mods, region);
   console.error('· region ' + region + ': ' + dossiers.length + ' dossier(s)');
   const geomOf = new Map();
   for (const [set, { m, countries }] of mods) geomOf.set(set, await m.geometries(countries));
@@ -668,7 +669,7 @@ async function build(region = TOP) {
     groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list,
       partMetadata: dossierPartMetadata(D), mapAttribution: mods.get(D.atomSet).m.MAP_ATTRIBUTION, edge: D.clipTo ? D.clipTo.atomSet : null });
   }
-  for (const m of await assemblers(region)) {
+  for (const m of keys ? [] : await assemblers(region)) {
     if (ONLY && m.COUNTRY !== ONLY) continue;
     const g = await m.candidates({ log: (x) => console.error('    ' + x) });
     const list = applyAnnex(m.KEY, g.list, (x) => console.error('    ' + x));
@@ -1016,6 +1017,22 @@ function write(rows, file, tol, dec, gap = G) {
 }
 
 /* ── --check: the committed dossiers and bundle, offline ───────────────────────────────────────── */
+
+/** Reuse the normal builders and gates for a selected group of independent top-level dossiers. */
+export async function buildTopLevelSlice(selectedKeys, output) {
+  const keys = new Set(selectedKeys);
+  const available = new Set(dossierFiles().filter(file => !regionOf(file)).map(file => path.basename(file, '.json')));
+  if (!keys.size || keys.size !== selectedKeys.length || [...keys].some(key => !available.has(key))) {
+    throw new Error('Expected distinct reviewed top-level dossiers');
+  }
+  fs.mkdirSync(output, { recursive: true });
+  const { rows, report, withheld } = await build(TOP, { keys, output });
+  const { tol, dec } = readTol();
+  write(rows, path.join(output, 'bundle.js'), tol, dec);
+  writeWithheld(withheld, path.join(output, 'withheld.json'), tol, dec);
+  fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report) + '\n');
+}
+
 async function check() {
   let fail = 0;
   const F = (m) => { console.log('  ✖ ' + m); fail++; };

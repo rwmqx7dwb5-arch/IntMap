@@ -126,8 +126,8 @@ jobs:
           retention-days: 3
           compression-level: 0
 
-  # This branch runs the verified result of the reconstruction once.
   derived:
+    needs: slice-reconstruction
     if: inputs.job == 'hist-derived'
     runs-on: ubuntu-latest
     timeout-minutes: 110
@@ -149,8 +149,29 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: '47357859665'
-          name: developer-build
+          pattern: hist-recon-region-*
+          path: ${{ runner.temp }}/intmap-prior-regions
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: hist-recon-slice-*
+          path: ${{ runner.temp }}/intmap-slices
+      - name: Verify the scoped results, preserve the other regions and assemble the withheld ground
+        env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+          NODE_OPTIONS: --max-old-space-size=4700
+        run: |
+          printf '%s  %s\n' 'a0589c0384e390a63c46aa9e32fa21c18d8f14fe32304fe6cc6d0d39720e15f5' scripts/histrecon/region-withheld-reference.json.gz | sha256sum -c
+          gzip -dc scripts/histrecon/region-withheld-reference.json.gz > "$RUNNER_TEMP/intmap-withheld-top.json"
+          node scripts/histrecon/region-recon-slices.mjs assemble "$RUNNER_TEMP/intmap-recon-source" \
+            "$RUNNER_TEMP/intmap-slices" "$RUNNER_TEMP/intmap-withheld-top.json" "$RUNNER_TEMP/intmap-prior-regions"
+          git restore --worktree -- data/hist-admin-recon.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hist-recon-scoped
           path: ${{ runner.temp }}/intmap-recon-source
+          if-no-files-found: error
+          retention-days: 3
       - name: Verify the published source snapshots and prepare them for the generators
         env:
           REVISION: ${{ inputs.revision }}
@@ -164,6 +185,8 @@ jobs:
             --output "$RUNNER_TEMP/intmap-natural-earth-admin1.geojson"
       - name: Generate and verify the final historical delivery data
         env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
           INTMAP_HISTFILL_CACHE: ${{ runner.temp }}/intmap-wikidata
           INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
           INTMAP_NE_ADMIN1: ${{ runner.temp }}/intmap-natural-earth-admin1.geojson
@@ -171,8 +194,7 @@ jobs:
         run: |
           node scripts/histrecon/region-derivatives.mjs \
             "$RUNNER_TEMP/intmap-recon-source" "$RUNNER_TEMP/intmap-derived" \
-            scripts/histrecon/region-derivative-reference.json \
-            ec102a85e5400d945dfde2695c26f8990c602484 ec102a85e5400d945dfde269
+            scripts/histrecon/region-derivative-reference.json "$REVISION" "$REQUEST"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: historical-derived-data
@@ -183,3 +205,36 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
+
+  slice-reconstruction:
+    if: inputs.job == 'hist-derived'
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [west, east, central]
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Reconstruct the reviewed dossiers on the pinned era map
+        env:
+          GROUP: ${{ matrix.group }}
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+          INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
+          NODE_OPTIONS: --max-old-space-size=4700
+        run: node scripts/histrecon/region-recon-slices.mjs produce "$RUNNER_TEMP/intmap-slice" "$GROUP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: hist-recon-slice-${{ matrix.group }}
+          path: ${{ runner.temp }}/intmap-slice
+          if-no-files-found: error
+          retention-days: 3

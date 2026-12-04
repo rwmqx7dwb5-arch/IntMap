@@ -26,7 +26,7 @@ const reconstructionPaths=new Set([bundleTop,...unaffected,...['','-east-asia','
 const receipt=json(join(source,'receipt.json'));
 const patchFile=join(source,'result.patch'), withheld=join(source,'withheld.json');
 const { verifyReceipt }=await mjs('heavy-job.mjs');
-assert.ok(verifyReceipt(receipt,'hist-recon',expectedRequest,{revision:expectedRevision,dataManifest:sha(read(manifests)),packageLock:sha(read('package-lock.json'))},read(patchFile)),'Wrong reconstruction receipt');
+assert.ok(verifyReceipt(receipt,'hist-recon-scoped',expectedRequest,{revision:expectedRevision,dataManifest:sha(read(manifests)),packageLock:sha(read('package-lock.json'))},read(patchFile)),'Wrong reconstruction receipt');
 assertFile(withheld,receipt.withheldSha256);
 assert.equal(git('status','--porcelain=v1','--untracked-files=no').length,0);
 git('merge-base','--is-ancestor',expectedRevision,'HEAD');
