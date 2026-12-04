@@ -22,6 +22,8 @@ newsjp: 選んだ日に有効な史料で歴史地図を合わせ、琉球・蝦
 
 最初の処理スレッドは親プロセスがすでに確保した枠を使えるようにした。実際の空きメモリと並行作業の予約は引き続き判定し、初回の稼働に必要な分を二重に確保しない。
 
+ローカルのメモリが長時間空かないときは、既存の Developer build で後期 OpenHistoricalMap、Cliopatria、年別の枚、海岸補完を一続きで生成・検査できる。受け取る差分は同じコミットと入力のハッシュを照合して取り込む。
+
 ## 出典
 
 - [沖縄県公文書館](https://www.archives.pref.okinawa.jp/event_information/past_exhibitions/10811)、[宮古島市総合博物館紀要](https://www.city.miyakojima.lg.jp/soshiki/kyouiku/syougaigakusyu/hakubutsukan/files/kiyou14-02.pdf)

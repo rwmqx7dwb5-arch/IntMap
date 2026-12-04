@@ -11,7 +11,14 @@ const JOBS = Object.freeze({
   'hist-clio': {
     script: 'scripts/build-hist-clio.mjs',
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json'],
-    prepare: ['--fetch-shapes'],
+    steps: [['--fetch-shapes'], []],
+    verify: ['--check'],
+  },
+  'hist-polity': {
+    script: 'scripts/build-hist-clio.mjs',
+    outputs: ['data/hist-borders-late.js', 'data/hist-clio.js', 'data/hist-eras-rest.js',
+      'scripts/histclio/review.json', 'data/hist-coast-snap.js'],
+    steps: [['--ohm-late'], ['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
 });
@@ -54,8 +61,7 @@ function checkOutputs(job, changed) {
 }
 
 function build(job) {
-  if (job.prepare) node([job.script, ...job.prepare]);
-  node([job.script]);
+  for (const args of job.steps) node([job.script, ...args]);
   node([job.script, ...job.verify]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
 }
