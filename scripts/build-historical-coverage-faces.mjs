@@ -18,6 +18,13 @@ export const GOVERNANCE = {
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const day = ([y,m,d]) => y * 10000 + m * 100 + d;
+
+function dateLabel(key) {
+  const year = Math.floor(key / 10000), remainder = key - year * 10000;
+  const date = new Date(0);
+  date.setUTCFullYear(year, Math.floor(remainder / 100) - 1, remainder % 100);
+  return date.toISOString().split('T')[0];
+}
 const fullFace = polys => ({
   type: polys.length === 1 ? 'Polygon' : 'MultiPolygon',
   coordinates: polys.length === 1 ? polys[0] : polys,
@@ -101,8 +108,8 @@ function provenance(entries, refused, generatedAt, retrievedAt) {
       expires: 'when a new, individually checked source extract is packaged', canon: 'data/historical-coverage-faces/index.json' },
     schema: 'historical-coverage-faces v1: edition fingerprint, dated original Polygon or MultiPolygon and source receipt',
     quality: { rows: entries.length, missing: 0, outOfRange: 0, duplicates: 0 },
-    period: { ...period, unit: 'YYYYMMDD' },
-    extent: 'World sample of cadastral and administrative boundary relations from the supplied extracts',
+    period: { start: dateLabel(period.start), end: dateLabel(period.end) },
+    extent: 'World sample of first-tier administrative boundary relations from the supplied extracts',
     method: 'Reuse OpenHistoricalMap member coordinates only when the overview simplifier, relation, tier and source date tags agree',
     resolution: 'Original WGS84 source coordinates retained at their supplied precision',
     completeness: 'Only reproducible first-tier source editions in the supplied extracts are packaged (' +

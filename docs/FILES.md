@@ -690,6 +690,8 @@ hist-knowledge.js                 歴史地図が**どこまで分かってい�
                                   「その年に地図が政体の中に置いている陸地のうち、第1級区分が覆う割合」（セル数と
                                   cos(緯度) 重みの面積の両方。重なる土地は一度だけ数える）。
 hist-knowledge-hatch.js           表示対象ごとに当日の有効な行政区分の形を差し引き、斜線の面と被覆面積率を返す。
+historical-coverage-faces.js      配布時の版と同じ当日の原輪郭を読み、被覆の計算に渡す。
+historical-surface.js、historical-surface-loader.js   日付が合う水陸資料を選び、地図上の欠損の面と割合を補正する。
                                   世界集計は js/hist-knowledge.js の `measure()` を呼ぶ。
 hist-sheet-pick.js                CShapes より前の年に**どの sheet を描くか**の規則（`nearestSheet`）の唯一の所有者。純関数。
                                   js/time-borders.js の `nearest` と scripts/hist-fidelity.mjs の `politiesAt` が同じ関数を呼ぶ

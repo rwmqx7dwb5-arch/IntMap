@@ -24,11 +24,10 @@ export const HISTORICAL_COVERAGE_FACES_FACTS = {
     "duplicates": 0
   },
   "period": {
-    "start": 7010101,
-    "end": 20071007,
-    "unit": "YYYYMMDD"
+    "start": "0701-01-01",
+    "end": "2007-10-07"
   },
-  "extent": "World sample of cadastral and administrative boundary relations from the supplied extracts",
+  "extent": "World sample of first-tier administrative boundary relations from the supplied extracts",
   "method": "Reuse OpenHistoricalMap member coordinates only when the overview simplifier, relation, tier and source date tags agree",
   "resolution": "Original WGS84 source coordinates retained at their supplied precision",
   "completeness": "Only reproducible first-tier source editions in the supplied extracts are packaged (35 retained; 11 refused)",
