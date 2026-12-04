@@ -35,7 +35,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
-        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts'
+        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-district-nullagine'
       - name: Build and verify the versioned inputs
         if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-fill-candidate' && !startsWith(inputs.job, 'hist-district-')
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
@@ -110,6 +110,32 @@ jobs:
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
+      - name: Build and verify the dated Nullagine outlines
+        if: inputs.job == 'hist-district-nullagine' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
+        timeout-minutes: 15
+        env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ "$REQUEST" =~ ^[0-9a-f]{24}$ && "$REVISION" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" = "$REVISION" ]]
+          node scripts/build-hist-admin-districts.mjs --source "$RUNNER_TEMP/wa-source" western-australia-nullagine
+          node scripts/build-hist-admin-districts.mjs --check western-australia-nullagine
+          node --test tests/hist-wa-nullagine-road-checks.test.mjs
+          node scripts/upstream-change.mjs --check
+          out="$RUNNER_TEMP/intmap-dev-job"
+          mkdir -p "$out"
+          printf '%s\n' data/hist-admin-recon-western-australia-nullagine-a1.js data/hist-admin-recon-western-australia-nullagine-a2.js scripts/histrecon/districts/governance-facts.mjs > "$out/files.txt"
+          git status --porcelain --untracked-files=all | cut -c4- > "$RUNNER_TEMP/nullagine-changed.txt"
+          diff -u <(sort "$out/files.txt") <(sort "$RUNNER_TEMP/nullagine-changed.txt")
+          while IFS= read -r file; do
+            mkdir -p "$out/$(dirname "$file")"
+            cp -- "$file" "$out/$file"
+          done < "$out/files.txt"
+          (cd "$out"; xargs -d '\n' sha256sum < files.txt > hashes.txt)
+          jq -n --arg request "$REQUEST" --arg revision "$REVISION" \
+            --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
+            --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
+            '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
       - name: Update district source attribution and its fact table
         if: inputs.job == 'hist-district-governance' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
         timeout-minutes: 12
