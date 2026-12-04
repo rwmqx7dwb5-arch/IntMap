@@ -81,6 +81,12 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'apostle-islands-survey-candidate': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    outputs: ['data/hist-admin-surveys-apostle-islands.js'],
+    steps: [['--fetch', '--only', 'apostle-islands']],
+    verify: ['--check'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
