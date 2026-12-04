@@ -3775,8 +3775,7 @@ export function timeBorders(HOST){
         const precision=+(line?.properties?.BORDERPRECISION??line?.properties?.borderprecision);
         const course=line?.properties?.course;
         const survey=line?.properties?.frontierSurvey;
-        if(survey) return {supply:'era',continuity:{kind:'era',precision:'surveyed',source:line.properties.frontierAuthority,
-          survey,review:{title:line.properties.frontierAuthority,url:survey}}};
+        if(survey) return {supply:'era',continuity:{kind:'era',precision:'surveyed',source:line.properties.frontierAuthority,survey}};
         const frontierWay=+line?.properties?.frontierWay;
         if(Number.isSafeInteger(frontierWay)&&frontierWay>0) return {supply:'era',continuity:{
           kind:'era',source:e?.source||ERA_BORDER_CREDIT,review:{
