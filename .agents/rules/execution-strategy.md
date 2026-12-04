@@ -68,7 +68,7 @@
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
 | 2020 年以後の変更（今の線で描く年の判定） | `npm run check:presentchanges` |
 | 歴史的な政体名 | `npm run check:histnames` |
-| 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
+| 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` `npm run check:histarchives` |
 | 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` `npm run check:histcontinuity` |
 | 国境の描く辺・拡大時の輪郭・線の精度 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` `npm run check:histlineprecision` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
