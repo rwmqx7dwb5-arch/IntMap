@@ -444,15 +444,23 @@ function strokeFeature(R, polygons, properties) {
 
 /* The same active owner IDs and marked overview lines supplied by the national layer.
    CShapes alone reads its stated end date inclusively in the renderer. */
+const NATIONAL_FRONTIER_RECORDS = {
+  __CSHAPES: { record: 'cshapes', identity: '_gw' },
+  __HISTB: { record: 'ohm', identity: '_qid' },
+};
+
 function nationalFrontierEvidence(recs, day) {
-  const cs = recs.find(R => R.global === '__CSHAPES');
   const polities = new Set(), strokes = [];
-  if (cs) for (const row of datedRows(cs.b, day, true)) {
-    const gw = row[1];
-    if (!Number.isInteger(gw)) continue;
-    polities.add(gw);
-    const feature = strokeFeature(cs, row[8] || [], { _rec: 'cshapes', _gw: gw });
-    if (feature.geometry.coordinates.length) strokes.push(feature);
+  for (const R of recs) {
+    const basis = NATIONAL_FRONTIER_RECORDS[R.global];
+    if (!basis) continue;
+    for (const row of datedRows(R.b, day, basis.record === 'cshapes')) {
+      const owner = row[1];
+      if (!owner) continue;
+      polities.add(owner);
+      const feature = strokeFeature(R, row[8] || [], { _rec: basis.record, [basis.identity]: owner });
+      if (feature.geometry.coordinates.length) strokes.push(feature);
+    }
   }
   return { polities, strokes };
 }
@@ -528,7 +536,7 @@ export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', share
     const fullSheet = R.global === '__HISTERAS';
     if ((sheetRoute === 'normal' && fullSheet) || (sheetRoute === 'fallback' && !fullSheet)) continue;
     const sheet = Array.isArray(R.b.snaps) ? sheetAt(R, y, sheetRoute) : undefined;
-    const reviewRings = owners?.size && R.global === '__CSHAPES' ? frontierRings(R, t, owners) : null;
+    const reviewRings = owners?.size && NATIONAL_FRONTIER_RECORDS[R.global] ? frontierRings(R, t, owners) : null;
     nat.push({ R, sheetYear: sheet?.y, ...drawnAt(R, t, sheet, reviewRings) });
   }
   if (!adm.length) return [];
