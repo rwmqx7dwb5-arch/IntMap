@@ -70,6 +70,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "National Land Survey of Iceland (Landmælingar Íslands), now the Icelandic Institute of Natural History",
+        "url": "https://www.natt.is/is/frettir/2020/11/gomlu-sveitarfelogin-eru-thau-gleymd",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Landmælingar Íslands — Icelandic counties and independent towns, 1948–1950 (CC BY 4.0)"
+      },
+      {
         "publisher": "Statistics Norway (SSB) and Norwegian Mapping Authority (Kartverket)",
         "url": "https://www.ssb.no/natur-og-miljo/geodata",
         "licence": "CC BY 4.0",
