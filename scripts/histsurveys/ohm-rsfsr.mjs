@@ -9,7 +9,7 @@ export const SOURCE = {
   licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   licenceStatedAt: 'https://www.openhistoricalmap.org/copyright',
   citation: 'OpenHistoricalMap contributors (CC0 1.0).',
-  geometryTolerance: 0.004,
+  sourceCoordinates: true,
 };
 
 const extract = new URL('./ohm-rsfsr-record.json', import.meta.url);

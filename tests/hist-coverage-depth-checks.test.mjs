@@ -344,8 +344,15 @@ test('⑫ every surveyed row with detail is drawn from finer publisher geometry;
     const entries = index.sets && index.sets[G.global], pub = index.publishers && index.publishers[G.global];
     if (G.fullGeometry) {
       assert.ok(!entries && !pub, G.file + ': the geometry already travels in the bundle');
-      const { SOURCE } = await import('../scripts/histsurveys/' + G.surveyPublisher + '.mjs');
+      const { SOURCE, harvest } = await import('../scripts/histsurveys/' + G.surveyPublisher + '.mjs');
       assert.equal(d.tolerance, SOURCE.geometryTolerance ?? 0, G.file + ': the recorded precision must match the supplied geometry');
+      if (SOURCE.sourceCoordinates) {
+        assert.equal(d.precision?.sourceCoordinates, true, G.file + ': untouched source coordinates must be declared');
+        const { units } = await harvest();
+        const rings = new Set(units.flatMap(u => u.coords.type === 'Polygon' ? u.coords.coordinates : u.coords.coordinates.flat())
+          .map(r => JSON.stringify(r)));
+        assert.ok(d.rings.every(r => rings.has(JSON.stringify(r))), G.file + ': each shipped ring must preserve the publisher coordinates');
+      }
       continue;
     }
     assert.ok(entries && pub, G.file + ' is built but data/border-detail/ holds no detail for it — `node scripts/build-border-detail.mjs --sets ' + base + '`');

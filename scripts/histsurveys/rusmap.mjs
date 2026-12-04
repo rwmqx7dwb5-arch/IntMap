@@ -10,6 +10,7 @@ export const SOURCE = {
   licenceStatedAt: 'https://rusmap.org/data/',
   citation: 'Historical Map of Russia, rusmap.org. Selected administrative outlines under ODbL 1.0.',
   shareAlike: true,
+  sourceCoordinates: true,
 };
 
 // A frozen extract retains the geometry that was compared with the historical

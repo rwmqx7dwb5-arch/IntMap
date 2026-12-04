@@ -384,7 +384,9 @@ export async function defects() {
         let cured = 0; for (const x of (subs && subs.sub[ri]) || []) cured += ringKm(V, x[0], x[1] + 1 > V.length - 1 ? V.length - 1 : x[1] + 1);
         sourceKm = Math.max(0, km - cured);
       }
-      const bound = tol + 0.5 * 10 ** -decimalsOf(b.rings[ri]) * Math.SQRT2;
+      // These rings copy the publisher's vertices verbatim. Their grid cannot be a loss introduced by the build.
+      const rounding = P.sourceCoordinates && tol === 0 ? 0 : 0.5 * 10 ** -decimalsOf(b.rings[ri]) * Math.SQRT2;
+      const bound = tol + rounding;
       const gen = bound > STANDARD_DEG && !covered[ri];
       if (residualInk) {
         residualInk[ri] = { generationKm: gen ? km : 0, sourceKm, km: gen || approximate ? km : 0 };

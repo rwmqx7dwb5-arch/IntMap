@@ -227,8 +227,8 @@ export const GOVERNANCE = {
   'data/hist-admin-surveys-ohm-rsfsr.js': {
     period: { start: '1923', end: '1934' },
     extent: 'Ural Oblast and two geographic phases of Siberian Krai',
-    method: 'Use individually reviewed OHM relations for the subdivision polygons, names and labels. The live OHM ways provide the strokes; the bundled overview serves as a fallback.',
-    resolution: '0.004 degree overview outlines with four decimals; day-precision spans',
+    method: 'Assemble each reviewed OHM relation from its member ways and draw the complete boundaries even where live tiles carry only part of a relation.',
+    resolution: 'Original member-way coordinates without rounding or simplification; day-precision spans',
     completeness: 'The three reviewed relations only',
     upstreams: [{
       publisher: 'OpenHistoricalMap contributors',
@@ -443,8 +443,9 @@ async function main() {
         Object.keys(sources).every(key => HIST_ADMIN_GAPS.some(g => g.surveyPublisher === key))) continue;
     const mine = rows.filter((r) => keys.has(r.src));
     const S = Object.fromEntries(Object.entries(sources).filter(([key]) => keys.has(key)));
-    const declaredTolerance = hs.find(h => h.mod.SOURCE.key === G.surveyPublisher)?.mod.SOURCE.geometryTolerance;
-    write(G, mine, S, G.fullGeometry ? (declaredTolerance ?? 0) : TOL, DEC);
+    const publisher = hs.find(h => h.mod.SOURCE.key === G.surveyPublisher)?.mod.SOURCE;
+    write(G, mine, S, G.fullGeometry ? (publisher?.geometryTolerance ?? 0) : TOL, DEC,
+      !!(G.fullGeometry && publisher?.sourceCoordinates));
   }
   if (Object.keys(dropped).length) console.error('  not first-level / dropped: ' + JSON.stringify(dropped));
 }
@@ -462,7 +463,7 @@ function publishersFor(gap, sources) {
   return Object.keys(sources).filter(key => !separate.has(key) && !!sources[key].nonCommercial === !!gap.nonCommercial);
 }
 
-function write(G, rows, sources, TOL, DEC) {
+function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   /* ⚠ A PUBLISHER IS CREDITED FOR WHAT THE FILE DRAWS FROM IT, NOT FOR BEING ASKED. Measured on the
      2026-10-05 build: OpenHistoricalMap already answered every interval of Newberry's states and of the
      1926 USSR layer, so neither contributed a row — a credit to them would say the map draws their
@@ -481,7 +482,8 @@ function write(G, rows, sources, TOL, DEC) {
   const src = Object.values(sources).map((s) => s.publisher + ', ' + s.title + ' (' + s.licence + ')').join(' · ') + ' · assembled by scripts/build-hist-admin-surveys.mjs'
     + (G.nonCommercial ? ' · this file: CC BY-NC-SA 4.0' : '');
   const data = { v: 1, src, built: new Date().toISOString().slice(0, 10), tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
-    ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}), sources, dates, rings, feats };
+    ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}),
+    ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}), sources, dates, rings, feats };
   const out = path.join(ROOT, G.file);
   fs.writeFileSync(out, 'window.' + G.global + '=' + JSON.stringify(data) + ';\n');
   console.error('· wrote ' + G.file + ' ' + (fs.statSync(out).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length + ' | sources ' + Object.keys(sources).join(','));
