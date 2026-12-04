@@ -29,7 +29,7 @@ export const SOURCE = {
   },
   additionalSource: {
     url: nomenclator,
-    title: { en: 'Royal register of provinces and intendancies (1789 edition)', jp: '王室の県・インテンデンシア地名録（1789年刊）' },
+    label: 'España dividida en provincias e intendencias (Imprenta Real, 1789)',
   },
 };
 
