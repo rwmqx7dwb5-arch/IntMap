@@ -2699,6 +2699,7 @@ export function timeBorders(HOST){
           regionalVariation:t<=_today()?regional?.variation:[],regionalMissing:regional?.missing,
           governingAreas:t<=_today()?localCourses?.authoritiesAt(t)||[]:[]};
       }
+      let fallbackMissing;
       /* (#R117/#R421) 1886–2019 → DAY-EXACT CShapes borders. Falls back to the snapshot path below if the
          CShapes bundle can't be loaded. */
       if(year>=CS_MIN&&year<=CS_MAX){ const side=csSide(year,mon,day,o.sources);   /* (deep-tier-reds) the rest of the composition is asked for beside CShapes, not after it — see `csSide` */
@@ -2724,14 +2725,14 @@ export function timeBorders(HOST){
           o.sources?.push({id:'cshapes',file:'data/cshapes.js',kind:'shapes',status:'unavailable',reason:'geometry-unavailable'});
         }
         if(o.sources) await Promise.allSettled(Object.values(side));
+        fallbackMissing=['cshapes'];
       }
       /* (hist-coverage-expansion) below CShapes, the composed world — OHM, then Cliopatria, then the
          sheet, each on the ground the ones above leave. Null (a record that could not be read) falls
          through to the band-by-band chain below, which is unchanged. */
       /* (hist-border-partial-records) the composition not answering means none of its records could be read: what the
          chain below draws is a stand-in, so it says so (`missing`) and `go` asks the instant again */
-      let below=null;
-      if(year<CS_MIN){ try{ const c=await compositeAt(year,mon,day,o.sources); if(c) return c; }catch(_){} below=['composite']; }
+      if(year<CS_MIN){ try{ const c=await compositeAt(year,mon,day,o.sources); if(c) return c; }catch(_){} fallbackMissing=['composite']; }
       /* (#R518, widened #R690) HB_MIN–1885 → the same day-exact treatment, off data/hist-borders.js.
          ⚠ AND THE FALL-THROUGH IS PER INSTANT, NOT PER BAND — `fc.features.length`. #R690 widened the
          band by nearly two centuries and the record does not fill it evenly, so a day inside the
@@ -2740,7 +2741,7 @@ export function timeBorders(HOST){
         const d=(await Promise.all([ohm,bcLoad(),hnLoad()]))[0];   /* (#R531) as above */
         if(d){ let key; try{ key='hb'+hbEpoch(d,year,mon,day); }catch(_){ key='hb'+year; }
           let fc=cache.get(key); if(!fc){ try{ fc=await hbFC(d,year,mon,day); cache.set(key,fc); }catch(_){ fc=null; } }
-          if(fc&&fc.features.length) return { key, fc, corr:false, tier:'ohm', ...(below?{missing:below}:{}) }; } }
+          if(fc&&fc.features.length) return { key, fc, corr:false, tier:'ohm', ...(fallbackMissing?{missing:fallbackMissing}:{}) }; } }
       /* (#R679) the reach comes from the record, so the seventeen pre-common-era snapshots are
          selectable the moment the bundle is there and the fallback list still answers without it. */
       const _erd=await observeBoundarySource(o.sources,{id:'snapshot',file:'data/hist-eras.js',kind:'shapes'},erLoad());
@@ -2763,7 +2764,7 @@ export function timeBorders(HOST){
       const fc=await fetchFC(ny);
       if(!_erd || !fc) o.sources?.push({id:'snapshot-fallback',kind:'shapes',status:fc?'read':'unavailable',...(!fc?{reason:'unreadable'}:{})});
       if(!fc) return null;
-      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot', ...(below?{missing:below}:{}) }; }
+      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot', ...(fallbackMissing?{missing:fallbackMissing}:{}) }; }
     /* (#R421) `go` takes the INSTANT now, not the year. Callers that still hand it a number keep the old
        meaning (that year's July 1) so nothing that predates this round has to change.
        (time-compare-lapse) It draws what `collectionAt` answers; the choice of record is no longer here. */
