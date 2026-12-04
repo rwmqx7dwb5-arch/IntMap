@@ -116,6 +116,15 @@ export const GOVERNANCE = {
         "paidBy": "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)"
       },
       {
+        "publisher": "Riksarkivet (Swedish National Archives), via Johan Junkka’s histmaps",
+        "url": "https://github.com/junkka/histmaps/blob/1f8878ccf8ac6b2179568267a80ad1d4232fbfb8/man/geom_sp.Rd",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": false,
+        "creditRequired": false,
+        "paidBy": "Riksarkivet — Swedish historical county boundaries (histmaps, CC0 1.0)"
+      },
+      {
         "publisher": "Virtual Shanghai (ENP-China Project)",
         "url": "https://www.virtualshanghai.net/Maps/Base?ID=2210",
         "licence": "CC0 1.0",
@@ -235,7 +244,7 @@ function collapse(units) {
     let cur = null;
     for (const u of list) {
       if (cur && cur.end && u.start === cur.end) {
-        cur = { ...cur, end: u.end, endPrecision: u.endPrecision, endDerived: u.endDerived, endBasis: u.endBasis, merged: (cur.merged || [cur.id]).concat(u.id) };
+        cur = { ...cur, end: u.end, endRaw: u.endRaw, endPrecision: u.endPrecision, endDerived: u.endDerived, endBasis: u.endBasis, merged: (cur.merged || [cur.id]).concat(u.id) };
       } else { if (cur) out.push(cur); cur = u; }
     }
     if (cur) out.push(cur);
@@ -338,8 +347,8 @@ async function main() {
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
           a, b, polys: simp, src: S.key, nc: !!S.nonCommercial, id: u.id, sov: u.sovereign || null,
           dates: {
-            start: { raw: raw(u.start, u.startPrecision), precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
-            end: u.end ? { raw: raw(u.end, u.endPrecision), precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
+            start: { raw: u.startRaw ?? raw(u.start, u.startPrecision), precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
+            end: u.end ? { raw: u.endRaw ?? raw(u.end, u.endPrecision), precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
                        : { raw: null, precision: null, ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) },
           },
         });
