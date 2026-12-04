@@ -125,6 +125,15 @@ export const GOVERNANCE = {
         "paidBy": "Natural Resources Canada — Territorial Evolution, 1867 to 2003 (Open Government Licence – Canada)"
       },
       {
+        "publisher": "Direção-Geral do Território (DGT)",
+        "url": "https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop#2024",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Direção-Geral do Território — Azores historical districts (CC BY 4.0)"
+      },
+      {
         "publisher": "Electronic Repository of Russian Historical Statistics (RISTAT)",
         "url": "https://doi.org/10.34894/NQOASN",
         "licence": "CC0 1.0 with a request for attribution",
