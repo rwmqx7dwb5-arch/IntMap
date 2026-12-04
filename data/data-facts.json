@@ -619,6 +619,74 @@
     "accuracy"
    ]
   },
+  "data/hist-admin-surveys-rusmap.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "1914–1925",
+   "describes": {
+    "period": {
+     "start": "1914",
+     "end": "1925"
+    },
+    "extent": "Selected governorates in European Russia and central Siberia, checked against interval-specific records",
+    "method": "Keep the approximate Rusmap polygons and limit their display to periods supported by the maps, territorial rosters and transfer decrees in the reviewed extract. Existing coverage must come from equivalent administrative units.",
+    "resolution": "Publisher coordinates at full resolution; dates retain the precision of their evidence",
+    "completeness": "Reviewed governorate outlines only",
+    "accuracy": "Approximate source lines checked against contemporary maps and legal transfers; publisher vertices retained without adjustment."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-ristat-rsfsr.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "1919–1925",
+   "describes": {
+    "period": {
+     "start": "1919",
+     "end": "1925"
+    },
+    "extent": "Kursk Governorate of the RSFSR before the 1925 transfers",
+    "method": "Match the RISTAT governorate perimeter to the contemporary provincial district roster and bound it by restoration of administration and the interstate transfer",
+    "resolution": "Coordinates at the harvester’s precision; month-precision start, day-precision end",
+    "completeness": "Kursk Governorate only",
+    "accuracy": "The archival district register attests the use of the 1897 source perimeter before the named transfers, including Putivl."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-transcultural.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "1926-12-17",
+   "describes": {
+    "period": {
+     "start": "1919",
+     "end": "1928"
+    },
+    "extent": "Direct subdivisions of the RSFSR from the 1926 Soviet census GIS, with independently reviewed spans for Orenburg",
+    "method": "Use census geometry, combining mapped subordinates with their parent as defined by contemporary decrees. The legal start limits the use of the census geometry where a unit formed or changed that year.",
+    "resolution": "Coordinates at the harvester’s precision, with the antimeridian split and no overview simplification",
+    "completeness": "The 1926 census and two independently reviewed Orenburg intervals. Union republics and subordinate districts are outside this first-level RSFSR set",
+    "accuracy": "Historical census cartography at the coordinates supplied by the publisher; independently checked territorial status and limited Orenburg dates."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-ohm-rsfsr.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "1923–1934",
+   "describes": {
+    "period": {
+     "start": "1923",
+     "end": "1934"
+    },
+    "extent": "Ural Oblast and two geographic phases of Siberian Krai",
+    "method": "Assemble each reviewed OHM relation from its member ways and draw the complete boundaries even where live tiles carry only part of a relation.",
+    "resolution": "Original member-way coordinates without rounding or simplification; day-precision spans",
+    "completeness": "The three reviewed relations only",
+    "accuracy": "Positions exactly as published for each reviewed OHM relation; dates checked against the reorganization decrees."
+   },
+   "unstated": []
+  },
   "data/hist-admin1.js": {
    "cadence": "P1D",
    "cadenceBasis": "measured",
