@@ -21,6 +21,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { REBA_URBAN } from './lib/upstream-cadence.mjs';
+import { isSettlement } from './histcities/pleiades-reduce.mjs';
 import { norm } from '../js/hist-urban.js';   /* one comparison form for the builder and every reader */
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
@@ -353,8 +354,12 @@ export function compile(record, others = { places: [], cities: [] }) {
 function otherRecords() {
   const hp = JSON.parse(readFileSync(path.join(ROOT, 'data/hist-places.json'), 'utf8'));
   const hc = JSON.parse(readFileSync(path.join(ROOT, 'data/hist-cities.json'), 'utf8'));
+  /* A point in a district, temple or monument can be closer than its city. Use the
+     source's settlement classification so separate features cannot displace a city match. */
+  const source = JSON.parse(readFileSync(path.join(ROOT, 'scripts/histplaces/pleiades-record.json'), 'utf8'));
+  const settlements = new Set(source.places.filter(isSettlement).map(p => 'pl-' + p.id));
   return {
-    places: hp.places.map(p => ({ id: p.id, lat: p.lat, lon: p.lon,
+    places: hp.places.filter(p => settlements.has(p.id)).map(p => ({ id: p.id, lat: p.lat, lon: p.lon,
       names: [p.title, ...p.names.flatMap(n => [n.r, n.a])].filter(Boolean).flatMap(s => s.split(',')).map(s => s.trim()).filter(Boolean) })),
     cities: hc.cities.map(c => ({ id: c.id, lat: c.lat, lon: c.lon,
       names: [...(c.k || []), ...c.e.flatMap(e => Object.values(e.n || {}))].filter(Boolean) })),

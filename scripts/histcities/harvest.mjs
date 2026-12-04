@@ -37,7 +37,7 @@
  * ==========================================================================*/
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pleiadesPlaces } from './pleiades-reduce.mjs';
+import { isSettlement, pleiadesPlaces } from './pleiades-reduce.mjs';
 import {
   ROOT, cacheFile, cachedFetch, sparqlTSV, tsvRows, term, loadGeoNames, grid,
   sameName, fold, identityKeys, identityMatchRank, latin, LANG_MAP, stampAt, daysInMonth, UA,
@@ -534,8 +534,6 @@ const CCBYSA = /share.?alike/i;
    2 643 candidates — and everything else in that vocabulary names a feature, a structure or a
    landform. Matching the term rather than listing the 25 others means a type added upstream is
    admitted only if Pleiades itself calls it a settlement. */
-const SETTLEMENT = /(^|-)settlement(-|$)/;
-
 /* ⚠ `romanized` MAY HOLD SEVERAL VARIANTS IN ONE STRING, comma-separated
    («al-Qustantīnīya, al-Qustantiniya, el-Qustantiniye»). A label is one name, so the first
    variant — the one Pleiades lists first — is the label and the rest are not shipped. */
@@ -584,7 +582,7 @@ async function harvestPleiades() {
     if (!pl.rp) { stats.noPoint++; continue; }
     if (CCBYSA.test(pl.rights)) { stats.sa++; continue; }
     if (!CCBY.test(pl.rights)) { stats.noRights++; continue; }
-    if (!(pl.types || []).some((t) => SETTLEMENT.test(t))) { stats.notSettlement++; continue; }
+    if (!isSettlement(pl)) { stats.notSettlement++; continue; }
     const modern = [], sourceNames = [], ancient = [];
     for (const n of pl.names) {
       const label = firstForm(n.r || n.a);

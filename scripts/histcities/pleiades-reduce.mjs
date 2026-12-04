@@ -7,6 +7,10 @@ import { createGunzip } from 'node:zlib';
 import { cacheFile, cachedFetch } from './upstream.mjs';
 export const HELPER = true;
 
+export function isSettlement(place) {
+  return (place.types || []).some(t => /(^|-)settlement(-|$)/.test(t));
+}
+
 const PLEIADES_URL = 'https://atlantides.org/downloads/pleiades/json/pleiades-places-latest.json.gz';
 const PLEIADES_MIN = 'pleiades-min3.json';
 const BS = String.fromCharCode(92);

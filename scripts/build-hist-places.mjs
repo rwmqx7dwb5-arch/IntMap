@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { PLEIADES } from './lib/upstream-cadence.mjs';
+import { isSettlement } from './histcities/pleiades-reduce.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -77,8 +78,7 @@ export function licenceOf(rights) {
    those is not a place a label can name. Measured 2026-12-03 on the 42,440-place snapshot: 8,315
    settlements + 4,795 other places with a Point location, against 5,975 that have neither. */
 export function isPointPlace(place) {
-  return (place.types || []).some(t => /(^|-)settlement(-|$)/.test(t))
-    || (place.loc || []).some(l => l && l.g === 'Point');
+  return isSettlement(place) || (place.loc || []).some(l => l && l.g === 'Point');
 }
 export function eligible(place, year) {
   return /^\d+$/.test(String(place.id))
