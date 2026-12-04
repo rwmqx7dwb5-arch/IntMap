@@ -12,13 +12,33 @@ on:
         description: Request identifier from the local build command
         required: true
         type: string
+      reviewed_run:
+        description: Successful Fill overlay verification run to publish
+        required: false
+        type: string
+      reviewed_revision:
+        description: Exact commit of the reviewed Fill overlay verification run
+        required: false
+        type: string
+      reviewed_request:
+        description: Request identifier of the reviewed Fill overlay verification run
+        required: false
+        type: string
+      reviewed_receipt_sha256:
+        description: SHA-256 of the reviewed Fill overlay receipt JSON bytes
+        required: false
+        type: string
+      reviewed_archive_sha256:
+        description: Reviewed archive SHA-256 printed by the verification run, if the receipt is not available separately
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   build:
-    if: inputs.job != 'hist-release-fill-detail'
+    if: inputs.job != 'hist-release-fill-detail' && inputs.job != 'hist-release-fill-main-detail'
     permissions:
       actions: read
       contents: read
@@ -65,6 +85,13 @@ jobs:
           path: ${{ runner.temp }}/intmap-dev-job
           if-no-files-found: error
           retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: inputs.job == 'hist-fill-main-detail-archive'
+        with:
+          name: fill-main-detail-verification-receipt
+          path: ${{ runner.temp }}/intmap-dev-job/receipt.json
+          if-no-files-found: error
+          retention-days: 3
 
   publish-fill-detail:
     if: inputs.job == 'hist-release-fill-detail' && github.ref == 'refs/heads/feat/hist-fill-detail-cloud'
@@ -98,5 +125,56 @@ jobs:
         with:
           name: public-detail-receipt
           path: ${{ runner.temp }}/public-detail-receipt
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-fill-main-detail:
+    if: inputs.job == 'hist-release-fill-main-detail' && github.ref == 'refs/heads/feat/hist-fill-detail-cloud'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: data-border-detail-fill-main
+      cancel-in-progress: false
+    env:
+      REQUEST: ${{ inputs.request }}
+      REVIEWED_RUN: ${{ inputs.reviewed_run }}
+      REVIEWED_REVISION: ${{ inputs.reviewed_revision }}
+      REVIEWED_REQUEST: ${{ inputs.reviewed_request }}
+      REVIEWED_RECEIPT_SHA256: ${{ inputs.reviewed_receipt_sha256 }}
+      REVIEWED_ARCHIVE_SHA256: ${{ inputs.reviewed_archive_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - name: Check the exact reviewed verification run
+        id: verify-reviewed-fill
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node cloud-input/fill-main-detail-overlay.mjs --check-review "$RUNNER_TEMP/verified-fill-run.json"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          artifact-ids: ${{ steps.verify-reviewed-fill.outputs.artifact_id }}
+          path: ${{ runner.temp }}/reviewed-fill-main-detail
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.reviewed_run }}
+      - name: Publish and independently read back the verified main-only Fill archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          node cloud-input/fill-main-detail-overlay.mjs --publish-review
+          "$RUNNER_TEMP/reviewed-fill-main-detail" "$RUNNER_TEMP/verified-fill-run.json"
+          "$RUNNER_TEMP/public-fill-main-detail-receipt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: public-fill-main-detail-receipt
+          path: ${{ runner.temp }}/public-fill-main-detail-receipt
           if-no-files-found: error
           retention-days: 3

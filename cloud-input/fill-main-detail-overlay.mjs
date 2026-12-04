@@ -1,24 +1,28 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
-  createWriteStream, linkSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync,
+  appendFileSync, createReadStream, createWriteStream, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { assetUrl, filesUnder, packSet, storeEntry, storeFromArchive } from '../scripts/data-assets.mjs';
-import { detailAssets, loadIndex } from '../scripts/build-border-detail.mjs';
-import { geometryOf } from '../scripts/histborders/precision.mjs';
-import { requireModule } from '../scripts/lib/import-module.mjs';
 import { filterFragment } from './reindex-fill-detail.mjs';
 
 const repo = 'rwmqx7dwb5-arch/IntMap';
+const branch = 'feat/hist-fill-detail-cloud';
+const workflow = '.github/workflows/developer-build.yml';
+const overlayStep = 'Overlay only the verified Fill scope on the pinned main archive';
 const global = '__HISTADMFILL';
 const scopeIndex = 'index-hist-admin-fill.json';
 const fragment = /^hist-admin-fill-[a-f0-9]{16}\.json$/u;
 const basename = /^[a-z0-9][a-z0-9._-]*$/u;
+const hashPattern = /^[a-f0-9]{64}$/u;
+const revisionPattern = /^[a-f0-9]{40}$/u;
+const requestPattern = /^(?:[a-f0-9]{22}|[a-f0-9]{24})$/u;
+const numberPattern = /^[1-9][0-9]*$/u;
 const main = {
   commit: 'abb54597312d8a4ff0a8df0e0be4059712bebc99',
   manifestSha256: '9dec44a342d8d3ab065034434e5fabf79dffcc8dfae322b853cb28c83f42bd1d',
@@ -80,7 +84,7 @@ function inventory(dir) {
   }));
 }
 
-function auditedTree(dir, files) {
+function auditedTree(dir, files, { detailAssets, loadIndex }) {
   const root = JSON.parse(readFileSync(path.join(dir, 'index.json')));
   assert.equal(root.external?.[global], scopeIndex);
   const index = loadIndex(dir);
@@ -97,14 +101,13 @@ function auditedTree(dir, files) {
   return { index, owned };
 }
 
-function auditDonor(dir, approved, overview, expectedPublisher) {
+function auditDonor(dir, approved, overview, expectedPublisher, { geometryOf, geometryKey }) {
   const { index, owned } = approved;
   assert.equal(owned.get(scopeIndex).sha256, donor.indexSha256, 'Unreviewed Fill scope index');
   assert.deepEqual(index.stats[global], donor.stats);
   assert.deepEqual(index.publishers[global], expectedPublisher);
   const entries = index.sets[global];
   assert.equal(Object.keys(entries).length, fill.rows);
-  const { geometryKey } = requireModule('js/border-coast.js').IntMapBorderCoast;
   const claimsByPart = new Map();
   let emptyPartsRows = 0;
   for (const [i, row] of overview.feats.entries()) {
@@ -164,11 +167,17 @@ async function fetchArchive(set, scratch) {
 async function run(out) {
   assert.ok(out && process.env.RUNNER_TEMP, 'Specify a fresh runner artifact directory');
   const { GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: runAttempt, GITHUB_SHA: revision, REQUEST: request } = process.env;
-  assert.match(runId, /^[1-9][0-9]*$/u);
-  assert.match(runAttempt, /^[1-9][0-9]*$/u);
-  assert.match(revision, /^[a-f0-9]{40}$/u);
-  assert.match(request, /^(?:[a-f0-9]{22}|[a-f0-9]{24})$/u);
+  assert.match(runId, numberPattern);
+  assert.match(runAttempt, numberPattern);
+  assert.match(revision, revisionPattern);
+  assert.match(request, requestPattern);
   assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), revision);
+  const [indexTools, geometryTools, { requireModule }] = await Promise.all([
+    import('../scripts/build-border-detail.mjs'),
+    import('../scripts/histborders/precision.mjs'),
+    import('../scripts/lib/import-module.mjs'),
+  ]);
+  const { geometryKey } = requireModule('js/border-coast.js').IntMapBorderCoast;
   const scratch = mkdtempSync(path.join(process.env.RUNNER_TEMP, 'fill-main-detail.'));
   process.env.INTMAP_DATA_STORE = path.join(scratch, 'assets');
   mkdirSync(out);
@@ -210,13 +219,13 @@ async function run(out) {
   const baseFiles = inventory(baseDir), donorFiles = inventory(donorDir);
   assert.deepEqual(describe(baseFiles), main.directory);
   assert.deepEqual(describe(donorFiles), donor.directory);
-  const base = auditedTree(baseDir, baseFiles), incoming = auditedTree(donorDir, donorFiles);
+  const base = auditedTree(baseDir, baseFiles, indexTools), incoming = auditedTree(donorDir, donorFiles, indexTools);
   assert.equal(base.owned.get(scopeIndex).sha256, contract.donor.indexSha256);
   assert.deepEqual(base.index.stats[global], contract.donor.stats);
   for (const key of ['v', 'source', 'targetTolerance', 'decimals', 'inlandKm']) {
     assert.deepEqual(incoming.index[key], base.index[key], 'Archive format differs: ' + key);
   }
-  const scope = auditDonor(donorDir, incoming, overview, contract.donor.publisher);
+  const scope = auditDonor(donorDir, incoming, overview, contract.donor.publisher, { ...geometryTools, geometryKey });
   const { outside, prior, result: expectedFiles } = transplantPlan(baseFiles, incoming.owned);
   const expected = describe(expectedFiles);
   assert.notEqual(expected.sha256, main.directory.sha256, 'Main already carries this exact Fill payload');
@@ -230,7 +239,7 @@ async function run(out) {
   const observed = inventory(staged);
   assert.deepEqual(observed, expectedFiles);
   assert.deepEqual(new Map([...observed].filter(([name]) => !own(name))), outside);
-  const final = auditedTree(staged, observed).index;
+  const final = auditedTree(staged, observed, indexTools).index;
   const joined = { ...base.index };
   for (const key of ['sets', 'stats', 'publishers']) {
     joined[key] = { ...base.index[key], [global]: incoming.index[key][global] };
@@ -243,9 +252,196 @@ async function run(out) {
     base: main, donor, fill, previousScope: describe(prior), includedScope: { ...scope, directory: describe(incoming.owned) },
     unchangedOutsideScope: describe(outside), rootIndexSha256: outside.get('index.json').sha256,
     result: expected, release: { tag: `data-border-detail-${id}`, asset, ...packed } };
-  writeFileSync(path.join(out, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx' });
+  const encoded = JSON.stringify(receipt, null, 2) + '\n';
+  writeFileSync(path.join(out, 'receipt.json'), encoded, { flag: 'wx' });
   console.log(JSON.stringify({ scope: global, unchangedOutsideScope: receipt.unchangedOutsideScope,
-    result: expected, release: receipt.release, runId, revision, request }));
+    result: expected, release: receipt.release, receiptSha256: sha(encoded), runId, revision, request }));
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await run(process.argv[2]);
+function reviewedInputs() {
+  assert.equal(process.env.GITHUB_REF, `refs/heads/${branch}`);
+  assert.ok(process.env.GH_TOKEN, 'Publication requires the selected workflow token');
+  const { REVIEWED_RUN: runId, REVIEWED_REVISION: revision, REVIEWED_REQUEST: request,
+    REVIEWED_RECEIPT_SHA256: receiptSha256 = '', REVIEWED_ARCHIVE_SHA256: archiveSha256 = '' } = process.env;
+  assert.match(runId, numberPattern);
+  assert.match(revision, revisionPattern);
+  assert.match(request, requestPattern);
+  assert.ok(receiptSha256 || archiveSha256, 'Supply the reviewed receipt or archive SHA-256');
+  if (receiptSha256) assert.match(receiptSha256, hashPattern);
+  if (archiveSha256) assert.match(archiveSha256, hashPattern);
+  return { runId, revision, request, receiptSha256, archiveSha256 };
+}
+
+const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
+const api = endpoint => JSON.parse(gh('api', `repos/${repo}/${endpoint}`));
+
+export function checkedRun(review, source, jobs, artifacts) {
+  assert.equal(String(source.id), review.runId);
+  assert.equal(source.repository?.full_name, repo);
+  assert.equal(source.head_repository?.full_name, repo);
+  assert.equal(source.head_branch, branch);
+  assert.equal(source.head_sha, review.revision);
+  assert.equal(source.path, workflow);
+  assert.equal(source.event, 'workflow_dispatch');
+  assert.equal(source.display_title, `Developer build ${review.request}`);
+  assert.equal(source.status, 'completed');
+  assert.equal(source.conclusion, 'success');
+  assert.ok(Number.isSafeInteger(source.run_attempt) && source.run_attempt > 0);
+  const executed = jobs.filter(job => job.conclusion !== 'skipped');
+  assert.equal(executed.length, 1);
+  const [job] = executed;
+  assert.equal(String(job.run_id), review.runId);
+  assert.equal(job.run_attempt, source.run_attempt);
+  assert.equal(job.name, 'build');
+  assert.equal(job.status, 'completed');
+  assert.equal(job.conclusion, 'success');
+  assert.equal(job.steps.find(({ name }) => name === overlayStep)?.conclusion, 'success',
+    'The selected run did not execute the Fill-only verification');
+  const candidates = artifacts.filter(entry => entry.name === 'developer-build');
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].expired, false);
+  const artifactId = String(candidates[0].id);
+  assert.match(artifactId, numberPattern);
+  return { ...review, runAttempt: String(source.run_attempt), artifactId };
+}
+
+function checkReview(output) {
+  const review = reviewedInputs();
+  const source = api(`actions/runs/${review.runId}`);
+  assert.ok(Number.isSafeInteger(source.run_attempt) && source.run_attempt > 0);
+  const jobs = api(`actions/runs/${review.runId}/attempts/${source.run_attempt}/jobs`).jobs;
+  const artifacts = api(`actions/runs/${review.runId}/artifacts`).artifacts;
+  const checked = checkedRun(review, source, jobs, artifacts);
+  writeFileSync(output, JSON.stringify(checked) + '\n', { flag: 'wx' });
+  appendFileSync(process.env.GITHUB_OUTPUT, `artifact_id=${checked.artifactId}\n`);
+}
+
+function readReview(input, checked) {
+  const receiptFile = path.join(input, 'receipt.json');
+  assert.ok(lstatSync(receiptFile).isFile());
+  const bytes = readFileSync(receiptFile);
+  const receiptSha256 = sha(bytes);
+  if (checked.receiptSha256) assert.equal(receiptSha256, checked.receiptSha256, 'Downloaded receipt differs from the reviewed bytes');
+  const receipt = JSON.parse(bytes);
+  assert.equal(receipt.version, 1);
+  assert.equal(receipt.scope, global);
+  for (const key of ['runId', 'runAttempt', 'revision', 'request']) assert.equal(receipt[key], checked[key]);
+  assert.deepEqual(receipt.base, main);
+  assert.deepEqual(receipt.donor, donor);
+  assert.deepEqual(receipt.fill, fill);
+  assert.deepEqual(receipt.includedScope.stats, donor.stats);
+  assert.equal(receipt.includedScope.indexSha256, donor.indexSha256);
+  assert.equal(receipt.includedScope.emptyPartsRows, donor.emptyPartsRows);
+  assert.equal(receipt.includedScope.directory.files, donor.stats.chunks + 1);
+  assert.equal(receipt.previousScope.files + receipt.unchangedOutsideScope.files, main.directory.files);
+  assert.equal(receipt.previousScope.bytes + receipt.unchangedOutsideScope.bytes, main.directory.bytes);
+  assert.equal(receipt.result.files, receipt.unchangedOutsideScope.files + receipt.includedScope.directory.files);
+  assert.equal(receipt.result.bytes, receipt.unchangedOutsideScope.bytes + receipt.includedScope.directory.bytes);
+  for (const hash of [receipt.result.sha256, receipt.rootIndexSha256, receipt.unchangedOutsideScope.sha256,
+    receipt.includedScope.directory.sha256, receipt.previousScope.sha256, receipt.release.sha256]) assert.match(hash, hashPattern);
+  assert.notEqual(receipt.result.sha256, main.directory.sha256);
+  assert.notEqual(receipt.result.sha256, donor.directory.sha256);
+  const id = receipt.result.sha256.slice(0, 12);
+  assert.equal(receipt.release.tag, `data-border-detail-${id}`);
+  assert.equal(receipt.release.asset, `border-detail-${id}.tar.gz`);
+  assert.ok(Number.isSafeInteger(receipt.release.bytes) && receipt.release.bytes > 0);
+  if (checked.archiveSha256) assert.equal(receipt.release.sha256, checked.archiveSha256, 'Receipt describes a different archive than the reviewed run');
+  assert.deepEqual(readdirSync(input).sort(), ['receipt.json', receipt.release.asset].sort());
+  return { receipt, receiptSha256 };
+}
+
+async function checkedBytes(stream, expected) {
+  const digest = createHash('sha256');
+  let bytes = 0;
+  for await (const chunk of stream) {
+    bytes += chunk.byteLength;
+    assert.ok(bytes <= expected.bytes, 'Archive exceeds the approved size');
+    digest.update(chunk);
+  }
+  assert.deepEqual({ sha256: digest.digest('hex'), bytes }, { sha256: expected.sha256, bytes: expected.bytes });
+}
+
+function releaseRecord(tag) {
+  const result = spawnSync('gh', ['api', `repos/${repo}/releases/tags/${tag}`], { encoding: 'utf8' });
+  if (result.error) throw result.error;
+  if (result.status === 0) return JSON.parse(result.stdout);
+  assert.match(result.stderr, /\bHTTP 404\b/, 'Could not determine whether the release already exists');
+  return null;
+}
+
+function currentMain() {
+  const ref = api('git/ref/heads/main');
+  assert.equal(ref.ref, 'refs/heads/main');
+  assert.equal(ref.object.type, 'commit');
+  const commit = ref.object.sha;
+  assert.match(commit, revisionPattern);
+  const manifest = api(`contents/data-assets.json?ref=${commit}`);
+  assert.equal(manifest.encoding, 'base64');
+  assert.equal(manifest.path, 'data-assets.json');
+  const bytes = Buffer.from(manifest.content, 'base64');
+  assert.equal(bytes.length, manifest.size);
+  return { commit, manifestSha256: sha(bytes) };
+}
+
+async function publishReview(input, verification, out) {
+  const review = reviewedInputs();
+  const checked = JSON.parse(readFileSync(verification));
+  for (const [key, value] of Object.entries(review)) assert.equal(checked[key], value);
+  assert.match(checked.runAttempt, numberPattern);
+  assert.match(checked.artifactId, numberPattern);
+  const { receipt, receiptSha256 } = readReview(input, checked);
+  const { GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: runAttempt, GITHUB_SHA: revision, REQUEST: request } = process.env;
+  assert.match(runId, numberPattern);
+  assert.match(runAttempt, numberPattern);
+  assert.match(revision, revisionPattern);
+  assert.match(request, requestPattern);
+  assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), revision);
+  const { tag, asset, sha256, bytes } = receipt.release;
+  const archive = path.join(input, asset);
+  const stat = lstatSync(archive);
+  assert.ok(stat.isFile());
+  assert.equal(stat.size, bytes);
+  await checkedBytes(createReadStream(archive), { sha256, bytes });
+  mkdirSync(out);
+
+  let release = releaseRecord(tag);
+  const mode = release ? 'reused' : 'published';
+  const observed = currentMain();
+  if (!release) {
+    assert.equal(observed.manifestSha256, main.manifestSha256, 'Main manifest diverged from the reviewed baseline');
+    gh('release', 'create', tag, archive, '--repo', repo, '--target', observed.commit, '--prerelease', '--latest=false',
+      '--title', `data: border-detail ${receipt.result.sha256.slice(0, 12)}`,
+      '--notes', [
+        'Dataset data/border-detail for IntMap, outside git.',
+        `Content SHA-256: ${receipt.result.sha256}`,
+        `${receipt.result.files} files, ${receipt.result.bytes} bytes.`,
+        `Asset SHA-256: ${sha256}`,
+        `Source: Developer build ${receipt.runId} with only the verified Fill scope transplanted.`,
+      ].join('\n'));
+    release = releaseRecord(tag);
+  }
+  assert.equal(release?.tag_name, tag);
+  assert.equal(release.draft, false, 'This release is not public');
+  const assets = release.assets.filter(entry => entry.name === asset);
+  assert.equal(assets.length, 1, 'Public release does not provide the reviewed asset');
+  const [record] = assets;
+  assert.equal(record.state, 'uploaded');
+  assert.equal(record.size, bytes);
+  const url = assetUrl({ repo }, { release: receipt.release });
+  assert.equal(record.browser_download_url, url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(300_000) });
+  assert.ok(response.status === 200 && response.body, 'Public asset readback returned HTTP ' + response.status);
+  await checkedBytes(Readable.fromWeb(response.body), { sha256, bytes });
+  const publication = { runId, runAttempt, revision, request, mode, observedMain: observed,
+    baselineCurrent: observed.manifestSha256 === main.manifestSha256, verifiedSource: checked, receiptSha256,
+    readback: { sha256, bytes } };
+  writeFileSync(path.join(out, 'receipt.json'), JSON.stringify({ ...receipt, url, publication }, null, 2) + '\n', { flag: 'wx' });
+  console.log(JSON.stringify({ mode, url, result: receipt.result, readback: publication.readback, runId }));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [arg, ...rest] = process.argv.slice(2);
+  if (arg === '--check-review') checkReview(...rest);
+  else if (arg === '--publish-review') await publishReview(...rest);
+  else await run(arg);
+}
