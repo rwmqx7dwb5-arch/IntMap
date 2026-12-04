@@ -796,8 +796,8 @@ async function redate() {
    record's when that union reaches the share. A genuinely contested sliver (the Kwantung Leased
    Territory inside Liaoning, the Falklands beside Buenos Aires) stays a claim of both, as it should.
    Shared with scripts/build-hist-admin-surveys.mjs, so the two yields cannot disagree. */
-export function answeredSpans(pts, box, rec, from, to) {
-  const need = Math.max(1, Math.ceil(OVERLAP_MIN * pts.length));
+export function answeredSpans(pts, box, rec, from, to, minShare = OVERLAP_MIN) {
+  const need = Math.max(1, Math.ceil(minShare * pts.length));
   const hits = [];
   for (const r of rec) {
     if (r.e <= from || r.s >= to || !meets(r.bb, box)) continue;

@@ -50,6 +50,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import polygonClipping from 'polygon-clipping';
 import { readShp, readDbf } from '../lib/elections-geo.mjs';
 
 const DOI = 'doi:10.11588/data/10064';
@@ -191,7 +192,48 @@ export async function harvest() {
       sovereign: 'SUN', kind: designator(en), coords: { type: 'MultiPolygon', coordinates: coords },
     });
   });
-  return { source: SOURCE, units, dropped };
+  const bySlug = new Map(units.map(u => [u.id.split(':').at(-1), u]));
+  const children = {
+    // The census maps these autonomous areas and district-ranked cities
+    // separately inside the legal perimeter of the krai (VTsIK, 5 July 1926).
+    'north-caucasus-region': ['cherkess-ar', 'ac-grozny', 'adygei-cherkess-ar', 'karachai-ar',
+      'north-osetian-ar', 'ac-vladikavkaz', 'kabardino-balkar-ar', 'ingush-ar', 'chechen-ar'],
+    // VTsIK, 25 May 1925 (Siberian Krai); Karakalpak AO was part of the Kazakh ASSR.
+    'siberian-region': ['oirat-ar'],
+    'kazakh-assr': ['karakalpak-ar'],
+  };
+  const nested = new Set(Object.values(children).flat());
+  // The Russian labels distinguish the union republics mistranscribed as
+  // “ASSR” in NameENG. These are siblings of the RSFSR.
+  const union = new Set(['transcaucasian-sfsr', 'belorussian-assr', 'ukrainian-assr', 'turkmen-ssr', 'uzbek-ssr']);
+  const earliest = {
+    'far-east-region': ['1926-01-04', 'the January 1926 creation of Far Eastern Krai'],
+    'kirghiz-assr': ['1926-02-01', 'the VTsIK decree of 1 February 1926 transforming the autonomous oblast into an ASSR'],
+    'siberian-region': ['1926-06-28', 'the VTsIK incorporation of the former Irkutsk Governorate on 28 June 1926'],
+  };
+  const direct = [];
+  for (const [key, unit] of bySlug) {
+    if (nested.has(key) || union.has(key)) {
+      dropped.push({ id: unit.id, name: unit.name, reason: nested.has(key) ? 'mapped in its immediate parent' : 'Union republic, outside the RSFSR' });
+      continue;
+    }
+    if (children[key]) {
+      const parts = children[key].map(id => {
+        const child = bySlug.get(id);
+        if (!child) throw new Error('transcultural: missing mapped subordinate ' + id);
+        return child.coords.coordinates;
+      });
+      unit.coords.coordinates = polygonClipping.union(unit.coords.coordinates, ...parts);
+    }
+    if (earliest[key]) {
+      const [start, basis] = earliest[key];
+      Object.assign(unit, { start, startPrecision: 'day', startDerived: true,
+        startBasis: 'Census outline begins no earlier than ' + basis });
+    }
+    unit.peerLevel = 4;
+    direct.push(unit);
+  }
+  return { source: SOURCE, units: direct, dropped };
 }
 
 /* ── CLI ── */
@@ -213,6 +255,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log('lon range after antimeridian split:', Math.min(...xs), Math.max(...xs));
     console.log('other-kind:', units.filter(u => u.kind === 'other').map(u => u.name).join('; ') || 'none');
     console.log('samples:');
-    for (const i of [0, 12, 26, 44, 65]) { const u = units[i]; console.log('  ', u.name, '|', u.names.ru, '|', u.start, '|', u.end, '|', u.kind, '|', u.sovereign); }
+    for (const i of [0, 12, 26, 44]) { const u = units[i]; console.log('  ', u.name, '|', u.names.ru, '|', u.start, '|', u.end, '|', u.kind, '|', u.sovereign); }
   }
 }

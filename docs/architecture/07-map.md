@@ -533,6 +533,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 
 #### 歴史の束の読み込み
 
+典拠ごとに独立した地方区分の束も、`HIST_ADMIN_GAPS` を通して Chronos の日付、Atlas の検索、境界と被覆の描画に届く。
+資料の精度を保った全頂点を収録する束には詳細境界の追加ファイルを用意しない。出典別の採用基準は
+[`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) の歴史地方区分を参照。
+
 - **歴史データは起動時に読まない。読むのは「過去へ行こうとしている」ときだけ。** 国境の束（`data/cshapes.js`・印 `data/border-coast.js`・
   名前 `data/histnames.json`。失敗時は `data/hist-eras.js`）と第 1 層の歴史的行政区分（`data/hist-admin1.js` と `js/border-coast.js` の
   `HIST_ADMIN_GAPS` が列挙する継ぎ足しの記録）の**先読み**は、`window.IntMapTime.onIntent(fn)`（`js/chronos.js`）が呼ばれてから始まる。

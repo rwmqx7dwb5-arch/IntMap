@@ -75,6 +75,9 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
+  { file: 'data/hist-admin-surveys-rusmap.js', global: '__HISTADMSURVEYRUSMAP', set: 'histadmsurveyrusmap', derived: false, surveyPublisher: 'rusmap', fullGeometry: true, licence: 'ODbL 1.0' },
+  { file: 'data/hist-admin-surveys-ristat-rsfsr.js', global: '__HISTADMSURVEYRISTATRSFSR', set: 'histadmsurveyristatrsfsr', derived: false, surveyPublisher: 'ristat-rsfsr', fullGeometry: true },
+  { file: 'data/hist-admin-surveys-transcultural.js', global: '__HISTADMSURVEYTRANSCULTURAL', set: 'histadmsurveytranscultural', derived: false, surveyPublisher: 'transcultural', fullGeometry: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
   /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key
