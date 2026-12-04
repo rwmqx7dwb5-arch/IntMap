@@ -33,7 +33,7 @@ export const GOVERNANCE = {
       },
     ],
     cadence: 'static',
-    cadenceBasis: { kind: 'measured', observed: 'the 1775 map and the reviewed SHA-256 of the provincial lot response', expires: 'when either source is replaced or the reconstruction is revised', canon: 'scripts/histsurveys/prince-edward-island-1775.mjs' },
+    cadenceBasis: { kind: 'measured', observed: '2026-12-04: the 1775 plan and the SHA-256 of the reviewed provincial lot response', expires: 'when either source is replaced or the reconstruction is revised', canon: 'scripts/histsurveys/prince-edward-island-1775.mjs' },
   },
 };
 
@@ -54,7 +54,7 @@ export const SOURCE = Object.freeze({
   },
   imageSha256: 'bd4f3304cc1a0bafe99a2e4ecf6d6536847252b36355ea634e0fa793bfa276c8',
   geometrySha256: 'e39daa9f7f6433817282d7d0174cdefb0cfb47cf8bb5d29a435d30a8d38577db',
-  licence: 'Open Government Licence – Prince Edward Island (lot geometry); no known restrictions (1775 map)',
+  licence: 'Open Government Licence – Prince Edward Island (OGL, lot geometry); no known restrictions (1775 map)',
   licenceUrl: 'https://www.princeedwardisland.ca/en/information/finance/open-government-licence-prince-edward-island',
   licenceStatedAt: 'https://www.princeedwardisland.ca/en/information/finance/open-data-principles',
 });
@@ -140,7 +140,7 @@ export function countyBundle(rows) {
     facts[row.id] = row;
     return [row.name, 6, 1775, 1, 1, 1776, 1, 1, refs, { en: row.name }, SOURCE.key, row.id];
   });
-  return { v: 1, src: SOURCE.publisher + ' · ' + SOURCE.title, decimals: 6, levels: [6],
+  return { v: 1, src: SOURCE.publisher + ' · ' + SOURCE.title + ' · ' + SOURCE.licence, decimals: 6, levels: [6],
     sources: { [SOURCE.key]: SOURCE }, rings, feats, dates, facts };
 }
 

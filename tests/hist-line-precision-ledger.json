@@ -37,6 +37,11 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histpeicounties": {
+   "generationKm": 0,
+   "sourceKm": 383,
+   "doubledKm": 0
+  },
   "ha": {
    "generationKm": 0,
    "sourceKm": 0,
