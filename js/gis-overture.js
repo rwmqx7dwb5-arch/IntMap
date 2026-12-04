@@ -616,7 +616,7 @@ export function makeGisOverture(deps) {
           features: res.features, sourceCrs: 'EPSG:4326',
           provenance: Object.assign({}, res.provenance, { coverage: coverage, windowTest: res.windowTest, worldCompleteness: res.worldCompleteness,
             recipe: acquisitionRecipe({ ...opt, theme: res.theme, type: res.type, bbox: res.bbox, where: res.where }, res.release.version),
-            acquisitionLicences: res.licences }),
+            acquisitionLicences: res.licences, selection: { available: res.available, truncated: res.truncated, complete: res.read.complete } }),
         });
       } catch (e) { return refuse('add-failed', { message: e && e.message }); }
       return { ok: true, id: ds.id, dataset: ds, coverage: coverage };
@@ -638,14 +638,15 @@ export function makeGisOverture(deps) {
         data.sameMeaning?.(ds.provenance?.recipe, recipe));
       if (held) {
         return { ok: true, id: held.id, dataset: held, reused: true, coverage: held.provenance.coverage,
-          result: { count: held.count, release: rel.version, licences: held.provenance.acquisitionLicences,
+          result: { count: held.count, release: rel.version, licences: held.provenance.acquisitionLicences, ...held.provenance.selection,
             read: { rowGroups: { read: 0, total: 0 }, bytes: 0, requests: 0, ms: 0 } } };
       }
       const r = await query(opt, rel);
       if (!r.ok) return r;
       const d = toDataset(r, opt);
       if (!d.ok) return d;
-      return Object.assign({}, d, { result: { count: r.count, read: r.read, release: r.release.version, licences: r.licences } });
+      return Object.assign({}, d, { result: { count: r.count, read: r.read, release: r.release.version, licences: r.licences,
+        available: r.available, truncated: r.truncated, complete: r.read.complete } });
     }
 
     /* ── the world graph: rows for world_graph_nodes (ids.gers) and for the identifier history ──

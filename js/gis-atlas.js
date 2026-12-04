@@ -1478,13 +1478,16 @@ export function makeGisAtlas(core) {
       }
       const r0 = (act === 'acquire') ? give(await M.acquire(Object.assign({}, ask, { title: a.title }))) : give(await M.query(ask));
       if (r0.ok === false) return r0;
-      const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences };
+      const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences,
+        available: r0.available, truncated: r0.truncated, complete: r0.read.complete };
       const head = '<div class="atlas-gis-result"><b>Overture ' + esc(rd.release) + '</b> — ' + rd.count + ' ' + esc(L('rows', '行'));
       const tail = '<div class="atlas-gis-detail">' + (r0.reused ? esc(L('Reused the held release and window', '保持済みの版と範囲を再利用しました'))
         : esc(L('read: ', '読み取り: ')) + esc(rd.read.rowGroups.read + '/' + rd.read.rowGroups.total + ' row groups · ' + Math.round(rd.read.bytes / 1e6) + ' MB · ' + Math.round(rd.read.ms / 100) / 10 + ' s'))
+        + (rd.complete === false ? '<br>' + esc(L('Preview. The total matching row count is unknown.', 'プレビューです。条件に合う全件数は未確認です。')) : '')
         + '<br>' + esc(L('licence stated by the rows: ', '行が述べているライセンス: ')) + esc(rd.licences.length ? rd.licences.join('; ') : L('none stated', '記載なし')) + '</div></div>';
       if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset && !r0.reused ? createdReceipt(r0.dataset) : [], reused: r0.reused === true, id: r0.id, coverage: r0.coverage, result: rd, html: head + ' → <code>' + esc(r0.id) + '</code>' + tail };
-      return { ok: true, count: r0.count, read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
+      return { ok: true, count: r0.count, available: rd.available, truncated: rd.truncated, complete: rd.complete,
+        read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
         sample: r0.features.slice(0, 10).map((f) => f.properties), html: head + tail };
     }
 
