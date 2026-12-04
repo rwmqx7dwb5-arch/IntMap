@@ -223,5 +223,61 @@ export const DISTRICT_GOVERNANCE_FACTS = {
       },
       "duplicates": 0
     }
+  },
+  "data/hist-admin-recon-western-australia-nullagine-a1.js": {
+    "generatedAt": "2026-12-04",
+    "asOf": "1900-12-31",
+    "period": {
+      "start": "1898-07-08",
+      "end": "1900-12-31"
+    },
+    "quality": {
+      "rows": 1,
+      "missing": {
+        "name": 0,
+        "start": 0,
+        "end": 0,
+        "country": 0,
+        "source": 0,
+        "unit": 0,
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "outOfRange": {
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "duplicates": 0
+    }
+  },
+  "data/hist-admin-recon-western-australia-nullagine-a2.js": {
+    "generatedAt": "2026-12-04",
+    "asOf": "1904-03-17",
+    "period": {
+      "start": "1901-01-01",
+      "end": "1904-03-17"
+    },
+    "quality": {
+      "rows": 1,
+      "missing": {
+        "name": 0,
+        "start": 0,
+        "end": 0,
+        "country": 0,
+        "source": 0,
+        "unit": 0,
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "outOfRange": {
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "duplicates": 0
+    }
   }
 };
