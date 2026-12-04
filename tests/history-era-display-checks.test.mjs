@@ -1,3 +1,4 @@
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown
@@ -602,7 +603,7 @@ test('#R705 Cesium preserves dash ratios and represents zero gaps with solid mat
    Placement with real era bundles is measured by r707-chronos-labelplacement. */
 function definitions() {
   const result = [];
-  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, A1_TEXT: () => '#fff', A1_RANK: true, before: undefined });
+  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => 20 - 3 * level, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, A1_RANK: true, before: undefined });
   for (const [file, id] of [['js/time-borders.js', 'imtb-lbl'], ['js/time-borders.js', 'imtb-lbl2'], ['js/place-labels.js', 'ofm-country']]) {
     const line = rd(file).split('\n').find(l => l.includes("has('" + id + "')") && l.includes('layers.add('));
     assert.ok(line, 'definition exists: ' + id); vm.runInContext(line, ctx);
@@ -632,9 +633,9 @@ function definitions() {
   });
   vm.runInContext(rd('js/country-extent.js'), ctx);
   vm.runInContext(['hasStyle', 'fitLabelNames', 'ensure'].map(name => liftFunction(admin, name)).join('\n'), ctx);
-  for (const deep of [false, true]) {
-    const lbl = deep ? 'imta2-lbl' : 'imta-lbl';
-    ctx.cfg = { lbl, src: lbl + '-src', lnSrc: lbl + '-line-src', line: lbl + '-line', minZ: deep ? 6 : 0, deep };
+  for (const [displayLevel, minZ] of [[1, 0], [2, 6], [3, 8]]) {
+    const lbl = displayLevel === 1 ? 'imta-lbl' : 'imta' + displayLevel + '-lbl';
+    ctx.cfg = { lbl, src: lbl + '-src', lnSrc: lbl + '-line-src', line: lbl + '-line', minZ, displayLevel };
     ctx.sources = [ctx.cfg.src, ctx.cfg.lnSrc];
     ctx.layers = [ctx.cfg.line];
     outdated = true;
@@ -643,6 +644,9 @@ function definitions() {
     outdated = false;
     assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' attaches when its source is current');
     const definition = defs.get(lbl);
+    assert.equal(definition.paint['text-color'], ADMIN_PAINT(displayLevel)['line-color']);
+    assert.equal(definition.layout['text-size'], 20 - 3 * displayLevel);
+    assert.deepEqual(plain(defs.get(ctx.cfg.line).paint), ADMIN_PAINT(displayLevel));
     const opacity = createExpression(plain(definition.paint['text-opacity']), 'layers[0].paint.text-opacity');
     assert.equal(opacity.result, 'success', lbl + ' has a valid opacity expression');
     assert.ok(opacity.value.evaluate({ zoom: 8 }, { properties: { _imNameWidth: 0.1 } }) > 0,
@@ -654,9 +658,26 @@ function definitions() {
   }
   return result;
 }
+test('Administrative stroke paint is tiered at the requested zooms', () => {
+  const expected = [
+    ['#f2cc83', [4, 2], [[4, 0.9], [6, 1.25], [8, 1.55], [12, 2.15]]],
+    ['#cba6f7', [2, 2], [[6, 0.55], [8, 0.8], [12, 1.2]]],
+    ['#9fb5c8', [1, 2], [[8, 0.5], [12, 0.75]]],
+  ];
+  expected.forEach(([color, dash, stops], index) => {
+    const paint = ADMIN_PAINT(index + 1);
+    assert.equal(paint['line-color'], color);
+    assert.deepEqual(paint['line-dasharray'], dash);
+    const width = createExpression(paint['line-width'], 'layers[0].paint.line-width');
+    assert.equal(width.result, 'success');
+    for (const [zoom, px] of stops) assert.equal(width.value.evaluate({ zoom }), px);
+  });
+  assert.deepEqual(ADMIN_PAINT(7), ADMIN_PAINT(3));
+});
+
 const labelDefs = definitions();
 test('#R711 country and administrative names remain eligible above former zoom cutoffs', () => {
-  assert.equal(labelDefs.length, 6);
+  assert.equal(labelDefs.length, 7);
   for (const l of labelDefs) for (const z of [7, 9, 12, 18, 22]) {
     if (z < (l.minzoom || 0)) continue;
     assert.ok(l.maxzoom === undefined || z < l.maxzoom, `${l.id} disappeared solely at zoom ${z}`);
@@ -665,7 +686,7 @@ test('#R711 country and administrative names remain eligible above former zoom c
   }
 });
 test('#R711 computed administrative label anchors have alternate collision placements', () => {
-  for (const l of labelDefs.filter(x => /^imta2?-/.test(x.id))) {
+  for (const l of labelDefs.filter(x => /^imta[23]?-/.test(x.id))) {
     assert.ok(l.layout['text-variable-anchor'].length > 1);
     assert.equal(l.layout['text-justify'], 'auto');
     assert.equal(l.layout['text-optional'], true);

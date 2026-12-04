@@ -57,9 +57,10 @@ import zlib from 'node:zlib';
 import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { nearestSheet } from '../js/hist-sheet-pick.js';
+import { pickSheet, pieceIn } from '../js/hist-sheet-pick.js';
 /* (hist-admin-continuity) the ground a tracking source covers unchanged — a function, so the import cycle is harmless */
 import { continuityAt } from './hist-continuity.mjs';
+import { buildWater } from './bordercoast/water.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
@@ -317,7 +318,11 @@ export function politiesAt(y, opt = {}) {
     if (ol) for (const f of ol.feats) if (inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], ol.rings), rec: 'ohm-late' });
     /* (hist-coverage-expansion) …and Cliopatria on the ground CShapes leaves (js/time-borders.js csComposite) */
     if (cl) for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
-    if (cl && !opt.band && opt.late !== false) out.push(...snapsAt(R, y, null));
+    /* (hist-polity-gaps) …and the sheet, cut at every instant against these same records, on the ground none of them states
+       (js/time-borders.js csSide) */
+    const sb = rs && !opt.band && opt.late !== false && rs.snaps ? pickSheet(y, rs.snaps, csLo) : null;
+    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].on, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
+    if (cl && !opt.band && opt.late !== false) out.push(...snapsAt(R, y, sb ? sb.y : null));
     return out;
   }
   /* (hist-coverage-expansion) below CShapes the page draws a COMPOSITION — OHM in its band, Cliopatria, and
@@ -329,9 +334,9 @@ export function politiesAt(y, opt = {}) {
     if (y >= hbLo && y <= hbHi) for (const f of hb.feats) if (inForce(f, y, 7, 1)) out.push({ nm: (f[0] && f[0].en) || f[1], polys: resolve(f[8], hb.rings), rec: 'ohm' });
     /* a realm (`r`) is the union of member rows drawn beside it — its ground is counted through them */
     for (const f of cl.feats) if (!(f[9] && f[9].r) && inForce(f, y, 7, 1)) out.push({ nm: f[0].en, polys: resolve(f[8], cl.rings), rec: 'clio' });
-    const ny = rs.snaps.length ? nearestSheet(y, rs.snaps.map((x) => x.y), csLo) : null;
-    const sb = ny == null ? null : rs.snaps.find((x) => x.y === ny) || null;
-    if (sb) for (const f of sb.feats) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
+    /* (hist-polity-gaps) the sheet the page draws, and of it only the pieces in force on 1 July (js/hist-sheet-pick.js `pieceIn`) */
+    const sb = rs.snaps.length ? pickSheet(y, rs.snaps, csLo) : null;
+    if (sb) for (const f of sb.feats) if (pieceIn(f[1] && f[1].on, y * 10000 + 701)) out.push({ nm: (f[0] && f[0].en) || '?', polys: resolve(f[2], rs.rings), rec: 'sheet ' + sb.y });
     out.push(...snapsAt(R, y, sb ? sb.y : null));
     return out;
   }
@@ -408,12 +413,12 @@ function landShares(m) {
      withheld           the fill draws this country at this date, but not this ground: the era
                         record places it in another polity, or it is a unit left to OpenHistoricalMap
                         that OpenHistoricalMap does not cover at this date
-     no-outline         the ground lies in no present-day unit of the outline set (a coast, a lake)
+     no-outline         the land lies in no present-day unit of the outline set
    The ledger is a PHOTOGRAPH and the gate re-takes it: data/hist-coverage-holes.json must equal
    what the shipped bundles measure, so a round that fills a hole has to re-record the ledger and
    cannot leave a stale reason standing ([[intmap-discovered-list-is-a-photograph]]). */
 export const HOLES = 'data/hist-coverage-holes.json';
-const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
+const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. The breakdown uses the present outlines and the Natural Earth physical coast to identify land. Per measured year: [polity, % of its measured outline carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered land, % of that land, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
 const HOLE_REASONS = {
   undated: 'Wikidata states a founding (P571) for fewer than three, or fewer than half, of this country\'s present-day first-level units — [stated, units]',
@@ -422,7 +427,7 @@ const HOLE_REASONS = {
   'never-whole': 'on no date can every present-day unit of this country be drawn: the lives Wikidata states for its units are never in force together (an outline set older than a reform, beside units dated only after it), or the era record places one across two polities — [stated, units]',
   'before-set-floor': 'the present-day units are drawn only from the latest founding any of them states — [YYYYMMDD]',
   withheld: 'the country is drawn at this date, but not this ground: the era record places it elsewhere, or OpenHistoricalMap answers for it and does not cover it now',
-  'no-outline': 'the ground lies in no present-day unit of the outline set (coast, lake, or a polity outline wider than the unit set)',
+  'no-outline': 'Natural Earth physical coastline identifies land outside the present-day subdivision outlines',
   '*': 'present-day countries each under less than 5% of the uncovered ground, together',
 };
 const HOLE_SHARE_MIN = 5;   /* a present-day country under less than 5% of a hole's ground is folded into «other» */
@@ -440,7 +445,17 @@ function neGrid() {
     const g = f.g, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
     for (const p of polys) kScan(win, p, (j, i0, i1) => { const base = j * G.NX; for (let i = i0; i <= i1; i++) cell[base + i] = k; });
   }
-  return (_ne = { G, iso, cell, codeIso });
+  let coast;
+  const land = new Int8Array(cell.length);
+  function landAt(k) {
+    if (cell[k] >= 0) return true;
+    if (!land[k]) {
+      coast ??= buildWater(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'coastline.json.gz')))));
+      land[k] = coast.onLand(G.lonC(k % G.NX), G.latC(Math.floor(k / G.NX))) ? 1 : -1;
+    }
+    return land[k] > 0;
+  }
+  return (_ne = { G, iso, cell, codeIso, landAt });
 }
 function fillOf(bs) { const x = bs.find((q) => /admin-fill/.test(q.file)); return x ? x.b : null; }
 /** why the ground under present-day country `c` (an ISO3, or null = no unit's outline) carries no
@@ -461,7 +476,7 @@ function holeWhy(bs, y) {
 }
 export function holes(bs, y, m = null) {
   if (!m) m = measure(politiesAt(y), firstLevelAt(bs, y), RES);
-  const { iso, cell } = neGrid();
+  const { iso, cell, landAt } = neGrid();
   const why = holeWhy(bs, y);
   const out = [];
   /* the per-cell arrays measure() just filled: cid (which polity) and cov (covered) */
@@ -471,12 +486,13 @@ export function holes(bs, y, m = null) {
   for (let k = 0; k < cid.length; k++) {
     const c = cid[k]; if (c < 0 || cov[k]) continue;
     const t2 = want.get(c); if (!t2) continue;
+    if (!landAt(k)) continue;
     const ii = cell[k], key = ii < 0 ? null : iso[ii];
     t2.set(key, (t2.get(key) || 0) + 1);
   }
   for (const p of m.per) {
-    const t2 = want.get(p.ix); if (!t2) continue;
-    const un = p.cells - p.hit, parts = [];
+    const t2 = want.get(p.ix); if (!t2?.size) continue;
+    const un = [...t2.values()].reduce((sum, n) => sum + n, 0), parts = [];
     let other = 0;
     for (const [c, n] of [...t2].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))) {
       const share = Math.round(1000 * n / un) / 10;
@@ -496,11 +512,11 @@ export function holes(bs, y, m = null) {
  *  to choose what to fill next. Only ground a polity holds on `y` is counted, and `m` must be the
  *  measure of that same year. Returns Map «ISO3|reason» → { km2, polities: Map name → km2 }. */
 export function gaps(bs, y, m) {
-  const { G, iso, cell } = neGrid(), why = holeWhy(bs, y);
+  const { G, iso, cell, landAt } = neGrid(), why = holeWhy(bs, y);
   const cid = m.cells.cid, cov = m.cells.cov, out = new Map();
   const KM = 111.195, nameOf = new Map(m.per.map((p) => [p.ix, p.nm]));
   for (let k = 0; k < cid.length; k++) {
-    const c = cid[k]; if (c < 0 || cov[k]) continue;
+    const c = cid[k]; if (c < 0 || cov[k] || !landAt(k)) continue;
     const j = Math.floor(k / G.NX), lat = -90 + (j + 0.5) * RES;
     const km2 = RES * RES * KM * KM * Math.cos(lat * Math.PI / 180);
     const ii = cell[k], code = ii < 0 ? null : iso[ii];

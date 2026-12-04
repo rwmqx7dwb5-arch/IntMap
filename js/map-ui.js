@@ -2961,7 +2961,7 @@ export function labelPopup(HOST){
         'sin fecha en la fuente; dibujado desde '+how.join(', ')+', tomado de otras unidades del mismo sistema');
     }
     function _eraGeom(f){ try{ const id=(f&&f.layer&&f.layer.id)||'';
-      if(id!=='imta-lbl'&&id!=='imta2-lbl') return null;
+      if(!/^imta[23]?-lbl$/.test(id)) return null;
       const TA=window.IntMapTimeAdmin1; if(!TA||!TA.geomAt) return null;
       const props=f.properties||{};
       const geo=TA.geomAt(props); if(!geo) return null;
@@ -3003,7 +3003,7 @@ export function labelPopup(HOST){
        EVENT time, and the era layer is created lazily on the first travel. */
     /* (#R564) …and `imta2-lbl`, the deeper era tier, for the same reason `imta-lbl` is here: a name
        that answers a tap at one zoom must not stop answering it at the next. */
-    const PLACE_LBL=['ofm-country','ofm-admin1','imta-lbl','imta2-lbl','ofm-city','ofm-other'];
+    const PLACE_LBL=['ofm-country','ofm-admin1','imta-lbl','imta2-lbl','imta3-lbl','ofm-city','ofm-other'];
     /* ══ (poi-label-click) THE POINT LABELS ARE LABELS TOO ═════════════════════════════════════════════════════════
        「地点・施設ラベルをクリックしても無反応なのは不親切では？」 (2026-10-05, «Places, businesses & facilities»): the
        station, hospital and shop names (`ofm-poi`, and its dot `ofm-poi-dot`) were in none of these lists — no click,
@@ -3028,7 +3028,8 @@ export function labelPopup(HOST){
     }};
     if(!GE().hasRenderer()) return;
     function wire(){ if(wired) return; if(!GE().layers.has('ofm-country')) return; wired=true;
-      GE().events.onLayer('click','ofm-country',onLabel(true)); GE().events.onLayer('click','ofm-admin1',onLabel(false)); GE().events.onLayer('click','imta-lbl',onLabel(false)); GE().events.onLayer('click','imta2-lbl',onLabel(false));   /* (#R530/#R564) the era ones, same behaviour */ GE().events.onLayer('click','ofm-city',onLabel(false)); GE().events.onLayer('click','ofm-other',onLabel(false));
+      GE().events.onLayer('click','ofm-country',onLabel(true)); GE().events.onLayer('click','ofm-admin1',onLabel(false)); GE().events.onLayer('click','imta-lbl',onLabel(false));
+      for(const id of ['imta2-lbl','imta3-lbl','ofm-city','ofm-other']) GE().events.onLayer('click',id,onLabel(false));
       GEO_LBL.forEach(id=>{ try{ GE().events.onLayer('click',id,onGeoLabel()); }catch(_){} });
       ALL_LBL.filter(id=>!placeReaders.has(id)).forEach(id=>{ GE().events.onLayer('mouseenter',id,()=>{ GE().render.canvas().style.cursor='pointer'; }); GE().events.onLayer('mouseleave',id,()=>{ GE().render.canvas().style.cursor=''; }); });
       /* clicking the map away from any label clears the highlight */

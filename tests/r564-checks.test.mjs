@@ -202,7 +202,8 @@ test('⑦ _eraGeom answers for the era labels and for nothing else', () => {
   assert.equal(sandbox.EG(f('ofm-city', { name: 'x' })), null, 'a city label is not a subdivision');
   assert.ok(sandbox.EG(f('imta-lbl', { _ix: 3, _tier: 'a1' })), 'the era label is answered with nothing');
   assert.ok(sandbox.EG(f('imta2-lbl', { _ix: 3, _tier: 'a2' })), 'the deeper era label is answered with nothing');
-  assert.deepEqual(asked.map((p) => p._tier), ['a1', 'a2'], 'the tier the feature came from is not passed on');
+  assert.ok(sandbox.EG(f('imta3-lbl', { _ix: 3, _tier: 'a3' })), 'the third-tier label has a historical geometry');
+  assert.deepEqual(asked.map((p) => p._tier), ['a1', 'a2', 'a3'], 'the tier the feature came from is not passed on');
 });
 
 test('⑦ the popup is handed that polygon, on the per-layer click AND on the padded tap', () => {
@@ -223,7 +224,7 @@ test('⑦ the popup is handed that polygon, on the per-layer click AND on the pa
   assert.ok(/return\s*\{\s*geo,\s*refine:/.test(MU), '_eraGeom must return both halves for either door to pass them');
   /* and the era label is a place label in every list, at both tiers */
   const lbls = (MU.match(/const PLACE_LBL=\[([^\]]*)\]/) || [])[1] || '';
-  for (const id of ['imta-lbl', 'imta2-lbl']) assert.ok(lbls.includes(id), id + ' is not a place label — a tap on it does nothing');
+  for (const id of ['imta-lbl', 'imta2-lbl', 'imta3-lbl']) assert.ok(lbls.includes(id), id + ' is not a place label — a tap on it does nothing');
 });
 
 /* ── ⑧ the tiers do not share the memos that are keyed by feature index ────────────────────────── */

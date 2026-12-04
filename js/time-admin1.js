@@ -116,7 +116,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
-import { ADMIN1_COLOR } from './border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT } from './border-style.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 /* (border-provenance) a press on a subdivision line names the records on either side of it */
@@ -970,22 +970,11 @@ export function timeAdmin1(HOST) {
         return vtState;
       }
 
-      /* ── layers ────────────────────────────────────────────────────────────
-         ⚠ (#R212's rule, applied to the province line) Travelling in time must change
-         WHERE a boundary runs, not what a boundary LOOKS like. Every value below is the
-         one `ref-admin1` uses (js/app-body.js) and `ofm-admin1` uses (js/place-labels.js),
-         read out of js/border-style.js / IntMapLabelScale rather than re-typed; the
-         literals are only the fallback for a page where those have not evaluated, and
-         they are the same numbers. The deeper tier is the same colour at a lower weight,
-         for the same reason a map draws a county thinner than a state: it is subordinate,
-         not different in kind. */
+      // All supplies for a display level use the same paint.
       function ensure(labelData, key = null) {
         try {
           if (!_imCanDraw()) return false;
           if (sentFC && !hasStyle(false)) sentFC = null;   /* any replacement source starts empty */
-          const BS = (window.IntMapBorderStyle || {});
-          const COL = BS.admin1 || '#cba6f7';
-          const W = BS.admin1Width || ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.75, 8, 1.15, 12, 1.6];
           if (!GE().layers.hasSource(cfg.src)) {
             GE().layers.addSource(cfg.src, { type: 'geojson', data: labelData || EMPTY(), attribution: 'OpenHistoricalMap (CC0)' });
             labelSourceKey = key;
@@ -998,7 +987,7 @@ export function timeAdmin1(HOST) {
              reads on top of a provincial one — the order `ref-admin1`/`borders-only-line`
              already have at Now. */
           const before = ['imtb-lbl', 'ofm-admin1', 'ofm-country', 'ofm-city'].find(id => { try { return !!GE().layers.has(id); } catch (_) { return false; } });
-          const PAINT = { 'line-color': COL, 'line-opacity': cfg.deep ? 0.55 : 0.82, 'line-dasharray': cfg.deep ? [2, 2] : [3, 2], 'line-width': cfg.deep ? ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.9, 13, 1.3] : W };
+          const PAINT = ADMIN_PAINT(cfg.displayLevel);
           if (!GE().layers.has(cfg.line)) GE().layers.add(Object.assign({
             id: cfg.line, type: 'line', source: cfg.lnSrc,
             layout: { visibility: 'none', 'line-join': 'round' },
@@ -1042,7 +1031,7 @@ export function timeAdmin1(HOST) {
              name is already baked into `NAME` above, which is exactly the case readerFont()
              exists for (js/time-borders.js `_ERAFONT`, #R309). */
           const FONT = readerFont();
-          const SIZE = (function () { try { return window.IntMapLabelScale.place('admin1'); } catch (_) { return ['interpolate', ['linear'], ['zoom'], 4, 9.5, 7, 11.5]; } })();
+          const SIZE = window.IntMapLabelScale.admin(cfg.displayLevel);
           const useLabels = !labelsOutdated();
           if (useLabels && !GE().layers.has(cfg.lbl)) {
             GE().layers.add({
@@ -1061,7 +1050,7 @@ export function timeAdmin1(HOST) {
                    bottom, for a feature that somehow arrived without a measured area. */
                 'symbol-sort-key': ['coalesce', ['get', SORT_PROP], 0]
               },
-              paint: { 'text-color': COL, 'text-halo-color': 'rgba(0,0,0,0.9)', 'text-halo-width': window.IntMapLabelScale.halo(1.5), 'text-opacity': cfg.deep ? 0.8 : 1 }
+              paint: { 'text-color': PAINT['line-color'], 'text-halo-color': 'rgba(0,0,0,0.9)', 'text-halo-width': window.IntMapLabelScale.halo(1.5), 'text-opacity': cfg.displayLevel === 1 ? 1 : 0.8 }
             });
             fitLabelNames();
           }
@@ -1351,8 +1340,7 @@ export function timeAdmin1(HOST) {
     /* ⚠ (#R604) `lo`/`hi` ARE THE SAME LEVELS THE BUNDLE WAS BUILT FROM, and they are stated here
        rather than inside the filter because the two supplies must answer for the same tier or the
        fallback would be a different map. Levels 1-2 are the COUNTRY border and belong to
-       js/time-borders.js; levels 7-9 exist in the tiles but not at Now (`ref-admin2` stops at 6), and
-       #R212's rule is that travelling may not change what KIND of thing the map is willing to show. */
+       js/time-borders.js; historical bundle coverage determines the available label levels. */
     /* ⚠ (#R719) THE GAP RECORDS ARE A LIST, BECAUSE THERE ARE TWO OF THEM NOW. #R669 spliced
        data/hist-kuni.js into the first tier and wrote the splice for exactly one file — the global,
        the border-coast set key ('hk') and the row's own index were all singular. A second derived
@@ -1372,16 +1360,16 @@ export function timeAdmin1(HOST) {
     const GAPS = HIST_ADMIN_GAPS;
     /* (hist-modern-admin) `now` — the tier has a present-day counterpart drawn at Now (`ref-admin1` at levels 3-4,
        `ref-admin2` at 5-6), so where its units are today's, today's line and (first tier) today's names stand in.
-       The third tier has none: levels 7+ are not drawn at Now, so there is no «today's line» to hand it to. */
+       The third tier has no continuity hand-off: a present-day tile alone supplies no historical evidence. */
     const T1 = makeTier({ key: 'a1', file: 'data/hist-admin1.js', global: '__HISTADM1', set: 'ha', lo: 3, hi: 4,
                           gaps: GAPS, gapSrc: 'imta-gap-src', gapLine: 'imta-gap-line', onApply: () => _know.schedule(),
-                          src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', deep: false, minZ: 0,
+                          src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
     const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
-                          src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', deep: true, minZ: DEEP_Z,
+                          src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
     const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,
-                          src: 'imta3-src', lnSrc: 'imta3-ln-src', line: 'imta3-line', vtLine: 'imta3-vt-line', lbl: 'imta3-lbl', deep: true, minZ: DEEP3_Z });
+                          src: 'imta3-src', lnSrc: 'imta3-ln-src', line: 'imta3-line', vtLine: 'imta3-vt-line', lbl: 'imta3-lbl', displayLevel: 3, minZ: DEEP3_Z });
     const TIERS = [T1, T2, T3];
 
     /* ══ (hist-admin-continuity, 2026-12-02) THE HATCH NOW MARKS ONLY GROUND THE MAP CANNOT ANSWER FOR ══════════
@@ -1533,28 +1521,22 @@ export function timeAdmin1(HOST) {
        one queryRenderedFeatures per idle until the first tile paints and nothing afterwards. */
     try { GE().events.on('idle', () => { if (active) { for (const t of TIERS) { t.vtProbe(); t.schedulePresent(); } _know.settle(); } }); } catch (_) {}
 
-    /* ══ (#R564) THE PRESENT-DAY DEEPER TIER — the same kind of thing at the same zoom ═══════════
-       `ref-admin1` (js/app-body.js) filters the live tiles to admin_level 3-4. Without this the map
-       would offer counties in 1900 and nothing at Now, i.e. the time machine would change what the
-       map is WILLING to show rather than where the boundaries run — the failure #R212 named. The
-       modern half costs no bundle at all: OpenMapTiles already carries levels 5-8 in the same
-       `boundary` layer, so it is one filter and one minzoom.
-       ⚠ `maritime != 1` is the same clause `ref-admin1` and `borders-only-line` carry, and it is why
-       the present-day lines stop at the shore. The era tiers reach the same answer from the other
-       end — data/border-coast.js, which measures the record against the planet's coastline. */
+    // OpenFreeMap's existing boundary source also carries lower levels at local zooms.
     function ensureModernDeep() {
       try {
-        if (!_imCanDraw() || GE().layers.has('ref-admin2')) return;
-        if (!GE().layers.hasSource('ofm')) return;
-        const BS = (window.IntMapBorderStyle || {});
-        const before = ['ofm-admin1', 'ofm-country', 'ofm-city'].find(id => { try { return !!GE().layers.has(id); } catch (_) { return false; } });
-        GE().layers.add({
-          id: 'ref-admin2', type: 'line', source: 'ofm', 'source-layer': 'boundary', minzoom: DEEP_Z,
-          filter: ['all', ['>=', ['get', 'admin_level'], 5], ['<=', ['get', 'admin_level'], 6], ['!=', ['get', 'maritime'], 1]],
-          layout: { visibility: 'none', 'line-join': 'round' },
-          paint: { 'line-color': BS.admin1 || '#cba6f7', 'line-opacity': 0.55, 'line-dasharray': [2, 2],
-                   'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.9, 13, 1.3] }
-        }, before);
+        if (!_imCanDraw() || !GE().layers.hasSource('ofm')) return;
+        const before = ['ref-admin1', 'ofm-admin1', 'ofm-country', 'ofm-city'].find(id => GE().layers.has(id));
+        for (const { lo, hi, minZ, displayLevel } of [T3.cfg, T2.cfg]) {
+          const id = 'ref-admin' + displayLevel;
+          if (GE().layers.has(id)) continue;
+          const filter = ['all', ['>=', ['get', 'admin_level'], lo], ['!=', ['get', 'maritime'], 1]];
+          if (displayLevel === 2) filter.push(['<=', ['get', 'admin_level'], hi]);
+          GE().layers.add({
+            id, type: 'line', source: 'ofm', 'source-layer': 'boundary', minzoom: minZ, filter,
+            layout: { visibility: 'none', 'line-join': 'round' },
+            paint: ADMIN_PAINT(displayLevel),
+          }, before);
+        }
       } catch (_) {}
     }
 
@@ -1594,6 +1576,7 @@ export function timeAdmin1(HOST) {
         if (on) ensureModernDeep();
         show('ref-admin1', on && !traveling);
         show('ref-admin2', on && !traveling);
+        show('ref-admin3', on && !traveling);
         for (const t of TIERS) {
           /* ⚠ (#R604) TWO SUPPLIES, ONE LINE ON SCREEN. The tile layer is the boundary; the bundle
              layer is what is shown INSTEAD of it, and only while the tiles have never been observed

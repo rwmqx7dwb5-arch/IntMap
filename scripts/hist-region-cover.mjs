@@ -14,8 +14,8 @@
  *                     (the CShapes end year) — sovereignty unchanged, so the present units are the default;
  *                   · a present-day first-level unit (data/admin1-world.json.gz, the outline set the fill
  *                     is built from) lies there;
- *                   · no first-level unit is drawn over it at y (scripts/hist-fidelity.mjs firstLevelAt —
- *                     the same reader the coverage measure uses);
+ *                   · no first-level unit is drawn over it at y, including the current outline
+ *                     where tracked continuity lets the map draw it;
  *                   · that unit records no founding after y (the fill's own `inception`, Wikidata P571).
  *                     A unit with no recorded founding is NOT exempt: no recorded change is the
  *                     evidence for continuity (history-coverage.md §2 item 2).
@@ -100,6 +100,7 @@ export function cellErased({ same, unit, drawn, inception, year }) {
 
 export async function measureAll(years, root = ROOT) {
   const HF = await import(pathToFileURL(path.join(root, 'scripts', 'hist-fidelity.mjs')).href);
+  const { continuityAt } = await import(pathToFileURL(path.join(root, 'scripts', 'hist-continuity.mjs')).href);
   const K = await import(pathToFileURL(path.join(root, 'js', 'hist-knowledge.js')).href);
   const bs = HF.bundles();
   const fill = (bs.find(q => /admin-fill/.test(q.file)) || { b: { inception: {} } }).b;
@@ -112,6 +113,7 @@ export async function measureAll(years, root = ROOT) {
   const rows = [];
   for (const y of years) {
     const P = HF.politiesAt(y), units = HF.firstLevelAt(bs, y), m = K.measure(P, units, RES);
+    const { r } = continuityAt(bs, y * 10000 + 701);
     let erased = 0, same = 0; const byIso = {};
     for (let j = 0; j < G.NY; j++) {
       const w = Math.cos(G.latC(j) * Math.PI / 180) * (111.32 * RES) ** 2;
@@ -122,6 +124,7 @@ export async function measureAll(years, root = ROOT) {
         if (isSame && u >= 0) same += w;
         const cd = u >= 0 ? codes[u].code : null;
         if (!cellErased({ same: isSame, unit: u >= 0, drawn: !!m.cells.cov[k], inception: cd && inception[cd], year: y })) continue;
+        if (r.todayAt(G.lonC(i), G.latC(j))) continue;
         erased += w; byIso[codes[u].iso] = (byIso[codes[u].iso] || 0) + w;
       }
     }
