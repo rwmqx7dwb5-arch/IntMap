@@ -38,6 +38,7 @@
  *
  *  Usage:  node scripts/build-hist-admin-surveys.mjs --fetch    # each harvester downloads into its cache
  *          node scripts/build-hist-admin-surveys.mjs            # build from the caches
+ *          node scripts/build-hist-admin-surveys.mjs --extend <keys> --fetch  # add publishers on new ground
  *          node scripts/build-hist-admin-surveys.mjs --check    # verify the COMMITTED bundle, offline
  * ==========================================================================*/
 import fs from 'node:fs';
@@ -50,6 +51,7 @@ import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const LEVEL = 4;
+const EXTEND = args.includes('--extend') ? (args[args.indexOf('--extend') + 1] || '').split(',') : null;
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。
@@ -62,13 +64,12 @@ const LEVEL = 4;
    `paidBy` is the js/reference-data.js row naming the same URL. */
 export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
-    /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
-       publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
-    period: { start: '-0059', end: '1950' },
-    extent: '256 first-level unit rows from nine sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (39); dates reach 1950',
-    method: 'Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
-    resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
-    completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
+    /* Each survey or reconstruction carries its own source, measurement and limits. */
+    period: { start: '-0059', end: '1979' },
+    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland, Czechoslovakia and Finland',
+    method: 'Published outlines or documented reconstructions of first-level units, with dating evidence and precision beside each row; identical consecutive snapshot rows are collapsed into one span and every row yields to OpenHistoricalMap where its in-force geometry already covers a quarter of its ground',
+    resolution: 'Unit outlines simplified to a 0.004 degree tolerance with four decimals, with exclusive end dates',
+    completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
         "publisher": "Ancient World Mapping Center, University of North Carolina at Chapel Hill",
@@ -134,6 +135,15 @@ export const GOVERNANCE = {
         "paidBy": "Natural Resources Canada — Territorial Evolution, 1867 to 2003 (Open Government Licence – Canada)"
       },
       {
+        "publisher": "Direção-Geral do Território (DGT)",
+        "url": "https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop#2024",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Direção-Geral do Território — Azores historical districts (CC BY 4.0)"
+      },
+      {
         "publisher": "Electronic Repository of Russian Historical Statistics (RISTAT)",
         "url": "https://doi.org/10.34894/NQOASN",
         "licence": "CC0 1.0 with a request for attribution",
@@ -150,6 +160,96 @@ export const GOVERNANCE = {
         "attribution": true,
         "creditRequired": true,
         "paidBy": "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)"
+      },
+      {
+        "publisher": "Riksarkivet (Swedish National Archives), via Johan Junkka’s histmaps",
+        "url": "https://github.com/junkka/histmaps/blob/1f8878ccf8ac6b2179568267a80ad1d4232fbfb8/man/geom_sp.Rd",
+        "licence": "CC0 1.0",
+        "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "attribution": false,
+        "creditRequired": false,
+        "paidBy": "Riksarkivet — Swedish historical county boundaries (histmaps, CC0 1.0)"
+      },
+      {
+        "publisher": "RoHGIS (Andrei Nacu and Cezar Buterez)",
+        "url": "https://rohgis.ro/judete_plasi_1930/",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "RoHGIS — counties of the Kingdom of Romania, 1930 (CC BY 4.0)"
+      },
+      {
+        "publisher": "Swiss Federal Statistical Office (FSO / GEOSTAT)",
+        "url": "https://statistik.admin.ch/en/asset/33807929",
+        "licence": "OPEN-BY",
+        "licenceUrl": "https://statistik.admin.ch/en/terms-use",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Swiss Federal Statistical Office — historical cantons (OPEN-BY)"
+      },
+      {
+        "publisher": "Central Statistics Office, Tailte Éireann and OpenStreetMap contributors",
+        "url": "https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Central Statistics Office and Tailte Éireann — Ireland’s 1926 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Phelim Birch and Paddy Matthews, via Civgraph",
+        "url": "https://civgraph.net/api/v1/catalogue?slug=eds-roi-1936",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Birch and Matthews / Civgraph — Irish electoral divisions and wards (CC BY 4.0)"
+      },
+      {
+        "publisher": "Charles University, Urban and Regional Laboratory (UrRlab)",
+        "url": "https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Charles University UrRlab — Czechoslovakia’s 1950 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Institute for the Languages of Finland (Kotus), via Paituli",
+        "url": "https://paituli.csc.fi/download?data_id=kotus_pitajat_1milj_1938_shape_euref",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Kotus / Paituli — Finnish province boundaries, 1938 and 1950 (CC BY 4.0)"
+      },
+      {
+        "publisher": "Pihkala, processed from Statistics Finland and the National Land Survey of Finland",
+        "url": "https://kunnat.pihkala.info/lahteet",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Pihkala — Åland’s historical municipalities (CC BY-SA 4.0)"
+      },
+      {
+        "publisher": "National Archives of Estonia (Rahvusarhiiv), via the Land and Spatial Development Board",
+        "url": "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html",
+        "licence": "Attribution required by the publisher",
+        "licenceUrl": "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "National Archives of Estonia — interwar county boundaries"
+      },
+      {
+        "publisher": "Slovak Environment Agency (SAŽP), for the Ministry of Environment of the Slovak Republic (MŽP SR)",
+        "url": "https://data.sazp.sk/atlas-krajiny-slovenskej-republiky/ogc-open-web-services-w3s",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Slovak Environment Agency — historic Slovak regional boundaries (CC BY 4.0)"
       },
       {
         "publisher": "Virtual Shanghai (ENP-China Project)",
@@ -212,6 +312,7 @@ export const GOVERNANCE = {
    (`hitMask` asks a polygon about all of a unit's points in one pass; a ray per point did not finish
    on the first trial build of this file, measured 2026-10-05: no output after 10 minutes). */
 import { samplePoints, answeredSpans } from './build-hist-admin-fill.mjs';
+import { area } from '@turf/area';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -252,7 +353,10 @@ async function harvesters() {
     out.push({ file: 'scripts/histsurveys/' + f, mod });
   }
   /* --only newberry,nrcan — a trial build of some publishers (never committed: --check names every one) */
-  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : EXTEND;
+  if (EXTEND && (args.includes('--only') || EXTEND.some(key => !out.some(h => h.mod.SOURCE.key === key)))) {
+    throw new Error('--extend requires known publishers and cannot be combined with --only');
+  }
   return only ? out.filter((h) => only.includes(h.mod.SOURCE.key)) : out;
 }
 
@@ -271,7 +375,7 @@ function collapse(units) {
     let cur = null;
     for (const u of list) {
       if (cur && cur.end && u.start === cur.end) {
-        cur = { ...cur, end: u.end, endPrecision: u.endPrecision, endDerived: u.endDerived, endBasis: u.endBasis, merged: (cur.merged || [cur.id]).concat(u.id) };
+        cur = { ...cur, end: u.end, endRaw: u.endRaw, endPrecision: u.endPrecision, endDerived: u.endDerived, endBasis: u.endBasis, merged: (cur.merged || [cur.id]).concat(u.id) };
       } else { if (cur) out.push(cur); cur = u; }
     }
     if (cur) out.push(cur);
@@ -293,13 +397,51 @@ function recordUnits() {
   return { units: out, tolerance: d.tolerance, decimals: d.decimals };
 }
 
+/* Territory claimed by two identified polities remains two claims. A known
+   neighboring polity's survey cannot stand in for this unit's own hierarchy.
+   OpenHistoricalMap rows have no sovereign field, so they still use geometry. */
+export function mayAnswerSurveyUnit(unit, record) {
+  return !unit || !record || unit === record;
+}
+const areaByRecord = new WeakMap();
+const surveyedFrameArea = ([west, south, east, north]) => area({
+  type: 'Polygon',
+  coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
+});
+
+/* A nationwide survey's enclosing rectangle is a generous upper bound. A
+   spatial match with an unclassified record larger than that entire rectangle
+   does not establish membership of a subdivision in the surveyed polity. */
+export function withinSurveyJurisdiction(record, maximumArea) {
+  if (record.sov || !maximumArea) return true;
+  if (!areaByRecord.has(record)) {
+    areaByRecord.set(record, area({ type: 'MultiPolygon', coordinates: record.polys }));
+  }
+  return areaByRecord.get(record) <= maximumArea;
+}
+
+function retainedRows(bundles) {
+  return bundles.flatMap(({ data }) => data.feats.map((f, i) => {
+    const polys = f[8].map(poly => poly.map(index => data.rings[index]));
+    const a = ymd(f[2], f[3], f[4]), b = ymd(f[5], f[6], f[7]);
+    return { name: f[0], names: f[9], a, b, polys, src: f[10], nc: !!data.sources[f[10]].nonCommercial,
+      id: f[11], sov: f[12], dates: data.dates[i], bb: bboxOf(polys), s: a, e: b, who: data.sources[f[10]].publisher };
+  }));
+}
+
 async function main() {
   const hs = await harvesters();
   if (args.includes('--fetch')) { for (const h of hs) { console.error('· fetch ' + h.mod.SOURCE.key); await h.mod.fetchRaw(); } }
 
   const rec = recordUnits();
   const TOL = rec.tolerance, DEC = Number.isFinite(rec.decimals) ? rec.decimals : 4;
-  const sources = {}, rows = [], dropped = {};
+  const gaps = HIST_ADMIN_GAPS.filter(g => g.derived === false);
+  const existing = EXTEND ? gaps.map(gap => ({ gap, data: loadBundle(gap.file) })) : [];
+  const sources = Object.assign({}, ...existing.map(({ data }) => data.sources));
+  if (EXTEND?.some(key => Object.hasOwn(sources, key))) throw new Error('--extend only adds publishers; use a full rebuild to revise a published source');
+  if (existing.some(({ data }) => data.tolerance !== TOL || data.decimals !== DEC)) throw new Error('Published surveys use different geometry precision; re-run the full build');
+  const retained = retainedRows(existing);
+  const rows = [...retained], dropped = {};
   const stats = {};
 
   /* ⚠ A HARVESTER WHOSE CACHE IS MISSING FAILS THE BUILD. Skipping it would ship a record with one
@@ -339,10 +481,21 @@ async function main() {
       const polys = multi(u.coords).map((poly) => poly.filter((r) => r && r.length >= 4)).filter((p) => p.length);
       if (!polys.length) continue;
       const pts = samplePoints(polys), bb = bboxOf(polys);
+      if (EXTEND) {
+        const neighbors = retained.filter(r => mayAnswerSurveyUnit(u.sovereign, r.sov) && r.s < e && r.e > s && meets(r.bb, bb));
+        const candidate = { polys, bb, s, e, who: S.publisher };
+        if (answeredSpans(pts, bb, neighbors, s, e).spans.length ||
+          neighbors.some(r => answeredSpans(samplePoints(r.polys), r.bb, [candidate], r.s, r.e).spans.length)) {
+          throw new Error('Existing surveys share ground with ' + S.key + ' / ' + u.name + '; use a full rebuild to settle precedence');
+        }
+      }
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
-      const ans = answeredSpans(pts, bb, pool, s, e);
+      const maximumArea = u.sovereign && u.sovereignBounds ? surveyedFrameArea(u.sovereignBounds) : 0;
+      const possibleRecords = pool.filter(r => r.s < e && r.e > s && meets(r.bb, bb) &&
+        mayAnswerSurveyUnit(u.sovereign, r.sov) && withinSurveyJurisdiction(r, maximumArea));
+      const ans = answeredSpans(pts, bb, possibleRecords, s, e);
       for (const iv of ans.spans) alive = subtract(alive, iv);
       const by = ans.who.map((r) => r.who || 'OpenHistoricalMap');
       /* ══ ⚠ A GAP BETWEEN TWO OF THE RECORD'S OWN ROWS IS A SEAM, NOT AN ABSENCE ══════════════════════
@@ -369,13 +522,13 @@ async function main() {
       /* the publisher's own statement, at its own precision; a year before 1 keeps its sign ('-0030') */
       const raw = (iso, p) => { const m = /^(-?\d+)-(\d\d)-(\d\d)$/.exec(iso); return !m ? iso : p === 'year' ? m[1] : p === 'month' ? m[1] + '-' + m[2] : iso; };
       for (const [a, b] of alive) {
-        placed.push({ polys, bb, s: a, e: b, who: S.publisher });
+        placed.push({ polys, bb, s: a, e: b, who: S.publisher, sov: u.sovereign });
         rows.push({
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
           a, b, polys: simp, src: S.key, nc: !!S.nonCommercial, id: u.id, sov: u.sovereign || null,
           dates: {
-            start: { raw: raw(u.start, u.startPrecision), precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
-            end: u.end ? { raw: raw(u.end, u.endPrecision), precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
+            start: { raw: u.startRaw === undefined ? raw(u.start, u.startPrecision) : u.startRaw, precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
+            end: u.end ? { raw: u.endRaw === undefined ? raw(u.end, u.endPrecision) : u.endRaw, precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
                        : { raw: null, precision: null, ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) },
           },
         });
@@ -390,8 +543,9 @@ async function main() {
      A share-alike non-commercial licence binds the file that combines its geometry. So each record
      HIST_ADMIN_GAPS (js/border-coast.js) declares as non-derived takes exactly the publishers whose own
      `nonCommercial` matches its own — the separation data/cshapes.js keeps for CShapes. */
-  for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
+  for (const G of gaps) {
     const mine = rows.filter((r) => r.nc === !!G.nonCommercial);
+    if (EXTEND && !mine.some(r => EXTEND.includes(r.src))) continue;
     const S = Object.fromEntries(Object.entries(sources).filter(([, v]) => !!v.nonCommercial === !!G.nonCommercial));
     write(G, mine, S, TOL, DEC);
   }
@@ -490,7 +644,7 @@ function checkOne(G, fail) {
     /* ⚠ THE RECORD NEVER STATES A DAY ITS PUBLISHER DID NOT. A row whose publisher states only a year
        opens on 1 January of it (the tiers' reading of «1867») — any other day would be invented. */
     const dt = d.dates && d.dates[i];
-    if (!dt || !dt.start || !dt.start.raw) { fail.push(G.file + ': feat ' + i + ' carries no source date'); return; }
+    if (!dt?.start || !(dt.start.raw || (dt.start.derived && dt.start.basis))) { fail.push(G.file + ': feat ' + i + ' carries no source date or stated derivation'); return; }
     if (!dt.start.derived) {
       const mm = /^(-?\d+)(?:-(\d\d))?(?:-(\d\d))?$/.exec(dt.start.raw) || [];
       const [y, m, dd] = [Number(mm[1]), mm[2] ? Number(mm[2]) : 0, mm[3] ? Number(mm[3]) : 0];
