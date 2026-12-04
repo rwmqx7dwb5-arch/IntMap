@@ -110,6 +110,24 @@ const mk = (over, extra) => { const w = world(over); return Object.assign({ O: m
 const TOKYO = [139.4, 35.0, 140.4, 36.0];
 
 describe('gis-overture · the release is read, never typed (②③)', () => {
+  test('a mutable catalogue expires and a named version can be refreshed immediately', async () => {
+    let tick = 0, latest = '2026-10-21.0';
+    const calls = [];
+    const O = makeGisOverture({
+      now: () => tick,
+      fetch: async (url, init) => {
+        calls.push(init.cache);
+        return json({ latest, links: [{ rel: 'child', href: S + '/' + latest + '/catalog.json' }] });
+      },
+    });
+    assert.equal((await O.release()).version, latest);
+    latest = '2026-11-18.0';
+    assert.equal((await O.release({ version: latest })).version, latest);
+    tick += 60 * 60 * 1000;
+    assert.equal((await O.release()).version, latest);
+    assert.equal(calls.length, 3);
+    assert.equal(calls[2], 'no-cache');
+  });
   test('latest comes from the catalogue; the date is said as a date', async () => {
     const { O } = mk();
     const r = await O.release();
@@ -202,6 +220,88 @@ describe('gis-overture · only the hosts Privacy §4 names are fetched (⑥)', (
 });
 
 describe('gis-overture · query(): the rows of a window (①)', () => {
+  test('rejects a different Parquet byte range or representation before reading the body', async () => {
+    for (const fault of ['position', 'etag', 'size']) {
+      const size = 600_000;
+      let reads = 0, bodies = 0;
+      const O = makeGisOverture({ fetch: async (_url, { headers }) => {
+        const [, start, end] = /bytes=(\d+)-(\d+)/.exec(headers.Range).map(Number);
+        reads++;
+        const initial = reads === 1;
+        const range = !initial && fault === 'position' ? `bytes ${start - 1}-${end - 1}/${size}`
+          : `bytes ${start}-${end}/${size + (!initial && fault === 'size' ? 1 : 0)}`;
+        return { status: 206, headers: new Headers({ 'Content-Range': range, ETag: !initial && fault === 'etag' ? '"v2"' : '"v1"' }),
+          async arrayBuffer() { bodies++; return new ArrayBuffer(end - start + 1); } };
+      } });
+      const pl = { release: { version: 'example' }, files: [{ id: 'sample', url: 'https://bucket.example/sample.parquet' }] };
+      const result = await O.readPlan(pl, { conditions: [] });
+      assert.equal(result.why, 'read-failed');
+      assert.match(result.detail.message, fault === 'etag' ? /range-version-changed/ : /content-range/);
+      assert.equal(reads, 2);
+      assert.equal(bodies, 1);
+    }
+  });
+
+  test('exact window selection excludes a bounding box hit through a polygon hole', async () => {
+    const rows = [
+      { ...place('hole', 139.5, 35.5), bbox: { xmin: 136, ymin: 32, xmax: 143, ymax: 39 },
+        geometry: { type: 'Polygon', coordinates: [
+          [[136,32],[143,32],[143,39],[136,39],[136,32]],
+          [[138,34],[138,37],[142,37],[142,34],[138,34]],
+        ] } },
+      place('point', 139.5, 35.5), place('south', 130, 30), place('west', 123, 35),
+    ];
+    const { O } = mk({ f2rows: rows });
+    const region = { theme: 'places', type: 'place', bbox: TOKYO };
+    const candidates = await O.query(region);
+    assert.deepEqual(candidates.features.map(f => f.id), ['hole', 'point']);
+    const selected = await O.query({ ...region, exact: true });
+    assert.equal(selected.ok, true, JSON.stringify(selected));
+    assert.equal(selected.windowTest, 'geometry-intersects');
+    assert.deepEqual(selected.features.map(f => f.id), ['point']);
+  });
+
+  test('the consumer applies backpressure and can consume without a second full feature array', async () => {
+    const { O } = mk();
+    const pl = await O.plan({ theme: 'places', type: 'place', bbox: [100, -90, 180, 90] });
+    let inFlight = 0, seen = 0;
+    const result = await O.readPlan(pl, { bbox: [100, -90, 180, 90], conditions: [] }, {
+      collect: false,
+      async onBatch({ features }) {
+        assert.equal(++inFlight, 1);
+        await new Promise(resolve => setImmediate(resolve));
+        seen += features.length;
+        inFlight--;
+      },
+    });
+    assert.equal(inFlight, 0);
+    assert.equal(seen, 5);
+    assert.equal(result.count, seen);
+    assert.equal(result.features, undefined);
+    assert.deepEqual(result.licences, ['CDLA-Permissive-2.0']);
+  });
+
+  test('a consumer cancellation retains confirmed and unvisited range evidence', async () => {
+    const { O } = mk();
+    const pl = await O.plan({ theme: 'places', type: 'place', bbox: [100, -90, 180, 90] });
+    const ctrl = new AbortController();
+    const result = await O.readPlan(pl, { conditions: [] }, {
+      signal: ctrl.signal, collect: false, async onBatch() { ctrl.abort(); },
+    });
+    assert.equal(result.why, 'cancelled');
+    assert.equal(result.detail.progress.rowsDelivered, 2);
+    assert.equal(result.detail.progress.remainingFiles[0].id, '00002');
+  });
+  test('explicit original columns are available alongside display values', async () => {
+    const { O } = mk();
+    const r = await O.query({ theme: 'places', type: 'place', bbox: TOKYO, columns: ['names', 'addresses', 'sources'] });
+    assert.equal(r.ok, true);
+    const row = r.features[0].properties;
+    assert.equal(row.name, '東京セミコン');
+    assert.equal(JSON.parse(row.names).primary, row.name);
+    assert.equal(JSON.parse(row.addresses)[0].country, 'JP');
+    assert.equal(JSON.parse(row.sources)[0].record_id, 'r1');
+  });
   test('row groups outside the window are never opened; pass 1 reads bbox only; pass 2 only the groups that matched', async () => {
     const { O, readLog, openLog } = mk();
     const r = await O.query({ theme: 'places', type: 'place', bbox: TOKYO });
@@ -367,6 +467,12 @@ describe('gis-overture · a result is a dataset of the registry (⑦)', () => {
     const changed = await O.acquire({ ...conditions, columns: ['names', 'confidence'] });
     assert.notEqual(changed.id, first.id);
     assert.ok(readLog.length > count);
+    const offline = makeGisOverture({ data, fetch: async () => { throw new Error('expired'); } });
+    const historical = await offline.acquire({ ...conditions, version: '2026-11-18.0' });
+    assert.equal(historical.id, first.id);
+    assert.equal(historical.reused, true);
+    assert.equal(first.dataset.chunkedCount, 1);
+    assert.match(first.dataset.provenance.acquiredContent.digest, /^[a-f0-9]{64}$/);
   });
 
   test('without a registry it is refused by name, not thrown', async () => {

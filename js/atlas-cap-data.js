@@ -256,12 +256,24 @@ export default [
         }
       }
       const r = await _G.remote({ ...a, bounds }, { signal: dctx?.signal });
-      if (!r.ok) return R(false, warn(markup`${r.html}`), { meta: { code: r.why, ...(r.detail?.resume ? { resume: r.detail.resume } : {}) } });
-      const meta = { action: a.action || 'discover', dataset: r.dataset?.id, coverage: r.coverage?.completeness };
       const acquisition = (hit) => ({
-        ref: hit.ref, attempt: hit.state.attempt, datasets: hit.datasets, coverage: hit.coverage, analysis: hit.state.analysis, say: hit.state.say,
-        parts: (hit.parts || []).map(({ state, ...part }) => ({ ...part, analysis: state?.analysis, blockedAt: state?.blockedAt, say: state?.say })),
+        ref: hit.ref, attempt: hit.state?.attempt, datasets: hit.datasets, coverage: hit.coverage, analysis: hit.state?.analysis, say: hit.state?.say,
+        status: hit.status, requestedBounds: hit.requestedBounds, startedAt: hit.startedAt, observedAt: hit.observedAt, why: hit.why, detail: hit.detail,
+        parts: (hit.parts || []).map(({ state, ...part }) => {
+          const stages = state?.stages;
+          const stage = stages?.[state.blockedAt] ?? Object.values(stages || {}).find(step => step.status === 'partial' && step.why);
+          return { ...part, analysis: state?.analysis, blockedAt: state?.blockedAt, say: state?.say, why: stage?.why, detail: stage?.detail };
+        }),
       });
+      if (!r.ok) {
+        const attempts = r.detail?.acquisitionAttempts;
+        return R(false, warn(markup`${r.html}`), { meta: {
+          code: r.why, ...(r.detail?.resume && { resume: r.detail.resume }),
+          ...(attempts && { gisRemote: { acquisitionAttempts: attempts.map(acquisition) } }),
+          ...(r.datasetsCreated?.length && { datasetsCreated: r.datasetsCreated }),
+        } });
+      }
+      const meta = { action: a.action || 'discover', dataset: r.dataset?.id, coverage: r.coverage?.completeness };
       const observed = r.early || (r.parts && r);
       if (observed) meta.acquisition = acquisition(observed);
       if (r.acquisitionAttempts?.length) meta.acquisitionAttempts = r.acquisitionAttempts.map(acquisition);
@@ -288,7 +300,7 @@ export default [
     doc: [
       { in: 'spatial-analysis', at: 53, text: 'READ OVERTURE MAPS BY WINDOW: {"type":"gisOverture","action":"release"|"themes"|"plan"|"query"|"acquire","theme"?:str,"type_"?:str,"bounds"?:[w,s,e,n],"where"?:[{"field":str,"op":">="|">"|"<="|"<"|"=="|"!="|"contains"|"in"|"between","value":…}],"columns"?:[str],"limit"?:int,"release"?:str,"title"?:str}. 世界の建物・場所・道路・住所・境界を Overture Maps（オーバーチュア）から、指定した窓のぶんだけ読む（建物データ・場所データ）。themes lists which themes/types the latest release holds (read from its catalogue — never assume); plan names the FILES a window meets; query reads the rows and states what it read (row groups, MB, seconds) with up to 10 sample rows; acquire registers the rows as a dataset id for the next step (relate nearer-than, aggregate, draw). A condition field is a column or a dotted path (names.primary, taxonomy.primary, class, subtype, height). ALWAYS give bounds: an unbounded read of the planet is refused by being slow, not by a rule. Overture\'s place classes are POI classes — there is no "seaport" or "semiconductor" class; match names or use the base theme (infrastructure: pier, ferry_terminal …). Each row states its licence; "worldCompleteness" is always "unproven".' },
     ],
-    schema: () => ({ type: 'object', properties: { action: one('release', 'themes', 'plan', 'query', 'acquire'), theme: str(), type_: str(), bounds: list(num()), where: { type: 'array', items: { type: 'object', properties: { field: str(), op: one('>=', '>', '<=', '<', '==', '!=', 'contains', 'in', 'between') }, required: ['field'] } }, columns: list(str()), limit: int(1, 1000000), first: { ...bool(), description: 'Preview only. With limit, stop after proving there are more rows and leave the total unknown. Omit for exact counts.' }, release: str(), title: str() } }),
+    schema: () => ({ type: 'object', properties: { action: one('release', 'themes', 'plan', 'query', 'acquire'), theme: str(), type_: str(), bounds: list(num()), where: { type: 'array', items: { type: 'object', properties: { field: str(), op: one('>=', '>', '<=', '<', '==', '!=', 'contains', 'in', 'between') }, required: ['field'] } }, columns: list(str()), limit: int(1, 1000000), first: { ...bool(), description: 'Preview only. With limit, stop after proving there are more rows and leave the total unknown. Omit for exact counts.' }, exact: { ...bool(), description: 'Select geometries that intersect the window, including its boundary.' }, refresh: { ...bool(), description: 'Revalidate the current release catalogue.' }, release: str(), title: str() } }),
     async run(a, dctx, K) { 
       await window.IntMapLazy.need('gisCore');
       const _G = (window.IntMapGis || {}).atlas;
@@ -297,7 +309,8 @@ export default [
       const scan = r.result || r;
       return r.ok ? R(true, markup`${r.html}`, { meta: { gisOverture: { action: a.action || 'plan', dataset: r.dataset?.id,
         count: scan.count, available: scan.available, truncated: scan.truncated, complete: scan.complete,
-        coverage: r.coverage?.completeness }, datasetsCreated:r.datasetsCreated } }) : R(false, warn(markup`${r.html}`));
+        windowTest: scan.windowTest, coverage: r.coverage?.completeness }, datasetsCreated:r.datasetsCreated } })
+        : R(false, warn(markup`${r.html}`), { meta: { gisOverture: { why: r.why, detail: r.detail } } });
     },
   },
   {

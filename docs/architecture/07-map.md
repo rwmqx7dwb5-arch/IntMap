@@ -250,6 +250,11 @@ Atlas のブラウザ子 AI は、この読み取り口から取得ファイル�
 
 **拒否はコードで返る**（`{ok:false, why:'shapefile'}`）。9 言語の文面は `js/map-ui.js` の `reasonText()` が持ち、
 `tests/file-import-checks.test.mjs` ⑩ が両方を構文解析して「返しうるコード」と「文を持つコード」の集合の一致を測る。
+GeoParquet 1.x は `js/gis-geoparquet.js` がフッターと必要な列を Blob のバイト範囲から読む。WKB と GeoArrow の宣言に従い、主形状を地図に表示する。
+ほかの形状列の値、CRS、辺の定義、座標の基準時点、範囲列の経路は出典情報として参照できる。CRS 指定が省略された列は規格の CRS84 として扱う。
+座標系が明示的に不明、または座標の基準時点や球面の辺を現行カーネルで保って変換できない場合は取り込みを拒否する。
+[GeoParquet 1.1 仕様](https://geoparquet.org/releases/v1.1.0/)
+
 **PMTiles（ベクタ・version 3）は `js/gis-pmtiles.js` が読む**（依存を足していない）。`js/geo-import.js` は先頭 7 バイトで
 `PMTiles` と判定し、**`readBytes` の天井より前に**抜ける——アーカイブは全体を読まず、Blob / URL を **バイト範囲の供給**
 （`js/gis-geotiff.js` の `httpSource` と同じ契約）として、ヘッダ 127 B・ディレクトリ（root → leaf、gzip）・必要なタイルだけを取る

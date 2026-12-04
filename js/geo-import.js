@@ -965,7 +965,7 @@ export const GEO_IMPORT = (function () {
        bytes, not by ".pmtiles", like every other format here, and read through the same range
        machinery as a remote file (a Blob is a byte supply). Which zoom was read, how many tiles, and
        that a feature crossing a tile edge arrives in pieces all travel in `stats`. */
-    let pm = null;
+    let pm = null, geoparquet = null;
     if (file && typeof file.slice === 'function' && size >= 7) {
       let head = null;
       try { head = new Uint8Array(await file.slice(0, 7).arrayBuffer()); } catch (_) { head = null; }
@@ -976,12 +976,17 @@ export const GEO_IMPORT = (function () {
         const supply = { size: size, requests: 0, async read(off, len) { supply.requests++; return new Uint8Array(await file.slice(off, Math.min(size, off + len)).arrayBuffer()); } };
         pm = await PM.readSource(supply, { maxTiles: 256 });
         if (!pm.ok) return pm;
+      } else if (head && head[0] === 0x50 && head[1] === 0x41 && head[2] === 0x52 && head[3] === 0x31) {
+        if (select?.gtfs != null) return { ok: false, why: 'gtfs-format-required' };
+        const { readGeoParquet } = await import('./gis-geoparquet.js');
+        geoparquet = await readGeoParquet(file, { maxRows: GEO_IMPORT_LIMITS.features });
+        if (!geoparquet.ok) return geoparquet;
       }
     }
-    if (!pm && size > GEO_IMPORT_LIMITS.readBytes) return { ok: false, why: 'too-big', detail: { size: size, limit: GEO_IMPORT_LIMITS.readBytes } };
+    if (!pm && !geoparquet && size > GEO_IMPORT_LIMITS.readBytes) return { ok: false, why: 'too-big', detail: { size: size, limit: GEO_IMPORT_LIMITS.readBytes } };
     const name = String((file && file.name) || 'data');
     let bytes = new Uint8Array(0);   /* a PMTiles archive is never held whole: `pm` already carries what was read */
-    if (!pm) {
+    if (!pm && !geoparquet) {
       try { bytes = new Uint8Array(await file.arrayBuffer()); } catch (_) { return { ok: false, why: 'unreadable' }; }
       if (!bytes.length) return { ok: false, why: 'empty' };
     }
@@ -995,7 +1000,7 @@ export const GEO_IMPORT = (function () {
        only when such a file actually lands — a session that never drops a raster downloads none of
        it. Its own CRS is carried OUT of here untouched: warping is a choice with a method attached,
        and js/map-ui.js makes it where it can say so to the reader. */
-    if (!pm) {
+    if (!pm && !geoparquet) {
       const b0 = bytes[0], b1 = bytes[1];
       if ((b0 === 0x49 && b1 === 0x49) || (b0 === 0x4d && b1 === 0x4d)) {
         let TIF = null;
@@ -1016,7 +1021,8 @@ export const GEO_IMPORT = (function () {
     const sig = ATL_FILE.sniff(bytes.subarray(0, ATL_FILE.LIMITS.sniff));
     if (select?.gtfs != null && sig !== 'zip') return { ok: false, why: 'gtfs-format-required' };
     let r;
-    if (pm) r = { ok: true, fc: pm.fc, format: 'pmtiles', stats: pm.stats };
+    if (geoparquet) r = geoparquet;
+    else if (pm) r = { ok: true, fc: pm.fc, format: 'pmtiles', stats: pm.stats };
     else if (sig === 'zip') r = await fromZip(bytes, { ...opts, select });
     else if (sig === 'gzip') {
       const inner = await ATL_FILE.gunzip(bytes);
@@ -1041,8 +1047,10 @@ export const GEO_IMPORT = (function () {
        4,257,201 metres does not fail there: it becomes 89.9999 and the whole file lands on the
        North Pole, silently and in the right shape. Re-projecting first is what makes that
        impossible; measuring first is what lets the rest be refused by name. */
-    const crs = await settleCrs(r);
-    if (!crs.ok) return crs;
+    if (!geoparquet) {
+      const crs = await settleCrs(r);
+      if (!crs.ok) return crs;
+    }
 
     /* EVERY path lands here: the app's own coordinate repair, which the upload path had never been
        wired to — it clamps a stray latitude instead of dropping the whole feature (js/geodesy.js). */

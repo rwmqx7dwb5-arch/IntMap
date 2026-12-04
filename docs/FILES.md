@@ -410,6 +410,7 @@ gis-remote.js                     **アプリの外のデータを探す** `wind
                                   `coverage`）／供給元が覆うと述べている（`evidence`）／世界の全部（`worldCompleteness` は常に
                                   `unproven`）。応答しなかったカタログは「無かった」ではない。ライセンスは述べられたまま、無ければ null。
                                   https 以外・認証情報つき・私的/ループバックの宛先は `url-not-public`
+gis-geoparquet.js                 GeoParquet のフッター、カバー列・形状・ CRS を読む。ファイル読み込みと Overture が Parquet の復号を共有。
 gis-overture.js                   **Overture Maps を窓で読む** `window.IntMapGisOverture` — 地図全体（places ~9 千万・buildings ~25 億・
                                   addresses・divisions・transportation・base）の GeoParquet を、**言われた窓のぶんだけ**読む。①STAC が述べる
                                   ファイルの範囲 ②Parquet フッターの row group 統計（`bbox` の最小・最大）で絞り、③`bbox` と条件の列だけ

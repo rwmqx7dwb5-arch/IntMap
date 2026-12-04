@@ -1175,6 +1175,8 @@ set `INTMAP_GIS_GDAL=1`, and run
 
 ### GIS acquisition and satellite measurements
 
+The Overture and GeoParquet checks verify range offsets, object versions, consumer acknowledgement, exact window selection, held releases and column metadata against synthetic files. The STAC early-ready checks follow successive unusable and usable candidates, deadline cancellation and late dataset receipts. The Overpass source checks measure exact-query reuse and scheduling with a queued short request.
+
 `tests/atlas-geodata-fidelity-checks.test.mjs` feeds the production readers and capability entry with
 controlled STAC links, OGC pages and TIFF bytes. It checks completed, sufficient and interrupted
 searches, dateline window coverage, byte-range revision changes and cache expiration, GDAL band

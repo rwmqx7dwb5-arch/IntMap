@@ -2266,6 +2266,8 @@ STAC の取得では、コレクションの条件に加えて、読むシーン
 衛星の二時点比較では、検索・COG・出力格子で同じ日付変更線の扱いを使う。共通観測率と面積は指定範囲の同じ格子で計算し、前後の観測率・シーン全体の雲量とは別に返す。比較に必要な画素数を満たし、一部が欠測なら部分結果と観測マスクを返す。マスクの分類は両方欠測・前だけ観測・後だけ観測・両方観測の4つ。変化の帯は欠測を保持し、画面・地点照会・区域集計・GeoTIFF・プロジェクト保存で後から判別できる。年次土地被覆では、STAC の版開始日（なければ観測日）が指定年に属するタイルだけを合成する。連続値の増減と、差分の中央値および MAD に基づく外れ値は別の結果として扱う。
 
 ### メタデータ検索 — `js/gis-catalog-search.js`
+
+`search({until:'ready'})` は到着した候補を順位順に最大 2 件並行で読み、実データが使用可能になるか、候補を使い切るか、呼び出し元が中止するまで続ける。`acquisitionAttempts` は取得成功、失敗、中断、未試行を区別し、要求範囲、観測時刻、有効画素・欠測、解像度、取得できなかった理由を分かる範囲で返す。`follow` で試行記録を参照でき、取得と中止が競合して後から登録されたデータセットの受領は一度だけ返す。
 `ref:"<catalog>/<collection>"` で資料を取得済み一覧または提供元の詳細へ直接照会できる。
 `catalogs` と `kinds` は問い合わせ先を送信前に絞る。保持資料は `dataset:<id>` で引け、
 `licensed:true` は来歴に記録されたライセンスも読む。検索結果と `status` は、コレクションの範囲とは
@@ -2290,10 +2292,10 @@ Atlas の地理計画ではその交差と公称範囲による全期間の被�
 [`dev-notes/2026-11-20-overture-maps.md`](../dev-notes/2026-11-20-overture-maps.md)）。
 
 ```
-release({version?})                 最新のリリース（STAC の `latest`。コードに版を書かない——バケットは 60 日で消す）
+release({version?, refresh?})       最新のリリース（STAC の `latest`）
 themes({version?})                  そのリリースが持つ theme / type（カタログから）
 plan({theme,type,bbox})             窓に掛かる**ファイル**だけ（行は読まない）
-query({theme,type,bbox,where,columns,limit,first})   窓の行を GeoJSON で。何を読んだか（row group・MB・秒）を添える
+query({theme,type,bbox,where,columns,limit,first,exact})  窓の行を GeoJSON で。読んだ行グループ、転送量、時間を添える
 acquire(…)                          query を `window.IntMapData` のデータセットにする（次の手の入力）
 worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別子の履歴の行
 ```
@@ -2301,8 +2303,16 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
 - **読み方**: ①STAC のファイル範囲 ②Parquet フッターの row group 統計 ③`bbox` と条件の列だけ走査 ④当たった row group の残りの列。
   条件は `where:[{field,op,value}]`＝**`js/gis-ops.js` の `CONDITION_OPS` と同じ語彙**（`field` は列か `names.primary` のような道筋）。
   連絡先の列（websites・emails・socials・phones）は名指しされたときだけ読む。時刻を持つ列も `where` の条件列として先に絞る。
-  `acquire` はリリース・地域・条件・列・件数が一致する保持済みのデータセットを再利用する。列指定時も出典と利用条件は保持する。
+  `exact:true` は個別ファイルの範囲を確認し、行の形状と窓の交差を検査する。既定の `bbox-intersects` は範囲の交差を返す。
+  日付変更線をまたぐ要求と出典範囲を分割して照合する。元の列を明示すると、`names`・`addresses`・`brand_raw` などを JSON の列に保持し、表示用の名前・代表住所・ブランド名も返す。
+  最新版のルートカタログは 1 時間で再検証する。`refresh:true` で直ちに再検証できる。版付きのカタログと実行中の入力は固定する。
+  `acquire` はリリース・地域・条件・列・件数が一致する保持済みのデータセットを再利用する。版を明示した場合は上流への問い合わせより先に手元の実体を探す。
+  取得範囲、元の行 ID・典拠、ファイルの長さと強い ETag、取得バッチの SHA-256 を来歴に保持する。
+  Overture の公開配布には保持期限がある。[リリースと保持期間](https://docs.overturemaps.org/release-calendar/)
 - **読み取り量**: Atlas のブラウザー経路では専用 Worker で Parquet を復号し、版付きの共有バイト範囲は合計 32 MiB を上限に保持する。
+  Overture と COG は `js/gis-http.js` の同じ Range 検査を使い、開始・終了、応答長、全長と版を照合する。
+  `acquire` はバッチごとのチャンク保存が済んでから Worker へ次の送信を許可し、全地物の配列を別に組み立てずに登録する。
+  中断時は受け渡し済み行数と完了・未完了のファイル範囲を返す。
   `limit` で返す地物数を絞りながら総数を数えられる。先頭だけが必要なら `first:true` と `limit` を指定する。
   後続があると確認した時点で止め、未走査の範囲があれば `available:null` と `read.complete:false` を返す。
   読めた地物のまとまりは `onBatch` で受け取れる。停止時は残りの取得を中断する。

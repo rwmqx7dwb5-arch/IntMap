@@ -1302,7 +1302,7 @@ export function makeGisAtlas(core) {
       if (ACTS.indexOf(act) < 0) return fail('bad-param', { param: 'action', actions: ACTS });
       const win = (a.bounds != null) ? a.bounds : a.bbox;
       const give = (r) => (r && r.ok === false) ? fail(r.why, r.detail || null) : r;
-      const registered = (receipts) => [...new Map(receipts.map((r) => [r.id, r])).values()];
+
       /* what the app's OWN sources can supply — every claim and every silence, asked of nobody */
       if (act === 'sources') {
         const S = SOURCES();
@@ -1380,18 +1380,20 @@ export function makeGisAtlas(core) {
       if (act === 'search' || act === 'follow') {
         /* until:"ready" returns the first candidate whose data was read and found usable and leaves the rest of the search running; follow:<handle> (or action follow) returns the finished list */
         const handle = act === 'follow' ? (a.follow != null ? a.follow : a.ref) : a.follow;
-        const r = give(handle != null && handle !== '' ? await M.follow(handle) : await M.search({ q: a.q, ref: a.ref, bbox: win, time: a.time, maxGsd: a.maxGsd, minGsd: a.minGsd, maxCloud: a.maxCloud, licensed: a.licensed, kinds: a.kinds, origins: a.origins, strict: a.strict, catalogs: a.catalogs, limit: a.limit, items: a.items, until: a.until, width: a.width, height: a.height, band: a.band, asset: a.asset, signal: a.signal || null }));
-        if (r.ok === false) return r;
+        const r = handle != null && handle !== '' ? await M.follow(handle) : await M.search({ q: a.q, ref: a.ref, bbox: win, time: a.time, maxGsd: a.maxGsd, minGsd: a.minGsd, maxCloud: a.maxCloud, licensed: a.licensed, kinds: a.kinds, origins: a.origins, strict: a.strict, catalogs: a.catalogs, limit: a.limit, items: a.items, until: a.until, width: a.width, height: a.height, band: a.band, asset: a.asset, signal: a.signal || null });
+        if (r.ok === false) return r.detail?.acquisitionAttempts
+          ? { ...fail(r.why), detail: r.detail, datasetsCreated: r.datasetsCreated }
+          : give(r);
         const silent = r.catalogs.filter((c) => !c.answered);
         const early = r.early;
         const earlyDatasets = early?.datasets.length ? markup` · ${L('datasets', 'データセット')} <code>${early.datasets.join(', ')}</code>` : '';
         const earlyHtml = early ? markup`<div class="atlas-gis-detail"><b>${L('READY NOW (first usable candidate, data read and inspected)', 'すぐ使える候補（データを実際に読んで確認済み）')}</b>: <code>${early.ref}</code> · ${early.state.analysis}${earlyDatasets}<br>${L('still asking: ', 'まだ問い合わせ中: ')}${r.stillAsking.join(', ') || '-'} · ${L('finished list: search with follow:', '完了後の一覧: follow を指定して search: ')}<code>${r.follow}</code></div>` : '';
-        const newReceipts = handle == null || handle === '' ? r.early?.datasetsCreated || (r.acquisitionAttempts || []).flatMap((hit) => hit.datasetsCreated) : [];
+
         const title = L('Datasets matching', '条件に合うデータセット');
         const total = r.total ?? L('(early, list unfinished)', '（先着・一覧は未完了）');
         const entries = r.entries.map((e) => markup`<code>${e.ref}</code> ${e.title} · ${[e.match.spatial, e.match.temporal, e.match.resolution].join('/')}${e.resolution ? ' · ' + e.resolution.min + ' m' : ''} · ${e.rights.license ?? L('licence not stated', 'ライセンス記載なし')}`);
         const missing = silent.length ? markup`<div class="atlas-gis-detail">${L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')}${silent.map((c) => c.id + ' (' + (c.kind_of_silence || c.why) + ')').join(', ')}</div>` : '';
-        return Object.assign({}, r, { datasetsCreated: registered(newReceipts), deliveryHtml: catalogueCard(title, r, silent), html: markup`<div class="atlas-gis-result"><b>${title}</b> — ${total}${earlyHtml}<br>${linesWithBreaks(entries)}${missing}<div class="atlas-gis-next">${r.note}</div></div>` });
+        return Object.assign({}, r, { deliveryHtml: catalogueCard(title, r, silent), html: markup`<div class="atlas-gis-result"><b>${title}</b> — ${total}${earlyHtml}<br>${linesWithBreaks(entries)}${missing}<div class="atlas-gis-next">${r.note}</div></div>` });
       }
       if (act === 'items') {
         const r = give(await M.items(a.ref, { bbox: win, time: a.time, limit: a.limit, cursor: a.cursor, maxCloud: a.maxCloud, strict: a.strict, signal: a.signal || null }));
@@ -1451,20 +1453,25 @@ export function makeGisAtlas(core) {
       const win = (a.bounds != null) ? a.bounds : a.bbox;
       const give = (r) => (r && r.ok === false) ? fail(r.why, r.detail || null) : r;
       const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit,
-        first: a.first, version: a.release, signal: a.signal || null, onBatch: a.onBatch };
+        first: a.first, exact: a.exact, version: a.release, refresh: a.refresh, signal: a.signal || null, onBatch: a.onBatch };
       if (act === 'release') {
-        const r = give(await M.release({ version: a.release, signal: a.signal || null }));
+        const r = give(await M.release(ask));
         return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>Overture Maps</b> · ${r.version} (${r.asOf})<div class="atlas-gis-detail">${L('releases: ', 'リリース: ')}${r.releases.join(', ')}</div></div>` });
       }
       if (act === 'themes') {
-        const r = give(await M.themes({ version: a.release, signal: a.signal || null }));
+        const r = give(await M.themes(ask));
         return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>Overture ${r.release.version}</b><br>${linesWithBreaks(r.themes.map((t) => t.theme + ': ' + t.types.map((x) => x.type).join(', ')))}</div>` });
       }
       if (act === 'plan') {
         const r = give(await M.plan(ask));
         return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>${r.theme}/${r.type}</b> · ${r.release.version} — ${r.files.length} / ${r.filesTotal} ${L('files meet the window', 'ファイルが窓に掛かります')}</div>` });
       }
-      const r0 = (act === 'acquire') ? give(await M.acquire(Object.assign({}, ask, { title: a.title }))) : give(await M.query(ask));
+      const sample = [];
+      const r0 = act === 'acquire' ? give(await M.acquire({ ...ask, title: a.title }))
+        : give(await M.query({ ...ask, collect: false, async onBatch(batch) {
+          for (const feature of batch.features.slice(0, 10 - sample.length)) sample.push(feature.properties);
+          await ask.onBatch?.(batch);
+        } }));
       if (r0.ok === false) return r0;
       const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences,
         available: r0.available, truncated: r0.truncated, complete: r0.read.complete };
@@ -1476,7 +1483,7 @@ export function makeGisAtlas(core) {
       if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset && !r0.reused ? createdReceipt(r0.dataset) : [], reused: r0.reused === true, id: r0.id, coverage: r0.coverage, result: rd, html };
       return { ok: true, count: r0.count, available: rd.available, truncated: rd.truncated, complete: rd.complete,
         read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
-        sample: r0.features.slice(0, 10).map((f) => f.properties), html };
+        sample, html };
     }
 
     const API = {

@@ -67,6 +67,13 @@ export const overpassQuery = (() => {
      third party (corsproxy.io). Every Overpass mirror answers CORS itself. */
   const OVERPASS_DEFAULT_TIMEOUT_S = 180;   /* Overpass QL's own default for a query with no [timeout:] */
   const BODY_SLACK_MS = 5000;               /* see the header: observed 0.95 s for the largest answer */
+  /* OSM upstream replicates minute diffs: hold a reply for one replication interval.
+     Revisit if the upstream cadence changes. The reported base timestamp is the data version;
+     the cache's age is measured separately, from the successful read. */
+  const RETAIN_MS = 60_000;
+  /* Per page, ~8 answers of the ~955 KB corridor in the header, less for UTF-16 text.
+     Keep a fixed memory ceiling if ordinary payloads grow. */
+  const RETAIN_BYTES = 8 * 1024 * 1024;
 
   const declaredMs = (q) => {
     const m = /\[timeout:(\d+)\]/.exec(String(q || ''));
@@ -76,6 +83,46 @@ export const overpassQuery = (() => {
   const observedReasons = new Set(['http', 'parse', 'network', 'partial', 'invalid_payload', 'not_accepted']);
   const MAX_FAILURE_RECEIPTS = 4;  // a batch can fail for many distinct scopes; keep a bounded sample and the omitted count
   const inflight = new Map(), scopedInflight = new WeakMap(), hosts = new Map();
+  const retained = new Map();
+  let retainedBytes = 0;
+
+  function baseTimestamp(value) {
+    return typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value) && Number.isFinite(Date.parse(value)) ? value : null;
+  }
+  function withSupply(result, receipt, reused) {
+    /* Keep the upstream JSON enumerable shape relied on by renderers and exports. */
+    Object.defineProperty(result, 'supply', { value: Object.freeze({ ...receipt, reused }) });
+    return result;
+  }
+  function dropRetained(key, entry) {
+    retained.delete(key);
+    retainedBytes -= entry.bytes;
+  }
+  function retain(key, json, receipt) {
+    const bytes = 2 * (key.length + json.length);
+    if (bytes > RETAIN_BYTES) return;
+    const old = retained.get(key);
+    if (old) dropRetained(key, old);
+    retained.set(key, { json, receipt, bytes });
+    retainedBytes += bytes;
+    while (retainedBytes > RETAIN_BYTES) dropRetained(...retained.entries().next().value);
+  }
+  function readRetained(key, accept) {
+    const entry = retained.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.receipt.observedAt >= RETAIN_MS) {
+      dropRetained(key, entry);
+      return null;
+    }
+    const result = JSON.parse(entry.json);
+    if (accept) {
+      try { if (!accept(result, 'mirror')) return null; }
+      catch (_) { return null; }
+    }
+    retained.delete(key);
+    retained.set(key, entry);
+    return withSupply(result, entry.receipt, true);
+  }
 
   function hostQueue(url) {
     const host = hostOf(url);
@@ -83,7 +130,7 @@ export const overpassQuery = (() => {
     return hosts.get(host);
   }
 
-  function schedule(queue, signal, job) {
+  function schedule(queue, signal, deadline, job) {
     return new Promise((resolve, reject) => {
       const cancel = () => {
         const index = queue.wait.indexOf(task);
@@ -96,9 +143,9 @@ export const overpassQuery = (() => {
         clearTimeout(queue.timer);
         if (queue.after > Date.now()) { queue.timer = setTimeout(advance, queue.after - Date.now()); return; }
         queue.running = true;
-        queue.wait.shift()();
+        queue.wait.shift().run();
       };
-      const task = async () => {
+      const run = async () => {
         signal?.removeEventListener('abort', cancel);
         const start = Date.now();
         try {
@@ -114,9 +161,14 @@ export const overpassQuery = (() => {
           advance();
         }
       };
+      const task = { deadline, run };
       if (signal?.aborted) { cancel(); return; }
       signal?.addEventListener('abort', cancel, { once: true });
-      queue.wait.push(task);
+      /* Earliest deadline first. An older request moves ahead as its deadline
+         approaches, and ties keep their arrival order. Running reads stay in flight. */
+      const later = queue.wait.findIndex(entry => entry.deadline > deadline);
+      if (later === -1) queue.wait.push(task);
+      else queue.wait.splice(later, 0, task);
       advance();
     });
   }
@@ -148,24 +200,33 @@ export const overpassQuery = (() => {
    *   opt.historical  ask OpenHistoricalMap's Overpass instead of OpenStreetMap's
    *   opt.signal      cancels all mirrors and attributes each POST to the originating operation
    *
+   *   result.supply   a receipt with source, query, observed version and reuse status.
+   *                   `query-response` means the server returned a JSON answer without a
+   *                   partial-result remark. The query can deliberately limit its output.
+   *
    * THROWS `OverpassUnavailable` (with `.attempts`) when nothing usable arrived. */
   function overpassQuery(q, opt = {}) {
     const { signal } = opt;
     if (signal?.aborted) return Promise.reject(errorFor([], 'cancelled'));
+    const query = String(q);
+    const readIdentity = [opt.historical ? 'openhistoricalmap-overpass' : 'osm-overpass', query];
+    const readKey = JSON.stringify(readIdentity);
+    const held = readRetained(readKey, opt.accept);
+    if (held) return Promise.resolve(held);
     // Identical reads share within a receipt scope. Different turns keep their
     // own observations and still share the host queue.
-    if (opt.accept) return execute(q, opt);
+    if (opt.accept) return execute(readIdentity, readKey, opt);
     const observer = requestObserverOf(signal);
     if (observer && !scopedInflight.has(observer)) scopedInflight.set(observer, new Map());
     const requests = observer ? scopedInflight.get(observer) : inflight;
-    const key = JSON.stringify([String(q), opt.budgetMs ?? null, !!opt.race, !!opt.historical]);
+    const key = JSON.stringify([readIdentity, opt.budgetMs ?? null, !!opt.race]);
     let shared = requests.get(key);
     if (!shared) {
       const ctl = new AbortController();
       shared = { ctl, clients: 0 };
       const done = () => { if (requests.get(key) === shared) requests.delete(key); };
       requests.set(key, shared);
-      shared.promise = execute(q, { ...opt, signal: ctl.signal, observeSignal: signal }).finally(done);
+      shared.promise = execute(readIdentity, readKey, { ...opt, signal: ctl.signal, observeSignal: signal }).finally(done);
     }
     return new Promise((resolve, reject) => {
       shared.clients++;
@@ -187,17 +248,15 @@ export const overpassQuery = (() => {
     });
   }
 
-  function execute(q, opt) {
-    opt = opt || {};
-    const body = 'data=' + encodeURIComponent(q);
+  function execute(readIdentity, readKey, opt) {
+    const [source, query] = readIdentity;
+    const body = 'data=' + encodeURIComponent(query);
     const targets = (opt.historical ? OHM : MIRRORS).map((u) => ({ url: u, via: 'mirror', init: { method: 'POST', body } }));
-    const declared = declaredMs(q) + BODY_SLACK_MS;
+    const declared = declaredMs(query) + BODY_SLACK_MS;
     const budget = (+opt.budgetMs > 0) ? Math.min(+opt.budgetMs, declared) : declared;
     const patience = opt.race ? 0 : budget / targets.length;
     const accept = (typeof opt.accept === 'function') ? opt.accept : null;
     const signal = opt.signal, observeSignal = opt.observeSignal || signal, observation = requestObserverOf(observeSignal);
-    const source = opt.historical ? 'openhistoricalmap-overpass' : 'osm-overpass';
-    const readIdentity = [source, String(q)];
     if (signal?.aborted) return Promise.reject(errorFor([], 'cancelled'));
     // A changed acceptance callback can change the result independently of the query.
     const ledger = !accept && observation?.scope?.()?.ledger;
@@ -210,6 +269,7 @@ export const overpassQuery = (() => {
       return Promise.reject(errorFor(attempts, 'every endpoint failed', receipt));
     }
     const t0 = Date.now();
+    const deadline = t0 + budget;
 
     return new Promise((resolve, reject) => {
       const attempts = [], ctls = [];
@@ -243,16 +303,29 @@ export const overpassQuery = (() => {
         attempts.push(rec);
         running++;
         const queue = hostQueue(t.url), requestSignal = c?.signal || signal;
-        schedule(queue, requestSignal, () => jsonWithin(t.url, Math.max(1, budget - (Date.now() - t0)),
+        schedule(queue, requestSignal, deadline, () => jsonWithin(t.url, Math.max(1, deadline - Date.now()),
           { ...t.init, signal: requestSignal }, { observationSignal: observeSignal, readIdentity }))
           .then((j) => {
             if (settled) return;
             if (j && String(j.remark || '').trim()) rec.reason = 'partial';
             else if (!j || !Array.isArray(j.elements)) rec.reason = 'invalid_payload';
-            else if (accept && !accept(j, t.via)) rec.reason = 'not_accepted';
             if (rec.reason) { rec.error = failureText(rec); return; }
-            rec.ok = true; rec.ms = Date.now() - t0;
-            stop(); resolve(j);
+            const osmBase = baseTimestamp(j.osm3s?.timestamp_osm_base);
+            const areasBase = baseTimestamp(j.osm3s?.timestamp_areas_base);
+            const version = osmBase ? Object.freeze({ osmBase, areasBase }) : null;
+            /* Keep the server's payload before an acceptance hook can modify it. */
+            const json = version ? JSON.stringify(j) : null;
+            if (accept && !accept(j, t.via)) {
+              rec.reason = 'not_accepted';
+              rec.error = failureText(rec);
+              return;
+            }
+            const observedAt = Date.now();
+            const receipt = { source, query, endpoint: t.url, version, observedAt, completeness: 'query-response' };
+            const result = withSupply(j, receipt, false);
+            if (version) retain(readKey, json, receipt);
+            rec.ok = true; rec.ms = observedAt - t0;
+            stop(); resolve(result);
           })
           .catch((e) => {
             if (settled || rec.ok) return;
