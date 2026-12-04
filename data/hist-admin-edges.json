@@ -3395,6 +3395,31 @@
    "tileLevel": 4,
    "tileRaw": "1929-12-31",
    "tileOpposite": "1780-11-07"
+  },
+  {
+   "id": 2854637,
+   "name": "Orenburg Governorate (1865 outline)",
+   "level": 4,
+   "edge": "end",
+   "raw": "1928-05-14",
+   "at": "1919-08-27",
+   "history": "The 27 August 1919 VTsIK decree established Chelyabinsk Governorate with Chelyabinsk and Troitsk from Orenburg. The bundled Orenburg outline still contains Chelyabinsk and cannot denote the reduced governorate after August 1919. The 1926 census supplies a later outline, with Orenburg and Orsk but without Chelyabinsk.",
+   "sources": [
+    {
+     "cite": "State Archive of Chelyabinsk Oblast, historical guide to administrative divisions since 1919, citing the VTsIK decree of 27 August 1919",
+     "url": "https://archive74.ru/kratkaya-spravka-po-istorii-administrativno-territorialnogo-deleniya-chelyabinskoi-oblasti-s-1919-go"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2854637, end_date 1928-05-14",
+     "url": "https://www.openhistoricalmap.org/relation/2854637"
+    }
+   ],
+   "ways": [
+    200930131
+   ],
+   "tiles": "Measured 4 December 2026 on seventeen z7 tiles traversed by the relation. Only way 200930131 carries the full level-4 date identity 1865-01-01 through 1928-05-14. The ten ways with that end and a 1708 start belong to a distinct tile claim and are excluded from this revision.",
+   "tileLevel": 4,
+   "tileOpposite": "1865-01-01"
   }
  ]
 }

@@ -47,16 +47,17 @@ test('reviewed closures replace an expanded year only for the tile claim that st
   const rows = spanLines([3, 4], ledger);
   const scale = histScale();
   const cases = [
-    [205127183, '1796-01-01', [1929, 9, 30], [1929, 10, 1]],
-    [205139535, '1780-11-07', [1928, 5, 20], [1928, 5, 21]],
+    [205127183, '1796-01-01', '1929-12-31', [1929, 9, 30], [1929, 10, 1]],
+    [205139535, '1780-11-07', '1929-12-31', [1928, 5, 20], [1928, 5, 21]],
+    [200930131, '1865-01-01', '1928-05-14', [1919, 8, 26], [1919, 8, 27]],
   ];
   const drawn = (p, day) => featureFilter(scale.ohmFilter(3, 4, day, rows), 'historical subdivisions')
     .filter({ zoom: 7 }, { type: 2, properties: p });
-  for (const [id, rawStart, last, closed] of cases) {
+  for (const [id, rawStart, rawEnd, last, closed] of cases) {
     const feature = {
       type: 'administrative', admin_level: 4, osm_id: id,
       start_date: rawStart, start_decdate: Number(rawStart.slice(0, 4)),
-      end_date: '1929-12-31', end_decdate: scale.decYear(1929, 12, 31),
+      end_date: rawEnd, end_decdate: scale.decYear(...rawEnd.split('-').map(Number)),
     };
     const previous = scale.decYear(...last), at = scale.decYear(...closed);
     assert.equal(drawn(feature, previous), true);

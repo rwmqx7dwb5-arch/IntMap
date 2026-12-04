@@ -398,7 +398,10 @@ async function main() {
          these records states, inside which a handover's dating cannot be told apart. A unit the
          record does not answer at all keeps its whole span, however short (a census year is a year). */
       const cut = !(alive.length === 1 && alive[0][0] === s && alive[0][1] === e);
-      if (cut && !u.peerLevel) alive = alive.filter(([a, b]) => dayOf(b) - dayOf(a) >= 366);
+      if (u.snapshotAt) {
+        const observed = parseIso(u.snapshotAt);
+        alive = alive.filter(([a, b]) => a <= observed && observed < b);
+      } else if (cut && !u.peerLevel) alive = alive.filter(([a, b]) => dayOf(b) - dayOf(a) >= 366);
       if (!alive.length) { st.yielded++; continue; }
       if (alive.length !== 1 || alive[0][0] !== s || alive[0][1] !== e) st.yielded++;
       const keepFull = HIST_ADMIN_GAPS.some(g => g.surveyPublisher === S.key && g.fullGeometry);

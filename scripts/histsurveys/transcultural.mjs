@@ -14,7 +14,7 @@
  *
  *  LICENCE EVIDENCE (Dataverse API, latestVersion.termsOfUse, checked 2026-10-05; fetchRaw re-reads it and
  *  harvest refuses to run if it no longer says Attribution 4.0)
- *    «Licensed under a Creative Commons Attribution 4.0 International.» linking
+ *    The 3.0 edition states Creative Commons Attribution 4.0 International, linking
  *    http://creativecommons.org/licenses/by/4.0/ . CC BY 4.0 requires attribution: SOURCE.citation.
  *
  *  ⚠ CRS — THE SHAPEFILE SHIPS NO .prj (the dataset lists .shp .shx .dbf .sbn .sbx only for 1926). Determined
@@ -27,7 +27,7 @@
  *      Minsk → «Belorussian ASSR»; Kazan → «Tatar ASSR»; Novosibirsk → «Siberian region»; Yakutsk →
  *      «Yakut ASSR»; Ashgabat → «Turkmen SSR»; Vladivostok and Petropavlovsk-Kamchatsky → «Far East
  *      region»; Murmansk → «Murmansk province»; Simferopol → «Crimean ASSR»; Tashkent → «Kazakh ASSR»
- *      (historically right: the Tashkent area was still in the Kazakh ASSR in 1926).
+ *      (a positional check only; the city assignment is rejected in the reviewed record below).
  *    ⇒ geographic longitude/latitude. The datum is not stated; every plausible one (WGS84, Pulkovo 1942)
  *    differs by well under 4-decimal rounding of the generalisation, so no shift is applied.
  *    harvest() throws if any coordinate leaves degree ranges (then the CRS has changed and must be redone).
@@ -55,8 +55,11 @@ import { readShp, readDbf } from '../lib/elections-geo.mjs';
 
 const DOI = 'doi:10.11588/data/10064';
 const HOST = 'https://heidata.uni-heidelberg.de';
-const API = `${HOST}/api/datasets/:persistentId/?persistentId=${DOI}`;
-const FILES = ['1926SovietUnion.shp', '1926SovietUnion.dbf'];
+const API = `${HOST}/api/datasets/:persistentId/versions/3.0?persistentId=${DOI}`;
+const FILES = {
+  '1926SovietUnion.shp': '4185a7cacc9c3bf4d16869a7608d52a12bb4e6b08c6f87b0a2ed0a86013bbc41',
+  '1926SovietUnion.dbf': '192d04b2bc85ada3b60f16b9ae4090d08a76f14bb1a421682664750fdc429e6a',
+};
 
 export const SOURCE = {
   key: 'transcultural',
@@ -87,20 +90,18 @@ async function getJson(url) {
 }
 
 export async function fetchRaw() {
-  if (fs.existsSync(META) && FILES.every(f => fs.existsSync(path.join(CACHE, f)))) return CACHE;
+  if (fs.existsSync(META) && JSON.parse(fs.readFileSync(META, 'utf8')).version === '3.0'
+    && Object.keys(FILES).every(f => fs.existsSync(path.join(CACHE, f)))) return CACHE;
   fs.mkdirSync(CACHE, { recursive: true });
   const meta = await getJson(API);
-  const v = meta.data.latestVersion;
-  for (const name of FILES) {
+  const v = meta.data;
+  for (const name of Object.keys(FILES)) {
     const f = v.files.find(x => x.dataFile.filename === name);
     if (!f) throw new Error(`transcultural: no file ${name} in ${API}`);
     const res = await fetch(`${HOST}/api/access/datafile/${f.dataFile.id}`, { signal: AbortSignal.timeout(300000) });
     if (!res.ok) throw new Error(`transcultural download ${name}: HTTP ${res.status}`);
     const buf = Buffer.from(await res.arrayBuffer());
-    const ck = f.dataFile.checksum;
-    const alg = (ck?.type || '').toLowerCase().replace('-', '');
-    if (!ck || !['sha1', 'md5', 'sha256'].includes(alg)) throw new Error('transcultural: dataset record has no usable checksum for ' + name);
-    if (crypto.createHash(alg).update(buf).digest('hex') !== ck.value) throw new Error(`transcultural: ${ck.type} of ${name} does not match the dataset record`);
+    verifyBytes(name, buf);
     fs.writeFileSync(path.join(CACHE, name), buf);
   }
   fs.writeFileSync(META, JSON.stringify({
@@ -162,13 +163,21 @@ function designator(en) {
   return m ? m[1] : 'other';
 }
 
+function verifyBytes(name, bytes) {
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== FILES[name])
+    throw new Error('transcultural: ' + name + ' does not match the reviewed 3.0 edition');
+  return bytes;
+}
+
 export async function harvest() {
-  if (!fs.existsSync(META) || !FILES.every(f => fs.existsSync(path.join(CACHE, f)))) throw new Error('transcultural cache missing — run with --fetch first');
+  if (!fs.existsSync(META) || !Object.keys(FILES).every(f => fs.existsSync(path.join(CACHE, f)))) throw new Error('transcultural cache missing — run with --fetch first');
   const meta = JSON.parse(fs.readFileSync(META, 'utf8'));
+  if (meta.version !== '3.0') throw new Error('transcultural: this build uses the reviewed 3.0 edition — run with --fetch');
   if (!/Attribution 4\.0 International/.test(meta.termsOfUse || '')) throw new Error('transcultural: the terms recorded at fetch time no longer say CC BY 4.0 — re-read the licence');
   if (meta.hasPrj1926) throw new Error('transcultural: upstream now ships a .prj for 1926 — read it instead of the degrees assumption in the header');
-  const geoms = readShp(fs.readFileSync(path.join(CACHE, '1926SovietUnion.shp')));
-  const rows = readDbf(fs.readFileSync(path.join(CACHE, '1926SovietUnion.dbf')), 'utf8');
+  const file = name => verifyBytes(name, fs.readFileSync(path.join(CACHE, name)));
+  const geoms = readShp(file('1926SovietUnion.shp'));
+  const rows = readDbf(file('1926SovietUnion.dbf'), 'utf8');
   if (geoms.length !== rows.length) throw new Error('transcultural: shp/dbf disagree');
   const units = [], dropped = [], seen = new Set();
   rows.forEach((r, i) => {
@@ -189,7 +198,7 @@ export async function harvest() {
       start: '1926-01-01', startPrecision: 'year',
       end: '1927-01-01', endPrecision: 'year', endDerived: true,
       endBasis: 'a single-year snapshot: the publisher states these units for the 1926 census only',
-      sovereign: 'SUN', kind: designator(en), coords: { type: 'MultiPolygon', coordinates: coords },
+      snapshotAt: '1926-12-17', sovereign: 'SUN', kind: designator(en), coords: { type: 'MultiPolygon', coordinates: coords },
     });
   });
   const bySlug = new Map(units.map(u => [u.id.split(':').at(-1), u]));
@@ -198,11 +207,11 @@ export async function harvest() {
     // separately inside the legal perimeter of the krai (VTsIK, 5 July 1926).
     'north-caucasus-region': ['cherkess-ar', 'ac-grozny', 'adygei-cherkess-ar', 'karachai-ar',
       'north-osetian-ar', 'ac-vladikavkaz', 'kabardino-balkar-ar', 'ingush-ar', 'chechen-ar'],
-    // VTsIK, 25 May 1925 (Siberian Krai); Karakalpak AO was part of the Kazakh ASSR.
+    // VTsIK, 25 May 1925 (Siberian Krai).
     'siberian-region': ['oirat-ar'],
-    'kazakh-assr': ['karakalpak-ar'],
   };
-  const nested = new Set(Object.values(children).flat());
+  // Karakalpak AO was subordinate to the Kazakh ASSR even where the census drew it separately.
+  const nested = new Set([...Object.values(children).flat(), 'karakalpak-ar']);
   // The Russian labels distinguish the union republics mistranscribed as
   // “ASSR” in NameENG. These are siblings of the RSFSR.
   const union = new Set(['transcaucasian-sfsr', 'belorussian-assr', 'ukrainian-assr', 'turkmen-ssr', 'uzbek-ssr']);
@@ -213,6 +222,11 @@ export async function harvest() {
   };
   const direct = [];
   for (const [key, unit] of bySlug) {
+    // In the reviewed 1926 edition this polygon includes Tashkent city, already in the Uzbek SSR.
+    if (key === 'kazakh-assr') {
+      dropped.push({ id: unit.id, name: unit.name, reason: 'the outline assigns Tashkent city to the wrong republic' });
+      continue;
+    }
     if (nested.has(key) || union.has(key)) {
       dropped.push({ id: unit.id, name: unit.name, reason: nested.has(key) ? 'mapped in its immediate parent' : 'Union republic, outside the RSFSR' });
       continue;

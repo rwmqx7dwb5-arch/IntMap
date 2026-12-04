@@ -29,6 +29,19 @@ const JOBS = Object.freeze({
     steps: [['--update']],
     verify: ['--check'],
   },
+  'hist-soviet-surveys': {
+    script: 'scripts/hist-fidelity.mjs',
+    before: [
+      ['scripts/build-hist-admin1.mjs', '--withdrawn'],
+      ['scripts/build-hist-admin-surveys.mjs', '--only', 'ohm-rsfsr,transcultural', '--fetch'],
+      ['scripts/build-border-coast.mjs'],
+    ],
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-admin-surveys-ohm-rsfsr.js',
+      'data/hist-admin-surveys-transcultural.js', 'data/border-coast.js', 'data/hist-fidelity.json',
+      'data/hist-coverage-holes.json', 'data/hist-claims.json'],
+    steps: [['--update']],
+    verify: ['--check'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';

@@ -126,12 +126,12 @@
     },
     {
       "year": 1914,
-      "pct": 73,
-      "pctArea": 69.38,
+      "pct": 76.46,
+      "pctArea": 71.28,
       "polityLand": 91.48,
-      "unitLand": 64.27,
-      "zero": 118,
-      "partial": 58,
+      "unitLand": 66.02,
+      "zero": 117,
+      "partial": 59,
       "full": 85
     },
     {
@@ -186,8 +186,8 @@
     }
   ],
   "claims": {
-    "seam": 1988,
+    "seam": 1991,
     "duplicate": 149,
-    "contested": 1740
+    "contested": 1757
   }
 }
