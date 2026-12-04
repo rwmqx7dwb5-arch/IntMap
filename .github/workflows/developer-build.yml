@@ -15,9 +15,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
+    if: inputs.job != 'hist-region-compose'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -41,4 +43,37 @@ jobs:
           name: developer-build
           path: ${{ runner.temp }}/intmap-dev-job
           if-no-files-found: error
+          retention-days: 3
+
+  regional-integration:
+    if: inputs.job == 'hist-region-compose'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Recover the three immutable regional results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 47410146219 --name historical-scope-FRA --dir "$RUNNER_TEMP/hist-scopes/FRA"
+          gh run download 47410146219 --name historical-scope-CHL --dir "$RUNNER_TEMP/hist-scopes/CHL"
+          gh run download 47419737679 --name historical-scope-COL --dir "$RUNNER_TEMP/hist-scopes/COL"
+      - name: Prepare the geometry tools
+        run: python -m pip install --only-binary=:all: pyproj==3.8.0 shapely==2.2.0 pyshp==3.1.4
+      - name: Reuse verified geometry and derive the shared record
+        run: bash scripts/hist-region-derived-cloud.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: historical-integrated-candidate
+          path: ${{ runner.temp }}/hist-integration-output
+          if-no-files-found: warn
           retention-days: 3
