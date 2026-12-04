@@ -85,6 +85,37 @@ test('lazy containment windows preserve the full border and its holes', async ()
   assert.strictEqual(administrativeDisplayRules('ohm', countries, day)[0].within, optimized.within);
 });
 
+test('a late country frame reranks already drawn subdivisions only for its own date', async () => {
+  const day = 19500615, drawn = [], first = collection([[{ _gw: 365 }, 0]]);
+  const second = collection([[{ _gw: 365 }, 10]]);
+  const region = collection([[{ _lvl: 4 }, 3]]);
+  let frame = { when: { y: 1949, m: 6, d: 15 }, countries: first };
+  let finish;
+  const preparing = new Promise(resolve => { finish = resolve; });
+  const context = vm.createContext({
+    cfg: { displayLevel: 1 }, shownSeq: 1, shownWhen: [1950, 6, 15], shownFC: region,
+    rankedCountries: null, rankingCountries: null, partsOfDay: value => value,
+    _ymd: (y, m, d) => y * 10000 + m * 100 + d,
+    eraBorders: () => ({ drawnAt: () => frame.when, currentFC: () => frame.countries }),
+    current: seq => seq === 1,
+    hierarchy: { prepareHistoricalDisplayGeometry: countries => countries === first ? preparing : undefined },
+    setDisplayRules: (date, upper, countries) => { drawn.push([date, upper, countries]); return true; },
+    apply: fc => drawn.push(fc),
+  });
+  const source = readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
+  vm.runInContext(['countriesDrawnOn', 'reconcileCountryRank'].map(name => liftFunction(source, name)).join('\n'), context);
+  context.reconcileCountryRank();
+  assert.deepEqual(drawn, [], 'the previous date may finish first');
+  frame = { when: { y: 1950, m: 6, d: 15 }, countries: first };
+  context.reconcileCountryRank();
+  assert.deepEqual(drawn, [], 'wait for geometry preparation');
+  frame = { ...frame, countries: second };
+  context.reconcileCountryRank();
+  finish();
+  await preparing;
+  assert.deepEqual(drawn, [[day, region, second], region], 'only the latest same-date geometry is applied');
+});
+
 test('a historical label point stays inside a concave polygon and outside its hole', () => {
   const geometry = { type: 'Polygon', coordinates: [
     [[0, 0], [8, 0], [8, 2], [5, 2], [5, 8], [0, 8], [0, 0]],

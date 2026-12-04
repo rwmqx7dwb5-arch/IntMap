@@ -276,6 +276,14 @@ export function timeAdmin1(HOST) {
        subdivision names and the coverage label both ask for the face, the tier's labels and the coverage measure both
        ask for the era module (js/app-body.js builds it from js/time-borders.js; js/map-typography.js publishes the face — neither is an export) */
     function eraBorders() { return window.IntMapTimeBorders; }
+    function countriesDrawnOn(day) {
+      const borders = eraBorders(), when = borders?.drawnAt?.();
+      return when && _ymd(when.y, when.m, when.d) === day ? borders.currentFC() : null;
+    }
+    function upperDrawnOn(day) {
+      const upper = T1.when();
+      return upper && _ymd(...partsOfDay(upper)) === day ? T1.fc() : null;
+    }
     const readerFont = () => { try { return window.IntMapMapTypography.readerFont(); } catch (_) { return ['Noto Sans SC']; } };
     const _dec = (y, m, d) => HS().decYear(y, m, d);
     const _vtFilter = (lo, hi, t, rev) => HS().ohmFilter(lo, hi, t, rev);
@@ -757,9 +765,11 @@ export function timeAdmin1(HOST) {
         entry.spec = { ...entry.spec, filter };
         syncLine(id);
       }
-      function setDisplayRules(day, upper) {
+      let rankedCountries = null, rankingCountries = null;
+      function setDisplayRules(day, upper, countries = countriesDrawnOn(day)) {
         if (!hierarchy) return false;
-        const nextRules = hierarchy.administrativeDisplayRules('ohm', eraBorders()?.currentFC?.(), day, upper);
+        rankedCountries = countries;
+        const nextRules = hierarchy.administrativeDisplayRules('ohm', countries, day, upper);
         if (nextRules.length === displayRules.length && nextRules.every((rule, i) =>
           rule.levels === displayRules[i].levels && rule.within[0] === displayRules[i].within[0] &&
           rule.ground.coordinates.length === displayRules[i].ground.coordinates.length &&
@@ -773,6 +783,23 @@ export function timeAdmin1(HOST) {
         fallbackDisplay = nextFallback;
         for (const id of lineSpecs.keys()) syncLine(id);
         return true;
+      }
+
+      function reconcileCountryRank() {
+        if (cfg.displayLevel >= 3 || !hierarchy || !shownWhen || !current(shownSeq)) return;
+        const day = _ymd(...partsOfDay(shownWhen)), countries = countriesDrawnOn(day);
+        if (!countries || countries === rankedCountries || countries === rankingCountries) return;
+        const my = shownSeq, fc = shownFC;
+        rankingCountries = countries;
+        const settle = () => {
+          if (rankingCountries === countries) rankingCountries = null;
+          if (!current(my) || fc !== shownFC || countries !== countriesDrawnOn(day) || countries === rankedCountries) return;
+          const upper = cfg.displayLevel === 1 ? fc : upperDrawnOn(day);
+          if (setDisplayRules(day, upper, countries)) apply(fc);
+        };
+        const preparing = hierarchy.prepareHistoricalDisplayGeometry(countries, day, cfg.displayLevel === 1 ? fc : upperDrawnOn(day));
+        if (preparing) preparing.then(settle);
+        else settle();
       }
 
       function matchUpperDay(day, upper) {
@@ -1342,11 +1369,10 @@ export function timeAdmin1(HOST) {
         if (d.lines && vtRev !== d.lines) { vtRev = d.lines; vtAt = null; vtAim(y, m, dd); }
         const key = keyFor(d, y, m, dd);
         const day = _ymd(y, m, dd);
-        const upper = T1.when();
-        const sameDayUpper = upper && _ymd(...partsOfDay(upper)) === day ? T1.fc() : null;
+        const sameDayUpper = upperDrawnOn(day);
         if (shownKey === key) {
           const territories = cfg.displayLevel === 1 ? shownFC : sameDayUpper;
-          const preparing = cfg.displayLevel < 3 && hierarchy?.prepareHistoricalDisplayGeometry(eraBorders()?.currentFC?.(), day, territories);
+          const preparing = cfg.displayLevel < 3 && hierarchy?.prepareHistoricalDisplayGeometry(countriesDrawnOn(day), day, territories);
           if (preparing) await preparing;
           if (!current(my)) return;
           if (setDisplayRules(day, territories)) sentFC = null;
@@ -1367,7 +1393,7 @@ export function timeAdmin1(HOST) {
           if (!current(my)) return;
         }
         const territories = cfg.displayLevel === 1 ? fc : sameDayUpper;
-        const preparing = cfg.displayLevel < 3 && hierarchy?.prepareHistoricalDisplayGeometry(eraBorders()?.currentFC?.(), day, territories);
+        const preparing = cfg.displayLevel < 3 && hierarchy?.prepareHistoricalDisplayGeometry(countriesDrawnOn(day), day, territories);
         if (preparing) await preparing;
         if (!current(my)) return;
         setDisplayRules(day, territories);
@@ -1393,7 +1419,7 @@ export function timeAdmin1(HOST) {
       function reassert() { if (needsStyle()) handoff(shownSeq); }
 
       return {
-        cfg, load, go, clear, refreshLines, relocalize, matchUpperDay, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
+        cfg, load, go, clear, refreshLines, relocalize, matchUpperDay, reconcileCountryRank, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
         queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged, lineIds, baseLine,
         schedulePresent, presentNames: () => labelsOutdated() ? [] : presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
@@ -1669,7 +1695,7 @@ export function timeAdmin1(HOST) {
     /* (#R604) the tiles answer on their own schedule, so the question "did they?" is asked every
        time the map settles rather than once after a guessed delay. `vtProbe` latches, so this costs
        one queryRenderedFeatures per idle until the first tile paints and nothing afterwards. */
-    try { GE().events.on('idle', () => { if (active) { for (const t of TIERS) { t.vtProbe(); t.schedulePresent(); } _know.settle(); }
+    try { GE().events.on('idle', () => { if (active) { for (const t of TIERS) { t.vtProbe(); t.schedulePresent(); t.reconcileCountryRank(); } _know.settle(); }
       else if (HOST.countryGeo !== modernCountries) applyAdmin1(); }); } catch (_) {}
 
     let modernCountries, modernDisplay = null, modernHierarchyPending = false;
