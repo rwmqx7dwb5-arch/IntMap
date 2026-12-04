@@ -9,9 +9,8 @@ import { HEARTBEAT_MS } from "../_shared/ai-stream.js";
 import { TURN_TTL_S, ANSWER_LEASE_S, ANSWER_POLL_MS } from "./config.ts";
 
 /* ══ (atlas-stream-replay) THE HELD ANSWER'S FOUR DOORS — see ANSWER_LEASE_S for what they are for ═══
-   Each returns null / false when the ledger does not answer, and the caller then behaves exactly as
-   before this file held answers (the request runs). A replay that cannot be looked up is not a
-   replay that was refused — and the run that follows still says what it was (meta.replay). */
+   Each returns null / false when the ledger does not answer. runHeldAnswer reports the missing
+   receipt in meta.replay. A keyed decision needs its claim before it can spend on a provider call. */
 export type HeldAnswer = { state: string; attempts: number; status: number; body: Record<string, unknown> | null };
 export type Claim = { outcome: string; attempts: number; status: number; body: Record<string, unknown> | null; after: string };
 // deno-lint-ignore no-explicit-any
@@ -69,8 +68,8 @@ export function replayed(status: number, body: Record<string, unknown>, attempts
    request that carries a parent turn) is the other request whose duplicate costs real money: the orchestrator
    retries a worker whose connection broke, and a second run would be a second provider bill for an answer that
    already exists, charged against the child's call allowance. It goes through the same claim / finish rows
-   (ai_turn_answers) under the CHILD's turn key, so a duplicate is received, not computed again. Nothing else
-   changes: no other one-string task is keyed (they have no retry that can duplicate them).
+   (ai_turn_answers) under the CHILD's turn key, so a duplicate is received, not computed again.
+   Keyed Decision API requests enter by bindDecisionReplayKey after validating the authenticated input.
    Pure — ask.ts passes in what it read; tests/delegation-journal-checks.test.mjs evaluates it. */
 export function replayKeyFor(o: {
   protocol2Turn: boolean; delegate: boolean; turnId: string; bodyKey?: unknown; headerKey?: string;
