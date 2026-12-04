@@ -206,6 +206,19 @@ test('R198 ①c: every place class is SMALLER than it was before this round', ()
     'the country/city gap the round was asked to open actually opened');
 });
 
+test('Administrative label sizes follow the country ladder at every zoom', () => {
+  const ctx = vm.createContext({});
+  ctx.window = ctx;
+  vm.runInContext(rd('js/label-scale.js'), ctx);
+  const scale = ctx.window.IntMapLabelScale;
+  for (const [level, ratio] of [[1, 0.8], [2, 0.65], [3, 0.55], [8, 0.55]]) {
+    const expected = Array.from(scale.place('country'))
+      .map((value, i) => i >= 4 && i % 2 === 0 ? value * ratio : value);
+    assert.equal(JSON.stringify(scale.admin(level)), JSON.stringify(expected));
+  }
+  assert.equal(JSON.stringify(scale.place('admin1')), JSON.stringify(scale.admin(1)));
+});
+
 test('R198 ①d: the expressions keep zoom OUTERMOST (#R73 — MapLibre drops the layer silently)', () => {
   const LS = loadScale();
   const outermostOk = (e) => Array.isArray(e) && e[0] === 'interpolate' &&

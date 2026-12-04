@@ -20,3 +20,29 @@ export function nearestSheet(y, years, csMin) {
   if ((next - y) >= (y - prev)) return prev;
   return (y < csMin || (next - prev) <= MAXGAP) ? next : prev;
 }
+
+/* ══ (hist-polity-gaps) A SHEET'S PIECES CARRY THE INSTANTS THEY ARE DRAWN IN ══════════════════════════════════════
+   data/hist-eras-rest.js holds each sheet less the ground the records above it state — cut at EVERY instant of the
+   years the sheet is drawn (`sheetReach` below), not once at its own year (scripts/build-hist-clio.mjs `restSheets`
+   says what that cost). A polygon whose ground changed inside the reach is several pieces; each carries `on`
+   ([start, end) as YYYYMMDD, end exclusive) — a named one in its facts, an unnamed one in the sheet's `blankWhen` —
+   and the sheet lists those dates in `cuts`. A piece without `on` is drawn over the whole reach. Every reader of the
+   sheets reads `on` through `pieceIn` and keys an instant by `sheetEpoch`. */
+/** is a piece with dates `w` (its `on`) drawn at `t` (YYYYMMDD)? */
+export function pieceIn(w, t) { return !w || (t >= w[0] && t < w[1]); }
+/** which of a sheet's instants `t` falls in — the count of its cuts at or before `t` (0 for a sheet drawn whole) */
+export function sheetEpoch(sheet, t) { let n = 0; for (const c of (sheet && sheet.cuts) || []) if (c <= t) n++; return n; }
+/** the sheet drawn in year `y` — `sheets` are objects with `y` — or null */
+export function pickSheet(y, sheets, csMin) { if (!sheets || !sheets.length) return null; const ny = nearestSheet(y, sheets.map((s) => s.y), csMin); return sheets.find((s) => s.y === ny) || null; }
+/** the years [lo, hi] in which the sheet of year `sy` is drawn, inside [floor, ceil] — found by asking `nearestSheet`,
+ *  which is monotone between a sheet's neighbours. [x, x-1] when it is never drawn there. */
+export function sheetReach(sy, sheets, csMin, floor, ceil) {
+  const ys = sheets.map((s) => s.y).sort((a, b) => a - b), i = ys.indexOf(sy); if (i < 0) return [sy, sy - 1];
+  const shows = (Y) => nearestSheet(Y, ys, csMin) === sy;
+  const lo0 = i > 0 ? Math.max(floor, ys[i - 1]) : floor, hi0 = i < ys.length - 1 ? Math.min(ceil, ys[i + 1]) : ceil;
+  const at = Math.min(Math.max(sy, lo0), hi0);
+  if (lo0 > hi0 || !shows(at)) return [at, at - 1];
+  let a = lo0, b = at; while (a < b) { const m = Math.floor((a + b) / 2); if (shows(m)) b = m; else a = m + 1; }
+  let c = at, d = hi0; while (c < d) { const m = Math.ceil((c + d) / 2); if (shows(m)) c = m; else d = m - 1; }
+  return [a, c];
+}

@@ -11,22 +11,15 @@
  *  마산 the Pusan Perimeter's southern flank rested on, and its «Yongsan» is a 용산 in North
  *  Chungcheong, 130 km from the 영산 on the Naktong bend the two Naktong Bulge battles are named
  *  after. Opting those two out by name is narrower than loosening the tolerance for all of them.
- *
- *  ⚠ AND ONE THING THE COORDINATES CANNOT FIX. CShapes 2.0 carries ONE polygon pair for the two
- *  Koreas over 1948–2019, and its boundary is the armistice line of 1953, not the 38th parallel of
- *  1945. So Kaesong is inside gw731 for the whole war even though it was South Korean territory
- *  until June 1950, and Cheorwon and Kosong are inside gw732 even though they were North Korean
- *  until 1951. The record in ./korea.mjs says so where it matters — it is why the two days when the
- *  front stood ON the parallel, and the two when it stood on the armistice line, are written with
- *  an empty `cuts`: on those days the line and the border are the same claim, and drawing the line
- *  is the whole of what the record has to say.
  * ==========================================================================*/
 
 export const PLACES_KOREA = {
+  /* Coastal intersections of the 38th parallel with the corrected Korean outlines. */
+  '38th parallel west coast': [125.06511, 38, 'KP'], '38th parallel east coast': [128.74041, 38, 'KR'],
   /* ── the parallel, the corridor to Seoul, and the west ──────────────────────────────────── */
-  'Ongjin': [125.362, 37.935, 'KP'], 'Kaesong': [126.554, 37.971, 'KP'],
+  'Kaesong': [126.554, 37.971, 'KP'],
   'Panmunjom': [126.677, 37.956, 'KP'],
-  'Pocheon': [127.200, 37.895, 'KR'], 'Uijeongbu': [127.047, 37.742, 'KR'],
+  'Uijeongbu': [127.047, 37.742, 'KR'],
   'Gimpo': [126.714, 37.624, 'KR'], 'Yeongdeungpo': [126.907, 37.517, 'KR'],
   'Incheon': [126.705, 37.456, 'KR'], 'Suwon': [127.009, 37.291, 'KR'],
   'Munsan': [126.785, 37.859, 'KR'], 'Yeoncheon': [127.077, 38.101, 'KR'],

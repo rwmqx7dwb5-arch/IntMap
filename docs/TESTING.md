@@ -1,5 +1,7 @@
 # Testing IntMap
 
+The Atlas Decision API regression suite (`tests/atlas-liquid-decisions-checks.test.mjs`) exercises authenticated task routing, input-only metering, validation of candidate IDs and Unicode source spans, and reuse of classification results on GIS records. The live comparison uses the deployed proxy and independently labeled requests for both model routes.
+
 > **Veuified 2026-08-20 against `aoc55b1`** — the tieu split, the file counts and the build time
 > below are measurements taken on that date, not estimates.
 
@@ -2194,7 +2196,7 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 
 ## CShapes 2.0 の国境（1886–2019）— `npm run check:cshapes` (`scripts/build-cshapes.mjs --check`, #R700)
 
-`data/cshapes.js` は **13.67 MB・740 レコード・254 単位**（審査で足した行と単位を含む）で、時間旅行の 1886–2019 を
+`data/cshapes.js` は **14.13 MB・742 レコード・254 単位**（審査で足した行と単位を含む）で、時間旅行の 1886–2019 を
 すべて答え、2 つの世界大戦レイヤーはこの輪郭を切って作られ、`check:histborders` は**この記録に
 「世界とはどれだけの陸地か」を訊いて**自分の下限を導いている。にもかかわらず、**6 本ある歴史的な
 束のうちこれだけがビルドも門も持っていなかった**——出荷したバイトがどこから来たのかを言えず、
@@ -2345,10 +2347,10 @@ internal consistency is not geographic accuracy.
 （`RECORD_INLAND_KM`）は、印の再導出が各束の帯で行われることと、各束が自分の帯を名乗っていることを同じ門が見る。
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
-入力は `data/` から**発見された**束（いまは6つ——`cshapes` / `hist-borders` / `hist-admin1` / `hist-admin2` / `hist-eras` / `hist-kuni`）と
-`data/coastline.json.gz` だけなので、**全 137,578 リングを判定し直して `data/border-coast.js` と
+入力は `data/` から**発見された**束（現在は17束）と
+`data/coastline.json.gz` だけなので、**全 146,298 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 137,578 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,298 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -3176,7 +3178,7 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （日付の分かる記録＝OpenHistoricalMap と CShapes は各々の範囲を 10 年ごと、それより前は historical-basemaps の全ての枚）で測る。
 年や国を選ばない。時代の国境の記録線のうち今の国境（Natural Earth 1:10m）の位置誤差の内にある長さと、そのうちまだ
 記録の粗い線で描かれる長さを測る。照合は地図と同じ `js/border-same-place.js` の `samePlace` で行う。
-**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
+現在の境界と一定区間を並走し、史料がその日付に異なる線を示していない部分を照合する。近接するだけの交差は、単年計測の `nearKm` で読める。**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
 減った分は `--update` で記録する。固定の上限は持たない（下がるほど良い）。
 史実の側（1900 年のアルザス＝ロレーヌは今の線にならない、1950 年の独仏国境・1900 年の北緯 49 度線・スイスは
 今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。
@@ -3257,11 +3259,11 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
 検査は `tests/no-retreat-gate-checks.test.mjs`。
 
-**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
+**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由。陸地は現代の区分輪郭と Natural Earth の海岸線から判定する）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histregioncover` — 今と同じ所を、過去の日付で消していないか
 
-`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
+`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。現代の輪郭を引き継いで描く地面は、実描画と同じ `r.todayAt` で格子の中心ごとに判定する。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
 `scripts/hist-continuity.mjs --check`（オフライン・約 2〜4 分）は、ページが使う `js/admin-continuity.js` の関数を、出荷した束と追跡の台帳

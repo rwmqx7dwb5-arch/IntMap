@@ -35,6 +35,7 @@
  *
  *    node scripts/build-border-provenance.mjs            write the three indexes
  *    node scripts/build-border-provenance.mjs --gaps     write only the gap-record index (reads the committed bundles; no cache)
+ *    node scripts/build-border-provenance.mjs --clio     refresh only Cliopatria's index
  *    node scripts/build-border-provenance.mjs --check    every index row still keys a shipped row (no cache needed)
  * ==========================================================================*/
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
@@ -222,16 +223,19 @@ async function clioIndex() {
     const s = ymd(f[2], f[3], f[4]), e = ymd(f[5], f[6], f[7]), m = f[9] || {};
     /* a name the review withholds is blank on the row and kept as `wn`; a realm row is Cliopatria's «(Name)» */
     const nm = f[0].en || m.wn || '';
+    const carriedForward = m.hs != null && m.hy < m.hs;
+    const outlineDate = carriedForward ? ymd(m.hy, 1, 1) : null;
     const cands = (by.get(nm + '\u0000' + (m.w || '')) || []).filter((p) => /^\(.*\)$/.test(p.Name) === !!m.r).filter((p) => {
       const s0 = ymd(astro(p.FromYear), 1, 1), e0 = ymd(astro(p.ToYear) + 1, 1, 1);
+      if (carriedForward) return s0 <= outlineDate && outlineDate < e0;
       /* a held row (review.json `ground`) is drawn back before its upstream start: its span is the review's */
-      return (s0 <= s || (f[9] && f[9].hs != null)) && e <= e0;
+      return (s0 <= s || m.hs != null) && e <= e0;
     });
     if (!cands.length) { unmatched++; return [rowKey(f), null]; }
     if (cands.length > 1) ambiguous++;
     const p = cands[0], s0 = ymd(astro(p.FromYear), 1, 1), e0 = ymd(astro(p.ToYear) + 1, 1, 1);
-    const sBy = s === s0 ? 'partial' : 'derived', sBasis = s === s0 ? null : ((f[9] && f[9].hs != null && s < s0) ? 'held' : 'cut-precise');
-    const eBy = e === e0 ? 'partial' : 'derived', eBasis = e === e0 ? null : (e === top ? 'window-end' : 'cut-precise');
+    const sBy = s === s0 ? 'partial' : 'derived', sBasis = s === s0 ? null : (carriedForward || (m.hs != null && s < s0) ? 'held' : 'cut-precise');
+    const eBy = e === e0 ? 'partial' : 'derived', eBasis = e === e0 ? null : (carriedForward ? 'held' : e === top ? 'window-end' : 'cut-precise');
     return [rowKey(f), cands.length === 1 ? 1 : cands.length, p.FromYear, p.ToYear, sBy, sBasis, eBy, eBasis, p.SeshatID || null, p.Wikidata || null, p.MemberOf || null, p.Components || null];
   });
   console.error(`clio: ${rows.length} rows (${unmatched} unmatched, ${ambiguous} matching more than one upstream row)`);
@@ -292,9 +296,10 @@ if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.
     const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n');
     console.error(OUT_GAPS + ' ' + readFileSync(OUT_GAPS).length + ' B');
   } else {
-    const ohm = await ohmIndex(); writeFileSync(OUT_OHM, JSON.stringify(ohm) + '\n');
+    const clioOnly = arg.includes('--clio');
+    if (!clioOnly) { const ohm = await ohmIndex(); writeFileSync(OUT_OHM, JSON.stringify(ohm) + '\n'); }
     const clio = await clioIndex(); writeFileSync(OUT_CLIO, JSON.stringify(clio) + '\n');
-    const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n');
-    for (const k of Object.keys(OUTS)) console.error(OUTS[k] + ' ' + readFileSync(OUTS[k]).length + ' B');
+    if (!clioOnly) { const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n'); }
+    for (const k of clioOnly ? [OUT_CLIO] : Object.values(OUTS)) console.error(k + ' ' + readFileSync(k).length + ' B');
   }
 }

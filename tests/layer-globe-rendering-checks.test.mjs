@@ -372,7 +372,7 @@ test('R212 ⑦: today’s borders, provinces and historical borders read one sty
   assert.match(app, /import \{[^}]*\bBORDER_PAINT\b[^}]*\} from '\.\/border-style\.js'/);
   /* (hist-border-same-look) the whole stroke is the module's now, not only colour and width */
   assert.match(app, /id:'borders-only-line'[^]*?paint:BORDER_PAINT\(\)/, 'the national border uses them');
-  assert.match(app, /'line-color':ADMIN1_COLOR,[^}]*'line-width':ADMIN1_WIDTH/, 'and so does the province line');
+  assert.match(app, /id:'ref-admin1'[^]*?paint:ADMIN_PAINT\(1\)/, 'and so does the province line');
   const tb = read('js/time-borders.js');
   assert.match(tb, /_BS\.paint\?_BS\.paint\(\)/, 'the historical border reads the same module');
   assert.match(tb, /_BS\.casingPaint\?_BS\.casingPaint\(\)/, 'and so does its casing');

@@ -438,6 +438,8 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       ["map.elevationProfile","elevationProfile","crossSection,terrainProfile,elevationCrossSection,heightProfile,climbProfile","map","none","panel.profile","panel,explanation","session","none","points",""],
       ["routing.export","routeExport","exportRoute,downloadRoute,routeGpx,routeGeoJson,saveRoute,routeFile","routing","none","","explanation","persist","none","",""],
       ["geo.shadeAreas","shadeAreas","colourAreas,joinTableToAreas,areaChoropleth,shadeRegions,shadeUnits","map","paint","map.object","map,explanation","session","none","",""],
+      ["data.classify","dataClassify","","data","none","gis.dataset","explanation","read","none","","gisCore"],
+      ["data.decide","dataDecide","","data","none","","explanation","read","none","","gisCore"],
     ];
     /* ⚠ GENERATED ROWS — END */
 
