@@ -483,7 +483,10 @@ test('Chronos first draw retries a timed-out epoch read on the selected date, in
   await H.flush();
   assert.equal(H.sources.get('imta-src').features.length, 0);
   assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
-  assert.ok(![...H.pending.values()].some(t => t.ms === 4000));
+  const reads = H.reads.slice();
+  await H.fire(4000);
+  assert.deepEqual(H.reads, reads, 'a continuity retry must not reread a successfully drawn empty epoch');
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
 });
 
 test('Chronos first draw holds the collection through two rejected renderer writes and repairs partial styles', async () => {

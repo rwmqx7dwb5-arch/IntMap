@@ -373,6 +373,7 @@ export function aiCore(HOST){
       if(body.webMode!=='off') body.web=true;   /* keep the legacy boolean in sync for the Anthropic native-search path */
       if(opts.requestedCount!=null && isFinite(+opts.requestedCount)) body.requestedCount=+opts.requestedCount;
       if(opts.schema && typeof opts.schema==='object') body.schema=opts.schema;
+      if(opts.decisionMode) body.decisionMode=opts.decisionMode;
       if(opts.effortHint) body.effortHint=String(opts.effortHint);   /* (#R117) complexity hint → planner/analysis may think at "high" server-side */
       /* (atlas-unbounded-turns) the output budget Atlas chose for THIS request; ai-proxy honours it on the Atlas turn and worker tasks, up to the model's documented ceiling */
       if(typeof opts.maxOutputHint==='number'&&isFinite(opts.maxOutputHint)&&opts.maxOutputHint>0) body.maxOutputHint=Math.floor(opts.maxOutputHint);
