@@ -80,3 +80,26 @@ test('the restored Huila outline starts in May 1910 in both the area and the obs
     id:2898350, edge:'start', raw:'1905-01-01', at:'1910-05-01', ways:spans[0].ways, level:4, opposite:null,
   }]);
 });
+
+test('the archipelago changes administrations on the three legal effective dates', () => {
+  const load = file => JSON.parse(readFileSync(new URL('../scripts/histrecon/dossiers/' + file, import.meta.url), 'utf8'));
+  const early = load('COL-departments-1910.json');
+  const late = load('COL.json');
+  const span = (dossier, id) => dossier.units.find(unit => unit.id === id).spans[0];
+  const intendancy = span(early, 'COL:SanAndres@1912');
+  const special = span(early, 'COL:SanAndresSpecial@1972');
+  const continuing = span(late, 'COL:SanAndresSpecial@1972');
+  const department = span(late, 'COL:SanAndres@1977');
+  const bolivar = early.units.find(unit => unit.id === 'COL:Bolivar@1910');
+  const oldBolivar = bolivar.spans.find(period => period.to === '1913-01-01');
+  const newBolivar = bolivar.spans.find(period => period.from === '1913-01-01');
+  assert.equal(intendancy.from, oldBolivar.to);
+  assert.ok(intendancy.atoms.every(id => oldBolivar.atoms.includes(id) && !newBolivar.atoms.includes(id)));
+  assert.equal(intendancy.to, '1972-02-08');
+  assert.equal(special.from, intendancy.to);
+  assert.deepEqual(special.atoms, intendancy.atoms);
+  assert.equal(continuing.from, late.scope.from);
+  assert.equal(continuing.to, '1991-07-07');
+  assert.equal(department.from, continuing.to);
+  assert.deepEqual(department.atoms, continuing.atoms);
+});

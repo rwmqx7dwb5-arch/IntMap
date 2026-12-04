@@ -676,7 +676,7 @@
     {
      "from": "1910-07-14",
      "precision": "day",
-     "to": "1912-10-26",
+     "to": "1913-01-01",
      "atoms": [
       "COL-ADM2-7082276B83217917956191",
       "COL-ADM2-7082276B5966279744772",
@@ -797,7 +797,7 @@
      }
     },
     {
-     "from": "1912-10-26",
+     "from": "1913-01-01",
      "precision": "day",
      "to": "1952-06-18",
      "atoms": [
@@ -1104,14 +1104,24 @@
    "wikidata": "Q5918731",
    "spans": [
     {
-     "from": "1912-10-26",
+     "from": "1913-01-01",
      "precision": "day",
-     "to": null,
+     "to": "1972-02-08",
      "atoms": [
       "COL-ADM2-7082276B48431057450442",
       "COL-ADM2-7082276B29529138088476"
      ],
      "sources": [
+      {
+       "url": "https://dmsjuridica.com/CODIGOS/LEGISLACION/LEYES/1912/ley_52_de_1912.htm",
+       "title": "Diario Oficial 14,737 — Ley 52 of 1912, articles 1, 17 and 19",
+       "says": "Creates the intendancy, defines Bolívar's continuing liaison role, and begins on 1 January 1913."
+      },
+      {
+       "url": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/ley_0001_1972.htm",
+       "title": "Diario Oficial 33,525 — Ley 1 of 1972, articles 1, 2 and 38",
+       "says": "The intendancy becomes an intendancy with special status on the date of assent, 8 February 1972."
+      },
       {
        "url": "https://es.wikipedia.org/w/index.php?oldid=172159236",
        "title": "Wikipedia (es) — Intendencias de Colombia (oldid 172159236)",
@@ -1129,7 +1139,37 @@
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
      },
-     "dateNote": "Ley 52 of 26 Oct 1912."
+     "dateNote": "Ley 52 was signed on 26 October 1912 and took effect on 1 January 1913 under Article 19. The 1972 law changes the status and name."
+    }
+   ]
+  },
+  {
+   "id": "COL:SanAndresSpecial@1972",
+   "names": {
+    "en": "San Andrés and Providencia Special Intendancy",
+    "ja": "サン・アンドレス・プロビデンシア特別地方",
+    "local": "Intendencia Especial de San Andrés y Providencia"
+   },
+   "spans": [
+    {
+     "from": "1972-02-08",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "COL-ADM2-7082276B48431057450442",
+      "COL-ADM2-7082276B29529138088476"
+     ],
+     "sources": [
+      {
+       "url": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/ley_0001_1972.htm",
+       "title": "Diario Oficial 33,525 — Ley 1 of 1972, articles 1, 2 and 38",
+       "says": "Continues the existing island territory under a special administration regime from assent on 8 February 1972."
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The modern municipality outlines approximate the recorded islands for this period. This reconstruction makes no maritime delimitation."
+     }
     }
    ]
   },
