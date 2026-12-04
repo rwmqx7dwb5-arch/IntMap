@@ -9,8 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkDossier, atomCountriesOf, catalogueView } from '../scripts/histrecon/dossier-check.mjs';
-import { sameLandClaims, gbDatasetsOf, licenceUrlOf, isShareAlike, GOVERNANCE, GB_ROW, gbUpstreams, moduleUpstreams } from '../scripts/build-hist-admin-recon.mjs';
+import { sameLandClaims, gbDatasetsOf, dossierPartMetadata, licenceUrlOf, isShareAlike, GOVERNANCE, GB_ROW, gbUpstreams, moduleUpstreams } from '../scripts/build-hist-admin-recon.mjs';
 import { MANIFEST } from '../scripts/histrecon/atoms/geoboundaries.mjs';
+import { MAP_ATTRIBUTION, SET as DATED_PARTS, subtractPart } from '../scripts/histrecon/atoms/dated-subdivision-parts.mjs';
 import pc from 'polygon-clipping';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -79,6 +80,24 @@ test('share-alike: an ODbL or CC BY-SA part makes its record carry that licence;
   for (const d of declared.filter((x) => x.paidBy)) assert.ok(ref.includes("n:'" + d.paidBy + "'") || ref.includes('n:"' + d.paidBy + '"'), 'js/reference-data.js has the row «' + d.paidBy + '»');
   const lic = fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8');
   assert.match(lic, /share-alike licenses[\s\S]*made\s+available under the license of the source/);
+});
+
+test('an archived subdivision splits its parent without a gap or overlap and keeps its source terms', () => {
+  const archive = JSON.parse(fs.readFileSync(new URL('../scripts/histrecon/atoms/shymkent-2018.geojson', import.meta.url), 'utf8'));
+  const city = [archive.features[0].geometry.coordinates];
+  const parent = [[[[69, 42], [70, 42], [70, 43], [69, 43], [69, 42]]]];
+  const remainder = subtractPart(parent, city, 'KAZ-OSM-3389772');
+  assert.deepEqual(pc.intersection(remainder, city), []);
+  assert.deepEqual(pc.xor(pc.union(remainder, city), parent), []);
+  assert.throws(() => subtractPart(remainder, city, 'overlap'), /outside its remaining parent/);
+
+  const metadata = dossierPartMetadata({ country: 'KAZ', atomSet: DATED_PARTS });
+  assert.deepEqual(metadata.offeredUnder, ['Open Database License 1.0']);
+  assert.equal(metadata.parts[0].url, 'https://www.openstreetmap.org/relation/3389772/history');
+  assert.equal(metadata.parts[0].source, 'OpenStreetMap contributors');
+  assert.match(MAP_ATTRIBUTION, /https:\/\/www\.openstreetmap\.org\/copyright[^>]*>© OpenStreetMap contributors/);
+  assert.match(MAP_ATTRIBUTION, /https:\/\/opendatacommons\.org\/licenses\/odbl\/1-0\//);
+  assert.deepEqual(dossierPartMetadata({ country: 'XXA', atomSet: DATED_PARTS }), {});
 });
 
 test('union: a union the library refuses in one shot is computed pairwise, then on a sub-millimetre grid, and the step is reported', async () => {

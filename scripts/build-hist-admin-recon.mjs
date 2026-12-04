@@ -111,6 +111,13 @@ const ATOM_MODULES = await Promise.all(fs.readdirSync(ATOMS).filter((n) => n.end
 const DOSSIERS_READ = fs.existsSync(DOSSIERS) ? fs.readdirSync(DOSSIERS).filter((x) => x.endsWith('.json')).sort().map((n) => JSON.parse(fs.readFileSync(path.join(DOSSIERS, n), 'utf8'))) : [];
 const SETS_USED = new Set(DOSSIERS_READ.map((D) => D.atomSet));
 const OWN_CREDIT_MODULES = ATOM_MODULES.filter((m) => m.SET && SETS_USED.has(m.SET) && m.SOURCE && m.SOURCE.creditRow);
+export function dossierPartMetadata(D) {
+  const module = ATOM_MODULES.find((m) => m.SET === D.atomSet);
+  const parts = gbDatasetsOf(D).map((d) => ({ dataset: 'geoBoundaries ' + d.iso + ' ' + d.level, url: d.url, year: d.year, source: d.source, licence: d.licence }));
+  if (module?.sourceParts) parts.push(...module.sourceParts(atomCountriesOf(D)));
+  const offeredUnder = [...new Set(parts.map((p) => p.licence).filter(isShareAlike))];
+  return { ...(parts.length ? { parts } : {}), ...(offeredUnder.length ? { offeredUnder } : {}) };
+}
 export function moduleUpstreams() {
   return OWN_CREDIT_MODULES.map((m) => ({ publisher: m.SOURCE.publisher, url: m.SOURCE.url, licence: m.SOURCE.licence, licenceUrl: m.SOURCE.licenceUrl,
     attribution: !!m.SOURCE.attribution, creditRequired: !!m.SOURCE.creditRequired, paidBy: m.SOURCE.creditRow }));
@@ -136,13 +143,16 @@ export const GOVERNANCE = {
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
     extent: '3,608 first-level unit rows from 134 reconstruction dossiers; the earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle)',
-    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
+    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, archived OpenStreetMap subdivisions, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
     upstreams: [
       { publisher: 'Natural Earth', url: 'https://www.naturalearthdata.com/', licence: 'Public domain',
         licenceUrl: 'https://www.naturalearthdata.com/about/terms-of-use/', attribution: false, creditRequired: false,
         paidBy: 'Natural Earth' },
+      { publisher: 'OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright', licence: 'Open Database License 1.0',
+        licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/', attribution: true, creditRequired: true,
+        paidBy: 'OpenStreetMap contributors — archived administrative boundaries used in dated subdivisions (ODbL 1.0)' },
       { publisher: 'IntMap', url: 'https://github.com/rwmqx7dwb5-arch/IntMap/tree/main/scripts/histrecon', licence: 'IntMap licence (LICENSE)',
         licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/LICENSE', attribution: false, creditRequired: false,
         paidBy: 'IntMap — reconstructed historical first-level divisions: dossiers of cited facts' },
@@ -519,7 +529,8 @@ async function build() {
       list.push({ unit: u, span: s, k, from: ymd(norm(s.from)), to: ymd(s.to != null ? norm(s.to) : scopeEnd),
         polys: () => (s.edge ? edgePolys(own(s), s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : own(s)) });
     }
-    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
+    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list,
+      partMetadata: dossierPartMetadata(D), mapAttribution: mods.get(D.atomSet).m.MAP_ATTRIBUTION, edge: D.clipTo ? D.clipTo.atomSet : null });
   }
   for (const m of await assemblers()) {
     if (ONLY && m.COUNTRY !== ONLY) continue;
@@ -627,7 +638,8 @@ async function build() {
       /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
       const shown = alive.length ? overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec) : null;
       for (const [p, q] of alive) {
-        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
+        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file,
+          partMetadata: grp.partMetadata, mapAttribution: grp.mapAttribution, edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
         R.drawn++;
       }
     }
@@ -733,18 +745,19 @@ const OVERVIEW = { get tol() { return (OVERVIEW_MEMO ??= readTol()).tol; }, get 
 function write(rows, file, tol, dec) {
   rows = rows.slice().sort((p, q) => p.a - q.a || (p.country < q.country ? -1 : p.country > q.country ? 1 : p.unit.id < q.unit.id ? -1 : 1));
   const rings = [], ringKey = new Map(), feats = [], dates = {}, sources = {};
+  const mapCredits = new Set();
   const pool = (r) => { const k = JSON.stringify(r); let i = ringKey.get(k); if (i == null) { i = rings.push(r) - 1; ringKey.set(k, i); } return i; };
   if (tol !== OVERVIEW.tol || dec !== OVERVIEW.dec) throw new Error('write(): rows were simplified at ' + OVERVIEW.tol + '/' + OVERVIEW.dec + ', asked to write at ' + tol + '/' + dec);
   rows.forEach((r, i) => {
     const polys = r.polys;   /* already the overview outline (build() → overviewPolys) */
     const key = 'recon:' + r.key;
     if (!sources[key]) {
-      const parts = (r.parts || []).map((d) => ({ dataset: 'geoBoundaries ' + d.iso + ' ' + d.level, url: d.url, year: d.year, source: d.source, licence: d.licence }));
-      const sa = [...new Set(parts.map((p) => p.licence).filter(isShareAlike))];
+      const parts = r.partMetadata?.parts || [];
+      if (r.mapAttribution) mapCredits.add(r.mapAttribution);
       sources[key] = { publisher: 'IntMap', title: 'Reconstructed first-level divisions — ' + r.key + ' (one cited fact per membership)', url: REPO + r.dossier,
         citation: 'IntMap reconstruction from cited facts (' + r.dossier + ')' + (parts.length ? '; parts: ' + parts.map((p) => p.dataset + ' (' + p.source + ', ' + p.licence + ')').join('; ') : '') + '.'
           + (rows.some((x) => x.key === r.key && x.edge) ? ' Where a span declares it, the edge toward other countries is derived from ' + rows.find((x) => x.key === r.key && x.edge).edge + ' (Natural Earth, public domain) — docs/HIST-RECONSTRUCTION.md §1.' : ''),
-        ...(parts.length ? { parts } : {}), ...(sa.length ? { offeredUnder: sa } : {}) };
+        ...r.partMetadata };
     }
     const [sy, sm, sd] = isoOf(r.a).split('-').map(Number), [ey, em, ed] = isoOf(r.b).split('-').map(Number);
     const names = { en: r.unit.names.en, ...(r.unit.names.ja ? { ja: r.unit.names.ja } : {}), ...(r.unit.names.local ? { local: r.unit.names.local } : {}) };
@@ -760,7 +773,7 @@ function write(rows, file, tol, dec) {
       ...(r.span.line ? { line: { certainty: r.span.line.certainty, note: r.span.line.note } } : {}),
     };
   });
-  const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
+  const data = { v: 1, src: ['IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs', ...mapCredits].join(' · '),
     built: new Date().toISOString().slice(0, 10), tolerance: tol, decimals: dec, levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
   fs.writeFileSync(file, 'window.' + G.global + '=' + JSON.stringify(data) + ';\n');
   console.error('· wrote ' + path.relative(ROOT, file) + ' ' + (fs.statSync(file).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length);

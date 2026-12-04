@@ -696,6 +696,8 @@ export const IntMapRefData = (function(){
        (Natural Earth and RISTAT have their rows above), and one for the dossiers themselves. */
     {n:'IntMap — reconstructed historical first-level divisions: dossiers of cited facts',u:'https://github.com/rwmqx7dwb5-arch/IntMap/tree/main/scripts/histrecon',credit:false,
      cite:'IntMap, reconstructed historical divisions — one cited fact per membership (scripts/histrecon/dossiers and scripts/histrecon/meiji-prefectures.json); method in docs/HIST-RECONSTRUCTION.md.'},
+    {n:'OpenStreetMap contributors — archived administrative boundaries used in dated subdivisions (ODbL 1.0)',u:'https://www.openstreetmap.org/copyright',lic:'Open Database License 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'© OpenStreetMap contributors. IntMap uses dated boundary snapshots where a legal source establishes when a subdivision changed. See the reconstruction dossier for the snapshot, decision and approximation.'},
     {n:'MLIT Japan — National Land Numerical Information (N03), dated administrative boundaries',u:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html',lic:'国土数値情報ダウンロードサービスコンテンツ利用規約（旧国土情報利用約款準拠版・商用可）',licUrl:'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html',credit:true,
      cite:'国土交通省「国土数値情報（行政区域データ N03・2000年10月1日時点）」をIntMapが加工。原典の位置・時点に誤差があり、測量・証明には使用できません。'},
     {n:'Nakatsugawa City — Yamaguchi district history',u:'https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1152.html',cite:'The city dates the transfer of Yamaguchi from Nagano to Nakatsugawa in Gifu. Only the fact and its date are used.'},
