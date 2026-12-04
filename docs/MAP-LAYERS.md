@@ -2112,6 +2112,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
 
   1775年のセント・ジョン島では、第2級でプリンス、クイーンズ、キングズの3郡を表示する。当時のサミュエル・ホランドの地図にある67ロットの所属を、州が公開する現行の測量図で結合した。原図がキングズ郡に記載するジョージタウン王領も含む。郡の所属は1775年の史料に基づき、ロットの輪郭と海岸線には現在の測量図を用いる。境界情報に両方の出典を載せる。[ホランドの原図](https://www.argomaps.org/maps/commonwealth:6t053n77m/) [プリンス・エドワード島州のロット図](https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b)
 
+  米国では、Newberryの原本と版・管轄・開始日を照合できたOpenHistoricalMap由来の第2級区分に、法令等の引用、変更理由、原本の区分種別を表示する。郡・同格区分、非郡領域、その他の区分、係争、提案を原本に従って区別する。郡の終了日を両資料で確認できた場合は当日まで有効とし、翌日から次の版に切り替わる。全国版の収録末日で途切れる記録は、原本で最後に確認できる日として示す。[Newberry全国版](https://publications.newberry.org/ahcb/pages/United_States.html)
+
   ⚠ **非営利ライセンスの出版元は開いた記録に混ぜない**——CShapes を `data/cshapes.js` に分けているのと同じ理由で、
   HGIS de las Indias と Müller-Crepon が `-nc` の束に入り、束自身が `licence` を述べる。どちらに入るかは各出版元の
   `SOURCE.nonCommercial` が決める。Müller-Crepon は CC0 だが、95 時点中 13 時点の外枠が CShapes 2.0 と km² 単位で

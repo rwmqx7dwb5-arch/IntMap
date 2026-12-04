@@ -647,7 +647,7 @@
      "end": "2026"
     },
     "extent": "22,691 second-tier unit rows at admin_level 5 and 6 (measured on the bundle)",
-    "method": "OpenHistoricalMap administrative relations at the stated admin_level, with start_date and end_date as OpenHistoricalMap holds them and their precision kept beside every row (an exact end_date is the first inactive day; year and month ends advance to the next period); geometry simplified at a 0.004 degree tolerance with four decimals; names are the relation's own, and an empty language column is filled from the Wikidata label of the item the relation names, never overwriting a name",
+    "method": "OpenHistoricalMap administrative relations at the stated admin_level, with start_date and end_date as OpenHistoricalMap holds them and their precision kept beside every row (an exact end_date is the first inactive day; year and month ends advance to the next period); geometry simplified at a 0.004 degree tolerance with four decimals; names are the relation's own, and an empty language column is filled from the Wikidata label of the item the relation names, never overwriting a name. Geographic identities and dates from the verified Newberry county import retain their legal citations and the last inclusive source date.",
     "resolution": "unit outline at 0.004 degree tolerance with four decimals; dates to the day where OpenHistoricalMap states a day, otherwise to the month or year",
     "completeness": "Only the units OpenHistoricalMap holds: coverage is partial and uneven by country and era, so a unit absent here is not a statement that it did not exist"
    },

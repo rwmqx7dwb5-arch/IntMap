@@ -244,6 +244,22 @@ export const BorderProvenanceCard = (function () {
         if (side.gap && side.gap.reconstructed && s && s.url) dossier = { url: s.url, unit: r[2] };
       } else row(T('Source', '出典'), missingText(ixr, w, side));
     } else if (side.src) row(T('Licence', 'ライセンス'), html`${side.src}${side.citation ? html`<br>${side.citation}` : ''}${side.upstream && side.upstream.release ? html`<br>${T('upstream release ', '上流の版 ') + side.upstream.release + (side.upstream.commit ? ' · ' + String(side.upstream.commit).slice(0, 12) : '')}` : ''}`);
+    if (side.newberry) {
+      const n = side.newberry;
+      const category = {
+        'county-equivalent': n.form === 'census-area' ? T('Statistical census area', '統計上の国勢調査地域')
+          : n.form === 'borough' ? T('Borough', '自治郡（borough）') : n.type,
+        'non-county-area': T('Non-county area', '郡に編入されていない地域'),
+        'proposal': T('Proposed jurisdiction', '提案段階の管轄'),
+        'disputed-area': T('Disputed area', '係争地域'),
+        'other-area': T('Other recorded area', '資料に記録されたその他の地域'),
+      };
+      row(T('Jurisdiction', '管轄'), n.parent + ' · ' + (category[n.category] || n.type));
+      const chronologies = n.stateIndex ? 'https://publications.newberry.org/ahcb/documents/' + n.stateIndex + '_Individual_County_Chronologies.htm' : n.source.url;
+      row(T('Law and records', '法令と史料'), html`${n.citation}<br>${link(chronologies, n.source.publisher)} · ${link(n.source.licenceUrl, n.source.licence)}`);
+      if (n.change) row(T('Recorded change', '記録された変更'), n.change);
+      row(T('Last day in the source', '出典で確認できる最終日'), n.through);
+    }
     const did = dossier ? 'bp-d' + Math.random().toString(36).slice(2, 9) : null;
     const dossierHtml = dossier ? html`<div style="margin-top:6px;"><button type="button" data-bp-dossier="${did}" data-url="${dossier.url}" data-unit="${String(dossier.unit || '')}" style="border:none;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:600;background:var(--input-bg);color:var(--text-main);cursor:pointer;">${T('Read the dossier', '調書を読む')}</button> ${link(dossier.url, T('open on GitHub', 'GitHub で開く'))}<div id="${did}"></div></div>` : '';
     return html`<details open style="margin-top:8px;border-top:0.5px solid var(--border-color,rgba(128,128,128,.3));padding-top:6px;"><summary style="cursor:pointer;font-weight:600;font-size:12px;color:var(--text-main);">${head}</summary><div style="font-size:10.5px;line-height:1.45;color:var(--text-main);">${rows}${dossierHtml}</div></details>`;

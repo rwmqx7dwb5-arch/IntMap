@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { classifyCountyRow, normalizeCountyRow } from '../scripts/histsurveys/newberry-counties.mjs';
+import { applyCountyEvidence, carryReviewedCountyEvidence } from '../scripts/apply-newberry-county-evidence.mjs';
 
 const wake = {
   ID_NUM: 10225, ID: 'ncs_wake', VERSION: 1, FULL_NAME: 'WAKE', NAME: 'WAKE',
@@ -33,6 +34,15 @@ test('Newberry retained different kinds of boundaries even under the same DBF ca
   assert.equal(classifyCountyRow({ ...wake, ID: 'des', FULL_NAME: 'Deseret', STATE_TERR: 'Deseret' }), 'proposal');
   assert.equal(classifyCountyRow({ ...wake, ID: 'olt_dispute', FULL_NAME: 'Orleans Territory Disputed' }), 'disputed-area');
   assert.equal(classifyCountyRow({ ...wake, ID: 'scs_allsaintsparish', FULL_NAME: 'All Saints Parish (superseded)', CNTY_TYPE: 'Parish' }), 'county-equivalent');
+  assert.equal(classifyCountyRow({ ...wake, ID: 'hit_annexation', FULL_NAME: 'Hawaii Annexation' }), 'other-area');
+});
+
+test('Alaska statistical divisions and incorporated boroughs are distinct county equivalents in the source', () => {
+  const census = normalizeCountyRow({ ...wake, CHANGE: '2000 census. Bethel Census Area served as a census division.' });
+  const borough = normalizeCountyRow({ ...wake, CHANGE: '2000 census. Denali Borough served as a census division.' });
+  assert.equal(census.category, 'county-equivalent');
+  assert.equal(census.form, 'census-area');
+  assert.equal(borough.form, 'borough');
 });
 
 test('a county last observed on the source’s final date ends its observation period', () => {
@@ -41,4 +51,33 @@ test('a county last observed on the source’s final date ends its observation p
   assert.equal(row.coverageEdge, true);
   assert.throws(() => normalizeCountyRow({ ...wake, END_DATE: '17760704' }), /contradictory Newberry dates/);
   assert.throws(() => normalizeCountyRow({ ...wake, END_DATE: '17760230', END_N: 17760230 }), /contradictory Newberry dates/);
+});
+
+test('the matched OHM import carries through its legal last day and retains its geometry on refresh', () => {
+  const originalRow = ['Wake County', 6, 1771, 3, 12, 1776, 7, 3, [[0]], { en: 'Wake County' }, 100];
+  const original = {
+    feats: [originalRow],
+    dates: { 100: { start: { raw: '1771-03-12' }, end: { raw: '1776-07-03' } } },
+  };
+  const relation = { type: 'relation', id: 100, tags: {
+    source: 'https://publications.newberry.org/nl_ahcbp/downloads/united_states.html',
+    'nl_ahcb:id': '10225', 'nl_ahcb:id_text': 'ncs_wake', 'nl_ahcb:version': '1',
+    start_date: '1771-03-12', end_date: '1776-07-03',
+  } };
+  const built = structuredClone(original), geometry = built.feats[0][8];
+  const result = applyCountyEvidence(built, [normalizeCountyRow(wake)],
+    { elements: [relation], osm3s: { timestamp_osm_base: '2026-12-04T19:57:10Z' } });
+  assert.equal(result.includedLastDay, 1);
+  assert.deepEqual(built.feats[0].slice(5, 8), [1776, 7, 4]);
+  assert.equal(built.feats[0][8], geometry);
+  assert.equal(built.dates[100].end.raw, '1776-07-03');
+  assert.equal(built.dates[100].newberry.citation, wake.CITATION);
+  const next = structuredClone(original);
+  carryReviewedCountyEvidence(next, built);
+  assert.deepEqual(next, built);
+  const revised = structuredClone(original);
+  revised.dates[100].end.raw = '1776-07-02';
+  carryReviewedCountyEvidence(revised, built);
+  assert.equal(revised.newberry.linked, 0);
+  assert.equal(revised.dates[100].newberry, undefined);
 });

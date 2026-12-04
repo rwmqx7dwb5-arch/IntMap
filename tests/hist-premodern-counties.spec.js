@@ -38,3 +38,30 @@ test('the 1775 county layer gives a dated county and its two sources', async ({ 
       !window.IntMapTimeAdmin1.deepFC()?.features.some(f => f.properties._gap === 1);
   }), { timeout: 55_000 }).toBe(true);
 });
+
+test('Northwest Territory counties draw through the last day in the law record', async ({ app }) => {
+  const { page } = app;
+  await page.evaluate(() => {
+    window.IntMapGeoEngine.camera.jumpTo({ center: [-83.4, 39.65], zoom: 7.8 });
+    window.IntMapTime.set('1792-02-10T12:00:00Z', { source: 'test' });
+  });
+  const versions = date => page.evaluate(({ date }) => {
+    const map = window.__imap;
+    if (window.IntMapTime.drawnState().layers['subdivisions:a2']?.iso !== date || !map.loaded() || !map.areTilesLoaded()) return null;
+    const counties = (window.IntMapTimeAdmin1.deepFC()?.features || []).map(f => f.properties)
+      .filter(p => p.dates?.newberry?.parent === 'Northwest Territory' && ['Hamilton County', 'Washington County'].includes(p.NAME));
+    const visible = map.queryRenderedFeatures({ layers: ['imta2-gap-line'] });
+    return {
+      revisions: counties.map(p => [p.NAME, p.dates.newberry.version, p._newberryLastDay || 0]).sort(),
+      visibleLastDay: counties.some(p => p._newberryLastDay && visible.some(f => f.properties._ix === p._ix)),
+      cited: counties.some(p => p.dates.newberry.citation.includes('Terr. Papers U.S.')),
+    };
+  }, { date });
+  await expect.poll(() => versions('1792-02-10'), { timeout: 65_000 }).toEqual({
+    revisions: [['Hamilton County', 1, 1], ['Washington County', 1, 1]], visibleLastDay: true, cited: true,
+  });
+  await page.evaluate(() => window.IntMapTime.set('1792-02-11T12:00:00Z', { source: 'test' }));
+  await expect.poll(() => versions('1792-02-11'), { timeout: 55_000 }).toEqual({
+    revisions: [['Hamilton County', 2, 0], ['Washington County', 2, 0]], visibleLastDay: false, cited: true,
+  });
+});

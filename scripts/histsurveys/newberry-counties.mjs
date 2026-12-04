@@ -44,7 +44,7 @@ export function classifyCountyRow(row) {
   if (/(?:^|_)nca/i.test(id) || /\bnon[- ]county area\b/i.test(fullName)
       || /^(?:\S+ ){1,8}(?:was|were) (?:left|not included) outside (?:any|all|the) (?:county|parish|jurisdiction|boundaries)\b/i.test(change)
       || /^(?:\S+ ){1,8}(?:was|were) not included in any county\b/i.test(change)) return 'non-county-area';
-  if (!id.includes('_') || /\b(?:claim|colony|settlement|territory(?: part \d+)?|military reserve|national park(?: in \w+)?|reserve|reservation|cession|province|indian lands|half-breed tract|erie triangle|spanish (?:east|west) florida)$/i.test(fullName)
+  if (!id.includes('_') || /\b(?:claim|colony|settlement|territory(?: part \d+)?|military reserve|national park(?: in \w+)?|reserve|reservation|cession|annexation|province|indian lands|half-breed tract|erie triangle|spanish (?:east|west) florida)$/i.test(fullName)
       || (/\bpurchase$/i.test(fullName) && !/\bnew purchase$/i.test(fullName))) return 'other-area';
   return 'county-equivalent';
 }
@@ -62,9 +62,13 @@ export function normalizeCountyRow(row) {
   if (last.date < start.date) throw new Error('Reversed Newberry date interval: ' + idNum);
   const exclusive = new Date(last.date);
   exclusive.setUTCDate(exclusive.getUTCDate() + 1);
+  const censusDivision = /(?:^|\.\s+)([^.]+) served as a census division\b/i.exec(change)?.[1];
+  const form = censusDivision && (/\b(?:Census Area|Census Division)$/i.test(censusDivision) ? 'census-area'
+    : /\bBorough$/i.test(censusDivision) ? 'borough' : null);
   return {
     id, idNum, version, parent, countyType, name, shortName, currentName, fips,
     category: classifyCountyRow(row),
+    ...(form ? { form } : {}),
     start: start.iso, end: exclusive.toISOString().slice(0, 10), lastDay: last.iso,
     coverageEdge: row.END_N === LAST_DAY,
     change, citation, crossRef,

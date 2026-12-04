@@ -60,7 +60,8 @@ window.IntMapPageI18N.define('en', {
         blocks: [
           ['tagline', 'Your browser fetches the data from the provider directly.'],
           ['p', 'IntMap uses almost no relay servers: tiles, weather, earthquakes and the rest are requested by your device from the provider directly. Their access logs will therefore contain <b>your IP address and which map tiles you requested</b>, which indicates roughly the area you were viewing. This is the same as in other map applications, but it is stated here for clarity.'],
-          ['p', 'Your location is used only on your device. Coordinates are sent out only when you ask something about a place, such as a search, a route or a forecast. Accounts, AI features and monitors are covered in the app&rsquo;s own Privacy dialog.']
+          ['p', 'Your location is used only on your device. Coordinates are sent out only when you ask something about a place, such as a search, a route or a forecast. Accounts, AI features and monitors are covered in the app&rsquo;s own Privacy dialog.'],
+          ['p', 'Historical county citations are served by IntMap. The Newberry Library receives a request when you follow a link to its archive.']
         ]
       },
       {
@@ -72,6 +73,7 @@ window.IntMapPageI18N.define('en', {
             '<b>US Government works</b> (NASA, NOAA, USGS, NWS &hellip;) &mdash; public domain as a rule: imagery, earthquakes, city lights, planetary positions. NASA\'s logos and insignia are not.',
             '<b>National weather agencies</b> &mdash; warnings are shown as the issuing agency published them, and the agency is always named.',
             '<b>Natural Earth</b> &mdash; public-domain borders and coastlines.',
+            '<b>The Newberry Library</b> (CC0 1.0) &mdash; dated historical county records and citations to laws and other records.',
             '<b>Our World in Data</b> (CC BY 4.0) &mdash; electricity, energy and crop statistics, with the upstream compiler (Ember, the Energy Institute, FAO) named alongside.',
             '<b>The World Bank</b>, <b>FAO</b>, <b>Wikipedia / Wikidata</b> &mdash; under each provider\'s own terms, named in the panel that uses them.'
           ]],
@@ -771,6 +773,7 @@ window.IntMapPageI18N.define('en', {
     "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)": "Annual département boundaries for metropolitan France from 1870 to 1940, including the changes in Alsace-Lorraine in 1871 and 1919.",
     "Samuel Holland — Island of Saint John county and township plan (1775)": "The original plan gives the membership of Prince, Queens and Kings counties in 1775.",
     "Government of Prince Edward Island — Lot Township Zones (Open Government Licence – Prince Edward Island)": "The provincial lot survey supplies the geometry for the 1775 county memberships.",
+    "The Newberry Library — Atlas of Historical County Boundaries (CC0 1.0)": "Day-level boundaries and references to the laws and records behind historical county changes in the United States.",
     "Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)": "The Ottoman mutasarrifates of Jerusalem and Mount Lebanon in 1896, and the states of the French Mandate in 1926 — drawn for those years only, where OpenHistoricalMap holds none.",
     "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)": "Roman provinces as the Barrington Atlas draws them at two moments — AD 117 and the Verona List of c. 303–324 — drawn only for those dates.",
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "Approximate boundaries for selected Roman provinces in 60 BCE, checked against historical studies of the Republic's provincial administration.",
