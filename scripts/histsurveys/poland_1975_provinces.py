@@ -93,4 +93,3 @@ def rows(svg):
 
 if __name__ == "__main__":
     print(json.dumps(rows(sys.argv[1]), separators=(",", ":")))
-
