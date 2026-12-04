@@ -68,8 +68,8 @@ export function countyUnits(rows, review, successor) {
     const endClipped = last !== end;
     units.push({
       id: row.id, name, names: { sv: name }, sovereign: 'SWE', coords: row.coords,
-      start: iso(first), end: iso(last + 1), startPrecision: 'year', endPrecision: 'year',
-      startRaw: String(row.start || first), endRaw: String(row.end === 9999 ? last + 1 : row.end),
+      start: iso(first), end: iso(last + 1), startPrecision: row.start === 0 ? null : 'year', endPrecision: row.end === 9999 ? null : 'year',
+      startRaw: row.start === 0 ? null : String(row.start), endRaw: row.end === 9999 ? null : String(row.end),
       ...(startClipped ? { startDerived: true, startBasis: review.firstBasis } : {}),
       ...(endClipped ? { endDerived: true, endBasis: 'The SCB-based Swedish county dossier draws this land from ' + successor } :
         { endDerived: true, endBasis: review.inclusiveEnds[row.id]?.basis ?? 'histmaps end is inclusive; Chronos stops at the start of the following year' }),

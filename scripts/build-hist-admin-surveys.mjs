@@ -347,8 +347,8 @@ async function main() {
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
           a, b, polys: simp, src: S.key, nc: !!S.nonCommercial, id: u.id, sov: u.sovereign || null,
           dates: {
-            start: { raw: u.startRaw ?? raw(u.start, u.startPrecision), precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
-            end: u.end ? { raw: u.endRaw ?? raw(u.end, u.endPrecision), precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
+            start: { raw: u.startRaw === undefined ? raw(u.start, u.startPrecision) : u.startRaw, precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
+            end: u.end ? { raw: u.endRaw === undefined ? raw(u.end, u.endPrecision) : u.endRaw, precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
                        : { raw: null, precision: null, ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) },
           },
         });
@@ -463,7 +463,7 @@ function checkOne(G, fail) {
     /* ⚠ THE RECORD NEVER STATES A DAY ITS PUBLISHER DID NOT. A row whose publisher states only a year
        opens on 1 January of it (the tiers' reading of «1867») — any other day would be invented. */
     const dt = d.dates && d.dates[i];
-    if (!dt || !dt.start || !dt.start.raw) { fail.push(G.file + ': feat ' + i + ' carries no source date'); return; }
+    if (!dt?.start || !(dt.start.raw || (dt.start.derived && dt.start.basis))) { fail.push(G.file + ': feat ' + i + ' carries no source date or stated derivation'); return; }
     if (!dt.start.derived) {
       const mm = /^(-?\d+)(?:-(\d\d))?(?:-(\d\d))?$/.exec(dt.start.raw) || [];
       const [y, m, dd] = [Number(mm[1]), mm[2] ? Number(mm[2]) : 0, mm[3] ? Number(mm[3]) : 0];

@@ -21,10 +21,12 @@ test('Swedish survey preserves source year precision and hands over on the dossi
   assert.equal(units[0].start, '1811-01-01');
   assert.equal(units[0].end, scope.from);
   assert.equal(units[0].startDerived, true);
+  assert.equal(units[0].startRaw, null);
+  assert.equal(units[0].endRaw, null);
   assert.deepEqual(units.slice(1, 4).map(unit => [unit.start, unit.end, unit.endRaw, unit.endPrecision]), [
     ['1827-01-01', '1969-01-01', '1969', 'year'],
     ['1969-01-01', '1971-01-01', '1970', 'year'],
-    ['1971-01-01', scope.from, '1974', 'year'],
+    ['1971-01-01', scope.from, null, null],
   ]);
   assert.equal(units[4].name, 'Stockholms stad');
   assert.equal(units[4].end, '1968-01-01');

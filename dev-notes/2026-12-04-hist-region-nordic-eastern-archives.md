@@ -20,9 +20,12 @@ newsjp: Chronos に1811〜1973年のスウェーデンの県境を追加し、�
 
 ポーランドの 1938 年は訂正候補を台帳に適用すると 61.67% から 84.87% へ上がる。1939 年6月は3県の輪郭が変わったあとに当たり、今回確認した旧輪郭で延長する範囲から外した。1950 年の被覆は別の戦後の区画に依存する。
 
+配信中のアプリに候補の束を読み込ませ、国境・第1級区分・都市名の描画通知が指定日と一致し、MapLibre が `idle` を返した後の画面を確認した。スウェーデンでは1938・1950年に Jämtlands län、Kopparbergs län、Västerbottens län などの県境と名称が現れ、1975年には既存調書の表示を確認した。1938年のポーランドではビャウィストク、キェルツェ、ルブリンの県境・名称が現れた。試験では候補の概要束を読むよう切り替えたため、通常の配信経路の確認は公開後に行う。
+
 ## 北欧・東欧の候補
 
 - ポーランドの面積被覆は 1931 年の 100% に対し、1938 年は 61.67%、1950 年は 15.40%。[Atlas Fontium / IAPN の 1931 年の公刊形状](https://data.atlasfontium.pl/layers/datafontium_data%3Ageonode%3Awojewodztwa1) は 17 区分が得られたが、同年の公開地図は既に県を描く。1921 年の版に含まれる Vilnius 周辺と上シレジアは、ポーランド統計局が当時の調査の対象外だったと記す。1931 年版の輪郭は [1938 年の県境変更](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19380220199) を越えて使えない。[Census Mosaic のポーランド GIS](https://mosaic.ipums.org/historical-gis-datafiles) は非営利の科学利用と登録を条件とする。
 - ポーランドの1938年6月15日の公開地図と OpenHistoricalMap の記録を照合すると、ビャウィストク、キェルツェ、ルブリンは1938年4月1日に終了扱いだった。[1937年法](https://eli.gov.pl/api/acts/DU/1937/350/text.html) に列挙される同日の改編対象は別の4県であり、3県の境界変更を定めた [1938年法](https://eli.gov.pl/api/acts/DU/1938/240/text.html) は1939年4月1日に施行された。既収録の輪郭と IAPN の1931年図の面積 IoU は順に92.55%、95.12%、97.39%。既収録の輪郭を維持して審査済み日付を訂正する。46枚のズーム6〜8のタイルで、1938年6月時点に第1級の線が足りない構成線を県ごとに15本、15本、16本確認し、同じ終了日を持つものを訂正の対象にした。
 - フィンランドの面積被覆は 1938 年に 1.16%、1950 年に 0.30%。[WarSampo](https://seco.cs.aalto.fi/projects/sotasampo/en/) の戦時自治体ポリゴンと県所属を照合した。候補では 488 自治体に形状があり、県の単純合成は 102.4 km² に及ぶ県同士の重複や、Helsinki 周辺などの欠けを残す。ソ連側の自治体が同居するため、条約前後を分けて検証する必要がある。
+- [FinnONTO/SAPO の自治体形状](https://ropengov.github.io/sorvi/reference/polygons1909_2009.html) は sorvi の自治体台帳に URI で結合すると、1938年は596行中471行、1950年は536行中471行で形状が得られた。刊行された [1939年の統計年鑑](https://otos.stat.fi/bitstreams/b580db7b-372f-414b-9014-855673ee846f/download) で自治体所属を確認できる。[1938〜1940年の県地図](https://commons.wikimedia.org/wiki/File:Provinces_of_Finland_1938_-_1940.svg) は県の配置を補助的に確認できたが、10都市で地理座標に合わせた際の1点除外検証は平均5.87 km、最大15.66 kmずれた。精密な県境としては採らない。戦後の版には1955年の区割り変更と1956年の Porkkala 返還が描かれるので、1950年の形状には使わない。[フィンランド政府の Porkkala 返還記録](https://valtioneuvosto.fi/-/paaministeri-vanhanen-porkkalan-palautuksen-50-vuotisjuhlassa)
 - ノルウェー本土の面積被覆は 1938 年・1950 年とも 0%。[Thenmap の県レイヤー](https://api.thenmap.net/doc/v2/) は 1919 年からと案内されているが、1950 年と 1972 年の GeoJSON は同一で、1972 年に Hordaland へ入った Bergen を独立県として持たない。[SSB の歴史的な県編制](https://www.ssb.no/klass/klassifikasjoner/104/korrespondanser/2074)
