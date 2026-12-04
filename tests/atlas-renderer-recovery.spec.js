@@ -139,6 +139,31 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   await atlasButton.evaluate(button => button.testPendingAtlasPress);
   let panel = page.locator('#atlas-feed #atlas-panel');
   await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
+  const mountedPress = await page.evaluate(async () => {
+    const os = window.IntMapOS;
+    const button = document.getElementById('btn-community');
+    os.exec('tab.atlas', { source: 'ui' });
+    const closedBeforePress = !button.classList.contains('active');
+    const execute = os.execute;
+    let release;
+    const pendingExecution = new Promise(resolve => { release = resolve; });
+    os.execute = (...args) => args[0] === 'panel.tab'
+      ? pendingExecution.then(() => execute.apply(os, args))
+      : execute.apply(os, args);
+    try {
+      const pendingPress = button.onclick();
+      // Complete the saved-tab restore while the mounted tab's press waits for the executor.
+      os.exec('tab.atlas', { source: 'restore' });
+      release();
+      await pendingPress;
+      return { closedBeforePress, openAfterPress: button.classList.contains('active') };
+    } finally {
+      os.execute = execute;
+      release();
+    }
+  });
+  expect(mountedPress).toEqual({ closedBeforePress: true, openAfterPress: true });
+  await expect(panel.locator('.atl-in')).toBeVisible();
   expect(await page.evaluate(() => ({
     hasWebGL: !!document.createElement('canvas').getContext('webgl2'),
     renderer: window.IntMapGeoEngine.render.available(),
