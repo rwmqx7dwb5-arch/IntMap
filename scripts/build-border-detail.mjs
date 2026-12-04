@@ -16,6 +16,7 @@ import { detailPolys, sourcePolys } from './build-hist-admin1.mjs';
 import { ringsOf, round } from './build-hist-borders.mjs';
 import { loadGeom } from './histborders/fetch.mjs';
 import { geometryOf } from './histborders/precision.mjs';
+import { refineReviewedLines, reviewedDetailRows } from './histadmin/geometry-reviews.mjs';
 import { markRing, water, closedRing, INLAND_KM } from './build-border-coast.mjs';
 import { requireData, placed, readManifest } from './data-assets.mjs';
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
@@ -515,6 +516,89 @@ function reindexRemoved(file, wasFile) {
   console.log(global + ': reindexed ' + was.feats.length + ' → ' + now.feats.length + ' rows; ' + renamed.size + ' fragment(s) renamed for a source relation no longer shipped');
 }
 
+function reindexReviewed(file, wasFile) {
+  const set = OHM_SETS.find(s => s[0] === file);
+  if (!set) throw new Error('--reindex-reviewed requires an OpenHistoricalMap set');
+  const global = set[1], index = loadIndex(OUT);
+  const previous = read(wasFile), data = read(join(ROOT, 'data', file + '.js'));
+  const rows = reviewedDetailRows(previous, data);
+  if (!rows.length) throw new Error('--reindex-reviewed found no new reviewed geometry in ' + file);
+  const entries = index.sets[global], discarded = new Set(), oldChunks = new Map();
+  const lookup = path => {
+    if (!oldChunks.has(path)) oldChunks.set(path, JSON.parse(readLF(join(OUT, path))));
+    return oldChunks.get(path);
+  };
+  const write = chunk => {
+    const body = JSON.stringify(chunk);
+    const name = file + '-' + createHash('sha256').update(body).digest('hex').slice(0, 16) + '.json';
+    writeFileSync(join(OUT, name), body + '\n');
+    return name;
+  };
+  const replacements = rows.map(({ source, target, id, spans, components }) => {
+    const old = entries[source], base = previous.feats[source];
+    if (!old || old[0] !== fp(geometryOf(previous, base))) throw new Error('Missing verified detail for r' + base[10]);
+    const lines = old[1].flatMap(([path]) => lookup(path).lines[old[0]]);
+    discarded.add(old[0]);
+    return { target, id, lines: refineReviewedLines(lines, spans, components, DEC),
+      key: fp(geometryOf(data, data.feats[target])) };
+  });
+  for (const { target } of replacements) delete entries[target];
+  // Some fragments also contain unrelated courses. Preserve only the entries
+  // they still own and keep the other records pointing to their new digest.
+  const retained = new Set(Object.values(entries).map(([key]) => key));
+  const paths = new Map();
+  for (const [, fragments] of Object.values(entries)) for (const fragment of fragments) {
+    const path = fragment[0];
+    if (!oldChunks.has(path)) continue;
+    if (!paths.has(path)) {
+      const chunk = lookup(path), removed = Object.keys(chunk.lines).filter(k => discarded.has(k) && !retained.has(k));
+      for (const k of removed) { delete chunk.lines[k]; delete chunk.relations[k]; }
+      paths.set(path, removed.length ? write(chunk) : path);
+    }
+    fragment[0] = paths.get(path);
+  }
+  for (const { target, id, lines, key } of replacements) {
+    const fragments = [], cells = new Map();
+    for (const line of lines) {
+      const [lng, lat] = line[0];
+      const cell = Math.floor((lng + 180) / 5) + ':' + Math.floor((lat + 90) / 5);
+      if (!cells.has(cell)) cells.set(cell, []);
+      cells.get(cell).push(line);
+    }
+    const flush = (batch, box) => fragments.push([write({ lines: { [key]: batch }, relations: { [key]: id } }), box]);
+    for (const local of cells.values()) {
+      let batch = [], box = [Infinity, Infinity, -Infinity, -Infinity], bytes = 0;
+      for (const line of local) {
+        const size = JSON.stringify(line).length;
+        if (batch.length && bytes + size > 256 * 1024) {
+          flush(batch, box);
+          batch = []; box = [Infinity, Infinity, -Infinity, -Infinity]; bytes = 0;
+        }
+        for (const [x, y] of line) {
+          box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y);
+          box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y);
+        }
+        batch.push(line);
+        bytes += size;
+      }
+      if (batch.length) flush(batch, box);
+    }
+    entries[target] = [key, fragments];
+  }
+  const stats = index.stats[global], used = new Set(Object.values(entries).flatMap(e => e[1].map(p => p[0])));
+  Object.assign(stats, { records: data.feats.length, refined: Object.keys(entries).length, chunks: used.size, bytes: 0, vertices: 0 });
+  stats.retained = stats.records - stats.refined;
+  for (const path of used) {
+    const body = readLF(join(OUT, path));
+    stats.bytes += Buffer.byteLength(body);
+    for (const lines of Object.values(JSON.parse(body).lines)) for (const line of lines) stats.vertices += line.length;
+  }
+  writeIndex(OUT, index);
+  const all = detailAssets(index);
+  for (const path of [...oldChunks.keys()]) if (!all.has(path)) unlinkSync(join(OUT, path));
+  console.log(global + ': preserved source detail around ' + rows.length + ' reviewed rows');
+}
+
 function retainUnsafe(index, rejected) {
   const changed=new Map();
   for(const [global,keys]of rejected) {
@@ -599,7 +683,13 @@ const outsideGit = () => {
   if (set && placed(ROOT, set).state === 'link') throw new Error('data/border-detail is a link into the shared data store. Run `node scripts/data-assets.mjs materialize border-detail` first, then `npm run data:publish border-detail` after the build.');
 };
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if(process.argv.includes('--reindex')){outsideGit();const a=process.argv.indexOf('--reindex'),w=process.argv.indexOf('--was');reindexRemoved(process.argv[a+1],process.argv[w+1]);}else if(process.argv.includes('--repair-source')){outsideGit();await checkSource(true);}else if(process.argv.includes('--check-source'))await checkSource();else if(process.argv.includes('--check')){requireData(ROOT,'data/border-detail');check();}else {
+  const reviewedAt = process.argv.indexOf('--reindex-reviewed');
+  if (reviewedAt >= 0) {
+    const wasAt = process.argv.indexOf('--was');
+    if (wasAt < 0 || !process.argv[wasAt + 1]) throw new Error('--reindex-reviewed requires --was <baseline-bundle>');
+    outsideGit();
+    reindexReviewed(process.argv[reviewedAt + 1], process.argv[wasAt + 1]);
+  } else if(process.argv.includes('--reindex')){outsideGit();const a=process.argv.indexOf('--reindex'),w=process.argv.indexOf('--was');reindexRemoved(process.argv[a+1],process.argv[w+1]);}else if(process.argv.includes('--repair-source')){outsideGit();await checkSource(true);}else if(process.argv.includes('--check-source'))await checkSource();else if(process.argv.includes('--check')){requireData(ROOT,'data/border-detail');check();}else {
     outsideGit();
     const at = process.argv.indexOf('--sets');
     await build(at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim()));

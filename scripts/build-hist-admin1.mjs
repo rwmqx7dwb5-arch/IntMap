@@ -87,6 +87,7 @@ import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { readEdges, successions, applyEdges, applyWithdrawn, LEDGER as EDGES_LEDGER, GOVERNANCE as EDGES_GOVERNANCE } from './histadmin/edges.mjs';
 import { REGIMES as CAL_REGIMES, statements as calendarStatements, groundIndex as calendarGround, applyCalendar } from './histadmin/calendar.mjs';
 import { applySpans } from './histadmin/spans.mjs';
+import { applyReviewedSuccessions } from './histadmin/geometry-reviews.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -501,7 +502,9 @@ export function topologyErrors(data) {
        the shipped count plus the removals, and it has to be a nonnegative integer like the rest. */
     const removed = t.removedAfterRun === undefined ? 0 : t.removedAfterRun;
     if (!Number.isSafeInteger(removed) || removed < 0) errors.push('topology removedAfterRun must be a nonnegative integer');
-    else if (t.matched + t.unavailable + t.unreproducible !== data.feats.length + removed)
+    const added = t.addedAfterRun ?? 0;
+    if (!Number.isSafeInteger(added) || added < 0) errors.push('topology addedAfterRun must be a nonnegative integer');
+    else if (t.matched + t.unavailable + t.unreproducible !== data.feats.length + removed - added)
       errors.push('topology source accounting does not equal feature count');
     if (t.retained !== t.unavailable + t.unreproducible + t.empty + t.changedVertices)
       errors.push('topology retained count does not equal retention reasons');
@@ -601,8 +604,16 @@ function check() {
       /* column 10 is what makes the click sharp (#R669): one record, fetched whole from upstream.
          Two records under one id would send the reader's tap to the wrong geometry. */
       if (!(Number.isInteger(f[10]) && f[10] > 0)) say(i, f, 'has no OpenHistoricalMap relation id');
-      else if (owner.has(f[10])) say(i, f, 'reuses relation ' + f[10] + ', already held by ' + owner.get(f[10]));
-      else owner.set(f[10], t.file);
+      else {
+        const prior = owner.get(f[10]);
+        const isoStart = new Date(calendarDate(f[2], f[3], f[4])).toISOString().split('T')[0];
+        const variants = d.dates?.[f[10]]?.variants;
+        if (prior && (prior.file !== t.file || !variants?.[isoStart] || !variants[prior.start]
+            || prior.ranges.some(([a, b]) => s < b && a < e)))
+          say(i, f, 'reuses relation ' + f[10] + ' without a distinct sourced interval in ' + prior.file);
+        if (prior) prior.ranges.push([s, e]);
+        else owner.set(f[10], { file: t.file, start: isoStart, ranges: [[s, e]] });
+      }
     });
     if (used.size !== d.rings.length)
       bad.push(t.file + ': ' + (d.rings.length - used.size) + ' of ' + d.rings.length + ' pooled rings are referenced by no feature — bytes shipped for nothing');
@@ -1308,8 +1319,22 @@ function withdrawnOnly() {
   }
 }
 
+function reviewedGeometryOnly() {
+  for (const t of tiers()) {
+    const p = path.join(ROOT, t.file);
+    if (!fs.existsSync(p)) continue;
+    const w = {};
+    new Function('window', fs.readFileSync(p, 'utf8'))(w);
+    const d = w[t.global];
+    if (!applyReviewedSuccessions([{ file: t.file, data: d }]).length) continue;
+    fs.writeFileSync(p, 'window.' + t.global + '=' + JSON.stringify(d) + ';\n');
+    console.error('· wrote ' + t.file + ' — reviewed geometry, coast and detail must be rebuilt together');
+  }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 if (args.includes('--check')) check();
+else if (args.includes('--reviewed-geometry')) reviewedGeometryOnly();
 else if (args.includes('--withdrawn')) withdrawnOnly();
 else if (args.includes('--edges')) refreshEdges().catch(e => { console.error('FAILED', e); process.exit(1); });
 else if (args.includes('--topology-only')) topologyOnly();

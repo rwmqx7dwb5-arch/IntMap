@@ -524,8 +524,7 @@ export function timeAdmin1(HOST) {
              surveyed record states its own dates, by ITS OWN row (column 11), and the door carries them
              as `d.gapDates[<record>]` (js/hist-bundles.js). Without this the popup would print «? – ?»
              under a unit whose publisher dated it to the day. A derived record has none and stays «?». */
-          const gd = (f[10] == null && f[12] != null && d.gapDates) ? d.gapDates[f[12]] : null;
-          const dates = (f[10] != null) ? (d.dates && d.dates[f[10]]) : (gd && f[11] != null ? gd[f[11]] : null);
+          const dates = datesOfRow(d, f);
           const sem = (f[10] == null && f[12] != null && d.gapPools && d.gapPools[f[12]] && d.gapPools[f[12]].dateSemantics) || d.dateSemantics;
           feats.push({ type: 'Feature', geometry: geomOf(d, i), properties: { NAME: NAME, name: NAME, ...(dates ? { dates: dates, dateSemantics: sem } : {}), _lvl: f[1], _ix: i, _tier: cfg.key, _gap: (f[10] == null) ? 1 : 0, _gapIx: (f[11] == null) ? -1 : f[11], _gapSet: (f[12] == null) ? -1 : f[12],
             /* (hist-modern-admin) the record says this unit is still in force today — admin-present.js */
@@ -570,7 +569,7 @@ export function timeAdmin1(HOST) {
 
       /* (hist-admin-continuity) the record's own dates for a row: OHM's by relation, a gap record's by its own row */
       function datesOfRow(d, f) {
-        if (f[10] != null) return d.dates && d.dates[f[10]];
+        if (f[10] != null) return relationDates(d.dates && d.dates[f[10]], f);
         const gd = (f[12] != null && d.gapDates) ? d.gapDates[f[12]] : null;
         return (gd && f[11] != null) ? gd[f[11]] : null;
       }
@@ -1458,7 +1457,8 @@ export function timeAdmin1(HOST) {
         const rows = v.rows.map(([i, f]) => {
           const gap = (f[10] == null && f[12] != null && cfg.gaps) ? cfg.gaps[f[12]] : null;
           const gd = (gap && d.gapDates) ? d.gapDates[f[12]] : null;
-          const dates = (f[10] != null) ? (dated.get(f[10]) || (d.dates && d.dates[f[10]]) || null) : (gd && f[11] != null ? gd[f[11]] : null);
+          const dates = (f[10] != null) ? relationDates(dated.get(f[10]) || d.dates?.[f[10]], f)
+            : (gd && f[11] != null ? gd[f[11]] : null);
           const s = _ymd(f[2], f[3], f[4]), e = _ymd(f[5], f[6], f[7]);
           return { tier: cfg.key, file: gap ? gap.file : cfg.file, ix: i, level: f[1],
             record: gap ? { gap: true, derived: !!gap.derived, reconstructed: !!gap.reconstructed, nonCommercial: !!gap.nonCommercial } : { gap: false, derived: false },
@@ -1471,6 +1471,14 @@ export function timeAdmin1(HOST) {
     }
 
     const _ymd = (y, m, d) => y * 10000 + m * 100 + d;
+
+    function relationDates(dates, row, includeDetail = false) {
+      if (!dates?.variants) return dates || null;
+      const start = [row[2], ...row.slice(3, 5).map(n => String(n).padStart(2, '0'))].join('-');
+      const { variants, ...common } = dates;
+      const { detail, ...source } = variants[start] || {};
+      return { ...common, ...source, ...(includeDetail ? { detail } : {}) };
+    }
 
     /* the reader's language → the unit's own name in it. OHM carries `name:<code>` for
        the nine; the bare `name` is the local/official one and is the honest fallback —
@@ -2071,20 +2079,34 @@ export function timeAdmin1(HOST) {
        "never latch the un-measured picture" rule the line itself follows. If the fetch fails, the
        coarse outline is what stays, which is exactly what shipped before this round. */
     const _fullGeom = new Map();   /* relation id → Promise<geometry|null>, one flight per unit */
-    function idAt(props) {
+    function relationAt(props) {
       try {
         if (!props || props._ix == null) return null;
         const t = (props._tier === 'a2') ? T2 : T1;
         const d = t.data(); if (!d || !d.feats) return null;
         const f = d.feats[props._ix]; if (!f) return null;
         const id = f[10];
-        return Number.isFinite(id) ? id : null;
+        return Number.isFinite(id) ? { id, detail: relationDates(d.dates?.[id], f, true)?.detail } : null;
       } catch (_) { return null; }
     }
     function geomFullAt(props) {
-      const id = idAt(props);
-      if (id == null) return Promise.resolve(null);
-      let p = _fullGeom.get(id); if (p) return p;
+      const relation = relationAt(props);
+      if (!relation) return Promise.resolve(null);
+      const { id, detail } = relation;
+      const polygonsOf = g => g?.type === 'Polygon' ? [g.coordinates] : g?.coordinates || [];
+      const reviewed = detail ? polygonsOf(geomAt(props)) : [];
+      const useReviewedPart = geometry => {
+        if (!detail || !geometry) return geometry;
+        let coordinates = polygonsOf(geometry);
+        for (const { bounds: [w, s, e, n], useBundle } of detail) {
+          const within = ([outer]) => outer.every(([x, y]) => w <= x && x <= e && s <= y && y <= n);
+          coordinates = coordinates.filter(p => !within(p));
+          if (useBundle) coordinates.push(...reviewed.filter(within));
+        }
+        return { type: 'MultiPolygon', coordinates };
+      };
+      let p = _fullGeom.get(id);
+      if (p) return p.then(useReviewedPart);
       p = (async function () {
         try {
           /* OpenHistoricalMap's Overpass, through the one client (js/overpass.js): it used to have no clock */
@@ -2103,7 +2125,7 @@ export function timeAdmin1(HOST) {
          ever opened is held for the life of the page — that is a leak with a cache's name on it.
          Oldest out, insertion order being what Map iterates in. */
       while (_fullGeom.size > 24) { const k = _fullGeom.keys().next().value; if (k === id) break; _fullGeom.delete(k); }
-      return p;
+      return p.then(useReviewedPart);
     }
 
     /* ══ (border-provenance) THE SUBDIVISION SIDE OF «WHERE THIS LINE COMES FROM» ═══════════════════════════
