@@ -1,6 +1,7 @@
 ---
 title: アイルランドとチェコスロヴァキアの歴史行政区分を復元する
 date: 2026-12-04
+perf-growth: dist.total, dist.data
 newsen: Chronos adds counties and county boroughs in the Irish Free State and Czechoslovakia’s regions and separately administered Prague.
 newsjp: Chronos にアイルランド自由国の行政県・特別市と、チェコスロヴァキアのチェコ側の州・首都プラハを追加します。
 ---
@@ -29,3 +30,5 @@ newsjp: Chronos にアイルランド自由国の行政県・特別市と、チ�
 公式史料の概要生成は固定コミットの [Developer build](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47375931128) で実行した。CSO 31、Civgraph 9、UrRlab 14の合計54件で、既存分と合わせて536件。[精密化](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47378728897) は旧版の索引ハッシュを照合して136チャンクを追加した。[配信用台帳](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47378728874) は同一リビジョンで生成した。
 
 当時の国域に対する Chronos の面積被覆は、アイルランド自由国の1926年と1938年が0→99.28%、1950年が0→92.87%、1975年が0→79.95%、1978年が0→75.81%。チェコスロヴァキアの1949年と1950年は0→61.13%で、プラハ市は周囲のプラハ州と行政上独立している。残る面積の大部分はスロヴァキア側にある。面積は国土の位置に応じて点を面積加重した台帳値であり、個々の境界線の位置は原典でも照合した。
+
+アイルランドとチェコスロヴァキアの複数の版を含む詳細区分の追加で公開アーカイブの展開内容が直前の共有版より31,457,829バイト増える。追加は該当地点・年代で要求される区分と歴史タイルにあり、起動時の全世界データの先読みはない。
