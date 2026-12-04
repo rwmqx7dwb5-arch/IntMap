@@ -466,10 +466,19 @@ export function dayAfter(v) {
 }
 export function runStart(rows, gw, last) {
   const mine = rows.filter((r) => r[0] === gw).sort((a, b) => a[1] - b[1]);
-  let i = mine.length - 1;
-  if (i < 0 || mine[i][2] < last) return null;
-  while (i > 0 && mine[i][1] <= dayAfter(mine[i - 1][2])) i--;
-  return mine[i][1];
+  let start = null;
+  let end = null;
+  for (const [, from, through] of mine) {
+    if (from > last) break;
+    if (end === null || from > dayAfter(end)) {
+      start = from;
+      end = through;
+    } else {
+      end = Math.max(end, through);
+    }
+    if (end >= last) return start;
+  }
+  return null;
 }
 
 /* ── the record's own units, for test 4 ─────────────────────────────────────────────────────

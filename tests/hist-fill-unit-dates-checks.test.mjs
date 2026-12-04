@@ -53,6 +53,8 @@ test('① the CShapes run reads inclusive last days and stops at the first break
   assert.equal(runStart(rows, 740, 20191231), 18860101);
   assert.equal(runStart(rows, 7, 20191231), 19100101, 'a gap breaks the run');
   assert.equal(runStart(rows, 2, 20191231), null, 'no row on the last day: no run');
+  const nested = [[1, 19000101, 19991231], [1, 19100101, 19191231], [1, 19900101, 20191231]];
+  assert.equal(runStart(nested, 1, 20191231), 19000101, 'a nested interval does not break the continuous run');
 });
 
 test('① a stamp before year 0 decodes to a real month and day (a unit\'s own date can be BC)', () => {
