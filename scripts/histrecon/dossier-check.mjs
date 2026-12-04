@@ -132,6 +132,11 @@ export function checkDossier(D, atomsByCountryIn) {
       }
       const clipProblem = clipBoundsProblem(s.clipBounds);
       if (clipProblem) E(tag + ': ' + clipProblem);
+      const relations = s.yieldToRelations;
+      if (relations !== undefined && (!Array.isArray(relations) || !relations.length ||
+          new Set(relations).size !== relations.length || relations.some((id) => !Number.isSafeInteger(id) || id <= 0))) {
+        E(tag + ': yieldToRelations must give distinct positive OpenHistoricalMap relation IDs');
+      }
       const src = s.sources || [];
       if (!src.length) E(tag + ': no source');
       for (const x of src) {

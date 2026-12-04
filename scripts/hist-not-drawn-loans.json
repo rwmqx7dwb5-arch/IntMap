@@ -42,7 +42,7 @@
  {
   "file": "scripts/histrecon/dossiers/ARG.json",
   "field": "unresolved",
-  "count": 16,
+  "count": 9,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -898,7 +898,7 @@
  {
   "file": "scripts/histrecon/dossiers/VEN.json",
   "field": "unresolved",
-  "count": 12,
+  "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
