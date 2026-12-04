@@ -16,6 +16,10 @@ on:
         description: Exact revision of the scoped historical input
         required: false
         type: string
+      countries:
+        description: JSON array of the country codes to regenerate
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -55,7 +59,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        country: [FRA, CHL, COL]
+        country: ${{ fromJSON(inputs.countries || '["FRA","CHL","COL"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -77,6 +81,10 @@ jobs:
           mkdir -p "$DIR"
           node scripts/build-admin1.mjs --fetch-raw
           printf '%s  %s\n' '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5' "$INTMAP_NE_ADMIN1" | sha256sum -c -
+          if [ "$COUNTRY" = COL ]; then
+            node scripts/build-hist-admin1.mjs --withdrawn
+            git diff --binary --full-index -- data/hist-admin1.js data/hist-admin2.js data/hist-admin3.js > "$DIR/admin-dates.patch"
+          fi
           node scripts/build-hist-admin-recon.mjs --region top-level --only "$COUNTRY" --scope-out "$DIR/reconstruction.js" --scope-withheld "$DIR/withheld.json" --report "$DIR/report.json"
           node scripts/data-assets.mjs materialize border-detail
           cp "$DIR/reconstruction.js" data/hist-admin-recon.js
