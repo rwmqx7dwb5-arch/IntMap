@@ -3451,6 +3451,19 @@
  },
  "places": [
   {
+   "name": "Maynila",
+   "s": 1521,
+   "e": 1521,
+   "within": [[125.20,24.70],[125.47,24.70],[125.47,24.92],[125.20,24.92],[125.20,24.70]],
+   "note": {
+    "en": "The outline is of Miyako Island. Miyakojima City Museum dates the transfer of governing authority to the Ryukyu Kingdom to 1522. This date comes before the transfer, and Maynila was in Luzon.",
+    "jp": "輪郭は宮古島です。宮古島市総合博物館の紀要によると、琉球王国への統治権の移譲は1522年です。表示年は移譲より前で、マニラはルソン島にありました。"
+   },
+   "sources": [
+    {"publisher":"Miyakojima City Museum, Bulletin 14","url":"https://www.city.miyakojima.lg.jp/soshiki/kyouiku/syougaigakusyu/hakubutsukan/files/kiyou14-02.pdf"}
+   ]
+  },
+  {
    "name": "Warring States Japan",
    "s": 1500,
    "e": 1547,
