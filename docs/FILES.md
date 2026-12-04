@@ -688,10 +688,9 @@ historical-basemap.js             Chronos旅行中の自然地理ベクタ背景
 hist-knowledge.js                 歴史地図が**どこまで分かっていて、どこからが分かっていないか**の測り方
                                   （ES module・DOM も地図も時計も言語も触らない純関数）。`measure()`＝0.25° 格子で
                                   「その年に地図が政体の中に置いている陸地のうち、第1級区分が覆う割合」（セル数と
-                                  cos(緯度) 重みの面積の両方）、`unknownGround()`＝記録の無い政体はその**政体自身の
-                                  輪郭**、一部だけの政体は**記録の無い土地**（0.1° の矩形）を GeoJSON で返す。
-                                  ⚠ **読み手は 2 つで規則は 1 つ**——`npm run check:histfidelity`（scripts/hist-fidelity.mjs）
-                                  が記録する数と、js/time-admin1.js が地図に引く斜線は同じ関数から出る
+                                  cos(緯度) 重みの面積の両方。重なる土地は一度だけ数える）。
+hist-knowledge-hatch.js           表示対象ごとに当日の有効な行政区分の形を差し引き、斜線の面と被覆面積率を返す。
+                                  世界集計は js/hist-knowledge.js の `measure()` を呼ぶ。
 hist-sheet-pick.js                CShapes より前の年に**どの sheet を描くか**の規則（`nearestSheet`）の唯一の所有者。純関数。
                                   js/time-borders.js の `nearest` と scripts/hist-fidelity.mjs の `politiesAt` が同じ関数を呼ぶ
                                   ので、計器が測る sheet とページが描く sheet は食い違えない
@@ -935,11 +934,11 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   `note()`（9言語）が「線が無い国は記録がまだ無い」と言い、IntMap の導出と
                                   出版元の記録を別に数える。
                                   **記録の無い土地は地図の上に斜線で描く**（`imta-know-fill` / `imta-know-lbl`・
-                                  source `imta-know-src` / `imta-know-lbl-src`・js/hist-knowledge.js を旅行時に
+                                  source `imta-know-src` / `imta-know-lbl-src`・js/hist-knowledge-hatch.js を旅行時に
                                   動的 import）。`coverage().known` がその日付の割合と、同じ土地の二重主張の
                                   種類別の件数（data/hist-claims.json）を返し、Atlas の `time.coverage` が読む
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
-hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
+hist-admin-changes.js             史料に基づく行政区変更を形状・線・地点履歴に反映し、同じ境界を描く訂正対象の上流線を区間単位で調整する。
 hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界の区分線だけを既存の国境線に譲る。
 hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
@@ -2206,7 +2205,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは17・全 146,348 リング分／
+                                  **発見された**束すべて・いまは17・全 146,742 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは
