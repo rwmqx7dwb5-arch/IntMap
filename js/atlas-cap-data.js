@@ -18,8 +18,6 @@
  * ==========================================================================*/
 import { str, num, int, one, list, obj, lat, lng, loose, bool, counted } from './atlas-caps.js';
 import { toSpec } from './atlas-table.js';   /* data.table — rows → a dataset */
-import { classifyDataset } from './atlas-data-classify.js';
-import { decideFromData } from './atlas-data-decide.js';
 import { modelCallKey } from './atlas-model-call-key.js';
 
 async function decisionRegistry() {
@@ -1008,6 +1006,7 @@ export default [
       const turn = modelCallKey(dctx, K);
       const signal = dctx?.signal ?? K.turnSignal?.();
       if (turn.parentTurnId) return R(false, warn(L('Ask the parent Atlas turn to classify the dataset.', '親のAtlasターンでデータセットを分類してください。')));
+      const { classifyDataset } = await import('./atlas-data-classify.js');
       const D = await decisionRegistry();
       const result = await classifyDataset({ ...a, registry: D, signal,
         ask: (prompt) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, signal, task: 'atlas_classify', webMode: 'off' }) });
@@ -1038,7 +1037,10 @@ export default [
     phrases: () => ['候補を選別', '原文の箇所を抽出', '該当する文章を探す'].concat(['select a relevant candidate', 'extract original passages']),
     doc: [{ in: 'spatial-analysis', at: 58, text: 'SEMANTIC SELECTION OR EXACT EXTRACTION (候補を選別、原文の箇所を抽出、該当する文章を探す): {"type":"dataDecide","question":"…","candidates":[{"id":"…","description":"…"},…]} selects one existing id or reports no match (2–24 candidates, descriptions up to 400 characters). 要件に合う候補を選別し、該当候補がなければ空で返す。 Use for an ambiguous choice from tools, datasets, or evidence already found. With question, dataset, one-based row and field it returns exact passages from a held text column, Unicode code point offsets, the source dataset/version/row and whether the result was truncated. テキスト列から原文の箇所を抽出し、引用の始点と終点を返す。 Pass a single mode. Only use when it helps a real comparison or source-reading step. The parent Atlas turn runs this action.\n' }],
     schema: () => ({ type: 'object', properties: { question: str(), candidates: list({ type: 'object', properties: { id: str(), description: str() }, required: ['id', 'description'] }, 2, 24), dataset: str(), row: int(1), field: str() }, required: ['question'] }),
-    async run(a, dctx, K) { return decideFromData(a, dctx, K, decisionRegistry); },
+    async run(a, dctx, K) {
+      const { decideFromData } = await import('./atlas-data-decide.js');
+      return decideFromData(a, dctx, K, decisionRegistry);
+    },
   },
 ];
 
