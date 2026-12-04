@@ -397,7 +397,7 @@ export const DATA_TABLES = [
   "name": "title",
   "lng": "lon",
   "lat": "lat",
-  "count": 6698,
+  "count": 10287,
   "columns": [
    {
     "key": "pleiadesId",
@@ -416,7 +416,7 @@ export const DATA_TABLES = [
    "publisher": null,
    "licence": null,
    "url": null,
-   "asOf": "2026-09-11",
+   "asOf": "2026-12-03",
    "completeness": null,
    "gaps": null
   }

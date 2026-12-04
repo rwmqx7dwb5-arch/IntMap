@@ -656,22 +656,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/TUR-iller-1957.json",
-  "field": "unresolved",
-  "count": 15,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/TUR.json",
-  "field": "unresolved",
-  "count": 11,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/UKR-oblasts-1991.json",
   "field": "unresolved",
   "count": 4,
@@ -754,7 +738,7 @@
  {
   "file": "data/hist-coverage-holes.json",
   "field": "holes",
-  "count": 6263,
+  "count": 6261,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "a shipped bundle leaves this ground blank for a builder reason that history-coverage.md §3 refuses (undated / no-set-floor / before-set-floor: settle the dates; no-identifier / never-whole / no-outline: draw the source shape) or names no sources (withheld). Repaid by the builder that writes it, not by editing the bundle."
