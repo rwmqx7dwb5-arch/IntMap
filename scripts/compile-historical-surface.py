@@ -34,9 +34,9 @@ def publish(path, data):
 
 
 def day(value, precision):
-    match = re.fullmatch(r"(-?\d{4})-(\d{2})-(\d{2})", value)
+    match = re.fullmatch(r"(\d{4}|[+-]\d{6})-(\d{2})-(\d{2})", value)
     if not match:
-        raise ValueError("Dates must use YYYY-MM-DD, with a negative year for BCE")
+        raise ValueError("Dates must use YYYY-MM-DD or the signed six-digit ISO year form")
     year, month, date = map(int, match.groups())
     if not 1 <= month <= 12 or not 1 <= date <= calendar.monthrange(year, month)[1]:
         raise ValueError(f"Invalid date: {value}")

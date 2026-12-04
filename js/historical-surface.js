@@ -1,5 +1,5 @@
 /* Evidence intervals are half-open and describe the observation's precision. */
-const DAY = /^(-?\d{4})-(\d{2})-(\d{2})$/;
+const DAY = /^(\d{4}|[+-]\d{6})-(\d{2})-(\d{2})$/;
 const DIGEST = /^[a-f0-9]{64}$/;
 const PRECISION = { year: 1, month: 2, day: 3 };
 const dayKey = (year, month, day) => year * 10000 + month * 100 + day;

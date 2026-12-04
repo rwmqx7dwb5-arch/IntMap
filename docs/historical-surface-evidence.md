@@ -10,7 +10,7 @@
 ## パッケージの作成
 
 1. 入力データの所在と版を確認する。`source.json` に `name`、`url`、`version`、`licence`、`attribution` を記録する。JRC の帰属表示は `Source: EC JRC/Google` を含め、Pekel ら (2016) の DOI `10.1038/nature20584` を記録する。陸地を追加する場合は `dryDomainSource` も記録する。
-2. `--from` を含み `--until` を含まない。年・月の精度を選んだ場合は各期間の初日を使用し、歴史地図で日まで確認できる場合は `--precision day` を選べる。紀元前には天文年を使う。ラスタの処理に Rasterio が必要で、広範囲は `--bounds 西 南 東 北` で区切れる。GeoJSON の場合は Python 標準ライブラリのみで作成できる。
+2. `--from` を含み `--until` を含まない。年・月の精度を選んだ場合は各期間の初日を使用し、歴史地図で日まで確認できる場合は `--precision day` を選べる。紀元前には符号付き6桁の天文年を使う（例 `-000044`）。ラスタは Rasterio 1.5.2 で検証済み。分類値に変換済みの GeoTIFF を使い、広範囲は `--bounds 西 南 東 北` で区切れる。GeoJSON の場合は Python 標準ライブラリのみで作成できる。
 
 ```sh
 python scripts/compile-historical-surface.py survey.geojson data/historical-surface source.json \

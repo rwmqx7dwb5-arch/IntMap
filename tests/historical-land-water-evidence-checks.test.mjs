@@ -20,7 +20,7 @@ const drawn = (result, point) => result.areas.features.some(feature => booleanPo
 
 test('selection preserves the source interval and never assumes a month for a year-only date', () => {
   const packages = surfaceIndex({ version: 1, entries: [
-    entry('-0044-01-01', '-0043-01-01', 'year'), entry('0000-02-29', '0000-03-01', 'day'),
+    entry('-000044-01-01', '-000043-01-01', 'year'), entry('0000-02-29', '0000-03-01', 'day'),
     entry('2024-01-01', '2025-01-01', 'year'), entry('2024-07-01', '2024-08-01', 'month'),
   ] });
   assert.deepEqual(datedSurfaces(packages, [-44, 12, 31], true), [packages[0]]);
