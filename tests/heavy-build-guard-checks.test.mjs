@@ -161,9 +161,30 @@ test('a mutex being deleted or replaced waits; filesystem failures still surface
   }), true);
 });
 
+test('the first worker can use headroom inside its process reservation while honoring peers', () => {
+  const input = {
+    id: 'own', tickets: [T('own', 1, 'running', 4288), T('peer', 2, 'running', 1275)],
+    live: new Map([[1, 720], [2, 334]]), freeMB: 6000,
+  };
+  assert.equal(workerAllowance(input), 1491, 'parallel growth is budgeted in addition to the existing ticket');
+  assert.equal(workerAllowance(input, { useReservation: true }), 5059, 'an essential first worker may use reserved capacity');
+  assert.equal(workerAllowance({ ...input, freeMB: 4200 }, { useReservation: true }), 3259, 'the peer still retains its reservation');
+  assert.equal(workerAllowance({ ...input, cpuSaturated: true }, { useReservation: true }), 0);
+});
+
 /* ── real processes against a private lock dir ── */
-const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-type=module', '-e',
+const holder = (dir, ms, estimateMB = 85, hostRenameError = null) => spawn(process.execPath, ['--input-type=module', '-e',
   `import { registerHooks } from 'node:module';
+   import fs from 'node:fs';
+   import path from 'node:path';
+   const code = ${JSON.stringify(hostRenameError)};
+   if (code) {
+     const rename = fs.renameSync;
+     fs.renameSync = (from, to) => {
+       if (path.basename(to) === 'host.json') throw Object.assign(new Error(code), { code });
+       return rename(from, to);
+     };
+   }
    const host = 'data:text/javascript,' + encodeURIComponent(
      'export const hostSample=()=>({available:255,total:1000,at:Date.now(),rows:[]}); ' +
      'export const pressureSince=()=>null; export const processTrees=()=>new Map()');
@@ -173,6 +194,13 @@ const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-t
    console.log('IN', Date.now()); await new Promise(r => setTimeout(r, ${ms})); console.log('OUT', Date.now());`],
   { env: { ...process.env, CI: '', INTMAP_HEAVY_SLOT: '', INTMAP_HEAVY_LOCK_DIR: dir, INTMAP_HEAVY_POLL_MS: '50' } });
 const times = p => new Promise(res => { let s = ''; p.stdout.on('data', d => s += d); p.on('exit', () => res(Object.fromEntries(s.trim().split('\n').map(l => l.split(' ')).map(([k, v]) => [k, Number(v)])))); });
+test('a fresh host reading can admit a job when Windows locks the shared cache during replacement', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-cache-replace-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const result = await times(holder(dir, 0, 85, 'EPERM'));
+  assert.ok(result.IN, 'the fresh sample remained usable');
+  assert.ok(!fs.existsSync(path.join(dir, 'host.json')), 'the simulated replacement did fail');
+});
 test('two processes that fit singly but not together enter sequentially and record observed peaks', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
   fs.mkdirSync(path.join(dir, 'peaks'));

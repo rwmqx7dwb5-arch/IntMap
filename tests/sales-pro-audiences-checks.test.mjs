@@ -49,6 +49,12 @@ test('① the border records are in the catalogue, under the terms they state', 
   }
   assert.ok(ds('hist-clio').upstreams.some((u) => u.cite && /Cliopatria/.test(u.cite)), 'Cliopatria’s citation travels as a value');
   assert.ok(ds('cshapes').upstreams[0].cite && /CShapes 2\.0 Dataset/.test(ds('cshapes').upstreams[0].cite), 'CShapes’ citation travels as a value');
+  const nlsc = ds('cshapes').upstreams.find((u) => u.licenceId === 'OGDL-Taiwan-1.0');
+  assert.match(nlsc.cite, /COUNTY_MOI_1090820/);
+  assert.deepEqual(catalog.licences.find((l) => l.id === nlsc.licenceId), {
+    id: 'OGDL-Taiwan-1.0', url: 'https://data.gov.tw/en/license', credit: true, shareAlike: false, commercial: true,
+  });
+  assert.equal(ds('cshapes').terms.commercial, false, 'the combined bundle still carries the CShapes restriction');
   assert.ok(catalog.withheld.length && catalog.withheld.every((w) => Array.isArray(w.paths) && w.paths.length), 'every withheld entry names its files');
 });
 

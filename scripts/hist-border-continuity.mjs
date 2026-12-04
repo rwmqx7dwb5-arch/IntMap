@@ -9,8 +9,7 @@
  *  every ten years of each dated record's own window, and every sheet of the snapshot record), against today's
  *  national lines from Natural Earth 1:10m (data/ne-countries/ — the same reference edition
  *  scripts/build-border-continuity.mjs reads), and reports, per date:
- *    sameKm    — record line within the positional error of today's line (the stretch that LIES where
- *                today's line does, before any rule about runs or dated changes)
+ *    sameKm    — record line near and running along today's line, excluding dated changes
  *    handedKm  — of that, what is drawn with today's line
  *    coarseKm  — of that, what the record still draws (not handed over)
  *  The gate fails when coarseKm GROWS, at any date of a compared record, against the last recorded measurement
@@ -178,8 +177,8 @@ export function measureCase(c) {
   const r = samePlace(era, modern, { epsKm: eps, excluded: excludedAt(rec, c.date, eps), eligible: (f) => SAME_PLACE_RECORDS.has(f.properties?._rec) });
   /* `compared`: whether the record's lines are compared at all — a record that cannot state its position has
      nothing "still coarse" to answer for; its near-today length is reported only */
-  return { id: c.id, record: rec.key, compared: SAME_PLACE_RECORDS.has(REC[rec.key]), sameKm: Math.round(r.candidateKm),
-    handedKm: Math.round(r.matchedKm), coarseKm: Math.max(0, Math.round(r.candidateKm - r.matchedKm)), eraKm: Math.round(r.eraKm), result: r };
+  return { id: c.id, record: rec.key, compared: SAME_PLACE_RECORDS.has(REC[rec.key]), sameKm: Math.round(r.comparableKm),
+    handedKm: Math.round(r.matchedKm), coarseKm: Math.round(r.comparableKm - r.matchedKm), eraKm: Math.round(r.eraKm), result: r };
 }
 
 /* --errors: for the dates of the sweep, the distance from each 1 km sample of the record's border lines to today's
@@ -245,7 +244,7 @@ if (isMainThread && process.argv[1] && fileURLToPath(import.meta.url) === path.r
   const o = args();
   if (o.year) {
     const { result, ...m } = measureCase({ id: 'adhoc', date: o.year * 10000 + 615, box: o.box || WORLD });
-    console.log(JSON.stringify(m));
+    console.log(JSON.stringify({ ...m, nearKm: Math.round(result.candidateKm) }));
   } else if (o.mode === '--errors') errors();
   else {
     const got = await measureAll();
@@ -253,12 +252,12 @@ if (isMainThread && process.argv[1] && fileURLToPath(import.meta.url) === path.r
     const sum = (k, r) => got.filter((m) => m.record === r).reduce((t, m) => t + m[k], 0);
     for (const r of ['cs', 'hb', 'eras']) {
       const of = got.filter((m) => m.record === r);
-      console.log('total ' + r.padEnd(5) + ' over ' + of.length + ' dates: near today\'s line ' + sum('sameKm', r) + ' km · handed ' + sum('handedKm', r)
+      console.log('total ' + r.padEnd(5) + ' over ' + of.length + ' dates: along today\'s line ' + sum('sameKm', r) + ' km · handed ' + sum('handedKm', r)
         + ' km · ' + (of[0]?.compared ? 'still coarse ' + sum('coarseKm', r) + ' km' : 'not compared (the record does not state position to the tolerance)'));
     }
-    for (const m of got) console.log(m.id.padEnd(8), m.record.padEnd(5), 'near', String(m.sameKm).padStart(7), 'km · handed to today\'s line', String(m.handedKm).padStart(7), 'km · still coarse', String(m.coarseKm).padStart(7), 'km');
+    for (const m of got) console.log(m.id.padEnd(8), m.record.padEnd(5), 'along', String(m.sameKm).padStart(7), 'km · handed to today\'s line', String(m.handedKm).padStart(7), 'km · still coarse', String(m.coarseKm).padStart(7), 'km');
     if (o.mode === '--update') {
-      fs.writeFileSync(BASELINE, JSON.stringify({ about: 'scripts/hist-border-continuity.mjs — per swept date, over the whole world: km of record line within the tolerance of today\'s line (sameKm), handed to today\'s line (handedKm), still drawn coarse (coarseKm). Lower coarseKm is better; the gate fails only if a compared date grows.', cases: Object.fromEntries(got.map((m) => [m.id, m])) }, null, 1) + '\n');
+      fs.writeFileSync(BASELINE, JSON.stringify({ about: 'scripts/hist-border-continuity.mjs — per swept date, over the whole world: km of record line near and running along today\'s line outside dated changes (sameKm), handed to today\'s line (handedKm), still drawn coarse (coarseKm). Lower coarseKm is better; the gate fails only if a compared date grows.', cases: Object.fromEntries(got.map((m) => [m.id, m])) }, null, 1) + '\n');
       console.log('recorded', path.relative(ROOT, BASELINE));
     } else if (o.mode === '--check') {
       let bad = 0;

@@ -146,11 +146,28 @@ test('the border/subdivision seam measures the nearest residual sheet and report
   assert.ok(normal[0].oneKm > 300);
   const fallback = borderAdminSeam(recs, present, 1850, { sheetRoute: 'fallback' });
   assert.deepEqual(fallback.map(({ key, sheetYear }) => [key, sheetYear]), [['histeras', 1878]]);
-  assert.deepEqual(borderAdminSeam(recs, present, 1900), []);
+  assert.deepEqual(borderAdminSeam(recs, present, 1900).map(({ key, sheetYear }) => [key, sheetYear]), [['histerasrest', 1878]]);
   assert.equal(borderAdminSeam(recs, present, 1900, { sheetRoute: 'fallback' })[0].sheetYear, 1878);
   const raw = borderAdminSeam(recs, present, 1850, { sheetRoute: 'raw' });
   assert.deepEqual(raw.map(({ key, sheetYear }) => [key, sheetYear]), [['histeras', 1815], ['histerasrest', 1815]]);
   assert.ok(raw.every(({ oneKm }) => oneKm === 0));
+});
+
+test('the seam measures the residual pieces in force and skips fills with no stroke', async () => {
+  const { borderAdminSeam } = await import('../scripts/hist-line-precision.mjs');
+  const ring = x => [[x, 50], [x + 1, 50], [x + 1, 51], [x, 51]];
+  const before = [18900101, 19000701], after = [19000701, 19200101];
+  const row = [null, 4, 1890, 1, 1, 1920, 1, 1, [[0]]];
+  const admin = { key: 'admin', draw: [1], b: { levels: [4], rings: [ring(22)], feats: [row] } };
+  const residual = { key: 'residual', global: '__HISTERASREST', draw: [1, 1], b: { rings: [ring(20), ring(22)],
+    snaps: [{ y: 1900, feats: [['N', { on: before }, [[0]]]], blank: [[[1]]], blankWhen: [after] }] } };
+  const snap = { key: 'snap', global: '__HISTCOASTSNAP', draw: [1], b: { rings: [ring(22)], feats: [row] } };
+  const present = { national: { nearest: () => Infinity } };
+  const recs = [admin, residual, snap];
+  assert.equal(borderAdminSeam(recs, present, 1899)[0].oneKm, 0);
+  const current = borderAdminSeam(recs, present, 1900);
+  assert.deepEqual(current.map(r => r.key), ['residual']);
+  assert.ok(current[0].oneKm > 300);
 });
 
 test('the seam measures the shared-frontier stroke only when both named owners and the subdivision source are in force', async () => {
@@ -194,4 +211,21 @@ test('the seam measures the shared-frontier stroke only when both named owners a
     partitionSharedFrontierComparisonInk(features, day, evidence, endGuide, [review]) };
   assert.equal(seam([cshapes, tail], 1900, 'normal', endPolicy), 0);
   assert.ok(seam([cshapes, tail], 1900, 'raw', endPolicy) > 10);
+});
+
+test('precision counts the peak simultaneous ink of a dated residual edition', async () => {
+  const { measureResidualInk } = await import('../scripts/hist-line-precision.mjs');
+  const before = [19000101, 19000701], after = [19000701, 19010101];
+  const b = { snaps: [{ y: 1900, cuts: [19000701], feats: [
+    [['N'], null, [[0]]],
+    [['N'], { on: before }, [[1]]],
+  ], blank: [[[0], [2]]], blankWhen: [after] }] };
+  const ink = [
+    { generationKm: 3, sourceKm: 4, km: 4 },
+    { generationKm: 5, sourceKm: 2, km: 5 },
+    { generationKm: 7, sourceKm: 10, km: 10 },
+  ];
+  const measured = measureResidualInk(b, ink, [1886, 1900], 1900);
+  assert.deepEqual([measured.generationKm, measured.sourceKm, measured.km], [10, 14, 14]);
+  assert.ok(measured.kmYears > 11 && measured.kmYears < 12);
 });
