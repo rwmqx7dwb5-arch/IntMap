@@ -128,6 +128,18 @@
     "data/precip-mm.json"
    ]
   },
+  "https://civgraph.net/api/v1/catalogue?slug=eds-roi-1936": {
+   "state": "observed",
+   "etag": "W/\"catalogue-records-1-d2a5684afd7299d7\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:42:42.582Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg": {
    "state": "observed",
    "etag": null,
@@ -764,6 +776,15 @@
     "data/cshapes-continuity.json"
    ]
   },
+  "https://kunnat.pihkala.info/lahteet": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T17:23:41.571Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://laws.e-gov.go.jp/": {
    "state": "observed",
    "etag": "\"513f981a1611414483ae026e1a6dec7f\"",
@@ -872,6 +893,18 @@
     "data/hist-admin1.js",
     "data/hist-admin2.js",
     "data/hist-admin3.js"
+   ]
+  },
+  "https://paituli.csc.fi/download?data_id=kotus_pitajat_1milj_1938_shape_euref": {
+   "state": "observed",
+   "etag": "\"6aba6920-298\"",
+   "lastModified": "Mon, 28 Sep 2026 13:18:24 GMT",
+   "contentLength": 664,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T17:23:41.571Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://planetarynames.wr.usgs.gov/": {
@@ -1220,6 +1253,30 @@
    "subjects": [
     "data/whc-detail.{locale}.json.gz",
     "data/whc-sites.json"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:42:42.582Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:42:42.582Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://www.basiclaw.gov.hk/en/basiclaw/preamble.html": {

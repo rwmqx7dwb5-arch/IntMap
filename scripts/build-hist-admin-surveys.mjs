@@ -63,12 +63,30 @@ const EXTEND = args.includes('--extend') ? (args[args.indexOf('--extend') + 1] |
 export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
     /* Each survey or reconstruction carries its own source, measurement and limits. */
-    period: { start: '-0059', end: '1974' },
-    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland and Romania',
+    period: { start: '-0059', end: '1979' },
+    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland, Czechoslovakia and Finland',
     method: 'Published outlines or documented reconstructions of first-level units, with dating evidence and precision beside each row; identical consecutive snapshot rows are collapsed into one span and every row yields to OpenHistoricalMap where its in-force geometry already covers a quarter of its ground',
     resolution: 'Unit outlines simplified to a 0.004 degree tolerance with four decimals, with exclusive end dates',
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
+      {
+        "publisher": "Charles University, Urban and Regional Laboratory (UrRlab)",
+        "url": "https://www.arcgis.com/home/item.html?id=5ba58173a6e94832a204fd9559fdc013",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Charles University UrRlab — Czechoslovakia’s 1961 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Agency for Real Estate Cadastre of the Republic of North Macedonia (AREC)",
+        "url": "https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00",
+        "licence": "CC BY (version not specified by the publisher)",
+        "licenceUrl": "https://opendefinition.org/licenses/cc-by/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "North Macedonia AREC — Municipal boundaries (CC BY)"
+      },
       {
         "publisher": "Ancient World Mapping Center, University of North Carolina at Chapel Hill",
         "url": "https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26",
@@ -106,6 +124,15 @@ export const GOVERNANCE = {
         "paidBy": "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)"
       },
       {
+        "publisher": "Lukasb1992 and Krzysztof Zajączkowski (Malyszkz), Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Poland_(1975%E2%80%931991)_location_map.svg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Lukasb1992 and Malyszkz — Polish voivodeships of 1975 (CC BY-SA 3.0)"
+      },
+      {
         "publisher": "Nejjar (University of Oxford), via Harvard Dataverse",
         "url": "https://doi.org/10.7910/DVN/YOHIFN",
         "licence": "CC0 1.0",
@@ -122,6 +149,15 @@ export const GOVERNANCE = {
         "attribution": true,
         "creditRequired": true,
         "paidBy": "Natural Resources Canada — Territorial Evolution, 1867 to 2003 (Open Government Licence – Canada)"
+      },
+      {
+        "publisher": "Direção-Geral do Território (DGT)",
+        "url": "https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop#2024",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Direção-Geral do Território — Azores historical districts (CC BY 4.0)"
       },
       {
         "publisher": "Electronic Repository of Russian Historical Statistics (RISTAT)",
@@ -167,6 +203,69 @@ export const GOVERNANCE = {
         "attribution": true,
         "creditRequired": true,
         "paidBy": "Swiss Federal Statistical Office — historical cantons (OPEN-BY)"
+      },
+      {
+        "publisher": "Central Statistics Office, Tailte Éireann and OpenStreetMap contributors",
+        "url": "https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Central Statistics Office and Tailte Éireann — Ireland’s 1926 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Phelim Birch and Paddy Matthews, via Civgraph",
+        "url": "https://civgraph.net/api/v1/catalogue?slug=eds-roi-1936",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Birch and Matthews / Civgraph — Irish electoral divisions and wards (CC BY 4.0)"
+      },
+      {
+        "publisher": "Charles University, Urban and Regional Laboratory (UrRlab)",
+        "url": "https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Charles University UrRlab — Czechoslovakia’s 1950 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Institute for the Languages of Finland (Kotus), via Paituli",
+        "url": "https://paituli.csc.fi/download?data_id=kotus_pitajat_1milj_1938_shape_euref",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Kotus / Paituli — Finnish province boundaries, 1938 and 1950 (CC BY 4.0)"
+      },
+      {
+        "publisher": "Pihkala, processed from Statistics Finland and the National Land Survey of Finland",
+        "url": "https://kunnat.pihkala.info/lahteet",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Pihkala — Åland’s historical municipalities (CC BY-SA 4.0)"
+      },
+      {
+        "publisher": "National Archives of Estonia (Rahvusarhiiv), via the Land and Spatial Development Board",
+        "url": "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html",
+        "licence": "Attribution required by the publisher",
+        "licenceUrl": "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "National Archives of Estonia — interwar county boundaries"
+      },
+      {
+        "publisher": "Slovak Environment Agency (SAŽP), for the Ministry of Environment of the Slovak Republic (MŽP SR)",
+        "url": "https://data.sazp.sk/atlas-krajiny-slovenskej-republiky/ogc-open-web-services-w3s",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Slovak Environment Agency — historic Slovak regional boundaries (CC BY 4.0)"
       },
       {
         "publisher": "Virtual Shanghai (ENP-China Project)",
@@ -313,6 +412,7 @@ export const GOVERNANCE = {
    (`hitMask` asks a polygon about all of a unit's points in one pass; a ray per point did not finish
    on the first trial build of this file, measured 2026-10-05: no output after 10 minutes). */
 import { samplePoints, answeredSpans } from './build-hist-admin-fill.mjs';
+import { area } from '@turf/area';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -403,6 +503,23 @@ function recordUnits() {
 export function mayAnswerSurveyUnit(unit, record) {
   return !unit || !record || unit === record;
 }
+const areaByRecord = new WeakMap();
+const surveyedFrameArea = ([west, south, east, north]) => area({
+  type: 'Polygon',
+  coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
+});
+
+/* A nationwide survey's enclosing rectangle is a generous upper bound. A
+   spatial match with an unclassified record larger than that entire rectangle
+   does not establish membership of a subdivision in the surveyed polity. */
+export function withinSurveyJurisdiction(record, maximumArea) {
+  if (record.sov || !maximumArea) return true;
+  if (!areaByRecord.has(record)) {
+    areaByRecord.set(record, area({ type: 'MultiPolygon', coordinates: record.polys }));
+  }
+  return areaByRecord.get(record) <= maximumArea;
+}
+
 function retainedRows(bundles) {
   return bundles.flatMap(({ data }) => data.feats.map((f, i) => {
     const polys = f[8].map(poly => poly.map(index => data.rings[index]));
@@ -545,7 +662,9 @@ async function main() {
 }
 
 export function surveyAnswers(unit, points, box, pool, start, end) {
-  const relevant = pool.filter(row => mayAnswerSurveyUnit(unit.sovereign, row.sov));
+  const maximumArea = unit.sovereign && unit.sovereignBounds ? surveyedFrameArea(unit.sovereignBounds) : 0;
+  const relevant = pool.filter(row => row.s < end && row.e > start && meets(row.bb, box) &&
+    mayAnswerSurveyUnit(unit.sovereign, row.sov) && withinSurveyJurisdiction(row, maximumArea));
   if (!unit.peerLevel) return answeredSpans(points, box, relevant, start, end);
   // A containing administration is not the same tier. At the same tier
   // require near-complete coverage before withdrawing a whole outline.
