@@ -1010,13 +1010,23 @@ export function makeGisExport() {
          own. ⚠ Failing condition for this constant: GDAL renaming the role, which would also break
          every file GDAL itself has written since the item was introduced. */
       const items = [];
+      const jsonItem = (name, value, sample) => {
+        if (value == null) return;
+        const band = sample == null ? '' : ' sample="' + sample + '"';
+        items.push('<Item name="' + name + '"' + band + '>' + xmlEsc(JSON.stringify(value)) + '</Item>');
+      };
       want.forEach((b, s) => {
         const bd = all[b] || {};
         if (bd.name != null && String(bd.name) !== '') items.push('<Item name="DESCRIPTION" sample="' + s + '" role="description">' + xmlEsc(bd.name) + '</Item>');
         if (bd.unit != null && String(bd.unit) !== '') items.push('<Item name="UNITTYPE" sample="' + s + '" role="unittype">' + xmlEsc(bd.unit) + '</Item>');
         if (['absolute', 'difference', 'anomaly'].includes(bd.temperature)) items.push('<Item name="INTMAP_TEMPERATURE" sample="' + s + '">' + bd.temperature + '</Item>');
+        jsonItem('INTMAP_QUANTITY', bd.quantity, s);
+        jsonItem('INTMAP_CLASSIFICATION', bd.classification, s);
+        jsonItem('INTMAP_VERTICAL_REFERENCE', bd.verticalReference, s);
+        if (bd.categorical === true) jsonItem('INTMAP_CATEGORICAL', true, s);
       });
       /* §1 — only what is stated. */
+      jsonItem('INTMAP_TIME', rec.time);
       if (rec.id != null) items.push('<Item name="INTMAP_DATASET_ID">' + xmlEsc(rec.id) + '</Item>');
       if (prov.license != null) items.push('<Item name="INTMAP_LICENCE">' + xmlEsc(prov.license) + '</Item>');
       if (prov.attribution != null) items.push('<Item name="INTMAP_ATTRIBUTION">' + xmlEsc(prov.attribution) + '</Item>');

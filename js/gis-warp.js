@@ -342,7 +342,7 @@ export function makeGisWarp() {
        pixel per band — so without a cache a 512×512 warp would decode a quarter of a million times.
        The cache is the proxy's own `read`, so js/gis-raster.js still measures the length of every
        band against width·height and still names `read-failed` / `read-length-mismatch` itself. */
-    function prepareSource(g, opts) {
+    async function prepareSource(g, opts) {
       if (!g || typeof g !== 'object') return refuse('raster-invalid', { field: 'raster' });
       if (!isInt(g.width) || g.width <= 0) return refuse('raster-invalid', { field: 'width', value: g.width });
       if (!isInt(g.height) || g.height <= 0) return refuse('raster-invalid', { field: 'height', value: g.height });
@@ -413,6 +413,37 @@ export function makeGisWarp() {
       }
 
       const cache = [];
+      const [, dx, skewX, , skewY, dy] = aff.affine;
+      const windowSource = typeof g.readRegion === 'function' && dx > 0 && dy < 0 && skewX === 0 && skewY === 0 &&
+        CRS()?.isWgs84(g.crs) && (opts?.windowSource || g.source?.ranged);
+      let sourceWindow = null;
+      if (windowSource) {
+        for (let i = 0; i < g.bands.length; i++) {
+          cache[i] = new Proxy({ length: g.width * g.height }, {
+            get(target, key) {
+              if (key === 'length') return target.length;
+              if (typeof key !== 'string' || !sourceWindow?.values[i]) return undefined;
+              const at = Number(key), col = at % g.width - sourceWindow.x, row = Math.floor(at / g.width) - sourceWindow.y;
+              if (col < 0 || col >= sourceWindow.width || row < 0 || row >= sourceWindow.height) return undefined;
+              return sourceWindow.values[i][row * sourceWindow.width + col];
+            },
+          });
+        }
+      }
+      // This reader and its values are live only for the destination block
+      // being sampled. Coordinates stay in the full source lattice.
+      async function loadWindow(x, y, width, height) {
+        sourceWindow = { x, y, width, height, values: [] };
+        if (!width || !height) return { ok: true, bytes: 0 };
+        for (let band = 0; band < g.bands.length; band++) {
+          const r = await g.readRegion({ x, y, width, height, band, signal: opts?.signal ?? opts?.ctx?.signal });
+          if (!r.ok) return r;
+          const values = r.region?.values;
+          if (values?.length !== width * height) return refuse('read-length-mismatch', { bandIndex: band });
+          sourceWindow.values.push(values);
+        }
+        return { ok: true, bytes: sourceWindow.values.reduce((n, v) => n + (v.byteLength ?? v.length * 8), 0) };
+      }
       /* ⚠ (#R819) AND WHAT THE CACHE COSTS IS MEASURED HERE, where the arrays are in hand. It is the
          largest FIXED term in the residency `runWarp` reports — a decoded 4096² float64 band is
          128 MiB and it is held for the whole warp — and a number nobody measured is why the budget
@@ -420,8 +451,14 @@ export function makeGisWarp() {
          bytes per member is what a Float64Array of the same values would cost, which is the number
          the reader is comparing against a budget. */
       let sourceBytes = 0;
-      for (let i = 0; i < g.bands.length; i++) {
-        try { cache[i] = g.read(i); } catch (e) { return refuse('read-failed', { bandIndex: i, error: String((e && e.message) || e) }); }
+      for (let i = 0; !windowSource && i < g.bands.length; i++) {
+        try {
+          if (g.source?.ranged && typeof g.readAll === 'function') {
+            const result = await g.readAll(i, opts);
+            if (!result.ok) return result;
+            cache[i] = result.values;
+          } else cache[i] = g.read(i);
+        } catch (e) { return refuse('read-failed', { bandIndex: i, error: String((e && e.message) || e) }); }
         const v = cache[i];
         if (v && typeof v.byteLength === 'number') sourceBytes += v.byteLength;
         else if (v && typeof v.length === 'number') sourceBytes += v.length * 8;
@@ -447,7 +484,7 @@ export function makeGisWarp() {
            singular means. */
         affine: aff.affine, det: aff.det, inverse: makeInverse(aff.affine, aff.det),
         bandCount: g.bands.length,
-        sourceBytes: sourceBytes, footprint: fp.plan, areaTolerance: areaTolerance,
+        sourceBytes, ...(windowSource && { loadWindow }), footprint: fp.plan, areaTolerance: areaTolerance,
       };
     }
 
@@ -860,6 +897,13 @@ export function makeGisWarp() {
       const sinkDoor = readSink(S.opts);
       if (sinkDoor && sinkDoor.bad) return sinkDoor.bad;
       const sink = sinkDoor ? sinkDoor.sink : null;
+      const outputRows = S.opts.outputRows;
+      if (outputRows !== undefined && (!sink || !Array.isArray(outputRows) || !outputRows.length ||
+        outputRows.some(({ row0, rows }, i) => !Number.isInteger(row0) || !Number.isInteger(rows) ||
+          row0 < (i ? outputRows[i - 1].row0 + outputRows[i - 1].rows : 0) || rows < 1 || row0 + rows > H))) {
+        return refuse('warp-sink-invalid', { reason: 'invalid-output-rows' });
+      }
+
       if (sink && bud.bytes == null) return refuse('warp-budget-not-stated', { reason: 'sink-offered', from: ['opts.budgetBytes', 'opts.worker.budgetBytes()'] });
 
       const outRowBytes = W * S.bandCount * 8;
@@ -1226,7 +1270,13 @@ export function makeGisWarp() {
           /* the previous row's bottom edge IS this row's top edge — the saving the corner row exists
              for, kept exactly as the nested loop had it. ⚠ A BLOCKED RUN HAS NO CORNER ROWS HERE:
              the worker computed the boxes themselves, and it reused the same edge the same way. */
-          if (curRow >= 0 && areal && !geom) { topCorners = botCorners; if (exact) hTop = hBot; }
+          if (areal && !geom && row !== curRow + 1) {
+            topCorners = cornerRow(row);
+            if (exact) hTop = hEdgeRow(row, topCorners);
+          } else if (curRow >= 0 && areal && !geom) {
+            topCorners = botCorners;
+            if (exact) hTop = hBot;
+          }
           curRow = row;
           lat = out.north - out.pixelLat * (row + 0.5);
           base = row * W;
@@ -1377,19 +1427,70 @@ export function makeGisWarp() {
          this path is blocked ONLY when there is a sink to hand a window to. Without one there is
          nothing a split could release, and it would change the order in which floats are produced
          for no gain. */
+      // Cover every input sample that the north-up block may touch, including
+      // interpolation neighbours and any wrapped column at the longitude seam.
+      let sourceWindowPeak = 0;
+      const horizontal = (() => {
+        if (!S.loadWindow) return null;
+        const [west, dx] = S.affine;
+        const span = out.pixelLng * W;
+        const centre = west + sw * dx / 2;
+        const lo = unwrapTo(centre, out.west), hi = lo + span;
+        const wrapped = hi > centre + 180;
+        const halo = S.method === 'cubic' ? 2 : S.method === 'bilinear' ? 1 : 0;
+        const wholeWidth = wrapped || (S.proxy.grid.periodicColumns && (lo - dx * halo < west || hi + dx * halo > west + sw * dx));
+        const x = wholeWidth ? 0 : Math.min(sw, Math.max(0, Math.floor((lo - west) / dx) - halo));
+        const right = wholeWidth ? sw : Math.max(0, Math.min(sw, Math.ceil((hi - west) / dx) + halo));
+        return { x, width: Math.max(0, right - x), halo };
+      })();
+      // Default to the decoder's 8 MiB sweep size if the caller has no
+      // worker budget. Individual footprints may intrinsically be larger.
+      function rowsPerSourceBlock() {
+        if (!horizontal?.width) return H;
+        const bytes = bud.bytes ?? 8 * 1024 * 1024;
+        const sourceRows = Math.floor(bytes / (horizontal.width * S.bandCount * 8)) - 2 * horizontal.halo;
+        return Math.max(1, Math.floor(sourceRows * (-S.affine[5]) / out.pixelLat));
+      }
+      async function walkRows(r0, rows) {
+        if (!S.loadWindow) return walk(r0 * W, rows * W);
+        const block = rowsPerSourceBlock();
+        const sy = S.affine[3], dy = -S.affine[5], h = horizontal.halo;
+        for (let row = r0; row < r0 + rows; row += block) {
+          if (ctx?.aborted?.()) return S.R.cancelled(walked, N);
+          const length = Math.min(block, r0 + rows - row);
+          const top = (sy - (out.north - out.pixelLat * row)) / dy;
+          const bottom = (sy - (out.north - out.pixelLat * (row + length))) / dy;
+          const y = Math.max(0, Math.min(sh, Math.floor(top) - h));
+          const end = Math.max(y, Math.min(sh, Math.ceil(bottom) + h));
+          const loaded = await S.loadWindow(horizontal.x, y, horizontal.width, end - y);
+          if (!loaded.ok) return loaded;
+          sourceWindowPeak = Math.max(sourceWindowPeak, loaded.bytes);
+          const result = await walk(row * W, length * W);
+          if (result !== undefined) return result;
+        }
+        return undefined;
+      }
       const here = async () => {
         reset(false);
         const b = await beginSink();
         if (b !== undefined) return b;
-        if (!sink) return walk(0, N);
-        for (let r0 = 0; r0 < H; r0 += windowRows) {
-          const rows = Math.min(windowRows, H - r0);
+        if (!sink) return walkRows(0, H);
+        const computeRows = async (r0, rows) => {
           const bad = openWindow(r0, rows);
           if (bad) return bad;
-          const v = await walk(r0 * W, rows * W);
-          if (v !== undefined) return v;
-          const f = await flushWindow();
-          if (f !== undefined) return f;
+          const v = await walkRows(r0, rows);
+          return v === undefined ? flushWindow() : v;
+        };
+        if (outputRows) {
+          for (const { row0, rows } of outputRows) {
+            const result = await computeRows(row0, rows);
+            if (result !== undefined) return result;
+          }
+        } else {
+          for (let r0 = 0; r0 < H; r0 += windowRows) {
+            const result = await computeRows(r0, Math.min(windowRows, H - r0));
+            if (result !== undefined) return result;
+          }
         }
         return undefined;
       };
@@ -1502,7 +1603,7 @@ export function makeGisWarp() {
 
       let note = door ? (door.note || null) : null;
       let ended;
-      if (door && door.worker) {
+      if (door && door.worker && !outputRows && !S.loadWindow) {
         const r = await there(door.worker);
         if (r.retry) { note = r.retry; ended = await here(); }
         else { note = r.note || note; ended = r.ended; }
@@ -1561,10 +1662,10 @@ export function makeGisWarp() {
       const geomBlockBytes = (workerNote && workerNote.used === true && workerNote.rowsPerBlock) ? workerNote.rowsPerBlock * geomRowBytes : 0;
       const windowBytes = sink ? Math.min(windowRows, H) * outRowBytes : 0;
       const edgeBytes = edgePointsPeak * 2 * 8;
-      const peakBytes = fixedBytes + residentOutBytes + geomBlockBytes + windowBytes + edgeBytes;
+      const peakBytes = fixedBytes + sourceWindowPeak + residentOutBytes + geomBlockBytes + windowBytes + edgeBytes;
       rep.memory = {
         budgetBytes: bud.bytes, budgetFrom: bud.from,
-        sourceBytes: S.sourceBytes, latAxisBytes: latAxisBytes, cornerRowBytes: cornerRowBytes,
+        sourceBytes: S.sourceBytes + sourceWindowPeak, sourceHeld: S.loadWindow ? 'window' : 'whole', latAxisBytes: latAxisBytes, cornerRowBytes: cornerRowBytes,
         footprintEdgeBytes: edgeBytes,
         geometryBlockBytes: geomBlockBytes,
         outputBytes: residentOutBytes || windowBytes,
@@ -1649,7 +1750,7 @@ export function makeGisWarp() {
 
     async function to4326(g, opts) {
       const o = opts || {};
-      const S = prepareSource(g, o);
+      const S = await prepareSource(g, o);
       if (!S.ok) return S;
       S.opts = o;
       const P = await projector(g.crs);
@@ -1716,7 +1817,7 @@ export function makeGisWarp() {
       const o = opts || {};
       const tv = validTarget(target);
       if (!tv.ok) return tv;
-      const S = prepareSource(g, o);
+      const S = await prepareSource(g, o);
       if (!S.ok) return S;
       S.opts = o;
       const C = CRS();
@@ -1884,7 +1985,7 @@ export function makeGisWarp() {
        the day it is reopened, and until this round nothing recorded which one that was — #R749 built
        both this file and the version machinery and did not connect them. The keeper is
        scripts/gis-kernel-versions.mjs; js/gis-project.js records it beside the ops version. */
-    const KERNEL_VERSION = 'warp-4';
+    const KERNEL_VERSION = 'warp-5';
     const API = {
       /* which implementation answered — see KERNEL_VERSION above */
       version: () => KERNEL_VERSION,

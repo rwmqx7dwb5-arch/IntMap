@@ -847,7 +847,7 @@ export function makeGisAtlas(core) {
     async function fromUrl(url, action, cache, readContext) {
       const signal = readContext?.signal || action?.signal;
       if (signal?.aborted) return fail('cancelled');
-      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource', 'method', 'footprint', 'footprintTolerance']);
+      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource', 'method', 'footprint', 'footprintTolerance', 'quality']);
       if (!a.ok) return a;
       if (a.opts.bounds == null || a.opts.width == null || a.opts.height == null) {
         return fail('raster-sample-needs-window', { url: url, needs: ['acquire.bounds', 'acquire.width', 'acquire.height'], accepts: layers && layers.acquireFields ? layers.acquireFields('raster') : null });
@@ -888,7 +888,7 @@ export function makeGisAtlas(core) {
       const requested = structuredClone({ bounds: a.opts.bounds, width: a.opts.width, height: a.opts.height,
         band: a.opts.band ?? null, unit: a.opts.unit ?? null, method: a.opts.method ?? 'nearest',
         footprint: a.opts.footprint ?? null, footprintTolerance: a.opts.footprintTolerance ?? null,
-        measurementBands: measurementBands ?? null, observation: observation ?? null, title: action?.title || null });
+        measurementBands: measurementBands ?? null, observation: observation ?? null, ...(a.opts.quality != null && { quality: a.opts.quality }), title: action?.title || null });
       const findHeld = etag => data.list().find(ds => {
         const p = ds.provenance;
         return !ds.stale && p?.kind === 'url-raster' && p.url === url && p.source?.etag === etag &&
@@ -922,7 +922,7 @@ export function makeGisAtlas(core) {
       // An open end is recorded verbatim in provenance; the constant axis treats a lone start as an instant.
       const time = start && end && end !== '..'
         ? { kind: 'constant', start: start === '..' ? null : start, end }
-        : null;
+        : (!observation ? r.source.fileTime ?? null : null);
       let ds;
       try {
         ds = data.add({

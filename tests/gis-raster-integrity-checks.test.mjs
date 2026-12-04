@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { rasterParts, restoreRaster } from '../js/gis-recovery.js';
+import { GEO_IMPORT } from '../js/geo-import.js';
+import { makeGisExport } from '../js/gis-export.js';
 import { makeGisGeotiff } from '../js/gis-geotiff.js';
 import { makeGisRaster } from '../js/gis-raster.js';
 import { makeGisWarp } from '../js/gis-warp.js';
@@ -25,24 +28,142 @@ test('resident and ranged TIFF reads combine the internal mask with numeric NoDa
   assert.deepEqual(Array.from(result.region.values), [20, 1, NaN, 1]);
 });
 
-test('COG sum uses full-resolution values even when a smaller average overview fits', async () => {
+function rasterModules() {
   const w = globalThis.window = {};
   new Function('window', readFileSync(new URL('../js/geodesy.js', import.meta.url), 'utf8'))(w);
   w.IntMapGisRaster = makeGisRaster();
   const warp = w.IntMapGisWarp = makeGisWarp();
   const crs = w.IntMapGisCrs = makeGisCrs();
-  const cog = makeGisCog({ geotiff: makeGisGeotiff(), warp, crs });
-  const fetch = async (_url, { headers }) => {
+  const geotiff = makeGisGeotiff();
+  return { geotiff, warp, cog: makeGisCog({ geotiff, warp, crs }) };
+}
+
+function rangeServer(file) {
+  return async (_url, { headers }) => {
     const [, start, end] = /bytes=(\d+)-(\d+)/.exec(headers.Range);
-    const from = Number(start), to = Math.min(Number(end), bytes.length - 1);
-    return new Response(bytes.subarray(from, to + 1), { status: 206, headers: {
-      'content-range': 'bytes ' + from + '-' + to + '/' + bytes.length, etag: '"gdal-mask-v1"',
+    const from = Number(start), to = Math.min(Number(end), file.length - 1);
+    return new Response(file.subarray(from, to + 1), { status: 206, headers: {
+      'content-range': 'bytes ' + from + '-' + to + '/' + file.length, etag: '"fixture-v1"',
     } });
   };
+}
+
+test('COG sum uses full-resolution values even when a smaller average overview fits', async () => {
+  const { cog } = rasterModules();
+  const fetch = rangeServer(bytes);
   const result = await cog.readWindow('https://example.org/gdal-mask.tif', { bounds: [0, 0, 4, 4],
     width: 2, height: 2, method: 'sum', band: { quantity: { kind: 'count', space: 'total' } }, fetch });
   assert.equal(result.ok, true, JSON.stringify(result));
   assert.equal(result.coverage.resolution.level, 0);
   const values = Array.from(result.raster.read(0));
   assert.ok(values.every((v, i) => Math.abs(v - [60, 4, 4, 3][i]) < 1e-8), String(values));
+});
+
+
+test('a local TIFF above the import size limit is opened and read through Blob ranges', async () => {
+  let transferred = 0;
+  const file = {
+    size: 1024 ** 3, name: 'grid.bin',
+    async arrayBuffer() { throw new Error('cannot read the file whole'); },
+    slice(start, end) {
+      transferred += end - start;
+      assert.ok(end - start < 2 ** 20);
+      const part = new Uint8Array(end - start);
+      part.set(bytes.subarray(start, end));
+      return new Blob([part]);
+    },
+  };
+  const result = await GEO_IMPORT.readGeoFile(file);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.grid.source.ranged, true);
+  const { region } = await result.grid.readRegion({ x: 1, y: 1, width: 2, height: 1 });
+  assert.deepEqual(Array.from(region.values), [NaN, 1]);
+  assert.ok(transferred < 2 ** 20);
+});
+
+test('exported quantity, vertical reference, and attribution survive COG acquisition', async () => {
+  const { geotiff, cog } = rasterModules();
+  const width = 514, height = 514;
+  const quantity = { kind: 'count', space: 'total', time: 'instant' };
+  const verticalReference = { crsCode: 5773 };
+  const grid = { kind: 'raster', id: 'fixture', width, height, crs: 'EPSG:4326',
+    grid: { west: 0, north: 4, pixelLng: 1 / 128, pixelLat: 1 / 128 },
+    bands: [{ name: '人数', unit: 'person', quantity, verticalReference }],
+    provenance: { attribution: 'A & B', raw: { source: '資料' } },
+    read: () => new Uint16Array(width * height).fill(1) };
+  const file = makeGisExport().write(grid, { format: 'cog', dataType: 'uint16' });
+  assert.equal(file.ok, true, JSON.stringify(file));
+  const opened = await geotiff.read(file.bytes);
+  assert.ok(opened.grid.overviews > 0);
+  assert.equal(opened.grid.bands[0].name, '人数');
+  assert.deepEqual(opened.grid.bands[0].quantity, quantity);
+  assert.deepEqual(opened.grid.bands[0].verticalReference, verticalReference);
+  const window = await cog.readWindow('https://example.org/quantity.tif', { bounds: [0, 4 - height / 128, width / 128, 4],
+    width: width / 2, height: height / 2, method: 'sum', fetch: rangeServer(file.bytes) });
+  assert.equal(window.ok, true, JSON.stringify(window));
+  assert.equal(window.coverage.memory.sourceHeld, 'window');
+  assert.equal(window.coverage.resolution.level, 0);
+  assert.equal(window.source.fileProvenance.attribution, 'A & B');
+  assert.deepEqual(window.source.fileProvenance.raw.raw, { source: '資料' });
+  assert.deepEqual(window.raster.bands[0].quantity, quantity);
+  const sum = window.raster.read(0).reduce((sum, n) => sum + n, 0);
+  assert.ok(Math.abs(sum - width * height) < 1e-6, String(sum));
+});
+
+test('explicit quality codes filter raw samples before areal resampling', async () => {
+  const { cog } = rasterModules();
+  const grid = { kind: 'raster', width: 2, height: 2, crs: 'EPSG:4326',
+    grid: { west: 0, north: 2, pixelLng: 1, pixelLat: 1 },
+    bands: [{ name: 'value' }, { name: 'quality' }],
+    read: i => i ? [1, 2, 1, 2] : [20, 900, 30, 999] };
+  const file = makeGisExport().write(grid, { format: 'geotiff' });
+  const result = await cog.readWindow('https://example.org/qa.tif', { bounds: [0, 0, 2, 2],
+    width: 1, height: 1, method: 'sum', quality: { band: 1, acceptedValues: [1] }, fetch: rangeServer(file.bytes) });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.coverage.quality.status, 'applied');
+  assert.ok(Math.abs(result.raster.read(0)[0] - 50) < 1e-8);
+});
+
+
+test('stored raster regions read only intersecting parts and preserve missing samples', async () => {
+  const parts = [
+    new Blob([Float64Array.of(10, 11, 12, 13)]),
+    new Blob([Float64Array.of(20, NaN, 22, 23)]),
+    new Blob([Float64Array.of(30, 31, 32, 33)]),
+  ];
+  const reads = [];
+  const source = { width: 4, height: 3, bands: [{name: 'v'}] };
+  const raster = restoreRaster([{type: 'Float64Array', partCells: 4, refs: [{id: 0}, {id: 1}, {id: 2}]}], source, {
+    get: async ({id}) => { reads.push(id); return parts[id]; },
+  });
+  const result = await raster.readRegion({x: 1, y: 1, width: 2, height: 2});
+  assert.deepEqual(Array.from(result.region.values), [NaN, 22, 31, 32]);
+  assert.deepEqual(reads, [1, 2]);
+  assert.equal(raster.read(0), null, 'a region may be loaded without materializing the band');
+  const preview = await raster.readPreview(0, 2, 2);
+  assert.equal(preview.stats[0].nodataCount, 1);
+  assert.equal(raster.read(0), null);
+  const saved = [];
+  const manifest = await rasterParts({...source, ...raster, loadBand() { throw new Error('must save by windows'); }},
+    async blob => { saved.push(blob); return {id: saved.length - 1}; });
+  const reopened = restoreRaster(manifest, source, {get: async ({id}) => saved[id]});
+  assert.deepEqual(Array.from(await reopened.loadBand()), [10, 11, 12, 13, 20, NaN, 22, 23, 30, 31, 32, 33]);
+});
+
+test('windowed warp does not decode a whole source band and matches resident interpolation', async () => {
+  const { warp, geotiff } = rasterModules();
+  const opened = await geotiff.read(bytes);
+  const observed = [];
+  const range = { ...opened.grid, read() { throw new Error('whole-band read'); },
+    readRegion(opts) { observed.push([opts.x, opts.y, opts.width, opts.height]); return opened.grid.readRegion(opts); } };
+  for (const method of ['nearest', 'bilinear', 'cubic', 'sum']) {
+    const target = {west: 0.25, north: 3.75, pixelLng: 0.5, pixelLat: 0.5, width: 5, height: 6};
+    const expected = await warp.resample(opened.grid, target, {method});
+    const actual = await warp.resample(range, target, {method, windowSource: true, budgetBytes: 32});
+    assert.equal(actual.ok, true, JSON.stringify(actual));
+    assert.equal(expected.ok, true);
+    assert.deepEqual(actual.grid.read(0), expected.grid.read(0), method);
+    assert.equal(actual.report.memory.sourceHeld, 'window');
+  }
+  assert.ok(observed.some(([, , width, height]) => width * height < 16));
 });

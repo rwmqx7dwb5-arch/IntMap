@@ -387,6 +387,30 @@ test('R819 ⑥b 予算を超える要求は窓で書き出され、2 度目は�
   assert.equal(B.warpCalls.n, 2);
 });
 
+test('raster resampling repairs only the missing window in a completed plan', async () => {
+  const B = await boot({ warp: true, budgetBytes: 256 });
+  const {src, target} = warpFixture(B.data);
+  const step = { op: 'resample', inputs: [src.id, target.id], params: { method: 'nearest' } };
+  const first = await B.ops.run(step);
+  assert.equal(first.ok, true);
+  const {cache} = B.project;
+  const plan = cache.getValue((await cache.keyFor(step, {warp: 'plan'})).key);
+  const {attempt, row0, rows} = plan.windows[1];
+  const missingKey = (await cache.keyFor(step, {warp: 'window', attempt, row0, rows})).key;
+  const get = cache.getValue;
+  let dropped = false;
+  cache.getValue = key => {
+    if (!dropped && key === missingKey) { dropped = true; return null; }
+    return get(key);
+  };
+  const repaired = await B.ops.run(step);
+  assert.equal(repaired.ok, true, JSON.stringify(repaired));
+  assert.equal(dropped, true);
+  assert.equal(repaired.stats.windows.recomputedWindows, 1);
+  assert.equal(repaired.stats.windows.reusedWindows, plan.windows.length - 1);
+  assert.deepEqual(repaired.dataset.read(0), first.dataset.read(0));
+});
+
 test('R819 ⑥c キャッシュが無い構築では、予算超過の陳述がそのまま運ばれる', async () => {
   const B = await boot({ warp: true, budgetBytes: 256 });
   /* 結果キャッシュを切る＝断片を置く場所が無い。⚠ 黙って縮めず、warp の陳述を運ぶ。 */

@@ -3401,10 +3401,14 @@ export function geojsonUpload(HOST){
         return {ok:true,legend};
       }
       if(mode!=='continuous') return {ok:false,why:'raster-mode-unknown',detail:{mode:String(mode)}};
-      /* A band with nothing in it has no scale — and a scale drawn over one value is a lie about a
-         range. Both are named rather than painted. */
+      // One valid value has one swatch. A fully missing band has no swatches.
       if(stat.count===0||stat.min==null||stat.max==null) return {ok:false,why:'raster-band-empty',detail:{band:legend.field,nodata:stat.nodataCount||0}};
-      if(!(stat.max>stat.min)) return {ok:false,why:'raster-band-constant',detail:{band:legend.field,value:stat.min}};
+      if(stat.max===stat.min){
+        legend.method='constant';
+        legend.min=legend.max=stat.min;
+        legend.classes=[{value:stat.min,from:stat.min,to:stat.min,color:base,count:0}];
+        return {ok:true,legend};
+      }
       const want=Math.max(2,Math.min(MAX_CLASSES,Math.round(Number(spec&&spec.classes)||MAX_CLASSES)));
       /* ⚠ EQUAL INTERVALS, AND THE LEGEND SAYS SO. Quantiles would read better on a skewed band and
          cost a sort of every pixel — 16 million doubles for a 4k grid — and a legend that claimed
@@ -3472,7 +3476,77 @@ export function geojsonUpload(HOST){
         if(it.sourceImage){ it.painted=painted; return; }
         /* The picture is now a measured thing, and the row beside it has to say the same numbers. */
         lg.missing.count=absent; lg.painted=painted; lg.outside=off;
-        try{ renderList(); }catch(_){}
+        if(!it.detail) try{ renderList(); }catch(_){}
+      };
+    }
+
+    function attachRasterDetail(it){
+      const engine=GE(), detailId=it.sid+'-detail';
+      const g=it.ds.grid, sw=it.ds.width, sh=it.ds.height;
+      let pending=null, key=null, attached=false;
+      function clear(){
+        if(attached) engine.layers.removeDynamicImage(detailId);
+        if(attached) engine.layers.setDynamicImageOpacity(it.sid,it.alpha);
+        attached=false; key=null;
+      }
+      async function refresh(){
+        const bounds=engine.camera.getBounds?.();
+        if(!bounds) return;
+        let west=bounds.getWest(), east=bounds.getEast();
+        if(east<west) east+=360;
+        const mid=g.west+sw*g.pixelLng/2;
+        const shift=Math.round((mid-(west+east)/2)/360)*360;
+        west+=shift; east+=shift;
+        const x=Math.max(0,Math.floor((west-g.west)/g.pixelLng));
+        const y=Math.max(0,Math.floor((g.north-bounds.getNorth())/g.pixelLat));
+        const right=Math.min(sw,Math.ceil((east-g.west)/g.pixelLng));
+        const bottom=Math.min(sh,Math.ceil((g.north-bounds.getSouth())/g.pixelLat));
+        const width=right-x, height=bottom-y;
+        const next=[x,y,width,height].join('/');
+        if(next===key||next===pending?.key) return;
+        pending?.controller.abort();
+        pending=null;
+        clear();
+        if(!(width>0&&height>0&&width<=RASTER_MAX_PX&&height<=RASTER_MAX_PX)) return;
+        const controller=new AbortController();
+        pending={key:next,controller};
+        let values;
+        if(it.ds.readRegion){
+          const tile=await it.ds.readRegion({band:it.band,x,y,width,height,signal:controller.signal});
+          if(tile.ok) values=tile.region.values;
+        }else{
+          const v=it.ds.read(it.band);
+          if(v){
+            values=new Float64Array(width*height);
+            for(let row=0;row<height;row++) for(let col=0;col<width;col++){
+              values[row*width+col]=v[(y+row)*sw+x+col];
+            }
+          }
+        }
+        if(controller.signal.aborted) return;
+        pending=null;
+        if(!values) { clear(); return; }
+        const west0=g.west+x*g.pixelLng, north=g.north-y*g.pixelLat;
+        const east0=west0+width*g.pixelLng, south=north-height*g.pixelLat;
+        const coords=[[west0,north],[east0,north],[east0,south],[west0,south]];
+        const crop={...it.ds,width,height,grid:{...g,west:west0,north},read:()=>values};
+        const legend=it.legend&&{...it.legend,missing:{...it.legend.missing},classes:it.legend.classes.map(c=>({...c}))};
+        const draw=rasterDrawFn({...it,ds:crop,legend,detail:true},coords);
+        attached=engine.layers.addDynamicImage(detailId,{width,height,coordinates:coords,opacity:it.alpha,smooth:false,draw},it.sid+'-lyr');
+        if(!attached) { clear(); return; }
+        engine.layers.setDynamicImageCoords(detailId,coords);
+        engine.layers.touchDynamicImage(detailId);
+        engine.layers.setDynamicImageOpacity(it.sid,0);
+        key=next;
+      }
+      const update=()=>{refresh().catch(()=>{pending=null; clear();});};
+      engine.events?.on('moveend',update);
+      it.refreshDetail=update;
+      it.disposeDetail=()=>{
+        pending?.controller.abort();
+        pending=null;
+        engine.events?.off('moveend',update);
+        clear();
       };
     }
 
@@ -3508,11 +3582,19 @@ export function geojsonUpload(HOST){
       let on=false;
       try{
         const before=sourceImage?items.flatMap(item=>PARTS.map(part=>item.sid+part.sfx)).find(id=>GE().layers.has(id)):undefined;
-        on=!!GE().layers.addDynamicImage(sid,{width:W,height:H,coordinates:coords,opacity:it.alpha,smooth:false,draw:rasterDrawFn(it,coords)},before);
+        const preview=opts?.preview;
+        const image=preview?{...it,ds:{...ds,width:preview.width,height:preview.height,read:()=>preview.values,
+          grid:{west,north,pixelLng:(east-west)/preview.width,pixelLat:(north-south)/preview.height}}}:it;
+        on=!!GE().layers.addDynamicImage(sid,{width:W,height:H,coordinates:coords,opacity:it.alpha,smooth:false,draw:rasterDrawFn(image,coords)},before);
+        if(preview&&sourceImage) it.painted=image.painted;
         if(sourceImage&&on&&!it.painted){ GE().layers.removeDynamicImage(sid); on=false; }
       }catch(_){ on=false; }
       if(!on){ toast(IntMapLang.t(HOST.lang,"This map view cannot draw grids","この地図表示では格子を描けません")); return null; }
       items.push(it); renderList();
+      if(W<ds.width||H<ds.height){
+        attachRasterDetail(it);
+        it.refreshDetail();
+      }
       try{ GE().render.claim(sid,'map.object',{clear:()=>removeItem(n)}); }catch(_){}
       if(opts?.fit!==false) try{ GE().camera.fitBounds([[west,south],[east,north]],{padding:60,duration:900,maxZoom:12}); }catch(_){}
       try{ window._imNoteObjects&&window._imNoteObjects(['up_'+n]); }catch(_){}
@@ -3530,7 +3612,6 @@ export function geojsonUpload(HOST){
        the codes are produced where the rule is, the sentences are here. */
     function rasterReason(why,detail){
       if(why==='raster-band-empty') return IntMapLang.t(HOST.lang,"This grid has no values in it — every cell is missing","この格子には値がありません。すべてのセルが欠損です");
-      if(why==='raster-band-constant') return IntMapLang.t(HOST.lang,"Every cell of this grid holds the same value, so there is no scale to draw","この格子は全セルが同じ値なので、描く尺度がありません")+((detail&&detail.value!=null)?' ('+nfmt(detail.value)+')':'');
       if(why==='raster-categories-not-stated') return IntMapLang.t(HOST.lang,"Say which values are the categories — this reader will not guess them from the numbers","どの値が分類なのかを指定してください。数値からは推測しません");
       if(why==='raster-stats-missing') return IntMapLang.t(HOST.lang,"The grid was not measured, so it cannot be drawn","この格子は測定されていないため描けません");
       if(why==='raster-mode-unknown') return IntMapLang.t(HOST.lang,"That is not a way of colouring a grid","それは格子の着色方法ではありません");
@@ -3617,7 +3698,7 @@ export function geojsonUpload(HOST){
       /* ⚠ (#R749) A GRID IS NOT THREE LAYERS AND A GeoJSON SOURCE. Removing a raster by the vector
          path left the canvas source and its -lyr on the map with no row to remove them from — a
          layer the reader had deleted and could still see. */
-      if(it.kind==='raster'){ try{ GE().layers.removeDynamicImage(it.sid); }catch(_){}; items.splice(i,1); renderList(); return; }
+      if(it.kind==='raster'){ try{ it.disposeDetail?.(); GE().layers.removeDynamicImage(it.sid); }catch(_){}; items.splice(i,1); renderList(); return; }
       it.disposeViewport?.();
       it.styleRead?.abort();
       PARTS.forEach(p=>{ const l=it.sid+p.sfx; try{ if(GE().layers.has(l)) GE().layers.remove(l); }catch(_){} });
@@ -3636,13 +3717,13 @@ export function geojsonUpload(HOST){
       /* ⚠ WHICH METHOD CUT THE CLASSES IS PART OF THE ANSWER. The same column, the same map and the
          same colours say different things under quantile and equal intervals, so the reader is told
          which one they are looking at rather than left to assume. */
-      const how=(lg.mode==='graduated'||lg.mode==='continuous')
+      const how=lg.method==='constant'?'':(lg.mode==='graduated'||lg.mode==='continuous')
         ? (lg.method==='equal'?IntMapLang.t(HOST.lang,"equal intervals","等間隔"):IntMapLang.t(HOST.lang,"quantiles","分位"))
         : IntMapLang.t(HOST.lang,"categories","分類");
       /* (#R749) a band carries its UNIT, and a ladder of numbers without one is not readable —
          「500」 is metres, people, or millimetres depending on a fact the legend was dropping. */
-      out.push(note(lg.field+(lg.unit?' ('+lg.unit+')':'')+' · '+how));
-      lg.classes.forEach(c=>out.push(row(c.color, c.label!=null?c.label:(nfmt(c.from)+' – '+nfmt(c.to)), c.count)));
+      out.push(note(lg.field+(lg.unit?' ('+lg.unit+')':'')+(how?' · '+how:'')));
+      lg.classes.forEach(c=>out.push(row(c.color, c.label!=null?c.label:(c.from===c.to?nfmt(c.from):nfmt(c.from)+' – '+nfmt(c.to)), c.count)));
       if(lg.other) out.push(row(lg.other.color, IntMapLang.t(HOST.lang,"Other","その他")+' ('+lg.other.distinct+')', lg.other.count));
       if(lg.missing&&lg.missing.count) out.push(row(lg.missing.color, IntMapLang.t(HOST.lang,"No value","値なし"), lg.missing.count));
       /* 同値が多くて分位が潰れたとき、区分が減ったことを述べる（黙って減らすと凡例が嘘をつく）。 */
@@ -3753,8 +3834,12 @@ export function geojsonUpload(HOST){
         :label('Some features exceed the drawing limit for this view.','この表示範囲では描画上限を超えた地物を省略しています。');
       return '<div style="font-size:10px;padding-left:18px">'+esc(text)+'</div>';
     }
+    function swatchBackground(it){
+      const colors=it.legend?.classes.map(c=>esc(c.color))||[];
+      return colors.length>1?'linear-gradient(90deg,'+colors.join(',')+')':colors[0]||esc(it.col);
+    }
     function renderList(){ if(!listEl) return;
-      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${it.legend&&it.legend.classes.length?'linear-gradient(90deg,'+it.legend.classes.map(c=>esc(c.color)).join(',')+')':esc(it.col)};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
+      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${swatchBackground(it)};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
       listEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeItem(+b.getAttribute('data-rm'))); }
     /* ══ (#R576) WHY THE FILE COULD NOT BE READ, IN THE READER'S LANGUAGE ═══════════════════
        js/geo-import.js returns a CODE. The sentences are here because a decoder has no business
@@ -3891,6 +3976,7 @@ export function geojsonUpload(HOST){
       if(why==='warp-spans-world'||why==='extent-degenerate'||why==='pixel-size-underivable') return IntMapLang.t(HOST.lang,"The area this grid covers could not be worked out in lon/lat — it wraps the world, or collapses to nothing","この格子が覆う範囲を経緯度で求められませんでした（地球を一周している、あるいは面積が 0 です）");
       if(why==='size-invalid'||why==='target-invalid') return IntMapLang.t(HOST.lang,"The grid asked for is not a grid: one of its size or spacing values is missing or not positive","指定された格子が格子の形になっていません（大きさか間隔が欠けている、または正の数ではありません）")+(detail&&detail.field?' ('+detail.field+')':'');
       if(why==='raster-invalid') return IntMapLang.t(HOST.lang,"That grid does not describe a grid: one of its size or spacing fields is missing or not a positive number","その格子は格子の形になっていません（大きさか間隔のどれかが欠けている、または正の数ではない）")+(detail&&detail.field?' ('+detail.field+')':'');
+      if(why==='read-length-mismatch') return IntMapLang.t(HOST.lang,"The grid window returned a different number of cells than requested","格子の読込範囲で、指定と異なる数の画素が返りました");
       if(why==='raster-too-large') return IntMapLang.t(HOST.lang,"This browser could not allocate a grid that size","このブラウザでは、その大きさの格子を確保できませんでした")+(detail&&detail.cells!=null?' ('+detail.cells+')':'');
       if(why==='band-out-of-range') return IntMapLang.t(HOST.lang,"That grid has fewer bands than the one asked for","その格子には、指定された番号のバンドがありません")+(detail&&detail.bandIndex!=null?' ('+detail.bandIndex+')':'');
       if(why==='read-failed') return IntMapLang.t(HOST.lang,"The grid handed back nothing when its values were asked for","格子に値を求めたところ、何も返ってきませんでした");
@@ -4036,6 +4122,7 @@ export function geojsonUpload(HOST){
         return {ok:false,why:'gis-module-unavailable'};
       }
       let g=r.grid, code=g.crs||null, stated=!!code, converted=null;
+      const {fileProvenance, time, verticalReference}=g;
       if(!stated){
         /* The extent the file DOES state, asked whether it could be degrees. */
         const a=window.IntMapGisWarp.affineOf(g);
@@ -4061,7 +4148,10 @@ export function geojsonUpload(HOST){
         const spec={
           kind:'raster', title:label, crs:'EPSG:4326', sourceCrs:(stated?code:null),
           width:g.width, height:g.height, grid:g.grid, bands:g.bands, read:(i)=>g.read(i),
-          provenance:{kind:'import',file:label,format:r.format,readAt:new Date().toISOString(),...source},
+          time,
+          provenance:{kind:'import',file:label,format:r.format,readAt:new Date().toISOString(),...source,
+            ...(fileProvenance&&Object.keys(fileProvenance).length&&{fileProvenance}),
+            ...(verticalReference&&{verticalReference,verticalTransform:'none'})},
         };
         if(inspect) spec.provenance.inspection=window.IntMapGisRaster.describeBands(spec);
         rec=window.IntMapData.add(spec);
@@ -4194,7 +4284,7 @@ export function geojsonUpload(HOST){
       title.textContent=label; detail.textContent=it.name+(category?' · '+category.id:''); body.append(title,detail);
       classPopup=GE().ui.attach(GE().ui.popup({maxWidth:'280px'}).setLngLat(e.lngLat).setDOMContent(body));
     });
-    window.GeoJSONUpload={ open:()=>fileInput.click(), add:addFC, addRaster, addViewport, remove:removeItem,
+    window.GeoJSONUpload={ open:()=>fileInput.click(), add:addFC, addRaster,rasterPreviewSize:()=>({width:RASTER_MAX_PX,height:RASTER_MAX_PX}), addViewport, remove:removeItem,
       find, link, fit, style, styleOf, styleReason, classify, resetScales:()=>SCALES.clear(), classifyRaster, handle:handleFiles, maxClasses:MAX_CLASSES, _items:items };
   })();
 }

@@ -4913,31 +4913,31 @@ export function makeGisOps() {
        cache.keyFor が持っていて、`part` が足すのは「その段のどの断片か」だけである。 */
     function warpWindowPart(attempt, row0, rows) { return { warp: 'window', attempt: attempt, row0: row0, rows: rows }; }
 
-    /* 覚えてある窓から格子を組み直す。⚠ 1 枚でも欠けていれば null——半分の答えを完成した答えと
-       して返さない。欠けていれば warp が普通に走る。 */
-    async function warpFromWindows(C, step, plan, cells) {
-      if (!plan || !Array.isArray(plan.windows) || !plan.windows.length) return null;
-      const bandCount = plan.bands | 0;
-      if (!(bandCount > 0)) return null;
+    // A completed plan proves that all rows were once computed for this
+    // input and kernel version. A missing cache value is a repairable hole.
+    async function warpFromWindows(C, step, plan, target, bandCount) {
+      if (!plan || plan.width !== target.width || plan.height !== target.height ||
+          plan.bands !== bandCount || !plan.written || !Array.isArray(plan.windows)) return null;
       const held = [];
       for (let i = 0; i < bandCount; i++) {
-        try { held.push(new Float64Array(cells)); } catch (_) { return null; }
+        try { held.push(new Float64Array(target.width * target.height)); } catch (_) { return null; }
       }
-      let filled = 0;
+      const missing = [];
+      let nextRow = 0;
       for (const w of plan.windows) {
+        if (w.row0 !== nextRow || !Number.isInteger(w.rows) || w.rows < 1 || w.row0 + w.rows > target.height) return null;
         const k = await C.keyFor(step, warpWindowPart(w.attempt, w.row0, w.rows));
-        if (!k || !k.ok) return null;
-        const v = C.getValue(k.key);
-        if (!v || !Array.isArray(v.bands) || v.bands.length !== bandCount) return null;
-        for (let b = 0; b < bandCount; b++) {
-          const src = v.bands[b];
-          if (!src || src.length !== w.rows * plan.width) return null;
-          held[b].set(src, w.row0 * plan.width);
+        const v = k?.ok ? C.getValue(k.key) : null;
+        if (!Array.isArray(v?.bands) || v.bands.length !== bandCount ||
+          v.bands.some(src => !src || src.length !== w.rows * target.width)) {
+          missing.push(w);
+        } else {
+          v.bands.forEach((src, b) => held[b].set(src, w.row0 * target.width));
         }
-        filled += w.rows;
+        nextRow += w.rows;
       }
-      if (filled !== plan.height) return null;
-      return held;
+      if (nextRow !== target.height) return null;
+      return { held, missing };
     }
 
     /* ── resample: where `grid-mismatch` has been pointing since #R749 (#R752) ─────────────────── */
@@ -5004,13 +5004,34 @@ export function makeGisOps() {
              同じ答えを返すのが、この repository の反復の直し方である
              （.agents/rules/one-pass-or-a-reason.md §1）。 */
           const plan = C.getValue(planKey);
-          const held = plan ? await warpFromWindows(C, step || {}, plan, cells) : null;
-          if (held) {
-            windowing.windowed = true; windowing.reused = true;
+          const saved = await warpFromWindows(C, step || {}, plan, target, bandCount);
+          if (saved && saved.missing.length < plan.windows.length) {
+            if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled');
+            windowing.windowed = true;
+            windowing.reused = true;
+            windowing.reusedWindows = plan.windows.length - saved.missing.length;
+            windowing.recomputedWindows = saved.missing.length;
+            if (saved.missing.length) {
+              const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+              if (unreadable) return unreadable;
+              const byRow = new Map(saved.missing.map(w => [w.row0, w]));
+              windowing.stored = true;
+              const repair = await WK.resample(aDs, target, { method, ctx, signal: ctx?.signal, budgetBytes: budget,
+                outputRows: saved.missing, windowSource: !!aDs.readRegion, sink: {
+                  write: async w => {
+                    w.bands.forEach((src, b) => saved.held[b].set(src, w.row0 * w.width));
+                    const prior = byRow.get(w.row0);
+                    const key = await C.keyFor(step || {}, warpWindowPart(prior.attempt, w.row0, w.rows));
+                    if (!key?.ok || !C.putValue(key.key, w)) windowing.stored = false;
+                  },
+                },
+              });
+              if (!repair?.ok) return repair || fail('resample-failed');
+            }
             const rep = Object.assign({}, plan.report || {}, { windows: windowing });
             return {
               ok: true,
-              raster: Object.assign({}, plan.written, { read: (i) => { const k = (i == null) ? 0 : i; return (k >= 0 && k < held.length) ? held[k] : null; } }),
+              raster: { ...plan.written, read: (i = 0) => saved.held[i] ?? null },
               stats: rep, integrity: warpIntegrity(rep), shapeOnly: [1],
             };
           }
@@ -5049,7 +5070,7 @@ export function makeGisOps() {
         end: () => undefined,
       } : null;
 
-      const unreadable = await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+      const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
       if (unreadable) return unreadable;
       const r = await WK.resample(aDs, target, {
         method: method,
@@ -5065,6 +5086,7 @@ export function makeGisOps() {
            「まだ選べたもの」（窓の高さ・別スレッドの塊）だけで、ここではそのどちらも無い。 */
         budgetBytes: (budget == null) ? undefined : budget,
         sink: sink || undefined,
+        windowSource: !!aDs.readRegion,
       });
       if (!r || !r.ok) return r || fail('resample-failed');
       /* ⚠ (#R763) b LENT ITS LATTICE AND NOTHING ELSE. Said here because this is where it was decided
@@ -7722,7 +7744,7 @@ export function makeGisOps() {
        the overlap / the bracket (or none, when unstated or disjoint). Geometry and columns are unchanged. */
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
-    const KERNEL_VERSION = 'ops-18';
+    const KERNEL_VERSION = 'ops-19';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,

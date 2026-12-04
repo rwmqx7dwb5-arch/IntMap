@@ -169,17 +169,19 @@ GDAL がバンドに倍率やオフセットを宣言しているときは、ま
 宣言のない縮小版は元画像の宣言を継承する。STAC の倍率を使う光学画像比較は、TIFF で変換済みならその物理値を使い、
 TIFF が倍率もオフセットも持たない場合に STAC の宣言を使う。TIFF が欠測値を持たなければ、STAC が示す生の欠測値も変換前に照合できる。
 
-読むもの: II/MM 両バイト順・strip と tile（**COG は tile の TIFF**）・無圧縮／LZW／Deflate／
-PackBits・predictor 1 と 2・uint / int / float × 8〜64 bit・ModelTiepoint+PixelScale と
-ModelTransformation の両方・GeoKey の CRS・`GDAL_NODATA`・複数 IFD（**フル解像度を読み、
-overviews は数だけ報告する**）。
+classic TIFF と BigTIFF の II/MM、strip と tile、chunky と separate plane、無圧縮、LZW、Deflate、
+PackBits、Zstd、predictor 1～3 の対応する標本型を読む。`levelAt` では解像度を明示して画像を開ける。
+TIFF の内部マスクは画像の解像度と寸法を照合して適用し、バンド値の NoData と合わせて `NaN` にする。
+マスク IFD は画像の階層数に含まない。元画像にマスクがあれば、対応するマスクを持たない縮小画像は使わない。
+JPEG 圧縮などの非対応形式と地理参照が無い TIFF は `refusals()` の理由を返す。
 
-⚠ **扱えないものは名前を付けて断る**（`refusals()` がその一覧を持つ）。BigTIFF・JPEG-in-TIFF・
-登録名つきのその他の圧縮・8 の倍数でない bit 深度・PlanarConfiguration 2・**地理参照の無い TIFF**。
-最後のものは他と種類が違う——**どこにあるかを述べていない画像は地図ではなく絵**で、どこかに置けば
-それは誰も述べていない主張になる。
+ローカルの読み取り上限を超える TIFF はファイル全体のバイト配列を作らず、HTTP と同じ範囲供給契約へ
+`Blob.slice()` を接続する。開いた格子から `readRegion` で帯と画素範囲を指定できる。
+復号する TIFF ブロックの組は圧縮バイト数と展開後の寸法を合わせて決める。
 
-⚠ **`read(i)` は扉である**（§1.4 と同じ理由）。開いただけでは画素を 1 つも展開しない。
+垂直 GeoKey があれば、垂直 CRS・基準面・単位・引用を原ファイルが述べた範囲で保持する。
+水平座標の warp は標高の基準面を変換しない。IntMap の GeoTIFF/COG 書き出しではバンドの `quantity`、
+分類、垂直基準と、利用できる観測時点・出典を GDAL メタデータに保持し、読み直しで取り出せる。
 
 ### 1.4c URL の COG を、必要な窓だけ読む — `js/gis-cog.js` と `data.gis` の `url:` 入力
 
@@ -188,8 +190,9 @@ overviews は数だけ報告する**）。
 渡せる。⚠ **格子の枠だけ**（URL は GeoTIFF＝場を指すので、地物の枠は `url-needs-a-grid-slot` で断る）。
 
 - **窓と解像度は呼び手のもの**（`acquire.bounds / width / height`。述べなければ `raster-sample-needs-window`）。
-  `levelFor` が**その解像度を満たす最も粗い overview**を選び、`readRegion` が窓を覆うタイルだけを取る
-  （実測: 512×512 の float32 を 128 タイルで置き、2°×1° の窓は全体の半分未満のバイトで済む）。
+  `levelFor` がその解像度を満たす画像階層を選び、`readRegion` が窓を覆うタイルだけを取る。
+  画素総量、`sum`、分類、`mode`、品質判定は元画像を使う。平均などで作られた縮小画像から元の総量や分類を復元できないため。
+  北向きの単一バンドの経緯度 COG は warp が必要とする画素範囲ごとに読み、入力全体の配列を保持せずに処理する。
 - **再標本化の既定は `nearest`**。分類値の意味を保ち、`acquire.method` を指定したときは量に合う方式かを §1.4b と同じカーネルで検査する。
   面積方式の検査条件は `acquire.footprint` / `footprintTolerance` で渡せる。方式・level・`meets`・要求数は由来と解像度に残る。
 - 先頭と後続のすべての部分応答で、開始位置・終了位置・全長・受領バイト数を照合する。複数の部分を
@@ -1246,6 +1249,11 @@ Atlas へは `datasetRow()` が**投影**する（欄を書き写さない）—
 ---
 
 ## 4. プロジェクト保存 — `js/gis-project.js` (`window.IntMapGisProject`)
+
+復旧用の分割ラスターは保存時に `readRegion` があれば範囲ごとに書く。復元したラスターは帯全体に加え、
+必要な断片だけから画素窓を読める。表示は分割保存の概要画像から始め、拡大時は表示範囲の原解像度を読む。
+一定値の帯は 1 色と値を凡例に出す。再標本化でキャッシュ済みの窓に欠落があれば、完成計画が残る範囲でその窓だけを計算し直す。
+
 
 **保存する**: 取り込みは**本体ごと**（features）、処理は**段だけ**（`op`/`inputs`/`params`）。
 順序は `lineage()` 展開＝**入力が必ず先**。置き場は **IndexedDB**（`intmap-gis` / `projects`）。

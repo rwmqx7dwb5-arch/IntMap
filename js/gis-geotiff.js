@@ -686,13 +686,18 @@ export function makeGisGeotiff() {
     const epsgOf = (n) => (typeof n === 'number' && isFinite(n) && n > 0 && n < 32767) ? ('EPSG:' + n) : null;
 
     function crsFromKeys(keys) {
-      if (!keys) return { crs: null, crsText: null, rasterType: null };
+      if (!keys) return { crs: null, crsText: null, rasterType: null, verticalReference: null };
       const proj = epsgOf(keys.get(3072));                       /* ProjectedCSTypeGeoKey  */
       const geog = epsgOf(keys.get(2048));                       /* GeographicTypeGeoKey   */
       const cite = keys.get(3073) || keys.get(2049) || keys.get(1026) || null;  /* the citations */
       const rt = keys.get(1025);                                 /* RasterTypeGeoKey       */
+      const vertical = {
+        crsCode: keys.get(4096), citation: keys.get(4097), datumCode: keys.get(4098), unitCode: keys.get(4099),
+      };
+      const verticalReference = Object.fromEntries(Object.entries(vertical).filter(([, value]) => value != null));
       return {
         crs: proj || geog || null,
+        verticalReference: Object.keys(verticalReference).length ? verticalReference : null,
         crsText: (typeof cite === 'string' && cite.trim()) ? cite.trim() : null,
         rasterType: rt === 1 ? 'area' : (rt === 2 ? 'point' : null),
       };
@@ -911,29 +916,56 @@ export function makeGisGeotiff() {
        is there, `null` when it is not — the alternative is a band called 「band1」 that claims to be
        the file's own word for it (the shape .agents/rules/... and #R730 keep recording). */
     function gdalMetadata(tags, count) {
-      const out = [];
-      for (let i = 0; i < count; i++) out.push({});
+      const bands = Array.from({ length: count }, () => ({}));
+      const provenance = {};
+      const meta = { bands, provenance, time: null };
       const f = tags.get(T.GDAL_METADATA);
-      const xml = f && typeof f.ascii === 'string' ? f.ascii : '';
-      if (!xml) return out;
+      const xml = f ? new TextDecoder().decode(Uint8Array.from(f.values)).replace(/\0+$/, '') : '';
+      const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+      const decode = body => body.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (entity, code) => {
+        if (Object.hasOwn(entities, code)) return entities[code];
+        if (!code.startsWith('#')) return entity;
+        const n = code[1]?.toLowerCase() === 'x' ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1));
+        return n <= 0x10ffff ? String.fromCodePoint(n) : entity;
+      });
+      const jsonObject = body => {
+        try {
+          const value = JSON.parse(body);
+          return value && typeof value === 'object' && !Array.isArray(value) ? value : undefined;
+        } catch (_) { return undefined; }
+      };
+      const provenanceKeys = {
+        INTMAP_DATASET_ID: 'datasetId', INTMAP_LICENCE: 'license', INTMAP_ATTRIBUTION: 'attribution',
+        INTMAP_SOURCE: 'source', INTMAP_RETRIEVED_AT: 'retrievedAt',
+      };
       const re = /<Item\b([^>]*)>([\s\S]*?)<\/Item>/g;
       let m;
       while ((m = re.exec(xml))) {
-        const attrs = m[1], body = m[2].trim();
+        const attrs = m[1], body = decode(m[2].trim());
         const nameAt = /\bname\s*=\s*["']([^"']*)["']/i.exec(attrs);
         const roleAt = /\brole\s*=\s*["']([^"']*)["']/i.exec(attrs);
         const sampleAt = /\bsample\s*=\s*["'](\d+)["']/i.exec(attrs);
-        if (!sampleAt) continue;
+        const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
+        if (!sampleAt) {
+          if (Object.hasOwn(provenanceKeys, name) && body) provenance[provenanceKeys[name]] = body;
+          else if (name === 'INTMAP_PROVENANCE') provenance.raw = jsonObject(body);
+          else if (name === 'INTMAP_TIME') meta.time = jsonObject(body) ?? null;
+          continue;
+        }
         const i = Number(sampleAt[1]);
         if (!(i >= 0 && i < count)) continue;
-        const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
+        const band = bands[i];
         const key = ['DESCRIPTION', 'UNITTYPE', 'SCALE', 'OFFSET'].includes(name) ? name : role;
-        if (key === 'DESCRIPTION' && body) out[i].name = body;
-        else if (key === 'UNITTYPE' && body) out[i].unit = body;
-        else if (name === 'INTMAP_TEMPERATURE' && ['absolute', 'difference', 'anomaly'].includes(body)) out[i].temperature = body;
-        else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) out[i][key.toLowerCase()] = Number(body);
+        if (key === 'DESCRIPTION' && body) band.name = body;
+        else if (key === 'UNITTYPE' && body) band.unit = body;
+        else if (name === 'INTMAP_TEMPERATURE' && ['absolute', 'difference', 'anomaly'].includes(body)) band.temperature = body;
+        else if (name === 'INTMAP_QUANTITY') band.quantity = jsonObject(body);
+        else if (name === 'INTMAP_CLASSIFICATION') band.classification = jsonObject(body);
+        else if (name === 'INTMAP_CATEGORICAL' && body === 'true') band.categorical = true;
+        else if (name === 'INTMAP_VERTICAL_REFERENCE') band.verticalReference = jsonObject(body);
+        else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) band[key.toLowerCase()] = Number(body);
       }
-      return out;
+      return meta;
     }
 
     /* ══ 7 · THE ONE QUESTION A CALLER ASKS ════════════════════════════════════════════════════ */
@@ -1119,15 +1151,21 @@ export function makeGisGeotiff() {
       }
       if (nodata === null && base && !isMask) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
       const meta = gdalMetadata(tags, spp);
+      const verticalReference = crs.verticalReference ?? base?.verticalReference ?? null;
       const bands = [];
       for (let i = 0; i < spp; i++) {
         const previous = base?.bands[i] || {};
-        const scale = meta[i].scale ?? (previous.scaleApplied ? previous.scale : undefined);
-        const offset = meta[i].offset ?? (previous.scaleApplied ? previous.offset : undefined);
+        const stated = meta.bands[i];
+        const scale = stated.scale ?? (previous.scaleApplied ? previous.scale : undefined);
+        const offset = stated.offset ?? (previous.scaleApplied ? previous.offset : undefined);
         const scaleApplied = scale != null || offset != null;
-        const temperature = meta[i].temperature ?? previous.temperature;
-        bands.push({ name: meta[i].name ?? previous.name ?? null, unit: meta[i].unit ?? previous.unit ?? null,
-          ...(temperature && { temperature }),
+        const meaning = {};
+        for (const field of ['temperature', 'quantity', 'classification', 'categorical', 'verticalReference']) {
+          const value = stated[field] ?? previous[field] ?? (field === 'verticalReference' ? verticalReference : null);
+          if (value != null) meaning[field] = value;
+        }
+        bands.push({ name: stated.name ?? previous.name ?? null, unit: stated.unit ?? previous.unit ?? null,
+          ...meaning,
           nodata: scaleApplied ? null : nodata,
           ...(scaleApplied ? { rawNodata: nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied } : {}),
           sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits });
@@ -1197,49 +1235,31 @@ export function makeGisGeotiff() {
         return list.map((k) => base + k);
       }
 
-      /* The chunk store, for a ranged supply: what has been fetched and not yet released. Bounded
-         by the same ceiling as the block cache, and released as a sweep finishes with it. */
-      const store = new Map();
-      let storeHeld = 0;
-      function keep(i, bytes, decoded) {
-        if (store.has(i)) drop(i);
-        store.set(i, { bytes: bytes, decoded: decoded });
-        storeHeld += bytes.length;
-        while (storeHeld > HOLD_BYTES && store.size > 1) {
-          const k = store.keys().next().value;
-          if (k === i) break;
-          drop(k);
-        }
-      }
-      function drop(i) {
-        const e = store.get(i);
-        if (!e) return;
-        storeHeld -= e.bytes.length;
-        store.delete(i);
-      }
-
       /* Up to FETCH_PARALLEL chunks are asked for at once. Observed 2026-11-20: a 64-plane embedding window is 130
          separate range reads, and asked one after another they took 73 s (0.56 s each) from source.coop. The reads
          are independent (every chunk is its own byte range), so the only thing parallelism changes is the wait. */
       async function fetchChunks(list, c) {
-        const todo = list.filter((k) => !store.has(k));
+        // Each sweep owns its payload until blitting. Another overlapping
+        // request cannot evict or mutate it.
+        const fetched = new Map();
         let next = 0, failure = null;
         async function lane() {
-          while (failure === null && next < todo.length) {
+          while (failure === null && next < list.length) {
             if (c.aborted?.()) return;
-            const k = todo[next++];
+            const k = list[next++];
             const off = offsets.values[k], n = counts.values[k];
             const got = await rd.need(off, n, c.signal);
             if (!got) { failure = { chunk: k, at: off, need: n, have: rd.size }; return; }
             if (isDeflate) {
               const outBytes = await inflate(got);
               if (!outBytes) { failure = { corrupt: k }; return; }
-              keep(k, outBytes, true);
-            } else keep(k, got, false);
+              fetched.set(k, outBytes);
+            } else fetched.set(k, got);
           }
         }
-        await Promise.all(Array.from({ length: Math.min(FETCH_PARALLEL, todo.length) }, lane));
+        await Promise.all(Array.from({ length: Math.min(FETCH_PARALLEL, list.length) }, lane));
         if (failure) return failure.corrupt !== undefined ? raise('tiff-corrupt', { chunk: failure.corrupt, codec: 'deflate' }) : raise('tiff-truncated', failure);
+        return fetched;
       }
 
       /* Fetch, decode, release — in batches, so that a window whose tiles are larger than the
@@ -1249,12 +1269,17 @@ export function makeGisGeotiff() {
         while (i < list.length) {
           if (c.aborted?.()) return false;
           let j = i, bytes = 0;
-          while (j < list.length && (j === i || bytes + counts.values[list[j]] <= BATCH_BYTES)) { bytes += counts.values[list[j]]; j++; }
+          while (j < list.length) {
+            const k = list[j];
+            const workBytes = counts.values[k] + chunkAt(k).expected;
+            if (j > i && bytes + workBytes > BATCH_BYTES) break;
+            bytes += workBytes;
+            j++;
+          }
           const batch = list.slice(i, j);
-          if (!src.resident) await fetchChunks(batch, c);
+          const payload = src.resident ? null : await fetchChunks(batch, c);
           if (c.aborted?.()) return false;
-          for (const k of batch) onChunk(k);
-          if (!src.resident) for (const k of batch) drop(k);
+          for (const k of batch) onChunk(k, payload?.get(k));
           if (!(await c.tick(batch.length, list.length))) return false;
           i = j;
         }
@@ -1278,8 +1303,8 @@ export function makeGisGeotiff() {
         return packBitsDecode(srcBytes, plan.expected);
       }
 
-      function chunkBytes(i, plan) {
-        const done = inflated ? inflated[i] : (store.has(i) && store.get(i).decoded ? store.get(i).bytes : null);
+      function chunkBytes(i, plan, payload) {
+        const done = inflated ? inflated[i] : (isDeflate ? payload : null);
         if (done) {
           if (done.length < plan.expected) return raise('chunk-short', { chunk: i, got: done.length, expected: plan.expected, codec: 'deflate' });
           /* ⚠ COPIED for the same reason as the uncompressed branch, and for one more: these bytes
@@ -1287,7 +1312,7 @@ export function makeGisGeotiff() {
              an already-differenced buffer. */
           return done.slice(0, plan.expected);
         }
-        if (store.has(i)) return decodeChunk(i, store.get(i).bytes, plan);
+        if (payload) return decodeChunk(i, payload, plan);
         if (src.resident) return decodeChunk(i, src.resident.subarray(offsets.values[i], offsets.values[i] + counts.values[i]), plan);
         /* ⚠ THE BYTES ARE NOT HERE, AND THAT IS NOT AN EMPTY CHUNK. Over a ranged supply the
            synchronous door cannot fetch; it says so by name instead of returning zeros. */
@@ -1296,7 +1321,7 @@ export function makeGisGeotiff() {
 
       const physicalSample = (raw, band, missing, rawSamples) => raw === missing ? NaN
         : !rawSamples && bands[band].scaleApplied ? raw * bands[band].scale + bands[band].offset : raw;
-      function blitInto(out, i, b, R, missing = nodata, rawSamples = false) {
+      function blitInto(out, i, b, R, missing = nodata, rawSamples = false, payload) {
         /* b is one band index, or an ARRAY of them with out an array of the same length: the chunk is decoded ONCE
            and every wanted band is taken from it (a 64-channel embedding tile would otherwise be decoded 64 times). */
         const multi = Array.isArray(b);
@@ -1308,7 +1333,7 @@ export function makeGisGeotiff() {
         const y0 = Math.max(plan.y0, R.y), y1 = Math.min(plan.y0 + plan.validRows, R.y + R.h);
         const x0 = Math.max(plan.x0, R.x), x1 = Math.min(plan.x0 + plan.cols, R.x + R.w);
         if (!(y1 > y0) || !(x1 > x0)) return;
-        const raw = chunkBytes(i, plan);
+        const raw = chunkBytes(i, plan, payload);
         if (isMask) {
           const stride = rowBytes(plan.chunkWidth);
           for (let yy = y0; yy < y1; yy++) {
@@ -1432,9 +1457,10 @@ export function makeGisGeotiff() {
             /* every band's chunks in ONE sweep, so the fetches of different planes overlap */
             const all = [], bandOfChunk = new Map();
             many.forEach((mb, m) => { for (const k of chunksFor(R, mb)) { all.push(k); bandOfChunk.set(k, m); } });
-            done = await sweep(all, c, (k) => { const m = bandOfChunk.get(k); blitInto(outs[m], k, many[m], R, missing, q.rawSamples); });
+            done = await sweep(all, c, (k, bytes) => { const m = bandOfChunk.get(k); blitInto(outs[m], k, many[m], R, missing, q.rawSamples, bytes); });
           } else {
-            done = await sweep(list, c, (k) => (outs ? blitInto(outs, k, many, R, missing, q.rawSamples) : blitInto(out, k, b, R, missing, q.rawSamples)));
+            done = await sweep(list, c, (k, bytes) => outs ? blitInto(outs, k, many, R, missing, q.rawSamples, bytes)
+              : blitInto(out, k, b, R, missing, q.rawSamples, bytes));
           }
           if (!done) return bad('cancelled', { done: c.done(), total: list.length });
         } catch (e) {
@@ -1481,6 +1507,9 @@ export function makeGisGeotiff() {
         bands: bands,
         crs: crs.crs, crsText: crs.crsText,
         model: geo.model,
+        verticalReference,
+        fileProvenance: { ...base?.fileProvenance, ...meta.provenance },
+        time: meta.time ?? base?.time ?? null,
         affine: A, pixelToModel,
         georeference: georeference,
         layout: tiled ? 'tile' : 'strip',
@@ -1679,13 +1708,29 @@ export function makeGisGeotiff() {
       return openWith(source, opts);
     }
 
+    function readBlob(blob, opts) {
+      let requests = 0;
+      const source = {
+        size: blob.size,
+        get requests() { return requests; },
+        async read(offset, length, signal) {
+          if (signal?.aborted) return raise('cancelled');
+          requests++;
+          const bytes = await blob.slice(offset, offset + length).arrayBuffer();
+          if (signal?.aborted) return raise('cancelled');
+          return new Uint8Array(bytes);
+        },
+      };
+      return readSource(source, opts);
+    }
+
     async function readUrl(url, opts) {
       const made = await httpSource(url, opts);
       if (!made.ok) return made;
       return readSource(made.source, opts);
     }
 
-    const API = { sniff, read, readSource, readUrl, httpSource, refusals: () => REFUSALS.slice() };
+    const API = { sniff, read, readSource, readBlob, readUrl, httpSource, refusals: () => REFUSALS.slice() };
     try { window.IntMapGisGeotiff = API; } catch (_) { }
     return API;
   })();

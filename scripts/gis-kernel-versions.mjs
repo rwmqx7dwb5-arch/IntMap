@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-18', sha256: 'dae61d9e20e9e458e585f9ec775c9ed9af17ec1f8b2c5dd13e611cda0dccee4a' },
+  'js/gis-ops.js': { version: 'ops-19', sha256: '7f4338e3fc53971048bee2a066568aeae06e4b0775e05ce8690ab24abe3d3e58' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -275,7 +275,7 @@ export const KERNELS = {
      are reached only by a caller that states them; a recipe that states none takes the same
      path. ⚠ Measured against #R783 ① — six methods, on-thread and off — byte for byte. */
   /* (atlas-gis-coordinate-integrity) Wide inverse sampling no longer repeats source columns. Geographic warps handle the longitude seam before converting to pixels. */
-  'js/gis-warp.js': { version: 'warp-4', sha256: '39d54f4be04c69c34d35f7736aeb8c5058fe8fe1bf056fa4cd6a33daa5a9d58f' },
+  'js/gis-warp.js': { version: 'warp-5', sha256: '351ecff7fa913d79d4a790f5f3f3cb772a3f224dc80a2e1fdd0d37e0b73a1d2a' },
     /* (#R783) HASH ONLY: every function in FUNCS now declares what it does to a unit (keeps /
      dimensionless / no-unit / changes) so js/gis-units.js can ASK instead of guessing. The
      evaluator is untouched — the same expression over the same rows returns the same numbers. */

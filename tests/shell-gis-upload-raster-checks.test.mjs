@@ -219,17 +219,17 @@ test('R749 ② the painter looks its rows up from the engine rather than steppin
 
 /* ══ ③ 尺度の無いバンドは、発明した尺度で塗らずに名前で断る ════════════════════════════════ */
 
-test('R749 ③ a band with no scale in it is refused by name rather than painted', async () => {
+test('R749 ③ a constant band has a single swatch and an empty band is refused', async () => {
   const { UP } = await bootUpload();
   const flat = UP.classifyRaster({ name: 'v', unit: null, nodata: null, min: 7, max: 7, count: 100, nodataCount: 0 }, {});
-  assert.equal(flat.ok, false, 'a band whose every cell holds one value has no ramp to draw');
-  assert.equal(flat.why, 'raster-band-constant');
+  assert.equal(flat.ok, true);
+  assert.equal(flat.legend.method, 'constant');
+  assert.deepEqual(flat.legend.classes.map(c => c.value), [7]);
   const empty = UP.classifyRaster({ name: 'v', unit: null, nodata: null, min: null, max: null, count: 0, nodataCount: 100 }, {});
   assert.equal(empty.ok, false);
   assert.equal(empty.why, 'raster-band-empty');
   /* ⚠ and the two are DIFFERENT answers: 「全部欠損」 and 「全部同じ値」 send the reader to different
      places, and folding them into one code is the shape #R743 removed from the geometry kernel. */
-  assert.notEqual(flat.why, empty.why);
   /* a category colouring must be TOLD its categories — integers are not evidence of a classification */
   const guess = UP.classifyRaster({ name: 'v', unit: null, nodata: null, min: 1, max: 5, count: 9, nodataCount: 0 }, { mode: 'categorical' });
   assert.equal(guess.ok, false);
