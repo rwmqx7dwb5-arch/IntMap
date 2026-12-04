@@ -288,8 +288,10 @@ export default [
       if (a.date != null) {
         const covers = E => E.from.k <= day && day < E.to.k;
         const governingAuthority=rec.boundaryEvidence?.governingAuthority;
+        const governingAuthorities = rec.governingAuthorities?.filter(e => e.since <= day && (e.until == null || day < e.until));
         exec.placeHistory.atDate = { date: PH.isoOfK(day), nation: rec.nation.entries.filter(covers).map(PH.entryBrief), admin: rec.admin.entries.filter(covers).map(PH.adminBrief),
           ...(governingAuthority&&{governingAuthority}),
+          ...(governingAuthorities?.length && { governingAuthorities }),
           ...(rec.boundaryEvidence?.kind==='interior-continuity'&&{ownership:rec.boundaryEvidence}) };
       }
       const ttl = pt.name || (pt.lat.toFixed(4) + ', ' + pt.lng.toFixed(4));
