@@ -4117,7 +4117,8 @@ export function geojsonUpload(HOST){
       let mod=false;
       try{ mod=window.IntMapLazy?await window.IntMapLazy.need('gisCore'):false; }
       catch(e){ try{ console.warn('[upload] gisCore failed to load',e); }catch(_){} mod=false; }
-      if(!mod||!window.IntMapData||!window.IntMapGisWarp){
+      const gridWarp=mod&&window.IntMapGisWarp;
+      if(!mod||!window.IntMapData||!gridWarp){
         tell(IntMapLang.t(HOST.lang,"This file is a grid, and the module that reads grids did not load","このファイルは格子ですが、格子を扱う部品を読み込めませんでした"));
         return {ok:false,why:'gis-module-unavailable'};
       }
@@ -4134,7 +4135,7 @@ export function geojsonUpload(HOST){
         if(!inDeg) return refuse('crs-not-stated',null);
         code='EPSG:4326';
       }
-      const retained=window.IntMapGisWarp.retainNorthUp?.(g,code);
+      const retained=gridWarp.retainNorthUp?.(g,code);
       if(retained) g=retained;
       else if(code!=='EPSG:4326'||g.affine||g.model){
         /* ⚠ EVEN A GRID THAT IS ALREADY IN DEGREES GOES THROUGH, when what it carries is a FILE's
