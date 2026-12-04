@@ -20,12 +20,9 @@
  *  dependency. A step that mentions `$region` depends on the region; one that mentions `$step:a`
  *  depends on `a`; everything reachable from those is affected when they change, and nothing else is.
  *
- *  ══ PARTIAL RECOMPUTATION: A STEP'S KEY IS ITS RECIPE, RESOLVED ═══════════════════════════════════
- *  key(step) = a digest of the action with `$region` replaced by the region and every `$step:x`
- *  replaced by the KEY of x. So a changed region changes the key of exactly the steps that use it and
- *  of every step downstream of those; an unrelated branch keeps its key and is `reused` — its dataset
- *  is left alone, not recomputed and not re-fetched. A step whose key is unchanged is reused only if
- *  its dataset is still in the registry (a deleted result is rebuilt, not trusted).
+ *  ══ PARTIAL RECOMPUTATION ═══════════════════════════════════════════════════════════════════════
+ *  Each key describes the resolved action, the versions it reads and the GIS implementation.
+ *  A missing or changed input rebuilds its dependents while unrelated branches are reused.
  *  ⚠ THE KEY COVERS THE RECIPE, NOT THE WORLD. An acquisition from a live source answers differently
  *  tomorrow with the same key; `run({refresh:true})` (or `force:[ids]`) re-runs it. Saying a reused
  *  step is 「最新」 would be a claim the key cannot back, so the report says `reused`, not `current`.
@@ -48,6 +45,8 @@
  *  ⚠ EVERYTHING IS INSIDE THE FACTORY; collaborators are injectable (`deps.exec`, `deps.data`).
  * ==========================================================================*/
 
+import { asBox, continuousBounds } from './gis-catalog-search.js';
+
 export function makeGisPipeline(deps) {
   return (function () {
     const D = deps || {};
@@ -56,7 +55,7 @@ export function makeGisPipeline(deps) {
     const exec = () => {
       if (typeof D.exec === 'function') return D.exec;
       const W = WIN(); const A = W && W.IntMapGis && W.IntMapGis.atlas;
-      return A && typeof A.run === 'function' ? (a) => A.run(a) : null;
+      return A && typeof A.run === 'function' ? (a) => A.run(a, { signal: a.signal }) : null;
     };
     const PIPES = new Map();
     let seq = 0;
@@ -66,7 +65,10 @@ export function makeGisPipeline(deps) {
     const REGION = '$region';
     const STEP_RE = /^\$step:([A-Za-z0-9_-]+)$/;
     const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
-    const validBounds = (b) => Array.isArray(b) && b.length === 4 && b.every((x) => typeof x === 'number' && isFinite(x)) && b[0] < b[2] && b[1] < b[3] && b[0] >= -180 && b[2] <= 180 && b[1] >= -90 && b[3] <= 90;
+    const validBounds = (b) => {
+      const c = Array.isArray(b) && b.length === 4 && continuousBounds(b);
+      return !!c && c[0] < c[2] && c[1] < c[3];
+    };
 
     /* walk every string in an action; `fn(str)` may return a replacement (anything) or undefined */
     function mapDeep(v, fn) {
@@ -123,19 +125,18 @@ export function makeGisPipeline(deps) {
       return { ok: true, id, steps: out.map((x) => x.id), regionBound: out.filter((x) => x.usesRegion).map((x) => x.id) };
     }
 
-    function resolveKeys(p, regionOverride, patches) {
-      const region = regionOverride || p.region;
-      const keys = new Map();
-      for (const st of p.steps) {
-        const act = patches && patches[st.id] ? applyPatch(st.action, patches[st.id]) : st.action;
-        const resolved = mapDeep(act, (s) => {
-          if (s === REGION) return region;
-          const m = STEP_RE.exec(s); if (m) return { $key: keys.get(m[1]) };
-          return undefined;
-        });
-        keys.set(st.id, digest(canon(resolved)));
-      }
-      return keys;
+    function resolve(action, region, inputs) {
+      return mapDeep(action, (s) => {
+        if (s === REGION) return region.slice();
+        const m = STEP_RE.exec(s);
+        return m ? inputs.get(m[1]) : undefined;
+      });
+    }
+    const versionOf = (id) => registry()?.versionOf?.(id) ?? null;
+    function keyFor(action, st, inputs) {
+      const engine = action.op ? (D.ops || WIN()?.IntMapGisOps)?.version?.() : null;
+      const read = [...new Set([...st.refs.map(id => inputs.get(id)), ...(action.inputs || [])])];
+      return digest(canon({ action, engine: engine ?? null, inputs: read.map(id => [id, versionOf(id)]) }));
     }
     function applyPatch(action, patch) {
       const a = clone(action);
@@ -143,6 +144,8 @@ export function makeGisPipeline(deps) {
       return a;
     }
     const alive = (id) => { const R = registry(); return !!(id && R && typeof R.has === 'function' && R.has(id)); };
+    const current = (st, key) => key === st.key && alive(st.datasetId)
+      && st.version === versionOf(st.datasetId) && !registry()?.stale?.(st.datasetId);
 
     /* the steps whose key would change, and the ones that would not — nothing is run */
     function plan(id, change) {
@@ -150,9 +153,18 @@ export function makeGisPipeline(deps) {
       const c = change || {};
       if (c.region != null && !validBounds(c.region)) return fail('region-invalid', { needs: '[west,south,east,north]' });
       if (c.params) for (const k of Object.keys(c.params)) if (!p.steps.some((x) => x.id === k)) return fail('step-not-found', { id: k });
-      const next = resolveKeys(p, c.region || null, c.params || null);
+      const available = new Map();
       const affected = [], reused = [];
-      for (const st of p.steps) (next.get(st.id) !== st.key || !alive(st.datasetId) ? affected : reused).push(st.id);
+      for (const st of p.steps) {
+        const recipe = c.params?.[st.id] ? applyPatch(st.action, c.params[st.id]) : st.action;
+        const action = resolve(recipe, c.region || p.region, available);
+        if (st.refs.some(id => !available.has(id)) || !current(st, keyFor(action, st, available))) {
+          affected.push(st.id);
+        } else {
+          reused.push(st.id);
+          available.set(st.id, st.datasetId);
+        }
+      }
       return { ok: true, affected, reused };
     }
 
@@ -161,12 +173,10 @@ export function makeGisPipeline(deps) {
       const X = exec(); if (!X) return fail('exec-unavailable');
       const o = opts || {};
       const force = new Set(Array.isArray(o.force) ? o.force.map(String) : []);
-      const keys = resolveKeys(p, null, null);
       const R = registry();
       const done = new Map(); const report = { ok: true, ran: [], reused: [], failed: [], skipped: [] };
       for (const st of p.steps) {
-        if (o.signal && o.signal.aborted) { report.ok = false; report.aborted = true; break; }
-        const key = keys.get(st.id);
+        if (o.signal?.aborted) { report.ok = false; report.aborted = true; report.why = 'cancelled'; break; }
         const bad = st.refs.find((r) => !done.get(r));
         if (bad) {
           st.status = 'skipped'; st.why = 'upstream-failed';
@@ -174,17 +184,15 @@ export function makeGisPipeline(deps) {
           report.skipped.push({ id: st.id, why: 'upstream-failed', upstream: bad }); report.ok = false; continue;
         }
         const refreshed = !!o.refresh || force.has(st.id);
-        if (key === st.key && alive(st.datasetId) && !refreshed && !(R && R.stale && R.stale(st.datasetId))) {
+        const action = resolve(st.action, p.region, done);
+        const key = keyFor(action, st, done);
+        if (!refreshed && current(st, key)) {
           st.status = 'reused'; done.set(st.id, st.datasetId); report.reused.push(st.id); continue;
         }
-        const action = mapDeep(st.action, (s) => {
-          if (s === REGION) return p.region.slice();
-          const m = STEP_RE.exec(s); if (m) return done.get(m[1]);
-          return undefined;
-        });
         if (o.signal) action.signal = o.signal;
         let r = null;
         try { r = await X(action); } catch (e) { r = { ok: false, why: 'exec-threw', detail: String((e && e.message) || e).slice(0, 200) }; }
+        if (o.signal?.aborted) { report.ok = false; report.aborted = true; report.why = 'cancelled'; break; }
         const made = r && r.ok ? ((r.dataset && r.dataset.id) || (r.acquired && r.acquired[0] && r.acquired[0].id) || null) : null;
         if (!made) {
           st.status = 'failed'; st.why = (r && r.why) || 'dataset-missing';
@@ -193,7 +201,7 @@ export function makeGisPipeline(deps) {
         }
         /* the old result leaves only now that the new one exists; a failed rebuild keeps the old, marked */
         if (R && st.datasetId && st.datasetId !== made && alive(st.datasetId)) R.remove(st.datasetId);
-        st.datasetId = made; st.key = key; st.status = 'ran'; st.why = null;
+        st.datasetId = made; st.key = key; st.version = versionOf(made); st.status = 'ran'; st.why = null;
         done.set(st.id, made); report.ran.push(st.id);
       }
       report.datasets = Object.fromEntries(p.steps.map((x) => [x.id, x.datasetId]));
@@ -204,12 +212,14 @@ export function makeGisPipeline(deps) {
       const p = PIPES.get(id); if (!p) return fail('pipeline-unknown', { id });
       if (!validBounds(bounds)) return fail('region-invalid', { needs: '[west,south,east,north]' });
       if (!p.steps.some((s) => s.usesRegion)) return fail('region-missing', { note: 'no step of this pipeline uses $region, so there is nothing to move' });
+      if (opts?.signal?.aborted) return fail('cancelled');
       p.region = bounds.slice();
       return run(id, opts);
     }
     async function setParams(id, stepId, patch, opts) {
       const p = PIPES.get(id); if (!p) return fail('pipeline-unknown', { id });
       const st = p.steps.find((x) => x.id === stepId); if (!st) return fail('step-not-found', { id: stepId });
+      if (opts?.signal?.aborted) return fail('cancelled');
       st.action = applyPatch(st.action, patch && typeof patch === 'object' ? patch : {});
       return run(id, opts);
     }
@@ -236,14 +246,24 @@ export function makeGisPipeline(deps) {
         if (pv.kind === 'op') {
           const inputs = (pv.inputs || []).map((i) => sid.has(i) ? '$step:' + sid.get(i) : i);
           steps.push({ id, action: { type: 'gis', op: pv.op, inputs, params: clone(pv.params || {}), title: rec.title } });
-        } else if (pv.kind === 'layer' && pv.layer != null) {
-          const acq = {};
-          if (Array.isArray(pv.bounds) && validBounds(pv.bounds)) {
-            if (!region) region = pv.bounds.slice();
-            acq.bounds = (canon(pv.bounds) === canon(region)) ? REGION : pv.bounds.slice();
+        } else if ((pv.kind === 'layer' || pv.kind === 'layer-raster') && pv.layer != null) {
+          const requested = pv.coverage?.requested;
+          const acq = clone(pv.acquisitionRequest || {});
+          if (!pv.acquisitionRequest) {
+            for (const name of ['time', 'where', 'fields', 'limit']) if (requested?.[name] != null) acq[name] = clone(requested[name]);
+            acq.bounds = requested ? requested.bbox : pv.bounds;
+            if (pv.kind === 'layer-raster') Object.assign(acq, { width: pv.width, height: pv.height });
           }
-          if (pv.statedTime) acq.time = pv.statedTime;
-          steps.push({ id, action: { type: 'gis', inputs: ['layer:' + pv.layer], acquire: acq, title: rec.title } });
+          const hadCursor = (acq.cursor ?? requested?.cursor) != null;
+          delete acq.cursor;
+          const box = asBox(acq.bounds);
+          if (box) {
+            const bounds = [box.w, box.s, box.e, box.n];
+            if (!region) region = bounds;
+            acq.bounds = canon(bounds) === canon(region) ? REGION : bounds;
+          } else delete acq.bounds;
+          steps.push({ id, hadCursor, action: { type: 'gis', inputs: ['layer:' + pv.layer], acquire: acq,
+            ...(pv.kind === 'layer-raster' ? { kind: 'raster' } : {}), title: rec.title } });
         } else return fail('not-capturable', { id: rec.id, kind: pv.kind || 'unknown', note: 'this record has no recipe a pipeline can re-run (an import or a Python record); it would stay fixed while the region moved' });
         sid.set(rec.id, id);
       }
@@ -251,8 +271,17 @@ export function makeGisPipeline(deps) {
       if (!r.ok) return r;
       /* the datasets already exist: bind them, so the first run reuses what is there */
       const p = PIPES.get(r.id);
-      const keys = resolveKeys(p, null, null);
-      chain.forEach((rec, i) => { p.steps[i].datasetId = rec.id; p.steps[i].key = keys.get(p.steps[i].id); p.steps[i].status = 'bound'; });
+      const bound = new Map();
+      chain.forEach((rec, i) => {
+        const st = p.steps[i];
+        st.datasetId = rec.id;
+        st.version = versionOf(rec.id);
+        st.status = 'bound';
+        if (!steps[i].hadCursor && st.refs.every(id => bound.has(id))) {
+          st.key = keyFor(resolve(st.action, p.region, bound), st, bound);
+          bound.set(st.id, rec.id);
+        }
+      });
       return Object.assign(r, { region });
     }
 
@@ -265,7 +294,13 @@ export function makeGisPipeline(deps) {
     const remove = (id) => PIPES.delete(id);
 
     /* ── persistence through the project record ──────────────────────────────────────────────── */
-    function snapshot() { return Array.from(PIPES.values()).map((p) => ({ id: p.id, title: p.title, region: p.region, source: p.source, steps: p.steps.map((s) => ({ id: s.id, action: s.action, key: s.key, datasetId: s.datasetId })) })); }
+    function snapshot() {
+      return Array.from(PIPES.values(), (p) => {
+        const reusable = new Set(plan(p.id).reused);
+        return { id: p.id, title: p.title, region: p.region, source: p.source, versionedResults: true,
+          steps: p.steps.map((s) => ({ id: s.id, action: s.action, key: reusable.has(s.id) ? s.key : null, datasetId: s.datasetId })) };
+      });
+    }
     async function save(name) {
       const W = WIN(); const P = D.project || (W && W.IntMapGisProject);
       if (!P || typeof P.save !== 'function') return fail('project-unavailable');
@@ -274,12 +309,21 @@ export function makeGisPipeline(deps) {
     /* `loaded` is IntMapGisProject.load()'s answer; its datasets are back under their saved ids */
     function restore(loaded) {
       const saved = loaded && loaded.extras && Array.isArray(loaded.extras.pipelines) ? loaded.extras.pipelines : [];
+      const restoredIds = new Set(loaded?.restoredIds);
       const restored = [];
       for (const sp of saved) {
         const r = define({ id: sp.id, title: sp.title, region: sp.region, source: 'restored', steps: sp.steps.map((s) => ({ id: s.id, action: s.action })) });
         if (!r.ok) { restored.push({ id: sp.id, ok: false, why: r.why }); continue; }
         const p = PIPES.get(r.id);
-        sp.steps.forEach((s, i) => { if (alive(s.datasetId)) { p.steps[i].datasetId = s.datasetId; p.steps[i].key = s.key; p.steps[i].status = 'restored'; } });
+        const bound = new Map();
+        sp.steps.forEach((s, i) => {
+          if (!restoredIds.has(s.datasetId) || !alive(s.datasetId)) return;
+          const st = p.steps[i];
+          st.datasetId = s.datasetId; st.version = versionOf(s.datasetId); st.status = 'restored';
+          if (!sp.versionedResults || !s.key || !st.refs.every(id => bound.has(id))) return;
+          st.key = keyFor(resolve(st.action, p.region, bound), st, bound);
+          bound.set(st.id, s.datasetId);
+        });
         restored.push({ id: sp.id, ok: true });
       }
       return { ok: true, restored };

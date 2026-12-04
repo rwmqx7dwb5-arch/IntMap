@@ -263,6 +263,23 @@ export function makeGisUnits({ publish = true } = {}) {
       return ((v * pa.f + pa.off) - pb.off) / pb.f;
     }
 
+    function temperatureOf(band) {
+      const unit = parse(band?.unit);
+      if (!unit || !dimEq(unit.d, [0, 0, 0, 1, 0])) return null;
+      return band.temperature === 'difference' || band.temperature === 'anomaly' ? band.temperature : 'absolute';
+    }
+
+    function temperatureArithmetic(a, b, op) {
+      if (!a || !b) return { ok: true };
+      const left = a === 'absolute', right = b === 'absolute';
+      let temperature;
+      if (op === '-') temperature = left === right ? 'difference' : left ? 'absolute' : null;
+      else if (op === '+') temperature = left && right ? null : left || right ? 'absolute' : 'difference';
+      else if (left === right) temperature = a === b ? a : 'difference';
+      return temperature ? { ok: true, temperature }
+        : { ok: false, why: 'unit-mismatch', detail: { op, a, b, verdict: 'temperature-semantics' } };
+    }
+
     function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
     /* v·(fa/fb) + (oa − ob)/fb with every ratio an integer pair, then ONE division — the order that
        keeps a decimal relationship (0 °C = 32 °F, 100 °C = 212 °F) exact for representable inputs.
@@ -322,7 +339,15 @@ export function makeGisUnits({ publish = true } = {}) {
           return { ok: false, why: 'unit-mismatch', detail: { op: opName, a: c.a, b: c.b, verdict: c.verdict } };
         }
       }
-      if (named.length) return res(named[0].unit, named[0].unit === '1' ? 'dimensionless' : 'stated');
+      if (named.length) {
+        let temperature = named[0].temperature;
+        for (const part of named.slice(1)) {
+          const pair = temperatureArithmetic(temperature, part.temperature, opName);
+          if (!pair.ok) return pair;
+          temperature = pair.temperature;
+        }
+        return res(named[0].unit, named[0].unit === '1' ? 'dimensionless' : 'stated', { temperature });
+      }
       return res(null, weakest(parts.map((p) => p.state)));
     }
 
@@ -362,7 +387,12 @@ export function makeGisUnits({ publish = true } = {}) {
       const rules = funcRules();
       function walk(n) {
         if (!n || typeof n !== 'object') return res(null, 'undetermined', { why: 'unit-node-unreadable', detail: { node: String(n) } });
-        if (n.t === 'field') { const u = stated(of(n.name)); return u == null ? res(null, 'unstated', { detail: { field: String(n.name) } }) : res(u, u === '1' ? 'dimensionless' : 'stated'); }
+        if (n.t === 'field') {
+          const spec = of(n.name), band = spec && typeof spec === 'object' ? spec : { unit: spec };
+          const u = stated(band.unit);
+          return u == null ? res(null, 'unstated', { detail: { field: String(n.name) } })
+            : res(u, u === '1' ? 'dimensionless' : 'stated', { temperature: temperatureOf(band) });
+        }
         if (n.t === 'num') return res(null, 'neutral');
         if (n.t === 'null') return res(null, 'neutral');
         if (n.t === 'str' || n.t === 'bool') return res(null, 'non-quantity');
@@ -397,9 +427,9 @@ export function makeGisUnits({ publish = true } = {}) {
           /* One side carries no unit. × lets the other through; ÷ does too when the DIVISOR is the
              bare one, and answers 「決まらない」 when the divisor is the one with the unit, because
              `1 / km` is a spelling nobody wrote (see the header). */
-          if (n.op === '*') { const u = a.unit || b.unit; return u ? res(u, u === '1' ? 'dimensionless' : 'stated') : res(null, weakest([a.state, b.state])); }
+          if (n.op === '*') return a.unit ? a : b.unit ? b : res(null, weakest([a.state, b.state]));
           if (b.unit) return res(null, 'undetermined', { why: 'unit-not-derived', detail: { op: n.op, a: a.unit, b: b.unit } });
-          return a.unit ? res(a.unit, a.unit === '1' ? 'dimensionless' : 'stated') : res(null, weakest([a.state, b.state]));
+          return a.unit ? a : res(null, weakest([a.state, b.state]));
         }
         if (n.t === 'call') {
           const args = Array.isArray(n.args) ? n.args : [];
@@ -688,7 +718,7 @@ export function makeGisUnits({ publish = true } = {}) {
     const REFUSALS = ['unit-mismatch'];
 
     const API = {
-      parse, compare, convert, unitOfExpr, stated,
+      parse, compare, convert, unitOfExpr, stated, temperatureOf, temperatureArithmetic,
       atoms: () => Object.keys(ATOMS).slice(),
       dimensionless: (u) => { const p = parse(u); return p ? dimZero(p.d) : false; },
       /* ② 量の意味 — the vocabulary is published so that a supplier declaring a quantity, and a panel

@@ -1184,7 +1184,7 @@ export function makeGisAtlas(core) {
        map, one that draws and promises exactly that. It is also what the panel does: making a
        dataset and 「地図に描く」 are two buttons, not one. */
     async function draw(action, context) {
-      const a = action || {};
+      const a = { ...action, signal: context?.signal || action?.signal };
       const cache = makeCache();
       const said = (out) => withCreated(withReads(out, cache, 'draw', true), cache);   /* (atlas-completion-verdict) see withReads */
       const r = await resolveRef(a.dataset, 0, {}, cache, a);
@@ -1200,7 +1200,7 @@ export function makeGisAtlas(core) {
          a field this reader takes that the schema does not declare is unreachable, and a field the
          schema declares that this reader drops is silently ignored — [[intmap-two-readers-one-field-list]]
          measured both halves of that in production. tests/atlas-gis-checks.test.mjs (#R752) measures the pair. */
-      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal: context?.signal });
+      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal: a.signal });
       if (!d.ok) return said(fail(d.why, Object.assign({ id: r.id }, d.detail || {})));
       const view = d.viewport;
       const description = view ? L('Map layer follows the current view', '表示範囲に合わせて地図レイヤーを更新します')

@@ -64,7 +64,7 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacContinuation, readStacContinuation } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacContinuation, readStacContinuation } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
@@ -377,14 +377,14 @@ export function makeGisRemote(deps) {
     function assetRow(key, a, base, item = null) {
       const r = resolveHref(a && a.href, base);
       const type = a && a.type ? String(a.type) : null;
-      const bands = stacRasterBands(a);
+      const bands = stacRasterBands(a, item);
       return {
         key: key, type: type, roles: Array.isArray(a && a.roles) ? a.roles.slice() : [], title: a && a.title ? String(a.title) : null,
         href: r.href, hrefDerivedFrom: r.derivedFrom,
         /* ⚠ `cog` IS WHAT THE MEDIA TYPE SAYS, and the reader confirms it by opening the file; a TIFF
            that is not tiled with overviews still opens, and says so in the answer to cog() */
         cog: isCogType(type) && /cloud-optimized|cog/i.test(type),
-        tiff: isCogType(type), bands, ...stacAssetTime(a, item), gsd: isNum(a?.gsd) && a.gsd > 0 ? a.gsd : null,
+        tiff: isCogType(type), bands, ...stacAssetTime(a, item), ...stacAssetResolution(a, item),
         /* a SAS-signed or token-protected asset cannot be fetched anonymously; the collection says so
            by an `msft:` / `auth:` member and the address is not usable as it stands */
         needsSigning: !!(a && Object.keys(a).some((k) => /^(auth|storage):/.test(k) && /schemes|requires/.test(k) && a[k]) ) || /\bsig=|X-Amz-Signature=/i.test(String(a && a.href)),
@@ -423,7 +423,7 @@ export function makeGisRemote(deps) {
             const props = f.properties || {};
             sample = {
               id: f.id, datetime: props.datetime || null, epsg: props['proj:epsg'] === undefined ? null : props['proj:epsg'], gsd: props.gsd === undefined ? null : props.gsd,
-              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url))),
+              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url), props)),
               propertyNames: Object.keys(props),
             };
           }

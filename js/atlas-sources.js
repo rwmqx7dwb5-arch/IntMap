@@ -16,6 +16,7 @@
 import { overpassQuery } from './overpass.js';   /* the one Overpass client, with a clock — js/overpass.js */
 import { fetchViaProxy } from './proxy-fetch.js';   /* (#R452) the app's ONE relay ladder — see _fetchText below */
 import { IntMapLang } from './lang-registry.js';
+import { asBox, hasArea, splitBox } from './gis-catalog-search.js';
 
 export function makeAtlasSources(HOST, CTX) {
   const _fetchJSON=CTX._fetchJSON, askAIJSON=CTX.askAIJSON, countryStats=CTX.countryStats, nm=CTX.nm;
@@ -162,23 +163,25 @@ export function makeAtlasSources(HOST, CTX) {
          relation (a country/state), query by AREA — every tagged facility in the whole territory, not a clamped
          bbox slice — and return up to 600 features instead of 90. */
       const useArea=!!areaRel;
-      const bb=useArea?'(area.__a)':'('+(+box[0][1]).toFixed(3)+','+(+box[0][0]).toFixed(3)+','+(+box[1][1]).toFixed(3)+','+(+box[1][0]).toFixed(3)+')';
+      const extent = !useArea && asBox([box?.[0]?.[0], box?.[0]?.[1], box?.[1]?.[0], box?.[1]?.[1]]);
+      const scopes = useArea ? ['(area.__a)'] : extent ? splitBox(extent).filter(hasArea).map(({ w, s, e, n }) => '(' + [s, w, n, e].join(',') + ')') : [];
+      if (!scopes.length) return null;
       /* (#R63) lite retry: fewer selectors + longer server timeout — big-country unions were 504ing ("機能してない") */
       const sels=lite?ps.sel.slice(0,2):ps.sel;
-      const q2='[out:json][timeout:'+(lite?60:25)+'];'+(useArea?('area('+(3600000000+(+areaRel))+')->.__a;'):'')+'('+sels.map(s2=>s2+bb+';').join('')+');out center 600;';
-      /* (#R63) RACE the mirrors in parallel with a hard client-side abort — the old sequential ladder could sit
-         silent for minutes on a big area (the reported "機能してない"). First good answer wins, the rest abort
-         (js/overpass.js, `race`; the budget is the query's own [timeout:] above). */
-      const j=await overpassQuery(q2,{race:true,signal:signal||CTX.turnSignal?.()}).catch(()=>null);
+      const q2='[out:json][timeout:'+(lite?60:25)+'];'+(useArea?('area('+(3600000000+(+areaRel))+')->.__a;'):'')+'('+sels.flatMap(selector => scopes.map(scope => selector + scope + ';')).join('')+');out center 600;';
+      const j=await overpassQuery(q2,{signal:signal||CTX.turnSignal?.()}).catch(()=>null);
       if(!j||!Array.isArray(j.elements)) return null;
       const out=[],seen=new Set();
       for(const el of j.elements){ const lat=(el.lat!=null)?el.lat:(el.center&&el.center.lat), lon=(el.lon!=null)?el.lon:(el.center&&el.center.lon); if(lat==null||lon==null) continue;
-        const t2=el.tags||{}; const nm2=t2.name||t2['name:en']||t2.operator||''; const key=(nm2||'?')+'|'+(+lat).toFixed(3)+'|'+(+lon).toFixed(3); if(seen.has(key)) continue; seen.add(key);
+        const osm = el.type && el.id != null ? el.type + '/' + el.id : '';
+        if (osm && seen.has(osm)) continue;
+        if (osm) seen.add(osm);
+        const t2=el.tags||{}; const nm2=t2.name||t2['name:en']||t2.operator||'';
         /* (#R72) keep the OSM wikipedia/wikidata/website tags so the pin popup can offer a real detail link */
         out.push({lng:+lon,lat:+lat,name:nm2,kind:t2.man_made||t2.industrial||t2.power||t2.amenity||t2.aeroway||t2.military||t2.landuse||t2.leisure||t2.railway||'',
           /* (world-object-graph) the element's OWN id — `node/123` — travels with the pin: the identity of the thing in OSM, which a
              later search, a renamed label or a refined coordinate does not change */
-          osm:(el.type&&el.id!=null)?el.type+'/'+el.id:'',
+          osm,
           wiki:t2.wikipedia||'',wd:t2.wikidata||'',web:t2.website||t2['contact:website']||''}); if(out.length>=600) break; }
       out._partial=lite && sels.length < ps.sel.length;
       out._truncated=(j.elements.length>=600||out.length>=600);

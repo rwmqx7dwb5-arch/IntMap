@@ -191,11 +191,14 @@ export function makeGisRaster() {
        ⚠ WITH NO js/gis-units.js PUBLISHED nothing is refused and nothing is converted: this kernel
        boots with no window at all (tests/geo-gis-datasets-checks.test.mjs (#R735)), and a build without the unit module is one that
        cannot answer the question rather than one where the answer is 「合っている」. */
-    function commensurate(A, B) {
+    function commensurate(A, B, op) {
       const U = unitKernel();
       if (!U || typeof U.compare !== 'function') return { ok: true, B: B };
       const c = U.compare(A.band.unit, B.band.unit);
-      if (c.verdict === 'unstated' || c.verdict === 'identical') return { ok: true, B: B };
+      const tempB = U.temperatureOf(B.band);
+      const temperature = U.temperatureArithmetic(U.temperatureOf(A.band), tempB, op);
+      if (!temperature.ok) return { ok: false, refusal: temperature };
+      if (c.verdict === 'unstated' || c.verdict === 'identical') return { ...temperature, B };
       if (c.verdict !== 'convertible') {
         return { ok: false, refusal: refuse('unit-mismatch', { a: c.a, b: c.b, verdict: c.verdict }) };
       }
@@ -205,11 +208,11 @@ export function makeGisRaster() {
       for (let i = 0; i < n; i++) {
         const v = B.values[i];
         if (missing(v, B.nodata)) { out[i] = NaN; continue; }
-        const k = U.convert(v, c.b, c.a);
+        const k = U.convert(v, c.b, c.a, { difference: tempB != null && tempB !== 'absolute' });
         out[i] = (typeof k === 'number' && isFinite(k)) ? k : NaN;
       }
       return {
-        ok: true, converted: { from: c.b, to: c.a },
+        ...temperature, converted: { from: c.b, to: c.a },
         B: { ok: true, index: B.index, band: inheritRasterBand(B.band, { unit: c.a, nodata: null, quantity: B.band.quantity ? { ...B.band.quantity, unit: c.a } : B.band.quantity }), values: out, nodata: null },
       };
     }
@@ -1578,7 +1581,7 @@ export function makeGisRaster() {
       const A = values(a, bandIndex); if (!A.ok) return A;
       const B0 = values(b, bandIndex); if (!B0.ok) return B0;
       /* (#R774) 「同じ量か」 before 「いくつ違うか」 — see commensurate() above. */
-      const comm = commensurate(A, B0);
+      const comm = commensurate(A, B0, '-');
       if (!comm.ok) return comm.refusal;
       const B = comm.B;
       const ctx = useCtx(opts);
@@ -1603,7 +1606,8 @@ export function makeGisRaster() {
       const res = {
         ok: true,
         /* nodata null: the difference declares no sentinel, it writes NaN (see mask). */
-        raster: derived(a, [{ name: name, unit: unit, nodata: null }], out),
+        raster: derived(a, [{ name: name, unit: unit, nodata: null,
+          ...(unit && { temperature: unitKernel()?.temperatureArithmetic(unitKernel().temperatureOf(A.band), unitKernel().temperatureOf(B.band), '-').temperature }) }], out),
         count: count, nodataCount: nodataCount,
       };
       /* ⚠ 「Worker で走った」 と 「Worker が使えなかった」 ARE BOTH REPORTED, and only to a caller who
@@ -1784,6 +1788,7 @@ export function makeGisRaster() {
         raster: derived(a, [{
           name: m.name == null ? null : m.name,
           unit: m.unit == null ? null : m.unit,
+          ...(m.temperature && { temperature: m.temperature }),
           /* ⚠ DECLARED, NOT WRITTEN. The output still writes NaN for what it could not answer (see
              `mask`); a sentinel here is the caller telling the NEXT reader which number this band
              uses for a void, and if their fn can produce that number as a real value they have said
@@ -1837,7 +1842,7 @@ export function makeGisRaster() {
       /* (#R774) A mosaic of two sheets is one sheet: `min`, `max` and `mean` are arithmetic over
          both, and `first`/`second` still hand the reader one band with one unit on it. Same rule,
          same place — see commensurate(). */
-      const comm = commensurate(A, B0);
+      const comm = commensurate(A, B0, 'mosaic');
       if (!comm.ok) return comm.refusal;
       const B = comm.B;
       const n = target.width * target.height;
@@ -1888,6 +1893,7 @@ export function makeGisRaster() {
           ok: true,
           raster: derived(target, [inheritRasterBand(null, {
             name, unit, nodata: null,
+            ...(comm.temperature && { temperature: comm.temperature }),
             ...(categorical ? { categorical: true } : {}),
             ...(classA != null && declarationKey(classA) === declarationKey(classB) ? { classification: classA } : {}),
             ...(A.band.quantity != null && declarationKey(A.band.quantity) === declarationKey(B.band.quantity)

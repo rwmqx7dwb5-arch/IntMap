@@ -930,6 +930,7 @@ export function makeGisGeotiff() {
         const key = ['DESCRIPTION', 'UNITTYPE', 'SCALE', 'OFFSET'].includes(name) ? name : role;
         if (key === 'DESCRIPTION' && body) out[i].name = body;
         else if (key === 'UNITTYPE' && body) out[i].unit = body;
+        else if (name === 'INTMAP_TEMPERATURE' && ['absolute', 'difference', 'anomaly'].includes(body)) out[i].temperature = body;
         else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) out[i][key.toLowerCase()] = Number(body);
       }
       return out;
@@ -1119,6 +1120,7 @@ export function makeGisGeotiff() {
         const offset = meta[i].offset ?? (previous.scaleApplied ? previous.offset : undefined);
         const scaleApplied = scale != null || offset != null;
         bands.push({ name: meta[i].name ?? previous.name ?? null, unit: meta[i].unit ?? previous.unit ?? null,
+          temperature: meta[i].temperature ?? previous.temperature,
           nodata: scaleApplied ? null : nodata,
           ...(scaleApplied ? { rawNodata: nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied } : {}),
           sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits });

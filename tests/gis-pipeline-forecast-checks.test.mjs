@@ -136,6 +136,33 @@ describe('§ pipelines · region-driven partial recomputation', () => {
     assert.equal(refused.why, 'not-capturable');
   });
 
+  test('replays acquisition conditions with a fresh cursor and the requested time', async () => {
+    let request;
+    const { pipeline, data } = await boot(a => { request = a.acquire; });
+    const bounds = [170, -20, -170, 20];
+    const where = [{ field: 'kind', op: '==', value: 'thermal' }];
+    const record = data.add({ features: [pt(175, 0)], provenance: {
+      kind: 'layer', layer: 'plants', bounds, statedTime: '2025',
+      coverage: { requested: { bbox: { w: 170, s: -20, e: -170, n: 20 }, time: '2020', where, fields: ['kind'], limit: 2, cursor: 'old-page' } },
+    } });
+    const captured = pipeline.capture(record.id);
+    assert.deepEqual(captured.region, bounds);
+    assert.equal((await pipeline.run(captured.id, { refresh: true })).ok, true);
+    assert.deepEqual(request, { bounds, time: '2020', where, fields: ['kind'], limit: 2 });
+  });
+
+  test('recalculates downstream when an unchanged acquisition recipe produces a new input', async () => {
+    const { pipeline, data } = await boot();
+    const d = pipeline.define(twoBranches());
+    const first = await pipeline.run(d.id);
+    data.remove(first.datasets.roads);
+    assert.deepEqual(pipeline.plan(d.id).affected, ['roads', 'buf']);
+    const next = await pipeline.run(d.id);
+    assert.deepEqual(next.ran, ['roads', 'buf']);
+    assert.deepEqual(next.reused, ['fixed']);
+    assert.notEqual(next.datasets.buf, first.datasets.buf);
+  });
+
   test('③ a definition is refused when a step names a later or unknown step, or $region has no region', async () => {
     const { pipeline } = await boot();
     const act = (x) => ({ type: 'gis', inputs: [x] });
@@ -143,7 +170,7 @@ describe('§ pipelines · region-driven partial recomputation', () => {
     assert.equal(pipeline.define({ steps: [{ id: 'a', action: act('$step:zz') }] }).why, 'step-unknown');
     assert.equal(pipeline.define({ steps: [{ id: 'a', action: { inputs: ['layer:x'], acquire: { bounds: '$region' } } }] }).why, 'region-missing');
     assert.equal(pipeline.define({ steps: [] }).why, 'no-steps');
-    assert.equal(pipeline.define({ region: [10, 0, 5, 1], steps: [{ id: 'a', action: act('layer:x') }] }).why, 'region-invalid');
+    assert.equal(pipeline.define({ region: [10, 1, 5, 0], steps: [{ id: 'a', action: act('layer:x') }] }).why, 'region-invalid');
   });
 
   test('④ saved with the project and found again after a reopen', async () => {
