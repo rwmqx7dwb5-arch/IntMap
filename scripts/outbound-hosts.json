@@ -3,6 +3,11 @@
   "sendsCodes": "nothing | coordinates | area | query-text | url | identifier | credential-prefix | content | page-visit (scripts/outbound-hosts.mjs SENDS)",
   "hosts": [
     {
+      "host": "www.ign.es",
+      "what": "Spanish National Geographic Institute historical atlas notes",
+      "link": "a documentation link in the Bourbon Spain dataset credit. The map loads its prepared boundaries from IntMap."
+    },
+    {
       "host": "transport.data.gouv.fr",
       "what": "French public timetable catalogue and schedule credits",
       "link": "publisher links in the timetable results and dataset credits. The catalogue is built offline, and public archive retrieval uses the existing file relay."

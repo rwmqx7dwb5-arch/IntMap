@@ -765,6 +765,7 @@ window.IntMapPageI18N.define('ja', {
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "紀元前60年の共和政ローマの一部の属州を描いた概略境界です。属州の編成は共和政の行政史研究と照合しました。",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "1374年の成人数調査に基づく研究で、所属が確認できる地方区分を結合して復元したブラバント公領の6課税管区です。",
     "Edward Stanford Ltd. — Map of China (1898, public domain)": "1898年の地図から清の江西省境を読み取り、原図の経緯線で位置を合わせた概略図形です。",
+    "Instituto Geográfico Nacional — Bourbon Spain, 1787 (CC BY 4.0)": "650万分の1の概略図に基づくブルボン期の県とフエロ領です。1787年の境界層、フロリダブランカの国勢調査、1789年刊の王室地名録を照合しています。",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "著者らが作成した1789年フランスの地方裁判管区の図を結合して復元した財務管区と関連地域です。",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "スペイン領アメリカの州（1701–1808 年、年ごとに）。CC BY-NC-SA のため、非商用の別ファイルに分けて持つ。",
     "MLIT Japan — National Land Numerical Information (N03), dated administrative boundaries": "国土数値情報（行政区域データ）の2000年10月時点の市町村境から、IntMapが旧山口村と隣村の共有区間を抽出し、編入前後の県境を復元しました。",
