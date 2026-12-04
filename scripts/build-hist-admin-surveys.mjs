@@ -216,6 +216,15 @@ export const GOVERNANCE = {
         "paidBy": "Pihkala — Åland’s historical municipalities (CC BY-SA 4.0)"
       },
       {
+        "publisher": "National Archives of Estonia (Rahvusarhiiv), via the Land and Spatial Development Board",
+        "url": "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html",
+        "licence": "Attribution required by the publisher",
+        "licenceUrl": "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "National Archives of Estonia — interwar county boundaries"
+      },
+      {
         "publisher": "Virtual Shanghai (ENP-China Project)",
         "url": "https://www.virtualshanghai.net/Maps/Base?ID=2210",
         "licence": "CC0 1.0",

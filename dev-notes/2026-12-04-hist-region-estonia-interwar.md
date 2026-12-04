@@ -1,0 +1,12 @@
+---
+title: エストニア共和国の1922年と1939年の県境を復元する
+date: 2026-12-04
+newsen: Chronos adds county boundaries for the interwar Republic of Estonia and the independently administered city of Tartu.
+newsjp: Chronos に、戦間期エストニア共和国の県境と独立行政市タルトゥを追加します。
+---
+
+[エストニア国立公文書館の行政区分 GIS](https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html) の Maakond_1922 と Maakond_1938 を固定し、L-EST97 から WGS84 に変換した。1922年は [統計局の国勢調査と県別資料](https://stat.ee/sites/default/files/2020-08/Eesti_Vabariik_100_Statistiline_album.pdf#page=13) が示す版の11県を描く。1938年版の形状ではカルクシがヴィリャンディ県に含まれる。これは [大統領決定第88号](https://dea.digar.ee/article/AKriigiteataja/1938/10/14/3) が1939年4月1日に施行した変更に合う。適用範囲は施行日から [1940年6月17日のソ連による占領](https://riga.mfa.ee/timeline-of-estonian-latvian-relations/) の前までとした。
+
+1938年の県法・市法は、首都と第一級市タルトゥを県行政から外す。国立公文書館の [タルトゥ市の1938年実測図](https://metadata.geoportaal.ee/geonetwork/srv/api/records/adbdfeeb-0d92-4e9a-b6fc-8e7a01e0523a) を、土地・空間開発庁がジオリファレンスした1:2,000図から行政界の線に沿ってデジタイズした。面積21.54 km²は[当時の公式統計の21.49 km²](https://www.digar.ee/arhiiv/ru/download/134576#page=3)との差が0.05 km²で、市境を外側のタルトゥ県から切り出した。出典が公開するエストニア語の区分名を保持する。[官報市法・県法](https://www.tallinn.ee/Riigi-Teataja-1938.-a-linnaseadus#page=1)・[エストニア議会のタルトゥ市域史](https://rito.riigikogu.ee/wordpress/wp-content/uploads/2016/06/Anni-Oja.pdf#page=3)
+
+1939年の公式県レイヤーはタリンをハリュ県の輪郭に含め、同じ版の市町村レイヤーにあるタリンの形状も当時は独立していたノンメを含む。国勢調査資料によれば、ノンメのタリンへの編入はソ連占領後の1940年。1939年のハリュ県はタリンの施行境界を確定できるまで収録を保留した。[統計局の行政変遷の記述](https://www.stat.ee/sites/default/files/2020-08/Eesti%20rahvastik.%20Viis%20p%C3%B5lvkonda%20ja%20k%C3%BCmme%20loendust.pdf#page=71)
