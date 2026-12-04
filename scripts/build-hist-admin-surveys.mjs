@@ -71,6 +71,15 @@ export const GOVERNANCE = {
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Agency for Real Estate Cadastre of the Republic of North Macedonia (AREC)",
+        "url": "https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00",
+        "licence": "CC BY (version not specified by the publisher)",
+        "licenceUrl": "https://opendefinition.org/licenses/cc-by/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "North Macedonia AREC — Municipal boundaries (CC BY)"
+      },
+      {
         "publisher": "Ancient World Mapping Center, University of North Carolina at Chapel Hill",
         "url": "https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26",
         "licence": "ODbL 1.0",
