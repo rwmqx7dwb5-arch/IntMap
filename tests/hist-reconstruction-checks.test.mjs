@@ -35,6 +35,23 @@ test('① a dossier that states a partition, its counts and a source per span pa
   assert.deepEqual(r.err, []);
 });
 
+test('authored names reject appended parents and written dates while source names stay intact', () => {
+  const dossier = { ...good(), country: 'NGA', polityNote: 'The counties of the Colony of Victoria' };
+  const cats = { NGA: CAT.XXA };
+  for (const [language, name] of [
+    ['en', 'County of Bourke (Victoria)'], ['ja', '西部州（ナイジェリア）'],
+    ['en', 'Central State (1991–94)'], ['ja', '中部州（1991–94年）'],
+    ['en', 'Atacora (department/province, before the 1999 split)'],
+    ['ja', 'アタコラ県（1999年分割前）'],
+  ]) {
+    const u = dossier.units[0];
+    u.names = { en: 'One', ja: '一', [language]: name };
+    assert.ok(checkDossier(dossier, cats).err.some(e => e.includes('names.' + language)), name);
+  }
+  dossier.units[0].names = { en: 'District of Aran (Anran)', ja: 'アラン郡', local: 'Distrikt Aran (1991–94)' };
+  assert.deepEqual(checkDossier(dossier, cats).err, []);
+});
+
 test('② ③ ④ every forbidden shape is refused — gap, double claim, contradicted count, missing source, overlap, unknown atom', () => {
   const cases = {
     gap: (d) => { d.units[2].spans[0].from = '2001-01-01'; d.units[2].spans[0].precision = 'day'; },

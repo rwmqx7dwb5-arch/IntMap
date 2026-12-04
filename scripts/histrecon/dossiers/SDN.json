@@ -11,7 +11,7 @@
       "id": "SDN:Kordofan@1948",
       "names": {
         "en": "Kordofan Province",
-        "ja": "コルドファン州（1948–74年）",
+        "ja": "コルドファン州",
         "local": "مديرية كردفان"
       },
       "spans": [
@@ -89,7 +89,7 @@
       "id": "SDN:Darfur@1948",
       "names": {
         "en": "Darfur Province",
-        "ja": "ダルフール州（1948–74年）",
+        "ja": "ダルフール州",
         "local": "مديرية دارفور"
       },
       "spans": [
@@ -270,7 +270,7 @@
       "id": "SDN:Northern@1948",
       "names": {
         "en": "Northern Province",
-        "ja": "北部州（1948–91年）",
+        "ja": "北部州",
         "local": "المديرية الشمالية"
       },
       "spans": [
@@ -365,7 +365,7 @@
       "id": "SDN:Nile@1974",
       "names": {
         "en": "Nile Province",
-        "ja": "ナイル州（1974–91年）",
+        "ja": "ナイル州",
         "local": "مديرية النيل"
       },
       "spans": [
@@ -413,8 +413,8 @@
     {
       "id": "SDN:Northern@1991",
       "names": {
-        "en": "Northern State (1991–94)",
-        "ja": "北部州（1991–94年）",
+        "en": "Northern State",
+        "ja": "北部州",
         "local": "الولاية الشمالية"
       },
       "spans": [
@@ -469,7 +469,7 @@
       "id": "SDN:Kassala@1948",
       "names": {
         "en": "Kassala Province",
-        "ja": "カッサラ州（1948–91年）",
+        "ja": "カッサラ州",
         "local": "مديرية كسلا"
       },
       "spans": [
@@ -599,7 +599,7 @@
       "id": "SDN:RedSea@1973",
       "names": {
         "en": "Red Sea Province",
-        "ja": "紅海州（1973–91年）",
+        "ja": "紅海州",
         "local": "مديرية البحر الأحمر"
       },
       "spans": [
@@ -650,8 +650,8 @@
     {
       "id": "SDN:Eastern@1991",
       "names": {
-        "en": "Eastern State (1991–94)",
-        "ja": "東部州（1991–94年）",
+        "en": "Eastern State",
+        "ja": "東部州",
         "local": "الولاية الشرقية"
       },
       "spans": [
@@ -726,7 +726,7 @@
       "id": "SDN:Khartoum@1948",
       "names": {
         "en": "Khartoum Province",
-        "ja": "ハルツーム州（1948–91年）",
+        "ja": "ハルツーム州",
         "local": "مديرية الخرطوم"
       },
       "spans": [
@@ -774,8 +774,8 @@
     {
       "id": "SDN:Khartoum@1991",
       "names": {
-        "en": "Khartoum State (1991–94)",
-        "ja": "ハルツーム州（1991–94年）",
+        "en": "Khartoum State",
+        "ja": "ハルツーム州",
         "local": "ولاية الخرطوم"
       },
       "spans": [
@@ -823,7 +823,7 @@
       "id": "SDN:BlueNile@1948",
       "names": {
         "en": "Blue Nile Province",
-        "ja": "青ナイル州（1948–91年）",
+        "ja": "青ナイル州",
         "local": "مديرية النيل الأزرق"
       },
       "spans": [
@@ -942,7 +942,7 @@
       "id": "SDN:Gezira@1974",
       "names": {
         "en": "Gezira Province",
-        "ja": "ジャジーラ州（1974–91年）",
+        "ja": "ジャジーラ州",
         "local": "مديرية الجزيرة"
       },
       "spans": [
@@ -991,7 +991,7 @@
       "id": "SDN:WhiteNile@1974",
       "names": {
         "en": "White Nile Province",
-        "ja": "白ナイル州（1974–91年）",
+        "ja": "白ナイル州",
         "local": "مديرية النيل الأبيض"
       },
       "spans": [
@@ -1040,8 +1040,8 @@
     {
       "id": "SDN:Central@1991",
       "names": {
-        "en": "Central State (1991–94)",
-        "ja": "中部州（1991–94年）",
+        "en": "Central State",
+        "ja": "中部州",
         "local": "الولاية الوسطى"
       },
       "spans": [
@@ -1113,7 +1113,7 @@
       "id": "SDN:NorthKordofan@1974",
       "names": {
         "en": "Northern Kordofan Province",
-        "ja": "北コルドファン州（1974–91年）",
+        "ja": "北コルドファン州",
         "local": "مديرية شمال كردفان"
       },
       "spans": [
@@ -1161,7 +1161,7 @@
       "id": "SDN:SouthKordofan@1974",
       "names": {
         "en": "Southern Kordofan Province",
-        "ja": "南コルドファン州（1974–91年）",
+        "ja": "南コルドファン州",
         "local": "مديرية جنوب كردفان"
       },
       "spans": [
@@ -1225,7 +1225,7 @@
       "id": "SDN:NorthDarfur@1974",
       "names": {
         "en": "Northern Darfur Province",
-        "ja": "北ダルフール州（1974–91年）",
+        "ja": "北ダルフール州",
         "local": "مديرية شمال دارفور"
       },
       "spans": [
@@ -1286,7 +1286,7 @@
       "id": "SDN:SouthDarfur@1974",
       "names": {
         "en": "Southern Darfur Province",
-        "ja": "南ダルフール州（1974–91年）",
+        "ja": "南ダルフール州",
         "local": "مديرية جنوب دارفور"
       },
       "spans": [
@@ -1360,8 +1360,8 @@
     {
       "id": "SDN:Kordofan@1991",
       "names": {
-        "en": "Kordofan State (1991–94)",
-        "ja": "コルドファン州（1991–94年）",
+        "en": "Kordofan State",
+        "ja": "コルドファン州",
         "local": "ولاية كردفان"
       },
       "spans": [
@@ -1431,8 +1431,8 @@
     {
       "id": "SDN:Darfur@1991",
       "names": {
-        "en": "Darfur State (1991–94)",
-        "ja": "ダルフール州（1991–94年）",
+        "en": "Darfur State",
+        "ja": "ダルフール州",
         "local": "ولاية دارفور"
       },
       "spans": [
@@ -1993,7 +1993,7 @@
       "id": "SDN:WestDarfur@1994",
       "names": {
         "en": "West Darfur (1994–2012, incl. later Central Darfur)",
-        "ja": "西ダルフール州（1994–2012年）",
+        "ja": "西ダルフール州",
         "local": "ولاية غرب دارفور"
       },
       "wikidata": "Q846331",
@@ -2055,7 +2055,7 @@
       "id": "SDN:SouthDarfur@1994",
       "names": {
         "en": "South Darfur (1994–2012, incl. later East Darfur)",
-        "ja": "南ダルフール州（1994–2012年）",
+        "ja": "南ダルフール州",
         "local": "ولاية جنوب دارفور"
       },
       "wikidata": "Q838778",
@@ -2123,8 +2123,8 @@
     {
       "id": "SDN:WestKordofan@1994",
       "names": {
-        "en": "West Kordofan (1994–2005)",
-        "ja": "西コルドファン州（1994–2005年）",
+        "en": "West Kordofan",
+        "ja": "西コルドファン州",
         "local": "ولاية غرب كردفان"
       },
       "spans": [
