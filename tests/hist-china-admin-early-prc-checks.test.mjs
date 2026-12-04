@@ -65,12 +65,18 @@ test('the 1954 Jilin lines connect the two printed junctions of each province bo
   }
 });
 
-test('the reviewed Guan County fill extends Pingyuan only on land the dossier leaves free', () => {
-  const span = { plateCoverage: { plate: 'chn-cia-1952', fill: 'guanxian-west' } };
+test('the reviewed Guan County and Huxi fills extend Pingyuan only on land the dossier leaves free', () => {
+  const span = { plateCoverage: { plate: 'chn-cia-1952', fill: 'pingyuan-corroborated' } };
   const fill = archiveCoverage(span.plateCoverage, 'CHN49:Pingyuan');
   assert.deepEqual(fill.period, ['1949-10-01', '1952-12-01']);
-  const km2 = area({ type: 'MultiPolygon', coordinates: fill.polys }) / 1e6;
-  assert.ok(km2 > 240 && km2 < 243, String(km2));
+  const [guan, huxi] = fill.polys.map((coordinates) => ({ type: 'Polygon', coordinates }));
+  const guanKm2 = area(guan) / 1e6;
+  const huxiKm2 = area(huxi) / 1e6;
+  assert.ok(guanKm2 > 240 && guanKm2 < 243, String(guanKm2));
+  assert.ok(huxiKm2 > 1470 && huxiKm2 < 1482, String(huxiKm2));
+  assert.equal(booleanPointInPolygon([116.09608, 34.76267], huxi), true);
+  assert.equal(booleanPointInPolygon([116.09608, 34.54], huxi), false);
+  assert.deepEqual(pc.intersection([guan.coordinates], [huxi.coordinates]), []);
 
   const rectangle = (w, s, e, n) => [[[[w, s], [e, s], [e, n], [w, n], [w, s]]]];
   const own = rectangle(114, 35, 114.1, 35.1);
