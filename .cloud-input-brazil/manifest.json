@@ -1,0 +1,22 @@
+{
+  "2905414.json.gz": {
+    "gzip": "27cea0065f6093fa327586bb6ba4fcd2ba6bc40aedd6107f225b2b9510e848cd",
+    "raw": "0fddd1ac44bf60b67715edc7512de51e37077e4a83c28764e42a467fc17a59bf",
+    "bytes": 100518
+  },
+  "2905825.json.gz": {
+    "gzip": "dad0912b75bd994e4be845c627a7c286ea2e9875c178d4c895dffde3faea6904",
+    "raw": "c8b13cd52f6934626a73fbec4bff29e1551f181a8f1e37fccfcdd3244ee1f675",
+    "bytes": 78170
+  },
+  "2905826.json.gz": {
+    "gzip": "263d7e87429f5f25d04b33b7d832f3e9da49696fe5a1287abb9098fbaecdfef7",
+    "raw": "08d98a9141fbd228169ea6b53bea3cc2df31e6ddf33ed6d411bc0146f320e4ab",
+    "bytes": 78001
+  },
+  "2905827.json.gz": {
+    "gzip": "a879b8fe7b170a0134957e8c3654186b2d9dd5712cb0a577b675cdc8c8007ab4",
+    "raw": "5289ee40bce75d90412245e1cab7aba945884b417c5dde6042557973f4e10410",
+    "bytes": 78029
+  }
+}

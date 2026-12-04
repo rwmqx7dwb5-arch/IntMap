@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   build:
+    if: inputs.job != 'hist-brazil-mato'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -41,4 +42,31 @@ jobs:
           name: developer-build
           path: ${{ runner.temp }}/intmap-dev-job
           if-no-files-found: error
+          retention-days: 3
+
+  brazil-mato:
+    if: inputs.job == 'hist-brazil-mato'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Generate the Mato Grosso details and dependent history
+        env:
+          NODE_OPTIONS: --max-old-space-size=9000
+        run: bash scripts/hist-brazil-mato-cloud.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: historical-brazil-mato
+          path: ${{ runner.temp }}/brazil-mato-result
+          if-no-files-found: warn
           retention-days: 3
