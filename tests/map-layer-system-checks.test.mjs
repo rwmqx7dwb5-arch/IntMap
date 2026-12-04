@@ -288,15 +288,14 @@ test('⑥ the doors: the Chronos panel button, the Atlas capability, the record 
 
 test('⑦ Atlas\'s answers are built beside the readers, from the same facts', async () => {
   const { readYear, atlasHtml } = await import('../js/year-book.js');
-  const note = (s) => s;
   const r = await readYear(new Date(1920, 5, 15, 12), yearDeps(), { maxDays: 40 });
-  const h = atlasHtml(r, new Date(1920, 5, 15), false, 'en', note);
+  const h = String(atlasHtml(r, new Date(1920, 5, 15), false, 'en'));
   assert.match(h, /The world in 1920/);
   assert.match(h, /CShapes 2\.0/);
   assert.match(h, /1920-02-02[^|]*−Khanate of Khiva/);   /* (time-index-unify) the name the map writes on the outline that day (the index's), not the record's row name */
   const { b } = await browser();
   const f = await b.facts('wblife', 2);
-  const a = b.atlasHtml(f, note);
+  const a = String(b.atlasHtml(f));
   assert.match(a, /Year on the map: 2022 · 5 countries reporting/);
   assert.match(a, /Highest: Japan .*Switzerland/);
 });

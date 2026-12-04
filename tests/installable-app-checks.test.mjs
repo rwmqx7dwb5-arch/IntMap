@@ -281,7 +281,7 @@ test('installable-app ⑪ Atlas\'s view.locate reads the device through requestF
   assert.deepEqual(ok.seeded[0], { lng: 2.2945, lat: 48.8584, acc: 7 }, 'and seed the 「現在地」 resolver');
   assert.deepEqual(ok.flew.center, [2.2945, 48.8584]);
   const blocked = await run(geoAnswering(() => assert.fail('not asked')), { query: async () => ({ state: 'denied' }) });
-  assert.equal(blocked.res.ok, false); assert.match(blocked.res.html, /blocked for this site/);
+  assert.equal(blocked.res.ok, false); assert.match(String(blocked.res.html), /blocked for this site/);
   const timedOut = await run(geoAnswering((_, err) => err({ code: 3 })));
-  assert.match(timedOut.res.html, /timed out/, 'a timeout is said as a timeout, not as a refusal');
+  assert.match(String(timedOut.res.html), /timed out/, 'a timeout is said as a timeout, not as a refusal');
 });

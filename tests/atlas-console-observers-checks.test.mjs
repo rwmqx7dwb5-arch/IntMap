@@ -695,7 +695,7 @@ test('R441 ⑧ js/atlas-console.js composes through the module and keeps no seco
   assert.match(atlas, /TRES\.delivery\(results,ai\.__atlDeliverables\)/, 'the answer surface uses the delivery decision from the module');
   assert.ok(!/_atlGoalKey|_atlGoalScore|_ATL_ANSWER_TYPES/.test(atlas), 'the old in-file de-dupe is still there — two rules for one decision');
   /* the exact-HTML guard stays: two DIFFERENT operations that render the same fragment are still one */
-  assert.match(atlas, /seen\.has\(h\)/, 'the exact-duplicate html guard was removed with the rest');
+  assert.match(atlas, /const (\w+)=String\(h\|\|''\);\s*if\(!\1\|\|seen\.has\(\1\)\) continue;\s*seen\.add\(\1\)/, 'the exact-duplicate html guard was removed with the rest');
 });
 
 /* ── ⑨ the route case declares what it resolved, at every successful exit ───────────────────────

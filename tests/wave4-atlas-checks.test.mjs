@@ -206,7 +206,7 @@ test('⑥ Atlas: the answer reaches the model, each transfer is one declared pol
   const noFrom = await T.atlasRun({ to: 1920, place: 'Testland' }, K);
   assert.equal(noFrom.ok, false); assert.equal(noFrom.meta.code, 'NEEDS_INPUT');
   const nowhere = await T.atlasRun({ from: 1900, to: 1920, place: 'Nowhere' }, K);
-  assert.equal(nowhere.ok, false); assert.match(nowhere.html, /Nowhere/);
+  assert.equal(nowhere.ok, false); assert.match(String(nowhere.html), /Nowhere/);
   const badDate = await T.atlasRun({ from: '1920-02-31', to: 1920, place: 'Testland' }, K);
   assert.equal(badDate.ok, false);
   delete window.IntMapTimeBorders; delete window.countryGeo;

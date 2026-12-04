@@ -46,7 +46,7 @@ import { placeFits } from './atlas-geo-object.js';
 
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app, so this file keeps no copy. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { shapeAnchor, geometryRange, mapAuthorship } from './atlas-shape-resolve.js';
 import { makeAtlasGeoRefs } from './atlas-geo-refs.js';
 import { fillFromAlpha, alphaFromFill } from './object-opacity.js';   /* what the Opacity slider means for an area fill — shared with every other painter */
@@ -61,7 +61,7 @@ export function makeAtlasMapCompose(deps) {
     const refs = makeAtlasGeoRefs({ ledger: deps.ledger || null });   /* ONE kind of reference for the prose, the legend and the map — js/atlas-geo-refs.js */
     const GE = deps.GE;                       /* () => the geo engine (js/geo-engine.js) */
     const L = (typeof deps.L === 'function') ? deps.L : ((a) => a);
-    const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => globalThis.IntMapSafe.html(s));
+    const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => IntMapSafe.html(s));
     /* (atlas-entity-cards) the reader's language as a BCP-47 tag — the key the sources' labels are stored under (name:ja …) */
     const langTag = () => { try { return IntMapLang.htmlTag(typeof deps.lang === 'function' ? deps.lang() : 'en'); } catch (_) { return 'en'; } };
     /* the shading another painter draws for an item (`fill`): what it drew is read off its state before and after, and it is hidden through its door */
@@ -977,38 +977,33 @@ export function makeAtlasMapCompose(deps) {
        (「塗り分け: …」) were three lists of the same places; they are now the cards. What stays as lines of its own is what is NOT a place on the map: the
        links between places, and what could not be drawn. A shading's colour is its place's colour, so there is no separate key to read. */
     function legendHtml(title, cards, rels, unplaced, dated, relFailed, shpMiss) {
-      const T = str(title, 120);
-      let h = '<div class="atl-cmp">';
-      h += '<div class="atl-cmp-h">' + esc(T || L('Places on the map', '地図上の場所', 'Orte auf der Karte', 'Места на карте', 'Lugares en el mapa')) + '</div>';
-      if (cards.length) h += cardsMarkup(cards, dated);
-      if (rels.length) {
-        h += '<div class="atl-cmp-rels">' + rels.map((x) => '<span class="atl-cmp-rel"><span class="atl-geo-n" data-geo="' + esc(x.from) + '" role="button" tabindex="0" style="background:' + esc(x.color) + '">' + x.fromN + '</span>'
-          + '<span class="atl-cmp-arr">' + (x.arrow ? '→' : '—') + '</span><span class="atl-geo-n" data-geo="' + esc(x.to) + '" role="button" tabindex="0" style="background:' + esc(x.color) + '">' + x.toN + '</span>'
-          + (x.label ? ('<span class="atl-cmp-rl">' + esc(x.label) + '</span>') : '')
-          /* (atlas-completion) what the line IS — and, for a route, whether it stays on water */
-          + '<span class="atl-cmp-rl">' + esc(BASIS_TEXT[x.basis](x))
-          + (x.via.length ? (' · ' + esc(L('via', '経由')) + ' ' + esc(x.via.join(' → '))) : '')
-          + (x.km ? (' · ' + Math.round(x.km).toLocaleString() + ' km') : '')
-          + ((x.sea.checked && !x.sea.onSea) ? (' · ' + esc(L('crosses land', '陸上を横切る'))) : '')
-          + (x.basis === 'source' ? sourceCredit(x.routeFacts) : '') + '</span>'
-          + '</span>').join('') + '</div>';
-      }
-      if (relFailed && relFailed.length) {
-        h += '<div class="atl-cmp-un">' + esc(L('Links not drawn', '描けなかった線')) + ': ' + esc(relFailed.map((x) => x.from + ' → ' + x.to + (REL_WHY[x.reason] ? ' (' + REL_WHY[x.reason]() + ')' : '')).join(', ')) + '</div>';
-      }
-      if (shpMiss && shpMiss.length) {
-        h += '<div class="atl-cmp-un">' + esc(L('Shapes not drawn', '描けなかった形')) + ': ' + esc(shpMiss.map((x) => x.name + (SHAPE_WHY[x.reason] ? ' (' + SHAPE_WHY[x.reason]() + ')' : '')).join(', ')) + '</div>';
-      }
-      if (unplaced.length) h += '<div class="atl-cmp-un">' + esc(L('Could not be placed', '配置できなかった場所', 'Nicht platzierbar', 'Не удалось разместить', 'No se pudo ubicar')) + ': ' + esc(unplaced.map((u) => u.name + (dated && WHY[u.reason] ? ' (' + WHY[u.reason]() + ')' : '')).join(', ')) + '</div>';
-      return h + '</div>';
+      const html = IntMapSafe.markup;
+      const heading = str(title, 120) || L('Places on the map', '地図上の場所', 'Orte auf der Karte', 'Места на карте', 'Lugares en el mapa');
+      const cardList = cards.length ? cardsMarkup(cards, dated) : '';
+      const relations = rels.length ? html`<div class="atl-cmp-rels">${rels.map((x) => {
+        const from = html`<span class="atl-geo-n" data-geo="${x.from}" role="button" tabindex="0" style="background:${x.color}">${x.fromN}</span>`;
+        const to = html`<span class="atl-geo-n" data-geo="${x.to}" role="button" tabindex="0" style="background:${x.color}">${x.toN}</span>`;
+        const label = x.label ? html`<span class="atl-cmp-rl">${x.label}</span>` : '';
+        const via = x.via.length ? ' · ' + L('via', '経由') + ' ' + x.via.join(' → ') : '';
+        const distance = x.km ? ' · ' + Math.round(x.km).toLocaleString() + ' km' : '';
+        const crossing = x.sea.checked && !x.sea.onSea ? ' · ' + L('crosses land', '陸上を横切る') : '';
+        return html`<span class="atl-cmp-rel">${from}<span class="atl-cmp-arr">${x.arrow ? '→' : '—'}</span>${to}${label}<span class="atl-cmp-rl">${BASIS_TEXT[x.basis](x)}${via}${distance}${crossing}${x.basis === 'source' ? sourceCredit(x.routeFacts) : ''}</span></span>`;
+      })}</div>` : '';
+      const missed = (rows, list, label) => rows?.length ? html`<div class="atl-cmp-un">${label()}: ${rows.map(list).join(', ')}</div>` : '';
+      const missingLinks = missed(relFailed, (x) => x.from + ' → ' + x.to + (REL_WHY[x.reason] ? ' (' + REL_WHY[x.reason]() + ')' : ''),
+        () => L('Links not drawn', '描けなかった線'));
+      const missingShapes = missed(shpMiss, (x) => x.name + (SHAPE_WHY[x.reason] ? ' (' + SHAPE_WHY[x.reason]() + ')' : ''),
+        () => L('Shapes not drawn', '描けなかった形'));
+      const missingPlaces = missed(unplaced, (u) => u.name + (dated && WHY[u.reason] ? ' (' + WHY[u.reason]() + ')' : ''),
+        () => L('Could not be placed', '配置できなかった場所', 'Nicht platzierbar', 'Не удалось разместить', 'No se pudo ubicar'));
+      return html`<div class="atl-cmp"><div class="atl-cmp-h">${heading}</div>${cardList}${relations}${missingLinks}${missingShapes}${missingPlaces}</div>`;
     }
 
     function sourceCredit(facts) {
-      const href = globalThis.IntMapSafe.url(facts.sourceUrl);
-      const title = esc(facts.sourceTitle || facts.sourceId);
-      const parts = [href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + title + '</a>' : title,
-        ...[facts.sourceLicence, facts.sourceUpdated].filter(Boolean).map(esc)];
-      return ' · ' + parts.join(' · ');
+      const html = IntMapSafe.markup;
+      const href = IntMapSafe.url(facts.sourceUrl), title = facts.sourceTitle || facts.sourceId;
+      const details = [facts.sourceLicence, facts.sourceUpdated].filter(Boolean).map((text) => ' · ' + text);
+      return html` · ${href ? html`<a href="${href}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${details}`;
     }
 
     /**
@@ -1391,9 +1386,12 @@ export function makeAtlasMapCompose(deps) {
       return values.filter(Boolean).map((v) => esc(String(v)).toLowerCase());
     }
     function linkProse(html, recs) {
-      const src = String(html || '');
-      if (!src || !Array.isArray(recs) || !recs.length) return src;
-      const parts = src.split(/(<[^>]*>)/);
+      const markup = IntMapSafe.markup;
+      const typed = IntMapSafe.isMarkup(html);
+      const source = typed ? html : String(html || '');
+      if (!String(source) || !Array.isArray(recs) || !recs.length) return source;
+      const parts = markup.parts(source);
+      const closing = markup`</span>`, output = [];
       const done = Object.create(null);
       const SKIP = /^<(a|code|pre|sup|script|style)\b/i, UNSKIP = /^<\/(a|code|pre|sup|script|style)\s*>/i;
       let depth = 0;
@@ -1409,17 +1407,21 @@ export function makeAtlasMapCompose(deps) {
       }
 
       cands.sort((x, y) => y.s.length - x.s.length);
+      let cursor = 0;
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
+        const part = source.slice(cursor, cursor + p.length);
+        cursor += p.length;
+        const outputIndex = output.push(part) - 1;
         if (!p) continue;
-        if (p.charAt(0) === '<') { if (SKIP.test(p)) depth++; else if (UNSKIP.test(p)) depth = Math.max(0, depth - 1); continue; }
+        if (i % 2) { if (SKIP.test(p)) depth++; else if (UNSKIP.test(p)) depth = Math.max(0, depth - 1); continue; }
         if (depth > 0) continue;
         /* ⚠ MATCHES ARE FOUND ON THE ORIGINAL TEXT AND ASSEMBLED AFTERWARDS. Rewriting the string as
            each match lands would put the record id (`data-geo="city:JP:tokyo"`) into the text the
            next candidate searches — and «Tokyoite» taught the first draft that the FIRST occurrence
            is not always the one to take: a word boundary refused must move on to the next one. */
         const lower = p.toLowerCase();
-        const taken = [];   /* [start, end, html] — non-overlapping, one per record */
+        const taken = [];   /* Ranges of the original text, with their new badges; one per record. */
         const free = (s, e) => taken.every((t) => e <= t[0] || s >= t[1]);
         for (const c of cands) {
           if (done[c.id]) continue;
@@ -1470,18 +1472,25 @@ export function makeAtlasMapCompose(deps) {
             if (mark < 0) break;
           }
           if (best) {
-            taken.push([best.s0, best.e0, '<span class="atl-geo-ref" data-geo="' + esc(c.id) + '" role="button" tabindex="0">' + (best.numbered ? p.slice(best.s0, best.e0).replace(CIRCLED_CH.charAt(mark), '') : p.slice(best.s0, best.e0))
-              + (c.n != null ? ('<span class="atl-geo-n" style="background:' + esc(c.color) + '">' + c.n + '</span>') : '') + '</span>']);
+            const opening = markup`<span class="atl-geo-ref" data-geo="${c.id}" role="button" tabindex="0">`;
+            const label = part.slice(best.s0, best.e0);
+            const body = best.numbered ? label.replace(CIRCLED_CH.charAt(mark), () => '') : label;
+            const badge = c.n != null ? markup`<span class="atl-geo-n" style="background:${c.color}">${c.n}</span>` : '';
+            taken.push([best.s0, best.e0, opening, body, badge]);
             done[c.id] = 1;
           }
         }
         if (!taken.length) continue;
         taken.sort((x, y) => x[0] - y[0]);
-        let out = '', pos = 0;
-        taken.forEach((t) => { out += p.slice(pos, t[0]) + t[2]; pos = t[1]; });
-        parts[i] = out + p.slice(pos);
+        const chunks = []; let pos = 0;
+        taken.forEach(([start, end, opening, body, badge]) => {
+          chunks.push(part.slice(pos, start), opening, body, badge, closing);
+          pos = end;
+        });
+        chunks.push(part.slice(pos));
+        output[outputIndex] = typed ? markup`${chunks}` : chunks.join('');
       }
-      return parts.join('');
+      return typed ? markup`${output}` : output.join('');
     }
 
     /**

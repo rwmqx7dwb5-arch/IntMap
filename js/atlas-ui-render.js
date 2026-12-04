@@ -1,7 +1,6 @@
 import { SWITCH, switchCallProblem, tableMarkdown, metricsHtml, placesHtml, sourceHtml } from './atlas-ui-spec.js';
-import { icon } from './icons.js';
 import { IntMapLang } from './lang-registry.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — controlRows hands its rows back as a markup object */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — controlRows hands its rows back as a markup object */
 
 export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
   const refs = new Map();
@@ -16,20 +15,23 @@ export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
 }
 
 export function viewBlockHtml(b, K) {
-  const { esc, L, mdMini } = K;
+  const { L, mdMini } = K;
+  const markup = IntMapSafe.markup;
   const locale = IntMapLang.locale(K.HOST?.lang, 'en-GB');
   const precision = { maximumSignificantDigits: 17 };
   const decimal = new Intl.NumberFormat(locale, precision);
   const scientific = new Intl.NumberFormat(locale, { ...precision, notation: 'scientific' });
   const num = (v) => (v !== 0 && Math.abs(v) < 0.001 ? scientific : decimal).format(Object.is(v, -0) ? 0 : v);
-  const X = { esc, L, num, icon: (n) => icon(n, { size: 14 }) };
-  let html = '';
-  if (b.kind === 'text') html = '<div class="atl-md">' + mdMini(b.md) + '</div>';
-  else if (b.kind === 'table') html = '<div class="atl-md">' + mdMini(tableMarkdown(b, X.num)) + '</div>' + (b.caption ? '<div class="atl-ui-cap">' + esc(b.caption) + '</div>' : '') + sourceHtml(b, X);
-  else if (b.kind === 'metrics') html = metricsHtml(b, X) + sourceHtml(b, X);
-  else if (b.kind === 'places') html = placesHtml(b, X);
+  const X = { L, num };
+  let html;
+  if (b.kind === 'text') html = markup`<div class="atl-md">${mdMini(b.md)}</div>`;
+  else if (b.kind === 'table') {
+    const caption = b.caption ? markup`<div class="atl-ui-cap">${b.caption}</div>` : '';
+    html = markup`<div class="atl-md">${mdMini(tableMarkdown(b, num))}</div>${caption}${sourceHtml(b, X)}`;
+  } else if (b.kind === 'metrics') html = markup`${metricsHtml(b, X)}${sourceHtml(b, X)}`;
+  else if (b.kind === 'places') html = placesHtml(b);
   else return '';
-  return '<div data-atl-view-block="' + esc(JSON.stringify(b)) + '">' + html + '</div>';
+  return markup`<div data-atl-view-block="${JSON.stringify(b)}">${html}</div>`;
 }
 
 /* ══ (declarative-workspace) THE ONE CONTROL RENDERER ════════════════════════════════════════════════════
@@ -110,5 +112,5 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
     } else no('unknown_control', L('is not a control kind (layerToggle, opacity, button)', 'はコントロールの種類ではありません（layerToggle, opacity, button）'));
   });
   /* a markup object (every value above went through esc), or '' when nothing was drawn */
-  return { html: h ? globalThis.IntMapSafe.trusted('<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>') : '', problems, drawn };
+  return { html: h ? IntMapSafe.trusted('<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>') : '', problems, drawn };
 }

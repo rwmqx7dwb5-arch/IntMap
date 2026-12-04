@@ -177,12 +177,13 @@ test('R740 ⑤ the result table scrolls instead of collapsing to one character p
   const API = await engine(t);
   const out = await API.answer({ from: 'earthquakes', where: [{ col: 'magnitude', op: '>=', value: 5 }], show: ['mag'] }, {});
   assert.equal(out.ok, true);
-  const tbl = /<table[^>]*? style="([^"]*)"/.exec(out.html);
+  const html = String(out.html);
+  const tbl = /<table[^>]*? style="([^"]*)"/.exec(html);
   assert.ok(tbl, 'the answer renders a table');
   assert.ok(!/(^|;)\s*width:100%/.test(tbl[1]) && /min-width:100%/.test(tbl[1]),
     `a table at width:100% inside overflow-x:auto never overflows — it compresses, and in the 365 px Atlas panel `
     + `the "NAME" header wrapped to one letter per line (measured: an 8,153 px tall table). Got: ${tbl[1]}`);
-  const heads = out.html.match(/<th\s[^>]*>/g) || [];
+  const heads = html.match(/<th\s[^>]*>/g) || [];
   assert.ok(heads.length >= 2 && heads.slice(0, 2).every((h) => /white-space:nowrap/.test(h)),
     'the # and Name headers must not be allowed to wrap');
 });

@@ -222,7 +222,7 @@ test('⑥ compute.run: no grants → no bridge; grants → the SAME executor, th
   assert.deepEqual(opened[0].grants, ['read'], 'only the classes the schema offers are granted — persist and external are not reachable from here');
   assert.equal(got.hadPort, true); assert.equal(got.rows, 1); assert.equal(got.nested, 'not-granted'); assert.equal(got.stale, 'unknown-dataset');
   assert.deepEqual(closes, [1], 'the port is closed when the run ends');
-  assert.match(r.html, /Capability calls|能力の呼び出し/);
+  assert.match(String(r.html), /Capability calls|能力の呼び出し/);
   assert.equal(r.meta.compute.bridge.summary.executed, 0);
   assert.deepEqual(r.meta.compute.bridge.grants, ['read']);
 });

@@ -1883,9 +1883,8 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   number, `IntMapSafe.*`, a same-file builder whose returns are safe — per parameter —, a local
   helper's parameter judged at its callers — also when it is pushed or stored on the way —, a factory
   dependency every offered definition of which is safe, judged by the arguments its output depends on,
-  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). The unjudged leaves are held per file to
-  `tests/output-taint-baseline.json` in both directions (`--update` lowers it; `--why` follows a leaf
-  to the read that decides it). The `TRUSTED` rows are checked like claims: the function must exist
+  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). Every unjudged leaf fails the gate.
+  `--why` follows a leaf to the read that decides it. The `TRUSTED` rows are checked like claims: the function must exist
   where the row says, something must call it, and the row must give its reason in a sentence.
   Regression and in-memory mutation of the real tree (no working-tree file is written):
   `tests/output-taint-gate-checks.test.mjs`, which also runs `sw.js`'s `isTileRequest` on every DEM
