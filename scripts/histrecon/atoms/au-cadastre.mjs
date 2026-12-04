@@ -2,7 +2,7 @@
  * scripts/histrecon/atoms/au-cadastre.mjs   (hist-reconstruction · atom set «au-cadastre@…»)
  *
  * ATOMS = the cadastral divisions the Australian colonies were divided into (counties and their like),
- * as each state's survey office publishes them today. One atom set for all of Australia's colonial
+ * as the current cadastral sources publish them. One atom set for all of Australia's colonial
  * divisions, because a dossier's present-day country (AUS) may draw on only one atom set at a time
  * (build-hist-admin-recon.mjs `sameLandClaims`); each colony's layer is a `group`, and a dossier names the
  * groups it partitions (`atomGroups`).
@@ -13,10 +13,11 @@
  * again would not be a subdivision. The colony's own division is its counties: the colonial censuses
  * tabulated by county, and NSW's 141 counties covered the whole colony from 1884.
  *
- * TODAY'S LINE IS THE LINE (.agents/rules/historical-verification.md §0b): a county's boundary is drawn
- * as the survey office publishes it today unless a source records a change to it. The dossier states,
- * per county, the year of erection; before it, the ground is `unresolved` (it lay in squatting / land
- * districts no atom carries).
+ * TODAY'S LINE IS THE LINE (.agents/rules/historical-verification.md §0b): the dossiers use the
+ * published cadastral line where the record is continuous. Victoria's dossier cites the gazetted
+ * definitions and amendments on the affected spans and marks the later geometry as approximate
+ * while the corresponding historical boundaries remain unverified. Ground before the county's
+ * documented existence is `unresolved` (earlier squatting or land districts have no atoms here).
  *
  * PINNING: a live ArcGIS service has no commit, so the fetched collection is reduced to what the atoms
  * use (id, name, geometry at 1e-7°), ordered by id, and its SHA-256 is recorded below with the date
@@ -87,10 +88,11 @@ export const LAYERS = [
 ];
 
 export const SOURCE = {
-  publisher: 'Australian state survey offices (NSW Spatial Services; the LIST, Tasmania)',
+  publisher: LAYERS.map((layer) => layer.publisher).join(' / '),
   title: 'Cadastral counties of the Australian colonies, as published today',
   url: LAYERS[0].url,
-  licence: 'per layer — CC BY 4.0 (NSW Spatial Services), CC BY 3.0 AU (the LIST, Tasmania); each layer and its licence in scripts/histrecon/atoms/au-cadastre.mjs and in each record',
+  licence: 'per layer — ' + LAYERS.map((layer) => layer.group + ': ' + layer.licence).join(', ')
+    + '. Each layer and its licence are listed in scripts/histrecon/atoms/au-cadastre.mjs and in each record.',
   licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/au-cadastre.mjs',
   attribution: true, creditRequired: true,
 };
