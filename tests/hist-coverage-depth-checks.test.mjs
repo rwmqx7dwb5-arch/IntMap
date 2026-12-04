@@ -308,11 +308,12 @@ test('⑪ the list\'s records are exactly the files the survey builder governs, 
   assert.deepEqual(SURVEYS.map((g) => g.file).sort(), Object.keys(GOVERNANCE).sort(),
     'HIST_ADMIN_GAPS (js/border-coast.js) marks as records (derived:false) exactly the files scripts/build-hist-admin-surveys.mjs builds');
   for (const G of SURVEYS) {
-    assert.equal(!!GOVERNANCE[G.file].licence, !!G.nonCommercial, G.file + ': its governance licence and the list\'s nonCommercial disagree');
+    const source = G.surveyPublisher ? (await import('../scripts/histsurveys/' + G.surveyPublisher + '.mjs')).SOURCE : null;
+    const licence = G.licence || (G.nonCommercial ? 'CC BY-NC-SA 4.0' : source?.licence);
+    assert.equal(GOVERNANCE[G.file].licence, licence, G.file + ': its governance licence and bundle declaration disagree');
     const d = shipped(G.file);
     if (!d) { t.diagnostic(G.file + ' not built in this tree — its file licence is not checked'); continue; }
-    assert.equal(!!d.licence, !!G.nonCommercial, G.file + ' states licence «' + d.licence + '» but the list says nonCommercial=' + !!G.nonCommercial);
-    if (G.nonCommercial) assert.equal(d.licence, GOVERNANCE[G.file].licence, G.file + ': the file and its governance name different licences');
+    assert.equal(d.licence, licence, G.file + ': the file and its governance name different licences');
   }
 });
 
@@ -342,6 +343,22 @@ test('⑫ every surveyed row with detail is drawn from finer publisher geometry;
   for (const G of built) {
     const d = shipped(G.file), base = G.file.replace(/^.*\//, '').replace(/\.js$/, '');
     const entries = index.sets && index.sets[G.global], pub = index.publishers && index.publishers[G.global];
+    if (G.fullGeometry) {
+      assert.ok(!entries && !pub, G.file + ': the geometry already travels in the bundle');
+      const { SOURCE, harvest } = await import('../scripts/histsurveys/' + G.surveyPublisher + '.mjs');
+      assert.equal(d.tolerance, SOURCE.geometryTolerance ?? 0, G.file + ': the recorded precision must match the supplied geometry');
+      if (SOURCE.sourceCoordinates) {
+        assert.equal(d.precision?.sourceCoordinates, true, G.file + ': untouched source coordinates must be declared');
+        const { units } = await harvest();
+        const rings = new Set();
+        for (const { coords } of units) {
+          const polygons = Array.isArray(coords) ? coords : coords.type === 'Polygon' ? [coords.coordinates] : coords.coordinates;
+          for (const polygon of polygons) for (const ring of polygon) rings.add(JSON.stringify(ring));
+        }
+        assert.ok(d.rings.every(r => rings.has(JSON.stringify(r))), G.file + ': each shipped ring must preserve the publisher coordinates');
+      }
+      continue;
+    }
     assert.ok(entries && pub, G.file + ' is built but data/border-detail/ holds no detail for it — `node scripts/build-border-detail.mjs --sets ' + base + '`');
     /* its entries are NOT in index.json, which every zoomed view reads — only a pointer to its own index */
     assert.ok(!(top.sets && top.sets[G.global]) && top.external && top.external[G.global] === 'index-' + base + '.json', G.file + ': its detail entries must live in index-' + base + '.json, pointed to from index.json');
