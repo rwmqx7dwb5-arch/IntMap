@@ -302,7 +302,9 @@ test('R520 ③: every push of the borders pushes the names with them', async () 
   const sites = [...TBC.matchAll(/setSourceData\('imtb-src'/g)].map((m) => m.index);
   assert.ok(sites.length >= 5, 'js/time-borders.js writes imtb-src at ' + sites.length + ' sites — fewer than the five this check was written against');
   const WIN = 420;
-  for (const [what, re] of [['the names', /_pushLbl\(|setSourceData\('imtb-lbl-src'/], ['the outline', /setSourceData\('imtb-ln-src'/]]) {
+  assert.match(lift('setEraStroke'), /setSourceData\('imtb-ln-src',stroke\)/,
+    'setEraStroke must still send the outline to the renderer');
+  for (const [what, re] of [['the names', /_pushLbl\(|setSourceData\('imtb-lbl-src'/], ['the outline', /setEraStroke\(|setSourceData\('imtb-ln-src'/]]) {
     const missed = sites.filter((i) => !re.test(TBC.slice(i, i + WIN)));
     assert.equal(missed.length, 0, missed.length + ' of the ' + sites.length +
       ' imtb-src writes do not push ' + what + ' with them — those will keep showing the previous year: ' +
