@@ -260,10 +260,12 @@ GeoParquet 1.x は `js/gis-geoparquet.js` がフッターと必要な列を Blob
 （`js/gis-geotiff.js` の `httpSource` と同じ契約）として、ヘッダ 127 B・ディレクトリ（root → leaf、gzip）・必要なタイルだけを取る
 （URL は `readUrl`・開いたまま窓を読む `open().window({bbox, zoom, maxTiles})`）。タイル ID は仕様の Hilbert 順。タイルは Mapbox Vector Tile を
 自前で復号し（外環と内環は面積の符号で分ける・MultiPoint は点ごとの Point に展開）、プロパティはそのまま、層名は `_layer`。
-ズームは `maxTiles`（既定 256）に収まる最大を選ぶか呼び手が述べ、`stats` が **zoom・tiles・requests・clipped:true** を名乗る
-（低ズームは簡略化された図／縁を跨ぐ地物は片）。拒否は `pmtiles-*` の 11 コード（画像タイル・brotli/zstd・version≠3・切れ・矛盾・窓が大きすぎる等）で、
-文面は `js/map-ui.js`、`tests/gis-pmtiles-checks.test.mjs` ⑦ が両者の集合の一致を測る。**まだ無いもの**: 地図へ PMTiles を直接タイル源として載せる経路
-（描画は取り込んだ地物をレイヤーに載せる形）と Atlas の `url:` 入口——消せる条件は gis-remote が `pmtiles:` を `readUrl` に渡すこと。
+ズームは `maxTiles`（既定 256）に収まる最大を選ぶか呼び手が述べる。日付変更線をまたぐ窓は 2 つに分け、両側が同じタイルになる場合は 1 回読む。
+取り込みと Atlas のファイル選択は `select.pmtiles:{bbox,zoom,exact:true}` を受け付ける。`exact` は読み出した断片と窓の交差を検査し、交差した断片を返す。
+要求範囲、読めたタイルの範囲、選択した断片の外接範囲、選択方式、ズーム、断片数と精度の制限は登録後も `provenance.pmtiles` として保持し、Atlas にも届く。
+タイルは切断・量子化され、一般化の程度は配信元とズームに依存する。精密な分析には配信元が別途提供する元形状を取得する。
+開いた同じアーカイブ内でタイルを最大 4 枚並列に取り、同じ取得を共有する。タイルごとの圧縮・展開サイズ、窓全体の展開サイズ、再利用する展開済みバイトには上限がある。
+地図への描画は取り込んだ地物レイヤーを使う。`pmtiles-*` の拒否理由は `js/map-ui.js` が示し、対応は `tests/gis-pmtiles-checks.test.mjs` が検査する。
 
 **座標が見つからないことは「読めない」ではない。** 見出しを持つ区切りテキストで座標列を特定できなかったものは `format:'table'`——
 **`geometry:null` の行**として返り、考慮した列と断った理由は `stats` に載る（地域コードで境界に `join` する右側の表）。見出しの無い

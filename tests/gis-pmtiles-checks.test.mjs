@@ -19,6 +19,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { makeGisPmtiles } from '../js/gis-pmtiles.js';
+import { GEO_IMPORT } from '../js/geo-import.js';
 
 const P = makeGisPmtiles();
 
@@ -173,6 +174,56 @@ test('⑤ a zoom is chosen by the tile budget, and an over-budget window is refu
   assert.equal(big.detail.tiles, 16);
 });
 
+test('PMTiles import can request an exact window and records the limits of tile geometry', async () => {
+  const file = new Blob([archive({ tiles: [{ z: 1, x: 1, y: 0, bytes: fixtureTile('places') }],
+    zmin: 1, zmax: 1, bounds: [-180, -85, 180, 85] })]);
+  const result = await GEO_IMPORT.readGeoFile(file, { select: { pmtiles: { bbox: [1, 1, 2, 2], zoom: 1, exact: true } } });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.deepEqual(result.fc.features.map(f => f.properties.name), ['Ring']);
+  assert.deepEqual(result.stats.requestedBounds, [1, 1, 2, 2]);
+  assert.equal(result.stats.selectionMethod, 'geometry-intersects');
+  assert.equal(result.stats.countUnit, 'tile-fragments');
+  assert.equal(result.stats.tileBounds.length, 1);
+  assert.equal(result.stats.returnedBounds[2], 180);
+  assert.equal(result.stats.originalGeometry, 'unavailable');
+});
+
+test('PMTiles exact selection checks polygon holes and reads both sides of the antimeridian', async () => {
+  const tiles = [0, 3].flatMap(x => [1, 2].map(y => ({ z: 2, x, y, bytes: fixtureTile(`${x}/${y}`) })));
+  const file = archive({ tiles, zmin: 2, zmax: 2, bounds: [-180, -85, 180, 85] });
+  const wrapped = await P.readBytes(file, { bbox: [170, -10, -170, 10], zoom: 2, exact: true });
+  assert.equal(wrapped.ok, true, JSON.stringify(wrapped));
+  assert.equal(wrapped.stats.tilesWanted, 4);
+  assert.equal(wrapped.stats.tileBounds.length, 2);
+  assert.deepEqual(new Set(wrapped.fc.features.map(f => f.properties._layer)), new Set(['0/1', '0/2', '3/1', '3/2']));
+  const hole = await P.readBytes(file, { bbox: [130, 35, 132, 37], zoom: 2, exact: true });
+  assert.equal(hole.ok, true, JSON.stringify(hole));
+  assert.equal(hole.fc.features.length, 0);
+});
+
+test('PMTiles shares in-flight ranges and cached tiles across windows without serial reads', async () => {
+  const tiles = Array.from({ length: 16 }, (_, i) => ({ z: 2, x: i % 4, y: Math.floor(i / 4), bytes: padded('parallel' + i) }));
+  const src = supplyOf(archive({ tiles, zmin: 2, zmax: 2, bounds: [-180, -85, 180, 85], tileCompression: 1 }));
+  const read = src.read;
+  let active = 0, peak = 0;
+  src.read = async function (off, length) {
+    peak = Math.max(peak, ++active);
+    await new Promise(resolve => setTimeout(resolve, 3));
+    try { return await read(off, length); }
+    finally { active--; }
+  };
+  const { archive: opened } = await P.open(src);
+  const opts = { bbox: [1, -85, 89, 85], zoom: 2 };
+  const [a, b] = await Promise.all([opened.window(opts), opened.window(opts)]);
+  assert.ok(a.ok && b.ok);
+  assert.deepEqual(a.fc, b.fc);
+  assert.equal(peak, 4);
+  assert.equal(new Set(src.log.map(String)).size, src.log.length, 'identical byte ranges are read once');
+  const previous = src.requests;
+  await opened.window(opts);
+  assert.equal(src.requests, previous);
+});
+
 test('⑥ refusals carry their own code', async () => {
   const good = archive({ tiles: [{ z: 0, x: 0, y: 0, bytes: fixtureTile('t') }], zmin: 0, zmax: 0, bounds: [-180, -85, 180, 85] });
   const bump = (i, v) => { const c = Uint8Array.from(good); c[i] = v; return c; };
@@ -186,7 +237,7 @@ test('⑥ refusals carry their own code', async () => {
   assert.equal(await why(bump(99, 9)), 'pmtiles-tile-type');
   assert.equal(await why(bump(99, 2)), 'pmtiles-raster');
   assert.equal(await why(good, { zoom: 5 }), 'pmtiles-zoom');
-  assert.equal(await why(good, { bbox: [10, 10, 5, 20] }), 'pmtiles-bbox');
+  assert.equal(await why(good, { bbox: [10, 20, 5, 10] }), 'pmtiles-bbox');
   const corruptTile = archive({ tiles: [{ z: 0, x: 0, y: 0, bytes: Uint8Array.from([0x1a, 0x7f, 1, 2]) }], zmin: 0, zmax: 0, bounds: [-180, -85, 180, 85] });
   assert.equal(await why(corruptTile), 'pmtiles-mvt');
 });

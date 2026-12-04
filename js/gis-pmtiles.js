@@ -33,7 +33,7 @@
  *                               not features, and this reader will not pretend a picture is a table
  *    pmtiles-tile-type          a tile type byte this reader has never met
  *    pmtiles-zoom               a zoom outside the archive's own min..max, or above 24
- *    pmtiles-bbox               a window that is not a finite west<east, south<north box
+ *    pmtiles-bbox               a window outside longitude/latitude limits or with no area
  *    pmtiles-too-many-tiles     the window at that zoom needs more tiles than `maxTiles` — with the
  *                               number, so the caller can ask for a smaller window or a lower zoom
  *    pmtiles-mvt                a vector tile whose protobuf contradicts itself
@@ -51,6 +51,10 @@
  *  sanitizeFeatures drops MultiPoint (docs/architecture/07-map.md §7.3d).
  * ==========================================================================*/
 
+import { exactWindowOf, makeGisPipeline } from './gis-pipeline.js';
+
+const { splitAtAntimeridian, bboxOfGeometry } = makeGisPipeline();
+
 export function makeGisPmtiles(deps) {
   const D = deps || {};
   const bad = (why, detail) => (detail === undefined ? { ok: false, why: why } : { ok: false, why: why, detail: detail });
@@ -66,6 +70,10 @@ export function makeGisPmtiles(deps) {
      single viewport at z14 is ~12-30 tiles; 256 keeps one read within a few MB. It is a request
      budget, not a refusal of the format — raise it by saying so. */
   const DEFAULT_MAX_TILES = 256;
+  const WINDOW_CONCURRENCY = 4;
+  const MAX_TILE_BYTES = 16 * 1024 * 1024;
+  const TILE_CACHE_BYTES = 32 * 1024 * 1024;
+  const WINDOW_DECODED_BYTES = 96 * 1024 * 1024;
 
   class Fail extends Error { constructor(why, detail) { super(why); this.why = why; this.detail = detail; } }
   const fail = (why, detail) => { throw new Fail(why, detail); };
@@ -86,18 +94,30 @@ export function makeGisPmtiles(deps) {
   const isSupply = (v) => !!(v && typeof v === 'object' && typeof v.read === 'function' && v.size >= 0);
 
   /* ── decompression: gzip via the platform; the rest is refused by name ───────────────────── */
-  async function gunzip(bytes) {
+  async function gunzip(bytes, what) {
     if (typeof D.gunzip === 'function') return D.gunzip(bytes);
     if (typeof DecompressionStream !== 'function') fail('pmtiles-compression', { codec: 'gzip', reason: 'no-DecompressionStream-in-this-runtime' });
-    const ds = new DecompressionStream('gzip');
-    const w = ds.writable.getWriter();
-    w.write(bytes).catch(() => { }); w.close().catch(() => { });
-    return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    if (what !== 'tile') return new Uint8Array(await new Response(stream).arrayBuffer());
+    const chunks = [];
+    let length = 0;
+    for await (const chunk of stream) {
+      length += chunk.length;
+      if (length > MAX_TILE_BYTES) fail('pmtiles-byte-budget', { stage: 'decoded', bytes: length, limit: MAX_TILE_BYTES });
+      chunks.push(chunk);
+    }
+    const out = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, offset);
+      offset += chunk.length;
+    }
+    return out;
   }
   async function inflate(bytes, comp, what) {
     if (comp === 1) return bytes;
     if (comp === 2) {
-      try { return await gunzip(bytes); } catch (e) { if (e && e.why) throw e; fail('pmtiles-corrupt', { at: what, reason: 'gzip' }); }
+      try { return await gunzip(bytes, what); } catch (e) { if (e && e.why) throw e; fail('pmtiles-corrupt', { at: what, reason: 'gzip' }); }
     }
     return fail('pmtiles-compression', { codec: COMPRESSION[comp] || ('code ' + comp), at: what });
   }
@@ -213,6 +233,21 @@ export function makeGisPmtiles(deps) {
       if (p.offset + p.length > src.size) fail('pmtiles-truncated', { section: what, end: p.offset + p.length, size: src.size });
     }
     const dirCache = new Map();
+    const tilesInFlight = new Map();
+    const tileCache = new Map();
+    let cachedBytes = 0;
+    let active = 0;
+    const waiting = [];
+    async function tileSlot(work) {
+      if (active < WINDOW_CONCURRENCY) active++;
+      else await new Promise(resolve => waiting.push(resolve));
+      try { return await work(); }
+      finally {
+        const next = waiting.shift();
+        if (next) next();
+        else active--;
+      }
+    }
     async function range(off, len, what) {
       if (off + len > src.size) fail('pmtiles-truncated', { section: what, end: off + len, size: src.size });
       let u = null;
@@ -224,10 +259,10 @@ export function makeGisPmtiles(deps) {
     async function directory(off, len, what) {
       const key = off + ':' + len;
       if (dirCache.has(key)) return dirCache.get(key);
-      const raw = await range(off, len, what);
-      const entries = parseDirectory(await inflate(raw, header.internalCompression, what));
-      dirCache.set(key, entries);
-      return entries;
+      const pending = range(off, len, what).then(raw => inflate(raw, header.internalCompression, what)).then(parseDirectory);
+      dirCache.set(key, pending);
+      try { return await pending; }
+      catch (error) { dirCache.delete(key); throw error; }
     }
     async function locate(tileId) {
       let d = await directory(header.rootDir.offset, header.rootDir.length, 'root-directory');
@@ -243,8 +278,31 @@ export function makeGisPmtiles(deps) {
       const id = zxyToTileId(z, x, y);
       const e = await locate(id);
       if (!e) return null;
-      const raw = await range(header.tileData.offset + e.offset, e.length, 'tile');
-      return inflate(raw, header.tileCompression, 'tile');
+      const key = e.offset + ':' + e.length;
+      if (tileCache.has(key)) {
+        const bytes = tileCache.get(key);
+        tileCache.delete(key);
+        tileCache.set(key, bytes);
+        return bytes;
+      }
+      if (tilesInFlight.has(key)) return tilesInFlight.get(key);
+      if (e.length > MAX_TILE_BYTES) fail('pmtiles-byte-budget', { stage: 'compressed', bytes: e.length, limit: MAX_TILE_BYTES });
+      const pending = tileSlot(() => range(header.tileData.offset + e.offset, e.length, 'tile')
+        .then(raw => inflate(raw, header.tileCompression, 'tile'))
+        .then(bytes => {
+          if (bytes.length > MAX_TILE_BYTES) fail('pmtiles-byte-budget', { stage: 'decoded', bytes: bytes.length, limit: MAX_TILE_BYTES });
+          while (cachedBytes + bytes.length > TILE_CACHE_BYTES) {
+            const oldest = tileCache.keys().next().value;
+            cachedBytes -= tileCache.get(oldest).length;
+            tileCache.delete(oldest);
+          }
+          tileCache.set(key, bytes);
+          cachedBytes += bytes.length;
+          return bytes;
+        }));
+      tilesInFlight.set(key, pending);
+      try { return await pending; }
+      finally { tilesInFlight.delete(key); }
     }
     async function metadata() {
       if (!header.metadata.length) return null;
@@ -403,14 +461,28 @@ export function makeGisPmtiles(deps) {
     const s = Math.sin(Math.max(-85.0511287798, Math.min(85.0511287798, lat)) * Math.PI / 180);
     return Math.floor((0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n);
   };
+  const tileLon = (x, n) => x / n * 360 - 180;
+  const tileLat = (y, n) => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+  const boundsArray = ({ w, s, e, n }) => [w, s, e, n];
+
+  function tileWindow(boxes, zoom) {
+    const size = Math.pow(2, zoom);
+    const clamp = value => Math.max(0, Math.min(size - 1, value));
+    const { s, n } = boxes[0];
+    const y0 = clamp(latToY(n, size)), y1 = clamp(latToY(s, size));
+    const ranges = boxes.map(b => [clamp(lonToX(b.w, size)), clamp(lonToX(b.e, size))]).sort((a, b) => a[0] - b[0]);
+    if (ranges.length === 2 && ranges[0][1] >= ranges[1][0]) {
+      ranges[0][1] = Math.max(ranges[0][1], ranges.pop()[1]);
+    }
+    const count = ranges.reduce((total, [left, right]) => total + right - left + 1, 0) * (y1 - y0 + 1);
+    return { size, ranges, y0, y1, count };
+  }
 
   /* the highest zoom at which the whole bbox needs ≤ maxTiles tiles, clamped to the archive's zooms */
-  function zoomFor(header, bbox, maxTiles) {
+  function zoomFor(header, boxes, maxTiles) {
     let best = header.minZoom;
     for (let z = header.minZoom; z <= header.maxZoom && z <= MAX_ZOOM; z++) {
-      const n = Math.pow(2, z);
-      const c = (Math.min(n - 1, lonToX(bbox.east, n)) - Math.max(0, lonToX(bbox.west, n)) + 1) * (Math.min(n - 1, latToY(bbox.south, n)) - Math.max(0, latToY(bbox.north, n)) + 1);
-      if (c <= maxTiles) best = z; else break;
+      if (tileWindow(boxes, z).count <= maxTiles) best = z; else break;
     }
     return best;
   }
@@ -420,36 +492,73 @@ export function makeGisPmtiles(deps) {
     if (h.tileType !== 'mvt') fail('pmtiles-raster', { tileType: h.tileType });
     const opt = o || {};
     const bb = opt.bbox || h.bounds;
-    const bbox = Array.isArray(bb) ? { west: bb[0], south: bb[1], east: bb[2], north: bb[3] } : bb;
-    if (!bbox || ![bbox.west, bbox.south, bbox.east, bbox.north].every(Number.isFinite) || !(bbox.west < bbox.east) || !(bbox.south < bbox.north)) fail('pmtiles-bbox', { bbox: bbox || null });
-    const maxTiles = Number.isFinite(opt.maxTiles) ? opt.maxTiles : DEFAULT_MAX_TILES;
+    const values = Array.isArray(bb) ? bb : [bb.west, bb.south, bb.east, bb.north];
+    const [w, s, e, n] = values;
+    if (values.length !== 4 || !values.every(Number.isFinite) || w === e || (w === 180 && e === -180)
+        || w < -180 || w > 180 || e < -180 || e > 180 || s < -90 || n > 90 || s >= n) fail('pmtiles-bbox', { bbox: bb });
+    const boxes = splitAtAntimeridian(values) || [{ w, s, e, n }];
+    const maxTiles = Number.isSafeInteger(opt.maxTiles) && opt.maxTiles > 0 ? opt.maxTiles : DEFAULT_MAX_TILES;
     const stated = opt.zoom !== undefined && opt.zoom !== null;
-    const z = stated ? opt.zoom : zoomFor(h, bbox, maxTiles);
+    const z = stated ? opt.zoom : zoomFor(h, boxes, maxTiles);
     if (!Number.isInteger(z) || z < h.minZoom || z > h.maxZoom || z > MAX_ZOOM) fail('pmtiles-zoom', { zoom: z, min: h.minZoom, max: h.maxZoom });
-    const n = Math.pow(2, z);
-    const x0 = Math.max(0, lonToX(bbox.west, n)), x1 = Math.min(n - 1, lonToX(bbox.east, n));
-    const y0 = Math.max(0, latToY(bbox.north, n)), y1 = Math.min(n - 1, latToY(bbox.south, n));
-    const need = (x1 - x0 + 1) * (y1 - y0 + 1);
+    const { size, ranges, y0, y1, count: need } = tileWindow(boxes, z);
     if (need > maxTiles) fail('pmtiles-too-many-tiles', { tiles: need, maxTiles: maxTiles, zoom: z });
     const req0 = archive.supply.requests || 0;
     const feats = [];
-    let opened = 0, empty = 0;
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const t = await archive.tile(z, x, y);
-        if (!t) { empty++; continue; }
+    const extents = [];
+    const featureBounds = bboxOfGeometry(null);
+    const exact = opt.exact === true ? await exactWindowOf(boxes) : null;
+    const batch = [];
+    let opened = 0, decodedBytes = 0;
+    async function consumeBatch() {
+      if (opt.signal?.aborted) fail('cancelled');
+      const tiles = await Promise.all(batch.map(({ x, y }) => archive.tile(z, x, y)));
+      if (opt.signal?.aborted) fail('cancelled');
+      for (const [index, tile] of tiles.entries()) {
+        if (!tile) continue;
+        const { x, y, strip } = batch[index];
+        decodedBytes += tile.length;
+        if (decodedBytes > WINDOW_DECODED_BYTES) fail('pmtiles-byte-budget', { stage: 'window', bytes: decodedBytes, limit: WINDOW_DECODED_BYTES });
+        const b = extents[strip] ??= bboxOfGeometry(null);
+        b.w = Math.min(b.w, tileLon(x, size));
+        b.e = Math.max(b.e, tileLon(x + 1, size));
+        b.n = Math.max(b.n, tileLat(y, size));
+        b.s = Math.min(b.s, tileLat(y + 1, size));
         opened++;
-        for (const f of decodeTile(t, z, x, y)) feats.push(f);
+        for (const f of decodeTile(tile, z, x, y)) {
+          const hit = exact?.(f.geometry);
+          if (hit && !hit.ok) fail('pmtiles-selection-unresolved', { reason: hit.why, x, y, zoom: z });
+          if (hit && !hit.value) continue;
+          if (feats.length >= opt.maxFeatures) fail('too-many-features', { features: feats.length + 1, limit: opt.maxFeatures });
+          bboxOfGeometry(f.geometry, featureBounds);
+          feats.push(f);
+        }
+      }
+      batch.length = 0;
+    }
+    for (let y = y0; y <= y1; y++) {
+      for (const [strip, [left, right]] of ranges.entries()) {
+        for (let x = left; x <= right; x++) {
+          batch.push({ x, y, strip });
+          if (batch.length === WINDOW_CONCURRENCY) await consumeBatch();
+        }
       }
     }
+    if (batch.length) await consumeBatch();
     return {
       ok: true,
       fc: { type: 'FeatureCollection', features: feats },
       stats: {
-        zoom: z, zoomStated: stated, tiles: opened, tilesAbsent: empty, tilesWanted: need,
+        zoom: z, zoomStated: stated, tiles: opened, tilesAbsent: need - opened, tilesWanted: need,
         clipped: true, features: feats.length,
+        selectionMethod: exact ? 'geometry-intersects' : 'tile-window',
+        countUnit: 'tile-fragments', quantized: true, generalization: 'publisher-and-zoom-dependent',
+        originalGeometry: 'unavailable',
+        decodedBytes,
         requests: (archive.supply.requests || 0) - req0,
-        bounds: { west: bbox.west, south: bbox.south, east: bbox.east, north: bbox.north },
+        bounds: { west: w, south: s, east: e, north: n },
+        requestedBounds: values.slice(), tileBounds: extents.filter(Boolean).map(boundsArray),
+        returnedBounds: feats.length ? boundsArray(featureBounds) : null,
         layers: Array.from(new Set(feats.map((f) => f.properties._layer))),
       },
     };
@@ -499,7 +608,7 @@ export function makeGisPmtiles(deps) {
     });
   }
 
-  const REFUSALS = ['pmtiles-not-pmtiles', 'pmtiles-version', 'pmtiles-truncated', 'pmtiles-corrupt', 'pmtiles-compression', 'pmtiles-raster', 'pmtiles-tile-type', 'pmtiles-zoom', 'pmtiles-bbox', 'pmtiles-too-many-tiles', 'pmtiles-mvt'];
+  const REFUSALS = ['pmtiles-not-pmtiles', 'pmtiles-version', 'pmtiles-truncated', 'pmtiles-corrupt', 'pmtiles-compression', 'pmtiles-raster', 'pmtiles-tile-type', 'pmtiles-zoom', 'pmtiles-bbox', 'pmtiles-too-many-tiles', 'pmtiles-mvt', 'pmtiles-byte-budget', 'pmtiles-selection-unresolved'];
   const API = { sniff, open, readBytes, readSource, readUrl, zxyToTileId, refusals: () => REFUSALS.slice(), _decodeTile: decodeTile };
   return API;
 }

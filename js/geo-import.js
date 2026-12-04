@@ -901,14 +901,16 @@ export const GEO_IMPORT = (function () {
     if (spec == null) return { ok: true, select: null };
     const bad = (field) => ({ ok: false, why: 'invalid-feature-selection', detail: { field } });
     if (!object(spec)) return bad('select');
-    const extra = Object.keys(spec).find((key) => !['ids', 'where', 'geometry', 'gtfs'].includes(key));
+    const extra = Object.keys(spec).find((key) => !['ids', 'where', 'geometry', 'gtfs', 'pmtiles'].includes(key));
     if (extra) return bad(extra);
     if (spec.ids != null && (!Array.isArray(spec.ids) || !spec.ids.length
       || spec.ids.some((v) => !['string', 'number'].includes(typeof v) || String(v) === ''))) return bad('ids');
     if (spec.where != null && (!object(spec.where) || Object.values(spec.where).some((v) => !scalar(v)))) return bad('where');
     const geometry = spec.geometry == null ? null : Array.isArray(spec.geometry) ? spec.geometry : [spec.geometry];
     if (geometry && (!geometry.length || geometry.some((v) => !GEOMETRY_TYPES.has(v)))) return bad('geometry');
-    return { ok: true, select: { ids: spec.ids, where: spec.where, geometry, gtfs: spec.gtfs } };
+    if (spec.pmtiles != null && (!object(spec.pmtiles) || Object.keys(spec.pmtiles).some(key => !['bbox', 'zoom', 'exact'].includes(key))
+        || (spec.pmtiles.exact != null && typeof spec.pmtiles.exact !== 'boolean') || spec.gtfs != null)) return bad('pmtiles');
+    return { ok: true, select: { ids: spec.ids, where: spec.where, geometry, gtfs: spec.gtfs, pmtiles: spec.pmtiles } };
   }
 
   function selectFeatures(features, select, gtfs) {
@@ -974,15 +976,17 @@ export const GEO_IMPORT = (function () {
         try { PM = (await import('./gis-pmtiles.js')).makeGisPmtiles(); } catch (_) { PM = null; }
         if (!PM) return { ok: false, why: 'unreadable' };
         const supply = { size: size, requests: 0, async read(off, len) { supply.requests++; return new Uint8Array(await file.slice(off, Math.min(size, off + len)).arrayBuffer()); } };
-        pm = await PM.readSource(supply, { maxTiles: 256 });
+        pm = await PM.readSource(supply, { ...select?.pmtiles, maxFeatures: GEO_IMPORT_LIMITS.features });
         if (!pm.ok) return pm;
       } else if (head && head[0] === 0x50 && head[1] === 0x41 && head[2] === 0x52 && head[3] === 0x31) {
+        if (select?.pmtiles != null) return { ok: false, why: 'pmtiles-not-pmtiles' };
         if (select?.gtfs != null) return { ok: false, why: 'gtfs-format-required' };
         const { readGeoParquet } = await import('./gis-geoparquet.js');
         geoparquet = await readGeoParquet(file, { maxRows: GEO_IMPORT_LIMITS.features });
         if (!geoparquet.ok) return geoparquet;
       }
     }
+    if (select?.pmtiles != null && !pm) return { ok: false, why: 'pmtiles-not-pmtiles' };
     if (!pm && !geoparquet && size > GEO_IMPORT_LIMITS.readBytes) return { ok: false, why: 'too-big', detail: { size: size, limit: GEO_IMPORT_LIMITS.readBytes } };
     const name = String((file && file.name) || 'data');
     let bytes = new Uint8Array(0);   /* a PMTiles archive is never held whole: `pm` already carries what was read */

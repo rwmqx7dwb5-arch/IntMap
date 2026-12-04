@@ -424,34 +424,6 @@ export function makeGisOverture(deps) {
       return out;
     }
 
-    async function exactWindowOf(boxes) {
-      const { makeGisGeometry } = await import('./gis-geometry.js');
-      const geometry = makeGisGeometry();
-      await geometry.ready();
-      const { intersects } = geometry.attempt;
-      const shapes = [];
-      for (const { w, s, e, n } of boxes) {
-        // Keep the pieces under a hemisphere so their boundaries have an unambiguous longitude winding.
-        const parts = Math.max(1, Math.ceil((e - w) / 120));
-        for (let i = 0; i < parts; i++) {
-          const left = w + (e - w) * i / parts, right = w + (e - w) * (i + 1) / parts;
-          if (w === e && s === n) shapes.push({ type: 'Point', coordinates: [w, s] });
-          else if (w === e || s === n) shapes.push({ type: 'LineString', coordinates: [[left, s], [right, n]] });
-          else shapes.push({ type: 'Polygon', coordinates: [[[left, s], [right, s], [right, n], [left, n], [left, s]]] });
-        }
-      }
-      return geometry => {
-        if (!geometry) return { ok: true, value: false };
-        let unknown;
-        for (const shape of shapes) {
-          const relation = intersects(geometry, shape);
-          if (relation.ok && relation.value) return relation;
-          if (!relation.ok) unknown ??= relation;
-        }
-        return unknown || { ok: true, value: false };
-      };
-    }
-
     async function readFile(P, f, boxes, conds, outCols, io, signal, version, deliver, need, publish, streaming, exact) {
       let h;
       try { h = await P.open(f.url, io, version, signal); }
@@ -608,7 +580,7 @@ export function makeGisOverture(deps) {
       const io = { requests: 0, bytes: 0 };
       const t0 = now();
       const feats = collect ? [] : null;
-      const exact = opt.exact ? await exactWindowOf(pl.bbox) : null;
+      const exact = opt.exact ? await (await import('./gis-pipeline.js')).exactWindowOf(pl.bbox) : null;
       const licencesSeen = new Set(), filesDone = [];
       const rg = { total: 0, read: 0, matched: 0 };
       let scanned = 0;

@@ -3824,6 +3824,8 @@ export function geojsonUpload(HOST){
       if(why==='pmtiles-zoom') return IntMapLang.t(HOST.lang,"That zoom level is outside what this archive holds","そのズームレベルは、このアーカイブの範囲外です");
       if(why==='pmtiles-bbox') return IntMapLang.t(HOST.lang,"The area to read is not a valid box","読み取る範囲が正しい矩形ではありません");
       if(why==='pmtiles-too-many-tiles') return IntMapLang.t(HOST.lang,"That area needs more tiles than one read allows — choose a smaller area or a lower zoom","その範囲は 1 回で読めるタイル数を超えます。範囲を狭めるかズームを下げてください")+(detail&&detail.tiles!=null?' ('+detail.tiles+' / '+detail.maxTiles+')':'');
+      if(why==='pmtiles-byte-budget') return IntMapLang.t(HOST.lang,"A tile exceeds the limit for reading or expanding its data","タイル 1 枚の読み取りまたは展開に必要な容量が上限を超えています");
+      if(why==='pmtiles-selection-unresolved') return IntMapLang.t(HOST.lang,"A tile geometry prevents exact selection within the requested area","厳密な範囲選択を行えない形状がタイルにあります");
       if(why==='gpkg-not-sqlite') return IntMapLang.t(HOST.lang,"This is not a SQLite file, so it is not a GeoPackage","これは SQLite ファイルではないため、GeoPackage ではありません");
       if(why==='gpkg-not-a-geopackage') return IntMapLang.t(HOST.lang,"This is a SQLite database, but it holds no GeoPackage contents table","これは SQLite のデータベースですが、GeoPackage の目録表がありません");
       if(why==='gpkg-truncated'||why==='gpkg-corrupt') return IntMapLang.t(HOST.lang,"The GeoPackage ends or breaks part-way through, so the rest cannot be read","GeoPackage が途中で途切れているため、続きを読めません")+(detail&&detail.at!=null?' ('+detail.at+')':'');
@@ -4133,6 +4135,7 @@ export function geojsonUpload(HOST){
         const rec=window.IntMapData.add({ title:label, features:r.fc.features, sourceCrs:r.sourceCrs||null, time:r.time||null,
           provenance:{ kind:'import', file:(f&&f.name)||label, format:r.format||null, readAt:Date.now(), ...source,
             ...(r.geoParquet&&{geoParquet:r.geoParquet}),
+            ...(r.format==='pmtiles'&&{pmtiles:r.stats}),
             ...(r.stats?.selection&&{selection:r.stats.selection}), ...(r.stats?.gtfs&&{gtfs:r.stats.gtfs}) } });
         if(!rec||!rec.id){
           try{ console.warn('[upload] the dataset registry returned no record for',label); }catch(_){}

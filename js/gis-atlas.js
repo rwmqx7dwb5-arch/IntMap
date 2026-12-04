@@ -178,6 +178,7 @@ export function makeGisAtlas(core) {
         if (pv.timeRule && typeof pv.timeRule === 'object') row.timeRule = pv.timeRule;
         if (pv.geoBasis && typeof pv.geoBasis === 'object') row.geoBasis = pv.geoBasis;
         if (pv.integrity && typeof pv.integrity === 'object') row.integrity = pv.integrity;
+        if (pv.pmtiles) row.pmtiles = pv.pmtiles;
       }
       return row;
     }
