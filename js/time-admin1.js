@@ -377,6 +377,7 @@ export function timeAdmin1(HOST) {
       let wantedWhen, shownSeq = 0, declaredSeq = 0, sentFC = null, readRetry = 0, drawRetry = 0, waitingForStyle = false;
       let handingOff = false;
       let drawnDay = null, frontierGeometry = null, frontierReady = false, frontierWatch = null;
+      let frontierDirty = false, modernFrontierMemo = null;
       const current = my => active && my === seq && wantedWhen === lastWhen;
       /* The JSON hand-off owns these sources. Native tiles and modern continuity are additional supplies. */
       const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line, cfg.lbl];
@@ -591,19 +592,25 @@ export function timeAdmin1(HOST) {
           frontierGeometry ||= frontierPolicy.loadSharedFrontierGeometry();
           frontierGeometry.then(() => {
             frontierReady = true;
-            refreshGap(fc, day, my);
-          }).catch(() => {});
+            refreshFrontier(fc, day, my);
+          }).catch(() => { frontierGeometry = null; frontierWatch = null; });
         }
         return null;
       }
+      const isDrawn = (fc, day, my) => fc && !handingOff && current(my) && declaredSeq === my &&
+        sentFC === fc && shownFC === fc && drawnDay === day;
       function refreshGap(fc, day, my) {
-        if (!fc || handingOff || !current(my) || declaredSeq !== my || sentFC !== fc ||
-          shownFC !== fc || drawnDay !== day) return;
+        if (!isDrawn(fc, day, my)) return;
         try { _setGap(fc, day, my); } catch (_) {}
+      }
+      function refreshFrontier(fc, day, my) {
+        if (!isDrawn(fc, day, my)) return;
+        frontierDirty = true;
+        schedulePresent();
       }
       function frontierStrokeChanged(day, previous) {
         if (frontierPolicy?.isSharedFrontierDay(drawnDay) &&
-          (day === undefined || day === drawnDay || previous === drawnDay)) refreshGap(shownFC, drawnDay, shownSeq);
+          (day === undefined || day === drawnDay || previous === drawnDay)) refreshFrontier(shownFC, drawnDay, shownSeq);
       }
       function gapLinesFor(fc, day, my) {
         const evidence = frontierEvidence(fc, day, my);
@@ -753,12 +760,30 @@ export function timeAdmin1(HOST) {
         for (const f of fs) { const g = f && f.geometry; if (!g) continue; if (g.type === 'LineString') run(g.coordinates); else if (g.type === 'MultiLineString') g.coordinates.forEach(run); }
         return fs.length + ':' + n + ':' + h;
       }
+      function modernFrontierLines(lines, fc, day, my) {
+        if (!lines.length) return lines;
+        const evidence = frontierEvidence(fc, day, my);
+        if (!evidence) return lines;
+        const key = shapeKey(lines), memo = modernFrontierMemo;
+        if (memo?.fc === fc && memo.day === day && memo.revision === evidence.revision && memo.key === key)
+          return memo.unchanged ? lines : memo.lines;
+        const kept = frontierPolicy.withoutModernSharedFrontierInk(lines, day, evidence);
+        modernFrontierMemo = { fc, day, revision: evidence.revision, key, unchanged: kept === lines, lines: kept };
+        return kept;
+      }
       function presentNow() {
-        if (!cfg.now || !active || !shownFC) return;
+        const fc = shownFC, day = drawnDay, my = shownSeq;
+        if (!cfg.now || !isDrawn(fc, day, my)) return;
         try {
           const was = presentOn();
           if (!ensure()) return;
-          if (!presentStyle) { if (was && sentFC === shownFC && current(shownSeq)) apply(shownFC); return; }
+          if (sentFC !== fc) { handoff(my); return; }
+          const reviseGap = frontierDirty; frontierDirty = false;
+          if (!presentStyle) {
+            if (was && isDrawn(fc, day, my)) apply(fc);
+            else if (reviseGap) refreshGap(fc, day, my);
+            return;
+          }
           const C = GE().coords, L = GE().layers;
           const lv = ['all', ['>=', ['get', 'admin_level'], cfg.lo], ['<=', ['get', 'admin_level'], cfg.hi], ['!=', ['get', 'maritime'], 1]];
           /* any boundary at all in the tiles on screen is the evidence the present supply is here */
@@ -785,6 +810,7 @@ export function timeAdmin1(HOST) {
             const ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
             now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
             if (changes) now = changes.lines(now, shownFC, false, true);
+            if (cfg.gaps) now = modernFrontierLines(now, fc, day, my);
             if (cfg.now.names) {
               const ids = new Set();
               for (const p of (C.querySourceFeatures('ofm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['state', 'province']]] }) || [])) {
@@ -822,14 +848,15 @@ export function timeAdmin1(HOST) {
              source, the map renders, goes idle, and asks again — a loop that held the page in CI (tests/r530.spec.js,
              2026-12-03). The same lines are «already there», not work to redo (.agents/rules/one-pass-or-a-reason.md). */
           const nowKey = shapeKey(now), vtoKey = shapeKey(vto);
+          const linesMoved = sig !== nearSig || (nowKey !== _nowKey && (reviseGap || frontierPolicy?.isSharedFrontierDay(day)));
           if (nowKey !== _nowKey) { _nowKey = nowKey; L.setSourceData(cfg.now.nowSrc, { type: 'FeatureCollection', features: now }); }
           if (vtoKey !== _vtoKey) { _vtoKey = vtoKey; L.setSourceData(cfg.now.vtoSrc, { type: 'FeatureCollection', features: vto }); }
           const namesMoved = names.join(',') !== presentNames.join(',');
           presentNames = names;
-          const linesMoved = sig !== nearSig; nearSig = sig;
+          nearSig = sig;
           if (was !== on) { try { L.setSourceData(cfg.src, labelsFor(shownFC)); } catch (_) {} }
-          if (was !== on || linesMoved) { try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); _setGap(shownFC); } catch (_) {} }
-          else if (revision !== changes?.revision(shownFC)) _setGap(shownFC);
+          if (was !== on || linesMoved) { try { L.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {} }
+          if (cfg.gaps && (was !== on || linesMoved || reviseGap || revision !== changes?.revision(shownFC))) refreshGap(fc, day, my);
           if (namesMoved || was !== on) _applyNow();
         } catch (_) {}
       }
@@ -1048,13 +1075,17 @@ export function timeAdmin1(HOST) {
             }
             // A reused epoch can enter or leave a review, including a return to the
             // same rendered day after another request superseded its pending evidence.
-            if (!sent || (declaredSeq !== my &&
-              (frontierPolicy?.isSharedFrontierDay(day) || frontierPolicy?.isSharedFrontierDay(drawnDay)))) _setGap(fc, day, my);
+            const revisitsFrontier = declaredSeq !== my &&
+              (frontierPolicy?.isSharedFrontierDay(day) || frontierPolicy?.isSharedFrontierDay(drawnDay));
+            if (!sent || revisitsFrontier) _setGap(fc, day, my);
             if (current(my) && hasStyle() && _applyNow(cfg) && current(my) && hasStyle()) {
+              if (day !== drawnDay) frontierDirty = false;
+              if (sent && revisitsFrontier) frontierDirty = true;
               sentFC = fc; drawnDay = day;
               clearTimeout(drawRetry); drawRetry = 0;
               if (declaredSeq !== my) { declaredSeq = my; _declare(); }
-              if (!sent) { schedulePresent(); try { cfg.onApply?.(fc); } catch (_) {} }
+              if (!sent || revisitsFrontier) schedulePresent();
+              if (!sent) { try { cfg.onApply?.(fc); } catch (_) {} }
               return;
             }
           }
@@ -1093,6 +1124,7 @@ export function timeAdmin1(HOST) {
         clearTimeout(drawRetry); drawRetry = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
+        frontierDirty = false; modernFrontierMemo = null;
         if (cfg.now) { _nowKey = _vtoKey = null; }
         if (cfg.now) for (const s of [cfg.now.nowSrc, cfg.now.vtoSrc]) { try { if (GE().layers.hasSource(s)) GE().layers.setSourceData(s, EMPTY()); } catch (_) {} }
         if (cfg.now) for (const id of [cfg.now.nowLine, cfg.now.vtoLine]) { try { if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); } catch (_) {} }
