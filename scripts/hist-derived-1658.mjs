@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { verifyReceipt } from './heavy-job.mjs';
 
 const [input, out] = process.argv.slice(2);
-const revision = '9c29c236288d47b9ec67edc08c982ba3bdaaf8bc';
-const request = 'hist-recon-1658-9c29c2362';
+const revision = 'de94eb26f1f2a9bef6b93750f0194e9c262c37e5';
+const request = '893ca04a6c37e0f5fff221ea';
 const read = p => readFileSync(p);
 const digest = data => createHash('sha256').update(data).digest('hex');
 const source = JSON.parse(read(join(input,'receipt.json')));
