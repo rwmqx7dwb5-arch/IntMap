@@ -14,6 +14,7 @@ const JOBS = Object.freeze({
     prepare: ['--fetch-shapes'],
     verify: ['--check'],
   },
+  'static-checks': { script: 'scripts/static-checks.mjs', outputs: [] },
 });
 const WORKFLOW = 'developer-build.yml';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -56,7 +57,7 @@ function checkOutputs(job, changed) {
 function build(job) {
   if (job.prepare) node([job.script, ...job.prepare]);
   node([job.script]);
-  node([job.script, ...job.verify]);
+  if (job.verify) node([job.script, ...job.verify]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
 }
 
@@ -64,7 +65,9 @@ function produce(name, job, out, request) {
   if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
   build(job);
   mkdirSync(out, { recursive: true });
-  const patch = execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 });
+  const patch = job.outputs.length
+    ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })
+    : Buffer.alloc(0);
   writeFileSync(join(out, 'result.patch'), patch);
   writeFileSync(join(out, 'receipt.json'), JSON.stringify(receipt(name, request, patch), null, 2) + '\n');
 }

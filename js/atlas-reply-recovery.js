@@ -513,7 +513,9 @@ export async function openReplyVersion(ref, registry) {
   if (registry.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
   if (ref.features && !registry.get(id)) registry.add(ref);
   if (ref.body) {
-    const alias=registry.get(id)?id+'@'+version:id;
+    // The saved body already has a unique, fixed-length ID. Longer aliases can be truncated by
+    // workspace specs back to the original ID, which now names a different version.
+    const alias=registry.get(id)?'atlas-saved-'+ref.body.id:id;
     const record=await (await gisRecovery()).restoreDatasetVersion(ref,registry,{id:alias});
     if (record) return {id:record.id,version:registry.versionOf(record.id)};
   }

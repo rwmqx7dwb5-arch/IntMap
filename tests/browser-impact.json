@@ -1,5 +1,5 @@
 {
   "atlas-cited-answers": ["js/atlas-*", "js/gis-*", "supabase/functions/ai-proxy/*", "supabase/functions/_shared/atlas-*"],
-  "atlas-renderer-recovery": ["js/geo-engine.js", "js/engine-select.js", "js/readiness-check.js", "js/atlas-console.js", "js/atlas-loader.js", "src/vendor.js"],
+  "atlas-renderer-recovery": ["js/geo-engine.js", "js/engine-select.js", "js/readiness-check.js", "js/atlas-console.js", "js/atlas-loader.js", "js/atlas-reply-*", "js/atlas-answer-*", "js/atlas-work-*", "js/atlas-turn-continuity.js", "js/atlas-working-memory.js", "js/atlas-state.js", "js/atlas-ui-render.js", "src/vendor.js"],
   "gis-chain-audit": ["js/gis-*", "js/atlas-cap-data.js", "js/atlas-cap-jobs.js", "supabase/functions/atlas-jobs/*", "supabase/functions/_shared/gis-*", "supabase/functions/_shared/atlas-job-*"]
 }

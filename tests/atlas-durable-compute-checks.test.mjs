@@ -11,6 +11,8 @@ import { runJob } from '../supabase/functions/_shared/atlas-job-runner.js';
 import { makeServerCaps } from '../supabase/functions/_shared/atlas-server-caps.js';
 import { loadGis } from '../supabase/functions/_shared/gis-loader.js';
 import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
+import { createComputeWorker } from '../scripts/atlas-compute-worker.mjs';
+import { chooseWorkspace } from '../js/atlas-work-store.js';
 
 const money = { estimate: () => 10, actual: () => 5 };
 const replay = (db, capabilities, options = {}) => runJob({
@@ -242,7 +244,67 @@ test('the authenticated job catalogue reports only the configured program engine
   } });
   const catalogue = await client.catalogue();
   assert.equal(catalogue.ok, true);
-  assert.deepEqual(catalogue.capabilities.find(row => row.id === 'compute.run').placement.engines, ['duckdb']);
+  const placement = catalogue.capabilities.find(row => row.id === 'compute.run').placement;
+  assert.deepEqual(placement.engines, ['duckdb']);
+  const availability = { 'server-files': { provides: placement.workspace } };
+  assert.equal(chooseWorkspace({ language: 'duckdb', binaryFiles: true, persistFiles: true }, availability).choice, 'server-files');
+  assert.equal(chooseWorkspace({ language: 'python', binaryFiles: true }, availability).choice, null);
+  assert.equal(chooseWorkspace({ language: 'duckdb', network: true }, availability).choice, null);
+});
+
+test('a complete GIS operation runs on the configured worker with verified inputs', async () => {
+  const worker = createComputeWorker({ secret: 'test-worker' }).listen(0, '127.0.0.1');
+  await once(worker, 'listening');
+  try {
+    const executor = makeAtlasComputeClient({ url: 'http://127.0.0.1:' + worker.address().port, secret: 'test-worker', allowLoopback: true });
+    const caps = makeServerCaps({ executor, gis: { run: async () => assert.fail('the Edge must not run this operation') } });
+    const sample = n => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [n, 0] }, properties: { id: n } });
+    const args = { op: 'filter', inputs: [[sample(0), sample(1)]], params: { where: [{ field: 'id', op: '<', value: 1 }] }, strict: true };
+    const result = await caps.run('data.gis', args);
+    assert.equal(result.ok, true, result.text);
+    assert.equal(result.data.count, 1);
+    assert.equal(result.data.result.features[0].properties.id, 0);
+    assert.equal(result.data.resources.node, process.version);
+    await assert.rejects(executor.gis({ op: 'filter', inputs: args.inputs, inputDigest: 'invalid' }), { code: 'compute_input_version' });
+  } finally { await new Promise(resolve => worker.close(resolve)); }
+});
+
+test('a program keeps its computation when an Edge reader disconnects and a new lease receives the result', async () => {
+  let reportStarted, unblock, runs = 0;
+  const started = new Promise(resolve => { reportStarted = resolve; });
+  const hold = new Promise(resolve => { unblock = resolve; });
+  const worker = createComputeWorker({ secret: 'test-worker', engines: ['python'], revision: 'compute-test',
+    program: async () => {
+      runs++;
+      reportStarted();
+      await hold;
+      return { result: { total: 17 } };
+    },
+  }).listen(0, '127.0.0.1');
+  await once(worker, 'listening');
+  try {
+    const executor = makeAtlasComputeClient({ url: 'http://127.0.0.1:' + worker.address().port, secret: 'test-worker',
+      allowLoopback: true, programs: ['python', 'duckdb'] });
+    assert.deepEqual(await executor.health(), { programs: ['python'], revision: 'compute-test', node: process.version });
+    const caps = makeServerCaps({ executor });
+    const plan = planJob([{ id: 'sum', kind: 'capability', capability: 'compute.run', args: { engine: 'python', code: 'result = 17' } }],
+      { kinds: ['capability'], capabilityOk: caps.has, datasetSlots: caps.datasetSlots });
+    assert.equal(plan.ok, true);
+    const db = fakeDb(plan.tasks);
+    assert.equal((await replay(db, caps)).outcome, 'more');
+    await started;
+    const task = db.st.tasks.get('sum');
+    const workerJobId = task.progress.remoteTaskId;
+    assert.match(workerJobId, /^[0-9a-f]{64}$/u);
+    assert.equal(task.result, null);
+    await assert.rejects(executor.program({ workerJobId, signal: AbortSignal.timeout(15) }), { name: 'TimeoutError' });
+    unblock();
+    db.st.job.lease_holder = 'h2';
+    assert.equal((await replay(db, caps)).outcome, 'finished');
+    assert.equal(runs, 1);
+    const result = await makeJobsClient({ sb: db }).output(db.st.job.id, 'sum');
+    assert.deepEqual(result.value.result, { total: 17 });
+  } finally { unblock(); await new Promise(resolve => worker.close(resolve)); }
 });
 
 test('a configured program saves a typed result and resumes an MCP task with its original ID', async () => {

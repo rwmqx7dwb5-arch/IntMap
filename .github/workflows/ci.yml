@@ -973,7 +973,7 @@ jobs:
   # deploy.yml used to publish on every push to main, IN PARALLEL with this workflow, from a build of
   # its own — so a main whose merged tree was red still reached production, and the bytes it published
   # were one more build that no test had served. Now the publish is the last step of main's own CI
-  # run: it needs the build and every aggregate gate this workflow reports to the ruleset, and it
+  # run: it needs the build, the static and browser gates, and the regression results, and it
   # publishes the Pages artifact the `build` job assembled from the SAME dist/ the browser tier
   # served. deploy.yml keeps only its dispatch button — a manual re-publish that builds for itself.
   #
@@ -981,9 +981,11 @@ jobs:
   #   with main to merge), so two PRs that were each green alone can merge into a tree nobody tested.
   #   This run is the only place that tree is checked, and now it is also what decides whether it ships.
   # «Migrations rebuild + RLS/permission tests» is db.yml. The server-ready job below checks its run.
+  # Read the regression matrix directly on main. The PR aggregate retains the stable ruleset name.
+  # In run 47209224122, that aggregate executed for 3 s after spending 7m14s waiting for a separate runner.
   # ⚠ WHY EXPLICIT RESULTS AND NOT THE DEFAULT success(). browser-deep is skipped on every push, and a
   #   job whose graph above it holds a skipped job is itself skipped under the implicit success() —
-  #   the publish would never run. So the four needs are read by name, and `!cancelled()` keeps a
+  #   the publish would never run. The results are read by name, and `!cancelled()` keeps a
   #   superseded run from publishing.
   # ⚠ (deploy-order) A NEWER PUSH CANCELLING THE OLDER RUN DID NOT KEEP PRODUCTION IN ORDER. It holds only
   #   when the newer commit starts a CI run on push, and a bot merge made with GITHUB_TOKEN starts none (the
@@ -1025,8 +1027,11 @@ jobs:
 
   pages:
     name: Deploy to Pages
-    needs: [build, static, checks-gate, browser-gate, server-ready]
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_PAGES_DEPLOY == 'true' && needs.build.result == 'success' && needs.static.result == 'success' && needs.checks-gate.result == 'success' && needs.browser-gate.result == 'success' && needs.server-ready.result == 'success' }}
+    needs: [build, static, checks, reuse, browser-gate, server-ready]
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.ENABLE_PAGES_DEPLOY == 'true' && needs.build.result == 'success' && needs.static.result == 'success'
+      && (needs.checks.result == 'success' || (needs.checks.result == 'skipped' && needs.reuse.outputs.green == 'true'))
+      && needs.browser-gate.result == 'success' && needs.server-ready.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     permissions:
@@ -1069,8 +1074,11 @@ jobs:
   # (the `if:` reads vars.AWS_PUBLISH_ROLE_ARN — declared green-skip-by-design at the top of this file)
   aws:
     name: Publish to AWS (S3 + CloudFront)
-    needs: [build, static, checks-gate, browser-gate, server-ready]
-    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AWS_PUBLISH_ROLE_ARN != '' && needs.build.result == 'success' && needs.static.result == 'success' && needs.checks-gate.result == 'success' && needs.browser-gate.result == 'success' && needs.server-ready.result == 'success' }}
+    needs: [build, static, checks, reuse, browser-gate, server-ready]
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.AWS_PUBLISH_ROLE_ARN != '' && needs.build.result == 'success' && needs.static.result == 'success'
+      && (needs.checks.result == 'success' || (needs.checks.result == 'skipped' && needs.reuse.outputs.green == 'true'))
+      && needs.browser-gate.result == 'success' && needs.server-ready.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     permissions:
