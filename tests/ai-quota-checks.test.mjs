@@ -265,3 +265,10 @@ test('a lost Liquid reply is received again with the same key while a continuati
   assert.equal(h.calls[0].opts.body, h.calls[1].opts.body);
   assert.notEqual(keys[0], keys[2]);
 });
+
+test('a decision refused at the auth gate reports a terminal condition before any transport', async () => {
+  const h = await harness({ user: null, respond: async () => assert.fail('A signed-out caller has no transport') });
+  await assert.rejects(h.IM.askAIJSONEnvelope('classify', '', null, { task: 'atlas_classify', turnId: 'auth-gate' }),
+    { code: 'auth_required', status: 401, retryable: false });
+  assert.equal(h.calls.length, 0);
+});

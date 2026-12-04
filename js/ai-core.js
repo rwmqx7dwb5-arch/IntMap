@@ -579,10 +579,10 @@ export function aiCore(HOST){
      real AbortController cancellation. Used by the region resolver so one resolve reads exactly its own meta/citations. */
   async function askAIEnvelope(prompt, systemPrompt, imageDatas, opts){
     const imgs=(imageDatas||[]).filter(Boolean);
-    if(!HOST.user){ try{ HOST.openAuthModal(aiLoginMsg()); }catch(_){} throw new Error(aiLoginMsg()); }
-    if(await aiQuotaBlocked()){ aiLimitReached(); throw new Error(aiLimitMsg()); }   /* (#R447) the same one answer */
+    if(!HOST.user){ try{ HOST.openAuthModal(aiLoginMsg()); }catch(_){} throw aiFail(aiLoginMsg(),'auth_required',401,false); }
+    if(await aiQuotaBlocked()){ aiLimitReached(); throw aiFail(aiLimitMsg(),'limit',429,false); }   /* (#R447) the same one answer */
     if(aiProxyOn()) return aiCallServerFull(prompt, systemPrompt, imgs, opts);
-    throw new Error(aiLimitMsg()); }
+    throw aiFail(aiLimitMsg(),'proxy_unconfigured',0,false); }
   async function askAIJSONEnvelope(prompt, systemPrompt, imageDatas, opts){ opts=opts||{}; if(!opts.task) opts.task='json_extract';
     const env=await askAIEnvelope(prompt, systemPrompt, imageDatas, opts);
     /* (#R350) …and the CALL IDENTITY travels with it. Without callId the caller cannot tell its own
