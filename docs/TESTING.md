@@ -1345,6 +1345,8 @@ The Atlas compute container workflow builds the deployed program image and sends
 
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
+After updating reviewed administrative dates, run `node scripts/heavy-job.mjs hist-admin-dates --remote` to apply the date ledger to the published tiers and recompute the historical claims and coverage ledgers from the same checkout. Review the resulting changes to coverage and overlapping claims before committing.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
@@ -2257,7 +2259,7 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 
 `tests/historical-boundary-evidence-checks.test.mjs` は、狭い地域を挟む二国境の一方のタイルだけが着いた場合と、左右が逆のタイルを検査する。実データではマース川の前日・発効日の線、両国の輪郭、地点の移管日、Atlas の横断地点と精度を照合する。
 
-`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
+`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。1500 年は合成史料を遮断し、代替地図でも札幌にその日の裁定が出て、京都に元の地図が残ることを測る。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
 
 ## The day-exact border record below CShapes — `npm run check:histborders` (`scripts/build-hist-borders.mjs --check`, #R518, widened #R690)
 
@@ -2348,9 +2350,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 146,742 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 146,971 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,742 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,971 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2389,7 +2391,7 @@ way が 1 本のリングに閉じるか／内側のリングが**穴**になり
 上流に訊くか／**粗い形を先に渡し、鋭い形が届いたら渡し直す**か／その差し替えが**同じ source の
 置き換えであって第2のレイヤーではない**か。
 
-### `npm run check:histadmin` — 83.28 MB の行政区分に、初めて門を付ける (#R680)
+### `npm run check:histadmin` — 83.29 MB の行政区分に、初めて門を付ける (#R680)
 
 `scripts/build-hist-admin1.mjs --check` は `data/hist-admin1.js`（41.46 MB・第1級 4,836 単位）と
 `data/hist-admin2.js`（40.66 MB・第2級 22,691 単位）の不変条件を測る。**この 2 本は #R680 まで
@@ -2969,6 +2971,13 @@ boot——本物の `js/geodesy.js` をブラウザと同じように評価し�
 ⚠ **閾値は動かしていない**——直したのは欠けのほうである。丸めが「ほぼ 100%」を「100%」と読ませる構造は
 残っており、件数（`6339/6339`）で述べれば消える。
 
+### `tests/gis-query-semantics-checks.test.mjs`
+
+Atlas 照会は、取得済みの行を処理し終えても、部分取得や古い入力版を結果に残す。
+退避済みチャンクを用い、属性照会では形状を読まないことと、座標照会では非同期で読み戻せることを測る。
+GIS の通常の演算・保存経路を通し、大整数の識別子、左右同名列の単位と数量、タイムゾーン宣言と
+夏時間の欠落・重複を検査する。
+
 ### `tests/geo-gis-geotiff-checks.test.mjs` (#R749)
 
 17 本。⚠ **検査用の TIFF は検査側のライターがバイトから組み立てる**（実装の関数を 1 つも使わない）。
@@ -3224,8 +3233,7 @@ span が順序どおりで、どの世紀にも在force の単位がある——
   被覆には、区分の記録の単位に加えて、追跡資料が変わっていないと言える今日の単位の土地（`js/admin-continuity.js` の «T»）を数える。
   出力の先頭に年代ごとの現在値と 100% との差を出す。`--update` が床を記録し直す。
   実測（2026-12-02）: 1500 年 5.1%・1800 年 27.4%・1900 年 66.0%・2000 年 95.6%・2019 年 99.1%。1900 年に第1級の
-  区分が 1% 未満の政体は 132、**一部だけ**が 45、丸ごと（95% 以上）が 76。測る関数は `js/hist-knowledge.js`
-  （地図の斜線と同じ）。
+  区分が 1% 未満の政体は 132、**一部だけ**が 45、丸ごと（95% 以上）が 76。測る関数は `js/hist-knowledge.js` の `measure()`。
 - **holes / claims ledger** — `data/hist-coverage-holes.json`（**埋めるべき一覧**: 穴ごとに、下にある現代の国と空いている理由）と
   `data/hist-claims.json` は観測の写真で、出荷済みの束から測り直したものと**一致しなければ落第**。
   `--update` が撮り直す。

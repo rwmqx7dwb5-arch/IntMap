@@ -146,7 +146,7 @@
      「CI を待っている」「auto-merge 設定済み」を理由に作業を閉じてはならない。
 - **merge 後に main で走る CI も待つ**（background 実行・ポーリングしない）。本番公開はその run が緑のときに同じ run が
   行う（赤なら公開しない）。赤なら落ちた門を直す修正 PR を出し、本番に届くまで続ける。
-- 本番に届いたら `intmap-prod-verifier` で検証し、`node scripts/worktree.mjs verified` で受領証を残す——
+- 本番に届いたら `intmap-prod-verifier` で検証し、`node scripts/worktree.mjs verified --sha <確認した公開ビルドの40桁のSHA>` で受領証を残す——
   **書かずに完了と言わない。** deploy・秘密の設定・初回の取り込みなど merge 後にしかできない手順も、この回で行う。
   ユーザーにしか出来ないもの（§7）だけ、PR 番号と手順を添えて 1 回の依頼にまとめる。
 - `node scripts/worktree.mjs status` は他セッションの未了（本番未到達・検証の記録なし・原本の遅れ）も述べる。

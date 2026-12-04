@@ -436,7 +436,8 @@ export function makeGisOps() {
        asNumber, so 「12 km」 stays text here exactly as it stays text in the column typing. Two
        parsers would drift and the drift would show up as a row the panel says matches and the filter
        drops. */
-    function cmpPair(R, raw, want) {
+    function cmpPair(R, raw, want, type) {
+      if (type === 'text') return { a: String(raw), b: String(want) };
       const a = R.asNumber(raw), b = R.asNumber(want);
       if (a != null && b != null) return { num: true, a: a, b: b };
       return { num: false, a: String(raw), b: String(want) };
@@ -445,33 +446,33 @@ export function makeGisOps() {
     /* An empty cell (null / undefined / all spaces) satisfies NOTHING except `!=`: it is not that
        value, but it is not greater than it either, and treating '' as 0 or as '' < 'x' would quietly
        pull every blank row into 「500未満」. */
-    function evalCondition(R, value, op, want) {
+    function evalCondition(R, value, op, want, type) {
       const empty = R.isEmpty(value);
       switch (op) {
         case '>=': case '>': case '<=': case '<': {
           if (empty) return false;
-          const c = cmpPair(R, value, want);
+          const c = cmpPair(R, value, want, type);
           if (op === '>=') return c.a >= c.b;
           if (op === '>') return c.a > c.b;
           if (op === '<=') return c.a <= c.b;
           return c.a < c.b;
         }
-        case '==': { if (empty) return R.isEmpty(want); const c = cmpPair(R, value, want); return c.a === c.b; }
-        case '!=': { if (empty) return !R.isEmpty(want); const c = cmpPair(R, value, want); return c.a !== c.b; }
+        case '==': { if (empty) return R.isEmpty(want); const c = cmpPair(R, value, want, type); return c.a === c.b; }
+        case '!=': { if (empty) return !R.isEmpty(want); const c = cmpPair(R, value, want, type); return c.a !== c.b; }
         /* text containment, case-insensitive: a reader typing a filter is choosing a word, not a
            capitalisation, and 「Tokyo」 must find 「tokyo」. */
         case 'contains': { if (empty) return false; return String(value).toLowerCase().indexOf(String(want == null ? '' : want).toLowerCase()) >= 0; }
         case 'in': {
           if (empty) return false;
           const list = Array.isArray(want) ? want : [want];
-          for (const w of list) { const c = cmpPair(R, value, w); if (c.a === c.b) return true; }
+          for (const w of list) { const c = cmpPair(R, value, w, type); if (c.a === c.b) return true; }
           return false;
         }
         case 'between': {
           if (empty) return false;
           const pair = Array.isArray(want) ? want : [];
           if (pair.length !== 2) return false;
-          const lo = cmpPair(R, value, pair[0]), hi = cmpPair(R, value, pair[1]);
+          const lo = cmpPair(R, value, pair[0], type), hi = cmpPair(R, value, pair[1], type);
           return lo.a >= lo.b && hi.a <= hi.b;                   /* both ends included */
         }
         default: return false;
@@ -1930,7 +1931,7 @@ export function makeGisOps() {
          on at all (`edit-would-contradict-recipe`) — so the unit was gone for good after one join.
          ⚠ THE COLLISION CHECK ALREADY KNEW: it tests `prefix + n` eleven lines up. Prefixing was
          understood at one end of this function and not at the other. */
-      const renamed = prefix ? wanted.reduce((m, n) => { m[prefix + n] = { from: right.id, name: n }; return m; }, {}) : null;
+      const renamed = Object.fromEntries(wanted.map((name) => [prefix + name, { from: right.id, name }]));
       return withKit({
         ok: true, features: out, renamed: renamed,
         stats: { matched: matched, unmatched: unmatched, noKey: noKey, rightKeys: table.size, columns: wanted.length, unmatchedSample: missSample },
@@ -1978,7 +1979,7 @@ export function makeGisOps() {
         ok: true, wanted: wanted, prefix: prefix,
         /* (#R763) A renamed column is the same quantity, and the statement about it has to follow —
            fieldStatements keys the inputs' units BY COLUMN NAME, and a prefix is a rename. */
-        renamed: prefix ? wanted.reduce((m, n) => { m[prefix + n] = { from: right.id, name: n }; return m; }, {}) : null,
+        renamed: Object.fromEntries(wanted.map((name) => [prefix + name, { from: right.id, name }])),
       };
     }
 
@@ -2668,7 +2669,7 @@ export function makeGisOps() {
              window, the reading runTimeWindow already states. */
           if (s.end == null) return { start: start, endEx: Infinity };
           const cell = endField ? props(f)[endField] : undefined;
-          const m = (cell === undefined || cell === null) ? null : R.momentOf(cell);
+          const m = (cell === undefined || cell === null) ? null : R.momentOf(cell, t?.timeZone);
           let endEx;
           if (m && m.year == null) { asked++; endEx = endsExclusive ? s.end : s.end + 1; }
           else { assumed++; endEx = s.end + 1; }
@@ -3174,6 +3175,7 @@ export function makeGisOps() {
            treated as false. Both of those would ship a row count the reader cannot question. */
         if (!hasField(ds, c.field)) return fail('unknown-field', { field: c.field == null ? null : String(c.field) });
       }
+      const fieldTypes = new Map(ds.fields.map(({ name, type, typeStated }) => [name, typeStated || type]));
       const out = [];
       /* ⚠ (#R764) この走査は行数とともに伸びる。ctx がある間だけ譲る——無ければ同期のまま走る
          （2 つの実装は作らない。js/gis-warp.js がこの形の正本）。 */
@@ -3183,7 +3185,7 @@ export function makeGisOps() {
         const f = rows[i];
         const p = props(f);
         let keep = true;
-        for (const c of where) { if (!evalCondition(R, p[c.field], c.op, c.value)) { keep = false; break; } }
+        for (const c of where) { if (!evalCondition(R, p[c.field], c.op, c.value, fieldTypes.get(c.field))) { keep = false; break; } }
         if (keep) out.push(f);
       }
       /* 0 rows is an ANSWER: 「該当なし」 is what the data says, and failing here would make the
@@ -6951,7 +6953,7 @@ export function makeGisOps() {
       /* A Point track is one fix: it is in or it is out. */
       if (g.type === 'Point') {
         if (!isPos(coords)) return null;
-        const m = R.momentOf(times[0]);
+        const m = R.momentOf(times[0], track.timeZone);
         if (!m || !inWindow(m.start, m.end)) return null;
         return { feature: f, cut: false };
       }
@@ -6959,7 +6961,7 @@ export function makeGisOps() {
       const eles = track.elevationField ? p[track.elevationField] : null;
       const keepC = [], keepT = [], keepE = [];
       for (let i = 0; i < coords.length; i++) {
-        const m = R.momentOf(times[i]);
+        const m = R.momentOf(times[i], track.timeZone);
         if (!m || !inWindow(m.start, m.end)) continue;
         keepC.push(coords[i]); keepT.push(times[i]);
         if (Array.isArray(eles)) keepE.push(eles[i] == null ? null : eles[i]);
@@ -7266,50 +7268,28 @@ export function makeGisOps() {
           out[n] = { unit: String(u), unitStated: 'derived', unitFrom: by == null ? null : String(by) };
         }
       }
+      const statement = (d, f) => {
+        const q = f.quantity && typeof f.quantity === 'object' ? f.quantity : null;
+        if (f.unit == null && q == null) return null;
+        return {
+          unit: f.unit ?? null, unitStated: f.unitStatedAt || f.unitStated || null, unitFrom: d.id,
+          ...(q && { quantity: q, quantityStated: f.quantityStatedAt || f.quantityStated || null, quantityFrom: d.id }),
+        };
+      };
       for (const d of ds) {
         for (const f of (d && d.fields) || []) {
-          if (!f || !f.name) continue;
-          const q = (f.quantity && typeof f.quantity === 'object') ? f.quantity : null;
-          if (f.unit == null && q == null) continue;
-          if (Object.prototype.hasOwnProperty.call(out, f.name)) continue;
-          const e = { unit: f.unit == null ? null : String(f.unit), unitStated: f.unitStated || null, unitFrom: d.id };
-          /* ⚠ (#R819) 量も、名前が残る限り残る。Every word of the note above is true of the
-             quantity: 「12」 is twelve of something, and 「それは総量か密度か」 can be measured even
-             less than the something can. A filter that kept 40 of 1,000 rows was handing back a column
-             whose quantity had to be retyped — on a record that REFUSES to be declared on at all
-             (openFor: `edit-would-contradict-recipe`), so it could not be.
-             ⚠ A COLUMN MAY HAVE ONE WITHOUT THE OTHER, so the guard asks for either: a land-cover
-             class is a quantity with no unit at all (js/gis-units.js refuses a unit on `category`). */
-          if (q != null) { e.quantity = q; e.quantityStated = f.quantityStated || null; e.quantityFrom = d.id; }
-          out[f.name] = e;
+          if (!f?.name || Object.hasOwn(out, f.name) || (renamed && Object.hasOwn(renamed, f.name))) continue;
+          const value = statement(d, f);
+          if (value) out[f.name] = value;
         }
       }
-      /* ⚠ (#R763) THE OUTPUT'S NAME FOR A COLUMN THE RUN RENAMED. `renamed` comes from the runner
-         that did the renaming (js/gis-ops.js runJoin), because it is the only thing that knows which
-         output column is which input column — the names alone cannot say, and a prefix parsed back
-         off a string here would be this file guessing at another op's parameter.
-         ⚠ THE OLD NAME IS NOT KEPT ALONGSIDE: the output has no such column, and a statement about a
-         column that is not there is the 「列を発明する」 shape the test above this measures. */
-      if (renamed && typeof renamed === 'object') {
-        for (const to of Object.keys(renamed)) {
-          const r = renamed[to];
-          if (!r || !r.name) continue;
-          const src = out[r.name];
-          if (!src) continue;
-          /* ⚠ THE OLD NAME IS NOT REMOVED. A join whose LEFT input also has a column called `mass`
-             keeps that column, under that name, with its own unit — the collision check only refuses
-             a clash on the PREFIXED name. Dropping the entry here would strip the unit off a column
-             that is still in the answer. js/gis-datasets.js applies statements by looking up the
-             output's own column names, so an entry for a column the output does not have is never
-             read, and inventing one is what #R759 ⑥ in tests/atlas-gis-checks.test.mjs measures. */
-          if (!Object.prototype.hasOwnProperty.call(out, to)) {
-            const e = { unit: src.unit, unitStated: src.unitStated, unitFrom: src.unitFrom, unitRenamedFrom: r.name };
-            /* (#R819) 接頭辞は改名であり、改名された列は同じ量である——単位について上の註が述べて
-               いるのと同じ理由で、結合が運ぶのは両方でなければならない。 */
-            if (src.quantity != null) { e.quantity = src.quantity; e.quantityStated = src.quantityStated || null; e.quantityFrom = src.quantityFrom || null; }
-            out[to] = e;
-          }
-        }
+      // The join plan identifies the right-hand input even when both inputs use the same column name.
+      for (const [to, mapping] of Object.entries(renamed || {})) {
+        if (Object.hasOwn(out, to)) continue;
+        const d = ds.find((input) => input?.id === mapping.from);
+        const f = d?.fields.find((field) => field.name === mapping.name);
+        const value = f && statement(d, f);
+        if (value) out[to] = value;
       }
       return Object.keys(out).length ? out : null;
     }
@@ -7642,6 +7622,11 @@ export function makeGisOps() {
          the params that ran, cloned — a caller mutating its own object afterwards must not be able to
          rewrite history. */
       const prov = { kind: 'op', op: decl.id, inputs, inputVersions, params: recorded };
+      if (res.renamed && Object.keys(res.renamed).length) {
+        prov.outputFields = Object.fromEntries(Object.entries(res.renamed).map(([name, source]) => [
+          name, { ...source, version: inputVersions.find((input) => input.id === source.from)?.version ?? null },
+        ]));
+      }
       /* ══ ⚠⚠⚠ (#R765) 「どのエンジンが計算したか」は、計算した瞬間にしか分からない ═════════════
          #R749 established that the same recipe is not the same answer across implementations, and
          wrote the engine's versions into every step js/gis-project.js SAVES. That covers a reopened
@@ -7822,7 +7807,9 @@ export function makeGisOps() {
        the overlap / the bracket (or none, when unstated or disjoint). Geometry and columns are unchanged. */
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
-    const KERNEL_VERSION = 'ops-19';
+    // A replay can select a different row or carry a different unit and input lineage.
+    // Windowed raster arithmetic also preserves the localized reads of the registered input.
+    const KERNEL_VERSION = 'ops-20';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,
