@@ -1,0 +1,90 @@
+{
+ "country": "FRA",
+ "atomSet": "fra-dated-transfers@2026-12-04",
+ "atomGroups": [
+  "Aisne",
+  "Marne"
+ ],
+ "scope": {
+  "from": "1976-01-01",
+  "to": "2016-12-30"
+ },
+ "polityNote": "Aisne and Marne after the closing date of FRA-departements-1943. Gernicourt belongs to Aisne in this window. From the effective transfer on 31 December 2016 the ordinary present-day department outlines hold it in Marne.",
+ "atomsOutside": [
+  {
+   "atom": "FRA-IGN-51494",
+   "why": "Sainte-Livière joined Éclaron-Braucourt in Haute-Marne on 1 January 1975 and lies outside both departments in this window. See INSEE COG, commune associée 51494."
+  }
+ ],
+ "units": [
+  {
+   "id": "FRA:aisne@1976",
+   "names": {
+    "en": "Aisne",
+    "ja": "エーヌ県",
+    "local": "Aisne"
+   },
+   "wikidata": "Q3093",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B62247732126362",
+      "FRA-IGN-51664"
+     ],
+     "sources": [
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033724076",
+       "title": "Décret n° 2016-1912 du 27 décembre 2016 portant modification des limites territoriales de cantons, d’arrondissements et de départements",
+       "accessed": "2026-12-04",
+       "says": "Articles 1, 2 and 4 transfer Gernicourt from Aisne to Marne on 31 December 2016."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "The mapped parcels of Escaufourt (02285) and Gernicourt (51664), as carried by the French national mapping agency."
+      }
+     ],
+     "dateNote": "This is a reconstruction window for the continuing departments. It follows the previous dossier on 1 January 1976 and ends immediately before the 2016 transfer of Gernicourt."
+    }
+   ]
+  },
+  {
+   "id": "FRA:marne@1976",
+   "names": {
+    "en": "Marne",
+    "ja": "マルヌ県",
+    "local": "Marne"
+   },
+   "wikidata": "Q12594",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B88365210161394"
+     ],
+     "sources": [
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033724076",
+       "title": "Décret n° 2016-1912 du 27 décembre 2016 portant modification des limites territoriales de cantons, d’arrondissements et de départements",
+       "accessed": "2026-12-04",
+       "says": "Articles 1, 2 and 4 transfer Gernicourt from Aisne to Marne on 31 December 2016."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "The mapped parcels of Escaufourt (02285) and Gernicourt (51664), as carried by the French national mapping agency."
+      }
+     ],
+     "dateNote": "This is a reconstruction window for the continuing departments. It follows the previous dossier on 1 January 1976 and ends immediately before the 2016 transfer of Gernicourt."
+    }
+   ]
+  }
+ ]
+}

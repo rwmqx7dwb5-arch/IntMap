@@ -1,11 +1,11 @@
 {
  "country": "FRA",
- "atomSet": "gb-adm2@2026-10-06",
+ "atomSet": "fra-dated-transfers@2026-12-04",
  "scope": {
   "from": "1943-01-01",
   "to": "1975-12-31"
  },
- "polityNote": "French Republic (French State 1940–1944, Provisional Government, Fourth and Fifth Republics), metropolitan France. First level = the départements: 90 from 1922 to 1967, 95 from 1968-01-01, 96 from 1976-01-01 (Corsica split; drawn from then by data/hist-admin-fill.js). 1870–1940 is left to the TRF-GIS import (docs/HIST-RECONSTRUCTION.md §4); the scope starts in 1943 because the INSEE event list (the completeness proof for commune transfers between departments) starts then. Alsace-Moselle was annexed de facto by Germany 1940–1944 (statoids); the departments persisted de jure and the build's test 3 withholds ground the era map places in another polity. Boundary rectifications between communes of two departments that move only parcels are not commune events in the COG; none is known to us but the COG cannot prove their absence. Atoms: geoBoundaries FRA ADM2 (IGN, 2022).",
+ "polityNote": "French Republic (French State 1940–1944, Provisional Government, Fourth and Fifth Republics), metropolitan France. First level = the départements: 90 from 1922 to 1967, 95 from 1968-01-01, 96 from 1976-01-01 (Corsica split; drawn from then by data/hist-admin-fill.js). 1870–1940 is left to the TRF-GIS import (docs/HIST-RECONSTRUCTION.md §4); the scope starts in 1943 because the INSEE event list (the completeness proof for commune transfers between departments) starts then. Alsace-Moselle was annexed de facto by Germany 1940–1944 (statoids); the departments persisted de jure and the build's test 3 withholds ground the era map places in another polity. Boundary rectifications between communes of two departments that move only parcels are not commune events in the COG; none is known to us but the COG cannot prove their absence. Atoms: geoBoundaries FRA ADM2 (IGN, 2022). Reviewed transfers use the corresponding former commune parcels from IGN ADMIN EXPRESS COG.",
  "units": [
   {
    "id": "FRA:ain@1943",
@@ -1514,26 +1514,93 @@
    "wikidata": "Q12607",
    "spans": [
     {
-     "from": "1975-01-01",
+     "from": "1943-01-01",
      "precision": "day",
-     "to": null,
+     "to": "1974-07-01",
+     "atoms": [
+      "FRA-ADM2-29444166B63123006968328",
+      "FRA-IGN-52210"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/8643952?geo=COM-70122",
+       "title": "INSEE, Champlitte, administrative history",
+       "accessed": "2026-12-04",
+       "says": "Frettes (52210) in Haute-Marne was associated with Champlitte in Haute-Saône on 1 July 1974."
+      },
+      {
+       "url": "https://www.insee.fr/fr/metadonnees/geographie/commune-associee/51494-sainte-liviere",
+       "title": "INSEE, Code officiel géographique, Sainte-Livière (51494)",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière became associated with Éclaron-Braucourt on 1 January 1975."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
+      }
+     ],
+     "dateNote": "From the start of the events catalogue until Frettes left for Haute-Saône."
+    },
+    {
+     "from": "1974-07-01",
+     "precision": "day",
+     "to": "1975-01-01",
      "atoms": [
       "FRA-ADM2-29444166B63123006968328"
      ],
      "sources": [
       {
-       "url": "https://www.insee.fr/fr/statistiques/fichier/8377162/v_mvt_commune_2025.csv",
-       "title": "INSEE, Code officiel géographique 2025 — événements sur les communes depuis 1943 (v_mvt_commune_2025.csv)",
-       "accessed": "2026-10-06",
-       "says": "Frettes left for Haute-Saône on 1974-07-01 and Sainte-Livière (Marne) joined Éclaron-Braucourt on 1975-01-01. No other department change touches this line through 1975."
+       "url": "https://www.insee.fr/fr/statistiques/8643952?geo=COM-70122",
+       "title": "INSEE, Champlitte, administrative history",
+       "accessed": "2026-12-04",
+       "says": "Frettes (52210) in Haute-Marne was associated with Champlitte in Haute-Saône on 1 July 1974."
       },
       {
-       "url": "https://statoids.com/yfr.html",
-       "title": "Departments of France (Statoids, Gwillim Law) — change history",
-       "accessed": "2026-10-06",
-       "says": "No creation, abolition or boundary change of this department is listed between 1922 and 1976."
+       "url": "https://www.insee.fr/fr/metadonnees/geographie/commune-associee/51494-sainte-liviere",
+       "title": "INSEE, Code officiel géographique, Sainte-Livière (51494)",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière became associated with Éclaron-Braucourt on 1 January 1975."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
       }
-     ]
+     ],
+     "dateNote": "After Frettes left and before Sainte-Livière joined."
+    },
+    {
+     "from": "1975-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B63123006968328",
+      "FRA-IGN-51494"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/8643952?geo=COM-70122",
+       "title": "INSEE, Champlitte, administrative history",
+       "accessed": "2026-12-04",
+       "says": "Frettes (52210) in Haute-Marne was associated with Champlitte in Haute-Saône on 1 July 1974."
+      },
+      {
+       "url": "https://www.insee.fr/fr/metadonnees/geographie/commune-associee/51494-sainte-liviere",
+       "title": "INSEE, Code officiel géographique, Sainte-Livière (51494)",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière became associated with Éclaron-Braucourt on 1 January 1975."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
+      }
+     ],
+     "dateNote": "After Sainte-Livière joined Éclaron-Braucourt."
     }
    ]
   },
@@ -1679,24 +1746,60 @@
    "wikidata": "Q12661",
    "spans": [
     {
+     "from": "1943-01-01",
+     "precision": "day",
+     "to": "1973-09-01",
+     "atoms": [
+      "FRA-ADM2-29444166B41843467801289"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Escaufourt (02285), previously in Aisne, joined Saint-Souplet (59545) in Nord on 1973-09-01."
+      },
+      {
+       "url": "https://data.geopf.fr/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+       "title": "IGN ADMIN EXPRESS COG WFS, associated or delegated communes, Lambert-93 (EPSG:2154)",
+       "accessed": "2026-12-04",
+       "says": "Escaufourt (02285) measures 3.05 km² from its commune polygon in EPSG:2154."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "The mapped parcels of Escaufourt (02285) and Gernicourt (51664), as carried by the French national mapping agency."
+      }
+     ],
+     "dateNote": "This span starts at the beginning of the dossier’s scope. Escaufourt joined Saint-Souplet in Nord on 1973-09-01."
+    },
+    {
      "from": "1973-09-01",
      "precision": "day",
      "to": null,
      "atoms": [
-      "FRA-ADM2-29444166B41843467801289"
+      "FRA-ADM2-29444166B41843467801289",
+      "FRA-IGN-02285"
      ],
      "sources": [
       {
        "url": "https://www.insee.fr/fr/statistiques/fichier/8377162/v_mvt_commune_2025.csv",
        "title": "INSEE, Code officiel géographique 2025 — événements sur les communes depuis 1943 (v_mvt_commune_2025.csv)",
        "accessed": "2026-10-06",
-       "says": "Escaufourt (Aisne) joined Saint-Souplet (Nord) on 1973-09-01; before that date the present Nord atom includes Aisne ground. No other department change touches this line through 1975."
+       "says": "Escaufourt (Aisne) joined Saint-Souplet (Nord) on 1973-09-01; No other department change touches this line through 1975."
       },
       {
        "url": "https://statoids.com/yfr.html",
        "title": "Departments of France (Statoids, Gwillim Law) — change history",
        "accessed": "2026-10-06",
        "says": "No creation, abolition or boundary change of this department is listed between 1922 and 1976."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "The mapped parcels of Escaufourt (02285) and Gernicourt (51664), as carried by the French national mapping agency."
       }
      ]
     }
@@ -2087,26 +2190,51 @@
    "wikidata": "Q12730",
    "spans": [
     {
-     "from": "1974-07-01",
+     "from": "1943-01-01",
      "precision": "day",
-     "to": null,
+     "to": "1974-07-01",
      "atoms": [
       "FRA-ADM2-29444166B41622072756868"
      ],
      "sources": [
       {
-       "url": "https://www.insee.fr/fr/statistiques/fichier/8377162/v_mvt_commune_2025.csv",
-       "title": "INSEE, Code officiel géographique 2025 — événements sur les communes depuis 1943 (v_mvt_commune_2025.csv)",
-       "accessed": "2026-10-06",
-       "says": "Frettes (Haute-Marne) became an associated commune of Champlitte (Haute-Saône) on 1974-07-01. No other department change touches this line through 1975."
+       "url": "https://www.insee.fr/fr/statistiques/8643952?geo=COM-70122",
+       "title": "INSEE, Champlitte, administrative history",
+       "accessed": "2026-12-04",
+       "says": "Frettes (52210) in Haute-Marne was associated with Champlitte in Haute-Saône on 1 July 1974."
       },
       {
-       "url": "https://statoids.com/yfr.html",
-       "title": "Departments of France (Statoids, Gwillim Law) — change history",
-       "accessed": "2026-10-06",
-       "says": "No creation, abolition or boundary change of this department is listed between 1922 and 1976."
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
       }
-     ]
+     ],
+     "dateNote": "From the start of the events catalogue until Frettes joined Champlitte."
+    },
+    {
+     "from": "1974-07-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B41622072756868",
+      "FRA-IGN-52210"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/8643952?geo=COM-70122",
+       "title": "INSEE, Champlitte, administrative history",
+       "accessed": "2026-12-04",
+       "says": "Frettes (52210) in Haute-Marne was associated with Champlitte in Haute-Saône on 1 July 1974."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
+      }
+     ],
+     "dateNote": "From the association of Frettes with Champlitte."
     }
    ]
   },
@@ -3111,6 +3239,253 @@
      "dateNote": "Law 75-356 of 1975-05-15; in force 1976-01-01."
     }
    ]
+  },
+  {
+   "id": "FRA:aisne@1943",
+   "names": {
+    "en": "Aisne",
+    "ja": "エーヌ県",
+    "local": "Aisne"
+   },
+   "wikidata": "Q3093",
+   "spans": [
+    {
+     "from": "1943-01-01",
+     "precision": "day",
+     "to": "1973-09-01",
+     "atoms": [
+      "FRA-ADM2-29444166B62247732126362",
+      "FRA-IGN-51664",
+      "FRA-IGN-02285"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Escaufourt (02285), previously in Aisne, joined Saint-Souplet (59545) in Nord on 1973-09-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033724076",
+       "title": "Decree 2016-1912, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Gernicourt, formerly in Aisne, was transferred to Marne on 2016-12-31."
+      },
+      {
+       "url": "https://data.geopf.fr/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+       "title": "IGN ADMIN EXPRESS COG WFS, associated or delegated communes, Lambert-93 (EPSG:2154)",
+       "accessed": "2026-12-04",
+       "says": "Escaufourt (02285) and Gernicourt (51664) measure 3.05 and 7.49 km² respectively from their commune polygons in EPSG:2154."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "The mapped parcels of Escaufourt (02285) and Gernicourt (51664), as carried by the French national mapping agency."
+      }
+     ],
+     "dateNote": "This span starts at the beginning of the dossier’s scope. Escaufourt joined Nord on 1973-09-01 and Gernicourt passed from Aisne to Marne on 2016-12-31."
+    },
+    {
+     "from": "1973-09-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B62247732126362",
+      "FRA-IGN-51664"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Escaufourt (02285), previously in Aisne, joined Saint-Souplet (59545) in Nord on 1973-09-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033724076",
+       "title": "Decree 2016-1912, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Gernicourt, formerly in Aisne, was transferred to Marne on 2016-12-31."
+      },
+      {
+       "url": "https://data.geopf.fr/wfs?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+       "title": "IGN ADMIN EXPRESS COG WFS, associated or delegated communes, Lambert-93 (EPSG:2154)",
+       "accessed": "2026-12-04",
+       "says": "Escaufourt (02285) and Gernicourt (51664) measure 3.05 and 7.49 km² respectively from their commune polygons in EPSG:2154."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "The mapped parcels of Escaufourt (02285) and Gernicourt (51664), as carried by the French national mapping agency."
+      }
+     ],
+     "dateNote": "This span begins when Escaufourt joined Nord on 1973-09-01. Gernicourt passed from Aisne to Marne on 2016-12-31, after the dossier’s scope."
+    }
+   ]
+  },
+  {
+   "id": "FRA:marne@1943",
+   "names": {
+    "en": "Marne",
+    "ja": "マルヌ県",
+    "local": "Marne"
+   },
+   "wikidata": "Q12594",
+   "spans": [
+    {
+     "from": "1943-01-01",
+     "precision": "day",
+     "to": "1975-01-01",
+     "atoms": [
+      "FRA-ADM2-29444166B88365210161394",
+      "FRA-IGN-51494"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière (51494), previously in Marne, joined Éclaron-Braucourt (52182) in Haute-Marne on 1975-01-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033724076",
+       "title": "Decree 2016-1912, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Gernicourt, formerly in Aisne, was transferred to Marne on 2016-12-31."
+      },
+      {
+       "url": "https://www.insee.fr/fr/metadonnees/geographie/commune-associee/51494-sainte-liviere",
+       "title": "INSEE, Code officiel géographique, Sainte-Livière (51494)",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière became associated with Éclaron-Braucourt on 1 January 1975."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
+      }
+     ],
+     "dateNote": "This span starts at the beginning of the dossier’s scope. Sainte-Livière joined Haute-Marne on 1975-01-01 and Gernicourt passed from Aisne to Marne on 2016-12-31."
+    },
+    {
+     "from": "1975-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B88365210161394"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière (51494), previously in Marne, joined Éclaron-Braucourt (52182) in Haute-Marne on 1975-01-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000033724076",
+       "title": "Decree 2016-1912, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Gernicourt, formerly in Aisne, was transferred to Marne on 2016-12-31."
+      },
+      {
+       "url": "https://www.insee.fr/fr/metadonnees/geographie/commune-associee/51494-sainte-liviere",
+       "title": "INSEE, Code officiel géographique, Sainte-Livière (51494)",
+       "accessed": "2026-12-04",
+       "says": "Sainte-Livière became associated with Éclaron-Braucourt on 1 January 1975."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe",
+       "title": "IGN ADMIN EXPRESS COG — associated and delegated communes (Open Licence 2.0)",
+       "accessed": "2026-12-04",
+       "says": "Official IGN outlines of former communes used to place dated transfers."
+      }
+     ],
+     "dateNote": "This span begins when Sainte-Livière joined Haute-Marne on 1975-01-01. Gernicourt passed from Aisne to Marne on 2016-12-31, after the dossier’s scope."
+    }
+   ]
+  },
+  {
+   "id": "FRA:calvados@1943",
+   "names": {
+    "en": "Calvados",
+    "ja": "カルヴァドス県",
+    "local": "Calvados"
+   },
+   "wikidata": "Q3249",
+   "spans": [
+    {
+     "from": "1943-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B48646093113646",
+      "FRA-IGN-14513"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy (14513) and its associated commune Pleines-Œuvres (14507) passed from Calvados to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000036266882",
+       "title": "Decree 2017-1756, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy, formerly in Calvados, was transferred to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-cog-2017-2018-france-entiere",
+       "title": "IGN ADMIN EXPRESS COG 2017 — Pont-Farcy (14513), consolidated distribution by La Manufacture des lamas",
+       "accessed": "2026-12-04",
+       "says": "The full-resolution pre-transfer municipality outline covers Pont-Farcy and Pleines-Œuvres. Both territories belonged to Calvados before their association in 1973."
+      }
+     ],
+     "dateNote": "This span starts at the beginning of the dossier’s scope. Pont-Farcy and Pleines-Œuvres passed to Manche on 2018-01-01, after the dossier’s scope."
+    }
+   ]
+  },
+  {
+   "id": "FRA:manche@1943",
+   "names": {
+    "en": "Manche",
+    "ja": "マンシュ県",
+    "local": "Manche"
+   },
+   "wikidata": "Q12589",
+   "spans": [
+    {
+     "from": "1943-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B25199754609160"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy (14513) and its associated commune Pleines-Œuvres (14507) passed from Calvados to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000036266882",
+       "title": "Decree 2017-1756, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy, formerly in Calvados, was transferred to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-cog-2017-2018-france-entiere",
+       "title": "IGN ADMIN EXPRESS COG 2017 — Pont-Farcy (14513), consolidated distribution by La Manufacture des lamas",
+       "accessed": "2026-12-04",
+       "says": "The full-resolution pre-transfer municipality outline covers Pont-Farcy and Pleines-Œuvres. Both territories belonged to Calvados before their association in 1973."
+      }
+     ],
+     "dateNote": "This span starts at the beginning of the dossier’s scope. Pont-Farcy and Pleines-Œuvres passed to Manche on 2018-01-01, after the dossier’s scope."
+    }
+   ]
   }
  ],
  "events": [
@@ -3213,22 +3588,6 @@
    "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
   },
   {
-   "what": "Aisne before the end of the scope",
-   "unit": "FRA:aisne@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B62247732126362"
-   ],
-   "from": "1943-01-01",
-   "to": null,
-   "why": "Gernicourt left Aisne for Marne on 2016-12-31 and Escaufourt joined Saint-Souplet (Nord) on 1973-09-01; the present Aisne atom lacks Gernicourt, so the 1943–1975 line runs inside the present Marne atom.",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
    "what": "Hautes-Alpes before 1947-09-17",
    "unit": "FRA:hautesalpes@1943",
    "atoms": [
@@ -3253,22 +3612,6 @@
    "from": "1943-01-01",
    "to": "1947-09-17",
    "why": "Tende, La Brigue and other ground were ceded by Italy under the 1947 peace treaty (communes created in the COG on 1947-09-17); before that the present atom includes Italian ground.",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
-   "what": "Calvados before the end of the scope",
-   "unit": "FRA:calvados@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B48646093113646"
-   ],
-   "from": "1943-01-01",
-   "to": null,
-   "why": "Pont-Farcy (with its associated commune Pleines-Œuvres) moved from Calvados to Manche on 2018-01-01; the earlier line runs inside the present Manche atom.",
    "checked": [
     "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
     "Statoids yfr.html change history",
@@ -3357,54 +3700,6 @@
    "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
   },
   {
-   "what": "Manche before the end of the scope",
-   "unit": "FRA:manche@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B25199754609160"
-   ],
-   "from": "1943-01-01",
-   "to": null,
-   "why": "See Calvados (Pont-Farcy, 2018-01-01).",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
-   "what": "Marne before the end of the scope",
-   "unit": "FRA:marne@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B88365210161394"
-   ],
-   "from": "1943-01-01",
-   "to": null,
-   "why": "Gernicourt (Aisne until 2016-12-31) lies inside the present Marne atom, and Sainte-Livière left Marne for Éclaron (Haute-Marne) on 1975-01-01.",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
-   "what": "Haute-Marne before 1975-01-01",
-   "unit": "FRA:hautemarne@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B63123006968328"
-   ],
-   "from": "1943-01-01",
-   "to": "1975-01-01",
-   "why": "Frettes left for Haute-Saône on 1974-07-01 and Sainte-Livière (Marne) joined Éclaron-Braucourt on 1975-01-01.",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
    "what": "Meurthe-et-Moselle before the end of the scope",
    "unit": "FRA:meurtheetmoselle@1943",
    "atoms": [
@@ -3437,22 +3732,6 @@
    "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
   },
   {
-   "what": "Nord before 1973-09-01",
-   "unit": "FRA:nord@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B41843467801289"
-   ],
-   "from": "1943-01-01",
-   "to": "1973-09-01",
-   "why": "Escaufourt (Aisne) joined Saint-Souplet (Nord) on 1973-09-01; before that date the present Nord atom includes Aisne ground.",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
    "what": "Pas-de-Calais before 1974-01-01",
    "unit": "FRA:pasdecalais@1943",
    "atoms": [
@@ -3477,22 +3756,6 @@
    "from": "1943-01-01",
    "to": "1971-04-01",
    "why": "See Ain and Isère: the present Rhône atom holds communes added on 1967-12-31 and 1971-04-01.",
-   "checked": [
-    "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
-    "Statoids yfr.html change history",
-    "geoBoundaries FRA ADM2 (IGN 2022) atoms: only whole departments, no finer atom in this set"
-   ],
-   "needs": "commune atoms (IGN ADMIN EXPRESS / OSM communes) with the INSEE COG event list, to carry the line through today's department"
-  },
-  {
-   "what": "Haute-Saône before 1974-07-01",
-   "unit": "FRA:hautesaone@1943",
-   "atoms": [
-    "FRA-ADM2-29444166B41622072756868"
-   ],
-   "from": "1943-01-01",
-   "to": "1974-07-01",
-   "why": "Frettes (Haute-Marne) became an associated commune of Champlitte (Haute-Saône) on 1974-07-01.",
    "checked": [
     "INSEE COG 2025 v_mvt_commune_2025.csv: every MOD 41 (department change) and every merger (MOD 31/32/33) joining communes of two departments, 1943–2025",
     "Statoids yfr.html change history",

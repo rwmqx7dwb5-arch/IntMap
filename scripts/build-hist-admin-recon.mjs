@@ -112,12 +112,13 @@ const LICENCE_URL = [
 export function licenceUrlOf(licence) { for (const [re, u] of LICENCE_URL) if (re.test(licence)) return u; return null; }
 const isPublicDomain = (l) => /^Public Domain$|CC0|PDDL|Public Domain Dedication/i.test(l);
 export const isShareAlike = (l) => /Open Database License|ShareAlike/i.test(l);
-/** [{ iso, level, …manifest entry }] a dossier draws on, when its atom set is a geoBoundaries one */
+/** [{ iso, level, …manifest entry }] for the geoBoundaries inputs a dossier uses. */
 export function gbDatasetsOf(D) {
   const m = /^gb-(adm[123])@/.exec(D.atomSet || '');
-  if (!m) return [];
-  const level = m[1].toUpperCase();
-  return atomCountriesOf(D).map((iso) => ({ iso, level, ...(datasetOf(iso, level) || {}) })).filter((d) => d.licence);
+  const inputs = m
+    ? atomCountriesOf(D).map((iso) => ({ iso, level: m[1].toUpperCase() }))
+    : ATOM_MODULES.find((module) => module.SET === D.atomSet)?.RECORD_GB_PARTS || [];
+  return inputs.map(({ iso, level }) => ({ iso, level, ...(datasetOf(iso, level) || {}) })).filter((d) => d.licence);
 }
 /* the one js/reference-data.js row that credits every geoBoundaries dataset: it links to the list of each dataset's original
    publisher and licence (the manifest, and each record's sources entry) — CC BY 4.0 §3(a)(1) allows credit by such a URI */
@@ -208,6 +209,13 @@ export const GOVERNANCE = (() => {
     'data/hist-admin-recon.js': {
       ...rec,
       resolution: rec.resolution + '. Reviewed cuts against dated claims retain up to nine decimals at calculated intersections.',
+      upstreams: [...rec.upstreams, {
+        publisher: "Institut national de l'information géographique et forestière (IGN)",
+        url: 'https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe',
+        licence: 'Licence Ouverte / Open Licence 2.0', licenceUrl: 'https://www.data.gouv.fr/pages/legal/licences/etalab-2-0',
+        attribution: true, creditRequired: true,
+        paidBy: 'IGN — ADMIN EXPRESS COG: dated commune transfers',
+      }],
     },
   };
   for (const r of RECON_REGIONS) {
