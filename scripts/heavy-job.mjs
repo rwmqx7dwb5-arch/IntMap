@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -41,6 +41,19 @@ const JOBS = Object.freeze({
     script: 'scripts/build-border-coast.mjs',
     outputs: ['data/border-coast.js'],
     steps: [[]],
+  },
+  'hist-surveys-delivery': {
+    script: 'scripts/hist-fidelity.mjs',
+    commands: [
+      ['scripts/hist-fidelity.mjs', '--update'],
+      ['scripts/hist-region-cover.mjs', '--update'],
+      ['scripts/build-border-coast.mjs'],
+      ['scripts/build-border-provenance.mjs', '--gaps'],
+    ],
+    outputs: [
+      'data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json',
+      'scripts/hist-region-cover-ledger.json', 'data/border-coast.js', 'data/border-provenance-gaps.json',
+    ],
   },
   'hist-fidelity': {
     script: 'scripts/hist-fidelity.mjs',
@@ -95,9 +108,19 @@ function checkOutputs(job, changed) {
   if (files.some(path => !job.outputs.includes(path))) throw new Error('The build changed files outside its output contract.');
 }
 
-function build(job) {
+async function build(job) {
   if (job.surveyDetail) node(['scripts/data-assets.mjs', 'materialize', 'border-detail']);
-  for (const args of job.steps) node([job.script, ...args]);
+  if (job.commands) {
+    const results = await Promise.allSettled(job.commands.map(args => new Promise((ok, fail) => {
+      const task = spawn(process.execPath, args, { stdio: 'inherit' });
+      task.once('error', fail);
+      task.once('exit', (status, signal) => status === 0 ? ok() : fail(new Error(args[0] + ' exited with ' + (signal || status))));
+    })));
+    const failed = results.filter(result => result.status === 'rejected').map(result => result.reason.message);
+    if (failed.length) throw new Error(failed.join(String.fromCharCode(10)));
+  } else {
+    for (const args of job.steps) node([job.script, ...args]);
+  }
   if (job.verify) node([job.script, ...job.verify]);
   if (job.surveyDetail) node(['--input-type=module', '-e', "import { check } from './scripts/build-border-detail.mjs'; check();"]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
@@ -134,13 +157,13 @@ export function verifySurveyDetail(out, detail) {
   return location;
 }
 
-function produce(name, job, out, request) {
+async function produce(name, job, out, request) {
   if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
   const original = job.surveyDetail ? {
     index: digest(readFileSync(join(DETAIL, DETAIL_INDEX))),
     files: new Set(detailFiles()),
   } : null;
-  build(job);
+  await build(job);
   mkdirSync(out, { recursive: true });
   const patch = job.outputs.length
     ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })

@@ -2103,13 +2103,17 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | RoHGIS（Andrei Nacu、Cezar Buterez、CC BY 4.0） | ルーマニア王国の71県。原資料は当時の地図と国勢調査 | 1930年。別の境界を施行した前後の年は対象外 |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
+  | Ancient World Mapping Center（ODbL 1.0） | 共和政ローマの属州の概略境界。史料で広域の地名と行政単位の対応を確認したもの | 紀元前 60 年の図 |
+  | Oostindiër・Stapel（CC BY-SA 4.0） | ブラバント公領の6課税管区。公領の所属が単独で記録された地域を管区別に結合 | 1374 年の成人数調査 |
+  | Gay・Gobbi・Goñi（Harvard Dataverse・CC BY 4.0） | フランスの旧財務管区（généralités）と関連地域。地方裁判管区を図の財務管区別に結合 | 1789 年の全国三部会の召集時点 |
   | HGIS de las Indias（Graz・**CC BY-NC-SA 4.0**） | スペイン領アメリカの provincia mayor | 1701–1808 の年ごと |
   | Müller-Crepon（LSE・Harvard Dataverse・CC0。外枠の一部が CShapes 由来のため **CC BY-NC-SA 4.0** 側） | サハラ以南アフリカの植民地の州・セルクル・郡（英・仏・ベルギー・ポルトガル領。今日の 25 か国にあたる土地） | 1895–1962 の図の時点（年単位。再編の日付で期間が決まるものはその期間） |
 
   TRF-GIS の輪郭は 2011 年の IGN のコミューン境界を基に、当時の所属から組み立てたもの。コミューン境界の変遷や、元資料に形のない区域には幾何上の限界がある。[Victor Gay, *Mapping the Third Republic*, §2.2](https://doi.org/10.1080/01615440.2021.1937421)
 
-  スウェーデンは [histmaps の県ポリゴンとメタデータ](https://github.com/junkka/histmaps/blob/1f8878ccf8ac6b2179568267a80ad1d4232fbfb8/man/geom_sp.Rd) を形状 ID で照合し、SWEREF99 TM から変換する。年次データの終了年は含まれるため、Chronos では翌年の年初を終了境界とする。県名と 1969 年の Kalmar の版は公的な記録と突き合わせる。1974 年からは SCB に基づく既存の県復元へ引き継ぐ。
+  紀元前 60 年、1374 年、1789 年の史料復元は、図の対象年に表示する。境界情報に対象年と出典を載せる。ローマの図形は概略で、ブラバントとフランスの図形には史料に記録された地元の区分から管轄を再構成したために境界の不確かさがある。加工データは [公開バンドル](../data/hist-admin-surveys.js) にあり、`awmc-roman-republic` の行は ODbL 1.0、`brabant-quarters` の行は CC BY-SA 4.0 で利用できる。
 
+  スウェーデンは [histmaps の県ポリゴンとメタデータ](https://github.com/junkka/histmaps/blob/1f8878ccf8ac6b2179568267a80ad1d4232fbfb8/man/geom_sp.Rd) を形状 ID で照合し、SWEREF99 TM から変換する。年次データの終了年は含まれるため、Chronos では翌年の年初を終了境界とする。県名と 1969 年の Kalmar の版は公的な記録と突き合わせる。1974 年からは SCB に基づく既存の県復元へ引き継ぐ。
   ⚠ **非営利ライセンスの出版元は開いた記録に混ぜない**——CShapes を `data/cshapes.js` に分けているのと同じ理由で、
   HGIS de las Indias と Müller-Crepon が `-nc` の束に入り、束自身が `licence` を述べる。どちらに入るかは各出版元の
   `SOURCE.nonCommercial` が決める。Müller-Crepon は CC0 だが、95 時点中 13 時点の外枠が CShapes 2.0 と km² 単位で
