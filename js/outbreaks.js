@@ -582,7 +582,7 @@ export function outbreaks(HOST) {
           + esc(L.arr(LA('Could not load the outbreak archive.', 'アウトブレイクのアーカイブを読み込めませんでした。', 'Ausbruchsarchiv konnte nicht geladen werden.', 'Не удалось загрузить архив вспышек.', 'No se pudo cargar el archivo de brotes.'))) + '</div>';
       }
       b += '</div>';
-      panel.open(b);
+      panel.open(window.IntMapSafe.trusted(b));
       wire();
     }
 
