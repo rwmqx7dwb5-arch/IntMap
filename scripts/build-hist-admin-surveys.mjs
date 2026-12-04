@@ -66,7 +66,7 @@ export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
     /* Each survey or reconstruction carries its own source, measurement and limits. */
     period: { start: '-0059', end: '1979' },
-    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland and Czechoslovakia',
+    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland, Czechoslovakia and Finland',
     method: 'Published outlines or documented reconstructions of first-level units, with dating evidence and precision beside each row; identical consecutive snapshot rows are collapsed into one span and every row yields to OpenHistoricalMap where its in-force geometry already covers a quarter of its ground',
     resolution: 'Unit outlines simplified to a 0.004 degree tolerance with four decimals, with exclusive end dates',
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
@@ -196,6 +196,24 @@ export const GOVERNANCE = {
         "attribution": true,
         "creditRequired": true,
         "paidBy": "Charles University UrRlab — Czechoslovakia’s 1950 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Institute for the Languages of Finland (Kotus), via Paituli",
+        "url": "https://paituli.csc.fi/download?data_id=kotus_pitajat_1milj_1938_shape_euref",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Kotus / Paituli — Finnish parish boundaries, 1938 (CC BY 4.0)"
+      },
+      {
+        "publisher": "Pihkala, processed from Statistics Finland and the National Land Survey of Finland",
+        "url": "https://kunnat.pihkala.info/lahteet",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Pihkala — Åland’s historical municipalities (CC BY-SA 4.0)"
       },
       {
         "publisher": "Virtual Shanghai (ENP-China Project)",
