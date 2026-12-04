@@ -66,6 +66,60 @@
   };
   window.__imTrace = S;
 
+  /* ══ (mobile-smoothness-gate) THE APP'S MAIN-THREAD WORK PER FINGER MOVE — A QUANTITY THE RENDERER CANNOT MOVE ══
+     Frame intervals, busy>2 and the render buckets all contain the RASTER: on GitHub's runner (no GPU, SwiftShader)
+     a pan-touch measured 2.7 fps with busy ≈ wall, and none of that is the app. What the app does per move is
+     JavaScript and the style / layout it forces, and that is the same on any renderer. So, while a meter is on
+     (mobile-trace.mjs touchMetersOn → S.appStart / S.appStop), time is accumulated — once, however deeply nested —
+     inside:
+       · every touch* listener on any EventTarget (the app's AND MapLibre's input handlers: the whole input path);
+       · the map's own event dispatch for camera / render / touch events (Evented.fire: every app 'move' / 'render'
+         listener, wrapped in attachMap below);
+       · IntMapRuntime.frame tasks (the app's per-frame work);
+       · getBoundingClientRect / getComputedStyle (forced style and layout, also timed on their own).
+     Each interval is charged to the move it follows (S.appMove, called by the meter's capture listener). Painter
+     work, texture uploads and the GPU are deliberately OUTSIDE: they are what the renderer decides. */
+  const AT = S.app = { on: false, depth: 0, t: 0, ms: 0, per: [], idx: -1, layoutMs: 0, ldepth: 0, lt: 0 };
+  const aEnter = () => { if (AT.on && AT.depth++ === 0) AT.t = NOW(); };
+  const aExit = () => {
+    if (!AT.on || AT.depth === 0) return;
+    if (--AT.depth === 0) { const d = NOW() - AT.t; AT.ms += d; if (AT.idx >= 0) AT.per[AT.idx] += d; }
+  };
+  const timed = (fn, self, args) => { aEnter(); try { return fn.apply(self, args); } finally { aExit(); } };
+  S.appStart = () => { AT.on = true; AT.depth = 0; AT.ms = 0; AT.per = []; AT.idx = -1; AT.layoutMs = 0; AT.ldepth = 0; };
+  S.appMove = () => { if (!AT.on) return; AT.idx++; AT.per.push(0); };
+  S.appStop = () => {
+    if (!AT.on) return { ms: 0, per: [], layoutMs: 0 };          /* no window open: nothing was measured in one */
+    const out = { ms: AT.ms, per: AT.per.slice(), layoutMs: AT.layoutMs }; AT.on = false; AT.depth = 0; return out;
+  };
+  S.appTimed = timed;
+  /* forced style / layout: timed as app work AND on its own (outermost call only) */
+  S.layoutTimed = (fn, self, args) => {
+    if (!AT.on) return fn.apply(self, args);
+    if (AT.ldepth++ === 0) AT.lt = NOW();
+    aEnter();
+    try { return fn.apply(self, args); } finally { aExit(); if (--AT.ldepth === 0) AT.layoutMs += NOW() - AT.lt; }
+  };
+  try {
+    const TOUCH = new Set(['touchstart', 'touchmove', 'touchend', 'touchcancel']);
+    const wrapped = new WeakMap();
+    const ET = EventTarget.prototype, add = ET.addEventListener, rem = ET.removeEventListener;
+    ET.addEventListener = function (type, l, o) {
+      if (TOUCH.has(type) && l && !l.__imNoTime) {
+        let w = wrapped.get(l);
+        if (!w) {
+          w = typeof l === 'function' ? function () { return timed(l, this, arguments); }
+            : { handleEvent() { return timed(l.handleEvent, l, arguments); } };
+          wrapped.set(l, w);
+        }
+        return add.call(this, type, w, o);
+      }
+      return add.call(this, type, l, o);
+    };
+    ET.removeEventListener = function (type, l, o) { return rem.call(this, type, (TOUCH.has(type) && l && wrapped.get(l)) || l, o); };
+    S.hooks.appTouch = true;
+  } catch (_) { S.misses.push('EventTarget touch listeners — APP INPUT TIME IS UNMEASURED'); }
+
   /* ── self-time stack ──────────────────────────────────────────────────── */
   const stack = [];
   const add = (n, ms) => { S.self[n] = (S.self[n] || 0) + ms; };
@@ -200,6 +254,16 @@
     try { r.render = map.painter ? wrap(Object.getPrototypeOf(map.painter), 'render', 'render', 'Painter.render') : false; } catch (_) {}
     try { r.placement = map.style ? wrap(Object.getPrototypeOf(map.style), '_updatePlacement', 'placement', 'Style._updatePlacement') : false; } catch (_) {}
     if (!r.placement) S.misses.push('Style._updatePlacement — LABEL PLACEMENT IS UNMEASURED IN THIS RUN');
+    /* (mobile-smoothness-gate) the map's event dispatch, for the events whose listeners are the app's per-frame work */
+    try {
+      const FIRE = new Set(['move', 'movestart', 'moveend', 'zoom', 'zoomstart', 'zoomend', 'rotate', 'pitch', 'drag', 'dragstart', 'dragend', 'render', 'touchstart', 'touchmove', 'touchend']);
+      let p = map; while (p && !Object.prototype.hasOwnProperty.call(p, 'fire')) p = Object.getPrototypeOf(p);
+      if (p && !p.fire.__imAppTimed) {
+        const orig = p.fire;
+        const w = function (ev) { const t = typeof ev === 'string' ? ev : ev && ev.type; return FIRE.has(t) ? S.appTimed(orig, this, arguments) : orig.apply(this, arguments); };
+        w.__imAppTimed = true; p.fire = w; r.appFire = true; S.hooks.appFire = true;
+      }
+    } catch (_) { S.misses.push('Evented.fire — APP MAP-EVENT TIME IS UNMEASURED'); }
     S.mapAttached = r;
     return r;
   };
@@ -217,6 +281,11 @@
   setTimeout(() => clearInterval(poll), 180_000);
 
   /* ── the ping loop: main-thread busy without a longtask observer ─────────── */
+  /* ⚠ (mobile-smoothness-gate) THE LOOP IS ITSELF MAIN-THREAD WORK — millions of tasks per run, multiplied by
+     the CPU throttle like everything else — so whether it moves the frame numbers is a question the run has
+     to be able to ask. `window.__imTraceNoPing` (set by mobile-trace.mjs --no-ping before this script runs)
+     leaves it out; busy / blocking are then reported as UNMEASURED (`pingOff`), never as 0. */
+  S.pingOff = !!window.__imTraceNoPing;
   let last = NOW();
   const mc = new MessageChannel();
   mc.port1.onmessage = () => {
@@ -244,7 +313,7 @@
     if (g >= 100) S.gap100++;
     mc.port2.postMessage(0);
   };
-  mc.port2.postMessage(0);
+  if (!S.pingOff) mc.port2.postMessage(0);
 
   /* ── frame intervals ─────────────────────────────────────────────────────
      ⚠ index.html's `?rafshim=1` replaces requestAnimationFrame with a 33 ms timer and would make
@@ -265,7 +334,7 @@
       t: NOW(),
       self: Object.assign({}, S.self), calls: Object.assign({}, S.calls), lat: Object.assign({}, S.lat),
       pings: S.pings, gapSum: S.gapSum, busy: S.busy, blocking: S.blocking, gap50: S.gap50, gap100: S.gap100, maxGap: S.maxGap,
-      frames: S.frames.length,
+      frames: S.frames.length, pingOff: S.pingOff,
     };
   };
   S.framesSince = function (n) { return S.frames.slice(n); };

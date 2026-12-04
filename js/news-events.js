@@ -749,7 +749,7 @@ export function newsEvents(HOST) {
     for (const it of shown) counts.set(it._event.category, (counts.get(it._event.category) || 0) + 1);
     const mk = (key, label, n) =>
       '<button class="news-cat-chip' + (category === key ? ' active' : '') + '" data-cat="' + S(key) + '">' +
-      S(label) + (n == null ? '' : '<span class="news-cat-n">' + n + '</span>') + '</button>';
+      S(label) + (n == null ? '' : '<span class="news-cat-n">' + (+n) + '</span>') + '</button>';
     /* ⚠ (#R416) NOT 「すべて」. The scope chips immediately to the left of this strip are
        「すべて / ★ 保存済み」, and this one used to say the same word about a different axis — two
        controls, one row, one word, two meanings. This one is about TOPICS. */
@@ -1147,8 +1147,8 @@ export function newsEvents(HOST) {
     const starLbl = L('Bookmark', 'ブックマーク');
     const shareLbl = L('Share this event', 'この出来事を共有');
     const on0 = isSaved(ev.publicId);
-    const extra = '<button type="button" class="nrp-mode ev-bar-btn ev-star' + (on0 ? ' on' : '') + '" id="ev-star" data-effect="private" aria-pressed="' + (on0 ? 'true' : 'false') + '" title="' + S(starLbl) + '" aria-label="' + S(starLbl) + '">' + String(icon('star')) + '</button>' +
-      '<button type="button" class="nrp-mode ev-bar-btn" id="ev-share" title="' + S(shareLbl) + '" aria-label="' + S(shareLbl) + '">' + String(icon('share')) + '</button>';
+    /* a markup object — the bar (js/article-reader.js readerBar) escapes an `extra` that is not one */
+    const extra = window.IntMapSafe.markup`<button type="button" class="nrp-mode ev-bar-btn ev-star${on0 ? ' on' : ''}" id="ev-star" data-effect="private" aria-pressed="${on0 ? 'true' : 'false'}" title="${starLbl}" aria-label="${starLbl}">${icon('star')}</button><button type="button" class="nrp-mode ev-bar-btn" id="ev-share" title="${shareLbl}" aria-label="${shareLbl}">${icon('share')}</button>`;
     let html = HOST.readerBar({ back, backId: 'ev-back', extra });
     html += '<div class="ev-detail">';
     html += '<div class="ev-d-head">';

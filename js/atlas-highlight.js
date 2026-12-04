@@ -171,7 +171,7 @@ export function makeAtlasHighlight() {
       if (m.index > last) out += esc(src.slice(last, m.index));
       let cls = '';
       for (let i = 1; i < m.length; i++) { if (m[i] !== undefined) { cls = g.rules[i - 1][0]; break; } }
-      out += cls ? ('<span class="' + cls + '">' + esc(m[0]) + '</span>') : esc(m[0]);
+      out += cls ? ('<span class="' + esc(cls) + '">' + esc(m[0]) + '</span>') : esc(m[0]);
       last = m.index + m[0].length;
     }
     return out + esc(src.slice(last));

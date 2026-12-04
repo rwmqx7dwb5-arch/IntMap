@@ -37,6 +37,9 @@ node scripts/worktree.mjs new <slug>
 - `.claude/launch.json` に `intmap-preview-<slug>` を足す（ポートは 4400〜4999 のうち、このマシンのどの
   `launch.json` も使っておらず listen もされていない最小の番号。このファイルは**追跡対象外**）
 - 作業ディレクトリの絶対パスと、この作業のファイル名（§4）を印字する
+- **作業の状態ファイル**を作る（`.agents/rules/agent-handoff.md`）。作ったら最初に目的と受けた指示の全文を書く:
+  `node scripts/work-state.mjs save <slug> --purpose "…" --instructions-stdin`（子セッションなら `--parent <調整役>`）。
+  以後、決めた・済んだ・次にやる・待ち始めた、のたびに `--decision`／`--done`／`--next`／`--wait` で書く
 
 **以降の編集は全部その worktree の中で行う。** 原本には 1 バイトも書かない。PR を作ったら **PR 番号**が
 一意の識別子になる（squash merge が件名の末尾に `(#N)` を付ける）。
@@ -80,7 +83,7 @@ node scripts/worktree.mjs new <slug>
 **歴史の生成器（`scripts/build-hist-*.mjs`）・`--max-old-space-size` を宣言した生成器・`check:static`・`vite build`** は、
 起動すると自分で `scripts/heavy-lock.mjs` の待ち行列に並び、空きメモリに収まるときだけ始まる。作法を覚えていなくても効く。
 
-- **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、前に誰がいるかを stderr に出す）。
+- **`mkdir` のロックや `until …; do sleep; done` の待ちループを自分で書かない。** 生成器をそのまま起動すれば並ぶ（待つ間は 1 分ごとに、誰に止められているかを stderr に出す）。**入るまで待ち、期限切れで失敗はしない——並び直さない。** 前が収まらない間は、収まる後ろの仕事が先に入る。
 - 状況は `node scripts/heavy-lock.mjs status`（実行中・待ち・コマンドごとに観測したピーク）。
 - **1 GB を超える新しい入口を作ったら**、import の直後に `import { heavyEntry } from './heavy-lock.mjs'; await heavyEntry(import.meta.url);` を置く。
 - background の待ちは **PR 1 本につき `gh pr checks <番号> --watch` 1 本**。同じ PR に 2 本目を重ねない。`worktree.mjs done` は、その worktree をコマンドラインに名指して残っているプロセス（待ち・watch・検査）を終了させる。
@@ -169,12 +172,12 @@ CI が 12 分後に赤で知らせる帳簿のずれ）。対象は `.gitattribu
 
 ## 4b. 作業を失わない作法（2026-12-02 に約 135 の作業場が消えた・正本はここ）
 
-作業場は**消えうるもの**として扱う。置き場は Temp の外（`%LOCALAPPDATA%intmap-worktrees`）にしたが、
+作業場は**消えうるもの**として扱う。置き場は Temp の外（`~/.intmap/worktrees`・`docs/AGENT-SETUP.md` §13）にしたが、
 それでも消えるときは消える（原因が特定できていない・`dev-notes/2026-12-02-worktree-safe-home.md`）。
 
 - **区切りごとに commit し、すぐ push する。** 区切り＝テストが 1 つ通った・1 ファイルの変更が閉じた・
   調査が 1 つ済んだ。未コミットの変更を 1 時間以上持たない。WIP でよい（squash されるので汚れない）。
-- **長い調査・生成物は作業場の外にも残す**（メモは共有ノートのフォルダ、結果は commit）。
+- **長い調査・生成物は作業場の外にも残す**（状態は `work-state.mjs save`、長いメモは共有ノートのフォルダ＝そのパスを状態に書く、結果は commit）。
 - 作業場が空になっていたら、**慌てて作り直す前に** `git worktree list --porcelain` と
   `git branch -a --list 'feat/<slug>'` を見る。push 済みなら `git worktree add <新しい場所> feat/<slug>` で戻る。
 - 他のセッションの作業場を、一括で消す処理（ループでの `git worktree remove`・`Remove-Item`）を書かない。
@@ -197,7 +200,7 @@ gh pr merge --squash --auto --delete-branch   # 緑なら merge される。た�
   で完了と報告しない。ゲートは 3 台・`fail-fast: false` で 1 回の run に落ちたゲートが全部出る
   （計画は `node scripts/ci-gates.mjs --plan`）。
 - **main の CI**: PR で緑だった木と同一なら試験は再実行されない（`reuse`・`green-receipt`。build と公開は常に走る。`docs/TESTING.md` 末尾）。待つ時間は build + 公開で、従来の約 16 分より短い。
-- **PR が DIRTY になったら** `git fetch && git rebase origin/main`。生成物・台帳・件数（perf-baseline・global-surface・
+- **PR が DIRTY になったら** `git fetch && git rebase origin/main`。生成物・台帳・件数（global-surface・
   durations・`TOTAL_BUDGET_S`・`plan(N)`・能力の生成行・cassette・文書の件数…）の衝突は **merge driver が解く**（宣言は
   `.gitattributes`、仕組みは `docs/AGENT-SETUP.md` §12）。終わったら `node scripts/merge-driver.mjs --finish`（保留した
   生成器を merge 後の木で走らせる。build が要るものは印字だけ）→ 差分を commit → `git push --force-with-lease`。
@@ -206,9 +209,9 @@ gh pr merge --squash --auto --delete-branch   # 緑なら merge される。た�
   → `--build`。N 本を 1 回の CI で通し、merge されると main 上の workflow が載った PR を閉じる（仕組みと `--release` は
   `docs/AGENT-SETUP.md` §12）。列車の PR が `MERGED` になり、自分の PR が閉じられた時点がこの回の終わり。
 - **Atlas の能力を足す PR が並行で何本もあるときは、auto-merge を 1 本にだけ掛ける**（2026-10-08〜09 実測、5 本）。
-  手書きの能力数（`check:docs` の capability-count）・`async.*` の perf 天井・評価の録画（cassette）は 1 本入るたびに
+  手書きの能力数（`check:docs` の capability-count）・評価の録画（cassette）は 1 本入るたびに
   残りでずれ、必須チェックが strict でないので古い main の上で緑の PR が続けて入ると main が赤になる。1 本ずつ
-  rebase →（`atlas-caps --write`・能力数・`npm run regen`・build・`perf-budget --update`・門）で着地させるか、残りを
+  rebase →（`atlas-caps --write`・能力数・`npm run regen`・build・門）で着地させるか、残りを
   **統合 1 本**にまとめる。並行の担当には能力数・天井・録画を触らせず、統合時に合わせる。
 - CI の deploy ログは `mode:'serial'` だと最初の 1 件しか見せない。「赤が 1 件」は「壊れているのが 1 件」ではない。
 

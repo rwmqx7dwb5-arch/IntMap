@@ -3,7 +3,7 @@
  *  scripts/field-speed.mjs — HOW LONG READERS WAIT, BY RELEASE, AND WHETHER A RELEASE MADE IT WORSE   (field-speed)
  * ----------------------------------------------------------------------------
  *  MEASURED 2026-10-13, BEFORE THIS FILE. Every speed instrument IntMap had was a LAB instrument:
- *    · check:perf / check:assets — the bytes a start-up downloads, against ceilings (tests/perf-baseline.json);
+ *    · check:perf / check:assets — the bytes a start-up downloads, against the main it was built on;
  *    · scripts/frame-profile.mjs --boot — one phone profile, on the machine that runs it.
  *  None of them is a reader. A release could pass every ceiling and still make the map slower to become
  *  usable on the phones people actually hold (a long task, a request that waits on another, a CDN), and
@@ -231,7 +231,7 @@ export async function fetchFieldSpeed({ root = ROOT, fetchImpl = globalThis.fetc
 /* ── the reader's words, decided here once (en + jp — CONSTITUTION.md §7) ──────────────────────────
    The status page and Atlas show these as they are: the sentences are made where the numbers are decided, so
    the page carries no second copy of the rule (and its lazily loaded chunk does not carry the phrasebook —
-   tests/perf-baseline.json). Times are the release's own UTC minute, said as UTC. */
+   the main measurement). Times are the release's own UTC minute, said as UTC. */
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const W = {
   en: {

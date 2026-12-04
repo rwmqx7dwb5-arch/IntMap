@@ -869,7 +869,7 @@ export function tsunami(HOST){
         +'<select class="tsu-hours" style="flex:1;'+BTN+'">'
         /* (#R197) up to 30 h — the far side of the planet and back. Chile→Japan is about 22 h.
            (#R204) the near-source band is bounded by its own walls, so its list stops at NEAR_MAX_H. */
-        +hourChoices().map(h=>'<option value="'+h+'"'+(h===effHours()?' selected':'')+'>'+h+' h</option>').join('')
+        +hourChoices().map(h=>'<option value="'+(+h)+'"'+(h===effHours()?' selected':'')+'>'+(+h)+' h</option>').join('')
         +'</select></label>';
       if(busy){
         body+='<div style="font-size:'+FS+';color:var(--text-main);">'+L('Computing','計算中','Berechne','Расчёт','Calculando')+'… '+pct+'%'
@@ -902,7 +902,7 @@ export function tsunami(HOST){
            'Dieser Browser kann den Löser nicht in einem Hintergrund-Thread ausführen.',
            'Этот браузер не может выполнить расчёт в фоновом потоке.',
            'Este navegador no puede ejecutar el solucionador en un hilo de fondo.')+'</div>';
-      else if(lastErr) body+='<div style="font-size:'+FS+';color:#ff453a;">'+String(lastErr).slice(0,120)+'</div>';
+      else if(lastErr) body+='<div style="font-size:'+FS+';color:#ff453a;">'+window.IntMapSafe.html(String(lastErr).slice(0,120))+'</div>';
       if(sim&&sim.frames.length){
         const end=sim.frames[sim.frames.length-1].t;
         body+='<div style="display:flex;align-items:center;gap:6px;">'
@@ -946,18 +946,18 @@ export function tsunami(HOST){
           /* ⚠ (#R204) THE DOMAIN IS NOT ALWAYS THE PLANET ANY MORE, so this line may not say it is. It
              read 「4320×240（全球, 0.25°）」 on the first near-source run — the grid numbers were the
              band's and the description was the global one's, which is the worst of both. */
-          +L('Grid','格子','Gitter','Сетка','Malla')+' '+sim.nx+'×'+sim.ny+' ('
+          +L('Grid','格子','Gitter','Сетка','Malla')+' '+(+sim.nx)+'×'+(+sim.ny)+' ('
           +(sim.scope==='near'
               ? L('near source','震源近傍','nahe Quelle','вблизи очага','cerca del origen')+', '+(360/sim.nx).toFixed(3).replace(/0+$/,'')+'°'
               : L('global','全球','global','глобально','global')+', 0.25°')+') · '
-          +sim.cellKm+' km · Δt '+(sim.dt||0).toFixed(1)+' s · '+(sim.steps||0)+' '+L('steps','ステップ','Schritte','шагов','pasos')
+          +(+sim.cellKm)+' km · Δt '+(sim.dt||0).toFixed(1)+' s · '+(+sim.steps||0)+' '+L('steps','ステップ','Schritte','шагов','pasos')
           +' · '+((sim.solveMs||0)/1000).toFixed(1)+' s<br>'
           +L('Peak coastal height (Green’s law)','沿岸最大波高（グリーンの法則）','Küstenhöhe (Green)','Высота у берега (Грин)','Altura costera (Green)')
           +' ~'+(sim.coastMax||0).toFixed(1)+' m'
           /* (#R205) the source region's floor: how many cells took the measured DEM instead of the
              bundled 0.25° image, and at what sample spacing — see fineFloor. Absent means absent. */
           +(sim.fineCells?('<br>'+L('Sea floor near the source','震源付近の海底地形','Meeresboden nahe der Quelle','Дно вблизи очага','Fondo cerca del origen')
-              +' '+sim.fineCells.toLocaleString()+' '+L('cells at','セルを','Zellen bei','ячеек','celdas a')+' '
+              +' '+window.IntMapSafe.html(sim.fineCells.toLocaleString())+' '+L('cells at','セルを','Zellen bei','ячеек','celdas a')+' '
               +(111.32/FINE_CPD).toFixed(1)+' km ('+L('measured DEM','実測DEM','gemessenes DEM','измеренный DEM','DEM medido')+')'):'')
           +'</div>';
       }

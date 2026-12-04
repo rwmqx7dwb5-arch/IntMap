@@ -6,9 +6,9 @@
 ## 1. 依頼を受けたら、まず分解する
 
 1. 依頼を**独立な仕事**に分ける（互いの出力を要さないもの）。
-2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。1 つずつ待たない。
+2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。
 3. 依存のある仕事だけ直列にする。
-4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**（`AGENTS.md` §4）。
+4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**。
 
 ## 2. 自分でやるか、subagent へ渡すか
 
@@ -66,16 +66,18 @@
 | 歴史都市名 | `npm run check:histcities` |
 | CShapes の国境と、その下 | `npm run check:cshapes` `npm run check:histborders` |
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
+| 2020 年以後の変更（今の線で描く年の判定） | `npm run check:presentchanges` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
-| 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` |
+| 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` `npm run check:histcontinuity` |
 | 国境の描く辺・拡大時の輪郭・線の精度 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` `npm run check:histlineprecision` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
 | Atlas の観測器の判定 | `npm run check:atlasrepeat` |
 | migration を足した・改名した | `npm run check:migrationorder` |
 | 共有窓口 | `npm run check:surface` |
-| 起動費用・配られる資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 起動費用・資産（**build が要る**） | `npm run check:perf` `npm run check:assets` |
+| 携帯で指を使う操作の滑らかさ | `npm run check:smoothness` |
 | spec を足した・組み替えた | `npm run check:testbudget` |
 
 段 3 は CI だけ（`AGENTS.md` §4）。段 0〜2 を飛ばして push しない。
@@ -83,10 +85,8 @@
 
 ## 5. context を太らせない
 
-- 大量ログは agent に読ませ結論だけ受け取る。
-- 大きなファイルを `cat` で丸ごと出さない——`sed -n '<a>,<b>p'` / `grep -n` で必要な範囲だけ。
-- 生成物・依存・巨大データ（`dist/`・`node_modules/`・`data/`）を読まない。
-- 同じ調査を二度しない。
+- 大量ログは agent に渡し、必要な箇所だけ読む。
+- 生成物・依存・巨大データを一括で読まない。
 
 ## 6. 手順の正本
 
@@ -95,4 +95,4 @@
 
 ## 7. セッション・PR を増やさない
 
-触る範囲が重なる仕事は **1 セッション・1 PR** に。着手前に `gh pr list` で重なりを探し、あれば乗る。並列化は subagent（§2）で。
+触る範囲が重なる仕事は **1 セッション・1 PR** に。着手前に `gh pr list` で重なりを探し、あれば乗る。

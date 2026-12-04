@@ -83,11 +83,17 @@ async function browserRows(input) {
         });
       } finally { worker.terminate(); URL.revokeObjectURL(url); }
       const { makeComputeSandbox } = await import('/js/compute-sandbox.js');
-      const sandbox = makeComputeSandbox({ publish: false });
+      const sandbox = makeComputeSandbox({ publish: false, prewarm: false });
       const python = [];
-      for (const mode of ['cold-worker', 'new-worker-after-first-run']) {
+      for (const mode of ['cold-worker', 'preinitialized-worker']) {
+        const warmAt = performance.now();
+        if (mode === 'preinitialized-worker' && !(await sandbox.warm())) {
+          python.push({ mode, reason: 'spare_runtime_unavailable' });
+          continue;
+        }
+        const preinitializationMs = mode === 'preinitialized-worker' ? performance.now() - warmAt : null;
         const r = await sandbox.run({ code, reuse: 'fresh' });
-        python.push(r.ok ? { mode, value: r.values.result?.value, timings: r.timings, runtime: r.runtime, python: r.python }
+        python.push(r.ok ? { mode, preinitializationMs, value: r.values.result?.value, timings: r.timings, runtime: r.runtime, python: r.python }
           : { mode, reason: r.why, timings: r.timings ?? null });
       }
       return { main, js, python };

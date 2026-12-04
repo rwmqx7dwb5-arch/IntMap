@@ -82,6 +82,7 @@ const [
   { eraReference, sectionsRead },
   { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestedDeliverables, requestSpend },
   { expressionOf, factsLine, initiativeOf, drawnSwitches },
+  { artifactWithBytes },
 ] = await Promise.all([
   import('./atlas-eval/reach.mjs'),
   import('./atlas-eval/judge.mjs'),
@@ -92,6 +93,7 @@ const [
   import('./atlas-eval/map-state.mjs'),
   import('./atlas-eval/deliverables.mjs'),
   import('./atlas-eval/initiative.mjs'),
+  import('./atlas-eval/artifact-content.mjs'),
 ]).catch(error => {
   if (isEntry && has('--offline')) stopOffline('load_evaluation', error?.code === 'ERR_MODULE_NOT_FOUND' ? 'missing_dependency' : 'module_load_failed');
   throw error;
@@ -213,7 +215,7 @@ export const PAGE = {
       stages: events.data.slice(0, 500).map(({ job_id, at, data }) => ({
         jobId: job_id, at, task: data?.task ?? null, round: data?.round ?? null,
         modelReported: data?.model ?? null, effectiveEffort: data?.effectiveEffort ?? null,
-        confirmedMicros: data?.confirmedMicros ?? null,
+        confirmedMicros: data?.confirmedMicros ?? null, usage: data?.usage ?? null, conditionsVersion: data?.conditionsVersion ?? null,
       })) };
   },
   stop: () => { try { window.IntMapConsole.stopRun(); } catch (_) { } },
@@ -287,6 +289,7 @@ export const PAGE = {
       steps: (dbg && Array.isArray(dbg.steps)) ? dbg.steps.map((s) => ({ step: s.step, calls: s.calls || [] })) : [],
       stopped: dbg ? dbg.stopped : null,
       measurement: dbg?.measurement || null,
+      nativeDiscovery: dbg?.discovery ? { ...dbg.discovery, promoted: dbg.promoted ?? null } : null,
       calls: window.__atlasEvalCalls || [],
       /* (atlas-quality-lab) the two sides of the turn js/atlas-console.js keeps for --record */
       replies: (dbg && Array.isArray(dbg.replies)) ? dbg.replies : null,
@@ -338,7 +341,8 @@ export const PAGE = {
   /* (atlas-quality-lab) the independent grade: ai-proxy `atlas_grade` with the page's own session, so it is
      charged and ledgered like every other call. The server chooses the grader (never the answering
      provider) and owns the schema — this sends only the question, the verified answer and the reply. */
-  grade: async ({ system, prompt }) => {
+  grade: async ({ system, prompt, files, unavailable }) => {
+    if (unavailable) return { error: unavailable };
     try {
       const cfg = window.INTMAP_AI_PROXY || {};
       if (!cfg.url) return { error: 'the page names no ai-proxy url' };
@@ -349,11 +353,16 @@ export const PAGE = {
       const tok = ss && ss.data && ss.data.session && ss.data.session.access_token;
       if (!tok) return { error: 'no session' };
       headers.Authorization = 'Bearer ' + tok;
-      const r = await fetch(cfg.url, { method: 'POST', headers, body: JSON.stringify({ task: 'atlas_grade', system, prompt, webMode: 'off', lang: 'en' }) });
+      const r = await fetch(cfg.url, { method: 'POST', headers, body: JSON.stringify({ task: 'atlas_grade', system, prompt, files, webMode: 'off', lang: 'en' }) });
       let j = null; try { j = await r.json(); } catch (_) { j = null; }
       if (!r.ok) return { error: (j && (j.error || j.message)) || ('HTTP ' + r.status) };
       let data = null; try { data = JSON.parse(String((j && j.text) || '').replace(/^\s*```(?:json)?|```\s*$/g, '')); } catch (_) { data = null; }
       const m = (j && j.meta) || {};
+      const accepted = m.attachmentReceipt?.textWindows ?? [];
+      if (m.inputTrimmed || files?.some(file => !accepted.some(row =>
+        row.name === file.name && row.offset === 0 && row.end === file.text.length && !row.more))) {
+        return { error: 'the grader did not receive the complete reply and context' };
+      }
       return { data, model: m.modelServed || m.model || '', provider: m.provider || '' };
     } catch (e) { return { error: String((e && e.message) || e) }; }
   },
@@ -385,7 +394,7 @@ export function observeTurn(q, raw, askRes, earlier) {
     pressed: Array.isArray(raw.pressed) ? raw.pressed : null,   /* (atlas-controls-receipts) each drawn switch pressed, and the map after each option */
     completion: t.completion || null,   /* (atlas-completion-rate) what the turn's own trace declared — read only to compare with what existed */
     unmet: Array.isArray(t.unmet) ? t.unmet : null,   /* (atlas-completion-verdict) what `completion` is computed from — deliverables.mjs claimOf derives the claim from it when `completion` is missing, and says so */
-    replies: raw.replies || null, dispatches: raw.dispatches || null,
+    replies: raw.replies || null, dispatches: raw.dispatches || null, nativeDiscovery: raw.nativeDiscovery ?? null,
     aiCalls: raw.measurement?.row?.model_calls ?? (Number.isFinite(+t.aiCalls) ? +t.aiCalls : null),
     measurement: raw.measurement || null,
     ...conversationOf(earlier),
@@ -468,6 +477,7 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
     said.push({ text: t, askRes: a.askRes, raw });
   }
   const downloads = [];
+  let artifactLinks = null;
   const observeDownload = download => {
     const name = download.suggestedFilename();
     const suffix = /\.[a-z0-9]{1,12}$/i.exec(name)?.[0] ?? '';
@@ -475,7 +485,7 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
     downloads.push(download.saveAs(join(manual.outDir, file)).then(
       () => {
         const bytes = readFileSync(join(manual.outDir, file));
-        return { name, file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+        return artifactWithBytes({ name, file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }, bytes);
       },
       () => ({ name, unavailable: 'download_unavailable' }),
     ).catch(() => ({ name, unavailable: 'download_read_failed' })));
@@ -486,6 +496,7 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
     a = await askOnce(page, text, patienceMs, effortPolicy, searchPolicy, images);
     if (!a.unmeasured && manual?.files?.length) {
       const links = page.locator('#atlas-panel .atl-b.a').last().locator('a[download]');
+      artifactLinks = await links.evaluateAll(nodes => nodes.map(node => node.download)).catch(() => null);
       for (const target of manual.files) {
         const matches = name => name && (!target.name || target.name === name) && name.toLowerCase().endsWith('.' + target.extension.toLowerCase());
         if ((await Promise.all(downloads)).some(row => matches(row.name))) continue;
@@ -499,7 +510,7 @@ export async function askOnFreshPage(S, text, { patienceMs, sections, earlier, e
     }
   }
   finally { if (manual) page.off('download', observeDownload); }
-  const manualCapture = manual && { ...manual, downloads };
+  const manualCapture = manual && { ...manual, downloads, artifactLinks };
   if (a.unmeasured) return { unmeasured: a.unmeasured, ...(manual && { capture: await captureReview(page, manualCapture, sections) }) };
   const raw = await page.evaluate(PAGE.observe, sections);
   if (effortPolicy || requestCost) await attachTurnCost(page, raw, requestCost, !!manual);
@@ -542,7 +553,7 @@ export function manualDeployment(stamp, release) {
   } };
 }
 
-async function captureReview(page, { id, outDir, downloads = [] }, sections, turn = null) {
+async function captureReview(page, { id, outDir, downloads = [], artifactLinks = null }, sections, turn = null) {
   const name = encodeURIComponent(id);
   const screenshot = async (stage) => {
     const file = name + '-' + stage + '.png';
@@ -551,7 +562,7 @@ async function captureReview(page, { id, outDir, downloads = [] }, sections, tur
   };
   const readDelivery = () => page.evaluate(PAGE.readDelivery, turn).catch(() => null);
   const live = turn == null ? null : await readDelivery();
-  const before = { screenshot: await screenshot('answered'), delivery: live, exports: await Promise.all(downloads), frontend: await frontendStamp(page) };
+  const before = { screenshot: await screenshot('answered'), delivery: live, exports: await Promise.all(downloads), artifactLinks, frontend: await frontendStamp(page) };
   if (turn == null) return { before, after: { unavailable: 'no_finished_answer' } };
   let mapReady = false;
   try {
@@ -679,7 +690,7 @@ function reviewCost(measurement) {
 export function evaluationTurn(q, obs, rules, capture = null) {
   const turn = {
     ...judgeTurn(q, obs, rules),
-    deliverables: deliverablesOfTurn(q, capture ? { ...obs, artifacts: capture.before?.exports } : obs, rules),
+    deliverables: deliverablesOfTurn(q, capture ? { ...obs, artifacts: capture.before?.exports, artifactLinks: capture.before?.artifactLinks } : obs, rules),
     mapDelivery: mapDeliveryOfTurn(q, obs, rules),
   };
   const row = obs?.measurement?.row;
@@ -692,8 +703,11 @@ export function evaluationTurn(q, obs, rules, capture = null) {
     const attempt = obs?.measured ? {
       stopped: obs.stopped, completion: obs.completion, reply: obs.reply, unmet: obs.unmet, operations: obs.operations,
       sourceVersions: turn.sourceVersions, evidence: observedEvidence(obs), discovery: discoverySearches(obs),
+      nativeDiscovery: obs.nativeDiscovery ?? null, delivery: row?.delivery ?? null,
       servedModels: { browserProviderStages: (row?.effortStages || []).map(stage => ({
-        task: stage.task, served: stage.model ?? null, effort: stage.effort ?? null,
+        task: stage.task, lane: stage.lane ?? null, callId: stage.callId ?? null,
+        served: stage.model ?? null, effort: stage.effort ?? null, cache: stage.cache ?? null,
+        costUsd: stage.costUsd ?? null, costKnown: stage.costKnown ?? null,
       })), durableJobs: obs.measurement?.jobProviderStages ?? null },
       snapshot: obs.snapshot, answer: obs.answerSurface ?? null,
       firstUsefulMs: turn.firstUsefulMs, totalMs: row?.total_ms ?? obs.ms ?? null, cost: reviewCost(obs.measurement),
@@ -904,7 +918,8 @@ async function evaluate() {
         const c = cassetteOf(q, obs, judged, { url, build, when: new Date().toISOString(), runUrl: arg('--run-url') || '' });
         if (c) {
           const exports = asked.capture?.before?.exports?.filter(row => row.file);
-          if (exports?.length) c.artifacts = exports;
+          if (exports?.length || Array.isArray(asked.capture?.before?.artifactLinks)) c.artifacts = exports;
+          if (Array.isArray(asked.capture?.before?.artifactLinks)) c.artifactLinks = asked.capture.before.artifactLinks;
           const recovery = asked.capture?.after;
           if (recovery) c.recovery = recovery.snapshot ? {
             snapshot: recovery.snapshot, answer: recovery.answer, observedAt: recovery.frontend?.at ?? null,

@@ -99,9 +99,11 @@ test('④ the note counts derived and surveyed rows apart, and says of each what
   assert.match(en, / 3 of them are dated records published by national and research atlases/, 'the surveyed rows are counted apart');
   assert.match(jp, /うち 2 件は OpenHistoricalMap に記録が無いため、公開データ/);
   assert.match(jp, /うち 3 件は、OpenHistoricalMap に無い単位を、各国・研究機関の歴史地図が日付とともに記録したもの/);
-  /* the record that is silent is no longer named as OpenHistoricalMap alone */
-  assert.match(en, /one the records are still silent about/);
-  assert.doesNotMatch(en, /one OpenHistoricalMap is still silent about/);
+  /* (hist-admin-continuity) the note says where today's boundaries are drawn and where the record of the time is — and it
+     never names OpenHistoricalMap alone as the silent one */
+  assert.match(en, /Where a source tracking changes covers the ground and records none, today's boundaries are drawn/);
+  assert.match(jp, /変化を追跡する資料がその土地を対象にしていて変更の記録が無い所は今の境界を描き/);
+  assert.doesNotMatch(en, /still silent about/);
   /* with only surveyed rows, nothing is said to be derived */
   const onlySurvey = noteWith([gapRow(S[0]), ohmRow()], 0);
   assert.doesNotMatch(onlySurvey, /derived by IntMap/, 'a surveyed row was described as an IntMap derivation');
@@ -419,7 +421,8 @@ test('⑬ zoomed in, the gap line of a surveyed row is its detail; zoomed out, t
   const engine = { camera: { getZoom: () => zoom, getBounds: () => ({ getWest: () => box[0], getSouth: () => box[1], getEast: () => box[2], getNorth: () => box[3] }) }, events: { on: (name, cb) => { on[name] = cb; } } };
   const w = { __IMBCOAST: { sets: { [G.set]: { global: G.global, rings: d.rings.length, draw: Array(d.rings.length).fill(1) } } },
     IntMapHistBundles: { globalOf: (o) => (o === view ? G.global : null), ringOrigin: () => null } };
-  const fetch = async (p) => { calls.push(p); const f = join(ROOT, p); return existsSync(f) ? { ok: true, json: async () => JSON.parse(readFileSync(f, 'utf8')) } : { ok: false, json: async () => null }; };
+  /* js/border-coast.js reads through js/fetch-deadline.js, which takes the body as text */
+  const fetch = async (p) => { calls.push(p); const f = join(ROOT, p); if (!existsSync(f)) return { ok: false, status: 404, json: async () => null, text: async () => '' }; const t = readFileSync(f, 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(t), text: async () => t }; };
   const { IntMapBorderCoast: bc } = await importModule('js/border-coast.js', { globals: { window: w, fetch },
     mocks: { 'js/geo-engine.js': { IntMapGeoEngine: engine }, 'js/chronos.js': { IntMapTime: clockStub({ on: () => {} }) } } });
   await bc.load();

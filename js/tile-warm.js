@@ -16,6 +16,8 @@
  *  through IM_HOST rather than closed over, which is what makes the move checkable.
  * ==========================================================================*/
 import { IntMapGeoEngine } from './geo-engine.js';
+/* (fetch-deadline-layer) a warming read that stops answering gives its lane back after the host's clock */
+import { clockFor } from './proxy-fetch.js';
 import { noteShellStatus } from './installable-app.js';   /* (installable-app) the worker also keeps the app shell; the page asks it whether THIS document came out of it — see registerTileSW */
 
 export function tileWarm(HOST){
@@ -100,7 +102,9 @@ export function tileWarm(HOST){
          prefetch for the rest of the session. */
       if(e.g<_pfGen){ _pfSeen.delete(e.u); _pfDropped.queue++; continue; }
       const u=e.u; _warmLanes++;
-      let p=null; try{ p=fetch(u,{mode:'cors',cache:'force-cache'}); }catch(_){}
+      /* (fetch-deadline-layer) the lane is held until the headers, as before; the host's clock (js/proxy-fetch.js `clockFor`)
+         is what returns it from a host that never answers — without one, four silent hosts stopped the warming for the session */
+      let p=null; try{ p=fetch(u,{mode:'cors',cache:'force-cache',signal:(typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(clockFor(u)):undefined}); }catch(_){}
       Promise.resolve(p).catch(()=>{}).then(()=>{ _warmLanes--; _warmPump(); });
     }
   }

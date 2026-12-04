@@ -646,6 +646,21 @@ test('R620 ①: the cities table admits places and refuses parts of places and p
   assert.equal(res.scanned, 3, 'evaluated counts the rows the conditions were actually asked about');
 });
 
+test('zero query results declare completeness for their rows only when the filter was observable', async () => {
+  const known = gzRow('Bay', 4000, 'CA', '101', 'PPL');
+  const unknownCountry = gzRow('Orchard', 4700, '', '102', 'PPL');
+  const spec = { from: 'cities', in: ['JP'] };
+  for (const [input, complete] of [[[known], true], [[known, unknownCountry], false]]) {
+    const api = await engine(input);
+    const result = api.compact(await api.run(spec));
+    assert.equal(result.rows.length, 0);
+    assert.equal(result.resultSets[0].complete, complete);
+    assert.deepEqual(result.resultSets[0].path, ['rows']);
+    assert.deepEqual(result.resultSets[0].scope.query, spec);
+    assert.ok(result.resultSets[0].version);
+  }
+});
+
 test('R620 ①b: with no verdicts shipped, nothing is refused — an older file degrades, it does not lie', async () => {
   const API = await engine([gzRow('Kowloon', 2232339, 'HK', '1819609', 'PPLX')], null);
   const res = await API.run({ from: 'cities', where: [{ col: 'pop', op: '>=', value: 1000000 }] });

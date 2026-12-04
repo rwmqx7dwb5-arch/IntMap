@@ -207,11 +207,9 @@ function quickGatesGreen(dir) {
      (measured 2026-11-24, #1372). */
   const quick = ['check:docs', 'check:catalog', 'check:capabilities', 'check:testbudget', 'check:datagov'];
   const red = quick.filter((g) => run(process.execPath, ['--run', g], { cwd: dir, stdio: 'inherit' }).status !== 0);
-  /* …and the start-up budget, which needs a build (minutes, not the CI's hour). The driver keeps MAIN's
-     size for every row both sides moved (intmap-clash=upstream), so N PRs that each raised a ceiling
-     for a reason they wrote down arrive over it together (measured on the first train: six rows). The
-     raise is a decision: `node scripts/perf-budget.mjs --update` in the train's worktree, with the
-     boarded PRs' reasons, then --push-only. */
+  /* …and the start-up budget, which needs a build (minutes, not the CI's hour). It is judged against
+     main's measurement; a boarded PR's growth is declared in its own dev-notes entry (`perf-growth:`),
+     which rides the train with it. */
   if (!red.length) {
     const b = run(process.execPath, ['--run', 'build'], { cwd: dir, stdio: 'inherit' });
     if (b.status !== 0 || run(process.execPath, ['--run', 'check:perf'], { cwd: dir, stdio: 'inherit' }).status !== 0) red.push('build / check:perf');

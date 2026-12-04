@@ -17,6 +17,9 @@
 5. **Claude Code と Codex は常に同じ環境に保つ。** 恒久的なもの（指示・規則・教訓・役・設定）は追跡された
    リポジトリへ（`AGENTS.md`・`.agents/`。`.claude/` と `.codex/` は `agent-sync.mjs` の写し）。memory にだけ
    置かない。違ってよいのは **`docs/AGENT-SETUP.md` に明記された差だけ**で、新しい差はその場で書くか消す。
+6. **作業の状態は会話ではなくファイルに置く。** 「続きやって」と言われたら `node scripts/work-state.mjs`（進行中の全作業・保持者・
+   二重起動の禁止）→ 1 作業 1 チャットで `resume <slug>`。手を進めるたびに `save`。補助の変更は担当が確かめてから取り込む
+   （正本 `.agents/rules/agent-handoff.md`）。
 
 ## 1. 着手前に必ず確認するもの
 

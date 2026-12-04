@@ -722,8 +722,11 @@ const resimplify = (paths, tol) => paths.map((r) => {
   const s = simplifyRing(o, tol);
   return s ? s.concat([s[0]]) : r;
 });
-/* which record answered — the cache key js/time-borders.js chose, date taken off (not a typed list) */
-const recordOf = (key) => String(key).replace(/-?\d+$/, '') || 'snapshot';
+/* which record answered — the cache key js/time-borders.js chose, dates taken off (not a typed list). A composed
+   key names its records between its dates (`cp:hb16890418|false|ce-1`), so every date part comes off, not only the last.
+   (hist-border-partial-records) Here the harness serves OpenHistoricalMap without Cliopatria and the sheet, so 1689 is
+   composed from OHM alone and names the two it could not read — the same record as before, under a composed key. */
+const recordOf = (key) => String(key).replace(/-?\d+/g, '') || 'snapshot';
 const CACHE = new Map();
 async function yearAt(y) {
   if (CACHE.has(y)) return CACHE.get(y);

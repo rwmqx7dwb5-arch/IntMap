@@ -548,10 +548,16 @@ export function makeAtlasPlan(opts) {
     const lines = m.steps.map((st) => st.n + '. ' + st.title + ' — ' + st.state + (st.operations.length ? ': ' + st.operations.join('; ') : '')
       + (st.requirements.length ? '\n' + st.requirements.map((r) => '  - ' + r.id + ' (' + r.label + '): ' + r.state).join('\n') : ''));
     const geoLine = plan.geo ? geoPromptLine(plan.geo) : '';
+    const open = m.steps.flatMap((step) => step.requirements.filter((r) => r.state !== 'completed').map((r) => ({
+      step: step.n, id: r.id, status: r.state, ...(r.code && { lastOutcome: r.code }),
+      ...(r.callId && { lastCall: r.callId }), ...(r.receipts?.length && { needsObservation: r.receipts }),
+    })));
     return '[YOUR PLAN — declared by you' + (plan.turn === turnNo && live ? ' in this turn' : ' in an earlier turn')
       + '; each state is what IntMap OBSERVED of the calls made under that step]\nPlan ID: ' + m.planId + ' · version ' + m.requestVersion + '\nGoal: ' + (m.goal || '(none given)') + '\n'
       + lines.join('\n') + geoLine + (m.coverage.total ? '\nRequired deliverables observed: ' + m.coverage.completed + '/' + m.coverage.total : '')
       + '\nCurrent step: ' + m.current + (activeThisTurn ? '' : ' (inactive this turn — start a new plan or continue this plan by ID to file calls under a step)')
+      + (open.length ? '\nOpen requirements and the observations they still need: ' + JSON.stringify(open)
+        + '\nBefore the next investigation, select its requirement with plan.target. Use the last call or the saved materials when they already cover its conditions.' : '')
       + '\n"unobserved" means the call ran and its effect could not be seen; "noop" means the step was current and nothing ran under it.\n\n';
   }
 

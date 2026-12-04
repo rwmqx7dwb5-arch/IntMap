@@ -54,7 +54,7 @@
   <section class="lp-hero lp-hero-t">
     <div class="lp-hero-text">
       <h1>この端末とネットワークで使えるか、その場で確かめる。</h1>
-      <p class="lp-lede">生徒や職員が使う端末で、同じネットワークにつないだままこのページを開き、診断を実行してください。地図に必要なブラウザの機能を確かめ、IntMap が読み込む外部の接続先 134 件に問い合わせて、使えるもの・遮断されているもの・許可すべきものを示します。</p>
+      <p class="lp-lede">生徒や職員が使う端末で、同じネットワークにつないだままこのページを開き、診断を実行してください。地図に必要なブラウザの機能を確かめ、IntMap が読み込む外部の接続先 136 件に問い合わせて、使えるもの・遮断されているもの・許可すべきものを示します。</p>
       <div class="lp-cta">
         <button class="lp-btn rd-start" id="rd-start" type="button" data-effect="none" hidden>診断を始める</button>
         <a class="lp-btn lp-btn-2" href="#allow">許可が必要な接続先を見る</a>
@@ -158,6 +158,7 @@
           <tr data-probe="https://atlas.ripe.net/api/v2/probes/?status=2&amp;is_public=true&amp;page_size=1&amp;format=json" data-host="atlas.ripe.net" data-tier="layer"><td><code>atlas.ripe.net</code></td><td>RIPE Atlas のプローブ一覧</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://b.tiles.openrailwaymap.org/standard/4/8/5.png" data-host="b.tiles.openrailwaymap.org" data-tier="layer"><td><code>b.tiles.openrailwaymap.org</code></td><td>OpenRailwayMap のタイル</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/16/25325/10485" data-host="basemap.nationalmap.gov" data-tier="layer"><td><code>basemap.nationalmap.gov</code></td><td>USGS The National Map のオルソ画像タイル</td><td class="rd-state">未確認</td></tr>
+          <tr data-probe="https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style/style.json" data-host="basemaps.cartocdn.com" data-tier="layer"><td><code>basemaps.cartocdn.com</code></td><td>過去の日付の基図に使う CARTO 公開スタイル（JSON）。テーマごとに 1 回だけ読む</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://buildings.reearth.land/tileset.json" data-host="buildings.reearth.land" data-tier="layer"><td><code>buildings.reearth.land</code></td><td>Re:Earth Buildings 3D Tiles — Overture Maps と OpenStreetMap から作られた世界の建物の押し出し（Eukarya Inc.。ODbL 1.0）。都市を拡大していて、3D都市モデルのレイヤーがオンのときだけ要求する</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://c.tiles.openrailwaymap.org/standard/4/8/5.png" data-host="c.tiles.openrailwaymap.org" data-tier="layer"><td><code>c.tiles.openrailwaymap.org</code></td><td>OpenRailwayMap のタイル</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://cdn.jsdelivr.net/gh/AidanWelch/OpenTrafficCamMap@362223187b5b00b87d78cb8a321e25dbb89aae32/cameras/USA.json" data-host="cdn.jsdelivr.net" data-tier="layer"><td><code>cdn.jsdelivr.net</code></td><td>jsDelivr CDN：GitHub 上の公開データ（時間帯・一次行政区画・交通カメラ・日本の市区町村・台湾の郷鎮）、Open-Meteo 気象図レイヤーの予備、Python 実行環境 Pyodide とそのパッケージ（Atlas が Python を実行するときだけ・版を固定しハッシュで検証したファイル）</td><td class="rd-state">未確認</td></tr>
@@ -229,6 +230,7 @@
           <tr data-probe="wss://stream.aisstream.io/v0/stream" data-host="stream.aisstream.io" data-tier="layer"><td><code>stream.aisstream.io</code></td><td>aisstream.io の AIS ライブ接続（読者自身の鍵があるときだけ。無ければ ais-feed が配り、ブラウザはここへ接続しない）</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://tie.digitraffic.fi/api/weathercam/v1/stations" data-host="tie.digitraffic.fi" data-tier="layer"><td><code>tie.digitraffic.fi</code></td><td>Digitraffic の道路気象カメラ地点</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://tilecache.rainviewer.com/" data-host="tilecache.rainviewer.com" data-tier="layer"><td><code>tilecache.rainviewer.com</code></td><td>RainViewer の雨雲レーダータイル</td><td class="rd-state">未確認</td></tr>
+          <tr data-probe="https://tiles.basemaps.cartocdn.com/vectortiles/carto.streets/v2/4/8/5.mvt" data-host="tiles.basemaps.cartocdn.com" data-tier="layer"><td><code>tiles.basemaps.cartocdn.com</code></td><td>過去の日付の基図の CARTO ベクタタイル（道路・鉄道・公園・水域）</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://tiles.openseamap.org/seamark/7/63/42.png" data-host="tiles.openseamap.org" data-tier="layer"><td><code>tiles.openseamap.org</code></td><td>OpenSeaMap の航路標識タイル</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://unpkg.com/@openmeteo/weather-map-layer@0.0.19/dist/index.js" data-host="unpkg.com" data-tier="layer"><td><code>unpkg.com</code></td><td>unpkg CDN：PMTiles の読み手と Open-Meteo 気象図レイヤー</td><td class="rd-state">未確認</td></tr>
           <tr data-probe="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Koppen-Geiger_Map_World_present.svg/1920px-Koppen-Geiger_Map_World_present.svg.png" data-host="upload.wikimedia.org" data-tier="layer"><td><code>upload.wikimedia.org</code></td><td>Wikimedia Commons の画像（企業ロゴ・ケッペンの予備図）</td><td class="rd-state">未確認</td></tr>

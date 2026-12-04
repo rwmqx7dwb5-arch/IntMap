@@ -156,6 +156,11 @@ export default [
         try { const S = await import('./service-status.js'); const b = await S.loadStatus(); if (S.usable(b)) lastNight = (h) => S.upstreamFor(b, h); } catch (_) { lastNight = null; }
       }
       const m = C.assess(device, results, lastNight);
+      const renderMessages = {
+        initialization_failed: L('The map renderer could not start.', '地図の描画を初期化できませんでした。'),
+        context_lost: L('Map drawing paused because the graphics context was lost.', '描画コンテキストが失われたため、地図の描画が一時停止しました。'),
+        unavailable: L('The active renderer is unavailable.', '現在の地図描画エンジンを利用できません。'),
+      };
       const dot = (c) => '<span style="color:' + c + '">' + icon('dot') + '</span>';
       const G = '#34c759', A = 'var(--widget-warning,#ff9f0a)', X = 'var(--widget-danger,#ff3b30)';
       const head = m.overall === 'ready' ? L('IntMap works on this device and network.', 'この端末とネットワークで IntMap を使えます。')
@@ -165,6 +170,8 @@ export default [
       const state = (r) => r.verdict === 'timeout' ? L('no answer in time', '時間内に応答なし') : L('not reached', '到達できず');
       let h = '<div style="font-weight:600;margin:2px 0 6px;">' + esc(head) + '</div><div style="font-size:12px;line-height:1.75;">';
       h += dot(device.map ? G : X) + ' ' + esc(L('Map drawing', '地図の描画')) + ' (' + esc(device.context) + '): ' + esc(device.map ? L('available', '使用可能') : L('not available', '使用不可')) + '<br>';
+      const rendererStatus = renderMessages[device.renderer?.state];
+      if (rendererStatus) h += dot(X) + ' ' + esc(rendererStatus) + '<br>';
       if (device.map && device.accelerated != null) h += dot(device.accelerated ? G : A) + ' ' + esc(device.accelerated ? L('drawing uses the graphics processor', '描画に GPU を使用') : L('drawing runs in software — slow', '描画がソフトウェア処理 — 動作が遅い')) + '<br>';
       h += dot(device.workers ? G : X) + ' ' + esc(L('Background work (Web Workers)', 'バックグラウンド処理（Web Worker）')) + ': ' + esc(device.workers ? L('available', '使用可能') : L('not available', '使用不可')) + '<br>';
       for (const t of C.TIERS) { const c = m.tiers[t]; if (!c.total) continue;

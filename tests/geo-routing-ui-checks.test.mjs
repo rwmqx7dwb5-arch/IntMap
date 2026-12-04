@@ -302,9 +302,11 @@ describe('§ #R291 · the route store and panel', () => {
        is asserted is unchanged: the selected card is the one the caller named. */
     assert.match(html, /aria-checked="true"[^>]*data-ai="1"/, 'and it is the one the caller named');
     assert.match(html, /<div class="rt-alt on"/, 'a card is an element that can contain the turn list');
-    const withDetail = C.altCards(alts, { lang: 'en', units: 'metric', sel: 1, setId: 'rs7', detail: () => '<b id="dtl">x</b>' });
+    const withDetail = C.altCards(alts, { lang: 'en', units: 'metric', sel: 1, setId: 'rs7', detail: () => w.IntMapSafe.trusted('<b id="dtl">x</b>') });   /* a detail is a markup object */
     assert.match(withDetail, /aria-checked="true"[\s\S]*?rt-alt-detail[\s\S]*?id="dtl"/, 'and the SELECTED card holds it');
     assert.equal((withDetail.match(/rt-alt-detail/g) || []).length, 1, 'only the selected one');
+    assert.match(C.altCards(alts, { lang: 'en', units: 'metric', sel: 1, setId: 'rs7', detail: () => '<b id="dtl">x</b>' }),
+      /rt-alt-detail">&lt;b id=/, 'a detail that is a plain string is text, never markup');
     assert.match(html, /aria-label="[^"]*Fastest/, 'the label is in the accessible name, not only in colour');
     assert.match(html, /rt-alt-key[^>]*>1</, 'each card carries its own number, matching the map');
     assert.match(html, /A1/, 'the road that makes this route different is named (§9.1)');
@@ -723,8 +725,9 @@ describe('§ #R298 · route cards on both surfaces, what production measured', (
     assert.ok(!/atl-rdetail/.test(cards), '…nor addressed from the renderer');
     /* both surfaces pass a detail renderer INTO the cards */
     assert.match(ui, /detail: \(i2, a2\) => detailFor\(a2\),/);
-    assert.match(atlas, /transit:true,\s*\n?\s*detail:\(i2,a2\)=>window\.IntMapRouteCards\.legRows\(a2\.legs/);
-    assert.match(atlas, /transit:false,\s*\n?\s*detail:\(i2,a2\)=>_stepList\(a2\.steps\)/);
+    /* (output-taint) a detail is a markup object — the card escapes one that is not */
+    assert.match(atlas, /transit:true,\s*\n?\s*detail:\(i2,a2\)=>IntMapSafe\.trusted\(window\.IntMapRouteCards\.legRows\(a2\.legs/);
+    assert.match(atlas, /transit:false,\s*\n?\s*detail:\(i2,a2\)=>IntMapSafe\.trusted\(_stepList\(a2\.steps\)\)/);
     /* selecting one REDRAWS THE SET — the only thing that can move the detail from one card to another */
     assert.match(cards, /var box = document\.querySelector\('\.rt-alts\[data-rset="' \+ sid \+ '"\]'\);/);
     assert.match(cards, /box\.outerHTML = altCards\(alts, Object\.assign\(\{\}, o, \{ sel: ai \| 0/);

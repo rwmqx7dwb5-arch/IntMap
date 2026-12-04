@@ -315,7 +315,7 @@ export function makeGisProject() {
 
     function stepFor(rec, reg) {
       const prov = rec.provenance || { kind: 'unknown' };
-      const base = { id: rec.id, title: rec.title || rec.id, sourceCrs: rec.sourceCrs || null };
+      const base = { id: rec.id, title: rec.title || rec.id, sourceCrs: rec.sourceCrs || null, createdAt: rec.createdAt };
       if (prov.kind === 'op') {
         return Object.assign(base, {
           kind: 'op',
@@ -562,7 +562,7 @@ export function makeGisProject() {
             id: step.id,
             title: step.title,
             sourceCrs: step.sourceCrs || null,
-            provenance: step.provenance || { kind: 'unknown' },
+            provenance: step.provenance || { kind: 'unknown' }, createdAt: step.createdAt,
             time: step.time || null,
             width: step.width, height: step.height, grid: step.grid,
             bands: Array.isArray(step.bands) ? step.bands : [],
@@ -578,7 +578,7 @@ export function makeGisProject() {
           title: step.title,
           features: Array.isArray(step.features) ? step.features : [],
           sourceCrs: step.sourceCrs || null,
-          provenance: step.provenance || { kind: 'unknown' },
+          provenance: step.provenance || { kind: 'unknown' }, createdAt: step.createdAt,
           time: step.time || null,
         });
         /* ⚠ AFTER the record exists, and through the registry's own door: a declaration is verified
@@ -946,8 +946,9 @@ export function makeGisProject() {
       /* (time-spatial-base) WHEN A RECORD WAS MADE IS NOT A CONDITION OF ITS ANSWER — the same reason `createdAt` is left out above.
          `provenance.recordedAt` (js/gis-ops.js, transaction time) differs between two runs of one recipe by construction, so keeping it
          would make an identical chain key differently every time and nothing would ever be reused. */
-      if (record.provenance && typeof record.provenance === 'object' && 'recordedAt' in record.provenance) {
-        record.provenance = Object.assign({}, record.provenance); delete record.provenance.recordedAt;
+      if (record.provenance?.kind === 'op') {
+        const { recordedAt, inputVersions, ...conditions } = record.provenance;
+        record.provenance = conditions;
       }
       const declared = (typeof reg.declarations === 'function') ? reg.declarations(id) : null;
       return { record: record, declared: declared };
@@ -971,17 +972,18 @@ export function makeGisProject() {
 
     async function inputIdentity(reg, id) {
       const rec = (typeof reg.get === 'function') ? reg.get(id) : null;
-      if (!rec) return null;
+      if (!rec || rec.stale) return null;
+      const version = reg.versionOf?.(id);
       // The encrypted manifest is immutable. Keying on its identity keeps a cache lookup from reading band bodies.
       const text = rec.recoveryBodyId ? canonical({ recoveryBody: rec.recoveryBodyId }) : payloadText(rec);
       if (text == null) return null;
       const content = await sha256Hex(text);
-      if (content == null) return null;                      /* no digest here → no key, no reuse */
+      if (content == null || rec.stale || reg.get(id) !== rec || reg.versionOf?.(id) !== version) return null;
       const cond = conditionsOf(reg, id);
       if (!cond) return null;
       const up = upstreamOf(reg, id);
       if (up == null) return null;
-      return { id: String(id), content: content, conditions: cond, upstream: up };
+      return { material: { id: String(id), content, conditions: cond, upstream: up }, stillCurrent: () => !rec.stale && reg.get(id) === rec && reg.versionOf?.(id) === version };
     }
 
     /* ⚠ ASKED THROUGH compareEngine, so this file keeps ONE opinion about what an engine comparison is
@@ -1020,13 +1022,14 @@ export function makeGisProject() {
         op: (step && step.op != null) ? String(step.op) : null,
         params: (step && step.params && typeof step.params === 'object') ? step.params : {},
         title: (step && step.title != null && String(step.title) !== '') ? String(step.title) : null,
-        inputs: inputs,
+        inputs: inputs.map(input => input.material),
         engine: engine,
         part: (part === undefined) ? null : part,
       };
       let key = null;
       try { key = await sha256Hex(canonical(material)); } catch (_) { key = null; }
       if (key == null) return { ok: false, reason: 'no-digest' };
+      if (inputs.some(input => !input.stillCurrent())) return { ok: false, reason: 'input-changed' };
       return { ok: true, key: key, engine: engine };
     }
 
@@ -1123,6 +1126,10 @@ export function makeGisProject() {
     function reuse(key, step, reg) {
       const e = CACHE.get(key);
       if (!e) { cacheLedger.misses++; return null; }
+      const provenance = deepCopy(e.describe.provenance);
+      if (provenance?.inputVersions) {
+        provenance.inputVersions = (step.inputs || []).map(id => ({ id, version: reg.versionOf?.(id) ?? null }));
+      }
       let rec = null;
       try {
         if (e.kind === 'raster') {
@@ -1130,7 +1137,7 @@ export function makeGisProject() {
           rec = reg.add({
             kind: 'raster', id: step.id, title: e.describe.title,
             sourceCrs: e.describe.sourceCrs || null,
-            provenance: deepCopy(e.describe.provenance),
+            provenance,
             time: deepCopy(e.describe.time),
             width: e.payload.width, height: e.payload.height, grid: deepCopy(e.payload.grid),
             bands: deepCopy(e.payload.bands),
@@ -1141,7 +1148,7 @@ export function makeGisProject() {
             id: step.id, title: e.describe.title,
             features: deepCopy(e.payload.features),
             sourceCrs: e.describe.sourceCrs || null,
-            provenance: deepCopy(e.describe.provenance),
+            provenance,
             time: deepCopy(e.describe.time),
             fieldStatements: statementsFrom(e.describe.fields),
           });
@@ -1152,10 +1159,10 @@ export function makeGisProject() {
          away would punish a good entry for the caller's timing. The op runs, as it would have. */
       if (!rec) { cacheLedger.misses++; return null; }
       const got = stableDescription(reg.describe(rec.id));
-      if (canonical(got) !== canonical(e.describe)) {
+      if (canonical(got) !== canonical({ ...e.describe, provenance })) {
         /* ⚠ THE DISAGREEMENT IS RESOLVED BY THE KERNEL, not by this file. Whatever came back is
            removed, the entry is forgotten, and the caller falls through to the op. */
-        try { reg.remove(step.id); } catch (_) { }
+        try { reg.remove(rec.id); } catch (_) { }
         CACHE.delete(key);
         cacheLedger.mismatched++;
         return null;
@@ -1179,10 +1186,11 @@ export function makeGisProject() {
          turn 「中止しました」 into a rebuilt step, which is a different thing to tell a reader. */
       const k = (reg && !(sig && sig.aborted)) ? await cacheKey(step, null) : { ok: false, reason: 'not-consulted' };
       let key = null;
-      if (k.ok) {
+      if (k.ok && !sig?.aborted) {
         key = k.key;
         const hit = reuse(key, step, reg);
-        if (hit) return { ok: true, dataset: hit.dataset, stats: hit.stats || undefined, fromCache: true };
+        if (hit) return { ok: true, dataset: hit.dataset, stats: hit.stats || undefined, fromCache: true,
+          datasetsRead: (step.inputs || []).map(id => reg.readRecord?.(id, step.op, true)).filter(Boolean) };
       } else if (k.reason !== 'cache-disabled' && k.reason !== 'not-consulted') {
         cacheLedger.unkeyable++;
       }
@@ -1619,7 +1627,7 @@ export function makeGisProject() {
     }
 
     const API = {
-      save, load, list, remove, setParams, available,
+      save, load, list, remove, setParams, available, runStep,
       /* (#R765) 「この数は何から、どうやって出たのか」を 1 つの文書に — と、それが同じ答えかを測る口 */
       manifest, verify, manifestVersion: MANIFEST_VERSION,
       /* ══ (#R819) 不変条件を鍵にした結果の記憶。⚠ THE RECIPE IS STILL THE ORIGINAL — this hands back an

@@ -99,7 +99,10 @@ async function load(rec) {
      throw into its own catch and write nothing, which is how this harness first read
      'the legend was never mounted'. */
   globalThis.IntMapSafe = win.IntMapSafe;
-  globalThis.fetch = async (url) => {
+/* (exempting-ledgers-fetch) js/shakemap.js reads through js/fetch-deadline.js, which takes the body as text — each stub answer carries the same JSON as text too */
+  const withText = (r) => Object.assign({}, r, { text: async () => JSON.stringify(await r.json()) });
+  globalThis.fetch = async (url) => withText(await answer(url));
+  const answer = async (url) => {
     if (url.indexOf('/detail/') >= 0) return { ok: true, json: async () => ({ properties: { place: 'South Napa', mag: 6, time: 1, products: { shakemap: FIX.products } } }) };
     /* MMI is the fixture's own; every other metric is served the fixture's PGA files,
        because what is being measured here is the legend, not USGS's arithmetic. */
