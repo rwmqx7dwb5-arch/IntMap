@@ -32,6 +32,32 @@ test('atomCountries: a unit across today\'s borders is judged over every named c
   assert.equal(catalogueView({ country: 'XXA' }, CAT), CAT);
 });
 
+test('a cited geographic extent cuts the span at the stated parallel and preserves its interior outline', async () => {
+  const { clipSpanBounds } = await import('../scripts/build-hist-admin-recon.mjs');
+  const ring = (west, south, east, north) => [[west, south], [east, south], [east, north], [west, north], [west, south]];
+  const hole = ring(1, 2, 2, 3);
+  const island = ring(4, 2, 5, 3);
+  const outline = [[ring(0, 0, 3, 4), hole], [island], [ring(4, -2, 5, -1)]];
+  const bounds = [-180, 1, 180, 90];
+  const clipped = clipSpanBounds(outline, bounds, 'Province span 0');
+  assert.deepEqual(pc.xor(clipped, [[ring(0, 1, 3, 4), hole], [island]]), []);
+  assert.strictEqual(clipSpanBounds(outline, undefined, 'Province span 0'), outline);
+  assert.throws(() => clipSpanBounds(outline, [-180, 4, 180, 90], 'Province span 0'), /Province span 0: clipBounds leaves no polygon area/);
+
+  const span = { from: '1900-01-01', atoms: ['A1'], clipBounds: bounds, sources: src };
+  const D = { country: 'XXA', atomSet: 'test', scope: { from: '1900-01-01', to: '1900-12-31' },
+    units: [{ id: 'Province', names: { en: 'Province' }, spans: [span] }] };
+  const cat = { XXA: [{ id: 'A1' }] };
+  assert.deepEqual(checkDossier(D, cat).err, []);
+  span.sources = [];
+  assert.match(checkDossier(D, cat).err.join('\n'), /Province span 0: no source/);
+  span.sources = src;
+  for (const invalid of [null, [], [0, 1, 2], [0, 1, 2, 3, 4], [0, '1', 2, 3], [0, 1, Infinity, 3], [-181, 1, 2, 3], [0, -91, 2, 3], [1, 1, 1, 3], [0, 3, 2, 1], [0, 1, 181, 3], [0, 1, 2, 91]]) {
+    span.clipBounds = invalid;
+    assert.match(checkDossier(D, cat).err.join('\n'), /Province span 0: clipBounds/);
+  }
+});
+
 test('same land, same day: two dossiers may not both answer — on one atom set by atom, across sets by country', () => {
   const D = (atomSet, from, to, extra = {}) => ({ country: 'XXA', atomSet, scope: { from, to }, ...extra });
   const atoms = [{ id: 'A1', group: 'g1' }, { id: 'A2', group: 'g2' }];

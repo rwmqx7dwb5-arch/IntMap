@@ -89,6 +89,7 @@
 - **輪郭が近似の span（`line`）。** 単位・名前・日付・おおよその広がりは述べられるが、境界の一部が後年の法律で確定したために当時の線が確定しない（今日の線を遡らせて描く）span は
   `"line": { "certainty": "approximate", "note": "何が確定していないか（8 語以上）" }` を持つ。`note` が空だと調書の門が赤になる。値は `approximate` だけ。ビルドは行の日付記録へ `line` を載せ、
   出所カードの「輪郭」行と Atlas 向けの `approximateOutline`（`js/place-history.js`）がそれを述べる——**ロス・アンデス領のように移管が確かな所は、その移管の日で span を切る**（近似の線は『単位が当時その土地を持っていた』ことを述べるだけで、移管は述べさせない）。
+- **緯線・経線で定められた境界（`clipBounds`）。** 法令や条約がその期間の境界を座標で定め、現代の部品がその線をまたぐ場合は、span の `sources` に根拠を載せ、西・南・東・北の順の十進度で残す範囲を指定する。概要と詳細はいずれも同じ範囲との積集合を描く。モロッコとスペイン領サハラの北緯27度40分の線には、この方法を用いる。
 - 日付は ISO。`to` は**排他的**（その日にはもう無い）。年・月までしか確定しないものは `"1984"`・`"1984-02"` と
   書き `precision` を合わせる（日を作らない）。ロシアの法令は**旧暦（ユリウス暦）を新暦に換算**し、原日付を `dateNote` に残す。
 - 今日の国境をまたぐ単位（オスマンのヴィラーエト・清の省・英領インドの州）は、`country` に 3 文字の政体キー（`OTT`・`QNG`・`BRI` …、既存の ISO3 と衝突しないもの）を置き、`"atomCountries": ["TUR", "SYR", …]` で部品を取る国を列挙する。③ 分割はその国々の部品全部について判定する（政体の外の部品は `atomsOutside` に期間つきで）。
@@ -100,7 +101,7 @@
 
 | 対象外（取り込みで埋まる） | 典拠とライセンス（一次資料で確認） |
 |---|---|
-| フランスの県・郡・小郡 1870–1940（年ごと） | TRF-GIS（Victor Gay）Harvard Dataverse `DVN/ULQYM5` — CC BY 4.0 |
+| フランスの県・郡・小郡 1870–1940（年ごと） | TRF-GIS（Victor Gay）Harvard Dataverse `DVN/ULQYM5`（県）— CC BY 4.0。⚠ 県は取り込み済み（`scripts/histsurveys/trfgis.mjs` → `data/hist-admin-surveys.js`）。郡・小郡は別のデータセット（TRF-GIS Dataverse の Arrondissements・Cantons） |
 | イタリアの県・郡・コムーネ 1861–1981 | Istat「Confini statistico-amministrativi: analisi storica」— CC BY 4.0 |
 | スペイン 1785–89 の州 | UAM「Nomenclátor de Floridablanca」— CC BY 4.0 |
 | 朝鮮 1910–45 の道・府郡・邑面（変更履歴つき） | 国史編纂委員会 歴史地理情報 DB（data.go.kr 15080854）— 公共著作物 第 1 類型 |

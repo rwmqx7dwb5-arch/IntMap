@@ -540,7 +540,7 @@
      "start": "1727",
      "end": "2020"
     },
-    "extent": "3,608 first-level unit rows from 134 reconstruction dossiers; the earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle)",
+    "extent": "3,904 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).",
     "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, the colonial counties of the Australian survey offices) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
     "completeness": "Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist"
@@ -592,10 +592,10 @@
      "start": "117",
      "end": "1950"
     },
-    "extent": "127 first-level unit rows from five publishers (Roman provinces 28, Canada 9, Palestine and Syria-Lebanon 6, Russian Empire 1897 45, Republican China 39); the earliest row starts in 117 and the latest ends in 1950 (measured on the bundle)",
+    "extent": "222 first-level unit rows from six publishers (Roman provinces 28, Canada 9, Palestine and Syria-Lebanon 6, Russian Empire 1897 45, France 1870–1940 95, Republican China 39); the earliest row starts in 117 and the latest ends in 1950 (measured on the bundle)",
     "method": "Each publisher's own survey of first-level units, with the publisher's dates and their stated precision carried beside every row (a year-precision date is never printed as a day); identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground",
     "resolution": "unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends",
-    "completeness": "Only the regions and eras these five publishers surveyed, and only where OpenHistoricalMap holds no unit; a region absent here is not a statement that it had no first-level units"
+    "completeness": "Only the regions and eras these six publishers surveyed, and only where OpenHistoricalMap holds no unit; a region absent here is not a statement that it had no first-level units"
    },
    "unstated": [
     "accuracy"
