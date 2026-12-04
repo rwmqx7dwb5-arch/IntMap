@@ -86,10 +86,14 @@ function selectionFrom(data, rows, multiple) {
       || (data.probability !== undefined && !probability(data.probability))))
     || !Array.isArray(choices) || new Set(choices).size !== choices.length || choices.some(choice => !ids.has(choice))
     || (multiple && indexed != null && !choices.includes(indexed))) return null;
+  const matches = data.matches;
+  if (matches !== undefined && (!multiple || !Array.isArray(matches) || matches.length !== choices.length
+    || matches.some((match, i) => match?.id !== choices[i] || !probability(match.probability)))) return null;
   const id = indexed ?? choices[0] ?? null;
-  const status = choices.length ? 'matched' : data.status === 'insufficient' || data.status === 'insufficient_evidence'
-    ? 'insufficient_evidence' : data.status === 'no_match' ? 'no_match' : 'no_match_or_insufficient';
-  return { id, probability: data.probability ?? null, ...(multiple && { choices }), status, basis: 'liquid' };
+  const status = choices.length ? (data.status === 'partial_evidence' ? 'partial_evidence' : 'matched')
+    : data.status === 'insufficient' || data.status === 'insufficient_evidence'
+      ? 'insufficient_evidence' : data.status === 'no_match' ? 'no_match' : 'no_match_or_insufficient';
+  return { id, probability: data.probability ?? null, ...(multiple && { choices, ...(matches && { matches }) }), status, basis: 'liquid' };
 }
 
 async function select(question, rows, multiple, K, turn, signal, cacheKey) {

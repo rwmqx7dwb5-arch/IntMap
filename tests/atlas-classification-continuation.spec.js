@@ -33,7 +33,7 @@ test('Python sends classified rows through GIS filtering to a map layer', async 
     return route.fulfill({ json: { text: JSON.stringify(answer), meta: { modelServed: 'd1.3-ultra' } } });
   });
 
-  await page.goto('/');
+  await page.goto('/', { waitUntil: 'commit' });
   await page.waitForFunction(() => window.IntMapLazy && window.IntMapOS);
   const result = await page.evaluate(async () => {
     await window.IntMapLazy.need('gisCore');

@@ -32,14 +32,22 @@ test('the signed-in Edge route validates the observed multiple-choice response a
   const requests = [
     { body: decide(input), provider: [provider({ selection: selected(['candidate_0', 'candidate_2']) })] },
     { body: decide(input), provider: [provider({ selection: selected([]) })] },
+    { body: decide(input), provider: [provider({ selection: selected(['insufficient']) })] },
+    { body: decide(input), provider: [provider({ selection: selected(['candidate_2', 'insufficient']) })] },
     { body: decide(input), provider: [provider({ selection: selected(['candidate_30']) })] },
     { body: decide(input), provider: [provider({ selection: selected(['candidate_0', 'candidate_0']) })] },
     { body: decide(input), provider: [provider({ selection: { type: 'choice', choices: ['candidate_0'], probabilities: { candidate_0: 3 } } })] },
     { body: decide({ question: input.question, candidates: input.candidates }), provider: [provider({ selection: choice('candidate_1') })] },
   ];
-  const [match, empty, unknown, duplicate, invalid, single] = await ask(requests.map((request) => ({ headers, user, ...request })));
-  assert.deepEqual(JSON.parse(match.body.text), { choices: ['a-1', 'p-3'] });
-  assert.deepEqual(JSON.parse(empty.body.text), { choices: [] });
+  const [match, empty, insufficient, some, unknown, duplicate, invalid, single] = await ask(requests.map((request) => ({ headers, user, ...request })));
+  assert.deepEqual(JSON.parse(match.body.text), {
+    choices: ['a-1', 'p-3'], matches: [{ id: 'a-1', probability: 0.97 }, { id: 'p-3', probability: 0.97 }], status: 'matched',
+  });
+  assert.deepEqual(JSON.parse(empty.body.text), { choices: [], matches: [], status: 'no_match' });
+  assert.deepEqual(JSON.parse(insufficient.body.text), { choices: [], matches: [], status: 'insufficient' });
+  assert.deepEqual(JSON.parse(some.body.text), {
+    choices: ['p-3'], matches: [{ id: 'p-3', probability: 0.97 }], status: 'partial_evidence',
+  });
   for (const failure of [unknown, duplicate, invalid]) assert.equal(failure.body.error, 'invalid_structured_output');
   assert.deepEqual(JSON.parse(single.body.text), { index: 1, probability: 0.97 });
   const [{ body }] = liquidCalls(match);
