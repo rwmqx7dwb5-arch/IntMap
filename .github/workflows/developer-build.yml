@@ -28,14 +28,30 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: npm ci --ignore-scripts
+      - if: inputs.job != 'hist-fill-iso'
+        run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
+        if: inputs.job != 'hist-fill-iso'
       - name: Build and verify the versioned inputs
+        if: inputs.job != 'hist-fill-iso'
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
           REQUEST: ${{ inputs.request }}
         run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST"
+      - name: Restore the exact historical fill inputs
+        if: inputs.job == 'hist-fill-iso' && github.ref == 'refs/heads/feat/hist-fill-iso-cloud'
+        env:
+          INTMAP_FILL_INPUT_KEY: ${{ secrets.INTMAP_FILL_ISO_SCOPE_INPUT_KEY }}
+        run: |
+          git fetch --no-tags --depth=1 origin 203d526492cfb13856b41a00dec8c3a6302ff1a1
+          node cloud-input/receive-fill-input.mjs "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/cloud-input" "$RUNNER_TEMP/intmap-fill-input"
+      - name: Generate and verify the 47 historical fill scopes
+        if: inputs.job == 'hist-fill-iso' && github.ref == 'refs/heads/feat/hist-fill-iso-cloud'
+        timeout-minutes: 80
+        env:
+          REQUEST: ${{ inputs.request }}
+        run: bash cloud-input/run-fill-iso.sh "$RUNNER_TEMP/intmap-fill-input" "$RUNNER_TEMP/intmap-dev-job"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "algorithm": "aes-256-gcm",
+  "keyEnvironment": "INTMAP_FILL_INPUT_KEY",
+  "archive": "fill-input.tar.gz.enc",
+  "contract": "fill-input-contract.json",
+  "canonicalInputCount": 59,
+  "countryCount": 47,
+  "maximumBytes": 536870912,
+  "legacyCommit": "203d526492cfb13856b41a00dec8c3a6302ff1a1",
+  "legacyPaths": [
+    "data/hist-admin-recon-east-asia.js",
+    "data/hist-admin-recon-sasia-oceania.js"
+  ]
+}
