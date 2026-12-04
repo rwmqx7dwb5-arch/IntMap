@@ -1,4 +1,4 @@
-import { unknownGround } from '../js/hist-knowledge.js';
+import { unknownGround } from '../js/hist-knowledge-hatch.js';
 
 self.onmessage = ({ data: { polities, units } }) => {
   try {

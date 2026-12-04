@@ -688,8 +688,9 @@ historical-basemap.js             Chronos旅行中の自然地理ベクタ背景
 hist-knowledge.js                 歴史地図が**どこまで分かっていて、どこからが分かっていないか**の測り方
                                   （ES module・DOM も地図も時計も言語も触らない純関数）。`measure()`＝0.25° 格子で
                                   「その年に地図が政体の中に置いている陸地のうち、第1級区分が覆う割合」（セル数と
-                                  cos(緯度) 重みの面積の両方。重なる土地は一度だけ数える）。`unknownGround()` は表示対象ごとに
-                                  当日の有効な行政区分の形を差し引き、斜線の面と対象全体に対する被覆面積率を返す。
+                                  cos(緯度) 重みの面積の両方。重なる土地は一度だけ数える）。
+hist-knowledge-hatch.js           表示対象ごとに当日の有効な行政区分の形を差し引き、斜線の面と被覆面積率を返す。
+                                  世界集計は js/hist-knowledge.js の `measure()` を呼ぶ。
 hist-sheet-pick.js                CShapes より前の年に**どの sheet を描くか**の規則（`nearestSheet`）の唯一の所有者。純関数。
                                   js/time-borders.js の `nearest` と scripts/hist-fidelity.mjs の `politiesAt` が同じ関数を呼ぶ
                                   ので、計器が測る sheet とページが描く sheet は食い違えない
@@ -933,7 +934,7 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   `note()`（9言語）が「線が無い国は記録がまだ無い」と言い、IntMap の導出と
                                   出版元の記録を別に数える。
                                   **記録の無い土地は地図の上に斜線で描く**（`imta-know-fill` / `imta-know-lbl`・
-                                  source `imta-know-src` / `imta-know-lbl-src`・js/hist-knowledge.js を旅行時に
+                                  source `imta-know-src` / `imta-know-lbl-src`・js/hist-knowledge-hatch.js を旅行時に
                                   動的 import）。`coverage().known` がその日付の割合と、同じ土地の二重主張の
                                   種類別の件数（data/hist-claims.json）を返し、Atlas の `time.coverage` が読む
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）

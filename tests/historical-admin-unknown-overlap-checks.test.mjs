@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import polygonClipping from 'polygon-clipping';
-import { unknownGround } from '../js/hist-knowledge.js';
+import { unknownGround } from '../js/hist-knowledge-hatch.js';
 import { startHistoricalCoverage } from '../src/hist-knowledge-worker-client.js';
 
 const rect = (west, south, east, north) =>

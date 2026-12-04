@@ -1406,8 +1406,8 @@ export function timeAdmin1(HOST) {
        a polity with no record carries the hatch over its own outline and «No subdivision record for this
        date»; a polity recorded in part carries it over the uncovered ground and says how much is
        recorded. A polity recorded whole carries nothing.
-       ⚠ THE MEASURE IS NOT WRITTEN HERE. js/hist-knowledge.js is the one function that both draws this
-       and is recorded by npm run check:histfidelity, so the percentage on the map is the gate's.
+       The coverage report and npm run check:histfidelity share the grid measure in js/hist-knowledge.js.
+       The visible hatch uses the exact remaining surface from js/hist-knowledge-hatch.js.
        ⚠ IT IS LOADED WHEN THE READER TRAVELS, not at boot (a dynamic import), and it runs off the clock's
        critical path: the boundaries and names go up first, this follows, and a result for a date the
        reader has already left is dropped.
@@ -1433,7 +1433,7 @@ export function timeAdmin1(HOST) {
         _applyNow();
         IntMapTime.drawn?.('subdivisions:coverage', T1.when());
       }
-      const load = () => mod || (mod = import('./hist-knowledge.js').catch(() => { mod = null; return null; }));
+      const load = () => mod || (mod = import('./hist-knowledge-hatch.js').catch(() => { mod = null; return null; }));
       function claims() {
         if (ledger) return Promise.resolve(ledger);
         if (ledgerP) return ledgerP;
