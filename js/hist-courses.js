@@ -44,6 +44,7 @@ export const RECORD_PRECISION = {
   __HISTERAS:     { grade: 'approximate', rec: 'sheet', seamMedianKm: [6.16, 8.11], seamP90Km: [17.60, 20.61] },
   __HISTERASREST: { grade: 'approximate', rec: 'sheet', seamMedianKm: [6.07, 8.82], seamP90Km: [20.44, 21.13] },
   __HISTPEICOUNTIES: { grade: 'approximate', rec: 'pei-counties', reconstructed: true },
+  __HISTHAWAIITAXDISTRICTS: { grade: 'approximate', rec: 'hawaiian-kingdom-tax-districts', reconstructed: true },
 };
 export function open(win, doc) {
   return new Promise((res) => {

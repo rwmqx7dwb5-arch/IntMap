@@ -2117,6 +2117,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
 
   1775年のセント・ジョン島では、第2級でプリンス、クイーンズ、キングズの3郡を表示する。当時のサミュエル・ホランドの地図にある67ロットの所属を、州が公開する現行の測量図で結合した。原図がキングズ郡に記載するジョージタウン王領も含む。郡の所属は1775年の史料に基づき、ロットの輪郭と海岸線には現在の測量図を用いる。境界情報に両方の出典を載せる。[ホランドの原図](https://www.argomaps.org/maps/commonwealth:6t053n77m/) [プリンス・エドワード島州のロット図](https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b)
 
+  ハワイ王国では、1847年のハワイ島、マウイ島、モロカイ島、ラナイ島、カウアイ島の一部、ニイハウ島の徴税区を第2級に描く。王国法が指定した区を、旧来の土地台帳に基づく州のモク地図から復元する。第3区は当時の徴税台帳に従い、ヒロとプナを一つに結ぶ。行政界は史料の精度による概略で、表示は1847年の断面。[王国法](https://www.usccr.gov/files/historical/2007/07-011.pdf#page=161) [州の地籍資料](https://files.hawaii.gov/dbedt/op/gis/data/moku.pdf) [1847年の徴税台帳](https://ueaeprints.uea.ac.uk/id/eprint/95760/2/FINAL_Kuaiwa_Vol.2_52824.pdf#page=24)
+
   米国では、Newberryの原本と版・管轄・開始日を照合できたOpenHistoricalMap由来の第2級区分に、法令等の引用、変更理由、原本の区分種別を表示する。郡・同格区分、非郡領域、その他の区分、係争、提案を原本に従って区別する。郡の終了日を両資料で確認できた場合は当日まで有効とし、翌日から次の版に切り替わる。全国版の収録末日で途切れる記録は、原本で最後に確認できる日として示す。[Newberry全国版](https://publications.newberry.org/ahcb/pages/United_States.html)
 
   アラスカ州レイクアンドペニンシュラ自治郡は既存図形に欠けており、1990年と2000年の国勢調査に対応するNewberry原形を第2級に加える。1989年4月24日の設立は州の証明書で確認できる。1990年版は連邦の境界訂正前まで、2000年版はNewberryがその図形を記録した2000年4月1日から表示する。[州の設立証明書](https://www.commerce.alaska.gov/web/Portals/4/pub/LBC/Municipal_Certificates/Boroughs/Lake_and_Peninsula.pdf) [国勢調査局の境界訂正記録](https://www2.census.gov/geo/pdfs/reference/bndrychange/alaska.pdf#page=16)
