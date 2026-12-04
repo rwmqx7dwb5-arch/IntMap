@@ -27,6 +27,7 @@ import { descriptorProblems, setProblems } from '../scripts/lib/layer-descriptor
 import { decode, encode } from '../js/map-state.js';
 import { facts } from '../scripts/landing.mjs';
 import CAPS from '../js/atlas-cap-layers.js';
+import { plainText } from '../js/atlas-turn-results.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
@@ -106,13 +107,13 @@ test('basic-display-not-layers ⑤ Atlas\'s all-layers-off leaves the map displa
   assert.ok(cap, 'layers.allOff exists');
   const ids = M.LAYERS.map((l) => l.id);
   const rig = () => { const boxes = ids.map((id) => ({ id, checked: true, dispatchEvent() { } }));
-    return { boxes, K: { layerCatalog: () => boxes.map((cb) => ({ cb })), R: (ok, html) => ({ ok, html }), note: (s) => s, L: (en) => en } }; };
+    return { boxes, K: { layerCatalog: () => boxes.map((cb) => ({ cb })), L: (en) => en } }; };
   let r = rig();
   let out = await cap.run({}, {}, r.K);
   for (const b of r.boxes) assert.equal(b.checked, M.isDisplay(b.id), b.id + (b.checked ? ' left on' : ' turned off'));
-  assert.match(out.html, new RegExp('^✓ ' + M.dataLayers().length + ' layer\\(s\\) turned off$'));
+  assert.match(plainText(out.html), new RegExp('^✓ ' + M.dataLayers().length + ' layer\\(s\\) turned off$'));
   r = rig();
   out = await cap.run({ all: true }, {}, r.K);
   assert.ok(r.boxes.every((b) => !b.checked), 'all:true clears everything');
-  assert.match(out.html, new RegExp(M.dataLayers().length + ' layer\\(s\\) turned off · ' + M.displayItems().length + ' map display item\\(s\\) turned off'));
+  assert.match(plainText(out.html), new RegExp(M.dataLayers().length + ' layer\\(s\\) turned off · ' + M.displayItems().length + ' map display item\\(s\\) turned off'));
 });

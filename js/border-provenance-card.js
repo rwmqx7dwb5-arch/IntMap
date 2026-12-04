@@ -22,6 +22,7 @@ import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
 import { distM } from './routing-ops.js';
 import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource } from './border-provenance.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export const BorderProvenanceCard = (function () {
   const _ix = new Map();
@@ -429,7 +430,7 @@ export const BorderProvenanceCard = (function () {
 
   /* ── Atlas (js/atlas-cap-time.js `time.borderSource`) ──────────────────────── */
   async function atlas(a, K) {
-    const R = K.R, note = K.note, warn = K.warn, HOST = K.HOST, geocode = K.geocode;
+    const HOST = K.HOST, geocode = K.geocode;
     const w = W(HOST), T = w.T;
     let pt = null;
     if (a.lng != null && a.lat != null && isFinite(+a.lng) && isFinite(+a.lat)) pt = { lng: +a.lng, lat: +a.lat };

@@ -6,12 +6,13 @@
  * ==========================================================================*/
 import { readWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 /* ══ (hist-urban-population) THE HISTORICAL URBAN-POPULATION RECORD, FOR ATLAS ═══════════════════════════════
    The rule is js/hist-urban.js (stateAt / activeAt / historyOf / findCity — the functions the map layer reads), over the
    bundle data/hist-urban.json. This gathers the answer as VALUES (`exec.cityPopulation`, which Atlas receives whole) and
    writes the same facts in words. «Not listed» and «outside the record's years» are observations, not failures. */
 export async function cityPopulation(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, esc = K.esc, note = K.note;
+  const L = K.L, esc = K.esc;
   const HU = await import('./hist-urban.js');
   let data;
   try { data = await HU.loadRecord(document.baseURI, { readWithin, clockFor }); }
