@@ -44,7 +44,7 @@ test('an intact retrieved quote and a contradictory passage can coexist', () => 
   assert.equal(clash.location.paragraph, 2);
   const quoted = 'The installation started';
   assert.equal(observeDocumentExcerpt('The installation started late; testing is still pending.', quoted).matched, true);
-  assert.equal(compareDocumentClaim(quoted, 'The installation started late; testing is still pending.', { excerpt: quoted }).reason, 'excerpt');
+  assert.equal(compareDocumentClaim(quoted, 'The installation started late; testing is still pending.', { excerpt: quoted }).status, 'insufficient');
 });
 
 test('the parsed HTML table ties a cell to its headings, row, period and unit', () => {

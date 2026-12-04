@@ -50,7 +50,7 @@ test('reading one delegation uses its primary key', async () => {
     all: async () => { throw Error('must never scan result bodies'); },
   };
   const store=makeDelegationStore(backend,{now:()=>5});
-  assert.deepEqual(await store.get('selected'),{results:['ready']});
+  assert.deepEqual(await store.get('selected'),{results:['ready'],savedAt:5,responseExpired:false});
   assert.deepEqual(calls,['selected']);
 });
 

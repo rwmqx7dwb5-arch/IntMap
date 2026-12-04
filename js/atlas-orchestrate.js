@@ -73,7 +73,7 @@ function observedFinding(finding, heldText, reader) {
   if (finding.imageObservation) return { stage: 'image_observed', observation: finding.imageObservation };
   if (!cited) return { stage: 'uncited' };
   const held = finding.support ? null : heldText?.(source, finding.sourceVersion, reader);
-  const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt);
+  const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt, finding.excerptContext);
   if (!retrieval) return { stage: 'cited' };
   const support = finding.support || (retrieval.paragraph ? compareDocumentClaim(finding.claim, held,
     { excerpt: finding.excerpt, geography: finding.place, period: finding.date, observation: retrieval }) : undefined);
@@ -280,13 +280,14 @@ export function verifyOutcome(pairs, opts) {
         } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
           const recorded = c.claim === hit.claim && c.finding.place === hit.place && c.finding.date === hit.date ? hit.support : null;
           const held = recorded ? null : heldText?.(ev.source, hit.sourceVersion, by.id);
-          const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt);
+          const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt, hit.excerptContext);
           sourceVersion = doc?.version;
           context = doc?.context;
           excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context'
             : doc.range?.complete === false ? 'not_in_observed_range' : 'not_in_source';
           if (doc?.paragraph) {
-            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph, range: doc.range };
+            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version,
+              paragraph: doc.paragraph, start: doc.start, end: doc.end, range: doc.range };
             support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, period: c.finding.date, observation: doc });
           }
         }
