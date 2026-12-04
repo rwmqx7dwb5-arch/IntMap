@@ -82,6 +82,15 @@ const JOBS = Object.freeze({
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
+  'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
+  'newberry-county-shards': {
+    script: 'scripts/audit-newberry-counties.mjs', outputs: [],
+    steps: [], artifact: { directory: 'newberry-county-shards', option: '--shards' },
+  },
+  'newberry-county-coverage': {
+    script: 'scripts/audit-newberry-county-coverage.mjs', outputs: [],
+    steps: [], artifact: { directory: 'newberry-county-coverage', option: '--report' },
+  },
 });
 const WORKFLOW = 'developer-build.yml';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -140,6 +149,10 @@ function produce(name, job, out, request) {
   if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
   build(job);
   mkdirSync(out, { recursive: true });
+  if (job.artifact) {
+    node([job.script, job.artifact.option, join(out, job.artifact.directory)]);
+    checkOutputs(job, git('diff', '--name-only', 'HEAD'));
+  }
   const patch = job.outputs.length
     ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })
     : Buffer.alloc(0);
@@ -192,6 +205,7 @@ async function main([name, option, out, request]) {
   const job = Object.hasOwn(JOBS, jobName) ? JOBS[jobName] : null;
   if (!job) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
   if (producing) return produce(jobName, job, out, request);
+  if (job.artifact) throw new Error('Dispatch this artifact build with developer-build.yml and review its cloud output.');
 
   dedicatedCheckout();
   if (option === '--remote') return remoteBuild(jobName, job);

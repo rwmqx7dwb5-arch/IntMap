@@ -56,7 +56,8 @@ window.IntMapPageI18N.define('ja', {
         blocks: [
           ['tagline', 'データはお使いのブラウザから、提供元へ直接取得しにいきます。'],
           ['p', 'IntMap は中継サーバーをほとんど使用していません。地図タイル、気象、地震などのデータは、お使いの端末から提供元へ直接リクエストされます。そのため提供元のアクセス記録には、<b>IP アドレスと、リクエストした地図の区画（おおよそどのあたりを表示していたか）</b> が残ります。これは一般的な地図アプリと同様ですが、念のため記載しています。'],
-          ['p', '現在地の情報は端末内でのみ使用します。座標が外部へ送信されるのは、検索・経路探索・天気の取得など、その地点について操作を行ったときだけです。アカウント・AI 機能・モニター機能の取り扱いについては、アプリ内の「プライバシー」をご覧ください。']
+          ['p', '現在地の情報は端末内でのみ使用します。座標が外部へ送信されるのは、検索・経路探索・天気の取得など、その地点について操作を行ったときだけです。アカウント・AI 機能・モニター機能の取り扱いについては、アプリ内の「プライバシー」をご覧ください。'],
+          ['p', '歴史的な郡の出典情報はIntMapから配信します。Newberry Libraryに通信が届くのは、資料へのリンクを開いたときです。']
         ]
       },
       {
@@ -68,6 +69,7 @@ window.IntMapPageI18N.define('ja', {
             '<b>米国政府の成果物</b>（NASA・NOAA・USGS・NWS ほか）&mdash; 原則としてパブリックドメインです。衛星画像、地震、夜間光、惑星の位置などに使用しています（NASA のロゴおよび識別標はこれに含まれません）。',
             '<b>気象庁</b>ほか各国の気象機関 &mdash; 警報・注意報は発表元の内容をそのまま表示し、どの機関による発表かを必ず明記しています。',
             '<b>Natural Earth</b> &mdash; パブリックドメインの国境線・海岸線データです。',
+            '<b>Newberry Library</b>（CC0 1.0）&mdash; 歴史的な郡の変更日と、根拠となる法令等の引用です。',
             '<b>Our World in Data</b>（CC BY 4.0）&mdash; 電力・エネルギー・作物などの統計データです。元データの作成元（Ember、Energy Institute、FAO）も併せて表示しています。',
             '<b>世界銀行</b>・<b>FAO</b>・<b>Wikipedia / Wikidata</b> &mdash; 各提供元の利用条件に従い、使用しているパネル上に名称とリンクを表示しています。'
           ]],
@@ -760,6 +762,9 @@ window.IntMapPageI18N.define('ja', {
     "Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)": "当時の地図・行政記録と照合した県の概略境界。Rusmap の抽出データと配信する境界データを、独立した ODbL 1.0 のデータベースとして提供します。境界は IntMap から配信します。",
     "Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)": "1926 年ソ連国勢調査の GIS による RSFSR 直轄区分の境界。当時の行政記録で所属を確認し、下位の区分は親区分と一体に描きます。境界は IntMap から配信します。",
     "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)": "1870〜1940年のフランス本土の県境を年ごとに収録。1871年のアルザス＝ロレーヌ割譲と1919年の復帰を反映しています。",
+    "Samuel Holland — Island of Saint John county and township plan (1775)": "1775年のプリンス、クイーンズ、キングズ各郡の所属を記した当時の地図です。",
+    "Government of Prince Edward Island — Lot Township Zones (Open Government Licence – Prince Edward Island)": "1775年の郡の所属を地図に描くために、州のロットの測量図を使用しています。",
+    "The Newberry Library — Atlas of Historical County Boundaries (CC0 1.0)": "米国の歴史的な郡の境界を日単位で収録し、変更の根拠となる法令や史料を掲載しています。",
     "Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)": "1896 年のオスマン帝国のエルサレムとレバノン山の自治県、および 1926 年のフランス委任統治下の諸国。その年に限り、OpenHistoricalMap に記録が無い土地で描く。",
     "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)": "ローマの属州。バリントン・アトラスが描く西暦 117 年の姿と、ヴェローナ表が示す 303〜324 年ごろの姿の 2 時点に限って描く。",
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "紀元前60年の共和政ローマの一部の属州を描いた概略境界です。属州の編成は共和政の行政史研究と照合しました。",

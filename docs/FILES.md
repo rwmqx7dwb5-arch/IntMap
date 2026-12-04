@@ -694,6 +694,7 @@ hist-knowledge-hatch.js           表示対象ごとに当日の有効な行政�
 hist-sheet-pick.js                CShapes より前の年に**どの sheet を描くか**の規則（`nearestSheet`）の唯一の所有者。純関数。
                                   js/time-borders.js の `nearest` と scripts/hist-fidelity.mjs の `politiesAt` が同じ関数を呼ぶ
                                   ので、計器が測る sheet とページが描く sheet は食い違えない
+                                  史料で確認した政体・期間・輪郭の裁定表も残余シート生成と代替表示で共用する。
 hist-scale.js                     深い時間の**算術**だけを持つ純関数 window.IntMapHistScale。DOM も地図も時計も
                                   言語も触らないので検査が**評価**できる（#R570 の教訓）。①`decYear()`＝
                                   OpenHistoricalMap が書く10進年（実測 103,093 件に当てて決めた「その日の中点」）
@@ -2205,7 +2206,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは22・全 147,046 リング分／
+                                  **発見された**束すべて・いまは24・全 147,288 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは
@@ -2232,8 +2233,10 @@ data/hist-admin1.js               歴史的な第1級行政区分（OpenHistoric
                                   上流から原寸で取り直すために要る（名前ではなく id で訊く）
                                   ⚠ 被覆は部分的で、地図はそれを埋めずに言う（docs/MAP-LAYERS.md §7.7）
                                   門は `npm run check:histadmin`（残余は docs/TESTING.md）
+data/hist-admin-pei-counties.js   セント・ジョン島の1775年の3郡。ホランドの原図にある所属と州のロット図を結合（`window.__HISTPEICOUNTIES`）
+data/hist-admin-newberry-counties.js   Newberryの原本から欠測を補う第2級行政区分。アラスカ州レイクアンドペニンシュラ自治郡の1990年・2000年の原形（`window.__HISTNEWBERRYCOUNTIES`）
 data/hist-admin2.js               歴史的な第2級行政区分（OpenHistoricalMap・CC0 1.0・`window.__HISTADM2`・
-                                  22,691件／rings 23,416・40.66 MB・列 10 は同じく relation id）。同じ生成器の
+                                  22,691件／rings 23,416・45.91 MB・列 10 は同じく relation id）。同じ生成器の
                                   `--levels 5,6`。**z6 未満では取得もしない**——描かない縮尺で 10 MB 以上を
                                   払わせないため（docs/MAP-LAYERS.md §7.7）。門は第1級と同じ
                                   `npm run check:histadmin`——1 つの build が両方を焼くので、門も 1 つ

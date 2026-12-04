@@ -87,6 +87,7 @@ import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { readEdges, successions, applyEdges, applyWithdrawn, LEDGER as EDGES_LEDGER, GOVERNANCE as EDGES_GOVERNANCE } from './histadmin/edges.mjs';
 import { REGIMES as CAL_REGIMES, statements as calendarStatements, groundIndex as calendarGround, applyCalendar } from './histadmin/calendar.mjs';
 import { applySpans } from './histadmin/spans.mjs';
+import { carryReviewedCountyEvidence } from './apply-newberry-county-evidence.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -110,7 +111,16 @@ export const GOVERNANCE = (() => {
   return {
     'data/hist-admin1.js': { ...rec, period: { start: '-3700', end: '2026' }, method, resolution, completeness,
       extent: '4,836 first-level unit rows at admin_level 3 and 4 (measured on the bundle)' },
-    'data/hist-admin2.js': { ...rec, period: { start: '42', end: '2026' }, method, resolution, completeness,
+    'data/hist-admin2.js': { ...rec, period: { start: '42', end: '2026' },
+      method: method + '. Geographic identities and dates from the verified Newberry county import retain their legal citations and the last inclusive source date.',
+      resolution, completeness,
+      upstreams: [
+        { publisher: 'OpenHistoricalMap', url: EP, licence: 'CC0 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: false, creditRequired: false },
+        { publisher: 'The Newberry Library', url: 'https://publications.newberry.org/ahcb/pages/United_States.html',
+          licence: 'CC0 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+          attribution: false, creditRequired: false,
+          paidBy: 'The Newberry Library — Atlas of Historical County Boundaries (CC0 1.0)' },
+      ],
       extent: '22,691 second-tier unit rows at admin_level 5 and 6 (measured on the bundle)' },
     'data/hist-admin3.js': { ...rec, period: { start: '500', end: '2025' }, method, resolution, completeness,
       extent: '2,067 third-tier unit rows at admin_level 7 (measured on the bundle)' },
@@ -1093,11 +1103,13 @@ async function main() {
   await nameStage([{ feats, tagsById: byId(tagJson), write: true }].concat(await otherTiers(GLOBAL)));
 
   const src = 'OpenHistoricalMap contributors (CC0) · openhistoricalmap.org';
-  const body = 'window.' + GLOBAL + '=' + JSON.stringify({
+  const bundle = {
     v: 1, src, built: new Date().toISOString().slice(0, 10), since: SINCE, tolerance: TOL,
     levels: LEVELS, decimals: DECIMALS, dateSemantics: 'exclusive-end', dates, rings: pool, feats,
     precision: generatedPrecision(TOL, DECIMALS, feats.length)
-  }) + ';\n';
+  };
+  carryReviewedCountyEvidence(bundle, previousData);
+  const body = 'window.' + GLOBAL + '=' + JSON.stringify(bundle) + ';\n';
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, body);
 

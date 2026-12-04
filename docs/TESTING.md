@@ -2259,7 +2259,7 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 
 `tests/historical-boundary-evidence-checks.test.mjs` は、狭い地域を挟む二国境の一方のタイルだけが着いた場合と、左右が逆のタイルを検査する。実データではマース川の前日・発効日の線、両国の輪郭、地点の移管日、Atlas の横断地点と精度を照合する。
 
-`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
+`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。1500 年は合成史料を遮断し、代替地図でも札幌にその日の裁定が出て、京都に元の地図が残ることを測る。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
 
 ## The day-exact border record below CShapes — `npm run check:histborders` (`scripts/build-hist-borders.mjs --check`, #R518, widened #R690)
 
@@ -2350,9 +2350,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 147,046 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 147,288 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,046 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,288 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2391,10 +2391,10 @@ way が 1 本のリングに閉じるか／内側のリングが**穴**になり
 上流に訊くか／**粗い形を先に渡し、鋭い形が届いたら渡し直す**か／その差し替えが**同じ source の
 置き換えであって第2のレイヤーではない**か。
 
-### `npm run check:histadmin` — 83.29 MB の行政区分に、初めて門を付ける (#R680)
+### `npm run check:histadmin` — 88.53 MB の行政区分に、初めて門を付ける (#R680)
 
 `scripts/build-hist-admin1.mjs --check` は `data/hist-admin1.js`（41.46 MB・第1級 4,836 単位）と
-`data/hist-admin2.js`（40.66 MB・第2級 22,691 単位）の不変条件を測る。**この 2 本は #R680 まで
+`data/hist-admin2.js`（45.91 MB・第2級 22,691 単位）の不変条件を測る。**この 2 本は #R680 まで
 `--check` を持たず、`package.json` にも `ci.yml` にも該当ステップが無かった。** 歴史的な束は 5 本あり、
 残り 3 本（`hist-borders` / `hist-eras` / `hist-kuni`）と `border-coast` にはそれぞれ門がある——
 この 2 本はそれらの門が書かれた**あとに**生まれ、そのまま与えられなかっただけである。地図は線・ラベル・

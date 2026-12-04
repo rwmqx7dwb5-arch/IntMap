@@ -113,7 +113,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 /* (#R564) which edges are border; (hist-coverage-depth) and the records spliced in beside OpenHistoricalMap —
    ONE list, read by this file, scripts/hist-fidelity.mjs and the builders that yield to the records (see GAPS below) */
-import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
+import { IntMapBorderCoast, HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
 import { ADMIN1_COLOR, ADMIN_PAINT } from './border-style.js';
@@ -429,7 +429,7 @@ export function timeAdmin1(HOST) {
       // keeps the overlay and its polygon operations off the landing page.
       let changeLoad;
       function loadChanges() {
-        if (!cfg.gaps) return null;
+        if (cfg.displayLevel !== 1) return null;
         return changeLoad ||= import('./hist-admin-changes.js').then(m => m.loadAdminChanges()).then(value => changes = value)
           .catch(() => { changeLoad = null; return null; });
       }
@@ -511,9 +511,11 @@ export function timeAdmin1(HOST) {
           const gd = (f[10] == null && f[12] != null && d.gapDates) ? d.gapDates[f[12]] : null;
           const dates = (f[10] != null) ? (d.dates && d.dates[f[10]]) : (gd && f[11] != null ? gd[f[11]] : null);
           const sem = (f[10] == null && f[12] != null && d.gapPools && d.gapPools[f[12]] && d.gapPools[f[12]].dateSemantics) || d.dateSemantics;
+          const lastDay = dates?.newberry?.corrected && Number(dates.newberry.through.replaceAll('-', '')) === t;
           feats.push({ type: 'Feature', geometry: geomOf(d, i), properties: { NAME: NAME, name: NAME, ...(dates ? { dates: dates, dateSemantics: sem } : {}), _lvl: f[1], _ix: i, _tier: cfg.key, _gap: (f[10] == null) ? 1 : 0, _gapIx: (f[11] == null) ? -1 : f[11], _gapSet: (f[12] == null) ? -1 : f[12],
             /* (hist-modern-admin) the record says this unit is still in force today — admin-present.js */
             _open: rowIsToday(f, (f[10] == null && f[12] != null && cfg.gaps) ? cfg.gaps[f[12]] : null) ? 1 : 0,
+            ...(lastDay ? { _newberryLastDay: 1 } : {}),
             /* (#R707) the collision order of the NAME — see sortKeyOf above. Stamped here, on the
                feature, because the layer must not have to know which bundle it is drawing. */
             [SORT_PROP]: sortKeyOf(areaOf(d, i)),
@@ -566,7 +568,7 @@ export function timeAdmin1(HOST) {
            record's open row in force at the date, and a unit that began later cannot lie under such a row — asking for every
            unit in force today, with its rings, would cost the deep bundle's whole present (tens of thousands of rows) for
            nothing it could change. */
-        if (!cfg.gaps) return { newer: [], tracked: [], unknown: [] };
+        if (cfg.displayLevel !== 1) return { newer: [], tracked: [], unknown: [] };
         const ix = await _H.at(today, 'exclusive');
         const v = _H.view?.(ix) || d, out = [];
         for (const i of ix) {
@@ -637,11 +639,21 @@ export function timeAdmin1(HOST) {
            un-measured picture» rule the rest of this file follows. */
         /* ⚠ (hist-bundles-off-main) the Nth gap record is read through the mirror's view of it, by its
            own indices — it is no longer on `window` (one a harness published there is still read) */
-        const pools = dataFor(fc)?.gapPools || [];
+        const data = dataFor(fc), pools = data?.gapPools || [];
         const viewOf = gi => (pools[gi] && pools[gi].view) || (cfg.gaps && cfg.gaps[gi] ? window[cfg.gaps[gi].global] : null) || null;
         const marks = (cfg.gaps || []).map((e, gi) => { try { return (BC() && viewOf(gi)) ? BC().marks(e.set) : null; } catch (_) { return null; } });
         const feats = [];
         for (const f of (fc.features || [])) {
+          if (f.properties?._newberryLastDay) {
+            // The native OHM tile stops before its imported end_date. On the
+            // documented last day, use the same relation's bundle stroke.
+            const m = BC()?.marks(cfg.set);
+            const geometry = m ? BC().lineGeom(data, f.properties._ix, m) : null;
+            const lines = geometry ? [{ type: 'Feature', geometry, properties: { _ix: f.properties._ix } }]
+              : (BC()?.wholeLines({type: 'FeatureCollection', features: [f] }).features || []);
+            feats.push(...eraPart(f, lines));
+            continue;
+          }
           if (!f.properties || !f.properties._gap) continue;
           const gi = (f.properties._gapSet >= 0) ? f.properties._gapSet : -1;
           const K = (gi >= 0 && cfg.gaps[gi]) ? viewOf(gi) : null;
@@ -702,7 +714,7 @@ export function timeAdmin1(HOST) {
       function linesFor(fc) {
         // A gap's own supply is visible even when OHM is absent. Keep it out of
         // both forms of the OHM fallback so every row has one line source.
-        const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !f.properties?._gap) } : fc;
+        const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !f.properties?._gap && !f.properties?._newberryLastDay) } : fc;
         const m = BC() ? BC().marks(cfg.set) : null;
         if (!_D || !m) { try { const all = BC().wholeLines(ordinary); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
         const feats = [];
@@ -1192,7 +1204,7 @@ export function timeAdmin1(HOST) {
       function keyFor(d, y, m, day) {
         let key;
         try { key = 'a' + epoch(d, y, m, day); } catch (_) { key = 'a' + y; }
-        return cfg.gaps && !changes ? key + '-unreviewed' : key;
+        return cfg.displayLevel === 1 && !changes ? key + '-unreviewed' : key;
       }
       async function queryCollection(y, m, day, sources) {
         const source = { id: cfg.key, file: cfg.file, kind: 'shapes' };
@@ -1388,6 +1400,7 @@ export function timeAdmin1(HOST) {
                           src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
     const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
+                          gaps: HIST_ADMIN_COUNTY_GAPS, gapSrc: 'imta2-gap-src', gapLine: 'imta2-gap-line',
                           src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
     const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,
@@ -1955,6 +1968,11 @@ export function timeAdmin1(HOST) {
       side.recordName = r[0]; side.start = [r[2], r[3], r[4]]; side.end = [r[5], r[6], r[7]];
       let dates = p.dates; if (typeof dates === 'string') { try { dates = JSON.parse(dates); } catch (_) { dates = null; } }
       side.dates = dates || null; side.dateSemantics = p.dateSemantics || d.dateSemantics || null;
+      if (dates?.newberry && d.newberry?.source) {
+        side.newberry = { ...dates.newberry, source: d.newberry.source };
+        // The human-readable imported tag is the publisher's inclusive last day.
+        if (side.newberry.corrected) side.dateSemantics = null;
+      }
       if (dates && dates.wikidata) side.ids.push({ kind: 'wikidata', value: dates.wikidata });
       side.geometry = decimalsOf(r[8].map(poly => poly.map(ri => d.rings[ri])));
       if (r[10] != null) {

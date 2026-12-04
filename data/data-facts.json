@@ -732,7 +732,7 @@
      "end": "2026"
     },
     "extent": "22,691 second-tier unit rows at admin_level 5 and 6 (measured on the bundle)",
-    "method": "OpenHistoricalMap administrative relations at the stated admin_level, with start_date and end_date as OpenHistoricalMap holds them and their precision kept beside every row (an exact end_date is the first inactive day; year and month ends advance to the next period); geometry simplified at a 0.004 degree tolerance with four decimals; names are the relation's own, and an empty language column is filled from the Wikidata label of the item the relation names, never overwriting a name",
+    "method": "OpenHistoricalMap administrative relations at the stated admin_level, with start_date and end_date as OpenHistoricalMap holds them and their precision kept beside every row (an exact end_date is the first inactive day; year and month ends advance to the next period); geometry simplified at a 0.004 degree tolerance with four decimals; names are the relation's own, and an empty language column is filled from the Wikidata label of the item the relation names, never overwriting a name. Geographic identities and dates from the verified Newberry county import retain their legal citations and the last inclusive source date.",
     "resolution": "unit outline at 0.004 degree tolerance with four decimals; dates to the day where OpenHistoricalMap states a day, otherwise to the month or year",
     "completeness": "Only the units OpenHistoricalMap holds: coverage is partial and uneven by country and era, so a unit absent here is not a statement that it did not exist"
    },
@@ -2341,6 +2341,42 @@
     "method",
     "resolution",
     "completeness",
+    "accuracy"
+   ]
+  },
+  "data/hist-admin-newberry-counties.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1990",
+     "end": "2000"
+    },
+    "extent": "Lake and Peninsula Borough, Alaska, in the 1990 and 2000 source versions",
+    "method": "Include county-equivalent versions reviewed against the Newberry original and a dated public record where the existing second-tier geometry has no matching boundary.",
+    "resolution": "The selected Newberry release coordinates, without simplification. The original positional uncertainty is unstated.",
+    "completeness": "Only individually reviewed legal county-equivalent gaps; borough boundaries outside the supported dates are unknown here."
+   },
+   "unstated": [
+    "accuracy"
+   ]
+  },
+  "data/hist-admin-pei-counties.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1775",
+     "end": "1775"
+    },
+    "extent": "Prince, Queens and Kings counties on the Island of Saint John (Prince Edward Island)",
+    "method": "Union the present surveyed township lot polygons by the historical assignments in Samuel Holland’s published county table, including the Georgetown royalty shown in Kings",
+    "resolution": "The provincial lot geometry has a 2 m simplification tolerance. The plan confirms membership and the approximate course of the shared boundaries. The accuracy of the historical coastline is unstated.",
+    "completeness": "Three counties and the 67 numbered townships in the historical table. Small land pieces without a lot assignment stay outside the reconstruction."
+   },
+   "unstated": [
     "accuracy"
    ]
   },

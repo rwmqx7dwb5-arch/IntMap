@@ -127,6 +127,39 @@ function ringArea(ring) {
   return a / 2;
 }
 
+/** Decode one SHP record body. The offset is the first byte after the record header.
+ *  Indexed readers can decode one area without holding the complete shapefile. */
+export function readShpArea(buf, body = 0) {
+  const type = buf.readInt32LE(body);
+  if (type === 0) return null;
+  if (!AREA_TYPES.has(type)) throw new Error('shape type ' + type + ' is not an area');
+  const numParts = buf.readInt32LE(body + 36);
+  const numPoints = buf.readInt32LE(body + 40);
+  const partsAt = body + 44;
+  const ptsAt = partsAt + numParts * 4;
+  const starts = [];
+  for (let i = 0; i < numParts; i++) starts.push(buf.readInt32LE(partsAt + i * 4));
+  const rings = [];
+  for (let i = 0; i < numParts; i++) {
+    const from = starts[i], to = (i + 1 < numParts ? starts[i + 1] : numPoints);
+    const ring = [];
+    for (let k = from; k < to; k++) {
+      ring.push([buf.readDoubleLE(ptsAt + k * 16), buf.readDoubleLE(ptsAt + k * 16 + 8)]);
+    }
+    rings.push(ring);
+  }
+  /* group by winding: a clockwise ring (negative shoelace area in x-y order) opens a new polygon,
+       a counter-clockwise ring is a hole in the polygon that opened last */
+  const polys = [];
+  for (const ring of rings) {
+    if (ringArea(ring) < 0 || !polys.length) polys.push([ring]);
+    else polys[polys.length - 1].push(ring);
+  }
+  return polys.length === 1
+    ? { type: 'Polygon', coordinates: polys[0] }
+    : { type: 'MultiPolygon', coordinates: polys };
+}
+
 export function readShp(buf) {
   if (buf.readInt32BE(0) !== 9994) throw new Error('not a .shp');
   const out = [];
@@ -134,35 +167,8 @@ export function readShp(buf) {
   while (p + 8 <= buf.length) {
     const contentLen = buf.readInt32BE(p + 4) * 2;
     const body = p + 8;
-    const type = buf.readInt32LE(body);
+    out.push(readShpArea(buf, body));
     p = body + contentLen;
-    if (type === 0) { out.push(null); continue; }        /* null shape — a real record with no shape */
-    if (!AREA_TYPES.has(type)) throw new Error('shape type ' + type + ' is not an area');
-    const numParts = buf.readInt32LE(body + 36);
-    const numPoints = buf.readInt32LE(body + 40);
-    const partsAt = body + 44;
-    const ptsAt = partsAt + numParts * 4;
-    const starts = [];
-    for (let i = 0; i < numParts; i++) starts.push(buf.readInt32LE(partsAt + i * 4));
-    const rings = [];
-    for (let i = 0; i < numParts; i++) {
-      const from = starts[i], to = (i + 1 < numParts ? starts[i + 1] : numPoints);
-      const ring = [];
-      for (let k = from; k < to; k++) {
-        ring.push([buf.readDoubleLE(ptsAt + k * 16), buf.readDoubleLE(ptsAt + k * 16 + 8)]);
-      }
-      rings.push(ring);
-    }
-    /* group by winding: a clockwise ring (negative shoelace area in x-y order) opens a new polygon,
-       a counter-clockwise ring is a hole in the polygon that opened last */
-    const polys = [];
-    for (const ring of rings) {
-      if (ringArea(ring) < 0 || !polys.length) polys.push([ring]);
-      else polys[polys.length - 1].push(ring);
-    }
-    out.push(polys.length === 1
-      ? { type: 'Polygon', coordinates: polys[0] }
-      : { type: 'MultiPolygon', coordinates: polys });
   }
   return out;
 }

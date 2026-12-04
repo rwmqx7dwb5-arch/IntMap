@@ -350,12 +350,13 @@ function dayNumber(stamp) {
   return date.getTime() / 86400000;
 }
 
-export async function defects() {
+export async function defects(selected) {
   const { RECORD_PRECISION } = await import('../js/hist-courses.js');
   const marks = evalBundle('data/border-coast.js', '__IMBCOAST'), detail = detailRows();
   const C = existsSync(join(ROOT, 'data', 'hist-courses.js')) ? evalBundle('data/hist-courses.js', '__IMBCOURSE') : { sets: {} };
   const out = {};
   for (const [key, set] of Object.entries(marks.sets)) {
+    if (selected && selected !== key) continue;
     if (!existsSync(join(ROOT, set.file))) continue;
     if (set.global === FILL_ONLY) { out[key] = { file: set.file, generationKm: 0, sourceKm: 0, km: 0, kmYears: 0 }; continue; }
     const b = evalBundle(set.file, set.global);

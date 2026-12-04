@@ -1227,6 +1227,11 @@
       }
     },
     {
+      "host": "hokkaido-digital-museum.jp",
+      "what": "Hokkaido Digital Museum citation for the dated Ezo boundary review",
+      "link": "source URL included as text in the historical-border provenance card; the browser never requests it"
+    },
+    {
       "host": "ibasemaps-api.arcgis.com",
       "what": "Esri World Imagery tiles through ArcGIS Location Platform (used only when IntMap's own key is set in js/esri-imagery.js)",
       "whatJp": "ArcGIS Location Platform 経由の Esri World Imagery タイル（js/esri-imagery.js に IntMap 自身の鍵があるときだけ）",
@@ -1694,6 +1699,11 @@
       "host": "pleiades.stoa.org",
       "what": "Pleiades place pages",
       "link": "the place's source link in its popup and the provenance URL; the bundled data/hist-places.json is what is read"
+    },
+    {
+      "host": "publications.newberry.org",
+      "what": "The Newberry Library’s Atlas of Historical County Boundaries",
+      "link": "the county provenance card and Sources page link to the archive; the application displays county evidence from bundled data"
     },
     {
       "host": "query.wikidata.org",
