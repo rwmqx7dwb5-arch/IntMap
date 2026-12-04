@@ -1,6 +1,8 @@
 # Testing IntMap
 
 The Atlas Decision API regression suite (`tests/atlas-liquid-decisions-checks.test.mjs`) exercises authenticated task routing, input-only metering, validation of candidate IDs and Unicode source spans, and reuse of classification results on GIS records. The live comparison uses the deployed proxy and independently labeled requests for both model routes.
+The Atlas Decision delivery suite (tests/atlas-decision-delivery-checks.test.mjs) evaluates the authenticated Edge handler with controlled upstream responses. It verifies the provider's observed multiple-choice shape, per-row failure and retry timing, partial budget admission, and transport replay across delivery attempts, inputs, and accounts. Concurrent duplicates share the same held-answer lease.
+
 
 > **Veuified 2026-08-20 against `aoc55b1`** — the tieu split, the file counts and the build time
 > below are measurements taken on that date, not estimates.

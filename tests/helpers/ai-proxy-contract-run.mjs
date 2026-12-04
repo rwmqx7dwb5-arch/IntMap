@@ -14,7 +14,8 @@
  *                        (_shared/ai-ledger.js cohortOf, which reads the clock) is the same every run
  *               rpc      the database's answers, overriding the defaults below; a list is consumed in order
  *               provider the providers' answers, consumed one per provider request, in order:
- *                        { status, json } | { sse: [[event, data]...] }
+ *                        { status, json, headers } | { sse: [[event, data]...] }
+ *    holdAnswers enables the answer RPCs with an in-memory state shared by the requests in this case.
  *  Output (stdout, JSON): per request { status, headers, body, calls, logs } — `calls` is every fetch
  *  the function made for that request, in order, with method, url, headers and body.
  * ==========================================================================*/
@@ -34,7 +35,26 @@ const DEFAULT_RPC = {
   peek_ai_answer: [], claim_ai_answer: [{ outcome: 'claimed', attempts: 1, status: 0, body: null, after_state: '' }],
   beat_ai_answer: null, finish_ai_answer: null,
 };
-const respond = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json' } });
+const respond = (v, status = 200, headers = {}) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json', ...headers } });
+const heldAnswers = new Map();
+function holdAnswer(rpc, args) {
+  const key = JSON.stringify([args.p_user, args.p_turn, args.p_key]);
+  const row = heldAnswers.get(key);
+  if (rpc === 'claim_ai_answer') {
+    if (row?.state === 'done') return [{ ...row, outcome: 'done' }];
+    if (row?.state === 'running') return [{ ...row, outcome: 'running' }];
+    const attempts = (row?.attempts || 0) + 1;
+    heldAnswers.set(key, { state: 'running', attempts });
+    return [{ outcome: 'claimed', attempts, after_state: row?.state || '' }];
+  }
+  if (rpc === 'peek_ai_answer') return row ? [row] : [];
+  if (rpc === 'beat_ai_answer') return row?.attempts === args.p_attempt;
+  if (rpc === 'finish_ai_answer') {
+    if (row?.state !== 'running' || row.attempts !== args.p_attempt) return false;
+    heldAnswers.set(key, { ...row, state: args.p_ok ? 'done' : 'failed', status: args.p_status, body: args.p_body });
+    return true;
+  }
+}
 const sseBody = (events) => new Response(events.map(([e, d]) => 'event: ' + e + '\ndata: ' + JSON.stringify(d) + '\n\n').join(''),
   { status: 200, headers: { 'content-type': 'text/event-stream' } });
 
@@ -73,7 +93,7 @@ globalThis.fetch = async (u, init = {}) => {
     const list = req.provider || [];
     const r = list[Math.min(providerN.n, list.length - 1)] || { status: 404, json: {} };
     providerN.n++;
-    return r.sse ? sseBody(r.sse) : respond(r.json === undefined ? {} : r.json, r.status || 200);
+    return r.sse ? sseBody(r.sse) : respond(r.json === undefined ? {} : r.json, r.status || 200, r.headers);
   }
   if (/\/auth\/v1\/user$/.test(url)) {
     if (!req.user) return respond({ code: 401, msg: 'invalid JWT' }, 401);
@@ -83,6 +103,9 @@ globalThis.fetch = async (u, init = {}) => {
   const rpc = (/\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url) || [])[1];
   if (rpc) {
     const over = req.rpc && Object.prototype.hasOwnProperty.call(req.rpc, rpc) ? req.rpc[rpc] : undefined;
+    if (cfg.holdAnswers && over === undefined && ["peek", "claim", "finish", "beat"].some((step) => rpc === step + "_ai_answer")) {
+      return respond(holdAnswer(rpc, JSON.parse(body)));
+    }
     let a = over !== undefined ? over : DEFAULT_RPC[rpc];
     if (over !== undefined && over && over.seq) { rpcN[rpc] = (rpcN[rpc] || 0); a = over.seq[Math.min(rpcN[rpc]++, over.seq.length - 1)]; }
     if (a && a.error) return respond({ message: a.error, code: 'P0001' }, 400);

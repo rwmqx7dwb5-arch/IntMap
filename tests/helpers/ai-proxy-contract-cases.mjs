@@ -164,7 +164,7 @@ export const CASES = {
 export function runCase(entryUrl, c) {
   const dir = mkdtempSync(join(tmpdir(), 'aipc-cfg-'));
   const file = join(dir, 'cfg.json');
-  writeFileSync(file, JSON.stringify({ entry: entryUrl, env: c.env, requests: c.requests }));
+  writeFileSync(file, JSON.stringify({ entry: entryUrl, env: c.env, requests: c.requests, holdAnswers: c.holdAnswers }));
   return new Promise((resolve, reject) => {
     execFile(process.execPath, ['--no-warnings', RUNNER], {
       env: { ...process.env, AIPC_CFG_FILE: file },

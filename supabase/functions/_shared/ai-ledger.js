@@ -197,6 +197,7 @@ export async function reserveSpend(db, account, o) {
 
 /* Only request holds have a stable identity for safely retrying settlement. Stage what
    was billed before settling, so the next reservation can reconcile a committed note. */
+/** @param {string | null} [request] */
 export async function settleSpend(db, account, root, reservedMicros, actualMicros, request = null) {
   if (!account || account.isDev || !root) return "skipped";
   const hold = { p_user: account.id, p_request: request, p_hold: root, p_actual: Math.max(0, Math.ceil(Number(actualMicros) || 0)) };
