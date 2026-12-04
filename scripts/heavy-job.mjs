@@ -70,11 +70,11 @@ const JOBS = Object.freeze({
   },
   'hist-surveys-delivery': {
     script: 'scripts/hist-fidelity.mjs',
+    before: [['scripts/build-border-coast.mjs']],
     commands: [
       ['scripts/hist-fidelity.mjs', '--update'],
       ['scripts/hist-continuity.mjs', '--update'],
       ['scripts/hist-region-cover.mjs', '--update'],
-      ['scripts/build-border-coast.mjs'],
       ['scripts/build-hist-courses.mjs', '--rebasis'],
       ['scripts/build-border-provenance.mjs', '--gaps'],
     ],
