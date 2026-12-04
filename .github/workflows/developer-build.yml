@@ -180,5 +180,8 @@ jobs:
             ${{ runner.temp }}/intmap-derived/partial-receipt.json
             ${{ runner.temp }}/intmap-derived/arg-reconstruction.js
             ${{ runner.temp }}/intmap-derived/report-*.json
+            ${{ runner.temp }}/intmap-derived/withheld-input/recon-withheld.json
+            ${{ runner.temp }}/intmap-derived/fill-detail
+            ${{ runner.temp }}/intmap-derived/arg-detail
           if-no-files-found: warn
           retention-days: 3

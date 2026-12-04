@@ -175,9 +175,12 @@ export function detailAssets(index) {
   return new Set(Object.values(index.sets).flatMap(set => Object.values(set).flatMap(entry => entry[1].map(part => part[0]))));
 }
 
-export function eligible(before, coarse, fine) {
+export function eligible(before, coarse, fine, datedClaimCut = false) {
   if (JSON.stringify(before) !== JSON.stringify(coarse)) return false;
-  if (!fine.every(p => p.length && p.every(r => r.length >= 4))) return false;
+  if (!fine.length || !fine.every(p => p.length && p.every(r => r.length >= 4))) return false;
+  // A cut proven from the same dated relation at each precision may split the
+  // parent into different pieces at the two scales. The overview above still has to reproduce exactly.
+  if (datedClaimCut) return true;
   /* Both source simplifiers retain an endpoint. The country builder reverses
      open rings to normalize winding, moving that anchor to the LAST vertex.
      Four- vs five-digit
@@ -280,9 +283,9 @@ async function build(names = null) {
       for (const p of line) { const b = c.bounds[key]; b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1]); }
       stats.vertices += line.length;
     }
-    function accept(id, coarse, fine) {
+    function accept(id, coarse, fine, datedClaimCut = false) {
       const key = fp(coarse), item = wanted.get(key);
-      if (!item || !eligible(item.p, coarse, fine)) return;
+      if (!item || !eligible(item.p, coarse, fine, datedClaimCut)) return;
       wanted.delete(key);
       const lines = [];
       for (const poly of fine) for (const ring of poly) {
@@ -360,7 +363,7 @@ async function build(names = null) {
               const fine = surveyPolys(u.coords), coarse = u.overview || surveySimplify(fine, d.tolerance, d.decimals);
               if (fp(coarse) !== rowKeys[i]) continue;
               for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
-              accept([src, uid], coarse, fine);
+              accept([src, uid], coarse, fine, Boolean(u.overview));
               break;
             }
           }
