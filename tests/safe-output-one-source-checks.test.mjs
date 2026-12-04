@@ -38,7 +38,7 @@ const inertInAttr = (out) => !/["'<>]/.test(out);
 
 /* ── ① ─────────────────────────────────────────────────────────────────────── */
 test('① every one-line delegate to IntMapSafe.html, evaluated: quotes and tags come out inert', () => {
-  /* discovered, not listed: a function of ONE parameter whose whole body is window.IntMapSafe.html(<that parameter>) */
+  /* Find single-parameter functions that pass the value directly to the shared encoder. */
   const found = [];
   const walk = (dir) => { for (const n of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
     if (n.isDirectory()) walk(dir + '/' + n.name); else if (n.name.endsWith('.js')) found.push(dir + '/' + n.name); } };
@@ -47,11 +47,15 @@ test('① every one-line delegate to IntMapSafe.html, evaluated: quotes and tags
   for (const f of found) {
     const src = rd(f);
     if (!src.includes('IntMapSafe.html(')) continue;
+    const imported = /\bimport\s*\{\s*IntMapSafe\s*\}\s*from\s*['"]\.\/safe-html-module\.js['"]/.test(src);
     for (const n of nodes(parse(src))) {
       if (!/^(?:FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(n.type) || n.params.length !== 1 || n.params[0].type !== 'Identifier') continue;
       let e = n.body;
       if (e.type === 'BlockStatement') { if (e.body.length !== 1 || e.body[0].type !== 'ReturnStatement') continue; e = e.body[0].argument; }
-      if (!e || e.type !== 'CallExpression' || src.slice(e.callee.start, e.callee.end) !== 'window.IntMapSafe.html') continue;
+      if (!e || e.type !== 'CallExpression') continue;
+      const callee = src.slice(e.callee.start, e.callee.end);
+      if (!/^(?:window|globalThis)\.IntMapSafe\.html$/.test(callee)
+        && !(imported && callee === 'IntMapSafe.html')) continue;
       if (!(e.arguments.length === 1 && e.arguments[0].type === 'Identifier' && e.arguments[0].name === n.params[0].name)) continue;
       delegates.push({ f, src: src.slice(n.start, n.end) });
     }
@@ -59,7 +63,8 @@ test('① every one-line delegate to IntMapSafe.html, evaluated: quotes and tags
   /* MEASURED 2026-09-29: this change left 25 such delegates in 25 files (a floor, not a count to keep) */
   assert.ok(delegates.length >= 25, `the delegates are still there (${delegates.length})`);
   for (const d of delegates) {
-    const fn = new Function('window', 'return (' + d.src.replace(/^function\s+\w+/, 'function') + ');')({ IntMapSafe: SAFE });
+    const fn = new Function('window', 'globalThis', 'IntMapSafe', 'return (' + d.src.replace(/^function\s+\w+/, 'function') + ');')(
+      { IntMapSafe: SAFE }, { IntMapSafe: SAFE }, SAFE);
     for (const h of HOSTILE) assert.ok(inertInAttr(fn(h)), `${d.f}: ${JSON.stringify(h)} → ${fn(h)}`);
     assert.equal(fn(null), '', `${d.f}: null is empty, not "null"`);
   }

@@ -485,7 +485,14 @@ test('⑫ makePanel().open() writes a vouched body as markup and a plain string 
   rig.P.open('<i>one warning in force</i>');
   assert.equal(String(rig.body.innerHTML), '&lt;i&gt;one warning in force&lt;/i&gt;', 'a string nobody vouched for reached the panel as markup');
   const callers = ['js/world-packs.js', 'js/ocean-currents.js', 'js/industry-web.js', 'js/outbreaks.js']
-    .map((f) => [f, (CODE(f).match(/panel\.open\((?!\s*window\.IntMapSafe\.trusted\()/g) || []).length]);
+    .map((f) => {
+      const source = CODE(f);
+      const imported = /\bimport\s*\{\s*IntMapSafe\s*\}\s*from\s*['"]\.\/safe-html-module\.js['"]/.test(source);
+      const argumentsToOpen = [...source.matchAll(/\bpanel\.open\(\s*([^\n)]*)/g)];
+      const raw = argumentsToOpen.filter(([, body]) => !/^(?:window|globalThis)\.IntMapSafe\.trusted\(/.test(body)
+        && !(imported && /^IntMapSafe\.trusted\(/.test(body)));
+      return [f, raw.length];
+    });
   assert.deepEqual(callers.filter(([, n]) => n), [], 'a panel body handed over as a string would now be shown as text');
 });
 
