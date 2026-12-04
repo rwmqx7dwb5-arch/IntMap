@@ -1212,6 +1212,16 @@
     "data/cshapes-continuity.json"
    ]
   },
+  "https://www.data.gouv.fr/datasets/admin-express-admin-express-cog-admin-express-cog-carto-admin-express-cog-carto-pe-admin-express-cog-carto-plus-pe": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T20:33:55.058Z",
+   "subjects": [
+    "data/hist-admin-changes.json",
+    "data/hist-admin-recon.js"
+   ]
+  },
   "https://www.data.gouv.fr/datasets/donnees-statiques-et-dynamiques-du-reseau-de-transport-lignes-dazur": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1354,6 +1364,14 @@
    "observedAt": "2026-11-23T16:48:33.861Z",
    "subjects": [
     "data/siting-jp.json"
+   ]
+  },
+  "https://www.legifrance.gouv.fr/": {
+   "state": "unobserved",
+   "why": "status-403",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-changes.json"
    ]
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/": {
