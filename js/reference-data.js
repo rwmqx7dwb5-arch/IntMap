@@ -752,6 +752,9 @@ export const IntMapRefData = (function(){
     {n:'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',u:'https://data.gov.tw/en/datasets/7442',
      lic:'Open Government Data License, version 1.0 (Taiwan)',licUrl:'https://data.gov.tw/en/license',credit:true,
      cite:'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. IntMap uses the outlines of selected islands in Kinmen and Matsu.'},
+    {n:'L. Desbuissons — Los Islands geology (1911)',u:'https://archive.org/details/nouvellesarch53191112musu/page/n24/mode/1up',
+     lic:'Public domain',
+     cite:'L. Desbuissons, Esquisse géologique de l’archipel de Los, p. 7, fig. 3 (1911), in Alfred Lacroix’s Nouvelles Archives du Muséum d’Histoire Naturelle.'},
     /* ⚠ (#R409) THE MAP NAMED THIS SOURCE AND THIS PAGE DID NOT LIST IT. The two world-war layers
        credit «the documented record, compiled in scripts/wars/» in their MapLibre attribution and
        in their legend, and until this round a reader who followed that credit to the Sources page

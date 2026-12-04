@@ -21,6 +21,7 @@
  *                         (the fiftieth parallel of the Treaty of Portsmouth) — the same evidence `within` rests on;
  *    · {nlscCounty:'…'} a TWD97 county outline from the National Land Surveying and Mapping Center, identified
  *                         by source COUNTYCODE. The shape selects coastal islands; dated ownership is a separate verdict.
+ *    · {archivalShape:{id,sha256}} a committed primary-map geometry with a documented scan and its own byte digest.
  *    · {minus|and|or:[…]} set operations on those, so «what Czechoslovakia gained on 4 February 1920» is the
  *                         difference of two dated records, not a hand-traced outline.
  *  `--regions` (network) derives every region and writes the photograph; `--review` and `--check` read only it.
@@ -38,6 +39,8 @@
  *  THE ONE FLOOR IS THE BUNDLE'S OWN: a piece or a part smaller than `minArea` — scripts/build-cshapes.mjs MIN_AREA,
  *  the ring the build itself drops — is the rounding of two lines that coincide, not land, on both sides of the cut.
  * ==========================================================================*/
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 /* the clipping library is loaded on first use, not when this file is imported: scripts/build-cshapes.mjs (which imports
    this file) is imported for its VALUES (LICENCE, CITATION) and copied with its relative imports into a bare root by
@@ -87,12 +90,44 @@ export function linesOf(expr) {
   if (expr.ohm != null) return 'ohm';
   if (expr.cshapes) return 'cshapes';
   if (expr.line) return 'treaty';
-  if (expr.nlscCounty) return 'shape';
+  if (expr.nlscCounty || expr.archivalShape) return 'shape';
   const kids = expr.minus || expr.and || expr.or || [];
   const ls = kids.map(linesOf);
   return ls.includes('ohm') ? 'ohm' : ls.includes('shape') ? 'shape' : ls.includes('treaty') ? 'treaty' : 'cshapes';
 }
-/** derive one region: `leaf(expr)` answers {ohm}/{cshapes}/{line} leaves with { mp, source } (the caller fetches) */
+export function readArchivalShape({ id, sha256 }) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(id) || !/^[a-f0-9]{64}$/u.test(sha256)) {
+    throw new Error('Invalid archival shape identifier or digest');
+  }
+  const bytes = readFileSync(new URL('./archival-shapes/' + id + '.geojson', import.meta.url));
+  if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+    throw new Error('Archival shape digest differs for ' + id);
+  }
+  const { type, features, source } = JSON.parse(bytes);
+  if (type !== 'FeatureCollection' || !features?.length || !source?.title || !source?.publisher
+      || !source?.licence || !source?.url?.startsWith('https://') || !/^[a-f0-9]{64}$/u.test(source.originalSha256)) {
+    throw new Error('Archival shape is missing its primary source or features: ' + id);
+  }
+  const mp = features.flatMap(({ geometry }) => {
+    if (geometry?.type === 'Polygon') return [geometry.coordinates];
+    if (geometry?.type === 'MultiPolygon') return geometry.coordinates;
+    throw new Error('Archival input holds geometry other than a polygon: ' + id);
+  });
+  if (!mp.length) throw new Error('Archival shape has no polygons: ' + id);
+  for (const polygon of mp) {
+    if (!polygon.length) throw new Error('Empty polygon in archival shape ' + id);
+    for (const ring of polygon) {
+      if (ring.length < 4 || ring.some(point => point.length !== 2 || !point.every(Number.isFinite)
+          || Math.abs(point[0]) > 180 || Math.abs(point[1]) > 90)
+          || !ring[0].every((value, index) => value === ring.at(-1)[index]) || !ringArea(ring)) {
+        throw new Error('Open, invalid or empty ring in archival shape ' + id);
+      }
+    }
+  }
+  return { mp, source: { ...source, archivalShape: id, sha256 } };
+}
+
+/** Derive one region from declared source leaves and their recorded provenance. */
 export async function deriveRegion(spec, leaf, minArea) {
   const sources = [];
   const ev = async (x) => {
@@ -120,6 +155,19 @@ export function regionProblems(review, photo) {
     const h = have[id];
     if (!h) { out.push(`region ${id} is in scripts/cshapes/review.json and not in the photograph scripts/cshapes/regions.json — node scripts/build-cshapes.mjs --regions`); continue; }
     if (canon(h.of) !== canon(spec.of) || canon(h.containing || null) !== canon(spec.containing || null)) out.push(`region ${id}: the photograph was derived from another expression than the ledger states — node scripts/build-cshapes.mjs --regions`);
+    if (spec.of.archivalShape) {
+      try {
+        const archive = readArchivalShape(spec.of.archivalShape);
+        const picked = spec.containing ? archive.mp.filter(polygon =>
+          spec.containing.some(([x, y]) => inPoly(polygon, x, y))) : archive.mp;
+        if (h.lines !== 'shape' || canon(h.sources) !== canon([archive.source])
+            || canon(h.geometry) !== canon(roundMP(picked, 0))) {
+          out.push(`region ${id}: archival provenance or geometry differs from the pinned primary map`);
+        }
+      } catch (error) {
+        out.push(`region ${id}: ${error.message}`);
+      }
+    }
     if (!(typeof spec.is === 'string' && spec.is.length > 40)) out.push(`region ${id} does not say what line it is (\`is\`)`);
     if (h.lines === 'ohm' && !(h.sources || []).every((s) => s.ohm && s.version && s.timestamp)) out.push(`region ${id}: an OpenHistoricalMap relation it rests on is not pinned to a version`);
     if (!Array.isArray(h.geometry) || !h.geometry.length) out.push(`region ${id} has no geometry`);
