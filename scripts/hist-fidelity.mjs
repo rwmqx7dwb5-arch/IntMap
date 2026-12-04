@@ -419,7 +419,7 @@ function landShares(m) {
    what the shipped bundles measure, so a round that fills a hole has to re-record the ledger and
    cannot leave a stale reason standing ([[intmap-discovered-list-is-a-photograph]]). */
 export const HOLES = 'data/hist-coverage-holes.json';
-const HOLES_NOTE = 'Every measured land gap inside a dated polity is included, including gaps above 95% coverage. The present-day physical coast and inland water identify land. Per measured year: [polity, % of its measured land area carrying a first-level unit, land cells (0.25°), [[present-day ISO3 under the uncovered land, % of that uncovered land area, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity compares it against the shipped bundles.';
+const HOLES_NOTE = 'Every measured gap inside a dated polity is included, including gaps above 95% coverage. The candidate surface includes the physical land reference and cells within present-day subdivision outlines where the historical waterline needs review. Per measured year: [polity, % of the candidate surface carrying a first-level unit, candidate cells (0.25°), [[present-day ISO3 under the uncovered surface, % of that uncovered area, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity compares it against the shipped bundles.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
 const HOLE_REASONS = {
   undated: 'Wikidata states a founding (P571) for fewer than three, or fewer than half, of this country\'s present-day first-level units — [stated, units]',
@@ -455,7 +455,11 @@ function neGrid() {
     }
     return land[k] > 0;
   }
-  return (_ne = { G, iso, cell, codeIso, landAt });
+  // An earlier land surface need not follow the reference shoreline. Keep
+  // the existing candidate cells within present-day administrative outlines
+  // for historical review, even when the reference puts them under water.
+  const candidateAt = (k) => cell[k] >= 0 || landAt(k);
+  return (_ne = { G, iso, cell, codeIso, landAt, candidateAt });
 }
 function fillOf(bs) { const x = bs.find((q) => /admin-fill/.test(q.file)); return x ? x.b : null; }
 /** why the ground under present-day country `c` (an ISO3, or null = no unit's outline) carries no
@@ -476,7 +480,7 @@ function holeWhy(bs, y) {
 }
 export function holes(bs, y, m = null) {
   if (!m) m = coverage(bs, y);
-  const { G, iso, cell, landAt } = neGrid();
+  const { G, iso, cell, candidateAt } = neGrid();
   const why = holeWhy(bs, y);
   const out = [];
   const cid = m.cells.cid, cov = m.cells.cov;
@@ -486,7 +490,7 @@ export function holes(bs, y, m = null) {
     const start = j * G.NX;
     for (let k = start; k < start + G.NX; k++) {
       const target = targets.get(cid[k]);
-      if (!target || !landAt(k)) continue;
+      if (!target || !candidateAt(k)) continue;
       target.cells++;
       target.land += area;
       if (cov[k]) {
@@ -522,11 +526,11 @@ export function holes(bs, y, m = null) {
  *  to choose what to fill next. Only ground a polity holds on `y` is counted, and `m` must be the
  *  measure of that same year. Returns Map «ISO3|reason» → { km2, polities: Map name → km2 }. */
 export function gaps(bs, y, m) {
-  const { G, iso, cell, landAt } = neGrid(), why = holeWhy(bs, y);
+  const { G, iso, cell, candidateAt } = neGrid(), why = holeWhy(bs, y);
   const cid = m.cells.cid, cov = m.cells.cov, out = new Map();
   const KM = 111.195, nameOf = new Map(m.per.map((p) => [p.ix, p.nm]));
   for (let k = 0; k < cid.length; k++) {
-    const c = cid[k]; if (c < 0 || cov[k] || !landAt(k)) continue;
+    const c = cid[k]; if (c < 0 || cov[k] || !candidateAt(k)) continue;
     const j = Math.floor(k / G.NX), lat = -90 + (j + 0.5) * RES;
     const km2 = RES * RES * KM * KM * Math.cos(lat * Math.PI / 180);
     const ii = cell[k], code = ii < 0 ? null : iso[ii];
@@ -896,7 +900,7 @@ async function main() {
       }
     }
     const M = (v) => (v / 1e6).toFixed(2);
-    console.log('uncovered land (million km², summed over the measured years from ' + from + '), by present-day country and reason:');
+    console.log('uncovered candidate land (million km², summed over the measured years from ' + from + '), by present-day country and reason:');
     for (const [k, a2] of [...agg].sort((x, y) => y[1].sum - x[1].sum).slice(0, +arg('--top', 40))) {
       const [iso3, why] = k.split('|');
       console.log('  ' + (iso3 || '—').padEnd(4) + why.padEnd(17) + M(a2.sum).padStart(7) + '   ' + [...a2.years].map(([y, v]) => y + ':' + M(v)).join(' ') + '   · ' + [...a2.pol].sort((x, y) => y[1] - x[1]).slice(0, 3).map(([n, v]) => n + ' ' + M(v)).join(', '));

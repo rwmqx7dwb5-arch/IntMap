@@ -13,7 +13,7 @@ const run = () => execFileSync(process.execPath, ['scripts/hist-fidelity.mjs', '
 
 test('--gaps ranks uncovered land by area, with a reason the holes ledger knows', () => {
   const lines = run().trim().split('\n');
-  assert.match(lines[0], /^uncovered land \(million km², summed over the measured years from 1800\)/);
+  assert.match(lines[0], /^uncovered candidate land \(million km², summed over the measured years from 1800\)/);
   const rows = lines.slice(1).map((l) => l.match(/^ {2}(\S+)\s+(\S+)\s+([\d.]+)\s/));
   assert.equal(rows.length, 8);
   const reasons = Object.keys(JSON.parse(fs.readFileSync('data/hist-coverage-holes.json', 'utf8')).reasons);
