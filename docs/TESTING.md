@@ -2346,9 +2346,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 145,941 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 146,298 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 145,941 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,298 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -3257,7 +3257,7 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
 検査は `tests/no-retreat-gate-checks.test.mjs`。
 
-**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
+**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由。陸地は現代の区分輪郭と Natural Earth の海岸線から判定する）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histregioncover` — 今と同じ所を、過去の日付で消していないか
 

@@ -323,6 +323,33 @@
    "wikidata": "Q1471266",
    "spans": [
     {
+     "from": "1993-09-17",
+     "precision": "day",
+     "to": "1993-12",
+     "atoms": [
+      "SAU-862"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Qurayyat region's formal end is dated 1412 H (Regions Law) or 1414 H; its land is drawn inside Jawf and Tabuk from the scope start."
+     },
+     "sources": [
+      {
+       "url": "https://areq.net/m/منطقة_القريات.html",
+       "title": "areq.net — Qurayyat region",
+       "says": "The regions system of 28 Sha'ban 1412 AH merged Qurayyat region into Jawf; the governors table notes the annexation under Sultan al-Sudairi (1405-1414 H).",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/usa.html",
+       "title": "Statoids — Provinces of Saudi Arabia (Gwillim Law)",
+       "says": "1993-11: Al Qurayyat merged with Al Jawf; thirteen regions.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "At least the separate Qurayyat region had been abolished in law by the scope start (Regions Law of 1412 H); the later merger date in the next span is the last stated one."
+    },
+    {
      "from": "1993-12",
      "precision": "month",
      "to": null,
@@ -356,6 +383,33 @@
    },
    "wikidata": "Q1315953",
    "spans": [
+    {
+     "from": "1993-09-17",
+     "precision": "day",
+     "to": "1993-12",
+     "atoms": [
+      "SAU-848"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Qurayyat region's formal end is dated 1412 H (Regions Law) or 1414 H; its land is drawn inside Jawf and Tabuk from the scope start."
+     },
+     "sources": [
+      {
+       "url": "https://areq.net/m/منطقة_القريات.html",
+       "title": "areq.net — Qurayyat region",
+       "says": "The regions system of 28 Sha'ban 1412 AH merged Qurayyat region into Jawf; the governors table notes the annexation under Sultan al-Sudairi (1405-1414 H).",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/usa.html",
+       "title": "Statoids — Provinces of Saudi Arabia (Gwillim Law)",
+       "says": "1993-11: Al Qurayyat merged with Al Jawf; thirteen regions.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "At least the separate Qurayyat region had been abolished in law by the scope start (Regions Law of 1412 H); the later merger date in the next span is the last stated one."
+    },
     {
      "from": "1993-12",
      "precision": "month",
@@ -391,6 +445,33 @@
    "wikidata": "Q464718",
    "spans": [
     {
+     "from": "1993-09-17",
+     "precision": "day",
+     "to": "2000-08",
+     "atoms": [
+      "SAU-1096"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "East of the 1934 Taif line the frontier with Yemen was undefined before the 2000 treaty; today's line is drawn."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1315431731",
+       "title": "Saudi–Yemen border — Wikipedia (oldid 1315431731)",
+       "says": "Saudi-Yemeni boundary treaty concluded in Jeddah 12 June 2000, taking effect the following month, giving exact coordinates; the dispute stemmed from ambiguity in the 1934 Treaty of Taif.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1376982157",
+       "title": "Saudi–Yemen border — Wikipedia (oldid 1376982157)",
+       "says": "The 1934 Taif line reached only the vicinity of Najran; the 2000 Treaty of Jeddah finalised the entire border at its current position.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The region existed; only its outer edge was undefined before the treaty."
+    },
+    {
      "from": "2000-08",
      "precision": "month",
      "to": null,
@@ -424,6 +505,33 @@
    },
    "wikidata": "Q953508",
    "spans": [
+    {
+     "from": "1993-09-17",
+     "precision": "day",
+     "to": "2001-03-21",
+     "atoms": [
+      "SAU-1098"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Rub' al-Khali line with Yemen undefined until 2000 and the Qatar line fixed only by the 2001 treaty."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1315431731",
+       "title": "Saudi–Yemen border — Wikipedia (oldid 1315431731)",
+       "says": "Saudi-Yemeni boundary treaty concluded in Jeddah 12 June 2000, taking effect the following month, giving exact coordinates; the dispute stemmed from ambiguity in the 1934 Treaty of Taif.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1368706993",
+       "title": "Saudi–Qatar border — Wikipedia (oldid 1368706993)",
+       "says": "1965 treaty disputed in implementation; agreement 1999, final treaty signed 2001 (Al Bawaba, 21 March 2001).",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The province existed; only its outer lines with Yemen, Qatar and the UAE were not final."
+    },
     {
      "from": "2001-03-21",
      "precision": "day",
@@ -556,52 +664,6 @@
     "ar.Wikipedia منطقة القريات oldid 69754476"
    ],
    "needs": "pre-1992 emirate boundaries (no redistributable source found)"
-  },
-  {
-   "what": "Al Jawf and Tabuk while the Qurayyat merger date is disputed",
-   "unit": "SAU:Jawf@1993",
-   "atoms": [
-    "SAU-862",
-    "SAU-848"
-   ],
-   "from": "1993-09-17",
-   "to": "1993-12",
-   "why": "Qurayyat region ended either with the 1992 law or in November 1993; until the later date the Jawf/Tabuk atoms may contain a separate region.",
-   "checked": [
-    "statoids.com/usa.html",
-    "ar.Wikipedia منطقة القريات oldid 69754476"
-   ],
-   "needs": "text of Royal Order A/21 of 30/3/1414 H and any 1414 H decree on Qurayyat"
-  },
-  {
-   "what": "Najran before the 2000 Saudi–Yemeni treaty",
-   "unit": "SAU:Najran@2000",
-   "atoms": [
-    "SAU-1096"
-   ],
-   "from": "1993-09-17",
-   "to": "2000-08",
-   "why": "East of the Taif line the border was undefined until the 2000 treaty (Yemen received >40,000 km² in the east); the NE outer line did not exist before.",
-   "checked": [
-    "Saudi Arabia–Yemen border oldid 1376982157",
-    "Treaty of Jeddah (2000) oldid 1315431731"
-   ],
-   "needs": "nothing finer: the pre-2000 line was undefined"
-  },
-  {
-   "what": "Eastern Province before its outer lines were finalised (Yemen 2000, Qatar 2001)",
-   "unit": "SAU:Eastern@2001",
-   "atoms": [
-    "SAU-1098"
-   ],
-   "from": "1993-09-17",
-   "to": "2001-03-21",
-   "why": "Rub' al Khali boundary with Yemen undefined until July 2000; Qatar line contested until the 2001 treaty.",
-   "checked": [
-    "Saudi Arabia–Yemen border oldid 1376982157",
-    "Qatar–Saudi Arabia border oldid 1368706993"
-   ],
-   "needs": "nothing finer: the pre-treaty lines were undefined"
   }
  ]
 }

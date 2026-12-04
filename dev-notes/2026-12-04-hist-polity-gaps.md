@@ -36,6 +36,8 @@ newsjp: 選んだ日に有効な史料で歴史地図を合わせ、琉球・蝦
 
 休戦日の境界変更を「今日は何の日」の索引にも反映した。公開データのカタログには台湾の政府資料開放授権条項を SPDX の識別子で登録し、島の輪郭の版と出典を付ける。CShapes を含む合成束には、従来の非商用条件が引き続き適用される。
 
+中東・北アフリカ・中央アジアの新しい行政原図を main から取り込んだ。統合後の海岸線分類は17束・146,298環。行政区分の原データと選別関数は main と一致し、1886・1951・1991年を格子で再照合した。政体輪郭の外海を行政区分の空白として数えていた集計は、既存の Natural Earth の海岸判定を使って陸地を数えるようにした。現代の行政輪郭に含まれない陸地は引き続き集計する。
+
 ## 出典
 
 - [米陸軍戦史の朝鮮戦争第4期](https://history.army.mil/portals/143/Images/Publications/catalog/19-4.pdf)、[1951-11-27 の休戦交渉記録](https://history.state.gov/historicaldocuments/frus1951v07p1/d746)、[朝鮮休戦協定](https://www.archives.gov/milestone-documents/armistice-agreement-restoration-south-korean-state)

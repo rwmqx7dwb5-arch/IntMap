@@ -902,7 +902,69 @@
      "dateNote": "Earliest date drawn: the 1986 census (16–30 Mehr 1365 = 8–22 Oct 1986), the earliest dated statement of the 24-province layout found. The layout is older (Tehran province from Mehr 1357; Qom county joined Tehran in 1365); the earlier window is in unresolved. Fars still held the Abarkuh bakhsh (today Abarkuh county, Yazd) until SH 1366. Assumes today’s Abarkuh county (Central and Bahman districts) is the bakhsh that moved."
     },
     {
-     "from": "1988-03-21",
+     "from": "1987-03-21",
+     "precision": "day",
+     "to": "1987-04-22",
+     "atoms": [
+      "IRN-ADM2-26516999B39151476361698",
+      "IRN-ADM2-26516999B54037117701761",
+      "IRN-ADM2-26516999B33258325620820",
+      "IRN-ADM2-26516999B49523904635025",
+      "IRN-ADM2-26516999B20073535554131",
+      "IRN-ADM2-26516999B90083536047061",
+      "IRN-ADM2-26516999B88811296722818",
+      "IRN-ADM2-26516999B32257300927621",
+      "IRN-ADM2-26516999B97388051072743",
+      "IRN-ADM2-26516999B65660347724628",
+      "IRN-ADM2-26516999B82593167652364",
+      "IRN-ADM2-26516999B72847577610402",
+      "IRN-ADM2-26516999B94987113860520",
+      "IRN-ADM2-26516999B2481614878910",
+      "IRN-ADM2-26516999B58492425906505",
+      "IRN-ADM2-26516999B49627728280640",
+      "IRN-ADM2-26516999B27771522164434",
+      "IRN-ADM2-26516999B3184808068268",
+      "IRN-ADM2-26516999B94287029098573",
+      "IRN-ADM2-26516999B72018241883703",
+      "IRN-ADM2-26516999B20481554870260",
+      "IRN-ADM2-26516999B18065523740752",
+      "IRN-ADM2-26516999B67593588074579",
+      "IRN-ADM2-26516999B39156021405543",
+      "IRN-ADM2-26516999B60579871210289",
+      "IRN-ADM2-26516999B20685226211808",
+      "IRN-ADM2-26516999B41792947819586",
+      "IRN-ADM2-26516999B78420469397297",
+      "IRN-ADM2-26516999B10093051490570",
+      "IRN-ADM2-26516999B58328562389762"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Abarkuh bakhsh moved from Abadeh (Fars) to Taft (Yazd) by a cabinet resolution of SH 1366; it is drawn in Fars until the resolution of 2 Ordibehesht 1366 (22 April 1987); the day it took effect is not stated, so the line is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44616301",
+       "title": "fa.Wikipedia «استان یزد» (oldid 44616301)",
+       "says": "In 1359 the Marvast and Herat dehestans left Shahr-e Babak (Kerman) for Yazd; in 1366 the Abarkuh bakhsh left Abadeh county (Fars) and joined Taft county (Yazd).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/uir.html",
+       "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
+       "says": "The change history from the ~1986 table onward lists no boundary change touching Fars (changes listed: Ardabil, Qom, Qazvin, Golestan, Tabas, Khorasan split, Ferdows, Alborz).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://davoudabadi.ir/tag/2647092",
+       "title": "davoudabadi.ir — cabinet resolution detaching Abarkuh bakhsh from Abadeh and attaching it to Taft",
+       "says": "Cabinet resolution of 1366/02/02 (22 April 1987) detaching Abarkuh bakhsh from Abadeh county (Fars) and attaching it to Taft county.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Fars with the Abarkuh bakhsh until the cabinet resolution of 1366/02/02 (22 April 1987)."
+    },
+    {
+     "from": "1987-04-22",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -950,7 +1012,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "After Abarkuh left during SH 1366 (day not found); starts 1 Farvardin 1367."
+     "dateNote": "After the cabinet resolution of 1366/02/02 (22 April 1987) moved Abarkuh to Yazd."
     }
    ]
   },
@@ -1001,7 +1063,48 @@
      "dateNote": "Earliest date drawn: the 1986 census (16–30 Mehr 1365 = 8–22 Oct 1986), the earliest dated statement of the 24-province layout found. The layout is older (Tehran province from Mehr 1357; Qom county joined Tehran in 1365); the earlier window is in unresolved. Without Abarkuh (Fars until SH 1366) and without Tabas (Khorasan until SH 1380)."
     },
     {
-     "from": "1988-03-21",
+     "from": "1987-03-21",
+     "precision": "day",
+     "to": "1987-04-22",
+     "atoms": [
+      "IRN-ADM2-26516999B70166389265173",
+      "IRN-ADM2-26516999B53432282490231",
+      "IRN-ADM2-26516999B3184386646186",
+      "IRN-ADM2-26516999B58609738692200",
+      "IRN-ADM2-26516999B56806517565330",
+      "IRN-ADM2-26516999B48761790846180",
+      "IRN-ADM2-26516999B46491324927495",
+      "IRN-ADM2-26516999B49616713660661",
+      "IRN-ADM2-26516999B26309538852698"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Abarkuh bakhsh moved from Abadeh (Fars) to Taft (Yazd) by a cabinet resolution of SH 1366; it is drawn in Fars until the resolution of 2 Ordibehesht 1366 (22 April 1987); the day it took effect is not stated, so the line is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44616301",
+       "title": "fa.Wikipedia «استان یزد» (oldid 44616301)",
+       "says": "In 1359 the Marvast and Herat dehestans left Shahr-e Babak (Kerman) for Yazd; in 1366 the Abarkuh bakhsh left Abadeh county (Fars) and joined Taft county (Yazd).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/uir.html",
+       "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
+       "says": "~1986 table lists Yazd; ~2002 Tabas transferred from Khorasan to Yazd.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://davoudabadi.ir/tag/2647092",
+       "title": "davoudabadi.ir — cabinet resolution detaching Abarkuh bakhsh from Abadeh and attaching it to Taft",
+       "says": "Cabinet resolution of 1366/02/02 (22 April 1987) detaching Abarkuh bakhsh from Abadeh county (Fars) and attaching it to Taft county.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Yazd without Abarkuh until the cabinet resolution of 1366/02/02 (22 April 1987)."
+    },
+    {
+     "from": "1987-04-22",
      "precision": "day",
      "to": "2001-03-21",
      "atoms": [
@@ -1030,7 +1133,49 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "From 1 Farvardin 1367 (after Abarkuh joined during SH 1366) until Tabas joined during SH 1380."
+     "dateNote": "From the 22 April 1987 resolution that added Abarkuh until Tabas joined during SH 1380."
+    },
+    {
+     "from": "2001-03-21",
+     "precision": "day",
+     "to": "2002-03-21",
+     "atoms": [
+      "IRN-ADM2-26516999B58328562389762",
+      "IRN-ADM2-26516999B70166389265173",
+      "IRN-ADM2-26516999B53432282490231",
+      "IRN-ADM2-26516999B3184386646186",
+      "IRN-ADM2-26516999B58609738692200",
+      "IRN-ADM2-26516999B56806517565330",
+      "IRN-ADM2-26516999B48761790846180",
+      "IRN-ADM2-26516999B46491324927495",
+      "IRN-ADM2-26516999B49616713660661",
+      "IRN-ADM2-26516999B26309538852698"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Tabas moved from Khorasan to Yazd during SH 1380 (en.Wikipedia: 2001) and no cabinet resolution was found; it is drawn in Khorasan until the end of that year."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44616301",
+       "title": "fa.Wikipedia «استان یزد» (oldid 44616301)",
+       "says": "In 1359 the Marvast and Herat dehestans left Shahr-e Babak (Kerman) for Yazd; in 1366 the Abarkuh bakhsh left Abadeh county (Fars) and joined Taft county (Yazd).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44596070",
+       "title": "fa.Wikipedia «شهرستان طبس» (oldid 44596070)",
+       "says": "In SH 1380 Tabas county left Khorasan and joined Yazd province; in SH 1391 it joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/wiki/شهرستان_طبس",
+       "title": "شهرستان طبس (fa.wikipedia.org)",
+       "says": "Tabas county joined Yazd province in 1380 SH (2001-02) after choosing to leave Khorasan, and joined South Khorasan in 1391 SH (2012-13); the English article gives 2004 and 2013.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Yazd without Tabas through SH 1380, until the first certain day with it (1 Farvardin 1381)."
     },
     {
      "from": "2002-03-21",
@@ -1984,6 +2129,85 @@
      "dateNote": "Earliest date drawn: the 1986 census (16–30 Mehr 1365 = 8–22 Oct 1986), the earliest dated statement of the 24-province layout found. The layout is older (Tehran province from Mehr 1357; Qom county joined Tehran in 1365); the earlier window is in unresolved. Khorasan = today’s North, Razavi and South Khorasan including Tabas."
     },
     {
+     "from": "2001-03-21",
+     "precision": "day",
+     "to": "2002-03-21",
+     "atoms": [
+      "IRN-ADM2-26516999B34169158572719",
+      "IRN-ADM2-26516999B71024891434715",
+      "IRN-ADM2-26516999B82161823889319",
+      "IRN-ADM2-26516999B44238666440515",
+      "IRN-ADM2-26516999B98998438809914",
+      "IRN-ADM2-26516999B43189584883238",
+      "IRN-ADM2-26516999B18019305512029",
+      "IRN-ADM2-26516999B3151020278107",
+      "IRN-ADM2-26516999B60480097525972",
+      "IRN-ADM2-26516999B13007563432776",
+      "IRN-ADM2-26516999B81995248888147",
+      "IRN-ADM2-26516999B83444105476451",
+      "IRN-ADM2-26516999B56578565954588",
+      "IRN-ADM2-26516999B40412890406651",
+      "IRN-ADM2-26516999B82780078890840",
+      "IRN-ADM2-26516999B94438413494599",
+      "IRN-ADM2-26516999B25927625334819",
+      "IRN-ADM2-26516999B59750662819708",
+      "IRN-ADM2-26516999B38857085199860",
+      "IRN-ADM2-26516999B83918899556553",
+      "IRN-ADM2-26516999B95142806063695",
+      "IRN-ADM2-26516999B83582562113634",
+      "IRN-ADM2-26516999B26667266803329",
+      "IRN-ADM2-26516999B73673362951541",
+      "IRN-ADM2-26516999B90586069770235",
+      "IRN-ADM2-26516999B41264207363212",
+      "IRN-ADM2-26516999B86055394195727",
+      "IRN-ADM2-26516999B82440039794337",
+      "IRN-ADM2-26516999B36132738090771",
+      "IRN-ADM2-26516999B15643801602770",
+      "IRN-ADM2-26516999B28118151729358",
+      "IRN-ADM2-26516999B34734291891056",
+      "IRN-ADM2-26516999B64169470777031",
+      "IRN-ADM2-26516999B39018807994192",
+      "IRN-ADM2-26516999B82528120548879",
+      "IRN-ADM2-26516999B37015415111440",
+      "IRN-ADM2-26516999B13201432598238",
+      "IRN-ADM2-26516999B91960059161490",
+      "IRN-ADM2-26516999B8321186821121",
+      "IRN-ADM2-26516999B74391222088225",
+      "IRN-ADM2-26516999B97570022534661",
+      "IRN-ADM2-26516999B84474148191523",
+      "IRN-ADM2-26516999B14554721742760",
+      "IRN-ADM2-26516999B57025947176860",
+      "IRN-ADM2-26516999B75811430051425",
+      "IRN-ADM2-26516999B91230303463917",
+      "IRN-ADM2-26516999B41834556106571"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Tabas moved from Khorasan to Yazd during SH 1380 (en.Wikipedia: 2001) and no cabinet resolution was found; it is drawn in Khorasan until the end of that year."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44596070",
+       "title": "fa.Wikipedia «شهرستان طبس» (oldid 44596070)",
+       "says": "In SH 1380 Tabas county left Khorasan and joined Yazd province; in SH 1391 it joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/uir.html",
+       "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
+       "says": "The ~1986 table lists Khorasan (incl. Tabas); ~2002 Tabas to Yazd; 2004-09-29 divided into three.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/wiki/شهرستان_طبس",
+       "title": "شهرستان طبس (fa.wikipedia.org)",
+       "says": "Tabas county joined Yazd province in 1380 SH (2001-02) after choosing to leave Khorasan, and joined South Khorasan in 1391 SH (2012-13); the English article gives 2004 and 2013.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Khorasan with Tabas through SH 1380, until the first certain day in Yazd (1 Farvardin 1381)."
+    },
+    {
      "from": "2002-03-21",
      "precision": "day",
      "to": "2004-09-29",
@@ -2104,7 +2328,215 @@
    "wikidata": "Q587090",
    "spans": [
     {
-     "from": "2007-03-21",
+     "from": "2004-09-29",
+     "precision": "day",
+     "to": "2005-03-21",
+     "atoms": [
+      "IRN-ADM2-26516999B60480097525972",
+      "IRN-ADM2-26516999B13007563432776",
+      "IRN-ADM2-26516999B81995248888147",
+      "IRN-ADM2-26516999B83444105476451",
+      "IRN-ADM2-26516999B56578565954588",
+      "IRN-ADM2-26516999B40412890406651",
+      "IRN-ADM2-26516999B82780078890840",
+      "IRN-ADM2-26516999B94438413494599",
+      "IRN-ADM2-26516999B25927625334819",
+      "IRN-ADM2-26516999B59750662819708",
+      "IRN-ADM2-26516999B38857085199860",
+      "IRN-ADM2-26516999B83918899556553",
+      "IRN-ADM2-26516999B95142806063695",
+      "IRN-ADM2-26516999B83582562113634",
+      "IRN-ADM2-26516999B26667266803329",
+      "IRN-ADM2-26516999B73673362951541",
+      "IRN-ADM2-26516999B90586069770235",
+      "IRN-ADM2-26516999B41264207363212",
+      "IRN-ADM2-26516999B86055394195727",
+      "IRN-ADM2-26516999B82440039794337",
+      "IRN-ADM2-26516999B36132738090771",
+      "IRN-ADM2-26516999B15643801602770",
+      "IRN-ADM2-26516999B28118151729358",
+      "IRN-ADM2-26516999B34734291891056",
+      "IRN-ADM2-26516999B64169470777031",
+      "IRN-ADM2-26516999B39018807994192",
+      "IRN-ADM2-26516999B82528120548879",
+      "IRN-ADM2-26516999B37015415111440",
+      "IRN-ADM2-26516999B97570022534661",
+      "IRN-ADM2-26516999B41834556106571",
+      "IRN-ADM2-26516999B57025947176860",
+      "IRN-ADM2-26516999B74391222088225",
+      "IRN-ADM2-26516999B91960059161490"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The three counties moved from Razavi to South Khorasan in steps dated only to the Persian year or month: Qaenat with Zirkuh late in SH 1383, Sarayan in SH 1384 and Ferdows with Boshruyeh by cabinet resolution of 16 Esfand 1385; each is drawn in Razavi until the first certain day."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44261026",
+       "title": "fa.Wikipedia «شهرستان فردوس» (oldid 44261026)",
+       "says": "After the 2004 split Ferdows belonged to Razavi Khorasan until Esfand 1385, when a government decision attached it to South Khorasan; Sarayan bakhsh of Ferdows became a county in 1384 and joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44289329",
+       "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
+       "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/uir.html",
+       "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
+       "says": "2007-03: Ferdows county transferred from Razavi Khorasan to South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Razavi Khorasan still holding the counties not yet moved to South Khorasan."
+    },
+    {
+     "from": "2005-03-21",
+     "precision": "day",
+     "to": "2006-03-21",
+     "atoms": [
+      "IRN-ADM2-26516999B60480097525972",
+      "IRN-ADM2-26516999B13007563432776",
+      "IRN-ADM2-26516999B81995248888147",
+      "IRN-ADM2-26516999B83444105476451",
+      "IRN-ADM2-26516999B56578565954588",
+      "IRN-ADM2-26516999B40412890406651",
+      "IRN-ADM2-26516999B82780078890840",
+      "IRN-ADM2-26516999B94438413494599",
+      "IRN-ADM2-26516999B25927625334819",
+      "IRN-ADM2-26516999B59750662819708",
+      "IRN-ADM2-26516999B38857085199860",
+      "IRN-ADM2-26516999B83918899556553",
+      "IRN-ADM2-26516999B95142806063695",
+      "IRN-ADM2-26516999B83582562113634",
+      "IRN-ADM2-26516999B26667266803329",
+      "IRN-ADM2-26516999B73673362951541",
+      "IRN-ADM2-26516999B90586069770235",
+      "IRN-ADM2-26516999B41264207363212",
+      "IRN-ADM2-26516999B86055394195727",
+      "IRN-ADM2-26516999B82440039794337",
+      "IRN-ADM2-26516999B36132738090771",
+      "IRN-ADM2-26516999B15643801602770",
+      "IRN-ADM2-26516999B28118151729358",
+      "IRN-ADM2-26516999B34734291891056",
+      "IRN-ADM2-26516999B64169470777031",
+      "IRN-ADM2-26516999B39018807994192",
+      "IRN-ADM2-26516999B82528120548879",
+      "IRN-ADM2-26516999B37015415111440",
+      "IRN-ADM2-26516999B57025947176860",
+      "IRN-ADM2-26516999B74391222088225",
+      "IRN-ADM2-26516999B91960059161490"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The three counties moved from Razavi to South Khorasan in steps dated only to the Persian year or month: Qaenat with Zirkuh late in SH 1383, Sarayan in SH 1384 and Ferdows with Boshruyeh by cabinet resolution of 16 Esfand 1385; each is drawn in Razavi until the first certain day."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44261026",
+       "title": "fa.Wikipedia «شهرستان فردوس» (oldid 44261026)",
+       "says": "After the 2004 split Ferdows belonged to Razavi Khorasan until Esfand 1385, when a government decision attached it to South Khorasan; Sarayan bakhsh of Ferdows became a county in 1384 and joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44289329",
+       "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
+       "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/uir.html",
+       "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
+       "says": "2007-03: Ferdows county transferred from Razavi Khorasan to South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Razavi Khorasan still holding the counties not yet moved to South Khorasan."
+    },
+    {
+     "from": "2006-03-21",
+     "precision": "day",
+     "to": "2007-03-07",
+     "atoms": [
+      "IRN-ADM2-26516999B60480097525972",
+      "IRN-ADM2-26516999B13007563432776",
+      "IRN-ADM2-26516999B81995248888147",
+      "IRN-ADM2-26516999B83444105476451",
+      "IRN-ADM2-26516999B56578565954588",
+      "IRN-ADM2-26516999B40412890406651",
+      "IRN-ADM2-26516999B82780078890840",
+      "IRN-ADM2-26516999B94438413494599",
+      "IRN-ADM2-26516999B25927625334819",
+      "IRN-ADM2-26516999B59750662819708",
+      "IRN-ADM2-26516999B38857085199860",
+      "IRN-ADM2-26516999B83918899556553",
+      "IRN-ADM2-26516999B95142806063695",
+      "IRN-ADM2-26516999B83582562113634",
+      "IRN-ADM2-26516999B26667266803329",
+      "IRN-ADM2-26516999B73673362951541",
+      "IRN-ADM2-26516999B90586069770235",
+      "IRN-ADM2-26516999B41264207363212",
+      "IRN-ADM2-26516999B86055394195727",
+      "IRN-ADM2-26516999B82440039794337",
+      "IRN-ADM2-26516999B36132738090771",
+      "IRN-ADM2-26516999B15643801602770",
+      "IRN-ADM2-26516999B28118151729358",
+      "IRN-ADM2-26516999B34734291891056",
+      "IRN-ADM2-26516999B64169470777031",
+      "IRN-ADM2-26516999B39018807994192",
+      "IRN-ADM2-26516999B82528120548879",
+      "IRN-ADM2-26516999B37015415111440",
+      "IRN-ADM2-26516999B74391222088225",
+      "IRN-ADM2-26516999B91960059161490"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The three counties moved from Razavi to South Khorasan in steps dated only to the Persian year or month: Qaenat with Zirkuh late in SH 1383, Sarayan in SH 1384 and Ferdows with Boshruyeh by cabinet resolution of 16 Esfand 1385; each is drawn in Razavi until the first certain day."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44261026",
+       "title": "fa.Wikipedia «شهرستان فردوس» (oldid 44261026)",
+       "says": "After the 2004 split Ferdows belonged to Razavi Khorasan until Esfand 1385, when a government decision attached it to South Khorasan; Sarayan bakhsh of Ferdows became a county in 1384 and joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44289329",
+       "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
+       "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://statoids.com/uir.html",
+       "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
+       "says": "2007-03: Ferdows county transferred from Razavi Khorasan to South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Razavi Khorasan still holding the counties not yet moved to South Khorasan."
+    },
+    {
+     "from": "2007-03-07",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -2155,9 +2587,21 @@
        "title": "Statoids — Provinces of Iran (Gwillim Law, updated 2015-10-26), change history",
        "says": "2007-03: Ferdows county transferred from Razavi Khorasan to South Khorasan.",
        "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Ferdows_County",
+       "title": "Ferdows County — Wikipedia",
+       "says": "Ferdows County, first in Razavi Khorasan, was incorporated into South Khorasan province in 2007.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Earliest date drawn: 1 Farvardin 1386, after Ferdows (with its Boshruyeh bakhsh) joined South Khorasan in Esfand 1385 (Statoids: 2007-03). Qaenat (with today’s Zirkuh) joined late in SH 1383 and Sarayan in SH 1384; the 2004-09-29 → 2007-03-21 window is unresolved."
+     "dateNote": "From the cabinet resolution of 16 Esfand 1385 (2007-03-07) attaching Ferdows with its Boshruyeh bakhsh to South Khorasan; Qaenat with Zirkuh had joined late in SH 1383 and Sarayan in SH 1384."
     }
    ]
   },
@@ -2171,7 +2615,123 @@
    "wikidata": "Q171551",
    "spans": [
     {
-     "from": "2007-03-21",
+     "from": "2004-09-29",
+     "precision": "day",
+     "to": "2005-03-21",
+     "atoms": [
+      "IRN-ADM2-26516999B13201432598238",
+      "IRN-ADM2-26516999B8321186821121",
+      "IRN-ADM2-26516999B84474148191523",
+      "IRN-ADM2-26516999B14554721742760",
+      "IRN-ADM2-26516999B75811430051425"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The three counties moved from Razavi to South Khorasan in steps dated only to the Persian year or month: Qaenat with Zirkuh late in SH 1383, Sarayan in SH 1384 and Ferdows with Boshruyeh by cabinet resolution of 16 Esfand 1385; each is drawn in Razavi until the first certain day."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44261026",
+       "title": "fa.Wikipedia «شهرستان فردوس» (oldid 44261026)",
+       "says": "After the 2004 split Ferdows belonged to Razavi Khorasan until Esfand 1385, when a government decision attached it to South Khorasan; Sarayan bakhsh of Ferdows became a county in 1384 and joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44289329",
+       "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
+       "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "South Khorasan from the 2004-09-29 division, without the counties not yet moved from Razavi Khorasan."
+    },
+    {
+     "from": "2005-03-21",
+     "precision": "day",
+     "to": "2006-03-21",
+     "atoms": [
+      "IRN-ADM2-26516999B13201432598238",
+      "IRN-ADM2-26516999B8321186821121",
+      "IRN-ADM2-26516999B84474148191523",
+      "IRN-ADM2-26516999B14554721742760",
+      "IRN-ADM2-26516999B75811430051425",
+      "IRN-ADM2-26516999B97570022534661",
+      "IRN-ADM2-26516999B41834556106571"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The three counties moved from Razavi to South Khorasan in steps dated only to the Persian year or month: Qaenat with Zirkuh late in SH 1383, Sarayan in SH 1384 and Ferdows with Boshruyeh by cabinet resolution of 16 Esfand 1385; each is drawn in Razavi until the first certain day."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44261026",
+       "title": "fa.Wikipedia «شهرستان فردوس» (oldid 44261026)",
+       "says": "After the 2004 split Ferdows belonged to Razavi Khorasan until Esfand 1385, when a government decision attached it to South Khorasan; Sarayan bakhsh of Ferdows became a county in 1384 and joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44289329",
+       "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
+       "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "South Khorasan from the 2004-09-29 division, without the counties not yet moved from Razavi Khorasan."
+    },
+    {
+     "from": "2006-03-21",
+     "precision": "day",
+     "to": "2007-03-07",
+     "atoms": [
+      "IRN-ADM2-26516999B13201432598238",
+      "IRN-ADM2-26516999B8321186821121",
+      "IRN-ADM2-26516999B84474148191523",
+      "IRN-ADM2-26516999B14554721742760",
+      "IRN-ADM2-26516999B75811430051425",
+      "IRN-ADM2-26516999B97570022534661",
+      "IRN-ADM2-26516999B41834556106571",
+      "IRN-ADM2-26516999B57025947176860"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The three counties moved from Razavi to South Khorasan in steps dated only to the Persian year or month: Qaenat with Zirkuh late in SH 1383, Sarayan in SH 1384 and Ferdows with Boshruyeh by cabinet resolution of 16 Esfand 1385; each is drawn in Razavi until the first certain day."
+     },
+     "sources": [
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44261026",
+       "title": "fa.Wikipedia «شهرستان فردوس» (oldid 44261026)",
+       "says": "After the 2004 split Ferdows belonged to Razavi Khorasan until Esfand 1385, when a government decision attached it to South Khorasan; Sarayan bakhsh of Ferdows became a county in 1384 and joined South Khorasan.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fa.wikipedia.org/w/index.php?oldid=44289329",
+       "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
+       "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "South Khorasan from the 2004-09-29 division, without the counties not yet moved from Razavi Khorasan."
+    },
+    {
+     "from": "2007-03-07",
      "precision": "day",
      "to": "2013-01-13",
      "atoms": [
@@ -2198,9 +2758,21 @@
        "title": "fa.Wikipedia «استان خراسان جنوبی» (oldid 44289329)",
        "says": "Qaen (Qaenat) joined South Khorasan late in SH 1383; Ferdows joined after efforts that succeeded in 1386; Boshruyeh bakhsh of Ferdows became a county in 1387; Tabas joined from Yazd in the last days of 1391.",
        "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.hamshahrionline.ir/news/17753/",
+       "title": "Hamshahri — the Interior Minister's letter on Ferdows (23 Esfand 1385)",
+       "says": "Reports the Interior Minister's letter to both governors conveying the cabinet resolution of 16 Esfand 1385 attaching Ferdows county to South Khorasan.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Ferdows_County",
+       "title": "Ferdows County — Wikipedia",
+       "says": "Ferdows County, first in Razavi Khorasan, was incorporated into South Khorasan province in 2007.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Earliest date drawn: 1 Farvardin 1386, after Ferdows (with its Boshruyeh bakhsh) joined South Khorasan in Esfand 1385 (Statoids: 2007-03). Qaenat (with today’s Zirkuh) joined late in SH 1383 and Sarayan in SH 1384; the 2004-09-29 → 2007-03-21 window is unresolved."
+     "dateNote": "From the cabinet resolution of 16 Esfand 1385 (2007-03-07) attaching Ferdows with its Boshruyeh bakhsh to South Khorasan; Qaenat with Zirkuh had joined late in SH 1383 and Sarayan in SH 1384."
     },
     {
      "from": "2013-01-13",
@@ -2316,222 +2888,6 @@
     "Encyclopaedia Iranica «CENSUS i»"
    ],
    "needs": "dated cabinet decrees for every shahrestan transfer 1937–1986 and shahrestan outlines of those years (or bakhsh/dehestan atoms)"
-  },
-  {
-   "what": "Fars / Yazd during SH 1366 (Abarkuh bakhsh moved from Fars to Yazd, day not found)",
-   "unit": "IRN:Yazd",
-   "atoms": [
-    "IRN-ADM2-26516999B39151476361698",
-    "IRN-ADM2-26516999B54037117701761",
-    "IRN-ADM2-26516999B33258325620820",
-    "IRN-ADM2-26516999B49523904635025",
-    "IRN-ADM2-26516999B20073535554131",
-    "IRN-ADM2-26516999B90083536047061",
-    "IRN-ADM2-26516999B88811296722818",
-    "IRN-ADM2-26516999B32257300927621",
-    "IRN-ADM2-26516999B97388051072743",
-    "IRN-ADM2-26516999B65660347724628",
-    "IRN-ADM2-26516999B82593167652364",
-    "IRN-ADM2-26516999B72847577610402",
-    "IRN-ADM2-26516999B94987113860520",
-    "IRN-ADM2-26516999B2481614878910",
-    "IRN-ADM2-26516999B58492425906505",
-    "IRN-ADM2-26516999B49627728280640",
-    "IRN-ADM2-26516999B27771522164434",
-    "IRN-ADM2-26516999B3184808068268",
-    "IRN-ADM2-26516999B94287029098573",
-    "IRN-ADM2-26516999B72018241883703",
-    "IRN-ADM2-26516999B20481554870260",
-    "IRN-ADM2-26516999B18065523740752",
-    "IRN-ADM2-26516999B67593588074579",
-    "IRN-ADM2-26516999B39156021405543",
-    "IRN-ADM2-26516999B60579871210289",
-    "IRN-ADM2-26516999B20685226211808",
-    "IRN-ADM2-26516999B41792947819586",
-    "IRN-ADM2-26516999B78420469397297",
-    "IRN-ADM2-26516999B10093051490570",
-    "IRN-ADM2-26516999B58328562389762",
-    "IRN-ADM2-26516999B70166389265173",
-    "IRN-ADM2-26516999B53432282490231",
-    "IRN-ADM2-26516999B3184386646186",
-    "IRN-ADM2-26516999B58609738692200",
-    "IRN-ADM2-26516999B56806517565330",
-    "IRN-ADM2-26516999B48761790846180",
-    "IRN-ADM2-26516999B46491324927495",
-    "IRN-ADM2-26516999B49616713660661",
-    "IRN-ADM2-26516999B26309538852698"
-   ],
-   "from": "1987-03-21",
-   "to": "1988-03-21",
-   "why": "fa.Wikipedia states the year only; during it Abarkuh may belong to either province.",
-   "checked": [
-    "fa.Wikipedia «استان یزد» oldid 44616301",
-    "fa.Wikipedia «شهرستان ابرکوه» oldid 44059214 (no date)",
-    "Statoids uir.html (not listed)"
-   ],
-   "needs": "the cabinet decision of SH 1366 transferring Abarkuh"
-  },
-  {
-   "what": "Fars during SH 1366",
-   "unit": "IRN:Fars",
-   "from": "1987-03-21",
-   "to": "1988-03-21",
-   "why": "As above (the atoms are withheld by the entry above).",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Khorasan / Yazd during SH 1380 (Tabas moved from Khorasan to Yazd, day not found)",
-   "unit": "IRN:Khorasan",
-   "atoms": [
-    "IRN-ADM2-26516999B34169158572719",
-    "IRN-ADM2-26516999B71024891434715",
-    "IRN-ADM2-26516999B82161823889319",
-    "IRN-ADM2-26516999B44238666440515",
-    "IRN-ADM2-26516999B98998438809914",
-    "IRN-ADM2-26516999B43189584883238",
-    "IRN-ADM2-26516999B18019305512029",
-    "IRN-ADM2-26516999B3151020278107",
-    "IRN-ADM2-26516999B60480097525972",
-    "IRN-ADM2-26516999B13007563432776",
-    "IRN-ADM2-26516999B81995248888147",
-    "IRN-ADM2-26516999B83444105476451",
-    "IRN-ADM2-26516999B56578565954588",
-    "IRN-ADM2-26516999B40412890406651",
-    "IRN-ADM2-26516999B82780078890840",
-    "IRN-ADM2-26516999B94438413494599",
-    "IRN-ADM2-26516999B25927625334819",
-    "IRN-ADM2-26516999B59750662819708",
-    "IRN-ADM2-26516999B38857085199860",
-    "IRN-ADM2-26516999B83918899556553",
-    "IRN-ADM2-26516999B95142806063695",
-    "IRN-ADM2-26516999B83582562113634",
-    "IRN-ADM2-26516999B26667266803329",
-    "IRN-ADM2-26516999B73673362951541",
-    "IRN-ADM2-26516999B90586069770235",
-    "IRN-ADM2-26516999B41264207363212",
-    "IRN-ADM2-26516999B86055394195727",
-    "IRN-ADM2-26516999B82440039794337",
-    "IRN-ADM2-26516999B36132738090771",
-    "IRN-ADM2-26516999B15643801602770",
-    "IRN-ADM2-26516999B28118151729358",
-    "IRN-ADM2-26516999B34734291891056",
-    "IRN-ADM2-26516999B64169470777031",
-    "IRN-ADM2-26516999B39018807994192",
-    "IRN-ADM2-26516999B82528120548879",
-    "IRN-ADM2-26516999B37015415111440",
-    "IRN-ADM2-26516999B13201432598238",
-    "IRN-ADM2-26516999B91960059161490",
-    "IRN-ADM2-26516999B8321186821121",
-    "IRN-ADM2-26516999B74391222088225",
-    "IRN-ADM2-26516999B97570022534661",
-    "IRN-ADM2-26516999B84474148191523",
-    "IRN-ADM2-26516999B14554721742760",
-    "IRN-ADM2-26516999B57025947176860",
-    "IRN-ADM2-26516999B75811430051425",
-    "IRN-ADM2-26516999B91230303463917",
-    "IRN-ADM2-26516999B41834556106571",
-    "IRN-ADM2-26516999B58328562389762",
-    "IRN-ADM2-26516999B70166389265173",
-    "IRN-ADM2-26516999B53432282490231",
-    "IRN-ADM2-26516999B3184386646186",
-    "IRN-ADM2-26516999B58609738692200",
-    "IRN-ADM2-26516999B56806517565330",
-    "IRN-ADM2-26516999B48761790846180",
-    "IRN-ADM2-26516999B46491324927495",
-    "IRN-ADM2-26516999B49616713660661",
-    "IRN-ADM2-26516999B26309538852698"
-   ],
-   "from": "2001-03-21",
-   "to": "2002-03-21",
-   "why": "Sources give the Persian year only (Statoids: ~2002).",
-   "checked": [
-    "fa.Wikipedia «شهرستان طبس» oldid 44596070",
-    "Statoids uir.html",
-    "en.Wikipedia Tabas County oldid 1376943207 (says 2004)",
-    "web search for the SH 1380 cabinet decision (none found)"
-   ],
-   "needs": "the SH 1380 cabinet decision on Tabas"
-  },
-  {
-   "what": "Yazd during SH 1380",
-   "unit": "IRN:Yazd",
-   "from": "2001-03-21",
-   "to": "2002-03-21",
-   "why": "As above (the atoms are withheld by the entry above).",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
-  },
-  {
-   "what": "Razavi and South Khorasan from the split to Ferdows’s transfer (Qaenat late SH 1383, Sarayan SH 1384, Ferdows Esfand 1385 — no day for any)",
-   "unit": "IRN:RazaviKhorasan",
-   "atoms": [
-    "IRN-ADM2-26516999B60480097525972",
-    "IRN-ADM2-26516999B13007563432776",
-    "IRN-ADM2-26516999B81995248888147",
-    "IRN-ADM2-26516999B83444105476451",
-    "IRN-ADM2-26516999B56578565954588",
-    "IRN-ADM2-26516999B40412890406651",
-    "IRN-ADM2-26516999B82780078890840",
-    "IRN-ADM2-26516999B94438413494599",
-    "IRN-ADM2-26516999B25927625334819",
-    "IRN-ADM2-26516999B59750662819708",
-    "IRN-ADM2-26516999B38857085199860",
-    "IRN-ADM2-26516999B83918899556553",
-    "IRN-ADM2-26516999B95142806063695",
-    "IRN-ADM2-26516999B83582562113634",
-    "IRN-ADM2-26516999B26667266803329",
-    "IRN-ADM2-26516999B73673362951541",
-    "IRN-ADM2-26516999B90586069770235",
-    "IRN-ADM2-26516999B41264207363212",
-    "IRN-ADM2-26516999B86055394195727",
-    "IRN-ADM2-26516999B82440039794337",
-    "IRN-ADM2-26516999B36132738090771",
-    "IRN-ADM2-26516999B15643801602770",
-    "IRN-ADM2-26516999B28118151729358",
-    "IRN-ADM2-26516999B34734291891056",
-    "IRN-ADM2-26516999B64169470777031",
-    "IRN-ADM2-26516999B39018807994192",
-    "IRN-ADM2-26516999B82528120548879",
-    "IRN-ADM2-26516999B37015415111440",
-    "IRN-ADM2-26516999B13201432598238",
-    "IRN-ADM2-26516999B91960059161490",
-    "IRN-ADM2-26516999B8321186821121",
-    "IRN-ADM2-26516999B74391222088225",
-    "IRN-ADM2-26516999B97570022534661",
-    "IRN-ADM2-26516999B84474148191523",
-    "IRN-ADM2-26516999B14554721742760",
-    "IRN-ADM2-26516999B57025947176860",
-    "IRN-ADM2-26516999B75811430051425",
-    "IRN-ADM2-26516999B41834556106571"
-   ],
-   "from": "2004-09-29",
-   "to": "2007-03-21",
-   "why": "Three counties moved from Razavi to South Khorasan in this window, each dated only to the Persian year or month; the line between the two provinces is not known on any given day.",
-   "checked": [
-    "fa.Wikipedia «استان خراسان جنوبی» oldid 44289329",
-    "fa.Wikipedia «شهرستان فردوس» oldid 44261026",
-    "fa.Wikipedia «شهرستان قائنات» oldid 44305594",
-    "en.Wikipedia South Khorasan province oldid 1376882930",
-    "en.Wikipedia Sarayan County oldid 1376777547",
-    "Statoids uir.html"
-   ],
-   "needs": "the cabinet decisions moving Qaenat (1383), Sarayan (1384) and Ferdows (Esfand 1385)"
-  },
-  {
-   "what": "South Khorasan 2004-09-29 → 2007-03-21",
-   "unit": "IRN:SouthKhorasan",
-   "from": "2004-09-29",
-   "to": "2007-03-21",
-   "why": "As above (the atoms are withheld by the entry above).",
-   "checked": [
-    "as above"
-   ],
-   "needs": "as above"
   }
  ]
 }
