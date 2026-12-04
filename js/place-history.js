@@ -172,7 +172,7 @@ export async function placeHistory(pt, when) {
     (TA && typeof TA.placeRecords === 'function') ? TA.placeRecords(lng, lat).then((v) => ({ v }), (e) => ({ e })) : Promise.resolve({ e: { reason: 'history-subdivisions-not-loaded' } }),
   ]);
   const out = { at: { lng, lat } };   /* no clock of its own: the card's record carries `asOf` */
-  const authorities = [...nat.v?.governingAuthorities || []];
+  const authorities = [...(nat.v?.governingAuthorities || [])];
   for (const row of adm.v || []) {
     for (const authority of row.dates?.authorities || []) {
       authorities.push({ ...authority, since: row.s, until: row.e });
