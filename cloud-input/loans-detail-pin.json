@@ -1,0 +1,11 @@
+{
+  "result": {
+    "sha256": "ec07e2d7e4e3bae25b888a95671229267219e054390d62914edf862cff97eab9",
+    "files": 9719,
+    "bytes": 860550458
+  },
+  "release": {
+    "tag": "data-border-detail-ec07e2d7e4e3", "asset": "border-detail-ec07e2d7e4e3.tar.gz",
+    "sha256": "c44af81dd7af808271bb6ea59d6c237a34ac2b8d91a75f6e0690ab280b0b75fe", "bytes": 223954225
+  }
+}

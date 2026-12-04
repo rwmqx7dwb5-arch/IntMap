@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   build:
+    if: inputs.job != 'hist-survey-overlay'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -42,3 +43,34 @@ jobs:
           path: ${{ runner.temp }}/intmap-dev-job
           if-no-files-found: error
           retention-days: 3
+
+  survey-overlay:
+    if: inputs.job == 'hist-survey-overlay' && github.ref == 'refs/heads/feat/hist-survey-detail-overlay'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    concurrency:
+      group: historical-open-survey-overlay-5ae7f0c12
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Transfer the fixed survey data and read the exact archives back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ inputs.request }}
+        run: bash cloud-input/run-survey-overlay.sh "$RUNNER_TEMP/survey-overlay-result"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: survey-overlay-receipts
+          path: ${{ runner.temp }}/survey-overlay-result
+          if-no-files-found: error
+          retention-days: 7
