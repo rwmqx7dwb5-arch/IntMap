@@ -4,6 +4,8 @@ import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import polygonClipping from 'polygon-clipping';
 import { unknownGround } from '../js/hist-knowledge-hatch.js';
 import { datedSurfaces, surfaceEvidence, surfaceIndex } from '../js/historical-surface.js';
+import { resolveCoverageFaces } from '../js/historical-coverage-faces.js';
+import { IntMapBorderCoast } from '../js/border-coast.js';
 
 const rect = (x, end, y = 0, top = 2) => [[[x, y], [end, y], [end, top], [x, top], [x, y]]];
 const polygon = (surface, geometry) => ({
@@ -67,6 +69,35 @@ test('nearer observation precision overrides a coarser one and peers leave dispu
   const result = unknownGround(targets, [], options);
   for (const x of [0.5, 2.5, 4.5]) assert.equal(drawn(result, [x, 1]), true);
   for (const x of [1.5, 3.5, 5.5]) assert.equal(drawn(result, [x, 1]), false);
+});
+
+test('original faces replace only the exact active edition and do not erase a separate historical gap', async () => {
+  const coarse = polygon('land', rect(0, 1));
+  coarse.properties = { _ck: 'r42', _lvl: 4 };
+  const detailed = polygon('land', rect(0, 2)).geometry;
+  const changed = { ...coarse, geometry: polygon('land', rect(0, 0.9)).geometry };
+  const wrongLevel = { ...coarse, properties: { ...coarse.properties, _lvl: 3 } };
+  const otherSource = { ...coarse, properties: { ...coarse.properties, _ck: 'source:42' } };
+  const source = { publisher: 'OpenHistoricalMap', relation: 42, sha256: 'a'.repeat(64) };
+  const entry = { id: 42, level: 4, from: 19010101, until: 19100101,
+    coarse: IntMapBorderCoast.geometryKey([coarse.geometry.coordinates]),
+    file: 'detail', source };
+  const index = new Map([[42, [entry]]]);
+  let reads = 0;
+  const load = async () => { reads++; return [{ ...entry, geometry: detailed }]; };
+  const face = await resolveCoverageFaces([coarse, changed, wrongLevel, otherSource], 19060101, index, load);
+  assert.deepEqual([...face.shapes], [[coarse, detailed]]);
+  assert.deepEqual(face.sources, [source]);
+  assert.equal((await resolveCoverageFaces([coarse], 19100101, index, load)).shapes.size, 0);
+  assert.equal(reads, 1);
+  const target = [{ polys: [rect(0, 3)] }];
+  const after = unknownGround(target, [{ polys: [face.shapes.get(coarse).coordinates] }]);
+  assert.equal(drawn(after, [1.5, 1]), false);
+  assert.equal(drawn(after, [2.5, 1]), true);
+  assert.deepEqual(coarse.geometry.coordinates, rect(0, 1));
+  const invalid = await resolveCoverageFaces([coarse], 19060101, index,
+    async () => [{ ...entry, source: { sha256: 'b'.repeat(64) }, geometry: detailed }]);
+  assert.equal(invalid.shapes.size, 0);
 });
 
 test('coincident dated cuts still apply if the fast intersection sweep fails', t => {

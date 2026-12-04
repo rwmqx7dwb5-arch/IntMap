@@ -1596,7 +1596,7 @@ export function timeAdmin1(HOST) {
       }
       const load = () => mod || (mod = Promise.all([
         import('./hist-knowledge-hatch.js'), import('../src/hist-knowledge-worker-client.js'),
-        import('./historical-surface-loader.js'),
+        import('./historical-surface-loader.js'), import('./historical-coverage-faces.js'),
       ]).catch(() => { mod = null; return null; }));
       function loadLand() {
         return landP ||= HOST.loadNECountries('10m').then(fc => fc.features, () => { landP = null; return null; });
@@ -1684,7 +1684,9 @@ export function timeAdmin1(HOST) {
           const modulesP = load();
           const evidenceP = needsLand ? modulesP.then(modules => current() && modules
             ? modules[2].loadHistoricalSurfaces(partsOfDay(when), exact).catch(() => []) : []) : [];
-          const [modules, earth, evidence] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP]);
+          const facesP = needsLand ? modulesP.then(modules => current() && modules
+            ? modules[3].loadCoverageFaces(fc.features, _ymd(...partsOfDay(when))).catch(() => null) : null) : null;
+          const [modules, earth, evidence, faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP, facesP]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
           const land = earth.flatMap(f => M.polysOf(f.geometry)).concat((coast || []).flatMap(M.polysOf));
@@ -1700,7 +1702,7 @@ export function timeAdmin1(HOST) {
             let g = byC.get(p.iso3); if (!g) { byC.set(p.iso3, g = { nm: p.iso3, polys: [] }); pol.push(g); }
             g.polys.push(...polys);
           }
-          const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
+          const units = fc.features.map(f => ({ polys: M.polysOf(faces?.shapes.get(f) || f.geometry) }));
           const request = startHistoricalCoverage(pol, units, M.unknownGround, { land, evidence });
           ticket.cancel = request.cancel;
           const [r, by] = await Promise.all([request.promise, claims()]);
@@ -1721,7 +1723,8 @@ export function timeAdmin1(HOST) {
           L.setSourceData(LSRC, r.labels);
           if (!current() || !L.has(FILL) || !L.has(LBL)) return;
           const stats = m => ({ pct: m.pct, pctArea: m.pctArea, none: m.zero, partial: m.partial, full: m.full });
-          last = { ...stats(r.measure), dated: r.datedMeasure && stats(r.datedMeasure), claims: k, surfaceSources: r.surfaceSources };
+          last = { ...stats(r.measure), dated: r.datedMeasure && stats(r.datedMeasure), claims: k, surfaceSources: r.surfaceSources,
+            faceSources: faces?.sources || [] };
           sig = [fc, newer, lang, unknown, coast, when];
           declare();
         } finally {

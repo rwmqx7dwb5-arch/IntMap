@@ -20,3 +20,9 @@ python scripts/compile-historical-surface.py survey.geojson data/historical-surf
 3. コンパイラは入力の SHA-256 と、生成した GeoJSON の SHA-256 を `index.json` に記録する。複数の作業者が生成するときは作業者ごとに出力先を分ける。公開先の索引は一人の作業者が入力をまとめて更新する。公開する資料は、元の海岸・島・埋立地が残る地点、別の年代、利用規約と帰属表示を確認してからビルドに含める。ビルドに索引が含まれる場合に、アプリが該当期間の地物を同じ配信元から取得する。
 
 画面で日付まで指定したときは、同じ場所で日・月・年の順に細かな観測を使う。同じ精度で水と陸が矛盾する範囲は、粗い年代の根拠か現在の比較用陸域に戻す。年だけが指定された場合は、その年全体を対象とする資料が適用される。観測範囲外は現在の比較用陸域を使う。
+
+## 行政区分の原輪郭
+
+簡略化で国境や州境の両側にできた細片を、年代付きの行政区分データ不足と区別する。同じ OpenHistoricalMap 関係、同じ階級と有効期間で、原輪郭を配布版と同じ処理で簡略化した結果が完全に一致する場合、被覆計算は原輪郭を読む。元の出典、日付、描線、クリックの記録を保つ。別版や原資料を確認できない地物は、配信済みの輪郭を使う。斜線は境界からの距離や被覆率のしきい値で消さない。
+
+`node scripts/build-historical-coverage-faces.mjs --generated-at <UTCビルド時刻> --retrieved-at <最後に原資料を取得したUTC時刻> Extract.json [OtherExtract.json …]` は固定した OpenHistoricalMap の Overpass JSON を受け取る。登録索引に関係 ID、原資料の SHA-256 と取得元の時刻、原文の開始・終了、対象の輪郭指紋を保存する。ブラウザは日付が合う同梱の圧縮ファイルを同じ配信元から読む。[OpenHistoricalMap のデータライセンス](https://www.openhistoricalmap.org/copyright)
