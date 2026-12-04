@@ -1,8 +1,8 @@
 ---
-title: スウェーデンの歴史県境を国立公文書館の年次記録で補う
+title: スウェーデンの歴史県境を補い、ポーランドの3県を実際の改編日まで描く
 date: 2026-12-04
-newsen: Chronos shows Sweden’s county boundaries and separately administered Stockholm for 1811–1973 using annual records from the Swedish National Archives.
-newsjp: Chronos に、1811〜1973年のスウェーデンの県境と、県から独立していた時期のストックホルム市を追加します。
+newsen: Chronos adds Swedish county boundaries for 1811–1973 and restores Poland’s Białystok, Kielce and Lublin voivodeships up to their April 1939 reorganization.
+newsjp: Chronos に1811〜1973年のスウェーデンの県境を追加し、ポーランドのビャウィストク、キェルツェ、ルブリンの3県を1939年4月の改編まで表示します。
 ---
 
 公開版の Chronos を 1938 年、1950 年、1975 年に動かし、国境・第1級区分・都市名の描画通知が同じ日付に揃った後に MapLibre の `idle` で画面を採取した。1938 年の画面にはストックホルム周辺のいくつかの旧郡だけが見え、1950 年はスウェーデンに県名が表示されなかった。面積で重み付けした本土の被覆は 1938・1950 年の両方で 1.41%。1975 年の既存調書は 99.37%。
@@ -14,8 +14,15 @@ newsjp: Chronos に、1811〜1973年のスウェーデンの県境と、県か�
 - 現代名を付けた上流の Skåne、Västra Götaland、Dalarna は、対象期間の Malmöhus län、Göteborgs och Bohus län、Kopparbergs län として表示する。ストックホルム市と県は 1968 年に統合された。[SCB の人口登録資料 p.79](https://www.scb.se/contentassets/9299bfcd87ba4c828a8d46b4db49d67a/be0101_do_2002.pdf#page=79)・[SCB LISA p.468](https://www.scb.se/contentassets/0521204f13e649299dec73f091e691e0/lisa-bakgrundsfakta-1990-2017.pdf#page=468)
 - 1969 年の Kalmar は上流に二つの版があった。旧境界を選ぶと隣の Kronoberg が同年に手放した約 476.53 km² がどの県にも属さなくなる。Algutsboda の Emmaboda への移管が施行された 1969 年1月1日から新版を使う。[SCB 自治体編制史 p.24](https://www.scb.se/contentassets/b58021618f7942c0b88c32eed6c5a49e/ov9999_1952i86_br_x22op8605.pdf#page=24)・[国会議事録 1968:44](https://www.riksdagen.se/sv/dokument-och-lagar/dokument/protokoll/nr-44-andra-kammaren-1968_et9p44/html/)
 
+## 候補資産での面積比較
+
+0.25° の台帳格子を緯度で重み付けした。本土側のスウェーデンは 1938 年と 1950 年に 1.41% から 98.04%、1973 年に 1.41% から 97.96% へ上がる。1974 年と 1975 年は既存調書の 99.37%。ストックホルム周辺では OpenHistoricalMap の行政レベル4の旧郡が先に扱われるため、県の候補の一部は現行の優先順で譲っている。
+
+ポーランドの 1938 年は訂正候補を台帳に適用すると 61.67% から 84.87% へ上がる。1939 年6月は3県の輪郭が変わったあとに当たり、今回確認した旧輪郭で延長する範囲から外した。1950 年の被覆は別の戦後の区画に依存する。
+
 ## 北欧・東欧の候補
 
 - ポーランドの面積被覆は 1931 年の 100% に対し、1938 年は 61.67%、1950 年は 15.40%。[Atlas Fontium / IAPN の 1931 年の公刊形状](https://data.atlasfontium.pl/layers/datafontium_data%3Ageonode%3Awojewodztwa1) は 17 区分が得られたが、同年の公開地図は既に県を描く。1921 年の版に含まれる Vilnius 周辺と上シレジアは、ポーランド統計局が当時の調査の対象外だったと記す。1931 年版の輪郭は [1938 年の県境変更](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19380220199) を越えて使えない。[Census Mosaic のポーランド GIS](https://mosaic.ipums.org/historical-gis-datafiles) は非営利の科学利用と登録を条件とする。
+- ポーランドの1938年6月15日の公開地図と OpenHistoricalMap の記録を照合すると、ビャウィストク、キェルツェ、ルブリンは1938年4月1日に終了扱いだった。[1937年法](https://eli.gov.pl/api/acts/DU/1937/350/text.html) に列挙される同日の改編対象は別の4県であり、3県の境界変更を定めた [1938年法](https://eli.gov.pl/api/acts/DU/1938/240/text.html) は1939年4月1日に施行された。既収録の輪郭と IAPN の1931年図の面積 IoU は順に92.55%、95.12%、97.39%。既収録の輪郭を維持して審査済み日付を訂正する。46枚のズーム6〜8のタイルで、1938年6月時点に第1級の線が足りない構成線を県ごとに15本、15本、16本確認し、同じ終了日を持つものを訂正の対象にした。
 - フィンランドの面積被覆は 1938 年に 1.16%、1950 年に 0.30%。[WarSampo](https://seco.cs.aalto.fi/projects/sotasampo/en/) の戦時自治体ポリゴンと県所属を照合した。候補では 488 自治体に形状があり、県の単純合成は 102.4 km² に及ぶ県同士の重複や、Helsinki 周辺などの欠けを残す。ソ連側の自治体が同居するため、条約前後を分けて検証する必要がある。
 - ノルウェー本土の面積被覆は 1938 年・1950 年とも 0%。[Thenmap の県レイヤー](https://api.thenmap.net/doc/v2/) は 1919 年からと案内されているが、1950 年と 1972 年の GeoJSON は同一で、1972 年に Hordaland へ入った Bergen を独立県として持たない。[SSB の歴史的な県編制](https://www.ssb.no/klass/klassifikasjoner/104/korrespondanser/2074)
