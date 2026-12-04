@@ -895,7 +895,8 @@ export function makeGisLayers() {
            どの範囲を」 still does not say whether that range was ANSWERED, and every number computed
            downstream inherits the difference. So the record carries it, and a reader (or Atlas)
            asking 「これは世界についての答えか」 has somewhere to look. */
-        provenance: { kind: 'layer', layer: String(id), bounds: r.bounds, at: Date.now(), statedTime: stated || null, coverage: r.coverage },
+        provenance: { kind: 'layer', layer: String(id), bounds: r.bounds, at: Date.now(), statedTime: stated || null, coverage: r.coverage,
+          acquisitionRequest: acquisitionRequest('vector', o) },
       };
       { const rt = layerRights(String(id)); if (rt) spec.provenance.rights = rt; }
       if (wanted) spec.id = wanted;
@@ -979,7 +980,8 @@ export function makeGisLayers() {
         /* `sampled` is what it has always been (the pixels that carried a number); `coverage` is the
            part that was missing — 「これは場の標本であって、上流の格子ではない」 said as a value the
            next op can read, instead of only in this file's header. */
-        provenance: { kind: 'layer-raster', layer: key, bounds: box, width: ras.width, height: ras.height, sampled: got.filled, at: Date.now(), statedTime: stated || null, coverage: got.coverage },
+        provenance: { kind: 'layer-raster', layer: key, bounds: box, width: ras.width, height: ras.height, sampled: got.filled, at: Date.now(), statedTime: stated || null, coverage: got.coverage,
+          acquisitionRequest: acquisitionRequest('raster', o) },
       };
       { const rt = layerRights(key); if (rt) spec.provenance.rights = rt; }
       if (o.id != null && o.id !== '') {
@@ -1033,6 +1035,9 @@ export function makeGisLayers() {
       raster: ['bounds', 'width', 'height', 'where', 'unit', 'time', 'band'],
     };
     function acquireFields(kind) { const k = String(kind == null ? 'vector' : kind); return (ACQUIRE[k] || []).slice(); }
+    function acquisitionRequest(kind, opts) {
+      return Object.fromEntries(acquireFields(kind).filter(key => opts[key] != null).map(key => [key, JSON.parse(JSON.stringify(opts[key]))]));
+    }
 
     /* (#R756) js/gis-sources.js asks this when it is looking for a supplier and has none: see the
        section above for why the answer is built from the registration rather than kept in a list. */
