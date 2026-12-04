@@ -88,14 +88,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/BFA-before-1997.json",
-  "field": "unresolved",
-  "count": 32,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/BFA.json",
   "field": "unresolved",
   "count": 1,
@@ -152,14 +144,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/BWA.json",
-  "field": "unresolved",
-  "count": 4,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/CHE-cantons-1960.json",
   "field": "unresolved",
   "count": 6,
@@ -208,39 +192,7 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/CMR.json",
-  "field": "unresolved",
-  "count": 5,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/COD.json",
-  "field": "unresolved",
-  "count": 21,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/COG.json",
-  "field": "unresolved",
-  "count": 6,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/COL.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/COM.json",
   "field": "unresolved",
   "count": 1,
   "measured": "2026-12-03",
@@ -259,14 +211,6 @@
   "file": "scripts/histrecon/dossiers/EGY.json",
   "field": "unresolved",
   "count": 27,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/ERI.json",
-  "field": "unresolved",
-  "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -296,22 +240,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/ETH-eritrea-1952.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/ETH.json",
-  "field": "unresolved",
-  "count": 4,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/FRA-departements-1943.json",
   "field": "unresolved",
   "count": 28,
@@ -323,30 +251,6 @@
   "file": "scripts/histrecon/dossiers/GEO-raions-1991.json",
   "field": "unresolved",
   "count": 21,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/GIN.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/GMB.json",
-  "field": "unresolved",
-  "count": 4,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/GNQ-provinces-1935.json",
-  "field": "unresolved",
-  "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -440,14 +344,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/KEN.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/KGZ-oblasts-1991.json",
   "field": "unresolved",
   "count": 4,
@@ -472,25 +368,9 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/LBR.json",
-  "field": "unresolved",
-  "count": 5,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/LBY.json",
   "field": "unresolved",
   "count": 6,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/LSO-districts-1946.json",
-  "field": "unresolved",
-  "count": 5,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -520,22 +400,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/MDG.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/MLI.json",
-  "field": "unresolved",
-  "count": 9,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/MMR.json",
   "field": "unresolved",
   "count": 6,
@@ -547,62 +411,6 @@
   "file": "scripts/histrecon/dossiers/MNG.json",
   "field": "unresolved",
   "count": 5,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/MOZ-distritos-1954.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/MOZ.json",
-  "field": "unresolved",
-  "count": 3,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/MRT.json",
-  "field": "unresolved",
-  "count": 5,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/MWI.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/NAM.json",
-  "field": "unresolved",
-  "count": 4,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/NER.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/NGA.json",
-  "field": "unresolved",
-  "count": 12,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -792,46 +600,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/SDS.json",
-  "field": "unresolved",
-  "count": 4,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/SEN.json",
-  "field": "unresolved",
-  "count": 7,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/SLE.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/SOM.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/SYC.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/SYR-governorates-1957.json",
   "field": "unresolved",
   "count": 3,
@@ -843,30 +611,6 @@
   "file": "scripts/histrecon/dossiers/SYR.json",
   "field": "unresolved",
   "count": 3,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/TCD-prefectures-1960.json",
-  "field": "unresolved",
-  "count": 34,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/TCD.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/TGO-regions-1960.json",
-  "field": "unresolved",
-  "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -928,30 +672,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/TZA.json",
-  "field": "unresolved",
-  "count": 4,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/UGA-districts-1962.json",
-  "field": "unresolved",
-  "count": 6,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/UGA.json",
-  "field": "unresolved",
-  "count": 1,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/UKR-oblasts-1991.json",
   "field": "unresolved",
   "count": 4,
@@ -987,30 +707,6 @@
   "file": "scripts/histrecon/dossiers/YEM.json",
   "field": "unresolved",
   "count": 3,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/ZAF.json",
-  "field": "unresolved",
-  "count": 9,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/ZMB.json",
-  "field": "unresolved",
-  "count": 3,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/ZWE.json",
-  "field": "unresolved",
-  "count": 7,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -1058,7 +754,7 @@
  {
   "file": "data/hist-coverage-holes.json",
   "field": "holes",
-  "count": 6357,
+  "count": 6263,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "a shipped bundle leaves this ground blank for a builder reason that history-coverage.md §3 refuses (undated / no-set-floor / before-set-floor: settle the dates; no-identifier / never-whole / no-outline: draw the source shape) or names no sources (withheld). Repaid by the builder that writes it, not by editing the bundle."

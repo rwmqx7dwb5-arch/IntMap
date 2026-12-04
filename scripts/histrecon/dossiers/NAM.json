@@ -382,6 +382,42 @@
       ]
     },
     {
+      "id": "NAM:Erongo@1992",
+      "names": {
+        "en": "Erongo Region (without Walvis Bay)",
+        "ja": "エロンゴ州",
+        "local": "Erongo"
+      },
+      "spans": [
+        {
+          "from": "1992-08-31",
+          "precision": "day",
+          "to": "1994-03-01",
+          "atoms": [
+            "NAM-3348"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Natural Earth Erongo atom contains the Walvis Bay enclave (about 1,124 km², under joint administration but South African until 1994-03-01), about 1.8% of the atom, drawn here with Erongo."
+          },
+          "sources": [
+            {
+              "url": "https://www.lac.org.na/laws/annoSTAT/Regional%20Councils%20Act%2022%20of%201992.pdf",
+              "title": "Regional Councils Act 22 of 1992, annotated (Legal Assistance Centre)",
+              "says": "In force 31 Aug 1992 (GN 117/1992); region boundaries from Proclamation 6 of 1992; Schedules replaced by Proclamation 25 of 2013, in force 9 Aug 2013.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://www.statoids.com/una.html",
+              "title": "Statoids: Regions of Namibia (G. Law)",
+              "says": "1992-08-31 Regional Councils Act: 26 districts became 13 regions; 1994-03-01 Walvis Bay fully incorporated into Erongo; 2013-08-08 Kavango split into Kavango East and Kavango West.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "NAM:Erongo@1994",
       "names": {
         "en": "Erongo Region (with Walvis Bay)",
@@ -440,6 +476,47 @@
             }
           ],
           "dateNote": "Proclamation 25 of 2013 came into force on its publication date, 9 Aug 2013 (statoids gives 2013-08-08)."
+        }
+      ]
+    },
+    {
+      "id": "NAM:KavangoEastWest@2013",
+      "names": {
+        "en": "Kavango East and Kavango West",
+        "ja": "東カバンゴ州・西カバンゴ州"
+      },
+      "spans": [
+        {
+          "from": "2013-08-09",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "NAM-3354"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The two regions created on 8 August 2013 from Kavango are drawn together as one area, because no open boundary set used here carries the line between them; Rundu lies in Kavango East."
+          },
+          "sources": [
+            {
+              "url": "https://www.lac.org.na/laws/annoSTAT/Regional%20Councils%20Act%2022%20of%201992.pdf",
+              "title": "Regional Councils Act 22 of 1992, annotated — Schedule 1 as substituted by Proc. 25 of 2013",
+              "says": "Lists 14 regions including Kavango East, Kavango West and Zambezi; s.45(2) renamed Liambezi to Caprivi in 1992.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1379509032",
+              "title": "Wikipedia: Kavango West Region, rev. 1379509032",
+              "says": "Kavango West, created in 2013 by the split of the former Kavango Region, covers 24,591 km².",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Kavango_East_Region",
+              "title": "Wikipedia: Kavango East Region (read 2026-12-03)",
+              "says": "Kavango East, created in 2013 by the split of the former Kavango Region, covers 23,988 km²; capital Rundu.",
+              "accessed": "2026-12-03"
+            }
+          ]
         }
       ]
     }
@@ -544,56 +621,45 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Erongo before Walvis Bay was incorporated",
-      "unit": "NAM:Erongo@1992",
-      "atoms": [
-        "NAM-3348"
-      ],
-      "from": "1992-08-31",
-      "to": "1994-03-01",
-      "why": "Walvis Bay (South African until 1994-03-01; joint administration from 1992-08) lies inside the NE Erongo atom; Erongo without it needs the Walvis Bay line.",
-      "checked": [
-        "statoids una.html",
-        "Natural Earth point test (Walvis Bay → NAM-3348)",
-        "geoBoundaries NAM ADM2 (2007 constituencies, Stanford / NSA, public domain), measured 2026-10-06: the polygon at Walvis Bay town is 20.6 km² and the one holding Rooibank is 9,123 km² — the 2007 Walvis Bay Rural constituency reaches far beyond the 1,124 km² enclave, so no union of ADM2 atoms draws the enclave line; the release's name labels do not match their polygons (e.g. \"Swakopmund\" lies in Hardap), so atoms were identified by position"
-      ],
-      "needs": "the 1994 enclave line (Walvis Bay Act / Treaty, Schedule) as a polygon, or a constituency release that keeps it"
-    },
-    {
-      "what": "Kavango East and Kavango West",
+      "what": "Kavango East Region",
       "unit": "NAM:KavangoEast@2013",
-      "atoms": [
-        "NAM-3354"
-      ],
       "from": "2013-08-09",
       "to": null,
-      "why": "NE has only the undivided Kavango; the East/West line runs through the atom.",
+      "why": "Kavango East exists from 2013-08-09, but its ground is inside the undivided Kavango atom, which is drawn whole as Kavango West (the larger half).",
       "checked": [
         "Regional Councils Act annotated (Proc. 25 of 2013)",
         "statoids una.html",
-        "geoBoundaries NAM ADM1 is the Natural Earth layer (undivided Kavango, public domain); geoBoundaries NAM ADM2 is the 2007 constituency set (before the 2013 delimitation), so neither carries the Kavango East/West line"
+        "Wikipedia Kavango West rev. 1379509032 and Kavango East (areas 24,591 and 23,988 km²)"
       ],
-      "needs": "2013 constituencies (Fourth Delimitation Commission) or a 2013+ regions layer"
-    },
-    {
-      "what": "Kavango West",
-      "unit": "NAM:KavangoWest@2013",
-      "from": "2013-08-09",
-      "to": null,
-      "why": "see previous entry",
-      "checked": [
-        "Regional Councils Act annotated"
-      ],
-      "needs": "geoBoundaries NAM ADM2"
+      "reason": "drawn-elsewhere",
+      "drawnBy": "NAM.json NAM:KavangoEastWest@2013 (drawn together with Kavango West)"
     },
     {
       "what": "The 26 districts / homelands in force at independence (1990-03-21 → regions 1992)",
       "from": "1990-03-21",
       "to": "1992-08-31",
-      "why": "Outside scope; the 1977-era districts do not follow region lines (statoids \"Became\" column: several districts map to two or three regions).",
+      "why": "Before this dossier's scope (it starts with the regions of 1992-08-31). No source read gives the outlines of the 26 districts in force at independence, and they did not follow the region lines.",
       "checked": [
         "statoids una.html",
         "geoBoundaries NAM: ADM1 = 1992-type regions (Natural Earth), ADM2 = 2007 constituencies; no district level"
+      ],
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids: Regions of Namibia (G. Law)",
+          "url": "https://www.statoids.com/una.html",
+          "lacks": "names the 26 districts only through the regions they became in 1992; no outline or boundary description of any district"
+        },
+        {
+          "source": "geoBoundaries API, gbOpen NAM",
+          "url": "https://www.geoboundaries.org/api/current/gbOpen/NAM/ALL/",
+          "lacks": "no district layer: ADM1 is the Natural Earth regions, ADM2 the 2007 constituencies"
+        },
+        {
+          "source": "Müller-Crepon colonial units (Harvard Dataverse DVN/9JI06R, col_units_full.geojson)",
+          "url": "https://doi.org/10.7910/DVN/9JI06R",
+          "lacks": "no South West Africa / Namibia polygons for any map year"
+        }
       ],
       "needs": "magisterial district boundaries (no redistributable dataset found)"
     }

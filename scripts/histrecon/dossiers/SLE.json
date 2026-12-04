@@ -42,6 +42,42 @@
    ]
   },
   {
+   "id": "SLE:NorthernNorthWest@2017",
+   "names": {
+    "en": "Northern and North West provinces",
+    "ja": "北部州と北西部州"
+   },
+   "spans": [
+    {
+     "from": "2017",
+     "precision": "year",
+     "to": null,
+     "atoms": [
+      "SLE-762"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Northern_Province,_Sierra_Leone&oldid=1378596584",
+       "title": "Wikipedia — Northern Province, Sierra Leone (oldid 1378596584)",
+       "says": "In 2017 Kambia and Port Loko districts left Northern Province for the new North West Province; Falaba split from Koinadugu; Northern keeps Bombali, Falaba, Koinadugu and Tonkolili.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378596362",
+       "title": "Wikipedia — North West Province, Sierra Leone (oldid 1378596362)",
+       "says": "Province created in 2017 from Kambia, Karene and Port Loko districts; capital Port Loko; area 13,520 km².",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Reduced province from the 2017 reform (August 2017 per sierra-leone.org, ratified December 2017 per Wikipedia; only the year is used). Karene district took five Bombali chiefdoms and the Gbanti half of Gbanti Kamaranka.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The Northern Province and the North West Province split from it in 2017 (Kambia, Port Loko, Karene) are drawn together as one area, because the boundary set used here has a single polygon for them and none of the open sets carries the line between them."
+     }
+    }
+   ]
+  },
+  {
    "id": "SLE:Eastern@1961",
    "names": {
     "en": "Eastern Province",
@@ -213,35 +249,18 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Northern Province after the 2017 reform (Bombali, Koinadugu, Falaba, Tonkolili)",
-   "unit": "SLE:Northern@2017",
-   "atoms": [
-    "SLE-762"
-   ],
-   "from": "2017",
-   "to": null,
-   "why": "The 2017 reform moved Kambia and Port Loko districts to the new North West Province and formed Karene District from five whole Bombali chiefdoms (Libeisaygahun, Sanda Loko, Sanda Tendaren, Sella Limba, Tambakha), three whole Port Loko chiefdoms (Buya Romende, Dibia, Sanda Magbolontor) and the Gbanti half of Bombali's Gbanti Kamaranka chiefdom, whose Kamaranka half stayed in Bombali (Northern). The Northern/North West line therefore runs through a pre-2017 chiefdom, so it cannot be drawn with the 2016 chiefdom atoms (geoBoundaries SLE ADM3) either, let alone the NE Northern atom. The effective day in 2017 is also not established (August 2017 per sierra-leone.org; ratified December 2017 per Wikipedia).",
-   "checked": [
-    "statoids usl.html / ysl.html",
-    "Wikipedia Northern Province, Sierra Leone oldid 1378596584",
-    "Wikipedia Karene District",
-    "parliament.gov.sl Local Government (Amendment) Act 2017 (PDF not retrievable)",
-    "geoBoundaries SLE ADM3 2016 (149 chiefdoms + Western Area; Gbanti Kamaranka is one atom)",
-    "Wikipedia Karene District oldid 1374449922 and Bombali District oldid 1373622812 (Gbanti Kamaranka split: Gbanti to Karene, Kamaranka to Bombali)",
-    "sierra-leone.org chiefdoms.html (post-2017 lists: Gbanti in both Karene and Bombali; 41 chiefdoms created by de-amalgamation in August 2017)"
-   ],
-   "needs": "post-2017 chiefdom atoms (190 chiefdoms, e.g. Stats SL 2021 mid-term census boundaries) and the date the 2017 Provinces and Districts Boundaries Delimitation instrument took effect"
-  },
-  {
    "what": "North West Province (2017–): Kambia, Port Loko, Karene",
    "unit": "SLE:NorthWest@2017",
    "from": "2017",
    "to": null,
-   "why": "Created by the 2017 reform; its line with Northern runs through the pre-2017 Gbanti Kamaranka chiefdom (see previous entry); atoms withheld there.",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "SLE.json SLE:NorthernNorthWest@2017",
+   "why": "Created by the 2017 reform from Kambia and Port Loko districts and the new Karene district. Its ground lies inside the one Northern atom of this dossier, which is drawn for the province holding most of it (Northern, about 62%); this entry keeps the province in the 2019 count of five.",
    "checked": [
     "Wikipedia Northern Province, Sierra Leone oldid 1378596584",
     "Wikipedia Karene District",
-    "geoBoundaries SLE ADM3 2016"
+    "geoBoundaries SLE ADM3 2016",
+    "en.wikipedia North West Province, Sierra Leone oldid 1378596362 (area 13,520 km²)"
    ],
    "needs": "post-2017 chiefdom atoms (as above)"
   }

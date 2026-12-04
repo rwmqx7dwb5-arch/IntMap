@@ -19,7 +19,7 @@
         {
           "from": "1976",
           "precision": "year",
-          "to": "2002",
+          "to": "2002-05",
           "atoms": [
             "TZA-ADM2-72390352B11439822404473",
             "TZA-ADM2-72390352B12207219772126",
@@ -74,6 +74,38 @@
             }
           ],
           "dateNote": "Scope start: the first whole year in which every source has Rukwa (1975 per Wikipedia, ~1971 per statoids) and Dar es Salaam (1974-01-01). The region is older and is not claimed earlier."
+        },
+        {
+          "from": "2002-05",
+          "precision": "month",
+          "to": "2002-08-25",
+          "atoms": [
+            "TZA-ADM2-72390352B11439822404473",
+            "TZA-ADM2-72390352B22674606658861",
+            "TZA-ADM2-72390352B32479700182608",
+            "TZA-ADM2-72390352B42279830137418",
+            "TZA-ADM2-72390352B90906351205470",
+            "TZA-ADM2-72390352B95731720096997",
+            "TZA-ADM2-72390352B99598192663387"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/utz.html",
+              "title": "Statoids — Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+              "says": "~2002-05 Manyara split from Arusha: Babati, Hanang, Kiteto, Mbulu, Simanjiro; southern Monduli annexed to Babati — all formerly Arusha.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://web.archive.org/web/20051219025451/http://www.tanzania.go.tz/census/census/tables.htm",
+              "title": "2002 Population and Housing Census, General Report tables (Tanzania government website, archived)",
+              "says": "Lists 21 mainland and 5 Zanzibar regions; Arusha region of 1988 was split into Arusha and Manyara just before the 2002 census.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Statoids dates the Manyara split to about May 2002; no Government Notice or day was found, so the split month is approximate (census night 2002-08-25 is the first official attestation)."
+          }
         },
         {
           "from": "2002-08-25",
@@ -1631,6 +1663,46 @@
       "wikidata": "Q498073",
       "spans": [
         {
+          "from": "1976",
+          "precision": "year",
+          "to": "1983",
+          "atoms": [
+            "TZA-ADM2-72390352B10041948883658",
+            "TZA-ADM2-72390352B34611789685005"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+              "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+              "says": "In 1975 Tanzania had 25 regions; the present regions include Pemba North and Pemba South.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+              "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, «Kuhusu Sisi»",
+              "says": "Zanzibar's official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://archive.org/details/mapambanoyaukomb0000mrin",
+              "title": "Mapambano ya ukombozi Zanzibar (Dar es Salaam, 1980)",
+              "says": "Refers to Pemba Kaskazini (Pemba North) and Pemba Kusini (Pemba South) as existing divisions in a book published in 1980.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/utz.html",
+              "title": "Statoids: Regions of Tanzania (Gwillim Law)",
+              "says": "~1982: Pemba region split into Pemba North and Pemba South (date given as approximate); ~2002-05 Manyara split from Arusha.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Zanzibar government dates the North–South division to the early 1970s and a 1980 book names both halves; statoids gives ~1982. The line is today's district line."
+          },
+          "dateNote": "Continues the 1975 region of TZA-provinces-1934.json; the span after it opens in 1983, when every source has the split."
+        },
+        {
           "from": "1983",
           "precision": "year",
           "to": null,
@@ -1671,6 +1743,46 @@
       "wikidata": "Q498067",
       "spans": [
         {
+          "from": "1976",
+          "precision": "year",
+          "to": "1983",
+          "atoms": [
+            "TZA-ADM2-72390352B13842693360807",
+            "TZA-ADM2-72390352B74660811526984"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+              "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+              "says": "In 1975 Tanzania had 25 regions; the present regions include Pemba North and Pemba South.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+              "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, «Kuhusu Sisi»",
+              "says": "Zanzibar's official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://archive.org/details/mapambanoyaukomb0000mrin",
+              "title": "Mapambano ya ukombozi Zanzibar (Dar es Salaam, 1980)",
+              "says": "Refers to Pemba Kaskazini (Pemba North) and Pemba Kusini (Pemba South) as existing divisions in a book published in 1980.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/utz.html",
+              "title": "Statoids: Regions of Tanzania (Gwillim Law)",
+              "says": "~1982: Pemba region split into Pemba North and Pemba South (date given as approximate); ~2002-05 Manyara split from Arusha.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Zanzibar government dates the North–South division to the early 1970s and a 1980 book names both halves; statoids gives ~1982. The line is today's district line."
+          },
+          "dateNote": "Continues the 1975 region of TZA-provinces-1934.json; the span after it opens in 1983, when every source has the split."
+        },
+        {
           "from": "1983",
           "precision": "year",
           "to": null,
@@ -1710,6 +1822,37 @@
       },
       "wikidata": "Q331117",
       "spans": [
+        {
+          "from": "2002-05",
+          "precision": "month",
+          "to": "2002-08-25",
+          "atoms": [
+            "TZA-ADM2-72390352B12207219772126",
+            "TZA-ADM2-72390352B2366371930573",
+            "TZA-ADM2-72390352B2790991966076",
+            "TZA-ADM2-72390352B73734578830609",
+            "TZA-ADM2-72390352B80776151350042",
+            "TZA-ADM2-72390352B90089128995390"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/utz.html",
+              "title": "Statoids — Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+              "says": "~2002-05 Manyara split from Arusha: Babati, Hanang, Kiteto, Mbulu, Simanjiro; southern Monduli annexed to Babati — all formerly Arusha.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://web.archive.org/web/20051219025451/http://www.tanzania.go.tz/census/census/tables.htm",
+              "title": "2002 Population and Housing Census, General Report tables (Tanzania government website, archived)",
+              "says": "Lists 21 mainland and 5 Zanzibar regions; Arusha region of 1988 was split into Arusha and Manyara just before the 2002 census.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Statoids dates the Manyara split to about May 2002; no Government Notice or day was found, so the split month is approximate (census night 2002-08-25 is the first official attestation)."
+          }
+        },
         {
           "from": "2002-08-25",
           "precision": "day",
@@ -2067,78 +2210,18 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "North Pemba before 1983",
-      "unit": "TZA:KaskaziniPemba",
-      "atoms": [
-        "TZA-ADM2-72390352B10041948883658",
-        "TZA-ADM2-72390352B34611789685005"
-      ],
-      "from": "1976",
-      "to": "1983",
-      "why": "Wikipedia counts 25 regions in 1975 (Pemba already in two), statoids dates the Pemba split to ~1982. Whether Pemba was one region or two in 1976–1982 is contested, so its atoms are withheld until both sources agree (1983).",
-      "checked": [
-        "statoids utz.html",
-        "Wikipedia Regions of Tanzania rev 1375229043",
-        "Wikipedia Pemba North/South Region (no date)"
-      ],
-      "needs": "the Zanzibar Revolutionary Government decree dividing Pemba"
-    },
-    {
-      "what": "South Pemba before 1983",
-      "unit": "TZA:KusiniPemba",
-      "atoms": [
-        "TZA-ADM2-72390352B13842693360807",
-        "TZA-ADM2-72390352B74660811526984"
-      ],
-      "from": "1976",
-      "to": "1983",
-      "why": "Wikipedia counts 25 regions in 1975 (Pemba already in two), statoids dates the Pemba split to ~1982. Whether Pemba was one region or two in 1976–1982 is contested, so its atoms are withheld until both sources agree (1983).",
-      "checked": [
-        "statoids utz.html",
-        "Wikipedia Regions of Tanzania rev 1375229043",
-        "Wikipedia Pemba North/South Region (no date)"
-      ],
-      "needs": "the Zanzibar Revolutionary Government decree dividing Pemba"
-    },
-    {
-      "what": "Arusha and Manyara in 2002 before the census night",
-      "atoms": [
-        "TZA-ADM2-72390352B11439822404473",
-        "TZA-ADM2-72390352B12207219772126",
-        "TZA-ADM2-72390352B22674606658861",
-        "TZA-ADM2-72390352B2366371930573",
-        "TZA-ADM2-72390352B2790991966076",
-        "TZA-ADM2-72390352B32479700182608",
-        "TZA-ADM2-72390352B42279830137418",
-        "TZA-ADM2-72390352B73734578830609",
-        "TZA-ADM2-72390352B80776151350042",
-        "TZA-ADM2-72390352B90089128995390",
-        "TZA-ADM2-72390352B90906351205470",
-        "TZA-ADM2-72390352B95731720096997",
-        "TZA-ADM2-72390352B99598192663387"
-      ],
-      "from": "2002",
-      "to": "2002-08-25",
-      "why": "Manyara was split from Arusha in 2002; statoids gives ~2002-05 and no source found gives the day. Neither the undivided Arusha nor the two regions can be asserted for 2002-01-01 to 2002-08-24.",
-      "checked": [
-        "statoids utz.html",
-        "2002 census General Report",
-        "Wikipedia Manyara Region rev 1376408365 (no date)"
-      ],
-      "needs": "the Government Notice establishing Manyara Region"
-    },
-    {
       "what": "Provinces 1961/1964 → regions 1963 → 1975 (Rukwa ~1971/1975, Lindi 1972-07-01, Dar es Salaam 1974-01-01, Unguja splits ~1967)",
       "from": "1961-12-09",
       "to": "1976",
-      "why": "Before scope. The provinces-to-regions reform (~1963–66) and Rukwa's creation are dated only approximately and conflict between sources (Rukwa ~1971 vs 1975), so the layout of 1964–1975 cannot be pinned year by year.",
+      "why": "Before this record's scope. The provinces and regions of 1934–1975, Zanzibar and Pemba included, are drawn by TZA-provinces-1934.json (to 1975-12-31), with Rukwa from 1975, Lindi from 1971-07-01 and Dar es Salaam from 1974-01-01 as approximate starts.",
       "checked": [
         "statoids utz.html",
         "Wikipedia Regions of Tanzania rev 1375229043",
         "2002 census General Report",
         "Wikipedia Rukwa Region rev 1378589878"
       ],
-      "needs": "Government Notices establishing Rukwa, Lindi and the 1960s regions"
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/TZA-provinces-1934.json"
     }
   ]
 }

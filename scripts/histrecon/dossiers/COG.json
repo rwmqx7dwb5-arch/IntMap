@@ -301,6 +301,34 @@
      "dateNote": "Pointe-Noire city was inside Kouilou (its capital) until made a department in 2003; ended at the earlier of the two 2003 law dates."
     },
     {
+     "from": "2003-01-17",
+     "precision": "day",
+     "to": "2003-02-06",
+     "atoms": [
+      "COG-3343",
+      "COG-5855"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids (change history)",
+       "says": "1967 nine regions and a capital district; 1980 Brazzaville commune split from Pool; 2003-02-06 Pointe-Noire department split from Kouilou (Law 10-2003); 2011-05-17 Law 21-2011 adjusted Kouilou's limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=236839395",
+       "title": "Subdivisions de la république du Congo — fr.wikipedia, oldid 236839395",
+       "says": "Before 2003 ten regions (incl. Cuvette-Ouest, Kouilou); twelve when Brazzaville and Pointe-Noire became departments; Law 3-2003 of 17 Jan 2003 on territorial organisation.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Law 3-2003 of 17 January 2003 set the territorial organisation and statoids dates the Pointe-Noire department to Law 10-2003 of 6 February 2003; the city is kept in Kouilou until the later date."
+     },
+     "dateNote": "Between the two 2003 laws; statoids dates the split to 2003-02-06."
+    },
+    {
      "from": "2003-02-06",
      "precision": "day",
      "to": "2011-05-17",
@@ -322,6 +350,32 @@
       }
      ],
      "dateNote": "NE Kouilou (13,642 km²) matches the pre-2011 extent with Tchiamba-Nzassi; started at the later of the two 2003 law dates."
+    },
+    {
+     "from": "2011-05-17",
+     "precision": "day",
+     "atoms": [
+      "COG-3343"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids (change history)",
+       "says": "1967 nine regions and a capital district; 1980 Brazzaville commune split from Pool; 2003-02-06 Pointe-Noire department split from Kouilou (Law 10-2003); 2011-05-17 Law 21-2011 adjusted Kouilou's limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=235851828",
+       "title": "Pointe-Noire (département) — fr.wikipedia, oldid 235851828",
+       "says": "Department created 2003 from the city; in 2011 Tchiamba-Nzassi district, formerly in Kouilou, was integrated into it (Law 19-2011 of 17 May 2011).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "In 2011 Tchiamba-Nzassi district moved from Kouilou to Pointe-Noire; the new line runs inside the Kouilou atom, which stays with Kouilou (12,517 km² after the change) while Pointe-Noire is drawn as the city atom without that district."
+     },
+     "dateNote": "Kouilou after Law 19/20/21-2011 (capital Loango)."
     }
    ]
   },
@@ -355,6 +409,444 @@
       }
      ],
      "dateNote": "NE atom (67 km²) is the city before the 2011 enlargement."
+    },
+    {
+     "from": "2011-05-17",
+     "precision": "day",
+     "atoms": [
+      "COG-5855"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids (change history)",
+       "says": "1967 nine regions and a capital district; 1980 Brazzaville commune split from Pool; 2003-02-06 Pointe-Noire department split from Kouilou (Law 10-2003); 2011-05-17 Law 21-2011 adjusted Kouilou's limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=235851828",
+       "title": "Pointe-Noire (département) — fr.wikipedia, oldid 235851828",
+       "says": "Department created 2003 from the city; in 2011 Tchiamba-Nzassi district, formerly in Kouilou, was integrated into it (Law 19-2011 of 17 May 2011).",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "In 2011 Tchiamba-Nzassi district moved from Kouilou to Pointe-Noire; the new line runs inside the Kouilou atom, which stays with Kouilou (12,517 km² after the change) while Pointe-Noire is drawn as the city atom without that district."
+     },
+     "dateNote": "Pointe-Noire department with Tchiamba-Nzassi from 2011."
+    }
+   ]
+  },
+  {
+   "id": "COG:Likouala@1960",
+   "names": {
+    "en": "Likouala Prefecture",
+    "ja": "リクアラ県",
+    "local": "Préfecture de la Likouala"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-2838"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Sangha@1960",
+   "names": {
+    "en": "Sangha Prefecture",
+    "ja": "サンガ県",
+    "local": "Préfecture de la Sangha"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-2880"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:LikoualaMossaka@1960",
+   "names": {
+    "en": "Likouala-Mossaka Prefecture",
+    "ja": "リクアラ＝モサカ県",
+    "local": "Préfecture de la Likouala-Mossaka"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-3342"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Alima@1960",
+   "names": {
+    "en": "Alima Prefecture",
+    "ja": "アリマ県",
+    "local": "Préfecture de l'Alima"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-2185"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Lefini@1960",
+   "names": {
+    "en": "Léfini Prefecture",
+    "ja": "レフィニ県",
+    "local": "Préfecture de la Léfini"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-3346"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Djoue@1960",
+   "names": {
+    "en": "Djoué Prefecture",
+    "ja": "ジュエ県",
+    "local": "Préfecture du Djoué"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-4855"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Pool@1960",
+   "names": {
+    "en": "Pool Prefecture",
+    "ja": "プール県",
+    "local": "Préfecture du Pool"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-3341"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Kouilou@1960",
+   "names": {
+    "en": "Kouilou Prefecture",
+    "ja": "クイル県",
+    "local": "Préfecture du Kouilou"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-3343",
+      "COG-5855"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:NyangaLouesse@1960",
+   "names": {
+    "en": "Nyanga-Louessé Prefecture",
+    "ja": "ニャンガ＝ルエセ県",
+    "local": "Préfecture de la Nyanga-Louessé"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-3345"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:NiariBouenza@1960",
+   "names": {
+    "en": "Niari-Bouenza Prefecture",
+    "ja": "ニアリ＝ブエンザ県",
+    "local": "Préfecture du Niari-Bouenza"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-2626"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:BouenzaLouesse@1960",
+   "names": {
+    "en": "Bouenza-Louessé Prefecture",
+    "ja": "ブエンザ＝ルエセ県",
+    "local": "Préfecture de la Bouenza-Louessé"
+   },
+   "spans": [
+    {
+     "from": "1960-08-15",
+     "precision": "day",
+     "to": "1967",
+     "atoms": [
+      "COG-3344"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids",
+       "says": "Lists the 1962 prefectures with capitals (Alima–Boundji, Bouenza-Louessé–Sibiti, Djoué–Brazzaville, Kouilou–Pointe-Noire, Léfini–Djambala, Likouala–Impfondo, Likouala-Mossaka–Fort-Rousset, Niari–Dolisie, Niari-Bouenza–Madingou, Nyanga-Louessé–Mossendjo, Pool–Kinkala, Sangha–Ouesso) and Mossaka autonomous sub-prefecture.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Each 1962 prefecture is drawn as the later region that holds its capital; the prefecture lines are not published and the atoms are the 1967 regions. Niari (Dolisie) is drawn inside Nyanga-Louessé and the Mossaka sub-prefecture inside Likouala-Mossaka, which hold most of those atoms; Alima is drawn as Cuvette-Ouest. Équateur and the other prefectures counted by 1967 (fifteen) are not dated, so the 1962 layout is kept until 1967."
+     },
+     "dateNote": "Prefecture of the Republic of Congo as listed in the 1962 estimates; drawn from independence to the 1967 reorganisation into regions."
+    }
+   ]
+  },
+  {
+   "id": "COG:Pool",
+   "names": {
+    "en": "Pool",
+    "ja": "プール地方",
+    "local": "Pool"
+   },
+   "spans": [
+    {
+     "from": "1967",
+     "precision": "year",
+     "atoms": [
+      "COG-3341"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids (change history)",
+       "says": "1967 nine regions and a capital district; 1980 Brazzaville commune split from Pool; 2003-02-06 Pointe-Noire department split from Kouilou (Law 10-2003); 2011-05-17 Law 21-2011 adjusted Kouilou's limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=236839395",
+       "title": "Subdivisions de la république du Congo — fr.wikipedia, oldid 236839395",
+       "says": "Before 2003 the territory was divided into ten regions including Pool; twelve departments when Brazzaville and Pointe-Noire became departments.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Brazzaville atom measures about 6,040 km² against a city of about 100–263 km², so most of it is Pool land; it is drawn with Pool and the city of Brazzaville (capital district, split as a commune in 1980, a department from 2003) has no outline of its own here."
+     },
+     "dateNote": "Region from 1967, department from 2003."
+    }
+   ]
+  },
+  {
+   "id": "COG:BrazzavillePool@1967",
+   "names": {
+    "en": "Brazzaville and the surrounding ground of Pool",
+    "ja": "ブラザヴィルと周辺のプール州"
+   },
+   "spans": [
+    {
+     "from": "1967",
+     "precision": "year",
+     "atoms": [
+      "COG-4855"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucg.html",
+       "title": "Departments of the Republic of Congo — Statoids (change history)",
+       "says": "1967 nine regions and a capital district; 1980 Brazzaville commune split from Pool; 2003-02-06 Pointe-Noire department split from Kouilou (Law 10-2003); 2011-05-17 Law 21-2011 adjusted Kouilou's limits.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=236839395",
+       "title": "Subdivisions de la république du Congo — fr.wikipedia, oldid 236839395",
+       "says": "Before 2003 the territory was divided into ten regions including Pool; twelve departments when Brazzaville and Pointe-Noire became departments.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Brazzaville atom (about 6,040 km²) holds the capital district and surrounding Pool ground; the two are drawn together as one area because no open boundary set carries the city limit."
+     }
     }
    ]
   }
@@ -454,109 +946,19 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Prefecture layout 1960–1967 (12 prefectures + Mossaka autonomous sub-prefecture: Alima, Bouenza-Louessé, Djoué, Kouilou, Léfini, Likouala, Likouala-Mossaka, Mossaka, Niari, Niari-Bouenza, Nyanga-Louessé, Pool, Sangha)",
-   "atoms": [
-    "COG-2838",
-    "COG-3342",
-    "COG-3346",
-    "COG-3341",
-    "COG-4855",
-    "COG-2626",
-    "COG-3345",
-    "COG-3343",
-    "COG-2880",
-    "COG-2185",
-    "COG-3344",
-    "COG-5855"
-   ],
-   "from": "1960-08-15",
-   "to": "1967",
-   "why": "The prefectures were merged and redrawn into the 1967 regions (e.g. Alima+Équateur+Likouala-Mossaka → Cuvette; Bouenza-Louessé, Niari-Bouenza, Nyanga-Louessé straddle Niari/Bouenza/Lékoumou); no prefecture is shown to equal a union of NE atoms.",
-   "checked": [
-    "statoids ucg (Britannica 1964 list, 1967 note)",
-    "fr.wikipedia Subdivisions oldid 236839395",
-    "geoBoundaries COG ADM2 (Map Maker/Stanford 2007, 46 units, measured 2026-10-06): shape names are misassigned (the polygon named Impfondo lies in Bouenza, Ngamaba (Brazzaville) in Cuvette) and the polygon around Brazzaville is again ~5,900 km²; geoBoundaries COG ADM1 (OSM 2017): Brazzaville 6,065 km², Pointe-Noire 81 km² — no gb level carries the district or Brazzaville lines needed"
-   ],
-   "needs": "district atoms of the Republic of Congo with 1960s district lines (none open found)"
-  },
-  {
-   "what": "Pool and Brazzaville (all periods from 1967)",
-   "unit": "COG:Pool",
-   "atoms": [
-    "COG-3341",
-    "COG-4855"
-   ],
-   "from": "1967",
-   "to": null,
-   "why": "NE quirk: the NE \"Brazzaville\" atom measures ≈6,040 km² (real commune ≈100 km²), so it swallows part of Pool; neither atom alone is a real unit. Sources also conflict whether Brazzaville was a separate capital district from 1967 or split from Pool in 1980.",
-   "checked": [
-    "NE geometry measured (COG-4855 bbox 14.96–15.96E, 3.45–4.52S)",
-    "statoids ucg (1967 \"capital district\" vs 1980 \"split from Pool\")",
-    "fr.wikipedia oldid 236839395",
-    "geoBoundaries COG ADM2 (Map Maker/Stanford 2007, 46 units, measured 2026-10-06): shape names are misassigned (the polygon named Impfondo lies in Bouenza, Ngamaba (Brazzaville) in Cuvette) and the polygon around Brazzaville is again ~5,900 km²; geoBoundaries COG ADM1 (OSM 2017): Brazzaville 6,065 km², Pointe-Noire 81 km² — no gb level carries the district or Brazzaville lines needed"
-   ],
-   "needs": "a correct Brazzaville/Pool boundary, e.g. geoBoundaries COG ADM1 (OSM-derived, ODbL) or the 2003/2017 laws on the Brazzaville limits"
-  },
-  {
    "what": "Brazzaville capital district / commune / department",
    "unit": "COG:Brazzaville",
    "atoms": [],
    "from": "1967",
    "to": null,
-   "why": "Drawn by no atom (see Pool entry).",
+   "why": "The capital district / commune / department of Brazzaville has no atom of its own: the only atom named Brazzaville measures about 6,040 km² and is mostly Pool land, so that ground is drawn by the Pool unit.",
    "checked": [
     "as above",
     "geoBoundaries COG ADM2 (Map Maker/Stanford 2007, 46 units, measured 2026-10-06): shape names are misassigned (the polygon named Impfondo lies in Bouenza, Ngamaba (Brazzaville) in Cuvette) and the polygon around Brazzaville is again ~5,900 km²; geoBoundaries COG ADM1 (OSM 2017): Brazzaville 6,065 km², Pointe-Noire 81 km² — no gb level carries the district or Brazzaville lines needed"
    ],
-   "needs": "as above"
-  },
-  {
-   "what": "Kouilou / Pointe-Noire between the two 2003 law dates",
-   "atoms": [
-    "COG-3343",
-    "COG-5855"
-   ],
-   "from": "2003-01-17",
-   "to": "2003-02-06",
-   "why": "Sources give Law 3-2003 (17 Jan 2003) or Law 10-2003 (6 Feb 2003) as the act creating the department of Pointe-Noire; the exact effective date is not settled.",
-   "checked": [
-    "statoids ucg",
-    "fr.wikipedia Subdivisions oldid 236839395",
-    "fr.wikipedia Pointe-Noire (département) oldid 235851828",
-    "geoBoundaries COG ADM2 (Map Maker/Stanford 2007, 46 units, measured 2026-10-06): shape names are misassigned (the polygon named Impfondo lies in Bouenza, Ngamaba (Brazzaville) in Cuvette) and the polygon around Brazzaville is again ~5,900 km²; geoBoundaries COG ADM1 (OSM 2017): Brazzaville 6,065 km², Pointe-Noire 81 km² — no gb level carries the district or Brazzaville lines needed"
-   ],
-   "needs": "the Journal officiel text of Laws 3-2003 and 10-2003"
-  },
-  {
-   "what": "Kouilou and Pointe-Noire after the 2011 boundary change",
-   "unit": "COG:Kouilou",
-   "atoms": [
-    "COG-3343",
-    "COG-5855"
-   ],
-   "from": "2011-05-17",
-   "to": null,
-   "why": "Tchiamba-Nzassi district moved from Kouilou to Pointe-Noire; the new line runs inside the NE Kouilou atom.",
-   "checked": [
-    "Law 19-2011 (finances.gouv.cg)",
-    "fr.wikipedia Pointe-Noire (département) oldid 235851828",
-    "statoids ucg (Law 21-2011, Kouilou 12,516.8 km²)",
-    "geoBoundaries COG ADM2 (Map Maker/Stanford 2007, 46 units, measured 2026-10-06): shape names are misassigned (the polygon named Impfondo lies in Bouenza, Ngamaba (Brazzaville) in Cuvette) and the polygon around Brazzaville is again ~5,900 km²; geoBoundaries COG ADM1 (OSM 2017): Brazzaville 6,065 km², Pointe-Noire 81 km² — no gb level carries the district or Brazzaville lines needed"
-   ],
-   "needs": "district atoms (Tchiamba-Nzassi) e.g. geoBoundaries COG ADM2 (OSM, ODbL)"
-  },
-  {
-   "what": "Pointe-Noire after 2011",
-   "unit": "COG:PointeNoire@2003",
-   "atoms": [],
-   "from": "2011-05-17",
-   "to": null,
-   "why": "see Kouilou entry",
-   "checked": [
-    "as above",
-    "geoBoundaries COG ADM2 (Map Maker/Stanford 2007, 46 units, measured 2026-10-06): shape names are misassigned (the polygon named Impfondo lies in Bouenza, Ngamaba (Brazzaville) in Cuvette) and the polygon around Brazzaville is again ~5,900 km²; geoBoundaries COG ADM1 (OSM 2017): Brazzaville 6,065 km², Pointe-Noire 81 km² — no gb level carries the district or Brazzaville lines needed"
-   ],
-   "needs": "as above"
+   "needs": "an atom for the city of Brazzaville alone",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "COG.json COG:BrazzavillePool@1967"
   }
  ]
 }
