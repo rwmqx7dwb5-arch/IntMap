@@ -3270,6 +3270,23 @@
    ]
   }
  ],
+ "shapeJoins": [
+  {
+   "recipients": [2905825, 2905826, 2905827],
+   "donor": 2905414,
+   "history": "IBGE's 1872, 1900, 1911, 1920, 1933 and 1940 editions show southern Mato Grosso in the same province or state. Decree-Law 5812 created Ponta Porã from Mato Grosso on 1 October 1943. The three previous OHM records reuse its internal perimeter, wrongly cutting the future territory out of the state. Joining the parts restores the province or state without borrowing the post-1946 outer boundary.",
+   "sources": [
+    {
+     "cite": "IBGE, Evolução da Divisão Territorial do Brasil, 1872–1940 editions",
+     "url": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15771-evolucao-da-divisao-territorial-do-brasil.html"
+    },
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ]
+  }
+ ],
  "spans": [
   {
    "id": 2889972,
@@ -3420,6 +3437,82 @@
    "tiles": "Measured 4 December 2026 on seventeen z7 tiles traversed by the relation. Only way 200930131 carries the full level-4 date identity 1865-01-01 through 1928-05-14. The ten ways with that end and a 1708 start belong to a distinct tile claim and are excluded from this revision.",
    "tileLevel": 4,
    "tileOpposite": "1865-01-01"
+  },
+  {
+   "id": 2905414,
+   "name": "Território Federal de Ponta Porã",
+   "level": 4,
+   "edge": "start",
+   "raw": "1943-09-13",
+   "at": "1943-10-01",
+   "history": "Article 1 of Decree-Law 5812 established the Federal Territory of Ponta Porã from part of Mato Grosso. Article 4 made the change effective on 1 October 1943. The internal seam was not a first-level boundary of Mato Grosso in the earlier reviewed period.",
+   "sources": [
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ],
+   "ways": [46428488, 199845426, 199845438, 200042850, 200816116, 200920943, 201144984, 201525936, 202025953, 202027793],
+   "tiles": "Decoded the OHM level-4 tile spans and checked reverse membership. The five joined interior ways show the 1946 dissolution date beside 1872 or an earlier start. Clip the revision to the first reviewed Mato Grosso outline in 1872; the early spans and distinct adjacent levels survive.",
+   "tileBindings": [
+    {
+     "raw": "1943-09-13",
+     "level": 4,
+     "opposite": null,
+     "ways": [199845426, 199845438, 200042850, 200816116, 200920943]
+    },
+    {
+     "raw": "1872-01-09",
+     "level": 4,
+     "opposite": "1946-09-18",
+     "ways": [46428488, 201525936, 202025953, 202027793]
+    },
+    {
+     "raw": "1815-12-16",
+     "level": 4,
+     "opposite": "1946-09-18",
+     "from": "1872-01-09",
+     "ways": [201144984]
+    }
+   ]
+  },
+  {
+   "id": 2905827,
+   "name": "Matto Grosso before the federal territories",
+   "level": 4,
+   "edge": "end",
+   "raw": "1943-09-13",
+   "at": "1943-10-01",
+   "history": "Decree-Law 5812 detached parts of Mato Grosso on its stated effective day of 1 October 1943.",
+   "sources": [
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ],
+   "ways": [35583015, 201502691],
+   "tiles": "These level-4 ways end on the old date and start on 1802-07-15. The same line is shared with the older Amazonas outline, whose territory was also reduced by the same decree.",
+   "tileLevel": 4,
+   "tileOpposite": "1802-07-15"
+  },
+  {
+   "id": 2905828,
+   "name": "Mato Grosso after the federal territories",
+   "level": 4,
+   "edge": "start",
+   "raw": "1943-09-13",
+   "at": "1943-10-01",
+   "history": "Decree-Law 5812 detached parts of Mato Grosso on its stated effective day of 1 October 1943.",
+   "sources": [
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ],
+   "ways": [202025963, 202031723],
+   "tiles": "The shared level-4 ways used by Mato Grosso and the newly established Guaporé use the old start and have no end in these tiles. These particular spans first applied on the same effective date.",
+   "tileLevel": 4,
+   "tileOpposite": null
   }
  ]
 }

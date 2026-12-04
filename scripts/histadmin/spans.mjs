@@ -32,9 +32,13 @@ const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] ||
 
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
-  return (ledger.spans || []).filter((r) => levels.includes(r.tileLevel ?? r.level))
-    .map((r) => ({ id: r.id, edge: r.edge, raw: r.tileRaw ?? r.raw, at: r.at, ways: r.ways,
-      ...(r.tileLevel == null ? {} : { level: r.tileLevel, opposite: r.tileOpposite }) }));
+  return (ledger.spans || []).flatMap((r) => (
+    r.tileBindings ?? [{ raw: r.tileRaw ?? r.raw, level: r.tileLevel, opposite: r.tileOpposite, ways: r.ways }]
+  ).filter((binding) => levels.includes(binding.level ?? r.level))
+    .map(({ raw, level, opposite, from, ways }) => ({
+      id: r.id, edge: r.edge, raw, at: r.at, ways,
+      ...(level == null ? {} : { level, opposite }), ...(from == null ? {} : { from }),
+    })));
 }
 
 /**
@@ -73,8 +77,17 @@ export function spanProblems(bundles, ledger, historyNames) {
     if (!(r.history && historyNames(r.history, dayOf(r.at)[0]))) out.push(['span-unreviewed', tag + ': the `history` sentence does not name the year']);
     if (!(Array.isArray(r.sources) && r.sources.length && r.sources.every((s) => s && s.cite))) out.push(['span-unsourced', tag + ': cite the sources that date it']);
     if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
-    if ((r.tileLevel != null || r.tileRaw != null) && (!Number.isInteger(r.tileLevel) || !r.tileOpposite))
+    if ((r.tileLevel != null || r.tileRaw != null) &&
+        (!Number.isInteger(r.tileLevel) || !(r.tileOpposite === null || DAY.test(r.tileOpposite))))
       out.push(['span-tile-identity', tag + ': a separate tile identity needs its observed level and opposite date']);
+    if (r.tileBindings !== undefined && (!Array.isArray(r.tileBindings) || !r.tileBindings.length ||
+        r.tileLevel !== undefined || r.tileRaw !== undefined || r.tileOpposite !== undefined ||
+        r.tileBindings.some((b) => !b || !DAY.test(b.raw) ||
+          !Number.isInteger(b.level) || !(b.opposite === null || DAY.test(b.opposite)) ||
+          (b.from != null && (!DAY.test(b.from) || b.from >= r.at)) ||
+          !Array.isArray(b.ways) || !b.ways.length || b.ways.some(way => !r.ways?.includes(way))))) {
+      out.push(['span-tile-bindings', tag + ': each tile binding needs a level, observed dates and member ways']);
+    }
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     let seen = false;
     for (const { file, b } of bundles) for (const f of b.feats) {
