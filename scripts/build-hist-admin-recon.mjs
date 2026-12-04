@@ -892,10 +892,11 @@ function regionFacts(data, gap) {
 
 function stampRegion(data, gap, facts) {
   const { gov, ...payload } = data;
+  const nextGov = { ...GOVERNANCE[gap.file], ...facts };
   const prior = REGION_GOVERNANCE_FACTS[gap.file] || {};
-  const shared = Object.fromEntries(Object.entries(GOVERNANCE[gap.file]).filter(([k]) => !Object.hasOwn(prior, k)));
+  for (const field of Object.keys(prior)) if (!Object.hasOwn(facts, field)) delete nextGov[field];
   // Keep the provenance near the front so readers of the file head do not need to read geometry.
-  return { gov: { ...shared, ...facts }, ...payload };
+  return { gov: nextGov, ...payload };
 }
 
 function writeRegionFacts() {
