@@ -139,7 +139,7 @@ test('an op that is not chunk-mapped is refused by name above the ceiling, and r
   const { w, ops, got, data } = await referenceAndChunked(null);
   globalThis.IntMapGisScale = { materializeMaxPositions: 10 };
   try {
-    const r = await ops.run({ op: 'dissolve', inputs: [got.dataset.id], params: {} });
+    const r = await ops.run({ op: 'convexHull', inputs: [got.dataset.id], params: {} });
     assert.equal(r.ok, false);
     assert.equal(r.why, 'input-too-large-for-op');
   } finally { delete globalThis.IntMapGisScale; }

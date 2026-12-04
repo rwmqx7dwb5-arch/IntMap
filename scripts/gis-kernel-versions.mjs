@@ -153,7 +153,8 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-19', sha256: 'faff1f1af65af6dc882b728bb3279bb73bfb8201d6f2fa3cf71dbc829b1a82e7' },
+  /* ops-19 preserves attribute filtering, quantities, time and column lineage. ops-20 adds original join rows, partitioned spatial operations and coverage conditions. */
+  'js/gis-ops.js': { version: 'ops-20', sha256: '1f8c5935272ed887396c852f6cd294a1720ca1a40fa524dccda42f23930fbb86' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -189,7 +190,7 @@ export const KERNELS = {
      convexHull / simplify are new doors. Measured in tests/gis-foundation-refine-geometry-checks.test.mjs. */
   /* (gis-worker-columnar) geom-4 HASH ONLY: `relateBlock` asks a block of pairs through the predicates that already exist; no predicate, tolerance or refusal changed. */
   /* geom-6: consistent distance edges, scale-aware predicates, bounded dissolve and shared coverage topology. */
-  'js/gis-geometry.js': { version: 'geom-6', sha256: '3920cac18982861a195f3eee756661b2355cc6abdd0088419e9d7b928bad4115' },
+  'js/gis-geometry.js': { version: 'geom-6', sha256: '899a141cf2ff9cb8764eeb0ee58e8bae28cee3c0285f519acaddad4f19711e69' },
   /* The five below are FIRST declarations, not bumps — they are the kernels #R749 built and never
      recorded, plus the two that were older than the record and outside it. There is nothing to
      compare them against in a project saved before today, which is why a load of such a project

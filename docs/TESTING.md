@@ -1173,6 +1173,15 @@ destination value and missing cell. To run it separately, install `rasterio==1.5
 set `INTMAP_GIS_GDAL=1`, and run
 `node --test --test-name-pattern="Rasterio/GDAL independently agrees" tests/gis-warp-checks.test.mjs`.
 
+### GIS geometry and join integrity
+
+The GIS geometry regressions compare distances before and after a vertex insertion, check a nearest pair
+in the interior of both edges, and compare great-circle distance with buffer inclusion. They also check
+tiny polygons, noded coverage simplification, and cancellation between dissolve batches.
+The join suite checks original right-row references, index and distance reuse, inclusive distance thresholds,
+candidate pruning, and equality between in-memory and partitioned runs under a reduced memory budget.
+Network and CRS checks independently measure feature cost conservation and the WGS 84 antipodal distance.
+
 ### GIS acquisition and satellite measurements
 
 `tests/atlas-geodata-fidelity-checks.test.mjs` feeds the production readers and capability entry with
