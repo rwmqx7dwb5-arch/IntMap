@@ -5265,14 +5265,15 @@ export function makeGisOps() {
          told which two spellings collided and convert explicitly. A band that states no unit, and
          `a / b` or `a * 0.1`, are untouched. */
       const UQ = unitKernel();
-      let calcUnit = null;
+      let calcUnit = null, temperature = null;
       if (UQ && typeof UQ.unitOfExpr === 'function') {
         const parsedCalc = EK.parse(src);
         if (parsedCalc && parsedCalc.ok) {
-          const bandUnit = (dsx, idx) => { const bd = (dsx.bands || [])[idx]; return bd && bd.unit != null ? bd.unit : null; };
+          const bandUnit = (dsx, idx) => (dsx.bands || [])[idx] ?? null;
           const uv = UQ.unitOfExpr(parsedCalc.ast, (n) => (String(n) === 'a' ? bandUnit(aDs, ba.index) : (String(n) === 'b' ? bandUnit(bDs, bb.index) : null)));
           if (!uv.ok) return fail(uv.why, uv.detail);
           calcUnit = uv.unit || null;
+          temperature = uv.temperature ?? null;
         }
       }
 
@@ -5371,7 +5372,7 @@ export function makeGisOps() {
       const ctxOut = (ctx && carried)
         ? { aborted: ctx.aborted, done: ctx.done, signal: ctx.signal, onProgress: ctx.onProgress, tick: (u) => ctx.tick(u, totalOut) }
         : ctx;
-      const r = await RK.combine(aDs, bDs, ba.index, bb.index, fn, { name: name, unit: unit, nodata: band.nodata, ctx: ctxOut });
+      const r = await RK.combine(aDs, bDs, ba.index, bb.index, fn, { name: name, unit: unit, temperature, nodata: band.nodata, ctx: ctxOut });
       if (!r || !r.ok) return r || fail('calc-failed');
       /* ⚠ AN EXPRESSION THAT BROKE ON EVERY PIXEL IS NOT AN EMPTY GRID, and the kernel counts those
          separately from voids for exactly this moment. Registering a grid of NaN under the reader's
@@ -7721,7 +7722,7 @@ export function makeGisOps() {
        the overlap / the bracket (or none, when unstated or disjoint). Geometry and columns are unchanged. */
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
-    const KERNEL_VERSION = 'ops-17';
+    const KERNEL_VERSION = 'ops-18';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,

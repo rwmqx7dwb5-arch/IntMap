@@ -268,6 +268,19 @@ describe('gis-overture · query(): the rows of a window (①)', () => {
     const r = await O.query({ theme: 'places', type: 'place', bbox: [100, -90, 180, 90], limit: 2 });
     assert.equal(r.count, 2); assert.equal(r.available, 5); assert.equal(r.truncated, true);
   });
+  test('a first-page query publishes a batch and skips the remaining files', async () => {
+    const { O } = mk();
+    const batches = [];
+    const args = { theme: 'places', type: 'place', bbox: [100, -90, 180, 90], limit: 1 };
+    const exact = await O.query(args);
+    const first = await O.query({ ...args, first: true, onBatch: batch => batches.push(batch) });
+    assert.deepEqual(first.features, exact.features);
+    assert.equal(first.available, null);
+    assert.equal(first.truncated, true);
+    assert.equal(first.read.complete, false);
+    assert.ok(first.read.rowGroups.read < exact.read.rowGroups.read);
+    assert.deepEqual(batches.flatMap(batch => batch.features), first.features);
+  });
   test('a reader that fails is read-failed, not an empty answer', async () => {
     const w = world();
     const O = makeGisOverture({ fetch: w.fetch, dataHosts: ['bucket.example'], parquet: { open: w.parquet.open, read: async () => { throw new Error('range 416'); } } });

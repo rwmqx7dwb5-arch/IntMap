@@ -917,13 +917,20 @@ export default [
             ctr={lng:+g.lng,lat:+g.lat}; label=g.name||p;
           }
           const d2r=Math.PI/180; const dLat=kmR/111, dLng=kmR/(111*Math.max(0.2,Math.cos(ctr.lat*d2r)));
-          const box=[[ctr.lng-dLng,ctr.lat-dLat],[ctr.lng+dLng,ctr.lat+dLat]];
-          /* focus kinds → the existing real-data POI engine (OSM Overpass, mirror-raced) */
+          const box=[[ctr.lng-dLng,Math.max(-90,ctr.lat-dLat)],[ctr.lng+dLng,Math.min(90,ctr.lat+dLat)]];
+          /* The facility selectors share the same window and can be queried together. */
           const FK={nuclear:'nuclear power plant',dam:'dams',dams:'dams',port:'ports',ports:'ports',airport:'airports',airports:'airports',hospital:'hospitals',hospitals:'hospitals',military:'military bases',power:'power plants'};
           let kinds=Array.isArray(a.focus)?a.focus.map(x=>FK[String(x||'').toLowerCase()]).filter(Boolean):[];
           if(!kinds.length) kinds=['nuclear power plant','dams'];
-          kinds=kinds.slice(0,3);
-          const facJobs=kinds.map(k=>overpassPOIs(k,box,false,null,dctx?.signal).then(r2=>r2===null?overpassPOIs(k,box,true,null,dctx?.signal):r2).then(r2=>({k,list:r2})).catch(()=>({k,list:null})));
+          kinds=[...new Set(kinds)].slice(0,3);
+          const facilities = (async () => {
+            const batch = await overpassPOIs(kinds, box, false, null, dctx?.signal);
+            if (Array.isArray(batch) && batch.length === kinds.length && batch.every(Array.isArray)) {
+              return kinds.map((k, i) => ({ k, list: batch[i] }));
+            }
+            return Promise.all(kinds.map(async k => ({ k, list: dctx?.signal?.aborted ? null
+              : await overpassPOIs(k, box, true, null, dctx?.signal).catch(() => null) })));
+          })();
           /* real cities/towns with OSM population tags (the honest population anchor).
              Runs AFTER the facility queries — Overpass rejects parallel requests from one IP (measured live:
              the same query succeeds alone and 429s beside the facility race). */
@@ -936,8 +943,8 @@ export default [
           /* (place-card-unify) the app's one reader of the week's feed, filtered to the radius here. `unavailable` (the feed did not
              answer) is said in the report and marked partial — it used to be `.catch(()=>null)`, which drew «no quakes» for both */
           const qkP=readQuakes({ area:{ point:ctr, radiusKm:kmR }, days:7 });
-          const facRes=await Promise.all(facJobs);
-          let cities=await cityJob();   /* sequential — after the facility race frees the Overpass slots */
+          const facRes=await facilities;
+          let cities=await cityJob();   /* the facility batch has released the Overpass slot */
           const qk=await qkP;
           /* distance-filter, sort, annotate */
           const inR=p2=>{ const d=_havKm(p2,ctr); return d<=kmR?d:null; };

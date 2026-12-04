@@ -485,7 +485,8 @@ test('strict satellite acquisition checks the chosen asset and scenes follows cl
   const bounds = [105, 21, 106, 22];
   const footprint = [105.1, 21.1, 105.2, 21.2];
   const asset = (name, gsd) => ({ href: 'https://data.test/' + name + '.tif', gsd, type: 'image/tiff; application=geotiff; profile=cloud-optimized', roles: ['data'] });
-  const scene = (id, cloud) => ({ id, bbox: bounds, properties: { datetime: '2024-06-01T00:00:00Z', gsd: 10, 'eo:cloud_cover': cloud },
+  // No Item default in this fixture: the unknown asset has no GSD.
+  const scene = (id, cloud) => ({ id, bbox: bounds, properties: { datetime: '2024-06-01T00:00:00Z', 'eo:cloud_cover': cloud },
     assets: { coarse: asset('coarse', 60), fine: asset('fine', 10), unknown: asset('unknown') } });
   const fallback = stacRoute();
   const route = (url, init) => {
