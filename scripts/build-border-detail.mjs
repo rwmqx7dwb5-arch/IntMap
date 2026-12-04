@@ -341,7 +341,7 @@ async function build(names = null) {
           const f = d.feats[i], src = f[10], uid = f[11];
           if (wanted.has(rowKeys[i])) {
             for (const u of ((await unitsOf(src)).get(uid) || [])) {
-              const fine = surveyPolys(u.coords), coarse = surveySimplify(fine, d.tolerance, d.decimals);
+              const fine = surveyPolys(u.coords), coarse = u.overview || surveySimplify(fine, d.tolerance, d.decimals);
               if (fp(coarse) !== rowKeys[i]) continue;
               for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
               accept([src, uid], coarse, fine);

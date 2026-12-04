@@ -58,7 +58,7 @@ test('a cited geographic extent cuts the span at the stated parallel and preserv
 });
 
 test('Neuquén yields the dated Lácar dispute without losing the rest of the territory', async () => {
-  const { yieldToDatedClaims } = await import('../scripts/build-hist-admin-recon.mjs');
+  const { datedClaimOverview, yieldToDatedClaims } = await import('../scripts/build-hist-admin-recon.mjs');
   const raw = fs.readFileSync(path.join(ROOT, 'data/hist-admin1.js'), 'utf8');
   const data = JSON.parse(raw.slice(raw.indexOf('=') + 1, raw.lastIndexOf(';')));
   const dispute = data.feats.find((row) => row[10] === 2941568);
@@ -74,6 +74,9 @@ test('Neuquén yields the dated Lácar dispute without losing the rest of the te
   const remainder = yieldToDatedClaims(outline, disputed, territory.id);
   assert.deepEqual(pc.intersection(remainder, area), []);
   assert.deepEqual(pc.xor(pc.union(remainder, area), outline), []);
+  const overview = datedClaimOverview(outline, disputed, territory.id);
+  assert.deepEqual(pc.intersection(overview, area), []);
+  assert.deepEqual(pc.xor(pc.union(overview, area), outline), []);
   assert.strictEqual(yieldToDatedClaims(outline, before, territory.id), outline);
   assert.strictEqual(yieldToDatedClaims(outline, after, territory.id), outline);
   assert.throws(() => yieldToDatedClaims(outline, { ...disputed, to: '1902-11-21' }, territory.id), /no first-level OHM relation 2941568 covers this span/);

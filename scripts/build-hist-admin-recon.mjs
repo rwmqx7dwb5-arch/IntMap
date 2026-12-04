@@ -163,7 +163,7 @@ export const GOVERNANCE = (() => {
     period: { start: '1727', end: '2020' },
     extent: '3,932 first-level unit rows from 139 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
     method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
-    resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
+    resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; cuts against dated claims retain up to nine decimals at calculated intersections; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
     upstreams: [
       { publisher: 'Natural Earth', url: 'https://www.naturalearthdata.com/', licence: 'Public domain',
@@ -617,6 +617,15 @@ export function yieldToDatedClaims(outline, span, label) {
   return remaining;
 }
 
+export function datedClaimOverview(outline, span, label) {
+  const coarse = overviewPolys(outline, OVERVIEW.tol, OVERVIEW.dec);
+  if (!span.yieldToRelations) return coarse;
+  // Simplifying the result of the cut can move the shared line back into the claim.
+  // Keep the claim's own vertices and quantize only the computed intersections at tile precision.
+  return yieldToDatedClaims(coarse, span, label).map(poly => poly.map(ring =>
+    ring.map(point => point.map(value => Math.round(value * 1e9) / 1e9))));
+}
+
 /* the era map and the records the reconstruction yields to, read once however many regions one run builds */
 let ERA = null, REC = null;
 async function build(region = TOP) {
@@ -652,7 +661,7 @@ async function build(region = TOP) {
           const own = withUsableRings(unionOf(D.atomSet, s.atoms));
           const outline = s.edge ? edgePolys(own, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : own;
           const label = u.id + ' span ' + k;
-          return yieldToDatedClaims(clipSpanBounds(outline, s.clipBounds, label), s, label);
+          return clipSpanBounds(outline, s.clipBounds, label);
         } });
     }
     groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
@@ -671,7 +680,9 @@ async function build(region = TOP) {
     for (const c of grp.list) {
       R.spans++;
       const { unit: u, span: s, k, from, to } = c;
-      const polys = c.polys();
+      const original = c.polys();
+      const label = u.id + ' span ' + k;
+      const polys = yieldToDatedClaims(original, s, label);
       const pts = samplePoints(polys);
       const box = bboxOf(polys);
       /* test 3 — the era map must place this ground in one polity on the span */
@@ -761,7 +772,7 @@ async function build(region = TOP) {
         });
       }
       /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
-      const shown = alive.length ? overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec) : null;
+      const shown = alive.length ? datedClaimOverview(original, s, label) : null;
       for (const [p, q] of alive) {
         rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
         R.drawn++;
@@ -848,7 +859,9 @@ export async function fineUnits(recordKey) {
       const own = cachedUnion(D.atomSet, s.atoms, geom);
       const outline = s.edge && ectx ? edgePolys(withUsableRings(own), s, ectx) : own;
       const label = u.id + ' span ' + k;
-      out.push({ id: u.id, coords: yieldToDatedClaims(clipSpanBounds(outline, s.clipBounds, label), s, label) });
+      const original = clipSpanBounds(outline, s.clipBounds, label);
+      const coords = yieldToDatedClaims(original, s, label);
+      out.push({ id: u.id, coords, ...(s.yieldToRelations && { overview: datedClaimOverview(original, s, label) }) });
     }
   }
   for (const m of await assemblers()) {
