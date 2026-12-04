@@ -521,7 +521,7 @@ export function timeAdmin1(HOST) {
                «<gap file>:<its own row>» for a derived row — scripts/hist-fidelity.mjs claimKey */
             _ck: claimKeyOf(f) } });
         }
-        const fc = changes ? changes.shapes(feats, t, cfg.gaps) : { type: 'FeatureCollection', features: feats };
+        const fc = changes ? changes.shapes(feats, t, cfg.gaps, d.gapPools) : { type: 'FeatureCollection', features: feats };
         // A reviewed transfer can replace its source geometry. Let the final collection
         // own the rows and rings it may still need for clicks and source detail.
         collectionViews.set(fc, {data:d, rows:ix});
@@ -840,7 +840,8 @@ export function timeAdmin1(HOST) {
             const shown = (fs) => (fs || []).filter((f) => f._z == null || f._z <= tz);
             /* every tile way in force at the date — the ended ones are drawn below where today's line does not run;
                all of them state that a boundary ran there at the date */
-            const ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
+            let ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
+            if (changes) ways = changes.upstreamLines(ways, shownFC);
             now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
             if (changes) now = changes.lines(now, shownFC, false, true);
             if (cfg.gaps) now = modernFrontierLines(now, fc, day, my);
@@ -859,14 +860,14 @@ export function timeAdmin1(HOST) {
               // affected IDs alone into the clipped supply, including their other tile pieces.
               const ended = vtF && changes.inView(shownFC, GE().camera?.getBounds?.())
                 ? C.querySourceFeatures(VT_SRC, {sourceLayer: VT_LAYER, filter: nativeVt(vtF, false)}) || [] : [];
-              const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC)).map(f => f.properties?.osm_id).filter(id => id != null));
+              const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC, f.properties)).map(f => f.properties?.osm_id).filter(id => id != null));
               const key = [...ids].sort().join(',');
               if (vtF && key !== excludedWays) {
                 L.setFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
                 excludedWays = key;
               }
               const affected = ownPieces(ended.filter(f => ids.has(f.properties?.osm_id)));
-              vto = changes.lines(vto.concat(affected), shownFC);
+              vto = changes.lines(changes.upstreamLines(vto.concat(affected), shownFC), shownFC);
             }
           }
           /* ⚠ ONLY WHAT CHANGED IS HANDED TO THE MAP. This runs on every `idle`; handing the same lines back re-tiles the
