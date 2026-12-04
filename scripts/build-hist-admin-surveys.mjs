@@ -69,6 +69,15 @@ export const GOVERNANCE = {
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Atlas, Cartografia Histórica (NOVA FCSH / Instituto de História Contemporânea)",
+        "url": "http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en",
+        "licence": "unknown",
+        "licenceUrl": "http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "NOVA FCSH — Districts of mainland Portugal, 1849"
+      },
+      {
         "publisher": "Ancient World Mapping Center, University of North Carolina at Chapel Hill",
         "url": "https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26",
         "licence": "ODbL 1.0",
