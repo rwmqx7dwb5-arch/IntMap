@@ -683,7 +683,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   範囲に何があるかは各出典が決める:
   - **地方区分は下限まで届く**——OpenHistoricalMap のベクタタイルを日付で絞って描く。上流が単位を持たない範囲は、IntMap が CC0 の出典から導いた
     区分（`data/hist-kuni.js`＝令制国 16 国、`data/hist-admin-fill.js`＝今日の第1級区分を上流が述べる発足日まで遡らせたもの）が `imta-gap-line` で
-    埋める（塗りは同一）。出版元が測って日付を述べた範囲は出版元の記録（`data/hist-admin-surveys.js`、CC BY-NC-SA の分の `data/hist-admin-surveys-nc.js`。
+    埋める（塗りは同一）。出版元が測った境界と、年次史料から復元した断面は出版元の記録を扱う束に置く（`data/hist-admin-surveys.js`、CC BY-NC-SA の分の `data/hist-admin-surveys-nc.js`。
     `docs/MAP-LAYERS.md` §7.7）。上流も出版元も持たず遡らせられない範囲は IntMap が史実から復元した区分（`data/hist-admin-recon.js`。正本
     `docs/HIST-RECONSTRUCTION.md`、門 `npm run check:histrecon`）。譲り順は上流 → 出版元 → 復元 → 遡らせた区分。継ぎ足す記録の一覧は
     **`js/border-coast.js` の `HIST_ADMIN_GAPS` ただ 1 か所**で、各記録の `derived` が導出か出版元の記録かを述べる。遡らせる区間の規則の正本は
@@ -740,7 +740,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、17の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon` /
-  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **146,356 本**について「描く run」を
+  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **146,750 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
