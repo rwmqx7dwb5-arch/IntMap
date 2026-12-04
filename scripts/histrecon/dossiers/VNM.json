@@ -77,6 +77,14 @@
      "atoms": [
       "VNM-ADM2-81297802B83873736556753"
      ],
+     "polityEvidence": {
+      "atom": "VNM-ADM2-81297802B83873736556753",
+      "gw": 816,
+      "sourceUrls": [
+       "https://quochoi.vn/tulieuquochoi/anpham/Pages/anpham.aspx?AnPhamItemID=3009",
+       "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/DC.1225-LSU_DBO_HUYEN_CON_DAO_11zon.pdf#page=192"
+      ]
+     },
      "sources": [
       {
        "url": "https://quochoi.vn/tulieuquochoi/anpham/Pages/anpham.aspx?AnPhamItemID=3009",
@@ -5398,6 +5406,15 @@
      "atoms": [
       "VNM-ADM2-81297802B83873736556753"
      ],
+     "polityEvidence": {
+      "atom": "VNM-ADM2-81297802B83873736556753",
+      "gw": 816,
+      "sourceUrls": [
+       "https://thuvienso.quochoi.vn/handle/11742/18078",
+       "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/DC.1225-LSU_DBO_HUYEN_CON_DAO_11zon.pdf#page=98",
+       "https://quochoi.vn/tulieuquochoi/anpham/Pages/anpham.aspx?AnPhamItemID=3009"
+      ]
+     },
      "sources": [
       {
        "url": "https://thuvienso.quochoi.vn/handle/11742/18078",
