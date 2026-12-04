@@ -8,11 +8,12 @@
  *  Until 2026-12-03 these numbers were printed and judged by nobody: the record of 2026-10-02 said a finger pan ran
  *  at 44.6 fps with 19.9 % of its frames repeating a refresh, every check:perf printed it, and nobody was
  *  obliged to act on it.
- *  ⚠ NOT YET A REQUIRED CI GATE: scripts/gate-universe.mjs NOT_YET_REQUIRED says why and when that ends.
+ *  A REQUIRED CI GATE since the runner measured every finger phase inside its limits (2026-12-04, run 47174113237).
  *  Measured by scripts/mobile-trace.mjs (which exits 1 on the same limits), on GitHub's runner by
  *  .github/workflows/mobile-smoothness.yml. docs/TESTING.md «Gating: the phone's smoothness under a finger».
  * ==========================================================================*/
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPhoneLedger } from './perf-budget.mjs';
@@ -94,10 +95,17 @@ export function profileGaps(p, S = SMOOTHNESS) {
 export const RUNNER_SECTION = 'interactionRunner';
 export const LOCAL_SECTION = 'interaction';
 export const RUNNER_HOST = 'github-actions';
+const phoneInputs = ['index.html', 'sw.js', 'manifest.webmanifest', '.nvmrc', 'js', 'css', 'src', 'assets', 'data', 'data-assets.json',
+  'public', 'package.json', 'package-lock.json', 'vite.config.js', 'scripts/mobile-trace.mjs',
+  'scripts/smoothness-check.mjs', 'scripts/trace-probe.js', '.github/workflows/mobile-smoothness.yml'];
+
+export function phoneInputFingerprint(head = 'HEAD') {
+  return createHash('sha256').update(execFileSync('git', ['ls-tree', '-z', head, '--', ...phoneInputs])).digest('hex');
+}
 /* The verdict on the committed record. Pure (head is passed in). errors → red; notes → said. `complete` is true only
    when every finger phase was measured on every limit: an absent phase or metric is NOT OBSERVED, which is not a
    pass (.agents/rules/one-pass-or-a-reason.md §5), so the CLI fails on it too. */
-export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
+export function judgePhoneLedger(L, head, S = SMOOTHNESS, fingerprint) {
   const errors = [], notes = [];
   const I = L && L[RUNNER_SECTION];
   if (L && L[LOCAL_SECTION] && L[LOCAL_SECTION].phases) {
@@ -106,13 +114,13 @@ export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
   }
   if (!I || !I.phases) {
     notes.push('phone smoothness: NOT MEASURED ON THE RUNNER — tests/perf-phone-ledger.json has no `' + RUNNER_SECTION + '` record. Nothing here says the finger phases are smooth; measure: gh workflow run mobile-smoothness.yml --ref <branch>, then copy the ledger from its artifact');
-    return { errors, notes, observed: false, complete: false };
+    return { errors, notes, observed: false, complete: false, current: false };
   }
   const gaps = profileGaps(I.profile, S);
   if (I.profile && I.profile.host !== RUNNER_HOST) gaps.push(`host=${I.profile.host} (the verdict is taken on host=${RUNNER_HOST})`);
   if (gaps.length) {
     notes.push(`phone smoothness: NOT JUDGED — the runner record is not of the phone profile: ${gaps.join(', ')}`);
-    return { errors, notes, observed: false, complete: false };
+    return { errors, notes, observed: false, complete: false, current: false };
   }
   let complete = true;
   const where = `record ${I.commit}, ${I.measuredAt}, ${I.profile.renderer || 'renderer not stated'}`;
@@ -124,11 +132,13 @@ export function judgePhoneLedger(L, head, S = SMOOTHNESS) {
     else if (unmeasured.length) notes.push(`phone smoothness: ${p} has no ${unmeasured.join(' / ')} in the record — those limits were not observed`);
   }
   const short = (c) => String(c || '').replace(/\+uncommitted$/, '');
+  const current = Boolean(I.commit && !I.commit.endsWith('+uncommitted') &&
+    (I.inputFingerprint && fingerprint ? I.inputFingerprint === fingerprint : head?.startsWith(short(I.commit))));
   if (!head) notes.push(`phone smoothness: which commit this checkout is cannot be known — the record is of ${I.commit} (${I.measuredAt})`);
-  else if (!I.commit || !head.startsWith(short(I.commit)) || /\+uncommitted$/.test(I.commit || '')) {
+  else if (!current) {
     notes.push(`phone smoothness: the record is of ${I.commit || '(no commit)'} (${I.measuredAt}), not of this tree (${head.slice(0, 9)}) — it is judged as the latest observation; this tree's own smoothness is measured by .github/workflows/mobile-smoothness.yml`);
   }
-  return { errors, notes, observed: true, complete };
+  return { errors, notes, observed: true, complete, current };
 }
 
 /* ── the gate ── guarded: tests import the functions above without running it */
@@ -136,7 +146,7 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
   const L = readPhoneLedger();
   let head = null;
   try { head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { head = null; }
-  const { errors, notes, observed, complete } = judgePhoneLedger(L, head);
+  const { errors, notes, observed, complete, current } = judgePhoneLedger(L, head, SMOOTHNESS, head ? phoneInputFingerprint() : undefined);
   console.log(`\nIntMap · phone smoothness (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')})`);
   for (const [sec, what] of [[RUNNER_SECTION, 'runner — judged'], [LOCAL_SECTION, 'local — attribution only']]) {
     const I = L && L[sec];
@@ -159,5 +169,10 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import
     console.error('\ncheck:smoothness FAILED — NOT OBSERVED (see above). A phase or limit nobody measured is not a pass.\n');
     process.exit(1);
   }
-  console.log('\ncheck:smoothness: every finger phase was measured and is inside its limits.\n');
+  if (process.argv.includes('--require-current') && !current) {
+    console.error('\ncheck:smoothness FAILED — there is no measurement of these runtime inputs.');
+    process.exit(1);
+  }
+  console.log(current ? '\ncheck:smoothness: the current runtime inputs passed all finger phase limits.\n'
+    : '\ncheck:smoothness: the historical measurement passed all finger phase limits.\n');
 }

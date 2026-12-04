@@ -229,6 +229,10 @@ comment (2026-10-11: none does).
 CI shard turning an online gate red. ⚠ `npm run check:<x>` typed by hand is not guarded; to reproduce a runner,
 `node --import ./scripts/no-network.mjs scripts/<gate>.mjs --check`.
 
+The main deployment reads the regression matrix's conclusion directly. A skipped matrix is accepted
+only with a green receipt for the same tree. The required check name on pull requests still uses
+the aggregation job. In run 47209224122, that job queued for 7m 14s and ran for 3s.
+
 ### Every job has a timeout — a hang costs its own length, not six hours (ci-job-timeouts)
 
 ⚠ MEASURED 2026-10-13: `Regression 3/3` of a pull request hung after its last reported test and ran until GitHub's
@@ -694,10 +698,13 @@ min / max and verdict in the job summary, and the trace JSON, the logs and the l
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
 so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
 
-**Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
-`npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
-«△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
-record inside every limit). The entry is removed in the change that gets there.
+Runtime changes in a pull request trigger this measurement automatically. The receipt binds the measured
+inputs to a Git tree fingerprint. The measurement job runs `node scripts/smoothness-check.mjs --require-current`
+so an old receipt cannot supply its verdict. Changes confined to documentation do not trigger another measurement.
+
+**A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
+and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
+a removal condition) until the runner measured every finger phase inside its limits (run 47174113237, 5 reps).
 
 **What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
 finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
@@ -1337,6 +1344,10 @@ The Atlas compute container workflow builds the deployed program image and sends
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
+
+Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
+The evaluator opens the GeoJSON and CSV downloads and checks row count, required rows and the fields that
+must occur together on each row. The offline tests exercise the same file evaluator with correct and altered downloads.
 
 The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank and position, search basis, lexical and semantic match counts, and the separate inspection leads. A recorded turn connects promotion and execution to the returned search results and records the model, effective effort, cache usage, the request’s accounted cost and the delivery state when observed. For a requested map, the report separates first useful display from active work time through the first observed correct map.
 
@@ -2336,9 +2347,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（いまは6つ——`cshapes` / `hist-borders` / `hist-admin1` / `hist-admin2` / `hist-eras` / `hist-kuni`）と
-`data/coastline.json.gz` だけなので、**全 136,884 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 137,084 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 136,884 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 137,084 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2610,7 +2621,7 @@ script、読者向けの出典行。
 
 ### `npm run check:histplaces` — 選択規則を測ることと、出荷したバイトを測ることは別 (#R716)
 
-`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**6,698 地点・12,646 件の
+`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**10,287 地点・18,276 件の
 年代付き名称記録**。Pleiades・CC BY 3.0。**現代名を持たない**歴史地名）を、同梱の
 `scripts/histplaces/pleiades-record.json` から**再コンパイルして byte 単位で照合**する。
 
@@ -3179,6 +3190,8 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
 台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
 増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+もう 1 つの欠陥 **doubled** は、国境の線が同じ境界を描く第 1 級区分の線と 1 本にならず、横に並ぶ km（1750・1850・1900・1925・1936 年。
+国境を 1 km ごとに標本化し、区分の線から 0.11 km を超え 25 km 以内なら 2 本。今と同じ区間は除く・`borderAdminSeam`）。同じ台帳で下げる方向だけ・目標 0。
 継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
@@ -5659,6 +5672,7 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 
 `tests/atlas-execution-contracts-checks.test.mjs` は計画・目標検証のID、ページ付き索引、検索記録の再読、子の完全な能力スキーマ、版付きセルと完備したゼロ件、停止直前の利用量、再表示と続行を実行経路で検証する。
 `tests/atlas-resumable-evidence-checks.test.mjs` は前景の停止と子の二度の停止、完備性の対象、表示文の範囲と数量、復元した表・数値カード・操作指示、Responses に送る道具と推論設定の追記を検査する。有料提供元の応答は通信を置き換えて検証する。
+`tests/atlas-evidence-continuity-checks.test.mjs` は保存の遅延・失敗、未完事項の再読込、短い引用の位置と言い換え、画像差し替え時の再送、回答の再利用期間後の続行を検査する。
 `supabase/tests/60_atlas_job_final_commit_test.sql` は最終確定の直前に停止・条件変更・リース失効が起きたときのDBの決定と完了済み成果の保持を検証する。
 
 `atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。

@@ -64,7 +64,7 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacContinuation, readStacContinuation } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacContinuation, readStacContinuation } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
@@ -377,14 +377,14 @@ export function makeGisRemote(deps) {
     function assetRow(key, a, base, item = null) {
       const r = resolveHref(a && a.href, base);
       const type = a && a.type ? String(a.type) : null;
-      const bands = stacRasterBands(a);
+      const bands = stacRasterBands(a, item);
       return {
         key: key, type: type, roles: Array.isArray(a && a.roles) ? a.roles.slice() : [], title: a && a.title ? String(a.title) : null,
         href: r.href, hrefDerivedFrom: r.derivedFrom,
         /* ⚠ `cog` IS WHAT THE MEDIA TYPE SAYS, and the reader confirms it by opening the file; a TIFF
            that is not tiled with overviews still opens, and says so in the answer to cog() */
         cog: isCogType(type) && /cloud-optimized|cog/i.test(type),
-        tiff: isCogType(type), bands, ...stacAssetTime(a, item), gsd: isNum(a?.gsd) && a.gsd > 0 ? a.gsd : null,
+        tiff: isCogType(type), bands, ...stacAssetTime(a, item), ...stacAssetResolution(a, item),
         /* a SAS-signed or token-protected asset cannot be fetched anonymously; the collection says so
            by an `msft:` / `auth:` member and the address is not usable as it stands */
         needsSigning: !!(a && Object.keys(a).some((k) => /^(auth|storage):/.test(k) && /schemes|requires/.test(k) && a[k]) ) || /\bsig=|X-Amz-Signature=/i.test(String(a && a.href)),
@@ -423,7 +423,7 @@ export function makeGisRemote(deps) {
             const props = f.properties || {};
             sample = {
               id: f.id, datetime: props.datetime || null, epsg: props['proj:epsg'] === undefined ? null : props['proj:epsg'], gsd: props.gsd === undefined ? null : props.gsd,
-              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url))),
+              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url), props)),
               propertyNames: Object.keys(props),
             };
           }
@@ -965,7 +965,7 @@ export function makeGisRemote(deps) {
         const url = asset.href, uk = 'url:' + url;
         const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
         const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
-        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd };
+        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, gsdSource: matches.gsdSource };
         const selection = { bounds: boundsOf(window), width, height, band: o.band, observation };
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
@@ -1015,12 +1015,14 @@ export function makeGisRemote(deps) {
             const temporal = temporalRelation([interval], o.time);
             if (asset.datetimeSource === 'asset' && temporal === 'unstated') { rejected.time++; return []; }
             if (temporal === 'outside' || (temporal === 'unstated' && o.strict)) { rejected.time++; return []; }
-            const bandGsd = asset.bands?.[o.band?.index ?? 0]?.spatial_resolution;
+            const band = asset.bands?.[asset.bands[0]?.defaultsOnly ? 0 : (o.band?.index ?? 0)];
+            const bandGsd = band?.spatial_resolution;
             const rawGsd = bandGsd ?? asset.gsd;
             const gsd = isNum(rawGsd) && rawGsd > 0 ? rawGsd : null;
             const resolution = resolutionRelation(gsd == null ? null : { min: gsd, max: gsd }, o);
             if (resolution === 'misses' || (resolution === 'unstated' && o.strict)) { rejected.resolution++; return []; }
-            return footprints.map((footprint) => ({ item, asset, footprint, matches: { cloud, resolution, temporal, gsd } }));
+            const gsdSource = gsd == null ? null : bandGsd != null ? band.sources?.spatial_resolution : asset.gsdSource;
+            return footprints.map((footprint) => ({ item, asset, footprint, matches: { cloud, resolution, temporal, gsd, gsdSource } }));
           });
         };
         const readCandidate = async (c) => {

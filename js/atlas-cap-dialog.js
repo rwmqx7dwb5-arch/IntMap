@@ -17,6 +17,7 @@
  *  entry names them.
  * ==========================================================================*/
 import { str, bool, list, obj } from './atlas-caps.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {
@@ -27,7 +28,7 @@ export default [
        fragment — separating the two would be worse prompt. The value is the literal the audit looks for there. (§14) a FALLBACK: reachable, but not a user-facing feature — kept out of the search's front rank so it cannot crowd out a real capability */
     policy: { ruleDocumented: '{"type":"ask"', fallback: true, asksUser: true },   /* (capability-facets) a question put to the reader — not read-only in any sense a child AI may use, though it writes nothing */
     schema: () => ({ type: 'object', properties: { question: str(), options: list(), allowText: bool(), freeText: bool(), text: str(), say: str(), prompt: str() }, required: ['question'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       {
           /* (#R84) SELECTION-STYLE clarification ("ユーザーが十分な情報を提示しない場合…選択形式で聞く"):
              a question + clickable option chips + a free-text box. Picking a chip (or typing) sends it back to Atlas. */
@@ -62,7 +63,7 @@ export default [
     /* (§14) a FALLBACK: reachable, but not a user-facing feature — kept out of the search's front rank so it cannot crowd out a real capability */
     policy: { fallback: true },
     schema: () => ({ type: 'object', properties: { text: str(), contentClass: str(), checks: list(obj()), places: list(obj()) }, required: ['text'] }),
-    async run(a, dctx, K) { const mdMini = K.mdMini, _atlContentClass = K._atlContentClass, _atlVerifyChecks = K._atlVerifyChecks, _atlChecksNoteHtml = K._atlChecksNoteHtml, _atlShouldMap = K._atlShouldMap, _pinReplyPlaces = K._pinReplyPlaces, linkCards = K.linkCards, L = K.L, R = K.R;
+    async run(a, dctx, K) { const mdMini = K.mdMini, _atlContentClass = K._atlContentClass, _atlVerifyChecks = K._atlVerifyChecks, _atlChecksNoteHtml = K._atlChecksNoteHtml, _atlShouldMap = K._atlShouldMap, _pinReplyPlaces = K._pinReplyPlaces, linkCards = K.linkCards, L = K.L;
       { let _ah='<div class="atl-md">'+mdMini(a.text||'')+'</div>';   /* (#R149) if the answer NAMED mappable places, pin them (unless the plan already pinned) so a location-rich reply always delivers map value */
           /* (#R156) shared spine: a text answer may also carry a content class + verifiable checks (e.g. the model solved
              an equation in prose). Verify the checks deterministically, show the honest self-check note, and let the SAME

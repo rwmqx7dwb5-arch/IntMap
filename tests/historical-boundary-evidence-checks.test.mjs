@@ -1,19 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {clipLines, detailedLineCoverage, makeRegion, ownPieces, segmentEvidence, PRESENT_EPS_KM} from '../js/admin-present.js';
-import {samePlace, SAME_PLACE_RECORDS, statedOtherwise} from '../js/border-same-place.js';
 import {harness, historyAt} from '../scripts/place-history.mjs';
 import {forAtlas, instantOf, journeyAt} from '../js/journey-through-time.js';
-
-const js=fs.readFileSync(new URL('../js/time-borders.js',import.meta.url),'utf8');
-const renderer=js.slice(js.indexOf('    function _prRegion(fc)'),js.indexOf('    const _presentSoon='));
-/* (hist-border-continuity) the position hand-over, as js/time-borders.js loads it */
-const renderWith=new Function('GE','shownFC','_csRings','_tOf','_GW2ISO','continuity','_strokeFor0',
-  'clipLines','ownPieces','detailedLineCoverage','makeRegion','segmentEvidence',
-  'samePlace','SAME_PLACE_RECORDS','statedOtherwise','PRESENT_EPS_KM',
-  'let active=true,_prTiles=null,_pr={},_localOf=new WeakMap(),localCourses=null;'+renderer+'return _presentNow;');
-const render=(...a)=>renderWith(...a,samePlace,SAME_PLACE_RECORDS,statedOtherwise,PRESENT_EPS_KM);
+import {borderStrokePainter} from './helpers/time-borders-strokes.mjs';
 
 test('late tile detail swaps only its source edge, with ordered sides and a missing neighbour',()=>{
   // Different coordinates and orientation from the reported corridor. BEL and NLD
@@ -27,22 +17,38 @@ test('late tile detail swaps only its source edge, with ordered sides and a miss
   const fc={features:fs}, ids=new WeakMap(fs.map((f,i)=>[f.geometry,[[i]]]));
   const ledger={through:20191231,rings:{0:[[3,3,19000101,1,2]],1:[[1,1,19000101,1,2],[3,3,19000101,2,3]],
     2:[[1,1,19000101,2,3]]}};
-  let features=[line(-36,{adm0_l:'BEL'})];
+  let features=[line(-36,{adm0_l:'BEL'})], refuseEraStroke=false;
   const drawn=new Map(), GE=()=>({coords:{querySourceFeatures:()=>features},
-    layers:{hasSource:()=>true,setSourceData:(id,f)=>drawn.set(id,f.features)}});
-  const paint=render(GE,fc,ids,new WeakMap([[fc,19500701]]),{1:'FRA',2:'BEL',3:'NLD'},ledger,
-    ()=>({features:[line(-36),line(-35.968)]}),clipLines,ownPieces,detailedLineCoverage,makeRegion,segmentEvidence);
+    layers:{has:()=>true,hasSource:()=>true,setSourceData:(id,f)=>{
+      if(refuseEraStroke&&id==='imtb-ln-src') throw new Error('era stroke source unavailable');
+      drawn.set(id,f.features);
+    }}});
+  const {paint,strokesAt}=borderStrokePainter(19500701,{GE,shownFC:fc,_csRings:ids,_GW2ISO:{1:'FRA',2:'BEL',3:'NLD'},
+    continuity:ledger,_strokeFor0:()=>({features:[line(-36),line(-35.968)]})});
   const latitudes=id=>drawn.get(id).map(f=>f.geometry.coordinates[0][1]);
+  const evidenceMatchesMap=()=>{
+    const proof=strokesAt(19500701);
+    assert.deepEqual(proof.polities,new Set([1,2,3]));
+    assert.deepEqual(proof.strokes,drawn.get('imtb-ln-src').concat(drawn.get('imtb-now-src')));
+    assert.equal(strokesAt(19500702),null);
+  };
   paint();
+  evidenceMatchesMap();
   assert.deepEqual(latitudes('imtb-now-src'),[-36]);
   assert.deepEqual(latitudes('imtb-ln-src'),[-35.968]);
   features=[line(-36,{adm0_r:'BEL'}),line(-35.968,{adm0_l:'BEL',adm0_r:'NLD'},true)];
   paint();
   assert.deepEqual(latitudes('imtb-now-src'),[-35.968]);
   assert.deepEqual(latitudes('imtb-ln-src'),[-36]);
+  evidenceMatchesMap();
   features=[];
   paint();
   assert.deepEqual(latitudes('imtb-ln-src'),[-36,-35.968]);
+  evidenceMatchesMap();
+  refuseEraStroke=true;
+  features=[line(-36,{adm0_l:'BEL'})];
+  paint();
+  assert.equal(strokesAt(19500701),null,'a failed outline write must withdraw the previous evidence');
 });
 
 test('the Meuse treaty feeds both country faces, the point history, and exact route intersections',async()=>{
@@ -106,8 +112,8 @@ test('two nearby edges between the same owners keep their own detailed supply',(
   const drawn=new Map();
   const GE=()=>({coords:{querySourceFeatures:()=>[line(34.9,{adm0_l:'NLD',adm0_r:'BEL'})]},
     layers:{hasSource:()=>true,setSourceData:(id,f)=>drawn.set(id,f.features)}});
-  const paint=render(GE,fc,ids,new WeakMap([[fc,19500101]]),{1:'BEL',2:'NLD'},ledger,
-    ()=>({features:[line(34.9),line(34.932)]}),clipLines,ownPieces,detailedLineCoverage,makeRegion,segmentEvidence);
+  const {paint}=borderStrokePainter(19500101,{GE,shownFC:fc,_csRings:ids,_GW2ISO:{1:'BEL',2:'NLD'},
+    continuity:ledger,_strokeFor0:()=>({features:[line(34.9),line(34.932)]})});
   paint();
   assert.equal(drawn.get('imtb-now-src').length,1);
   assert.deepEqual(drawn.get('imtb-ln-src').map(f=>f.geometry.coordinates[0][1]),[34.932]);

@@ -324,13 +324,12 @@ test('Atlas save returns the confirmed count and reports failure for a file-only
   let available = false;
   globalThis.fetch = async (url) => String(url).includes('offline-sources') ? Response.json({ hosts: [] })
     : new Response('content', { status: available ? 200 : 503 });
-  const K = { R: (ok, words, result) => ({ ok, words, result }), L: (en) => en, HOST: { lang: 'en' },
-    esc: (s) => s, warn: (s) => s, note: (s) => s };
+  const K = { L: (en) => en, HOST: { lang: 'en' }, esc: (s) => s };
   const save = () => action.run({ action: 'save' }, {}, K);
   for (available of [false, true]) {
-    const { ok, result } = await save();
+    const { ok, exec } = await save();
     assert.equal(ok, available);
-    const saved = result.exec.offlineMaps.saved;
+    const saved = exec.offlineMaps.saved;
     assert.equal(saved.filesWanted, 2);
     assert.equal(saved.files, available ? 2 : 0);
     assert.equal(saved.missing, available ? 0 : 2);

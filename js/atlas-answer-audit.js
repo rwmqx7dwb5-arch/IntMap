@@ -174,7 +174,7 @@ export function makeAtlasAnswerAudit() {
             const observation = measured?.comparison.matches && compareObservedClaim(span.text, measured.fact, dimensions);
             const contradicted = document?.status === 'contradicted' || observation?.status === 'contradicted';
             const state = contradicted ? 'contradicted'
-              : document?.status === 'supported' ? (doc.paragraph ? 'verbatim_paragraph' : 'matched_passage')
+              : document?.status === 'supported' ? (doc.context && citationWording(doc.context) === citationWording(span.text) ? 'verbatim_paragraph' : 'matched_passage')
               : observation?.status === 'supported' ? 'matched_quantity' : 'unevaluated';
             const sameWording = citationWording(span.text) === citationWording(claim.text);
             const attached = !contradicted && (state !== 'unevaluated' || sameWording && !r.supportFacts?.length && !doc);

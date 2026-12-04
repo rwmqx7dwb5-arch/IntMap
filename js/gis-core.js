@@ -224,6 +224,7 @@ function mount(scope, HOST, CONTEXT) {
      itself — that list is what the Object List and the layer rows already read, and a second way to
      put a FeatureCollection on the map would be a second thing to keep in step. */
   function draw(id, opts) {
+    if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
     const ds = data.get(id);
     if (!ds) return { ok: false, why: 'input-missing' };
     /* From the scope this assembly was mounted on, at CALL time — the same rule every kernel above
@@ -426,9 +427,11 @@ function mount(scope, HOST, CONTEXT) {
     const bands = Array.isArray(ds.bands) ? ds.bands.length : 0;
     if (!(band < bands)) return { ok: false, why: 'band-out-of-range', detail: { bandIndex: band, bands: bands } };
     if (ds.loadBand && !ds.read(band)) return ds.loadBand(band).then(() => {
+      if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
       if (data.get(ds.id) !== ds || ds.stale) return { ok: false, why: 'input-missing' };
       return paintRaster(ds, GU, opts, band);
-    }, error => ({ ok: false, why: 'read-failed', detail: { bandIndex: band, error: String(error.message || error) } }));
+    }, error => opts?.signal?.aborted ? { ok: false, why: 'cancelled' }
+      : { ok: false, why: 'read-failed', detail: { bandIndex: band, error: String(error.message || error) } });
     return paintRaster(ds, GU, opts, band);
   }
 
@@ -436,6 +439,7 @@ function mount(scope, HOST, CONTEXT) {
     const sourceImage = ds.provenance?.kind === 'map-source-overlay';
     const stats = sourceImage ? null : raster.describeBands(ds, band);
     if (stats && !stats.ok) return stats;
+    if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
     let put = null;
     try {
       put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, fit: opts?.fit, sourceImage });

@@ -997,6 +997,7 @@ export function makeGisAtlas(core) {
           title: (action && action.title) ? String(action.title) : (url.replace(/\/+$/, '').split('/').pop() || url),
           features: r.features, sourceCrs: 'EPSG:4326', time: r.time,
           provenance: { kind: search ? 'stac-search' : 'url-features', url: url, bounds: r.coverage.requested, at: Date.now(), coverage: r.coverage,
+            acquisitionRequest: structuredClone(options),
             ...(key ? { acquisition: { attemptId: key } } : {}) },
         });
       } catch (e) {
@@ -1185,9 +1186,10 @@ export function makeGisAtlas(core) {
        dataset and 「地図に描く」 are two buttons, not one. */
     async function draw(action, context) {
       const a = action || {};
+      const signal = context?.signal;
       const cache = makeCache();
       const said = (out) => withCreated(withReads(out, cache, 'draw', true), cache);   /* (atlas-completion-verdict) see withReads */
-      const r = await resolveRef(a.dataset, 0, {}, cache, a);
+      const r = await resolveRef(a.dataset, 0, {}, cache, { ...a, signal });
       if (!r.ok) return said(r);
       const ds = data.get(r.id);
       /* ⚠ (#R752) THIS CALL USED TO BE `core.draw(r.id)` — NO SECOND ARGUMENT AT ALL. js/gis-core.js
@@ -1200,7 +1202,7 @@ export function makeGisAtlas(core) {
          a field this reader takes that the schema does not declare is unreachable, and a field the
          schema declares that this reader drops is silently ignored — [[intmap-two-readers-one-field-list]]
          measured both halves of that in production. tests/atlas-gis-checks.test.mjs (#R752) measures the pair. */
-      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal: context?.signal });
+      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal });
       if (!d.ok) return said(fail(d.why, Object.assign({ id: r.id }, d.detail || {})));
       const view = d.viewport;
       const description = view ? L('Map layer follows the current view', '表示範囲に合わせて地図レイヤーを更新します')
@@ -1442,17 +1444,23 @@ export function makeGisAtlas(core) {
        the module's refusals travel back by name, and the three claims a count cannot tell apart (this release
        was read for the window / a row's box meets the window / this is everything that exists) stay separate
        in the answer — the third is always "unproven". A licence is the verbatim set the rows state. */
+    let overtureReader;
     async function overture(action) {
       const a = action || {};
       let M = null;
-      try { M = (await import('./gis-overture.js')).makeGisOverture({ data: data, sources: SOURCES() }); } catch (_) { M = null; }
+      try {
+        overtureReader ??= Promise.all([import('./gis-overture.js'), import('../src/overture-reader-client.js')])
+          .then(([service, worker]) => service.makeGisOverture({ data, sources: SOURCES(), readPlan: worker.makeOvertureReaderClient() }));
+        M = await overtureReader;
+      } catch (_) { overtureReader = null; }
       if (!M) return fail('map-unavailable', { needs: 'IntMapGisOverture' });
       const act = (a.action == null || a.action === '') ? 'plan' : String(a.action);
       const ACTS = M.actions();
       if (ACTS.indexOf(act) < 0) return fail('bad-param', { param: 'action', actions: ACTS });
       const win = (a.bounds != null) ? a.bounds : a.bbox;
       const give = (r) => (r && r.ok === false) ? fail(r.why, r.detail || null) : r;
-      const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit, version: a.release, signal: a.signal || null };
+      const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit,
+        first: a.first, version: a.release, signal: a.signal || null, onBatch: a.onBatch };
       if (act === 'release') {
         const r = give(await M.release({ version: a.release, signal: a.signal || null }));
         return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>Overture Maps</b> · ' + esc(r.version) + ' (' + esc(r.asOf) + ')<div class="atlas-gis-detail">'
@@ -1470,13 +1478,16 @@ export function makeGisAtlas(core) {
       }
       const r0 = (act === 'acquire') ? give(await M.acquire(Object.assign({}, ask, { title: a.title }))) : give(await M.query(ask));
       if (r0.ok === false) return r0;
-      const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences };
+      const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences,
+        available: r0.available, truncated: r0.truncated, complete: r0.read.complete };
       const head = '<div class="atlas-gis-result"><b>Overture ' + esc(rd.release) + '</b> — ' + rd.count + ' ' + esc(L('rows', '行'));
       const tail = '<div class="atlas-gis-detail">' + (r0.reused ? esc(L('Reused the held release and window', '保持済みの版と範囲を再利用しました'))
         : esc(L('read: ', '読み取り: ')) + esc(rd.read.rowGroups.read + '/' + rd.read.rowGroups.total + ' row groups · ' + Math.round(rd.read.bytes / 1e6) + ' MB · ' + Math.round(rd.read.ms / 100) / 10 + ' s'))
+        + (rd.complete === false ? '<br>' + esc(L('Preview. The total matching row count is unknown.', 'プレビューです。条件に合う全件数は未確認です。')) : '')
         + '<br>' + esc(L('licence stated by the rows: ', '行が述べているライセンス: ')) + esc(rd.licences.length ? rd.licences.join('; ') : L('none stated', '記載なし')) + '</div></div>';
       if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset && !r0.reused ? createdReceipt(r0.dataset) : [], reused: r0.reused === true, id: r0.id, coverage: r0.coverage, result: rd, html: head + ' → <code>' + esc(r0.id) + '</code>' + tail };
-      return { ok: true, count: r0.count, read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
+      return { ok: true, count: r0.count, available: rd.available, truncated: rd.truncated, complete: rd.complete,
+        read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
         sample: r0.features.slice(0, 10).map((f) => f.properties), html: head + tail };
     }
 

@@ -85,6 +85,7 @@ export function makeGisOverture(deps) {
     const RUN_GAP = 1500;     /* 観測 2026-11-20: a page holds ~1-2 k rows of a column; a wider gap decodes a page the match does not need */
     const CONTACT = ['websites', 'emails', 'socials', 'phones'];
     const FOOTER_KEEP = 4;     /* a footer parses to a few MB of statistics; the 4 most recent are kept */
+    const RANGE_CACHE_BYTES = 32 * 1024 * 1024;
 
     const REFUSALS = [
       'bad-param', 'url-not-public', 'catalogue-unreachable', 'release-unknown', 'theme-unknown', 'type-unknown',
@@ -251,29 +252,76 @@ export function makeGisOverture(deps) {
         const [hp, hc] = await Promise.all([import('hyparquet'), import('hyparquet-compressors')]);
         const compressors = hc.compressors;
         const footers = new Map();
+        const ranges = new Map(), pendingRanges = new Map();
+        let cacheBytes = 0;
+        function remember(key, buffer) {
+          if (buffer.byteLength > RANGE_CACHE_BYTES) return;
+          ranges.set(key, buffer);
+          cacheBytes += buffer.byteLength;
+          while (cacheBytes > RANGE_CACHE_BYTES) {
+            const oldest = ranges.keys().next().value;
+            cacheBytes -= ranges.get(oldest).byteLength;
+            ranges.delete(oldest);
+          }
+        }
+
+        async function range(url, key, a, b, io, signal) {
+          signal?.throwIfAborted();
+          if (ranges.has(key)) {
+            const hit = ranges.get(key);
+            ranges.delete(key); ranges.set(key, hit);
+            return hit;
+          }
+          let pending = pendingRanges.get(key);
+          if (!pending) {
+            const ctl = new AbortController();
+            pending = { ctl, clients: 0 };
+            io.requests++;
+            const load = async () => {
+              const response = await fetch(url, { headers: { Range: 'bytes=' + a + '-' + (b - 1) }, signal: ctl.signal });
+              if (response.status !== 206) { await response.body?.cancel(); throw new Error('Expected a partial response, received ' + response.status); }
+              const value = await response.arrayBuffer();
+              io.bytes += value.byteLength;
+              if (value.byteLength !== b - a) throw new Error('Unexpected Parquet byte range length');
+              if (!ctl.signal.aborted) remember(key, value);
+              return value;
+            };
+            pendingRanges.set(key, pending);
+            pending.promise = load().finally(() => {
+              if (pendingRanges.get(key) === pending) pendingRanges.delete(key);
+            });
+          }
+          pending.clients++;
+          return new Promise((resolve, reject) => {
+            const cancel = () => {
+              if (--pending.clients === 0) {
+                if (pendingRanges.get(key) === pending) pendingRanges.delete(key);
+                pending.ctl.abort();
+              }
+              reject(signal.reason);
+            };
+            signal?.addEventListener('abort', cancel, { once: true });
+            const finish = (done) => (value) => {
+              if (signal?.aborted) return;
+              signal?.removeEventListener('abort', cancel);
+              pending.clients--;
+              done(value);
+            };
+            pending.promise.then(finish(resolve), finish(reject));
+          });
+        }
         return {
           /* → { rowGroups:[{start,rows,bbox:[w,s,e,n]|null}], columns:[{name,nested}], numRows, io } */
-          async open(url, io, version) {
+          async open(url, io, version, signal) {
             const key = JSON.stringify([version, url]);
             if (footers.has(key)) {
               const f = footers.get(key); footers.delete(key); footers.set(key, f);
-              return { ...f, file: f.forRead(io) };
+              return { ...f, file: f.forRead(io, signal) };
             }
-            const raw = await hp.asyncBufferFromUrl({ url });
-            const cache = new Map();
-            /* A release pins the shared ranges; accounting stays with the reader that requested each miss. */
-            const forRead = receipt => ({ byteLength: raw.byteLength, slice: (a, b) => {
-              const k = a + ':' + b;
-              if (!cache.has(k)) {
-                receipt.requests++;
-                receipt.bytes += (b == null ? raw.byteLength : b) - a;
-                const pending = Promise.resolve(raw.slice(a, b));
-                cache.set(k, pending);
-                pending.catch(() => cache.delete(k));
-              }
-              return cache.get(k);
-            } });
-            const file = forRead(io);
+            const byteLength = await hp.byteLengthFromUrl(url, { signal });
+            const forRead = (receipt, activeSignal) => ({ byteLength, slice: (a, b = byteLength) =>
+              range(url, key + ':' + a + ':' + b, a, b, receipt, activeSignal) });
+            const file = forRead(io, signal);
             const md = await hp.parquetMetadataAsync(file);
             let start = 0;
             const rowGroups = md.row_groups.map((rg) => {
@@ -341,24 +389,30 @@ export function makeGisOverture(deps) {
 
     /* ── ③④ one file: prune the row groups, scan, then read the rows that matched ────────────── */
     async function pool(items, n, fn) {
-      const q = items.slice(), out = [];
-      await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { while (q.length) { const it = q.shift(); out.push(await fn(it)); } }));
+      const out = new Array(items.length);
+      let next = 0;
+      await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+        while (next < items.length) {
+          const index = next++;
+          out[index] = await fn(items[index]);
+        }
+      }));
       return out;
     }
 
-    async function readFile(P, f, boxes, conds, outCols, io, signal, version) {
-      const h = await P.open(f.url, io, version);
+    async function readFile(P, f, boxes, conds, outCols, io, signal, version, deliver, need, publish, streaming) {
+      let h;
+      try { h = await P.open(f.url, io, version, signal); }
+      catch (e) { return refuse(signal?.aborted ? 'cancelled' : 'read-failed', { url: f.url, message: String(e?.message || e) }); }
       const names = h.columns.map((c) => c.name);
       for (const c of conds) if (names.indexOf(c.path[0]) < 0) return refuse('column-unknown', { column: c.path[0], columns: names });
       const sel = h.rowGroups.filter((g) => !g.bbox || meets(boxes, g.bbox));
       const condRoots = conds.map((c) => c.path[0]).filter((v, i, a) => a.indexOf(v) === i);
       const scanCols = ['bbox'].concat(condRoots);
-      const hits = [];   /* [rowGroup, rowNumbers[]] */
-      let scanned = 0;
-      const outcomes = await pool(sel, READ_PARALLEL, async (g) => {
+      const walk = async (g) => {
         if (signal && signal.aborted) return refuse('cancelled');
         let r;
-        try { r = await P.read(h, g.start, g.start + g.rows, scanCols); } catch (e) { return refuse('read-failed', { url: f.url, message: String((e && e.message) || e) }); }
+        try { r = await P.read(h, g.start, g.start + g.rows, scanCols); } catch (e) { return refuse(signal?.aborted ? 'cancelled' : 'read-failed', { url: f.url, message: String((e && e.message) || e) }); }
         const rows = [];
         for (let i = g.start; i < g.start + g.rows; i++) {
           const b = r.get('bbox', i);
@@ -367,40 +421,63 @@ export function makeGisOverture(deps) {
           for (const c of conds) { if (!holds(c, dig(r.get(c.path[0], i), c.path.slice(1)))) { ok = false; break; } }
           if (ok) rows.push(i);
         }
-        scanned += g.rows;
-        if (rows.length) hits.push([g, rows]);
-        return { ok: true };
-      });
-      for (const x of outcomes) if (!x.ok) return x;
+        return { ok: true, rows };
+      };
       /* pass 2: only the row groups that matched, only the columns the features carry */
       const want = (outCols && outCols.length) ? outCols.filter((c) => names.indexOf(c) >= 0) : names.filter((n) => n !== 'bbox' && CONTACT.indexOf(n) < 0);
       if (want.indexOf('geometry') < 0 && names.indexOf('geometry') >= 0) want.push('geometry');
       if (want.indexOf('id') < 0 && names.indexOf('id') >= 0) want.push('id');
       if (want.indexOf('sources') < 0 && names.indexOf('sources') >= 0) want.push('sources');
-      const feats = [];
       /* a run is a stretch of matching rows with no gap wider than RUN_GAP, read as one range (the byte cache makes
          the second range of a column chunk free of network); rows 5 and 9000 of a group are two runs, not one read
          that decodes everything between them */
-      const runs = [];
-      for (const pair of hits) {
-        const rows = pair[1];
+      const runsFor = (rows) => {
+        if (!rows.length) return [];
+        const runs = [];
         let prev = rows[0], mem = [rows[0]];
         for (let k = 1; k < rows.length; k++) {
           if (rows[k] - prev > RUN_GAP) { runs.push({ from: mem[0], to: prev + 1, rows: mem }); mem = []; }
           mem.push(rows[k]); prev = rows[k];
         }
         runs.push({ from: mem[0], to: prev + 1, rows: mem });
-      }
-      const outcomes2 = await pool(runs, READ_PARALLEL, async (run) => {
+        return runs;
+      };
+      const decode = async (run) => {
         if (signal && signal.aborted) return refuse('cancelled');
         let r;
-        try { r = await P.read(h, run.from, run.to, want); } catch (e) { return refuse('read-failed', { url: f.url, message: String((e && e.message) || e) }); }
-        for (const i of run.rows) { const rec = {}; for (const c of want) rec[c] = plain(r.get(c, i)); feats.push(rec); }
-        return { ok: true };
-      });
-      if (h.cache) h.cache.clear();   /* the footer is parsed; the chunks are not wanted again */
-      for (const x of outcomes2) if (!x.ok) return x;
-      return { ok: true, rows: feats, nested: h.columns.filter((c) => c.nested).map((c) => c.name), rowGroups: { total: h.rowGroups.length, read: sel.length, matched: hits.length }, scanned: scanned };
+        try { r = await P.read(h, run.from, run.to, want); } catch (e) { return refuse(signal?.aborted ? 'cancelled' : 'read-failed', { url: f.url, message: String((e && e.message) || e) }); }
+        const rows = run.rows.map(i => Object.fromEntries(want.map(c => [c, plain(r.get(c, i))])));
+        return { ok: true, rows };
+      };
+      let scanned = 0, matched = 0, groups = 0, matchedGroups = 0, requestedRows = 0;
+      while (groups < sel.length && matched < need) {
+        // Keep source order across concurrently decoded runs. A streaming
+        // reader sees each decoded group before the next batch is scanned.
+        const width = Number.isFinite(need) ? Math.min(READ_PARALLEL, Math.max(1, need - matched))
+          : streaming ? READ_PARALLEL : sel.length;
+        const batch = sel.slice(groups, groups + width);
+        const outcomes = await pool(batch, READ_PARALLEL, walk);
+        const runs = [];
+        for (let i = 0; i < outcomes.length; i++) {
+          const x = outcomes[i];
+          if (!x.ok) return x;
+          scanned += batch[i].rows;
+          matched += x.rows.length;
+          if (x.rows.length) matchedGroups++;
+          const rows = x.rows.slice(0, deliver - requestedRows);
+          requestedRows += rows.length;
+          runs.push(...runsFor(rows));
+        }
+        const decoded = await pool(runs, READ_PARALLEL, decode);
+        if (signal?.aborted) return refuse('cancelled');
+        for (const x of decoded) {
+          if (!x.ok) return x;
+          publish(x.rows);
+        }
+        groups += batch.length;
+      }
+      return { ok: true, matched, exhausted: groups === sel.length,
+        rowGroups: { total: h.rowGroups.length, read: groups, matched: matchedGroups }, scanned };
     }
 
     /* A row → a GeoJSON feature. What is flattened is what Overture states on the row, nothing computed. */
@@ -439,8 +516,15 @@ export function makeGisOverture(deps) {
       const cs = conditionsOf(opt.where);
       if (!cs.ok) return cs;
       if (opt.limit != null && !(Number.isInteger(opt.limit) && opt.limit > 0)) return refuse('bad-param', { param: 'limit', expects: 'a positive integer' });
+      if (opt.first === true && opt.limit == null) return refuse('bad-param', { param: 'limit', expects: 'a positive integer for first' });
       const pl = await plan(opt, selected);
       if (!pl.ok) return pl;
+      const request = { bbox: opt.bbox, where: opt.where, columns: opt.columns, limit: opt.limit, first: opt.first === true, conditions: cs.list };
+      const run = D.readPlan || readPlan;
+      return run(pl, request, { signal: opt.signal, onBatch: opt.onBatch });
+    }
+
+    async function readPlan(pl, opt, { signal, onBatch } = {}) {
       let P;
       try { P = await reader(); } catch (e) { return refuse('reader-unavailable', { message: String((e && e.message) || e) }); }
       const io = { requests: 0, bytes: 0 };
@@ -449,22 +533,32 @@ export function makeGisOverture(deps) {
       const rg = { total: 0, read: 0, matched: 0 };
       let scanned = 0;
       /* files one after another: each opens its own parallel pool, and one footer is the big cost */
+      let available = 0, filesRead = 0, stopped = false;
       for (const f of pl.files) {
-        const r = await readFile(P, f, pl.bbox, cs.list, Array.isArray(opt.columns) ? opt.columns : null, io, opt.signal || null, pl.release.version);
+        if (signal?.aborted) return refuse('cancelled');
+        const left = opt.limit == null ? Infinity : opt.limit - feats.length;
+        const need = opt.first && opt.limit != null ? left + 1 : Infinity;
+        const publish = rows => {
+          const batch = rows.map(row => featureOf(row, opt.columns || null));
+          for (const feature of batch) feats.push(feature);
+          if (batch.length) onBatch?.({ features: batch, count: feats.length, filesRead: filesRead + 1, filesTotal: pl.files.length });
+        };
+        const r = await readFile(P, f, pl.bbox, opt.conditions, Array.isArray(opt.columns) ? opt.columns : null, io, signal, pl.release.version, left, need, publish, !!onBatch);
         if (!r.ok) return r;
-        for (const row of r.rows) feats.push(featureOf(row, opt.columns || null));
+        filesRead++;
+        available += r.matched;
         rg.total += r.rowGroups.total; rg.read += r.rowGroups.read; rg.matched += r.rowGroups.matched; scanned += r.scanned;
+        if (opt.first && opt.limit != null && available > opt.limit) { stopped = !r.exhausted || filesRead < pl.files.length; break; }
       }
-      const available = feats.length;
       const truncated = opt.limit != null && available > opt.limit;
-      const features = truncated ? feats.slice(0, opt.limit) : feats;
+      const features = feats;
       const licences = uniq([].concat.apply([], features.map((x) => String((x.properties || {}).source_licences || '').split('; ')))).sort();
       return {
         ok: true, release: pl.release, theme: pl.theme, type: pl.type, bbox: opt.bbox == null ? null : opt.bbox.slice(), where: opt.where || null,
-        features: features, count: features.length, available: available, truncated: truncated,
+        features: features, count: features.length, available: stopped ? null : available, truncated: truncated,
         /* the three claims, separately (header) */
         windowTest: 'bbox-intersects', worldCompleteness: 'unproven',
-        read: { files: pl.files.length, filesInType: pl.filesTotal, rowGroups: rg, rowsScanned: scanned, requests: io.requests, bytes: io.bytes, ms: now() - t0 },
+        read: { files: filesRead, filesInType: pl.filesTotal, rowGroups: rg, rowsScanned: scanned, requests: io.requests, bytes: io.bytes, ms: now() - t0, complete: !stopped },
         licences: licences, collectionLicense: pl.license,
         provenance: provenanceOf(pl, licences, features.length),
       };
@@ -512,8 +606,7 @@ export function makeGisOverture(deps) {
           filteredBy: res.where ? 'reader' : null,
           count: res.count, available: res.available, truncated: res.truncated, shortOfStated: false,
           asOf: res.release.asOf, resolution: 'none', declaration: null,
-          /* every row group of the release that meets the window was read; the window test is stated in `windowTest` */
-          answerComplete: true, supplied: true, continues: false, viewEvidence: false,
+          answerComplete: res.read.complete, supplied: true, continues: res.truncated ? null : false, viewEvidence: false,
         });
       }
       let ds;
@@ -523,14 +616,15 @@ export function makeGisOverture(deps) {
           features: res.features, sourceCrs: 'EPSG:4326',
           provenance: Object.assign({}, res.provenance, { coverage: coverage, windowTest: res.windowTest, worldCompleteness: res.worldCompleteness,
             recipe: acquisitionRecipe({ ...opt, theme: res.theme, type: res.type, bbox: res.bbox, where: res.where }, res.release.version),
-            acquisitionLicences: res.licences }),
+            acquisitionLicences: res.licences, selection: { available: res.available, truncated: res.truncated, complete: res.read.complete } }),
         });
       } catch (e) { return refuse('add-failed', { message: e && e.message }); }
       return { ok: true, id: ds.id, dataset: ds, coverage: coverage };
     }
     function acquisitionRecipe(o, releaseVersion) {
       return structuredClone({ door: 'overture', theme: o.theme, type: o.type, release: releaseVersion,
-        bbox: o.bbox ?? null, where: o.where ?? null, columns: o.columns ?? null, limit: o.limit ?? null, title: o.title ?? null });
+        bbox: o.bbox ?? null, where: o.where ?? null, columns: o.columns ?? null, limit: o.limit ?? null, title: o.title ?? null,
+        ...(o.first === true && { first: true }) });
     }
 
     async function acquire(o) {
@@ -544,14 +638,15 @@ export function makeGisOverture(deps) {
         data.sameMeaning?.(ds.provenance?.recipe, recipe));
       if (held) {
         return { ok: true, id: held.id, dataset: held, reused: true, coverage: held.provenance.coverage,
-          result: { count: held.count, release: rel.version, licences: held.provenance.acquisitionLicences,
+          result: { count: held.count, release: rel.version, licences: held.provenance.acquisitionLicences, ...held.provenance.selection,
             read: { rowGroups: { read: 0, total: 0 }, bytes: 0, requests: 0, ms: 0 } } };
       }
       const r = await query(opt, rel);
       if (!r.ok) return r;
       const d = toDataset(r, opt);
       if (!d.ok) return d;
-      return Object.assign({}, d, { result: { count: r.count, read: r.read, release: r.release.version, licences: r.licences } });
+      return Object.assign({}, d, { result: { count: r.count, read: r.read, release: r.release.version, licences: r.licences,
+        available: r.available, truncated: r.truncated, complete: r.read.complete } });
     }
 
     /* ── the world graph: rows for world_graph_nodes (ids.gers) and for the identifier history ──
@@ -587,7 +682,7 @@ export function makeGisOverture(deps) {
     const safeJson = (s) => { try { return JSON.parse(s); } catch (_) { return []; } };
 
     const API = {
-      release, themes, plan, query, acquire, toDataset, worldNodes, provenanceOf,
+      release, themes, plan, query, acquire, readPlan, toDataset, worldNodes, provenanceOf,
       refusals: () => REFUSALS.slice(), ops: () => OPS.slice(),
       /* what the Atlas door may ask of this module — one declaration, read by the door */
       actions: () => ['release', 'themes', 'plan', 'query', 'acquire'],

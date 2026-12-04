@@ -30,6 +30,7 @@ import { str, num, one, bool } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 import { MapState } from './map-state.js';   /* (collection-workspace) «this map» is the share link's fragment */
 import { readMapDoc, fromSavedView, fromNotebookEntry } from './map-doc.js';   /* (map-document-unify) every saved thing is one map document */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const SIGN_IN = { code: 'SIGN_IN_REQUIRED', category: 'input', retryable: false, userGoalSatisfied: false, produced: [] };
 const needs = (code, extra) => ({ meta: Object.assign({ code, category: 'input', retryable: true, userGoalSatisfied: false, produced: [] }, extra || null) });
@@ -143,7 +144,7 @@ export default [
       { in: 'more-features', at: 180, text: '{"type":"savePlace","place"?:str,"country"?:str,"lng"?:num,"lat"?:num,"pinId"?:str,"name"?:str,"note"?:str,"collection"?:str} = SAVE A PLACE TO THE READER\'S ACCOUNT — 「マイプレイス」, the reader\'s own saved places, kept across devices (unlike a pin, which lasts only this session). Give the place by name (with its country), by coordinates, or by the id of a pin already on the map; "name" is what it will be called, "note" a line of text, "collection" groups places ("Field trip", 「京都旅行」). Saving the same position again updates it and says it was already saved. Use for 「この場所を保存して」「ブックマークして」「マイプレイスに追加」, "save this place", "remember Kyoto Station for my trip"; ' },
     ],
     schema: () => ({ type: 'object', properties: { place: str(), country: str(), lng: num(-180, 180), lat: num(-90, 90), pinId: str(), name: str(), note: str(), collection: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST, GLEDGER = K.GLEDGER, geocode = K.geocode, _lnorm = K._lnorm;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST, GLEDGER = K.GLEDGER, geocode = K.geocode, _lnorm = K._lnorm;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to keep places in your account.', '場所をアカウントに保存するにはログインしてください。')), { meta: SIGN_IN });
       let lng = null, lat = null, label = '', pinNote = '';
@@ -178,7 +179,7 @@ export default [
       { in: 'more-features', at: 190, text: '{"type":"myPlaces","collection"?:str,"name"?:str} = READ THE READER\'S SAVED PLACES (マイプレイス / saved places in the account): each name, collection, coordinates, note and id — AND the saved maps in the same collections (name, collection, note, id), AND which collections are published as read-only links (with the link). Use to answer 「保存した場所は？」「京都旅行のリストを教えて」, "what places have I saved?", and before showing, comparing or routing between saved places; ' },
     ],
     schema: () => ({ type: 'object', properties: { collection: str(), name: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to see your saved places.', '保存した場所を見るにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./my-places.js');
@@ -204,7 +205,7 @@ export default [
       { in: 'more-features', at: 200, text: '{"type":"showPlaces","collection"?:str,"name"?:str,"id"?:str} = PUT THE READER\'S SAVED PLACES ON THE MAP as pins (with their names and notes) and frame them — all of them, one collection, or the place(s) named. Use for 「保存した場所を地図に出して」「京都旅行の場所を表示」, "show my saved places", "show my Field trip places"; ' },
     ],
     schema: () => ({ type: 'object', properties: { collection: str(), name: str(), id: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to show your saved places.', '保存した場所を表示するにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./my-places.js');
@@ -223,7 +224,7 @@ export default [
       { in: 'more-features', at: 210, text: '{"type":"removePlace","id"?:str,"name"?:str,"collection"?:str,"all"?:"collection"} = DELETE SAVED PLACES FROM THE READER\'S ACCOUNT (マイプレイスから削除). Name ONE place by id (from myPlaces) or exact name; to delete a whole collection pass "collection" with "all":"collection". When a name matches several places nothing is deleted and the matches are listed. Use for 「保存した場所を削除」「京都駅をマイプレイスから消して」, "remove Kyoto Station from my places"; ' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), name: str(), collection: str(), all: one('collection') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to manage your saved places.', '保存した場所を管理するにはログインしてください。')), { meta: SIGN_IN });
       if (!a.id && !a.name && !(a.collection && a.all === 'collection')) return R(false, warn(T('Which saved place should I delete?', 'どの保存場所を削除しますか？')), needs('NEEDS_INPUT'));
@@ -255,7 +256,7 @@ export default [
       { in: 'more-features', at: 220, text: '{"type":"saveMap","name"?:str,"note"?:str,"collection"?:str,"what"?:"map"|"myMap"|"tour"|"atlasTour"|"answer","entry"?:str} = SAVE THE MAP AS IT IS NOW TO THE READER\'S ACCOUNT — the layers that are on, the date on the clock, the base map, the camera and the caption, exactly what a share link holds — under a name, in a collection beside the saved places, so it opens again on any device («保存した地図», the Library). With no name it takes the map\'s caption or the date. Saving the same map again updates it and says it was already saved. "what" keeps something else the reader made of a map, as ONE saved document in the same Library: "myMap" the reader\'s own drawn map on show (pins, lines, areas — マイマップ) over the map as it is now; "tour" the tour being written in the tour builder (ツアー作成の下書き); "atlasTour" the tour you assembled in this tab with panel.tour addStep; "answer" a notebook entry (its "entry" id, else the newest) kept as a map with its question and answer. A saved tour (several steps) can be filed in a collection, published read-only and played by whoever opens the link. Use for 「この地図を保存して」「今の表示を『1914年のヨーロッパ』として保存」「京都旅行に入れておいて」「このツアーをアカウントに保存」「マイマップを別の端末でも開けるように」「さっきの回答を地図として保存」, "save this map", "keep this view as Europe 1914 in my Field trip collection", "save my tour to my account"; ' },
     ],
     schema: () => ({ type: 'object', properties: { name: str(), note: str(), collection: str(), what: one('map', 'myMap', 'tour', 'atlasTour', 'answer'), entry: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to keep maps in your account.', '地図をアカウントに保存するにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./my-places.js');
@@ -277,7 +278,7 @@ export default [
       { in: 'more-features', at: 230, text: '{"type":"openSavedMap","name"?:str,"id"?:str,"collection"?:str,"asMap"?:bool,"step"?:num} = OPEN ONE OF THE READER\'S SAVED MAPS — the whole map comes back as it was saved (layers, date, base map, camera, caption, the reader\'s own drawing), the way its share link would open it. A saved TOUR or a saved briefing of several answers (several steps) is PLAYED in the classroom mode from "step" (default 1) — pass "asMap":true to open only its first map instead. Name it (exact or part of its name) or give its id from myPlaces; when several match, nothing is opened and they are listed. Use for 「保存した『1914年のヨーロッパ』を開いて」「京都旅行の地図を出して」「保存したツアーを再生して」, "open my saved map Europe 1914", "play my saved Meiji tour"; ' },
     ],
     schema: () => ({ type: 'object', properties: { name: str(), id: str(), collection: str(), asMap: bool(), step: num(1, 200) } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to open your saved maps.', '保存した地図を開くにはログインしてください。')), { meta: SIGN_IN });
       if (!a.id && !a.name && !a.collection) return R(false, warn(T('Which saved map should I open?', 'どの保存した地図を開きますか？')), needs('NEEDS_INPUT'));
@@ -307,7 +308,7 @@ export default [
       { in: 'more-features', at: 240, text: '{"type":"publishCollection","collection"?:str,"all"?:"everything"|"unfiled","title"?:str} = PUBLISH ONE OF THE READER\'S COLLECTIONS AS A READ-ONLY LINK — anyone who opens the link sees that collection as it is now: its places as pins (names, notes, positions) and its saved maps to open, under "title" (default: the collection\'s name); never the reader\'s account or e-mail. Signed-in visitors can copy it into their own My places. Name the collection (it must exist), or pass "all":"everything" for every place and map, "all":"unfiled" for the ones in no collection; with neither, ASK — never publish everything by default. Publishing a published collection returns the SAME link. THE RESULT CARRIES THE LINK — give it to the user verbatim. Use for 「京都旅行を公開して」「このコレクションの共有リンクを作って」「クラスに配れるリンクにして」, "share my Field trip collection", "publish my places as a link"; ' },
     ],
     schema: () => ({ type: 'object', properties: { collection: str(), all: one('everything', 'unfiled'), title: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to publish a collection.', 'コレクションを公開するにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./my-places.js');
@@ -332,7 +333,7 @@ export default [
       { in: 'more-features', at: 250, text: '{"type":"unpublishCollection","collection"?:str,"all"?:"everything"|"unfiled"} = STOP PUBLISHING ONE OF THE READER\'S COLLECTIONS — its read-only link stops working at once (publishing again makes a new link). Name the collection, or "all":"everything" / "all":"unfiled" for those shares. Use for 「京都旅行の公開をやめて」「共有リンクを無効にして」, "stop sharing my Field trip collection"; ' },
     ],
     schema: () => ({ type: 'object', properties: { collection: str(), all: one('everything', 'unfiled') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to manage your published collections.', '公開したコレクションを管理するにはログインしてください。')), { meta: SIGN_IN });
       if (!a.collection && !a.all) return R(false, warn(T('Which collection should I stop publishing?', 'どのコレクションの公開をやめますか？')), needs('NEEDS_INPUT'));
@@ -356,7 +357,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { id: str(), name: str(), place: str(), country: str(), lng: num(-180, 180), lat: num(-90, 90),
       radiusKm: num(1, 1000), quakeMinMag: offOrNum(2.5, 9.5), alertMinLevel: offOrNum(1, 4), volcanoMinRank: offOrNum(1, 4), newsMinSources: offOrNum(1, 50), enabled: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to watch places.', '場所を見守るにはログインしてください。')), { meta: SIGN_IN });
       let target = null;
@@ -400,7 +401,7 @@ export default [
       { in: 'more-features', at: 270, text: '{"type":"unwatchPlace","id"?:str,"name"?:str,"collection"?:str,"all"?:"collection"} = STOP WATCHING saved places (the places stay in My places). Name one by id or name; a whole collection with "all":"collection". When a name matches several, nothing changes and the matches are listed. Use for 「見守りをやめて」「京都の通知を止めて」, "stop watching my home"; ' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), name: str(), collection: str(), all: one('collection') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to manage watched places.', '見守る場所を管理するにはログインしてください。')), { meta: SIGN_IN });
       if (!a.id && !a.name && !(a.collection && a.all === 'collection')) return R(false, warn(T('Which watched place should I stop watching?', 'どの場所の見守りをやめますか？')), needs('NEEDS_INPUT'));
@@ -422,7 +423,7 @@ export default [
       { in: 'more-features', at: 280, text: '{"type":"watchDigest","id"?:str,"name"?:str} = READ THE WATCHED PLACES NOW (見守りのダイジェスト): checks the feeds again and returns, per watched place, what is NEW since the reader last looked and what is current — each record with its kind (quake / warning / volcano / news), strength, how far, when, source and link — plus which feeds could not be read and why (a feed that was not read is never "nothing happened"). Use for 「見守りの新着は？」「自宅周辺で新しい出来事はある？」, "anything new near my places?", and before explaining an alert. Does not mark anything as seen; ' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), name: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to see your watched places.', '見守る場所を見るにはログインしてください。')), { meta: SIGN_IN });
       const W = await import('./place-watch.js');
@@ -448,7 +449,7 @@ export default [
       { in: 'more-features', at: 290, text: '{"type":"markWatchSeen","id"?:str,"name"?:str} = MARK THE NEW RECORDS AT WATCHED PLACES AS SEEN (既読), for every watched place or the one named, on every device of the account. Use for 「既読にして」「見守りの新着を消して」, "mark them as read"; ' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), name: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to manage watched places.', '見守る場所を管理するにはログインしてください。')), { meta: SIGN_IN });
       const W = await import('./place-watch.js');

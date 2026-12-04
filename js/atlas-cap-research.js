@@ -45,6 +45,7 @@ const liveRuns = new Map();   /* (delegate-streaming) research.delegate lists st
    capability run by Atlas itself keeps the reader's turn key. One rule for every capability that asks the model. */
 import { modelCallKey } from './atlas-model-call-key.js';   /* the rule is one file now: web.search and longform follow it too */
 import { decideClaims } from './atlas-claim-check.js';   /* (atlas-claim-check) */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 const researchMemory = { search: null };   /* research.search's per-turn memory — built on first use; a const holder (the kernel copy never runs it) */
 
 /* ══ (atlas-completion) WHAT A RESEARCH ANSWER RESTS ON, SAID FROM WHAT HAPPENED ═══════════════════════════════
@@ -242,7 +243,7 @@ export default [
     ],
     policy: { answer: true },   /* an ANSWER about a topic (#R159) — js/atlas-turn-results.js keys its results by topic */
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat() } }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, esc = K.esc, GE = K.GE, _setLast = K._setLast, _langLine = K._langLine, _newsData = K._newsData, WEB_BUDGET_MS = K.WEB_BUDGET_MS, _gdeltNews = K._gdeltNews, _gnewsNews = K._gnewsNews, askAIJSONEnvelope = K.askAIJSONEnvelope, L = K.L, linkCards = K.linkCards, dropLeadTitle = K.dropLeadTitle, mdMini = K.mdMini;
+    async run(a, dctx, K) { const geocode = K.geocode, esc = K.esc, GE = K.GE, _setLast = K._setLast, _langLine = K._langLine, _newsData = K._newsData, WEB_BUDGET_MS = K.WEB_BUDGET_MS, _gdeltNews = K._gdeltNews, _gnewsNews = K._gnewsNews, askAIJSONEnvelope = K.askAIJSONEnvelope, L = K.L, linkCards = K.linkCards, dropLeadTitle = K.dropLeadTitle, mdMini = K.mdMini;
       { /* (#R62) AI Brief is INTEGRATED into Atlas — same structured brief, rendered inline in this chat. */
           const ll=(a.lng!=null&&a.lat!=null)?{lng:+a.lng,lat:+a.lat,name:String(a.place||'')}:await geocode(a.place);
           const nm3=(ll&&ll.name)||String(a.place||'').trim(); if(!nm3) return R(false, warn(esc(a.place||'')));
@@ -292,7 +293,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat(), question: str(), query: str() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, esc = K.esc, GE = K.GE, dispatch = K.dispatch, note = K.note, L = K.L;
+    async run(a, dctx, K) { const geocode = K.geocode, esc = K.esc, GE = K.GE, dispatch = K.dispatch, L = K.L;
       { /* (#R83) absorbed into Atlas — pin the point HERE so the ongoing conversation resolves
             "here/there" to it; if a concrete question came with it, answer it straight away via analyze. */
           let ll=null; if(a.lng!=null&&isFinite(+a.lng)) ll={lng:+a.lng,lat:+a.lat,name:a.place||''}; else if(a.place) ll=await geocode(a.place);
@@ -316,7 +317,7 @@ export default [
       { in: 'country', at: 55, text: '{"type":"placeProfile","place"?:str,"lng"?:num,"lat"?:num} = PLACE PROFILE / 地点プロファイル — one card of everything IntMap holds about a single point, as values with their units and sources: coordinates, the OpenStreetMap name and administrative chain (市区町村・都道府県・州), the country (Natural Earth) with its statistics, the elevation or sea depth (標高・水深, terrarium DEM), the value of EVERY data layer the reader has switched on at that point (表示中レイヤーの値) — and, by name, each layer that is on but cannot be read at a point, with the reason — the local time and time zone (現地時刻・タイムゾーン), sunrise, sunset and daylight (日の出・日の入り・昼の長さ) — and what is happening there now: the weather now, the earthquakes of M2.5+ within 300 km in the last 7 days (USGS), the news events placed within 300 km in the last 72 hours, and what the place used to be called. It is the SAME card and record as hereNow (which lists the «now» sections first). Use it for 「この地点について教えて」「ここはどんな場所」「what is at this spot / what does the map know here」. A section that could not be read says why instead of being left out; do not describe an unavailable section as empty. "place":"here" is the point Atlas last touched (e.g. after askHere). ' },
     ],
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, esc = K.esc, L = K.L, HOST = K.HOST;
+    async run(a, dctx, K) { const geocode = K.geocode, esc = K.esc, L = K.L, HOST = K.HOST;
       let pt=null, ptProv;   /* (world-objects) how the point was known — only a gazetteer hit is declared; a bare number's origin is not ours to name */
       if(a.lng!=null&&a.lat!=null&&isFinite(+a.lng)&&isFinite(+a.lat)) pt={lng:+a.lng,lat:+a.lat,name:String(a.place||'')};
       else if(a.place){ const ll=await geocode(a.place); if(!ll) return R(false, warn(L('IntMap could not place «'+esc(String(a.place))+'». Give coordinates, or name a place IntMap holds.','「'+esc(String(a.place))+'」を地図上に特定できませんでした。座標を指定するか、IntMap が持つ地名で言い直してください。'))); pt={lng:+ll.lng,lat:+ll.lat,name:ll.name||String(a.place)}; ptProv='geocoded_point'; }
@@ -342,7 +343,7 @@ export default [
       { in: 'country', at: 56, text: '{"type":"hereNow","place"?:str,"lng"?:num,"lat"?:num} = HERE, NOW / いま、ここ — what is happening at one point right now, as values with their sources: the weather now and today (Open-Meteo, MET Norway as fallback) with the local time, sunrise and sunset, the earthquakes of M2.5+ within 300 km in the last 7 days (USGS), the news events placed within 300 km in the last 72 hours (IntMap news events), and what the place used to be called with each span (IntMap\'s renamed-city record — e.g. Edo for Tokyo) — plus everything placeProfile reads (it is the SAME card and record, with these sections first). With NO place it uses the reader\'s device position (asks browser permission; the exact position stays on the device — only a point rounded to 0.1° is sent, for the place name and the weather). Use it for 「いまここで何が起きてる」「近くで地震あった？」「この辺のニュース」「ここは昔なんて呼ばれてた」, "what is happening around me", "anything near me right now". A section that could not be read says why; an empty section (no quake within the reach) is an answer, not a failure. ' },
     ],
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat() } }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, esc = K.esc, L = K.L, HOST = K.HOST;
+    async run(a, dctx, K) { const geocode = K.geocode, esc = K.esc, L = K.L, HOST = K.HOST;
       let pt=null;
       if(a.lng!=null&&a.lat!=null&&isFinite(+a.lng)&&isFinite(+a.lat)) pt={lng:+a.lng,lat:+a.lat,name:String(a.place||'')};
       else if(a.place&&String(a.place).toLowerCase()==='here'&&K._herePoint) pt={lng:+K._herePoint.lng,lat:+K._herePoint.lat,name:K._herePoint.name||''};
@@ -372,7 +373,7 @@ export default [
       { in: 'country', at: 62, text: '{"type":"worldObject","ref"?:str,"name"?:str,"objectType"?:TYPE} = 実世界オブジェクト — RELATIONS CARRY A STATE: every tie it lists is `confirmed` (a named source states it), `inferred` (derived by a stated rule — never a fact about the world) or `unconfirmed` (no record). Before you state that X is operated_by / owned_by / located_in Y, pass it as "check":[{"rel":…,"ref":…}] and say only what comes back: a relation with no record is "not recorded", NEVER completed from what such ties usually are, and "not recorded" is not "does not exist". — THE REAL-WORLD OBJECT behind a name or a ref — one record with its type, id (ref = type:id), position and how that position is known (provenance), time, extent, the article ids and evidence ids that vouch for it, its sources and its typed ties to other objects. Use it for 「この地震は何？」「その火山の記録を」「2番の出来事の詳細」, "what is that earthquake", when the question is about ONE thing a previous answer surfaced (impact, events, volcano, company news and place profile name their objects by ref in `observed.worldObjects`) — pass that ref, or an external identifier such as "wikidata:Q123" / "osm:node/123" (the same thing surfaced by two sources is ONE object; the answer lists its identifiers, the refs folded into it and look-alikes that were not merged). TYPE is one of earthquake, news_event, article, facility, company, volcano, city, place_profile, place, dataset_feature. A name IntMap holds is resolved from the loaded news, the volcano catalogue, the company atlas or the USGS week; a name nothing holds is answered as not found, never guessed. IntMap ALSO keeps a PERSISTENT world graph (database) that outlives the session — today the LNG terminals and PORTS of the world — a port (港湾) with its UN/LOCODE, operator and owner (with the dates each tie held), the railway line or road Wikidata states it connects to, the UN/LOCODE function flags of its location (port / rail terminal / road terminal …) and its cargo handled per year in thousand tonnes (Eurostat mar_go_aa, EU/EFTA/UK/Türkiye ports; a port outside that has no yearly series — say so, do not estimate one); the answer ends with when the feed was last confirmed. Name a port by its English or Japanese name, its UN/LOCODE (\"unlocode:NLRTM\") or its ref; a ref such as \"facility:wd-Q104518607\", an identifier such as \"wikidata:Q104518607\" or an exact name is looked up there, and the answer lists each number with its unit, period and source. Use research.related for «what else belongs with it».\n' },
     ],
     schema: () => ({ type: 'object', properties: { ref: str(), name: str(), place: str(), objectType: str(), check: list(loose()) }, anyOf: [{ required: ['ref'] }, { required: ['name'] }, { required: ['place'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const r = await resolveWorldObject(a, K);
       if (!r.obj) {
         const q = String(a.ref || a.name || a.place || '');
@@ -421,7 +422,7 @@ export default [
       { in: 'country', at: 63, text: '{"type":"worldRelated","ref"?:str,"name"?:str,"objectType"?:str,"km"?:num,"hours"?:num,"types"?:[TYPE,…],"rels"?:[str,…],"depth"?:num,"at"?:"YYYY-MM-DD"} = 関連オブジェクト・周辺の対象 — TYPED TIES: pass "rels" (names such as contains, part_of, operated_by, operates, owned_by, mentions — read from the object you start at) and/or "depth" > 1 to FOLLOW named edges across several steps («the terminals of this port, then who operates them»); only stated edges are followed, never proximity. "at" asks as of a date: ties and objects whose stated period excludes it are left out. Without rels/depth: WHAT BELONGS WITH ONE REAL-WORLD OBJECT: the earthquakes, news events, articles, facilities, cities, volcanoes and companies tied to it, each with WHY: `linked` (an edge, or an article / evidence id they share), `near` (within km — default 300 — or inside its extent) and `concurrent` (within hours — default 72). Two things are related when linked, or near and concurrent (a facility has no time, so it is judged by place alone); time alone is never a relation. Use it for 「この地震について、近くの施設と関連記事も」「この出来事の周辺」, "what is around that quake", "news about this volcano"; pass the `ref` an earlier answer returned (observed.worldObjects) or the name. It reads the objects this session surfaced plus the loaded news and the USGS week; it reports what it found and how many, and says so when nothing is tied to the object. It ALSO reads the persistent world graph (LNG terminals and ports → operated_by / owned_by company, and terminals part_of a port (rels [\"part_of\",\"contains\"] lists the terminals inside a port), with the period each tie held — pass \"at\" for «who owned it in 2018» — and, through the company atlas id the graph states, the own sites of the company): «terminal → its operator → what else that operator runs» is rels [\"operated_by\",\"operates\"], depth 2; a proximity question also lists the persisted objects near it.\n' },
     ],
     schema: () => ({ type: 'object', properties: { ref: str(), name: str(), place: str(), objectType: str(), km: num(0), hours: num(0), types: list(str()), rels: list(str()), depth: num(1), at: str() }, anyOf: [{ required: ['ref'] }, { required: ['name'] }, { required: ['place'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const r = await resolveWorldObject(a, K);
       if (!r.obj) {
         const q = String(a.ref || a.name || a.place || '');
@@ -482,7 +483,7 @@ export default [
     policy: { answer: true, forbidden: ['research.historicalMap'], equivalents: ['research.situationMap'] },
     chips: 'map.poi',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { topic: str(), question: str(), query: str(), place: str(), count: int(1) }, anyOf: [{ required: ['topic'] }, { required: ['question'] }, { required: ['query'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, WORLD_RE = K.WORLD_RE, placeExtent = K.placeExtent, geocode = K.geocode, _langLine = K._langLine, _gdeltNews = K._gdeltNews, _gnewsNews = K._gnewsNews, _newsData = K._newsData, _lnorm = K._lnorm, aiParseJSON = K.aiParseJSON, askAI = K.askAI, esc = K.esc, GLEDGER = K.GLEDGER, _poiAdd = K._poiAdd, clearPois = K.clearPois, paintPois = K.paintPois, GE = K.GE, _atlCleanUrl = K._atlCleanUrl, linkCards = K.linkCards, note = K.note, _PINNED = K._PINNED;
+    async run(a, dctx, K) { const L = K.L, WORLD_RE = K.WORLD_RE, placeExtent = K.placeExtent, geocode = K.geocode, _langLine = K._langLine, _gdeltNews = K._gdeltNews, _gnewsNews = K._gnewsNews, _newsData = K._newsData, _lnorm = K._lnorm, aiParseJSON = K.aiParseJSON, askAI = K.askAI, esc = K.esc, GLEDGER = K.GLEDGER, _poiAdd = K._poiAdd, clearPois = K.clearPois, paintPois = K.paintPois, GE = K.GE, _atlCleanUrl = K._atlCleanUrl, linkCards = K.linkCards, _PINNED = K._PINNED;
       { /* (#R72) research mapped ONTO the map ("地図上にまとめて" /
           "銃犯罪を調べて→地図上にマッピングし、そこから簡易的な説明やニュース記事にアクセス"): live web/news evidence
           → AI geolocates the concrete events/places → pins with an AI summary + article link in each popup. */
@@ -581,7 +582,7 @@ export default [
     policy: { answer: true, equivalents: ['research.mapReport'] },
     chips: 'map.poi',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { topic: str(), question: str(), query: str(), place: str(), region: str(), location: str(), temporalMode: one('historical', 'current', 'mixed'), temporal: one('historical', 'current', 'mixed'), year: int(), evidenceMode: one('historical', 'live', 'mixed') }, anyOf: [{ required: ['topic'] }, { required: ['question'] }, { required: ['query'] }, { required: ['place'] }, { required: ['region'] }, { required: ['location'] }] }), /* `researchMap` */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, _lnorm = K._lnorm, _buildResearchAnswer = K._buildResearchAnswer, _tryMapResearch = K._tryMapResearch, note = K.note, esc = K.esc, _PINNED = K._PINNED, mdMini = K.mdMini;
+    async run(a, dctx, K) { const L = K.L, _lnorm = K._lnorm, _buildResearchAnswer = K._buildResearchAnswer, _tryMapResearch = K._tryMapResearch, esc = K.esc, _PINNED = K._PINNED, mdMini = K.mdMini;
       {
           /* (#R135) GENERAL research-onto-the-map action for HISTORICAL / CURRENT / MIXED questions — the text answer
              and the map are produced INDEPENDENTLY (§11): the explanation is returned even when the map cannot be
@@ -641,7 +642,7 @@ export default [
     policy: { answer: true, forbidden: ['research.mapReport'] },
     chips: 'map.factions',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { era: str(), date: str(), title: str(), topic: str(), question: str(), place: str() }, anyOf: [{ required: ['era'] }, { required: ['date'] }, { required: ['title'] }, { required: ['topic'] }, { required: ['question'] }, { required: ['place'] }] }),
-    async run(a, dctx, K) { const clearFac = K.clearFac, histMatch = K.histMatch, HIST_SCENARIOS = K.HIST_SCENARIOS, paintFactions = K.paintFactions, GE = K.GE, esc = K.esc, note = K.note, R = K.R, _langLine = K._langLine, aiParseJSON = K.aiParseJSON, askAI = K.askAI, warn = K.warn, L = K.L, parseColor = K.parseColor;
+    async run(a, dctx, K) { const clearFac = K.clearFac, histMatch = K.histMatch, HIST_SCENARIOS = K.HIST_SCENARIOS, paintFactions = K.paintFactions, GE = K.GE, esc = K.esc, _langLine = K._langLine, aiParseJSON = K.aiParseJSON, askAI = K.askAI, L = K.L, parseColor = K.parseColor;
       {
           clearFac();
           const era=String(a.era||a.date||a.title||a.topic||a.question||a.place||'').trim();
@@ -682,7 +683,7 @@ export default [
     ],
     policy: { answer: true },   /* an ANSWER about a topic (#R159) — js/atlas-turn-results.js keys its results by topic */
     schema: () => ({ type: 'object', properties: { question: str(), query: str(), text: str(), place: str(), countries: list(str()), country: str(), use: list(str()), scope: str(), temporalMode: one('current', 'historical', 'mixed', 'unspecified'), requestedOutputs: list(str()), datasets: list(str()) }, required: ['question'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, ensureData = K.ensureData, WORLD_RE = K.WORLD_RE, placeExtent = K.placeExtent, geocode = K.geocode, resolveCountry = K.resolveCountry, codeAtPoint = K.codeAtPoint, OFFICE_RE = K.OFFICE_RE, countryStats = K.countryStats, HOST = K.HOST, fetchData = K.fetchData, _newsData = K._newsData, _gnewsNews = K._gnewsNews, WEB_BUDGET_MS = K.WEB_BUDGET_MS, _gdeltNews = K._gdeltNews, _wikiSummary = K._wikiSummary, _weatherData = K._weatherData, _airData = K._airData, _sstData = K._sstData, _elevData = K._elevData, _leaderData = K._leaderData, _quakeData = K._quakeData, _statsData = K._statsData, GATHER_BUDGET_MS = K.GATHER_BUDGET_MS, _nowContext = K._nowContext, _analyzeFreshness = K._analyzeFreshness, nm = K.nm, _analyzeHeaderBlock = K._analyzeHeaderBlock, _analyzeEvidence = K._analyzeEvidence, POLICY = K.POLICY, _evidenceBlock = K._evidenceBlock, _newsLbl = K._newsLbl, ANOM = K.ANOM, stateContext = K.stateContext, _langLine = K._langLine, _analysisSystemPrompt = K._analysisSystemPrompt, runStructuredAnswer = K.runStructuredAnswer, _statsFacts = K._statsFacts, askAIJSONEnvelope = K.askAIJSONEnvelope, aiParseJSON = K.aiParseJSON, esc = K.esc, renderAnswer = K.renderAnswer, mdMini = K.mdMini, linkCards = K.linkCards, _pinReplyPlaces = K._pinReplyPlaces, answerPlainText = K.answerPlainText, citedRecords = K.citedRecords, auditMeta = K.auditMeta;
+    async run(a, dctx, K) { const L = K.L, ensureData = K.ensureData, WORLD_RE = K.WORLD_RE, placeExtent = K.placeExtent, geocode = K.geocode, resolveCountry = K.resolveCountry, codeAtPoint = K.codeAtPoint, OFFICE_RE = K.OFFICE_RE, countryStats = K.countryStats, HOST = K.HOST, fetchData = K.fetchData, _newsData = K._newsData, _gnewsNews = K._gnewsNews, WEB_BUDGET_MS = K.WEB_BUDGET_MS, _gdeltNews = K._gdeltNews, _wikiSummary = K._wikiSummary, _weatherData = K._weatherData, _airData = K._airData, _sstData = K._sstData, _elevData = K._elevData, _leaderData = K._leaderData, _quakeData = K._quakeData, _statsData = K._statsData, GATHER_BUDGET_MS = K.GATHER_BUDGET_MS, _nowContext = K._nowContext, _analyzeFreshness = K._analyzeFreshness, nm = K.nm, _analyzeHeaderBlock = K._analyzeHeaderBlock, _analyzeEvidence = K._analyzeEvidence, POLICY = K.POLICY, _evidenceBlock = K._evidenceBlock, _newsLbl = K._newsLbl, ANOM = K.ANOM, stateContext = K.stateContext, _langLine = K._langLine, _analysisSystemPrompt = K._analysisSystemPrompt, runStructuredAnswer = K.runStructuredAnswer, _statsFacts = K._statsFacts, askAIJSONEnvelope = K.askAIJSONEnvelope, aiParseJSON = K.aiParseJSON, esc = K.esc, renderAnswer = K.renderAnswer, mdMini = K.mdMini, linkCards = K.linkCards, _pinReplyPlaces = K._pinReplyPlaces, answerPlainText = K.answerPlainText, citedRecords = K.citedRecords, auditMeta = K.auditMeta;
       { const q=String(a.question||a.query||a.text||'').trim();
           if(!q) return R(false, warn(L('What should I analyze?','何を分析しますか？','Was soll analysiert werden?','Что проанализировать?','¿Qué analizo?')));
           await ensureData();
@@ -890,7 +891,7 @@ export default [
     ],
     chips: 'map.poi',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat(), km: num(0), event: str(), focus: list(str()) } }),
-    async run(a, dctx, K) { const ensureData = K.ensureData, _fetchJSON = K._fetchJSON, R = K.R, warn = K.warn, L = K.L, _havKm = (p1, p2) => haversineKm(p1.lng, p1.lat, p2.lng, p2.lat), _setLast = K._setLast, DEIXIS_RE = K.DEIXIS_RE, placeExtent = K.placeExtent, geocode = K.geocode, esc = K.esc, overpassPOIs = K.overpassPOIs, overpassRaw = K.overpassRaw, HOST = K.HOST, _newsData = K._newsData, clearPois = K.clearPois, paintPois = K.paintPois, GE = K.GE, codeAtPoint = K.codeAtPoint, countryStats = K.countryStats, nm = K.nm, _PINNED = K._PINNED;
+    async run(a, dctx, K) { const ensureData = K.ensureData, _fetchJSON = K._fetchJSON, L = K.L, _havKm = (p1, p2) => haversineKm(p1.lng, p1.lat, p2.lng, p2.lat), _setLast = K._setLast, DEIXIS_RE = K.DEIXIS_RE, placeExtent = K.placeExtent, geocode = K.geocode, esc = K.esc, overpassPOIs = K.overpassPOIs, overpassRaw = K.overpassRaw, HOST = K.HOST, _newsData = K._newsData, clearPois = K.clearPois, paintPois = K.paintPois, GE = K.GE, codeAtPoint = K.codeAtPoint, countryStats = K.countryStats, nm = K.nm, _PINNED = K._PINNED;
       { /* (#R75) vision §11 — WHERE an event's impact
           spreads: real critical facilities + population context + nearby quakes/news around a point, on the map. */
           await ensureData();
@@ -916,13 +917,20 @@ export default [
             ctr={lng:+g.lng,lat:+g.lat}; label=g.name||p;
           }
           const d2r=Math.PI/180; const dLat=kmR/111, dLng=kmR/(111*Math.max(0.2,Math.cos(ctr.lat*d2r)));
-          const box=[[ctr.lng-dLng,ctr.lat-dLat],[ctr.lng+dLng,ctr.lat+dLat]];
-          /* focus kinds → the existing real-data POI engine (OSM Overpass, mirror-raced) */
+          const box=[[ctr.lng-dLng,Math.max(-90,ctr.lat-dLat)],[ctr.lng+dLng,Math.min(90,ctr.lat+dLat)]];
+          /* The facility selectors share the same window and can be queried together. */
           const FK={nuclear:'nuclear power plant',dam:'dams',dams:'dams',port:'ports',ports:'ports',airport:'airports',airports:'airports',hospital:'hospitals',hospitals:'hospitals',military:'military bases',power:'power plants'};
           let kinds=Array.isArray(a.focus)?a.focus.map(x=>FK[String(x||'').toLowerCase()]).filter(Boolean):[];
           if(!kinds.length) kinds=['nuclear power plant','dams'];
-          kinds=kinds.slice(0,3);
-          const facJobs=kinds.map(k=>overpassPOIs(k,box,false,null,dctx?.signal).then(r2=>r2===null?overpassPOIs(k,box,true,null,dctx?.signal):r2).then(r2=>({k,list:r2})).catch(()=>({k,list:null})));
+          kinds=[...new Set(kinds)].slice(0,3);
+          const facilities = (async () => {
+            const batch = await overpassPOIs(kinds, box, false, null, dctx?.signal);
+            if (Array.isArray(batch) && batch.length === kinds.length && batch.every(Array.isArray)) {
+              return kinds.map((k, i) => ({ k, list: batch[i] }));
+            }
+            return Promise.all(kinds.map(async k => ({ k, list: dctx?.signal?.aborted ? null
+              : await overpassPOIs(k, box, true, null, dctx?.signal).catch(() => null) })));
+          })();
           /* real cities/towns with OSM population tags (the honest population anchor).
              Runs AFTER the facility queries — Overpass rejects parallel requests from one IP (measured live:
              the same query succeeds alone and 429s beside the facility race). */
@@ -935,8 +943,8 @@ export default [
           /* (place-card-unify) the app's one reader of the week's feed, filtered to the radius here. `unavailable` (the feed did not
              answer) is said in the report and marked partial — it used to be `.catch(()=>null)`, which drew «no quakes» for both */
           const qkP=readQuakes({ area:{ point:ctr, radiusKm:kmR }, days:7 });
-          const facRes=await Promise.all(facJobs);
-          let cities=await cityJob();   /* sequential — after the facility race frees the Overpass slots */
+          const facRes=await facilities;
+          let cities=await cityJob();   /* the facility batch has released the Overpass slot */
           const qk=await qkP;
           /* distance-filter, sort, annotate */
           const inR=p2=>{ const d=_havKm(p2,ctr); return d<=kmR?d:null; };
@@ -995,7 +1003,7 @@ export default [
     ],
     chips: 'map.poi',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), hours: num(1), n: int(1) } }),
-    async run(a, dctx, K) { const ensureData = K.ensureData, HOST = K.HOST, fetchData = K.fetchData, _agoH = K._agoH, WORLD_RE = K.WORLD_RE, DEIXIS_RE = K.DEIXIS_RE, geocode = K.geocode, placeExtent = K.placeExtent, R = K.R, warn = K.warn, L = K.L, esc = K.esc, _bboxOK = K._bboxOK, newsSubject = K.newsSubject, _havKm = (p1, p2) => haversineKm(p1.lng, p1.lat, p2.lng, p2.lat), note = K.note, groupNewsEvents = K.groupNewsEvents, clearPois = K.clearPois, paintPois = K.paintPois, GE = K.GE, _atlCleanUrl = K._atlCleanUrl, linkCards = K.linkCards, EVENT_RULES = K.EVENT_RULES, _PINNED = K._PINNED;
+    async run(a, dctx, K) { const ensureData = K.ensureData, HOST = K.HOST, fetchData = K.fetchData, _agoH = K._agoH, WORLD_RE = K.WORLD_RE, DEIXIS_RE = K.DEIXIS_RE, geocode = K.geocode, placeExtent = K.placeExtent, L = K.L, esc = K.esc, _bboxOK = K._bboxOK, newsSubject = K.newsSubject, _havKm = (p1, p2) => haversineKm(p1.lng, p1.lat, p2.lng, p2.lat), groupNewsEvents = K.groupNewsEvents, clearPois = K.clearPois, paintPois = K.paintPois, GE = K.GE, _atlCleanUrl = K._atlCleanUrl, linkCards = K.linkCards, EVENT_RULES = K.EVENT_RULES, _PINNED = K._PINNED;
       { /* (#R76) vision §6 / stage 4 — the loaded news
           grouped into EVENTS (one real-world occurrence, many articles) instead of a flat article list.
           (#R340) THE GROUPING ITSELF IS js/news-cluster.js — the one implementation, with the production
@@ -1085,7 +1093,7 @@ export default [
     ],
     chips: 'map.poi',
     schema: () => ({ type: 'object', properties: { model: str(), place: str(), lng: lng(), lat: lat(), baseline: str(), assumptions: list(obj()), impact: obj(), forecast: obj() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc, dispatch = K.dispatch, CAPS = K.CAPS;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, dispatch = K.dispatch, CAPS = K.CAPS;
       /* (forecast) EXTERNAL FORECAST DATA BROUGHT INTO THE GIS — js/gis-forecast.js. With `forecast` and no `model`, this is the whole scenario;
          with both, the simulator's scenario runs as before and the forecast is appended after it. */
       let fcHtml = '', fcMeta = null;
@@ -1179,7 +1187,7 @@ export default [
     ],
     schema: () => ({ type: 'object', required: ['tasks'], properties: { tasks: list(taskContractSchema(), 1), fresh: bool(), wait: one('all', 'any') } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const markSink = runMarkSink.current;
       const lateSink = lateCostSink.current;
       const tasks = Array.isArray(a && a.tasks) ? a.tasks : [];
@@ -1243,7 +1251,7 @@ export default [
         circles: (K.HOST?.radiusItems || []).map((circle) => ({ center: circle.center, radiusKm: circle.radiusKm })),
       } : null;
       const keyOfInput = () => delegationKey(tasks, (names) => imagesShown(names, executorImages), sessionInput());
-      const dKey = keyOfInput();
+      const dKey = await keyOfInput();
       const onlyReplay = tasks.every((task) => task?.continuationMode === 'replay');
       const runKey = onlyReplay ? dKey + ':replay' : dKey;
       const store = pageDelegationStore();   /* what the image names show NOW is part of the list's identity (atlas-delegate.js delegationKey) */
@@ -1269,7 +1277,7 @@ export default [
         const save = () => {
           if (onlyReplay || !store) return;
           const checkpoint = D.checkpoint();
-          saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
+          saving = saving.then(async () => await keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
         };
         const unsave = store && !onlyReplay ? D.subscribe((e) => { if (e && (e.kind === 'task.ended' || e.kind === 'task.progress')) save(); }) : () => {};
         /* CANCELLATION — the turn's signal stops every running task (a worker's request is aborted, a capability's run is handed
@@ -1296,7 +1304,6 @@ export default [
         run.all.then(() => {
           if (signal && typeof signal.removeEventListener === 'function') signal.removeEventListener('abort', onAbort);
           unsave();
-          if (liveRuns.get(runKey) === entry) liveRuns.delete(runKey);
         });
       }
       const D = entry.D;
@@ -1398,6 +1405,9 @@ export default [
       const cost = newReceipts.reduce((m, r) => m + r.costUsd, 0);
       const costUnknownCalls = newReceipts.reduce((m, r) => m + (r.costUnknownCalls || 0), checkUnknownNew);
       results.forEach((r) => { if (r.state !== 'running') entry.reported.add(r.id); });
+      // A request computing its image key can arrive after the last worker settles.
+      // Keep that last arrival joinable until a response has actually collected it.
+      if (!pendingIds.length && liveRuns.get(runKey) === entry) liveRuns.delete(runKey);
       /* WHAT THE RESULTS SAY TOGETHER (js/atlas-orchestrate.js integrate) — the card says what a reader should look at; the meta
          carries the same without repeating the findings and gaps the per-task list already carries (what is not carried is not seen
          by the model — js/atlas-toolsurface.js mechanical) */
@@ -1516,7 +1526,7 @@ export default [
     ],
     schema: () => ({ type: 'object', required: ['sections'], properties: { title: str(), brief: str(), format: one('prose', 'code'), sections: list({ type: 'object', required: ['title', 'goal'], properties: { id: str(), title: str(), goal: str(), words: int() } }, 1) } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const signal = dctx?.signal ?? K.turnSignal?.();
       const plan = planOutline(a);
       if (!plan.ok) return R(false, warn(L('The outline could not be used: ', 'アウトラインを使えません: ') + esc(plan.why)), { meta: { status: 'failed', code: 'bad_outline' } });
@@ -1555,7 +1565,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { queries: list({ type: 'object', required: ['q'], properties: { q: str(), lang: str(), country: str(), site: str(), engine: one('both', 'gdelt', 'gnews'), timespan: str() } }, 1), gap: str(), contradiction: str(), changed: str(), budgetMs: num(0) }, required: ['queries'] }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       if (!researchMemory.search) researchMemory.search = makeResearchSearch({ gdelt: (...x) => K._gdeltNews(...x), gnews: (...x) => K._gnewsNews(...x) });
       const out = await researchMemory.search.run(a, dctx?.requestKey ?? requestKeyFor(dctx?.turnKey ?? K._curTurnKey), dctx?.signal);
       if (!out.ok) return R(false, warn(esc(L(out.message, '検索語を queries:[{q,…}] で指定してください。'))), { meta: { status: 'failed', code: out.code } });

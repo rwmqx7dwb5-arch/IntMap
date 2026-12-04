@@ -284,9 +284,8 @@ export const WORKSPACES = Object.freeze([
   { id: 'pyodide', label: 'Python (Pyodide worker, browser)', present: true, probe: 'IntMapCompute',
     provides: { language: ['none', 'python'], binaryFiles: false, network: false, geometry: true, persistFiles: false, packages: 'the Pyodide distribution (numpy, pandas, scipy, statsmodels, scikit-learn, shapely …)' },
     detail: 'compute.run: Python in an isolated worker — no network, no page, no storage; inputs are datasets of this session, outputs become datasets and values. Right for statistics and custom analysis.' },
-  { id: 'server-files', label: 'Server-side sandbox with real files', present: false,
-    provides: { language: ['none', 'python', 'shell'], binaryFiles: true, network: false, geometry: true, persistFiles: true },
-    detail: 'NOT IN THIS BUILD: nothing on the server runs a reader\'s code or keeps its files (supabase/functions has no such function). Declared so that a job that needs it — code that parses PDF/Excel bytes, files that outlive the tab — is told so by name instead of being given a workspace that cannot do it.' },
+  { id: 'server-files', label: 'Server-side sandbox with real files', remote: true,
+    detail: 'Configured engines run through the durable jobs compute.run capability. File results belong to the job.' },
 ]);
 
 const unmet = (ws, needs) => {
@@ -297,13 +296,21 @@ const unmet = (ws, needs) => {
   if (n.network && !p.network) out.push('network');
   if (n.geometry && !p.geometry) out.push('geometry');
   if (n.persistFiles && !p.persistFiles) out.push('persistFiles');
-  if (arr(n.packages).length && lang === 'python' && !p.packages) out.push('packages');
+  const packages = arr(n.packages);
+  if (packages.length && lang === 'python' && (!p.packages
+    || (Array.isArray(p.packages) && packages.some(name => !p.packages.includes(name))))) out.push('packages');
   return out;
 };
-/** `availability`: { <workspace id>: boolean } measured by the caller on the page (a probe the module cannot make). Returns { choice, considered[] } — choice is null when nothing satisfies. */
+/** The caller supplies browser probes and, when needed, the authenticated server declaration. */
 export function chooseWorkspace(needs, availability) {
   const av = availability || {};
   const considered = WORKSPACES.map((w) => {
+    if (w.remote) {
+      const remote = av[w.id];
+      const provides = remote?.provides;
+      const reasons = provides && Array.isArray(provides.language) ? unmet({ provides }, needs) : [remote?.status || 'not-in-this-build'];
+      return { id: w.id, label: w.label, ok: reasons.length === 0, unmet: reasons, detail: w.detail };
+    }
     const reasons = unmet(w, needs);
     const here = w.present && (w.probe ? av[w.id] !== false : true);
     if (!w.present) reasons.push('not-in-this-build');

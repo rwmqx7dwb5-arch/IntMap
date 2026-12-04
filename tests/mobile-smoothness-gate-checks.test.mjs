@@ -17,8 +17,8 @@
  *     none of it; the runner writes `interactionRunner`, anywhere else `interaction`
  *   ⑦ the frame arithmetic the record is made of: phaseOf's missedVsyncPct / worstFrameMs / histogram
  *   ⑧ the ledger's own note no longer says «NOT a gate», and the instruments' documentation agrees
- *   ⑨ check:smoothness is declared, exits 1 on an over record, and is NOT_YET_REQUIRED with a reason and a removal
- *     condition — both runners say its red instead of turning it into theirs; check:perf no longer judges
+ *   ⑨ check:smoothness is declared, exits 1 on an over record, and is required (NOT_YET_REQUIRED keeps its shape: a
+ *     reason and a removal condition per entry, and both runners say such a red); check:perf no longer judges
  *   ⑪ the runner workflow: dispatch only, records then replays, --ledger + --summary, artifact, no write access
  * ==========================================================================*/
 import { test } from 'node:test';
@@ -123,6 +123,9 @@ test('mobile-smoothness-gate ⑤ a record of another tree is judged and says it 
   }
   const v = judgePhoneLedger(record(allPhases(atLimit)), null);
   assert.match(v.notes.join('\n'), /cannot be known/);
+  const measured = record(allPhases(atLimit), { commit: 'abc1234', inputFingerprint: 'same-runtime' });
+  assert.equal(judgePhoneLedger(measured, 'def9876', undefined, 'same-runtime').current, true, 'a docs-only commit can share the same runtime inputs');
+  assert.equal(judgePhoneLedger(measured, 'abc1234', undefined, 'changed-runtime').current, false, 'a matching commit label cannot override a different fingerprint');
 });
 
 test('mobile-smoothness-gate ⑥ one set of limits: both judges import SMOOTHNESS and restate none of it', () => {
@@ -175,7 +178,7 @@ test('mobile-smoothness-gate ⑧ nothing calls the phone ledger «not a gate» a
   assert.doesNotMatch(src('docs/TESTING.md'), /They are a RECORD: they\s+need a GPU/);
 });
 
-test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over record, and not yet required — said, with its end', () => {
+test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over record, and REQUIRED (its NOT_YET_REQUIRED entry is gone)', () => {
   const pkg = JSON.parse(src('package.json'));
   assert.equal(pkg.scripts['check:smoothness'], 'node scripts/smoothness-check.mjs');
   assert.ok(declaredGates().includes('check:smoothness'));
@@ -187,6 +190,7 @@ test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over re
     assert.equal(isRequired(g), false);
   }
   assert.equal(isRequired('check:perf'), true);
+  assert.equal(isRequired('check:smoothness'), true, 'the runner measured every phase inside its limits — the gate stops a run');
   /* both runners say a NOT_YET_REQUIRED red instead of turning it into theirs */
   assert.match(src('scripts/ci-gates.mjs'), /\(isRequired\(g\) \? failed : notYet\)\.push\(g\)/);
   assert.match(src('scripts/ci-gates.mjs'), /for \(const g of notYet\) console\.log\(/);
@@ -214,14 +218,16 @@ test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over re
 
 test('mobile-smoothness-gate ⑪ the runner workflow measures, records then replays, and writes nothing to the repository', () => {
   const w = src('.github/workflows/mobile-smoothness.yml');
-  assert.match(w, /on:\n  workflow_dispatch:/);
-  assert.doesNotMatch(w, /\n  (push|pull_request|schedule):/, 'a measurement on every push is not what this job is');
+  assert.match(w, /\n  workflow_dispatch:/);
+  assert.match(w, /on:\n  pull_request:\n    paths:/);
+  assert.doesNotMatch(w, /\n  (push|schedule):/, 'a measurement is triggered by runtime changes in a pull request');
   assert.match(w, /permissions:\n  contents: read/);
   assert.match(w, /mobile-trace\.mjs --cpu 4 --engine chromium --reps 1 --record/, 'the third-party bytes are recorded in the job');
   assert.match(w, /mobile-trace\.mjs --cpu 4 --engine chromium --reps "\$REPS" --ledger/);
   assert.match(w, /--summary mobile-smoothness\.md/);
   assert.match(w, /GITHUB_STEP_SUMMARY/);
   assert.match(w, /tests\/perf-phone-ledger\.json/, 'the ledger with the runner record is in the artifact');
+  assert.match(w, /smoothness-check\.mjs --require-current/, 'the run must have measured its own runtime inputs');
   assert.doesNotMatch(w, /\$\{\{ inputs\.[a-z]+ \}\}[^\n]*\n?[^\n]*node scripts/, 'an input spliced into a script');
   /* no GPU on the runner: the trace asks for SwiftShader there, and says what drew the frames */
   assert.match(src('scripts/mobile-trace.mjs'), /process\.platform === 'linux' \? \['--enable-unsafe-swiftshader'\]/);

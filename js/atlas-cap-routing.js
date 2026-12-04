@@ -24,6 +24,22 @@ import { flatPlaceBounds } from './atlas-geo-ledger.js';
 import { fileCardHtml, offerFile } from './atlas-cap-file.js';   /* (atlas-capability-inputs) the one card a file is handed over on */
 import { IntMapLang } from './lang-registry.js';
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+
+function routeAreaKey(ring) {
+  const points = ring.map(p => JSON.stringify(p));
+  if (points[0] === points.at(-1)) points.pop();
+  const first = points.reduce((a, b) => b < a ? b : a);
+  let key = null;
+  for (const order of [points, points.slice().reverse()]) {
+    for (let i = 0; i < order.length; i++) {
+      if (order[i] !== first) continue;
+      const candidate = order.slice(i).concat(order.slice(0, i)).join(',');
+      if (key == null || candidate < key) key = candidate;
+    }
+  }
+  return key;
+}
 
 const stationTypes = /^(station|halt|stop_position|tram_stop|ferry_terminal|bus_station|platform)$/;
 const isStation = (place) => stationTypes.test(place?.sourceFeatureType || place?.kind || '');
@@ -169,7 +185,7 @@ export default [
     policy: { forbidden: ['map.radius'] },
     chips: 'map.isochrone',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), from: str(), origin: str(), center: str(), lng: lng(), lat: lat(), minutes: loose(), time: num(1, 120), mins: num(1, 120), mode: str(), profile: str(), by: str(), departAt: str(), timeZone: str(), access: str(), transitModes: list(str()), agencyName: str(), maxWalkM: num(0) }, anyOf: [{ required: ['place'] }, { required: ['from'] }, { required: ['origin'] }, { required: ['center'] }, { required: ['lat', 'lng'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, whereMiss = K.whereMiss, L = K.L, esc = K.esc, GE = K.GE, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, whereMiss = K.whereMiss, L = K.L, esc = K.esc, GE = K.GE;
       {   /* ⚠ (#R278) lng/lat used to be DROPPED here: every sibling case (rfCoverage, earthquake, tsunami, nightSky, sunHours…) reads explicit coordinates first, this one only ever called geocode(a.place||…), and geocode('') falls back to the last place or the map centre. So {type:'isochrone',lng:136.934,lat:35.133} answered «✓ 60分の到達圏» and drew it at 10°E 20°N — measured, not supposed. A wrong place reported as success is the same lie as a circle reported as a reach. */
           /* ⚠ (#R299) …AND WITH NO PLACE NAMED IT ASKED `geocode('')`, whose documented answer is the last place or THE MAP CENTRE
              (js/atlas-geo-resolve.js): 「到達圏」 alone drew an area around whatever was on screen and reported it. A name, a coordinate or the reader's own pinned point — otherwise the question comes back. */
@@ -230,7 +246,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { from: str(), to: str() }, required: ['from', 'to'] }), /* `route` = the MARITIME route */
-    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, R = K.R, note = K.note, L = K.L, esc = K.esc, warn = K.warn, whereMiss = K.whereMiss;
+    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, L = K.L, esc = K.esc, whereMiss = K.whereMiss;
       /* ⚠ (atlas-completion) BOTH ENDS, OR NOTHING. A route needs two points; one resolved end used to set a start on the
          panel and report ok:true. And the answer waits for the route: IntMapRoute.run() resolves after the search AND the
          drawing, and its operation id travels in meta.seaRoute so the verdict reads THIS run, not an older route. */
@@ -264,7 +280,7 @@ export default [
       { in: 'more-features', at: 110, text: '{"type":"optimizeRoute","places"?:[str,…] (2-12 stops; omit to use the pins already on the map),"mode"?:"driving"|"walking"|"cycling"} = the SHORTEST ORDER to visit several places (nearest-neighbour + 2-opt), then actually routed on the OSM road network (OSRM) with the total distance and time; the first stop is kept as the start. Use for 「A・B・Cを最短で回る順番」, "best order to visit X, Y and Z", "optimize this trip".\n' + 'OBJECT MANAGER: ' },
     ],
     schema: () => ({ type: 'object', properties: { places: loose(), points: loose(), stops: loose(), mode: str(), profile: str() }, anyOf: [{ required: ['places'] }, { required: ['points'] }, { required: ['stops'] }] }), /* `optimizeRoute` */
-    async run(a, dctx, K) { const geocode = K.geocode, HOST = K.HOST, L = K.L, R = K.R, warn = K.warn, _tspOrder = K._tspOrder, esc = K.esc, GE = K.GE, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, HOST = K.HOST, L = K.L, _tspOrder = K._tspOrder, esc = K.esc, GE = K.GE;
       {
           let names=[]; if(Array.isArray(a.places)) names=a.places; else if(Array.isArray(a.points)) names=a.points; else if(Array.isArray(a.stops)) names=a.stops; else if(typeof a.places==='string') names=a.places.split(/[,、，]/); else if(typeof a.stops==='string') names=a.stops.split(/[,、，]/);
           names=names.map(x=>String(x).trim()).filter(Boolean).slice(0,12);
@@ -299,7 +315,7 @@ export default [
     policy: { forbidden: ['sim.flyAnimate', 'map.drawLine'] },
     chips: 'map.route',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { from: routeEndpointSchema(), to: routeEndpointSchema(), place: routeEndpointSchema(), destination: routeEndpointSchema(), via: list(routeEndpointSchema()), mode: str(), profile: str(), time: str(), timeZone: str(), datetime: str(), depart: str(), arrive: str(), arriveBy: bool(), avoid: loose(), avoids: loose(), exclude: loose(), avoidArea: list(), avoidAreas: list(), transitModes: list(str()), agencyName: str(), maxWalkM: num(0), geometry: one('published', 'itinerary') }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'destination'] }] }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, geocode = K.geocode, GE = K.GE, warn = K.warn, HOST = K.HOST, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, geocode = K.geocode, GE = K.GE, HOST = K.HOST, esc = K.esc;
       {
           /* (#R85d) FULL Google/Apple-Maps-style routing UI INSIDE the Atlas message — NO popup ("よけいなポップアップを
              増設するな。Atlas内のメッセージでUIやれ"). */
@@ -374,25 +390,33 @@ export default [
           const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:implicitTransitMode?[implicitTransitMode]:[])
             .map((value) => text(value).toUpperCase()).filter(Boolean);
           const _mw=(a.maxWalkM!=null&&isFinite(+a.maxWalkM)&&+a.maxWalkM>=0)?Math.min(5000,+a.maxWalkM):null;
-          /* ⚠ (#R441) THE JOURNEY'S OWN IDENTITY, FROM WHAT WAS RESOLVED — not from how it was spelled. 「ここから」 and the
-             coordinates `my_location` just returned are the same starting point, so a turn that looks the reader up and then
-             routes must not draw the same five itineraries twice under two different `data-rset` nonces. Rounded to ~11 m,
-             which is finer than any geocoder disagrees by and coarser than float noise. js/atlas-turn-results.js reads it. */
+          /* Keep the route endpoint tolerance for geocoder jitter. The actual
+             boundaries sent to the provider keep their full coordinate precision. */
           const agencyName=isTr ? text(a.agencyName) : '';
           const timeZone=isTr ? text(a.timeZone) : '';
           const target={from:routeEndpoint(A,a.from),to:routeEndpoint(B,a.to||a.place||a.destination),via:via.map((stop,i)=>routeEndpoint(stop,required[i])),mode};
           const evidenceKey = [target.from, ...target.via, target.to].map(({stableId, stopRefs}) => [stableId || '',
             (stopRefs || []).map(({id, publicationId, archiveUrl}) => JSON.stringify([publicationId, archiveUrl, id])).sort()]);
-          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'')+(agencyName?'|agency:'+encodeURIComponent(agencyName):'')+(timeZone?'|zone:'+encodeURIComponent(timeZone):'')
-            +(isTr && evidenceKey.some(([stableId, refs]) => stableId || refs.length) ? '|station:'+JSON.stringify(evidenceKey) : '');
+          const time = a.time || a.datetime || a.depart || a.arrive;
+          const arriveBy = !!(a.arriveBy || a.arrive);
+          const coordinates = [A, ...via, B].map(({ lng, lat }) => (+lng).toFixed(4) + ',' + (+lat).toFixed(4)).join(';');
+          const areaKey = _areas.length ? JSON.stringify([...new Set(_areas.map(routeAreaKey))].sort()) : '-';
+          const _jKey = 'routing.route|' + mode + '|' + [
+            coordinates, [...new Set(_avoid || [])].sort().join(',') || '-',
+            hasTransitModes ? [...new Set(_tmodes)].sort().join(',') : '-', _mw ?? '-', areaKey, time || '-',
+            arriveBy ? 'arrive' : 'depart',
+          ].join('|') + (isTr && a.geometry ? '|' + a.geometry : '') +
+            (agencyName ? '|agency:' + encodeURIComponent(agencyName) : '') +
+            (timeZone ? '|zone:' + encodeURIComponent(timeZone) : '') +
+            (isTr && evidenceKey.some(([stableId, refs]) => stableId || refs.length) ? '|station:' + JSON.stringify(evidenceKey) : '');
           let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
-            Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
+            Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time,arriveBy,avoid:_avoid},
               agencyName?{agencyName}:{}, timeZone?{timeZone}:{}, _areas.length?{avoidAreas:_areas}:{},
               hasTransitModes?{transitModes:_tmodes}:{},
               _mw!=null?{maxWalkM:_mw}:{})); }catch(_){}
           const resultMeta={resultKey:_jKey,routeDrawing:r?.drawing,routeTarget:target,routeDiagnostics:r?.diagnostics};
-          const routeRequest={...target,...(agencyName && {agencyName}),...(timeZone && {timeZone}),time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
-            transitModes:hasTransitModes?_tmodes:undefined,geometry:a.geometry};
+          const routeRequest={...target,...(agencyName && {agencyName}),...(timeZone && {timeZone}),time,arriveBy,
+            transitModes:hasTransitModes?_tmodes:undefined,geometry:a.geometry,avoid:_avoid,avoidAreas:_areas,maxWalkM:_mw};
           const next=publishedShapeHandoff(routeRequest,r);
           const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics,...(next&&{next})};
           if(r?.ok&&r.transit){
@@ -501,7 +525,7 @@ export default [
       { in: 'tools-panels', at: 135, text: '{"type":"routeExport","format"?:"gpx"|"geojson" (default gpx)} = SAVE THE ROUTE ON SCREEN AS A FILE / 経路を GPX・GeoJSON で書き出す — the alternative the reader has selected (road, transit or rail; the start, stops and destination as named waypoints, the mode, provider and avoid options) becomes a GPX 1.1 or GeoJSON file for a GPS, a bike computer or another map. The reply is a card with Save; nothing is downloaded until it is pressed. Needs a route: call routing.route first when there is none. ' },
     ],
     schema: () => ({ type: 'object', properties: { format: one('gpx', 'geojson') } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const RT = window.IntMapRouting;
       if (!RT || !RT.hasRoute || !RT.hasRoute()) return R(false, warn(esc(L('There is no route on the map to export — ask for a route first.', '書き出せる経路が地図にありません。先に経路を求めてください。'))), { meta: { code: 'NEEDS_INPUT' } });
       const fmt = /geo/i.test(String(a.format || '')) ? 'geojson' : 'gpx';
@@ -527,7 +551,7 @@ export default [
 
 /* (science-instruments) THE DRONE PLANNER'S ONE DOOR, exported so `map.tool` {"name":"drone"} reaches it with
    arguments instead of toggling the panel through a word match of its own (js/atlas-cap-map.js). */
-export async function droneRun(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note, geocode = K.geocode, esc = K.esc, GE = K.GE;
+export async function droneRun(a, dctx, K) { const L = K.L, geocode = K.geocode, esc = K.esc, GE = K.GE;
       { try{ await window.IntMapLazy.need('drone'); }catch(_){} const D=window.IntMapDrone;   /* (startup-weight) the planner is fetched on demand — js/lazy-modules.js */
           if(!D) return R(false, warn(L('Drone planner unavailable','ドローン航法を使えません','Drohnenplaner nicht verfügbar','Планировщик дрона недоступен','Planificador de dron no disponible')));
           const act=String(a.action||(a.from||a.to?'plan':'open')).toLowerCase();

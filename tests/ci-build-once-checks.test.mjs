@@ -261,12 +261,19 @@ test('⑥ production is published by ci.yml after main’s run is green, from th
 
   const p = CI.jobs.pages;
   assert.ok(p, 'ci.yml has no pages job');
-  assert.deepEqual([].concat(p.needs).sort(), ['build', 'server-ready', ...aggregates].sort(), 'pages must wait for the build, the server side (release contract) and every aggregate gate');
+  const required = ['build', 'server-ready', ...aggregates.filter(id => id !== 'checks-gate')];
+  assert.deepEqual([].concat(p.needs).sort(), [...required, 'checks', 'reuse'].sort(),
+    'pages must wait for the release contract and the underlying regression results');
+  const assertResults = (condition) => {
+    for (const id of required) assert.ok(condition.includes("needs." + id + ".result == 'success'"), 'publish must wait for ' + id);
+    assert.match(condition, /\(needs\.checks\.result == 'success' \|\| \(needs\.checks\.result == 'skipped' && needs\.reuse\.outputs\.green == 'true'\)\)/u,
+      'a skipped regression matrix needs the same-tree green receipt');
+  };
   const cond = String(p.if);
   for (const need of ['!cancelled()', "github.event_name == 'push'", "github.ref == 'refs/heads/main'", "vars.ENABLE_PAGES_DEPLOY == 'true'"]) {
     assert.ok(cond.includes(need), `pages.if lacks ${need}`);
   }
-  for (const n of [].concat(p.needs)) assert.ok(cond.includes(`needs.${n}.result == 'success'`), `pages.if does not require ${n} to have succeeded`);
+  assertResults(cond);
   assert.doesNotMatch(cond, /always\(\)/, 'always() would publish a cancelled run');
   /* (deploy-order) + the two READ scopes its guard needs (tests/deploy-order-checks.test.mjs) */
   assert.deepEqual(p.permissions, { pages: 'write', 'id-token': 'write', contents: 'read', deployments: 'read' });
@@ -284,7 +291,7 @@ test('⑥ production is published by ci.yml after main’s run is green, from th
   for (const need of ['!cancelled()', "github.event_name == 'push'", "github.ref == 'refs/heads/main'", "vars.AWS_PUBLISH_ROLE_ARN != ''"]) {
     assert.ok(acond.includes(need), `aws.if lacks ${need}`);
   }
-  for (const n of [].concat(a.needs)) assert.ok(acond.includes(`needs.${n}.result == 'success'`), `aws.if does not require ${n} to have succeeded`);
+  assertResults(acond);
   assert.deepEqual(a.permissions, { 'id-token': 'write', contents: 'read' });
   const adl = a.steps.find((s) => /^actions\/download-artifact@/.test(s.uses || ''));
   assert.match(adl.with.name, /needs\.build\.outputs\.site/, 'aws must publish the dist/ the build job made');

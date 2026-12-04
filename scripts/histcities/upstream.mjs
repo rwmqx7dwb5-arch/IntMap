@@ -43,7 +43,7 @@ export const HELPER = true;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const ROOT = join(HERE, '..', '..');
-export const CACHE = join(ROOT, 'node_modules', '.cache', 'intmap-histcities');
+export const CACHE = process.env.INTMAP_HISTCITIES_CACHE || join(ROOT, 'node_modules', '.cache', 'intmap-histcities');
 export const UA = 'IntMap/1.0 (https://github.com/rwmqx7dwb5-arch/IntMap) histcities';
 
 /* ── the cache ──────────────────────────────────────────────────────────────────────────────
