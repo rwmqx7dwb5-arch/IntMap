@@ -98,7 +98,12 @@ function sharedHostSample() {
     if (!sample) return null;
     sample.cpuPressureSince = pressureSince(previous, sample, previous?.cpuPressureSince);
     fs.writeFileSync(temp, JSON.stringify(sample));
-    fs.renameSync(temp, cache);
+    try { fs.renameSync(temp, cache); }
+    catch (error) {
+      /* Windows can keep host.json open in another reader during replacement.
+         This process still has a fresh observation for admission and worker sizing. */
+      if (!PENDING_DELETE.has(error.code)) throw error;
+    }
     return sample;
   } finally {
     try { fs.rmSync(temp, { force: true }); } catch { /* temporary file already moved */ }
@@ -221,14 +226,16 @@ function remainingMemory(running, physicalByPid, privateByPid, freeMB, commitFre
   return { physical, commit };
 }
 
-/** How much extra expected private and resident memory this running process can reserve. */
-export function workerAllowance({ id, tickets, live, privateUsage = live, freeMB, commitFreeMB = Infinity, cpuSaturated = false }) {
+/** Memory available for growth, or for the first worker using the process's admitted reservation. */
+export function workerAllowance({ id, tickets, live, privateUsage = live, freeMB, commitFreeMB = Infinity, cpuSaturated = false },
+  { useReservation = false } = {}) {
   const alive = tickets.filter(t => live.has(t.pid));
   const own = alive.find(t => t.id === id && t.state === 'running');
   if (!own || cpuSaturated) return 0;
   const others = alive.filter(t => t.id !== id);
   // Give running and queued peers their reservations before spending more on parallelism.
   const { physical, commit } = remainingMemory(others, live, privateUsage, freeMB, commitFreeMB);
+  if (useReservation) return Math.max(0, Math.min(physical, commit));
   const extra = Math.min((live.get(own.pid) || 0) + physical, (privateUsage.get(own.pid) || 0) + commit) - own.expectMB;
   return Math.max(0, extra);
 }
@@ -248,6 +255,7 @@ export function reserveWorkerMemory(mb, { required = false } = {}) {
   }
   const sample = sharedHostSample();
   if (!sample || !tryMutex()) return null;
+  let increase = amount;
   try {
     const tickets = readTickets();
     const own = tickets.find(t => t.id === id && t.state === 'running');
@@ -255,8 +263,12 @@ export function reserveWorkerMemory(mb, { required = false } = {}) {
     const input = queueInput(tickets, sample);
     // Optional growth yields to queued jobs. Essential work already admitted may consume the host surplus.
     if (required) input.tickets = input.tickets.filter(t => t.state === 'running');
-    if (workerAllowance({ id, ...input }) < amount) return null;
-    own.expectMB += amount;
+    if (workerAllowance({ id, ...input }, { useReservation: required }) < amount) return null;
+    if (required) {
+      const used = Math.max(input.live.get(own.pid) || 0, input.privateUsage.get(own.pid) || 0);
+      increase = Math.max(0, used + amount - own.expectMB);
+    }
+    own.expectMB += increase;
     writeTicket(own);
   } finally { releaseMutex(); }
   let released = false;
@@ -266,7 +278,7 @@ export function reserveWorkerMemory(mb, { required = false } = {}) {
     while (!tryMutex()) await new Promise(done => setTimeout(done, POLL_MS));
     try {
       const own = readTickets().find(t => t.id === id && t.state === 'running');
-      if (own) { own.expectMB -= amount; writeTicket(own); }
+      if (own) { own.expectMB -= increase; writeTicket(own); }
     } finally { releaseMutex(); }
   };
 }
