@@ -16,12 +16,15 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import './safe-html.js';
 import { str, bool, num, int, lng, lat, list, loose, one } from './atlas-caps.js';
 import { IntMapTime } from './chronos.js';
 import { changesPeriod, diffPolities, diffEconomy, diffLayers, rankChanges, historicalRegion } from './atlas-reasoning.js';   /* (atlas-reasoning) time.changes: what is decided is in that module, as values */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const loadTimeDependency = (name) => window.IntMapLazy.need(name);
+
+const markup = globalThis.IntMapSafe.markup;
 
 export default [
   {
@@ -290,7 +293,7 @@ export default [
           ...(rec.boundaryEvidence?.kind==='interior-continuity'&&{ownership:rec.boundaryEvidence}) };
       }
       const ttl = pt.name || (pt.lat.toFixed(4) + ', ' + pt.lng.toFixed(4));
-      return R(true, '<div><b>' + esc(L('This place through time', 'この場所の歴史') + ' — ' + ttl) + '</b>' + PH.historyHtml(rec, lang, { inert: true }) + '</div>', { exec });
+      return R(true, markup`<div><b>${L('This place through time', 'この場所の歴史')} — ${ttl}</b>${PH.historyMarkup(rec, lang, { inert: true })}</div>`, { exec });
     },
   },
   {
@@ -456,7 +459,7 @@ async function stepHere(a, K) {
     const said = dir < 0 ? L('No earlier change is recorded at ' + ttl + '.', ttl + ' でこれより前の変化は記録されていません。') : L('No later change is recorded at ' + ttl + '.', ttl + ' でこれより後の変化は記録されていません。');
     return R(true, note(esc(said)), { exec: { stepHere: { at: pt, dir: dir < 0 ? 'prev' : 'next', from: PH.isoOfK(k0), moved: false, changes: all } } });
   }
-  if (!PH.goToInstant(c.k, 'atlas')) return R(false, warn(L('Chronos could not reach ' + PH.isoOfK(c.k) + '.', 'Chronos は ' + PH.isoOfK(c.k) + ' に移動できませんでした。')));
+  if (!PH.goToInstant(c.k, 'atlas')) return R(false, warn(globalThis.IntMapSafe.html(L('Chronos could not reach ' + PH.isoOfK(c.k) + '.', 'Chronos は ' + PH.isoOfK(c.k) + ' に移動できませんでした。'))));
   const after = PH.nowAt(rec, c.k, lang);
   const brief = {
     at: pt, dir: dir < 0 ? 'prev' : 'next', from: PH.isoOfK(k0), to: PH.isoOfK(c.k), moved: true, datesAre: 'astronomical YYYY-MM-DD',
@@ -483,7 +486,7 @@ async function thenNowAt(a, K) {
   if (!C || typeof C.thenNow !== 'function') return R(false, warn('' + L('The comparison window is not available', '比較ウィンドウが使えません')));
   const val = (v) => (v == null || v === '' ? undefined : String(v).trim());
   const then = val(a.then), now = val(a.now);
-  for (const v of [then, now]) if (v != null && /^[+-]?\d{1,6}$/.test(v) && +v < IntMapTime.min) return R(false, warn('' + L('Chronos reaches back to ' + IntMapTime.min, 'Chronos は ' + IntMapTime.min + ' 年まで遡れます')));
+  for (const v of [then, now]) if (v != null && /^[+-]?\d{1,6}$/.test(v) && +v < IntMapTime.min) return R(false, warn('' + L('Chronos reaches back to ' + Number(IntMapTime.min), 'Chronos は ' + Number(IntMapTime.min) + ' 年まで遡れます')));
   const r = C.thenNow({ then, now, split: a.split != null && isFinite(+a.split) ? +a.split : undefined, layer: val(a.layer) });
   const st = await C.judged();
   const want = { compare: { open: true, mode: 'swipe', follow: !!st.follow, live: st.live, iso: st.iso } };
@@ -513,7 +516,7 @@ async function compareAt(a, K) {
   else if (a.year != null) spec = { year: Math.round(+a.year) };
   else if (a.date) spec = { date: String(a.date) };
   else return R(false, warn('' + L('Give the window a year, a date, now, or follow:true', '年・日付・now・follow:true のいずれかを指定してください')));
-  if (spec.year != null && spec.year < IntMapTime.min) return R(false, warn('' + L('Chronos reaches back to ' + IntMapTime.min, 'Chronos は ' + IntMapTime.min + ' 年まで遡れます')));
+  if (spec.year != null && spec.year < IntMapTime.min) return R(false, warn('' + L('Chronos reaches back to ' + Number(IntMapTime.min), 'Chronos は ' + Number(IntMapTime.min) + ' 年まで遡れます')));
   const s = C.setTime(spec);
   /* the picked layer is judged asynchronously (js/compare.js applyTime) — the answer waits for that verdict */
   const st = await C.judged();
@@ -533,7 +536,7 @@ async function lapse(a, K) {
   if (s.error === 'no-start') return R(false, warn('' + L('Give the lapse a start (a year or a date)', 'タイムラプスの開始（年か日付）を指定してください')));
   if (s.error === 'empty-range') return R(false, warn('' + L('The end is before the start', '終了が開始より前です')));
   const unitW = s.unit === 'year' ? L('year(s)', '年') : s.unit === 'day' ? L('day(s)', '日') : L('hour(s)', '時間');
-  return R(true, note('✓ ' + L('Time-lapse playing', 'タイムラプスを再生中') + ': ' + esc(s.from) + ' → ' + esc(s.to || L('now', '現在')) + ' · ' + s.step + ' ' + unitW + ' · ' + s.rate + '×' + (s.loop ? ' · ' + L('loop', 'ループ') : '') + (s.reducedMotion ? ' · ' + L('reduced motion: slowest speed', '視差効果を減らす: 最も遅い速度') : '')), { want: { lapse: { playing: true } }, lapse: s });
+  return R(true, note('✓ ' + L('Time-lapse playing', 'タイムラプスを再生中') + ': ' + esc(s.from) + ' → ' + esc(s.to || L('now', '現在')) + ' · ' + Number(s.step) + ' ' + esc(unitW) + ' · ' + Number(s.rate) + '×' + (s.loop ? ' · ' + L('loop', 'ループ') : '') + (s.reducedMotion ? ' · ' + L('reduced motion: slowest speed', '視差効果を減らす: 最も遅い速度') : '')), { want: { lapse: { playing: true } }, lapse: s });
 }
 
 /* (timelapse-video-export) THE LAPSE WRITTEN TO A VIDEO — the recorder sits in the Chronos panel's export row (js/time-lapse.js
@@ -554,15 +557,15 @@ async function record(a, from, to, TL, K) {
   }
   const l = TL.lapseState();
   const unitW = l.unit === 'year' ? L('year(s)', '年') : l.unit === 'day' ? L('day(s)', '日') : L('hour(s)', '時間');
-  return R(true, note('✓ ' + L('Recording the time-lapse to a video', 'タイムラプスを動画に録画中') + ': ' + esc(l.from) + ' → ' + esc(l.to || L('now', '現在')) + ' · ' + l.step + ' ' + unitW
-    + ' · ' + (l.total != null ? l.total + ' ' + L('frames', 'コマ') + ' · ' : '') + s.w + '×' + s.h + ' ' + esc(String(s.ext).toUpperCase()) + ' · ' + l.fps + ' ' + L('frames/s', 'コマ/秒')
+  return R(true, note('✓ ' + L('Recording the time-lapse to a video', 'タイムラプスを動画に録画中') + ': ' + esc(l.from) + ' → ' + esc(l.to || L('now', '現在')) + ' · ' + Number(l.step) + ' ' + esc(unitW)
+    + ' · ' + (l.total != null ? Number(l.total) + ' ' + L('frames', 'コマ') + ' · ' : '') + Number(s.w) + '×' + Number(s.h) + ' ' + esc(String(s.ext).toUpperCase()) + ' · ' + Number(l.fps) + ' ' + L('frames/s', 'コマ/秒')
     + ' — ' + L('each frame is written once the map has drawn it; the Chronos panel shows the progress and offers Save when it ends. The year, the data credits and the IntMap link are in every frame.', '地図が描き終えたコマだけを書き込みます。進み具合は Chronos パネルに出て、終わると保存できます。年・データの出典・IntMap のリンクはすべてのコマに入ります。')),
   { want: { lapse: { playing: true } }, lapse: l, recording: s });
 }
 
-async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO;
+async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO, esc = globalThis.IntMapSafe.html;
       { try{ const T=IntMapTime;
-          const synced=L('the whole map (news, countries, borders, climate era) moves with it','地図全体（ニュース・国データ・国境・気候区分）が同期します','die ganze Karte bewegt sich mit','вся карта движется вместе','todo el mapa se mueve con él');
+          const synced=esc(L('the whole map (news, countries, borders, climate era) moves with it','地図全体（ニュース・国データ・国境・気候区分）が同期します','die ganze Karte bewegt sich mit','вся карта движется вместе','todo el mapa se mueve con él'));
           const nowMsg=()=>R(true, note('✓ '+L('Back to now','現在に戻しました','Zurück zu jetzt','Вернулись в настоящее','Volvimos al presente')));
           if(!T){ const sl=document.getElementById('ntl-slider'); if(sl){ let v=3650,da=(a.daysAgo!=null)?Math.round(+a.daysAgo):null; if(da==null&&a.date){ const t0=Date.parse(String(a.date)); if(!isNaN(t0)) da=Math.round((Date.now()-t0)/86400000); } if(da!=null) v=Math.max(0,Math.min(3650,3650-da)); else if(a.value!=null) v=+a.value; sl.value=v; sl.dispatchEvent(new Event('input',{bubbles:true})); } return R(true, note(L('Time set','時刻を設定しました','Zeit gesetzt','Время задано','Hora establecida'))); }   /* (#R108) explained, not a bare ✓ */
           if(a.reset||a.now||a.live){ T.setNow({source:'atlas'}); return nowMsg(); }
@@ -572,10 +575,10 @@ async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO;
              been the real test, but the words were the literal 1900 in all nine languages — so when #R349
              moved the floor to 1850 (and #R604 to AD 1) this refusal went on telling every reader that 1875, a year the
              next statement accepts, is out of reach. The number now comes from the same place the test does. */
-          if(y!=null){ if(T.isPresentYear(y)){ T.setNow({source:'atlas'}); return nowMsg(); } if(y<T.min) return R(false, warn(L('Chronos reaches back to {y}','Chronosは{y}年まで遡れます','Bis {y} zurück','До {y} года','Hasta {y}').replace(/\{y\}/g,String(T.min)))); T.setYear(y,{source:'atlas'}); return R(true, note(y+' — '+synced)); }
-          if(a.date){ const t0=Date.parse(String(a.date)); if(!isNaN(t0)){ if(t0>Date.now()){ T.setNow({source:'atlas'}); return nowMsg(); } T.set(new Date(t0),{source:'atlas'}); return R(true, note(ymdISO(new Date(t0))+' — '+synced)); } }
-          if(a.daysAgo!=null){ const da=Math.round(+a.daysAgo); if(da<=0){ T.setNow({source:'atlas'}); return nowMsg(); } T.setDaysAgo(da,{source:'atlas'}); return R(true, note(ymdISO(T.when())+' — '+synced)); }
-          if(a.value!=null){ T.setDaysAgo(3650-(+a.value),{source:'atlas'}); return R(true, note(ymdISO(T.when()))); }
+          if(y!=null){ if(T.isPresentYear(y)){ T.setNow({source:'atlas'}); return nowMsg(); } if(y<T.min) return R(false, warn(globalThis.IntMapSafe.html(L('Chronos reaches back to {y}','Chronosは{y}年まで遡れます','Bis {y} zurück','До {y} года','Hasta {y}').replace(/\{y\}/g,String(T.min))))); T.setYear(y,{source:'atlas'}); return R(true, note(y+' — '+synced)); }
+          if(a.date){ const t0=Date.parse(String(a.date)); if(!isNaN(t0)){ if(t0>Date.now()){ T.setNow({source:'atlas'}); return nowMsg(); } T.set(new Date(t0),{source:'atlas'}); return R(true, note(esc(ymdISO(new Date(t0)))+' — '+synced)); } }
+          if(a.daysAgo!=null){ const da=Math.round(+a.daysAgo); if(da<=0){ T.setNow({source:'atlas'}); return nowMsg(); } T.setDaysAgo(da,{source:'atlas'}); return R(true, note(esc(ymdISO(T.when()))+' — '+synced)); }
+          if(a.value!=null){ T.setDaysAgo(3650-(+a.value),{source:'atlas'}); return R(true, note(esc(ymdISO(T.when())))); }
           return R(false, warn(L('Give a year or date','年か日付を指定してください','Jahr/Datum angeben','Укажите год/дату','Indica un año o fecha')));
         }catch(_){ return R(false, warn(L('Time machine unavailable','タイムマシンが使えません','Zeitmaschine nicht verfügbar','Машина времени недоступна','Máquina del tiempo no disponible'))); } }
 }
@@ -603,20 +606,21 @@ function subdivisionsAt(c) {
 }
 function subdivisionsHtml(sd, K) {
   if (!sd) return '';
-  const L = K.L, esc = K.esc, C = sd.claims;
-  return '<div>' + esc(L('Subdivisions recorded for ' + sd.pct + '% of the land inside a polity (' + sd.unrecorded + ' polities with no record and ' + sd.partial + ' with a partial one — hatched on the map); ground claimed twice: ' + (C.seam || 0) + ' seam, ' + (C.duplicate || 0) + ' duplicate, ' + (C.contested || 0) + ' contested',
-    '地方区分の記録があるのは政体の内側の陸地の ' + sd.pct + '%（記録の無い政体 ' + sd.unrecorded + '・一部だけ ' + sd.partial + '——地図では斜線）。同じ土地の二重主張: 継ぎ目 ' + (C.seam || 0) + '・重複 ' + (C.duplicate || 0) + '・係争 ' + (C.contested || 0))) + '</div>';
+  const L = K.L, C = sd.claims;
+  const label = L('Subdivisions recorded for ' + sd.pct + '% of the land inside a polity (' + sd.unrecorded + ' polities with no record and ' + sd.partial + ' with a partial one — hatched on the map); ground claimed twice: ' + (C.seam || 0) + ' seam, ' + (C.duplicate || 0) + ' duplicate, ' + (C.contested || 0) + ' contested',
+    '地方区分の記録があるのは政体の内側の陸地の ' + sd.pct + '%（記録の無い政体 ' + sd.unrecorded + '・一部だけ ' + sd.partial + '——地図では斜線）。同じ土地の二重主張: 継ぎ目 ' + (C.seam || 0) + '・重複 ' + (C.duplicate || 0) + '・係争 ' + (C.contested || 0));
+  return markup`<div>${label}</div>`;
 }
 function coverageHtml(c, K, all) {
-  const L = K.L, esc = K.esc;   /* the kernel's escaper, as every capability uses it */
-  const line = (r) => '<li><b>' + esc(r.name) + '</b>' + (r.why ? ' — ' + esc(r.why) : '') + '</li>';
-  const names = (rows) => rows.map((r) => esc(r.name)).join(L(', ', '、'));
-  let h = '';
-  if (c.unstated.length) h += '<div>' + esc(L('Not drawn — no source states this date', '描けない——この日時を述べる典拠がない')) + ' (' + c.unstated.length + ')</div><ul>' + c.unstated.map(line).join('') + '</ul>';
-  if (c.carried.length) h += '<div>' + esc(L('Drawn from another date', '別の時点の記録で描く')) + ' (' + c.carried.length + ')</div><ul>' + c.carried.map(line).join('') + '</ul>';
-  if (all && c.stated.length) h += '<div>' + esc(L('Drawn — the source states this date', '描ける——典拠がこの日時を述べている')) + ' (' + c.stated.length + '): ' + names(c.stated) + '</div>';
-  if (c.unknown.length) h += '<div>' + esc(L('Range read when the layer loads', '範囲は読み込み時に分かる')) + ' (' + c.unknown.length + '): ' + names(c.unknown) + '</div>';
-  return h;
+  const L = K.L;
+  const line = (r) => markup`<li><b>${r.name}</b>${r.why ? ' — ' + r.why : ''}</li>`;
+  const names = (rows) => rows.map((r) => r.name).join(L(', ', '、'));
+  const parts = [];
+  if (c.unstated.length) parts.push(markup`<div>${L('Not drawn — no source states this date', '描けない——この日時を述べる典拠がない')} (${c.unstated.length})</div><ul>${c.unstated.map(line)}</ul>`);
+  if (c.carried.length) parts.push(markup`<div>${L('Drawn from another date', '別の時点の記録で描く')} (${c.carried.length})</div><ul>${c.carried.map(line)}</ul>`);
+  if (all && c.stated.length) parts.push(markup`<div>${L('Drawn — the source states this date', '描ける——典拠がこの日時を述べている')} (${c.stated.length}): ${names(c.stated)}</div>`);
+  if (c.unknown.length) parts.push(markup`<div>${L('Range read when the layer loads', '範囲は読み込み時に分かる')} (${c.unknown.length}): ${names(c.unknown)}</div>`);
+  return markup`${parts}`;
 }
 async function coverage(a, K) {
   const L = K.L, esc = K.esc;
@@ -638,7 +642,7 @@ async function coverage(a, K) {
   if (!c) return R(false, warn('' + L('Give a year or an ISO date', '年か ISO 形式の日付を指定してください')));
   const day = c.at.live ? L('now', '現在') : c.at.date.slice(0, 10);
   const sd = subdivisionsAt(c);
-  return R(true, '<div>' + esc(L('What the map at ' + day + ' can draw', day + ' の地図に描けるもの')) + '</div>' + coverageHtml(c, K, true) + subdivisionsHtml(sd, K), sd ? { coverage: c, subdivisions: sd } : { coverage: c });
+  return R(true, markup`<div>${L('What the map at ' + day + ' can draw', day + ' の地図に描けるもの')}</div>${coverageHtml(c, K, true)}${subdivisionsHtml(sd, K)}`, sd ? { coverage: c, subdivisions: sd } : { coverage: c });
 }
 async function withCoverage(res, K) {
   try {
@@ -649,7 +653,7 @@ async function withCoverage(res, K) {
     /* ⚠ FOR THE MODEL, NOT THE READER (2026-11-26). The model reads this result as text (js/atlas-toolsurface.js textOf), so what the map cannot state for the new date has to be in
        it — and it was printed under every reply as «Not drawn — no source states this date (1): Water & terrain labels — … states the present only». The same facts are
        in each layer's own row (its title says what its source states), which is where a reader looks for them. `hidden` keeps the words in the text and off the page. */
-    return Object.assign({}, res, { html: (res.html || '') + '<div class="atl-model-only" hidden>' + coverageHtml(c, K, false) + '</div>', coverage: c });
+    return Object.assign({}, res, { html: markup`${res.html}<div class="atl-model-only" hidden>${coverageHtml(c, K, false)}</div>`, coverage: c });
   } catch (_) { return res; }
 }
 
@@ -661,13 +665,13 @@ async function yearbook(a, K) {
   const T = IntMapTime;
   let when = null;
   if (a.date) { const d = new Date(String(a.date)); if (!isNaN(d.getTime())) when = d; }
-  else if (a.year != null) { const y = Math.round(+a.year); if (y < T.min) return R(false, warn(L('Chronos reaches back to ' + T.min, 'Chronos は ' + T.min + ' 年まで遡れます'))); const d = new Date(0); d.setFullYear(y, 5, 15); d.setHours(12, 0, 0, 0); when = d; }
+  else if (a.year != null) { const y = Math.round(+a.year); if (y < T.min) return R(false, warn(L('Chronos reaches back to ' + Number(T.min), 'Chronos は ' + Number(T.min) + ' 年まで遡れます'))); const d = new Date(0); d.setFullYear(y, 5, 15); d.setHours(12, 0, 0, 0); when = d; }
   if (!when) when = T.when();
   const YB = await import('./year-book.js');
   const h = { lang: () => (HOST && HOST.lang) || 'en', countryStats: () => (HOST && HOST.countryStats) || {}, countryGeo: () => (HOST && HOST.countryGeo) || null, escape: esc };
   if (a.show) { if (T.isPresentYear(when.getFullYear())) T.setNow({ source: 'atlas' }); else T.set(when, { source: 'atlas' }); YB.openFromPage(h); }
   const r = await YB.readYear(when, YB.pageDeps(h));
-  return R(true, YB.atlasHtml(r, when, !!a.show, h.lang(), note), { yearbook: r });
+  return R(true, markup`${YB.atlasHtml(r, when, !!a.show, h.lang())}`, { yearbook: r });
 }
 
 
@@ -850,50 +854,60 @@ async function changes(a, K) {
   }
   /* write it */
   const N = Math.max(1, Math.min(40, Math.round(+a.n) || 10));
-  const sec = (t) => '<div style="font-weight:600;margin-top:8px;">' + esc(t) + '</div>';
+  const sec = (text) => markup`<div style="font-weight:600;margin-top:8px;">${text}</div>`;
+  const div = (text) => markup`<div>${text}</div>`;
+  const quiet = (text) => markup`<div style="font-size:11px;color:var(--text-muted);">${text}</div>`;
   const pick = (t) => L(t[0], t[1]);
   const nameList = (rows, f) => rows.slice(0, 8).map(f).join(L(', ', '、')) + (rows.length > 8 ? L(' … +' + (rows.length - 8), ' … 他 ' + (rows.length - 8)) : '');
   const km = (v) => Math.round(v).toLocaleString('en-US') + ' km²';
   const pct = (v) => (v > 0 ? '+' : '') + (v * 100).toFixed(0) + '%';
-  let out = note('✓ ' + L('What changed: ' + label(P.t0) + ' → ' + label(P.t1) + (regionName ? ' · ' + regionName : ''), '変化: ' + label(P.t0) + ' → ' + label(P.t1) + (regionName ? ' · ' + regionName : '')));
-  out += '<div style="font-size:11px;color:var(--text-muted);">' + esc(L('A bare year is read as the middle of that year (the same instant the year book reads); the map and the clock are not moved.', '年だけの指定はその年の半ばとして読みます（年鑑と同じ時点）。地図も時計も動かしません。')) + '</div>';
+  const out = [note('✓ ' + esc(L('What changed: ' + label(P.t0) + ' → ' + label(P.t1) + (regionName ? ' · ' + regionName : ''), '変化: ' + label(P.t0) + ' → ' + label(P.t1) + (regionName ? ' · ' + regionName : ''))))];
+  out.push(quiet(L('A bare year is read as the middle of that year (the same instant the year book reads); the map and the clock are not moved.', '年だけの指定はその年の半ばとして読みます（年鑑と同じ時点）。地図も時計も動かしません。')));
   if (polities) {
-    if (modernEnd) out += sec(L('Polities on the map', '地図に描かれる政体')) + '<div style="font-size:11px;color:var(--text-muted);">' + esc(L('One end is today\'s map: its polities are today\'s country polygons matched to the other end by English name. A renamed state, or one that split or merged, appears as one ending and another beginning, and a changed area is a difference in drawn area, not in who held which land.', '片方の端は現在の地図です。その政体は現在の国のポリゴンで、もう一方の端と英語名で対応づけています。改称・分裂・統合した国は「消滅」と「出現」の組として現れ、面積の変化は描かれた面積の差であり、どの土地を誰が持っていたかの差ではありません。')) + '</div>';
-    out += (modernEnd ? '' : sec(L('Polities on the map', '地図に描かれる政体'))) + '<div>' + esc(L(polities.countA + ' at the start, ' + polities.countB + ' at the end' + (regionName ? ' (those touching ' + regionName + ')' : ''), '開始時 ' + polities.countA + '・終了時 ' + polities.countB + (regionName ? '（' + regionName + ' にかかるもの）' : ''))) + '</div>';
-    if (polities.appeared.length) out += '<div>' + esc(L('Appear', '出現')) + ' (' + polities.appeared.length + '): ' + esc(nameList(polities.appeared, (p) => p.km2 == null ? p.name : p.name + ' ' + km(p.km2))) + '</div>';
-    if (polities.gone.length) out += '<div>' + esc(L('No longer drawn', '描かれなくなる')) + ' (' + polities.gone.length + '): ' + esc(nameList(polities.gone, (p) => p.km2 == null ? p.name : p.name + ' ' + km(p.km2))) + '</div>';
-    if (polities.renamed && polities.renamed.length) out += '<div>' + esc(L('Same polity, new name (linked by the identifier the record states, not the spelling)', '同じ政体で名前が変わる（綴りではなく記録の識別子で結ぶ）')) + ' (' + polities.renamed.length + '): ' + esc(nameList(polities.renamed, (p) => p.fromName + ' → ' + p.name)) + '</div>';
-    if (polities.reshaped.length) out += '<div>' + esc(L('Drawn boundary changes', '描かれる境界の変化')) + ' (' + polities.reshaped.length + '): ' + esc(nameList(polities.reshaped, (p) => p.rel == null ? p.name : p.name + ' ' + pct(p.rel))) + '</div>';
-    if (!polities.appeared.length && !polities.gone.length && !polities.reshaped.length && !(polities.renamed && polities.renamed.length)) out += '<div>' + esc(L('The border record draws the same polities with the same areas at both ends.', '国境の記録は両端で同じ政体を同じ面積で描いています。')) + '</div>';
-  } else out += sec(L('Polities on the map', '地図に描かれる政体')) + '<div>' + esc(L('Not compared: at least one end is drawn with today\'s borders or the record could not be read.', '比較していません: 少なくとも片方の端が現在の国境で描かれる、または記録を読めませんでした。')) + '</div>';
+    if (modernEnd) out.push(sec(L('Polities on the map', '地図に描かれる政体')), quiet(L('One end is today\'s map: its polities are today\'s country polygons matched to the other end by English name. A renamed state, or one that split or merged, appears as one ending and another beginning, and a changed area is a difference in drawn area, not in who held which land.', '片方の端は現在の地図です。その政体は現在の国のポリゴンで、もう一方の端と英語名で対応づけています。改称・分裂・統合した国は「消滅」と「出現」の組として現れ、面積の変化は描かれた面積の差であり、どの土地を誰が持っていたかの差ではありません。')));
+    if (!modernEnd) out.push(sec(L('Polities on the map', '地図に描かれる政体')));
+    out.push(div(L(polities.countA + ' at the start, ' + polities.countB + ' at the end' + (regionName ? ' (those touching ' + regionName + ')' : ''), '開始時 ' + polities.countA + '・終了時 ' + polities.countB + (regionName ? '（' + regionName + ' にかかるもの）' : ''))));
+    if (polities.appeared.length) out.push(div(L('Appear', '出現') + ' (' + polities.appeared.length + '): ' + nameList(polities.appeared, (p) => p.km2 == null ? p.name : p.name + ' ' + km(p.km2))));
+    if (polities.gone.length) out.push(div(L('No longer drawn', '描かれなくなる') + ' (' + polities.gone.length + '): ' + nameList(polities.gone, (p) => p.km2 == null ? p.name : p.name + ' ' + km(p.km2))));
+    if (polities.renamed && polities.renamed.length) out.push(div(L('Same polity, new name (linked by the identifier the record states, not the spelling)', '同じ政体で名前が変わる（綴りではなく記録の識別子で結ぶ）') + ' (' + polities.renamed.length + '): ' + nameList(polities.renamed, (p) => p.fromName + ' → ' + p.name)));
+    if (polities.reshaped.length) out.push(div(L('Drawn boundary changes', '描かれる境界の変化') + ' (' + polities.reshaped.length + '): ' + nameList(polities.reshaped, (p) => p.rel == null ? p.name : p.name + ' ' + pct(p.rel))));
+    if (!polities.appeared.length && !polities.gone.length && !polities.reshaped.length && !(polities.renamed && polities.renamed.length)) out.push(div(L('The border record draws the same polities with the same areas at both ends.', '国境の記録は両端で同じ政体を同じ面積で描いています。')));
+  } else out.push(sec(L('Polities on the map', '地図に描かれる政体')), div(L('Not compared: at least one end is drawn with today\'s borders or the record could not be read.', '比較していません: 少なくとも片方の端が現在の国境で描かれる、または記録を読めませんでした。')));
   if (econ && (econ.population.length || econ.gdppc.length)) {
-    out += sec(L('Statistics that moved (Maddison Project, by country code)', '動いた統計（Maddison Project・国コード別）'));
-    if (econ.population.length) out += '<div>' + esc(L('Population', '人口')) + ' (' + econ.comparedPop + ' ' + L('countries state both ends', 'か国が両端を述べている') + '): ' + esc(econ.population.slice(0, 6).map((r) => r.name + ' ' + pct(r.rel)).join(L(', ', '、'))) + '</div>';
-    if (econ.gdppc.length) out += '<div>' + esc(L('GDP per head', '一人当たり GDP')) + ' (' + econ.comparedGdppc + '): ' + esc(econ.gdppc.slice(0, 6).map((r) => r.name + ' ' + pct(r.rel)).join(L(', ', '、'))) + '</div>';
-    if (econ.onlyOne) out += '<div style="font-size:11px;color:var(--text-muted);">' + esc(L(econ.onlyOne + ' values are stated at one end only and are not compared (not read as growth from zero).', econ.onlyOne + ' 件は片方の端だけが述べる値で、比較していません（ゼロからの増加とは読みません）。')) + '</div>';
-  } else out += sec(L('Statistics that moved', '動いた統計')) + '<div>' + esc(L('No country has a Maddison value stated at both ends.', '両端で Maddison の値を述べる国がありません。')) + '</div>';
+    out.push(sec(L('Statistics that moved (Maddison Project, by country code)', '動いた統計（Maddison Project・国コード別）')));
+    if (econ.population.length) out.push(div(L('Population', '人口') + ' (' + econ.comparedPop + ' ' + L('countries state both ends', 'か国が両端を述べている') + '): ' + econ.population.slice(0, 6).map((r) => r.name + ' ' + pct(r.rel)).join(L(', ', '、'))));
+    if (econ.gdppc.length) out.push(div(L('GDP per head', '一人当たり GDP') + ' (' + econ.comparedGdppc + '): ' + econ.gdppc.slice(0, 6).map((r) => r.name + ' ' + pct(r.rel)).join(L(', ', '、'))));
+    if (econ.onlyOne) out.push(quiet(L(econ.onlyOne + ' values are stated at one end only and are not compared (not read as growth from zero).', econ.onlyOne + ' 件は片方の端だけが述べる値で、比較していません（ゼロからの増加とは読みません）。')));
+  } else out.push(sec(L('Statistics that moved', '動いた統計')), div(L('No country has a Maddison value stated at both ends.', '両端で Maddison の値を述べる国がありません。')));
   if (layers && (layers.gained.length || layers.lost.length)) {
-    out += sec(L('Layers a source can draw', '典拠が述べるレイヤー'));
-    if (layers.gained.length) out += '<div>' + esc(L('Stated at the end only', '終了時にだけ述べられる')) + ' (' + layers.gained.length + '): ' + esc(nameList(layers.gained, (x) => x)) + '</div>';
-    if (layers.lost.length) out += '<div>' + esc(L('Stated at the start only', '開始時にだけ述べられる')) + ' (' + layers.lost.length + '): ' + esc(nameList(layers.lost, (x) => x)) + '</div>';
+    out.push(sec(L('Layers a source can draw', '典拠が述べるレイヤー')));
+    if (layers.gained.length) out.push(div(L('Stated at the end only', '終了時にだけ述べられる') + ' (' + layers.gained.length + '): ' + nameList(layers.gained, (x) => x)));
+    if (layers.lost.length) out.push(div(L('Stated at the start only', '開始時にだけ述べられる') + ' (' + layers.lost.length + '): ' + nameList(layers.lost, (x) => x)));
   }
-  out += sec(L('Inside the period, by how many records each affects', '期間内の出来事（影響する記録の数の順）'));
+  out.push(sec(L('Inside the period, by how many records each affects', '期間内の出来事（影響する記録の数の順）')));
   if (items.length) {
-    out += '<ol style="margin:2px 0 4px 18px;padding:0;">' + items.slice(0, N).map((it) => {
-      if (it.kind === 'border') return '<li><b>' + esc((it.yearOnly && it.date) ? String(it.date).replace(/-01-01$/, '') : (it.date || L('undated', '日付なし'))) + '</b>' + (it.yearOnly ? ' <i>(' + esc(L('the record states the year only', '記録は年だけを述べている')) + ')</i>' : it.maybeYearOnly ? ' <i>(' + esc(L('1 January: the record may state only the year', '1 月 1 日: 記録は年だけを述べている可能性')) + ')</i>' : '') + ' — ' + esc(L('border record changes', '国境の記録の変化')) + ': '
-        + esc([it.appeared.length ? '+' + it.appeared.join(', ') : '', it.ended.length ? '−' + it.ended.join(', ') : '', it.reshaped.length ? '~' + it.reshaped.slice(0, 4).join(', ') : ''].filter(Boolean).join(' · ')) + ' <span style="color:var(--text-muted);font-size:11px;">(' + esc(pick(it.basis)) + ')</span></li>';
-      return '<li><b>' + esc(it.name) + '</b> (' + esc(it.date || '') + ' – ' + esc(it.to || '') + ') — ' + it.events.map((e) => esc(e.date + ' ' + e.name)).join(' · ') + ' <span style="color:var(--text-muted);font-size:11px;">(' + esc(pick(it.basis)) + ')</span></li>';
-    }).join('') + '</ol>';
-    if (items.length > N) out += '<div style="font-size:11px;color:var(--text-muted);">' + esc(L((items.length - N) + ' more not shown (raise n)', '他 ' + (items.length - N) + ' 件は表示していません（n を増やす）')) + '</div>';
-  } else out += '<div>' + esc(L('No dated event is stated inside this period' + (regionName ? ' for ' + regionName : '') + ' by the border record or the war record.', '国境の記録にも戦争の記録にも、この期間' + (regionName ? '・' + regionName : '') + 'の日付つきの出来事はありません。')) + '</div>';
+    const rows = items.slice(0, N).map((it) => {
+      const basis = markup` <span style="color:var(--text-muted);font-size:11px;">(${pick(it.basis)})</span>`;
+      if (it.kind === 'border') {
+        const date = it.yearOnly && it.date ? String(it.date).replace(/-01-01$/, '') : it.date || L('undated', '日付なし');
+        const yearOnly = it.yearOnly ? L('the record states the year only', '記録は年だけを述べている') : it.maybeYearOnly ? L('1 January: the record may state only the year', '1 月 1 日: 記録は年だけを述べている可能性') : '';
+        const precision = yearOnly ? markup` <i>(${yearOnly})</i>` : '';
+        const changes = [it.appeared.length ? '+' + it.appeared.join(', ') : '', it.ended.length ? '−' + it.ended.join(', ') : '', it.reshaped.length ? '~' + it.reshaped.slice(0, 4).join(', ') : ''].filter(Boolean).join(' · ');
+        return markup`<li><b>${date}</b>${precision} — ${L('border record changes', '国境の記録の変化')}: ${changes}${basis}</li>`;
+      }
+      return markup`<li><b>${it.name}</b> (${it.date || ''} – ${it.to || ''}) — ${it.events.map((e) => e.date + ' ' + e.name).join(' · ')}${basis}</li>`;
+    });
+    out.push(markup`<ol style="margin:2px 0 4px 18px;padding:0;">${rows}</ol>`);
+    if (items.length > N) out.push(quiet(L((items.length - N) + ' more not shown (raise n)', '他 ' + (items.length - N) + ' 件は表示していません（n を増やす）')));
+  } else out.push(div(L('No dated event is stated inside this period' + (regionName ? ' for ' + regionName : '') + ' by the border record or the war record.', '国境の記録にも戦争の記録にも、この期間' + (regionName ? '・' + regionName : '') + 'の日付つきの出来事はありません。')));
   const notes = [];
   if (daysUnstated) notes.push(L('Before 1689 the border record is one sheet per period and states no change days, so no border day is listed.', '1689 年より前の国境の記録は時期ごとの 1 枚で変化の日を述べないため、国境の変化日は載せていません。'));
   if (dayCap) notes.push(L(dayCap + ' of ' + dayTotal + ' border-change days were not examined (the earliest ' + maxDays + ' were; raise maxDays).', '国境の変化日 ' + dayTotal + ' 日のうち ' + dayCap + ' 日は調べていません（最初の ' + maxDays + ' 日を調べた。maxDays を増やす）。'));
   if (wars === null) notes.push(L('The war record does not span this period.', '戦争の記録はこの期間に及んでいません。'));
   else notes.push(L('Wars: only the ' + (wars.length) + ' in IntMap\'s war record with a dated event here — other conflicts are not in it.', '戦争: IntMap の戦争記録にある、この期間に日付つきの出来事を持つ ' + wars.length + ' 件のみ。他の紛争は記録にありません。'));
-  if (news) out += sec(L('News events (the live feed, last 7 days)', 'ニュースの出来事（ライブのフィード・直近 7 日）')) + (news.ok ? news.html : '<div>' + esc(L('The news events could not be read.', 'ニュースの出来事を読めませんでした。')) + '</div>');
+  if (news) out.push(sec(L('News events (the live feed, last 7 days)', 'ニュースの出来事（ライブのフィード・直近 7 日）')), news.ok ? news.html : div(L('The news events could not be read.', 'ニュースの出来事を読めませんでした。')));
   else if (a.news !== false) notes.push(L('The news feed holds the last 7 days only, so it says nothing about this period.', 'ニュースのフィードは直近 7 日のみで、この期間については何も述べません。'));
-  out += '<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.5;">' + notes.map(esc).join(' ') + '</div>';
-  return R(true, out, { meta: { code: 'OK', category: 'ok', retryable: false, produced: ['explanation'], userGoalSatisfied: true, changes: { from: label(P.t0), to: label(P.t1), region: regionName || null, polities, economy: econ, layers, items: items.slice(0, N), borderDaysExamined: days.length, borderDaysNotExamined: dayCap, warsSpanned: wars !== null, news: !!news } } });
+  out.push(markup`<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;line-height:1.5;">${notes.join(' ')}</div>`);
+  return R(true, markup`${out}`, { meta: { code: 'OK', category: 'ok', retryable: false, produced: ['explanation'], userGoalSatisfied: true, changes: { from: label(P.t0), to: label(P.t1), region: regionName || null, polities, economy: econ, layers, items: items.slice(0, N), borderDaysExamined: days.length, borderDaysNotExamined: dayCap, warsSpanned: wars !== null, news: !!news } } });
 }
 const isoOf = (d) => { const y = d.getFullYear(); return (y < 0 ? '-' + String(-y).padStart(6, '0') : String(y).padStart(4, '0')) + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };

@@ -101,7 +101,7 @@ export function cardsHtml(cards, options) {
     for (const fill of card.fills) if (fill.ok && fill.figs?.length) chips.push({ ids:fill.figs, glyph:'■', label:L('Shading', '塗り') });
     return { id:card.recIds[0], n:card.n, name:card.name, color:card.color, role:card.role, ids:card.figs, chips, tag };
   });
-  return String(renderCards(views, options));
+  return renderCards(views, options);
 }
 
 const html=globalThis.IntMapSafe.markup;

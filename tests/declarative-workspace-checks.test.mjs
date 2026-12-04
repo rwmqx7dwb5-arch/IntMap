@@ -55,7 +55,7 @@ function fakeK(over) {
   const K = {
     R: (ok, html, extra) => Object.assign({ ok: !!ok, html: html || '' }, extra || null),
     warn: (s) => '<div class="w">' + s + '</div>', L, esc,
-    mdMini: (s) => '<p>' + esc(s) + '</p>',
+    mdMini: (s) => globalThis.IntMapSafe.markup`<p>${s}</p>`,
     CAPS, HOST: { lang: 'en' },
     resolveLayer: (n) => (/^population$/i.test(n) ? layer : null),
     readLayerOpacity: () => 0.8,
@@ -127,15 +127,15 @@ test('④ the run draws only IntMap parts, delegates chart and controls, and ref
   const K = fakeK();
   const r = await entry('ui.compose').run(JSON.parse(JSON.stringify(GOOD)), {}, K);
   assert.equal(r.ok, true, r.html);
-  assert.match(r.html, /^<section class="atl-ui" aria-label="Japan &amp; Korea — population">/);
-  assert.ok(r.html.indexOf('growth &lt; 0 &amp; falling &gt; 0.5%') >= 0, 'a comparison sign is prose, escaped by the reply renderer, not refused as markup');
+  assert.match(String(r.html), /^<section class="atl-ui" aria-label="Japan &amp; Korea — population">/);
+  assert.ok(String(r.html).indexOf('growth &lt; 0 &amp; falling &gt; 0.5%') >= 0, 'a comparison sign is prose, escaped by the reply renderer, not refused as markup');
   assert.ok(!/<script|onerror|javascript:/i.test(r.html));
   assert.ok(K.calls.some((a) => a.type === 'chart' && a.kind === 'bar'), 'the chart block ran the chart capability');
-  assert.equal((r.html.match(/data-mark="1"/g) || []).length, 2, 'the chart renderer drew both bars');
-  assert.ok(r.html.indexOf('class="atl-ctl-toggle"') >= 0 && r.html.indexOf('data-cb="lyr-pop"') >= 0, 'the controls block is the control renderer\'s row');
-  assert.ok(r.html.indexOf('data-place="Tokyo"') >= 0 && r.html.indexOf('data-lat="37.57"') >= 0 && r.html.indexOf('data-zoom="9"') >= 0);
-  assert.ok(r.html.indexOf('Korea \\| ROK') >= 0, 'a pipe in a cell is escaped for the table renderer');
-  assert.ok(r.html.indexOf('−0.5 M') >= 0, 'a negative change prints its sign');
+  assert.equal((String(r.html).match(/data-mark="1"/g) || []).length, 2, 'the chart renderer drew both bars');
+  assert.ok(String(r.html).indexOf('class="atl-ctl-toggle"') >= 0 && String(r.html).indexOf('data-cb="lyr-pop"') >= 0, 'the controls block is the control renderer\'s row');
+  assert.ok(String(r.html).indexOf('data-place="Tokyo"') >= 0 && String(r.html).indexOf('data-lat="37.57"') >= 0 && String(r.html).indexOf('data-zoom="9"') >= 0);
+  assert.ok(String(r.html).indexOf('Korea \\| ROK') >= 0, 'a pipe in a cell is escaped for the table renderer');
+  assert.ok(String(r.html).indexOf('−0.5 M') >= 0, 'a negative change prints its sign');
   const savedBoard = /class="atl-ui-bdo"[^>]*data-atl-board="([^"]+)"/.exec(r.html);
   assert.ok(savedBoard, 'the board card carries its inert definition');
   const descriptor = JSON.parse(savedBoard[1].replaceAll('&quot;', '"').replaceAll('&amp;', '&'));
@@ -162,8 +162,8 @@ test('④ the run draws only IntMap parts, delegates chart and controls, and ref
 test('⑤ ui.inlineControls draws what it can and leaves out what it cannot, as before', async () => {
   const r = await entry('ui.inlineControls').run({ items: [{ kind: 'layerToggle', layer: 'Nope' }, { kind: 'opacity', layer: 'population' }, { kind: 'button', label: 'Go', run: 'go' }] }, {}, fakeK());
   assert.equal(r.ok, true);
-  assert.ok(r.html.indexOf('atl-ctl-op') >= 0 && r.html.indexOf('atl-ctl-btn') >= 0);
-  assert.ok(r.html.indexOf('Nope') < 0);
+  assert.ok(String(r.html).indexOf('atl-ctl-op') >= 0 && String(r.html).indexOf('atl-ctl-btn') >= 0);
+  assert.ok(String(r.html).indexOf('Nope') < 0);
   const none = await entry('ui.inlineControls').run({ items: [{ kind: 'layerToggle', layer: 'Nope' }] }, {}, fakeK());
   assert.equal(none.ok, false);
 });

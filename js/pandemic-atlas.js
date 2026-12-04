@@ -33,7 +33,9 @@ import { PANDEMIC_PRESETS, createPandemicModel, defaultPandemicParams, describeP
 import { buildPandemicWorld, resolveOrigin } from './pandemic-world.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
-import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { icon } from './icons.js';
+
+const markup = globalThis.IntMapSafe.markup;   /* (icon-system) the one icon set — js/icons.js */
 
 (function () {
   const GE = () => IntMapGeoEngine;
@@ -294,7 +296,7 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
      the same kind of refusal happens; the call still runs (CONSTITUTION.md §5).
      ⚠ `preset-unknown` is the same shape as an unknown metric and carries it too: the refusal
      already enumerates every preset, so another word for the same pathogen cannot help. */
-  function fail(msg, code, permanent) { return { ok: false, html: (icon('warning')+' ') + esc(msg), meta: { code: code || 'failed', permanent: permanent ? true : undefined } }; }
+  function fail(msg, code, permanent) { return { ok: false, html: markup`${icon('warning')} ${msg}`, meta: { code: code || 'failed', permanent: permanent ? true : undefined } }; }
 
   function originRefusal(o, W) {
     if (o.why === 'no-origin-given') return L('Say where the outbreak starts — a country, a place name, or coordinates.', '流行の開始地点を指定してください（国名・地名・座標のいずれか）。', 'Geben Sie an, wo der Ausbruch beginnt — Land, Ortsname oder Koordinaten.', 'Укажите, где начинается вспышка — страна, название места или координаты.', 'Indique dónde comienza el brote: un país, un nombre de lugar o coordenadas.');
@@ -351,8 +353,8 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
     const ended = r.ended ? '<p>' + esc(L('The epidemic ended on day {d} ({k}).', '流行は {d} 日目に終息しました（{k}）。', 'Die Epidemie endete an Tag {d} ({k}).', 'Эпидемия закончилась на {d}-й день ({k}).', 'La epidemia terminó el día {d} ({k}).').replace('{d}', String(r.day)).replace('{k}', String(r.ended.kind || r.ended))) + '</p>' : '';
     const short = r.day < r.asked ? '<p style="opacity:.75">' + esc(L('Asked for {a} days; the run reached day {d}.', '{a} 日を要求されましたが、{d} 日目まで進みました。', '{a} Tage angefordert; der Lauf erreichte Tag {d}.', 'Запрошено {a} дней; прогон дошёл до дня {d}.', 'Se pidieron {a} días; la simulación llegó al día {d}.').replace('{a}', String(r.asked)).replace('{d}', String(r.day))) + '</p>' : '';
     const seedNote = '<p style="opacity:.7;font-size:.9em">' + esc(L('Seed {s} — the same seed reproduces this run exactly.', '乱数種 {s} — 同じ種なら同じ結果が再現されます。', 'Startwert {s} — derselbe Startwert reproduziert diesen Lauf exakt.', 'Зерно {s} — то же зерно точно воспроизводит прогон.', 'Semilla {s}: la misma semilla reproduce esta simulación exactamente.').replace('{s}', String(r.seed))) + '</p>';
-    return '<p><b>' + head + '</b></p><p>' + from + ' · ' + esc(String(r.presetKey)) + ' · ' + esc(String(r.scenario)) + '</p>'
-      + ended + short + (top ? '<ul>' + top + '</ul>' : '') + ensHtml(r) + asmp + seedNote;
+    return globalThis.IntMapSafe.trusted('<p><b>' + head + '</b></p><p>' + from + ' · ' + esc(String(r.presetKey)) + ' · ' + esc(String(r.scenario)) + '</p>'
+      + ended + short + (top ? '<ul>' + top + '</ul>' : '') + ensHtml(r) + asmp + seedNote);
   }
 
   /* the spread, said as a spread: median and the 80 % band of the replicates, and how each ended */
@@ -360,12 +362,12 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
     const e = r.ensemble; if (!e) return '';
     const m = e.metrics, band = (k) => m[k] ? grp(m[k].p50) + ' (' + grp(m[k].p10) + '–' + grp(m[k].p90) + ')' : '—';
     const end = Object.keys(e.outcomes).map((k) => esc(k) + ' ' + Math.round(e.outcomes[k] * 100) + '%').join(' · ');
-    return '<p><b>' + esc(L('Across {n} runs (seeds {a}–{b}): median (10th–90th percentile)', '{n} 回の実行（種 {a}–{b}）: 中央値（10〜90 パーセンタイル）').replace('{n}', String(e.n)).replace('{a}', String(e.seeds[0])).replace('{b}', String(e.seeds[1]))) + '</b></p><ul>'
+    return globalThis.IntMapSafe.trusted('<p><b>' + esc(L('Across {n} runs (seeds {a}–{b}): median (10th–90th percentile)', '{n} 回の実行（種 {a}–{b}）: 中央値（10〜90 パーセンタイル）').replace('{n}', String(e.n)).replace('{a}', String(e.seeds[0])).replace('{b}', String(e.seeds[1]))) + '</b></p><ul>'
       + '<li>' + esc(L('infected to date', '累計感染')) + ': ' + band('cumInf') + '</li>'
       + '<li>' + esc(L('dead', '死亡')) + ': ' + band('D') + '</li>'
       + '<li>' + esc(L('countries reached', '到達した国')) + ': ' + band('reached') + '</li></ul>'
       + '<p>' + esc(L('How the runs ended:', '結末の内訳:')) + ' ' + end + '</p>'
-      + '<p style="opacity:.7;font-size:.9em">' + esc(L('The map and the list above are the first run (seed {s}); the spread is what the same question gives under different chance.', '地図と上の一覧は最初の実行（種 {s}）です。幅は、同じ問いが偶然の違いでどれだけ変わるかを示します。').replace('{s}', String(r.seed))) + '</p>';
+      + '<p style="opacity:.7;font-size:.9em">' + esc(L('The map and the list above are the first run (seed {s}); the spread is what the same question gives under different chance.', '地図と上の一覧は最初の実行（種 {s}）です。幅は、同じ問いが偶然の違いでどれだけ変わるかを示します。').replace('{s}', String(r.seed))) + '</p>');
   }
 
   function drawHtml(r, n, metric, top) {
@@ -380,8 +382,8 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
                 'Самая тёмная метка — самая пострадавшая страна на этот день ({p}% населения).',
                 'La marca más oscura es el país más afectado ese día ({p}% de su población).').replace('{p}', pc)
       : '';
-    return esc(L('Day {d} of the run is on the map — {n} countries, shaded by {m}.', '実行の {d} 日目を地図に表示しました（{n} か国・{m} で濃淡）。', 'Tag {d} des Laufs liegt auf der Karte — {n} Länder, eingefärbt nach {m}.', 'День {d} прогона нанесён на карту — {n} стран, оттенок по {m}.', 'El día {d} está en el mapa: {n} países, sombreados por {m}.')
-      .replace('{d}', String(r.day)).replace('{n}', String(n)).replace('{m}', what) + scale);
+    return markup`${L('Day {d} of the run is on the map — {n} countries, shaded by {m}.', '実行の {d} 日目を地図に表示しました（{n} か国・{m} で濃淡）。', 'Tag {d} des Laufs liegt auf der Karte — {n} Länder, eingefärbt nach {m}.', 'День {d} прогона нанесён на карту — {n} стран, оттенок по {m}.', 'El día {d} está en el mapa: {n} países, sombreados por {m}.')
+      .replace('{d}', String(r.day)).replace('{n}', String(n)).replace('{m}', what) + scale}`;
   }
 
   /* ⚠ THE CATALOGUE ENTRY IS DERIVED FROM THIS, NOT WRITTEN BESIDE IT (#R743's DECL discipline).

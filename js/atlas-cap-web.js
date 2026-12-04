@@ -24,6 +24,9 @@ import { webBrowseDoor, handoffText, HANDOFF_NEXT, sayFor, WEB_BROWSE_NOTICE } f
 import { makeAtlasEvidence } from './atlas-evidence.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
+const markup = globalThis.IntMapSafe.markup;
+const webNote = (parts) => note(markup`${parts.map((part, index) => markup`${index ? ' · ' : ''}${part}`)}`);
+
 const door = webBrowseDoor;   /* the one instance lives in js/web-browse.js (a capability module holds no `let`: scripts/atlas-caps-split.mjs) */
 const safeUrl = (u) => window.IntMapSafe.url(u);   /* the one read of the global in this file (one edge, not one per capability) */
 const host = (u) => { try { return new URL(u).host; } catch (_) { return ''; } };
@@ -165,10 +168,10 @@ export default [
       }
       const p = r.page || {};
       const address = r.scriptUrl || r.state?.url;
-      const bits = [L('Page opened', 'ページを開きました') + ': <b>' + esc(p.title || host(address)) + '</b> — ' + esc(host(address)),
+      const bits = [markup`${L('Page opened', 'ページを開きました')}: <b>${p.title || host(address)}</b> — ${host(address)}`,
         L((p.files || []).length + ' file link(s), ' + (p.links || []).length + ' link(s), ' + (p.forms || []).length + ' form(s)', 'ファイルのリンク ' + (p.files || []).length + ' 件・リンク ' + (p.links || []).length + ' 件・フォーム ' + (p.forms || []).length + ' 件')];
       if (r.needsBrowser) bits.push(L('This page is drawn by script and the light reader could not read it — use web.render.', 'このページはスクリプトで描画されるため軽量リーダーでは読み取れません(web.render を使ってください)。'));
-      return R(true, note(bits.join(' · ')), { meta: { recovery: webRecovery(r) }, exec: { web: Object.assign(web, { url: address, status: r.status, page: p, needsBrowser: r.needsBrowser, sent: r.sent, evidence: r.evidence }) } });
+      return R(true, webNote(bits), { meta: { recovery: webRecovery(r) }, exec: { web: Object.assign(web, { url: address, status: r.status, page: p, needsBrowser: r.needsBrowser, sent: r.sent, evidence: r.evidence }) } });
     },
   },
   {
@@ -202,10 +205,10 @@ export default [
         const V = K.VFRAMES;
         shot = V && typeof V.addWebImage === 'function' ? V.addWebImage('data:' + (r.screenshot.mime || 'image/jpeg') + ';base64,' + r.screenshot.b64, { url: r.state && r.state.url, viewport: r.screenshot.width + 'x' + r.screenshot.height }) : null;
       }
-      const bits = [L('Page rendered in a real browser', '実ブラウザでページを描画しました') + ': <b>' + esc(p.title || host(r.state && r.state.url)) + '</b> — ' + esc(host(r.state && r.state.url)),
+      const bits = [markup`${L('Page rendered in a real browser', '実ブラウザでページを描画しました')}: <b>${p.title || host(r.state && r.state.url)}</b> — ${host(r.state && r.state.url)}`,
         L((p.files || []).length + ' file link(s), ' + (p.links || []).length + ' link(s), ' + (p.forms || []).length + ' form(s)', 'ファイルのリンク ' + (p.files || []).length + ' 件・リンク ' + (p.links || []).length + ' 件・フォーム ' + (p.forms || []).length + ' 件')];
       if (r.stillBlank) bits.push(L('Even rendered, the page has no readable text.', '描画しても読み取れる本文がありませんでした。'));
-      return R(true, note(bits.join(' · ')), { exec: { web: Object.assign(web, { url: r.state && r.state.url, page: p, screenshot: shot ? { frame: shot, attached: true, width: r.screenshot.width, height: r.screenshot.height } : undefined, screenshotOmitted: r.screenshotOmitted, stillBlank: r.stillBlank, evidence: r.evidence, next: 'The screenshot (if any) is attached to your next step as an image. Links/forms use the same refs as web.browse.' }) } });
+      return R(true, webNote(bits), { exec: { web: Object.assign(web, { url: r.state && r.state.url, page: p, screenshot: shot ? { frame: shot, attached: true, width: r.screenshot.width, height: r.screenshot.height } : undefined, screenshotOmitted: r.screenshotOmitted, stillBlank: r.stillBlank, evidence: r.evidence, next: 'The screenshot (if any) is attached to your next step as an image. Links/forms use the same refs as web.browse.' }) } });
     },
   },
   {
@@ -259,9 +262,9 @@ export default [
         shot = V && typeof V.addWebImage === 'function' ? V.addWebImage('data:' + (r.screenshot.mime || 'image/jpeg') + ';base64,' + r.screenshot.b64, { url: r.url, viewport: r.screenshot.width + 'x' + r.screenshot.height }) : null;
       }
       const p = r.page || {};
-      const bits = [L('Browser step done', 'ブラウザ操作を実行しました') + ' (' + esc(r.action) + '): <b>' + esc(p.title || host(r.url)) + '</b> — ' + esc(host(r.url)), L((r.controls || []).length + ' control(s)', '操作できる部品 ' + (r.controls || []).length + ' 件')];
+      const bits = [markup`${L('Browser step done', 'ブラウザ操作を実行しました')} (${r.action}): <b>${p.title || host(r.url)}</b> — ${host(r.url)}`, L((r.controls || []).length + ' control(s)', '操作できる部品 ' + (r.controls || []).length + ' 件')];
       if (r.blockedWrites) bits.push(L(r.blockedWrites + ' send(s) were refused by the browser (sending is the reader\'s to do).', 'ブラウザが送信 ' + r.blockedWrites + ' 件を止めました(送信はご本人の操作です)。'));
-      return R(true, note(bits.join(' · ')), { exec: { web: Object.assign(web, { url: r.url, page: p, controls: r.controls, liveView: r.liveView, blockedWrites: r.blockedWrites, blockedNavigations: r.blockedNavigations, closed: r.closed,
+      return R(true, webNote(bits), { exec: { web: Object.assign(web, { url: r.url, page: p, controls: r.controls, liveView: r.liveView, blockedWrites: r.blockedWrites, blockedNavigations: r.blockedNavigations, closed: r.closed,
         screenshot: shot ? { frame: shot, attached: true, width: r.screenshot.width, height: r.screenshot.height } : undefined, screenshotOmitted: r.screenshotOmitted,
         next: 'The screenshot is attached to your next step as an image. Act on a control by its ref, then look at the result; close the session when done.' }) } });
     },
@@ -346,12 +349,12 @@ export default [
       const missingShapes = expectsShapes && t.gtfs?.missingShapeTrips;
       const drawIncomplete = draw && t.mapped > 0 && t.drawnGeometry < t.mapped;
       const partial = missingShapes ? 'gtfs-shape-partial' : drawIncomplete ? 'geometry-not-drawn' : null;
-      const add = L('Added the dataset ', 'データセットを追加しました: ') + '<b>' + esc(t.label) + '</b>'
-        + (t.rows != null ? ' — ' + t.rows + L(' rows', ' 行') : '') + ' · ' + esc(host(d.meta.url));
-      const mapInfo = t.mapped != null ? ' · ' + t.mapped + L(' geographic features', ' 件の地理地物') : '';
-      const missingInfo = missingShapes ? ' · ' + missingShapes + L(' matching trips without a published shape', ' 件の該当便で公表形状を取得できませんでした') : '';
+      const rows = t.rows != null ? ' — ' + Number(t.rows) + L(' rows', ' 行') : '';
+      const add = markup`${L('Added the dataset ', 'データセットを追加しました: ')}<b>${t.label}</b>${rows} · ${host(d.meta.url)}`;
+      const mapInfo = t.mapped != null ? ' · ' + Number(t.mapped) + L(' geographic features', ' 件の地理地物') : '';
+      const missingInfo = missingShapes ? ' · ' + Number(missingShapes) + L(' matching trips without a published shape', ' 件の該当便で公表形状を取得できませんでした') : '';
       const drawInfo = drawIncomplete ? ' · ' + L('The dataset is ready. Drawing is incomplete.', 'データセットは登録済みです。描画は完了していません。') : '';
-      return R(true, note(add + mapInfo + missingInfo + drawInfo), {
+      return R(true, note(markup`${add}${mapInfo}${missingInfo}${drawInfo}`), {
         meta: { datasetsCreated, ...(partial && { status: 'partial', code: partial }) },
         exec: { web: { ...web, file, dataset: { ...t.description, id: t.datasetId, label: t.label, format: t.format, rows: t.rows, layer: t.layer,
           ...(t.mapped != null && { withGeometry: t.mapped }), ...(t.sourceId && { mapSourceId: t.sourceId }) },

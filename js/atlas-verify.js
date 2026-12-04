@@ -121,18 +121,18 @@ export function makeAtlasVerify(HOST, CTX) {
       }catch(_){} }
       return out; }
     function _atlChecksNoteHtml(v){ if(!v||!v.ran) return '';
-      if(!v.failed.length) return '<div class="atl-check ok" style="font-size:11px;margin-top:8px;color:#2ea043;display:flex;gap:6px;align-items:flex-start;"><span>✓</span><span>'+esc(L(
+      if(!v.failed.length) return globalThis.IntMapSafe.trusted('<div class="atl-check ok" style="font-size:11px;margin-top:8px;color:#2ea043;display:flex;gap:6px;align-items:flex-start;"><span>✓</span><span>'+esc(L(
         v.passed+' computation'+(v.passed===1?'':'s')+' verified independently (exact arithmetic).',
         v.passed+' 件の計算をクライアント側で独立に検算しました（厳密計算・一致）。',
         v.passed+' Berechnung'+(v.passed===1?'':'en')+' unabhängig verifiziert (exakte Arithmetik).',
         v.passed+' вычислени'+(v.passed===1?'е':'й')+' проверено независимо (точная арифметика).',
-        v.passed+' cálculo'+(v.passed===1?'':'s')+' verificado(s) de forma independiente (aritmética exacta).'))+'</span></div>';
-      return ('<div class="atl-check bad" style="font-size:11px;margin-top:8px;color:#d29922;display:flex;gap:6px;align-items:flex-start;"><span>'+icon('warning')+'</span><span>')+esc(L(
+        v.passed+' cálculo'+(v.passed===1?'':'s')+' verificado(s) de forma independiente (aritmética exacta).'))+'</span></div>');
+      return globalThis.IntMapSafe.trusted(('<div class="atl-check bad" style="font-size:11px;margin-top:8px;color:#d29922;display:flex;gap:6px;align-items:flex-start;"><span>'+icon('warning')+'</span><span>')+esc(L(
         'An independent re-computation did NOT match ('+v.failed.map(f=>f.label).join('; ')+') — the transcription or a step may be wrong; treat the result with caution.',
         '独立した再計算が一致しませんでした（'+v.failed.map(f=>f.label).join('; ')+'）。読み取りまたは計算の一部が誤っている可能性があるため、結果は慎重にご確認ください。',
         'Eine unabhängige Nachrechnung stimmte NICHT überein ('+v.failed.map(f=>f.label).join('; ')+') — Transkription/Schritt evtl. falsch.',
         'Независимый пересчёт НЕ совпал ('+v.failed.map(f=>f.label).join('; ')+') — возможна ошибка в распознавании или вычислении.',
-        'Un recálculo independiente NO coincidió ('+v.failed.map(f=>f.label).join('; ')+') — la transcripción o un paso puede ser erróneo.'))+'</span></div>'; }
+        'Un recálculo independiente NO coincidió ('+v.failed.map(f=>f.label).join('; ')+') — la transcripción o un paso puede ser erróneo.'))+'</span></div>'); }
     /* ⚠⚠⚠ (#R802) A NAME IS NOT ITS POSSESSIVE, AND A PERIOD IS NOT ALWAYS A SENTENCE END.
        Measured on production 2026-09-18 (build 2026-09-18-R783), both printed under 「本文に登場したが
        未配置（正確に特定できませんでした）」 — the line that tells the reader IntMap could not locate a place:

@@ -1,3 +1,4 @@
+import './safe-html.js';
 import { nominatimIdentity, placeCountryCode, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { personaPrompt } from './atlas-persona.js';   /* (#R285) WHO Atlas is — the ONE copy; see js/atlas-persona.js */
 import { jsonWithin } from './fetch-deadline.js';   /* (#R452) Nominatim, with a clock — see the file header there */
@@ -893,20 +894,21 @@ export function makeAtlasGeoResolve(HOST, CTX) {
      `geocode()` returns `null` for both and echoes neither the query nor the reason. There is no
      shared helper to fix instead; this is that helper, and it lives beside `geocode` because that
      is the function that knows.
-     ⚠ IT INVENTS NOTHING AND REFUSES NOTHING NEW. Given no place it returns the caller's own
-     sentence, unchanged — every refusal that reads correctly today still reads exactly that way. */
+     ⚠ IT INVENTS NOTHING AND REFUSES NOTHING NEW. Given no place it renders the caller's own
+     sentence — every refusal that reads correctly today still reads exactly that way. */
   function whereMiss(sentence, place) {
     const q = String(place == null ? '' : place).trim();
-    if (!q) return String(sentence == null ? '' : sentence);
-    const e = (typeof esc === 'function') ? esc(q) : q;
+    const markup = globalThis.IntMapSafe.markup;
+    if (!q) return markup`${sentence}`;
     /* ⚠ THE KEY IS A LITERAL AND THE NAME TRAVELS AS `{n}`. `pick()` answers fr / ko / zh-Hant /
        zh-Hans out of `inline[code][argument 0]`, so a key built by concatenation matches nothing and
        ships English to four of the nine languages with every gate still green (#R548's shape). */
-    return L('“{n}” could not be resolved to a place. Give the point as lng/lat, or name somewhere a gazetteer knows.',
+    const message = L('“{n}” could not be resolved to a place. Give the point as lng/lat, or name somewhere a gazetteer knows.',
       '「{n}」は地名として解決できませんでした。経緯度で指定するか、地名辞典にある場所で指定してください。',
       '„{n}“ konnte keinem Ort zugeordnet werden. Gib den Punkt als lng/lat an oder nenne einen bekannten Ort.',
       '«{n}» не удалось сопоставить с местом. Укажите точку координатами или назовите известное место.',
-      '«{n}» no se pudo resolver como lugar. Indica el punto como lng/lat o nombra un lugar conocido.').split('{n}').join(e);
+      '«{n}» no se pudo resolver como lugar. Indica el punto como lng/lat o nombra un lugar conocido.').split('{n}').join(q);
+    return markup`${message}`;
   }
 
   /* ⚠ (#R413) THIS SET IS NOT A CONVENIENCE — tests/atlas-console-kernel-checks.test.mjs #R199 ② requires it to be EXACTLY what

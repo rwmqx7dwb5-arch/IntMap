@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import './safe-html.js';
 import { str, num, one, list } from './atlas-caps.js';
 import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -43,7 +44,7 @@ export default [
           points: list({ type: 'object', properties: { x: num(), y: num(), label: str() } }, 1) } }, 1),
         events: list({ type: 'object', required: ['t', 'label'], properties: { t: str(), label: str() } }, 2) } }),
     async run(a, dctx, K) { const L = K.L;
-      { await window.IntMapLazy.need('atlasChart'); const _CH=window.IntMapAtlasChart; if(!_CH) return R(false, warn(L('The chart renderer could not be loaded.','グラフ描画モジュールを読み込めませんでした。','Der Diagramm-Renderer konnte nicht geladen werden.','Не удалось загрузить модуль диаграмм.','No se pudo cargar el renderizador de gráficos.'))); const _cr=_CH.render(a); return _cr.ok ? R(true,String(_cr.html),{meta:{chart:{kind:_cr.kind,plotted:_cr.plotted}}}) : R(false, warn(_cr.detail), {meta:{code:_cr.reason}}); }   /* (#R543) chart.compose — js/atlas-chart.js. The renderer is LAZY (tests/perf-baseline.json pins eager.modules at 284) so there is no import line and no factory line, only this door. ⚠ THE LINE CAME FROM THE FILE'S LAST BLANK LINE — the ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ, r419 ⓓ, r511 ⑨) is shrink-only and is now at zero: the next capability has to move a SUBJECT out, the way js/atlas-styles.js and js/atlas-sims.js were born. */
+      { await window.IntMapLazy.need('atlasChart'); const _CH=window.IntMapAtlasChart; if(!_CH) return R(false, warn(L('The chart renderer could not be loaded.','グラフ描画モジュールを読み込めませんでした。','Der Diagramm-Renderer konnte nicht geladen werden.','Не удалось загрузить модуль диаграмм.','No se pudo cargar el renderizador de gráficos.'))); const _cr=_CH.render(a); return _cr.ok ? R(true,globalThis.IntMapSafe.markup`${_cr.html}`,{meta:{chart:{kind:_cr.kind,plotted:_cr.plotted}}}) : R(false, warn(globalThis.IntMapSafe.html(_cr.detail)), {meta:{code:_cr.reason}}); }   /* (#R543) chart.compose — js/atlas-chart.js. The renderer is LAZY (tests/perf-baseline.json pins eager.modules at 284) so there is no import line and no factory line, only this door. ⚠ THE LINE CAME FROM THE FILE'S LAST BLANK LINE — the ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ, r419 ⓓ, r511 ⑨) is shrink-only and is now at zero: the next capability has to move a SUBJECT out, the way js/atlas-styles.js and js/atlas-sims.js were born. */
     },
   },
 ];

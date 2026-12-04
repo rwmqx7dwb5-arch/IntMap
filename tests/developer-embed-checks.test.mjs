@@ -182,7 +182,7 @@ test('⑨ Atlas `openData` is a capability, and an unreadable catalogue is repor
   const caps = src('js/atlas-capabilities.js');
   assert.match(caps, /\["data\.openData","openData",/);
   const D = await import('../js/atlas-cap-data.js');
-  const H = { L: (en) => en, esc: (s) => String(s), note: (s) => s, resolveCountrySync: (n) => (/japan/i.test(n) ? { code: 'JPN' } : null) };
+  const H = { L: (en) => en, esc: (s) => globalThis.IntMapSafe.html(s), resolveCountrySync: (n) => (/japan/i.test(n) ? { code: 'JPN' } : null) };
   const g = globalThis, keep = { fetch: g.fetch, document: g.document };
   g.document = { baseURI: 'https://example.org/IntMap/index.html' };
   try {
@@ -190,7 +190,7 @@ test('⑨ Atlas `openData` is a capability, and an unreadable catalogue is repor
     const resp = (status, body) => ({ ok: status < 300, status, headers: { get: () => 'application/json' }, body: null, text: async () => body });
     g.fetch = async () => resp(404, '');
     const bad = await D.openDataAnswer({}, H);
-    assert.equal(bad.ok, false); assert.equal(bad.meta.openData.readable, false); assert.match(bad.html, /could not be read/);
+    assert.equal(bad.ok, false); assert.equal(bad.meta.openData.readable, false); assert.match(String(bad.html), /could not be read/);
     const M = P.model({ table: TABLE });
     g.fetch = async (u) => resp(200, JSON.stringify(/catalog\.json$/.test(String(u)) ? M.catalog : M.countryFile(M.countries.countries.find((c) => c.code === 'JPN'))));
     const all = await D.openDataAnswer({}, H);

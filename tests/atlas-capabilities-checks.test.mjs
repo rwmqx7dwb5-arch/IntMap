@@ -1473,8 +1473,8 @@ test('the satellite action preserves the requested observer and snapshots the om
       assert.equal(result.ok, false);
       assert.equal(result.meta.observer.status, status);
       assert.equal(result.meta.observer.requested, place);
-      assert.match(result.html, /altitude/);
-      assert.doesNotMatch(result.html, /elevation/);
+      assert.match(String(result.html), /altitude/);
+      assert.doesNotMatch(String(result.html), /elevation/);
     }
     assert.deepEqual(taken, []);
     await cap.run({ name: found.name }, {}, K);

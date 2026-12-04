@@ -23,6 +23,8 @@ import { openSupport, operatingFacts } from './supporter.js';   /* (supporter-fu
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
+const markup = globalThis.IntMapSafe.markup;
+
 /* (map-postcard) the share panel's published face (js/map-ui.js `share`) — `share` and `postcard` both act through it */
 export const shareApi = () => window.IntMapShare;   /* (atlas-cited-answers) also js/atlas-console.js — an answer's Cite takes the same link */
 
@@ -71,7 +73,7 @@ export default [
           const wantCov=/^(coverage|layer|mode|map|roads?)$/i.test(String(a.mode||''))||a.coverage===true||(!a.place&&a.lng==null&&!(K._herePoint&&isFinite(K._herePoint.lng)));
           if(wantCov){ await window.IntMapLazy.need('streetView'); let on=false; try{ if(window.IntMapStreetView&&window.IntMapStreetView.coverage) on=window.IntMapStreetView.coverage(true); }catch(_){} return R(!!on, on?note(icon('person-standing')+' '+L('Street View mode on — the light-blue lines are Google\'s real coverage; click one to open its panorama','ストリートビュー・モードをオン — 水色の線はGoogleの実際のカバレッジです。クリックでパノラマを表示','Street-View-Modus an — die hellblauen Linien sind Googles echte Abdeckung; zum Öffnen anklicken','Режим панорам включён — голубые линии это реальное покрытие Google; кликните для просмотра','Modo Street View activado — las líneas celestes son la cobertura real de Google; haz clic para abrir'))+_featTogHtml('streetview'):warn('')); }
           let ll=null; if(a.lng!=null&&isFinite(+a.lng)) ll={lng:+a.lng,lat:+a.lat,name:a.place||''}; else if(a.place) ll=await geocode(a.place); else if(K._herePoint&&isFinite(K._herePoint.lng)) ll={lng:K._herePoint.lng,lat:K._herePoint.lat,name:K._herePoint.name||''};
-          if(!ll) return R(false, warn(whereMiss(L('Where? Name a place or right-click a point','場所を指定するか地点を右クリックしてください','Wo? Ort nennen oder Punkt rechtsklicken','Где? Назовите место или ПКМ по точке','¿Dónde? Nombra un lugar'), a.place||a.at||a.location)));
+          if(!ll) return R(false, warn(markup`${whereMiss(markup`${L('Where? Name a place or right-click a point','場所を指定するか地点を右クリックしてください','Wo? Ort nennen oder Punkt rechtsklicken','Где? Назовите место или ПКМ по точке','¿Dónde? Nombra un lugar')}`, a.place||a.at||a.location)}`));
           try{ GE().camera.flyTo({center:[+ll.lng,+ll.lat],zoom:Math.max(GE().camera.getZoom(),15),duration:900}); }catch(_){}
           await window.IntMapLazy.need('streetView'); let ok=false; try{ if(window.IntMapStreetView&&window.IntMapStreetView.open) ok=window.IntMapStreetView.open({lng:+ll.lng,lat:+ll.lat},ll.name||''); }catch(_){}
           return R(ok, ok?note(icon('person-standing')+' '+L('Street View','ストリートビュー','Street View','Просмотр улиц','Street View')+': '+esc(ll.name||((+ll.lat).toFixed(4)+', '+(+ll.lng).toFixed(4)))):warn('')); }
@@ -188,7 +190,7 @@ export default [
         if(own){ facts.title=r.title; facts.note=r.note; facts.link=r.link; }
         /* (then-now-card) the swipe's card: both instants and the place it names */
         if(r.paired){ facts.paired=true; facts.then=r.then; facts.now=r.now; facts.place=r.place||null; }
-        let h=note('✓ '+L('Map postcard','地図の絵葉書')+' ('+r.w+' × '+r.h+', PNG): '+esc(r.name));
+        let h=note('✓ '+L('Map postcard','地図の絵葉書')+' ('+Number(r.w)+' × '+Number(r.h)+', PNG): '+esc(r.name));
         h+='<div>'+esc(L('In the image: ','画像に入っているもの: '))+esc(r.instant)
           +(own?((r.title?' · <b>'+esc(r.title)+'</b>':'')+(r.note?' · '+esc(r.note):'')):((r.title||r.note)?' · '+esc(L('the link\'s title and note','リンクの題と一言')):''))
           +' · '+esc(L(r.legends+' legend(s)','凡例 '+r.legends+' 件'))+(r.legendsOmitted?' ('+esc(L(r.legendsOmitted+' did not fit',r.legendsOmitted+' 件は入りきらず'))+')':'')+'</div>';
@@ -278,7 +280,7 @@ export default [
       const ci = (c) => (c ? ' [' + f2(c[0]) + ', ' + f2(c[1]) + ']' : '');
       const sec = (t, rows) => (rows.length ? '<div style="font-weight:600;margin-top:6px;">' + esc(t) + '</div><ul style="margin:2px 0 4px 16px;padding:0;">' + rows.map((x) => '<li>' + esc(pick(x)) + '</li>').join('') + '</ul>' : '');
       const html = note(icon('chart') + ' ' + esc(res.xLabel) + ' × ' + esc(res.yLabel))
-        + '<div style="font-size:12px;">n = <b>' + rep.n + '</b> / ' + rep.missing.universe + ' · r = <b>' + f2(rep.pearson) + '</b>' + esc(ci(rep.ci.pearson)) + ' · ρ = <b>' + f2(rep.spearman) + '</b>' + esc(ci(rep.ci.spearman)) + '</div>'
+        + '<div style="font-size:12px;">n = <b>' + Number(rep.n) + '</b> / ' + Number(rep.missing.universe) + ' · r = <b>' + f2(rep.pearson) + '</b>' + esc(ci(rep.ci.pearson)) + ' · ρ = <b>' + f2(rep.spearman) + '</b>' + esc(ci(rep.ci.spearman)) + '</div>'
         + sec(L('Confirmed', '確認できたこと'), rep.confirmed) + sec(L('Possible explanations (untested)', '考えられる説明（未検証）'), rep.explanations) + sec(L('Against it', '反証'), rep.counter) + sec(L('Limits', '限界'), rep.limits);
       return R(true, html, { meta: { code: 'OK', category: 'ok', retryable: false, produced: ['panel', 'explanation'], userGoalSatisfied: true, correlation: { x: res.x, y: res.y, n: rep.n, universe: rep.missing.universe, missing: rep.missing, pearson: rep.pearson, spearman: rep.spearman, ci: rep.ci, years: rep.years, leaveOneOut: rep.leaveOneOut, assertion: rep.assertion, outliers: rep.outliers.map((o) => ({ id: o.id, name: o.name, z: o.z })) } } });
     },
@@ -506,7 +508,7 @@ export default [
           const act = String(a.action || (a.id ? 'start' : 'list')).trim();
           const shown = (r, head) => {
             const s = P.status();
-            const body = s ? '<div style="font-weight:600;margin:2px 0;">' + esc(s.title) + ' · ' + esc(L('step ', 'ステップ ')) + s.step + ' / ' + s.of + '</div>'
+            const body = s ? '<div style="font-weight:600;margin:2px 0;">' + esc(s.title) + ' · ' + esc(L('step ', 'ステップ ')) + Number(s.step) + ' / ' + Number(s.of) + '</div>'
               + (s.stepTitle ? '<div style="font-size:12px;margin:2px 0;">' + esc(s.stepTitle) + '</div>' : '')
               + (s.ask ? '<div style="font-size:12px;margin:4px 0;color:var(--text-muted);">' + esc(L('Question for class', '授業での問い')) + ': ' + esc(s.ask) + '</div>' : '') : '';
             if (r && r.ok) return R(true, note('✓ ' + esc(head)) + body);
@@ -521,7 +523,7 @@ export default [
           if (act === 'addStep') {
             const r = P.addStep({ title: a.title, say: a.say, ask: a.ask, tourTitle: a.tourTitle });
             if (!r.ok) return R(false, warn('' + esc(L('Could not record the map', '地図を記録できませんでした')) + ' — ' + esc(r.reason)));
-            return R(true, note('✓ ' + esc(L('Step recorded', 'ステップを記録しました')) + ' (' + r.count + ') — ' + esc(L('start it with id "atlas"', 'id "atlas" で開始できます')))); }
+            return R(true, note('✓ ' + esc(L('Step recorded', 'ステップを記録しました')) + ' (' + Number(r.count) + ') — ' + esc(L('start it with id "atlas"', 'id "atlas" で開始できます')))); }
           if (act === 'clear') { P.clearTemp(); return R(true, note('✓ ' + esc(L('The assembled tour is cleared', '組み立てたツアーを消しました')))); }
           if (act === 'exit') { const ok = P.exit(); return R(ok, ok ? note('✓ ' + esc(L('Left the tour', 'ツアーを終えました'))) : warn('' + esc(L('No tour is playing', '再生中のツアーはありません')))); }
           if (act === 'next') return shown(await P.next(), L('Next step', '次のステップ'));
@@ -565,7 +567,7 @@ export default [
             'no-step': L('there is no such step', 'そのステップはありません'), 'no-steps': L('the tour has no steps yet', 'ツアーにまだステップがありません'),
             'too-long': L('the tour is too long for a link', 'ツアーがリンクには長すぎます') }[r && r.reason] || String((r && r.reason) || ''));
           const fail = (head, r) => R(false, warn(esc(head) + ' — ' + esc(why(r))));
-          const size = (m) => (m ? ' · ' + esc(L('link', 'リンク')) + ' ' + m.bytes + ' / ' + m.limit + ' B'
+          const size = (m) => (m ? ' · ' + esc(L('link', 'リンク')) + ' ' + Number(m.bytes) + ' / ' + Number(m.limit) + ' B'
             + (m.level === 'near' ? ' — ' + esc(L('one more step may not fit', 'あと 1 ステップ入らないかもしれません')) : m.level === 'over' ? ' — ' + esc(L('too long to share; shorten it', '共有できない長さです。短くしてください')) : '') : '');
           const listHtml = () => { const d = B.getDraft();
             return '<div style="font-weight:600;margin:2px 0;">' + esc(d.title || L('Untitled tour', '無題のツアー')) + ' (' + d.steps.length + ')</div><ol style="margin:4px 0 4px 18px;padding:0;">'
@@ -574,9 +576,9 @@ export default [
           if (act === 'addStep') {
             const r = await B.addCurrent({ title: a.title, say: a.say, ask: a.ask, tourTitle: a.tourTitle, after: a.step });
             if (!r.ok) return fail(L('Could not record the map', '地図を記録できませんでした'), r);
-            return R(true, note('✓ ' + esc(L('Step recorded', 'ステップを記録しました')) + ' (' + r.step + ' / ' + r.count + ')') + size(r.budget)); }
+            return R(true, note('✓ ' + esc(L('Step recorded', 'ステップを記録しました')) + ' (' + Number(r.step) + ' / ' + Number(r.count) + ')') + size(r.budget)); }
           if (act === 'replace') { const r = await B.replaceStep(a.step); if (!r.ok) return fail(L('Could not replace the map', '地図を差し替えられませんでした'), r);
-            return R(true, note('✓ ' + esc(L('The step now shows the map as it is', 'ステップをいまの地図にしました')) + ' (' + r.step + ')') + size(r.budget)); }
+            return R(true, note('✓ ' + esc(L('The step now shows the map as it is', 'ステップをいまの地図にしました')) + ' (' + Number(r.step) + ')') + size(r.budget)); }
           if (act === 'edit') { const r = B.editStep(a.step, { title: a.title, say: a.say, ask: a.ask }); return r.ok ? R(true, note('✓ ' + esc(L('Step updated', 'ステップを更新しました'))) + listHtml()) : fail(L('Could not edit', '編集できませんでした'), r); }
           if (act === 'move') { const r = B.moveStep(a.step, a.to); return r.ok ? R(true, note('✓ ' + esc(L('Step moved', 'ステップを移動しました'))) + listHtml()) : fail(L('Could not move', '移動できませんでした'), r); }
           if (act === 'remove') { const r = B.removeStep(a.step); return r.ok ? R(true, note('✓ ' + esc(L('Step deleted', 'ステップを削除しました'))) + listHtml()) : fail(L('Could not delete', '削除できませんでした'), r); }
@@ -586,7 +588,7 @@ export default [
           if (act === 'link') { const r = await B.shareLink(); if (!r.ok) return fail(L('No link', 'リンクを作れません'), r);
             return R(true, note('✓ ' + esc(L('Tour link', 'ツアーのリンク'))) + size(r) + '<div style="font-size:12px;word-break:break-all;margin:4px 0;"><a href="' + esc(IntMapSafe.url(r.url)) + '">' + esc(r.url) + '</a></div>'); }
           if (act === 'play') { const r = await B.preview(a.step || 1);
-            if (r && r.ok) return R(true, note('✓ ' + esc(L('Tour preview started', 'ツアーのプレビューを始めました'))) + ' · ' + esc(L('step ', 'ステップ ')) + r.step + ' / ' + r.of);
+            if (r && r.ok) return R(true, note('✓ ' + esc(L('Tour preview started', 'ツアーのプレビューを始めました'))) + ' · ' + esc(L('step ', 'ステップ ')) + Number(r.step) + ' / ' + Number(r.of));
             const miss = []; if (r && r.timeOk === false) miss.push(L('the date', '日付')); if (r && r.off && r.off.length) miss.push(L('layers not on', 'オンにならないレイヤー') + ' ' + r.off.join(', '));
             return R(false, warn(esc(L('The step did not fully apply', 'ステップが一部しか適用されていません')) + ' — ' + esc(miss.length ? miss.join(' / ') : why(r)))); }
           return R(false, warn(esc(L('Unknown action', '不明な操作')) + ' «' + esc(act) + '»')); }

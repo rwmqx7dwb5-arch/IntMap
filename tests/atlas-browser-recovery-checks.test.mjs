@@ -62,7 +62,7 @@ test('an interrupted attempt carries its receipts and resumes after a checkpoint
   assert.deepEqual(restored.costTurnIds,source.costTurnIds);
   assert.deepEqual(restored.jobIds,source.jobIds);
   assert.equal(restored.unmet[0].need,'Position the survey');
-  const html=requestCutNote(restored.stopped,{cost_micros:12000,cost_known:false},restored,en=>en,String);
+  const html=String(requestCutNote(restored.stopped,{cost_micros:12000,cost_known:false},restored,en=>en,String));
   assert.match(html,/The tab closed while Atlas was working.*at least \$0\.012.*atl-cut-go/);
 });
 

@@ -291,9 +291,8 @@ export function makeAtlasNotebook() {
       let r = null; try { r = await D.redraw(s); } catch (_) { r = null; }
       if (!ans.isConnected) return;
       const box = document.createElement('div'); box.className = 'atl-nb-view';
-      /* r.html is the capability's own markup — every string in it passed IntMapSafe.html or the reply's mdMini inside
-         js/atlas-cap-ui.js — the second leaf of this view check:static's output-taint cannot follow into another module */
-      if (r && r.html) box.innerHTML = r.html; else box.textContent = L('This view could not be drawn again.', 'このビューは再表示できませんでした。');
+      if (r?.html && String(r.html)) box.innerHTML = globalThis.IntMapSafe.markup`${r.html}`;
+      else box.textContent = L('This view could not be drawn again.', 'このビューは再表示できませんでした。');
       ans.appendChild(box);
     }
   }

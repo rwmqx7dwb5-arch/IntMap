@@ -168,7 +168,7 @@ export function makeAtlasSims(HOST, CTX) {
     function ballisticProfileSVG(sol,km){ const W=300,H=124,pL=30,pR=10,pT=12,pB=20, iw=W-pL-pR, ih=H-pT-pB;
       const N=90; let d=''; for(let i=0;i<=N;i++){ const f=i/N, x=pL+f*iw, y=pT+ih-(ballisticAlt(sol,f)/(sol.apogee||1))*ih; d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' '; }
       const apX=pL+0.5*iw;
-      return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:340px;margin:4px 0;">'
+      return globalThis.IntMapSafe.trusted('<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:340px;margin:4px 0;">'
         +'<rect x="'+pL+'" y="'+pT+'" width="'+iw+'" height="'+ih+'" fill="rgba(120,150,200,0.06)" stroke="rgba(128,128,128,0.3)" stroke-width="0.6"/>'
         +'<line x1="'+pL+'" y1="'+(pT+ih)+'" x2="'+(pL+iw)+'" y2="'+(pT+ih)+'" stroke="rgba(128,128,128,0.5)" stroke-width="0.8"/>'
         +'<path d="'+d+'" fill="none" stroke="#ff453a" stroke-width="2"/>'
@@ -178,7 +178,7 @@ export function makeAtlasSims(HOST, CTX) {
         +'<text x="'+(pL+iw)+'" y="'+(pT+ih+13)+'" font-size="8.5" fill="var(--text-muted)" text-anchor="end">'+L('impact','着弾','Einschlag','удар','impacto')+'</text>'
         +'<text x="4" y="'+(pT+6)+'" font-size="8" fill="var(--text-muted)">'+L('alt','高度','Höhe','высота','alt')+'</text>'
         +'<text x="'+(pL+iw/2).toFixed(1)+'" y="'+(H-4)+'" font-size="8.5" fill="var(--text-muted)" text-anchor="middle">'+Math.round(km).toLocaleString()+' km '+L('downrange','水平距離','Bodenreichweite','дальность','alcance')+'</text>'
-        +'</svg>'; }
+        +'</svg>'); }
     /* ==== (#R83) ELEVATION HIGHLIGHT — real Copernicus-DEM sampling (Open-Meteo elevation API) to shade every
        grid cell below/above a threshold. Answers "カスピ海周辺の海抜0m以下地点をハイライトして" with genuine data,
        not a guess: the depression around the Caspian shades in graduated blue by depth below sea level. ==== */

@@ -136,8 +136,8 @@ export function thoughtHeadline(text) {
 export function makeAtlasLive(HOST, deps) {
   deps = deps || {};
   const L = deps.L || ((en) => en);
-  const esc = deps.esc || globalThis.IntMapSafe.html;   /* a caller that hands no escaper still gets one — never the identity */
-  const md = deps.mdMini || ((s) => esc(s));   /* the reply's markdown renderer (js/atlas-reply.js mdMini → a markup object) */
+  const markup = globalThis.IntMapSafe.markup;
+  const md = deps.mdMini || ((s) => markup`${s}`);   /* the reply's markdown renderer returns markup */
   const PROG = deps.progress || null;
   const now = () => { try { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } };
   const raf = (f) => { try { return requestAnimationFrame(f); } catch (_) { return setTimeout(f, 16); } };
@@ -181,7 +181,7 @@ export function makeAtlasLive(HOST, deps) {
     if (!d) return '';
     const st = stateOf(ai);
     const live = !!(st && !st.ended);
-    return '<div class="atl-draft' + (live ? ' live' : '') + (ai.__atlDraftStopped ? ' stopped' : '') + '">' + md(d) + '</div>';
+    return markup`<div class="atl-draft${live ? ' live' : ''}${ai.__atlDraftStopped ? ' stopped' : ''}">${md(d)}</div>`;
   }
   function paintDraft(ai) {
     const st = stateOf(ai); if (!st || st.painted) return;
@@ -192,7 +192,7 @@ export function makeAtlasLive(HOST, deps) {
         let el = ai.querySelector('.atl-draft');
         if (!ai.__atlDraft) { if (el) el.remove(); return; }
         if (!el) { ai.insertAdjacentHTML('afterbegin', draftHtml(ai)); return; }
-        el.innerHTML = md(ai.__atlDraft);
+        el.innerHTML = markup`${md(ai.__atlDraft)}`;
         el.classList.toggle('live', !st.ended);
       } catch (_) { }
     });
@@ -341,9 +341,15 @@ export function makeAtlasLive(HOST, deps) {
      disappear with the answer. A line equal to the answer, or to a line already kept, is not repeated. */
   const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   function saidHtml(lines, final) {
-    const seen = new Set([norm(final)]); let h = '';
-    (Array.isArray(lines) ? lines : []).forEach((x) => { const t = norm(x); if (!t || seen.has(t)) return; seen.add(t); h += '<div class="atl-said-line">' + md(String(x).trim()) + '</div>'; });
-    return h ? '<div class="atl-said">' + h + '</div>' : '';
+    if (!Array.isArray(lines)) return '';
+    const seen = new Set([norm(final)]), shown = [];
+    for (const line of lines) {
+      const text = norm(line);
+      if (!text || seen.has(text)) continue;
+      seen.add(text);
+      shown.push(markup`<div class="atl-said-line">${md(String(line).trim())}</div>`);
+    }
+    return shown.length ? markup`<div class="atl-said">${shown}</div>` : '';
   }
   /* the answer is on screen — a moment, not an end (the bubble may still be composing) */
   function answered(ai) { const st = stateOf(ai); if (st) mark(st, 'answer'); }

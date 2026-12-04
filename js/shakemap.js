@@ -77,6 +77,8 @@ import * as bus from './bus.js';
 import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the USGS product files, under the host's clock of silence */
 import { clockFor } from './proxy-fetch.js';
 
+const markup = globalThis.IntMapSafe.markup;
+
 export function shakeMap(HOST) {
   const GE = () => IntMapGeoEngine;
   const LA = IntMapLang.pickArgs();
@@ -568,50 +570,43 @@ export function shakeMap(HOST) {
     return list.length ? list[0].id : null;
   }
 
-  function _line(k, v) { return '<div style="font-size:12.5px;line-height:1.6;">' + IntMapSafe.html(k) + ': <b>' + IntMapSafe.html(v) + '</b></div>'; }
+  function _line(k, v) { return markup`<div style="font-size:12.5px;line-height:1.6;">${k}: <b>${v}</b></div>`; }
 
   async function run(a) {
     a = a || {};
     const act = String(a.action || 'open').toLowerCase();
-    if (act === 'close') { close(); return { ok: true, html: _LT.arr(LA('ShakeMap closed.', 'ShakeMap を閉じました。', 'ShakeMap geschlossen.', 'ShakeMap закрыт.', 'ShakeMap cerrado.')) }; }
+    if (act === 'close') { close(); return { ok: true, html: markup`${_LT.arr(LA('ShakeMap closed.', 'ShakeMap を閉じました。', 'ShakeMap geschlossen.', 'ShakeMap закрыт.', 'ShakeMap cerrado.'))}` }; }
     let id = a.eventId ? String(a.eventId).trim() : '';
     if (!id && cur && (act === 'exposure' || act === 'metric')) id = cur.id;
     if (!id) id = await resolveEvent(a);
-    if (!id) return { ok: false, html: _LT.arr(LA('No earthquake in the USGS catalogue matched that description.', 'その条件に一致する地震が USGS のカタログにありませんでした。', 'Kein Beben im USGS-Katalog passt zu dieser Beschreibung.', 'В каталоге USGS нет землетрясения, отвечающего этому описанию.', 'Ningún sismo del catálogo del USGS coincide con esa descripción.')), meta: { code: 'not_found' } };
+    if (!id) return { ok: false, html: markup`${_LT.arr(LA('No earthquake in the USGS catalogue matched that description.', 'その条件に一致する地震が USGS のカタログにありませんでした。', 'Kein Beben im USGS-Katalog passt zu dieser Beschreibung.', 'В каталоге USGS нет землетрясения, отвечающего этому описанию.', 'Ningún sismo del catálogo del USGS coincide con esa descripción.'))}`, meta: { code: 'not_found' } };
     let s;
     try { s = await show(id, a.metric); }
     catch (e) {
       const no = e && e.code === 'NO_SHAKEMAP';
       return {
         ok: false, meta: { code: no ? 'no_shakemap' : 'failed' },
-        html: no ? _LT.arr(LA('USGS published no ShakeMap for that earthquake — only a catalogue entry (location, depth, magnitude).', 'その地震について USGS は ShakeMap を公開しておらず、カタログの記載（位置・深さ・規模）だけがあります。', 'Für dieses Beben hat USGS keine ShakeMap veröffentlicht — nur einen Katalogeintrag (Ort, Tiefe, Magnitude).', 'Для этого землетрясения USGS не публиковал ShakeMap — есть только запись каталога (место, глубина, магнитуда).', 'El USGS no publicó un ShakeMap de ese sismo: solo hay entrada de catálogo (ubicación, profundidad, magnitud).'))
-          : _LT.arr(LA('Could not load the ShakeMap.', 'ShakeMap を取得できませんでした。', 'ShakeMap konnte nicht geladen werden.', 'Не удалось загрузить ShakeMap.', 'No se pudo cargar el ShakeMap.'))
+        html: markup`${no ? _LT.arr(LA('USGS published no ShakeMap for that earthquake — only a catalogue entry (location, depth, magnitude).', 'その地震について USGS は ShakeMap を公開しておらず、カタログの記載（位置・深さ・規模）だけがあります。', 'Für dieses Beben hat USGS keine ShakeMap veröffentlicht — nur einen Katalogeintrag (Ort, Tiefe, Magnitude).', 'Для этого землетрясения USGS не публиковал ShakeMap — есть только запись каталога (место, глубина, магнитуда).', 'El USGS no publicó un ShakeMap de ese sismo: solo hay entrada de catálogo (ubicación, profundidad, magnitud).'))
+          : _LT.arr(LA('Could not load the ShakeMap.', 'ShakeMap を取得できませんでした。', 'ShakeMap konnte nicht geladen werden.', 'Не удалось загрузить ShakeMap.', 'No se pudo cargar el ShakeMap.'))}`
       };
     }
     if (act === 'exposure') {
       const ex = await exposure(a.minMMI, a.limit);
-      if (!ex.ok) return { ok: false, html: _LT.arr(LA('This ShakeMap carries no intensity grid, so who felt what cannot be counted from it.', 'この ShakeMap には震度グリッドが無いため、誰がどれだけ揺れたかを数えることはできません。', 'Diese ShakeMap enthält kein Intensitätsraster, daher lässt sich daraus nicht zählen, wer was gespürt hat.', 'В этой ShakeMap нет сетки интенсивности, поэтому по ней нельзя посчитать, кто что почувствовал.', 'Este ShakeMap no trae malla de intensidad, así que no puede contarse quién sintió qué.')), meta: { code: ex.why } };
+      if (!ex.ok) return { ok: false, html: markup`${_LT.arr(LA('This ShakeMap carries no intensity grid, so who felt what cannot be counted from it.', 'この ShakeMap には震度グリッドが無いため、誰がどれだけ揺れたかを数えることはできません。', 'Diese ShakeMap enthält kein Intensitätsraster, daher lässt sich daraus nicht zählen, wer was gespürt hat.', 'В этой ShakeMap нет сетки интенсивности, поэтому по ней нельзя посчитать, кто что почувствовал.', 'Este ShakeMap no trae malla de intensidad, así que no puede contarse quién sintió qué.'))}`, meta: { code: ex.why } };
       const names = ex.top.map(c => c.name + ' (' + c.mmi + ')').join(', ');
       return {
         ok: true, meta: { code: 'ok', shakemap: s, exposure: { minMMI: ex.minMMI, cities: ex.cities, population: ex.population, top: ex.top, basis: ex.basis } },
-        html: _line(_LT.arr(LA('Shaking at or above MMI', '震度（MMI）以上', 'Erschütterung ab MMI', 'Сотрясения от MMI', 'Sacudida desde MMI')), String(ex.minMMI))
-          + _line(_LT.arr(LA('Cities', '都市', 'Städte', 'Города', 'Ciudades')), fmt(ex.cities))
-          + _line(_LT.arr(LA('Population of those cities', 'それらの都市の人口', 'Einwohner dieser Städte', 'Население этих городов', 'Población de esas ciudades')), fmt(ex.population))
-          + (names ? '<div style="font-size:11.5px;line-height:1.6;color:var(--text-muted);margin-top:3px;">' + IntMapSafe.html(names) + '</div>' : '')
-          + '<div style="font-size:10px;line-height:1.5;color:var(--text-muted);margin-top:5px;">' + IntMapSafe.html(basisNote()) + '</div>'
+        html: markup`${[_line(_LT.arr(LA('Shaking at or above MMI', '震度（MMI）以上', 'Erschütterung ab MMI', 'Сотрясения от MMI', 'Sacudida desde MMI')), String(ex.minMMI)),_line(_LT.arr(LA('Cities', '都市', 'Städte', 'Города', 'Ciudades')), fmt(ex.cities)),_line(_LT.arr(LA('Population of those cities', 'それらの都市の人口', 'Einwohner dieser Städte', 'Население этих городов', 'Población de esas ciudades')), fmt(ex.population)), names ? markup`<div style="font-size:11.5px;line-height:1.6;color:var(--text-muted);margin-top:3px;">${names}</div>` : '']}<div style="font-size:10px;line-height:1.5;color:var(--text-muted);margin-top:5px;">${basisNote()}</div>`
       };
     }
     return {
       ok: true, meta: { code: 'ok', shakemap: s },
-      html: _line(_LT.arr(LA('ShakeMap', 'ShakeMap', 'ShakeMap', 'ShakeMap', 'ShakeMap')), (s.mag != null ? ('M' + Number(s.mag).toFixed(1) + ' · ') : '') + (s.place || s.eventId))
-        + _line(_LT.arr(LA('Measure drawn', '描画した指標', 'Dargestellte Größe', 'Показанная величина', 'Medida dibujada')), s.metricLabel + (s.metricName ? (' — ' + s.metricName) : ''))
-        + (s.maxmmi != null ? _line(_LT.arr(LA('Peak intensity (MMI)', '最大震度（MMI）', 'Höchste Intensität (MMI)', 'Максимальная интенсивность (MMI)', 'Intensidad máxima (MMI)')), String(s.maxmmi)) : '')
-        + '<div style="font-size:10px;line-height:1.5;color:var(--text-muted);margin-top:5px;">' + IntMapSafe.html(_LT.arr(LA(
+      html: markup`${[_line(_LT.arr(LA('ShakeMap', 'ShakeMap', 'ShakeMap', 'ShakeMap', 'ShakeMap')), (s.mag != null ? ('M' + Number(s.mag).toFixed(1) + ' · ') : '') + (s.place || s.eventId)),_line(_LT.arr(LA('Measure drawn', '描画した指標', 'Dargestellte Größe', 'Показанная величина', 'Medida dibujada')), s.metricLabel + (s.metricName ? (' — ' + s.metricName) : '')),s.maxmmi != null ? _line(_LT.arr(LA('Peak intensity (MMI)', '最大震度（MMI）', 'Höchste Intensität (MMI)', 'Максимальная интенсивность (MMI)', 'Intensidad máxima (MMI)')), String(s.maxmmi)) : '']}<div style="font-size:10px;line-height:1.5;color:var(--text-muted);margin-top:5px;">${_LT.arr(LA(
           'USGS ShakeMap — ground motion estimated from recordings, felt reports and site conditions, not a drawing of the magnitude.',
           'USGS ShakeMap — 観測記録・体感報告・地盤条件から推定した地震動であり、マグニチュードを図にしたものではない。',
           'USGS ShakeMap — aus Aufzeichnungen, Wahrnehmungsmeldungen und Untergrundbedingungen geschätzte Bodenbewegung, keine Zeichnung der Magnitude.',
           'USGS ShakeMap — движение грунта, оценённое по записям, сообщениям очевидцев и грунтовым условиям, а не изображение магнитуды.',
-          'USGS ShakeMap: movimiento del suelo estimado a partir de registros, reportes de percepción y condiciones del sitio; no es un dibujo de la magnitud.'))) + '</div>'
+          'USGS ShakeMap: movimiento del suelo estimado a partir de registros, reportes de percepción y condiciones del sitio; no es un dibujo de la magnitud.'))}</div>`
     };
   }
 

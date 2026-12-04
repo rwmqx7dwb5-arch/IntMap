@@ -46,6 +46,8 @@ const liveRuns = new Map();   /* (delegate-streaming) research.delegate lists st
 import { modelCallKey } from './atlas-model-call-key.js';   /* the rule is one file now: web.search and longform follow it too */
 import { decideClaims } from './atlas-claim-check.js';   /* (atlas-claim-check) */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+
+const markup = globalThis.IntMapSafe.markup;
 const researchMemory = { search: null };   /* research.search's per-turn memory — built on first use; a const holder (the kernel copy never runs it) */
 
 /* ══ (atlas-completion) WHAT A RESEARCH ANSWER RESTS ON, SAID FROM WHAT HAPPENED ═══════════════════════════════
@@ -274,15 +276,15 @@ export default [
           if(!String(txtB||'').trim()) return R(false, warn(L('The brief came back empty','ブリーフが空でした','Bericht kam leer zurück','Пустой ответ','El informe volvió vacío')));
           /* ⚠⚠ (#R232) 「返答の最初に地名だけ」 — re-sent: #R231 fixed the OTHER panel; this branch printed it itself (#R69). */
           /* (#R232) …and the TOPIC with it — resolved name AND typed string (often different scripts). */
-          let srcCardsB=''; try{ srcCardsB=linkCards(srcSink,txtB,nm3+' / '+String(a.place||'')); if(srcCardsB) srcCardsB='<div class="atl-src-h">'+L('Sources','ソース','Quellen','Источники','Fuentes')+'</div>'+srcCardsB; }catch(_){}   /* (#R79) real article cards; (#R152/#R153) relevance now runs INSIDE linkCards (after host-clean) so the section is never blanked by an only-SNS coincidence */
+          let srcCardsB=''; try{ const cards=linkCards(srcSink,txtB,nm3+' / '+String(a.place||'')); if(String(cards)) srcCardsB=markup`<div class="atl-src-h">${L('Sources','ソース','Quellen','Источники','Fuentes')}</div>${cards}`; }catch(_){}   /* (#R79) real article cards; (#R152/#R153) relevance now runs INSIDE linkCards (after host-clean) so the section is never blanked by an only-SNS coincidence */
           /* (#R103) the per-message "AI-generated — verify" note is dropped — the single static note under the input bar
              now carries that disclaimer (毎メッセージに書くな). */
           /* (#R114) honest recency footer: show the as-of date, and flag when a LIVE web search actually ran
              (meta.webUsed) so a search-less brief is never mistaken for fresh "latest" intelligence. */
-          let asofB=''; try{ const _m=(_envB&&_envB.meta)||{};   /* (#R350) THIS call's meta, not window._aiLastMeta — a concurrent Atlas turn used to decide whether this brief said 「ライブWeb検索」 */ asofB='<div style="font-size:10.5px;color:var(--text-muted);margin-top:7px;">'+L('As of','時点','Stand','На дату','A fecha de')+' '+today+(_m.webUsed?(' · '+L('live web search','ライブWeb検索','Live-Websuche','поиск в интернете','búsqueda web en vivo')):'')+'</div>'; }catch(_){}
+          let asofB=''; try{ const _m=(_envB&&_envB.meta)||{};   /* (#R350) THIS call's meta, not window._aiLastMeta — a concurrent Atlas turn used to decide whether this brief said 「ライブWeb検索」 */ asofB=markup`<div style="font-size:10.5px;color:var(--text-muted);margin-top:7px;">${L('As of','時点','Stand','На дату','A fecha de')} ${today}${_m.webUsed?(' · '+L('live web search','ライブWeb検索','Live-Websuche','поиск в интернете','búsqueda web en vivo')):''}</div>`; }catch(_){}
           /* (#R232) …and the model's own version of it — dropLeadTitle is in js/atlas-reply.js. */
           const bodyB=dropLeadTitle(txtB,nm3); try{ if(window.IntMapWidgetBriefStore) window.IntMapWidgetBriefStore.remember({place:nm3,text:bodyB,at:Date.now()}); }catch(_){}   /* (#R292) the widget board is SHOWN this brief and never asks for one — see js/widget-defs-map.js. ⚠ ON THIS LINE because #R199's ceiling is never raised (#R272): the file had one line of headroom and this addition pays for itself. */
-          return R(true,'<div class="atl-md">'+mdMini(bodyB)+'</div>'+asofB+srcCardsB); }
+          return R(true,markup`<div class="atl-md">${mdMini(bodyB)}</div>${asofB}${srcCardsB}`); }
     },
   },
   {
@@ -352,7 +354,7 @@ export default [
         /* no place: the device — the same reading view.locate makes, and the dot drawn from it */
         const { requestFix } = await import('./locate-me.js');
         const fix=await requestFix();
-        if(!fix.ok) return R(false, warn(L('Your position could not be read ('+fix.reason+'). Name a place, or allow location for this site.','現在地を読み取れませんでした（'+fix.reason+'）。地名を指定するか、このサイトの位置情報を許可してください。')), { meta: { code: 'LOCATION_'+String(fix.reason).toUpperCase(), category: 'input', retryable: false, produced: [], userGoalSatisfied: false } });
+        if(!fix.ok) return R(false, warn(esc(L('Your position could not be read ('+fix.reason+'). Name a place, or allow location for this site.','現在地を読み取れませんでした（'+fix.reason+'）。地名を指定するか、このサイトの位置情報を許可してください。'))), { meta: { code: 'LOCATION_'+String(fix.reason).toUpperCase(), category: 'input', retryable: false, produced: [], userGoalSatisfied: false } });
         try{ if(window.IntMapLocate&&window.IntMapLocate.start) window.IntMapLocate.start({ fly: false, fix }); }catch(_){}
         pt={lng:fix.lng,lat:fix.lat,from:'device',accuracyM:fix.acc};
       }
@@ -379,8 +381,8 @@ export default [
         const q = String(a.ref || a.name || a.place || '');
         const msg = r.code === 'NEEDS_INPUT'
           ? L('Which object? Give its ref (from an earlier answer) or its name.', 'どの対象ですか？先の回答に出た ref か名前を指定してください。')
-          : L('IntMap holds no object called «' + esc(q) + '» — name one a previous answer surfaced, or a volcano, company, loaded news event or recent earthquake.', '「' + esc(q) + '」という対象を IntMap は持っていません。先の回答に出たもの、火山・企業・読み込み済みの出来事・直近の地震の名前で指定してください。');
-        return R(false, warn(msg + graphUnreadNote(r.graph, L)), { meta: { code: r.code, category: 'input', retryable: false, semanticTarget: q, produced: [], userGoalSatisfied: false } });
+          : L('IntMap holds no object called «' + q + '» — name one a previous answer surfaced, or a volcano, company, loaded news event or recent earthquake.', '「' + q + '」という対象を IntMap は持っていません。先の回答に出たもの、火山・企業・読み込み済みの出来事・直近の地震の名前で指定してください。');
+        return R(false, warn(esc(msg + graphUnreadNote(r.graph, L))), { meta: { code: r.code, category: 'input', retryable: false, semanticTarget: q, produced: [], userGoalSatisfied: false } });
       }
       const o = r.obj, placed = isFinite(+o.lng) && o.lng != null && o.lat != null;
       let h = '<div><b>' + icon('pin') + ' ' + esc(o.name || o.ref) + '</b> <span style="font-size:10.5px;color:var(--text-muted);">' + esc(o.type + (o.kind && o.kind !== o.type ? ' · ' + o.kind : '')) + ' · ' + esc(o.ref) + '</span></div>';
@@ -426,8 +428,8 @@ export default [
       const r = await resolveWorldObject(a, K);
       if (!r.obj) {
         const q = String(a.ref || a.name || a.place || '');
-        const msg = r.code === 'NEEDS_INPUT' ? L('Related to what? Give a ref from an earlier answer or a name.', '何の関連ですか？先の回答に出た ref か名前を指定してください。') : L('IntMap holds no object called «' + esc(q) + '».', '「' + esc(q) + '」という対象を IntMap は持っていません。');
-        return R(false, warn(msg + graphUnreadNote(r.graph, L)), { meta: { code: r.code, category: 'input', retryable: false, semanticTarget: q, produced: [], userGoalSatisfied: false } });
+        const msg = r.code === 'NEEDS_INPUT' ? L('Related to what? Give a ref from an earlier answer or a name.', '何の関連ですか？先の回答に出た ref か名前を指定してください。') : L('IntMap holds no object called «' + q + '».', '「' + q + '」という対象を IntMap は持っていません。');
+        return R(false, warn(esc(msg + graphUnreadNote(r.graph, L))), { meta: { code: r.code, category: 'input', retryable: false, semanticTarget: q, produced: [], userGoalSatisfied: false } });
       }
       const types = Array.isArray(a.types) ? a.types.map(String) : [];
       const extra = W.fromLoadedNews((typeof HOST.globalData !== 'undefined' && HOST.globalData) || []);
@@ -458,20 +460,21 @@ export default [
       }
       const res = W.related(r.obj, { km: a.km, hours: a.hours, types, extra, rels, depth: a.depth, atMs });
       W.register(res.items.map((x) => x.object));   /* what was found can be followed next */
-      const rows = W.relatedHtml(res, { L, esc }), byType = rows.byType;
+      const rows = W.relatedHtml(res, { L, asMarkup: true }), byType = rows.byType;
       const km = (a.km != null && isFinite(+a.km)) ? +a.km : W.RELATED_DEFAULTS.km, hrs = (a.hours != null && isFinite(+a.hours)) ? +a.hours : W.RELATED_DEFAULTS.hours;
-      let h = '<div style="font-weight:600;margin:2px 0 4px;">' + icon('target') + ' ' + esc(r.obj.name || r.obj.ref) + ' — ' + esc(L('related objects', '関連する対象') + ' (' + res.total + ')') + '</div>';
+      const h = [markup`<div style="font-weight:600;margin:2px 0 4px;">${icon('target')} ${r.obj.name || r.obj.ref} — ${L('related objects', '関連する対象')} (${res.total})</div>`];
       const graphMode = rels.length > 0 || (a.depth != null && +a.depth > 1);
       const scope = graphMode
         ? L('following ' + (rels.length ? rels.join(', ') : 'any tie') + ' up to ' + Math.max(1, Math.floor(+a.depth || 1)) + ' step(s)', (rels.length ? rels.join('、') : 'すべての結び付き') + ' を最大 ' + Math.max(1, Math.floor(+a.depth || 1)) + ' 段たどる')
         : L('within ' + km + ' km and ' + hrs + ' h, or linked directly', km + ' km・' + hrs + ' 時間以内、または直接の結び付き');
-      h += '<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;">' + esc(scope + (atMs != null ? L(' · as of ', ' ・基準日 ') + new Date(atMs).toISOString().slice(0, 10) : '')) + '</div>' + rows.html;
-      if (!res.total) h += '<div style="font-size:12px;">' + esc(L('Nothing IntMap holds is tied to this object within that reach.', 'その範囲で、このオブジェクトに結び付く対象は IntMap にありません。')) + '</div>';
-      if (graphNote) h += warn(graphNote.trim());
-      if (quakeFeedFailed) h += warn(L('The USGS feed could not be read — earthquakes are not part of this answer.', 'USGS のフィードを読めなかったため、地震はこの答えに含まれていません。'));
+      const atLabel = atMs != null ? L(' · as of ', ' ・基準日 ') + new Date(atMs).toISOString().slice(0, 10) : '';
+      h.push(markup`<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;">${scope}${atLabel}</div>`, rows.html);
+      if (!res.total) h.push(markup`<div style="font-size:12px;">${L('Nothing IntMap holds is tied to this object within that reach.', 'その範囲で、このオブジェクトに結び付く対象は IntMap にありません。')}</div>`);
+      if (graphNote) h.push(warn(esc(graphNote.trim())));
+      if (quakeFeedFailed) h.push(warn(L('The USGS feed could not be read — earthquakes are not part of this answer.', 'USGS のフィードを読めなかったため、地震はこの答えに含まれていません。')));
       const shown = res.items.slice(0, 40).map((x) => Object.assign(W.brief(x.object), { why: x.why, rels: x.rels && x.rels.length ? x.rels : undefined, depth: x.depth, distanceKm: x.distanceKm == null ? undefined : x.distanceKm, gapHours: x.gapHours == null ? undefined : x.gapHours }));
       const totals = {}; Object.keys(byType).forEach((t) => { totals[t] = byType[t].count; });
-      return R(true, h, { exec: { worldObjects: { subject: r.obj.ref, objects: [W.brief(r.obj)], related: shown, totals, total: res.total, partial: quakeFeedFailed || undefined } }, meta: { code: res.total ? 'OK' : 'NO_RESULTS', category: res.total ? 'ok' : 'evidence', retryable: false, semanticTarget: r.obj.ref, produced: ['explanation'], userGoalSatisfied: true } }); },
+      return R(true, markup`${h}`, { exec: { worldObjects: { subject: r.obj.ref, objects: [W.brief(r.obj)], related: shown, totals, total: res.total, partial: quakeFeedFailed || undefined } }, meta: { code: res.total ? 'OK' : 'NO_RESULTS', category: res.total ? 'ok' : 'evidence', retryable: false, semanticTarget: r.obj.ref, produced: ['explanation'], userGoalSatisfied: true } }); },
   },
   {
     row: ['research.mapReport',         'mapReport',      'newsMap,reportMap',                                           'research','paint',   'map.poi',                'map,explanation',     'session', 'none',   '',         ''],
@@ -521,7 +524,7 @@ export default [
             const message = reached
               ? L('No live news evidence could be gathered for this topic right now — nothing was invented. Try a broader topic or again shortly.','このトピックのライブニュース証拠を取得できませんでした（創作はしていません）。トピックを広げるか、少し後に再試行してください。','Keine Live-Nachrichten-Belege gefunden — nichts erfunden. Breiteres Thema oder später erneut.','Не удалось собрать доказательства из новостей — ничего не выдумано. Расширьте тему или повторите позже.','No se pudieron reunir evidencias de noticias — nada inventado. Prueba un tema más amplio o reintenta.')
               : L('The news sources could not be reached. Try an independent source.', 'ニュースソースに接続できませんでした。独立した情報源を調べてください。');
-            return R(false, warn(message), { meta: { code: reached ? 'NO_LIVE_EVIDENCE' : 'LIVE_SOURCES_UNAVAILABLE',
+            return R(false, warn(esc(message)), { meta: { code: reached ? 'NO_LIVE_EVIDENCE' : 'LIVE_SOURCES_UNAVAILABLE',
               category: reached ? 'evidence' : 'transient', retryable: !reached, semanticTarget: _lnorm(topic),
               temporalMode: 'current', produced: [], userGoalSatisfied: false, research: { coverage } } });
           }
@@ -561,7 +564,7 @@ export default [
           let okR=paintPois(); if(!okR&&K._pois.length) okR=await K.paintWhenDrawable(paintPois);
           try{ if(K._pois.length){ let a2=180,b2=90,c2=-180,d2=-90; K._pois.forEach(p=>{ a2=Math.min(a2,p.lng);b2=Math.min(b2,p.lat);c2=Math.max(c2,p.lng);d2=Math.max(d2,p.lat); });
             if(c2-a2<340) GE().camera.fitBounds([[a2,b2],[c2,d2]],{padding:90,maxZoom:9,duration:1100}); } }catch(_){}
-          const listHtml2=items.map((p,i)=>{ const mi=p.mappable?mappableItems.indexOf(p):-1; const pu=_atlCleanUrl(p.url); return '<div class="atl-rp-item"'+(mi>=0?(' data-i="'+mi+'" role="button" tabindex="0"'):'')+' style="display:flex;gap:7px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(128,128,128,0.12);'+(mi>=0?'cursor:pointer;':'')+'"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:'+(p.mappable?(K._poiColor||'#ff453a'):'rgba(128,128,128,0.5)')+';position:relative;top:-1px;"></span><span style="flex:1;min-width:0;"><span style="font-weight:600;font-size:12px;">'+esc(p.name)+'</span>'+((p.date||p.src)?' <span style="font-size:10px;color:var(--text-muted);">'+esc([p.date,p.src].filter(Boolean).join(' · '))+'</span>':'')+(p.summary?'<br><span style="font-size:11px;line-height:1.5;color:var(--text-main);opacity:0.9;">'+esc(p.summary.length>150?p.summary.slice(0,150)+'…':p.summary)+'</span>':'')+(pu?' <a href="'+esc(IntMapSafe.url(pu.url))+'" target="_blank" rel="noopener" style="font-size:10.5px;color:var(--primary-color);text-decoration:none;">'+L('article','記事','Artikel','статья','artículo')+' ↗</a>':'')   /* (#R153) inline evidence link goes through _atlCleanUrl too (decode GNews aggregator → real article, drop SNS) — was raw p.url, the "無関係リンク／SNS" leak */+(!p.mappable?' <span style="font-size:9.5px;color:var(--text-muted);">('+L('location unverified','位置未確認','Ort unbestätigt','место не подтв.','ubicación no verif.')+')</span>':'')+'</span></div>'; }).join('');
+          const listHtml2=items.map((p,i)=>{ const mi=p.mappable?mappableItems.indexOf(p):-1; const pu=_atlCleanUrl(p.url); return '<div class="atl-rp-item"'+(mi>=0?(' data-i="'+mi+'" role="button" tabindex="0"'):'')+' style="display:flex;gap:7px;align-items:baseline;padding:4px 0;border-top:1px solid rgba(128,128,128,0.12);'+(mi>=0?'cursor:pointer;':'')+'"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:'+esc(p.mappable?(K._poiColor||'#ff453a'):'rgba(128,128,128,0.5)')+';position:relative;top:-1px;"></span><span style="flex:1;min-width:0;"><span style="font-weight:600;font-size:12px;">'+esc(p.name)+'</span>'+((p.date||p.src)?' <span style="font-size:10px;color:var(--text-muted);">'+esc([p.date,p.src].filter(Boolean).join(' · '))+'</span>':'')+(p.summary?'<br><span style="font-size:11px;line-height:1.5;color:var(--text-main);opacity:0.9;">'+esc(p.summary.length>150?p.summary.slice(0,150)+'…':p.summary)+'</span>':'')+(pu?' <a href="'+esc(IntMapSafe.url(pu.url))+'" target="_blank" rel="noopener" style="font-size:10.5px;color:var(--primary-color);text-decoration:none;">'+L('article','記事','Artikel','статья','artículo')+' ↗</a>':'')   /* (#R153) inline evidence link goes through _atlCleanUrl too (decode GNews aggregator → real article, drop SNS) — was raw p.url, the "無関係リンク／SNS" leak */+(!p.mappable?' <span style="font-size:9.5px;color:var(--text-muted);">('+L('location unverified','位置未確認','Ort unbestätigt','место не подтв.','ubicación no verif.')+')</span>':'')+'</span></div>'; }).join('');
           return R(true,'<div style="font-weight:600;margin:2px 0 4px;">'+esc(jr.title||topic)+'</div>'
             +(jr.overview?'<div style="font-size:12.5px;line-height:1.6;margin-bottom:6px;">'+esc(jr.overview)+'</div>':'')
             +'<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:2px;">'+icon('pin')+' '+K._pois.length+' '+L('points mapped — click a pin (or an item below) for the summary & article','地点をマッピングしました — ピンまたは下の項目をクリックすると要約と記事を開けます','Punkte kartiert — Pin anklicken für Zusammenfassung & Artikel','точек на карте — клик по метке открывает сводку и статью','puntos mapeados — clic en un pin para el resumen y artículo')+'</div>'
@@ -626,7 +629,7 @@ export default [
             h+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:2px;">'+icon('map')+' '+esc(ml)+((!mapRes.hasExtent&&mapRes.pinCount)?(' · '+L('the region outline was not available, so related places are shown as points','海域・地域の輪郭は取得できなかったため関連地点を表示','Regionsumriss nicht verfügbar — Punkte stattdessen','контур недоступен — показаны точки','sin contorno — se muestran puntos')):'')+'</div>'; }
           else h+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:2px;">'+icon('map')+' '+L('The map view could not be updated for this, but the explanation above stands.','この件では地図表示を更新できませんでしたが、上の説明は有効です。','Kartenansicht nicht aktualisierbar — die Erklärung oben gilt.','Не удалось обновить карту — пояснение выше остаётся в силе.','No se pudo actualizar el mapa, pero la explicación anterior es válida.')+'</div>';
           if(research.items&&research.items.length){ h+='<div style="font-size:11.5px;color:var(--text-muted);margin:5px 0 2px;font-weight:600;">'+L('Related places','関連地点','Zugehörige Orte','Связанные места','Lugares relacionados')+'</div>';
-            h+=research.items.map((it,i)=>{ const mi=(mapRes.pinIdx&&mapRes.pinIdx[i]!=null)?mapRes.pinIdx[i]:-1; return '<div class="atl-rp-item"'+(mi>=0?(' data-i="'+mi+'" role="button" tabindex="0"'):'')+' style="display:flex;gap:7px;align-items:baseline;padding:3px 0;border-top:1px solid rgba(128,128,128,0.12);'+(mi>=0?'cursor:pointer;':'')+'"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:'+((mi>=0)?(K._poiColor||'#ff453a'):'rgba(128,128,128,0.5)')+';position:relative;top:-1px;"></span><span style="flex:1;min-width:0;"><span style="font-weight:600;font-size:12px;">'+esc(it.name)+'</span>'+(it.dateOrPeriod?' <span style="font-size:10px;color:var(--text-muted);">'+esc(it.dateOrPeriod)+'</span>':'')+(it.summary?'<br><span style="font-size:11px;line-height:1.5;opacity:0.9;">'+esc(it.summary)+'</span>':'')+'</span></div>'; }).join(''); }
+            h+=research.items.map((it,i)=>{ const mi=(mapRes.pinIdx&&mapRes.pinIdx[i]!=null)?Number(mapRes.pinIdx[i]):-1; return '<div class="atl-rp-item"'+(mi>=0?(' data-i="'+mi+'" role="button" tabindex="0"'):'')+' style="display:flex;gap:7px;align-items:baseline;padding:3px 0;border-top:1px solid rgba(128,128,128,0.12);'+(mi>=0?'cursor:pointer;':'')+'"><span style="flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:'+esc((mi>=0)?(K._poiColor||'#ff453a'):'rgba(128,128,128,0.5)')+';position:relative;top:-1px;"></span><span style="flex:1;min-width:0;"><span style="font-weight:600;font-size:12px;">'+esc(it.name)+'</span>'+(it.dateOrPeriod?' <span style="font-size:10px;color:var(--text-muted);">'+esc(it.dateOrPeriod)+'</span>':'')+(it.summary?'<br><span style="font-size:11px;line-height:1.5;opacity:0.9;">'+esc(it.summary)+'</span>':'')+'</span></div>'; }).join(''); }
           if(research.limitations&&research.limitations.length) h+=note(L('Note','注記','Hinweis','Примечание','Nota')+': '+esc(research.limitations.join(' · ')));
           h+=note(mode==='historical'?L('Historical overview from established sources — borders and figures are approximate.','歴史的知見に基づく概説です。国境や数値は概略です。','Historischer Überblick aus etablierten Quellen — Grenzen/Zahlen näherungsweise.','Исторический обзор по установленным источникам — границы и цифры приблизительны.','Panorama histórico de fuentes establecidas — fronteras y cifras aproximadas.'):(mode==='mixed'?L('Combines a historical overview with current live-news evidence.','歴史的概説と現在のライブニュース証拠を組み合わせています。','Kombiniert historischen Überblick mit aktuellen Live-Nachrichten.','Сочетает исторический обзор с текущими новостями.','Combina un panorama histórico con noticias en vivo actuales.'):L('Compiled from current live-news evidence IntMap gathered.','IntMapが収集した現在のライブニュース証拠に基づきます。','Aus aktuellen Live-Nachrichten von IntMap.','На основе собранных IntMap текущих новостей.','A partir de noticias en vivo reunidas por IntMap.')));
           return R(true, h, _PINNED({meta:{code:'OK',category:'ok',retryable:false,semanticTarget:semTarget,temporalMode:mode,produced:(mapRes.rendered?['explanation','map']:['explanation']),userGoalSatisfied:true,geographicRelevance:(mapRes.rendered?1:0.5),temporalMatch:true}},mapRes.pinsDrawn)); }   /* ⚠ (#R802) THE SIX-TIMES CASE. Measured on production 2026-09-17, 「1914年のヨーロッパの国境…」: this line returned `ok` and `not_rendered` ALTERNATELY for one subject, because a repin of the same places moves no feature count. The pins now name themselves. */
@@ -651,8 +654,8 @@ export default [
             if(!n) await K.paintWhenDrawable(()=>paintFactions(sc.factions));
             try{ GE().camera.flyTo({center:[18,32],zoom:1.6,duration:1000}); }catch(_){}
             let h='<div style="font-weight:600;margin:2px 0 5px;">'+esc(sc.title)+'</div>'
-              +'<div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">'+sc.factions.map(f=>'<div style="display:flex;align-items:center;gap:7px;"><span style="width:13px;height:13px;border-radius:3px;background:'+f.color+';display:inline-block;flex:0 0 auto;"></span><span>'+esc(f.name)+'</span> <span style="color:var(--text-muted);font-size:10.5px;">('+f.codes.length+')</span></div>').join('')+'</div>'
-              +note(sc.note);
+              +'<div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">'+sc.factions.map(f=>'<div style="display:flex;align-items:center;gap:7px;"><span style="width:13px;height:13px;border-radius:3px;background:'+esc(f.color)+';display:inline-block;flex:0 0 auto;"></span><span>'+esc(f.name)+'</span> <span style="color:var(--text-muted);font-size:10.5px;">('+f.codes.length+')</span></div>').join('')+'</div>'
+              +note(esc(sc.note));
             return R(paintFactions(sc.factions)>0, h); }
           /* fallback: build the faction set for ANY era via AI, then paint onto modern borders */
           const sysH=personaPrompt('working here as the historical-geography engine of the IntMap world map')/* (#R285) was "a historical-geography engine" — a third character */+'Build a political/alliance map for the exact historical moment the user names. Output ONLY strict JSON (no prose/fence): {"title":str,"factions":[{"name":str,"color":"#rrggbb","countries":[ISO3,...]},...],"note":str}. Map the powers of that date onto MODERN ISO3 codes (an empire → every modern country in its territory; e.g. Austria-Hungary → AUT,HUN,CZE,SVK,SVN,HRV,BIH,…). 2-6 factions, distinct colors. "note" must say it is approximate on modern borders. Title, faction names & note in '+_langLine()+'.';
@@ -662,8 +665,8 @@ export default [
           let n=paintFactions(groups); if(!n) n=(await K.paintWhenDrawable(()=>paintFactions(groups)))?1:0;
           try{ GE().camera.flyTo({center:[18,32],zoom:1.6,duration:1000}); }catch(_){}
           let h='<div style="font-weight:600;margin:2px 0 5px;">'+esc(jr.title||era)+'</div>'
-            +'<div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">'+groups.map(f=>'<div style="display:flex;align-items:center;gap:7px;"><span style="width:13px;height:13px;border-radius:3px;background:'+f.color+';display:inline-block;flex:0 0 auto;"></span><span>'+esc(f.name)+'</span> <span style="color:var(--text-muted);font-size:10.5px;">('+f.codes.length+')</span></div>').join('')+'</div>'
-            +note(jr.note||L('Approximate — historical powers mapped onto modern borders.','概略 — 歴史上の勢力を現代の国境上に表示。','Näherung — auf modernen Grenzen.','Приблизительно — на современных границах.','Aproximado — sobre fronteras actuales.'));
+            +'<div style="display:flex;flex-direction:column;gap:4px;font-size:12px;">'+groups.map(f=>'<div style="display:flex;align-items:center;gap:7px;"><span style="width:13px;height:13px;border-radius:3px;background:'+esc(f.color)+';display:inline-block;flex:0 0 auto;"></span><span>'+esc(f.name)+'</span> <span style="color:var(--text-muted);font-size:10.5px;">('+f.codes.length+')</span></div>').join('')+'</div>'
+            +note(esc(jr.note||L('Approximate — historical powers mapped onto modern borders.','概略 — 歴史上の勢力を現代の国境上に表示。','Näherung — auf modernen Grenzen.','Приблизительно — на современных границах.','Aproximado — sobre fronteras actuales.')));
           return R(n>0, h); }
     },
   },
@@ -855,7 +858,7 @@ export default [
              {n,c,k} — so the coordinate and provenance `normalizeAnswer` had just merged in were
              discarded ONE LINE before the pinning step that needed them, and the name was resolved
              again from scratch. `_env.places` are already GeoObjects; hand them over whole. */
-          try{ html+=await _pinReplyPlaces(_env.places||[],{text:answerPlainText(_env),placesDeclared:true,citations:_reg.all().filter(r=>r.finalUrl).map(r=>({url:r.finalUrl,title:r.title,publisher:r.publisher||''})),signal:dctx?.signal}); }catch(e){ try{ console.warn('analyze map audit',e); }catch(_){} }
+          try{ html+=markup`${await _pinReplyPlaces(_env.places||[],{text:answerPlainText(_env),placesDeclared:true,citations:_reg.all().filter(r=>r.finalUrl).map(r=>({url:r.finalUrl,title:r.title,publisher:r.publisher||''})),signal:dctx?.signal})}`; }catch(e){ try{ console.warn('analyze map audit',e); }catch(_){} }
           /* (#R131) Freshness-critical question but live web verification did NOT complete: the answer is said to be
              provisional, so leads are never presented as confirmed direct evidence (the Central-Asia failure).
              ⚠ (atlas-completion) WHAT IS SAID IS READ OFF WHAT HAPPENED — the search's own outcome (RES.web) and what
@@ -869,7 +872,7 @@ export default [
           [_cut,_caveat].filter(Boolean).forEach(t=>{ html+='<div style="margin-top:8px;padding:7px 10px;border:1px solid var(--warn-color,#c98a00);border-radius:8px;background:rgba(201,138,0,.09);font-size:11px;line-height:1.5;color:var(--text-main);">'+icon('warning')+' '+esc(t)+'</div>'; });
           const usedAll=[]; _cited.forEach(r=>{ if(r.label&&usedAll.indexOf(r.label)<0) usedAll.push(r.label); });   /* (#732) what the rendered claims CITE (js/atlas-answer-render.js citedRecords) — not every block that was put in the prompt */
           if(RES.webUsed) usedAll.push(L('live web verification','ライブWeb検証','Live-Web-Verifizierung','проверка в интернете','verificación web en vivo'));
-          if(usedAll.length) html+='<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;">'+L('Data used','使用データ','Verwendete Daten','Данные','Datos usados')+': '+usedAll.join(', ')+'</div>';   /* (#R118) no data → NO empty "Data used:" line */
+          if(usedAll.length) html+='<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;">'+L('Data used','使用データ','Verwendete Daten','Данные','Datos usados')+': '+esc(usedAll.join(', '))+'</div>';   /* (#R118) no data → NO empty "Data used:" line */
           /* (atlas-completion) …and the same facts to Atlas: what the search did, whether the answer ended, and every
              document retrieved so far with its id — so a search that failed or found nothing can be followed by a
              lookup another way, from what is already in hand, rather than only by the caveat. */
@@ -973,7 +976,7 @@ export default [
             }
             html+='<div style="font-size:12px;margin:4px 0 1px;"><b>'+esc(k)+'</b>: '+list.length+(list.length?(' — '+list.slice(0,3).map(p2=>esc(p2.name||'?')+' ('+Math.round(p2._d)+' km)').join(', ')+(list.length>3?' …':'')):' '+L('(none found in OSM within the radius)','（半径内にOSM登録なし）','(keine in OSM im Radius)','(в OSM не найдено)','(ninguno en OSM en el radio)'))+'</div>'; });
           if(cities===null) html+='<div style="font-size:11px;color:#ff9f0a;">'+icon('warning')+' '+L('City/population query failed (Overpass busy) — population context unavailable','都市・人口の照会に失敗しました（Overpass混雑）','Stadt-/Bevölkerungsabfrage fehlgeschlagen','Запрос городов не удался','Consulta de ciudades falló')+'</div>';
-          else if(cities.length) html+='<div style="font-size:12px;margin:4px 0 1px;"><b>'+L('Population nearby','周辺人口','Bevölkerung','Население рядом','Población cercana')+'</b>: ≈'+popSum.toLocaleString()+' '+L('in ','（','in ','в ','en ')+cities.length+L(' cities/towns w/ OSM population tags','都市・町のOSM人口タグ合計）',' Städten (OSM-Tags)',' городах (теги OSM)',' ciudades (etiquetas OSM)')+' — '+cities.slice(0,3).map(c2=>esc(c2.name)+' '+(c2.pop>=1e6?(c2.pop/1e6).toFixed(1)+'M':Math.round(c2.pop/1000)+'k')).join(', ')+'</div>';
+          else if(cities.length) html+='<div style="font-size:12px;margin:4px 0 1px;"><b>'+L('Population nearby','周辺人口','Bevölkerung','Население рядом','Población cercana')+'</b>: ≈'+esc(popSum.toLocaleString())+' '+L('in ','（','in ','в ','en ')+cities.length+L(' cities/towns w/ OSM population tags','都市・町のOSM人口タグ合計）',' Städten (OSM-Tags)',' городах (теги OSM)',' ciudades (etiquetas OSM)')+' — '+cities.slice(0,3).map(c2=>esc(c2.name)+' '+(c2.pop>=1e6?(c2.pop/1e6).toFixed(1)+'M':Math.round(c2.pop/1000)+'k')).join(', ')+'</div>';
           else html+='<div style="font-size:11px;color:var(--text-muted);">'+L('No populated cities/towns within the radius (per OSM population tags)','半径内に人口タグ付きの都市・町はありません（OSM基準）','Keine Städte im Radius (OSM)','Городов в радиусе нет (OSM)','Sin ciudades en el radio (OSM)')+'</div>';
           if(cs) html+='<div style="font-size:11px;color:var(--text-muted);">'+esc(nm(cs))+': '+L('density ','人口密度 ','Dichte ','плотность ','densidad ')+(cs.density!=null?Math.round(cs.density).toLocaleString()+'/km²':'—')+'</div>';
           if(qkN.length) html+='<div style="font-size:12px;margin:4px 0 1px;"><b>'+L('Earthquakes (7 days, in radius)','地震（過去7日・半径内）','Beben (7 Tage)','Землетрясения (7 дней)','Sismos (7 días)')+'</b>: '+qkN.length+' — max M'+Math.max.apply(null,qkN.map(f2=>(f2.properties&&f2.properties.mag)||0)).toFixed(1)+'</div>';
@@ -1052,7 +1055,7 @@ export default [
              loaded: the grouper caps the comparison at 600 (pairs are O(n²)) and skips an article whose
              subject will not resolve. Printing items.length would claim a coverage nobody delivered (#R320). */
           const graded=evs.reduce((n2,e)=>n2+e.g.length,0);
-          html+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;">'+graded+' '+L('articles → ','記事 → ','Artikel → ','статей → ','artículos → ')+evs.length+' '+L('events; the ','イベント。上位','Ereignisse; Top ','событий; топ-','eventos; los ')+top.length+L(' biggest shown — click an item or pin to fly','件を表示 — 項目/ピンをクリックで移動',' angezeigt',' показаны',' mayores mostrados')+'</div>';
+          html+='<div style="font-size:10.5px;color:var(--text-muted);margin-bottom:4px;">'+Number(graded)+' '+L('articles → ','記事 → ','Artikel → ','статей → ','artículos → ')+evs.length+' '+L('events; the ','イベント。上位','Ereignisse; Top ','событий; топ-','eventos; los ')+top.length+L(' biggest shown — click an item or pin to fly','件を表示 — 項目/ピンをクリックで移動',' angezeigt',' показаны',' mayores mostrados')+'</div>';
           top.forEach((e,i2)=>{ const first=e.g[e.g.length-1], latest=e.g[0]; const eu=_atlCleanUrl(latest.it.link);
             html+='<div class="atl-rp-item" data-i="'+i2+'" role="button" tabindex="0" style="padding:5px 0;border-top:1px solid rgba(128,128,128,0.14);cursor:pointer;">'
               +'<div style="font-size:12px;font-weight:600;line-height:1.45;">'+(i2+1)+'. '+esc(String(latest.it.title).slice(0,110))+'</div>'
@@ -1066,7 +1069,7 @@ export default [
           /* (#R386) 説明は**実際に通った経路**を印字する（#R340 の「規則が変わったのに説明が古い」の再発防止）。 */
           const _evR=_evMode
             ? L('server-side clustering over the full 72-hour window','サーバー側で72時間の窓全体を見たクラスタリング','serverseitiges Clustering über das gesamte 72-Stunden-Fenster','серверная кластеризация по всему 72-часовому окну','agrupación en el servidor sobre toda la ventana de 72 horas')
-            : L('place','位置','Ort','место','lugar')+' × ≤'+EVENT_RULES.HOURS+' h × '+L('headline similarity','見出し類似','Titelähnlichkeit','сходство заголовков','similitud de titulares')+' '+Math.round(EVENT_RULES.SIM_MIN*100)+'–'+Math.round(EVENT_RULES.SIM_MAX*100)+'%';
+            : L('place','位置','Ort','место','lugar')+' × ≤'+Number(EVENT_RULES.HOURS)+' h × '+L('headline similarity','見出し類似','Titelähnlichkeit','сходство заголовков','similitud de titulares')+' '+Math.round(EVENT_RULES.SIM_MIN*100)+'–'+Math.round(EVENT_RULES.SIM_MAX*100)+'%';
           html+='<div style="font-size:10px;color:var(--text-muted);margin-top:6px;line-height:1.5;">'+L('Grouping is mechanical on the loaded IntMap feed ('+_evR+'). A country-level reference point is not a place, so articles that merely file under the same country face a HIGHER wording bar, not a lower one. One group = reports that likely cover the same occurrence; "first report → latest" shows how coverage moved. For source disagreements or deeper analysis, ask e.g. "analyze event 2".','グループ化は読み込み済みニュースに対する機械的クラスタリング（'+_evR+'）です。国レベルの代表点は「同じ場所」とは見なさないので、同じ国に分類されただけの記事には見出しの一致を<b>より強く</b>求めます。1グループ=同一の出来事を扱うとみられる報道で、「最初の報道→最新」で経過が分かります。報道間の相違や深掘りは「2番の出来事を分析して」のように聞いてください。','Mechanische Gruppierung ('+_evR+'); ein Länder-Referenzpunkt gilt nicht als Ort. Für Analysen: "analysiere Ereignis 2".','Механическая группировка ('+_evR+'); точка-представитель страны местом не считается. Для анализа: «проанализируй событие 2».','Agrupación mecánica ('+_evR+'); un punto representativo de país no cuenta como lugar. Para análisis: "analiza el evento 2".')+'</div>';
           if(!okE&&K._pois.length) html+=warn(L('Could not draw the pins (map still loading)','ピンを描画できませんでした（地図読込中）','Pins nicht gezeichnet','Метки не отрисованы','Pines no dibujados'));
           /* (#R340) …and the structured half of the same honesty: research.events declares produces='map,explanation',
@@ -1096,6 +1099,10 @@ export default [
     async run(a, dctx, K) { const L = K.L, esc = K.esc, dispatch = K.dispatch, CAPS = K.CAPS;
       /* (forecast) EXTERNAL FORECAST DATA BROUGHT INTO THE GIS — js/gis-forecast.js. With `forecast` and no `model`, this is the whole scenario;
          with both, the simulator's scenario runs as before and the forecast is appended after it. */
+      const pick = (t) => L(t[0], t[1]);
+      const li = (rows) => markup`<ul style="margin:2px 0 4px 16px;padding:0;">${rows.map((row) => markup`<li>${row}</li>`)}</ul>`;
+      const head = (text) => markup`<div style="font-weight:600;margin-top:6px;">${text}</div>`;
+      const reportSections = (rep) => markup`${head(L('Data used', '使用データ'))}${li(rep.dataUsed.map(pick))}${head(L('Not considered', '考慮外'))}${li(rep.excluded.map(pick))}${head(L('Uncertainty', '不確実性'))}${li(rep.uncertainty.map(pick))}`;
       let fcHtml = '', fcMeta = null;
       if (a.forecast && typeof a.forecast === 'object') {
         await window.IntMapLazy.need('gisCore');
@@ -1114,27 +1121,22 @@ export default [
         const reg = FC.register(fr);
         const drawn = f.draw === false ? null : await FC.draw(reg);
         const rep0 = forecastReport(fr.record);
-        const pick0 = (t) => L(t[0], t[1]);
-        const li0 = (rows) => '<ul style="margin:2px 0 4px 16px;padding:0;">' + rows.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
-        const hd0 = (t) => '<div style="font-weight:600;margin-top:6px;">' + esc(t) + '</div>';
-        fcHtml = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('Forecast scenario', '予測シナリオ')) + ' — ' + esc(fr.record.source.id) + '</div>'
-          + '<div>' + esc(L('Model estimate dataset: ', '推計のデータセット: ')) + '<code>' + esc(reg.datasets.modelEstimate) + '</code>' + (reg.datasets.uncertainty ? ' · ' + esc(L('uncertainty: ', '不確実性: ')) + '<code>' + esc(reg.datasets.uncertainty) + '</code>' : '') + ' · ' + esc(String(fr.record.modelEstimates.points)) + ' ' + esc(L('forecast grid points', '予測の格子点')) + '</div>'
-          + hd0(L('Assumptions (stated by the reader)', '前提（利用者が述べた条件）')) + li0(rep0.assumptions.length ? rep0.assumptions.map((x) => '<b>' + esc(x.name) + '</b> = ' + esc(JSON.stringify(x.value)) + ' — ' + esc(x.applied ? L('applied as a comparison', '比較として反映') : L('stored, not applied', '記録のみ'))) : [esc(L('none stated', '述べられていない'))])
-          + hd0(L('Data used', '使用データ')) + li0(rep0.dataUsed.map((t) => esc(pick0(t))))
-          + hd0(L('Not considered', '考慮外')) + li0(rep0.excluded.map((t) => esc(pick0(t))))
-          + hd0(L('Uncertainty', '不確実性')) + li0(rep0.uncertainty.map((t) => esc(pick0(t))));
+        const uncertainty = reg.datasets.uncertainty ? markup` · ${L('uncertainty: ', '不確実性: ')}<code>${reg.datasets.uncertainty}</code>` : '';
+        const model = markup`<div>${L('Model estimate dataset: ', '推計のデータセット: ')}<code>${reg.datasets.modelEstimate}</code>${uncertainty} · ${String(fr.record.modelEstimates.points)} ${L('forecast grid points', '予測の格子点')}</div>`;
+        const assumptions = rep0.assumptions.length ? rep0.assumptions.map((x) => markup`<b>${x.name}</b> = ${JSON.stringify(x.value)} — ${x.applied ? L('applied as a comparison', '比較として反映') : L('stored, not applied', '記録のみ')}`) : [L('none stated', '述べられていない')];
+        const title = markup`<div style="font-weight:600;margin:2px 0 4px;">${L('Forecast scenario', '予測シナリオ')} — ${fr.record.source.id}</div>`;
+        fcHtml = markup`${title}${model}${head(L('Assumptions (stated by the reader)', '前提（利用者が述べた条件）'))}${li(assumptions)}${reportSections(rep0)}`;
         fcMeta = Object.assign({}, rep0, { datasets: reg.datasets, drawn: drawn && drawn.drawn });
         if (!a.model) return R(true, fcHtml, { meta: { forecast: fcMeta, scenario: rep0, produced: ['explanation'], userGoalSatisfied: true } });
       }
       const MODELS = scenarioModels(SIM_ENTRIES);
       const frame = scenarioFrame(a, (s) => CAPS.ofSpelling(s), MODELS);
-      const pick = (t) => L(t[0], t[1]);
       if (!frame.ok) {
         const names = Object.keys(MODELS).map((k) => MODELS[k].dispatch);
         const why = { model: L('a model (' + names.join(', ') + ')', 'モデル（' + names.join('・') + '）'),
           assumptions: L('assumptions — each a name and a value (an empty list is not a scenario)', '前提 — それぞれ名前と値を持つこと（空の一覧はシナリオではない）'),
           subject: L('a place, or lng and lat', '場所、または経度と緯度'), baseline: L('a baseline instant (an ISO date/time, or "now")', '基準時点（ISO の日付・時刻、または "now"）') };
-        return R(false, warn(L('A scenario needs every field before it runs. Missing: ', 'シナリオは全ての欄が揃うまで実行しません。不足: ') + frame.missing.map((m) => esc(why[m])).join(L('; ', '；'))),
+        return R(false, warn(L('A scenario needs every field before it runs. Missing: ', 'シナリオは全ての欄が揃うまで実行しません。不足: ') + esc(frame.missing.map((m) => why[m]).join(L('; ', '；')))),
           { meta: { code: 'scenario-incomplete', category: 'input', retryable: false, missing: frame.missing, models: Object.keys(MODELS), produced: [], userGoalSatisfied: false } });
       }
       const call = scenarioCall(frame, MODELS);
@@ -1154,19 +1156,15 @@ export default [
       }
       const rep = scenarioReport(frame, call, run, exposure, MODELS);
       if (!rep.complete) return R(false, warn(L('The scenario report has an empty field, so it is not reported.', 'シナリオの報告に空の欄があるため、報告しません。')), { meta: { code: 'scenario-incomplete', category: 'internal', retryable: false, produced: [], userGoalSatisfied: false } });
-      const li = (rows) => '<ul style="margin:2px 0 4px 16px;padding:0;">' + rows.map((x) => '<li>' + x + '</li>').join('') + '</ul>';
-      const head = (t) => '<div style="font-weight:600;margin-top:6px;">' + esc(t) + '</div>';
-      const val = (v) => esc(typeof v === 'object' ? JSON.stringify(v) : String(v));
-      const fields = head(L('Assumptions', '前提')) + li(rep.assumptions.map((x) => '<b>' + esc(x.name) + '</b> = ' + val(x.value) + (x.basis ? ' (' + esc(x.basis) + ')' : '') + ' — ' + esc(x.applied ? L('applied', '反映') : L('not applied', '未反映'))))
-        + '<div style="font-size:11.5px;">' + esc(L('Baseline', '基準時点')) + ': <b>' + esc(rep.baseline.given) + '</b> — ' + esc(rep.baseline.applied ? L('applied', '反映') : L('not applied', '未反映')) + '</div>'
-        + head(L('Data used', '使用データ')) + li(rep.dataUsed.map((t) => esc(pick(t))))
-        + head(L('Not considered', '考慮外')) + li(rep.excluded.map((t) => esc(pick(t))))
-        + head(L('Uncertainty', '不確実性')) + li(rep.uncertainty.map((t) => esc(pick(t))));
-      const title = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('Scenario', 'シナリオ')) + ' — ' + esc(frame.modelId) + '</div>';
+      const assumptions = rep.assumptions.map((x) => markup`<b>${x.name}</b> = ${typeof x.value === 'object' ? JSON.stringify(x.value) : String(x.value)}${x.basis ? ' (' + x.basis + ')' : ''} — ${x.applied ? L('applied', '反映') : L('not applied', '未反映')}`);
+      const baseline = markup`<div style="font-size:11.5px;">${L('Baseline', '基準時点')}: <b>${rep.baseline.given}</b> — ${rep.baseline.applied ? L('applied', '反映') : L('not applied', '未反映')}</div>`;
+      const fields = markup`${head(L('Assumptions', '前提'))}${li(assumptions)}${baseline}${reportSections(rep)}`;
+      const title = markup`<div style="font-weight:600;margin:2px 0 4px;">${L('Scenario', 'シナリオ')} — ${frame.modelId}</div>`;
       if (!run || !run.ok) {
-        return R(false, title + (run && run.html ? run.html : warn(L('The model did not run.', 'モデルが実行されませんでした。'))) + fields, { meta: Object.assign({}, run && run.meta, { code: (run && run.meta && run.meta.code) || 'scenario-model-failed', scenario: rep, userGoalSatisfied: false, produced: [] }) });
+        return R(false, markup`${title}${run && run.html ? run.html : warn(L('The model did not run.', 'モデルが実行されませんでした。'))}${fields}`, { meta: Object.assign({}, run && run.meta, { code: (run && run.meta && run.meta.code) || 'scenario-model-failed', scenario: rep, userGoalSatisfied: false, produced: [] }) });
       }
-      return R(true, title + run.html + (exHtml ? '<div style="margin-top:6px;">' + exHtml + '</div>' : '') + fields + fcHtml,
+      const exposureHtml = exHtml ? markup`<div style="margin-top:6px;">${exHtml}</div>` : '';
+      return R(true, markup`${title}${run.html}${exposureHtml}${fields}${fcHtml}`,
         { meta: Object.assign({}, run.meta, { scenario: rep, forecast: fcMeta, produced: ['explanation'], userGoalSatisfied: true }) });
     },
   },
@@ -1205,7 +1203,8 @@ export default [
         checkerCount = tasks.filter((x) => isWorker(x) && x.continuationMode !== 'replay' && x.verify === true).length;   /* a verify:true worker is followed by a second worker — a child turn of its own */
       const childTurns = workerCount + checkerCount;
       if (pol && pol.mode === 'independent' && Number.isInteger(pol.maxChildren) && childTurns > pol.maxChildren) {
-        return R(false, warn(L('The server admits at most ' + pol.maxChildren + ' model worker(s) per request; this call needs ' + childTurns + ' (' + workerCount + ' worker task(s)' + (checkerCount ? ' + ' + checkerCount + ' checker(s) for verify:true' : '') + '). Capability tasks are not counted.', 'サーバが 1 つの依頼で受け付ける AI の子は最大 ' + pol.maxChildren + ' 件です。この呼び出しは ' + childTurns + ' 件を要します（worker ' + workerCount + ' 件' + (checkerCount ? ' + verify:true の検証 ' + checkerCount + ' 件' : '') + '。能力タスクは数えません）。')),
+        const maxChildren = Number(pol.maxChildren);
+        return R(false, warn(L('The server admits at most ' + maxChildren + ' model worker(s) per request; this call needs ' + childTurns + ' (' + workerCount + ' worker task(s)' + (checkerCount ? ' + ' + checkerCount + ' checker(s) for verify:true' : '') + '). Capability tasks are not counted.', 'サーバが 1 つの依頼で受け付ける AI の子は最大 ' + maxChildren + ' 件です。この呼び出しは ' + childTurns + ' 件を要します（worker ' + workerCount + ' 件' + (checkerCount ? ' + verify:true の検証 ' + checkerCount + ' 件' : '') + '。能力タスクは数えません）。')),
           { meta: { status: 'failed', code: 'too_many_tasks', maxChildren: pol.maxChildren, given: tasks.length, workers: workerCount, checkers: checkerCount, childMaxCalls: pol.childMaxCalls } });
       }
       const signal = dctx?.signal ?? K.turnSignal?.();

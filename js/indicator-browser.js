@@ -30,6 +30,7 @@
 import { LAYERS, layerDeclaration } from './layer-manifest.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { note } from './atlas-legacy-result.js';
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
 import { isRankableCountry } from './atlas-metrics.js';   /* (atlas-answer-integrity) which code is a country — the one answer every ranking uses */
 import { wbCitation } from './wb-indicators.js';   /* (atlas-answer-integrity) how a World Bank series is cited — said once */
@@ -257,15 +258,15 @@ export function makeIndicatorBrowser(host) {
      («SP.DYN.LE00.IN») and the other panel rows that paint the same series — the reader asked about life expectancy and
      was shown an identifier and a list of aliases. The code is the citation's (`atlasMeta` → the answer's source list,
      where it identifies the series a reader can look up) and the subject's (`meta.subject`, which Atlas reads). */
-  function atlasHtml(f, note) {
+  function atlasHtml(f) {
     const fmt = (v) => { const x = Math.abs(v); return (x >= 100 ? Math.round(v).toLocaleString() : String(Math.round(v * 100) / 100)) + (f.unit || ''); };
     let h = note('✓ ' + t('Map: ', '地図: ')) + '<b>' + esc(f.name) + '</b>';
-    if (f.kind === 'row') return h;
-    if (!f.reporting) return (h + '<div>' + esc(t('The World Bank reports no country for this year', 'この年について世界銀行はどの国の値も公表していません')) + (f.year ? ' (' + esc(f.year) + ')' : '') + '</div>');
-    h += '<div>' + esc(t('Year on the map: ', '地図の年: ')) + esc(f.year) + ' · ' + f.reporting + esc(t(' countries reporting', 'か国が報告')) + (f.years ? ' · ' + esc(t('series ', '系列 ')) + esc(f.years[0] + '–' + f.years[1]) : '') + '</div>';
+    if (f.kind === 'row') return globalThis.IntMapSafe.trusted(h);
+    if (!f.reporting) return globalThis.IntMapSafe.trusted(h + '<div>' + esc(t('The World Bank reports no country for this year', 'この年について世界銀行はどの国の値も公表していません')) + (f.year ? ' (' + esc(f.year) + ')' : '') + '</div>');
+    h += '<div>' + esc(t('Year on the map: ', '地図の年: ')) + esc(f.year) + ' · ' + Number(f.reporting) + esc(t(' countries reporting', 'か国が報告')) + (f.years ? ' · ' + esc(t('series ', '系列 ')) + esc(f.years[0] + '–' + f.years[1]) : '') + '</div>';
     h += '<div>' + esc(t('Highest: ', '高い順: ')) + f.top.map((x) => esc(x.name) + ' ' + esc(fmt(x.v))).join(' · ') + '</div>';
     h += '<div>' + esc(t('Lowest: ', '低い順: ')) + f.bottom.map((x) => esc(x.name) + ' ' + esc(fmt(x.v))).join(' · ') + '</div>';
-    return h;
+    return globalThis.IntMapSafe.trusted(h);
   }
 
   /**

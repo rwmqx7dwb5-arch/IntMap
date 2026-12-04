@@ -22,7 +22,9 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
 import { statusPage, whatsNew } from './layer-state.js';   /* (shell-experience) the status page, read as text by `diagnose`; (ops-next) the what's-new list, read by `whatsNew` */
 import { registryConsistency, missingUiEntries, probeAiProxy } from './atlas-selfcheck.js';   /* (atlas-os) what the diagnosis can see of Atlas itself */
 import { capabilityEntries } from './atlas-caps.js';
-import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+import { R, note, warn } from './atlas-legacy-result.js';
+
+const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* ══ (atlas-os) ATLAS ITSELF — the registry it booted with, the AI relay, the buttons its commands name ═══
    js/atlas-selfcheck.js holds the three readings; this renders them. Each line is green, red, or GREY for
@@ -30,38 +32,37 @@ import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-mod
 async function atlasSelf(K) {
   const L = K.L, esc = K.esc;
   const facts = {}; let ok = true;
-  const dot = (b) => '<span style="color:' + (b == null ? 'var(--text-muted)' : (b ? '#34c759' : '#ff3b30')) + '">' + icon('dot') + '</span>';
-  let h = '<div style="font-weight:600;margin:10px 0 6px;">' + L('Atlas itself', 'Atlas 自身') + '</div><div style="font-size:12px;line-height:1.75;">';
+  const dot = (b) => markup`<span style="color:${b == null ? 'var(--text-muted)' : (b ? '#34c759' : '#ff3b30')}">${icon('dot')}</span>`;
+  let h = markup`<div style="font-weight:600;margin:10px 0 6px;">${L('Atlas itself', 'Atlas 自身')}</div><div style="font-size:12px;line-height:1.75;">`;
   /* ① the registry against the modules */
   let rc = null;
   try { const M = await import('./atlas-caps-modules.js'); rc = registryConsistency(capabilityEntries(M.CAPABILITY_MODULES), K.CAPS); } catch (_) { rc = null; }
   facts.registry = rc;
-  if (!rc) h += dot(null) + ' ' + L('Capability registry: could not be read', '能力の登録: 読めませんでした') + '<br>';
+  if (!rc) h = markup`${h}${dot(null)} ${L('Capability registry: could not be read', '能力の登録: 読めませんでした')}<br>`;
   else {
     const bad = rc.implementedUnregistered.length + rc.registeredWithoutEntry.length + rc.spellingDrift.length;
     if (bad) ok = false;
-    h += dot(!bad) + ' ' + L('Capability registry', '能力の登録') + ': ' + rc.registered + ' ' + L('registered', '件が登録') + ' · ' + rc.entries + ' ' + L('implemented', '件が実装');
-    if (rc.implementedUnregistered.length) h += '<br>' + icon('warning') + ' ' + L('implemented but not in the registry Atlas searches (the page carries stale generated rows)', '実装されているが、Atlas が検索する登録に無い（生成された行が古い）') + ': ' + rc.implementedUnregistered.map(esc).join(', ');
-    if (rc.registeredWithoutEntry.length) h += '<br>' + icon('warning') + ' ' + L('registered but with nothing to run', '登録されているが実行するものが無い') + ': ' + rc.registeredWithoutEntry.map(esc).join(', ');
-    if (rc.spellingDrift.length) h += '<br>' + icon('warning') + ' ' + L('dispatch spelling differs', '呼び名が食い違う') + ': ' + rc.spellingDrift.map((d) => esc(d.id + ' (' + d.entry + ' / ' + d.registry + ')')).join(', ');
-    h += '<br>';
+    h = markup`${h}${dot(!bad)} ${L('Capability registry', '能力の登録')}: ${rc.registered} ${L('registered', '件が登録')} · ${rc.entries} ${L('implemented', '件が実装')}`;
+    if (rc.implementedUnregistered.length) h = markup`${h}<br>${icon('warning')} ${L('implemented but not in the registry Atlas searches (the page carries stale generated rows)', '実装されているが、Atlas が検索する登録に無い（生成された行が古い）')}: ${rc.implementedUnregistered.join(', ')}`;
+    if (rc.registeredWithoutEntry.length) h = markup`${h}<br>${icon('warning')} ${L('registered but with nothing to run', '登録されているが実行するものが無い')}: ${rc.registeredWithoutEntry.join(', ')}`;
+    if (rc.spellingDrift.length) h = markup`${h}<br>${icon('warning')} ${L('dispatch spelling differs', '呼び名が食い違う')}: ${rc.spellingDrift.map((d) => d.id + ' (' + d.entry + ' / ' + d.registry + ')').join(', ')}`;
+    h = markup`${h}<br>`;
   }
   /* ② the AI relay */
   let ai = null; try { const W = (typeof window !== 'undefined') ? window : globalThis; ai = await probeAiProxy((typeof fetch === 'function') ? fetch : null, W.SUPABASE_URL, W.SUPABASE_ANON_KEY, 8000); } catch (_) { ai = { state: 'unobservable' }; }
   facts.aiProxy = ai;
-  if (ai.state === 'reachable') h += dot(true) + ' ' + L('AI relay (ai-proxy)', 'AI 中継（ai-proxy）') + ': ' + L('reachable', '到達可能') + ' · ' + ai.ms + 'ms<br>';
-  else if (ai.state === 'unobservable') h += dot(null) + ' ' + L('AI relay (ai-proxy)', 'AI 中継（ai-proxy）') + ': ' + L('could not be observed from this page (not the same as down)', 'このページからは観測できませんでした（停止とは限りません）') + '<br>';
-  else { ok = false; h += dot(false) + ' ' + L('AI relay (ai-proxy)', 'AI 中継（ai-proxy）') + ': ' + L('answered with an error', 'エラーを返しました') + ' ' + esc(String(ai.status)) + (ai.error ? ' (' + esc(ai.error) + ')' : '') + '<br>'; }
+  if (ai.state === 'reachable') h = markup`${h}${dot(true)} ${L('AI relay (ai-proxy)', 'AI 中継（ai-proxy）')}: ${L('reachable', '到達可能')} · ${ai.ms}ms<br>`;
+  else if (ai.state === 'unobservable') h = markup`${h}${dot(null)} ${L('AI relay (ai-proxy)', 'AI 中継（ai-proxy）')}: ${L('could not be observed from this page (not the same as down)', 'このページからは観測できませんでした（停止とは限りません）')}<br>`;
+  else { ok = false; h = markup`${h}${dot(false)} ${L('AI relay (ai-proxy)', 'AI 中継（ai-proxy）')}: ${L('answered with an error', 'エラーを返しました')} ${String(ai.status)}${ai.error ? markup` (${ai.error})` : ''}<br>`; }
   /* ③ the buttons the kernel's commands declare */
   let ui = null; try { ui = missingUiEntries((typeof window !== 'undefined') ? window.IntMapOS : null, (typeof document !== 'undefined') ? document : null); } catch (_) { ui = null; }
   facts.uiEntries = ui;
-  if (!ui) h += dot(null) + ' ' + L('UI entries: could not be read', 'UI の入口: 読めませんでした') + '<br>';
+  if (!ui) h = markup`${h}${dot(null)} ${L('UI entries: could not be read', 'UI の入口: 読めませんでした')}<br>`;
   else {
     if (ui.missing.length) ok = false;
-    h += dot(!ui.missing.length) + ' ' + L('UI entries', 'UI の入口') + ': ' + ui.declared + ' ' + L('commands declare a button', '件のコマンドがボタンを宣言')
-      + (ui.missing.length ? ' · ' + icon('warning') + ' ' + L('button not on the page', 'ボタンがページに無い') + ': ' + ui.missing.map((m) => esc(m.cmd + ' (#' + m.btn + ')')).join(', ') : ' · ' + L('all present', 'すべて在る')) + '<br>';
+    h = markup`${h}${dot(!ui.missing.length)} ${L('UI entries', 'UI の入口')}: ${ui.declared} ${L('commands declare a button', '件のコマンドがボタンを宣言')}${ui.missing.length ? markup` · ${icon('warning')} ${L('button not on the page', 'ボタンがページに無い')}: ${ui.missing.map((m) => m.cmd + ' (#' + m.btn + ')').join(', ')}` : ' · ' + L('all present', 'すべて在る')}<br>`;
   }
-  h += '</div>';
+  h = markup`${h}</div>`;
   return { ok, html: h, facts };
 }
 
@@ -80,19 +81,19 @@ export default [
       /* (#R80) vision §17 — IntMap self-diagnosis: news freshness + layer paint integrity + live-API reachability. */
     async run(a, dctx, K) { const healthCheck = K.healthCheck, L = K.L, esc = K.esc;
       {
-          const H=await healthCheck({probe:true}); const dot=b=>'<span style="color:'+(b?'#34c759':'#ff3b30')+'">'+icon('dot')+'</span>';   /* (icon-system) one status dot, coloured — green reachable, red not */
-          let h='<div style="font-weight:600;margin:2px 0 6px;">'+L('Data & connection status','データ・接続状態','Daten- & Verbindungsstatus','Данные и соединение','Estado de datos y conexión')+'</div><div style="font-size:12px;line-height:1.75;">';
-          h+=dot(!H.news.stale)+' '+L('News feed','ニュース','Nachrichten','Новости','Noticias')+': '+(H.news.count?(H.news.count+' '+L('articles','件','Artikel','статей','artículos')+(H.news.ageH==null?(' — '+L('undated','日付なし','ohne Datum','без дат','sin fecha')):(' — '+L('newest','最新','neuste','свежесть','más reciente')+' '+H.news.ageH+'h'))+(H.news.stale?(' '+icon('warning')+' '+L('may have stopped updating','更新停止の可能性','evtl. keine Updates','возможно не обновляется','quizá no se actualiza')):'')):L('not loaded yet','未読込','noch nicht geladen','ещё не загружено','no cargado'))+'<br>';
-          h+=dot(H.layers.bad===0)+' '+L('Layers','レイヤー','Ebenen','Слои','Capas')+': '+H.layers.on+' '+L('on','オン','an','вкл','activas')+(H.layers.bad?(' '+icon('warning')+' '+H.layers.bad+' '+L('not painting','未描画','nicht gezeichnet','не отрисованы','sin pintar')+(H.layers.badN.length?(' ('+H.layers.badN.map(esc).join(', ')+')'):'')):(' — '+L('all painting','全て描画','alle ok','все ок','todas ok')))+'<br>';
-          if(H.endpoints){ Object.keys(H.endpoints).forEach(k=>{ const e=H.endpoints[k]; if(e.ok==null){ h+='<span style="color:var(--text-muted)">'+icon('dot')+'</span> '+esc(k)+': '+L('not observed yet','未観測')+'<br>'; return; } h+=dot(e.ok)+' '+esc(k)+': '+(e.ok?(L('reachable','到達可能','erreichbar','доступно','accesible')+' · '+e.ms+'ms'):(e.status===429?(L('rate-limited','レート制限','ratenbegrenzt','лимит запросов','límite de tasa')+' (429)'):e.status?(L('error','エラー','Fehler','ошибка','error')+' '+e.status):(L('unreachable','到達不可','nicht erreichbar','недоступно','inaccesible'))))+'<br>'; }); }
-          else h+='<span style="color:var(--text-muted)">'+icon('dot')+'</span> '+L('Live APIs: not probed','ライブAPI: 未確認','Live-APIs: nicht geprüft','Живые API: не проверены','APIs: sin comprobar')+'<br>';
-          h+='</div>';
+          const H=await healthCheck({probe:true}); const dot=b=>markup`<span style="color:${b?'#34c759':'#ff3b30'}">${icon('dot')}</span>`;   /* (icon-system) one status dot, coloured — green reachable, red not */
+          let h=markup`<div style="font-weight:600;margin:2px 0 6px;">${L('Data & connection status','データ・接続状態','Daten- & Verbindungsstatus','Данные и соединение','Estado de datos y conexión')}</div><div style="font-size:12px;line-height:1.75;">`;
+          h = markup`${h}${dot(!H.news.stale)} ${L('News feed','ニュース','Nachrichten','Новости','Noticias')}: ${H.news.count ? markup`${H.news.count} ${L('articles','件','Artikel','статей','artículos')}${H.news.ageH==null?(' — '+L('undated','日付なし','ohne Datum','без дат','sin fecha')):(' — '+L('newest','最新','neuste','свежесть','más reciente')+' '+H.news.ageH+'h')}${H.news.stale ? markup` ${icon('warning')} ${L('may have stopped updating','更新停止の可能性','evtl. keine Updates','возможно не обновляется','quizá no se actualiza')}` : ''}` : L('not loaded yet','未読込','noch nicht geladen','ещё не загружено','no cargado')}<br>`;
+          h = markup`${h}${dot(H.layers.bad===0)} ${L('Layers','レイヤー','Ebenen','Слои','Capas')}: ${H.layers.on} ${L('on','オン','an','вкл','activas')}${H.layers.bad ? markup` ${icon('warning')} ${H.layers.bad} ${L('not painting','未描画','nicht gezeichnet','не отрисованы','sin pintar')}${H.layers.badN.length?(' ('+H.layers.badN.join(', ')+')'):''}` : ' — '+L('all painting','全て描画','alle ok','все ок','todas ok')}<br>`;
+          if(H.endpoints){ Object.keys(H.endpoints).forEach(k=>{ const e=H.endpoints[k]; if(e.ok==null){ h = markup`${h}<span style="color:var(--text-muted)">${icon('dot')}</span> ${k}: ${L('not observed yet','未観測')}<br>`; return; } h = markup`${h}${dot(e.ok)} ${k}: ${e.ok?(L('reachable','到達可能','erreichbar','доступно','accesible')+' · '+e.ms+'ms'):(e.status===429?(L('rate-limited','レート制限','ratenbegrenzt','лимит запросов','límite de tasa')+' (429)'):e.status?(L('error','エラー','Fehler','ошибка','error')+' '+e.status):(L('unreachable','到達不可','nicht erreichbar','недоступно','inaccesible')))}<br>`; }); }
+          else h = markup`${h}<span style="color:var(--text-muted)">${icon('dot')}</span> ${L('Live APIs: not probed','ライブAPI: 未確認','Live-APIs: nicht geprüft','Живые API: не проверены','APIs: sin comprobar')}<br>`;
+          h = markup`${h}</div>`;
           /* (shell-experience) …and the status page's own reading, as text: the same model js/service-status.js draws for the
              reader — last night's check of every supplier, Atlas's own evaluation, offline readiness, the layers that failed and why */
-          try{ const P=await statusPage.describe(); if(P&&P.text) h+='<div style="font-size:12px;line-height:1.6;margin-top:8px;white-space:pre-wrap;">'+esc(P.text)+'</div>'; }catch(_){}
-          const A=await atlasSelf(K); h+=A.html;
+          try{ const P=await statusPage.describe(); if(P&&P.text) h = markup`${h}<div style="font-size:12px;line-height:1.6;margin-top:8px;white-space:pre-wrap;">${P.text}</div>`; }catch(_){}
+          const A=await atlasSelf(K); h = markup`${h}${A.html}`;
           const allOk=H.ok&&A.ok;
-          h+=note(allOk?('✓ '+L('All systems normal.','すべて正常です。','Alle Systeme normal.','Все системы в норме.','Todo normal.')):(icon('warning')+' '+L('Some data sources need attention (red). Atlas uses fallbacks where it can.','一部のデータ源に問題があります（赤）。可能な範囲でAtlasは代替に切り替えます。','Einige Datenquellen brauchen Aufmerksamkeit (rot). Atlas nutzt Ausweichquellen.','Некоторые источники требуют внимания (красное). Atlas использует запасные варианты.','Algunas fuentes requieren atención (rojo). Atlas usa alternativas.')));
+          h = markup`${h}${note(allOk?('✓ '+L('All systems normal.','すべて正常です。','Alle Systeme normal.','Все системы в норме.','Todo normal.')):(icon('warning')+' '+L('Some data sources need attention (red). Atlas uses fallbacks where it can.','一部のデータ源に問題があります（赤）。可能な範囲でAtlasは代替に切り替えます。','Einige Datenquellen brauchen Aufmerksamkeit (rot). Atlas nutzt Ausweichquellen.','Некоторые источники требуют внимания (красное). Atlas использует запасные варианты.','Algunas fuentes requieren atención (rojo). Atlas usa alternativas.')))}`;
           return R(true, h, { meta: { diagnose: { data: !!H.ok, atlas: A.facts } } }); }
     },
   },
@@ -162,29 +163,27 @@ export default [
         context_lost: L('Map drawing paused because the graphics context was lost.', '描画コンテキストが失われたため、地図の描画が一時停止しました。'),
         unavailable: L('The active renderer is unavailable.', '現在の地図描画エンジンを利用できません。'),
       };
-      const dot = (c) => '<span style="color:' + c + '">' + icon('dot') + '</span>';
+      const dot = (c) => markup`<span style="color:${c}">${icon('dot')}</span>`;
       const G = '#34c759', A = 'var(--widget-warning,#ff9f0a)', X = 'var(--widget-danger,#ff3b30)';
       const head = m.overall === 'ready' ? L('IntMap works on this device and network.', 'この端末とネットワークで IntMap を使えます。')
         : m.overall === 'partial' ? L('The map works here, but some services were not reached.', '地図は使えますが、一部の接続先に到達できませんでした。')
           : L('The map will not work properly here yet.', 'このままでは地図が正しく表示されません。');
       const tierName = { first: L('What the map opens with', '地図を開くのに必要なもの'), backend: L('Atlas, sign-in and forms', 'Atlas・ログイン・フォーム'), layer: L('Data layers', 'データレイヤー') };
       const state = (r) => r.verdict === 'timeout' ? L('no answer in time', '時間内に応答なし') : L('not reached', '到達できず');
-      let h = '<div style="font-weight:600;margin:2px 0 6px;">' + esc(head) + '</div><div style="font-size:12px;line-height:1.75;">';
-      h += dot(device.map ? G : X) + ' ' + esc(L('Map drawing', '地図の描画')) + ' (' + esc(device.context) + '): ' + esc(device.map ? L('available', '使用可能') : L('not available', '使用不可')) + '<br>';
+      let h = markup`<div style="font-weight:600;margin:2px 0 6px;">${head}</div><div style="font-size:12px;line-height:1.75;">`;
+      h = markup`${h}${dot(device.map ? G : X)} ${L('Map drawing', '地図の描画')} (${device.context}): ${device.map ? L('available', '使用可能') : L('not available', '使用不可')}<br>`;
       const rendererStatus = renderMessages[device.renderer?.state];
-      if (rendererStatus) h += dot(X) + ' ' + esc(rendererStatus) + '<br>';
-      if (device.map && device.accelerated != null) h += dot(device.accelerated ? G : A) + ' ' + esc(device.accelerated ? L('drawing uses the graphics processor', '描画に GPU を使用') : L('drawing runs in software — slow', '描画がソフトウェア処理 — 動作が遅い')) + '<br>';
-      h += dot(device.workers ? G : X) + ' ' + esc(L('Background work (Web Workers)', 'バックグラウンド処理（Web Worker）')) + ': ' + esc(device.workers ? L('available', '使用可能') : L('not available', '使用不可')) + '<br>';
+      if (rendererStatus) h = markup`${h}${dot(X)} ${rendererStatus}<br>`;
+      if (device.map && device.accelerated != null) h = markup`${h}${dot(device.accelerated ? G : A)} ${device.accelerated ? L('drawing uses the graphics processor', '描画に GPU を使用') : L('drawing runs in software — slow', '描画がソフトウェア処理 — 動作が遅い')}<br>`;
+      h = markup`${h}${dot(device.workers ? G : X)} ${L('Background work (Web Workers)', 'バックグラウンド処理（Web Worker）')}: ${device.workers ? L('available', '使用可能') : L('not available', '使用不可')}<br>`;
       for (const t of C.TIERS) { const c = m.tiers[t]; if (!c.total) continue;
-        h += dot(c.reached === c.total ? G : t === 'layer' ? A : X) + ' ' + esc(tierName[t]) + ': ' + c.reached + ' / ' + c.total + ' ' + esc(L('reached', '件に到達')) + '<br>'; }
-      h += '</div>';
-      const list = (rows, title) => rows.length ? '<div style="font-size:11px;font-weight:600;opacity:.75;margin:8px 0 2px;">' + esc(title) + ' · ' + rows.length + '</div><div style="font-size:12px;line-height:1.6;">'
-        + rows.slice(0, 12).map((r) => esc(r.host) + ' <span style="opacity:.7;">— ' + esc(L(r.what, r.whatJp)) + ' (' + esc(state(r)) + ')</span>').join('<br>')
-        + (rows.length > 12 ? '<br><span style="opacity:.7;">' + esc(L('… and ' + (rows.length - 12) + ' more on the check page', '…ほか ' + (rows.length - 12) + ' 件（診断ページに全件）')) + '</span>' : '') + '</div>' : '';
-      h += list(m.allow, L('Not reached from here — likely blocked on this network; allow these', 'この端末から到達できず — このネットワークで遮断されている可能性（許可が必要）'));
-      h += list(m.supplierDown, L('Not reached, and silent in last night\'s check too — likely the service', '到達できず、昨夜の確認でも応答なし — 提供元の不調の可能性'));
-      if (m.missing.length && !lastNight) h += note(esc(L('Last night\'s check could not be read, so it is not known whether these are blocked here or down at the service.', '昨夜の確認を読めなかったため、ここで遮断されているのか提供元の不調なのかは分かりません。')));
-      h += note('<a href="./readiness.html" target="_blank" rel="noopener">' + esc(L('Open the full check — the list of addresses to allow and a report to copy or send with an enquiry', '診断ページを開く — 許可が必要なアドレスの一覧と、コピー・相談に添付できる結果')) + '</a>');
+        h = markup`${h}${dot(c.reached === c.total ? G : t === 'layer' ? A : X)} ${tierName[t]}: ${c.reached} / ${c.total} ${L('reached', '件に到達')}<br>`; }
+      h = markup`${h}</div>`;
+      const list = (rows, title) => markup`${rows.length ? markup`<div style="font-size:11px;font-weight:600;opacity:.75;margin:8px 0 2px;">${title} · ${rows.length}</div><div style="font-size:12px;line-height:1.6;">${rows.slice(0, 12).map((r, i) => markup`${i ? markup`<br>` : ''}${r.host} <span style="opacity:.7;">— ${L(r.what, r.whatJp)} (${state(r)})</span>`)}${rows.length > 12 ? markup`<br><span style="opacity:.7;">${L('… and ' + (rows.length - 12) + ' more on the check page', '…ほか ' + (rows.length - 12) + ' 件（診断ページに全件）')}</span>` : ''}</div>` : ''}`;
+      h = markup`${h}${list(m.allow, L('Not reached from here — likely blocked on this network; allow these', 'この端末から到達できず — このネットワークで遮断されている可能性（許可が必要）'))}`;
+      h = markup`${h}${list(m.supplierDown, L('Not reached, and silent in last night\'s check too — likely the service', '到達できず、昨夜の確認でも応答なし — 提供元の不調の可能性'))}`;
+      if (m.missing.length && !lastNight) h = markup`${h}${note(esc(L('Last night\'s check could not be read, so it is not known whether these are blocked here or down at the service.', '昨夜の確認を読めなかったため、ここで遮断されているのか提供元の不調なのかは分かりません。')))}`;
+      h = markup`${h}${note('<a href="./readiness.html" target="_blank" rel="noopener">' + esc(L('Open the full check — the list of addresses to allow and a report to copy or send with an enquiry', '診断ページを開く — 許可が必要なアドレスの一覧と、コピー・相談に添付できる結果')) + '</a>')}`;
       const facts = { overall: m.overall, device, checked: m.checked, reached: m.reached, scope: (a && a.scope) || 'all',
         tiers: Object.fromEntries(C.TIERS.map((t) => [t, { total: m.tiers[t].total, reached: m.tiers[t].reached }])),
         notReached: m.missing.map((r) => ({ host: r.host, tier: r.tier, verdict: r.verdict, supplier: r.supplier })), lastNightRead: !!lastNight };

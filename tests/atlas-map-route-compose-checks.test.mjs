@@ -92,7 +92,7 @@ test('registered source selection paints the exact multipart line, with directed
   assert.equal(line.properties.shapeBasis, 'published');
   assert.equal(line.properties.id, receipt.id);
   assert.equal(line.properties.routeRevision, receipt.routeRevision);
-  assert.match(r.html, /https:\/\/example.org\/publisher\/lines.zip/);
+  assert.match(String(r.html), /https:\/\/example.org\/publisher\/lines.zip/);
   assert.deepEqual(observed(), { reads: 1, acquisitions: 0, seaPaths: 0, seaChecks: 0 });
 });
 
@@ -135,7 +135,7 @@ test('multipart rail gaps keep the observed pieces and the missing waypoint, and
   assert.deepEqual(relation.unresolvedSegments.map(({ from, to }) => [from, to]), [[[17.2, 42.4], [17.4, 42.5]]]);
   assert.deepEqual(features()[0].geometry, gapped);
   assert.equal(features()[0].properties.dash, 0);
-  assert.match(result.html, /available segments only/);
+  assert.match(String(result.html), /available segments only/);
 });
 
 test('the source, rather than the request or vertex count, establishes the mode and geometry basis', async () => {

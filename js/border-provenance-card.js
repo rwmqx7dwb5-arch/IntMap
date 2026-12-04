@@ -470,7 +470,7 @@ export const BorderProvenanceCard = (function () {
       for (const sd of s.sides || []) provenance.push({ kind: 'line', what: sd.name || LA('The border here', 'ここの境界'),
         source: [recordName(sd, en), recordName(sd, jp)], date: iso, at: pt || prov.at || null });
     }
-    return R(true, String(card), { exec, meta: {
+    return R(true, html`${card}`, { exec, meta: {
       code: unavailable ? 'SOURCE_UNREADABLE' : 'OK', category: unavailable ? 'upstream' : 'ok',
       status: unavailable ? 'partial' : 'completed', partial: unavailable,
       retryable: unavailable, userGoalSatisfied: !unavailable, produced: ['explanation'], provenance,

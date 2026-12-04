@@ -38,6 +38,11 @@
  *  by the ENGLISH string. So a message here is a 5-tuple and its English member is the locale key —
  *  the same rule as every other L(…) call site in the app. `npm run check:i18n` reads it that way.
  * ==========================================================================*/
+import './safe-html.js';
+import { note, warn } from './atlas-legacy-result.js';
+
+const { markup, isMarkup } = globalThis.IntMapSafe;
+
 export function makeAtlasResults(HOST) {
   return (function () {
     var API = {};
@@ -201,7 +206,7 @@ export function makeAtlasResults(HOST) {
       };
       /* html is CARRIED, never authoritative — legacy dispatch cases still produce a rendered
          fragment and the reply pane still shows it. It is not what `ok` is derived from. */
-      if (o.html) r.html = String(o.html);
+      if (o.html) r.html = o.html;
       Object.defineProperty(r, 'ok', {
         enumerable: true, configurable: false,
         get: function () { return this.status === 'completed'; }
@@ -315,46 +320,42 @@ export function makeAtlasResults(HOST) {
       return p;
     }
 
-    /* render(result, ui) — ui = {L, esc, note, warn}. Returns an HTML fragment.
+    /* render(result, ui) — ui = {L, esc, atlas, note, warn}. Returns an HTML fragment.
        ⚠ It reads ONLY the structure. There is no path here from a planner's `say`. */
     API.render = function (r, ui) {
       if (!r) return '';
       ui = ui || {};
-      var L = ui.L, esc = ui.esc || function (s) { return String(s == null ? '' : s); };
-      var note = ui.note || function (s) { return '<div>' + s + '</div>'; };
-      var warn = ui.warn || note;
+      var L = ui.L, esc = ui.esc || globalThis.IntMapSafe.html;
+      var wrap = function (warning, text) {
+        if (ui.atlas) return warning ? warn(globalThis.IntMapSafe.html(text)) : note(globalThis.IntMapSafe.html(text));
+        var format = warning ? ui.warn || ui.note : ui.note;
+        return format ? format(esc(text)) : markup`<div>${text}</div>`;
+      };
       var lines = [];
       var head = API.text(pickMessageKey(r), paramsOf(r), L);
       var good = (r.status === 'completed');
-      if (head) lines.push(good ? note('✓ ' + esc(head)) : warn('' + esc(head)));
+      if (head) lines.push(wrap(!good, good ? '✓ ' + head : head));
       if (r.code && r.code !== 'ok') {
         var why = API.text('atlas.code.' + r.code, r.messageParams, L);
-        if (why) lines.push(warn(esc(why)));
+        if (why) lines.push(wrap(true, why));
       }
       if (r.status === 'needs_input' && r.inputRequest) {
         var ask = API.text(r.inputRequest.promptKey, r.inputRequest.promptParams, L);
-        if (ask) lines.push(note(esc(ask)));
+        if (ask) lines.push(wrap(false, ask));
       }
       /* (atlas-outside-mark) a confirmation is answered by a press: the two buttons carry the operation they answer, and
          js/atlas-console.js runs the pending call with confirmed:true only when Run is pressed on THAT operation */
       if (r.status === 'needs_input' && r.code === 'needs_confirm' && r.operationId) {
-        lines.push('<div class="atl-confirm" role="group" data-atl-confirm="' + esc(r.operationId) + '">'
-          + '<button type="button" class="atl-confirm-btn on" data-confirm="run">' + esc(API.text('atlas.confirm.run', null, L)) + '</button>'
-          + '<button type="button" class="atl-confirm-btn" data-confirm="no">' + esc(API.text('atlas.confirm.cancel', null, L)) + '</button></div>');
+        var run = API.text('atlas.confirm.run', null, L), cancel = API.text('atlas.confirm.cancel', null, L);
+        lines.push(markup`<div class="atl-confirm" role="group" data-atl-confirm="${r.operationId}"><button type="button" class="atl-confirm-btn on" data-confirm="run">${run}</button><button type="button" class="atl-confirm-btn" data-confirm="no">${cancel}</button></div>`);
       }
-      if (r.candidates.length) {
-        var names = r.candidates.slice(0, 8).map(function (c) {
-          return esc(typeof c === 'string' ? c : (c && (c.label || c.name || c.id)) || '');
-        }).filter(Boolean);
-        if (names.length) lines.push(note(names.join(' · ')));
-      }
-      if (r.unresolved.length) {
-        var un = r.unresolved.slice(0, 8).map(function (c) {
-          return esc(typeof c === 'string' ? c : (c && (c.label || c.name || c.id)) || '');
-        }).filter(Boolean);
-        if (un.length) lines.push(warn(API.text('atlas.goal.targets_missing', { names: un.join(' · ') }, L)));
-      }
-      return lines.join('');
+      var nameOf = function (c) { return String(typeof c === 'string' ? c : (c && (c.label || c.name || c.id)) || ''); };
+      var candidates = r.candidates.slice(0, 8).map(nameOf).filter(Boolean);
+      if (candidates.length) lines.push(wrap(false, candidates.join(' · ')));
+      var unresolved = r.unresolved.slice(0, 8).map(nameOf).filter(Boolean);
+      if (unresolved.length) lines.push(wrap(true, API.text('atlas.goal.targets_missing', { names: unresolved.join(' · ') }, L)));
+      /* An injected renderer can still provide its legacy string. The shared Atlas renderers return markup. */
+      return lines.length && lines.every(isMarkup) ? markup`${lines}` : lines.join('');
     };
 
     try { window.IntMapActionResult = API; } catch (_) { /* non-browser (the audit script) */ }

@@ -229,19 +229,19 @@ test('atlas-os ⑩: notebook.list / notebook.open / notebook.compare run against
   const { S, live, stuck } = fakeState();
   const K = Object.assign(K0(), { ASTATE: S });
   const empty = await runOf('notebook.list')({ type: 'notebook' }, {}, K);
-  assert.equal(empty.ok, true); assert.match(empty.html, /empty/);
+  assert.equal(empty.ok, true); assert.match(String(empty.html), /empty/);
   const then = { at: 10, key: 'k', spec: { from: 'earthquakes', where: [{ col: 'mag', op: '>=', value: 5 }] }, table: 'earthquakes', tableLabel: 'Earthquakes', matched: 1,
     columns: [{ id: 'mag', label: 'Magnitude', unit: '' }], rows: [{ id: 'a', name: 'Peru', iso2: '', lat: 50, lng: 10, v: { mag: 6.7 } }] };
   const e = await store.put(normalize({ id: newId(20), at: 20, updatedAt: 20, question: 'M5+ earthquakes this month', answer: 'One, in Peru.',
     view: { camera: { lng: -75, lat: -12, zoom: 4 }, time: { live: true, t: null }, layersOn: ['cb-b'] },
     steps: [{ cap: 'data.query', args: { type: 'query', from: 'earthquakes' }, status: 'completed', replay: true }], results: [then] }));
   const listed = await runOf('notebook.list')({ type: 'notebook', query: 'earthquakes' }, {}, K);
-  assert.ok(listed.html.includes(e.id), 'the id Atlas passes on is in what it reads');
+  assert.ok(String(listed.html).includes(e.id), 'the id Atlas passes on is in what it reads');
   stuck.refuse = false;
   const opened = await runOf('notebook.open')({ type: 'notebookOpen', query: 'Peru' }, {}, K);
   assert.equal(opened.ok, true, opened.html);
   assert.deepEqual(live.camera, { lng: -75, lat: -12, zoom: 4 });
-  assert.match(opened.html, /\{&quot;type&quot;:&quot;query&quot;/, 'the exact call that drew it is handed to Atlas');
+  assert.match(String(opened.html), /\{&quot;type&quot;:&quot;query&quot;/, 'the exact call that drew it is handed to Atlas');
   assert.equal(opened.meta.notebook.calls, 1);
   const missing = await runOf('notebook.open')({ type: 'notebookOpen', id: 'nb-none-0000' }, {}, K);
   assert.equal(missing.ok, false);
@@ -254,13 +254,13 @@ test('atlas-os ⑩: notebook.list / notebook.open / notebook.compare run against
   const cmp = await runOf('notebook.compare')({ type: 'notebookCompare', id: e.id }, {}, KC);
   assert.equal(cmp.ok, true, cmp.html);
   assert.equal(cmp.meta.notebook.changes, 1, 'Fiji newly matches; Peru is unchanged');
-  assert.match(cmp.html, /Fiji/);
+  assert.match(String(cmp.html), /Fiji/);
   assert.ok(cmp.meta.notebook.filed, 'the comparison is filed beside the original');
   const chain = (await store.list()).filter((x) => (x.followOf || x.id) === e.id);
   assert.equal(chain.length, 2, 'the same question now has a history of two');
   const none = await store.put(normalize({ id: newId(30), at: 30, updatedAt: 30, question: 'Why is the Sahel dry?', answer: 'Because…' }));
   const prose = await runOf('notebook.compare')({ type: 'notebookCompare', id: none.id }, {}, KC);
-  assert.equal(prose.ok, true); assert.match(prose.html, /no query rows/);
+  assert.equal(prose.ok, true); assert.match(String(prose.html), /no query rows/);
   await store.clear();
 });
 

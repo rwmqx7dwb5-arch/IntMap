@@ -98,6 +98,16 @@
      String() themselves). */
   function SafeMarkup(s) { this.s = s; }
   SafeMarkup.prototype.toString = SafeMarkup.prototype.valueOf = function () { return this.s; };
+  SafeMarkup.prototype.toJSON = SafeMarkup.prototype.toString;
+  /* Keep fragments at boundaries the reader has identified in the existing markup.
+     A replacement string is text; only a markup value supplies markup. */
+  SafeMarkup.prototype.slice = function (start, end) { return made(this.s.slice(start, end)); };
+  SafeMarkup.prototype.replace = function (pattern, replacement) {
+    if (typeof replacement !== 'function') throw new TypeError('IntMapSafe markup replacement requires a function');
+    return made(this.s.replace(pattern, function () {
+      return place(replacement.apply(null, arguments), { at: 'text' });
+    }));
+  };
   var isMarkup = function (v) { return v instanceof SafeMarkup; };
   var made = function (s) { var m = new SafeMarkup(s); return Object.freeze ? Object.freeze(m) : m; };
   function trusted(x) { return isMarkup(x) ? x : made(x == null ? '' : String(Array.isArray(x) ? x.join('') : x)); }
@@ -207,5 +217,9 @@
     return made(out);
   }
   markup.plan = plan;
+  /* Token boundaries for readers that change rendered text without editing tags. */
+  markup.parts = function (source) {
+    return String(source == null ? '' : source).split(/(<!--[\s\S]*?(?:-->|$)|<(?:[^"'<>]|"[^"]*"|'[^']*')*>)/g);
+  };
   root.IntMapSafe = { html: html, esc: html, url: url, text: text, flag: flag, markup: markup, trusted: trusted, isMarkup: isMarkup };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

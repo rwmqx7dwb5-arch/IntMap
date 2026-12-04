@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import './safe-html.js';
 import { str, num, list, one } from './atlas-caps.js';
 import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -24,32 +25,30 @@ import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) t
 const TABLE_PREVIEW_ROWS = 20;
 const TABLE_PREVIEW_COLUMNS = 12;
 const TABLE_CELL_PREVIEW = 160;
+const markup = globalThis.IntMapSafe.markup;
 
-function tableHtml(title, fields, rows, total, dataset, nonFinite, { L, esc }) {
+function tableHtml(title, fields, rows, total, dataset, nonFinite, { L }) {
   const columns = fields.slice(0, TABLE_PREVIEW_COLUMNS);
   const cell = (row, column) => {
     const v = Object.hasOwn(row, column) ? row[column] : null;
     const text = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
     const shown = text.length > TABLE_CELL_PREVIEW ? text.slice(0, TABLE_CELL_PREVIEW) + ' …' : text;
-    return '<td class="atl-c-wrap">' + esc(shown) + '</td>';
+    return markup`<td class="atl-c-wrap">${shown}</td>`;
   };
-  const heading = '<b>' + esc(title) + '</b> · ' + total + ' ' + esc(L('rows', '行'));
+  const heading = markup`<b>${title}</b> · ${total} ${L('rows', '行')}`;
   const omitted = [];
   if (rows.length < total) omitted.push(L('Showing the first {n} rows', '先頭 {n} 行を表示').replace('{n}', rows.length));
   if (columns.length < fields.length) omitted.push(L('Showing {n} of {total} columns', '{total} 列中 {n} 列を表示')
     .replace('{n}', columns.length).replace('{total}', fields.length));
-  const preview = omitted.length ? '<div>' + esc(omitted.join(' · ')) + '</div>' : '';
-  const nullNote = nonFinite ? '<div>' + esc(L('{n} non-finite values became null', '{n} 個の非有限値を null にしました').replace('{n}', nonFinite)) + '</div>' : '';
+  const preview = omitted.length ? markup`<div>${omitted.join(' · ')}</div>` : '';
+  const nullNote = nonFinite ? markup`<div>${L('{n} non-finite values became null', '{n} 個の非有限値を null にしました').replace('{n}', nonFinite)}</div>` : '';
+  const heads = columns.map((column) => markup`<th scope="col">${column}</th>`);
+  const tableRows = rows.map((row) => markup`<tr>${columns.map((column) => cell(row, column))}</tr>`);
   const table = columns.length
-    ? '<div class="atl-tablewrap"><table class="atl-md-table"><caption style="text-align:left;padding:5px 10px;">' + heading
-      + '</caption><thead><tr>' + columns.map((column) => '<th scope="col">' + esc(column) + '</th>').join('')
-      + '</tr></thead><tbody>' + rows.map((row) => '<tr>' + columns.map((column) => cell(row, column)).join('') + '</tr>').join('')
-      + '</tbody></table></div>'
-    : '<div>' + heading + '</div>';
-  const open = dataset ? '<button type="button" class="atl-chip atl-compute-dataset" data-dataset="' + esc(dataset.id)
-    + '" data-version="' + esc(dataset.version) + '">'
-    + esc(L('Open table in GIS', 'GIS で表を開く')) + '</button>' : '';
-  return '<div class="atlas-gis-result">' + table + preview + nullNote + open + '</div>';
+    ? markup`<div class="atl-tablewrap"><table class="atl-md-table"><caption style="text-align:left;padding:5px 10px;">${heading}</caption><thead><tr>${heads}</tr></thead><tbody>${tableRows}</tbody></table></div>`
+    : markup`<div>${heading}</div>`;
+  const open = dataset ? markup`<button type="button" class="atl-chip atl-compute-dataset" data-dataset="${dataset.id}" data-version="${dataset.version}">${L('Open table in GIS', 'GIS で表を開く')}</button>` : '';
+  return markup`<div class="atlas-gis-result">${table}${preview}${nullNote}${open}</div>`;
 }
 
 function deliveredTables(a, result, compute, K) {
@@ -78,7 +77,7 @@ function deliveredTables(a, result, compute, K) {
     const columns = [...keys];
     blocks.push(tableHtml(title(name, columns), columns, value.slice(0, TABLE_PREVIEW_ROWS), value.length, null, nonFinite, K));
   }
-  return blocks.join('');
+  return blocks.length ? markup`${blocks}` : '';
 }
 
 export default [
@@ -143,17 +142,12 @@ export default [
       let r;
       try { r = await C.run(a, { bridge: h }); }
       finally { if (h) { try { h.bridge.cancel('the run ended'); } catch (_) { } try { h.close(); } catch (_) { } } }
-      const pre = (label, text, cut) => text ? '<details class="atlas-gis-detail"><summary>' + esc(label) + (cut ? ' (' + esc(L('first ' + cut + ' characters omitted', '先頭 ' + cut + ' 文字を省略')) + ')' : '') + '</summary><pre>' + esc(text) + '</pre></details>' : '';
+      const pre = (label, text, cut) => text ? markup`<details class="atlas-gis-detail"><summary>${label}${cut ? ' (' + L('first ' + cut + ' characters omitted', '先頭 ' + cut + ' 文字を省略') + ')' : ''}</summary><pre>${text}</pre></details>` : '';
       /* THE HISTORY OF THE RUN'S CALLS, as text the reader and Atlas both read (the program's own answers stayed in the program) */
       const bsum = r.bridge && r.bridge.summary ? r.bridge.summary : null;
       const bridgeLine = bsum
-        ? '<div class="atlas-gis-detail"><b>' + esc(L('Capability calls', '能力の呼び出し')) + '</b> · ' + esc(L('granted ', '許可 ')) + esc((r.bridge.grants || []).join('+'))
-          + ' · ' + bsum.executed + ' ' + esc(L('executed', '実行')) + (bsum.repeats ? ' · ' + bsum.repeats + ' ' + esc(L('repeats answered, not re-run', '重複は再実行せず回答')) : '')
-          + (Object.keys(bsum.refused || {}).length ? ' · ' + esc(L('refused', '拒否')) + ' ' + esc(JSON.stringify(bsum.refused)) : '')
-          + (bsum.unobserved ? ' · ' + bsum.unobserved + ' ' + esc(L('not observed', '観測できず')) : '')
-          + (Object.keys(bsum.byCapability || {}).length ? ' — ' + esc(Object.keys(bsum.byCapability).map((k) => k + '×' + bsum.byCapability[k]).join(', ')) : '')
-          + (r.bridge.logOmitted ? ' · ' + esc(L(r.bridge.logOmitted + ' calls not logged', r.bridge.logOmitted + ' 件は履歴に書かれていません')) : '') + '</div>' : '';
-      const streams = bridgeLine + pre('stdout', r.stdout, r.stdoutCut) + pre('stderr', r.stderr, r.stderrCut);
+        ? markup`<div class="atlas-gis-detail"><b>${L('Capability calls', '能力の呼び出し')}</b> · ${L('granted ', '許可 ')}${(r.bridge.grants || []).join('+')} · ${bsum.executed} ${L('executed', '実行')}${bsum.repeats ? ' · ' + bsum.repeats + ' ' + L('repeats answered, not re-run', '重複は再実行せず回答') : ''}${Object.keys(bsum.refused || {}).length ? ' · ' + L('refused', '拒否') + ' ' + JSON.stringify(bsum.refused) : ''}${bsum.unobserved ? ' · ' + bsum.unobserved + ' ' + L('not observed', '観測できず') : ''}${Object.keys(bsum.byCapability || {}).length ? ' — ' + Object.keys(bsum.byCapability).map((k) => k + '×' + bsum.byCapability[k]).join(', ') : ''}${r.bridge.logOmitted ? ' · ' + L(r.bridge.logOmitted + ' calls not logged', r.bridge.logOmitted + ' 件は履歴に書かれていません') : ''}</div>` : '';
+      const streams = [bridgeLine, pre('stdout', r.stdout, r.stdoutCut), pre('stderr', r.stderr, r.stderrCut)];
       const meta = { compute: { ok: r.ok, why: r.why || null, observed: r.observed, detail: r.detail || null, datasets: r.datasets || [], values: r.values || {},
         packages: r.packages || [], runtime: r.runtime, python: r.python || null, timings: r.timings || null, elapsedMs: r.elapsedMs, codeSha256: r.codeSha256 || null,
         bridge: r.bridge || null, reused: r.reused === true } };
@@ -171,8 +165,8 @@ export default [
           : r.observed === false
           ? L('The result could not be observed', '結果を観測できませんでした')
           : L('The Python run did not produce a result', 'Python の実行は結果を返しませんでした');
-        const html = '<div class="atlas-gis-refused"><b>' + esc(head) + '</b> — <code>' + esc(r.why) + '</code>'
-          + (detail ? '<div class="atlas-gis-detail"><pre>' + esc(detail.slice(-4000)) + '</pre></div>' : '') + streams + '</div>';
+        const detailHtml = detail ? markup`<div class="atlas-gis-detail"><pre>${detail.slice(-4000)}</pre></div>` : '';
+        const html = markup`<div class="atlas-gis-refused"><b>${head}</b> — <code>${r.why}</code>${detailHtml}${streams}</div>`;
         /* (one-pass-or-a-reason §5) a run nobody could see finish is 「観測できなかった」 — the observer reads this */
         if (r.observed === false) meta.unobserved = r.why;
         meta.code = r.why;
@@ -188,9 +182,8 @@ export default [
         .concat(ds.map((d) => L('Dataset "' + d.name + '" has id ' + d.id + '.', 'データセット「' + d.name + '」の id は ' + d.id + ' です。')));
       if (ds.length) rec.push(L('Use these ids as the inputs of the next step.', 'これらの id を次の処理の入力に使えます。'));
       meta.record = rec.join(' ');
-      const parts = ds.map((d) => '<div><b>' + esc(d.title) + '</b> · ' + d.count + ' ' + esc(L('rows', '行'))
-        + (d.nonFinite ? ' · ' + esc(L(d.nonFinite + ' non-finite values became null', d.nonFinite + ' 個の非有限値を null にしました')) : '')
-        + ' — ' + esc(d.fields.map((f) => f.name + ':' + f.type).join(', ')) + '</div>');
+      const nonFiniteNote = (n) => n ? ' · ' + L(n + ' non-finite values became null', n + ' 個の非有限値を null にしました') : '';
+      const parts = ds.map((d) => markup`<div><b>${d.title}</b> · ${d.count} ${L('rows', '行')}${nonFiniteNote(d.nonFinite)} — ${d.fields.map((f) => f.name + ':' + f.type).join(', ')}</div>`);
       Object.keys(r.values || {}).forEach((n) => {
         const v = r.values[n];
         let text = ''; try { text = JSON.stringify(v.value); } catch (_) { text = String(v.value); }
@@ -199,12 +192,11 @@ export default [
            answer that ran code, which the reader saw as a log dump beneath the answer Atlas had just written. */
         const shape = Array.isArray(v.value) ? L(v.value.length + ' items', v.value.length + ' 件')
           : (v.value && typeof v.value === 'object') ? L(Object.keys(v.value).length + ' fields', Object.keys(v.value).length + ' 項目') : typeof v.value;
-        parts.push('<details class="atlas-gis-detail"><summary><b>' + esc(n) + '</b> · ' + esc(shape)
-          + (v.nonFinite ? ' · ' + esc(L(v.nonFinite + ' non-finite values became null', v.nonFinite + ' 個の非有限値を null にしました')) : '') + '</summary><code>'
-          + esc(text.length > 1500 ? text.slice(0, 1500) + ' …' : text) + '</code></details>');
+        parts.push(markup`<details class="atlas-gis-detail"><summary><b>${n}</b> · ${shape}${nonFiniteNote(v.nonFinite)}</summary><code>${text.length > 1500 ? text.slice(0, 1500) + ' …' : text}</code></details>`);
       });
-      if (!parts.length) parts.push('<div>' + esc(L('The code ran and bound no `result`.', 'コードは実行されましたが、`result` は作られませんでした。')) + '</div>');
-      const html = '<div class="atlas-gis-result"><b>' + esc(r.reused ? L('Same code on the same data — answered from the earlier run (nothing was recomputed)', '同じコードと同じデータのため、前回の結果を返しました（再計算していません）') : L('Calculation finished', '計算が完了しました')) + '</b>' + parts.join('') + streams + '</div>';
+      if (!parts.length) parts.push(markup`<div>${L('The code ran and bound no `result`.', 'コードは実行されましたが、`result` は作られませんでした。')}</div>`);
+      const status = r.reused ? L('Same code on the same data — answered from the earlier run (nothing was recomputed)', '同じコードと同じデータのため、前回の結果を返しました（再計算していません）') : L('Calculation finished', '計算が完了しました');
+      const html = markup`<div class="atlas-gis-result"><b>${status}</b>${parts}${streams}</div>`;
       /* (exec-platform) the run's program and the history of its capability calls are filed in the OPEN work, if there is one (js/atlas-job-products.js) */
       /* (worker-reach) not for a worker's run: the open work is the reader's, and what a worker made reaches it through the parent that delegated */
       let filed = [];

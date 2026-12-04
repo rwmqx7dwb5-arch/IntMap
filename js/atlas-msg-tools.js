@@ -88,7 +88,8 @@ export function requestCostLine(cost, L) {
     : L('Observed request cost so far: at least ', 'ここまでに確認できた依頼全体の費用は少なくとも ')) + amount;
 }
 
-export function requestCutNote(stop, cost, checkpoint, L, esc) {
+export function requestCutNote(stop, cost, checkpoint, L) {
+  const markup = globalThis.IntMapSafe.markup;
   const budget = checkpoint?.budgetCode;
   let why;
   if (budget === 'request_cost') why = L('The request’s remaining budget could not cover the next AI call.', '依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。');
@@ -103,9 +104,9 @@ export function requestCutNote(stop, cost, checkpoint, L, esc) {
   else if (stop === 'repeated_calls' || stop === 'malformed_limit') why = L('Atlas stopped because it was no longer making progress.','Atlas は先へ進めなくなったため止まりました。','Atlas hat angehalten, weil es nicht mehr vorankam.','Atlas остановился, так как перестал продвигаться.','Atlas se detuvo porque ya no avanzaba.');
   else why = L('Atlas stopped at a working limit, so the answer may be incomplete.','Atlas は作業の上限で止まったため、回答は途中までの可能性があります。','Atlas hat an einem Arbeitslimit angehalten, daher kann die Antwort unvollständig sein.','Atlas остановился на рабочем пределе, поэтому ответ может быть неполным.','Atlas se detuvo en un límite de trabajo, así que la respuesta puede estar incompleta.');
   const next = checkpoint?.unfinished && !checkpoint.budgetBlocked
-    ? (cost ? esc(L('. Continuing can incur additional costs.','。続行すると追加費用が発生することがあります。')) : '')
-      + ' <button type="button" class="atl-cut-go">' + esc(L('Continue','続ける','Fortsetzen','Продолжить','Continuar')) + '</button>' : '';
-  return '<div class="atl-cut">' + esc(why) + (cost ? ' <span class="atl-request-cost">' + esc(requestCostLine(cost, L)) + '</span>' : '') + next + '</div>';
+    ? markup`${cost ? L('. Continuing can incur additional costs.','。続行すると追加費用が発生することがあります。') : ''} <button type="button" class="atl-cut-go">${L('Continue','続ける','Fortsetzen','Продолжить','Continuar')}</button>` : '';
+  const costNote = cost ? markup` <span class="atl-request-cost">${requestCostLine(cost, L)}</span>` : '';
+  return markup`<div class="atl-cut">${why}${costNote}${next}</div>`;
 }
 
 export function composingKey(event) { return event.isComposing || event.keyCode === 229; }

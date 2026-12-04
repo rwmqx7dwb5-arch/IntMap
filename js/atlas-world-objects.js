@@ -40,6 +40,7 @@
  *  instance every capability and card shares — an ES-module singleton, deliberately not a `window`
  *  global (check:surface).
  * ==========================================================================*/
+import './safe-html.js';
 import { makeAtlasGeoObject } from './atlas-geo-object.js';
 import { linkState, relatedState, checkClaims, stateLabel } from './relation-evidence.js';   /* confirmed / inferred / unconfirmed, and what backs each */
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance (page and server) */
@@ -709,20 +710,25 @@ export function makeAtlasWorldObjects(deps) {
       });
     }
 
-    /** relatedGroups() as one escaped string — for a reply, where the caller supplies the escaper */
+    /** Related groups in the reply, with the same HTML string available to callers that need text. */
     function relatedHtml(res, o) {
-      o = o || {}; var esc = o.esc || function (x) { return String(x); };
-      var groups = relatedGroups(res, o), h = '';
-      groups.forEach(function (g) {
-        h += '<div style="font-size:12px;margin:5px 0 1px;"><b>' + esc(g.type) + '</b>: ' + g.count + '</div>';
-        g.items.forEach(function (x) {
-          h += '<div style="font-size:11.5px;line-height:1.5;padding-left:8px;">' + esc(x.name) + ' <span style="color:var(--text-muted);">'
-            + esc(x.why + ' · ' + stateLabel(x.state, o.L || function (en) { return en; }) + (x.distanceKm != null ? ' · ' + x.distanceKm + ' km' : '') + (x.gapHours != null ? ' · ' + x.gapHours + ' h' : '')) + '</span></div>';
+      o = o || {};
+      const markup = globalThis.IntMapSafe.markup;
+      const groups = relatedGroups(res, o);
+      const byType = {};
+      const sections = groups.map((group) => {
+        byType[group.type] = group;
+        const items = group.items.map((item) => {
+          const state = stateLabel(item.state, o.L || ((en) => en));
+          const distance = item.distanceKm != null ? ' · ' + item.distanceKm + ' km' : '';
+          const gap = item.gapHours != null ? ' · ' + item.gapHours + ' h' : '';
+          return markup`<div style="font-size:11.5px;line-height:1.5;padding-left:8px;">${item.name} <span style="color:var(--text-muted);">${item.why} · ${state}${distance}${gap}</span></div>`;
         });
-        if (g.more) h += '<div style="font-size:10.5px;color:var(--text-muted);padding-left:8px;">… +' + g.more + '</div>';
+        const more = group.more ? markup`<div style="font-size:10.5px;color:var(--text-muted);padding-left:8px;">… +${group.more}</div>` : '';
+        return markup`<div style="font-size:12px;margin:5px 0 1px;"><b>${group.type}</b>: ${group.count}</div>${items}${more}`;
       });
-      var by = {}; groups.forEach(function (g) { by[g.type] = g; });
-      return { html: h, byType: by };
+      const html = markup`${sections}`;
+      return { html: o.asMarkup ? html : String(html), byType };
     }
 
     /** A compact, serialisable view for a tool result Atlas reads (no prose, no HTML). */

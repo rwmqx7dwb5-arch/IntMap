@@ -353,15 +353,26 @@ export function makeAtlasAnswerRender() {
   function demoteUnfetchedLinks(html, allowed) {
     const key = (u) => canonicalizeUrl(String(u || '').replace(/&amp;/g, '&')).url?.split('#')[0];
     const ok = new Set((allowed || []).map(key).filter(Boolean));
-    return String(html == null ? '' : html).replace(
-      /<a\s+([^>]+)>([\s\S]*?)<\/a>/gi,
-      (m, attrs, label) => {
+    const markup = globalThis.IntMapSafe.markup;
+    const source = globalThis.IntMapSafe.isMarkup(html) ? html : String(html ?? '');
+    let tags;
+    return source.replace(
+      /<a\s+((?:[^"'<>]|"[^"]*"|'[^']*')+)>([\s\S]*?)<\/a>/gi,
+      (match, attrs, label, offset) => {
+        const end = offset + match.length;
+        const closing = end - '</a>'.length;
+        const original = () => source.slice(offset, end);
+        if (!tags) {
+          tags = new Set(); let cursor = 0;
+          markup.parts(source).forEach((part, i) => { if (i % 2) tags.add(cursor); cursor += part.length; });
+        }
+        if (!tags.has(offset) || !tags.has(closing)) return original();
         const href = /(?:^|\s)href="([^"]+)"/i.exec(attrs)?.[1];
         /* citation pills are built from the registry, never from prose — they are not this rule's business */
-        if (/atl-cite/.test(attrs)) return m;
+        if (/atl-cite/.test(attrs)) return original();
         const h = hostOf(href);
-        if (!h || ok.has(key(href))) return m;
-        return label;   /* the readable half survives; the unearned claim does not */
+        if (!h || ok.has(key(href))) return original();
+        return source.slice(closing - label.length, closing);
       });
   }
 

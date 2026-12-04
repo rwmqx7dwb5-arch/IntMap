@@ -77,13 +77,13 @@ const kindWords = (L, kind) => ({
   country: L('a country', '国'), admin1: L('a first-level unit (a state, province or prefecture)', '第1級の行政区分（州・省・県など）'), org: L('an organisation', '組織'),
 }[kind] || null);
 
-/** the section as an HTML string — the news card and Atlas's bubble (`opts.inert`: no buttons) */
-export function pastHtml(rec, lang, opts) {
+/** The section shared by the news card and Atlas's reply (`opts.inert`: no buttons). */
+export function pastMarkup(rec, lang, opts) {
   opts = opts || {};
   const { L, pickName, warName } = words(lang);
   const P = rec && rec.place;
   const h = [];
-  if (!P || P.level === 'none') return '<div class="hn-why">' + esc(L('This event has no location, so there is no ground to read the past of.', 'この出来事には地点が無いので、過去を読む土地がありません。')) + '</div>';
+  if (!P || P.level === 'none') return globalThis.IntMapSafe.trusted('<div class="hn-why">' + esc(L('This event has no location, so there is no ground to read the past of.', 'この出来事には地点が無いので、過去を読む土地がありません。')) + '</div>');
   /* ── where, and how precisely ── */
   if (P.level === 'point') h.push('<div class="ep-where">' + esc(L('At the event\'s place', '出来事の地点') + (P.name ? ': ' + P.name : '')) + ' · ' + esc(P.at.lat.toFixed(4) + ', ' + P.at.lng.toFixed(4)) + '</div>');
   else {
@@ -176,8 +176,9 @@ export function pastHtml(rec, lang, opts) {
     });
     h.push('<div class="ep-note">' + esc(P.level === 'point' ? L('The newest election of each chamber IntMap holds whose districts contain this point.', 'IntMap が持つ各議院の最新の選挙のうち、その選挙区がこの地点を含むもの。') : L('The newest election of each chamber IntMap holds that was fought in this country (asked at the event’s representative point; no district is named, because the point is not where the event happened).', 'IntMap が持つ各議院の最新の選挙のうち、この国で行われたもの（出来事の代表点で問い合わせ。代表点は出来事の起きた場所ではないので、選挙区は挙げません）。')) + '</div>');
   }
-  return h.join('');
+  return globalThis.IntMapSafe.trusted(h.join(''));
 }
+export function pastHtml(rec, lang, opts) { return String(pastMarkup(rec, lang, opts)); }
 
 /** the record for Atlas — the same three sections, without markup */
 export function forAtlas(rec) {

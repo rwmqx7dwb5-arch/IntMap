@@ -856,7 +856,7 @@ test('R511 ⑦b: what cannot be resolved is UNPLACED by name — never guessed, 
   assert.equal(r.exec.status, 'partial');
   assert.deepEqual(r.exec.unplaced, [{ name: 'Nowhere Reef', reason: 'not_found', tried: ['Nowhere Reef, Atlantis', 'Nowhere Reef'] }]   /* (#R515) `tried` = the spellings that were actually spent — the model is the only party that can supply another */);
   assert.match(r.exec.note, /NOT on the map/);
-  assert.match(r.html, /Nowhere Reef/, 'the reader is told too');
+  assert.match(String(r.html), /Nowhere Reef/, 'the reader is told too');
   assert.equal(eng.data().features.length, 1, 'nothing was drawn for it');
   assert.equal(eng.calls.flyTo.length, 1, 'one place → fly, not fit');
   /* every item unresolvable → an honest failure, no legend, nothing produced */
@@ -865,7 +865,7 @@ test('R511 ⑦b: what cannot be resolved is UNPLACED by name — never guessed, 
   assert.equal(r2.ok, false);
   assert.equal(r2.meta.code, 'PLACE_NOT_FOUND');
   assert.deepEqual(r2.meta.produced, []);
-  assert.equal(r2.html, '');
+  assert.equal(String(r2.html), '');
   /* and a model-supplied coordinate is ignored: the place is still resolved by NAME */
   const { C: C3, asked } = makeCompose();
   const r3 = await C3.run({ items: [{ name: 'Nowhere Reef', country: 'Atlantis', lng: 10, lat: 10 }] });
@@ -894,7 +894,7 @@ test('R511 ⑦c: relations join placed items by name or number as great-circle a
   assert.ok(pts.length > 10, 'a great circle, not a chord');
   assert.ok(pts.every((p) => Math.abs(p[1]) <= 90 && Math.abs(p[0]) <= 180));
   assert.ok(Math.max(...pts.map((p) => p[1])) > 45, 'the arc bows north of both endpoints, as a great circle between them does');
-  assert.match(r.html, /航空路/);
+  assert.match(String(r.html), /航空路/);
   /* ⚠ a NUMBER is the position in the caller's `items`, not the marker number — measured on the
      live site: with item 1 unplaced, «from: 2» landed on the third item and the relation was
      reported as joining a place to itself */
@@ -942,7 +942,7 @@ test('R511 ⑦d: a fill goes through the highlight path with the run stamp, and 
   assert.equal(typeof dispatched[0].__paintRun, 'string');
   assert.match(dispatched[0].__paintRun, /^map:run7#r1$/, 'the run it belongs to, plus which revision of that map');
   assert.equal(r.exec.fills[0].ok, true);
-  assert.match(r.html, /Iran/);
+  assert.match(String(r.html), /Iran/);
   const { C: C2 } = makeCompose({ hang: /Malacca/, itemTimeoutMs: 40 });
   const t0 = Date.now();
   const r2 = await C2.run({ items: [{ name: 'Strait of Malacca', country: 'Malaysia' }, { name: 'Strait of Hormuz', country: 'Iran' }] });
@@ -994,7 +994,7 @@ test('R511 ⑨: map.compose is registered, documented, observed, dispatched and 
   assert.match(capabilityEntry('compose').run, /return await COMPOSE\.run\(a,dctx\);/, 'the capability\'s run reaches the module — with the execution context (#R551)');
   for (const alias of ['mapCompose', 'composeMap', 'explainOnMap']) assert.equal(CAPS.dispatchName(alias), 'compose', `every spelling the registry promises reaches that case (atlas-one-declaration): ${alias}`);
   assert.match(con, /"answer_mode":"text"\|"map"\|"chart"\|"mixed"/, 'the REPLY FORMAT tells Atlas the field exists');
-  assert.match(con, /COMPOSE\.linkProse\(head,_cr\)/, 'the answer is linked to the markers it drew');
+  assert.match(con, /const (\w+)\s*=\s*COMPOSE\.refsFor\(keep,ai\);[^;\r\n]*COMPOSE\.linkProse\(head,\1\)/, 'the answer is linked to the markers it drew');
   assert.match(con, /bindReplyMap\(ai\)/);
   assert.match(con, /function bindReplyMap\(answer\)[\s\S]*?COMPOSE\.bind\(answer,/);
   assert.match(capabilityEntry('reset').run, /COMPOSE\.clear\(\)/, 'clearing highlights clears the composition');
