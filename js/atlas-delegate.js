@@ -43,9 +43,8 @@ export const RESULT_STATES = Object.freeze(['done', 'partial', 'failed', 'refuse
    each an observed answer from the server, so a task that meets one is `refused`, not `failed`. */
 export const REFUSAL_CODES = Object.freeze(['delegation_off', 'delegation_key', 'delegation_parent', 'delegation_children', 'turn_calls', 'turn_cost', 'bad_task']);
 
-import { s, stable, digestJobPart, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, dataManifest, resolveArgs, taskResultAdoption } from './atlas-job-core.js';
-export { stable, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs };
-export { toolCallOf, toolCallsOf } from './atlas-job-core.js';
+import { s, stable, digestJobPart, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, dataManifest, resolveArgs, taskResultAdoption, toolCallOf, toolCallsOf } from './atlas-job-core.js';
+export { stable, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs, toolCallOf, toolCallsOf };
 /* the page holds a worker's answer to the shape of js/atlas-job-core.js, with its `facts` read by js/atlas-fact-merge.js */
 export function shapeOf(data) { return coreShapeOf(data, normalizeFacts); }
 

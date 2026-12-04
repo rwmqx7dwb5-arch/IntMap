@@ -5,7 +5,7 @@ import { personaPrompt } from './atlas-persona.js';
 import { proxyUsage } from './atlas-run-ledger.js';
 import { webEvidence } from './atlas-web-evidence.js';
 import { REFUSAL_CODES, distinctDatasetInputs, delegationDatasetInputs, fingerprintTaskImages, isTransientFailure, requestKey, resolveTaskImages, shapeOf, toolCallsOf, workerTurnKey } from './atlas-delegate.js';
-import { s, stable, digestOf, digestJobPart, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, workerDiscovery } from './atlas-job-core.js';
+import { s, stable, digestOf, digestJobPart, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, workerDiscovery, FIND_CAPABILITY as FIND } from './atlas-job-core.js';
 
 /* ══ THE WORKER EXECUTOR — a model behind ai-proxy (task atlas_delegate) ══════════════════════════════
    ask(prompt, system, images, opts) is js/ai-core.js askAIJSONEnvelope. The worker's turn key is the parent's
@@ -31,7 +31,6 @@ const stripTags = (h) => { let o = '', inTag = false; for (const ch of String(h 
    every match the host classifies as read-only joins this worker's grant from the next request on; any other match is
    reported with the reason it may not be called. It is the name Atlas already holds the same search under, and no
    capability id has that spelling, so the grant cannot be confused with a capability. */
-const FIND = 'find_capability';
 function toolSection(allowed, schemas, remaining, canFind, canCall, canRead) {   /* remaining: Infinity = the server states no count · canCall false: the worker holds no capability lane, only read_step */
   let p = '';
   if (canCall !== false) {
