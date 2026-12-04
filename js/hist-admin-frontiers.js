@@ -115,7 +115,7 @@ export function partitionSharedFrontierComparisonInk(features, day, evidence, ta
   return { ordinary, verifiedExterior };
 }
 
-export function withoutSharedFrontierInk(features, day, evidence, table = guides, reviews = REVIEWS) {
+function withoutReviewedFrontierInk(features, day, evidence, table, reviews, matchesRecord) {
   if (!table || !evidence?.polities || !evidence.strokes?.length) return features;
   let result = features;
   for (const review of reviews) {
@@ -125,8 +125,7 @@ export function withoutSharedFrontierInk(features, day, evidence, table = guides
     const national = evidence.strokes.filter(f => f.properties?._rec === review.record
       && review.sides.includes(ownerOf(f)));
     if (!national.length) continue;
-    const { selected, rest } = partition(result, f => f.properties?._frontierSet === review.set
-      && f.properties?._frontierSource === review.source);
+    const { selected, rest } = matchesRecord ? partition(result, f => matchesRecord(f, review)) : { selected: result, rest: [] };
     if (!selected.length) continue;
     const identified = identifiedExterior(selected, guide);
     if (!identified.eraMatched?.length) continue;
@@ -144,4 +143,15 @@ export function withoutSharedFrontierInk(features, day, evidence, table = guides
     if (visible.matchedKm) result = rest.concat(identified.era, visible.era);
   }
   return result;
+}
+
+export function withoutSharedFrontierInk(features, day, evidence, table = guides, reviews = REVIEWS) {
+  return withoutReviewedFrontierInk(features, day, evidence, table, reviews,
+    (f, review) => f.properties?._frontierSet === review.set && f.properties?._frontierSource === review.source);
+}
+
+/* The continuity layer already receives today's administrative boundaries. They need
+ * the same independent exterior and historical stroke proof, without gap-row IDs. */
+export function withoutModernSharedFrontierInk(features, day, evidence, table = guides, reviews = REVIEWS) {
+  return withoutReviewedFrontierInk(features, day, evidence, table, reviews);
 }
