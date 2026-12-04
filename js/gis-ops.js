@@ -5538,7 +5538,7 @@ export function makeGisOps() {
       try {
         for (const ds of datasets) {
           const declared = ds.bands[index];
-          if (!declared) return fail('band-unknown', { band: index });
+          if (!declared) return fail('band-out-of-range', { bandIndex: index });
           const source = { ...ds.raster(), bands: [declared],
             read: () => ds.read(index),
             ...(ds.readRegion && { readRegion: window => ds.readRegion({ ...window, band: index }) }) };
