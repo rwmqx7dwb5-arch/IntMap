@@ -136,7 +136,7 @@ export const GOVERNANCE = {
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
     extent: '3,608 first-level unit rows from 134 reconstruction dossiers; the earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle)',
-    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
+    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas and screened Müller-Crepon colonial districts) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
     upstreams: [
@@ -162,6 +162,9 @@ export const GOVERNANCE = {
       { publisher: 'Emre Amasyalı (McGill University)', url: 'https://github.com/emreamasyali/ottoman-anatolia-schooling-hgis', licence: 'CC BY 4.0',
         licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', attribution: true, creditRequired: true,
         paidBy: 'Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces' },
+      { publisher: 'Carl Müller-Crepon (London School of Economics), via Harvard Dataverse', url: 'https://doi.org/10.7910/DVN/9JI06R', licence: 'CC0 1.0',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: false, creditRequired: false,
+        paidBy: 'Carl Müller-Crepon (LSE) — Colonial administrative units of Sub-Saharan Africa, 1895–1964 (CC0 1.0; frames after CShapes 2.0, CC BY-NC-SA 4.0)' },
     ],
     priority: { rank: 'per-dossier',
       over: 'IntMap states the dossier facts (membership, dates); the other upstreams are geometry atom sets, one per dossier, and two dossiers on the same land and day are refused (sameLandClaims), so atom sets do not compete; for an optional clipTo edge toward a foreign country the whole-world edge set (Natural Earth) wins, the dossier atoms win interior lines and coast' },
@@ -223,7 +226,22 @@ async function atomModule(set) {
 export function sameLandClaims(entries) {
   const bad = [];
   const win = (D) => [norm(D.scope.from), D.scope.to ? addDay(norm(D.scope.to)) : '9999-12-31'];
-  const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
+  const meet = (p, q) => p[0] < p[1] && q[0] < q[1] && p[0] < q[1] && q[0] < p[1];
+  /* A cross-border dossier can permanently release one present-day country's atoms while its other units continue.
+     Eritrea's independence in 1993 ended its part of the federation dossier, which runs to 1995 for Ethiopia. */
+  const held = ({ D, byCountry }, country) => {
+    const scope = win(D);
+    const atoms = (byCountry?.[country] || []).filter((a) => !D.atomGroups || D.atomGroups.includes(a.group));
+    if (!atoms.length) return scope;
+    let end = scope[0];
+    for (const { id } of atoms) {
+      const outside = (D.atomsOutside || []).find((row) => row.atom === id && row.to == null);
+      if (!outside) return scope;
+      const release = norm(outside.from ?? D.scope.from);
+      if (release > end) end = release;
+    }
+    return [scope[0], end < scope[1] ? end : scope[1]];
+  };
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
     const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
@@ -238,8 +256,8 @@ export function sameLandClaims(entries) {
   for (let i = 0; i < entries.length; i++) for (let j = i + 1; j < entries.length; j++) {
     const P = entries[i].D, Q = entries[j].D;
     if (P.atomSet === Q.atomSet) continue;
-    const shared = atomCountriesOf(P).filter((c) => atomCountriesOf(Q).includes(c));
-    if (shared.length && meet(win(P), win(Q))) bad.push(entries[i].file + ' and ' + entries[j].file + ' both describe ' + shared.join(',') + ' in overlapping scopes on different atom sets');
+    const shared = atomCountriesOf(P).filter((c) => atomCountriesOf(Q).includes(c) && meet(held(entries[i], c), held(entries[j], c)));
+    if (shared.length) bad.push(entries[i].file + ' and ' + entries[j].file + ' both describe ' + shared.join(',') + ' in overlapping scopes on different atom sets');
   }
   return bad;
 }
@@ -297,7 +315,10 @@ export async function loadDossiers({ fromLock = false } = {}) {
     for (const p of edgeProblems(D, (set) => (mods.get(set) || {}).cat)) bad.push(path.basename(f) + ': ' + p);
     out.push({ file: f, D });
   }
-  bad.push(...sameLandClaims(out.map(({ file, D }) => ({ file: path.basename(file), D, atoms: catalogueView(D, mods.get(D.atomSet).cat)[D.country] || [] }))));
+  bad.push(...sameLandClaims(out.map(({ file, D }) => {
+    const byCountry = mods.get(D.atomSet).cat;
+    return { file: path.basename(file), D, atoms: catalogueView(D, byCountry)[D.country] || [], byCountry };
+  })));
   return { dossiers: out, mods, bad };
 }
 
@@ -760,7 +781,7 @@ function write(rows, file, tol, dec) {
       ...(r.span.line ? { line: { certainty: r.span.line.certainty, note: r.span.line.note } } : {}),
     };
   });
-  const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
+  const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), screened Müller-Crepon colonial units (CC0 1.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
     built: new Date().toISOString().slice(0, 10), tolerance: tol, decimals: dec, levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
   fs.writeFileSync(file, 'window.' + G.global + '=' + JSON.stringify(data) + ';\n');
   console.error('· wrote ' + path.relative(ROOT, file) + ' ' + (fs.statSync(file).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length);

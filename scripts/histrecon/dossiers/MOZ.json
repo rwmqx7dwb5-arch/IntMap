@@ -523,6 +523,38 @@
           "dateNote": "Before the city was separated the province includes Maputo city."
         },
         {
+          "from": "1980-06-26",
+          "precision": "day",
+          "to": "1988",
+          "atoms": [
+            "MOZ-ADM2-85939544B68927430168058",
+            "MOZ-ADM2-85939544B12261721998883",
+            "MOZ-ADM2-85939544B2591372162698",
+            "MOZ-ADM2-85939544B97303459234614",
+            "MOZ-ADM2-85939544B91620585279817",
+            "MOZ-ADM2-85939544B51879158696861",
+            "MOZ-ADM2-85939544B88728478280907"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Maputo province without Grande Maputo, drawn as the present province less the Matola city atom; the 1980–1988 line between Matola and the rural districts (Boane, Marracuene, Moamba) is carried from today."
+          },
+          "sources": [
+            {
+              "url": "https://pt.wikipedia.org/w/index.php?oldid=72139921",
+              "title": "Wikipédia (pt): Maputo, rev. 72139921",
+              "says": "Maputo has had province status since Resolução 5/80 of 26 June 1980; between 1980 and 1988 the city included Matola («Grande Maputo», 633 km²), citing Coelho's UTL thesis.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://pt.wikipedia.org/w/index.php?oldid=69667666",
+              "title": "Wikipédia (pt): Maputo (província), rev. 69667666",
+              "says": "Maputo city was elevated to province and separated in 1980 by Resolução CP AP n.º 5/80 of 26 June 1980; Matola is the provincial capital.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1988",
           "precision": "year",
           "to": null,
@@ -569,6 +601,33 @@
       },
       "wikidata": "Q3889",
       "spans": [
+        {
+          "from": "1980-06-26",
+          "precision": "day",
+          "to": "1988",
+          "atoms": [
+            "MOZ-ADM2-85939544B59479814848654",
+            "MOZ-ADM2-85939544B308430160587"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Grande Maputo (1980–1988, 633 km²) drawn as the present Maputo and Matola city atoms (716 km²); whether KaTembe and Inhaca were inside it is not recorded, and statoids and the CC0 panel date the separation ~1984/1985 instead of the 1980 resolution."
+          },
+          "sources": [
+            {
+              "url": "https://pt.wikipedia.org/w/index.php?oldid=72139921",
+              "title": "Wikipédia (pt): Maputo, rev. 72139921",
+              "says": "Maputo has had province status since Resolução 5/80 of 26 June 1980; between 1980 and 1988 the city included Matola («Grande Maputo», 633 km²), citing Coelho's UTL thesis.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://pt.wikipedia.org/w/index.php?oldid=69667666",
+              "title": "Wikipédia (pt): Maputo (província), rev. 69667666",
+              "says": "Maputo city was elevated to province and separated in 1980 by Resolução CP AP n.º 5/80 of 26 June 1980; Matola is the provincial capital.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1988",
           "precision": "year",
@@ -687,55 +746,5 @@
       "why": "Chizumulu Island: British (Nyasaland), then Malawian (Likoma District); not Mozambican territory"
     }
   ],
-  "unresolved": [
-    {
-      "what": "Maputo city and Maputo province while the city included Matola",
-      "atoms": [
-        "MOZ-ADM2-85939544B59479814848654",
-        "MOZ-ADM2-85939544B68927430168058",
-        "MOZ-ADM2-85939544B12261721998883",
-        "MOZ-ADM2-85939544B2591372162698",
-        "MOZ-ADM2-85939544B97303459234614",
-        "MOZ-ADM2-85939544B91620585279817",
-        "MOZ-ADM2-85939544B308430160587",
-        "MOZ-ADM2-85939544B51879158696861",
-        "MOZ-ADM2-85939544B88728478280907"
-      ],
-      "from": "1980-06-26",
-      "to": "1988",
-      "why": "From 1980 to 1988 the province-level city was \"Grande Maputo\" including Matola (633 km²); the present Matola and Maputo city atoms total 716 km², so the 1980-1988 city/province line is not established, nor whether KaTembe and Inhaca were in it; sources also disagree on the separation year (1980 resolution vs ~1984/1985).",
-      "checked": [
-        "pt.wikipedia Maputo rev. 72139921 (cites Coelho, UTL thesis p. 93: 1980-1988 the city included Matola, 633 km²)",
-        "pt.wikipedia Província de Maputo rev. 69667666",
-        "statoids umz.html (~1984 city separated)",
-        "CC0 panel DVN/BM4WW0 (city separate from 1985)",
-        "gb atom areas: Cidade de Maputo 348 + Cidade da Matola 368 = 716 km², not 633"
-      ],
-      "needs": "Resolução CP AP 5/80 and the 1988 instrument (Boletim da República) with the Grande Maputo limits; post-level atoms (gb MOZ ADM3) if the line follows postos"
-    },
-    {
-      "what": "Maputo Province 1980-1988",
-      "unit": "MOZ:Maputo@1980",
-      "from": "1980-06-26",
-      "to": "1988",
-      "why": "see previous entry",
-      "checked": [
-        "pt.wikipedia Maputo rev. 72139921 (cites Coelho, UTL thesis p. 93: 1980-1988 the city included Matola, 633 km²)",
-        "pt.wikipedia Província de Maputo rev. 69667666"
-      ],
-      "needs": "Boletim da República 1980 and 1988"
-    },
-    {
-      "what": "Maputo City (Grande Maputo) 1980-1988",
-      "unit": "MOZ:MaputoCity@1980",
-      "from": "1980-06-26",
-      "to": "1988",
-      "why": "see previous entry",
-      "checked": [
-        "pt.wikipedia Maputo rev. 72139921 (cites Coelho, UTL thesis p. 93: 1980-1988 the city included Matola, 633 km²)",
-        "pt.wikipedia Província de Maputo rev. 69667666"
-      ],
-      "needs": "Boletim da República 1980 and 1988"
-    }
-  ]
+  "unresolved": []
 }

@@ -5,7 +5,7 @@
     "from": "1966-09-30",
     "to": "2019-12-31"
   },
-  "polityNote": "Republic of Botswana from independence (1966-09-30). First level: the administrative districts (district-council areas); the city and town councils (Gaborone, Francistown, Lobatse, Selebi-Phikwe, Jwaneng, Sowa) lie inside them and are treated as subordinate, as statoids and ISO 3166-2 did until 2014. Atoms are the ten districts of geoBoundaries BWA ADM1 (OpenStreetMap, 2017). Units whose outline no recorded change touches are drawn from independence; Central, South-East, Southern and North-West change in the undated ~1980 reorganisation (Tuli, Lobatse, the Chobe crown lands) and are drawn from the first dated source that shows the present layout (1981 census). Independent check (①): atom area / statoids area — Central 147,058/147,730 = 0.995, Chobe 21,133/20,800 = 1.016, Ghanzi 115,237/117,910 = 0.977, Kgalagadi 105,158/106,940 = 0.983, Kgatleng 7,636/7,960 = 0.959, Kweneng 37,099/35,890 = 1.034, North-East 5,337/5,120 = 1.042, North-West 111,791/109,130 = 1.024, South-East 1,753/1,780 = 0.985, Southern 27,426/28,470 = 0.963; North-West + Chobe 132,924 vs the 2001 census North-West 129,930 = 1.023.",
+  "polityNote": "Republic of Botswana from independence (1966-09-30). First level: the administrative districts (district-council areas); the city and town councils (Gaborone, Francistown, Lobatse, Selebi-Phikwe, Jwaneng, Sowa) lie inside them and are treated as subordinate, as statoids and ISO 3166-2 did until 2014. Atoms are the ten districts of geoBoundaries BWA ADM1 (OpenStreetMap, 2017). Units whose outline no recorded change touches are drawn from independence; Central, South-East, Southern and North-West change in the undated ~1980 reorganisation (Tuli, Lobatse, the Chobe crown lands) and are drawn on the present atoms from independence, approximately before the first dated source that shows the present layout (1981 census). Independent check (①): atom area / statoids area — Central 147,058/147,730 = 0.995, Chobe 21,133/20,800 = 1.016, Ghanzi 115,237/117,910 = 0.977, Kgalagadi 105,158/106,940 = 0.983, Kgatleng 7,636/7,960 = 0.959, Kweneng 37,099/35,890 = 1.034, North-East 5,337/5,120 = 1.042, North-West 111,791/109,130 = 1.024, South-East 1,753/1,780 = 0.985, Southern 27,426/28,470 = 0.963; North-West + Chobe 132,924 vs the 2001 census North-West 129,930 = 1.023.",
   "units": [
     {
       "id": "BWA:Ghanzi@1966",
@@ -193,6 +193,26 @@
       "wikidata": "Q57525",
       "spans": [
         {
+          "from": "1966-09-30",
+          "precision": "day",
+          "to": "1981-08-12",
+          "atoms": [
+            "BWA-ADM1-57670837B77729612727439"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Central drawn as the whole present atom: until the ~1980 merger the Tuli Block (about 3.5% of the atom along the Limpopo) was a separate district, and the 1981 line against Chobe (Chobe crown-land transfer) is carried back unchanged."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubw.html",
+              "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
+              "says": "1971 census districts include Central, South-East, Ngwaketse, Ngamiland and Chobe; ~1980 Tuli merged with Ngwato (Central), Lobatse district split between Gaborone (South-East) and Ngwaketse, parts of Chobe annexed by Ngamiland and Ngwato.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1981-08-12",
           "precision": "day",
           "to": null,
@@ -226,6 +246,26 @@
       },
       "wikidata": "Q57695",
       "spans": [
+        {
+          "from": "1966-09-30",
+          "precision": "day",
+          "to": "1981-08-12",
+          "atoms": [
+            "BWA-ADM1-57670837B20379019036464"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "South-East (Gaberones, renamed Gaborone in 1969) drawn as the whole present atom: about 42% of it, the northern Lobatsi Block, belonged to Lobatse district until the ~1980 split."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubw.html",
+              "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
+              "says": "1971 census districts include Central, South-East, Ngwaketse, Ngamiland and Chobe; ~1980 Tuli merged with Ngwato (Central), Lobatse district split between Gaborone (South-East) and Ngwaketse, parts of Chobe annexed by Ngamiland and Ngwato.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1981-08-12",
           "precision": "day",
@@ -261,6 +301,26 @@
       "wikidata": "Q57609",
       "spans": [
         {
+          "from": "1966-09-30",
+          "precision": "day",
+          "to": "1981-08-12",
+          "atoms": [
+            "BWA-ADM1-57670837B18017563073821"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Southern (Ngwaketse) drawn as the whole present atom: the southern Lobatsi Block and the Barolong farms inside it were separate until the ~1980 reorganisation, a few percent of the atom."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/ubw.html",
+              "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
+              "says": "1971 census districts include Central, South-East, Ngwaketse, Ngamiland and Chobe; ~1980 Tuli merged with Ngwato (Central), Lobatse district split between Gaborone (South-East) and Ngwaketse, parts of Chobe annexed by Ngamiland and Ngwato.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1981-08-12",
           "precision": "day",
           "to": null,
@@ -294,6 +354,33 @@
       },
       "wikidata": "Q57617",
       "spans": [
+        {
+          "from": "1966-09-30",
+          "precision": "day",
+          "to": "1981-08-12",
+          "atoms": [
+            "BWA-ADM1-57670837B3917923701881",
+            "BWA-ADM1-57670837B89802666826813"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "North-West drawn as the present North-West and Chobe atoms together, following the district council that covered Ngamiland and Chobe from 1966; the 1971 census still counted Chobe as its own district, and part of the Chobe crown lands went to Ngwato only ~1980."
+          },
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=North-West_District_(Botswana)&oldid=1374777194",
+              "title": "Wikipedia — North-West District (Botswana) (oldid 1374777194)",
+              "says": "The North-West District established in 1966 included both Ngamiland and Chobe; Chobe District was separated out in 2006.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/ubw.html",
+              "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
+              "says": "1971 census districts include Central, South-East, Ngwaketse, Ngamiland and Chobe; ~1980 Tuli merged with Ngwato (Central), Lobatse district split between Gaborone (South-East) and Ngwaketse, parts of Chobe annexed by Ngamiland and Ngwato.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1981-08-12",
           "precision": "day",
@@ -506,61 +593,5 @@
     }
   ],
   "atomsOutside": [],
-  "unresolved": [
-    {
-      "what": "Central, South-East, Southern and North-West (with Chobe) before the ~1980 reorganisation",
-      "unit": "BWA:Central@1981",
-      "atoms": [
-        "BWA-ADM1-57670837B77729612727439",
-        "BWA-ADM1-57670837B20379019036464",
-        "BWA-ADM1-57670837B18017563073821",
-        "BWA-ADM1-57670837B3917923701881",
-        "BWA-ADM1-57670837B89802666826813"
-      ],
-      "from": "1966-09-30",
-      "to": "1981-08-12",
-      "why": "At independence Tuli Block, Lobatse and Gaberones were separate districts and the Chobe crown lands a district of their own; their lines run through today's Central, South-East, Southern, North-West and Chobe atoms, and the merger is dated only ~1980.",
-      "checked": [
-        "statoids ubw.html (change history, 1957 Britannica district list, census tables 1971–2001)",
-        "Wikipedia Districts of Botswana oldid 1375008503, North-West District oldid 1374777194, Chobe District oldid 1375624591",
-        "Müller-Crepon DVN/9JI06R (CC0): Bechuanaland only in 1899 (8 units) and 1906 (14 units) — no independence-era section",
-        "geoBoundaries BWA ADM2 (RCMRD 2015, 25 sub-districts; Tuli is a sub-district of Central, 4,689 km²) — a different publisher, cannot be mixed with the ADM1 atoms"
-      ],
-      "needs": "the Local Government (District Councils) Act schedules / statutory instruments that merged Tuli and Lobatse (with dates), and the colonial Chobe crown-land boundary"
-    },
-    {
-      "what": "South-East before ~1980",
-      "unit": "BWA:SouthEast@1981",
-      "from": "1966-09-30",
-      "to": "1981-08-12",
-      "why": "Atoms withheld in the Central entry (same window).",
-      "checked": [
-        "statoids ubw.html"
-      ],
-      "needs": "as above"
-    },
-    {
-      "what": "Southern before ~1980",
-      "unit": "BWA:Southern@1981",
-      "from": "1966-09-30",
-      "to": "1981-08-12",
-      "why": "Atoms withheld in the Central entry (same window).",
-      "checked": [
-        "statoids ubw.html"
-      ],
-      "needs": "as above"
-    },
-    {
-      "what": "North-West (Ngamiland + Chobe) before ~1980",
-      "unit": "BWA:NorthWest@1966",
-      "from": "1966-09-30",
-      "to": "1981-08-12",
-      "why": "Atoms withheld in the Central entry (same window).",
-      "checked": [
-        "statoids ubw.html",
-        "Wikipedia North-West District oldid 1374777194"
-      ],
-      "needs": "as above"
-    }
-  ]
+  "unresolved": []
 }

@@ -1,0 +1,1092 @@
+{
+ "country": "MWI",
+ "atomSet": "ne-admin1@ca96624",
+ "scope": {
+  "from": "1904-01-01",
+  "to": "1921-12-31"
+ },
+ "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1921 the districts again (Murray's Handbook of Nyasaland 1922 and the 1919 Blue Book), drawn approximately on the Natural Earth districts; the provinces from June 1921 (Murray 1922) and Proclamation No. 3 of 1922 (: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Districts on the Natural Earth districts (each atom with the district that held most of it, approximate); provinces from June 1921.",
+ "units": [
+  {
+   "id": "MWI:LowerShire@1893",
+   "names": {
+    "en": "Lower Shire District",
+    "local": "Lower Shire District",
+    "ja": "下シレ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1919"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Lower Shire drawn as the NE Nsanje atom; the 1921 district was about 800 km2 smaller (the north part was Ruo)."
+     },
+     "dateNote": "HQ Port Herald. 1921 area ~443 sq mi = 1,147 km2 vs statoids land Nsanje 1,942 (the 1922 re-division enlarged it to 717 sq mi). · stated area 1147 km², union of the atoms 2002 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Ruo@1893",
+   "names": {
+    "en": "Ruo District",
+    "local": "Ruo District",
+    "ja": "ルオ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1916",
+      "MWI-1918"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Roughly 1,900 km2 of these two atoms belonged to West Shire, Blantyre or Lower Shire."
+     },
+     "dateNote": "HQ Chiromo. 1910 area 1,772 sq mi, 1921 1,773 sq mi = 4,592 km2 vs statoids land Chikwawa+Thyolo 6,470 (+41% over stated). · stated area 4592 km², union of the atoms 6770 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Mlanje@1893",
+   "names": {
+    "en": "Mlanje District",
+    "local": "Mlanje District",
+    "ja": "ムランジェ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1923",
+      "MWI-1924"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate."
+     },
+     "dateNote": "HQ Fort Anderson. 1921 area 1,674 sq mi = 4,336 km2 vs statoids land Mulanje+Phalombe 3,450 (+26% stated over atoms). · stated area 4336 km², union of the atoms 3254 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Zomba@1893",
+   "names": {
+    "en": "Zomba District",
+    "local": "Zomba District",
+    "ja": "ゾンバ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1920"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Zomba drawn as the NE Zomba atom; Chikala and Lake Chilwa ground partly lies in the NE Machinga and Phalombe atoms."
+     },
+     "dateNote": "Incl. Chikala sub-district. 1921 area 1,975 sq mi = 5,115 km2 (incl. Lake Chilwa?) vs NE Zomba 3,029 / statoids land 2,580. · stated area 5115 km², union of the atoms 3029 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Blantyre@1893",
+   "names": {
+    "en": "Blantyre District",
+    "local": "Blantyre District",
+    "ja": "ブランタイヤ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1920",
+     "atoms": [
+      "MWI-1921",
+      "MWI-1917"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate."
+     },
+     "dateNote": "Incl. Chiradzulu until Chiradzulu became a district between the 1919 Blue Book and 1921 (1920 chosen)."
+    },
+    {
+     "from": "1920",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1921"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. The 1921 Blantyre also held ground now in NE Thyolo/Mwanza."
+     },
+     "dateNote": "1921 area ~1,334 sq mi = 3,455 km2 vs statoids land Blantyre 2,012. · stated area 3455 km², union of the atoms 2008 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:WestShire@1893",
+   "names": {
+    "en": "West Shire District",
+    "local": "West Shire District",
+    "ja": "西シレ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-5510",
+      "MWI-1922"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. NE Chikwawa (MC 1903: 2,438 km2 Ruo vs 2,127 West Shire) is drawn in Ruo."
+     },
+     "dateNote": "HQ Neno by 1910. 1910 area 1,635 sq mi; 1921 2,174 sq mi = 5,631 km2 vs statoids land Neno+Mwanza 2,295 (West Shire also held part of today's Chikwawa). · stated area 5631 km², union of the atoms 2614 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:UpperShire@1893",
+   "names": {
+    "en": "Upper Shire District",
+    "local": "Upper Shire District",
+    "ja": "上シレ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1920",
+     "atoms": [
+      "MWI-1912",
+      "MWI-1904",
+      "MWI-1915"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Partition year 1920 is a midpoint of the 1919 and 1921 attestations."
+     },
+     "dateNote": "HQ Ncheu from 1908 with Liwonde sub-district; partitioned into Ncheu and Liwonde districts between the 1919 Blue Book and 1921 (1920 chosen)."
+    }
+   ]
+  },
+  {
+   "id": "MWI:SouthNyasa@1893",
+   "names": {
+    "en": "South Nyasa District",
+    "local": "South Nyasa District",
+    "ja": "南ニヤサ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1910"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. NE Machinga, held mostly by South Nyasa on the 1903 map, is drawn in Upper Shire/Liwonde after 1904 because Liwonde was Upper Shire's sub-district."
+     },
+     "dateNote": "HQ Fort Johnston. 1921 area 2,782 sq mi = 7,205 km2 vs statoids land Mangochi 6,273 (+14.9%). · stated area 7205 km², union of the atoms 8656 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:CentralAngoniland@1893",
+   "names": {
+    "en": "Central Angoniland District (Lilongwe District from c. 1914)",
+    "local": "Central Angoniland / Lilongwe",
+    "ja": "中央アンゴニランド県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1912",
+     "atoms": [
+      "MWI-1909",
+      "MWI-1911",
+      "MWI-1907",
+      "MWI-1908",
+      "MWI-1914"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Dedza's separation year 1912 is a midpoint of 1910-1914."
+     },
+     "dateNote": "Administered from Lilongwe from 1903; 1910 area 5,884 sq mi = 15,240 km2 (corrigendum) vs statoids land of the five atoms 18,376 (+21% over the stated figure). Dedza split off between 1910 and 1914 (date not found); 1912 chosen as midpoint. · stated area 15239 km², union of the atoms 20876 km²"
+    },
+    {
+     "from": "1912",
+     "precision": "year",
+     "to": "1914",
+     "atoms": [
+      "MWI-1909",
+      "MWI-1911",
+      "MWI-1908",
+      "MWI-1914"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate."
+     },
+     "dateNote": "After Dedza's separation and before Dowa's (1914)."
+    },
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1909",
+      "MWI-1911"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Fort Manning's 1921 promotion to a district (day unknown) is not drawn before 1921-06."
+     },
+     "dateNote": "Lilongwe district (the name used in 1919 and 1921) incl. the Fort Manning sub-district (sections defined by Proclamation No. 15 of 1914); Fort Manning became a full district by a proclamation of 1921 whose date was not found, so it is kept here until the provinces start. 1921: Lilongwe 2,212 + Fort Manning 1,892 sq mi = 10,629 km2 vs statoids land 9,515 (+11.7%). · stated area 10629 km², union of the atoms 9800 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Marimba@1893",
+   "names": {
+    "en": "Marimba District",
+    "local": "Marimba District",
+    "ja": "マリンバ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1920",
+     "atoms": [
+      "MWI-1899",
+      "MWI-1902",
+      "MWI-1913"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. The rename year 1920 is a midpoint between the 1919 and 1921 attestations."
+     },
+     "dateNote": "HQ Kota Kota, with Ngara sub-district (Kasungu plain). 1910 area 5,400 sq mi = 13,986 km2 vs statoids land Kasungu+Nkhotakota+Ntchisi 13,792 (-1.4%). Renamed/re-divided as Kota-Kota district between the 1919 Blue Book (Marimba) and 1921 (Kota-Kota); 1920 chosen as the switch year. · stated area 13986 km², union of the atoms 18330 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:WestNyasa@1893",
+   "names": {
+    "en": "West Nyasa District",
+    "local": "West Nyasa District",
+    "ja": "西ニヤサ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1901",
+      "MWI-5509"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. West Nyasa's land west and south of the NE Nkhata Bay atom (about 2,700 km2) is drawn in North Nyasa and Marimba."
+     },
+     "dateNote": "HQ Nkata (Chinteche). Land 2,609 sq mi (6,757 km2) in 1910 and 1921 vs statoids land Nkhata Bay+Likoma 4,089 (+65%): West Nyasa held lakeshore ground now in Rumphi/Nkhotakota. · stated area 6757 km², union of the atoms 10844 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:NorthNyasa@1893",
+   "names": {
+    "en": "North Nyasa District",
+    "local": "North Nyasa District",
+    "ja": "北ニヤサ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1194",
+      "MWI-1873",
+      "MWI-1903"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. NE Rumphi is assigned here (MC 1903: 5,539 km2 North Nyasa vs 1,071 West Nyasa)."
+     },
+     "dateNote": "HQ Karonga. 1921 area 4,334 sq mi (11,225 km2, land) vs NE union incl. lake water 19,792 / statoids land Karonga+Chitipa+Rumphi 12,412 (-9.6%). · stated area 11225 km², union of the atoms 19792 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:NorthernProvince@1921",
+   "names": {
+    "en": "Northern Province",
+    "local": "Northern Province",
+    "ja": "北部州"
+   },
+   "spans": [
+    {
+     "from": "1921-06",
+     "precision": "month",
+     "to": "1922",
+     "atoms": [
+      "MWI-1194",
+      "MWI-1873",
+      "MWI-1903",
+      "MWI-1901",
+      "MWI-5509",
+      "MWI-1900"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1921/469188_1921_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1921 (Univ. of Illinois digitisation)",
+       "says": "The provincial system was adopted during 1921: three provinces, Southern, Central and Northern, each under a Provincial Commissioner.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1921 province drawn with Natural Earth atoms grouped by the June 1921 district lists; NE lines are today's district lines, not the 1921 ones."
+     },
+     "dateNote": "June 1921: West Nyasa, Momberas, North Nyasa (PC at Nkata Bay); Kasungu section still in Kota-Kota (Central). Land 11,243 sq mi = 29,119 km2 vs statoids land 26,931 (+8.1%); NE union incl. lake 41,647. · stated area 29119 km², union of the atoms 41647 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:CentralProvince@1921",
+   "names": {
+    "en": "Central Province",
+    "local": "Central Province",
+    "ja": "中央州"
+   },
+   "spans": [
+    {
+     "from": "1921-06",
+     "precision": "month",
+     "to": "1922",
+     "atoms": [
+      "MWI-1899",
+      "MWI-1911",
+      "MWI-1902",
+      "MWI-1914",
+      "MWI-1907",
+      "MWI-1909",
+      "MWI-1912",
+      "MWI-1908",
+      "MWI-1913"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1921/469188_1921_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1921 (Univ. of Illinois digitisation)",
+       "says": "The provincial system was adopted during 1921: three provinces, Southern, Central and Northern, each under a Provincial Commissioner.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1921 province drawn with Natural Earth atoms grouped by the June 1921 district lists; NE lines are today's district lines, not the 1921 ones."
+     },
+     "dateNote": "June 1921: Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota-Kota incl. Kasungu section. Sum 12,875 sq mi = 33,346 km2 (if the Kasungu section is not already in Kota-Kota's 2,411) vs statoids land 35,592 (-6.3%). · stated area 33346 km², union of the atoms 42932 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:SouthernProvince@1921",
+   "names": {
+    "en": "Southern Province",
+    "local": "Southern Province",
+    "ja": "南部州"
+   },
+   "spans": [
+    {
+     "from": "1921-06",
+     "precision": "month",
+     "to": "1922",
+     "atoms": [
+      "MWI-1910",
+      "MWI-1904",
+      "MWI-1915",
+      "MWI-1919",
+      "MWI-1916",
+      "MWI-1922",
+      "MWI-5510",
+      "MWI-1920",
+      "MWI-1924",
+      "MWI-1923",
+      "MWI-1918",
+      "MWI-1917",
+      "MWI-1921"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1921/469188_1921_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1921 (Univ. of Illinois digitisation)",
+       "says": "The provincial system was adopted during 1921: three provinces, Southern, Central and Northern, each under a Provincial Commissioner.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "1921 province drawn with Natural Earth atoms grouped by the June 1921 district lists; NE lines are today's district lines, not the 1921 ones. South Nyasa's 1921 province is taken from the chapter placement."
+     },
+     "dateNote": "June 1921: Lower Shire, Ruo, West Shire, Mlanje, Blantyre, Chiradzulu, Zomba, Liwonde (province header) and South Nyasa (described in the same chapter; Southern again in 1922). District sum 14,025 sq mi = 36,325 km2 (figures appear to include Lake Chilwa/lake water) vs NE union 35,268 (-2.9%). · stated area 36325 km², union of the atoms 35268 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Mombera@1904",
+   "names": {
+    "en": "Mombera District",
+    "local": "Mombera District",
+    "ja": "モンベラ県"
+   },
+   "spans": [
+    {
+     "from": "1904",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1900"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00unse",
+       "title": "The Handbook of Nyasaland (1910)",
+       "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Mombera drawn as the NE Mzimba atom; its exact 1904-1921 line is not digitised, area agrees within 1%."
+     },
+     "dateNote": "Created 1904 (Resident of Mombera from 1904; month not found), HQ Mzimba. 1910 area 4,293 sq mi = 11,119 km2 (1921: 4,300) vs NE Mzimba 11,011 (-1.0%). · stated area 11119 km², union of the atoms 11011 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:KotaKota@1920",
+   "names": {
+    "en": "Kota-Kota District",
+    "local": "Kota-Kota District",
+    "ja": "コタコタ県"
+   },
+   "spans": [
+    {
+     "from": "1920",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1899",
+      "MWI-1902",
+      "MWI-1913"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Switch year 1920 lies between attestations of 1919 (Marimba) and 1921 (Kota-Kota)."
+     },
+     "dateNote": "Kota-Kota incl. its Kasungu section (2,411 + ~1,500 sq mi; whether the 2,411 already includes the section is not clear). Successor of Marimba; Fort Manning took a section formerly under Ngara in 1921. · stated area 10129 km², union of the atoms 18330 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Dedza@1912",
+   "names": {
+    "en": "Dedza District",
+    "local": "Dedza District",
+    "ja": "デッザ県"
+   },
+   "spans": [
+    {
+     "from": "1912",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1907"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Dedza drawn as the NE Dedza atom from a midpoint year; the 1921 Dedza was smaller than the atom by about 500 km2."
+     },
+     "dateNote": "Separate district between 1910 and 1914 (1912 chosen); 1921 area ~1,200 sq mi = 3,108 km2 vs statoids land 3,624 (+16.6%). · stated area 3108 km², union of the atoms 4121 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Dowa@1914",
+   "names": {
+    "en": "Dowa District",
+    "local": "Dowa District",
+    "ja": "ドワ県"
+   },
+   "spans": [
+    {
+     "from": "1914",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1908",
+      "MWI-1914"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/blue-book-nyasaland-1919",
+       "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+       "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Dowa's 1921 area exceeds the two atoms' land by a third, so part of Dowa lay in atoms drawn elsewhere."
+     },
+     "dateNote": "Separate district from 1914 (month not found); 1921 area 2,710 sq mi = 7,019 km2 vs statoids land Dowa+Salima 5,237 (incl. lake islands; Dowa ran along the lake from Kota-Kota's boundary to the Lintipe mouth). · stated area 7019 km², union of the atoms 6955 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Ncheu@1920",
+   "names": {
+    "en": "Ncheu District",
+    "local": "Ncheu District",
+    "ja": "ンチェウ県"
+   },
+   "spans": [
+    {
+     "from": "1920",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1912"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Ncheu drawn as the NE Ntcheu atom; the 1921 Ncheu was about 1,000 km2 smaller, the rest lying in Dedza/Liwonde/South Nyasa."
+     },
+     "dateNote": "1921 area 950 sq mi = 2,461 km2 vs statoids land Ntcheu 3,424 (-28%). · stated area 2460 km², union of the atoms 3726 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Liwonde@1920",
+   "names": {
+    "en": "Liwonde District",
+    "local": "Liwonde District",
+    "ja": "リウォンデ県"
+   },
+   "spans": [
+    {
+     "from": "1920",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1904",
+      "MWI-1915"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Natural Earth atoms assigned whole to the district that held most of each (from the MC 1903 overlaps and the 1910/1921 boundary descriptions); district lines of 1904-1921 are not digitised, so every edge here is approximate. Liwonde (north boundary 1 mile below Lake Malombe, west line through Zirimbuzi hill) was smaller than the two atoms; the excess belonged to South Nyasa, Zomba or West Shire."
+     },
+     "dateNote": "1921 area ~1,400 sq mi = 3,626 km2 vs statoids land Machinga+Balaka 5,964 (+64% over stated). · stated area 3626 km², union of the atoms 6139 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:Chiradzulu@1920",
+   "names": {
+    "en": "Chiradzulu District",
+    "local": "Chiradzulu District",
+    "ja": "チラズル県"
+   },
+   "spans": [
+    {
+     "from": "1920",
+     "precision": "year",
+     "to": "1921-06",
+     "atoms": [
+      "MWI-1917"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/handbookofnyasal00mala",
+       "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+       "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Chiradzulu drawn as the NE Chiradzulu atom from a midpoint year 1920; the 1921 district was larger."
+     },
+     "dateNote": "1921 area ~470 sq mi = 1,217 km2 vs statoids land 767 (+59% stated over atom). · stated area 1217 km², union of the atoms 796 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1904",
+   "what": "Mombera District exists (Resident of Mombera appointed 1904)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/handbookofnyasal00unse",
+     "title": "The Handbook of Nyasaland (1910)",
+     "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1907",
+   "what": "Name Nyasaland Protectorate revived (Order in Council 1907; the task gives 1907-07-06)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1922/469188_1922_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1922 (Univ. of Illinois digitisation)",
+     "says": "Proclamation No. 3 of 1922 (BCA Order in Council 1902) re-divided the Protectorate into three provinces with considerable alterations of old district boundaries. Table (sq mi land/water): Northern = North Nyasa 4,515/1,117, Mombera 3,360, West Nyasa 2,626/4,352, Kasungu 4,317; Central = Fort Manning 1,464, Kota-Kota 1,918/2,289, Lilongwe 2,227, Dowa 2,232/737, Dedza 1,748/353, Ncheu 1,162; Southern = South Nyasa 2,542/1,246, Upper Shire 1,912, Zomba 903/259, Central Shire 1,761, Chiradzulu 270, Blantyre 372, Mlanje 1,531, Cholo 624, Chikwawa 1,869, Lower Shire 717; totals 37,890/10,353.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1914",
+   "what": "Dowa made a separate district (Dedza already separate since 1910-1914); Fort Manning sections defined by Proclamation No. 15 of 1914",
+   "sources": [
+    {
+     "url": "https://archive.org/details/handbookofnyasal00mala",
+     "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+     "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1921-06",
+   "what": "Protectorate divided into three provinces (Southern, Central, Northern); Fort Manning a full district by a 1921 proclamation",
+   "sources": [
+    {
+     "url": "https://archive.org/details/handbookofnyasal00mala",
+     "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+     "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1921/469188_1921_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1921 (Univ. of Illinois digitisation)",
+     "says": "The provincial system was adopted during 1921: three provinces, Southern, Central and Northern, each under a Provincial Commissioner.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1921",
+   "what": "Provincial system adopted: Southern, Central, Northern provinces (June 1921 per the 1922 Handbook)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1921/469188_1921_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1921 (Univ. of Illinois digitisation)",
+     "says": "The provincial system was adopted during 1921: three provinces, Southern, Central and Northern, each under a Provincial Commissioner.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1920/469188_1920_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1920 (Univ. of Illinois digitisation)",
+     "says": "Protectorate divided into three provinces, Southern, Central and Northern, each under a Provincial Commissioner, sub-divided into districts under Residents (report printed 1922).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1910",
+   "n": 13,
+   "sources": [
+    {
+     "url": "https://archive.org/details/handbookofnyasal00unse",
+     "title": "The Handbook of Nyasaland (1910)",
+     "says": "For administrative purposes divided into 13 districts (North Nyasa, West Nyasa, Mombera, Marimba, Central Angoniland, South Nyasa, Upper Shire, Zomba, West Shire, Blantyre, Mlanje, Ruo, Lower Shire) with sub-districts Ngara, Dedza, Dowa, Ncheu, Liwonde, Chikala; staff list: 'Resident, Mombera, 1904'. 'Lake Province'/'Shire Province' are only chapter headings.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1919-03-31",
+   "n": 15,
+   "sources": [
+    {
+     "url": "https://archive.org/details/blue-book-nyasaland-1919",
+     "title": "Nyasaland Protectorate Blue Book for the year ended 31 March 1919",
+     "says": "District list: Lower Shire, Ruo, West Shire, Blantyre, Mlanje, Zomba (incl. Chikala), Upper Shire, South Nyasa, Dedza, Lilongwe, Dowa, Marimba, West Nyasa, Mombera, North Nyasa (15).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1921-06",
+   "n": 3,
+   "sources": [
+    {
+     "url": "https://archive.org/details/handbookofnyasal00mala",
+     "title": "S. S. Murray (comp.), A Handbook of Nyasaland (Zomba, 1922)",
+     "says": "Districts are made by Proclamations under the 1902 Order in Council; in June 1921 the Protectorate was divided into three provinces. Southern = Lower Shire (443 sq mi), Ruo (1,773), West Shire (2,174), Mlanje (1,674), Blantyre (1,334), Chiradzulu (470), Zomba incl. Chikala (1,975), Liwonde (1,400), South Nyasa (2,782); Central = Ncheu (950), Dedza (1,200), Lilongwe (2,212), Fort Manning (1,892; full district by a 1921 proclamation, sections defined 1914), Dowa (2,710), Kota-Kota (2,411) incl. its Kasungu section (~1,500); Northern (PC at Nkata Bay) = West Nyasa (2,609), Momberas (4,300), North Nyasa (4,334); a new district from part of Momberas and the Kasungu section is being arranged. Central Angoniland was administered from Lilongwe from 1903; Dedza became a separate district, then Dowa in 1914; Ncheu was HQ of Upper Shire district from 1908 until Upper Shire was partitioned (into Ncheu and Liwonde).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

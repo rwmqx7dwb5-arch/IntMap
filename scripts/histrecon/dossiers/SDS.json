@@ -1046,6 +1046,1203 @@
           ]
         }
       ]
+    },
+    {
+      "id": "SDS:Bieh@2015",
+      "names": {
+        "en": "Bieh State",
+        "ja": "ビエ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": "2017-01-14",
+          "atoms": [
+            "SSD-ADM2-79223893B55602707979350",
+            "SSD-ADM2-79223893B11973303944142",
+            "SSD-ADM2-79223893B2194918447747"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Bieh_State",
+              "title": "Wikipedia: Bieh State",
+              "says": "Bieh comprised Nyirol and Uror; Akobo State was created from Bieh State in 2017.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate."
+        },
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B11973303944142",
+            "SSD-ADM2-79223893B2194918447747"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Bieh_State",
+              "title": "Wikipedia: Bieh State",
+              "says": "Bieh comprised Nyirol and Uror; Akobo State was created from Bieh State in 2017.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Akobo@2017",
+      "names": {
+        "en": "Akobo State",
+        "ja": "アコボ州"
+      },
+      "spans": [
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B55602707979350"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Bieh_State",
+              "title": "Wikipedia: Bieh State",
+              "says": "Bieh comprised Nyirol and Uror; Akobo State was created from Bieh State in 2017.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Boma@2015",
+      "names": {
+        "en": "Boma State",
+        "ja": "ボマ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B32810285770131",
+            "SSD-ADM2-79223893B22691287422318"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Fangak@2015",
+      "names": {
+        "en": "Fangak State",
+        "ja": "ファンガク州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B14285446390064",
+            "SSD-ADM2-79223893B14796875108361"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Jonglei@2015",
+      "names": {
+        "en": "Jonglei State (2015)",
+        "ja": "ジョングレイ州（2015年）"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B93297305003737",
+            "SSD-ADM2-79223893B26459782826909",
+            "SSD-ADM2-79223893B68171722755013"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:NorthernLiech@2015",
+      "names": {
+        "en": "Northern Liech State",
+        "ja": "北リエチ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B58930219701541",
+            "SSD-ADM2-79223893B49077464819329",
+            "SSD-ADM2-79223893B27394743162218",
+            "SSD-ADM2-79223893B83086090968913"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Ruweng@2015",
+      "names": {
+        "en": "Ruweng State",
+        "ja": "ルウェン州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B45292827901182",
+            "SSD-ADM2-79223893B7237342620432"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:SouthernLiech@2015",
+      "names": {
+        "en": "Southern Liech State",
+        "ja": "南リエチ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B14659068163591",
+            "SSD-ADM2-79223893B69853556807394",
+            "SSD-ADM2-79223893B83393378605380"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Fashoda@2015",
+      "names": {
+        "en": "Fashoda State",
+        "ja": "ファショダ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B4456195620437",
+            "SSD-ADM2-79223893B45725284796006",
+            "SSD-ADM2-79223893B85148589397174"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Fashoda_State",
+              "title": "Wikipedia: Fashoda State",
+              "says": "Fashoda State (formerly Western Nile) comprised Kodok, Manyo and Panyikang, from 2 October 2015 to 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists. Panyikang is listed under Fashoda (2015) and under Central Upper Nile (2017 table); it is drawn with Fashoda throughout."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:EasternNile@2015",
+      "names": {
+        "en": "Eastern Nile State",
+        "ja": "東ナイル州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": "2017-01-14",
+          "atoms": [
+            "SSD-ADM2-79223893B13684678916358",
+            "SSD-ADM2-79223893B90064315418203",
+            "SSD-ADM2-79223893B17498067697092",
+            "SSD-ADM2-79223893B54015778886033",
+            "SSD-ADM2-79223893B2646445325724",
+            "SSD-ADM2-79223893B87220542132951"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Eastern_Nile_State",
+              "title": "Wikipedia: Eastern Nile State",
+              "says": "Created 2 October 2015 with counties including Malakal, Renk, Melut, Akoka, Khor Fulus and Maban; split on 14 January 2017 into Central Upper Nile and Northern Upper Nile.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate."
+        }
+      ]
+    },
+    {
+      "id": "SDS:CentralUpperNile@2017",
+      "names": {
+        "en": "Central Upper Nile State",
+        "ja": "中央上ナイル州"
+      },
+      "spans": [
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B13684678916358",
+            "SSD-ADM2-79223893B90064315418203",
+            "SSD-ADM2-79223893B17498067697092"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Eastern_Nile_State",
+              "title": "Wikipedia: Eastern Nile State",
+              "says": "Created 2 October 2015 with counties including Malakal, Renk, Melut, Akoka, Khor Fulus and Maban; split on 14 January 2017 into Central Upper Nile and Northern Upper Nile.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists. Canal/Pigi (Khor Fulus, Atar) is drawn here; the 2017 table also lists Panyikang, drawn with Fashoda."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:NorthernUpperNile@2017",
+      "names": {
+        "en": "Northern Upper Nile State",
+        "ja": "北上ナイル州"
+      },
+      "spans": [
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B54015778886033",
+            "SSD-ADM2-79223893B2646445325724",
+            "SSD-ADM2-79223893B87220542132951"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Eastern_Nile_State",
+              "title": "Wikipedia: Eastern Nile State",
+              "says": "Created 2 October 2015 with counties including Malakal, Renk, Melut, Akoka, Khor Fulus and Maban; split on 14 January 2017 into Central Upper Nile and Northern Upper Nile.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Latjoor@2015",
+      "names": {
+        "en": "Latjoor State",
+        "ja": "ラジュール州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": "2017-01-14",
+          "atoms": [
+            "SSD-ADM2-79223893B70748738440916",
+            "SSD-ADM2-79223893B95619836669451",
+            "SSD-ADM2-79223893B33528845536299",
+            "SSD-ADM2-79223893B31888405901503"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Latjoor_State",
+              "title": "Wikipedia: Latjoor State",
+              "says": "Latjoor included Luakpiny/Nasir and Ulang; Maiwut State was created from Latjoor State in 2017.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate."
+        },
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B70748738440916",
+            "SSD-ADM2-79223893B95619836669451"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Latjoor_State",
+              "title": "Wikipedia: Latjoor State",
+              "says": "Latjoor included Luakpiny/Nasir and Ulang; Maiwut State was created from Latjoor State in 2017.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Maiwut@2017",
+      "names": {
+        "en": "Maiwut State",
+        "ja": "マイウト州"
+      },
+      "spans": [
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B33528845536299",
+            "SSD-ADM2-79223893B31888405901503"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Latjoor_State",
+              "title": "Wikipedia: Latjoor State",
+              "says": "Latjoor included Luakpiny/Nasir and Ulang; Maiwut State was created from Latjoor State in 2017.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:EasternLakes@2015",
+      "names": {
+        "en": "Eastern Lakes State",
+        "ja": "東レイクス州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B59833655345818",
+            "SSD-ADM2-79223893B91549387440575",
+            "SSD-ADM2-79223893B81946287385268"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Gok@2015",
+      "names": {
+        "en": "Gok State",
+        "ja": "ゴク州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B36009183812967"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:WesternLakes@2015",
+      "names": {
+        "en": "Western Lakes State",
+        "ja": "西レイクス州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B34085221347990",
+            "SSD-ADM2-79223893B32400871313636",
+            "SSD-ADM2-79223893B15705410595049",
+            "SSD-ADM2-79223893B61000747889625"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:AweilEast@2015",
+      "names": {
+        "en": "Aweil East State",
+        "ja": "東アウェイル州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B40976740779216"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Aweil@2015",
+      "names": {
+        "en": "Aweil State",
+        "ja": "アウェイル州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B68307976822083",
+            "SSD-ADM2-79223893B3139508517189"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Gogrial@2015",
+      "names": {
+        "en": "Gogrial State",
+        "ja": "ゴグリアル州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B68653566735715",
+            "SSD-ADM2-79223893B33443861604681"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Tonj@2015",
+      "names": {
+        "en": "Tonj State",
+        "ja": "トンジ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B57741024830751",
+            "SSD-ADM2-79223893B19595025939095",
+            "SSD-ADM2-79223893B28236653000633"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Twic@2015",
+      "names": {
+        "en": "Twic State",
+        "ja": "トゥイック州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B10116449599990"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Lol@2015",
+      "names": {
+        "en": "Lol State",
+        "ja": "ロル州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B70929244954658",
+            "SSD-ADM2-79223893B62952270667029",
+            "SSD-ADM2-79223893B18780774215456"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Wau@2015",
+      "names": {
+        "en": "Wau State",
+        "ja": "ワウ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B97545569096613",
+            "SSD-ADM2-79223893B74023037447504"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Jubek@2015",
+      "names": {
+        "en": "Jubek State",
+        "ja": "ジュベク州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B61077901252755"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Terekeka@2015",
+      "names": {
+        "en": "Terekeka State",
+        "ja": "テレケカ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B10688999436649"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:YeiRiver@2015",
+      "names": {
+        "en": "Yei River State",
+        "ja": "イェイ・リバー州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B15931514297219",
+            "SSD-ADM2-79223893B40788586970477",
+            "SSD-ADM2-79223893B16328156709571",
+            "SSD-ADM2-79223893B65724383376583"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Imatong@2015",
+      "names": {
+        "en": "Imatong State",
+        "ja": "イマトン州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B81439496011559",
+            "SSD-ADM2-79223893B91619257593054",
+            "SSD-ADM2-79223893B75846050285915",
+            "SSD-ADM2-79223893B80026525075144"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Kapoeta@2015",
+      "names": {
+        "en": "Kapoeta (Namorunyang) State",
+        "ja": "カポエタ（ナモルニャン）州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B90459000801703",
+            "SSD-ADM2-79223893B62671962917549",
+            "SSD-ADM2-79223893B10541432646171",
+            "SSD-ADM2-79223893B70583427213056"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Namorunyang_State",
+              "title": "Wikipedia: Namorunyang State",
+              "says": "Kapoeta (Namorunyang) State existed from 2 October 2015 to 22 February 2020; counties Budi and Kapoeta East, North and South among them.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Amadi@2015",
+      "names": {
+        "en": "Amadi State",
+        "ja": "アマディ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B56262288593012",
+            "SSD-ADM2-79223893B75409904988016",
+            "SSD-ADM2-79223893B67918062022173"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Gbudwe@2015",
+      "names": {
+        "en": "Gbudwe State",
+        "ja": "グブドウェ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": "2017-01-14",
+          "atoms": [
+            "SSD-ADM2-79223893B76948069319823",
+            "SSD-ADM2-79223893B74346966367837",
+            "SSD-ADM2-79223893B44878437184267",
+            "SSD-ADM2-79223893B47853667167464",
+            "SSD-ADM2-79223893B92049236674471"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Gbudwe_State",
+              "title": "Wikipedia: Gbudwe State",
+              "says": "Created 2 October 2015 from Western Equatoria counties incl. Yambio, Nzara, Ezo, Nagero and Tombura; Tambura State split from it on 14 January 2017; reincorporated into Western Equatoria in 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate."
+        },
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B76948069319823",
+            "SSD-ADM2-79223893B74346966367837",
+            "SSD-ADM2-79223893B44878437184267"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Gbudwe_State",
+              "title": "Wikipedia: Gbudwe State",
+              "says": "Created 2 October 2015 from Western Equatoria counties incl. Yambio, Nzara, Ezo, Nagero and Tombura; Tambura State split from it on 14 January 2017; reincorporated into Western Equatoria in 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Tambura@2017",
+      "names": {
+        "en": "Tambura State",
+        "ja": "タンブラ州"
+      },
+      "spans": [
+        {
+          "from": "2017-01-14",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B47853667167464",
+            "SSD-ADM2-79223893B92049236674471"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Gbudwe_State",
+              "title": "Wikipedia: Gbudwe State",
+              "says": "Created 2 October 2015 from Western Equatoria counties incl. Yambio, Nzara, Ezo, Nagero and Tombura; Tambura State split from it on 14 January 2017; reincorporated into Western Equatoria in 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 14 January 2017 (32 states); the ten states returned on 22 February 2020, after this record's scope."
+        }
+      ]
+    },
+    {
+      "id": "SDS:Maridi@2015",
+      "names": {
+        "en": "Maridi State",
+        "ja": "マリディ州"
+      },
+      "spans": [
+        {
+          "from": "2015-10",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "SSD-ADM2-79223893B17245880032219",
+            "SSD-ADM2-79223893B81466867971410"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+              "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+              "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "States of 2015 were made of the 2016 counties, some newly created; the atoms are the ten-state counties, and a county shared by two states is drawn with the one that held most of it by the state lists."
+          },
+          "dateNote": "Decree of 2 October 2015, approved by parliament in November 2015; the start month is approximate. Unchanged in 2017."
+        }
+      ]
     }
   ],
   "events": [
@@ -1191,115 +2388,47 @@
           "accessed": "2026-10-06"
         }
       ]
+    },
+    {
+      "date": "2015-10",
+      "n": 28,
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+          "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+          "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+          "accessed": "2026-12-03"
+        }
+      ]
+    },
+    {
+      "date": "2017-01-14",
+      "n": 32,
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=States_of_South_Sudan&oldid=1377831384",
+          "title": "Wikipedia: States of South Sudan (rev 1377831384)",
+          "says": "Decree of October 2015 created 28 states (approved by parliament in November 2015); decree of 14 January 2017 raised them to 32; table of the 32 states with their counties and former states; ten states restored 22 February 2020.",
+          "accessed": "2026-12-03"
+        }
+      ]
     }
   ],
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "28 states (2015–2017) and 32 states (2017–2020)",
-      "atoms": [
-        "SSD-ADM2-79223893B61077901252755",
-        "SSD-ADM2-79223893B65724383376583",
-        "SSD-ADM2-79223893B40788586970477",
-        "SSD-ADM2-79223893B16328156709571",
-        "SSD-ADM2-79223893B10688999436649",
-        "SSD-ADM2-79223893B15931514297219",
-        "SSD-ADM2-79223893B70583427213056",
-        "SSD-ADM2-79223893B75846050285915",
-        "SSD-ADM2-79223893B62671962917549",
-        "SSD-ADM2-79223893B90459000801703",
-        "SSD-ADM2-79223893B10541432646171",
-        "SSD-ADM2-79223893B81439496011559",
-        "SSD-ADM2-79223893B80026525075144",
-        "SSD-ADM2-79223893B91619257593054",
-        "SSD-ADM2-79223893B55602707979350",
-        "SSD-ADM2-79223893B14285446390064",
-        "SSD-ADM2-79223893B93297305003737",
-        "SSD-ADM2-79223893B17498067697092",
-        "SSD-ADM2-79223893B68171722755013",
-        "SSD-ADM2-79223893B14796875108361",
-        "SSD-ADM2-79223893B2194918447747",
-        "SSD-ADM2-79223893B32810285770131",
-        "SSD-ADM2-79223893B22691287422318",
-        "SSD-ADM2-79223893B26459782826909",
-        "SSD-ADM2-79223893B11973303944142",
-        "SSD-ADM2-79223893B81946287385268",
-        "SSD-ADM2-79223893B36009183812967",
-        "SSD-ADM2-79223893B15705410595049",
-        "SSD-ADM2-79223893B32400871313636",
-        "SSD-ADM2-79223893B34085221347990",
-        "SSD-ADM2-79223893B61000747889625",
-        "SSD-ADM2-79223893B59833655345818",
-        "SSD-ADM2-79223893B91549387440575",
-        "SSD-ADM2-79223893B3139508517189",
-        "SSD-ADM2-79223893B40976740779216",
-        "SSD-ADM2-79223893B62952270667029",
-        "SSD-ADM2-79223893B68307976822083",
-        "SSD-ADM2-79223893B18780774215456",
-        "SSD-ADM2-79223893B7237342620432",
-        "SSD-ADM2-79223893B83086090968913",
-        "SSD-ADM2-79223893B49077464819329",
-        "SSD-ADM2-79223893B69853556807394",
-        "SSD-ADM2-79223893B14659068163591",
-        "SSD-ADM2-79223893B58930219701541",
-        "SSD-ADM2-79223893B83393378605380",
-        "SSD-ADM2-79223893B45292827901182",
-        "SSD-ADM2-79223893B27394743162218",
-        "SSD-ADM2-79223893B13684678916358",
-        "SSD-ADM2-79223893B4456195620437",
-        "SSD-ADM2-79223893B31888405901503",
-        "SSD-ADM2-79223893B70748738440916",
-        "SSD-ADM2-79223893B87220542132951",
-        "SSD-ADM2-79223893B33528845536299",
-        "SSD-ADM2-79223893B90064315418203",
-        "SSD-ADM2-79223893B45725284796006",
-        "SSD-ADM2-79223893B2646445325724",
-        "SSD-ADM2-79223893B85148589397174",
-        "SSD-ADM2-79223893B54015778886033",
-        "SSD-ADM2-79223893B95619836669451",
-        "SSD-ADM2-79223893B33443861604681",
-        "SSD-ADM2-79223893B68653566735715",
-        "SSD-ADM2-79223893B19595025939095",
-        "SSD-ADM2-79223893B57741024830751",
-        "SSD-ADM2-79223893B28236653000633",
-        "SSD-ADM2-79223893B10116449599990",
-        "SSD-ADM2-79223893B97545569096613",
-        "SSD-ADM2-79223893B70929244954658",
-        "SSD-ADM2-79223893B74023037447504",
-        "SSD-ADM2-79223893B74346966367837",
-        "SSD-ADM2-79223893B81466867971410",
-        "SSD-ADM2-79223893B17245880032219",
-        "SSD-ADM2-79223893B67918062022173",
-        "SSD-ADM2-79223893B75409904988016",
-        "SSD-ADM2-79223893B56262288593012",
-        "SSD-ADM2-79223893B92049236674471",
-        "SSD-ADM2-79223893B44878437184267",
-        "SSD-ADM2-79223893B47853667167464",
-        "SSD-ADM2-79223893B76948069319823"
-      ],
-      "from": "2015-10",
-      "to": null,
-      "why": "The new states group counties, but at least nine counties were newly created in 2015 and three old counties were not assigned whole (statoids); the OCHA 2020 counties are the restored ten-state counties, so a new state whose line runs through an old county cannot be drawn from them. The entry-into-force day of the 28 states (decree of 2015-10-02 vs. parliamentary approval / governors) is not settled either.",
-      "checked": [
-        "statoids uss (update note on the 28 states)",
-        "en.wikipedia States of South Sudan oldid 1377831384",
-        "OCHA 2020 county list (78 counties, geoBoundaries SSD ADM2)"
-      ],
-      "needs": "the 2015 Establishment Order county lists matched county by county to the OCHA counties, with the lines of the nine new counties"
-    },
-    {
-      "what": "Southern provinces before 1948 (Mongalla, Bahr el Ghazal, Upper Nile; Equatoria 1936?–48)",
-      "atoms": [],
+      "what": "Southern provinces before 1948 (Mongalla, Bahr el Ghazal, Upper Nile; Equatoria from 1936)",
       "from": "1948",
       "to": "1948",
-      "why": "Outside this record's scope (it begins with the 1948 layout); the date of the Mongalla + Bahr el Ghazal amalgamation into Equatoria and the earlier inter-provincial lines were not found in an open source (en.wikipedia Mongalla Province even dates the absorption to 1956).",
+      "why": "Before this record's scope. The southern provinces are drawn up to 1947 by SDS-provinces-1936.json (Equatoria and Upper Nile, 1936–1947) and by the Anglo-Egyptian Sudan records SDN-provinces-1899, -1921 and -1927 (Mongalla, Bahr el Ghazal and Upper Nile to 1936).",
       "checked": [
         "statoids usd",
         "en.wikipedia Mongalla Province oldid 1377768755",
         "en.wikipedia Equatoria oldid 1375864898",
         "OpenHistoricalMap (no Sudanese province relations, Overpass 2026-10-06; only the Lado Enclave 1894–1910)"
       ],
-      "needs": "Sudan Government Gazette and Sudan Survey province maps of the 1920s–30s"
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/SDS-provinces-1936.json; scripts/histrecon/dossiers/SDN-provinces-1927.json (and SDN-provinces-1899/-1921 before 1927)"
     },
     {
       "what": "Southern Region (1972–83) and the three southern regions (1983–91)",
@@ -1311,19 +2440,23 @@
         "statoids usd (1972-03-27 Southern region; ~1976 provinces with 1983 census)",
         "en.wikipedia States of Sudan oldid 1366540825"
       ],
-      "needs": "nothing (a choice of level, recorded)"
+      "needs": "nothing (a choice of level, recorded)",
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/SDS.json (the provinces drawn in this record; each region of 1972–91 is a union of them)"
     },
     {
       "what": "Sudan–South Sudan line in disputed spots and Kafia Kingi",
       "atoms": [],
       "from": "1948",
       "to": null,
-      "why": "Caveat, no atom withheld: OCHA's Sudan and South Sudan datasets overlap by up to 777 km² (Kaka/Megenis); Kafia Kingi (Bahr el Ghazal until 1960) is in the Sudan record's Al Radoum locality; Abyei is in the Sudan record.",
+      "why": "No atom is withheld here: Kafia Kingi (Bahr el Ghazal until 1960) and Abyei are drawn in the Sudan record's Al Radoum locality and Abyei Area; OCHA's Sudan and South Sudan datasets overlap by up to 777 km² at Kaka and Megenis.",
       "checked": [
         "pairwise intersection of the OCHA SDN and SSD ADM2 polygons",
         "en.wikipedia Kafia Kingi oldid 1377801384"
       ],
-      "needs": "a boundary decision (country layer)"
+      "needs": "a boundary decision (country layer)",
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/SDN.json"
     }
   ]
 }
