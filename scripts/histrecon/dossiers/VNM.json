@@ -6461,7 +6461,7 @@
     "National Assembly resolutions of 12 Aug 1991 and 26 Dec 1991 (hethongphapluat)",
     "resolution of 30 Dec 1993 (hethongphapluat)"
    ],
-   "needs": "The survey or approved administrative map used when Phú Khánh was divided in 1989, covering the boundary of Đại Lãnh and Tuy Hòa at Đèo Cả and Vũng Rô.",
+   "needs": "The previous boundary map in the 1993 National Assembly committee review, or a map comparing the previous and new lines in the 18 April 1994 handover file. The official Khánh Hòa boundary collection prepared in 1994–95 covers the later survey.",
    "searched": [
     {
      "source": "Council of Ministers Decision 230-HĐBT, 13 September 1985, article 1(E)",
@@ -6477,6 +6477,11 @@
      "source": "Army Map Service, Bản Nham 6834 I, edition 2-TPC, 1:50,000, held by USGS",
      "url": "https://store.usgs.gov/assets/yimages/NGA/L701468341_geo.pdf",
      "lacks": "Shows an earlier regional line near Vũng Rô and labels its internal administrative boundaries approximate. The map predates both the 1985 establishment of Đại Lãnh and the 1989 provincial division."
+    },
+    {
+     "source": "National Assembly Resolution 04/1993/NQ-QH9, articles 1–3, official copy published by the Ministry of Industry and Trade",
+     "url": "https://moit.gov.vn/upload/2005517/20210623/NQ-04-1993-QH9.doc",
+     "lacks": "Records Vũng Rô's existing affiliation with Đại Lãnh and defines a new line for its transfer to Hòa Xuân. The resolution does not map the earlier boundary."
     },
     {
      "source": "Phú Yên Provincial Party Committee, Lịch sử Đảng bộ tỉnh Phú Yên thời kỳ 1975–2000, chapter III section I",
