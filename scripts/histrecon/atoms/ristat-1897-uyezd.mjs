@@ -19,6 +19,7 @@
  * ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { cacheDir } from './ne-admin1.mjs';
 import { gpkgGeometry, wrapPolygons } from '../../histsurveys/ristat.mjs';
@@ -31,8 +32,13 @@ export const SOURCE = {
   licence: 'CC0 1.0 with a request for attribution',
   licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   citation: 'Electronic Repository of Russian Historical Statistics, 18th - 21st centuries, https://ristat.org/, Version I (2020): Russian Empire Historical GIS Maps (1897). DataverseNL, https://doi.org/10.34894/NQOASN.',
+  retrievedAt: '2026-12-04',
 };
 const URL = 'https://dataverse.nl/api/access/datafile/578935';
+const SHA256 = '063ffa41856ac5bbbe44d1c2f0d023574fb315f612fef58210f0f34e9254260a';
+function verify(bytes) {
+  if (createHash('sha256').update(bytes).digest('hex') !== SHA256) throw new Error('RISTAT 1897 districts do not match the pinned edition');
+}
 
 let _rows = null;
 async function rows() {
@@ -41,8 +47,10 @@ async function rows() {
   if (!fs.existsSync(file)) {
     const r = await fetch(URL);
     if (!r.ok) throw new Error('RISTAT districts ' + r.status);
-    fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-  }
+    const bytes = Buffer.from(await r.arrayBuffer());
+    verify(bytes);
+    fs.writeFileSync(file, bytes);
+  } else verify(fs.readFileSync(file));
   const db = new DatabaseSync(file, { readOnly: true });
   _rows = db.prepare('SELECT Distr_ID, Gub_ID, Name_RU, Name_ENG, prov_RU, prov_ENG, RISTAT_ID, geom FROM districts_1897').all();
   db.close();

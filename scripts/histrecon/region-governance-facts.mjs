@@ -87,5 +87,45 @@ export const REGION_GOVERNANCE_FACTS = {
       },
       "duplicates": 0
     }
+  },
+  "data/hist-admin-recon-siberia.js": {
+    "generatedAt": "2026-12-04",
+    "retrievedAt": "2026-12-04",
+    "retrievalBasis": {
+      "kind": "latest documented acquisition among the pinned inputs",
+      "acquisitions": [
+        {
+          "source": "Electronic Repository of Russian Historical Statistics (RISTAT)",
+          "date": "2026-12-04"
+        }
+      ]
+    },
+    "asOf": "1925-05-13",
+    "period": {
+      "start": "1905-10-21",
+      "end": "1925-05-13"
+    },
+    "extent": "First-level reconstruction in RUE, RUS from scripts/histrecon/dossiers/siberia/ and its assemblers, including spans delivered from other cited dossiers.",
+    "quality": {
+      "rows": 9,
+      "missing": {
+        "name": 0,
+        "start": 0,
+        "end": 0,
+        "country": 0,
+        "source": 0,
+        "unit": 0,
+        "dateEvidence": 0,
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "outOfRange": {
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "duplicates": 0
+    }
   }
 };
