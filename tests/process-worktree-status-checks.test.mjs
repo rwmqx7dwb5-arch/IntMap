@@ -22,7 +22,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import path, { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lf, readLF } from '../scripts/eol.mjs';
 import { codeOnly } from '../scripts/code-only.mjs';
 
@@ -521,7 +521,16 @@ const scenario = () => {
   for (const f of SCRIPTS) { mkdirSync(dirname(join(master, f)), { recursive: true }); cpSync(join(ROOT, f), join(master, f)); }
 
   const base = gitIn(master, 'rev-parse', 'HEAD');
-  return { tmp, origin, worka, master, base };
+  const publishedBuild = join(tmp, 'published-build.mjs');
+  writeFileSync(publishedBuild, `
+globalThis.fetch = async (url, options) => {
+  if (!url.pathname.endsWith('/build-info.json') || options.cache !== 'no-store') {
+    throw new Error('Expected the fresh public build stamp');
+  }
+  return Response.json({ sha: process.env.INTMAP_TEST_PUBLISHED_SHA, ref: 'main' });
+};
+`);
+  return { tmp, origin, worka, master, base, publishedBuild };
 };
 
 /* A second round lands on origin/main. The master FETCHES it without merging: that is the real
@@ -540,9 +549,15 @@ const catchUp = (s) => gitIn(s.master, 'merge', '--quiet', '--ff-only', 'origin/
 
 const drop = (tmp) => { try { rmSync(tmp, { recursive: true, force: true, maxRetries: 5 }); } catch { /* Windows holds pack files briefly */ } };
 
-const run = (s, args) => {
-  const r = spawnSync(process.execPath, [join(s.master, 'scripts', 'worktree.mjs'), ...args],
-    { cwd: s.master, encoding: 'utf8', env: minimalEnv(), stdio: ['ignore', 'pipe', 'pipe'] });
+const run = (s, args, publishedSha) => {
+  const env = minimalEnv();
+  const preload = [];
+  if (args[0] === 'verified') {
+    preload.push('--import', pathToFileURL(s.publishedBuild).href);
+    env.INTMAP_TEST_PUBLISHED_SHA = publishedSha ?? gitIn(s.master, 'rev-parse', 'origin/main');
+  }
+  const r = spawnSync(process.execPath, [...preload, join(s.master, 'scripts', 'worktree.mjs'), ...args],
+    { cwd: s.master, encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
   return { code: r.status, stdout: r.stdout ?? '', stderr: r.stderr ?? '' };
 };
 
@@ -657,7 +672,7 @@ test('R771 (2) no receipt, a stale receipt, a current receipt and an unreadable 
    The two halves have to meet: a writer whose output the reader does not accept is the shape
    #R759 measured (a contract reached from one side only). So the write is performed by the real
    command and the verdict is taken from the real reader, in that order. */
-test('R771 (3) verified records origin/main, and the reader honours it', () => {
+test('R771 (3) verified records the deployed build, and the reader honours it', () => {
   const s = scenario();
   try {
     const head = landAnotherRound(s);
@@ -666,7 +681,18 @@ test('R771 (3) verified records origin/main, and the reader honours it', () => {
     const before = run(s, ['status', '--brief']);
     assert.ok(before.stdout.includes('#901'), 'precondition: #901 is outstanding before the receipt is written');
 
-    const wrote = run(s, ['verified']);
+    const refusedUnpublished = run(s, ['verified', '--sha', head], s.base);
+    assert.equal(refusedUnpublished.code, 1);
+    assert.ok(refusedUnpublished.stderr.includes(`公開版 ${s.base.slice(0, 8)} と記録対象 ${head.slice(0, 8)} が異なる`));
+    const receiptFile = join(s.master, '.intmap', 'receipts.json');
+    assert.equal(JSON.parse(readFileSync(receiptFile, 'utf8')).prodVerified.at, RECEIPT_AT);
+
+    const wroteObserved = run(s, ['verified', '--sha', s.base], s.base);
+    assert.equal(wroteObserved.code, 0, wroteObserved.stderr);
+    assert.equal(JSON.parse(readFileSync(receiptFile, 'utf8')).prodVerified.sha, s.base);
+    assert.ok(run(s, ['status', '--brief']).stdout.includes('#901'), 'the unpublished commit is still outstanding');
+
+    const wrote = run(s, ['verified', '--sha', head]);
     assert.equal(wrote.code, 0, `verified must succeed: ${wrote.stderr}`);
     const saved = JSON.parse(readFileSync(join(s.master, '.intmap', 'receipts.json'), 'utf8'));
     assert.equal(saved.prodVerified.sha, head, 'the receipt records origin/main, not the local HEAD');
@@ -680,7 +706,7 @@ test('R771 (3) verified records origin/main, and the reader honours it', () => {
 
     /* other keys in the file survive a second write */
     putReceipt(s, { prodVerified: saved.prodVerified, somethingElse: { kept: true } });
-    assert.equal(run(s, ['verified']).code, 0);
+    assert.equal(run(s, ['verified', '--sha', head]).code, 0);
     const merged = JSON.parse(readFileSync(join(s.master, '.intmap', 'receipts.json'), 'utf8'));
     assert.equal(merged.prodVerified.pr, '901');
     assert.deepEqual(merged.somethingElse, { kept: true }, 'a writer must not delete what it did not write');
@@ -689,7 +715,7 @@ test('R771 (3) verified records origin/main, and the reader honours it', () => {
        and the PR its subject names). A caller who still passes `--round R770` meant to record
        something this command no longer records; silently writing something else would be a claim
        nobody made (AGENTS.md §8), so it is refused and nothing is written. */
-    for (const args of [['verified', '--round', 'R770'], ['verified', '--round']]) {
+    for (const args of [['verified'], ['verified', '--sha', head.slice(0, 8)], ['verified', '--round', 'R770'], ['verified', '--round']]) {
       const refused = run(s, args);
       assert.equal(refused.code, 1, `${args.join(' ')} must be refused rather than recorded as something else`);
     }
@@ -748,7 +774,7 @@ test('R771 (5) .intmap/ is ignored, and writing a receipt leaves the tree clean'
     gitIn(s.master, 'add', '.gitignore');
     gitIn(s.master, 'commit', '--quiet', '-m', 'R900: ignore rules');
     const before = gitIn(s.master, 'status', '--porcelain');
-    assert.equal(run(s, ['verified']).code, 0);
+    assert.equal(run(s, ['verified', '--sha', s.base]).code, 0);
     assert.ok(existsSync(join(s.master, '.intmap', 'receipts.json')), 'the receipt was written');
     assert.equal(gitIn(s.master, 'status', '--porcelain'), before, 'and git did not notice');
   } finally { drop(s.tmp); }
