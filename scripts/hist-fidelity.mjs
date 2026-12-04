@@ -50,6 +50,7 @@ import { DERIVED_FROM_THE_REPOSITORY } from './lib/upstream-cadence.mjs';
 import { readLedger, displayRanges, candidates, judged, LEDGER } from './histeras/spans.mjs';
 import { readEdges, edgeProblems } from './histadmin/edges.mjs';
 import { calendarProblems, REGIMES as CAL_REGIMES } from './histadmin/calendar.mjs';
+import { spanProblems } from './histadmin/spans.mjs';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
@@ -57,11 +58,15 @@ import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } fro
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { nearestSheet } from '../js/hist-sheet-pick.js';
+/* (hist-admin-continuity) the ground a tracking source covers unchanged — a function, so the import cycle is harmless */
+import { continuityAt } from './hist-continuity.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : d; };
 const has = (k) => process.argv.includes(k);
 const OBSERVED = 'data/hist-fidelity.json';
+/* (利用者の指示 2026-12-02) the coverage is a TARGET: 100% of the land whose history is known, every year, everywhere */
+const OBSERVED_NOTE = 'Targets, not observations. Coverage is a target of 100% of the land whose history is known, in every measured year; the recorded numbers are the floor reached so far, and npm run check:histfidelity fails if any year, or any polity, covers less than recorded. Ground that is today’s and unchanged must have no hole at all (npm run check:histcontinuity). What remains to fill is data/hist-coverage-holes.json. --update re-records the floor after a round raises it.';
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。この宣言は少なくとも「どの bundle を書くか」と
@@ -350,8 +355,26 @@ export function firstLevelAt(bs, y) {
   }
   return out;
 }
+/* ⚠ (hist-admin-continuity) COVERAGE IS WHAT THE MAP CAN DRAW ON KNOWN HISTORY: the first-level units the records hold
+   at the date, AND the ground where a tracking source covers today's units unchanged (js/admin-continuity.js «T» —
+   ISO 3166-2's history, Wikidata's stated inception, a researched system date, a record saying its unit is still
+   today's), because there today's subdivisions ARE the date's (利用者の規則 (C), 2026-12-02). A present-day unit is
+   counted when its outline's own centre lies on «T»; a unit on changed or unknown ground is not. */
+function continuityUnits(bs, y) {
+  try {
+    const { r, g } = continuityAt(bs, y * 10000 + 701);
+    const out = [];
+    for (const f of g.tracked) {
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+      let w = Infinity, s2 = Infinity, e = -Infinity, n = -Infinity;
+      for (const p of polys[0][0]) { w = Math.min(w, p[0]); e = Math.max(e, p[0]); s2 = Math.min(s2, p[1]); n = Math.max(n, p[1]); }
+      if (r.todayAt((w + e) / 2, (s2 + n) / 2) || r.todayAt(polys[0][0][0][0], polys[0][0][0][1])) out.push({ polys });
+    }
+    return out;
+  } catch (_) { return []; }
+}
 export function coverage(bs, y) {
-  const m = measure(politiesAt(y), firstLevelAt(bs, y), RES);
+  const m = measure(politiesAt(y), firstLevelAt(bs, y).concat(continuityUnits(bs, y)), RES);
   return { year: y, ...m, ...landShares(m) };
 }
 /* ══ (hist-coverage-expansion) THE SHARE OF THE WORLD'S LAND, NOT ONLY OF THE LAND INSIDE A POLITY ══════
@@ -390,7 +413,7 @@ function landShares(m) {
    what the shipped bundles measure, so a round that fills a hole has to re-record the ledger and
    cannot leave a stale reason standing ([[intmap-discovered-list-is-a-photograph]]). */
 export const HOLES = 'data/hist-coverage-holes.json';
-const HOLES_NOTE = 'Observations, not targets. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
+const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
 const HOLE_REASONS = {
   undated: 'Wikidata states a founding (P571) for fewer than three, or fewer than half, of this country\'s present-day first-level units — [stated, units]',
@@ -860,6 +883,7 @@ async function main() {
     const { selfOverlaps, ...rest } = observed;   /* (hist-coverage) the namesake count is retired — see «2. DOUBLE CLAIM» */
     const next = { ...rest, measured: today, res: RES,
       unsourcedSpans: spans.length, claims: kinds,
+      note: OBSERVED_NOTE,
       years: cov.map((c) => ({ year: c.year, pct: +c.pct.toFixed(2), pctArea: +c.pctArea.toFixed(2), polityLand: +c.polityLand.toFixed(2), unitLand: +c.unitLand.toFixed(2), zero: c.zero, partial: c.partial, full: c.full })) };
     fs.writeFileSync(path.join(ROOT, OBSERVED), JSON.stringify(next, null, 2) + '\n');
     fs.writeFileSync(path.join(ROOT, HOLES), JSON.stringify({ note: HOLES_NOTE, measured: today, res: RES, reasons: HOLE_REASONS, years: holeYears }) + '\n');
@@ -906,6 +930,11 @@ async function main() {
   for (const [tag, msg] of edp) say(false, tag, msg);
   if (!edp.length) say(true, 'edge-handover', (edges.found || []).length + ' succession(s) upstream ties by one event while naming two years, every one judged — ' + (edges.reviewed || []).length + ' moved to the day Wikidata states and history agrees with, ' + (edges.refuted || []).length + ' left as upstream wrote it');
 
+  /* ⑦a (hist-dispute-spans) a dispute drawn outside the years it was one — scripts/histadmin/spans.mjs */
+  const spp = spanProblems(bs, edges, historyNames);
+  for (const [tag, msg] of spp) say(false, tag, msg);
+  if (!spp.length) say(true, 'dispute-span', (edges.spans || []).length + ' reviewed dispute span(s), each sourced and applied to the shipped row and to its tile lines');
+
   /* ⑦b (meiji-lunisolar-dates) a lunisolar date written as if it were Gregorian — scripts/histadmin/calendar.mjs */
   const cap = calendarProblems(bs, edges, historyNames);
   for (const [tag, msg] of cap) say(false, tag, msg);
@@ -925,12 +954,28 @@ async function main() {
     /* The grid is deterministic, so the floor is the last measurement itself. The slack exists
        for a simplification-tolerance change, not for drift: a round that lowers coverage on
        purpose (by removing a claim nobody made) re-records it with --update and says why. */
-    say(c.pct >= was.pct - 0.5, 'coverage-' + c.year,
+    say(was && +c.pct.toFixed(2) >= was.pct, 'coverage-' + c.year,
       `${c.pct.toFixed(1)}% of the land inside a polity carries a first-level unit (was ${was.pct}%) — 0%:${c.zero} 一部だけ:${c.partial} 丸ごと:${c.full}`);
     /* (hist-coverage-expansion) the two shares of the world's land — neither may shrink */
-    if (was.polityLand != null) say(c.polityLand >= was.polityLand - 0.5, 'polity-land-' + c.year,
+    if (was.polityLand != null) say(+c.polityLand.toFixed(2) >= was.polityLand, 'polity-land-' + c.year,
       `${c.polityLand.toFixed(1)}% of the world's land is inside a drawn polity (was ${was.polityLand}%); ${c.unitLand.toFixed(1)}% carries a first-level unit (was ${was.unitLand}%)`);
-    if (was.unitLand != null && !(c.unitLand >= was.unitLand - 0.5)) say(false, 'unit-land-' + c.year, `${c.unitLand.toFixed(1)}% of the world's land carries a first-level unit, under the recorded ${was.unitLand}%`);
+    if (was.unitLand != null && !(+c.unitLand.toFixed(2) >= was.unitLand)) say(false, 'unit-land-' + c.year, `${c.unitLand.toFixed(1)}% of the world's land carries a first-level unit, under the recorded ${was.unitLand}%`);
+  }
+
+  /* (利用者の指示 2026-12-02) the target first: per year, the coverage reached and its distance from 100% */
+  console.log('── 被覆の目標 100%（史実が分かっている土地の全部）との差 — 年代ごと');
+  for (const c of cov) console.log(`   ${String(c.year).padStart(6)}  ${c.pct.toFixed(1).padStart(5)}%  あと ${(100 - c.pct).toFixed(1).padStart(5)}%   （面積 ${c.pctArea.toFixed(1)}%・区分の無い政体 ${c.zero}・一部だけ ${c.partial}）`);
+  console.log('   埋めるべき一覧: data/hist-coverage-holes.json（国・年代・理由ごと）／ node scripts/hist-fidelity.mjs --gaps');
+  console.log('');
+
+  /* …and a polity may not lose coverage either: every polity named in the recorded holes of a year is held to its floor.
+     A polity is its name AND its land (cells): several polities of one year share a name (Greek city-states). */
+  const recHoles = rec(HOLES);
+  if (recHoles) for (const hy of holeYears) {
+    const was = recHoles.years.find((y) => y.year === hy.year); if (!was) continue;
+    const key = (h) => h[0] + '|' + h[2], prev = new Map(was.holes.map((h) => [key(h), h[1]]));
+    for (const h of hy.holes) if (prev.has(key(h)) && h[1] < prev.get(key(h)) - 0.05)
+      say(false, 'polity-coverage-' + hy.year, `${h[0]} carries a first-level unit on ${h[1]}% of its land in ${hy.year}, under the recorded ${prev.get(key(h))}%`);
   }
 
   if (has('--report')) {

@@ -17,8 +17,8 @@
  *     none of it; the runner writes `interactionRunner`, anywhere else `interaction`
  *   ⑦ the frame arithmetic the record is made of: phaseOf's missedVsyncPct / worstFrameMs / histogram
  *   ⑧ the ledger's own note no longer says «NOT a gate», and the instruments' documentation agrees
- *   ⑨ check:smoothness is declared, exits 1 on an over record, and is NOT_YET_REQUIRED with a reason and a removal
- *     condition — both runners say its red instead of turning it into theirs; check:perf no longer judges
+ *   ⑨ check:smoothness is declared, exits 1 on an over record, and is required (NOT_YET_REQUIRED keeps its shape: a
+ *     reason and a removal condition per entry, and both runners say such a red); check:perf no longer judges
  *   ⑪ the runner workflow: dispatch only, records then replays, --ledger + --summary, artifact, no write access
  * ==========================================================================*/
 import { test } from 'node:test';
@@ -48,7 +48,7 @@ const record = (phases, extra = {}) => ({ [RUNNER_SECTION]: { measuredAt: '2026-
 const allPhases = (f) => Object.fromEntries(SMOOTHNESS.phases.map((p) => [p, f(p)]));
 
 test('mobile-smoothness-gate ① a record over a limit is red — every limit, both directions', () => {
-  assert.ok(Object.keys(SMOOTHNESS.limits).length >= 3, 'the limits exist');
+  assert.ok(Object.keys(SMOOTHNESS.limits).length >= 2, 'the limits exist');
   for (const [k, l] of Object.entries(SMOOTHNESS.limits)) {
     for (const p of SMOOTHNESS.phases) {
       const bad = atLimit();
@@ -59,9 +59,15 @@ test('mobile-smoothness-gate ① a record over a limit is red — every limit, b
       assert.match(v.errors[0], new RegExp(`${p} ${k}`));
     }
   }
-  /* the record that started this: 2026-10-02's pan-touch */
+  /* (mobile-smoothness-gate) the frame numbers are RECORDED, never judged — they measure the renderer (on the runner,
+     SwiftShader: 2.7 fps however little the app does). The 2026-10-02 record carries only them: nothing judged, all said. */
   const v = judgeSmoothness('pan-touch', { fps: 44.6, over16_7Pct: 61.4, missedVsyncPct: 19.9, worstFrameMs: 83.4, latP95: 34.9 });
-  assert.deepEqual(v.over.map((o) => o.metric).sort(), ['fps', 'latP95', 'missedVsyncPct', 'worstFrameMs']);
+  assert.deepEqual(v.over, []);
+  assert.deepEqual(v.unmeasured.sort(), Object.keys(SMOOTHNESS.limits).sort());
+  for (const k of ['fps', 'missedVsyncPct', 'worstFrameMs', 'latP95']) {
+    assert.ok(!(k in SMOOTHNESS.limits), `${k} is judged again — it is a renderer number`);
+    assert.ok(SMOOTHNESS.recorded.includes(k), `${k} is no longer even recorded`);
+  }
 });
 
 test('mobile-smoothness-gate ② a record inside every limit is green and observed', () => {
@@ -79,25 +85,25 @@ test('mobile-smoothness-gate ③ no record / a missing phase / a missing metric 
     assert.match(v.notes.join('\n'), /NOT MEASURED ON THE RUNNER/);
   }
   /* the local record is attribution: never judged, however far over, and said to be so */
-  const local = { [LOCAL_SECTION]: { measuredAt: 'x', commit: 'abc1234', profile: { ...PROFILE, host: 'local' }, phases: allPhases(() => ({ fps: 10, missedVsyncPct: 90, worstFrameMs: 500, latP95: 300 })) } };
+  const local = { [LOCAL_SECTION]: { measuredAt: 'x', commit: 'abc1234', profile: { ...PROFILE, host: 'local' }, phases: allPhases(() => ({ mainMsPerMove: 90, appMsP95PerMove: 300 })) } };
   const lv = judgePhoneLedger(local, 'abc1234');
   assert.deepEqual(lv.errors, []);
   assert.equal(lv.observed, false);
   assert.match(lv.notes.join('\n'), /attribution only and is not judged/);
   const phases = allPhases(atLimit);
   delete phases['pinch-touch'];
-  delete phases['pan-touch'].latP95;
+  delete phases['pan-touch'].appMsP95PerMove;
   const v = judgePhoneLedger(record(phases), 'abc1234');
   assert.deepEqual(v.errors, []);
   assert.match(v.notes.join('\n'), /pinch-touch is absent from the record — not measured, not passed/);
-  assert.match(v.notes.join('\n'), /pan-touch has no latP95/);
+  assert.match(v.notes.join('\n'), /pan-touch has no appMsP95PerMove/);
   /* a null number is not a passing number */
-  assert.deepEqual(judgeSmoothness('pan-touch', { fps: null }).over, []);
-  assert.ok(judgeSmoothness('pan-touch', { fps: null }).unmeasured.includes('fps'));
+  assert.deepEqual(judgeSmoothness('pan-touch', { mainMsPerMove: null }).over, []);
+  assert.ok(judgeSmoothness('pan-touch', { mainMsPerMove: null }).unmeasured.includes('mainMsPerMove'));
 });
 
 test('mobile-smoothness-gate ④ another profile is not judged against the phone limits, and says so', () => {
-  const bad = allPhases(() => ({ fps: 10, missedVsyncPct: 90, worstFrameMs: 500, latP95: 300 }));
+  const bad = allPhases(() => ({ mainMsPerMove: 90, appMsP95PerMove: 300 }));
   for (const profile of [{ ...PROFILE, cpu: 1 }, { ...PROFILE, engine: 'webkit' }, { ...PROFILE, viewport: '1440x900' }, { ...PROFILE, host: 'local' }, null]) {
     const v = judgePhoneLedger({ [RUNNER_SECTION]: { measuredAt: 'x', commit: 'abc1234', profile, phases: bad } }, 'abc1234');
     assert.deepEqual(v.errors, []);
@@ -109,7 +115,7 @@ test('mobile-smoothness-gate ④ another profile is not judged against the phone
 });
 
 test('mobile-smoothness-gate ⑤ a record of another tree is judged and says it is another tree', () => {
-  const over = allPhases(() => ({ ...atLimit(), missedVsyncPct: 40 }));
+  const over = allPhases(() => ({ ...atLimit(), mainMsPerMove: 40 }));
   for (const commit of ['0000000', 'abc1234+uncommitted']) {
     const v = judgePhoneLedger(record(over, { commit }), 'abc1234ffff');
     assert.equal(v.errors.length, SMOOTHNESS.phases.length, 'staleness does not excuse the record');
@@ -169,7 +175,7 @@ test('mobile-smoothness-gate ⑧ nothing calls the phone ledger «not a gate» a
   assert.doesNotMatch(src('docs/TESTING.md'), /They are a RECORD: they\s+need a GPU/);
 });
 
-test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over record, and not yet required — said, with its end', () => {
+test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over record, and REQUIRED (its NOT_YET_REQUIRED entry is gone)', () => {
   const pkg = JSON.parse(src('package.json'));
   assert.equal(pkg.scripts['check:smoothness'], 'node scripts/smoothness-check.mjs');
   assert.ok(declaredGates().includes('check:smoothness'));
@@ -181,6 +187,7 @@ test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over re
     assert.equal(isRequired(g), false);
   }
   assert.equal(isRequired('check:perf'), true);
+  assert.equal(isRequired('check:smoothness'), true, 'the runner measured every phase inside its limits — the gate stops a run');
   /* both runners say a NOT_YET_REQUIRED red instead of turning it into theirs */
   assert.match(src('scripts/ci-gates.mjs'), /\(isRequired\(g\) \? failed : notYet\)\.push\(g\)/);
   assert.match(src('scripts/ci-gates.mjs'), /for \(const g of notYet\) console\.log\(/);
@@ -192,7 +199,7 @@ test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over re
       const p = join(dir, 'ledger.json'); writeFileSync(p, JSON.stringify(ledger));
       return spawnSync(process.execPath, ['-e', `import('${new URL('../scripts/smoothness-check.mjs', import.meta.url).href}').then(m=>{const L=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));const v=m.judgePhoneLedger(L,'abc1234');process.exit(v.errors.length||!v.observed||!v.complete?1:0)})`, p], { encoding: 'utf8' });
     };
-    assert.equal(run(record(allPhases(() => ({ ...atLimit(), fps: 20 })))).status, 1);
+    assert.equal(run(record(allPhases(() => ({ ...atLimit(), mainMsPerMove: 20 })))).status, 1);
     assert.equal(run(record(allPhases(atLimit))).status, 0);
     assert.equal(run({}).status, 1, 'no runner record is not a pass');
     const partial = record(allPhases(atLimit)); const first = Object.keys(partial.interactionRunner.phases)[0]; delete partial.interactionRunner.phases[first];
@@ -235,4 +242,46 @@ test('mobile-smoothness-gate ⑩ a legend body rewrite does not re-place the leg
   const open = r.slice(r.indexOf('open(bodyHTML){'), r.indexOf('body(){', r.indexOf('open(bodyHTML){')));
   assert.match(open, /key=layers\(\)\.join\(','\)\+' '\+names\(\)\.join\(''\)/);
   assert.doesNotMatch(open, /key=[^;]*bodyHTML/, 'the panel key names the body again — every text change re-places the column');
+});
+
+/* ⑫ THE JUDGED QUANTITY IS THE APP'S MAIN-THREAD WORK PER MOVE — and it is measured, not inferred (trace-probe.js S.app,
+   mobile-trace.mjs touchMetersOn / endWindow). Evaluated, not read: the probe runs in a fake page and the timer is
+   driven through the same entry points a page uses. */
+test('mobile-smoothness-gate ⑫ the per-move meter: nested work counted once, charged to its move, renderer work outside', async () => {
+  const { runInNewContext } = await import('node:vm');
+  let now = 0;
+  class ET { constructor() { this.l = {}; } addEventListener(t, f) { (this.l[t] = this.l[t] || []).push(f); } removeEventListener(t, f) { this.l[t] = (this.l[t] || []).filter((x) => x !== f); } fire(t) { for (const f of this.l[t] || []) f({ type: t }); } }
+  const win = { performance: { now: () => now }, EventTarget: ET, setInterval: () => 0, clearInterval() {}, setTimeout: () => 0,
+    MessageChannel: class { constructor() { this.port1 = {}; this.port2 = { postMessage() {} }; } }, requestAnimationFrame: () => 0, location: { search: '' } };
+  win.window = win; win.__imTraceNoPing = true;
+  runInNewContext(src('scripts/trace-probe.js'), win);
+  const S = win.__imTrace;
+  assert.equal(S.hooks.appTouch, true, 'touch listeners are not timed');
+  const target = new ET();
+  /* a touchmove listener that spends 3 ms, of which 1 ms is a forced layout nested inside it */
+  target.addEventListener('touchmove', () => { now += 2; S.layoutTimed(() => { now += 1; }, null, []); });
+  S.appStart();
+  S.appMove(); target.fire('touchmove');                                     /* move 0: 3 ms */
+  S.appTimed(() => { now += 4; S.appTimed(() => { now += 1; }, null, []); }, null, []);   /* a frame task: 5 ms, nested once */
+  S.appMove(); target.fire('touchmove');                                     /* move 1: 3 ms */
+  now += 50;                                                                 /* renderer / idle time: not the app's */
+  const w = S.appStop();
+  assert.equal(w.ms, 11, 'nested work must be counted once, idle time not at all');
+  assert.deepEqual([...w.per], [8, 3], 'work is charged to the move it follows');
+  assert.equal(w.layoutMs, 2);
+  /* and outside a window nothing is counted */
+  target.fire('touchmove');
+  assert.equal(S.appStop().ms, 0);
+  /* the trace composes the judged number from the meter and Chromium's style/layout counters */
+  const t = src('scripts/mobile-trace.mjs');
+  assert.ok(t.includes('(touch.appMsPerMove - (touch.forcedLayoutMsPerMove || 0) + sl)'), 'mainMsPerMove is app JS − forced layout + all style/layout');
+  assert.ok(t.includes("(g('RecalcStyleDuration') + g('LayoutDuration')) * 1000"), 'style/layout comes from Chromium\'s own counters');
+  assert.equal(t.split('await endWindow(page, cdp);\n  await settle(page, 600);').length - 1, 2, 'both finger gestures close the window before the settle');
+});
+
+test('mobile-smoothness-gate ⑬ the floating-panel fit re-asks only the element whose attribute changed', async () => {
+  const code = codeOnly(src('js/mobile-sheet.js'));
+  assert.ok(code.includes('mo = new MutationObserver(onRecords)'));
+  assert.ok(code.includes("if (r.type === 'childList') full = true; else if (r.target) dirty.add(r.target)"), 'only a childList record re-asks every child');
+  assert.ok(code.includes('for (const el of dirty)'));
 });

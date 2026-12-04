@@ -368,7 +368,7 @@ export function compare(HOST){
       _eraBaseIds.forEach(id=>setVis(id,baseKind==='map'&&era)); }
     /* is this window's instant one an era record answers? — js/time-borders.js `modernAt`, the rule the main map uses */
     function eraAt(clock){ try{ return !window.IntMapTimeBorders.modernAt(clock.when(),clock.isLive()); }catch(_){ return false; } }
-    let _eraBaseIds=[], _eraLight=null; const _eraStyled={};
+    let _eraBaseIds=[], _eraLight=null; const _eraAdded=new Set();   /* ids this window has been given — asked of OUR list, not of `layers.has()`, which does not see a layer the style has queued but not yet taken: asking it made every pass add again, and the passes chain without ever yielding (the page froze) */
     function ensureEraBase(light){ const HB=window.IntMapHistoricalBasemap; if(!HB||!HB.definitions) return;
       try{
         if(!cmap.layers.hasSource('cmp-ofm')) cmap.layers.addSource('cmp-ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenFreeMap © OpenMapTiles © OSM'});
@@ -378,14 +378,18 @@ export function compare(HOST){
         defs.forEach(d=>{ const id='cmp-'+d.id;
           if(!cmap.layers.has(id)) cmap.layers.add(Object.assign({},d,{id,layout:Object.assign({},d.layout,{visibility:'none'})},d.source?{source:'cmp-ofm'}:{}),before);
           else if(_eraLight!==light) Object.entries(d.paint||{}).forEach(([k,v])=>{ try{ cmap.layers.setPaint(id,k,v); }catch(_){} }); });
-        _eraBaseIds=defs.map(d=>'cmp-'+d.id); _eraLight=light;
+        _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(_eraBaseIds.filter(x=>/^cmp-c[ld]-/.test(x))); _eraLight=light;   /* the CARTO layers already added stay in the list, so leaving the era hides them too */
         /* the same picture as Now (roads, rails, buildings, parks), once the CARTO style has arrived: its layers over the flat colours */
-        if(HB.styleLayers&&!_eraStyled[light?'l':'d']) { _eraStyled[light?'l':'d']=true; HB.styleLayers(light).then(st=>{ try{ if(!st||!cmap||_eraLight!==light) return;
-          if(!cmap.layers.hasSource('cmp-carto')) cmap.layers.addSource('cmp-carto',st.source);
-          const k=light?'l':'d', ids=[];
+        if(HB.styleLayers) HB.styleLayers(light).then(st=>{ if(!st||!cmap||_eraLight!==light) return;
+          let added=0; const k=light?'l':'d', ids=[];
+          try{ if(!cmap.layers.hasSource('cmp-carto-v')) cmap.layers.addSource('cmp-carto-v',st.source); }catch(_){}
+          /* one layer at a time: a layer the style refuses must not take the rest with it */
           st.layers.forEach(l=>{ const id='cmp-c'+k+'-'+l.id; ids.push(id);
-            if(!cmap.layers.has(id)) cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto'}:{}),before); });
-          _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(ids); applyBase(); }catch(_){} }); }   /* once per theme: applyBase() runs this again, and asking again from inside the answer would never end */
+            try{ if(!_eraAdded.has(id)){ cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto-v'}:{}),before); _eraAdded.add(id); added++; } }catch(_){} });
+          _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(ids);
+          /* applyBase() asks again (ensureEraBase), so it runs only when this pass put something on the map: the next pass adds nothing and the chain ends;
+             a layer that is missing again later (the window's style reloaded) is added by the next applyBase() */
+          if(added) applyBase(); });
       }catch(_){} }
     function setBase(kind){ baseKind=kind; const go=()=>{ try{ applyBase(); if(xrayOn()){ layoutXrayLens(); try{ cmap.render.resize(); }catch(_){} } }catch(_){} }; go(); setTimeout(go,180); setTimeout(go,600);   /* (#R32/#R32b) re-assert + re-fit the x-ray lens so Map/Sat always switches, incl. inside x-ray */
       /* (#R34) POLL until the wanted base actually shows — a click landing during the cmap style-load

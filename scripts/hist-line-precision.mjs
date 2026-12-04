@@ -96,6 +96,8 @@ function records() {
     const tol = Number(P.targetTolerance ?? b.tolerance ?? NaN), dec = Number(P.decimals ?? b.decimals ?? NaN);
     out.push({ key, file: s.file, global: s.global, b, draw: s.draw, tol, dec });
   }
+  const last = Math.max(...takeovers(out).map((x) => Math.floor(x.day / 10000)));
+  for (const R of out) if (Array.isArray(R.b.snaps) && Number.isFinite(last)) R.sheetEnd = last;
   return out;
 }
 
@@ -106,6 +108,8 @@ function polysAt(R, t) {
   const b = R.b, y = Math.floor(t / 10000), out = [];
   if (Array.isArray(b.window) && !(b.window[0] <= y && y <= b.window[1])) return out;
   if (Array.isArray(b.snaps)) {
+    /* a sheet answers until the last finer record takes over (CShapes, 1886): after that the sheets are not drawn */
+    if (R.sheetEnd != null && y >= R.sheetEnd) return out;
     let s = null; for (const x of b.snaps) if (x.y <= y && (!s || x.y > s.y)) s = x;
     if (!s) return out;
     for (const f of s.feats || []) for (const p of f[2] || []) out.push(p);
@@ -283,26 +287,69 @@ export async function defects() {
   return out;
 }
 
+/* the dates the border/subdivision seam is held on: two in OpenHistoricalMap's band, three in CShapes' (the interwar
+   eastern Poland of the report among them) — about a minute together */
+const SEAM_YEARS = [1750, 1850, 1900, 1925, 1936];
 async function gate(update) {
   const now = await defects();
+  { const recs = records(), present = presentLines(recs);
+    for (const y of SEAM_YEARS) for (const r of borderAdminSeam(recs, present, y)) if (now[r.key]) now[r.key].doubledKm = (now[r.key].doubledKm || 0) + r.doubledKm;
+    for (const r of Object.values(now)) r.doubledKm = Math.round(r.doubledKm || 0); }
   const led = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : { records: {} };
   const bad = [];
   for (const [k, r] of Object.entries(now)) {
     const was = led.records[k];
-    for (const f of ['generationKm', 'sourceKm']) if (!update && (!was ? r[f] > 0 : r[f] > was[f])) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was ? was[f] : 0} km — a line drawn below the standard was added`);
+    for (const f of ['generationKm', 'sourceKm', 'doubledKm']) if (!update && (!was ? r[f] > 0 : r[f] > (was[f] ?? 0))) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was ? was[f] : 0} km — a line drawn below the standard was added`);
   }
   const list = Object.entries(now).filter(([, r]) => r.generationKm + r.sourceKm > 0).sort((a, b) => b[1].kmYears - a[1].kmYears);
   const total = list.reduce((n, [, r]) => n + r.km, 0);
   console.log(`hist-line-precision: ${total} km of drawn historical line below the standard — target 0 km. Work list (km × years shown):`);
   for (const [k, r] of list) console.log(`  ${k.padEnd(16)} generation ${String(r.generationKm).padStart(9)} km  source ${String(r.sourceKm).padStart(9)} km  ${String(r.kmYears).padStart(9)} k(km·yr)  ${r.file}`);
+  const seamList = Object.entries(now).filter(([, r]) => r.doubledKm > 0).sort((a, b) => b[1].doubledKm - a[1].doubledKm);
+  console.log(`border and subdivisions drawn as two lines for one boundary (${SEAM_YEARS.join(', ')}): ${seamList.reduce((n, [, r]) => n + r.doubledKm, 0)} km — target 0`);
+  for (const [k, r] of seamList) console.log(`  ${k.padEnd(16)} doubled ${String(r.doubledKm).padStart(9)} km`);
   if (update) {
     /* only ever lower: a record's figure is the smaller of the ledger's and today's */
     const records = {};
-    for (const [k, r] of Object.entries(now)) { const was = led.records[k]; records[k] = was ? { generationKm: Math.min(was.generationKm, r.generationKm), sourceKm: Math.min(was.sourceKm, r.sourceKm) } : { generationKm: r.generationKm, sourceKm: r.sourceKm }; }
-    writeFileSync(LEDGER, JSON.stringify({ about: 'Drawn historical line (km) below the precision standard, per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.', target: 0, records }, null, 1) + '\n');
+    for (const [k, r] of Object.entries(now)) { const was = led.records[k]; records[k] = was ? { generationKm: Math.min(was.generationKm, r.generationKm), sourceKm: Math.min(was.sourceKm, r.sourceKm), doubledKm: Math.min(was.doubledKm ?? r.doubledKm, r.doubledKm) } : { generationKm: r.generationKm, sourceKm: r.sourceKm, doubledKm: r.doubledKm }; }
+    writeFileSync(LEDGER, JSON.stringify({ about: 'Drawn historical line (km) below the precision standard, and national line drawn beside a subdivision line for the same boundary (doubledKm), per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.', target: 0, records }, null, 1) + '\n');
     return;
   }
   if (bad.length) { for (const b of bad) console.error('✖ ' + b); process.exit(1); }
+}
+
+/* ══ THE BORDER AND THE SUBDIVISIONS ON ONE DATE — ONE BOUNDARY, ONE LINE ═════════════════════════════════════════
+   「国境に面した区分の辺は、国境と同じ線でなければおかしい」 A national border is also the outer edge of every first-level
+   subdivision that touches it, but the two are drawn from different records (CShapes / OpenHistoricalMap / Cliopatria against
+   OpenHistoricalMap subdivisions, the surveys, the reconstructions, the Natural Earth fill), each with its own digitising.
+   Where both draw the same boundary the reader sees two lines a few kilometres apart (measured 2026-12-03 on interwar Poland's
+   eastern border: CShapes 5.6 km from the OHM voivodeships at the median). For each date: the national line, sampled every
+   STEP_KM where it differs from today (today's stretches are the continuity work's), against the first-level subdivision lines
+   drawn that day. ON_LINE_KM or less — one line. Up to MATCH_KM — two lines for one boundary (`doubledKm`). Beyond — no
+   subdivision draws that boundary (not a mismatch). */
+export function borderAdminSeam(recs, present, y) {
+  const t = ymd(y, 7, 1);
+  const adm = [], nat = [];
+  for (const R of recs) {
+    const lv = R.b.levels;
+    if (Array.isArray(lv)) { if (lv.some((l) => l <= 4)) for (const g of drawnAt(R, t).segs) adm.push(g); }
+    else nat.push({ R, segs: drawnAt(R, t).segs });
+  }
+  if (!adm.length) return [];
+  const A = segIndex(adm), rows = [];
+  for (const { R, segs } of nat) {
+    if (!segs.length) continue;
+    let km = 0, today = 0, one = 0, doubled = 0; const d = [];
+    for (const s of samples(segs)) {
+      km += s.w;
+      if (present.national.nearest(s.p, PRESENT_EPS_KM) <= PRESENT_EPS_KM) { today += s.w; continue; }
+      const x = A.nearest(s.p, MATCH_KM);
+      if (x <= ON_LINE_KM) one += s.w; else if (x <= MATCH_KM) { doubled += s.w; d.push(x); }
+    }
+    d.sort((a, b) => a - b);
+    rows.push({ year: y, key: R.key, drawnKm: km, todayKm: today, oneKm: one, doubledKm: doubled, med: q(d, 0.5), p90: q(d, 0.9), max: d.length ? d[d.length - 1] : NaN });
+  }
+  return rows;
 }
 
 const DEFAULT_YEARS = [-1000, -500, 0, 300, 600, 900, 1100, 1300, 1500, 1600, 1688, 1700, 1750, 1800, 1850, 1885, 1900, 1914, 1925, 1938, 1950, 1975, 2000];
@@ -311,6 +358,14 @@ async function main() {
   const arg = process.argv.slice(2), opt = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
   const years = opt('--years') ? opt('--years').split(',').map(Number) : DEFAULT_YEARS;
   if (arg.includes('--check') || arg.includes('--update')) return gate(arg.includes('--update'));
+  if (arg.includes('--border-admin')) {
+    const recs = records(), present = presentLines(recs);
+    console.log('year  record           drawn km  today km   one line km   doubled km   gap med/p90/max km');
+    for (const y of years) for (const r of borderAdminSeam(recs, present, y)) console.log(String(r.year).padStart(5) + '  ' + r.key.padEnd(16)
+      + String(Math.round(r.drawnKm)).padStart(9) + String(Math.round(r.todayKm)).padStart(10) + String(Math.round(r.oneKm)).padStart(14) + String(Math.round(r.doubledKm)).padStart(13)
+      + '   ' + fmt(r.med) + '/' + fmt(r.p90) + '/' + fmt(r.max));
+    return;
+  }
   const recs = records(), present = presentLines(recs);
 
   console.log('── 1. THE SEAM — each record on the eve against the finer record that takes over (km) ──');

@@ -36,3 +36,16 @@ test('the country hover answers on a past date where the shape under the cursor 
   assert.match(cu, /shapesHolding\(e\.lngLat\)\.some\(f=>f\.properties&&f\.properties\._nowA2===a2\)/, 'the hover asks the drawn era shape, by the same judgement as the label');
   assert.match(cu, /_TBh\.active\(\)&&!_nowHere\(\)/, 'the hover is dropped only where the country under the cursor is not today\'s');
 });
+
+test('a row an era rename is standing over is not today\'s country, even where a polygon carries its era name (production 2026-12-04)', async () => {
+  /* measured on production at 1900-06-01: countryStats.FRA is called «French Third Republic» while travelling, and a
+     Kerguelen piece named so by its source was tagged FR — today's «France» label was let through by it */
+  const stats = { FRA: row('French Third Republic', 'FR'), CHE: row('Switzerland', 'CH') };
+  const IntMapHistId = { _applied: () => ({ FRA: { nameEn: 'France', nameJp: 'フランス' } }), at: () => null };
+  const { api } = await timeBorders({ lang: 'en', fetch: repoFetch, countryStats: stats, window: { IntMapHistId } });
+  await api._go(new Date(1900, 6, 1));
+  const a2 = api.presentCountries();
+  assert.ok(!a2.includes('FR'), 'France renamed for the date is named by its era name, not today\'s label');
+  assert.ok(a2.includes('CH'), 'an unrenamed country is still today\'s');
+  assert.ok(!api.currentFC().features.some((f) => f.properties._nowA2 === 'FR'));
+});

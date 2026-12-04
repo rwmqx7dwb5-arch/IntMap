@@ -625,9 +625,12 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **地図が「どれだけ」描けているかは観測され、後退すると門が落ちる**（`npm run check:histfidelity` ＝ `scripts/hist-fidelity.mjs`・オフライン）。
   ⑴ 上流が述べていない開始日から描かれている行（0 でなければ落第）、⑵ 同じ admin_level の単位が同じ土地を同じ瞬間に主張する組（内点の 25% 以上が
   他方の中）を `js/hist-scale.js` の `claimKind` で**継ぎ目**・**重複**・**係争**に分けて数える（増えたら落第）、⑶ その年に政体の中に置かれた陸地の
-  うち第1級の区分が描かれている割合（0.25° の陸地格子。母集合は `data/cshapes.js` / `data/hist-borders.js` / `data/hist-eras.js` から）。観測の正本は
-  `data/hist-fidelity.json`（紀元前 500 年から 2019 年まで 18 年ぶん・セル数と cos(緯度) 重みの面積）で、1000 年 1.1%・1500 年 4.9%・1800 年 25.4%・
-  1900 年 47.5%（面積 43.8%）・2000 年 62.3%・2019 年 66.9%。1900 年に第1級の区分が 1% 未満の政体は 82、一部だけが 29、丸ごとが 39。測り方は
+  うち第1級の区分が描かれている割合（0.25° の陸地格子。母集合は `data/cshapes.js` / `data/hist-borders.js` / `data/hist-eras.js` から。区分の記録の単位と、
+  追跡資料が変わっていないと言える今日の単位の土地——`js/admin-continuity.js` の «T»——を数える）。**被覆は目標であって観測ではない**（利用者の指示
+  2026-12-02）: 目標は全時代・全地域で史実が分かっている土地の 100%、記録した数はそこまでの床で、年でも政体でも 1 か所でも下がれば落第。正本は
+  `data/hist-fidelity.json`（紀元前 500 年から 2019 年まで 18 年ぶん・セル数と cos(緯度) 重みの面積）で、1000 年 1.1%・1500 年 5.1%・1800 年 27.4%・
+  1900 年 66.0%（面積 57.4%）・2000 年 95.6%・2019 年 99.1%。1900 年に第1級の区分が 1% 未満の政体は 132、一部だけが 45、丸ごとが 76。計器の出力は先頭に
+  年代ごとの現在値と 100% との差を出し、残りの穴は `data/hist-coverage-holes.json` が国・年代・理由ごとの「埋めるべき一覧」として持つ。測り方は
   `js/hist-knowledge.js` が持ち、地図の斜線と同じ関数。被覆だけを見て上げない（最も安い上げ方が ⑴ そのもの）。次に何を埋めるかは `node scripts/hist-fidelity.mjs --gaps [--from 1700]` が選ぶ——セルの数でなく **km²**（0.25° のセルは赤道で約 770 km²、北緯 75° で約 190 km²）で、現代の国と理由（`holeWhy`。
 台帳と同じ関数）ごとに、測定した年の未被覆の陸地を合計して並べる。2026-11-20 の上位は 中国（日付なし）・ロシア（設立日の床より前）・オーストラリア・カナダ・アルゼンチン。
 オーストラリアの植民地やカナダのルパートランドのように**政体そのものが第 1 級の単位**である所は、同じ名前の区分で埋めると被覆の水増しになるので埋めない。規則の正本は
@@ -650,13 +653,20 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **その時刻の地方区分は、国境が地図に渡ったあとで組み立てる**（`js/time-borders.js` の `settled()`。国境が描かれた・同じだった・現代年だった・
   答えが来なかった・`clear()` のどれでも閉じる）。`js/time-admin1.js` は OHM タイル線の絞り込みを先に合わせ、束の読み込みの前にその番を待つ
   （地方区分の束を worker へ渡す処理が国境と取り合うため）。
-- **過去の日付でも、国境と区分が今と同じ所は今と同じ線（と区分の名前）で描く**（`js/admin-present.js`・`js/time-admin1.js`）。その日付に在る単位の
-  記録が今も続く（行の終了年 9999、または記録が今日の輪郭だと述べる `todayOutline`）なら、その土地の線は現在と同じ OpenFreeMap の線、名前は `ofm-admin1`。その後に変わった単位の
-  7 km 以内と記録の無い土地は記録の線。国境の詳細タイルは資料の元の辺と左右の政体まで照合する。日付のある局所線は国境表示、地点の所属、横断計算で同じ版を使う。正本は `docs/MAP-LAYERS.md`。
-- **記録が黙っている土地は斜線になる**（`js/time-admin1.js` の `_know`・`imta-know-fill` / `imta-know-lbl`）。第1級区分の記録が 1% 未満の政体は
-  その輪郭に、一部だけの政体は記録の無い土地（0.1° の矩形）に斜線を引き、「この年代の地方区分の記録なし」「地方区分の記録はこの土地の N% だけ」と
-  書く。旅行時に `js/hist-knowledge.js` を動的 import し、区分と国境の後に計算する（古い日付の結果は捨てる）。レイヤー行の注記と
-  `coverage().known` はその日付の割合と、`data/hist-claims.json` の二重主張を種類別に述べ、Atlas の `time.coverage` が読む。
+- **過去の日付の地方区分は、変更を追跡している資料がその土地を対象にしていて、変わったという記録が無い所だけ今と同じ線・
+  同じ精度・同じ名前で描く**（利用者の決定 2026-12-02 と規則 (C)。`js/admin-continuity.js`・`js/time-admin1.js`・追跡の台帳
+  `data/hist-admin-continuity.json`・門 `npm run check:histcontinuity`）。追跡資料は ISO 3166-2 の変更履歴（初版 1998-12-15 から、
+  その国の構成が最後に変わった日以降）・Wikidata が各単位について述べる設立日（同じ国の別の単位が後から始まったと述べられた日より前は使わない）・調査で確かめた現行制度の成立日
+  （`scripts/histadmin/systems.json`）・今も続くと述べる記録の行。変更の証拠は、その日付に在り後に終わった行と、その日付より後に
+  始まったと述べられた今日の単位。資料が対象にしていない土地は今の線で埋めない。変わった土地でも、その日付の単位の辺に沿う今の線は
+  今の線で描き（許容幅 2 km）、記録の線はそこと追跡された土地に面する所で退く。国境は従来どおり `js/admin-present.js` の
+  `makeRegion`。国境の詳細タイルは資料の元の辺と左右の政体まで照合する。日付のある局所線は国境表示、地点の所属、横断計算で同じ版を
+  使う。正本は `docs/MAP-LAYERS.md`。
+- **答えられない土地は斜線になる**（`js/time-admin1.js` の `_know`・`imta-know-fill` / `imta-know-lbl`）。今日の単位のうち、その
+  日付に追跡資料が無いか後から始まったと述べられたもので、その日付の単位の記録が覆っていない土地（0.1° の矩形）に、国ごとに斜線を
+  引き、「この年代の地方区分の記録なし」「地方区分の記録はこの土地の N% だけ」と書く。旅行時に `js/hist-knowledge.js` を動的
+  import し、区分と国境の後に計算する（古い日付の結果は捨てる）。レイヤー行の注記と `coverage().known` はその日付の割合と、
+  `data/hist-claims.json` の二重主張を種類別に述べ、Atlas の `time.coverage` が読む。
 - Cesium は透明な全球画像を最下層に持ち（部分範囲の極域画像が全体へ伸びない）、背景色は最前面の可視 background から更新する。Cesium へ渡す
   ベクタタイルの面は Mercator 座標でタイル範囲に切り、低ズームでは半球未満に分け、穴を保持し辺を補間する。輪郭線は元の辺を個別にタイル範囲へ
   切る（面の切断の閉じ辺や描画 buffer を海岸線として描かない）。同一 ID 地物の更新は削除通知と追加通知を分ける（通知停止区間で両方行うと SDK が
@@ -725,7 +735,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **描かれる線は多角形の輪郭ではない**（`data/border-coast.js`・`scripts/build-border-coast.mjs`）。同梱の海岸線（`data/coastline.json.gz`＝Natural Earth
   1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、15の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
-  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon`）の全リング **136,884 本**について「描く run」を
+  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon`）の全リング **136,888 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
@@ -849,8 +859,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `text-variable-anchor` で置き場所を増やし、置く順は面積（点の `_sort`。区分名の `js/time-admin1.js` `sortKeyOf` と同じ鍵）。歴史の区分名
   （`imta-lbl` / `imta2-lbl` / `imta3-lbl`）も同じ関数（`labelFC(fc, keyOf, true)`）に訊く。詳細は [`docs/MAP-LAYERS.md`](../MAP-LAYERS.md)。
 - **現代名の記載がない歴史地名も、出典自身の地点として描く**（`js/hist-places.js` の `window.IntMapHistPlaces`）。`scripts/histplaces/pleiades-record.json`
-  の固定記録を `scripts/build-hist-places.mjs` が検査・変換し、`data/hist-places.json` に **6698地点・12646件の年代付き名称記録**を収録する（Pleiades が
-  CC BY 3.0 を明示し、集落型・代表点・日付付き名称を持ち、取得年より前に終わる名称を含むレコード）。現代名の有無で除外せず、都市名変更に実収録
+  の固定記録を `scripts/build-hist-places.mjs` が検査・変換し、`data/hist-places.json` に **10287地点・18276件の年代付き名称記録**を収録する（Pleiades が
+  Creative Commons Attribution を明示し〔継承条項つきは `offeredUnder` に記録して使い、NC・ND の明記だけを除く〕、集落型か Point の位置を持ち、代表点と日付付き名称があり、取得年より前に終わる名称を含むレコード）。各地点は出典の位置の期間（`u`）を持ち、名称はその地点が使われていた年にだけ描く。今も使われている地点は 1700 年以降は基図の現代の地名に任せる。現代名の有無で除外せず、都市名変更に実収録
   された出典IDだけを重複除外する（同じ Pleiades ID は既存の都市名変更を優先）。**現代名の不記載は廃絶の証拠ではない。** 座標の近さや同名だけで
   別のレコードを消さない。名称の期間は出典の概略の時代区分で、負数の出典年は `IntMapHistScale.fromEra()` を通す。広い期間を Chronos の下限を
   広げる根拠にしない。座標は出典の代表点。原綴り・転写・言語コード・疑問符を保持し、カードに期間と位置の限界・Pleiades へのリンク・帰属を出す。

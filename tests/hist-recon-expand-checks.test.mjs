@@ -226,3 +226,15 @@ test('withheld ground: the fill yields where research found the line unknown, an
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('sample points by scanline agree with the fill on an edge that sits on an accumulated lattice column (Atsinanana 2009)', async () => {
+  const { samplePoints } = await import('../scripts/build-hist-admin-fill.mjs');
+  const { samplePointsFast } = await import('../scripts/histrecon/sample-points.mjs');
+  /* the shape that diverged: mnx = 47.679, a vertical edge at x = 48.529 = mnx + 0.85, where the column centre
+     accumulated as 47.729 + 8 × 0.1 lands a hair to the right of the edge (48.52900000000001) */
+  const ring = [[47.679, -19], [48.529, -19], [48.529, -18.592], [48.529, -18.3915], [48.529, -17.9], [47.679, -17.9], [47.679, -19]];
+  for (const polys of [[[ring]], [[ring.slice().reverse()]]]) {
+    const a = samplePoints(polys), b = samplePointsFast(polys);
+    assert.deepEqual(b.map((p) => p.join(',')), a.map((p) => p.join(',')));
+  }
+});

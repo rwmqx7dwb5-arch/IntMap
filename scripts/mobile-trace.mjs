@@ -378,12 +378,20 @@ async function touchMetersOn(page, attrib) {
     if (!window.__imTouchWrapped) {
       window.__imTouchWrapped = true;
       const ER = Element.prototype.getBoundingClientRect;
-      Element.prototype.getBoundingClientRect = function () { if (window.__imTouch) { window.__imTouch.rect++; window.__imSite('rect '); } return ER.apply(this, arguments); };
+      /* (mobile-smoothness-gate) …and TIMED as forced style / layout (trace-probe.js S.layoutTimed) */
+      const LT = (fn, self, args) => (window.__imTrace && window.__imTrace.layoutTimed ? window.__imTrace.layoutTimed(fn, self, args) : fn.apply(self, args));
+      Element.prototype.getBoundingClientRect = function () { if (window.__imTouch) { window.__imTouch.rect++; window.__imSite('rect '); } return LT(ER, this, arguments); };
       const GS = window.getComputedStyle;
-      window.getComputedStyle = function () { if (window.__imTouch) { window.__imTouch.style++; window.__imSite('style'); } return GS.apply(this, arguments); };
+      window.getComputedStyle = function () { if (window.__imTouch) { window.__imTouch.style++; window.__imSite('style'); } return LT(GS, this, arguments); };
     }
     /* capture, so `t` is when the event ARRIVED — before the app's own handlers, not after them */
-    S.on = () => { S.moves++; const t = performance.now(); requestAnimationFrame(() => S.lat.push(performance.now() - t)); };
+    S.on = () => { S.moves++; try { window.__imTrace.appMove(); } catch (_) {} const t = performance.now(); requestAnimationFrame(() => S.lat.push(performance.now() - t)); };
+    S.on.__imNoTime = true;                                  /* the meter's own listener is not the app's work */
+    /* (mobile-smoothness-gate) the app's main-thread work per move starts now, and IntMapRuntime.frame tasks
+       requested from here on are timed (restored by touchMetersOff) */
+    try { window.__imTrace.appStart(); } catch (_) {}
+    try { const R = window.IntMapRuntime; if (R && R.frame && !R.__imFrameOrig) { const of = R.frame; R.__imFrameOrig = of;
+      R.frame = function (key, fn, o) { return of.call(this, key, typeof fn === 'function' ? function () { return window.__imTrace.appTimed(fn, this, arguments); } : fn, o); }; } } catch (_) {}
     try { window.IntMapGeoEngine.render.canvas().addEventListener('touchmove', S.on, { passive: true, capture: true }); } catch (_) {}
   }, !!attrib);
 }
@@ -392,6 +400,12 @@ async function touchMetersOff(page) {
     const S = window.__imTouch; if (!S) return null;
     try { window.IntMapGeoEngine.render.canvas().removeEventListener('touchmove', S.on, { capture: true }); } catch (_) {}
     window.__imTouch = null;                                 /* the wrappers stop counting here */
+    try { const R = window.IntMapRuntime; if (R && R.__imFrameOrig) { R.frame = R.__imFrameOrig; delete R.__imFrameOrig; } } catch (_) {}
+    /* (mobile-smoothness-gate) the window closed at the gesture's end (endWindow), or now if nothing closed it */
+    const W = window.__imAppWindow || (window.__imTrace && window.__imTrace.appStop ? window.__imTrace.appStop() : null);
+    window.__imAppWindow = null;
+    const per = W ? W.per.slice().sort((a, b) => a - b) : [];
+    const pp = (q) => (per.length ? +per[Math.min(per.length - 1, Math.floor(per.length * q))].toFixed(2) : null);
     const l = S.lat.slice().sort((a, b) => a - b);
     const pick = (f) => (l.length ? +l[Math.min(l.length - 1, Math.floor(l.length * f))].toFixed(1) : null);
     return {
@@ -400,6 +414,9 @@ async function touchMetersOff(page) {
       stylePerMove: S.moves ? +(S.style / S.moves).toFixed(2) : null,
       latP50: pick(0.5), latP95: pick(0.95), latMax: l.length ? +l[l.length - 1].toFixed(1) : null,
       by: S.by ? Object.entries(S.by).sort((a, b) => b[1] - a[1]).slice(0, 12) : null,
+      appMsPerMove: W && S.moves ? +(W.ms / S.moves).toFixed(2) : null,
+      appMsP95PerMove: pp(0.95), appMsMaxPerMove: per.length ? +per[per.length - 1].toFixed(2) : null,
+      forcedLayoutMsPerMove: W && S.moves ? +(W.layoutMs / S.moves).toFixed(2) : null,
     };
   });
 }
@@ -415,7 +432,21 @@ async function touchPan(page, cdp, P) {
     await sleep(P.ms);
   }
   await send('touchEnd', []);
+  await endWindow(page, cdp);
   await settle(page, 600);
+}
+/* (mobile-smoothness-gate) THE GESTURE'S WINDOW ENDS TWO FRAMES AFTER THE FINGER LIFTS — the frames that answer
+   the last move — and the settle that follows (idle frames, tile loads) is outside it. The CDP style / layout
+   durations are read at the same instant, so the page's meter and the browser's agree on the window. */
+let gestureCdp = null;
+async function cdpStyleLayoutMs(cdp) {
+  try { const m = await cdp.send('Performance.getMetrics'); const g = (n) => (m.metrics.find((x) => x.name === n) || {}).value || 0;
+    return (g('RecalcStyleDuration') + g('LayoutDuration')) * 1000; } catch (_) { return null; }
+}
+async function endWindow(page, cdp) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { window.__imAppWindow = window.__imTrace.appStop(); } catch (_) {} r(); }))));
+  if (gestureCdp) gestureCdp.t1 = await cdpStyleLayoutMs(cdp);
 }
 async function touchPinch(page, cdp) {
   const b = await canvasBox(page);
@@ -428,6 +459,7 @@ async function touchPinch(page, cdp) {
     await sleep(TPINCH.ms);
   }
   await send('touchEnd', []);
+  await endWindow(page, cdp);
   await settle(page, 600);
 }
 async function zoomTo(page, z) {
@@ -578,7 +610,21 @@ async function traceOnce(engine, rep) {
 
   /* (#R498) the same warm map, driven by a finger instead of by a camera command */
   const touched = async (name, fn) => {
-    await step(name, async () => { await touchMetersOn(page, ATTRIB); await fn(); extra[name] = { touch: await touchMetersOff(page) }; });
+    await step(name, async () => {
+      gestureCdp = { t0: await cdpStyleLayoutMs(cdp), t1: null };
+      await touchMetersOn(page, ATTRIB); await fn();
+      const touch = await touchMetersOff(page);
+      /* (mobile-smoothness-gate) ALL the style recalculation and layout of the gesture's window — forced by a read
+         or done by the browser before a paint — from Chromium's own counters; the app-JS time minus the forced part
+         (already inside both) plus this is the main thread's work per move that the renderer cannot change. */
+      const sl = gestureCdp.t0 != null && gestureCdp.t1 != null && touch && touch.moves ? (gestureCdp.t1 - gestureCdp.t0) / touch.moves : null;
+      if (touch) {
+        touch.styleLayoutMsPerMove = sl == null ? null : +sl.toFixed(2);
+        touch.mainMsPerMove = sl == null || touch.appMsPerMove == null ? null : +(touch.appMsPerMove - (touch.forcedLayoutMsPerMove || 0) + sl).toFixed(2);
+      }
+      gestureCdp = null;
+      extra[name] = { touch };
+    });
   };
   if (cdp) {
     await touched('pan-touch', () => touchPan(page, cdp));
@@ -849,15 +895,20 @@ const fingerPhases = {};
 for (const p of SMOOTHNESS.phases) {
   const xs = runs.filter((r) => r.engine === 'chromium' && r.phases[p] && r.phases[p].touch && r.phases[p].frames);
   if (!xs.length) continue;
-  const per = xs.map((r) => { const x = r.phases[p]; return { rep: r.rep, fps: x.fps, over16_7Pct: x.over16_7Pct, missedVsyncPct: x.missedVsyncPct, worstFrameMs: x.worstFrameMs, blockingMs: x.blockingMs, latP95: x.touch.latP95, frames: x.frames, frameHist: x.frameHist }; });
+  const per = xs.map((r) => { const x = r.phases[p]; return { rep: r.rep, fps: x.fps, over16_7Pct: x.over16_7Pct, missedVsyncPct: x.missedVsyncPct, worstFrameMs: x.worstFrameMs, blockingMs: x.blockingMs, latP95: x.touch.latP95, frames: x.frames, frameHist: x.frameHist,
+    mainMsPerMove: x.touch.mainMsPerMove, appMsPerMove: x.touch.appMsPerMove, appMsP95PerMove: x.touch.appMsP95PerMove,
+    forcedLayoutMsPerMove: x.touch.forcedLayoutMsPerMove, styleLayoutMsPerMove: x.touch.styleLayoutMsPerMove,
+    rectPerMove: x.touch.rectPerMove, stylePerMove: x.touch.stylePerMove }; });
   const m = (k) => median(per.map((x) => x[k]));
   /* the spread (min / max over the reps) is recorded beside the median: it is the run's own statement of how far one rep can sit from another */
   const spread = {};
-  for (const k of ['fps', 'missedVsyncPct', 'worstFrameMs', 'latP95', 'over16_7Pct']) { const v = per.map((x) => x[k]).filter((x) => x != null && isFinite(x)); spread[k] = v.length ? [Math.min(...v), Math.max(...v)] : null; }
-  fingerPhases[p] = { fps: m('fps'), over16_7Pct: m('over16_7Pct'), missedVsyncPct: m('missedVsyncPct'), worstFrameMs: m('worstFrameMs'), blockingMs: m('blockingMs'), latP95: m('latP95'), spread, reps: per };
+  for (const k of ['mainMsPerMove', 'appMsPerMove', 'appMsP95PerMove', 'forcedLayoutMsPerMove', 'styleLayoutMsPerMove', 'rectPerMove', 'stylePerMove', 'fps', 'missedVsyncPct', 'worstFrameMs', 'latP95', 'over16_7Pct']) { const v = per.map((x) => x[k]).filter((x) => x != null && isFinite(x)); spread[k] = v.length ? [Math.min(...v), Math.max(...v)] : null; }
+  fingerPhases[p] = { mainMsPerMove: m('mainMsPerMove'), appMsPerMove: m('appMsPerMove'), appMsP95PerMove: m('appMsP95PerMove'),
+    forcedLayoutMsPerMove: m('forcedLayoutMsPerMove'), styleLayoutMsPerMove: m('styleLayoutMsPerMove'), rectPerMove: m('rectPerMove'), stylePerMove: m('stylePerMove'),
+    fps: m('fps'), over16_7Pct: m('over16_7Pct'), missedVsyncPct: m('missedVsyncPct'), worstFrameMs: m('worstFrameMs'), blockingMs: m('blockingMs'), latP95: m('latP95'), spread, reps: per };
 }
 const smoothOver = [];
-const row = (v) => `fps ${pad(v.fps ?? '—', 5)} · vsync-missed ${pad(v.missedVsyncPct ?? '—', 5)}% · worst ${pad(v.worstFrameMs ?? '—', 5)} ms · lat p95 ${pad(v.latP95 ?? '—', 5)} ms · >16.7 ${pad(v.over16_7Pct ?? '—', 5)}%`
+const row = (v) => `main ${pad(v.mainMsPerMove ?? '—', 5)} ms/move (app JS ${pad(v.appMsPerMove ?? '—', 5)} · p95 ${pad(v.appMsP95PerMove ?? '—', 5)} · forced ${pad(v.forcedLayoutMsPerMove ?? '—', 4)} · style+layout ${pad(v.styleLayoutMsPerMove ?? '—', 4)} · rect ${pad(v.rectPerMove ?? '—', 5)} style ${pad(v.stylePerMove ?? '—', 5)} /move) │ recorded: fps ${pad(v.fps ?? '—', 5)} · vsync-missed ${pad(v.missedVsyncPct ?? '—', 5)}% · worst ${pad(v.worstFrameMs ?? '—', 5)} ms · lat p95 ${pad(v.latP95 ?? '—', 5)} ms · >16.7 ${pad(v.over16_7Pct ?? '—', 5)}%`
   + (v.frameHist ? `  [${v.frames} frames: ≤16.7 ${v.frameHist.le16_7} · ≤25 ${v.frameHist.to25} · ≤34 ${v.frameHist.to34} · ≤50 ${v.frameHist.to50} · >50 ${v.frameHist.over50}]` : '');
 console.log(`\n  SMOOTHNESS (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')} — scripts/smoothness-check.mjs; judged: the median of the reps; ${runProfile.host}, renderer ${runProfile.renderer || 'unknown'})`);
 if (smoothGaps.length) console.log(`    NOT JUDGED — this run is not the phone profile the limits are for: ${smoothGaps.join(', ')}`);

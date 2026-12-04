@@ -97,7 +97,7 @@ test('the precision ledger aims at zero and names every stroked record', () => {
   assert.equal(L.target, 0);
   const w = {}; new Function('window', readFileSync(join(ROOT, 'data', 'border-coast.js'), 'utf8'))(w);
   for (const k of Object.keys(w.__IMBCOAST.sets)) assert.ok(L.records[k], k + ' is not in the ledger');
-  for (const r of Object.values(L.records)) assert.ok(Number.isInteger(r.generationKm) && Number.isInteger(r.sourceKm));
+  for (const r of Object.values(L.records)) assert.ok(Number.isInteger(r.generationKm) && Number.isInteger(r.sourceKm) && Number.isInteger(r.doubledKm));
 });
 
 test('a ring no bundle hands over is judged by its feature\'s record (the era fallback fetches the sheet whole)', async () => {
@@ -115,4 +115,19 @@ test('a ring no bundle hands over is judged by its feature\'s record (the era fa
   const src = readFileSync(join(ROOT, 'js', 'time-borders.js'), 'utf8');
   assert.match(src, /_correctEra\(_asSheet\(j\),year\)/);
   assert.match(src, /_correctEra\(_asSheet\(c\),year\)/);
+});
+
+test('the border/subdivision seam: a national line on the subdivision line is one line, beside it is two', async () => {
+  const { borderAdminSeam } = await import('../scripts/hist-line-precision.mjs');
+  const ring = (dy) => [[20, 50 + dy], [21, 50 + dy], [21, 51], [20, 51], [20, 50 + dy]];
+  const row = (n) => [n, 1, 1900, 1, 1, 1950, 1, 1, [[0]]];
+  const rec = (key, b) => ({ key, b, draw: [1], file: key });
+  const far = { national: { nearest: () => Infinity } };
+  const mk = (dy) => [rec('nat', { rings: [ring(0)], feats: [row('N')] }), rec('adm', { levels: [4], rings: [ring(dy)], feats: [row('A')] })];
+  /* the subdivision's southern edge on the border: one line */
+  let [r] = borderAdminSeam(mk(0), far, 1925);
+  assert.ok(r.oneKm > 300 && r.doubledKm === 0);
+  /* 3 km north of it: two lines for one boundary */
+  [r] = borderAdminSeam(mk(0.027), far, 1925);
+  assert.ok(r.doubledKm > 60 && r.med > 2.5 && r.med < 3.5);
 });
