@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { load } from 'js-yaml';
 import { artifactDirectory, jobMatrix, previousBuild, reusableNames, routedDossiers, verifyReceipt } from '../scripts/heavy-job.mjs';
 import { RECON_REGIONS } from '../js/border-coast.js';
 import { topCountryJob, topShards } from '../scripts/histrecon/top-shards.mjs';
@@ -35,6 +36,16 @@ test('a regional fingerprint includes dossiers delivered from outside its direct
   const tree = records.map(([file, json]) => '100644 blob ' + git(['hash-object', '-w', '--stdin'], json) + '\t' + file).join('\n');
   assert.deepEqual([...routedDossiers('north', tree, cwd)], [routed]);
   assert.deepEqual([...routedDossiers('south', tree, cwd)], []);
+});
+
+test('standalone developer builds use one worker and aggregate builds still validate reuse', async () => {
+  const { jobs } = load(await readFile(new URL('../.github/workflows/developer-build.yml', import.meta.url), 'utf8'));
+  assert.equal(jobs.plan.if, "${{ inputs.job == 'hist-recon' || inputs.reuse_run != '' }}");
+  assert.match(jobs.plan.steps.at(-1).run, /\[\[ "\$JOB" == hist-recon \]\]/);
+  assert.match(jobs.build.if, /!cancelled\(\).*inputs\.reuse_run == '' && needs\.plan\.result == 'skipped'/s);
+  assert.match(jobs.build.strategy.matrix.build, /needs\.plan\.outputs\.builds \|\| format\('\[\{0\}\]', toJSON\(inputs\.job\)\)/);
+  assert.equal(jobs.build.strategy['max-parallel'], 3);
+  assert.match(jobs.assemble.if, /inputs\.job == 'hist-recon' && needs\.plan\.result == 'success'/);
 });
 
 test('a targeted reconstruction is limited to the requested countries', () => {

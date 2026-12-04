@@ -33,15 +33,21 @@
  *      node scripts/merge-train.mjs --build [--max N] [--pr a,b] [--exclude a,b]   build, push, open
  *                                        [--dry]       build locally only (no push, no PR, nothing touched)
  *                                        [--with-red]  board PRs whose own CI is red (the train's CI judges)
+ *      node scripts/merge-train.mjs --build --cloud --pr a,b   regenerate remotely, open as a draft and run standard CI
+ *      node scripts/merge-train.mjs --cloud-resume <worktree> [--run <id>]  recover regeneration or publish its saved result
+ *      node scripts/merge-train.mjs --cloud-merge <worktree>   merge only after the exact draft passes required CI
  *      node scripts/merge-train.mjs --push-only <worktree>   after fixing a train the quick gates stopped
  *      node scripts/merge-train.mjs --release <train PR>   train went red: give the PRs back
  *      node scripts/merge-train.mjs --close <commit>       (CI, on main) close what a train landed
  * ==========================================================================*/
 import { execFileSync, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
+import { pending } from './merge-driver.mjs';
+import { checkTrainSnapshot, checkedTrain, savedDraftUrl } from './merge-train-cloud.mjs';
 
 export const TRAILER = 'Merge-Train-Includes';
 export const BRANCH_PREFIX = 'train/';
@@ -116,10 +122,11 @@ const numList = (v) => new Set(String(v || '').split(',').map((x) => Number(x.re
 
 function plan(args) {
   const prs = openPRs();
-  for (const p of prs) if (!String(p.headRefName).startsWith(BRANCH_PREFIX) && p.autoMergeRequest) p.failed = failedChecks(p.number);
+  const only = args.pr ? numList(args.pr) : null;
+  for (const p of prs) if ((!only || only.has(p.number)) && !String(p.headRefName).startsWith(BRANCH_PREFIX) && p.autoMergeRequest) p.failed = failedChecks(p.number);
   return selectCandidates(prs, {
     carried: carriedByOpenTrains(prs),
-    only: args.pr ? numList(args.pr) : null,
+    only,
     exclude: numList(args.exclude),
     max: args.max ? Number(args.max) : Infinity,
     withRed: !!args['with-red'],
@@ -141,24 +148,43 @@ function build(args) {
 
   const common = resolve(sh('git', ['rev-parse', '--git-common-dir']));
   const master = dirname(common);
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 13);
+  if (args.cloud && args.dry) throw new Error('Use --plan to examine a cloud train without starting it.');
+  const minute = new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 13);
+  const stamp = args.cloud ? minute + '-' + randomBytes(4).toString('hex') : minute;
   const branch = BRANCH_PREFIX + stamp;
-  const dir = join(tmpdir(), 'intmap-trains', stamp);
+  const dir = args.cloud ? join(homedir(), '.intmap', 'merge-trains', stamp) : join(tmpdir(), 'intmap-trains', stamp);
   mkdirSync(dirname(dir), { recursive: true });
   sh('git', ['-C', master, 'fetch', '-q', 'origin', 'main']);
-  sh('git', ['-C', master, 'worktree', 'add', '-q', '-b', branch, dir, 'origin/main']);
+  const base = sh('git', ['-C', master, 'rev-parse', 'origin/main']);
+  sh('git', ['-C', master, 'worktree', 'add', '-q', '-b', branch, dir, base]);
+  if (args['with-tools']) {
+    if (!args.cloud || !/^[0-9a-f]{40}$/u.test(args['with-tools'])) throw new Error('--with-tools needs one exact cloud-tool commit.');
+    const paths = sh('git', ['show', '--format=', '--name-only', args['with-tools']], { cwd: dir }).split('\n');
+    const tools = new Set(['.gitattributes', '.github/workflows/ci.yml', '.github/workflows/developer-build.yml',
+      'dev-notes/2026-12-05-cloud-merge-train.md', 'docs/AGENT-SETUP.md',
+      'scripts/build-border-provenance.mjs', 'scripts/ci-green-receipt.mjs', 'scripts/heavy-job.mjs',
+      'scripts/merge-train.mjs', 'scripts/merge-train-cloud.mjs',
+      'scripts/regen.mjs', 'tests/merge-train-checks.test.mjs', 'tests/remote-historical-reconstruction-checks.test.mjs',
+      'tests/ci-build-once-checks.test.mjs', 'tests/verify-flow-efficiency-checks.test.mjs']);
+    if (!paths.includes('scripts/merge-train-cloud.mjs') || paths.some(file => !tools.has(file))) {
+      throw new Error('The bootstrap commit must contain only cloud merge train tooling.');
+    }
+    sh('git', ['cherry-pick', args['with-tools']], { cwd: dir });
+  }
   const nm = join(master, 'node_modules');
-  if (existsSync(nm) && !existsSync(join(dir, 'node_modules'))) symlinkSync(nm, join(dir, 'node_modules'), 'junction');
+  if (!args.cloud && existsSync(nm) && !existsSync(join(dir, 'node_modules'))) symlinkSync(nm, join(dir, 'node_modules'), 'junction');
   const git = (a) => run('git', ['-C', dir, ...a]);
   // (data-outside-git) the generators read datasets that are not in git; place them as `worktree.mjs new` does.
-  if (existsSync(join(dir, 'data-assets.json'))) run(process.execPath, [join(dir, 'scripts', 'data-assets.mjs'), 'pull'], { cwd: dir, stdio: 'inherit' });
+  if (!args.cloud && existsSync(join(dir, 'data-assets.json'))) run(process.execPath, [join(dir, 'scripts', 'data-assets.mjs'), 'pull'], { cwd: dir, stdio: 'inherit' });
 
   const boarded = [], refused = [], fetched = [];
   for (const p of board) {
     const ref = `refs/train/pr/${p.number}`;
     const f = git(['fetch', '-q', 'origin', `+pull/${p.number}/head:${ref}`]);
     const sha = git(['rev-parse', ref]).stdout.trim();
-    if (f.status !== 0 || !sha) { refused.push({ ...p, why: 'head を取れなかった' }); continue; }
+    if (f.status !== 0 || !sha || (args.cloud && sha !== p.headRefOid)) {
+      refused.push({ ...p, why: '計画時の head を取れなかった' }); continue;
+    }
     // A PR that changes .gitattributes changes HOW the merges after it resolve (it declares merge
     // drivers), so it boards first; otherwise the oldest first, as selected.
     const declares = git(['diff', '--quiet', 'HEAD...' + sha, '--', '.gitattributes']).status !== 0;
@@ -180,6 +206,20 @@ function build(args) {
   for (const r of refused) console.log(`  ✗ #${r.number}  ${r.why}`);
   if (!boarded.length) { console.log('1 本も載らなかった。worktree: ' + dir); return; }
 
+  const state = { dir, branch, stamp, boarded, refused: refused.map((r) => ({ number: r.number, why: r.why })) };
+  if (args.cloud) {
+    state.cloud = true;
+    state.base = base;
+    state.head = sh('git', ['-C', dir, 'rev-parse', 'HEAD']);
+    saveState(state);
+    console.log('Cloud train worktree: ' + dir);
+    if (boarded.length < 2) throw new Error('The cloud train needs at least two compatible candidates.');
+    const manual = pending(dir).flatMap(item => item.regen ?? []).filter(command => command.manual);
+    if (manual.length) throw new Error('The merge requests a manual generation step: ' + manual.map(command => command.text).join('; '));
+    cloudRegen(state);
+    return;
+  }
+
   // The generators the drivers recorded, then the bookkeeping every commit gets (intmap-round §4).
   run('node', ['scripts/merge-driver.mjs', '--finish'], { cwd: dir, stdio: 'inherit' });
   run(process.execPath, ['scripts/regen.mjs'], { cwd: dir, stdio: 'inherit' });   // = npm run regen
@@ -190,8 +230,7 @@ function build(args) {
      position 52 merge cleanly and the catalogue cannot be assembled. Measured on the first train
      (2026-11-21): all four of its red jobs were these, and the gates that name them take seconds
      locally. A red here stops before the push, with the tree left for a person to fix and rerun. */
-  const state = { dir, branch, stamp, boarded, refused: refused.map((r) => ({ number: r.number, why: r.why })) };
-  writeFileSync(dir + '.json', JSON.stringify(state, null, 2));
+  saveState(state);
   if (!quickGatesGreen(dir)) return;
   if (args.dry) {
     console.log(`\n--dry: push も PR もしない。載った ${boarded.length} 本・載らなかった ${refused.length} 本。worktree: ${dir}（branch ${branch}）`);
@@ -227,7 +266,88 @@ function pushOnly(dir) {
   publish(state);
 }
 
-function publish({ dir, branch, stamp, boarded, refused }) {
+const saveState = state => writeFileSync(state.dir + '.json', JSON.stringify(state, null, 2) + '\n');
+const readState = dir => JSON.parse(readFileSync(String(dir).replace(/[\\/]$/, '') + '.json', 'utf8'));
+
+function cloudSnapshot(state, trainHead) {
+  const base = sh('git', ['ls-remote', 'origin', 'refs/heads/main'], { cwd: state.dir }).split(/\s+/u)[0];
+  const candidates = state.boarded.map(({ n }) => {
+    const info = ghJson(['pr', 'view', String(n), '--json', 'state,headRefOid,autoMergeRequest'], { cwd: state.dir });
+    return { n, state: info.state, sha: info.headRefOid, auto: info.autoMergeRequest };
+  });
+  checkTrainSnapshot({ base: state.base, head: state.head, candidates: state.boarded }, { base, head: trainHead, candidates });
+  return candidates;
+}
+
+function cloudRegen(state, resume) {
+  if (!state.cloud || state.pr) throw new Error('This worktree does not have an unpublished cloud train.');
+  if (state.boarded.length < 2) throw new Error('The cloud train needs at least two compatible candidates.');
+  const head = sh('git', ['rev-parse', 'HEAD'], { cwd: state.dir });
+  cloudSnapshot(state, head);
+  if (state.regenerated) return publish(state);
+  if (!resume) sh('git', ['push', '-u', 'origin', state.branch], { cwd: state.dir });
+  const args = ['scripts/heavy-job.mjs', 'train-regen', ...(resume ? ['--resume', String(resume)] : ['--queue'])];
+  const result = run(process.execPath, args, { cwd: state.dir, stdio: 'inherit' });
+  if (result.status !== 0) throw new Error('Cloud train stopped before publication. Resume the same run with --cloud-resume <worktree> --run <id>.');
+  if (!resume) {
+    console.log('After regeneration passes, continue with --cloud-resume ' + state.dir + ' --run <id>.');
+    return;
+  }
+  sh('git', ['add', '-u'], { cwd: state.dir });
+  if (run('git', ['diff', '--cached', '--quiet'], { cwd: state.dir }).status === 1) {
+    sh('git', ['commit', '-m', 'train: regenerate the verified integration'], { cwd: state.dir });
+  }
+  state.head = sh('git', ['rev-parse', 'HEAD'], { cwd: state.dir });
+  state.regenerated = true;
+  saveState(state);
+  cloudSnapshot(state, state.head);
+  publish(state);
+}
+
+function mergeCloud(state) {
+  if (!state.cloud || !state.pr) throw new Error('This worktree does not have a cloud train pull request.');
+  const options = { cwd: state.dir };
+  const pr = ghJson(['pr', 'view', String(state.pr), '--json', 'state,isDraft,baseRefOid,headRefOid,statusCheckRollup'], options);
+  if (pr.state !== 'OPEN' || pr.baseRefOid !== state.base) throw new Error('The integration pull request or its base changed.');
+  const candidates = cloudSnapshot(state, pr.headRefOid);
+  const rules = ghJson(['api', 'repos/{owner}/{repo}/rules/branches/main'], options);
+  const names = rules.filter(rule => rule.type === 'required_status_checks')
+    .flatMap(rule => rule.parameters.required_status_checks.map(check => check.context));
+  if (!checkedTrain(names, pr.statusCheckRollup)) throw new Error('Required CI has not passed on the integrated revision.');
+  const disabled = [];
+  try {
+    for (const candidate of candidates) {
+      if (!candidate.auto) continue;
+      gh(['pr', 'merge', String(candidate.n), '--disable-auto'], options);
+      disabled.push(candidate);
+    }
+    cloudSnapshot(state, pr.headRefOid);
+    if (pr.isDraft) gh(['pr', 'ready', String(state.pr)], options);
+    cloudSnapshot(state, pr.headRefOid);
+    gh(['pr', 'merge', String(state.pr), '--squash', '--match-head-commit', state.head,
+      '--body-file', join(state.dir, '..', state.stamp + '-commit.md')], options);
+  } catch (error) {
+    const train = ghJson(['pr', 'view', String(state.pr), '--json', 'state'], options);
+    if (train.state === 'MERGED') return;
+    for (const candidate of disabled) {
+      const value = ghJson(['pr', 'view', String(candidate.n), '--json', 'state,headRefOid,autoMergeRequest'], options);
+      if (value.state !== 'OPEN' || value.headRefOid !== candidate.sha || value.autoMergeRequest) continue;
+      const restore = ['pr', 'merge', String(candidate.n), '--auto', '--' + candidate.auto.mergeMethod.toLowerCase(),
+        '--match-head-commit', candidate.sha];
+      if (candidate.auto.commitHeadline) restore.push('--subject', candidate.auto.commitHeadline);
+      if (candidate.auto.commitBody) {
+        const file = join(state.dir, '..', state.stamp + '-restore-' + candidate.n + '.md');
+        writeFileSync(file, candidate.auto.commitBody);
+        restore.push('--body-file', file);
+      }
+      try { gh(restore, options); } catch (failure) { console.error('Restore auto-merge for #' + candidate.n + ': ' + failure.message); }
+    }
+    throw error;
+  }
+}
+
+function publish(state) {
+  const { dir, branch, stamp, boarded, refused, cloud } = state;
   const git = (a) => run('git', ['-C', dir, ...a]);
   const push = git(['push', '-q', '-u', 'origin', branch]);
   if (push.status !== 0) throw new Error('push に失敗: ' + push.stderr);
@@ -237,14 +357,23 @@ function publish({ dir, branch, stamp, boarded, refused }) {
     `各 PR を origin/main の上へ順に merge driver 込みで merge し、生成物を作り直した木。\n` +
     `merge されると main の CI が下の trailer を読み、head が同じ PR を閉じる。\n\n${list}\n\n` +
     (refused.length ? `載らなかったもの:\n${refused.map((r) => `- #${r.number} ${r.why}`).join('\n')}\n\n` : '') +
-    `${trailer}\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n`;
+    (cloud ? 'Merge-Train-Mode: cloud\n\n' : '') +
+    `${trailer}\n` + (cloud ? '' : '\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n');
   const bodyFile = join(dir, '..', `${stamp}-body.md`);
   writeFileSync(bodyFile, body);
-  const url = gh(['pr', 'create', '--base', 'main', '--head', branch,
-    '--title', `merge train ${stamp}: ${boarded.map((p) => '#' + p.n).join(' ')}`.slice(0, 250), '--body-file', bodyFile]);
-  const trainNo = url.split('/').pop();
   const commitFile = join(dir, '..', `${stamp}-commit.md`);
   writeFileSync(commitFile, `${list}\n\n${trailer}\n`);
+  const existing = cloud ? ghJson(['pr', 'list', '--head', branch, '--base', 'main', '--state', 'open',
+    '--json', 'url,isDraft,body,headRefOid'], { cwd: dir })[0] : null;
+  const url = savedDraftUrl(existing, state.head, body) ?? gh(['pr', 'create', '--base', 'main', '--head', branch, ...(cloud ? ['--draft'] : []),
+    '--title', `merge train ${stamp}: ${boarded.map((p) => '#' + p.n).join(' ')}`.slice(0, 250), '--body-file', bodyFile], { cwd: dir });
+  const trainNo = url.split('/').pop();
+  if (cloud) {
+    state.pr = Number(trainNo);
+    saveState(state);
+    console.log('Draft ' + url + ' — standard CI runs once on ' + state.head);
+    return;
+  }
   gh(['pr', 'merge', trainNo, '--squash', '--auto', '--delete-branch', '--body-file', commitFile]);
 
   // The boarded PRs stop competing for runners and cannot land a second time on their own.
@@ -262,6 +391,10 @@ function publish({ dir, branch, stamp, boarded, refused }) {
 function release(trainNo) {
   const t = ghJson(['pr', 'view', String(trainNo), '--json', 'body,state,headRefName']);
   if (!String(t.headRefName).startsWith(BRANCH_PREFIX)) throw new Error(`#${trainNo} は merge train ではない`);
+  if (/^Merge-Train-Mode: cloud$/mu.test(t.body)) {
+    if (t.state === 'OPEN') gh(['pr', 'close', String(trainNo), '--delete-branch']);
+    return;
+  }
   for (const p of parseTrailer(t.body)) {
     run('gh', ['pr', 'merge', String(p.n), '--squash', '--auto', '--delete-branch']);
     run('gh', ['pr', 'comment', String(p.n), '--body', `merge train #${trainNo} から降ろした。auto-merge を元に戻した。`]);
@@ -305,6 +438,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const a = parseArgs(process.argv.slice(2));
   if (a.plan) printPlan(plan(a));
   else if (a.build) build(a);
+  else if (a['cloud-resume']) {
+    const state = readState(a['cloud-resume']);
+    if (!state.regenerated && !/^[1-9][0-9]*$/u.test(a.run ?? '')) throw new Error('--cloud-resume needs --run <id> until regeneration is saved.');
+    cloudRegen(state, a.run);
+  }
+  else if (a['cloud-merge']) mergeCloud(readState(a['cloud-merge']));
   else if (a['push-only']) pushOnly(a['push-only']);
   else if (a.release) release(a.release);
   else if (a.close) close(a.close === true ? 'HEAD' : a.close);

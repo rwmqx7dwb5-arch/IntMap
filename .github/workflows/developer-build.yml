@@ -27,6 +27,8 @@ permissions:
 
 jobs:
   plan:
+    # Only the aggregate needs to inspect prior results and choose a set of jobs.
+    if: ${{ inputs.job == 'hist-recon' || inputs.reuse_run != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -61,12 +63,13 @@ jobs:
 
   build:
     needs: plan
-    if: needs.plan.outputs.builds != '[]'
+    if: ${{ !cancelled() && ((inputs.job != 'hist-recon' && inputs.reuse_run == '' && needs.plan.result == 'skipped')
+      || (needs.plan.result == 'success' && needs.plan.outputs.builds != '[]')) }}
     strategy:
       fail-fast: false
       max-parallel: 3
       matrix:
-        build: ${{ fromJSON(needs.plan.outputs.builds) }}
+        build: ${{ fromJSON(inputs.job == 'hist-recon' && needs.plan.outputs.builds || format('[{0}]', toJSON(inputs.job))) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

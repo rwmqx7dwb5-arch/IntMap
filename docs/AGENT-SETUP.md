@@ -356,6 +356,10 @@ at npipe:…`（実測 2026-08-24）。旗が無いと標準出力が 1 バイ�
 
 ## 12. 生成物の merge driver——**追跡されない設定が 1 つある**
 
+クラウドで統合する場合は `node scripts/merge-train.mjs --build --cloud --pr <番号>,<番号>` を使う。指定したheadとmainを固定し、同じ統合ツリーをDeveloper buildで再生成する。再生成の処理は一つのランナー内で同時に3本までに抑える。手元のViteビルドを行わず、draft PRの標準CIでビルド・必須検査・サイズの予算をまとめて検査する。再生成の監視だけが切れた場合は `node scripts/merge-train.mjs --cloud-resume <worktree> --run <実行番号>` で同じ結果を回収できる。
+
+統合PRの必須検査がすべて成功したあと、`node scripts/merge-train.mjs --cloud-merge <worktree>` で候補のheadとmainを再照合してsquash mergeする。個別のCIはキャンセルしない。候補の自動マージを止めるのは統合ツリーが合格し、マージを確定する直前だけ。マージが失敗した場合は、同じheadのまま開いている候補の設定を復元する。公開は既存のmain CIと本番検証を経る。
+
 並行 PR の衝突のほぼ全部が**人が書かないもの**（生成物・台帳・件数）だった（2026-10-01 実測・15 本）。解き方は
 `scripts/merge-driver.mjs` が持ち、どのファイルをどう解くかの**宣言は `.gitattributes` の 1 か所**
 （`merge=intmap-generated` と `intmap-merge=json|regen|tokens`）。何を測っているかは [`TESTING.md`](TESTING.md) の

@@ -128,5 +128,6 @@ docs/**/*.md                             merge=intmap-generated intmap-merge=tok
 /README.md                               merge=intmap-generated intmap-merge=tokens
 
 # generated files under a hand-written pattern above — after it, because the last matching line wins
+data/border-provenance-gaps.json        merge=intmap-generated intmap-merge=regen intmap-regen=scripts/build-border-provenance.mjs,--gaps
 docs/marketing/launch-posts.md           merge=intmap-generated intmap-merge=regen intmap-regen=scripts/brand.mjs,--write
 docs/marketing/press-kit.md              merge=intmap-generated intmap-merge=regen intmap-regen=scripts/brand.mjs,--write

@@ -262,12 +262,16 @@ test('⑥ production is published by ci.yml after main’s run is green, from th
   const p = CI.jobs.pages;
   assert.ok(p, 'ci.yml has no pages job');
   const required = ['build', 'server-ready', ...aggregates.filter(id => id !== 'checks-gate')];
-  assert.deepEqual([].concat(p.needs).sort(), [...required, 'checks', 'reuse'].sort(),
-    'pages must wait for the release contract and the underlying regression results');
+  assert.deepEqual([].concat(p.needs).sort(), [...required, 'browser', 'browser-deep', 'checks', 'reuse'].sort(),
+    'pages must wait for the release contract and underlying browser and regression results');
   const assertResults = (condition) => {
     for (const id of required) assert.ok(condition.includes("needs." + id + ".result == 'success'"), 'publish must wait for ' + id);
     assert.match(condition, /\(needs\.checks\.result == 'success' \|\| \(needs\.checks\.result == 'skipped' && needs\.reuse\.outputs\.green == 'true'\)\)/u,
       'a skipped regression matrix needs the same-tree green receipt');
+    assert.match(condition, /needs\.browser-gate\.result == 'skipped'\s*&& needs\.reuse\.outputs\.green == 'true' && needs\.browser\.result == 'skipped'/u,
+      'a skipped browser aggregate needs the same-tree green receipt and a skipped core matrix');
+    assert.match(condition, /needs\.browser-deep\.result == 'skipped'/u,
+      'a deep browser tier which actually ran must have its own aggregate verdict');
   };
   const cond = String(p.if);
   for (const need of ['!cancelled()', "github.event_name == 'push'", "github.ref == 'refs/heads/main'", "vars.ENABLE_PAGES_DEPLOY == 'true'"]) {
