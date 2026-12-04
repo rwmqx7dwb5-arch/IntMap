@@ -735,7 +735,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **描かれる線は多角形の輪郭ではない**（`data/border-coast.js`・`scripts/build-border-coast.mjs`）。同梱の海岸線（`data/coastline.json.gz`＝Natural Earth
   1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、15の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
-  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon`）の全リング **136,884 本**について「描く run」を
+  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon`）の全リング **136,888 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
@@ -859,8 +859,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `text-variable-anchor` で置き場所を増やし、置く順は面積（点の `_sort`。区分名の `js/time-admin1.js` `sortKeyOf` と同じ鍵）。歴史の区分名
   （`imta-lbl` / `imta2-lbl` / `imta3-lbl`）も同じ関数（`labelFC(fc, keyOf, true)`）に訊く。詳細は [`docs/MAP-LAYERS.md`](../MAP-LAYERS.md)。
 - **現代名の記載がない歴史地名も、出典自身の地点として描く**（`js/hist-places.js` の `window.IntMapHistPlaces`）。`scripts/histplaces/pleiades-record.json`
-  の固定記録を `scripts/build-hist-places.mjs` が検査・変換し、`data/hist-places.json` に **6698地点・12646件の年代付き名称記録**を収録する（Pleiades が
-  CC BY 3.0 を明示し、集落型・代表点・日付付き名称を持ち、取得年より前に終わる名称を含むレコード）。現代名の有無で除外せず、都市名変更に実収録
+  の固定記録を `scripts/build-hist-places.mjs` が検査・変換し、`data/hist-places.json` に **10287地点・18276件の年代付き名称記録**を収録する（Pleiades が
+  Creative Commons Attribution を明示し〔継承条項つきは `offeredUnder` に記録して使い、NC・ND の明記だけを除く〕、集落型か Point の位置を持ち、代表点と日付付き名称があり、取得年より前に終わる名称を含むレコード）。各地点は出典の位置の期間（`u`）を持ち、名称はその地点が使われていた年にだけ描く。今も使われている地点は 1700 年以降は基図の現代の地名に任せる。現代名の有無で除外せず、都市名変更に実収録
   された出典IDだけを重複除外する（同じ Pleiades ID は既存の都市名変更を優先）。**現代名の不記載は廃絶の証拠ではない。** 座標の近さや同名だけで
   別のレコードを消さない。名称の期間は出典の概略の時代区分で、負数の出典年は `IntMapHistScale.fromEra()` を通す。広い期間を Chronos の下限を
   広げる根拠にしない。座標は出典の代表点。原綴り・転写・言語コード・疑問符を保持し、カードに期間と位置の限界・Pleiades へのリンク・帰属を出す。
