@@ -58,7 +58,7 @@ import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
 import { samplePointsFast as samplePoints } from './histrecon/sample-points.mjs';   /* the fill's samplePoints, by scanline — identical points (scripts/histrecon/sample-points.mjs) */
 import { heavyEntry } from './heavy-lock.mjs';
-import { topShards, shardFile } from './histrecon/top-shards.mjs';
+import { topShards, topCountryJob, shardFile } from './histrecon/top-shards.mjs';
 // A metadata refresh only reads the small regional payloads and never builds geometry.
 if (!process.argv.includes('--refresh-governance')) await heavyEntry(import.meta.url);
 
@@ -69,7 +69,7 @@ const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ONLY = argOf('--only', null);
 const SHARD = argOf('--top-shard', null);
-const SHARD_COUNTRIES = SHARD ? new Set(topShards().find(part => part.name === SHARD)?.countries ?? []) : null;
+const SHARD_COUNTRIES = SHARD ? new Set(topCountryJob(SHARD)?.countries ?? []) : null;
 const includesCountry = country => (!ONLY || country === ONLY) && (!SHARD_COUNTRIES || SHARD_COUNTRIES.has(country));
 /* ══ ONE FILE PER REGION (hist-recon-regions) ════════════════════════════════════════════════════════════════
    The dossiers of a region live in scripts/histrecon/dossiers/<region>/ and build data/hist-admin-recon-<region>.js

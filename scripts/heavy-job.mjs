@@ -8,12 +8,11 @@ import { setTimeout } from 'node:timers/promises';
 import { heavySlot } from './heavy-lock.mjs';
 import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
 import { withheldFile, withheldPartFile } from './histrecon/withheld-file.mjs';
-import { topShards, shardFile } from './histrecon/top-shards.mjs';
+import { topShards, topCountryJob, shardFile } from './histrecon/top-shards.mjs';
 
 const RECON = 'hist-recon';
 const RECON_SCRIPT = 'scripts/build-hist-admin-recon.mjs';
 const REGIONS = ['top-level', ...RECON_REGIONS];
-const lookupShard = name => topShards().find(shard => shard.name === name);
 const partName = region => `${RECON}-region-${region}`;
 const regionOutputs = region => [
   HIST_ADMIN_GAPS.find(gap => gap.reconstructed && (gap.region || 'top-level') === region).file,
@@ -41,7 +40,7 @@ const JOBS = Object.freeze({
   [RECON]: { script: RECON_SCRIPT, outputs: RECON_OUTPUTS, steps: [[]], verify: ['--check'] },
 });
 const WORKFLOW = 'developer-build.yml';
-const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }).trim();
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
 const node = args => execFileSync(process.execPath, args, { stdio: 'inherit' });
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -72,7 +71,7 @@ export function verifyReceipt(result, name, request, expected, patch) {
 
 export function jobMatrix(name) {
   if (name === RECON) return [...RECON_REGIONS.map(partName), ...topShards().map(shard => shard.name)];
-  if (!Object.hasOwn(JOBS, name) && !lookupShard(name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  if (!Object.hasOwn(JOBS, name) && !topCountryJob(name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
   return [name];
 }
 
@@ -126,33 +125,79 @@ function validatePatch(patch, outputs) {
   return true;
 }
 
+function revisionDate(revision) {
+  return new Date(Number(git('show', '-s', '--format=%ct', revision)) * 1000).toISOString().slice(0, 10);
+}
+
 function requireCleanRequest(request, revision) {
   if (!/^[0-9a-f]{24}$/u.test(request ?? '') || !/^[0-9a-f]{40}$/u.test(revision ?? '') ||
     revision !== input().revision || trackedChanges()) throw new Error('The build request or checkout is invalid.');
-  process.env.INTMAP_HISTRECON_BUILD_DATE = new Date(Number(git('show', '-s', '--format=%ct', revision)) * 1000).toISOString().slice(0, 10);
+  process.env.INTMAP_HISTRECON_BUILD_DATE = revisionDate(revision);
+}
+
+function reconstructionCacheKey(name) {
+  const shard = topCountryJob(name);
+  const region = RECON_REGIONS.find(region => partName(region) === name);
+  if (!shard && !region) return '';
+  const files = git('ls-tree', '-r', 'HEAD', '--', 'scripts', 'data', 'js', 'package-lock.json', 'data-assets.json', '.nvmrc');
+  const dossiers = 'scripts/histrecon/dossiers/';
+  const countries = new Set(shard?.countries ?? []);
+  const inputLines = files.split('\n').filter(line => {
+    const file = line.split('\t')[1];
+    if (!file) throw new Error('Cannot fingerprint the reconstruction inputs.');
+    if (!file.startsWith(dossiers)) return true;
+    const suffix = file.slice(dossiers.length);
+    if (!suffix.endsWith('.json')) return true;
+    if (region) return suffix.startsWith(region + '/');
+    return !suffix.includes('/') && countries.has(JSON.parse(readFileSync(file, 'utf8')).country);
+  });
+  const buildDate = region ? revisionDate('HEAD') : '';
+  return digest(JSON.stringify(['history-cache-v1', name, shard?.countries, buildDate,
+    process.version, process.platform, process.arch, inputLines]));
+}
+
+async function reuseReconstruction(name, out, request, key, outputs, sidecar, sidecarKey) {
+  const report = join(out, 'receipt.json');
+  if (!key || !existsSync(report)) return false;
+  const old = JSON.parse(readFileSync(report, 'utf8'));
+  const patch = join(out, 'result.patch');
+  const checksum = await digestFile(patch);
+  if (old.version !== 1 || old.name !== name || old.cacheKey !== key || old.patchSha256 !== checksum ||
+      old[sidecarKey] !== await digestFile(join(out, sidecar))) {
+    throw new Error('Invalid cached historical result for ' + name);
+  }
+  validatePatch(patch, outputs);
+  writeFileSync(report, JSON.stringify(receipt(name, request, checksum, {
+    cacheKey: key, [sidecarKey]: old[sidecarKey], elapsedMs: 0,
+  }), null, 2) + '\n');
+  console.log('Reused checked historical output for ' + name + ' at input ' + key);
+  return true;
 }
 
 async function produce(name, out, request, revision) {
   requireCleanRequest(request, revision);
-  const shard = lookupShard(name);
+  const shard = topCountryJob(name);
+  const cacheKey = process.env.INTMAP_HISTRECON_CACHE ? reconstructionCacheKey(name) : '';
   if (shard) {
+    if (await reuseReconstruction(name, out, request, cacheKey, [], 'top-shard.json', 'shardSha256')) return;
     const started = Date.now();
     mkdirSync(out, { recursive: true });
     const file = join(out, 'top-shard.json');
     node([RECON_SCRIPT, '--top-shard', name, '--shard-file', file]);
     return writeArtifact(name, out, request, [], {
-      shardSha256: await digestFile(file), elapsedMs: Date.now() - started,
+      cacheKey, shardSha256: await digestFile(file), elapsedMs: Date.now() - started,
     });
   }
   const region = RECON_REGIONS.find(region => partName(region) === name);
   if (region) {
+    if (await reuseReconstruction(name, out, request, cacheKey, regionOutputs(region), 'withheld.json', 'withheldSha256')) return;
     const started = Date.now();
     node([RECON_SCRIPT, '--region', region, '--part-only']);
     mkdirSync(out, { recursive: true });
     const withheld = join(out, 'withheld.json');
     copyFileSync(partFile(region), withheld);
     return writeArtifact(name, out, request, regionOutputs(region), {
-      withheldSha256: await digestFile(withheld), elapsedMs: Date.now() - started,
+      cacheKey, withheldSha256: await digestFile(withheld), elapsedMs: Date.now() - started,
     });
   }
   const job = JOBS[name];
@@ -273,7 +318,7 @@ async function collectRemoteBuild(name, job, id, request, expected, status, conc
   if (name === RECON && result.withheldSha256 !== await digestFile(join(out, 'withheld.json'))) {
     throw new Error('The assembled withheld ground does not match the receipt.');
   }
-  if (lookupShard(name) && result.shardSha256 !== await digestFile(join(out, 'top-shard.json'))) {
+  if (topCountryJob(name) && result.shardSha256 !== await digestFile(join(out, 'top-shard.json'))) {
     throw new Error('The returned country shard does not match the receipt.');
   }
   console.log('Verified artifacts: ' + out);
@@ -290,11 +335,15 @@ async function main([name, option, out, request, revision]) {
     console.log(JSON.stringify(jobMatrix(option)));
     return;
   }
+  if (name === 'cache-key') {
+    console.log(reconstructionCacheKey(option));
+    return;
+  }
   if (name === 'produce') return produce(option, out, request, revision);
   if (name === 'assemble') return assemble(option, out, request, revision);
   jobMatrix(name);
   const job = JOBS[name] ?? { outputs: [] };
-  const shard = lookupShard(name);
+  const shard = topCountryJob(name);
 
   dedicatedCheckout();
   if (option === '--resume') {
