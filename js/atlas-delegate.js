@@ -43,8 +43,9 @@ export const RESULT_STATES = Object.freeze(['done', 'partial', 'failed', 'refuse
    each an observed answer from the server, so a task that meets one is `refused`, not `failed`. */
 export const REFUSAL_CODES = Object.freeze(['delegation_off', 'delegation_key', 'delegation_parent', 'delegation_children', 'turn_calls', 'turn_cost', 'bad_task']);
 
-import { s, stable, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, dataManifest, resolveArgs, taskResultAdoption } from './atlas-job-core.js';
+import { s, stable, digestJobPart, IMAGE_VIEW, normaliseContract, contractKey, cycleMembers, shapeOf as coreShapeOf, dataManifest, resolveArgs, taskResultAdoption } from './atlas-job-core.js';
 export { stable, IMAGE_VIEW, normaliseContract, contractKey, resolveArgs };
+export { toolCallOf, toolCallsOf } from './atlas-job-core.js';
 /* the page holds a worker's answer to the shape of js/atlas-job-core.js, with its `facts` read by js/atlas-fact-merge.js */
 export function shapeOf(data) { return coreShapeOf(data, normalizeFacts); }
 
@@ -111,6 +112,7 @@ export function makeDelegation(o) {
   const canResume = (entry, contract) => {
     if (!current(entry?.result, contract) || contract.continuationMode === 'restart') return false;
     if (contract.continuationMode === 'replay') return true;
+    if (opt.resume?.responseExpired) return false;
     if (entry.result.continuation) return false;
     if (contract.continuationMode === 'continue') return (entry.result.adoption ?? taskResultAdoption(entry.result)).complete;
     return !(contract.kind === 'capability' && entry.result.state === 'partial');
@@ -307,8 +309,10 @@ export function makeDelegation(o) {
       const saved = resumeByKey.get(key);
       if (canResume(saved, c) && (!c.inputs.length || saved.inputs === digest)) { entry.resumed = true; return resumeNow(saved); }
       if (c.continuationMode === 'replay') return finish(id, t0, { state: 'failed', code: 'no_saved_result' });
-      const previous = c.continuationMode === 'continue' && current(saved?.result, c) && (!c.inputs.length || saved.inputs === digest)
-        ? { ...saved.result, data: saved.result.dataRef ? saved.payload : saved.result.data } : undefined;
+      const continuing = c.continuationMode === 'continue' || (c.continuationMode !== 'restart' && opt.resume?.responseExpired);
+      const previous = continuing && current(saved?.result, c) && (!c.inputs.length || saved.inputs === digest)
+        ? { ...saved.result, data: saved.result.dataRef ? saved.payload : saved.result.data,
+          observedAt: opt.resume?.savedAt, needsFreshnessCheck: opt.resume?.responseExpired === true } : undefined;
       /* A capability task's arguments may name what an input produced (`@task:data.gis.dataset`) — the way one analysis step
          is handed the dataset the step before it made. Resolved here, from the inputs this task has just been given, and
          refused BY NAME when the reference leads nowhere: a step run with a guessed argument is not the step asked for. */
@@ -333,7 +337,8 @@ export function makeDelegation(o) {
         const valid = c.continuationMode !== 'restart' && progress?.inputs === digest && current(progress.value, c);
         const r = await executor.run({ id, kind: c.kind, goal: c.goal, returns: c.returns, inputs, capability: c.capability, args: runArgs, tools: c.tools, model: c.model, effort: c.effort, images: c.images, maxOutput: c.maxOutput }, {
           signal: controller.signal,
-          resume: valid ? progress.value : undefined, previous,
+          resume: valid ? progress.value : undefined, previous, resumedAt: valid ? opt.resume?.savedAt : undefined,
+          checkFreshness: valid && opt.resume?.responseExpired === true,
           replaySalt: c.continuationMode === 'restart' ? crypto.randomUUID() : undefined,
           checkpoint: (value) => {
             if (value) progressByTask.set(id, { id, key, inputs: digest, version: crypto.randomUUID(), value });
@@ -458,25 +463,22 @@ export function delegationDatasetInputs(out) {
     .map(({ id, version }) => ({ id, version })));
 }
 
-export function delegationKey(contracts, shown, session) {
-  const list = (Array.isArray(contracts) ? contracts : []).map((raw) => {
+export async function delegationKey(contracts, shown, session) {
+  const list = await Promise.all((Array.isArray(contracts) ? contracts : []).map(async (raw) => {
     const nc = normaliseContract(raw);
     const k = nc.ok ? contractKey(nc.contract) : 'invalid:' + nc.error;
-    const seen = (nc.ok && nc.contract.images && nc.contract.images.length && typeof shown === 'function') ? String(shown(nc.contract.images) || '') : '';
+    const seen = (nc.ok && nc.contract.images && nc.contract.images.length && typeof shown === 'function') ? await shown(nc.contract.images) : '';
     return seen ? [k, !!(raw && raw.verify === true), seen] : [k, !!(raw && raw.verify === true)];
-  });
-  return 'd-' + requestKey(stable(session == null ? list : { list, session }), 'delegation').slice(2);
+  }));
+  const input = session == null ? list : { list, session };
+  return 'd-' + (list.some(row => row.length === 3) ? await digestJobPart(input) : requestKey(stable(input), 'delegation').slice(2));
 }
 
-/* How long a written snapshot answers for its list. OBSERVATION: it is ai-proxy's TURN_TTL_S (900 s,
-   supabase/functions/ai-proxy/config.ts) — the window in which the server itself treats a turn as alive and hands a
-   held answer back for the same request (replay.ts) instead of computing it again. A finished task kept longer than
-   that would answer a reader's question about the world with a reading the server would no longer replay. EXPIRES
-   when TURN_TTL_S moves. CANONICAL: TURN_TTL_S; tests/delegate-child-loop-checks.test.mjs holds the two equal. */
-const RESUME_TTL_MS = 900 * 1000;
+/* The proxy's TURN_TTL_S bounds automatic answer replay. A checkpoint is retained for continuation. */
+const RESPONSE_REPLAY_TTL_MS = 900 * 1000;
 
 /* makeDelegationStore(backend, { fallback?, now?, ttlMs? }) — uses keyed reads from js/atlas-notebook-store.js.
-     get(key)            → the snapshot written for that list within ttlMs, or null (older entries are deleted as read)
+     get(key)            → the saved checkpoint, with its age relative to the answer replay window
      save(key, snapshot) → Promise<boolean> — true when it was written
    A backend that refuses (IndexedDB unavailable: private browsing, a full disk) is replaced by `fallback` for the rest of
    the page and the store says so (`state()` → 'fallback'); a store that cannot keep anything never fails the delegation
@@ -484,7 +486,7 @@ const RESUME_TTL_MS = 900 * 1000;
 export function makeDelegationStore(backend, o) {
   const opt = o || {};
   const clock = typeof opt.now === 'function' ? opt.now : () => Date.now();
-  const ttl = Number(opt.ttlMs) > 0 ? Number(opt.ttlMs) : RESUME_TTL_MS;
+  const ttl = Number(opt.ttlMs) > 0 ? Number(opt.ttlMs) : RESPONSE_REPLAY_TTL_MS;
   let B = backend, state = 'primary';
   const use = async (fn) => {
     try { return await fn(B); } catch (e) {
@@ -499,9 +501,9 @@ export function makeDelegationStore(backend, o) {
       try {
         const e=await use(b=>b.get(String(key)));
         if (!e) return null;
-        if (clock() - Number(e.at) < ttl) {
-          if (!Array.isArray(e.snapshot?.results)) return null;
-          if (!e.bodyRefs?.length) return e.snapshot;
+        if (!Array.isArray(e.snapshot?.results)) return null;
+        const saved = { ...e.snapshot, savedAt: e.at, responseExpired: clock() - Number(e.at) >= ttl };
+        if (e.bodyRefs?.length) {
           const results = await Promise.all(e.snapshot.results.map(async entry => {
             if (!entry.bodyVersion || !entry.bodyRef) return entry;
             const body = await use(b=>b.get(entry.bodyRef));
@@ -512,10 +514,9 @@ export function makeDelegationStore(backend, o) {
             const body = await use(b=>b.get(entry.bodyRef));
             return body?.owner === e.id ? { ...entry, value: body.payload } : null;
           }));
-          return { ...e.snapshot, results, progress: progress.filter(Boolean) };
+          return { ...saved, results, progress: progress.filter(Boolean) };
         }
-        // Delete expired entries in the background without loading unrelated result bodies.
-        await use(b=>b.deleteExpired?.(clock()-ttl));
+        return saved;
       } catch (_) { /* The caller can still run the delegation. */ }
       return null;
     },
@@ -542,7 +543,6 @@ export function makeDelegationStore(backend, o) {
           : b.put({id,at,snapshot}));
       }
       catch (_) { return false; }
-      await use(b=>b.deleteExpired?.(at-ttl)).catch(()=>{});
       return true;
     },
   };
@@ -557,7 +557,7 @@ export function pageDelegationStore() {
   if (_delegationStore !== undefined) return _delegationStore;
   let idb = null;
   try { idb = (typeof indexedDB !== 'undefined' && indexedDB) ? indexedDB : null; } catch (_) { idb = null; }
-  _delegationStore = idb ? makeDelegationStore(idbBackend(idb, 'intmap-atlas-delegation', { expires: true }), { fallback: memoryBackend() }) : null;
+  _delegationStore = idb ? makeDelegationStore(idbBackend(idb, 'intmap-atlas-delegation'), { fallback: memoryBackend() }) : null;
   return _delegationStore;
 }
 /* A host with no IndexedDB (node, a test) hands in the store it wants the page to use; null turns keeping off again. */
@@ -596,25 +596,6 @@ export function isTransientFailure(code, detail) {
    server, and the last request is always asked for the answer. HOW MANY calls one request may carry is not counted here: what a call
    costs is the lane's to bound (a read capability runs no model). The server's job runner (supabase/functions/_shared/atlas-job-runner.js
    TOOL_CALLS_PER_ROUND) reads a bounded number per round; that is its number, for its slices of an Edge Function, not this one's. */
-const oneCall = (c) => {
-  if (!c || typeof c !== 'object' || Array.isArray(c) || typeof c.capability !== 'string' || !c.capability.trim()) return null;
-  const args = (c.args && typeof c.args === 'object' && !Array.isArray(c.args)) ? c.args : {};
-  return { capability: s(c.capability, 80), args };
-};
-export function toolCallOf(data) {
-  return oneCall(data && typeof data === 'object' && !Array.isArray(data) ? data.call : null);
-}
-/* toolCallsOf(data) → [{ capability, args }, …] in the order asked, or null when the answer asks for no call. `calls` and `call`
-   together are read as one list (`calls` first). An entry that is not a well-formed call is kept as { capability:'', args:{} } so the
-   worker is told which one could not be read, instead of it vanishing. */
-export function toolCallsOf(data) {
-  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
-  const list = (Array.isArray(data.calls) ? data.calls : []).concat(data.call != null ? [data.call] : []);
-  if (!list.length) return null;
-  const out = list.map((c) => oneCall(c) || { capability: '', args: {} });
-  return out.some((c) => c.capability) ? out : null;
-}
-
 /* (worker-reach) resolveTaskImages(names, source) → { urls, seen:[{ name, as }], notes:[string], frameText }
    The images a contract names, read from what the host holds — never fetched, never captured anew:
      source.attachment(name) → the attachment ledger's record ({ kind, name, dataUrl? }) or null (js/atlas-attach-log.js find)
@@ -696,9 +677,9 @@ export function makeWorkerExecutor(options) {
 
 /* imagesShown(names, source) → a fingerprint of the pictures (and attachment text) those names resolve to, for delegationKey. It is the
    resolved bytes, never a spelling: the same frame hashes the same, a moved map does not. */
+export function fingerprintTaskImages({ urls, seen, frameText, notes }) {
+  return digestJobPart([urls, seen.map(({ name, as }) => ({ name, as })), frameText || '', notes || []]);
+}
 export function imagesShown(names, source) {
-  try {
-    const r = resolveTaskImages(names, source);
-    return requestKey(stable([r.urls, r.seen.map(({ name, as }) => ({ name, as })), r.frameText || '']), 'images').slice(2);
-  } catch (_) { return ''; }
+  return fingerprintTaskImages(resolveTaskImages(names, source));
 }

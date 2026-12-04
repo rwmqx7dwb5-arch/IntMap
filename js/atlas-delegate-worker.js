@@ -4,8 +4,8 @@ import { compareDocumentClaim, compareCapabilityClaim } from './atlas-claim-evid
 import { personaPrompt } from './atlas-persona.js';
 import { proxyUsage } from './atlas-run-ledger.js';
 import { webEvidence } from './atlas-web-evidence.js';
-import { REFUSAL_CODES, distinctDatasetInputs, delegationDatasetInputs, isTransientFailure, requestKey, resolveTaskImages, shapeOf, toolCallsOf, workerTurnKey } from './atlas-delegate.js';
-import { s, stable, digestOf, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages } from './atlas-job-core.js';
+import { REFUSAL_CODES, distinctDatasetInputs, delegationDatasetInputs, fingerprintTaskImages, isTransientFailure, requestKey, resolveTaskImages, shapeOf, toolCallsOf, workerTurnKey } from './atlas-delegate.js';
+import { s, stable, digestOf, digestJobPart, cycleMembers, workerSystem, workerPrompt, inputView, dataManifest, jobDataVersion, selectJobData, atJobDataPath, priorStands, failureWhy, resolveArgs, refsOf, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, workerDiscovery } from './atlas-job-core.js';
 
 /* ══ THE WORKER EXECUTOR — a model behind ai-proxy (task atlas_delegate) ══════════════════════════════
    ask(prompt, system, images, opts) is js/ai-core.js askAIJSONEnvelope. The worker's turn key is the parent's
@@ -107,8 +107,8 @@ export function makePageWorkerExecutor(o) {
     const previous = ctx.previous;
     const priorRef = "continuation:partial";
     if (previous) {
-      const { summary, findings, facts, notFound, gaps, artifact } = previous;
-      full.set(priorRef, JSON.stringify({ summary, findings, facts, notFound, gaps, artifact }));
+      const { summary, findings, facts, notFound, gaps, artifact, sources: priorSources, observedAt } = previous;
+      full.set(priorRef, JSON.stringify({ summary, findings, facts, notFound, gaps, artifact, sources: priorSources, observedAt }));
     }       /* (delegate-reread) step ref → the whole answer of a call whose answer was cut for the prompt */
     /* an input too long for the prompt is kept whole under `input:<task>` and read by range, exactly as a cut answer is (js/atlas-job-core.js inputView) */
     (task.inputs || []).forEach((inp) => { const v = inputView(inp, { read: true }); if (v.whole) full.set(v.ref, v.whole); });
@@ -171,8 +171,10 @@ export function makePageWorkerExecutor(o) {
       const indexRef = 'observations';
       const index = indexText ? '\n\nOBSERVATION INDEX: ' + describeRef(indexRef, indexText) : '';
       if (indexText) full.set(indexRef, indexText);
-      const remaining = previous ? '\n\nCONTINUE THE SAME CONTRACT. Keep acquired evidence and complete the outstanding parts. The saved partial result and its gaps are available with ' + describeRef(priorRef, full.get(priorRef)) + '.' : '';
-      const fixed = head + imgText + remaining + extra + index;
+      const remaining = previous ? '\n\nCONTINUE THE SAME CONTRACT. The previous result, sources and gaps are available with ' + describeRef(priorRef, full.get(priorRef)) + '.' : '';
+      const freshness = previous?.needsFreshnessCheck || ctx.checkFreshness
+        ? '\n\nThe saved observations date from ' + new Date(previous?.observedAt ?? ctx.resumedAt).toISOString() + '. Reuse evidence that still applies; check facts that can change if the request needs current values.' : '';
+      const fixed = head + imgText + remaining + freshness + extra + index;
       const latestRound = steps.reduce((round, step) => Math.max(round, step.round), -1);
       const newest = steps.filter((step) => step.round === latestRound);
       const older = steps.filter((step) => step.round < latestRound);
@@ -207,7 +209,9 @@ export function makePageWorkerExecutor(o) {
     };
     /* what tells this request apart from another beyond its prompt and web mode: the images it carries and the output size asked —
        appended only when present, so a worker without them keeps the key it always had */
-    const keyTail = (imgs || task.maxOutput) ? '\n#' + (task.maxOutput || 0) + ':' + (imgs || []).map((u) => u.length + '.' + u.slice(-48)).join(',') : '';
+    const imageVersion = imgs ? await fingerprintTaskImages(shown) : null;
+    const input = [imageVersion, task.maxOutput, task.inputs, WORKER_SYSTEM, ctx.replaySalt];
+    const replayInput = imageVersion ? await digestJobPart(input) : digestOf(stable(input));
     /* (atlas-search-evidence-store) WHAT THE SESSION ALREADY HOLDS, named in front of each request. A worker that is not told searches for what the parent
        (or the sibling next to it) just read — the same country's population four times. The lines are ids, titles, addresses and ages of FRESH records
        only (js/atlas-web-evidence.js TTL); with web.evidence granted the worker reads a record by id, without it the addresses still say what need not be searched for.
@@ -220,7 +224,7 @@ export function makePageWorkerExecutor(o) {
     let lastBad = null;        /* the signature of the last malformed output: the same output again is no progress */
     const rangesRead = new Set(saved?.rangesRead || []);   /* ref:offset:length already handed out in this worker — a range read for the FIRST time is progress, whatever it is called */
     const readReceipts = (saved?.readReceipts || []).slice();
-    const answered = new Map(saved?.answered || []);   /* the call's identity → the step its first call produced: the same call with the same arguments is answered from it, not run again */
+    const answered = new Map(ctx.checkFreshness ? [] : saved?.answered || []);   /* previous observations stay readable when a new observation may be needed */
     let repeatRun = 0;            /* consecutive steps made only of such repeats */
     const keepProgress = () => ctx.checkpoint?.({ steps: steps.slice(), full: [...full], sources: sources.slice(), granted: allowed.slice(),
       materials: [...materials.values()].filter((item) => withData.has(item.from)), unfinished: [...unfinished.values()],
@@ -232,21 +236,22 @@ export function makePageWorkerExecutor(o) {
       const query = s(args && args.query, 200);
       if (!query) return { ok: false, text: 'give the words to search for in args.query' };
       const ti = ctx.emit('effect.intent', { capability: FIND, by: 'worker', turn: childKey });
-      let ids = [];
-      try { ids = await cap.find(query); } catch (e) {
+      let receipt;
+      try { receipt = await cap.find(query, args); } catch (e) {
         if (signal.aborted) throw e;
         ctx.emit('effect.failed', { intent: ti.id, code: 'threw' });
-        return { ok: false, text: 'the search failed: ' + s(e && e.message, 200) };
+        return { ok: false, why: 'transient', text: 'the search failed: ' + s(e && e.message, 200) };
       }
       if (signal.aborted) throw new Error('cancelled');
       ctx.emit('effect.done', { intent: ti.id, costUsd: 0, capability: FIND });
-      const found = Array.from(new Set((Array.isArray(ids) ? ids : []).map((x) => s(x, 80)).filter(Boolean)));
-      if (!found.length) return { ok: true, text: 'nothing in IntMap\'s registry matched these words; try other words, or answer without it' };
-      return { ok: true, text: found.map((id) => {
+      if (Array.isArray(receipt)) receipt = { matches: receipt.map(id => ({ id })) };
+      const discovery = workerDiscovery(query, receipt, (id) => {
         const kind = cap.classify(id);
-        if (kind === 'read') { const had = allowed.includes(id); if (!had) allowed.push(id); return id + ' — ' + (had ? 'already yours' : 'you may call it now (its arguments are listed above)'); }
-        return id + ' — you may NOT call it: ' + (kind === 'other' ? 'it is not read-only (capability_not_read_only); leave it to Atlas' : 'no such capability');
-      }).join('; ') };
+        if (kind === 'read' && !allowed.includes(id)) allowed.push(id);
+        return kind === 'read' ? 'read' : kind === 'other' ? 'capability_not_read_only' : 'unavailable';
+      });
+      const retryable = discovery.semantic?.state === 'unavailable' || !!discovery.mcpErrors?.length;
+      return { ok: true, why: retryable ? 'transient' : undefined, text: JSON.stringify(discovery) };
     };
     for (let attempt = 0; attempt < maxCalls; attempt++) {
       if (signal.aborted) return { state: 'cancelled', calls, costUsd, costUnknownCalls, sources };
@@ -261,7 +266,9 @@ export function makePageWorkerExecutor(o) {
              request (the same delegation resumed by another executor) is answered with the first's answer instead of being run again;
              a different request — the repair, the retry, or another research.delegate call that reused the id "task1" in the same turn —
              has a different key and is never handed this one's answer. */
-          replayKey: requestKey(prompt + keyTail + (ctx.replaySalt || ''), webMode, task.model, task.effort) });
+          replayKey: imageVersion
+            ? 'w-' + await digestJobPart([prompt, webMode, task.model, task.effort, replayInput])
+            : requestKey(prompt + '\n' + replayInput, webMode, task.model, task.effort) });
       } catch (e) {
         const reportedCost = e?.meta?.costUsd;
         if (Number.isFinite(reportedCost) && reportedCost >= 0) costUsd += reportedCost;
@@ -545,7 +552,7 @@ export function makePageWorkerExecutor(o) {
           out.data = atJobDataPath(path, value);
           out.origin = { ...source.origin, ref: selected, path };
         }
-        if (previous) {
+        if (previous && !previous.needsFreshnessCheck) {
           const keyOfFinding = (f) => stable(f.observedFact ?? [f.source, f.sourceVersion, f.dataRef, f.excerpt, f.claim]);
           const findings = new Set(out.findings.map(keyOfFinding));
           for (const f of previous.findings || []) {

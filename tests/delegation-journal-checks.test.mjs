@@ -283,6 +283,27 @@ test('⑤ a duplicate that arrives while the first is running waits for it (awai
   assert.equal(W.rows.size, 0);
 });
 
+test('a worker using the same replay header with a changed image receives a separate provider answer', async () => {
+  reset();
+  const answer = summary => {
+    const response = OK_ANSWER();
+    response.output[0].content[0].text = JSON.stringify({ summary, findings: [] });
+    return { json: response };
+  };
+  W.provider = [answer('old image'), answer('new image')];
+  const headers = asWorker({ 'x-intmap-replay': KEY });
+  const send = (image, stream) => post({ ...WORKER, images: [image], ...(stream && { stream: true }) }, headers)
+    .then(response => response.json());
+  const left = 'data:image/png;base64,AAAA' + 'Q'.repeat(76);
+  const right = 'data:image/png;base64,BBBB' + 'Q'.repeat(76);
+  assert.match((await send(left)).text, /old image/);
+  assert.match((await send(right)).text, /new image/);
+  const replay = await send(right, true);
+  assert.match(replay.text, /new image/);
+  assert.equal(replay.meta.replay.kind, 'replayed');
+  assert.equal(providerCalls(), 2);
+});
+
 /* ── ⑥ the model tier ─────────────────────────────────────────────────────────────────────────── */
 const askedModels = () => W.seq.filter((c) => c.provider).map((c) => c.body && c.body.model);
 test('⑥ ATLAS_DELEGATION_MODEL reaches the provider for a worker and only for a worker; unset changes nothing', async () => {

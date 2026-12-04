@@ -79,3 +79,14 @@ export function replayKeyFor(o: {
   const k = String(o.bodyKey || o.headerKey || "").slice(0, o.maxLen);
   return o.keyOk.test(k) ? k : "";
 }
+
+/** Transport controls can change on retry. All worker inputs must agree before a held answer is read. */
+export async function bindWorkerReplayKey(key: string, parent: string, child: string, payload: Record<string, unknown>): Promise<string> {
+  if (!key) return "";
+  const inputs = Object.fromEntries(Object.entries(payload)
+    .filter(([name]) => name !== "stream" && name !== "replayKey")
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+  const bytes = new TextEncoder().encode(JSON.stringify([key, parent, child, inputs]));
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  return "worker-" + Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+}

@@ -13,6 +13,7 @@
  * ==========================================================================*/
 
 export const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+export const FIND_CAPABILITY = 'find_capability';
 
 /* A GeoJSON result can also hold rows with null geometry. Describe the geometry that is actually present. */
 export function jobGeometryTypes(features) {
@@ -31,6 +32,28 @@ export function stable(v) {
   return JSON.stringify(v === undefined ? null : v);
 }
 
+const readWorkerCall = (call) => {
+  if (!call || typeof call !== 'object' || Array.isArray(call) || typeof call.capability !== 'string' || !call.capability.trim()) return null;
+  const args = call.args && typeof call.args === 'object' && !Array.isArray(call.args) ? call.args : {};
+  return { capability: s(call.capability, 80), args };
+};
+export const toolCallOf = (data) => readWorkerCall(data?.call);
+
+/** Each lane keeps the position of a malformed item so it can answer it explicitly. */
+export function toolCallsOf(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const list = (Array.isArray(data.calls) ? data.calls : []).concat(data.call != null ? [data.call] : []);
+  const out = list.map(call => readWorkerCall(call) || { capability: '', args: {} });
+  return out.some(call => call.capability) ? out : null;
+}
+
+/** Preserve the source's discovery receipt while assigning the caller's local execution grant. */
+export function workerDiscovery(query, receipt, grant) {
+  const { search, semantic, basis, documentation, exploration, browse, recovery, note, mcpErrors } = receipt || {};
+  const matches = (receipt?.matches || []).map(match => ({ ...match, grant: grant(match.id) }));
+  return { query, search, semantic, basis, documentation, matches, exploration, browse, recovery, note, mcpErrors };
+}
+
 /* ══ (atlas-child-loop-reuse) DOES AN EARLIER ANSWER TO THE SAME CALL STILL ANSWER IT? ═══════════════════════════════════════════════════════════
    A worker's loop answers a repeat of a call (the same capability, the same arguments) from the first answer instead of running it again
    (one-pass-or-a-reason §1 — «もう済んでいる»). It did so for EVERY first answer, a refusal included, so a worker that asked in ONE request to
@@ -45,9 +68,9 @@ export function stable(v) {
    ONE rule for the page's worker (js/atlas-delegate.js) and the server's (supabase/functions/_shared/atlas-job-runner.js). */
 export function priorStands(prior, grantHasIt) {
   if (!prior) return false;
+  if (prior.why === 'transient') return false;
   if (prior.ok) return true;
   if (prior.why === 'grant') return !grantHasIt;
-  if (prior.why === 'transient') return false;
   return true;
 }
 /* failureWhy(out) → 'transient' | '' — what a capability's FAILED answer says of itself: a result that declares its failure to be of the moment
@@ -684,7 +707,7 @@ export function planJob(contracts, o) {
     if (!kinds.includes(nc.contract.kind)) return { ok: false, error: 'kind_unsupported', at: i };
     if (nc.contract.kind === 'capability' && !runnable(nc.contract.capability) && !parkable(nc.contract.capability)) return { ok: false, error: 'capability_unsupported_on_server', at: i };
     /* a worker's granted tools are run by the same lane: one the runner has no twin of is refused by name here, not found missing in the middle of a model loop */
-    if (nc.contract.kind === 'worker' && (nc.contract.tools || []).some((t) => !runnable(t))) return { ok: false, error: 'capability_unsupported_on_server', at: i };
+    if (nc.contract.kind === 'worker' && (nc.contract.tools || []).some((t) => t !== FIND_CAPABILITY && !runnable(t))) return { ok: false, error: 'capability_unsupported_on_server', at: i };
     /* (worker-reach) what a runner does not carry to its model is refused by name, not dropped: the page's attachments and map frames
        are not on a server, and a runner hands `maxOutput` on only when it says so (`o.images` / `o.maxOutput`) */
     if (nc.contract.kind === 'worker' && nc.contract.images && !(o && o.images === true)) return { ok: false, error: 'images_unsupported_on_server', at: i };

@@ -92,20 +92,35 @@ export function* documentBlocks(held) {
 export function observeDocumentExcerpt(held, excerpt) {
   const body = typeof held === 'string' ? held : held?.text;
   if (typeof body !== 'string' || !body.trim()) return null;
-  const normalize = (text) => String(text).normalize('NFC').replace(/\s+/gu, ' ').trim();
-  const quote = typeof excerpt === 'string' ? normalize(excerpt) : '';
-  let full, partial;
   const range = held?.range;
-  if (quote) for (const block of documentBlocks(held)) {
-    const content = normalize(block.text);
-    if (content === quote) {
-      if (full) return { source: held?.url, version: held?.sourceVersion, matched: true, ambiguous: true, ...(range && { range }) };
-      full = block;
-    } else if (!partial && content.includes(quote)) partial = block;
+  const receipt = { source: held?.url, version: held?.sourceVersion, ...(range && { range }) };
+  const words = typeof excerpt === 'string' ? excerpt.normalize('NFC').trim().split(/\s+/u).filter(Boolean) : [];
+  if (!words.length) return { ...receipt, matched: false };
+  const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  const pattern = new RegExp(words.map(escape).join('\\s+'), 'gu');
+  let location;
+  for (const block of documentBlocks(held)) {
+    const content = block.text.normalize('NFC');
+    let offsets;
+    for (const match of content.matchAll(pattern)) {
+      if (location) return { ...receipt, matched: true, ambiguous: true };
+      // Decomposed and composed glyphs can occupy different numbers of code units.
+      if (content !== block.text) {
+        offsets ??= [];
+        let normalized = 0;
+        for (const { segment, index } of new Intl.Segmenter().segment(block.text)) {
+          normalized += segment.normalize('NFC').length;
+          offsets.push({ normalized, start: index, end: index + segment.length });
+        }
+      }
+      const from = match.index, to = from + match[0].length;
+      location = { paragraph: block.paragraph,
+        start: block.start + (offsets ? offsets.find(row => row.normalized > from).start : from),
+        end: block.start + (offsets ? offsets.find(row => row.normalized >= to).end : to),
+        context: block.text.slice(0, 2000) };
+    }
   }
-  const context = full || partial;
-  return { source: held?.url, version: held?.sourceVersion, matched: !!context,
-    paragraph: full?.paragraph, context: context?.text.slice(0, 2000), ...(range && { range }) };
+  return { ...receipt, matched: !!location, ...location };
 }
 
 // Open-Meteo's requested unixtime is UTC seconds, including when timezone=auto.

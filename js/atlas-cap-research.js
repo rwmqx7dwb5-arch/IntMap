@@ -1244,7 +1244,7 @@ export default [
         circles: (K.HOST?.radiusItems || []).map((circle) => ({ center: circle.center, radiusKm: circle.radiusKm })),
       } : null;
       const keyOfInput = () => delegationKey(tasks, (names) => imagesShown(names, executorImages), sessionInput());
-      const dKey = keyOfInput();
+      const dKey = await keyOfInput();
       const onlyReplay = tasks.every((task) => task?.continuationMode === 'replay');
       const runKey = onlyReplay ? dKey + ':replay' : dKey;
       const store = pageDelegationStore();   /* what the image names show NOW is part of the list's identity (atlas-delegate.js delegationKey) */
@@ -1270,7 +1270,7 @@ export default [
         const save = () => {
           if (onlyReplay || !store) return;
           const checkpoint = D.checkpoint();
-          saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
+          saving = saving.then(async () => await keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
         };
         const unsave = store && !onlyReplay ? D.subscribe((e) => { if (e && (e.kind === 'task.ended' || e.kind === 'task.progress')) save(); }) : () => {};
         /* CANCELLATION — the turn's signal stops every running task (a worker's request is aborted, a capability's run is handed

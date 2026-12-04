@@ -2031,7 +2031,8 @@ export function makeAtlasAgent() {
              identical question returns the identical half-done answer and the only move left is to
              change the arguments, which is precisely how one request became two maps in the reply.
              A call that still owes something must be allowed to be made again. */
-          if (ckey && !p.ownsReuse && rec.ok !== false && rec.status !== 'partial' && rec.status !== 'running' && rec.status !== 'needs_input') remember(ckey, rec);
+          const unresolvedSearch = rec.name === 'find_capability' && (rec.semantic?.state === 'unavailable' || rec.mcpErrors?.length);
+          if (ckey && !p.ownsReuse && !unresolvedSearch && rec.ok !== false && rec.status !== 'partial' && rec.status !== 'running' && rec.status !== 'needs_input') remember(ckey, rec);
           // An identical request in this turn must respect the reader's decision.
           if (ckey && rec.code === 'confirmation_declined') remember(ckey, rec);
           /* ══ ⚠⚠⚠ (atlas-turn-engine) …AND A CALL THAT RAN BUT COULD NOT BE SEEN IS DONE, NOT OWED ═══════════
