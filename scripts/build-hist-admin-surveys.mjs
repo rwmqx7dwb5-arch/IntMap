@@ -276,6 +276,26 @@ export const GOVERNANCE = {
     quality: { rows: 3, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
+  'data/hist-admin-surveys-apostle-islands.js': {
+    period: { start: '1848', end: '1947' },
+    extent: 'Sixteen Apostle Islands in Ashland County, Wisconsin',
+    method: 'Use the reviewed island holes of the Lake Superior water polygon as land rings. State membership follows the 1848 admission act and yields wherever the existing state record contains the islands.',
+    resolution: 'The source’s 1:24,000 modern shorelines, without rounding or simplification',
+    completeness: 'Only the reviewed islands omitted from the state record. The existing county records retain their own coverage.',
+    publisher: 'Great Lakes Aquatic Habitat Framework',
+    url: 'https://www.arcgis.com/home/item.html?id=e1489a48819e4db0a252262ed56afbf3',
+    licence: 'Terms not stated',
+    licenceUrl: 'https://www.arcgis.com/home/item.html?id=e1489a48819e4db0a252262ed56afbf3',
+    attribution: false, creditRequired: false,
+    paidBy: 'Great Lakes Aquatic Habitat Framework — Apostle Islands shoreline',
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'the fixed Lake Superior export was checked against the published state and county layers on 2026-12-05', expires: 'when an earlier verified shoreline becomes available', canon: 'scripts/histsurveys/apostle-islands.mjs' },
+    retrievedAt: '2026-12-05',
+    accuracy: 'Modern shoreline. State membership follows the admission act and the historical counties; no nineteenth-century waterline precision is asserted.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 1, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
 };
 
 /* the overlap that hands ground to the record — the same share scripts/build-hist-admin-fill.mjs
@@ -402,6 +422,7 @@ async function main() {
     const units = collapse(kept);
     st.collapsed = kept.length - units.length;
     sources[S.key] = { publisher: S.publisher, title: S.title, url: S.url, licence: S.licence, licenceUrl: S.licenceUrl, licenceStatedAt: S.licenceStatedAt, citation: S.citation, builtBy: h.file, ...(S.retrievedAt ? { retrievedAt: S.retrievedAt } : {}),
+      ...(S.additionalSource ? { additionalSource: S.additionalSource } : {}), ...(S.basis ? { basis: S.basis } : {}),
       ...(S.nonCommercial ? { nonCommercial: true } : {}), ...(S.shareAlike ? { shareAlike: true } : {}), ...(S.inheritedTerms ? { inheritedTerms: S.inheritedTerms } : {}) };
     const placed = [];
     let n = 0;
