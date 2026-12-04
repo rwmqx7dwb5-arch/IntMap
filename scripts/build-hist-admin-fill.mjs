@@ -128,15 +128,22 @@ import {
   readOutlineExpiries, readOutlineContinuations, outlineIdentityConflicts, outlineShapeKey,
 } from './histadmin/outline-parts.mjs';
 import { isoTracking, todayUnits } from './build-hist-admin-continuity.mjs';
+import { reindexFillSurvey } from './build-hist-admin-changes.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const OUT = path.resolve(ROOT, argOf('--out', 'data/hist-admin-fill.js'));
+const SHIPPED_FILL = path.resolve(ROOT, 'data/hist-admin-fill.js');
+const OUT = path.resolve(ROOT, argOf('--out', SHIPPED_FILL));
 const GLOBAL = '__HISTADMFILL';
 const WDQS = 'https://query.wikidata.org/sparql';
+
+function writeFill(data) {
+  if (OUT === SHIPPED_FILL) reindexFillSurvey(data, loadBundle(path.relative(ROOT, SHIPPED_FILL)).data);
+  fs.writeFileSync(OUT, 'window.' + GLOBAL + '=' + JSON.stringify(data) + ';\n');
+}
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。この宣言は少なくとも「どの bundle を書くか」と
@@ -994,7 +1001,7 @@ async function redate() {
   const head = { ...original, src: LICENCE, built: new Date().toISOString().slice(0, 10), ...fillDateEvidence(units), refused };
   /* the key order the build writes: the evidence sits before the rings, so the file stays diffable */
   const { rings, feats, ...rest } = head;
-  fs.writeFileSync(OUT, 'window.' + GLOBAL + '=' + JSON.stringify({ ...rest, rings, feats }) + ';\n');
+  writeFill({ ...rest, rings, feats });
   console.error('· wrote ' + rel + ' — ' + [...moved.values()].reduce((a, b) => a + b, 0) + ' row(s) re-dated in ' + moved.size + ' country(ies), ' + dropped.length + ' dropped');
 }
 
@@ -1313,7 +1320,7 @@ async function main() {
     rings,
     feats,
   };
-  fs.writeFileSync(OUT, 'window.' + GLOBAL + '=' + JSON.stringify(data) + ';\n');
+  writeFill(data);
   const bytes = fs.statSync(OUT).size;
   console.error('· wrote ' + path.relative(ROOT, OUT) + ' ' + (bytes / 1e6).toFixed(2) + ' MB | units ' + stats.units
     + ' | rows ' + stats.rows + ' | rings ' + rings.length + ' | countries ' + new Set(feats.map((f) => f[11])).size);
