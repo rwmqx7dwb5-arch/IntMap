@@ -30,9 +30,10 @@ function restrictToLand(polities, land, evidence) {
   }));
   const observations = indexObservations(evidence);
   const sources = new Set();
-  const clipped = polities.map(pol => ({
-    ...pol,
-    polys: pol.polys.flatMap(polygon => {
+  const referencePolities = [];
+  const clipped = polities.map(pol => {
+    const baseline = [];
+    const polys = pol.polys.flatMap(polygon => {
       const box = bboxOf([polygon]);
       const candidates = masks.filter(mask => overlaps(box, mask.box));
       let reference = [];
@@ -48,10 +49,13 @@ function restrictToLand(polities, land, evidence) {
         const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
         if (mask) reference = polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry);
       }
+      for (const part of reference) baseline.push(part);
       return applyObservations(polygon, box, reference, observations, sources);
-    }),
-  }));
-  return { polities: clipped, sources: [...sources] };
+    });
+    referencePolities.push({ ...pol, polys: baseline });
+    return { ...pol, polys };
+  });
+  return { polities: clipped, referencePolities, sources: [...sources] };
 }
 
 function indexObservations(evidence) {
@@ -167,9 +171,12 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  const surface = opts.land ? restrictToLand(polities, opts.land, opts.evidence) : { polities, sources: [] };
+  const surface = opts.land ? restrictToLand(polities, opts.land, opts.evidence)
+    : { polities, referencePolities: polities, sources: [] };
   polities = surface.polities;
-  const m = measure(polities, units, opts.res || KNOW.res);
+  const res = opts.res || KNOW.res;
+  const m = measure(surface.referencePolities, units, res);
+  const datedMeasure = surface.sources.length ? measure(polities, units, res) : null;
   const resolution = opts.fineRes || KNOW.fineRes;
   const records = units.flatMap(unit => unit.polys.map(polygon => ({ polygon, box: bboxOf([polygon]) })));
   const areas = [], labels = [];
@@ -195,5 +202,5 @@ export function unknownGround(polities, units, opts = {}) {
     const label = gapLabel(missing, resolution);
     if (label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: label }, properties });
   }
-  return { measure: m, surfaceSources: surface.sources, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
+  return { measure: m, datedMeasure, surfaceSources: surface.sources, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
 }

@@ -1720,7 +1720,8 @@ export function timeAdmin1(HOST) {
           L.setSourceData(SRC, r.areas);
           L.setSourceData(LSRC, r.labels);
           if (!current() || !L.has(FILL) || !L.has(LBL)) return;
-          last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k, surfaceSources: r.surfaceSources };
+          const stats = m => ({ pct: m.pct, pctArea: m.pctArea, none: m.zero, partial: m.partial, full: m.full });
+          last = { ...stats(r.measure), dated: r.datedMeasure && stats(r.datedMeasure), claims: k, surfaceSources: r.surfaceSources };
           sig = [fc, newer, lang, unknown, coast, when];
           declare();
         } finally {
@@ -2035,11 +2036,12 @@ export function timeAdmin1(HOST) {
       const K = c.known;
       let kn = '';
       if (K) {
-        const P = String(Math.round(K.pct * 10) / 10), N = String(K.none), Q = String(K.partial);
+        const scope = K.dated || K;
+        const P = String(Math.round(scope.pct * 10) / 10), N = String(scope.none), Q = String(scope.partial);
         /* (hist-admin-continuity) the measure is over the ground the map cannot answer for (`_know`), per present-day country */
-        kn = (K.none + K.partial) ? ' ' + _LT.arr(LA('For ' + N + ' present-day countries no source shows their subdivisions on this date, and for ' + Q + ' only partly; records of the time cover ' + P + '% of that ground, and the rest is hatched.',
+        kn = (scope.none + scope.partial) ? ' ' + _LT.arr(LA('For ' + N + ' present-day countries no source shows their subdivisions on this date, and for ' + Q + ' only partly; records of the time cover ' + P + '% of that ground, and the rest is hatched.',
                                'この日付の地方区分をどの資料も示していない今日の国が ' + N + '、一部だけの国が ' + Q + '。その土地のうち当時の記録があるのは ' + P + '% で、残りには斜線を引いている。')) : '';
-        if (K.none + K.partial) {
+        if (scope.none + scope.partial) {
           const credits = [...new Set((K.surfaceSources || []).map(({ source }) => source.attribution))].join(' · ');
           kn += ' ' + _LT.arr(LA('Land is measured against today’s coastline, with dated observations where available.',
                                  '陸域は現在の海岸線を基準とし、年代付きの観測がある範囲ではその記録を使う。'));

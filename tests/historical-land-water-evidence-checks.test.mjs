@@ -33,7 +33,7 @@ test('selection preserves the source interval and never assumes a month for a ye
   assert.throws(() => surfaceIndex({ version: 1, entries: [{ ...packages[0], file: '../broken' }] }));
 });
 
-test('one dated surface supplies both the exact hatch and the exclusive reference statistic', () => {
+test('the dated hatch and dated statistic restore land while the comparison stays on present ground', () => {
   const opts = { land: [rect(0, 6)], res: 0.1 };
   const targets = [{ nm: 'A', polys: [rect(0, 10)] }, { nm: 'B', polys: [rect(0, 2)] }];
   const units = [{ polys: [rect(0, 2)] }];
@@ -53,7 +53,8 @@ test('one dated surface supplies both the exact hatch and the exclusive referenc
   assert.equal(drawn(results, [11.5, 1]), false);
   assert.equal(drawn(results, [1, 1]), false);
   assert.deepEqual(results.areas.features.map(f => f.properties), [{ nm: 'A', pct: 35.7, kind: 'partial' }]);
-  assert.equal(Math.round(results.measure.pctArea * 10) / 10, 35.7);
+  assert.equal(Math.round(results.measure.pctArea * 10) / 10, 33.3);
+  assert.equal(Math.round(results.datedMeasure.pctArea * 10) / 10, 35.7);
   assert.equal(results.surfaceSources[0].from, '1924-01-01');
 });
 
