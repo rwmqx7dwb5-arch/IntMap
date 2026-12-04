@@ -38,6 +38,7 @@
 import './ui-device.js';   /* (atlas-ui-owners) the phone/desktop boundary is window.IntMapDevice.COMPACT (js/ui-device.js), which that file installs on window when one exists and on globalThis otherwise (Node); in the browser they are the same object, and a Node harness may swap window after the import */
 import { IntMapLang } from './lang-registry.js';   /* only to NAME the interface language, the fallback of the card's own language */
 import { personaPrompt } from './atlas-persona.js';   /* (#R285) WHO Atlas is — the ONE copy. A call site adds its task role and its task rules, never a trait */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* The desktop rules. Frosted glass in the app's own popup tokens (2026-11-26, the reader asked for it): #R483 measured that
    what makes a glassed surface readable is the TEXT colour, so the pane is mixed at 66% and blurred behind, and the ink stays the theme's. */
@@ -447,7 +448,7 @@ export function makeAtlasGloss(HOST, CTX) {
      ceiling (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b, tests/atlas-turn-checks.test.mjs #R419 ⑨d), so the case line is one line and this is what it calls.
      The result helpers arrive through CTX because they are the kernel's, not this file's. */
   function dispatch(a) {
-    const R = CTX.R, note = CTX.note, warn = CTX.warn;
+    
     const term = glossTidy((a && (a.term || a.text || a.query)) || '');
     if (!term) return R(false, warn('' + L('Name the phrase to explain.', '解説する語句を指定してください。', 'Bitte den zu erklärenden Ausdruck nennen.', 'Укажите, какое выражение пояснить.', 'Indica la expresión que hay que explicar.')));
     try { open(term, null); } catch (_) {

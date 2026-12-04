@@ -13,13 +13,15 @@
  *  live host through `HOST`), rebound below under the ORIGINAL names so the body stays byte-identical.
  *  tests/atlas-console-kernel-checks.test.mjs (#R199) re-derives that byte-identity from the two files on every commit.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { everyTick } from './runtime.js';   /* (#R408) the one timer wheel — see js/runtime.js */
 import { IntMapLang } from './lang-registry.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) a volcano's record, named by the same ref as every other real-world object */
 const WO = worldObjects;   /* the one session index (js/atlas-world-objects.js) */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 export function makeAtlasControls(HOST, CTX) {
-  const L=CTX.L, R=CTX.R, _ctlTogHtml=CTX._ctlTogHtml, esc=CTX.esc, note=CTX.note, warn=CTX.warn;
+  const L=CTX.L, _ctlTogHtml=CTX._ctlTogHtml, esc=CTX.esc;
     /* ---- generic UI helpers for the full-control action set ---- */
     const clickId=id=>{ const el=document.getElementById(id); if(el){ el.click(); return true; } return false; };
     /* (#R82) kexec = run an OS KERNEL command directly (the inverted path: Atlas → kernel → engine, no UI-click
@@ -417,17 +419,16 @@ export function makeAtlasControls(HOST, CTX) {
      their own caveat, never folded into the model's numbers.
      ⚠ IT LIVES HERE, NOT IN THE DISPATCH, because js/atlas-console.js is shrink-only at 4,910 lines
      (tests/atlas-turn-checks.test.mjs #R419 ⑨d, tests/atlas-agent-loop-checks.test.mjs #R511 ⑨) and #R199's rule is that the kernel shrinks by
-     MOVING. Returns a STRING and touches no DOM, so the caller stays one line. */
+     MOVING. Returns markup or an empty string and touches no DOM, so the caller stays one line. */
   async function radiationChain(ll){
     let out='';
     try{
       if(!ll) return '';
-      if(ll.ambiguous&&ll.alt&&ll.alt[0]) out+='<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">'+icon('warning')+' '+esc(L('That name also matches {o}; this run uses {u}.','この名前は「{o}」にも一致します。この実行では「{u}」を使いました。','Der Name passt auch auf {o}; dieser Lauf nutzt {u}.','Это название подходит также к {o}; здесь использовано {u}.','Ese nombre también coincide con {o}; esta ejecución usa {u}.').split('{o}').join(ll.alt[0].name).split('{u}').join(ll.name))+'</div>';
+      if(ll.ambiguous&&ll.alt&&ll.alt[0]) out = IntMapSafe.markup`${out}<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${icon('warning')} ${L('That name also matches {o}; this run uses {u}.','この名前は「{o}」にも一致します。この実行では「{u}」を使いました。','Der Name passt auch auf {o}; dieser Lauf nutzt {u}.','Это название подходит также к {o}; здесь использовано {u}.','Ese nombre también coincide con {o}; esta ejecución usa {u}.').split('{o}').join(ll.alt[0].name).split('{u}').join(ll.name)}</div>`;
       const obs=await window.IntMapRadiation.observedAround(+ll.lat,+ll.lng,200);
       if(obs.length){
-        const top=obs.slice(0,3).map(s=>esc((s.name||s.code)+' '+(s.nsvh==null?'—':s.nsvh)+' nSv/h ('+s.km.toFixed(0)+' km)')).join(' · ');
-        out+='<div style="font-size:11.5px;margin-top:4px;">'+icon('gauge')+' '+esc(L('Measured right now near the source','いま放出源の近くで実測されている値','Aktuell nahe der Quelle gemessen','Измерено сейчас рядом с источником','Medido ahora cerca de la fuente'))+': '+top+'</div>'
-          +'<div style="font-size:10.5px;color:var(--text-muted);">'+esc(L('These are observations, not part of the model above. 50–200 nSv/h is ordinary natural background, and rain alone can treble a station for a few hours.','これは観測値であって、上のモデルの一部ではありません。50〜200 nSv/h は通常の自然放射線量で、降雨だけでも数時間は3倍になりえます。','Das sind Messwerte, nicht Teil des Modells oben. 50–200 nSv/h ist normaler Untergrund, und Regen allein kann eine Station für Stunden verdreifachen.','Это измерения, а не часть модели выше. 50–200 нЗв/ч — обычный фон, и один только дождь может утроить показания на несколько часов.','Son observaciones, no parte del modelo anterior. 50–200 nSv/h es fondo natural normal, y la lluvia sola puede triplicar una estación durante horas.'))+'</div>';
+        const top=obs.slice(0,3).map(s=>((s.name||s.code)+' '+(s.nsvh==null?'—':s.nsvh)+' nSv/h ('+s.km.toFixed(0)+' km)')).join(' · ');
+        out = IntMapSafe.markup`${out}<div style="font-size:11.5px;margin-top:4px;">${icon('gauge')} ${L('Measured right now near the source','いま放出源の近くで実測されている値','Aktuell nahe der Quelle gemessen','Измерено сейчас рядом с источником','Medido ahora cerca de la fuente')}: ${top}</div><div style="font-size:10.5px;color:var(--text-muted);">${L('These are observations, not part of the model above. 50–200 nSv/h is ordinary natural background, and rain alone can treble a station for a few hours.','これは観測値であって、上のモデルの一部ではありません。50〜200 nSv/h は通常の自然放射線量で、降雨だけでも数時間は3倍になりえます。','Das sind Messwerte, nicht Teil des Modells oben. 50–200 nSv/h ist normaler Untergrund, und Regen allein kann eine Station für Stunden verdreifachen.','Это измерения, а не часть модели выше. 50–200 нЗв/ч — обычный фон, и один только дождь может утроить показания на несколько часов.','Son observaciones, no parte del modelo anterior. 50–200 nSv/h es fondo natural normal, y la lluvia sola puede triplicar una estación durante horas.')}</div>`;
       }
     }catch(_){ /* the measured half is an addition to the answer, never a reason to lose it */ }
     return out;
@@ -439,10 +440,10 @@ export function makeAtlasControls(HOST, CTX) {
     function doBaseDisplay(a){
       const B=window.IntMapBaseDisplay; if(!B) return R(false, warn(L('The base display presets are unavailable.','基本表示の切り替えが利用できません。','Basisanzeige-Voreinstellungen nicht verfügbar.','Пресеты базового отображения недоступны.','Los ajustes de visualización base no están disponibles.')));
       const lblOf=m=>({default:L('Default','デフォルト','Standard','По умолчанию','Predeterminado'),clean:L('Clean','クリーン','Klar','Чисто','Limpio'),custom:L('Custom','カスタム','Benutzerdefiniert','Свой','Personalizado')})[m]||m; const rowsOn=()=>{ try{ return (window.IntMapBasicLayers||[]).filter(id=>{ const cb=document.getElementById(id); return cb&&cb.checked; }).map(id=>{ const lb=document.querySelector('label[for="'+id+'"]'); return (lb&&lb.textContent.trim())||id; }); }catch(_){ return []; } };
-      const want=String(a.mode||'').toLowerCase().trim(); if(!want){ return R(true, note(L('Base display','基本表示','Basisanzeige','Базовое отображение','Visualización base')+': '+lblOf(B.get())+' — '+rowsOn().join(', '))); }
+      const want=String(a.mode||'').toLowerCase().trim(); if(!want){ return R(true, note(L('Base display','基本表示','Basisanzeige','Базовое отображение','Visualización base')+': '+esc(lblOf(B.get()))+' — '+esc(rowsOn().join(', ')))); }
       if(['default','clean','custom'].indexOf(want)<0) return R(false, warn(L('Unknown base display preset','不明な基本表示','Unbekannte Voreinstellung','Неизвестный пресет','Ajuste desconocido')+': '+esc(want)));
       try{ B.set(want); }catch(_){ return R(false, warn('')); } const now=B.get(); const ok=(now===want);
-      return R(ok, ok?note('✓ '+L('Base display','基本表示','Basisanzeige','Базовое отображение','Visualización base')+': '+lblOf(now)+(want==='custom'?'':(' — '+rowsOn().join(', ')))):warn(L('The preset did not apply','基本表示を切り替えられませんでした','Voreinstellung nicht übernommen','Пресет не применился','El ajuste no se aplicó')));
+      return R(ok, ok?note('✓ '+L('Base display','基本表示','Basisanzeige','Базовое отображение','Visualización base')+': '+esc(lblOf(now))+(want==='custom'?'':(' — '+esc(rowsOn().join(', '))))):warn(L('The preset did not apply','基本表示を切り替えられませんでした','Voreinstellung nicht übernommen','Пресет не применился','El ajuste no se aplicó')));
     }
   return { clickId, controlCatalog, controlEffect, doBaseDisplay, doControl, doHeritage, doModule, doRadiationObs, doVolcano, findControl, kexec, moduleCatalog, radiationChain, setSel };
 }

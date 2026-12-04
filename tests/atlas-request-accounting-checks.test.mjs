@@ -52,8 +52,8 @@ test('the stop card distinguishes the ways a new attempt can or cannot free room
   for (const [budgetCode, [reason, mayContinue]] of Object.entries(stops)) {
     assert.equal(agent.isBudgetStop({ code: budgetCode }), true);
     assert.equal(agent.canContinueBudgetStop(budgetCode), mayContinue);
-    const html = requestCutNote('budget', { cost_micros: 187500, cost_known: true },
-      { budgetCode, budgetBlocked: !mayContinue, unfinished: true }, en => en, String);
+    const html = String(requestCutNote('budget', { cost_micros: 187500, cost_known: true },
+      { budgetCode, budgetBlocked: !mayContinue, unfinished: true }, en => en, String));
     assert.ok(html.includes(reason));
     assert.ok(html.includes('$0.1875'));
     assert.equal(html.includes('atl-cut-go'), mayContinue);

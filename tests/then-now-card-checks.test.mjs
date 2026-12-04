@@ -135,13 +135,13 @@ test('④ Atlas thenNow asks the window\'s own door, and states the swipe it set
     assert.equal(r.ok, true, r.html);
     assert.deepEqual(asked.pop(), { then: '1914', now: 'now', split: 0.4, layer: undefined });
     assert.deepEqual(r.want, { compare: { open: true, mode: 'swipe', follow: false, live: false, iso: '1914-06-15' } });
-    for (const s of ['1914', 'Today', 'Historical borders']) assert.ok(r.html.includes(s), 'the result says ' + s + ': ' + r.html);
+    for (const s of ['1914', 'Today', 'Historical borders']) assert.ok(String(r.html).includes(s), 'the result says ' + s + ': ' + r.html);
     /* no earlier time anywhere: the result says the window is waiting, and no year was chosen */
     globalThis.window.IntMapCompare.thenNow = (o) => { asked.push(o); return { state: st, needsThen: true }; };
     const w = await THEN_NOW.run({ type: 'thenNow' }, {}, kernel());
     assert.equal(w.needsThen, true);
     assert.deepEqual(asked.pop(), { then: undefined, now: undefined, split: undefined, layer: undefined });
-    assert.match(w.html, /waiting/);
+    assert.match(String(w.html), /waiting/);
     /* a year before the clock reaches is refused before anything moves */
     const before = asked.length;
     const f = await THEN_NOW.run({ type: 'thenNow', then: '-99999' }, {}, kernel());

@@ -246,6 +246,15 @@ function rebuild(features, pieces, keep, passThrough) {
   return out;
 }
 
+/** Both supplies are already known to be the same frontier. Keep the first wherever the second has no ink within its stated error. */
+export function withoutCorroboratedOverlap(features, visible, epsKm) {
+  const step = epsKm / 4;
+  const index = pieceIndex(densify(visible, step), epsKm);
+  const pieces = densify(features, step);
+  const keep = pieces.map(({ a, b }) => !index.any((a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+  return keep.every(Boolean) ? features : rebuild(features, pieces, keep, true);
+}
+
 /**
  * samePlace(era, modern, { epsKm, stepKm, excluded, eligible })
  *   era      — the record's border lines for the date (Features of LineString / MultiLineString)
@@ -258,14 +267,20 @@ function rebuild(features, pieces, keep, passThrough) {
  *              (`unresolved: true`). That is a property of the screen, not of the border.
  *   excluded(x,y) — true where a dated change the geometry cannot see is stated (never handed over)
  *   eligible(feature) — false for a line whose record cannot state its position to that tolerance
+ *   corroboratingToleranceKm — a finer independent guide has already identified the first supply as the
+ *     same named boundary. Use its precision for the minimum run only. Proximity and the reciprocal
+ *     direction checks still use epsKm against the actual lines being compared.
  * Returns { era: what the record still draws, modern: today's pieces drawn in its place,
- *           matchedKm (record line handed over), candidateKm (record line within eps of today's), eraKm }.
+ *           matchedKm (record line handed over), candidateKm (record line within eps of today's),
+ *           comparableKm (nearby stretches that run along today's border and can be handed over), eraKm }.
  */
 export function samePlace(era, modern, opts) {
-  const eps = +opts.epsKm, step = Math.max(eps / 4, +opts.stepKm || 0), min = eps * MIN_RUN_EPS;
+  const eps = +opts.epsKm, step = Math.max(eps / 4, +opts.stepKm || 0);
+  const corroborating = opts.corroboratingToleranceKm;
+  const min = (corroborating > 0 ? Math.min(eps, corroborating) : eps) * MIN_RUN_EPS;
   const excluded = opts.excluded || (() => false);
   const eraFeats = era || [], modFeats = modern || [];
-  if (+opts.stepKm > eps) return { era: eraFeats, modern: [], matchedKm: 0, candidateKm: 0, eraKm: 0, unresolved: true };
+  if (+opts.stepKm > eps) return { era: eraFeats, modern: [], matchedKm: 0, candidateKm: 0, comparableKm: 0, eraKm: 0, unresolved: true };
   const M = densify(modFeats, step);
   /* the record's lines are read only where today's lines are (the tiles on screen), widened by the farthest a
      projection looks */
@@ -305,7 +320,14 @@ export function samePlace(era, modern, opts) {
      but it does not stay beside today's line as a doubled stroke either */
   const copy = eligible ? keepLongGroups(E, E.map((p, i) => !eligible[p.f] && besideKept(p, i) && !excluded(...mid(p))), min) : null;
   const eGone = E.map((p, i) => (eRun[i] && besideKept(p, i)) || !!copy?.[i]);
-  let matchedKm = 0, eraKm = 0, candidateKm = 0;
-  E.forEach((p, i) => { eraKm += p.len; if (eGone[i]) matchedKm += p.len; if (close[i]) candidateKm += p.len; });
-  return { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, eraKm };
+  let matchedKm = 0, eraKm = 0, candidateKm = 0, comparableKm = 0;
+  E.forEach((p, i) => {
+    eraKm += p.len;
+    if (close[i]) candidateKm += p.len;
+    if (eRun[i] || copy?.[i]) comparableKm += p.len;
+    if (eGone[i]) matchedKm += p.len;
+  });
+  const result = { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, comparableKm, eraKm };
+  if (opts.captureEra) result.eraMatched = rebuild(eraFeats, E, eGone);
+  return result;
 }

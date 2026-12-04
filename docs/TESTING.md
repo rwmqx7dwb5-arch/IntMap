@@ -229,6 +229,10 @@ comment (2026-10-11: none does).
 CI shard turning an online gate red. ⚠ `npm run check:<x>` typed by hand is not guarded; to reproduce a runner,
 `node --import ./scripts/no-network.mjs scripts/<gate>.mjs --check`.
 
+The main deployment reads the regression matrix's conclusion directly. A skipped matrix is accepted
+only with a green receipt for the same tree. The required check name on pull requests still uses
+the aggregation job. In run 47209224122, that job queued for 7m 14s and ran for 3s.
+
 ### Every job has a timeout — a hang costs its own length, not six hours (ci-job-timeouts)
 
 ⚠ MEASURED 2026-10-13: `Regression 3/3` of a pull request hung after its last reported test and ran until GitHub's
@@ -693,6 +697,10 @@ pass that fetches the third-party bytes live → the judged pass replaying them 
 min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
 so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
+
+Runtime changes in a pull request trigger this measurement automatically. The receipt binds the measured
+inputs to a Git tree fingerprint. The measurement job runs `node scripts/smoothness-check.mjs --require-current`
+so an old receipt cannot supply its verdict. Changes confined to documentation do not trigger another measurement.
 
 **A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
 and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
@@ -1337,6 +1345,10 @@ From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to
 
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
+Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
+The evaluator opens the GeoJSON and CSV downloads and checks row count, required rows and the fields that
+must occur together on each row. The offline tests exercise the same file evaluator with correct and altered downloads.
+
 The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank and position, search basis, lexical and semantic match counts, and the separate inspection leads. A recorded turn connects promotion and execution to the returned search results and records the model, effective effort, cache usage, the request’s accounted cost and the delivery state when observed. For a requested map, the report separates first useful display from active work time through the first observed correct map.
 
 An unresolved deterministic interpretation is reported without adding an answer failure. The independent grader receives the complete answer inline or in ordered text attachments. The client checks the accepted attachment ranges and records an unmeasured verdict if it cannot establish that the complete reply arrived.
@@ -1871,9 +1883,8 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   number, `IntMapSafe.*`, a same-file builder whose returns are safe — per parameter —, a local
   helper's parameter judged at its callers — also when it is pushed or stored on the way —, a factory
   dependency every offered definition of which is safe, judged by the arguments its output depends on,
-  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). The unjudged leaves are held per file to
-  `tests/output-taint-baseline.json` in both directions (`--update` lowers it; `--why` follows a leaf
-  to the read that decides it). The `TRUSTED` rows are checked like claims: the function must exist
+  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). Every unjudged leaf fails the gate.
+  `--why` follows a leaf to the read that decides it. The `TRUSTED` rows are checked like claims: the function must exist
   where the row says, something must call it, and the row must give its reason in a sentence.
   Regression and in-memory mutation of the real tree (no working-tree file is written):
   `tests/output-taint-gate-checks.test.mjs`, which also runs `sw.js`'s `isTileRequest` on every DEM
@@ -2183,7 +2194,7 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 
 ## CShapes 2.0 の国境（1886–2019）— `npm run check:cshapes` (`scripts/build-cshapes.mjs --check`, #R700)
 
-`data/cshapes.js` は **13.67 MB・740 レコード・254 単位**（審査で足した行と単位を含む）で、時間旅行の 1886–2019 を
+`data/cshapes.js` は **14.13 MB・742 レコード・254 単位**（審査で足した行と単位を含む）で、時間旅行の 1886–2019 を
 すべて答え、2 つの世界大戦レイヤーはこの輪郭を切って作られ、`check:histborders` は**この記録に
 「世界とはどれだけの陸地か」を訊いて**自分の下限を導いている。にもかかわらず、**6 本ある歴史的な
 束のうちこれだけがビルドも門も持っていなかった**——出荷したバイトがどこから来たのかを言えず、
@@ -2334,10 +2345,10 @@ internal consistency is not geographic accuracy.
 （`RECORD_INLAND_KM`）は、印の再導出が各束の帯で行われることと、各束が自分の帯を名乗っていることを同じ門が見る。
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
-入力は `data/` から**発見された**束（いまは6つ——`cshapes` / `hist-borders` / `hist-admin1` / `hist-admin2` / `hist-eras` / `hist-kuni`）と
-`data/coastline.json.gz` だけなので、**全 136,890 リングを判定し直して `data/border-coast.js` と
+入力は `data/` から**発見された**束（現在は17束）と
+`data/coastline.json.gz` だけなので、**全 146,304 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 136,890 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,304 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2609,7 +2620,7 @@ script、読者向けの出典行。
 
 ### `npm run check:histplaces` — 選択規則を測ることと、出荷したバイトを測ることは別 (#R716)
 
-`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**6,698 地点・12,646 件の
+`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**10,287 地点・18,276 件の
 年代付き名称記録**。Pleiades・CC BY 3.0。**現代名を持たない**歴史地名）を、同梱の
 `scripts/histplaces/pleiades-record.json` から**再コンパイルして byte 単位で照合**する。
 
@@ -3165,7 +3176,7 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （日付の分かる記録＝OpenHistoricalMap と CShapes は各々の範囲を 10 年ごと、それより前は historical-basemaps の全ての枚）で測る。
 年や国を選ばない。時代の国境の記録線のうち今の国境（Natural Earth 1:10m）の位置誤差の内にある長さと、そのうちまだ
 記録の粗い線で描かれる長さを測る。照合は地図と同じ `js/border-same-place.js` の `samePlace` で行う。
-**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
+現在の境界と一定区間を並走し、史料がその日付に異なる線を示していない部分を照合する。近接するだけの交差は、単年計測の `nearKm` で読める。**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
 減った分は `--update` で記録する。固定の上限は持たない（下がるほど良い）。
 史実の側（1900 年のアルザス＝ロレーヌは今の線にならない、1950 年の独仏国境・1900 年の北緯 49 度線・スイスは
 今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。
@@ -3178,6 +3189,8 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
 台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
 増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+もう 1 つの欠陥 **doubled** は、国境の線が同じ境界を描く第 1 級区分の線と 1 本にならず、横に並ぶ km（1750・1850・1900・1925・1936 年。
+国境を 1 km ごとに標本化し、区分の線から 0.11 km を超え 25 km 以内なら 2 本。今と同じ区間は除く・`borderAdminSeam`）。同じ台帳で下げる方向だけ・目標 0。
 継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
@@ -3244,11 +3257,11 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 期限）だけで通り、期限を過ぎる・件数を超えると赤。`--list` が全件と欠けているもの、`--tighten` が直した分だけ貸しを下げる。
 検査は `tests/no-retreat-gate-checks.test.mjs`。
 
-**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
+**出荷する束が述べる空白も読む。** `data/hist*`（`.gz` を除く）のうち、最上位に `refused`（国ごとの拒否）・`unplaced`・`years[].holes`（`data/hist-coverage-holes.json` の穴と国ごとの理由。陸地は現代の区分輪郭と Natural Earth の海岸線から判定する）を持つものを**形で**見つけ、1 件ごとに描かない記録として数える。生成器の理由コードは `BUILDER_REASONS` で §3 に分類する（`undated`・`no-set-floor`・`before-set-floor` → 上流に日付が無い、`no-identifier`・`never-whole`・`no-outline` → 部品に合わない、`withheld`・`unplaced` → 典拠を挙げていない）。分類に無いコードは赤。`--owed` は貸しごとに残り件数／貸した件数・期限までの日数を出す（地域セッションが返す一覧）。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histregioncover` — 今と同じ所を、過去の日付で消していないか
 
-`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
+`scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。現代の輪郭を引き継いで描く地面は、実描画と同じ `r.todayAt` で格子の中心ごとに判定する。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
 
 ### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
 `scripts/hist-continuity.mjs --check`（オフライン・約 2〜4 分）は、ページが使う `js/admin-continuity.js` の関数を、出荷した束と追跡の台帳
@@ -5658,6 +5671,7 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 
 `tests/atlas-execution-contracts-checks.test.mjs` は計画・目標検証のID、ページ付き索引、検索記録の再読、子の完全な能力スキーマ、版付きセルと完備したゼロ件、停止直前の利用量、再表示と続行を実行経路で検証する。
 `tests/atlas-resumable-evidence-checks.test.mjs` は前景の停止と子の二度の停止、完備性の対象、表示文の範囲と数量、復元した表・数値カード・操作指示、Responses に送る道具と推論設定の追記を検査する。有料提供元の応答は通信を置き換えて検証する。
+`tests/atlas-evidence-continuity-checks.test.mjs` は保存の遅延・失敗、未完事項の再読込、短い引用の位置と言い換え、画像差し替え時の再送、回答の再利用期間後の続行を検査する。
 `supabase/tests/60_atlas_job_final_commit_test.sql` は最終確定の直前に停止・条件変更・リース失効が起きたときのDBの決定と完了済み成果の保持を検証する。
 
 `atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。

@@ -25,6 +25,7 @@ import { figure } from './country-figures.js';   /* the ONE store of a value's y
  * ==========================================================================*/
 import { wbIndicatorFor } from './wb-indicators.js';   /* (atlas-answer-integrity) the series a field is filled from names the subject a ranking of it is about */
 import { IntMapTime } from './chronos.js';   /* (atlas-answer-integrity) whether the country table holds the present or a past year's figures */
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 /* ⚠⚠⚠ (#R775) WHICH ROWS OF `countryStats` ARE A COUNTRY — asked in ONE place, because it was being
    answered in two. Measured on production 2026-09-17, 「GDP上位10か国を…人口あたりGDPと比べて」:
    `data.rank {metric:"gdp_per_capita"}` answered with Antarctica at $200,000 in FIRST place, ahead of
@@ -45,7 +46,7 @@ import { IntMapTime } from './chronos.js';   /* (atlas-answer-integrity) whether
    still hands the same function to the kernel (#R199 ②) — one definition, every reader. */
 export const isRankableCountry = s => !!(s && s.sov !== false && s.nameEn);
 export function makeAtlasMetrics(HOST, CTX) {
-  const LA=CTX.LA, lx=CTX.lx, L=CTX.L, esc=CTX.esc, warn=CTX.warn, R=CTX.R;
+  const LA=CTX.LA, lx=CTX.lx, L=CTX.L, esc=CTX.esc;
   /* ⚠⚠ IT LIVES INSIDE THE FACTORY, not at module scope, because two invariants meet here:
      tests/atlas-console-kernel-checks.test.mjs #R199 ① requires the kernel to name this module in an import with ONE binding, and
      tests/layer-boot-graph-checks.test.mjs #R175 ③ requires every export to be imported BY NAME and forbids an unexported top-level
@@ -222,7 +223,7 @@ export function makeAtlasMetrics(HOST, CTX) {
       const brief = (/^ranking/.test(f) ? (f === 'ranking:bottom' ? L('Lowest ', '下位 ') : L('Top ', '上位 ')) + list.length + ' · ' : L('Map: ', '地図: '))
         + what + (dataYear ? ' · ' + L('data ', 'データ ') + dataYear : '');
       return { subject: I ? ('worldbank:' + I.code) : ('stat:' + sp.key), facet: f, dataYear, provenance,
-        rows: /^ranking/.test(f) ? list.map((r) => String((r && r.name) || '')).filter(Boolean) : [], brief: esc(brief) };   /* a map's rows are every country, which no sentence presents — its names are not carried */
+        rows: /^ranking/.test(f) ? list.map((r) => String((r && r.name) || '')).filter(Boolean) : [], brief };   /* a map's rows are every country, which no sentence presents — its names are not carried */
     }
   return { METRICS, XMET, VMET, XVMET, metAll, metKeys, metSpec, unknownMetric, isRankableCountry, metricResult };   /* ⚠ (#R199 ②) the kernel destructures exactly this set — `metNamed` has no consumer outside this file and is deliberately not in it */
 }

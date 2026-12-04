@@ -462,7 +462,7 @@ test('R493 ②e: the console binds it — frames to the vision argument, reset t
     } },
     R: (ok, html, extra) => ({ ok, html, ...extra }),
   });
-  assert.deepEqual(result, { ok: true, html: 'frame observed', exec: facts },
+  assert.deepEqual({ ...result, html: String(result.html) }, { ok: true, html: 'frame observed', exec: facts },
     'the dispatch returns only the frame record and display status');
 });
 

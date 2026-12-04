@@ -19,6 +19,7 @@ import { modelCallKey } from './atlas-model-call-key.js';
 import { requestKeyFor } from './atlas-run-ledger.js';
 import { serverClass } from './atlas-server-class.js';
 import { pageJobsClient, planDigest, jobText, jobCardShell, mountJobCards, applyParked, deviceParkedMemory, deviceJobFacts } from './atlas-jobs-client.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* what an ENDED job leaves: one work in the work store (js/atlas-job-products.js) and the memory told it is no longer owed. The work store is loaded
    when it is needed — a page that never ends a job never loads it. The card and status can see the same end together. */
@@ -86,7 +87,7 @@ export default [
     ],
     schema: () => ({ type: 'object', required: ['tasks'], properties: { title: str(), fresh: bool(), tasks: list(taskContractSchema({ background: true }), 1, 8) } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const fail = (code, extra) => { const m = refusal(L, code); const have = extra && Array.isArray(extra.available) && extra.available.length ? ' ' + L('What the server can run: ', 'サーバが実行できるもの: ') + extra.available.map((c) => c.id + ' ' + (c.args || '')).join(' | ') : ''; const notes = extra && Array.isArray(extra.notes) && extra.notes.length ? ' ' + extra.notes.join(' ') : ''; return R(false, warn(esc((m || L('The job could not be started (' + code + ').', '仕事を開始できませんでした (' + code + ')。')) + notes + have)), { meta: Object.assign({ status: 'failed', code }, extra || null) }); };
       const tasks = Array.isArray(a && a.tasks) ? a.tasks : [];
       if (!tasks.length) return fail('no_tasks');
@@ -132,7 +133,7 @@ export default [
     ],
     schema: () => ({ type: 'object', required: ['id'], properties: { id: str(), only: list(str()) } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const client = pageJobsClient();
       if (!client) return R(false, warn(esc(refusal(L, 'no_session'))), { meta: { status: 'failed', code: 'no_session' } });
       const id = String((a && a.id) || '');
@@ -154,7 +155,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { id: str(), limit: int(1, 30), outputTask: str(), outputKind: one('research'), outputVersion: str(), capabilities: { type: 'boolean' } } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const client = pageJobsClient();
       if (!client) return R(false, warn(esc(refusal(L, 'no_session'))), { meta: { status: 'failed', code: 'no_session' } });
       try {
@@ -205,7 +206,7 @@ export default [
     ],
     schema: () => ({ type: 'object', required: ['id'], properties: { id: str() } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const client = pageJobsClient();
       if (!client) return R(false, warn(esc(refusal(L, 'no_session'))), { meta: { status: 'failed', code: 'no_session' } });
       const r = await client.cancel(String((a && a.id) || ''));
@@ -221,7 +222,7 @@ export default [
     ],
     schema: () => ({ type: 'object', required: ['id', 'note'], properties: { id: str(), note: str(), revise: list(obj()), keep: list(str()) } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const client = pageJobsClient();
       if (!client) return R(false, warn(esc(refusal(L, 'no_session'))), { meta: { status: 'failed', code: 'no_session' } });
       const note = String((a && a.note) || '').trim();

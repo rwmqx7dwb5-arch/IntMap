@@ -186,7 +186,7 @@ test('⑥ research.placeProfile and research.hereNow hand Atlas the same record'
   assert.deepEqual([a.exec.placeProfile.focus, b.exec.hereNow.focus], ['place', 'now']);
   for (const k of ['place', 'country', 'elevation', 'layers', 'time', 'weather', 'quakes', 'news', 'past']) assert.ok(a.exec.placeProfile[k] && a.exec.placeProfile[k].status, 'section ' + k + ' is in the record with a status');
   /* both bubbles draw the card's sections, and neither draws a control nothing listens to */
-  for (const r of [a, b]) { assert.match(r.html, /Earthquakes nearby/); assert.match(r.html, /Layers on the map/); assert.ok(!/<button/.test(r.html)); }
+  for (const r of [a, b]) { assert.match(String(r.html), /Earthquakes nearby/); assert.match(String(r.html), /Layers on the map/); assert.ok(!/<button/.test(r.html)); }
   /* the two capabilities stay two (no reachable capability is removed) and hereNow still never reads the sensor unasked */
   const reg = read('js/atlas-capabilities.js');
   assert.match(reg, /\["research\.placeProfile","placeProfile",/);

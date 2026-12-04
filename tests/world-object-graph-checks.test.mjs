@@ -237,12 +237,12 @@ test('⑥ research.related follows rels / depth / at, and research.object states
   const ids = rel.exec.worldObjects.related.map((x) => x.ref).sort();
   assert.deepEqual(ids, ['facility:acme-hq', 'facility:acme-nowhere', 'facility:osm-way-55']);
   assert.deepEqual(rel.exec.worldObjects.related[0].rels, ['operates']);
-  assert.match(rel.html, /following operates/); assert.match(rel.html, /as of 2000-06-01/);
+  assert.match(String(rel.html), /following operates/); assert.match(String(rel.html), /as of 2000-06-01/);
   const bad = await related.run({ ref: company.ref, at: 'not a date' }, {}, K);
   assert.equal(bad.ok, false); assert.equal(bad.meta.code, 'INVALID_INPUT');
   const obj = await object.run({ name: 'wikidata:Q300' }, {}, K);
   assert.equal(obj.ok, true); assert.equal(obj.exec.worldObjects.identity.ids.wikidata, 'Q300');
-  assert.match(obj.html, /wikidata:Q300/);
+  assert.match(String(obj.html), /wikidata:Q300/);
   W.clear();
 });
 

@@ -44,7 +44,7 @@ import { makeLazyModules } from './lazy-modules.js';
 import { makeRuntime, everyTick, stopTick } from './runtime.js';
 import { makeDemSource } from './dem-source.js';
 import { gridLayerSpecs } from './grid-style.js';
-import { BORDER_COLOR, ADMIN1_COLOR, BORDER_WIDTH, BORDER_CASING, ADMIN1_WIDTH, ADMIN1_OPACITY, BORDER_LAYOUT, BORDER_PAINT, BORDER_CASING_PAINT, NATIONAL_BORDER_FILTER } from './border-style.js';
+import { BORDER_COLOR, BORDER_WIDTH, BORDER_CASING, ADMIN_PAINT, BORDER_LAYOUT, BORDER_PAINT, BORDER_CASING_PAINT, NATIONAL_BORDER_FILTER } from './border-style.js';
 import { makeCoastLine } from './coast-line.js';
 import { countryShapeOnMap } from './frontier-fit.js';   /* the one shape of a country on the map — handed to lazy readers in IM_HOST */   /* (#R289) the border line, drawn round the water */
 import { fetchViaProxy, clockFor } from './proxy-fetch.js';
@@ -2117,10 +2117,7 @@ window.addEventListener('DOMContentLoaded', () => { const _imAppBoot = () => {
       if(!GE().layers.has('ref-admin1')) GE().layers.add({id:'ref-admin1',type:'line',source:'ofm','source-layer':'boundary',
         filter:['all',['>=',['get','admin_level'],3],['<=',['get','admin_level'],4],['!=',['get','maritime'],1]],
         layout:{visibility:'none','line-join':'round'},
-        paint:/* (#R210) thicker too (地方区分). Kept violet on purpose — only the NATIONAL border was asked to go white; two white lines would erase country-vs-province.
-                 (#R212) 「地方区分は少しだけ明るい色に。両者とも少しだけ細く。」 — same violet hue, one step
-                 brighter so it separates from a dark basemap, and the same ~15 % off the widths. */
-              {'line-color':ADMIN1_COLOR,'line-opacity':ADMIN1_OPACITY,'line-dasharray':[3,2],'line-width':ADMIN1_WIDTH}}, before);
+        paint:ADMIN_PAINT(1)}, before);
       if(!GE().layers.has('ref-roads')) GE().layers.add({id:'ref-roads',type:'line',source:'ofm','source-layer':'transportation',minzoom:4,
         filter:['in',['get','class'],['literal',['motorway','trunk','primary','secondary']]],
         layout:{visibility:'none','line-join':'round','line-cap':'round'},

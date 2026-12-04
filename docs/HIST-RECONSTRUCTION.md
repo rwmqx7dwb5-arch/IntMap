@@ -21,6 +21,7 @@
 | `ne-admin1@ca96624` | Natural Earth 10m admin-1（全精度・commit 固定） | パブリックドメイン | 現代の区分の「この形はいつからか」と、分割前の親区分（＝今の区分の和集合） |
 | `ristat-1897-uyezd@v3` | ロシア帝国 1897 年の郡 824（RISTAT） | CC0（出典表示の依頼） | 県 = 郡の和集合。1897 年から前後へ、外周の変化まで |
 | `gb-adm1@2026-10-06`・`gb-adm2@…`・`gb-adm3@…` | geoBoundaries gbOpen の各国 ADM1／ADM2／ADM3（データセットごとに commit 固定・`scripts/histrecon/atoms/geoboundaries-manifest.json`） | データセットごと（PD・CC0・CC BY・CC BY IGO・ODbL・CC BY-SA）。継承条項つきの部品から組んだ記録はその条件で提供（LICENSE §5、記録ごとの `sources[].offeredUnder`） | 今日の郡・市町村の和集合として、それより前の州・県。郡境がその期間に引き直されていないことを変更一覧で示せる所だけ |
+| `au-cadastre@2026-12-02` | オーストラリア各州の測量局が今日公開する植民地期からの地籍区分（いまは NSW Spatial Services の郡 141 と、Tasmania の the LIST の land district 20（郡 18 と同じ名前・同じ境界、ほかに Flinders・King）。州ごとに `group`。ArcGIS の配信は commit を持たないので、読んだ集合の SHA-256 を `scripts/histrecon/atoms/au-cadastre.mjs` に固定し、違う答えは拒む） | 州ごと（NSW: CC BY 4.0、Tasmania: CC BY 3.0 AU） | 1901 年より前の植民地の第 1 層。時代地図は植民地そのものを政体として描くので、植民地の区分は郡（植民地期の国勢調査の集計単位）。郡は設置年から連邦成立（1901-01-01）まで、今日の線で（§0b・境界の変更の記録が無い）。設置前の土地は牧畜区（線を運ぶ部品が無い）として `unresolved` |
 | 明治（`scripts/histrecon/assembled/meiji.mjs`） | 国土数値情報 N03 1920 年の郡・町村（CC BY 4.0 相当）と e-Stat 2020 小地域の大字（政府標準利用規約 2.0・CC BY 4.0 互換） | 同左 | 府県 1871-12 → 1890-12（試作として承認済み） |
 
 ### 現代の区分を部品にするときの 2 つの形
@@ -86,6 +87,7 @@
 - **輪郭が近似の span（`line`）。** 単位・名前・日付・おおよその広がりは述べられるが、境界の一部が後年の法律で確定したために当時の線が確定しない（今日の線を遡らせて描く）span は
   `"line": { "certainty": "approximate", "note": "何が確定していないか（8 語以上）" }` を持つ。`note` が空だと調書の門が赤になる。値は `approximate` だけ。ビルドは行の日付記録へ `line` を載せ、
   出所カードの「輪郭」行と Atlas 向けの `approximateOutline`（`js/place-history.js`）がそれを述べる——**ロス・アンデス領のように移管が確かな所は、その移管の日で span を切る**（近似の線は『単位が当時その土地を持っていた』ことを述べるだけで、移管は述べさせない）。
+- **緯線・経線で定められた境界（`clipBounds`）。** 法令や条約がその期間の境界を座標で定め、現代の部品がその線をまたぐ場合は、span の `sources` に根拠を載せ、西・南・東・北の順の十進度で残す範囲を指定する。概要と詳細はいずれも同じ範囲との積集合を描く。モロッコとスペイン領サハラの北緯27度40分の線には、この方法を用いる。
 - 日付は ISO。`to` は**排他的**（その日にはもう無い）。年・月までしか確定しないものは `"1984"`・`"1984-02"` と
   書き `precision` を合わせる（日を作らない）。ロシアの法令は**旧暦（ユリウス暦）を新暦に換算**し、原日付を `dateNote` に残す。
 - 今日の国境をまたぐ単位（オスマンのヴィラーエト・清の省・英領インドの州）は、`country` に 3 文字の政体キー（`OTT`・`QNG`・`BRI` …、既存の ISO3 と衝突しないもの）を置き、`"atomCountries": ["TUR", "SYR", …]` で部品を取る国を列挙する。③ 分割はその国々の部品全部について判定する（政体の外の部品は `atomsOutside` に期間つきで）。
@@ -97,7 +99,7 @@
 
 | 対象外（取り込みで埋まる） | 典拠とライセンス（一次資料で確認） |
 |---|---|
-| フランスの県・郡・小郡 1870–1940（年ごと） | TRF-GIS（Victor Gay）Harvard Dataverse `DVN/ULQYM5` — CC BY 4.0 |
+| フランスの県・郡・小郡 1870–1940（年ごと） | TRF-GIS（Victor Gay）Harvard Dataverse `DVN/ULQYM5`（県）— CC BY 4.0。⚠ 県は取り込み済み（`scripts/histsurveys/trfgis.mjs` → `data/hist-admin-surveys.js`）。郡・小郡は別のデータセット（TRF-GIS Dataverse の Arrondissements・Cantons） |
 | イタリアの県・郡・コムーネ 1861–1981 | Istat「Confini statistico-amministrativi: analisi storica」— CC BY 4.0 |
 | スペイン 1785–89 の州 | UAM「Nomenclátor de Floridablanca」— CC BY 4.0 |
 | 朝鮮 1910–45 の道・府郡・邑面（変更履歴つき） | 国史編纂委員会 歴史地理情報 DB（data.go.kr 15080854）— 公共著作物 第 1 類型 |
@@ -164,3 +166,24 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 1708–1822 年のシベリアの県（要塞線・ゴルビツァ川の条約線が 1897 年の郡を横切る）、清と中華民国の省（再配布できる部品が
 無い——上の CHGIS 派生を参照）、満洲国の省（再配布可能な形が無く、戦後に郡界が大きく引き直された）、清代台湾の番界、
 1500 年より前のほぼ全域（線を運ぶ部品が無い）、先史・文化圏の「政体」（区分が存在しない）。
+
+## 5. 地域ごとのファイル（複数のセッションが同時に作業するための形）
+
+復元は 1 つの記録だが、**ファイルは地域ごとに分かれる**。地域の調書は `scripts/histrecon/dossiers/<region>/*.json`
+に置き、`data/hist-admin-recon-<region>.js`（`window.__HISTADMRECON_<REGION>`）に組まれる。地域を持たない最上位の調書と
+明治の組み立て器は従来どおり `data/hist-admin-recon.js`。読み手（地図・穴埋め記録・拡大時の詳細・出所の索引・時刻で切った
+タイル）はどれも `HIST_ADMIN_GAPS`（`js/border-coast.js`）を同じ規則で読むので、地域を足しても読み手のコードは変わらない。
+
+- **地域を足す**: `js/border-coast.js` の `RECON_REGIONS` に 1 語足し、`scripts/histrecon/dossiers/<region>/` を作る
+  （片方だけだと組み立て器と門が落ちる）。組み立て器は `export const REGION = '<region>'` を持てば、その地域に入る。
+- **組む**: `node scripts/build-hist-admin-recon.mjs --region <region>`（最上位は `--region top-level`）。その地域の
+  ファイル・部品の一覧（`scripts/histrecon/atoms/catalogue-lock-<region>.json`）・調べたが決まらない土地の分だけを書く。
+  行の期間と形式検査から地域別の来歴を生成する。来歴だけを取り直す場合は `--refresh-governance --region <region>`。
+  全部を組むのは引数なし（2026-12-02 実測で 1 時間を超える）。
+- **門**（`npm run check:histrecon`）は全地域の調書と全ファイルを一緒に判定する: 同じ土地・同じ日を 2 本の調書が
+  描かない（地域をまたいでも）、記録の鍵（調書のファイル名）は全地域で一意、ファイルの各行はその地域の調書が述べる
+  期間の内。
+- **調べたが決まらない土地**は地域ごとの分（`recon-withheld.<region>.json`、部品のキャッシュ）を組み立て器が 1 つの
+  ファイルに併せる。ある地域の分がこのマシンに無ければ併せずに止まる（その地域を一度 `--region` で組む）。
+- いまの地域: `east-asia`（中国・朝鮮・モンゴル・台湾。日本の明治の府県は既存の検査が最上位のファイルの行を
+  読んでいるので、まだ最上位）、`sasia-oceania`（植民地期ニューサウスウェールズ・タスマニアの郡）。

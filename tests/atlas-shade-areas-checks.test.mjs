@@ -22,7 +22,7 @@ test('a numeric table becomes a graduated ladder on the real outlines, and says 
   assert.equal(r.ok, true);
   assert.equal(calls.add.at(-1).fc.features.length, 2);
   assert.deepEqual(calls.style.at(-1).spec, { field: 'value', mode: 'graduated', method: 'quantile', classes: 5, compare: undefined, cuts: undefined });
-  assert.match(r.html, /Atlantis/, 'a name that is not a unit is listed, not painted');
+  assert.match(String(r.html), /Atlantis/, 'a name that is not a unit is listed, not painted');
   assert.equal(r.meta.shadeAreas.unplaced, 1);
 });
 
@@ -50,13 +50,13 @@ test('2,001 uniquely resolvable rows: every row is joined and counted against th
     assert.equal(calls.add.at(-1).fc.features.length, 2001, 'all 2,001 are drawn (2,000 were)');
     assert.equal(r.meta.shadeAreas.received, 2001);
     assert.equal(r.meta.shadeAreas.rowsJoined, 2001);
-    assert.match(r.html, /2001 of 2001 rows joined/);
+    assert.match(String(r.html), /2001 of 2001 rows joined/);
     assert.equal(r.meta.userGoalSatisfied, true);
     const half = await run({ source: 's', country: 'Japan', rows: rows.slice(0, 3).concat([{ area: 'Nowhere', value: 1 }]) });
     assert.equal(half.ok, true, 'what could be joined is drawn');
     assert.equal(half.meta.shadeAreas.received, 4);
     assert.equal(half.meta.shadeAreas.unjoined, 1);
     assert.equal(half.meta.userGoalSatisfied, false, 'a row that was not joined means the table was not shaded as asked');
-    assert.match(half.html, /3 of 4 rows joined/);
+    assert.match(String(half.html), /3 of 4 rows joined/);
   } finally { window.IntMapAtlasAdmin1 = keep; }
 });

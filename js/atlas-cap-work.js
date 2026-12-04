@@ -11,10 +11,14 @@
  *    persistence  → the notebook's store technique    (makeNotebookStore with the work normalizer — see the store's header)
  *  The investigation notebook stays hidden (NOTEBOOK_SHOWN is not touched and not read): a work is not a notebook turn.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, num, list, one, obj } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-attach-log.js';
 import { PRODUCT_KINDS, productKinds, WORKSPACES, chooseWorkspace, newWorkId, normalizeWork, withProduct, currentProducts, findProduct,
   compareProducts, fileOf, workToMarkdown, workToFile, workFromFile, deviceWorkStore, WORK_STATE } from './atlas-work-store.js';
+import { R, note, warn } from './atlas-legacy-result.js';
+
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 
 export function workStore() { return WORK_STATE.store || (WORK_STATE.store = deviceWorkStore(typeof indexedDB !== 'undefined' ? indexedDB : null)); }
@@ -95,12 +99,9 @@ async function target(a) {
 }
 
 const when = (ms) => { try { return new Date(ms).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'; } catch (_) { return ''; } };
-function describe(w, esc, L) {
+function describe(w, L) {
   const ps = currentProducts(w);
-  return '<div><b>' + esc(w.title) + '</b> · <code>' + esc(w.id) + '</code> · ' + esc(w.status) + ' · ' + esc(when(w.updatedAt)) + '</div>'
-    + (w.workspace && w.workspace.id ? '<div>' + esc(L('Workspace', 'ワークスペース')) + ': ' + esc(w.workspace.id) + '</div>' : '')
-    + (ps.length ? '<ul style="margin:3px 0 3px 18px;padding:0;">' + ps.map((p) => '<li><b>' + esc(p.name) + '</b> · ' + esc(p.kind) + (p.version > 1 ? ' v' + p.version : '') + ' · <code>' + esc(p.id) + '</code>' + (p.content.ref ? ' · ' + esc(referenceLabel(p.content, L)) : '') + (p.note ? ' — ' + esc(p.note.slice(0, 100)) : '') + '</li>').join('') + '</ul>'
-      : '<div>' + esc(L('No products yet.', 'まだ成果物はありません。')) + '</div>');
+  return markup`<div><b>${w.title}</b> · <code>${w.id}</code> · ${w.status} · ${when(w.updatedAt)}</div>${w.workspace && w.workspace.id ? markup`<div>${L('Workspace', 'ワークスペース')}: ${w.workspace.id}</div>` : ''}${ps.length ? markup`<ul style="margin:3px 0 3px 18px;padding:0;">${ps.map((p) => markup`<li><b>${p.name}</b> · ${p.kind}${p.version > 1 ? ' v' + p.version : ''} · <code>${p.id}</code>${p.content.ref ? markup` · ${referenceLabel(p.content, L)}` : ''}${p.note ? markup` — ${p.note.slice(0, 100)}` : ''}</li>`)}</ul>` : markup`<div>${L('No products yet.', 'まだ成果物はありません。')}</div>`}`;
 }
 
 /* what the page can measure about the workspaces (the store cannot probe a window) */
@@ -108,6 +109,22 @@ function availability() {
   const w = typeof window !== 'undefined' ? window : {}, out = {};
   WORKSPACES.forEach((x) => { if (x.probe) out[x.id] = !!w[x.probe] || (w.IntMapLazy ? true : false); });   /* a lazy chunk not loaded yet is still obtainable */
   return out;
+}
+
+async function workspaceFor(needs, signal) {
+  const available = availability();
+  const local = chooseWorkspace(needs, available);
+  if (local.choice || typeof window === 'undefined') return local;
+  const { pageJobsClient } = await import('./atlas-jobs-client.js');
+  const client = pageJobsClient();
+  if (!client) return local;
+  const deadline = AbortSignal.timeout(5000);
+  const catalogue = await client.catalogue({ signal: signal ? AbortSignal.any([signal, deadline]) : deadline });
+  const placement = catalogue.capabilities?.find(cap => cap.id === 'compute.run')?.placement;
+  available['server-files'] = catalogue.ok ? { provides: placement?.workspace,
+    status: catalogue.compute?.status === 'unreachable' ? 'unreachable' : 'not-configured' }
+    : { status: catalogue.code === 'auth' ? 'sign-in-required' : catalogue.code === 'disabled' ? 'disabled' : 'unreachable' };
+  return chooseWorkspace(needs, available);
 }
 
 /* the content of a product from what the call carried — `from` names an existing part to read it out of */
@@ -168,7 +185,7 @@ export default [
       kind: one.apply(null, productKinds()), name: str(), product: str(), versions: list(num(1), 2, 2), note: str(),
       from: obj(), text: str(), language: str(), format: str(), columns: list(str()), keyColumns: list(str()), rows: list({}), svg: str(), spec: obj(), dataUrl: str(), mime: str(), projectId: str(), result: obj(),
       needs: obj(), as: one('md', 'json', 'file'), dataset: str(), limit: num(1, 200) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const S = workStore(), act = String(a.action || '');
       const refuse = (code, text, extra) => {
         let message;
@@ -182,7 +199,7 @@ export default [
         return { refusal: refuse(t.why === 'not-found' ? 'not_found' : 'needs_input', t.why === 'not-found' ? L('No job matches', '一致する作業はありません') + ' «' + String(t.q) + '»' : L('There is no job yet — start one with action "start" and its goal.', '作業がまだありません。action "start" と goal で始めてください。')) }; };
 
       if (act === 'workspace') {
-        const r = chooseWorkspace(obj_(a.needs), availability());
+        const r = await workspaceFor(obj_(a.needs), dctx?.signal);
         const lines = r.considered.map((c) => '<li><b>' + esc(c.id) + '</b> — ' + (c.ok ? esc(L('satisfies the needs', '要件を満たす')) : esc(L('does not', '満たさない')) + ': <code>' + esc(c.unmet.join(', ')) + '</code>') + '<div style="color:var(--text-muted);font-size:11.5px;">' + esc(c.detail) + '</div></li>').join('');
         let kept = '';
         if (r.choice && (a.id || WORK_STATE.current)) { const t = await target(a); if (t.w) { await S.update(t.w.id, { workspace: { id: r.choice, needs: r.needs, reason: 'chosen from the job\'s declared needs' } }); kept = ' ' + L('(recorded on the job)', '（作業に記録しました）'); } }
@@ -193,10 +210,10 @@ export default [
 
       if (act === 'start') {
         if (a.id) { const t = await target({ id: a.id }); if (!t.w) return refuse('not_found', L('No job matches', '一致する作業はありません') + ' «' + a.id + '»');
-          WORK_STATE.current = t.w.id; return say(note(esc(L('Carrying on:', '続きから:'))) + describe(t.w, esc, L), { id: t.w.id, resumed: true, products: currentProducts(t.w).length }); }
+          WORK_STATE.current = t.w.id; return say(markup`${note(esc(L('Carrying on:', '続きから:')))}${describe(t.w, L)}`, { id: t.w.id, resumed: true, products: currentProducts(t.w).length }); }
         const goal = String(a.goal || a.title || '').trim();
         if (!goal) return refuse('needs_input', L('Say what the job is (goal).', '作業の目的（goal）を指定してください。'));
-        const now = Date.now(), ws = a.needs ? chooseWorkspace(obj_(a.needs), availability()) : null;
+        const now = Date.now(), ws = a.needs ? await workspaceFor(obj_(a.needs), dctx?.signal) : null;
         const w = normalizeWork({ id: newWorkId(now), at: now, updatedAt: now, goal, title: a.title, status: 'open',
           workspace: ws && ws.choice ? { id: ws.choice, needs: ws.needs, reason: 'chosen from the job\'s declared needs' } : null, turns: [], products: [] });
         try { await S.put(w); } catch (e) { return refuse('not_saved', L('The job could not be saved on this device', 'この端末に作業を保存できませんでした') + ': ' + String((e && e.message) || e)); }
@@ -214,8 +231,7 @@ export default [
       const w = t.w;
 
       if (act === 'open') { WORK_STATE.current = w.id;
-        return say(describe(w, esc, L) + (w.summary ? '<div style="font-size:12px;margin-top:4px;white-space:pre-wrap;">' + esc(w.summary.slice(0, 1500)) + '</div>' : '') + '<div>' + esc(L('Goal', '目的')) + ': ' + esc(w.goal) + '</div>'
-          + note(esc(L('Read a product with action "get"; put a dataset back with "restore".', '成果物は "get"、データセットは "restore" で取り出せます。'))), { id: w.id, products: currentProducts(w).map((p) => ({ id: p.id, name: p.name, kind: p.kind, version: p.version })) }); }
+        return say(markup`${describe(w, L)}${w.summary ? markup`<div style="font-size:12px;margin-top:4px;white-space:pre-wrap;">${w.summary.slice(0, 1500)}</div>` : ''}<div>${L('Goal', '目的')}: ${w.goal}</div>${note(esc(L('Read a product with action "get"; put a dataset back with "restore".', '成果物は "get"、データセットは "restore" で取り出せます。')))}`, { id: w.id, products: currentProducts(w).map((p) => ({ id: p.id, name: p.name, kind: p.kind, version: p.version })) }); }
 
       if (act === 'add') {
         if (!PRODUCT_KINDS[a.kind]) return refuse('needs_input', L('Name the kind of product', '成果物の種類（kind）を指定してください') + ': ' + productKinds().join(', '));
@@ -230,8 +246,7 @@ export default [
         if (r.problem) return refuse(r.problem, L('The product could not be filed', '成果物を保存できませんでした') + ': ' + r.problem + (r.maxBytes ? ' (' + Math.round(r.maxBytes / 1024) + ' KB)' : ''));
         WORK_STATE.current = w.id;
         const p = r.product;
-        return say('<div><b>' + esc(L('Filed', '保存しました')) + '</b>: ' + esc(p.name) + ' · ' + esc(p.kind) + ' v' + p.version + ' · <code>' + esc(p.id) + '</code> → ' + esc(w.title) + ' <code>' + esc(w.id) + '</code></div>'
-          + (p.supersedes ? note(esc(L('This is the next version; the earlier one is kept (compare).', '次の版として保存しました。前の版も残っています（compare）。'))) : ''), { id: w.id, product: p.id, name: p.name, kind: p.kind, version: p.version });
+        return say(markup`<div><b>${L('Filed', '保存しました')}</b>: ${p.name} · ${p.kind} v${p.version} · <code>${p.id}</code> → ${w.title} <code>${w.id}</code></div>${p.supersedes ? markup`${note(esc(L('This is the next version; the earlier one is kept (compare).', '次の版として保存しました。前の版も残っています（compare）。')))}` : ''}`, { id: w.id, product: p.id, name: p.name, kind: p.kind, version: p.version });
       }
 
       if (act === 'get' || act === 'restore' || act === 'compare' || (act === 'export' && a.as === 'file')) {
@@ -243,13 +258,9 @@ export default [
           const r = compareProducts(vs.find((p) => p.version === pick[0]), vs.find((p) => p.version === pick[1]));
           if (!r.ok) return refuse(r.why, L('Cannot compare', '比較できません') + ': ' + r.why + (r.detail ? ' ' + r.detail : ''));
           let h;
-          if (r.by === 'rows') h = '<div><b>' + esc(name) + '</b> v' + r.from + ' → v' + r.to + ' · ' + esc(L('rows matched by', '行の突き合わせキー')) + ' <code>' + esc(r.key) + '</code></div>'
-            + '<div>' + esc(L('newly added', '追加')) + ' ' + r.added.length + ' · ' + esc(L('removed', '削除')) + ' ' + r.removed.length + ' · ' + esc(L('changed', '変更')) + ' ' + r.changed.length + ' · ' + esc(L('unchanged', '変化なし')) + ' ' + r.unchanged + '</div>'
-            + (r.added.length ? '<div>+ ' + esc(r.added.slice(0, 40).join(', ')) + '</div>' : '') + (r.removed.length ? '<div>− ' + esc(r.removed.slice(0, 40).join(', ')) + '</div>' : '')
-            + (r.changed.length ? '<ul style="margin:3px 0 3px 18px;padding:0;">' + r.changed.slice(0, 40).map((c) => '<li>' + esc(c.id) + ': ' + esc(c.diffs.map((d) => d.column + ' ' + d.then + ' → ' + d.now).join('; ')) + '</li>').join('') + '</ul>' : '')
-            + (r.keyUnique === false ? warn(esc(L('Rows without a unique key (earlier / later)', 'キーで識別できない行（旧版 / 新版）')) + ': ' + r.ambiguousThen + ' / ' + r.ambiguousNow) : '');
-          else if (r.by === 'lines') h = '<div><b>' + esc(name) + '</b> v' + r.from + ' → v' + r.to + ' · ' + (r.identical ? esc(L('identical', '同一')) : '+' + r.added + ' / −' + r.removed + ' ' + esc(L('lines', '行'))) + ' (' + r.linesThen + ' → ' + r.linesNow + ')</div>';
-          else h = '<div><b>' + esc(name) + '</b> v' + r.from + ' → v' + r.to + ' · ' + (r.identical ? esc(L('identical', '同一')) : esc(L('differs', '異なる'))) + '</div>' + note(esc(r.note));
+          if (r.by === 'rows') h = markup`<div><b>${name}</b> v${r.from} → v${r.to} · ${L('rows matched by', '行の突き合わせキー')} <code>${r.key}</code></div><div>${L('newly added', '追加')} ${r.added.length} · ${L('removed', '削除')} ${r.removed.length} · ${L('changed', '変更')} ${r.changed.length} · ${L('unchanged', '変化なし')} ${r.unchanged}</div>${r.added.length ? markup`<div>+ ${r.added.slice(0, 40).join(', ')}</div>` : ''}${r.removed.length ? markup`<div>− ${r.removed.slice(0, 40).join(', ')}</div>` : ''}${r.changed.length ? markup`<ul style="margin:3px 0 3px 18px;padding:0;">${r.changed.slice(0, 40).map((c) => markup`<li>${c.id}: ${c.diffs.map((d) => d.column + ' ' + d.then + ' → ' + d.now).join('; ')}</li>`)}</ul>` : ''}${r.keyUnique === false ? warn(markup`${L('Rows without a unique key (earlier / later)', 'キーで識別できない行（旧版 / 新版）')}: ${r.ambiguousThen} / ${r.ambiguousNow}`) : ''}`;
+          else if (r.by === 'lines') h = markup`<div><b>${name}</b> v${r.from} → v${r.to} · ${r.identical ? markup`${L('identical', '同一')}` : markup`+${r.added} / −${r.removed} ${L('lines', '行')}`} (${r.linesThen} → ${r.linesNow})</div>`;
+          else h = markup`<div><b>${name}</b> v${r.from} → v${r.to} · ${r.identical ? markup`${L('identical', '同一')}` : markup`${L('differs', '異なる')}`}</div>${note(esc(r.note))}`;
           return say(h, { id: w.id, compared: name, by: r.by,
             ...(r.by === 'rows' ? { keyColumns: r.keyColumns, keyUnique: r.keyUnique, comparedRows: r.comparedRows, ambiguousThen: r.ambiguousThen, ambiguousNow: r.ambiguousNow } : {}), added: r.added && r.added.length != null ? r.added.length : r.added, removed: r.removed && r.removed.length != null ? r.removed.length : r.removed, changed: r.changed ? r.changed.length : null, identical: r.identical });
         }
@@ -257,7 +268,7 @@ export default [
         if (!p) return refuse('not_found', L('No product matches', '一致する成果物はありません') + ' «' + String(ref || '') + '» — ' + currentProducts(w).map((x) => x.name).join(', '));
         if (act === 'get') {
           const body = JSON.stringify(p.content); const cut = body.length > 20000;
-          return say('<div><b>' + esc(p.name) + '</b> · ' + esc(p.kind) + ' v' + p.version + (p.content.ref ? ' · ' + esc(referenceLabel(p.content, L)) : '') + '</div><pre style="white-space:pre-wrap;word-break:break-word;font-size:11.5px;">' + esc(cut ? body.slice(0, 20000) : body) + '</pre>' + (cut ? note(esc(L('Cut at 20,000 characters of ' + body.length + '.', body.length + ' 文字のうち先頭 20,000 文字です。'))) : ''), { id: w.id, product: p.id, kind: p.kind, version: p.version, bytes: body.length, cut });
+          return say(markup`<div><b>${p.name}</b> · ${p.kind} v${p.version}${p.content.ref ? markup` · ${referenceLabel(p.content, L)}` : ''}</div><pre style="white-space:pre-wrap;word-break:break-word;font-size:11.5px;">${cut ? body.slice(0, 20000) : body}</pre>${cut ? markup`${note(esc(L('Cut at 20,000 characters of ' + body.length + '.', body.length + ' 文字のうち先頭 20,000 文字です。')))}` : ''}`, { id: w.id, product: p.id, kind: p.kind, version: p.version, bytes: body.length, cut });
         }
         const read = p.kind === 'dataset' ? await readDatasetProduct(p) : null;
         if (read && !read.ok) return refuse(read.code, p.name + ' · ' + referenceLabel(p.content, L));
@@ -269,7 +280,7 @@ export default [
           const feats = datasetFeatures(c);
           const ds = D.add({ title: p.name + (p.version > 1 ? ' (v' + p.version + ')' : ''), features: feats, provenance: { kind: 'work-product', work: w.id, product: p.id, licence: c.licence || undefined, file: (p.from && (p.from.url || p.from.dataset)) || undefined, from: p.from || undefined } });
           const record = ds.withGeometry ? 'Dataset drawing (stored geometry): ' + JSON.stringify({ type: 'gisDraw', dataset: ds.id }) : '';
-          return say('<div><b>' + esc(L('Put back as a new dataset', '新しいデータセットとして戻しました')) + '</b>: <code>' + esc(ds.id) + '</code> · ' + ds.count + ' ' + esc(L('rows', '行')) + '</div>' + note(esc(L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。'))), { id: w.id, product: p.id, dataset: ds.id, count: ds.count, withGeometry: ds.withGeometry, geometryType: ds.geometryType }, record);
+          return say(markup`<div><b>${L('Put back as a new dataset', '新しいデータセットとして戻しました')}</b>: <code>${ds.id}</code> · ${ds.count} ${L('rows', '行')}</div>${note(esc(L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。')))}`, { id: w.id, product: p.id, dataset: ds.id, count: ds.count, withGeometry: ds.withGeometry, geometryType: ds.geometryType }, record);
         }
         /* export as one file */
         const X = (await import('./gis-export.js')).makeGisExport();

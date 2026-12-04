@@ -50,8 +50,8 @@ const env = (data) => ({ data, meta: { costUsd: 0.01 }, citations: [] });
 function scripted(answers, seen) { let i = 0; return async (prompt, sys, img, opts) => { seen.push(prompt); if (opts) seen.opts = (seen.opts || []).concat([opts]); return env(answers[Math.min(i++, answers.length - 1)]); }; }
 
 test('the host lane is the page\'s: the registry search finds a read capability, and the rule says which matches may run', async () => {
-  assert.ok((await HOST.findCapabilities(READ)).includes(READ));
-  assert.ok((await HOST.findCapabilities(WRITE)).includes(WRITE));
+  assert.ok((await HOST.findCapabilities(READ)).matches.some(({ id }) => id === READ));
+  assert.ok((await HOST.findCapabilities(WRITE)).matches.some(({ id }) => id === WRITE));
   assert.equal(HOST.classifyCapability(READ), 'read');
   assert.equal(HOST.classifyCapability(WRITE), 'other');
   assert.match(HOST.describeCapability(READ), /"properties":{"country"/, 'a granted capability is described by its real schema (js/atlas-schemas.js), not an empty string');
@@ -70,7 +70,7 @@ test('① a worker granted find_capability searches, is granted what is read-onl
   assert.equal(r.state, 'done'); assert.equal(r.calls, 3);
   assert.match(seen[0], /CAPABILITIES YOU MAY CALL[^\n]*\(none yet\)/, 'nothing is granted before it searches');
   assert.match(seen[0], /"capability":"find_capability","args":\{"query"/, 'it is told how to search');
-  assert.match(seen[1], new RegExp(READ.replace('.', '\\.') + ' — you may call it now'), 'the search result reached the next request');
+  assert.match(seen[1], /"id":"data.value"[^\n]*"grant":"read"/, 'the search result reached the next request');
   assert.match(seen[1], new RegExp('CAPABILITIES YOU MAY CALL[^\\n]*' + READ.replace('.', '\\.')), '…and the match is in the grant');
   assert.match(seen[1], new RegExp(READ.replace('.', '\\.') + ' arguments: \\{'), '…with its schema from the registry');
   assert.deepEqual(log, [[READ, { country: 'Japan', metric: 'population' }]]);
@@ -87,7 +87,7 @@ test('① what the search finds that is not read-only is named with the reason a
   const r = await ex.run({ id: 't', goal: 'Draw the route', tools: ['find_capability'] }, ctx());
   assert.equal(r.state, 'done');
   assert.equal(log.length, 0, 'nothing that changes the map ran, and no delegation was opened from inside the worker');
-  assert.match(seen[1], new RegExp(WRITE.replace('.', '\\.') + ' — you may NOT call it: it is not read-only \\(capability_not_read_only\\)'));
+  assert.match(seen[1], /"id":"map.drawLine"[^\n]*"grant":"capability_not_read_only"/);
   assert.doesNotMatch(seen[1], new RegExp('CAPABILITIES YOU MAY CALL[^\\n]*' + WRITE.replace('.', '\\.')), 'it did not join the grant');
   assert.match(seen[2], /FAILED: not in your grant[^\n]*capability_not_read_only/, 'the direct call is refused, with the reason');
   assert.match(seen[3], /research\.delegate[^\n]*FAILED: not in your grant[^\n]*capability_not_read_only/, 'and so is the recursion');
@@ -161,28 +161,28 @@ test('③ resume: a closed page\'s finished task is answered from the store — 
     assert.equal(asked.web, 1, 'the task the closed page had not finished runs');
     assert.equal(by2.web.state, 'done'); assert.ok(!by2.web.resumed);
     assert.equal(second.meta.resume.resumed, 1);
-    assert.match(second.html, /from the earlier run, not run again/, 'the reader sees which task was not run again');
+    assert.match(String(second.html), /from the earlier run, not run again/, 'the reader sees which task was not run again');
 
     /* fresh:true runs everything again */
     const asked3 = { pop: 0 };
     await entry.run({ tasks, fresh: true }, {}, makeK({ askAIJSONEnvelope: async (p) => { if (/Population of Japan/.test(p)) asked3.pop++; return env(FINAL); } }));
     assert.equal(asked3.pop, 1, 'fresh:true is a new run');
     /* the list's identity: whole, with the tools grant (contractKey) and the verify flag */
-    assert.equal(delegationKey(tasks), delegationKey(JSON.parse(JSON.stringify(tasks))));
-    assert.notEqual(delegationKey(tasks), delegationKey([tasks[0]]), 'a list is identified whole');
-    assert.notEqual(delegationKey(tasks), delegationKey([Object.assign({}, tasks[0], { tools: [READ] }), tasks[1]]), 'a different grant is different work');
-    assert.notEqual(delegationKey(tasks), delegationKey([tasks[0], Object.assign({}, tasks[1], { verify: true })]), '…and so is a different request to check it');
+    assert.equal(await delegationKey(tasks), await delegationKey(JSON.parse(JSON.stringify(tasks))));
+    assert.notEqual(await delegationKey(tasks), await delegationKey([tasks[0]]), 'a list is identified whole');
+    assert.notEqual(await delegationKey(tasks), await delegationKey([Object.assign({}, tasks[0], { tools: [READ] }), tasks[1]]), 'a different grant is different work');
+    assert.notEqual(await delegationKey(tasks), await delegationKey([tasks[0], Object.assign({}, tasks[1], { verify: true })]), '…and so is a different request to check it');
   } finally { useDelegationStore(null); }
 });
 
-test('④ the store answers exactly as long as ai-proxy keeps a turn, and survives IndexedDB refusing', async () => {
+test('④ checkpoints outlive proxy answer replay and survive IndexedDB refusing', async () => {
   let t = 1_000_000;
   const store = makeDelegationStore(memoryBackend(), { now: () => t });
   assert.ok(await store.save('k', { v: 1, results: [] }));
   t += TURN_TTL_S * 1000 - 1;
   assert.ok(await store.get('k'), 'inside TURN_TTL_S it answers');
   t += 1;
-  assert.equal(await store.get('k'), null, 'at TURN_TTL_S it is gone — the server would not replay that turn either');
+  assert.equal((await store.get('k')).responseExpired, true, 'the checkpoint remains after the answer stops replaying');
   const refusing = { all: async () => { throw new Error('indexeddb-open-failed'); }, put: async () => { throw new Error('indexeddb-open-failed'); }, del: async () => {}, clear: async () => {} };
   const s2 = makeDelegationStore(refusing, { fallback: memoryBackend() });
   assert.equal(await s2.save('k', { v: 1, results: [] }), true, 'a refused write lands in the fallback');

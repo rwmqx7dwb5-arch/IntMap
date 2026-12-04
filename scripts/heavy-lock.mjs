@@ -97,8 +97,15 @@ function sharedHostSample() {
     const sample = hostSample();
     if (!sample) return null;
     sample.cpuPressureSince = pressureSince(previous, sample, previous?.cpuPressureSince);
+    sample.swapGrew = sample.swapUsedMB > previous?.swapUsedMB && sample.at - previous.at <= 30_000;
+    sample.swapGrowing = sample.swapGrew && previous.swapGrew;
     fs.writeFileSync(temp, JSON.stringify(sample));
-    fs.renameSync(temp, cache);
+    try { fs.renameSync(temp, cache); }
+    catch (error) {
+      /* Windows can keep host.json open in another reader during replacement.
+         This process still has a fresh observation for admission and worker sizing. */
+      if (!PENDING_DELETE.has(error.code)) throw error;
+    }
     return sample;
   } finally {
     try { fs.rmSync(temp, { force: true }); } catch { /* temporary file already moved */ }
@@ -208,10 +215,16 @@ function queueInput(tickets, sample) {
   for (const pid of owners) if (!live.has(pid)) live.set(pid, 0);
   return {
     tickets, live, privateUsage: processTrees(sample.rows, owners, 'privateMB'),
-    freeMB: Math.min(sample.available, os.freemem() / MB) - 0.15 * sample.total,
+    freeMB: memoryHeadroom(sample),
     commitFreeMB: sample.commit == null ? Infinity : sample.commit - 0.15 * sample.commitLimit,
     cpuSaturated: sample.cpuPressureSince != null && sample.at - sample.cpuPressureSince >= CPU_PRESSURE_MS,
   };
+}
+
+function memoryHeadroom(sample) {
+  if (sample.memoryPressure >= 2 || sample.swapGrowing) return 0;
+  const available = process.platform === 'win32' ? Math.min(sample.available, os.freemem() / MB) : sample.available;
+  return available - 0.15 * sample.total;
 }
 
 function remainingMemory(running, physicalByPid, privateByPid, freeMB, commitFreeMB) {
@@ -221,14 +234,16 @@ function remainingMemory(running, physicalByPid, privateByPid, freeMB, commitFre
   return { physical, commit };
 }
 
-/** How much extra expected private and resident memory this running process can reserve. */
-export function workerAllowance({ id, tickets, live, privateUsage = live, freeMB, commitFreeMB = Infinity, cpuSaturated = false }) {
+/** Memory available for growth, or for the first worker using the process's admitted reservation. */
+export function workerAllowance({ id, tickets, live, privateUsage = live, freeMB, commitFreeMB = Infinity, cpuSaturated = false },
+  { useReservation = false } = {}) {
   const alive = tickets.filter(t => live.has(t.pid));
   const own = alive.find(t => t.id === id && t.state === 'running');
   if (!own || cpuSaturated) return 0;
   const others = alive.filter(t => t.id !== id);
   // Give running and queued peers their reservations before spending more on parallelism.
   const { physical, commit } = remainingMemory(others, live, privateUsage, freeMB, commitFreeMB);
+  if (useReservation) return Math.max(0, Math.min(physical, commit));
   const extra = Math.min((live.get(own.pid) || 0) + physical, (privateUsage.get(own.pid) || 0) + commit) - own.expectMB;
   return Math.max(0, extra);
 }
@@ -241,13 +256,15 @@ export function reserveWorkerMemory(mb, { required = false } = {}) {
   const amount = Math.ceil(mb);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error('heavy-lock: invalid worker reservation');
   if (!id || process.env.CI) {
-    if (os.freemem() / MB - 0.15 * os.totalmem() / MB < localWorkerMB + amount) return null;
+    const sample = hostSample();
+    if (!sample || memoryHeadroom(sample) < localWorkerMB + amount) return null;
     localWorkerMB += amount;
     let released = false;
     return () => { if (!released) { localWorkerMB -= amount; released = true; } };
   }
   const sample = sharedHostSample();
   if (!sample || !tryMutex()) return null;
+  let increase = amount;
   try {
     const tickets = readTickets();
     const own = tickets.find(t => t.id === id && t.state === 'running');
@@ -255,8 +272,12 @@ export function reserveWorkerMemory(mb, { required = false } = {}) {
     const input = queueInput(tickets, sample);
     // Optional growth yields to queued jobs. Essential work already admitted may consume the host surplus.
     if (required) input.tickets = input.tickets.filter(t => t.state === 'running');
-    if (workerAllowance({ id, ...input }) < amount) return null;
-    own.expectMB += amount;
+    if (workerAllowance({ id, ...input }, { useReservation: required }) < amount) return null;
+    if (required) {
+      const used = Math.max(input.live.get(own.pid) || 0, input.privateUsage.get(own.pid) || 0);
+      increase = Math.max(0, used + amount - own.expectMB);
+    }
+    own.expectMB += increase;
     writeTicket(own);
   } finally { releaseMutex(); }
   let released = false;
@@ -266,7 +287,7 @@ export function reserveWorkerMemory(mb, { required = false } = {}) {
     while (!tryMutex()) await new Promise(done => setTimeout(done, POLL_MS));
     try {
       const own = readTickets().find(t => t.id === id && t.state === 'running');
-      if (own) { own.expectMB -= amount; writeTicket(own); }
+      if (own) { own.expectMB -= increase; writeTicket(own); }
     } finally { releaseMutex(); }
   };
 }
@@ -290,16 +311,19 @@ export function decide({ tickets, live, freeMB, privateUsage = live, commitFreeM
   const running = alive.filter(t => t.state === 'running');
   const waiting = alive.filter(t => t.state === 'waiting');
   const stillNeeded = (usage, t) => Math.max(0, t.expectMB - (usage.get(t.pid) || 0));
-  /* a ticket that does not say when it queued (an older writer) is treated as having waited long: strict FIFO */
+  /* Legacy tickets without a timestamp are eligible for the same priority as old tickets. */
   const hasPriority = (t) => { const since = Date.parse(t.since); return !Number.isFinite(since) || now - since >= priorityAfterMs; };
   let { physical, commit } = remainingMemory(running, live, privateUsage, freeMB, commitFreeMB);
-  const admit = [], reserving = [];
+  const physicalAfterRunning = freeMB + running.reduce((sum, t) => sum + (live.get(t.pid) || 0), 0);
+  const commitAfterRunning = commitFreeMB + running.reduce((sum, t) => sum + (privateUsage.get(t.pid) || 0), 0);
+  const admit = [], reserving = [], fitsAfterRelease = (rss, allocation) =>
+    physicalAfterRunning >= rss && commitAfterRunning >= allocation;
   for (const w of waiting) {
     const rss = stillNeeded(live, w), allocation = stillNeeded(privateUsage, w);
     const fits = !cpuSaturated && physical >= rss && commit >= allocation;
     if (fits) admit.push(w);
-    else if (hasPriority(w)) reserving.push(w);
-    else continue;                 /* blocked, not yet starving: it claims nothing, so a smaller job behind may start */
+    else if (hasPriority(w) && fitsAfterRelease(rss, allocation)) reserving.push(w);
+    else continue;
     physical -= rss;
     commit -= allocation;
   }
@@ -350,7 +374,7 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
   // Elastic pools reserve workers separately, so a previous whole-process peak is not a minimum.
   const learned = elastic ? null : learnedPeak(key);
   const expectMB = Math.ceil(Math.max(estimateMB, learned ?? (estimateMB || v8.getHeapStatistics().heap_size_limit / MB)));
-  const ceiling = Math.floor(0.85 * os.totalmem() / MB);
+  const ceiling = Math.floor(0.85 * Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity) / MB);
   if (expectMB > ceiling) throw Object.assign(new Error('heavy-lock: ' + key + ' needs ~' + expectMB + ' MB, above this host’s ' + ceiling
     + ' MB RAM budget. Use a smaller chunk size or a larger runner.'), { code: 'HEAVY_ADMISSION' });
   const id = `t-${Date.now().toString().padStart(15, '0')}-${String(process.pid).padStart(7, '0')}`;
@@ -407,7 +431,7 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
         /* what actually holds this ticket back: the running jobs and the earlier waiters that now claim their need */
         const ahead = [...view.running, ...view.reserving.filter(t => t.id < id)];
         const own = view.reserving.some(t => t.id === id) ? ' (waited long enough: nothing new passes it now)' : '';
-        log(`waiting${own}: ${key} needs ~${expectMB} MB, ${Math.round(os.freemem() / MB)} MB free; held back by: ` +
+        log(`waiting${own}: ${key} needs ~${expectMB} MB, ${Math.round(memoryHeadroom(sample))} MB admissible; held back by: ` +
           ahead.map(t => `${t.key} [pid ${t.pid}, ${t.state}, ~${t.expectMB} MB, ${t.cwd}]`).join('; '));
       }
     }

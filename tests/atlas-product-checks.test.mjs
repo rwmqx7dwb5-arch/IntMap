@@ -168,7 +168,7 @@ test('⑥ Atlas: the answer reaches the model, one instant is drawn, the same ca
   assert.equal(lines.length, n1 + 1);
   /* a place IntMap cannot find is refused with its name; one place is not a journey */
   const bad = await J.atlasRun({ places: ['A', 'Nowhere'] }, K);
-  assert.equal(bad.ok, false); assert.match(bad.html, /Nowhere/);
+  assert.equal(bad.ok, false); assert.match(String(bad.html), /Nowhere/);
   assert.equal((await J.atlasRun({ places: ['A'] }, K)).ok, false);
   assert.equal((await J.atlasRun({ places: ['A', 'B'], dates: ['1920-02-31'] }, K)).ok, false);
   delete window.IntMapTimeBorders; delete window.countryGeo;

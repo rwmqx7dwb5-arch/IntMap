@@ -1,3 +1,4 @@
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown
@@ -302,7 +303,9 @@ test('R520 ③: every push of the borders pushes the names with them', async () 
   const sites = [...TBC.matchAll(/setSourceData\('imtb-src'/g)].map((m) => m.index);
   assert.ok(sites.length >= 5, 'js/time-borders.js writes imtb-src at ' + sites.length + ' sites — fewer than the five this check was written against');
   const WIN = 420;
-  for (const [what, re] of [['the names', /_pushLbl\(|setSourceData\('imtb-lbl-src'/], ['the outline', /setSourceData\('imtb-ln-src'/]]) {
+  assert.match(lift('setEraStroke'), /setSourceData\('imtb-ln-src',stroke\)/,
+    'setEraStroke must still send the outline to the renderer');
+  for (const [what, re] of [['the names', /_pushLbl\(|setSourceData\('imtb-lbl-src'/], ['the outline', /setEraStroke\(|setSourceData\('imtb-ln-src'/]]) {
     const missed = sites.filter((i) => !re.test(TBC.slice(i, i + WIN)));
     assert.equal(missed.length, 0, missed.length + ' of the ' + sites.length +
       ' imtb-src writes do not push ' + what + ' with them — those will keep showing the previous year: ' +
@@ -596,32 +599,85 @@ test('#R705 Cesium preserves dash ratios and represents zero gaps with solid mat
 });
 
 /* ══ #R711 — a visible, uncollided name remains eligible above the former zoom cutoffs ═══════════
-   The shipped label definitions are EXECUTED (the one statement that adds each layer is run against
-   a recording engine); placement with real era bundles is measured by r707-chronos-labelplacement. */
+   The shipped layer creation and administrative extent fade are run against a recording engine.
+   Placement with real era bundles is measured by r707-chronos-labelplacement. */
 function definitions() {
   const result = [];
-  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, A1_TEXT: () => '#fff', A1_RANK: true, before: undefined });
+  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => 20 - 3 * level, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, A1_RANK: true, before: undefined });
   for (const [file, id] of [['js/time-borders.js', 'imtb-lbl'], ['js/time-borders.js', 'imtb-lbl2'], ['js/place-labels.js', 'ofm-country']]) {
     const line = rd(file).split('\n').find(l => l.includes("has('" + id + "')") && l.includes('layers.add('));
     assert.ok(line, 'definition exists: ' + id); vm.runInContext(line, ctx);
   }
   const modern = rd('js/place-labels.js').match(/if\(!GE\(\)\.layers\.has\('ofm-admin1'\)\)[\s\S]*?\}\);/);
   assert.ok(modern); vm.runInContext(modern[0], ctx);
-  const admin = rd('js/time-admin1.js').match(/if\s*\(!GE\(\)\.layers\.has\(cfg\.lbl\)\)\s*\{[\s\S]*?\n\s*\}\);\s*fitLabelNames\(\);\s*\}/);
-  assert.ok(admin, 'each historical administrative label is added and receives its extent fade');
-  const fitted = [];
-  Object.assign(ctx, { FONT: ['Arial'], SIZE: 12, COL: '#fff', DEEP_Z: 6, SORT_PROP: '_sort',
-    fitLabelNames: () => { assert.equal(result.at(-1).id, ctx.cfg.lbl); fitted.push(ctx.cfg.lbl); } });
-  for (const deep of [false, true]) {
-    ctx.cfg = { lbl: deep ? 'imta2-lbl' : 'imta-lbl', src: 'test', deep };
-    vm.runInContext(admin[0], ctx);
+  // Run the real tier creation and extent fade. A retired epoch may still have a
+  // label source, but its label layer only returns when the source is current.
+  const admin = codeOnly(rd('js/time-admin1.js'));
+  const defs = new Map();
+  const engine = {
+    layers: {
+      has: id => defs.has(id), add: def => defs.set(def.id, def), hasSource: () => true,
+      getPaint: (id, key) => defs.get(id)?.paint[key],
+      setPaint: (id, key, value) => { defs.get(id).paint[key] = value; },
+      getFilter: id => defs.get(id)?.filter,
+      setFilter: (id, value) => { defs.get(id).filter = value; },
+    },
+    render: { canvas: () => ({ clientWidth: 800, clientHeight: 600 }) },
+    camera: { zoomRange: () => [0, 22] },
+  };
+  let outdated;
+  Object.assign(ctx, {
+    GE: () => engine, _imCanDraw: () => true, sentFC: null,
+    ensureVTSource: () => false, labelsOutdated: () => outdated,
+    readerFont: () => ['Arial'], SORT_PROP: '_sort',
+  });
+  vm.runInContext(rd('js/country-extent.js'), ctx);
+  vm.runInContext(['hasStyle', 'fitLabelNames', 'ensure'].map(name => liftFunction(admin, name)).join('\n'), ctx);
+  for (const [displayLevel, minZ] of [[1, 0], [2, 6], [3, 8]]) {
+    const lbl = displayLevel === 1 ? 'imta-lbl' : 'imta' + displayLevel + '-lbl';
+    ctx.cfg = { lbl, src: lbl + '-src', lnSrc: lbl + '-line-src', line: lbl + '-line', minZ, displayLevel };
+    ctx.sources = [ctx.cfg.src, ctx.cfg.lnSrc];
+    ctx.layers = [ctx.cfg.line];
+    outdated = true;
+    assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' leaves the boundary style ready');
+    assert.ok(!defs.has(lbl), lbl + ' does not reattach the old label source');
+    outdated = false;
+    assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' attaches when its source is current');
+    const definition = defs.get(lbl);
+    assert.equal(definition.paint['text-color'], ADMIN_PAINT(displayLevel)['line-color']);
+    assert.equal(definition.layout['text-size'], 20 - 3 * displayLevel);
+    assert.deepEqual(plain(defs.get(ctx.cfg.line).paint), ADMIN_PAINT(displayLevel));
+    const opacity = createExpression(plain(definition.paint['text-opacity']), 'layers[0].paint.text-opacity');
+    assert.equal(opacity.result, 'success', lbl + ' has a valid opacity expression');
+    assert.ok(opacity.value.evaluate({ zoom: 8 }, { properties: { _imNameWidth: 0.1 } }) > 0,
+      lbl + ' keeps a small unit visible at that zoom');
+    assert.equal(opacity.value.evaluate({ zoom: 8 }, { properties: { _imNameWidth: 1000 } }), 0,
+      lbl + ' fades a unit wider than the view');
+    assert.ok(Array.isArray(definition.filter), lbl + ' removes fully faded names from hit testing');
+    result.push(definition);
   }
-  assert.deepEqual(fitted, ['imta-lbl', 'imta2-lbl']);
   return result;
 }
+test('Administrative stroke paint is tiered at the requested zooms', () => {
+  const expected = [
+    ['#f2cc83', [4, 2], [[4, 0.9], [6, 1.25], [8, 1.55], [12, 2.15]]],
+    ['#cba6f7', [2, 2], [[6, 0.55], [8, 0.8], [12, 1.2]]],
+    ['#9fb5c8', [1, 2], [[8, 0.5], [12, 0.75]]],
+  ];
+  expected.forEach(([color, dash, stops], index) => {
+    const paint = ADMIN_PAINT(index + 1);
+    assert.equal(paint['line-color'], color);
+    assert.deepEqual(paint['line-dasharray'], dash);
+    const width = createExpression(paint['line-width'], 'layers[0].paint.line-width');
+    assert.equal(width.result, 'success');
+    for (const [zoom, px] of stops) assert.equal(width.value.evaluate({ zoom }), px);
+  });
+  assert.deepEqual(ADMIN_PAINT(7), ADMIN_PAINT(3));
+});
+
 const labelDefs = definitions();
 test('#R711 country and administrative names remain eligible above former zoom cutoffs', () => {
-  assert.equal(labelDefs.length, 6);
+  assert.equal(labelDefs.length, 7);
   for (const l of labelDefs) for (const z of [7, 9, 12, 18, 22]) {
     if (z < (l.minzoom || 0)) continue;
     assert.ok(l.maxzoom === undefined || z < l.maxzoom, `${l.id} disappeared solely at zoom ${z}`);
@@ -630,7 +686,7 @@ test('#R711 country and administrative names remain eligible above former zoom c
   }
 });
 test('#R711 computed administrative label anchors have alternate collision placements', () => {
-  for (const l of labelDefs.filter(x => /^imta2?-/.test(x.id))) {
+  for (const l of labelDefs.filter(x => /^imta[23]?-/.test(x.id))) {
     assert.ok(l.layout['text-variable-anchor'].length > 1);
     assert.equal(l.layout['text-justify'], 'auto');
     assert.equal(l.layout['text-optional'], true);

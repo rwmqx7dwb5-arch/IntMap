@@ -144,7 +144,7 @@ test('A2 ③: one resolved end is not a route — ok:false, the missing end name
   const x = await execute(cap, { from: 'West Port', to: 'Nowhereville' });
   assert.equal(x.raw.ok, false, 'one end used to set a start and report ok:true');
   assert.deepEqual(x.raw.meta.unresolved, ['Nowhereville']);
-  assert.match(x.raw.html, /Nowhereville/);
+  assert.match(String(x.raw.html), /Nowhereville/);
   assert.equal(SR.state().opId, opBefore, 'nothing was run on half a route');
   assert.equal(x.verdict.status, 'failed');
 });
@@ -223,10 +223,10 @@ test('A3 ①: basis "computed" is a path over water; "schematic" through via poi
   /* the features carry it too, so a reader of the MAP sees the same */
   assert.deepEqual(relLines().map((f) => [f.properties.basis, f.properties.sea]), [['computed', 'sea'], ['computed', 'sea'], ['schematic', 'land'], ['schematic', 'sea']]);
   /* and the legend shows the three apart */
-  assert.match(r.html, /computed sea route/);
-  assert.match(r.html, /schematic — not a surveyed path/);
-  assert.match(r.html, /crosses land/);
-  assert.match(r.html, /via NW Mark → NE Mark/);
+  assert.match(String(r.html), /computed sea route/);
+  assert.match(String(r.html), /schematic — not a surveyed path/);
+  assert.match(String(r.html), /crosses land/);
+  assert.match(String(r.html), /via NW Mark → NE Mark/);
 });
 
 test('A3 ②: a computed route with no water path is a FAILED relation, not an arc; a track IntMap does not hold is said so', async () => {
@@ -244,7 +244,7 @@ test('A3 ②: a computed route with no water path is a FAILED relation, not an a
   assert.equal(relLines().length, 1, 'nothing stands in for the failed ones');
   assert.equal(r.exec.status, 'partial');
   assert.match(r.exec.relationNote, /sea_path_failed/);
-  assert.match(r.html, /Links not drawn/);
+  assert.match(String(r.html), /Links not drawn/);
   /* the verdict reads the relations off the map, apart from the result */
   const obs = CAPS.OBSERVERS.mapCompose;
   const v = obs.verify({}, {}, null, obs.observe(), r);

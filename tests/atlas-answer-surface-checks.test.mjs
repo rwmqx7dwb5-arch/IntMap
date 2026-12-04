@@ -17,7 +17,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { makeAtlasTurnResults, proseMark, proseSplit, plainText } from '../js/atlas-turn-results.js';
+import { makeAtlasTurnResults, proseSplit, plainText } from '../js/atlas-turn-results.js';
+import { proseMark, note as realNote, warn as realWarn } from '../js/atlas-legacy-result.js';
 
 const TRES = makeAtlasTurnResults({});
 const note = (s) => proseMark('<div class="n">' + s + '</div>');
@@ -74,9 +75,15 @@ test('⑤ 壊れた印・入れ子の印は何も落とさない', () => {
 });
 
 test('⑥ 文を作る 2 つの定義（note / warn）の両方に印が付いていて、compose が使っている', () => {
+  /* (atlas-result-module) note / warn live in js/atlas-legacy-result.js and every capability imports them — run, not read */
+  for (const f of [realNote, realWarn]) {
+    const split = proseSplit('<table></table>' + f('文'));
+    assert.equal(split.prose.length, 1);
+    assert.equal(plainText(split.prose[0]), '文');
+    assert.equal(split.rest, '<table></table>');
+  }
   const src = fs.readFileSync(new URL('../js/atlas-console.js', import.meta.url), 'utf8');
-  assert.match(src, /const note=s=>proseMark\(/);
-  assert.match(src, /const warn=s=>proseMark\(/);
+  assert.match(src, /import \{ R, note, warn \} from '\.\/atlas-legacy-result\.js'/);
   assert.match(src, /TRES\.forReader\(res,TOOLS\.RESULT_TEXT_MAX\)/);
   assert.doesNotMatch(src, /actLabel\(r\.act\)\)\.filter\(Boolean\);\s*\n?\s*let _ih/, '画面の失敗行が内部名（actLabel）を使っている');
 });

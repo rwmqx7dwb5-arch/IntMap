@@ -14,6 +14,7 @@
  *  ⚠ NEW TEXT IS en + jp (CONSTITUTION §7; scripts/lang-policy.mjs `authoredLangs`). Upstream's own words
  *  (tags, notes, titles, dossier sentences) are shown verbatim, in the language the source wrote them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { IntMapLang } from './lang-registry.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
@@ -22,6 +23,7 @@ import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
 import { distM } from './routing-ops.js';
 import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource } from './border-provenance.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export const BorderProvenanceCard = (function () {
   const _ix = new Map();
@@ -47,8 +49,8 @@ export const BorderProvenanceCard = (function () {
   /* ── words ───────────────────────────────────────────────────────────────── */
   /* (safe-dom-template) the card is built in templates of the one markup tag: a value is escaped for where it
      lands (text, attribute, the start of an href — js/safe-html.js), so nothing here escapes by hand */
-  const html = window.IntMapSafe.markup;
-  const link = (u, text) => html`<a href="${window.IntMapSafe.url(u)}" target="_blank" rel="noopener" style="color:var(--accent,#0a84ff);text-decoration:none;">${text}</a>`;
+  const html = IntMapSafe.markup;
+  const link = (u, text) => html`<a href="${IntMapSafe.url(u)}" target="_blank" rel="noopener" style="color:var(--accent,#0a84ff);text-decoration:none;">${text}</a>`;
   const br = (arr) => arr.map((x, i) => (i ? html`<br>${x}` : html`${x}`));
   const sep = (arr, s) => arr.map((x, i) => (i ? html`${s}${x}` : html`${x}`));
   function W(HOST) {
@@ -429,7 +431,7 @@ export const BorderProvenanceCard = (function () {
 
   /* ── Atlas (js/atlas-cap-time.js `time.borderSource`) ──────────────────────── */
   async function atlas(a, K) {
-    const R = K.R, note = K.note, warn = K.warn, HOST = K.HOST, geocode = K.geocode;
+    const HOST = K.HOST, geocode = K.geocode;
     const w = W(HOST), T = w.T;
     let pt = null;
     if (a.lng != null && a.lat != null && isFinite(+a.lng) && isFinite(+a.lat)) pt = { lng: +a.lng, lat: +a.lat };
@@ -469,7 +471,7 @@ export const BorderProvenanceCard = (function () {
       for (const sd of s.sides || []) provenance.push({ kind: 'line', what: sd.name || LA('The border here', 'ここの境界'),
         source: [recordName(sd, en), recordName(sd, jp)], date: iso, at: pt || prov.at || null });
     }
-    return R(true, String(card), { exec, meta: {
+    return R(true, html`${card}`, { exec, meta: {
       code: unavailable ? 'SOURCE_UNREADABLE' : 'OK', category: unavailable ? 'upstream' : 'ok',
       status: unavailable ? 'partial' : 'completed', partial: unavailable,
       retryable: unavailable, userGoalSatisfied: !unavailable, produced: ['explanation'], provenance,

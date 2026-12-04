@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, int, one, list, obj, loose, noArgs, counted } from './atlas-caps.js';
 import { volcanoFilterRun, heritageFilterRun, radiationNearRun } from './atlas-cap-data.js';
 import { droneRun } from './atlas-cap-routing.js';
@@ -23,7 +24,11 @@ import { icon } from './icons.js';
 import { shapeBasisOf } from './atlas-shape-resolve.js';   /* (eval-shape-grading) every shape the highlight leaves carries its basis — the one rule, js/atlas-shape-resolve.js */   /* (icon-system) the one icon set — js/icons.js */
 
 import { placeFits } from './atlas-geo-object.js';
+import { continuousBounds, wrapLongitude } from './gis-catalog-search.js';
 import { mapAuthorship } from './atlas-shape-resolve.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+
+const markup = IntMapSafe.markup;
 
 async function drawingPoints(args, geocode, signal) {
   const coordinates = Array.isArray(args.points) && args.points.length;
@@ -66,7 +71,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('reset')),
-    async run(a, dctx, K) { const clearHl = K.clearHl, clearChoro = K.clearChoro, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, COMPOSE = K.COMPOSE, R = K.R, note = K.note, L = K.L, _CLEARED = K._CLEARED;
+    async run(a, dctx, K) { const clearHl = K.clearHl, clearChoro = K.clearChoro, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, COMPOSE = K.COMPOSE, L = K.L, _CLEARED = K._CLEARED;
       clearHl(); clearChoro(); clearPolyHl(); clearLineHl(); try{ COMPOSE.clear(); }catch(_){} return R(true, note('✓ '+L('Cleared map highlights.','ハイライトを消去しました。','Hervorhebungen gelöscht.','Выделение очищено.','Resaltado borrado.')), _CLEARED('countries','polys','lines','choro'));
     },
   },
@@ -90,8 +95,8 @@ export default [
     ],
     phrases: () => ['データセットを地図に', '分布を地図', '分類した地物を表示'].concat(['show the distribution on a map', 'plot the dataset', 'map classified features']),
     schema: () => ({ type: 'object', properties: { dataset: str(), band: int(0, null), spec: obj() }, required: ['dataset'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L;
-      { await window.IntMapLazy.need('gisCore'); const _GD=window.IntMapGis?.atlas; if(!_GD) return R(false, warn(L('The GIS engine could not be loaded.','GIS エンジンを読み込めませんでした。','Die GIS-Engine konnte nicht geladen werden.','Не удалось загрузить GIS-движок.','No se pudo cargar el motor GIS.'))); const _gd=await _GD.draw(a, dctx); return _gd.ok ? R(true,_gd.html,{meta:{gis:{dataset:_gd.dataset.id,title:_gd.dataset.title,drawn:true,sid:_gd.sid,geometryType:_gd.dataset.geometryType,legend:_gd.legend,...(_gd.viewport?{viewport:_gd.viewport}:{}),classification:_gd.quality?.classification,positional:_gd.quality?.positional},datasetsRead:_gd.datasetsRead,datasetsCreated:_gd.datasetsCreated}}) : R(false, warn(_gd.html), {meta:{datasetsRead:_gd.datasetsRead,datasetsCreated:_gd.datasetsCreated}}); }   /* (atlas-completion-verdict) `datasetsRead` — what the draw opened (js/gis-atlas.js withReads) */   /* (#R743) the second door: drawing a dataset is a separate promise from making one, because an observer that measures the map must be declared by something that always moves it. */   /* ⚠⚠ (#R743) THE OTHER HALF OF THE LINE ABOVE — 「読める」 に対する 「作らせられる」. The ops, their declarations, the input resolution and the reply are js/gis-atlas.js, which sits inside the gisCore chunk BECAUSE THE OPS DECLARE THEMSELVES: a list of ops written here would be invisible to the op added to DECL tomorrow. This line is the door and the argument binding, because the file it sits in may not grow (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ). */
+    async run(a, dctx, K) { const L = K.L;
+      { await window.IntMapLazy.need('gisCore'); const _GD=window.IntMapGis?.atlas; if(!_GD) return R(false, warn(L('The GIS engine could not be loaded.','GIS エンジンを読み込めませんでした。','Die GIS-Engine konnte nicht geladen werden.','Не удалось загрузить GIS-движок.','No se pudo cargar el motor GIS.'))); const _gd=await _GD.draw(a, dctx); return _gd.ok ? R(true,markup`${_gd.html}`,{meta:{gis:{dataset:_gd.dataset.id,title:_gd.dataset.title,drawn:true,sid:_gd.sid,geometryType:_gd.dataset.geometryType,legend:_gd.legend,...(_gd.viewport?{viewport:_gd.viewport}:{}),classification:_gd.quality?.classification,positional:_gd.quality?.positional},datasetsRead:_gd.datasetsRead,datasetsCreated:_gd.datasetsCreated}}) : R(false, warn(markup`${_gd.html}`), {meta:{datasetsRead:_gd.datasetsRead,datasetsCreated:_gd.datasetsCreated}}); }   /* (atlas-completion-verdict) `datasetsRead` — what the draw opened (js/gis-atlas.js withReads) */   /* (#R743) the second door: drawing a dataset is a separate promise from making one, because an observer that measures the map must be declared by something that always moves it. */   /* ⚠⚠ (#R743) THE OTHER HALF OF THE LINE ABOVE — 「読める」 に対する 「作らせられる」. The ops, their declarations, the input resolution and the reply are js/gis-atlas.js, which sits inside the gisCore chunk BECAUSE THE OPS DECLARE THEMSELVES: a list of ops written here would be invisible to the op added to DECL tomorrow. This line is the door and the argument binding, because the file it sits in may not grow (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ). */
     },
   },
   {
@@ -120,7 +125,7 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     chips: 'map.isolate',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) — the effect key js/map-tools.js claims iso-src / iso-edge-src under */
     schema: () => ({ type: 'object', properties: { country: str(), place: str(), on: bool() }, anyOf: [{ required: ['country'] }, { required: ['place'] }, { required: ['on'] }] }), /* `isolate` */
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, resolveCountry = K.resolveCountry, GE = K.GE, esc = K.esc, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, resolveCountry = K.resolveCountry, GE = K.GE, esc = K.esc;
       { if(a.on===false||/^(off|exit|clear)$/i.test(String(a.country||''))){ try{ window.IntMapIsolate&&window.IntMapIsolate.exit(); }catch(_){} return R(true, note('✓ '+L('Isolate off','分離解除','Isolierung aus','Изоляция выкл','Aislar: off'))); } const c=await resolveCountry(a.country||a.place); if(c){ if(c.ll){ try{ GE().camera.flyTo({center:[c.ll.lng,c.ll.lat],zoom:Math.max(GE().camera.getZoom(),4)}); }catch(_){} } /* past the painter's own wait for a drawable style (js/map-tools.js applyFeature: 60 polls × 120 ms = 7.2 s, then the idle event, which a map already at rest may never fire) the answer is the one it gave before: started. Re-derive it if that poll changes. */ const settle=(p)=>Promise.race([Promise.resolve(p), new Promise((r)=>setTimeout(()=>r(true), 8000))]); let ok=false; try{ /* (atlas-controls-receipts) awaited: ✓ is said of a mask that is on the map (js/map-tools.js applyFeature settles when it is) */ if(c.code&&window.IntMapIsolate&&window.IntMapIsolate.enter){ ok=(await settle(window.IntMapIsolate.enter(c.code)))!==false; } else if(c.ll&&window.IntMapIsolate&&window.IntMapIsolate.enterAt){ ok=(await settle(window.IntMapIsolate.enterAt(c.ll.lng,c.ll.lat,c.name)))!==false; } }catch(_){} return R(ok, ok?note('✓ '+L('Isolate','分離','Isolieren','Изолировать','Aislar')+': '+esc(c.name||'')):warn('')); } return R(false, warn(esc(a.country||a.place||''))); }
     },
   },
@@ -134,11 +139,11 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { op: one('list', 'get', 'set', 'style', 'remove', 'delete', 'focus', 'zoom', 'rename'), action: one('list', 'get', 'set', 'style', 'remove', 'delete', 'focus', 'zoom', 'rename'), id: str(), kind: str(), index: int(1), name: str(), to: str(), color: str(), width: num(0), opacity: num(0), hidden: bool() } }),
       /* (#R118) MAP-OBJECT operations by id (see IntMapObjects.list in the state context) */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       {
           const O=window.IntMapObjects; if(!O||!O.list) return R(false, warn(''));
           const op=String(a.op||a.action||'list').toLowerCase();
-          if(op==='list'){ const ls=O.list(); return R(true, note(ls.length?ls.map(o=>o.kind+' · '+esc(o.name)+' <span style="color:var(--text-muted);">id='+esc(o.id)+'</span>').join('<br>'):L('No objects on the map.','地図上にオブジェクトはありません。','Keine Objekte.','Объектов нет.','Sin objetos.'))); }
+          if(op==='list'){ const ls=O.list(); return R(true, note(ls.length?ls.map(o=>esc(o.kind)+' · '+esc(o.name)+' <span style="color:var(--text-muted);">id='+esc(o.id)+'</span>').join('<br>'):L('No objects on the map.','地図上にオブジェクトはありません。','Keine Objekte.','Объектов нет.','Sin objetos.'))); }
           let id=a.id!=null?String(a.id):null;
           if(!id&&(a.kind||a.index!=null)){ const ls=O.list().filter(o=>!a.kind||o.kind===String(a.kind)); const idx=(a.index!=null?(+a.index-1):(ls.length-1)); if(ls[idx]) id=ls[idx].id; }
           if(!id) return R(false, warn(L('Which object? Give its id (see the map-object list).','どのオブジェクト？idを指定してください。','Welches Objekt? id angeben.','Какой объект? Укажите id.','¿Qué objeto? Indica su id.')));
@@ -152,7 +157,7 @@ export default [
           if(op==='remove'||op==='delete') ok=O.remove(id);
           else if(op==='focus'||op==='zoom') ok=O.focus(id);
           else if(op==='rename') ok=O.rename(id,a.name||a.to||'',mapAuthorship(dctx).author);
-          return R(ok, ok?note('✓ '+op+' · '+esc(id)):warn(L('No object on the map has that id — it may already be gone','そのidのオブジェクトは地図上にありません（すでに消えている可能性があります）','Kein Objekt mit dieser id auf der Karte','На карте нет объекта с таким id','Ningún objeto del mapa tiene ese id')+': '+esc(id))); }   /* ⚠ (#R736) the failure arm printed the BARE INTERNAL ID and nothing else — measured in production, the reader was shown 「⚠ r_1789464310159_keui」 */
+          return R(ok, ok?note('✓ '+esc(op)+' · '+esc(id)):warn(L('No object on the map has that id — it may already be gone','そのidのオブジェクトは地図上にありません（すでに消えている可能性があります）','Kein Objekt mit dieser id auf der Karte','На карте нет объекта с таким id','Ningún objeto del mapa tiene ese id')+': '+esc(id))); }   /* ⚠ (#R736) the failure arm printed the BARE INTERNAL ID and nothing else — measured in production, the reader was shown 「⚠ r_1789464310159_keui」 */
     },
   },
   {
@@ -163,7 +168,7 @@ export default [
     ],
     chips: 'pin',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), country: str(), title: str(), description: str(), source: str(), url: str(), date: str(), confidence: str(), kind: str(), countryCode: str(), parent: str(), stableId: str() }, required: ['place'] }), /* (#R489) a pin may carry what it IS — the marker's popup shows title/description/date/source/link. Before this the action took a bare place, so a turn that wanted described incident markers had to improvise with a second research pass (js/atlas-console.js case 'pin'). `country` is not decoration: 「オクチャブリスキー」 alone is a query that cannot succeed. */
-    async run(a, dctx, K) { const GLEDGER = K.GLEDGER, _lnorm = K._lnorm, geocode = K.geocode, addPin = K.addPin, GE = K.GE, HOST = K.HOST, R = K.R, note = K.note, esc = K.esc, warn = K.warn;
+    async run(a, dctx, K) { const GLEDGER = K.GLEDGER, _lnorm = K._lnorm, geocode = K.geocode, addPin = K.addPin, GE = K.GE, HOST = K.HOST, esc = K.esc;
       { const _pm={title:String(a.title||a.name||'').trim(),description:String(a.description||a.summary||a.note||a.text||'').trim(),source:String(a.source||a.src||'').trim(),url:String(a.url||'').trim(),when:String(a.date||a.when||'').trim(),confidence:String(a.confidence||'').trim()};
           const request = { countryName: a.country, countryCode: a.countryCode, parent: a.parent, kind: a.kind };
           const known = GLEDGER.resolve(a.stableId || a.place, request);
@@ -196,7 +201,7 @@ export default [
       /* (#R176) The drone planner lost its toolbar button (「どこにも置くな」), so it can no longer be
          reached by clicking an id — it is called directly. Everything else still routes through the
          button it owns, because that button is where the tool's own state lives. */
-    async run(a, dctx, K) { const R = K.R, note = K.note, esc = K.esc, warn = K.warn, clickId = K.clickId, doControl = K.doControl;
+    async run(a, dctx, K) { const esc = K.esc, clickId = K.clickId, doControl = K.doControl;
       { const n=String(a.name||'').toLowerCase();
           /* ⚠ (science-instruments) NO LONGER A SPECIAL CASE THAT TOGGLES THE PANEL. A name that means the drone
              planner is handed to the planner's own capability (routing.drone), which opens it, plans a route
@@ -214,8 +219,8 @@ export default [
     /* #R115: non-equivalent substitutions the planner has actually made, recorded so it cannot make them again */
     policy: { forbidden: ['routing.isochrone'] },
     schema: () => ({ type: 'object', properties: { place: str(), km: num(0), color: str() }, required: ['place'] }),
-    async run(a, dctx, K) { const geocode = K.geocode, HOST = K.HOST, parseColor = K.parseColor, warn = K.warn, L = K.L, esc = K.esc, GE = K.GE, R = K.R, note = K.note;
-      { const ll=await geocode(a.place); if(ll){ try{ if(a.km!=null&&typeof HOST.radiusKm!=='undefined') HOST.radiusKm=Math.max(1,+a.km); }catch(_){} let cw=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc){ try{ HOST.radiusColor=pc; }catch(_){} } else cw=warn(L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')+': '+esc(a.color)); } try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),4)}); }catch(_){} let ok=false; try{ if(window._radiusFromPoint){ window._radiusFromPoint(ll.lng,ll.lat); ok=true; } }catch(_){} let _oid=null; try{ _oid=(HOST.radiusItems&&HOST.radiusItems.length)?String(HOST.radiusItems[HOST.radiusItems.length-1].id):null; }catch(_){} return R(ok, (ok?note(icon('radius')+' '+esc(ll.name||a.place||'')+(a.km?(' · '+a.km+' km'):'')):warn(''))+cw, (ok&&_oid)?{objectIds:[_oid]}:null); } return R(false, warn(esc(a.place||''))); }
+    async run(a, dctx, K) { const geocode = K.geocode, HOST = K.HOST, parseColor = K.parseColor, L = K.L, esc = K.esc, GE = K.GE;
+      { const ll=await geocode(a.place); if(ll){ try{ if(a.km!=null&&typeof HOST.radiusKm!=='undefined') HOST.radiusKm=Math.max(1,+a.km); }catch(_){} let cw=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc){ try{ HOST.radiusColor=pc; }catch(_){} } else cw=warn(markup`${L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')}: ${a.color}`); } try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),4)}); }catch(_){} let ok=false; try{ if(window._radiusFromPoint){ window._radiusFromPoint(ll.lng,ll.lat); ok=true; } }catch(_){} let _oid=null; try{ _oid=(HOST.radiusItems&&HOST.radiusItems.length)?String(HOST.radiusItems[HOST.radiusItems.length-1].id):null; }catch(_){} return R(ok, (ok?note(icon('radius')+' '+esc(ll.name||a.place||'')+(a.km?(' · '+Number(a.km)+' km'):'')):warn(''))+cw, (ok&&_oid)?{objectIds:[_oid]}:null); } return R(false, warn(esc(a.place||''))); }
     },
   },
   {
@@ -228,7 +233,7 @@ export default [
     schema: () => ({ type: 'object', properties: { place: str(), km: num(0), base: num(), top: num(), unit: one('m', 'km', 'ft', 'mi'), shape: str(), color: str(), opacity: num(0, 1) }, required: ['place', 'base', 'top'] }),
       /* (#R170) 3-D VOLUME — the Atlas face of Measure ▸ 3-D volume (js/volume3d.js). base/top are ALTITUDES
          ABOVE SEA LEVEL in metres; the module compensates for 3-D terrain so the band lands where it was asked for. */
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, esc = K.esc, L = K.L, setTool = K.setTool, HOST = K.HOST, refreshTool = K.refreshTool, updateToolPanel = K.updateToolPanel, GE = K.GE, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, esc = K.esc, L = K.L, setTool = K.setTool, HOST = K.HOST, refreshTool = K.refreshTool, updateToolPanel = K.updateToolPanel, GE = K.GE;
       { const ll=await geocode(a.place); if(!ll) return R(false, warn(esc(a.place||''))); await window.IntMapLazy.need('volume3d');   /* (#R311) on-demand: fetch before reading the global */
           const V=window.IntMapVolume3D; if(!V) return R(false, warn(L('3-D volume tool unavailable','3D立体ツールを使えません','3-D-Volumen nicht verfügbar','Инструмент 3-D недоступен','Herramienta 3-D no disponible')));
           const km=Math.max(0.2,Math.min(500,+a.km||5));
@@ -259,7 +264,7 @@ export default [
           }catch(_){}
           try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),10),pitch:Math.max(GE().camera.getPitch(),55)}); }catch(_){}
           const st=V.state();
-          return R(!!st.points, st.points?note(icon('cube')+' '+esc(ll.name||a.place||'')+' · '+V.fmtAlt(Math.min(base,top))+'–'+V.fmtAlt(Math.max(base,top))+' · '+V.fmtVolume()):warn('')); }
+          return R(!!st.points, st.points?note(icon('cube')+' '+esc(ll.name||a.place||'')+' · '+esc(V.fmtAlt(Math.min(base,top)))+'–'+esc(V.fmtAlt(Math.max(base,top)))+' · '+esc(V.fmtVolume())):warn('')); }
     },
   },
   /* ⚠ `measure` ARMS the tool; the line appears when the USER clicks. Declaring 'map' here made
@@ -273,7 +278,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { from: str(), to: str() }, required: ['from', 'to'] }),
-    async run(a, dctx, K) { const geocode = K.geocode, setTool = K.setTool, HOST = K.HOST, refreshTool = K.refreshTool, updateToolPanel = K.updateToolPanel, GE = K.GE, R = K.R, note = K.note, esc = K.esc, warn = K.warn, L = K.L;
+    async run(a, dctx, K) { const geocode = K.geocode, setTool = K.setTool, HOST = K.HOST, refreshTool = K.refreshTool, updateToolPanel = K.updateToolPanel, GE = K.GE, esc = K.esc, L = K.L;
       { const A=await geocode(a.from); const B=await geocode(a.to); if(A&&B){ try{ if(typeof setTool==='function') setTool('measure'); if(typeof HOST.measurePoints!=='undefined') HOST.measurePoints=[[A.lng,A.lat],[B.lng,B.lat]]; if(typeof refreshTool==='function') refreshTool(); if(typeof updateToolPanel==='function') updateToolPanel(); }catch(_){} try{ GE().camera.flyTo({center:[(A.lng+B.lng)/2,(A.lat+B.lat)/2],zoom:Math.max(GE().camera.getZoom()-1,2)}); }catch(_){} let _mr=null; try{ _mr=HOST.measureReading&&HOST.measureReading([[A.lng,A.lat],[B.lng,B.lat]]); }catch(_){}   /* (#R747) the figure travels with the result — see HOST.measureReading in js/app-body.js */
           return R(true, note(icon('ruler')+' '+esc(A.name||a.from||'')+' → '+esc(B.name||a.to||'')+(_mr?(' · '+esc(_mr.text)+' · '+esc(Math.round(_mr.bearing))+'° '+esc(_mr.bearingText||'')):''))); } return R(false, warn(L('Need two places','2地点が必要','Zwei Orte nötig','Нужны два места','Se necesitan dos lugares'))); }
     },
@@ -287,7 +292,7 @@ export default [
     ],
     schema: () => (noArgs('objects')),
       /* (#R88) universal object list — see & manage every pin/drawing/radius/route/upload/isochrone in one panel */
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L;
+    async run(a, dctx, K) { const L = K.L;
       { let n=0; try{ if(window.IntMapObjects){ n=window.IntMapObjects.count(); window.IntMapObjects.open(); } }catch(_){}
           return R(true, note(icon('folder')+' '+L('Objects','オブジェクト一覧','Objekte','Объекты','Objetos')+' · '+n+' '+L('on the map','件','Objekte','объектов','objetos'))+note(L('Manage every pin, drawing, radius, route, uploaded layer and reachable-area here — rename, recolor, hide or delete.','ピン・図形・半径・経路・アップロード・到達圏をここで一括管理（名称変更・色変更・非表示・削除）。','Alle Objekte hier verwalten.','Управляйте всеми объектами здесь.','Gestiona todos los objetos aquí.'))); }
     },
@@ -300,7 +305,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('clearAll')),
-    async run(a, dctx, K) { const clearHl = K.clearHl, clearChoro = K.clearChoro, COMPOSE = K.COMPOSE, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, clearPois = K.clearPois, clearFly = K.clearFly, clearBlast = K.clearBlast, clearElev = K.clearElev, clearFac = K.clearFac, clearAllPins = K.clearAllPins, R = K.R, note = K.note, L = K.L, _CLEARED = K._CLEARED;
+    async run(a, dctx, K) { const clearHl = K.clearHl, clearChoro = K.clearChoro, COMPOSE = K.COMPOSE, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, clearPois = K.clearPois, clearFly = K.clearFly, clearBlast = K.clearBlast, clearElev = K.clearElev, clearFac = K.clearFac, clearAllPins = K.clearAllPins, L = K.L, _CLEARED = K._CLEARED;
       { K._herePoint=null; try{ clearHl(); }catch(_){} try{ clearChoro(); }catch(_){} try{ COMPOSE.clear(); }catch(_){} try{ clearPolyHl(); }catch(_){} try{ clearLineHl(); }catch(_){} try{ clearPois(); }catch(_){} try{ clearFly(); }catch(_){} try{ clearBlast(); }catch(_){} try{ clearElev(); }catch(_){} try{ clearFac(); }catch(_){} try{ window.IntMapRouting&&window.IntMapRouting.clear&&window.IntMapRouting.clear(); }catch(_){} try{ window.IntMapRadiation&&window.IntMapRadiation.clear&&window.IntMapRadiation.clear(); }catch(_){} try{ window.IntMapArc3D&&window.IntMapArc3D.hide(); }catch(_){} try{ if(typeof clearAllPins==='function') clearAllPins(); }catch(_){} try{ window.clearAllRadius&&window.clearAllRadius(); }catch(_){} try{ window.IntMapIsolate&&window.IntMapIsolate.exit&&window.IntMapIsolate.exit(); }catch(_){} try{ window.IntMapOutline&&window.IntMapOutline.clear&&window.IntMapOutline.clear(); }catch(_){} return R(true, note('✓ '+L('Cleared the map','地図をクリアしました','Karte geleert','Карта очищена','Mapa despejado')), _CLEARED('countries','era','polys','lines','choro','outline','poi')); }   /* (#R802) …and the markers, which this case takes off (`clearPois()` above) and did not declare */   /* ⚠ (#R760) THE OTHER HALF OF #R747's DECLARATION, WHICH `reset` GOT AND THIS DID NOT: clearing an already-clear map moves no count, so `paint.verify` fell to its last line and called it `not_rendered`. Measured on production 2026-09-16, 「Actually, go back to the previous view」: `map.clearAll` → `not_rendered` while the map was in fact clear. */
     },
   },
@@ -313,11 +318,11 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     chips: 'outline',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), country: str(), name: str(), color: str(), on: bool() }, anyOf: [{ required: ['place'] }, { required: ['country'] }, { required: ['name'] }, { required: ['on'] }] }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, _CLEARED = K._CLEARED, warn = K.warn, parseColor = K.parseColor, esc = K.esc, placeExtent = K.placeExtent, _ambigNote = K._ambigNote;
+    async run(a, dctx, K) { const L = K.L, _CLEARED = K._CLEARED, parseColor = K.parseColor, esc = K.esc, placeExtent = K.placeExtent, _ambigNote = K._ambigNote;
       { if(a.on===false||/^(off|clear|hide|none)$/i.test(String(a.place||a.country||''))){ try{ window.IntMapOutline&&window.IntMapOutline.clear(); }catch(_){} return R(true, note('✓ '+L('Outline cleared','範囲表示を消去','Umriss gelöscht','Контур очищен','Contorno borrado')), _CLEARED('outline')); }
           const place=String(a.place||a.country||a.name||'').trim(); if(!place) return R(false, warn(L('Which place to outline?','どの場所の範囲？','Welcher Ort?','Какое место?','¿Qué lugar?')));
           if(!window.IntMapOutline||!window.IntMapOutline.show) return R(false, warn(''));
-          let ocw=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc){ try{ window.IntMapOutline.setColor&&window.IntMapOutline.setColor(pc); }catch(_){} } else ocw=warn(L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')+': '+esc(a.color)); }
+          let ocw=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc){ try{ window.IntMapOutline.setColor&&window.IntMapOutline.setColor(pc); }catch(_){} } else ocw=warn(markup`${L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')}: ${a.color}`); }
           let ext=null; try{ ext=await placeExtent(place); }catch(_){}
           /* (#R59) outline = the REAL boundary only (point-in-polygon via ext's point; NO rectangle for regions that
              have no polygon — the user: "領域がわからない地名は全部長方形になるとかクソ"). */
@@ -334,8 +339,8 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { metric: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, loadCountryData = K.loadCountryData, countryStats = K.countryStats, HOST = K.HOST;
-      { await window.IntMapLazy.need('pandemicSim'); const _P=window.IntMapPandemicAtlas; if(!_P) return R(false, warn(L('The pandemic engine could not be loaded.','パンデミックエンジンを読み込めませんでした。','Die Pandemie-Engine konnte nicht geladen werden.','Не удалось загрузить движок пандемии.','No se pudo cargar el motor de pandemia.'))); _P.bind({loadCountryData, countryStats:()=>countryStats, lang:()=>HOST.lang}); const _pd=await _P.draw(a); return _pd.ok ? R(true,_pd.html,{meta:{pandemic:_pd.meta,painted:true}}) : R(false, warn(_pd.html), {meta:{code:(_pd.meta&&_pd.meta.code)||'failed'}}); }   /* (#R754) the second door: drawing a run is a separate promise from computing one, because an observer that measures the map must be declared by something that ALWAYS moves it — #R743's finding, and the shape that made #R742 call 52 of 207 correct calls failures. */
+    async run(a, dctx, K) { const L = K.L, loadCountryData = K.loadCountryData, countryStats = K.countryStats, HOST = K.HOST;
+      { await window.IntMapLazy.need('pandemicSim'); const _P=window.IntMapPandemicAtlas; if(!_P) return R(false, warn(L('The pandemic engine could not be loaded.','パンデミックエンジンを読み込めませんでした。','Die Pandemie-Engine konnte nicht geladen werden.','Не удалось загрузить движок пандемии.','No se pudo cargar el motor de pandemia.'))); _P.bind({loadCountryData, countryStats:()=>countryStats, lang:()=>HOST.lang}); const _pd=await _P.draw(a); return _pd.ok ? R(true,markup`${_pd.html}`,{meta:{pandemic:_pd.meta,painted:true}}) : R(false, warn(markup`${_pd.html}`), {meta:{code:(_pd.meta&&_pd.meta.code)||'failed'}}); }   /* (#R754) the second door: drawing a run is a separate promise from computing one, because an observer that measures the map must be declared by something that ALWAYS moves it — #R743's finding, and the shape that made #R742 call 52 of 207 correct calls failures. */
     },
   },
   {
@@ -350,12 +355,12 @@ export default [
          highlight named countries, look up ONE country's actual figure, all-layers-off, SELECTIVE clear,
          fullscreen and real GPS locate — plus relative opacity ("delta"), compass-direction bearing and
          date-based timeTravel handled in their existing cases above. Every branch runs REAL engine code. */
-    async run(a, dctx, K) { const clearHl = K.clearHl, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, R = K.R, note = K.note, L = K.L, _CLEARED = K._CLEARED, parseColor = K.parseColor, setHlColor = K.setHlColor, warn = K.warn, esc = K.esc, ensureData = K.ensureData, _hlReadGptGroups = K._hlReadGptGroups, _codesGeo = K._codesGeo, _validGeo = K._validGeo, _hlValidCodeSet = K._hlValidCodeSet, _hlAdd = K._hlAdd, _hlPaletteColor = K._hlPaletteColor, paintPolys = K.paintPolys, _verifyPolyPaint = K._verifyPolyPaint, _fitGroups = K._fitGroups, GE = K.GE, _hlLegendHtml = K._hlLegendHtml, _wctx = K._wctx, _hlReadNames = K._hlReadNames, metSpec = K.metSpec, _fillMetric = K._fillMetric, countryStats = K.countryStats, nm = K.nm, highlight = K.highlight, unionBox = K.unionBox, fitTo = K.fitTo, lx = K.lx, fmtVal = K.fmtVal, _expandRegionCompound = K._expandRegionCompound, basinIntent = K.basinIntent, riverIntent = K.riverIntent, resolveHlTarget = K.resolveHlTarget, _regionLabel = K._regionLabel, buildBasin = K.buildBasin, fetchRiverLine = K.fetchRiverLine, paintLines = K.paintLines;
+    async run(a, dctx, K) { const clearHl = K.clearHl, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, L = K.L, _CLEARED = K._CLEARED, parseColor = K.parseColor, setHlColor = K.setHlColor, esc = K.esc, ensureData = K.ensureData, _hlReadGptGroups = K._hlReadGptGroups, _codesGeo = K._codesGeo, _validGeo = K._validGeo, _hlValidCodeSet = K._hlValidCodeSet, _hlAdd = K._hlAdd, _hlPaletteColor = K._hlPaletteColor, paintPolys = K.paintPolys, _verifyPolyPaint = K._verifyPolyPaint, _fitGroups = K._fitGroups, GE = K.GE, _hlLegendHtml = K._hlLegendHtml, _wctx = K._wctx, _hlReadNames = K._hlReadNames, metSpec = K.metSpec, _fillMetric = K._fillMetric, countryStats = K.countryStats, nm = K.nm, highlight = K.highlight, unionBox = K.unionBox, fitTo = K.fitTo, lx = K.lx, fmtVal = K.fmtVal, _expandRegionCompound = K._expandRegionCompound, basinIntent = K.basinIntent, riverIntent = K.riverIntent, resolveHlTarget = K.resolveHlTarget, _regionLabel = K._regionLabel, buildBasin = K.buildBasin, fetchRiverLine = K.fetchRiverLine, paintLines = K.paintLines;
       { const _hlMyGen=++K._hlGen;   /* (#R143) a newer highlight supersedes this one → stale async paints bail */
           if(a.on===false||/^(off|clear|none|解除)$/i.test(String(Array.isArray(a.countries)?'':(a.countries||a.country||'')))){ clearHl(); clearPolyHl(); clearLineHl(); return R(true, note('✓ '+L('Highlights cleared','ハイライトを消去しました','Hervorhebungen gelöscht','Выделение снято','Resaltado quitado')), _CLEARED('countries','polys','lines')); }
           /* (#R61) COLOR is honoured for real ("赤でハイライトしてといっても色が変わらない") — parse it, apply it to
              the live paint, and if we cannot parse it SAY SO instead of silently claiming success. */
-          let cwarn=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc) setHlColor(pc); else cwarn=warn(L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')+': '+esc(a.color)); }
+          let cwarn=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc) setHlColor(pc); else cwarn=warn(markup`${L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')}: ${a.color}`); }
           await ensureData();
           /* (#R157) GPT-DECIDED TARGETS — the model already interpreted the concept ("ゲルマン諸国" → the Germanic
              countries) and returned explicit ISO3 codes, optionally as several labelled groups. The code's job:
@@ -407,7 +412,7 @@ export default [
               if(!paintedP) return R(false, warn(L('Could not paint the highlight (map still loading) — try again','ハイライトを描画できませんでした（地図読込中）。もう一度お試しください','Hervorhebung konnte nicht gezeichnet werden (Karte lädt) — bitte erneut','Не удалось нарисовать выделение (карта загружается) — повторите','No se pudo dibujar el resaltado (mapa cargando) — reintenta'))+cwarn, {exec:_mkExec(false,0,false)});
               const ver=_verifyPolyPaint(K._hlPolys.length);   /* (#R489) …which is G plus whatever this same turn already drew */
               if(!_fitGroups(K._hlPolys)){ try{ if(GE().camera.getZoom()>2.6) GE().camera.flyTo({center:[GE().camera.getCenter().lng,30],zoom:1.6,duration:1000}); }catch(_){} }
-              const totalC=G.reduce((s2,g)=>s2+g.nCountries,0);
+              const totalC=Number(G.reduce((s2,g)=>s2+g.nCountries,0));
               let hh=note('✦ '+G.map(g=>esc(g.displayName)).join(', '))+_hlLegendHtml(G);
               /* (#R157) STATE THE DEFINITION USED (the work order's "採用した定義を結果に明示"). */
               hh+=note(L('Interpreted from your request and drawn from real national borders — '+totalC+' countries.','ご依頼を解釈し、実際の国境データから描画しました — '+totalC+'か国。','Aus Ihrer Anfrage interpretiert und aus realen Staatsgrenzen gezeichnet — '+totalC+' Länder.','Интерпретировано по вашему запросу и построено по реальным госграницам — стран: '+totalC+'.','Interpretado a partir de tu solicitud y dibujado con fronteras reales — '+totalC+' países.'));
@@ -436,18 +441,21 @@ export default [
              driven entirely by resolveHlTarget's ambiguous verdict, so it applies uniformly to admin regions,
              historical regions, natural regions and same-name places. */
           const _hlAmbigConfirm=(ambigArr, clearNames)=>{
-            const body=(ambigArr||[]).map(t=>'<b>'+esc(t.name)+'</b>:<br>• '+((t.candidates||[]).slice(0,4).map(c=>esc(String((c&&c.name)||c||'')+((c&&c.country)?(' — '+c.country):'')+((c&&c.note)?(' ('+c.note+')'):''))).join('<br>• ')||esc(String(t.name)))).join('<br>');
+            const body=markup`${(ambigArr||[]).map((target, i) => {
+              const candidates=(target.candidates||[]).slice(0,4).map((c) => String((c&&c.name)||c||'')+((c&&c.country)?(' — '+c.country):'')+((c&&c.note)?(' ('+c.note+')'):''));
+              return markup`${i ? markup`<br>` : ''}<b>${target.name}</b>:${(candidates.length > 1 || candidates[0] ? candidates : [String(target.name)]).map((name) => markup`<br>• ${name}`)}`;
+            })}`;
             const head=(ambigArr&&ambigArr.length>1)
               ? L('These names are ambiguous — which did you mean for each?','これらの名称には複数の候補があります。それぞれどれを指しますか？','Diese Namen sind mehrdeutig — welchen jeweils?','Названия неоднозначны — какой в каждом случае?','Estos nombres son ambiguos — ¿cuál en cada caso?')
               : L('That name is ambiguous — which did you mean?','その名称には複数の候補があります。どれを指しますか？','Der Name ist mehrdeutig — welchen meinen Sie?','Название неоднозначно — какой вариант?','Ese nombre es ambiguo — ¿cuál quiere decir?');
             let extra=''; const cn=(clearNames||[]).filter(Boolean);
-            if(cn.length) extra='<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">'+L(
-              'Nothing was drawn on a guess — clarify the above and I\'ll highlight everything (incl. '+esc(cn.slice(0,4).join(', '))+') together.',
-              '推測では描画していません。上記を確定いただければ '+esc(cn.slice(0,4).join(', '))+' などまとめてハイライトします。',
-              'Nichts wurde geraten — nach der Klärung hebe ich alles (auch '+esc(cn.slice(0,4).join(', '))+') zusammen hervor.',
-              'Ничего не нарисовано наугад — уточните, и я выделю всё (включая '+esc(cn.slice(0,4).join(', '))+') сразу.',
-              'No se dibujó nada por conjetura — aclara y resaltaré todo (incl. '+esc(cn.slice(0,4).join(', '))+') junto.')+'</div>';
-            return warn(head)+note(body)+extra; };
+            if(cn.length) extra=markup`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${L(
+              'Nothing was drawn on a guess — clarify the above and I\'ll highlight everything (incl. '+cn.slice(0,4).join(', ')+') together.',
+              '推測では描画していません。上記を確定いただければ '+cn.slice(0,4).join(', ')+' などまとめてハイライトします。',
+              'Nichts wurde geraten — nach der Klärung hebe ich alles (auch '+cn.slice(0,4).join(', ')+') zusammen hervor.',
+              'Ничего не нарисовано наугад — уточните, и я выделю всё (включая '+cn.slice(0,4).join(', ')+') сразу.',
+              'No se dibujó nada por conjetura — aclara y resaltaré todo (incl. '+cn.slice(0,4).join(', ')+') junto.')}</div>`;
+            return markup`${warn(esc(head))}${note(body)}${extra}`; };
           /* (#R104) RANK + FILTER → highlight ("人口5M未満は除外したGDP per capita上位10ヵ国をハイライトして"): when a
              ranking metric is given instead of explicit country names, compute the ranked, optionally
              population-filtered top/bottom-N DETERMINISTICALLY from the real country data and highlight exactly
@@ -602,7 +610,10 @@ export default [
           if(grpBases.length){ hh+=note('◷ '+grpBases.map(esc).join('<br>◷ ')); }
           try{ _wctx.highlight={ name:(grpNames.concat(polys.map(p=>p.name),found.filter(c=>!c._grp).map(c=>c.name)).join(', ')).slice(0,160), n:codes2.length+polys.length+lines.length, basis:(grpBases.join(' / ')||null) }; }catch(_){}
           if(basinInfo){
-            if(basinInfo.trib) hh+=note(L(basinInfo.trib+' tributary/branch waterways drawn (every river/canal tagged in OpenStreetMap inside the basin)','支流・分流 '+basinInfo.trib+' 本を描画（流域内にOSM登録された河川・運河すべて）','' +basinInfo.trib+' Nebenflüsse gezeichnet (alle in OSM erfassten Wasserläufe im Einzugsgebiet)','Нарисовано притоков: '+basinInfo.trib+' (все реки/каналы OSM в бассейне)','Dibujados '+basinInfo.trib+' afluentes (todos los ríos/canales de OSM en la cuenca)'));
+            if(basinInfo.trib) {
+              const tributaries=Number(basinInfo.trib);
+              hh+=note(L(tributaries+' tributary/branch waterways drawn (every river/canal tagged in OpenStreetMap inside the basin)','支流・分流 '+tributaries+' 本を描画（流域内にOSM登録された河川・運河すべて）','' +tributaries+' Nebenflüsse gezeichnet (alle in OSM erfassten Wasserläufe im Einzugsgebiet)','Нарисовано притоков: '+tributaries+' (все реки/каналы OSM в бассейне)','Dibujados '+tributaries+' afluentes (todos los ríos/canales de OSM en la cuenca)'));
+            }
             if(basinInfo.trunc) hh+=note(L('Note: a small share of the tiniest streams was omitted at the display cap (all major tributaries are drawn)','注: 表示上限により最小級の細流の一部のみ省略（主要な支流はすべて描画済み）','Hinweis: nur ein kleiner Teil der kleinsten Bäche wurde am Limit ausgelassen','Примечание: опущена лишь малая часть мельчайших ручьёв','Nota: solo se omitió una pequeña parte de los arroyos más pequeños'));
             if(basinInfo.src&&basinInfo.src!=='AI outline') hh+=note(L('Basin boundary: real hydrological data — ','流域界: 実測の水文データ — ','Beckengrenze: reale Hydrologiedaten — ','Граница бассейна: реальные гидрологические данные — ','Límite de cuenca: datos hidrológicos reales — ')+esc(basinInfo.src));
             if(basinInfo.noBasin) hh+=warn(L('Basin outline unavailable — main stem only','流域の輪郭を取得できませんでした（本流のみ描画）','Beckenumriss nicht verfügbar — nur Hauptstrom','Контур бассейна недоступен — только главное русло','Contorno de la cuenca no disponible — solo el cauce principal'));
@@ -674,8 +685,8 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     chips: 'map.shakemap',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { action: one('open', 'close', 'exposure'), eventId: str(), metric: str(), place: str(), from: str(), to: str(), minMagnitude: num(0, 10), minMMI: num(1, 12), limit: int(1, 200) } }),
-    async run(a, dctx, K) { const R = K.R;
-      { await window.IntMapLazy.need('shakeMap'); const _sk=await window.IntMapShakeMap.run(a); return R(_sk.ok,_sk.html,_sk.meta); }   /* (#R546) map.shakemap — js/shakemap.js owns the body BECAUSE this file has no line left */   /* (#R511) map.compose — js/atlas-map-compose.js. ⚠ THE LINE CAME FROM A BLANK ONE ABOVE THE TIME-AXIS BLOCK: this file is at its ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) */
+    async run(a, dctx, K) { 
+      { await window.IntMapLazy.need('shakeMap'); const _sk=await window.IntMapShakeMap.run(a); return R(_sk.ok,markup`${_sk.html}`,_sk.meta); }   /* (#R546) map.shakemap — js/shakemap.js owns the body BECAUSE this file has no line left */   /* (#R511) map.compose — js/atlas-map-compose.js. ⚠ THE LINE CAME FROM A BLANK ONE ABOVE THE TIME-AXIS BLOCK: this file is at its ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) */
     },
   },
   {
@@ -692,7 +703,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { what: str(), target: str() } }),
-    async run(a, dctx, K) { const clearAllPins = K.clearAllPins, L = K.L, clearHl = K.clearHl, clearChoro = K.clearChoro, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, exitTool = K.exitTool, clearPois = K.clearPois, clearFly = K.clearFly, clearBlast = K.clearBlast, clearElev = K.clearElev, clearFac = K.clearFac, R = K.R, warn = K.warn, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const clearAllPins = K.clearAllPins, L = K.L, clearHl = K.clearHl, clearChoro = K.clearChoro, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, exitTool = K.exitTool, clearPois = K.clearPois, clearFly = K.clearFly, clearBlast = K.clearBlast, clearElev = K.clearElev, clearFac = K.clearFac, esc = K.esc;
       { const w=String(a.what||a.target||'all').toLowerCase(); const did=[]; const all=/^(all|everything|全部|すべて|todo|alles|всё)$/.test(w); const wants=re=>all||re.test(w);
           if(wants(/pin|ピン|метк|pines/)){ try{ if(typeof clearAllPins==='function'){ clearAllPins(); did.push(L('pins','ピン','Pins','метки','pines')); } }catch(_){} }
           if(wants(/radius|circle|半径|円|круг|círculo/)){ try{ if(window.clearAllRadius){ window.clearAllRadius(); did.push(L('circles','円','Kreise','круги','círculos')); } }catch(_){} }
@@ -714,7 +725,7 @@ export default [
           if(wants(/sight|viewshed|coverage|見通し|視通|圏|видимост|visión|sicht/)){ try{ if(window.IntMapLOS) window.IntMapLOS.clear(); did.push(L('line of sight','見通し線','Sichtlinie','линия видимости','línea de visión')); }catch(_){} }
           if(wants(/weather|forecast|天気|予報|wetter|погод|tiempo|clima|panel|card|パネル|カード/)){ try{ const WP=window.IntMapWeather; const el=document.getElementById('weather-panel'); if(WP&&WP.close&&el&&el.style.display!=='none'){ WP.close(); did.push(L('weather card','天気パネル','Wetterkarte','карточка погоды','tarjeta del tiempo')); } }catch(_){} } if(wants(/satellite|衛星|satellit|спутник|satélite|panel|card|パネル|カード/)){ try{ const SP=window.IntMapSatPanel; const el=document.getElementById('sat-popup'); if(SP&&SP.close&&el&&el.style.display!=='none'){ SP.close(); did.push(L('satellite card','衛星パネル','Satellitenkarte','карточка спутника','tarjeta del satélite')); } }catch(_){} }   /* the two floating cards Atlas opens close through the same verb (measured 2026-09-15: nothing could reach the weather card) */
           if(!did.length) return R(false, warn(L('Nothing to clear for','消去対象がありません','Nichts zu löschen für','Нечего очищать','Nada que borrar')+': '+esc(w)));
-          return R(true, note('✓ '+L('Cleared','消去','Gelöscht','Очищено','Borrado')+': '+did.join(', ')), {exec:{cleared:did.slice()}}); }
+          return R(true, note('✓ '+L('Cleared','消去','Gelöscht','Очищено','Borrado')+': '+esc(did.join(', '))), {exec:{cleared:did.slice()}}); }
     },
   },
   /* (atlas-observer-undo) PUT THE MAP BACK THE WAY IT WAS BEFORE A TURN. ONE mechanism, not one undo
@@ -731,7 +742,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { turn: int() } }), /* (atlas-observer-undo) no `turn` = the most recent turn that changed the map */  /* no `what` = everything, which is the case's own default */
       /* (atlas-observer-undo) put the map back to before a turn — the ONE undo, js/atlas-state.js `undo()`. The verdict re-reads every section (js/atlas-capabilities.js OBSERVERS.undo). */
-    async run(a, dctx, K) { const ASTATE = K.ASTATE, R = K.R, warn = K.warn, L = K.L, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const ASTATE = K.ASTATE, L = K.L, esc = K.esc;
       { const u=await ASTATE.undo((dctx&&dctx.turnId!=null)?dctx.turnId:null,{turn:(a.turn!=null&&a.turn!=='')?+a.turn:null});
           if(!u.ok) return R(false, warn(L('There is no earlier change to the map to undo.','元に戻せる地図の変更がありません。')), {meta:{code:'nothing_to_undo',permanent:true}});
           if(u.already) return R(true, note('✓ '+L('The map was already put back in this turn.','このターンですでに地図を元に戻しています。')), {exec:{already:true,turnId:u.turnId}});
@@ -748,7 +759,7 @@ export default [
     ],
     chips: 'map.poi',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { kind: str(), query: str(), what: str(), name: str(), place: str(), color: str() }, anyOf: [{ required: ['kind'] }, { required: ['query'] }, { required: ['what'] }, { required: ['name'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, WORLD_RE = K.WORLD_RE, DEIXIS_RE = K.DEIXIS_RE, placeExtent = K.placeExtent, geocode = K.geocode, esc = K.esc, resolveCountrySync = K.resolveCountrySync, _nomExtent = K._nomExtent, _bboxOK = K._bboxOK, GE = K.GE, parseColor = K.parseColor, wikidataPOIs = K.wikidataPOIs, overpassPOIs = K.overpassPOIs, aiFacilities = K.aiFacilities, clearPois = K.clearPois, paintPois = K.paintPois, flyToBox = K.flyToBox, note = K.note, _PINNED = K._PINNED;
+    async run(a, dctx, K) { const L = K.L, WORLD_RE = K.WORLD_RE, DEIXIS_RE = K.DEIXIS_RE, placeExtent = K.placeExtent, geocode = K.geocode, esc = K.esc, resolveCountrySync = K.resolveCountrySync, _nomExtent = K._nomExtent, _bboxOK = K._bboxOK, GE = K.GE, parseColor = K.parseColor, wikidataPOIs = K.wikidataPOIs, overpassPOIs = K.overpassPOIs, aiFacilities = K.aiFacilities, clearPois = K.clearPois, paintPois = K.paintPois, flyToBox = K.flyToBox, _PINNED = K._PINNED;
       { /* (#R62) "○○にある石油施設を表示して" → REAL facilities mapped from OpenStreetMap */
           const kindStr=String(a.kind||a.query||a.what||a.name||'').trim();
           if(!kindStr) return R(false, warn(L('What kind of facilities?','どんな施設を表示しますか？','Welche Einrichtungen?','Какие объекты?','¿Qué instalaciones?')));
@@ -766,12 +777,19 @@ export default [
           if(!box){ try{ const b2=GE().camera.getBounds(); box=[[b2.getWest(),b2.getSouth()],[b2.getEast(),b2.getNorth()]]; }catch(_){} pname=pname||L('the current view','現在の表示範囲','der aktuellen Ansicht','текущая область','la vista actual'); }
           if(!box) return R(false, warn(''));
           /* clamp to a sane Overpass area ONLY for raw-bbox searches (area queries cover the full territory) */
-          if(!areaRel){ const cx2=(box[0][0]+box[1][0])/2, cy2=(box[0][1]+box[1][1])/2; const sx2=Math.min(30,box[1][0]-box[0][0])||1, sy2=Math.min(24,box[1][1]-box[0][1])||1; box=[[cx2-sx2/2,cy2-sy2/2],[cx2+sx2/2,cy2+sy2/2]]; }
+          if(!areaRel){
+            const frame = continuousBounds(box.flat());
+            if (frame) {
+              const [w, s, e, n] = frame, lng = (w + e) / 2, lat = (s + n) / 2;
+              const x = (Math.min(30, e - w) || 1) / 2, y = (Math.min(24, n - s) || 1) / 2;
+              box = [[wrapLongitude(lng - x), Math.max(-90, lat - y)], [wrapLongitude(lng + x), Math.min(90, lat + y)]];
+            }
+          }
           if(a.color!=null&&String(a.color).trim()!==''){ const pc3=parseColor(a.color); if(pc3) K._poiColor=pc3; }
           /* (#R63/#R64) staged search: full area/bbox Overpass union → lite retry (2 selectors, 60 s) → bbox
              fallback if the area query failed → AI-known facilities.
              (#R69) Wikidata runs in PARALLEL as an independent second source and is merged in. */
-          const wdP=wikidataPOIs(kindStr,box,isoPoi);
+          const wdP=wikidataPOIs(kindStr,box,isoPoi,dctx?.signal);
           let res=await overpassPOIs(kindStr,box,false,areaRel,dctx?.signal);
           if(res===null) res=await overpassPOIs(kindStr,box,true,areaRel,dctx?.signal);
           const bboxFallback=res===null&&!!areaRel;
@@ -780,26 +798,28 @@ export default [
           const osmN=res===null?unavailableLabel(L):res.length;
           const limited=!!(bboxFallback||res?._partial);
           const truncated=!!res?._truncated;
+          if (dctx?.signal?.aborted) return R(false, warn(L('Facility search cancelled.', '施設検索を中止しました。')));
           const partial=res===null||wd===null||limited||truncated; let wdN=0;
           if(wd&&wd.length){
-            const normN=s2=>{ try{ return String(s2||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''); }catch(_){ return String(s2||'').toLowerCase().replace(/\W+/g,''); } };
-            const have=new Set((res||[]).map(p2=>normN(p2.name)).filter(Boolean));
+            const have = new Set((res || []).map(row => row.wd).filter(Boolean));
             const merged=(res||[]).slice();
-            for(const w of wd){ const nw=normN(w.name);
-              if(nw&&have.has(nw)) continue;                                                    /* same facility, same name */
-              if(merged.some(p2=>Math.abs(p2.lat-w.lat)<0.02&&Math.abs(p2.lng-w.lng)<0.03)) continue;   /* same site ~2 km */
-              merged.push(w); have.add(nw); wdN++; }
+            for(const w of wd){
+              if(w.wd && have.has(w.wd)) continue;
+              if(w.wd) have.add(w.wd);
+              merged.push(w); wdN++;
+            }
             res=merged;
           }
           let aiUsed=false;
           if(!res||!res.length){ try{ const aiL=await aiFacilities(kindStr,pname,box); if(aiL&&aiL.length){ res=aiL; aiUsed=true; } }catch(_){} }
+          if (dctx?.signal?.aborted) return R(false, warn(L('Facility search cancelled.', '施設検索を中止しました。')));
           if(res===null&&wd!==null) return R(false, warn(L('Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.','施設の件数は不明です。OpenStreetMap から取得できず、Wikidata の検索結果は0件でした。','Anzahl unbekannt. OpenStreetMap konnte nicht abgefragt werden. Wikidata lieferte keine Treffer.','Число объектов неизвестно. OpenStreetMap недоступен. Wikidata не вернула совпадений.','Cantidad desconocida. No se pudo consultar OpenStreetMap. Wikidata no devolvió coincidencias.')));
           if(res===null) return R(false, warn(L('Facility count unknown. OpenStreetMap could not be queried and no fallback returned a facility.','施設の件数は不明です。OpenStreetMap から取得できず、代替の情報源からも施設を特定できませんでした。')));
           clearPois(); K._pois=res;
           if(!res.length&&!partial) return R(true, note('◌ '+L('Nothing found — neither OpenStreetMap nor Wikidata has such facilities recorded here and the AI knows none it is sure of','見つかりませんでした — OpenStreetMapにもWikidataにも該当がなく、AIも確実な施設を知りません','Nichts gefunden — weder in OpenStreetMap noch Wikidata erfasst, KI kennt keine sicheren','Ничего не найдено — нет ни в OpenStreetMap, ни в Wikidata; ИИ также не уверен','Nada encontrado — ni en OpenStreetMap ni en Wikidata, y la IA no conoce ninguno con certeza')+' ("'+esc(kindStr)+'" @ '+esc(pname)+')'));
           if(!res.length){
             const msg=L('No facilities found in the partial results received.','取得できた結果は一部です。その中で該当する施設は0件でした。');
-            return R(true,note(esc(kindStr)+' @ '+esc(pname)+' — '+msg),{exec:{observed:0,partial}});
+            return R(true,note(esc(kindStr)+' @ '+esc(pname)+' — '+esc(msg)),{exec:{observed:0,partial}});
           }
           let okP=paintPois();
           if(!okP) okP=await K.paintWhenDrawable(paintPois);
@@ -817,13 +837,13 @@ export default [
             ?L('Wikidata n/a','Wikidata照会なし','Wikidata n. v.','Wikidata недоступна','Wikidata no disponible')
             :L('Wikidata +'+wdN+' additional','Wikidata追加 '+wdN+'件','Wikidata +'+wdN+' zusätzlich','Wikidata +'+wdN,'Wikidata +'+wdN+' adicionales');
           const scopeTxt=L('OpenStreetMap tags ('+osmN+') + '+wdTxt+' across '+areaTxt,'OpenStreetMapの登録施設 '+osmN+'件 + '+wdTxt+'（検索範囲: '+areaTxt+'）','OpenStreetMap-Tags ('+osmN+') + '+wdTxt+' in '+areaTxt,'теги OpenStreetMap ('+osmN+') + '+wdTxt+' — '+areaTxt,'etiquetas de OpenStreetMap ('+osmN+') + '+wdTxt+' en '+areaTxt);
-          const truncTxt=truncated?('<br>'+(icon('warning')+' '+L('Capped at 600 results — zoom into a sub-region for the rest','600件で打ち切り — 残りは範囲を絞って再検索してください','Bei 600 Ergebnissen gekappt — Region eingrenzen für den Rest','Ограничено 600 результатами — сузьте область','Limitado a 600 — acota la zona para ver el resto'))):'';
+          const truncTxt=truncated?('<br>'+(icon('warning')+' '+esc(L('Capped at 600 results — zoom into a sub-region for the rest','600件で打ち切り — 残りは範囲を絞って再検索してください','Bei 600 Ergebnissen gekappt — Region eingrenzen für den Rest','Ограничено 600 результатами — сузьте область','Limitado a 600 — acota la zona para ver el resto')))):'';
           const coverageTxt=partial?L(' · Only partial results were available',' ・取得できた結果は一部です'):'';
           const srcTxt=aiUsed
             ?(!partial?L('Source: AI-estimated (neither OpenStreetMap nor Wikidata had matching entries here — positions are approximate, verify before relying on them)','出典: AI推定（OpenStreetMapにもWikidataにも該当が無かったため。位置は概算です — 重要な用途では確認してください）','Quelle: KI-Schätzung (weder OSM- noch Wikidata-Treffer — Positionen ungefähr)','Источник: оценка ИИ (нет ни в OSM, ни в Wikidata — координаты приблизительны)','Fuente: estimación de IA (sin coincidencias en OSM ni Wikidata — posiciones aproximadas)')
               :L('Source: AI-estimated. Coordinates are approximate.','出典：AI による推定。位置は概算です。'))+' · '+scopeTxt
             :(L('Basis','根拠','Basis','Основание','Base')+': '+scopeTxt+' · '+L('click a pin for details · say "clear facilities" to remove','ピンをクリックで詳細 ·「施設を消して」で削除','Pin anklicken für Details','клик по метке — детали','clic en un pin para detalles'));
-          return R(true, note(icon('pin')+' '+res.length+' '+L('facilities mapped','件の施設をマッピングしました','Einrichtungen kartiert','объектов нанесено на карту','instalaciones mapeadas')+' — '+esc(kindStr)+' @ '+esc(pname)+(names5?('<br>'+names5+(res.length>5?' …':'')):'')+truncTxt+'<br><span style="opacity:0.75;">'+srcTxt+coverageTxt+'</span>'), Object.assign({},_PINNED(),{exec:{observed:aiUsed?null:res.length,partial,aiEstimated:aiUsed}})); }   /* (#R802) the facilities are declared by the painter that placed them — reaching this line means `paintPois()` succeeded (the `!okP` guard above returns) */
+          return R(true, note(icon('pin')+' '+res.length+' '+L('facilities mapped','件の施設をマッピングしました','Einrichtungen kartiert','объектов нанесено на карту','instalaciones mapeadas')+' — '+esc(kindStr)+' @ '+esc(pname)+(names5?('<br>'+names5+(res.length>5?' …':'')):'')+truncTxt+'<br><span style="opacity:0.75;">'+esc(srcTxt+coverageTxt)+'</span>'), Object.assign({},_PINNED(),{exec:{observed:aiUsed?null:res.length,partial,aiEstimated:aiUsed}})); }   /* (#R802) the facilities are declared by the painter that placed them — reaching this line means `paintPois()` succeeded (the `!okP` guard above returns) */
     },
   },
   {
@@ -834,7 +854,7 @@ export default [
     ],
     chips: 'map.elevation',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), region: str(), around: str(), country: str(), threshold: num(), meters: num(), above: bool(), km: num(0), dir: str(), mode: str() }, anyOf: [{ required: ['place'] }, { required: ['region'] }, { required: ['around'] }, { required: ['country'] }] }), /* `elevationBelow` */
-    async run(a, dctx, K) { const clearElev = K.clearElev, WORLD_RE = K.WORLD_RE, placeExtent = K.placeExtent, geocode = K.geocode, GE = K.GE, R = K.R, warn = K.warn, L = K.L, elevGrid = K.elevGrid, _mixc = K._mixc, ensureElevLayers = K.ensureElevLayers, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const clearElev = K.clearElev, WORLD_RE = K.WORLD_RE, placeExtent = K.placeExtent, geocode = K.geocode, GE = K.GE, L = K.L, elevGrid = K.elevGrid, _mixc = K._mixc, ensureElevLayers = K.ensureElevLayers, esc = K.esc;
       {
           clearElev();
           const place=String(a.place||a.region||a.around||a.country||'').trim();
@@ -867,14 +887,14 @@ export default [
       { in: 'layers', at: 22, text: '{"type":"landCover","classes"?:[name|index,...],"only"?:bool,"clear"?:bool,"year"?:"2020"|"2021"} = the ESA WorldCover land cover layer (土地被覆・land cover; 11 classes: tree cover 樹木, shrubland 低木地, grassland 草地, cropland 農地, built-up 市街地, bare / sparse vegetation 裸地, snow and ice 雪氷, permanent water 水域, herbaceous wetland 湿地, mangroves マングローブ, moss and lichen 苔・地衣類) shows ONLY the picked classes in their colours and dims the rest — like the Köppen climate classes. It turns the layer on itself. Use for "land coverで農地だけ表示して" → {"type":"landCover","classes":["cropland"]}, "show only forests and water on the land cover layer" → {"type":"landCover","classes":["tree cover","permanent water"]}, "土地被覆の分類の選択を解除" → {"type":"landCover","clear":true}; "only":false ADDS to the classes already picked; "year" switches the 2020/2021 edition. With no arguments it lists the classes. ' },
     ],
     schema: () => ({ type: 'object', properties: { classes: list(loose()), class: str(), clear: bool(), year: str(), only: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const API=window.IntMapEco&&window.IntMapEco.landCover; if(!API) return R(false, warn(L('The land cover layer is not available yet.','土地被覆レイヤーはまだ利用できません。')));
         const names=(i)=>{ const c=API.classes()[i]; return c?L(c.name,c.nameJa):''; };
-        let yearNote=''; if(a.year!=null&&String(a.year)!==''){ const y=String(a.year); if(API.years().indexOf(y)<0) return R(false, warn(L('Land cover exists for '+API.years().join(' and ')+' only — not '+esc(y)+'.','土地被覆は '+API.years().join('・')+' 年版のみです（'+esc(y)+' 年はありません）。'))); API.setYear(y); yearNote=' · '+esc(y); }
+        let yearNote=''; if(a.year!=null&&String(a.year)!==''){ const y=String(a.year); if(API.years().indexOf(y)<0) return R(false, warn(L('Land cover exists for '+esc(API.years().join(' and '))+' only — not '+esc(y)+'.','土地被覆は '+esc(API.years().join('・'))+' 年版のみです（'+esc(y)+' 年はありません）。'))); API.setYear(y); yearNote=' · '+esc(y); }
         const want=[].concat(Array.isArray(a.classes)?a.classes:[], a.class!=null&&a.class!==''?[a.class]:[]);
         if(a.clear===true&&!want.length){ API.clear(); return R(true, note(icon('check')+' '+L('Land cover: class selection cleared — all classes shown','土地被覆: 分類の選択を解除しました（全分類を表示）')+yearNote)); }
-        if(!want.length){ const sel=API.selected(); const all=API.classes().map(c=>c.index+' '+esc(names(c.index))).join(' · ');
-          return R(true, note(L('Land cover classes','土地被覆の分類')+': '+all+(sel.length?'<br>'+L('Highlighted','ハイライト中')+': '+sel.map(i=>esc(names(i))).join(' · '):'')+yearNote)); }
+        if(!want.length){ const sel=API.selected(); const all=API.classes().map(c=>c.index+' '+names(c.index)).join(' · ');
+          return R(true, note(L('Land cover classes','土地被覆の分類')+': '+esc(all)+(sel.length?'<br>'+L('Highlighted','ハイライト中')+': '+sel.map(i=>esc(names(i))).join(' · '):'')+yearNote)); }
         const r=API.select(want,{only:a.only!==false});
         const unk=r.unknown.length?warn(L('Not a land cover class','土地被覆の分類にありません')+': '+r.unknown.map(esc).join(', ')+' — '+L('classes: ','分類: ')+API.classes().map(c=>esc(names(c.index))).join(' · ')):'';
         if(!r.selected.length) return R(false, unk||warn(L('No class picked','分類が選ばれていません')));
@@ -890,7 +910,7 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     chips: 'lines',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { points: list(list(), 2), places: list(str(), 2), color: str(), width: num(0), label: str() }, anyOf: [{ required: ['points'] }, { required: ['places'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, L = K.L, parseColor = K.parseColor, paintLines = K.paintLines, GE = K.GE, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const geocode = K.geocode, L = K.L, parseColor = K.parseColor, paintLines = K.paintLines, GE = K.GE, esc = K.esc;
       { /* (#R72) free line drawing — AI-supplied coordinates or place names */
           const { points, segments, unresolved } = await drawingPoints(a, geocode, dctx?.signal);
           const missing = unresolved.map(({ index, target }) => typeof target === 'string' ? target : String(index + 1));
@@ -899,7 +919,7 @@ export default [
             const need = points.length < 2
               ? L('Need at least two points','2点以上必要です','Mindestens zwei Punkte nötig','Нужно минимум две точки','Se necesitan al menos dos puntos')
               : L('Need at least two adjacent resolved points','連続して解決できた地点が2点以上必要です');
-            return R(false, warn(need), { exec: detail });
+            return R(false, warn(esc(need)), { exec: detail });
           }
           const pts = segments.flat();
           const col=a.color?parseColor(a.color):null;
@@ -929,13 +949,13 @@ export default [
       { in: 'free-drawing', at: 20, text: '{"type":"drawPolygon","points":[[lng,lat],...]|"places":[str,...],"color"?:str,"label"?:str} draws a polygon. Use these to sketch fronts, corridors, routes, zones or areas that no dataset provides — you supply the real coordinates from your knowledge/search. Combine freely with pin/highlight/outline/poi/mapReport for multi-step tasks ("ピン立てやライン、ポリゴンのハイライト等のマッピングやネット検索や推論等を自在に組み合わせた高度なタスク").\n' },
     ],
     schema: () => ({ type: 'object', properties: { points: list(list(), 3), places: list(str(), 3), color: str(), label: str() }, anyOf: [{ required: ['points'] }, { required: ['places'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, L = K.L, parseColor = K.parseColor, paintPolys = K.paintPolys, GE = K.GE, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const geocode = K.geocode, L = K.L, parseColor = K.parseColor, paintPolys = K.paintPolys, GE = K.GE, esc = K.esc;
       { const { points: pts, unresolved } = await drawingPoints(a, geocode, dctx?.signal);
           if (unresolved.length || pts.length < 3) {
             const need = pts.length < 3
               ? L('Need at least three points','3点以上必要です','Mindestens drei Punkte nötig','Нужно минимум три точки','Se necesitan al menos tres puntos')
               : L('Every requested polygon vertex must resolve','ポリゴンの指定頂点はすべて解決する必要があります');
-            return R(false, warn(need), {
+            return R(false, warn(esc(need)), {
               meta: { code: 'vertices_unresolved' }, exec: { unresolved: unresolved.map(({ index, target }) => typeof target === 'string' ? target : String(index + 1)), pointsUnresolved: unresolved },
             });
           }
@@ -978,7 +998,7 @@ export default [
       { in: 'metric-keys', at: undefined },   /* documented by the chunk's own text, not a fragment */
     ],
     schema: () => ({ type: 'object', properties: { components: list(obj(), 2), name: str(), color: str(), n: int(1, 40) }, required: ['components'] }),
-    async run(a, dctx, K) { const ensureData = K.ensureData, R = K.R, warn = K.warn, L = K.L, _seriesFor = K._seriesFor, _normSeries = K._normSeries, esc = K.esc, countryStats = K.countryStats, isRankableCountry = K.isRankableCountry, parseColor = K.parseColor, rampFrom = K.rampFrom, clearHl = K.clearHl, clearChoro = K.clearChoro, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, ensureChoroLayer = K.ensureChoroLayer, GE = K.GE, _choroFillExpr = K._choroFillExpr, nm = K.nm, note = K.note;
+    async run(a, dctx, K) { const ensureData = K.ensureData, L = K.L, _seriesFor = K._seriesFor, _normSeries = K._normSeries, esc = K.esc, countryStats = K.countryStats, isRankableCountry = K.isRankableCountry, parseColor = K.parseColor, rampFrom = K.rampFrom, clearHl = K.clearHl, clearChoro = K.clearChoro, clearPolyHl = K.clearPolyHl, clearLineHl = K.clearLineHl, ensureChoroLayer = K.ensureChoroLayer, GE = K.GE, _choroFillExpr = K._choroFillExpr, nm = K.nm;
       { /* (#R75) vision §13 — a NEW evaluation layer composed
           from weighted real indicators (bundled metrics and/or World-Bank codes), not a canned choropleth. */
           await ensureData();
@@ -988,7 +1008,7 @@ export default [
           for(const c of comps){ const w=(c&&c.weight!=null&&isFinite(+c.weight))?Math.max(0.1,Math.min(10,+c.weight)):1;
             const ser=await _seriesFor(c); if(!ser){ missingC.push(String((c&&(c.label||c.metric||c.wb))||'?').slice(0,40)); continue; }
             resolved.push({ser,norm:_normSeries(ser),w,inv:!!(c&&(c.invert||c.lowerIsBetter))}); }
-          if(resolved.length<2) return R(false, warn(L('Not enough usable indicators','利用可能な指標が足りません','Zu wenige nutzbare Indikatoren','Недостаточно доступных показателей','Indicadores utilizables insuficientes')+(missingC.length?(' — '+unavailableLabel(L)+': '+esc(missingC.join(', '))):'')));
+          if(resolved.length<2) return R(false, warn(L('Not enough usable indicators','利用可能な指標が足りません','Zu wenige nutzbare Indikatoren','Недостаточно доступных показателей','Indicadores utilizables insuficientes')+(missingC.length?(' — '+esc(unavailableLabel(L))+': '+esc(missingC.join(', '))):'')));
           const totW=resolved.reduce((s2,r2)=>s2+r2.w,0);
           const score={}; let excl=0;
           for(const cd in countryStats){ if(!isRankableCountry(countryStats[cd])) continue; let sw=0,sv=0;   /* (#R775) same set as every other ranking */
@@ -996,7 +1016,7 @@ export default [
             if(sw>=totW*0.6) score[cd]=sv/sw; else if(sw>0) excl++; }
           const codes=Object.keys(score);
           if(codes.length<10) return R(false, warn(L('Too few countries have enough data for this combination','この組み合わせで十分なデータを持つ国が少なすぎます','Zu wenige Länder mit ausreichenden Daten','Слишком мало стран с данными','Muy pocos países con datos suficientes')));
-          let cW=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc) K._choroRamp=rampFrom(pc); else cW=warn(L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')+': '+esc(a.color)); }
+          let cW=''; if(a.color!=null&&String(a.color).trim()!==''){ const pc=parseColor(a.color); if(pc) K._choroRamp=rampFrom(pc); else cW=warn(markup`${L('Unknown color','色を認識できません','Unbekannte Farbe','Неизвестный цвет','Color desconocido')}: ${a.color}`); }
           clearHl(); clearChoro(); clearPolyHl(); clearLineHl();
           if(!ensureChoroLayer()) return R(false, warn(L('Could not draw the map shading','地図の濃淡を描けませんでした','Karteneinfärbung fehlgeschlagen','Не удалось окрасить карту','No se pudo sombrear el mapa')));
           try{ GE().layers.setPaint('nlq-choro','fill-color',_choroFillExpr(K._choroRamp)); }catch(_){}
@@ -1009,7 +1029,7 @@ export default [
           const pct=v=>Math.round((v-lo)/span*100);
           let html='<div style="font-weight:600;margin:2px 0 5px;">'+icon('calculator')+' '+esc(K._customScoreName)+' — '+L('custom evaluation layer','カスタム評価レイヤー','eigene Bewertungsebene','пользовательский слой оценки','capa de evaluación propia')+'</div>';
           html+='<div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">'+resolved.map(r2=>esc(r2.ser.label)+(r2.w!==1?(' ×'+r2.w):'')+(r2.inv?' ↓':'')).join(' · ')+'</div>';
-          html+='<div style="height:12px;border-radius:6px;background:linear-gradient(90deg,'+K._choroRamp.join(',')+');margin:4px 0;"></div>';
+          html+='<div style="height:12px;border-radius:6px;background:linear-gradient(90deg,'+esc(K._choroRamp.join(','))+');margin:4px 0;"></div>';
           html+='<ol style="margin:2px 0 0;padding-left:22px;line-height:1.6;font-size:12px;">'+rank.slice(0,nTop).map(r2=>'<li>'+esc(nm(countryStats[r2.cd]))+' <span style="color:var(--text-muted);">'+pct(r2.v)+'</span></li>').join('')+'</ol>';
           const worst=rank.slice(-3).reverse().map(r2=>esc(nm(countryStats[r2.cd]))+' ('+pct(r2.v)+')').join(', ');
           html+='<div style="font-size:10.5px;color:var(--text-muted);margin-top:5px;">'+L('Lowest','最下位','Niedrigste','Худшие','Más bajos')+': '+worst+'</div>';
@@ -1085,8 +1105,8 @@ export default [
     ],
     chips: 'map.outbreaks',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { action: one('open', 'close'), pathogen: str(), country: str(), days: int(), all: bool() } }),
-    async run(a, dctx, K) { const R = K.R;
-      { const _r=await window.IntMapOutbreaks.run(a); return R(_r.ok,_r.html,_r.meta); }   /* (#R650) map.outbreaks — js/outbreaks.js owns the body for the same reason shakemap does: this file has no line left */
+    async run(a, dctx, K) { 
+      { const _r=await window.IntMapOutbreaks.run(a); return R(_r.ok,markup`${_r.html}`,_r.meta); }   /* (#R650) map.outbreaks — js/outbreaks.js owns the body for the same reason shakemap does: this file has no line left */
     },
   },
   /* (atlas-capability-inputs) THE ELEVATION CROSS-SECTION, FOR ATLAS. js/elevation-profile.js draws the profile of any line over the terrain model (the
@@ -1100,7 +1120,7 @@ export default [
       { in: 'tools-panels', at: 136, text: '{"type":"elevationProfile","points":[[lng,lat],…]|"places":[str,…]|"from":str,"to":str} = ELEVATION PROFILE / 標高断面 — the terrain under a line: opens the profile panel (the same one the Measure and Draw tools open) and the RESULT carries its numbers — the length, the lowest and highest point, the total climb and descent along the sampled path — read from the terrain model the panel drew from (sub-sea terrain is negative). Two places make a straight great-circle line; more points make a path. ' },
     ],
     schema: () => ({ type: 'object', properties: { points: list(list(), 2), places: list(str(), 2), from: str(), to: str() }, anyOf: [{ required: ['points'] }, { required: ['places'] }, { required: ['from', 'to'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, L = K.L, esc = K.esc;
       let pts = [];
       if (Array.isArray(a.points)) pts = a.points.filter((p) => Array.isArray(p) && isFinite(+p[0]) && isFinite(+p[1])).map((p) => [+p[0], +p[1]]);
       const placeCut = counted(a.places, 12);
@@ -1131,7 +1151,7 @@ export default [
    reach, so a feature that did not land is not called done. */
 const MM_COLORS = { red: 0, orange: 1, yellow: 2, green: 3, blue: 4, purple: 5, '赤': 0, 'オレンジ': 1, '橙': 1, '黄': 2, '緑': 3, '青': 4, '紫': 5 };
 async function myMapRun(a, K, actor) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, esc = K.esc;
+  const L = K.L, esc = K.esc;
   let M = null; try { await window.IntMapLazy.need('myMap'); M = window.IntMapMyMap; } catch (_) { M = null; }
   if (!M || typeof M.state !== 'function') return R(false, warn(esc(L('My map could not be loaded', 'マイマップを読み込めませんでした'))));
   const act = String(a.action || (a.kind || a.points || a.place || a.places ? 'add' : 'open')).trim();
@@ -1187,7 +1207,7 @@ async function myMapRun(a, K, actor) {
   if (act === 'new') { const r = M.newMap(a.title || ''); return R(true, note('✓ ' + esc(L('New map started', '新しい地図を始めました'))), { want: { mapId: r.id, shown: 'own' } }); }
   if (act === 'collect') {
     const r = M.collect(); if (!r.ok) return fail(L('Nothing moved', '移せませんでした'), r);
-    return R(true, note('✓ ' + esc(L('Moved into my map: ', 'マイマップへ移しました: ')) + r.moved) + listHtml(), { want: { shown: 'own', atLeast: r.moved } });
+    return R(true, note('✓ ' + esc(L('Moved into my map: ', 'マイマップへ移しました: ')) + Number(r.moved)) + listHtml(), { want: { shown: 'own', atLeast: r.moved } });
   }
   if (act === 'keep') {
     const r = M.keepReceived(); if (!r.ok) return fail(L('Nothing to keep', '保存するものがありません'), r);
@@ -1199,15 +1219,15 @@ async function myMapRun(a, K, actor) {
   }
   if (act === 'link') {
     const r = M.link(); if (!r.ok) return fail(L('No link', 'リンクを作れません'), r);
-    return R(true, note('✓ ' + esc(L('Link to this map', 'この地図のリンク'))) + ' · ' + r.count + ' · ' + (r.bytes / 1024).toFixed(1) + ' KB<div style="font-size:12px;word-break:break-all;margin:4px 0;"><a href="' + esc(IntMapSafe.url(r.url)) + '">' + esc(r.url) + '</a></div>');
+    return R(true, note('✓ ' + esc(L('Link to this map', 'この地図のリンク'))) + ' · ' + Number(r.count) + ' · ' + (r.bytes / 1024).toFixed(1) + ' KB<div style="font-size:12px;word-break:break-all;margin:4px 0;"><a href="' + esc(IntMapSafe.url(r.url)) + '">' + esc(r.url) + '</a></div>');
   }
   if (act === 'export') {
     const r = await M.exportFile(a.format || 'geojson'); if (!r.ok) return fail(L('Could not export', '書き出せませんでした'), r);
-    return R(true, note('✓ ' + esc(L('Saved ', '保存しました: ')) + esc(r.filename)) + ' · ' + r.features);
+    return R(true, note('✓ ' + esc(L('Saved ', '保存しました: ')) + esc(r.filename)) + ' · ' + Number(r.features));
   }
   if (act === 'analyze') {
     const r = await M.analyze(); if (!r.ok) return fail(L('Could not hand it to analysis', '分析に渡せませんでした'), r);
-    return R(true, note('✓ ' + esc(L('Added to Data and analysis as dataset ', 'データと分析に追加しました: ')) + esc(r.datasetId)) + ' (' + r.features + ') — ' + esc(L('run the gis capability on this id', 'この id で gis を実行できます')), { datasetId: r.datasetId });
+    return R(true, note('✓ ' + esc(L('Added to Data and analysis as dataset ', 'データと分析に追加しました: ')) + esc(r.datasetId)) + ' (' + Number(r.features) + ') — ' + esc(L('run the gis capability on this id', 'この id で gis を実行できます')), { datasetId: r.datasetId });
   }
   return R(false, warn(esc(L('Unknown action', '不明な操作')) + ' «' + esc(act) + '»'));
 }

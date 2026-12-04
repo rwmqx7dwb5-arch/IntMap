@@ -14,7 +14,11 @@
  *  learn.class (wave4-education) — CLASS SETS: the teacher's side of a challenge link (js/quest-class.js and its board):
  *  make a set, list the sets, read a set's results, open or close it for hand-ins, open the board.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, one } from './atlas-caps.js';
+import { R, note, warn } from './atlas-legacy-result.js';
+
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {
@@ -24,16 +28,14 @@ export default [
       { in: 'learn.quest', text: 'LEARN QUESTS (学ぶクエスト — questions made from the map\'s own data, answered on the map): {"type":"quest","action"?:"start"|"link"|"state"|"close","kind"?:"where"|"when","n"?:int,"seed"?:str}. kind "where" (場所当て) names a city and the reader taps it on the map, scored by the distance; kind "when" (年代当て) puts the map on a day in history with the year hidden and the reader answers the year. start opens a set of n questions (default 5) — give "seed" to reproduce a set exactly; without one a new set is made. link returns the CHALLENGE LINK (挑戦リンク) of the set (or of kind+seed+n): everyone who opens it gets the same questions — for 「クラス全員に同じ問題を」「場所当てクイズを出して」「年代当てを10問」「挑戦リンクをちょうだい」, "quiz me on where cities are", "give my class the same questions". Do not answer the questions for the reader. ' },
     ],
     schema: () => ({ type: 'object', properties: { action: one('start', 'link', 'state', 'close'), kind: str(), n: int(1, null), seed: str() } }),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const P = await import('./quest-panel.js');
       const E = await import('./quest-engine.js');
       const act = String(a.action || (a.kind ? 'start' : 'state')).trim();
       const said = (s) => {
         if (!s || !s.open) return note(esc(L('The learn-quest panel is closed.', '学ぶクエストのパネルは閉じています。')));
         if (!s.kind) return note(esc(L('The learn-quest panel is open on the choice of quests.', '学ぶクエストのパネルが、クエストの選択画面で開いています。')));
-        return '<div style="font-weight:600;margin:2px 0;">' + esc(E.kindTitle(s.kind, L('en', 'jp'))) + ' · ' + esc(L('question ', '問題 ')) + s.index + ' / ' + s.of + '</div>'
-          + note(esc(L('Score so far', 'ここまでの得点') + ': ' + s.points + ' / ' + s.max + ' · seed ' + s.seed + (s.blind ? ' · ' + L('the year is hidden on screen', '画面の年は隠しています') : '')))
-          + '<div style="font-size:12px;margin:2px 0;word-break:break-all;">' + esc(L('Challenge link', '挑戦リンク')) + ': ' + esc(s.link) + '</div>';
+        return markup`<div style="font-weight:600;margin:2px 0;">${E.kindTitle(s.kind, L('en', 'jp'))} · ${L('question ', '問題 ')}${s.index} / ${s.of}</div>${note(esc(L('Score so far', 'ここまでの得点') + ': ' + s.points + ' / ' + s.max + ' · seed ' + s.seed + (s.blind ? ' · ' + L('the year is hidden on screen', '画面の年は隠しています') : '')))}<div style="font-size:12px;margin:2px 0;word-break:break-all;">${L('Challenge link', '挑戦リンク')}: ${s.link}</div>`;
       };
       const meta = (s) => ({ quest: { open: !!s.open, kind: s.kind, seed: s.seed, n: s.n, index: s.index, of: s.of, phase: s.phase, link: s.link || '' } });
       if (act === 'close') {
@@ -76,7 +78,7 @@ export default [
       { in: 'learn.quest', at: 1, text: '{"type":"dailyQuest","action"?:"state"|"start"|"link","kind"?:"when"|"where"} = TODAY\'S QUEST (今日のクエスト — one set of each learn quest per calendar day, the same for everyone that day; the year quest opens on events the map\'s record dates on this day of the year, where it has any). state (default) returns whether today\'s sets are done and their scores, the reader\'s STREAK (連続日数: current and best) and the last 7 days — for 「今日のクエストは？」「連続何日？」「今週何日やった？」, "what\'s my streak?", "did I do today\'s quest?". start opens today\'s set of kind (default "when"); link returns today\'s set\'s challenge link so a friend gets the same questions today. The first finish of a day is the result (kept in the browser, and in the account when signed in); playing again is practice. Use this, not quest, whenever the reader says today / daily / streak. Do not answer the questions for the reader. ' },
     ],
     schema: () => ({ type: 'object', properties: { action: one('state', 'start', 'link'), kind: str() } }),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note, warn = K.warn, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const P = await import('./quest-panel.js');
       const E = await import('./quest-engine.js');
       const D = await import('./quest-daily.js');
@@ -138,7 +140,7 @@ export default [
       { in: 'learn.quest', at: 720, text: '{"type":"classSet","action"?:"list"|"create"|"results"|"open"|"close"|"board","kind"?:"where"|"when","n"?:5|10,"seed"?:str,"title"?:str,"code"?:str} = CLASS SETS (クラスのセット — a learn quest given to a class so EVERY STUDENT\'S ANSWERS REACH THE TEACHER; students open the class link with no account and type a name). Needs the teacher signed in. create makes a set — of the set on screen when no kind is given, else of kind (n 5 or 10, a new seed unless "seed") with an optional "title" — and returns the CLASS LINK to hand out; list (default) returns the teacher\'s sets with their codes and how many handed in; results (with "code") returns how the class did: how many handed in, the class mean and median, the HARDEST question, each question\'s mean and median distance / years off, and each student\'s total — for 「クラスの結果は？」「どの問題が難しかった？」「誰が提出した？」「生徒の答えを見せて」, "how did my class do?", "which question did they get wrong?"; open / close (with "code") start or stop taking answers; board opens the teacher\'s board (with "code": that set, where each place question\'s taps can be drawn on the map). Use this — not quest — whenever the reader says class, students, assign, hand in or results. Do not hand in answers for a student. ' },
     ],
     schema: () => ({ type: 'object', properties: { action: one('list', 'create', 'results', 'open', 'close', 'board'), kind: str(), n: int(1, null), seed: str(), title: str(), code: str() } }),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note, warn = K.warn, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const P = await import('./quest-panel.js');
       const E = await import('./quest-engine.js');
       const C = await import('./quest-class.js');
@@ -152,7 +154,7 @@ export default [
         return fail('sign_in');
       }
       const code = a.code ? String(a.code).trim().toUpperCase() : '';
-      const setLine = (x) => '<div style="font-size:12px;line-height:1.6;"><b>' + esc(x.title || E.kindTitle(x.kind, lang)) + '</b> · ' + esc(E.kindTitle(x.kind, lang) + ' · ' + x.n + L(' questions', ' 問') + ' · ' + String(x.created_at || '').slice(0, 10) + ' · ' + x.answered + L(' handed in', ' 人提出') + ' · ' + (x.open ? L('taking answers', '受付中') : L('closed for answers', '締切'))) + ' <span style="opacity:.6;">[code ' + esc(x.code) + ']</span></div>';
+      const setLine = (x) => markup`<div style="font-size:12px;line-height:1.6;"><b>${x.title || E.kindTitle(x.kind, lang)}</b> · ${E.kindTitle(x.kind, lang) + ' · ' + x.n + L(' questions', ' 問') + ' · ' + String(x.created_at || '').slice(0, 10) + ' · ' + x.answered + L(' handed in', ' 人提出') + ' · ' + (x.open ? L('taking answers', '受付中') : L('closed for answers', '締切'))} <span style="opacity:.6;">[code ${x.code}]</span></div>`;
       if (act === 'board') {
         const st = await P.openClassBoard(code ? { code } : null);
         const ok = !!(st && st.open && (!code || (st.set && st.set.code === code)));
@@ -195,12 +197,12 @@ export default [
           const q = r.qs[x.i];
           const how = q.kind === 'where' ? (x.medianKm != null ? L('median ' + Math.round(x.medianKm) + ' km away', '中央値 ' + Math.round(x.medianKm) + ' km ずれ') : L('no taps', 'タップなし'))
             : (x.medianOff != null ? L('median ' + x.medianOff + ' y off, exact ' + x.exact, '中央値 ' + x.medianOff + ' 年ずれ・ぴったり ' + x.exact + ' 人') : L('no answers', '答えなし'));
-          return '<div style="font-size:12px;line-height:1.6;">' + (x.i + 1) + '. ' + esc(C.questionLabel(q, lang)) + ' — ' + esc(L('mean ', '平均 ') + x.mean + ' · ' + how + (x.skipped ? ' · ' + L('skipped ', 'スキップ ') + x.skipped : '')) + (x.i === T.hardest ? ' <b>' + esc(L('(hardest)', '（最難）')) + '</b>' : '') + '</div>';
-        }).join('');
-        const sLines = T.students.map((st) => esc(st.name) + ' ' + st.total).join(' · ');
-        return R(true, setLine(r.set)
+          return markup`<div style="font-size:12px;line-height:1.6;">${x.i + 1}. ${C.questionLabel(q, lang)} — ${L('mean ', '平均 ') + x.mean + ' · ' + how + (x.skipped ? ' · ' + L('skipped ', 'スキップ ') + x.skipped : '')}${x.i === T.hardest ? markup` <b>${L('(hardest)', '（最難）')}</b>` : ''}</div>`;
+        });
+        const sLines = T.students.map((st) => st.name + ' ' + st.total).join(' · ');
+        return R(true, markup`${setLine(r.set)
           + (T.count ? '<div style="font-size:12.5px;margin:2px 0;">' + esc(L(T.count + ' handed in · class mean ' + T.meanTotal + ' / ' + T.max + ' · median ' + T.medianTotal, T.count + ' 人提出・クラス平均 ' + T.meanTotal + ' / ' + T.max + '・中央値 ' + T.medianTotal)) + '</div>' + qLines
-            + note(esc(L('Students: ', '生徒: ')) + sLines) : note(esc(L('Nobody has handed in yet.', 'まだ提出はありません。')))),
+            + note(esc(L('Students: ', '生徒: ') + sLines)) : note(esc(L('Nobody has handed in yet.', 'まだ提出はありません。'))))}`,
           { meta: { classResults: { code, kind: r.set.kind, n: r.set.n, open: r.set.open, count: T.count, meanTotal: T.meanTotal, medianTotal: T.medianTotal, max: T.max, hardest: T.hardest,
             questions: T.questions.map((x) => ({ i: x.i, label: C.questionLabel(r.qs[x.i], lang), mean: x.mean, answered: x.answered, skipped: x.skipped, medianKm: x.medianKm, medianOff: x.medianOff, exact: x.exact })),
             students: T.students.map((st) => ({ name: st.name, total: st.total, scores: st.scores })) } } });

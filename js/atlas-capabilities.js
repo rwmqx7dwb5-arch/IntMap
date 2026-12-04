@@ -988,7 +988,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
         verify: function (ctx, args, before, after, raw) {
           if (raw && raw.ok === false) return { status: 'failed', code: legacyCode(raw) || 'failed', html: (raw && raw.html) || '' };
           var html = (raw && raw.html) || '';
-          var marks = (html.match(/data-mark="1"/g) || []).length;
+          var marks = (String(html).match(/data-mark="1"/g) || []).length;
           var claimed = (raw && raw.meta && raw.meta.chart && +raw.meta.chart.plotted) || 0;
           if (!marks) return { status: 'partial', produced: [], code: 'not_rendered', observed: { chart: { marks: 0, claimed: claimed } }, html: html };
           if (claimed && marks !== claimed) return { status: 'partial', produced: [], code: 'not_rendered', observed: { chart: { marks: marks, claimed: claimed } }, html: html };
@@ -2885,6 +2885,13 @@ export function makeAtlasCapabilities(HOST, OPTS) {
     var SEED_TIMEOUT_MS = 300000;
     API.searchFused = function (q, opts) {
       opts = opts || {};
+      const id = String(q || '').trim();
+      const exact = byId[id];
+      if (exact && !exact.withdrawn) {
+        const row = { id, category: exact.category, rank: 1, position: 1 };
+        return Promise.resolve({ ranked: [row], strong: [row], confident: true, lexicalMatches: 1,
+          basis: 'exact', semantic: { state: 'not_consulted', reason: 'exact_id' } });
+      }
       var lexical = API.search(q, opts);
       var t0 = Date.now();
       var lexicalOnly = function (reason) {

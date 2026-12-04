@@ -681,6 +681,8 @@ export const IntMapRefData = (function(){
      cite:'Christian Henriot (author), Pierre-Henri Dubois (cartographer), Provinces in Republican China, Virtual Shanghai / ENP-China Project, https://www.virtualshanghai.net/Maps/Base?ID=2210.'},
     {n:'Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)',u:'https://doi.org/10.34894/NQOASN',lic:'CC0 1.0 with a request for attribution',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:false,
      cite:'Electronic Repository of Russian Historical Statistics, 18th - 21st centuries, https://ristat.org/, Version I (2020): Russian Empire Historical GIS Maps (1897). DataverseNL, https://doi.org/10.34894/NQOASN.'},
+    {n:'Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)',u:'https://doi.org/10.7910/DVN/ULQYM5',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
+     cite:'Gay, Victor. 2021. TRF-GIS Départements (1870–1940). Harvard Dataverse, https://doi.org/10.7910/DVN/ULQYM5; Gay, Victor. 2021. Mapping the Third Republic. A Geographic Information System of France (1870–1940). Historical Methods. Reprojected to WGS84 and simplified by IntMap.'},
     {n:'Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)',u:'https://doi.org/10.7910/DVN/YOHIFN',lic:'CC0 1.0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:false,
      cite:'Nejjar. Palestine administrative boundaries 1896 (doi:10.7910/DVN/YOHIFN) and Syria and Lebanon administrative boundaries 1926 (doi:10.7910/DVN/ZDC06B). Harvard Dataverse, 2024.'},
     {n:'HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808',u:'https://doi.org/10.7910/DVN/YPEU5E',lic:'CC BY-NC-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-nc-sa/4.0/',credit:true,
@@ -705,14 +707,19 @@ export const IntMapRefData = (function(){
      cite:'出典：国土数値情報（行政区域データ N03, 1920年（大正9年）1月1日時点）（国土交通省）を加工して作成。'},
     {n:'Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces',u:'https://github.com/emreamasyali/ottoman-anatolia-schooling-hgis',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
      cite:'Amasyalı, Emre. 2020. Ottoman Anatolia Schooling HGIS Dataset [Data set]. McGill University. Kaza boundaries traced from R. Huber\'s 1899 map; IntMap removed the part of each kaza that lies at sea (a georeferencing offset of the tracing) and unions the kazas into provinces.'},
+    {n:'Geoscience Australia — Australia’s Land Borders',u:'https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
+     cite:'© Commonwealth of Australia (Geoscience Australia) 2021. Simplified reference paths for identifying the same New South Wales boundary in two records.'},
+    {n:'NSW Spatial Services — NSW Administrative Boundaries: County, parts of the reconstructed colonial counties',u:'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/11',lic:'CC BY 4.0',licUrl:'https://www.spatial.nsw.gov.au/copyright',credit:true,
+     cite:'© State of New South Wales (Spatial Services, Department of Customer Service NSW), NSW Administrative Boundaries Theme — County, retrieved 2026-12-02.'},
+    {n:'the LIST (State of Tasmania) — ASSIST Land Districts, parts of the reconstructed colonial counties',u:'https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22',lic:'CC BY 3.0 AU',licUrl:'https://creativecommons.org/licenses/by/3.0/au/',credit:true,
+     cite:'© State of Tasmania, the LIST — ASSIST Land Districts, retrieved 2026-12-03.'},
     {n:'geoBoundaries (William & Mary geoLab) — national boundary datasets used as parts of the reconstructed historical divisions',u:'https://www.geoboundaries.org/',lic:'per dataset — public domain, CC0, CC BY, CC BY IGO, ODbL 1.0 or CC BY-SA, as each publisher states',licUrl:'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/geoboundaries-manifest.json',credit:true,
      cite:'Runfola, D. et al. (2020) geoBoundaries: A global database of political administrative boundaries. PLoS ONE 15(4): e0231866. Each dataset credits its original publisher (national statistics offices, OCHA, GRID3, OpenStreetMap contributors …) under its own licence — listed in scripts/histrecon/atoms/geoboundaries-manifest.json and in each reconstructed record; records derived from ODbL or CC BY-SA datasets are offered under that licence (LICENSE §5).'},
     {n:'政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品',u:'https://www.e-stat.go.jp/gis',lic:'政府標準利用規約（第2.0版）',licUrl:'https://www.e-stat.go.jp/terms-of-use',credit:true,
      cite:'出典：政府統計の総合窓口(e-Stat)（https://www.e-stat.go.jp/）「国勢調査 2020年 小地域（町丁・字等別）境界データ」を加工して作成。'},
     /* ⚠⚠⚠ (#R700) THE LICENCE AND THE CITATION ARE VALUES ON THE ROW, NOT A SENTENCE SOMEBODY
        REMEMBERED TO WRITE. CShapes is CC BY-NC-SA 4.0 — attribution is a CONDITION of redistributing
-       it, and IntMap redistributes it as 5.6 MB of committed bytes (data/cshapes.js) rather than as
-       a live call. This row named the publisher and said nothing about what shipping their record
+       it, and IntMap redistributes it in the committed data/cshapes.js bundle. This row named the publisher and said nothing about what shipping their record
        costs, which is exactly the shape #R689 measured on Pleiades: the obligation was prose, and
        prose is addressed to whoever reads the file next, who is not a program.
        ⚠ The neighbouring rows carry the licence INSIDE `n` («Wikidata (CC0 1.0)»), and `n` cannot
@@ -730,6 +737,9 @@ export const IntMapRefData = (function(){
     {n:'CShapes 2.0 (Schvitz et al., ETH Zürich)',u:'https://icr.ethz.ch/data/cshapes/',
      lic:'CC BY-NC-SA 4.0',
      cite:'Schvitz, Guy, Seraina Rüegger, Luc Girardin, Lars-Erik Cederman, Nils Weidmann, and Kristian Skrede Gleditsch. 2022. "Mapping The International System, 1886-2017: The CShapes 2.0 Dataset." Journal of Conflict Resolution 66(1): 144–61.'},
+    {n:'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',u:'https://data.gov.tw/en/datasets/7442',
+     lic:'Open Government Data License, version 1.0 (Taiwan)',licUrl:'https://data.gov.tw/en/license',credit:true,
+     cite:'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. IntMap uses the outlines of selected islands in Kinmen and Matsu.'},
     /* ⚠ (#R409) THE MAP NAMED THIS SOURCE AND THIS PAGE DID NOT LIST IT. The two world-war layers
        credit «the documented record, compiled in scripts/wars/» in their MapLibre attribution and
        in their legend, and until this round a reader who followed that credit to the Sources page

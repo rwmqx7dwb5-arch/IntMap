@@ -9,24 +9,27 @@
  *  Nothing leaves the device and no external service is involved (risk `persist`: a file is written to the reader's
  *  downloads only when they press «save»; the card is the confirmation, so column 8 is `none`).
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, list, one, obj } from './atlas-caps.js';
 import { FORMATS } from './file-doc.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* the DOM half is its own on-demand chunk, reached by a literal dynamic import (no window global, no lazy-registry entry: nothing else needs it). The ONE instance lives in that chunk (atlasFileOnce): this module holds no state, because the kernel's copy and the module are two instances (scripts/atlas-caps-split.mjs) */
+const markup = IntMapSafe.markup;
 const fileMaker = async () => (await import('./atlas-file-make.js')).atlasFileOnce();
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB');
 
 /** (atlas-capability-inputs) the card a file is handed over on — name, facts, the read-back status, what the file states about itself, Save / Open.
  *  ONE card for every capability that produces a file (file.create, routing.export), so the buttons and their wording cannot drift. */
-export function fileCardHtml(esc, ja, o) {
+export function fileCardHtml(ja, o) {
   const btn = 'display:inline-block;border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;';
-  return '<div class="atl-file" style="border:1px solid var(--border,#d1d1d6);border-radius:14px;padding:11px 13px;margin:6px 0;">'
-    + '<div style="font-weight:600;overflow-wrap:anywhere;">' + esc(o.name) + '</div>'
-    + '<div style="font-size:12px;color:var(--text-muted,#6e6e73);margin:2px 0 4px;">' + esc(o.facts) + '</div>'
-    + (o.status ? '<div style="font-size:12px;margin-bottom:8px;">' + o.status + '</div>' : '')
-    + (o.stated && o.stated.length ? '<ul style="margin:0 0 8px 18px;padding:0;font-size:11.5px;color:var(--text-muted,#6e6e73);">' + o.stated.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '')
-    + '<button type="button" data-atl-file="' + esc(o.id) + '" data-atl-how="save" style="' + btn + 'background:var(--accent,#0a64d6);color:#fff;">' + esc(ja ? '保存' : 'Save') + '</button>'
-    + (o.canOpen ? ' <button type="button" data-atl-file="' + esc(o.id) + '" data-atl-how="open" style="' + btn + 'background:var(--surface-2,#f2f2f7);color:var(--text,#1c1c1e);">' + esc(ja ? '開く' : 'Open') + '</button>' : '') + '</div>';
+  const status = o.status ? markup`<div style="font-size:12px;margin-bottom:8px;">${o.status}</div>` : '';
+  const stated = o.stated && o.stated.length ? markup`<ul style="margin:0 0 8px 18px;padding:0;font-size:11.5px;color:var(--text-muted,#6e6e73);">${o.stated.map((fact) => markup`<li>${fact}</li>`)}</ul>` : '';
+  const name = markup`<div style="font-weight:600;overflow-wrap:anywhere;">${o.name}</div>`;
+  const facts = markup`<div style="font-size:12px;color:var(--text-muted,#6e6e73);margin:2px 0 4px;">${o.facts}</div>`;
+  const save = markup`<button type="button" data-atl-file="${o.id}" data-atl-how="save" style="${btn}background:var(--accent,#0a64d6);color:#fff;">${ja ? '保存' : 'Save'}</button>`;
+  const open = o.canOpen ? markup` <button type="button" data-atl-file="${o.id}" data-atl-how="open" style="${btn}background:var(--surface-2,#f2f2f7);color:var(--text,#1c1c1e);">${ja ? '開く' : 'Open'}</button>` : '';
+  return markup`<div class="atl-file" style="border:1px solid var(--border,#d1d1d6);border-radius:14px;padding:11px 13px;margin:6px 0;">${name}${facts}${status}${stated}${save}${open}</div>`;
 }
 /** put bytes another capability built on the card registry (nothing is downloaded until a button is pressed) → { id, name, size } */
 export const offerFile = async (name, mime, bytes) => (await fileMaker()).offer(name, mime, bytes);
@@ -42,7 +45,7 @@ export default [
     schema: () => ({ type: 'object', required: ['title'], properties: {
       format: one.apply(null, FORMATS), title: str(), subtitle: str(), author: str(), date: str(), filename: str(), markdown: str(),
       blocks: list(obj()), tables: list(obj()), sources: list({}), table: {}, images: list(obj()) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const refuse = (code, text) => R(false, warn(esc(text) + ' (' + esc(code) + ')'), { meta: { file: { code } } });
       let F = null; try { F = await fileMaker(); } catch (_) { /* answered below */ }
       if (!F) return refuse('unavailable', L('The file writer could not be loaded.', 'ファイル作成モジュールを読み込めませんでした。'));
@@ -54,10 +57,10 @@ export default [
       }
       const ja = r.doc.lang === 'ja', unitTxt = r.unit === 'slides' ? (ja ? 'スライド' : 'slides') : r.unit === 'sheets' ? (ja ? 'シート' : 'sheets') : (ja ? 'ページ' : 'pages');
       const facts = [r.label, r.pages != null ? r.pages + ' ' + unitTxt : '', kb(r.size)].filter(Boolean).join(' · ');
-      const status = r.ok ? '<span style="color:var(--ok,#248a3d)">✓ ' + esc(ja ? '書き出し後に開き直して確認しました（構造・ページ数・本文の全文字）' : 'read back after writing: structure, page count and every character of the text') + '</span>'
-        : '<span style="color:var(--danger,#d70015)">' + esc(ja ? '確認に失敗しました: ' : 'Read-back failed: ') + esc(r.problems.join(' / ')) + '</span>';
+      const status = r.ok ? markup`<span style="color:var(--ok,#248a3d)">✓ ${ja ? '書き出し後に開き直して確認しました（構造・ページ数・本文の全文字）' : 'read back after writing: structure, page count and every character of the text'}</span>`
+        : markup`<span style="color:var(--danger,#d70015)">${ja ? '確認に失敗しました: ' : 'Read-back failed: '}${r.problems.join(' / ')}</span>`;
       const canOpen = r.fmt === 'pdf' || r.fmt === 'html' || r.fmt === 'txt' || r.fmt === 'md' || r.fmt === 'json';
-      const html = fileCardHtml(esc, ja, { id: r.id, name: r.name, facts, status, stated: r.stated, canOpen });
+      const html = fileCardHtml(ja, { id: r.id, name: r.name, facts, status, stated: r.stated, canOpen });
       return R(r.ok, html, { meta: { file: { id: r.id, name: r.name, format: r.fmt, bytes: r.size, pages: r.pages, verified: r.ok, problems: r.problems, stated: r.stated.length } } });
     },
   },

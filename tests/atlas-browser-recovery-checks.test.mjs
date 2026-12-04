@@ -50,7 +50,7 @@ test('reading one delegation uses its primary key', async () => {
     all: async () => { throw Error('must never scan result bodies'); },
   };
   const store=makeDelegationStore(backend,{now:()=>5});
-  assert.deepEqual(await store.get('selected'),{results:['ready']});
+  assert.deepEqual(await store.get('selected'),{results:['ready'],savedAt:5,responseExpired:false});
   assert.deepEqual(calls,['selected']);
 });
 
@@ -62,7 +62,7 @@ test('an interrupted attempt carries its receipts and resumes after a checkpoint
   assert.deepEqual(restored.costTurnIds,source.costTurnIds);
   assert.deepEqual(restored.jobIds,source.jobIds);
   assert.equal(restored.unmet[0].need,'Position the survey');
-  const html=requestCutNote(restored.stopped,{cost_micros:12000,cost_known:false},restored,en=>en,String);
+  const html=String(requestCutNote(restored.stopped,{cost_micros:12000,cost_known:false},restored,en=>en,String));
   assert.match(html,/The tab closed while Atlas was working.*at least \$0\.012.*atl-cut-go/);
 });
 

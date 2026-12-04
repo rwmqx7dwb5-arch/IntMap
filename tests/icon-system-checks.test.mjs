@@ -7,6 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as acorn from 'acorn';
 import * as walk from 'acorn-walk';
+import { warn } from '../js/atlas-legacy-result.js';
 import { icon, iconNode, withIcons, hydrateIcons, ICON_NAMES } from '../js/icons.js';
 import { sitesIn, iconGlyphProblems, glyphSites, DECLARED } from '../scripts/icon-glyphs.mjs';
 import { codeOnly } from '../scripts/code-only.mjs';
@@ -139,8 +140,7 @@ test('icon-system ⑦: the served tree draws no emoji as an icon, and every decl
 });
 
 test('icon-system ⑧: the shared helpers draw their own mark — a warning line, the copy button, the static pickers', () => {
-  const con = codeOnly(read('js/atlas-console.js'), { literals: 'keep' });
-  assert.match(con, /const warn=s=>(?:proseMark\()?'<div[^']*'\+icon\('warning'\)\+' '\+s\+'<\/div>'/, 'Atlas\'s warn() draws the warning sign itself');   /* (atlas-answer-surface) the line may be wrapped in `proseMark(` — the sentence marker */
+  assert.ok(String(warn('Example warning')).includes(icon('warning') + ' Example warning'), 'the warning line includes the warning glyph and its text');
   const ui = codeOnly(read('js/map-ui.js'));
   assert.match(ui, /btn\.replaceChildren\(iconNode\('clipboard'\),' '\+label\(\)\)/, 'the copy button restores its glyph beside its words');
   for (const f of ['js/page-i18n.js', 'js/legal-page.js']) assert.match(codeOnly(read(f)), /globe\.appendChild\(iconNode\('world'\)\)/, f + ' draws the picker globe');

@@ -16,9 +16,11 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, list, bool } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-file-view.js';
 import { ATL_FILE } from './atlas-attach.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const requestedLength = Symbol('requested UTF-16 length');
 
@@ -137,11 +139,11 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { name: str(), offset: int(0), length: int(1),
       table: { type:'object', properties:{ columns:list(str(),1), rowOffset:int(0), rowCount:int(1), previous:bool() } } }, required: ['name'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note;
+    async run(a, dctx, K) { const L = K.L;
       const rec = await ATTACH_LOG.openNamed(K._curTurn, a && a.name);
       if (!rec) {
         const names = ATTACH_LOG.names(K._curTurn);
-        return R(false, warn(L('No attachment called that. In this conversation: ' + (names.join(', ') || 'none'), 'その名前の添付はありません。この会話にあるのは: ' + (names.join('、') || 'なし'), 'Kein Anhang mit diesem Namen. In diesem Gespräch: ' + (names.join(', ') || 'keine'), 'Вложения с таким именем нет. В этом разговоре: ' + (names.join(', ') || 'нет'), 'No hay ningún adjunto con ese nombre. En esta conversación: ' + (names.join(', ') || 'ninguno'))));
+        return R(false, warn(IntMapSafe.html(L('No attachment called that. In this conversation: ' + (names.join(', ') || 'none'), 'その名前の添付はありません。この会話にあるのは: ' + (names.join('、') || 'なし'), 'Kein Anhang mit diesem Namen. In diesem Gespräch: ' + (names.join(', ') || 'keine'), 'Вложения с таким именем нет. В этом разговоре: ' + (names.join(', ') || 'нет'), 'No hay ningún adjunto con ese nombre. En esta conversación: ' + (names.join(', ') || 'ninguno')))));
       }
       const attachments = K._atlRecallAtts;
       const name = ATTACH_LOG.label(rec, K._curTurn);
@@ -155,7 +157,7 @@ export default [
         if (table.error) return R(false, warn(L('This table selection could not be read.', '指定した表の範囲を読み取れませんでした。')),
           { exec, meta:{code:table.error} });
         ATTACH_LOG.noteSelection(K._curTurn, rec, {columns:table.columns,allColumns:!selection.columns,rowOffset:table.rowOffset,rowCount:table.rowCount});
-        return R(true, note(L('Table selection read: ', '表から指定範囲を読み取りました: ') + name), { exec:{...exec,table} });
+        return R(true, note(L('Table selection read: ', '表から指定範囲を読み取りました: ') + IntMapSafe.html(name)), { exec:{...exec,table} });
       }
       if (rec.kind === 'image') {
         if (!K._atlRecallImgs.some((img) => img.name === rec.name)) K._atlRecallImgs.push(rec);
@@ -172,7 +174,7 @@ export default [
         Object.assign(exec, { offset: pg.offset, end: pg.next, next: pg.more ? pg.next : null, total: pg.total, more: pg.more });
         if (!pg.queued && pg.more) return R(false, warn(L('This step has no room for another text window.', 'この手順には追加のテキスト区間を送る枠がありません。')), { exec, meta: { code: 'attachment_window_full' } });
       }
-      return R(true, note(L('Attachment requested: ' + name, '添付を取り寄せました: ' + name, name + ' wurde zurückgeholt — beim nächsten Schritt liegt es vor dir.', 'Вложение ' + name + ' возвращено — оно перед вами на следующем шаге.', 'Se recuperó ' + name + ' — lo tendrás delante en el siguiente paso.')), { exec });
+      return R(true, note(IntMapSafe.html(L('Attachment requested: ' + name, '添付を取り寄せました: ' + name, name + ' wurde zurückgeholt — beim nächsten Schritt liegt es vor dir.', 'Вложение ' + name + ' возвращено — оно перед вами на следующем шаге.', 'Se recuperó ' + name + ' — lo tendrás delante en el siguiente paso.'))), { exec });
     },
   },
 ];

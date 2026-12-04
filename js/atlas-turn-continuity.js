@@ -57,7 +57,9 @@
  *  tests/atlas-turn-checks.test.mjs (#R419) drives THIS module, the one the browser runs, with no browser.
  * ==========================================================================*/
 
-import './safe-html.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe; markCancelled takes its note as markup */
+import { IntMapSafe } from './safe-html-module.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe; markCancelled takes its note as markup */
+
+const markup = IntMapSafe.markup;
 
 export function makeAtlasTurnContinuity() {
   return (function () {
@@ -125,7 +127,7 @@ export function makeAtlasTurnContinuity() {
      * #R142 needs the Stop button and the supersede path to paint the identical thing).
      */
     function markCancelled(el, noteHtml) {
-      const note = globalThis.IntMapSafe.markup`${noteHtml}`;
+      const note = IntMapSafe.markup`${noteHtml}`;
       try {
         if (!el) return;
         /* the thinking dots ARE the unfinished part — replace exactly them */
@@ -200,16 +202,16 @@ export function makeAtlasTurnContinuity() {
         (prior.observedCostMicros > 0 ? 'Observed request cost from earlier attempts (USD): ' + (prior.observedCostMicros / 1e6) + '\n' : '');
     }
 
-    function reusableHtml(checkpoint, L, esc) {
+    function reusableHtml(checkpoint, L) {
       if (!checkpoint) return '';
       const labels = checkpoint.reusable || [];
       const rows = [...labels];
       if (checkpoint.imageReading) rows.unshift(L('Earlier image reading', '前回の画像読解'));
       if (rows.length === 0) return '';
-      return '<div class="atl-unmet">' + esc(L('Available to reuse:', '続行に使える成果：') + ' ' + rows.join(' · ')) + '</div>';
+      return markup`<div class="atl-unmet">${L('Available to reuse:', '続行に使える成果：')} ${rows.join(' · ')}</div>`;
     }
 
-    function unfinishedHtml(items, L, esc) {
+    function unfinishedHtml(items, L) {
       if (!items?.length) return '';
       const states = { pending: L('pending', '未着手'), failed: L('failed', '失敗'), partial: L('Partly unfinished','一部未完了','Teilweise unvollständig','Выполнено не полностью','Parcialmente incompleto'),
         stopped: L('stopped', '停止'), waiting: L('waiting', '待機中'), unobserved: L('unconfirmed', '未確認') };
@@ -222,10 +224,10 @@ export function makeAtlasTurnContinuity() {
         const reason = states[item.state] || L('unfinished', '未完了');
         // A machine code belongs in diagnostics. A plain-language explanation already supplied by verification belongs here.
         const explanation = String(item.explanation || (item.why && /\s/.test(item.why) ? item.why : '')).trim();
-        return '<li>' + esc(name) + ' · ' + esc(reason) + (explanation ? ' · ' + esc(explanation) : '') + '</li>';
+        return markup`<li>${name} · ${reason}${explanation ? ' · ' + explanation : ''}</li>`;
       });
-      return '<div class="atl-unmet atl-unfinished" role="status" style="margin-top:8px;padding:5px 9px;border-left:3px solid #ff9f0a;border-radius:4px;background:rgba(255,159,10,.10);color:var(--text-main);font-size:12.5px;line-height:1.5;">' +
-        esc(L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ')) + '<ul style="margin:2px 0;padding-inline-start:18px;">' + rows.join('') + '</ul></div>';
+      const title = L('Not done in this turn: ','このターンで完了していないもの: ','In diesem Zug nicht erledigt: ','Не выполнено в этом ходе: ','No completado en este turno: ');
+      return markup`<div class="atl-unmet atl-unfinished" role="status" style="margin-top:8px;padding:5px 9px;border-left:3px solid #ff9f0a;border-radius:4px;background:rgba(255,159,10,.10);color:var(--text-main);font-size:12.5px;line-height:1.5;">${title}<ul style="margin:2px 0;padding-inline-start:18px;">${rows}</ul></div>`;
     }
 
     const API = { ASK_TYPES, isAsk, questionOf, optionsOf, actionLabel, askRecords, markCancelled, checkpoint, drawingPresent, latestCheckpoint, revisedRequest, resumeRequest, reusableHtml, unfinishedHtml };

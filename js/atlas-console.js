@@ -18,6 +18,7 @@
  * ==========================================================================*/
 /* (#R199) The six subsystems that left this file, plus (#R285) the persona. Real ES imports — not window.IntMapModules, not load
    order: the bundler resolves each binding by name, so a missing or renamed export is a BUILD error rather than a silent undefined at runtime. See DEV-NOTES #R199. */
+import { IntMapSafe } from './safe-html-module.js';
 import { researchLayers, watchLayerChanges } from './layer-state.js';
 import { makePaintWhenDrawable } from './atlas-paint-wait.js';   /* one wait for «can it be drawn yet» — the painters no longer poll on their own clock */
 import { notify } from './notify.js';   /* (2026-11-26) the app's one toast: quiet while a turn runs — imported from its owner, not read off window */
@@ -66,7 +67,7 @@ import { makeAtlasGeoObject } from './atlas-geo-object.js';   /* (#R397) one sha
 import { makeAtlasPolicy } from './atlas-policy.js';
 import { makeAtlasWorkingMemory, wmTurnRecord } from './atlas-working-memory.js';
 import { makeAtlasTurnContinuity } from './atlas-turn-continuity.js';   /* (#R419) what a turn leaves behind when it ends early: the question in the record, and a Stopped note that does not erase the page. ⚠ ON THIS LINE because js/atlas-console.js is AT its shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) — the same reason #R278 appended inside a line. */
-import { makeAtlasTurnResults, proseMark, plainText } from './atlas-turn-results.js';   /* (#R441) one operation, one block in the reply: the de-dupe that used to compare rendered HTML and lost to routing's per-set `data-rset` nonce */ import { NominatimGate } from './nominatim-gate.js';   /* ⚠ (#R489) TWO IMPORTS ON THIS LINE because js/atlas-console.js is AT its shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) — the same reason #R419 appended here. The two below need lines of their own: scripts/js-reachability.mjs anchors its import scan at the START of a line, so a module named second on a shared line reads as one nothing imports. The room came from deleting this file's own private Nominatim floor (see `_fetchUnitPoly`). */
+import { makeAtlasTurnResults, plainText } from './atlas-turn-results.js';   /* (#R441) one operation, one block in the reply: the de-dupe that used to compare rendered HTML and lost to routing's per-set `data-rset` nonce */ import { NominatimGate } from './nominatim-gate.js';   /* ⚠ (#R489) TWO IMPORTS ON THIS LINE because js/atlas-console.js is AT its shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) — the same reason #R419 appended here. The two below need lines of their own: scripts/js-reachability.mjs anchors its import scan at the START of a line, so a module named second on a shared line reads as one nothing imports. The room came from deleting this file's own private Nominatim floor (see `_fetchUnitPoly`). */
 import { makeAtlasGeoLedger } from './atlas-geo-ledger.js';   /* (#R489) the places this conversation has resolved, kept as data instead of as 26 characters of action label */
 import { makeAtlasAdmin1 } from './atlas-admin1.js';   /* (#R489) first-level boundaries out of the file we already ship, so fourteen oblasts cost ONE request between them */
 import { makeAtlasAnomalyScore } from './atlas-anomaly-score.js';   /* (#R397) one scale for an earthquake, a typhoon and a flood — see that file for why the old bias was a SAMPLING artefact */   /* (#R397) source precedence, map restraint, coordinate provenance — prompt prose, out of the shell's line ceiling (tests/atlas-console-kernel-checks.test.mjs #R199 ⑤) */   import { everyTick } from './runtime.js';   /* (#R408) the one timer wheel — see js/runtime.js */   /* ⚠ (#R495) ON THIS LINE because js/atlas-console.js is AT its shrink-only ceiling (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ) and this round adds a dispatch case. js/runtime.js is imported at line-start by 31 other modules, so scripts/js-reachability.mjs still sees it — the exact test #R489 applied before sharing a line. */
@@ -91,6 +92,7 @@ import * as bus from './bus.js';
 import { readLayerOpacity, writeLayerOpacity, onLayerOpacityChange } from './layer-opacity.js';
 import { makeRunLedger, registerRunLedger, continueRunLedger, bindAtlasResourceSignal } from './atlas-run-ledger.js';
 import { makeTurnRecorder, reportComposed, reportShown } from './atlas-turn-metrics.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) what every action returns and the two sentences it writes in — one function each, imported by every capability module too */
 import { layerRowLabel, registryBoxes } from './layer-row-label.js';   /* (ux-next) the row's name — one reading, shared with the command palette */
 
 const CAP_RUN = capabilityRunners(CAPABILITY_MODULES);
@@ -137,7 +139,7 @@ export function atlasConsole(HOST){
     const safeUrl=value=>IntMapSafe.url(value);
     const datasetRegistry=()=>window.IntMapData;
     const needModule=name=>window.IntMapLazy?.need(name);
-    const esc=s=>window.IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
+    const esc=s=>IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
     const lx=arr=>L.arr(arr);   /* (#R241) through `pick()` itself, so a language past the arguments given gets its inline-table entry instead of English at index 0 */
     const nm=s=>{ try{ return cName(s); }catch(_){ return s&&(s.nameEn||s.nameJp)||'?'; } };
     function fmtVal(metric,v){ if(v==null||isNaN(v)) return '—';
@@ -1135,15 +1137,12 @@ export function atlasConsole(HOST){
     function relate(my,mx,find,n){ const spY=metSpec(my),spX=metSpec(mx); if(!spY||!spX) return null; const Y=spY.m,X=spX.m;   /* (#R740) same resolver as rank/mapMetric */ const pts=[]; for(const code in countryStats){ const s=countryStats[code]; if(!isRankableCountry(s)) continue; let y=Y.get(s),x=X.get(s); if(y==null||x==null||isNaN(y)||isNaN(x)) continue; if(X.log){ if(x<=0) continue; x=Math.log(x); } pts.push({code,name:nm(s),y,xv:x,raw:Y.get(s)}); }
       if(pts.length<4) return null; const N=pts.length; let sx=0,sy=0,sxx=0,sxy=0; pts.forEach(p=>{ sx+=p.xv;sy+=p.y;sxx+=p.xv*p.xv;sxy+=p.xv*p.y; }); const den=(N*sxx-sx*sx)||1; const b=(N*sxy-sx*sy)/den, a=(sy-b*sx)/N; pts.forEach(p=>{ p.resid=p.y-(a+b*p.xv); p.val=p.raw; }); pts.sort((p,q)=>p.resid-q.resid); return find==='high'?pts.slice(-n).reverse():pts.slice(0,n); }
     const clampN=n=>Math.max(1,Math.min(40,parseInt(n,10)||15));
-    const note=s=>proseMark('<div style="font-size:11.5px;color:var(--text-muted);margin:3px 0;">'+s+'</div>');   /* (atlas-answer-surface) a SENTENCE a tool wrote — marked so the reply can leave it to Atlas's own words once those exist: js/atlas-turn-results.js `forReader` */
-    /* (#R43) failures must be VISIBLE — the user reported "実行したと言っている操作が実行されていない". `warn` renders
+    /* (#R43) failures must be VISIBLE — the user reported "実行したと言っている操作が実行されていない". `warn` (js/atlas-legacy-result.js) renders
        in an attention colour and every action now returns a structured {ok,html} via R() so run() can report the
        TRUTH (which steps actually ran) instead of trusting the model's optimistic "say". */
-    const warn=s=>proseMark('<div style="font-size:11.5px;color:#ff9f0a;margin:3px 0;font-weight:600;">'+icon('warning')+' '+s+'</div>');   /* (icon-system) a warning line draws its own mark — the ⚠ every caller used to spell at the front of its message */
-    const R=(ok,html,extra)=>Object.assign({ok:!!ok,html:html||''},extra||null);   /* (#R119) extra e.g. {objectIds:[…]} — creating actions expose what they made */
     /* (#R199) ↳ js/atlas-reply.js — reply rendering — safe markdown, code/math, GFM tables, source cards.
        Moved whole; the 7 names below are what the rest of this file still calls. */
-    const { _atlBadSourceHost, _atlCleanUrl, _atlRelevantCards, _atlStanza, dropLeadTitle, linkCards, listHtml, mdMini } = makeAtlasReply(HOST, { L, esc, fitTo, fmtVal, highlight, note, warn });
+    const { _atlBadSourceHost, _atlCleanUrl, _atlRelevantCards, _atlStanza, dropLeadTitle, linkCards, listHtml, mdMini } = makeAtlasReply(HOST, { L, esc, fitTo, fmtVal, highlight });
     /* (#R340) ↳ js/news-cluster.js — article→EVENT grouping for research.events. No HOST and no deps: it is pure, which is what lets tests/news-cluster-checks.test.mjs (#R340) run the shipped function over a fixture. */
     const { EVENT_RULES, groupNewsEvents, newsSubject } = makeNewsCluster();
     /* (#R350) the answer contract, in the shape tests/layer-boot-graph-checks.test.mjs #R175 ③ requires of every js/ module: ONE
@@ -1297,7 +1296,7 @@ export function atlasConsole(HOST){
     const { DEIXIS_RE, REGION_ALIASES, WORLD_RE, codeAtPoint, resolveCountry, resolveCountrySync, _bboxOK, _classBonus, _geoAgrees, _gvStrong, _nomExtent, _rrResolve, _selfLocSeed, flyToBox, geoVerify, geoVerifyMany, geocode, parseDirectional, placeExtent, regionBox, sliceBox, whereMiss } = makeAtlasGeoResolve(HOST, { GE, L, esc, _bboxSoftPoly, _cgPoly, _clipGeoRect, _codesGeo, _expandRegionCompound, _geoArea, _hlLegendHtml, _hlPaletteColor, _lnorm, _ptInGeo, _setLast, _validGeo, askAIJSONEnvelope, composeRegion, fbbox, geo, localFuzzyPlaces, regionGroup, cName, countryStats: () => (typeof countryStats==='undefined'?null:countryStats), lastPlace: () => _lastPlace });
     /* (#R199) ↳ js/atlas-controls.js — the full-control action surface — real UI controls and module methods.
        Moved whole; the 8 names below are what the rest of this file still calls. */
-    const { clickId, controlCatalog, controlEffect, doBaseDisplay, doControl, doHeritage, doModule, doRadiationObs, doVolcano, findControl, kexec, moduleCatalog, radiationChain, setSel } = makeAtlasControls(HOST, { L, R, _ctlTogHtml, esc, note, warn });
+    const { clickId, controlCatalog, controlEffect, doBaseDisplay, doControl, doHeritage, doModule, doRadiationObs, doVolcano, findControl, kexec, moduleCatalog, radiationChain, setSel } = makeAtlasControls(HOST, { L, _ctlTogHtml, esc });
     /* (#R406) ONE tool surface for the module, not one per turn. What IS per-turn is where a call
        lands: `_turnRunAction` is the running turn's executor, so the surface can be built (and
        inspected) the moment Atlas loads rather than only once a question is in flight. */
@@ -1350,15 +1349,17 @@ export function atlasConsole(HOST){
       vals.forEach(p=>{ let nv=(p.t-lo)/span; if(bottom) nv=1-nv; _choroState[String(p.code)]=nv; try{ GE().layers.setFeatureState({source:'nlq-src',id:String(p.code)},{choroV:nv}); }catch(_){} });
       _choroMetric=metricKey; try{ GE().camera.flyTo({zoom:Math.min(GE().camera.getZoom(),2.3),duration:600}); }catch(_){}
       const sorted=vals.slice().sort((x,y)=>y.raw-x.raw); const top=sorted[0], bot=sorted[sorted.length-1];
-      const loTxt=esc(fmtVal(metricKey, m.log?Math.exp(lo):lo)), hiTxt=esc(fmtVal(metricKey, m.log?Math.exp(hi):hi));
+      const loTxt=fmtVal(metricKey, m.log?Math.exp(lo):lo), hiTxt=fmtVal(metricKey, m.log?Math.exp(hi):hi);
       const grad='linear-gradient(90deg,'+_choroRamp.join(',')+')';
-      let html='<div style="font-weight:600;margin:2px 0 5px;">'+esc(lx(m.label))+' — '+L('map shading','地図の濃淡','Kartenfärbung','окраска карты','sombreado del mapa')+'</div>';
-      html+='<div style="height:12px;border-radius:6px;background:'+grad+';margin:4px 0;"></div>';
-      html+='<div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);"><span>'+(bottom?hiTxt:loTxt)+'</span><span>'+(bottom?loTxt:hiTxt)+'</span></div>';
-      html+='<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">'+L('Max','最高','Höchster','Макс.','Máx.')+': '+esc(nm(countryStats[top.code]))+' ('+esc(fmtVal(metricKey,top.raw))+') · '+L('Min','最低','Niedrigster','Мин.','Mín.')+': '+esc(nm(countryStats[bot.code]))+' ('+esc(fmtVal(metricKey,bot.raw))+')</div>';
-      const _cr=R(true, note(html)+cWarn, {meta:{painted:{choro:Object.keys(_choroState)}}}); Object.assign(_cr.meta, metricResult(metricKey, sorted.map(p=>({code:p.code,val:p.raw})), 'map')); return _cr; }   /* (atlas-answer-integrity) …and what the shading is OF, its data year and its source — js/atlas-metrics.js `metricResult` */   /* (#R760) declared, so a redraw of the same state is `already_there` — tests/atlas-agent-repeat-checks.test.mjs (#R760) */
+      const title=L('map shading','地図の濃淡','Kartenfärbung','окраска карты','sombreado del mapa');
+      const max=L('Max','最高','Höchster','Макс.','Máx.'), min=L('Min','最低','Niedrigster','Мин.','Mín.');
+      const titleHtml=IntMapSafe.markup`<div style="font-weight:600;margin:2px 0 5px;">${lx(m.label)} — ${title}</div>`;
+      const scaleHtml=IntMapSafe.markup`<div style="height:12px;border-radius:6px;background:${grad};margin:4px 0;"></div><div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);"><span>${bottom?hiTxt:loTxt}</span><span>${bottom?loTxt:hiTxt}</span></div>`;
+      const rangeHtml=IntMapSafe.markup`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${max}: ${nm(countryStats[top.code])} (${fmtVal(metricKey,top.raw)}) · ${min}: ${nm(countryStats[bot.code])} (${fmtVal(metricKey,bot.raw)})</div>`;
+      const html=IntMapSafe.markup`${titleHtml}${scaleHtml}${rangeHtml}`;
+      const _cr=R(true, IntMapSafe.markup`${note(html)}${cWarn}`, {meta:{painted:{choro:Object.keys(_choroState)}}}); Object.assign(_cr.meta, metricResult(metricKey, sorted.map(p=>({code:p.code,val:p.raw})), 'map')); return _cr; }   /* (atlas-answer-integrity) …and what the shading is OF, its data year and its source — js/atlas-metrics.js `metricResult` */   /* (#R760) declared, so a redraw of the same state is `already_there` — tests/atlas-agent-repeat-checks.test.mjs (#R760) */
     /* ==== (#R75) vision §10/§13 groundwork — metric series shared by explore & scoreMap ==== */
-    const { METRICS, XMET, VMET, XVMET, metAll, metKeys, metSpec, unknownMetric, isRankableCountry, metricResult } = makeAtlasMetrics(HOST, { LA, lx, L, esc, warn, R });   /* (#R740) ONE metric set and ONE resolver — js/atlas-metrics.js, where the production measurement behind it is written. ⚠ INSTANTIATED HERE, below `warn`/`R`, because those are `const`s of this closure: a hand-off written where METRICS used to stand (line 94) would read them inside their temporal dead zone. */
+    const { METRICS, XMET, VMET, XVMET, metAll, metKeys, metSpec, unknownMetric, isRankableCountry, metricResult } = makeAtlasMetrics(HOST, { LA, lx, L, esc });   /* (#R740) ONE metric set and ONE resolver — js/atlas-metrics.js, where the production measurement behind it is written. ⚠ INSTANTIATED HERE, below `warn`/`R`, because those are `const`s of this closure: a hand-off written where METRICS used to stand (line 94) would read them inside their temporal dead zone. */
     /* one component (bundled metric or a World-Bank indicator code) → {label, vals:{ISO3:num}, log} */
     async function _seriesFor(comp){ try{
       if(comp&&comp.wb){ if(!(window.IntMapWB&&window.IntMapWB.fetch)) return null;
@@ -1517,8 +1518,8 @@ export function atlasConsole(HOST){
     /* (delegation-agency) describeCapability(id): the argument schema of a capability, as JSON text, for a worker that has been granted it — read off the registry row at call time, so a capability added tomorrow describes itself. */
     /* (delegate-child-loop) ⚠ A REGISTRY RECORD HAS NO `schema()` — the schema is js/atlas-schemas.js, bound to the registry and read through the tool surface (TOOLS.schemaOf, what run_capability validates against). Reading `c.schema` returned '' for every capability, so a worker was never shown the arguments it was granted. */
     const describeCapability = (id) => { try{ const c=CAPS.resolve(String(id||'')); return c ? JSON.stringify(TOOLS.schemaOf(c.id)) : ''; }catch(_){ return ''; } };
-    /* (delegate-child-loop) findCapabilities(query): the ids the registry search returns for some words — Atlas's own find_capability (TOOLS.find, js/atlas-toolsurface.js), not a second search; a worker granted `find_capability` calls it (js/atlas-delegate.js), and the read-only rule is applied to what it returns. */
-    const findCapabilities = async (q) => { const r=await TOOLS.find(String(q||'')); return ((r&&r.matches)||[]).map(m=>m.id); };
+    /* Delegated and foreground searches read the same discovery receipt. The child applies its own execution grant. */
+    const findCapabilities = (query, hints) => TOOLS.find(query, hints);
     function _agoH(d){ try{ const t2=(typeof parseDate==='function')?parseDate(d).getTime():Date.parse(d); if(!t2) return null; return Math.max(0,Math.round((Date.now()-t2)/3600000)); }catch(_){ return null; } }
     function _newsData(ctx,q,sink){ try{ if(typeof HOST.globalData==='undefined'||!HOST.globalData||!HOST.globalData.length) return null;
       let items=HOST.globalData.slice();
@@ -1956,10 +1957,7 @@ export function atlasConsole(HOST){
     function resolveCapability(id){ return CAPS.resolve(id); }
     function capDeps(){ return _capK || (_capK = {
       get GLOSS(){ return GLOSS; },
-      get R(){ return R; },
-      get warn(){ return warn; },
       get L(){ return L; },
-      get note(){ return note; },
       get COMPOSE(){ return COMPOSE; },
       get clearHl(){ return clearHl; },
       get clearChoro(){ return clearChoro; },
@@ -2305,7 +2303,7 @@ export function atlasConsole(HOST){
         +'In the final reply select deliverables by the deliveryId returned with each result. Include each map, layer, table, dataset result, file or other result the user needs to see or operate. Leave exploratory layer changes and intermediate work out. Use [] for an answer entirely in the text. A requested search result can be selected even when the answer is zero matches. Keep the same plan requirement target when another method takes over. '
         +'The fields are in the order the decision is made: what this reply IS, what it DOES, then what it SAYS. turn "final" means final_text is the complete answer and the turn ends here; turn "continuing" means final_text is NOT the answer yet and the work goes on in function calls \u2014 so a reply that says what you are about to do is "continuing", and the calls that do it belong in that SAME reply (a "continuing" reply that issued no call comes back to you like a rejected call, because nothing would have happened). A reply with no function calls ENDS the turn, and final_text is what the reader sees. '
         /* (atlas-answer-integrity) THE FINAL TEXT IS AN EDITED ANSWER, NOT A LOG. Measured on production 2026-11-17: one life-expectancy question came back with the same ranking three times, indicator codes and panel names, and 「use this one rather than the old ranking」 — the reader was left to choose between two of Atlas's own results. The composer now keeps one result per subject (js/atlas-turn-results.js `keep`) and folds what the words already present (`present`); this tells the writer the same thing. */
-        +'Write final_text as the finished answer: the conclusion first, then the year the data is for and what it covers; give the answer the depth the question calls for — a digest, an explanation or a comparison earns short headings, why each item matters and what is still uncertain, with **bold** on the point that matters most, while a quick lookup gets a line;at most one ranking table; when you corrected an earlier result in this turn, present only the corrected one (the reader is shown only the latest result for each subject) and never ask the reader to choose between your own earlier and later results; do not explain how IntMap works inside (tool names, indicator codes, panel or layer names); report what changed on the map in one sentence. answer_mode says what KIND of answer this is \u2014 "text": the map is untouched; "map": the map IS the answer and final_text frames it; "mixed": the words and the map each carry part. You decide it; but a "map"/"mixed" final is accepted only after something in this turn actually drew on or moved the map (compose_map draws a whole explanation in one call) \u2014 otherwise it comes back to you like a rejected call, and you either draw or answer as "text". To operate IntMap, '
+        +'Write final_text as the finished answer: the conclusion first, then the year the data is for and what it covers; give the answer the depth the question calls for — a digest, an explanation or a comparison earns short headings, why each item matters and what is still uncertain, with **bold** on the point that matters most, while a quick lookup gets a line; show distinct comparisons when the reader requests them and avoid duplicating the same results; when you corrected an earlier result in this turn, present only the corrected one (the reader is shown only the latest result for each subject) and never ask the reader to choose between your own earlier and later results; do not explain how IntMap works inside (tool names, indicator codes, panel or layer names); report what changed on the map in one sentence. answer_mode says what KIND of answer this is \u2014 "text": the map is untouched; "map": the map IS the answer and final_text frames it; "mixed": the words and the map each carry part. You decide it; but a "map"/"mixed" final is accepted only after something in this turn actually drew on or moved the map (compose_map draws a whole explanation in one call) \u2014 otherwise it comes back to you like a rejected call, and you either draw or answer as "text". To operate IntMap, '
         +'to look something up, or to search the web, put one or more calls in function calls: IntMap runs them and returns what '
         +'it OBSERVED, and you then decide whether to call more tools or to answer. Arguments are checked against each '
         +'tool\'s schema before anything runs; a rejected call comes back to you to fix and is never shown to the reader. '
@@ -2345,7 +2343,7 @@ export function atlasConsole(HOST){
         if(resume.owner!==HOST.user?.id) return false;
         return run(L('Continue from where you stopped.','止まったところから続けてください。','Mach dort weiter, wo du aufgehört hast.','Продолжи с того места, где остановился.','Continúa desde donde te detuviste.'),undefined,undefined,{resume,original});
       }, stopRun:()=>{ try{ _stopRun(); }catch(_){} },
-      rewindHist:(t)=>{ latestSavedBubble=null; pendingReplyView=null; for(const key of answerArchive.keys()) if(key>=t) answerArchive.delete(key); for(const key of answerWrites.keys()) if(key>=t) answerWrites.delete(key); writeCheckpoint('atlas',null); _hist=_hist.filter(x=>x&&x.t<t); try{ ATTACH_LOG.rewind(t); }catch(_){} try{ WM.dropFrom(t); }catch(_){} } });   /* (#R773) 巻き戻したターンの添付も一緒に落とす——消えた質問の資料だけが会話に居座らないように */   const GLOSS = makeAtlasGloss(HOST, { L:L, esc:esc, R:R, note:note, warn:warn, chat:()=>chatEl, ask:(q)=>{ try{ if(inEl){ inEl.value=q; fire(); } }catch(_){} } });   /* (#R491) the term gloss, built beside the tool bar and on the same terms — it reads its context out of the rendered DOM, so all it needs is the picker, the escaper, the result helpers, the chat element and a way to put a follow-up into the composer (the starter chips' pick). ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom */   const READ = makeAtlasReading(HOST, { L:L, esc:esc, bubble:bubble, run:run, ensure:ensure, focus:()=>{ try{ inEl.focus({preventScroll:true}); }catch(_){} }, open:()=>{ try{ open(); }catch(_){} }, pin:(lng,lat,nm)=>{ _herePoint={lng,lat,name:nm||''}; try{ _lastPlace={lng,lat,name:nm||''}; }catch(_){} }, reset:()=>{ _lastUserMsg=''; } });   /* (#R776) the arrival bubble both «Ask Atlas» buttons land on. ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b) */
+      rewindHist:(t)=>{ latestSavedBubble=null; pendingReplyView=null; for(const key of answerArchive.keys()) if(key>=t) answerArchive.delete(key); for(const key of answerWrites.keys()) if(key>=t) answerWrites.delete(key); writeCheckpoint('atlas',null); _hist=_hist.filter(x=>x&&x.t<t); try{ ATTACH_LOG.rewind(t); }catch(_){} try{ WM.dropFrom(t); }catch(_){} } });   /* (#R773) 巻き戻したターンの添付も一緒に落とす——消えた質問の資料だけが会話に居座らないように */   const GLOSS = makeAtlasGloss(HOST, { L:L, esc:esc, chat:()=>chatEl, ask:(q)=>{ try{ if(inEl){ inEl.value=q; fire(); } }catch(_){} } });   /* (#R491) the term gloss, built beside the tool bar and on the same terms — it reads its context out of the rendered DOM, so all it needs is the picker, the escaper, the result helpers, the chat element and a way to put a follow-up into the composer (the starter chips' pick). ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom */   const READ = makeAtlasReading(HOST, { L:L, esc:esc, bubble:bubble, run:run, ensure:ensure, focus:()=>{ try{ inEl.focus({preventScroll:true}); }catch(_){} }, open:()=>{ try{ open(); }catch(_){} }, pin:(lng,lat,nm)=>{ _herePoint={lng,lat,name:nm||''}; try{ _lastPlace={lng,lat,name:nm||''}; }catch(_){} }, reset:()=>{ _lastUserMsg=''; } });   /* (#R776) the arrival bubble both «Ask Atlas» buttons land on. ⚠ ON THIS LINE for the reason the import is: the kernel has no headroom (tests/atlas-capabilities-checks.test.mjs #R318 ⑨b) */
     /* (#R296) 「Atlasはユーザーが送ったメッセージもコピーできるように」 — see `copyBtn`. (#R298) `ed` = what the turn was RUN
        with ({turn,q,imgs,files,edit}): the turn id is stamped on the bubble so an edit can rewind to it, and a bubble
        that carries a request (not a bare image row) gets Edit next to Copy. */
@@ -2622,15 +2620,13 @@ export function atlasConsole(HOST){
         answer.__resumeAnswer={q:saved.q,markdown:saved.markdown,turn:saved.turn,provisional:saved.provisional};
         if(active) latestSavedBubble=answer;
         const links = saved.links || [];
-        const prose=saved.markdown ? mdMini(saved.markdown) : saved.provisional || delivered ? '' : esc(saved.reply || '').replace(/\n/g,'<br>');
+        const prose=saved.markdown ? mdMini(saved.markdown) : saved.provisional || delivered ? '' : IntMapSafe.markup`${String(saved.reply||'').split('\n').map((line,i)=>i?IntMapSafe.markup`<br>${line}`:line)}`;
         const head=ARENDER.demoteProseLinks(delivered?.geo?.length?COMPOSE.linkProse(prose,delivered.geo):prose,links,[]);
-        const regions=SRCS.restore(answer,saved.sources,LIVE.saidHtml(saved.interim||[],saved.markdown||'')+head);
-        const controls=(delivered?.layers || []).map(layerReplyControl).join('');
-        if (checkpoint?.cut) regions.head+=requestCutNote(checkpoint.stopped,saved.cost,checkpoint,L,esc);
-        else if (saved.cost) regions.head+='<div class="atl-request-cost">'+esc(requestCostLine(saved.cost,L))+'</div>';
-        if (answer.__atlResume) regions.head+=TCONT.reusableHtml(checkpoint,L,esc);
-        regions.head+=TCONT.unfinishedHtml(delivered?.unmet?.length?delivered.unmet:checkpoint?.unmet,L,esc);
-        _patchRegions(answer,{...regions,body:esc(saved.body || ''),ops:controls}); replyRecovery.showReplyRecovery(answer,saved.recovery,L);
+        const regions=SRCS.restore(answer,saved.sources,IntMapSafe.markup`${LIVE.saidHtml(saved.interim||[],saved.markdown||'')}${head}`);
+        const controls=(delivered?.layers || []).map(layerReplyControl).filter(Boolean);
+        const cost=checkpoint?.cut?requestCutNote(checkpoint.stopped,saved.cost,checkpoint,L,esc):saved.cost?IntMapSafe.markup`<div class="atl-request-cost">${requestCostLine(saved.cost,L)}</div>`:'';
+        regions.head=IntMapSafe.markup`${regions.head}${cost}${answer.__atlResume?TCONT.reusableHtml(checkpoint,L,esc):''}${TCONT.unfinishedHtml(delivered?.unmet?.length?delivered.unmet:checkpoint?.unmet,L,esc)}`;
+        _patchRegions(answer,{...regions,body:saved.body || '',ops:controls}); replyRecovery.showReplyRecovery(answer,saved.recovery,L);
         const renderBody=()=>{
           replyRecovery.restoreReplyBody(answer,delivered,safeUrl,datasetRegistry(),window.IntMapAtlasChart?.render,{L,esc,hidden:id=>cardFigureHidden(answer,id),ui:{L,esc,mdMini,linkCards,CAPS,HOST,resolveLayer,readLayerOpacity}});
           bindReplyMap(answer);
@@ -3170,14 +3166,14 @@ export function atlasConsole(HOST){
         isReader=>onLayerOpacityChange(id=>{ if(isReader()) changed(id); }));
     }
     function layerReplyControl(layer){
-      const cb=document.getElementById(layer.id); if(!cb) return '';
-      const ref=' data-cb="'+esc(layer.id)+'"';
-      const label=esc(layer.label);
-      const opacity=readLayerOpacity(layer.id);
-      const opacityLabel=esc(L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad'));
-      const row='<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+label+'</span><button type="button" class="atl-ctl-toggle'+(cb.checked?' on':'')+'"'+ref+' role="switch" aria-label="'+label+'" aria-checked="'+cb.checked+'"><span class="atl-ctl-knob"></span></button></div>';
-      const slider=opacity==null?'':'<div class="atl-ctl-row atl-layer-opacity"'+(cb.checked?'':' style="display:none"')+'><span class="atl-ctl-lbl">'+opacityLabel+'</span><input type="range" class="atl-ctl-op"'+ref+' min="0" max="1" step="any" value="'+esc(opacity)+'" aria-label="'+label+' · '+opacityLabel+'"></div>';
-      return '<div class="atl-layer-control">'+row+slider+'</div>';
+      const cb=document.getElementById(layer.id); if(!cb) return null;
+      const opacity=readLayerOpacity(layer.id), label=layer.label, opacityLabel=L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad');
+      const row=IntMapSafe.markup`<div class="atl-ctl-row"><span class="atl-ctl-lbl">${label}</span><button type="button" class="atl-ctl-toggle${cb.checked?' on':''}" data-cb="${layer.id}" role="switch" aria-label="${label}" aria-checked="${cb.checked}"><span class="atl-ctl-knob"></span></button></div>`;
+      const slider=opacity==null?'':IntMapSafe.markup`<div class="atl-ctl-row atl-layer-opacity"><span class="atl-ctl-lbl">${opacityLabel}</span><input type="range" class="atl-ctl-op" data-cb="${layer.id}" min="0" max="1" step="any" value="${opacity}" aria-label="${label} · ${opacityLabel}"></div>`;
+      const template=document.createElement('template'); template.innerHTML=IntMapSafe.markup`<div class="atl-layer-control">${row}${slider}</div>`;
+      const node=template.content.firstElementChild;
+      if(opacity!=null&&!cb.checked) node.querySelector('.atl-layer-opacity').style.display='none';
+      return node;
     }
     function mapToggleChip(kinds,names,recoverable=[]){
       const keys=[...new Set((kinds||[]).filter(k=>k==='arc'||recoverable.includes(k)||_ovlIds(k).length))]; if(!keys.length) return null;
@@ -3236,7 +3232,7 @@ export function atlasConsole(HOST){
         ai.replaceChildren(..._REGIONS.map(k=>reg.el[k]),...(ai.__atlConfirmations?[ai.__atlConfirmations]:[])); ai.__atlRegions=reg; }
       /* the live draft paints itself at the bubble's top when it finds no element of its own (js/atlas-live.js paintDraft) — one that is not in the head region would stand twice once the head writes it */
       try{ Array.prototype.forEach.call(ai.children,c=>{ if(c.classList&&c.classList.contains('atl-draft')) c.remove(); }); }catch(_){}
-      _REGIONS.forEach(k=>{ const h=String(parts[k]||''); if(reg.html[k]===h) return; reg.html[k]=h; reg.el[k].innerHTML=h; });
+      _REGIONS.forEach(k=>{ const value=IntMapSafe.markup`${k==='ops'?'':parts[k]}`, h=k==='ops'?parts.ops.map(node=>node.outerHTML).join(''):String(value); if(reg.html[k]===h) return; reg.html[k]=h; if(k==='ops') reg.el[k].replaceChildren(...parts.ops); else reg.el[k].innerHTML=value; });
     }
     function resultOverlayKinds(result){
       if(result.meta?.layerControl) return [];
@@ -3275,7 +3271,7 @@ export function atlasConsole(HOST){
       const _done=TRES.written(say,ai.__atlCompletion);
       const delivery=_done ? TRES.delivery(results,ai.__atlDeliverables) : null;
       const keep=delivery?.answer || TRES.keep(results.filter(r=>!r?.meta?.modelOnly));
-      let body=''; const seen=new Set();
+      const body=[], seen=new Set();
       const shown=keep.filter(r=>r.ok!==false&&Array.isArray(r.act?.__exec?.shown?.names));
       const maps=[];
       const claimed=new Set();
@@ -3293,16 +3289,16 @@ export function atlasConsole(HOST){
         const trace=PROG.traceEl(ai);
         if(trace){ trace.__atlReply=ai; PROG.workingControls(ai,mapToggleChip([...workingKinds],[])); }
       }
-      const chip=maps.reverse().map(m=>mapToggleChip(m.kinds,m.names)?.outerHTML).join('')+(mapToggleChip(remaining,[])?.outerHTML||'');
-      const ops=chip+(delivery?.layers.map(layerReplyControl).join('')||'');
+      const chip=[...maps.reverse().map(m=>mapToggleChip(m.kinds,m.names)),mapToggleChip(remaining,[])].filter(Boolean);
+      const ops=[...chip,...(delivery?.layers.map(layerReplyControl).filter(Boolean)||[])];
       let panelShown=false;
       for(const {res,fold} of TRES.present(keep,say)){
-        if(res.meta?.confirmation||delivery&&res.meta?.layerControl||chip&&shown.includes(res)) continue;
+        if(res.meta?.confirmation||delivery&&res.meta?.layerControl||chip.length&&shown.includes(res)) continue;
         let h=_done?TRES.forReader(res,TOOLS.RESULT_TEXT_MAX):res.html||'';
         if(_done&&ai.__atlDeliverables?.includes(res.act?.__deliveryId)&&res.meta?.deliveryHtml) h=res.meta.deliveryHtml;
-        if(!h||seen.has(h)) continue;
-        seen.add(h);
-        body+=fold?('<details class="atl-fold" style="margin:4px 0;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">'+res.meta.brief+'</summary>'+h+'</details>'):h;
+        const key=String(h||''); if(!key||seen.has(key)) continue;
+        seen.add(key);
+        body.push(fold?IntMapSafe.markup`<details class="atl-fold" style="margin:4px 0;"><summary style="cursor:pointer;font-size:11.5px;color:var(--text-muted);">${res.meta.brief}</summary>${h}</details>`:h);
         if(!fold&&res.ok!==false&&!res.meta?.modelOnly&&res.meta?.produced?.some(kind=>kind==='panel'||kind==='chart')) panelShown=true;
       }
       if(delivery){
@@ -3320,32 +3316,17 @@ export function atlasConsole(HOST){
           }
         }
       }
-      /* 4) head — the pre-written `say` (suppressed on all-failed / contradicted visual) + an honest, NAME-FREE summary */
-      /* 4) head — ATLAS'S ANSWER, written after the results (js/atlas-agent.js) and therefore
-         never a claim about something that did not happen. It is no longer suppressed on failure:
-         the old `say` was written BEFORE execution, so a failed turn had to hide it; this text was
-         composed knowing what failed and is the honest account of it. ⚠ AND THE COUNTED-FAILURE
-         BANNERS ARE GONE WITH IT — 「実行できなかった操作が N 件あります」 counted actions, never
-         asking whose goal each served, and #R406 gives that judgement back to the one thing that
-         knows the reader's goal. What could not be done is said in the answer, in words.
-         ⚠ NOT HIDDEN: each action's own body still renders its honest per-action outcome below. */
-      let head=say?(((!ai.__atlCancelled&&ai.__atlInterim)?LIVE.saidHtml(ai.__atlInterim,say):'')+'<div class="atl-md" style="margin-bottom:6px;">'+mdMini(say)+'</div>'):((!ai.__atlCancelled&&ai.__atlInterim)?LIVE.saidHtml(ai.__atlInterim,''):LIVE.draftHtml(ai));   /* (atlas-interim-kept) what Atlas wrote on the way stands above its answer — js/atlas-live.js saidHtml */   /* (atlas-live-stream) no answer yet: what is being written stands where it will stand — a compose between tools must not erase it */ try{ const _cr=COMPOSE.refsFor(keep,ai); if(_cr.length&&head) head=COMPOSE.linkProse(head,_cr); if(head){ const sources=webEvidence.turnSources(ai.__atlEvidenceTurn); if(sources.length) ai.__atlSources=sources; head=ARENDER.demoteProseLinks(head,ai.__atlSources,keep.flatMap(r=>r.meta?.retrieved||[])); } }catch(_){}   /* (#R511) the names in the answer get the numbers the markers carry — from the records THIS reply drew, read off its own results. ⚠⚠⚠ (#R589) AND AN ANCHOR IN THAT PROSE CLAIMS INTMAP FETCHED THE PAGE: the structured path builds every link from the registry, this one renders what Atlas wrote, which is how 「(mapion.co.jp)」 shipped as a live link to a page nothing in the turn had requested. The rule, and the set of hosts this turn actually retrieved, are js/atlas-answer-render.js. */
-      if(ai.__atlCancelled) head=_cancelledNote()+head;
-      let srcs=''; try{ const _sv=SRCS.compose(ai,keep,{ final:!!say, question:ai.__atlQ||'' }); head=_sv.head(head); srcs=_sv.footer; }catch(_){}   /* (atlas-cited-answers) a number in Atlas's words that equals a value a tool returned gets that source's [n]; the list and the answer's Cite go under the reply — js/atlas-answer-sources.js */
-      /* ⚠⚠⚠ (#R733) A TURN THAT RAN OUT IS NOT A TURN THAT FINISHED, and only IntMap knows which it was:
-         js/atlas-agent.js stops for two reasons that are not Atlas deciding it is done, and neither reaches
-         the model. Measured, three production turns ended `stopped:'step_budget'` reading as finished answers
-         — one promised a highlight, never called it, and closed without a word. Architecture.md has the rest. */
-      if(ai.__atlCut) head+=requestCutNote(ai.__atlStopped,ai.__atlRequestCost,ai.__atlResume,L,esc);
-      else if(ai.__atlRequestCost) head+='<div class="atl-request-cost">'+esc(requestCostLine(ai.__atlRequestCost,L))+'</div>';
-      if(ai.__atlResume) head+=TCONT.reusableHtml(ai.__atlResume,L,esc);
-      head+=_visibilityNote(ai.__atlMapVisibility,_done);
-      if(ai.__atlVerifyPending) head+='<div class="atl-unmet">'+esc(L('Final verification is pending.','最終検証は未完了です。'))+'</div>';
-      /* (atlas-completion) what the turn declared and the machine did not observe — js/atlas-agent.js `unmet` — named under the answer, so a reply that
-         says 「地図に示しました」 over an empty map cannot read as finished */
-      head+=TCONT.unfinishedHtml(ai.__atlUnmet,L,esc);
-      if(ai.__atlResume?.imageReading?.nextAction&&!ai.__atlUnmet?.length) head+=TCONT.unfinishedHtml([{need:ai.__atlResume.imageReading.nextAction,state:'pending'}],L,esc);
-      _patchRegions(ai,{ head:head, body:body, ops:ops, srcs:srcs }); try{ PROG.live(ai); }catch(_){}   /* ⚠ (#R723) THIS LINE IS WHY THE INDICATOR DIED AFTER THE FIRST TOOL: it assigns innerHTML, and `.atl-stage` is both the word and the marker the cancel scan needs. See PROG.live. */
+      const hasInterim=!ai.__atlCancelled&&ai.__atlInterim, interim=hasInterim?LIVE.saidHtml(ai.__atlInterim,say):'';
+      let head=say?IntMapSafe.markup`${interim}<div class="atl-md" style="margin-bottom:6px;">${mdMini(say)}</div>`:(hasInterim?interim:LIVE.draftHtml(ai));
+      try{ const refs=COMPOSE.refsFor(keep,ai); if(refs.length&&head) head=COMPOSE.linkProse(head,refs); if(head){ const sources=webEvidence.turnSources(ai.__atlEvidenceTurn); if(sources.length) ai.__atlSources=sources; head=ARENDER.demoteProseLinks(head,ai.__atlSources,keep.flatMap(r=>r.meta?.retrieved||[])); } }catch(_){}
+      if(ai.__atlCancelled) head=IntMapSafe.markup`${_cancelledNote()}${head}`;
+      let srcs=''; try{ const sources=SRCS.compose(ai,keep,{ final:!!say, question:ai.__atlQ||'' }); head=sources.head(head); srcs=sources.footer; }catch(_){}
+      const cost=ai.__atlCut?requestCutNote(ai.__atlStopped,ai.__atlRequestCost,ai.__atlResume,L,esc):ai.__atlRequestCost?IntMapSafe.markup`<div class="atl-request-cost">${requestCostLine(ai.__atlRequestCost,L)}</div>`:'';
+      const resume=ai.__atlResume?TCONT.reusableHtml(ai.__atlResume,L,esc):'';
+      const verification=ai.__atlVerifyPending?IntMapSafe.markup`<div class="atl-unmet">${L('Final verification is pending.','最終検証は未完了です。')}</div>`:'';
+      const unmet=ai.__atlResume?.imageReading?.nextAction&&!ai.__atlUnmet?.length?[{need:ai.__atlResume.imageReading.nextAction,state:'pending'}]:ai.__atlUnmet;
+      head=IntMapSafe.markup`${head}${cost}${resume}${_visibilityNote(ai.__atlMapVisibility,_done)}${verification}${TCONT.unfinishedHtml(unmet,L,esc)}`;
+      _patchRegions(ai,{head,body,ops,srcs}); try{ PROG.live(ai); }catch(_){}
       reportComposed(ai,keep,panelShown,ai.__atlEvidenceTurn);
       try{ SRCS.bind(ai, ai.__atlQ||''); }catch(_){} try{ _refreshMapChips(); }catch(_){}   /* (#R122) sync every map-toggle chip's on/off to real ownership+visibility */ try{ bindReplyMap(ai); }catch(_){}   /* (#R511) hover a name → its marker rings; hover the marker → the name lights */
       return true;
@@ -3382,14 +3363,14 @@ export function atlasConsole(HOST){
           r=RESULTS.toLegacy(_ar); }
         catch(e){ r=R(false, warn(esc(actLabel(a))+': '+esc((e&&e.message)||'error'))); }
         if(superseded()||signal?.aborted) return fails;
-        if(!r||typeof r!=='object') r=R(true, String(r||''));
+        if(!r||typeof r!=='object') r=R(true, IntMapSafe.markup`${r||''}`);
         if(_ar){ try{ a.__result=_ar; if(_ar.status!=='completed') a.__status=_ar.status; }catch(_){} }
         /* ⚠ A STEP THAT IS WAITING ON THE USER IS NOT A FAILURE, AND MUST NOT BE REPAIRED AS ONE.
            The repair pass exists to find ANOTHER way to reach an unmet goal; aimed at a question the
            user has not answered yet it would do exactly what #R115 did — substitute something the
            model has been shown for the thing that was actually asked for. So it is rendered, it is
            REMEMBERED (askHere() resumes it when the map is clicked), and it stays out of `fails`. */
-        if(_ar&&(confirmation||_ar.status==='needs_input'||_ar.status==='running')){ r.html=(r.html||'')+RESULTS.render(_ar,{L,esc,note,warn}); }
+        if(_ar&&(confirmation||_ar.status==='needs_input'||_ar.status==='running')){ r.html=IntMapSafe.markup`${r.html}${RESULTS.render(_ar,{L,esc,atlas:true})}`; }
         if(_ar?.status==='needs_input'&&_ar.inputRequest) _pendingInput={ result:_ar, bubble:ai, at:Date.now() };
         if(confirmation) r.meta=Object.assign({},r.meta,{confirmation:confirmation.choice});
         if(r.ok===false&&!(_ar&&(_ar.status==='needs_input'||_ar.status==='running'))) fails.push(a);
@@ -4016,7 +3997,7 @@ export function atlasConsole(HOST){
     }
     const _RESUME_TTL_MS=5*60*1000;
     /* An operation waiting for the reader or resumed by a map click is painted where it waited. */
-    function _paintHeld(host,ar,html=(RESULTS.toLegacy(ar).html||'')+RESULTS.render(ar,{L,esc,note,warn})){ host.innerHTML=html; }
+    function _paintHeld(host,ar,html=IntMapSafe.markup`${RESULTS.toLegacy(ar).html}${RESULTS.render(ar,{L,esc,atlas:true})}`){ host.innerHTML=IntMapSafe.markup`${html}`; }
     async function _resumeWithPoint(lng,lat){
       const p=_pendingInput; if(!p||!p.result||!p.result.inputRequest) return false;
       if(Date.now()-p.at>_RESUME_TTL_MS){ _pendingInput=null; return false; }

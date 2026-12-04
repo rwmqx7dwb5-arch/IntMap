@@ -113,14 +113,14 @@ test('④ Atlas `share` hands over what it made: the link, or the iframe code �
     const a = await SHARE.run({ type: 'share' }, {}, kernel());
     assert.equal(a.ok, true);
     assert.deepEqual(opened.pop(), { tab: 'link' });
-    assert.ok(a.html.includes(kernel().esc(LINK)), 'the link itself is in the result: ' + a.html);
+    assert.ok(String(a.html).includes(kernel().esc(LINK)), 'the link itself is in the result: ' + a.html);
 
     const b = await SHARE.run({ type: 'share', embed: true, size: 'small', interactive: false }, {}, kernel());
     assert.equal(b.ok, true);
     assert.deepEqual(opened.pop(), { tab: 'embed', size: 'small', width: undefined, height: undefined, interactive: false });
     const code = window.IntMapShare.embed().code;
-    assert.ok(b.html.includes(kernel().esc(code)), 'the iframe code itself is in the result: ' + b.html);
-    assert.match(b.html, /480 × 320/);
+    assert.ok(String(b.html).includes(kernel().esc(code)), 'the iframe code itself is in the result: ' + b.html);
+    assert.match(String(b.html), /480 × 320/);
   } finally { delete globalThis.window; }
 });
 

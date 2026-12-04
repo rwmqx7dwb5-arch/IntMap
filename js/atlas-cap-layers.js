@@ -16,12 +16,14 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, int, loose, counted } from './atlas-caps.js';
 import { IntMapTime } from './chronos.js';   /* (map-layer-system) an indicator asked for in a year moves the one clock */
 import { resolveObserver, satelliteFacts } from './atlas-result-facts.js';
 import { isDisplay } from './layer-manifest.js';   /* (basic-display-not-layers) which rows are the map display, not layers */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { layerState } from './layer-state.js';   /* (atlas-capability-inputs) what happened to each box's request — the layer's own answer, read directly, not through a window global */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* (companies-elections-live) the National elections layer on, through its own Layers-panel row.
    (news-past-fixes) ON THE ELECTION THE CALL NAMES, chosen before the switch (js/elections.js `open`): switching on
@@ -55,7 +57,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { name: str(), on: bool(), temporary: bool() }, required: ['name'] }),
-    async run(a, dctx, K) { const _visSnapshot = K._visSnapshot, toggleLayer = K.toggleLayer, doControl = K.doControl, R = K.R, warn = K.warn, L = K.L, esc = K.esc, _visDelta = K._visDelta, note = K.note;
+    async run(a, dctx, K) { const _visSnapshot = K._visSnapshot, toggleLayer = K.toggleLayer, doControl = K.doControl, L = K.L, esc = K.esc, _visDelta = K._visDelta;
       {
           /* (#R73) SELF-VERIFICATION ("レイヤーのオンオフが実情と対応していない" / vision §16): snapshot the
              style's visible layers (+ overlay canvas count) BEFORE the toggle, then verify the map actually
@@ -98,16 +100,16 @@ export default [
           /* (#R72/#R142) a WORKING inline toggle appears right in the reply — for BOTH on AND off (turning a layer off still
              leaves a re-toggle switch, #9) — reading THIS exact checkbox r.cb so the switch's default state is the real one
              (#17), never a fuzzy re-resolve. The opacity slider is only meaningful while the layer is on. */
-          let ctl=''; try{ if(r.cb){ const cbRef=' data-cb="'+esc(r.cb.id||'')+'"';
-            ctl='<div style="display:flex;flex-direction:column;gap:6px;margin:5px 0 2px;">'
-            +'<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+esc(r.label)+'</span><button class="atl-ctl-toggle'+(r.cb.checked?' on':'')+'" data-layer="'+esc(r.label)+'"'+cbRef+' aria-label="'+esc(r.label)+'" role="switch" aria-checked="'+(r.cb.checked?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>';
-            if(r.want){ const value=K.readLayerOpacity(r.cb.id);
-              if(value!=null) ctl+='<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'</span><input type="range" class="atl-ctl-op" data-layer="'+esc(r.label)+'"'+cbRef+' aria-label="'+esc(r.label+' · ')+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'" min="0" max="1" step="any" value="'+esc(value)+'"></div>'; }
-            ctl+='</div>'; } }catch(_){}
+          let ctl=''; try{ if(r.cb){
+            const id=r.cb.id||'', label=r.label, on=r.cb.checked;
+            const toggle=IntMapSafe.markup`<div class="atl-ctl-row"><span class="atl-ctl-lbl">${label}</span><button class="atl-ctl-toggle${on?' on':''}" data-layer="${label}" data-cb="${id}" aria-label="${label}" role="switch" aria-checked="${on?'true':'false'}"><span class="atl-ctl-knob"></span></button></div>`;
+            let slider=''; if(r.want) try{ const value=K.readLayerOpacity(r.cb.id);
+              if(value!=null){ const op=L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad'); slider=IntMapSafe.markup`<div class="atl-ctl-row"><span class="atl-ctl-lbl">${op}</span><input type="range" class="atl-ctl-op" data-layer="${label}" data-cb="${id}" aria-label="${label} · ${L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')}" min="0" max="1" step="any" value="${value}"></div>`; } }catch(_){}
+            ctl=IntMapSafe.markup`<div style="display:flex;flex-direction:column;gap:6px;margin:5px 0 2px;">${toggle}${slider}</div>`; } }catch(_){}
           const layerControl = r.cb?.id ? { id: r.cb.id, label: r.label, on: r.want, before: r.already ? r.want : !r.want } : undefined;
           const meta = { layerControl, ...(layerFailed ? { layerState: 'failed', reason: layerFailed.reason || '' }
             : unverified ? { unverified: true, layerState: 'unconfirmed' } : {}) };
-          return R(!layerFailed, note('✓ '+esc(r.label)+' — '+onTxt+(r.already?(' ('+L('already','既に','bereits','уже','ya')+')'):''))+verifyNote+ctl, { meta }); }
+          return R(!layerFailed, IntMapSafe.markup`${note('✓ '+esc(r.label)+' — '+esc(onTxt)+(r.already?(' ('+L('already','既に','bereits','уже','ya')+')'):''))}${verifyNote}${ctl}`, { meta }); }
     },
   },
   {
@@ -119,7 +121,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { name: str(), value: num(0, 100), percent: num(0, 100), delta: num(-100, 100) }, anyOf: [{ required: ['name', 'value'] }, { required: ['name', 'percent'] }, { required: ['name', 'delta'] }] }),
-    async run(a, dctx, K) { const { R, warn, L, esc, note, readLayerOpacity } = K;
+    async run(a, dctx, K) { const { L, esc, readLayerOpacity } = K;
       const r=K.resolveLayer(a.name);
       if(!r) return R(false,warn(L('Layer not found','レイヤーが見つかりません','Ebene nicht gefunden','Слой не найден','Capa no encontrada')+': '+esc(a.name||'')));
       const current=readLayerOpacity(r.cb.id);
@@ -144,7 +146,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, _featTogHtml = K._featTogHtml;
       { const cb=document.getElementById('cb-countries'); if(cb){ const want=a.on!==false; if(cb.checked!==want){ cb.checked=want; cb.dispatchEvent(new Event('change',{bubbles:true})); } return R(cb.checked===want, note('✓ '+L('Country info','国情報','Länderinfo','Инфо о странах','Info de países')+': '+(a.on===false?'off':'on'))+_featTogHtml('countryInfo')); } return R(false, warn('')); }
     },
   },
@@ -155,8 +157,8 @@ export default [
       { in: 'layers', at: 80, text: '{"type":"railAxis","axis":"gauge"|"electrification"|"speed"|"tracks"|"traffic"|"status"|"kind"} = choose WHICH PROPERTY the World railways layer colours by. Every value it draws is OpenStreetMap\'s own tag on that track, and each axis has an explicit "not stated" bucket — OSM answers these questions at very different rates by country, so a grey line means the tag is absent, never a default. Use for "鉄道を電化方式で塗り分けて", "colour the railways by line speed", "show me which lines are single track", "建設中の路線を見せて" (axis "status"). The layer must be on; turn it on with {"type":"layer","name":"World railways","on":true} first.\n' },
     ],
     schema: () => ({ type: 'object', properties: { axis: str(), name: str(), by: str() }, anyOf: [{ required: ['axis'] }, { required: ['name'] }, { required: ['by'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note;
-      { const RM=window.IntMapRailways; if(!RM||!RM.setAxis) return R(false,warn('')); const want=String(a.axis||a.name||a.by||'').trim().toLowerCase(); const SYN={gauge:'gauge','track gauge':'gauge','軌間':'gauge',electrification:'electrification',electrified:'electrification',electric:'electrification',power:'electrification','電化':'electrification',speed:'speed',maxspeed:'speed','line speed':'speed','最高速度':'speed',tracks:'tracks','track count':'tracks','single track':'tracks','double track':'tracks','複線':'tracks',traffic:'traffic',passenger:'traffic',freight:'traffic','旅客':'traffic','貨物':'traffic',status:'status',construction:'status','運行状態':'status','建設中':'status',kind:'kind',type:'kind','line type':'kind','線種':'kind'}; const known=RM.axes().map(x=>x[0]); const ax=(known.indexOf(want)>=0)?want:(SYN[want]||''); if(!ax) return R(false,warn(L('no such railway view','その鉄道の塗り分けはありません','keine solche Bahn-Ansicht','нет такого вида для железных дорог','no existe esa vista ferroviaria'))); RM.setAxis(ax); const lbl=(RM.axes().find(x=>x[0]===ax)||[ax,ax])[1]; return R(true,note(icon('train')+' '+lbl)); }   /* (#R388) one layer, one option, named in words — same shape as wxModel; the axis is resolved through the module's OWN list so this table cannot drift from the legend */
+    async run(a, dctx, K) { const L = K.L;
+      { const RM=window.IntMapRailways; if(!RM||!RM.setAxis) return R(false,warn('')); const want=String(a.axis||a.name||a.by||'').trim().toLowerCase(); const SYN={gauge:'gauge','track gauge':'gauge','軌間':'gauge',electrification:'electrification',electrified:'electrification',electric:'electrification',power:'electrification','電化':'electrification',speed:'speed',maxspeed:'speed','line speed':'speed','最高速度':'speed',tracks:'tracks','track count':'tracks','single track':'tracks','double track':'tracks','複線':'tracks',traffic:'traffic',passenger:'traffic',freight:'traffic','旅客':'traffic','貨物':'traffic',status:'status',construction:'status','運行状態':'status','建設中':'status',kind:'kind',type:'kind','line type':'kind','線種':'kind'}; const known=RM.axes().map(x=>x[0]); const ax=(known.indexOf(want)>=0)?want:(SYN[want]||''); if(!ax) return R(false,warn(L('no such railway view','その鉄道の塗り分けはありません','keine solche Bahn-Ansicht','нет такого вида для железных дорог','no existe esa vista ferroviaria'))); RM.setAxis(ax); const lbl=(RM.axes().find(x=>x[0]===ax)||[ax,ax])[1]; return R(true,note(icon('train')+' '+IntMapSafe.html(lbl))); }   /* (#R388) one layer, one option, named in words — same shape as wxModel; the axis is resolved through the module's OWN list so this table cannot drift from the legend */
     },
   },
   /* (map-layer-system) THE INDICATOR BROWSER — every World Bank country indicator and every country-table statistic,
@@ -170,7 +172,7 @@ export default [
       { in: 'layers', at: 15, text: '{"type":"indicator","q":str (the quantity in words — "life expectancy", "医師の数", "CO2 per capita" — or a World Bank code like "SP.DYN.LE00.IN"),"year"?:int,"top"?:int,"list"?:bool} = paint ONE country indicator on the map through the indicator browser (the layer 「国別指標 / Country indicators」): 61 World Bank WDI series and the country-table statistics (GDP per capita, population density, HDI, democracy, fertility, defence spending), ONE AT A TIME, so choosing a new one replaces the last. "year" moves the clock (the map shows that year of the series; every row of the series follows the clock). The result states the indicator, the year painted, how many countries reported that year (aggregates such as World or Euro area are not countries and are not counted) and the highest and lowest countries with their values — answer from those numbers; its meta names the series (subject) and its World Bank citation (provenance). Rows that paint the same series (e.g. two life-expectancy rows) are ONE indicator here. {"type":"indicator","list":true,"q"?:str} lists the indicators that match without painting. This is the COUNTRY INDICATORS / 国別指標 browser (country statistics / 国の統計). Use for 「失業率を地図に」「1人当たりGNIで塗って」「2005年の乳児死亡率」「どの国が一番インターネット普及率が高い？」. ' },
     ],
     schema: () => ({ type: 'object', properties: { q: str(), name: str(), code: str(), year: int(), top: int(1, 10), list: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const WB = window.IntMapWB;
       if (!WB || typeof WB.indicatorBrowser !== 'function') return R(false, warn(L('The indicator browser is not available', '指標ブラウザが使えません')));
       const B = await WB.indicatorBrowser();
@@ -186,14 +188,14 @@ export default [
       if (!hit) return R(false, warn(L('No country indicator matches ', '一致する国別指標がありません: ') + '«' + esc(q) + '»'), { indicators: [] });
       if (a.year != null) {
         const y = Math.round(+a.year);
-        if (y < IntMapTime.min) return R(false, warn(L('Chronos reaches back to ' + IntMapTime.min, 'Chronos は ' + IntMapTime.min + ' 年まで遡れます')));
+        if (y < IntMapTime.min) return R(false, warn(L('Chronos reaches back to ' + Number(IntMapTime.min), 'Chronos は ' + Number(IntMapTime.min) + ' 年まで遡れます')));
         if (IntMapTime.isPresentYear(y)) IntMapTime.setNow({ source: 'atlas' }); else IntMapTime.setYear(y, { source: 'atlas' });
       }
       const e = B.select(hit.id);
       if (!e) return R(false, warn(L('Could not choose ', '選べませんでした: ') + esc(hit.name)));
       const f = await B.facts(hit.id, a.top);
       /* (atlas-answer-integrity) the subject and the citation travel with the result — the reply's source list and its one-ranking-per-subject edit read them (js/indicator-browser.js `atlasMeta`) */
-      return R(true, B.atlasHtml(f, note), { indicator: f, meta: B.atlasMeta(f) });
+      return R(true, IntMapSafe.markup`${B.atlasHtml(f)}`, { indicator: f, meta: B.atlasMeta(f) });
     },
   },
   {
@@ -204,7 +206,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { all: bool() } }), /* `layersOff`; all:true clears the map display too */
-    async run(a, dctx, K) { const layerCatalog = K.layerCatalog, R = K.R, note = K.note, L = K.L;
+    async run(a, dctx, K) { const layerCatalog = K.layerCatalog, L = K.L;
       { const keepBase=a.all!==true; let n=0, nd=0;
           /* (basic-display-not-layers) «all layers» is the layers: the map display is not one (「基本表示をレイヤーって言うな」,
              2026-10-02), and which rows are display is the manifest's `kind` — this was four ids written out here */
@@ -229,7 +231,7 @@ export default [
          change: dispatch here, the sentence in the SYS catalogue below, and the inline toggle in
          `_FEAT_TOG` so a reply can carry the switch. All three call window.Wind.setParticles — the
          legend box calls it too, so no two of them can hold different ideas of the state. */
-    async run(a, dctx, K) { const R = K.R, note = K.note, _FEAT_TOG = K._FEAT_TOG, _featTogHtml = K._featTogHtml, warn = K.warn, L = K.L;
+    async run(a, dctx, K) { const _FEAT_TOG = K._FEAT_TOG, _featTogHtml = K._featTogHtml, L = K.L;
       { const want=!(a.on===false||/^(off|hide|none|static)$/i.test(String(a.mode||''))); let ok=false;
           /* ⚠ (#R337) 「気温レイヤーでも、風レイヤーのパーティクルをオンオフできるトグルを付けて。」
              `over` names the layer the streaks are wanted OVER. The two switches are two questions
@@ -237,7 +239,7 @@ export default [
              temperature field」, so this branch writes the one the reader named and never both. */
           const OVER=[['ec-temp',/temp|気温|気溫|temperatur|температ/,'tempWindParticles'],['ec-gust',/gust|突風|瞬間風速|böe|boe|порыв|racha/,'gustWindParticles'],['ec-slp',/press|気圧|luftdruck|druck|давлен|presi/,'slpWindParticles'],['ec-precip',/precip|降水|雨|niederschlag|regen|осадк|lluvia|precipit/,'precipWindParticles']];   /* ⚠ (#R455) A FOURTH LAYER CAN ASK — the forecast-precipitation raster. ⚠ IT IS LAST ON PURPOSE: `presi`/`precip` both begin with `pre`, and `ec-slp`'s row is tested first, so a bare 'precipitation' must not be caught by the pressure pattern — it is not, because `presi` does not match 'precip', but the ORDER is what keeps that true if either pattern is ever widened. */   /* ⚠ (#R439) THREE LAYERS CAN ASK NOW, each remembering its own answer, so `over` resolves to WHICH one rather than to a boolean. One door: window._imWxParts(layerId,v). ⚠ THE LABEL IS NOT REPEATED HERE — `_FEAT_TOG` already declares one per layer and the reply reads it from there, which is the same rule the legend follows. docs/MAP-LAYERS.md §7.10 */
           const over=String(a.over||a.layer||a.on_layer||'').toLowerCase(), hit=over?OVER.find(o=>o[1].test(over)):null;
-          if(hit){ try{ if(window._imWxParts){ window._imWxParts(hit[0],want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+_FEAT_TOG[hit[2]].lbl()+': '+(want?'on':'off'))+_featTogHtml(hit[2]):warn('')); }
+          if(hit){ try{ if(window._imWxParts){ window._imWxParts(hit[0],want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+IntMapSafe.html(_FEAT_TOG[hit[2]].lbl())+': '+(want?'on':'off'))+_featTogHtml(hit[2]):warn('')); }
           try{ if(window.Wind&&window.Wind.setParticles){ window.Wind.setParticles(want); ok=true; } }catch(_){}
           return R(ok, ok?note('✓ '+L('Wind particles','風のパーティクル','Wind-Partikel','Частицы ветра','Partículas de viento')+': '+(want?'on':'off'))+_featTogHtml('windParticles'):warn('')); }
     },
@@ -252,8 +254,8 @@ export default [
       { in: 'tools-panels', at: 320, text: '{"type":"isobars","on":bool} = ISOBARS: 4 hPa contours of sea-level pressure, labelled in hPa, drawn over the sea-level-pressure field. They are a SWITCH INSIDE that layer rather than a layer of their own, so ask for them with this and never with {"type":"layer","name":"Isobars"}; switching them on switches the sea-level-pressure layer on too when it is off, and the reply says so. Use for "等圧線を出して", "show the isobars", "気圧の等圧線を重ねて", "draw pressure contours", and with on:false for "等圧線を消して"; ' },
     ],
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, _FEAT_TOG = K._FEAT_TOG, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
-      { const want=!(a.on===false||/^(off|hide|none)$/i.test(String(a.mode||''))); let ok=false,lit=false; if(want){ try{ const cb=document.getElementById('dl-ec-slp'); if(cb&&!cb.checked){ cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); lit=true; } }catch(_){} } try{ if(window._imWxIsobars){ window._imWxIsobars(want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+_FEAT_TOG.isobars.lbl()+': '+(want?'on':'off')+(lit?(' · '+L('sea-level pressure switched on','海面気圧をオンにしました','Luftdruck eingeschaltet','слой давления включён','presión al nivel del mar activada')):''))+_featTogHtml('isobars'):warn('')); }   /* ⚠ (#R439) THE ISOBARS ARE A SWITCH, SO ATLAS GETS A SWITCH — a control inside the sea-level-pressure legend rather than a row, so a layer name resolves to nothing. It switches that layer on too, because contours of a field that is not on the map are nothing at all, and the reply says both halves. docs/MAP-LAYERS.md §7.10 */
+    async run(a, dctx, K) { const _FEAT_TOG = K._FEAT_TOG, L = K.L, _featTogHtml = K._featTogHtml;
+      { const want=!(a.on===false||/^(off|hide|none)$/i.test(String(a.mode||''))); let ok=false,lit=false; if(want){ try{ const cb=document.getElementById('dl-ec-slp'); if(cb&&!cb.checked){ cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); lit=true; } }catch(_){} } try{ if(window._imWxIsobars){ window._imWxIsobars(want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+IntMapSafe.html(_FEAT_TOG.isobars.lbl())+': '+(want?'on':'off')+(lit?(' · '+L('sea-level pressure switched on','海面気圧をオンにしました','Luftdruck eingeschaltet','слой давления включён','presión al nivel del mar activada')):''))+_featTogHtml('isobars'):warn('')); }   /* ⚠ (#R439) THE ISOBARS ARE A SWITCH, SO ATLAS GETS A SWITCH — a control inside the sea-level-pressure legend rather than a row, so a layer name resolves to nothing. It switches that layer on too, because contours of a field that is not on the map are nothing at all, and the reply says both halves. docs/MAP-LAYERS.md §7.10 */
     },
   },
   /* The base-display preset the layer panel offers as a radio — Default / Clean / Custom
@@ -279,13 +281,13 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str() } }),
       /* (#R196) the day/night side of the planet, and the city lights on it */
-    async run(a, dctx, K) { const L = K.L, R = K.R, note = K.note, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, _featTogHtml = K._featTogHtml;
       { const want=!(a.on===false||/^(off|hide)$/i.test(String(a.mode||''))); let ok=false, st=null;
           try{ if(window.IntMapNightSide){ window.IntMapNightSide.setEnabled(want); st=window.IntMapNightSide.state(); ok=true; } }catch(_){}
           try{ window._imSyncNightSideRow&&window._imSyncNightSideRow(); }catch(_){}   /* (#R232) the Layers row follows */
           const detail=(want&&st)?(' — '+(st.built?L('drawn','描画中','gezeichnet','нарисовано','dibujado'):L('appears as you zoom out','ズームアウトすると現れます','erscheint beim Herauszoomen','появится при отдалении','aparece al alejar'))
             +(st.lights?(' · '+L('city lights loaded','夜間光を読み込み済み','Nachtlichter geladen','ночные огни загружены','luces nocturnas cargadas')):'')):'';
-          return R(ok, ok?note('✓ '+L('Night side of the Earth','地球の夜側','Nachtseite der Erde','Ночная сторона Земли','Lado nocturno de la Tierra')+': '+(want?'on':'off')+detail)+_featTogHtml('nightSide'):warn('')); }
+          return R(ok, ok?note('✓ '+L('Night side of the Earth','地球の夜側','Nachtseite der Erde','Ночная сторона Земли','Lado nocturno de la Tierra')+': '+(want?'on':'off')+IntMapSafe.html(detail))+_featTogHtml('nightSide'):warn('')); }
     },
   },
   {
@@ -295,11 +297,11 @@ export default [
       { in: 'tools-panels', at: 330, text: '{"type":"planeAltitude","on":bool} = draw the LIVE AIRCRAFT layer at each aircraft\'s REAL reported altitude in 3-D space (a jet at 11 km really floats 11 km above the ground, with a hairline down to the point it is over) instead of flat on the map surface; on by default (use for "航空機を実際の高度で描画して", "飛行機を高度どおりに立体表示", "show aircraft at their real altitude", "put the planes back flat" (on:false)); ' },
     ],
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str() } }),
-    async run(a, dctx, K) { const L = K.L, R = K.R, note = K.note, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, _featTogHtml = K._featTogHtml;
       { const want=!(a.on===false||/^(off|flat|2d)$/i.test(String(a.mode||''))); let ok=false;
           try{ if(window.IntMapPlanes3D){ window.IntMapPlanes3D.set(want); ok=true; } }catch(_){}
           const st=(()=>{ try{ const s=window.IntMapPlanes3D.state(); return s.lifted?(' — '+s.lifted+' '+L('airborne, up to','機が飛行中・最高','in der Luft, bis','в воздухе, до','en vuelo, hasta')+' '+s.maxAlt.toLocaleString()+' m'):''; }catch(_){ return ''; } })();
-          return R(ok, ok?note('✓ '+L('Aircraft at real altitude','航空機を実際の高度で描画','Flugzeuge in echter Höhe','Самолёты на реальной высоте','Aviones a su altitud real')+': '+(want?'on':'off')+(want?st:''))+_featTogHtml('planeAltitude'):warn('')); }
+          return R(ok, ok?note('✓ '+L('Aircraft at real altitude','航空機を実際の高度で描画','Flugzeuge in echter Höhe','Самолёты на реальной высоте','Aviones a su altitud real')+': '+(want?'on':'off')+(want?IntMapSafe.html(st):''))+_featTogHtml('planeAltitude'):warn('')); }
     },
   },
   {
@@ -312,7 +314,7 @@ export default [
       /* (#R173) the track of ONE aircraft — the same thing a click on it draws. "clear" (or on:false)
          puts it away. The track is what this browser has observed since the layer came on; there is no
          history feed behind it, so the reply says how many fixes and how long it covers. */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       {
           const P=window.IntMapPlanes3D; if(!P) return R(false,warn(''));
           const off=(a.on===false)||/^(off|clear|hide|none)$/i.test(String(a.mode||a.aircraft||''));
@@ -322,7 +324,7 @@ export default [
           if(!key) return R(false,warn(L('No aircraft matching','該当する航空機がありません','Kein Flugzeug gefunden','Самолёт не найден','Ningún avión coincide')+(q?' “'+esc(q)+'”':'')));
           let ok=false; try{ await P.select(key); ok=true; }catch(_){}   /* (#R506) awaited — find/select are worker round trips now, and trackStats below would read an empty track if it ran first */
           const s2=(()=>{ try{ const t=P.trackStats(key); return ' — '+t.fixes+' '+L('fixes','点','Punkte','точек','puntos')+' · '+t.minutes+' '+L('min','分','min','мин','min')+(t.maxAlt?(' · '+L('up to','最高','bis','до','hasta')+' '+t.maxAlt.toLocaleString()+' m'):''); }catch(_){ return ''; } })();
-          return R(ok, ok?note('✓ '+L('Track of','軌跡','Spur von','Трек','Traza de')+' '+esc(q||key)+s2):warn('')); }
+          return R(ok, ok?note('✓ '+L('Track of','軌跡','Spur von','Трек','Traza de')+' '+esc(q||key)+esc(s2)):warn('')); }
     },
   },
   {
@@ -337,7 +339,7 @@ export default [
          (which draws its footprint + ground track and opens the detail card). Every number in the
          reply is read back out of the layer's own state, so a reply can never claim a satellite the
          map is not showing. */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc, GE = K.GE, geocode = K.geocode;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, GE = K.GE, geocode = K.geocode;
       {
           let mapCenter = null;
           try { const center = GE().camera.getCenter(); mapCenter = { lng: center.lng, lat: center.lat }; } catch (_) {}
@@ -388,14 +390,14 @@ export default [
               : L('The observation site could not be located.', '観測地点を特定できませんでした。'))) : '';
             /* ⚠ (#R747) WHAT IS ON THE MAP, SAID IN THE RESULT — the reply claimed 「a single marker」
                for a map holding thousands, and how many are drawn is not Atlas's to guess. */
-            let _satCat=''; try{ const _st=A.state(); _satCat=' · '+esc(A.groups().filter(g=>g.id===A.group()).map(g=>g.name)[0]||A.group())+(_st&&_st.catalogue?(' · '+_st.catalogue.toLocaleString()+' '+L('objects','機','Objekte','объектов','objetos')):''); }catch(_){}
-            return R(!unmet, note('✓ '+esc(found.name||('#'+found.id))+esc(det))+note(_satCat.replace(/^ · /,''))+observerMessage,
+            let catalogue=''; try{ const state=A.state(); catalogue=esc(A.groups().filter(g=>g.id===A.group()).map(g=>g.name)[0]||A.group())+(state&&state.catalogue?(' · '+esc(state.catalogue.toLocaleString())+' '+L('objects','機','Objekte','объектов','objetos')):''); }catch(_){}
+            return R(!unmet, IntMapSafe.markup`${note('✓ '+esc(found.name||('#'+found.id))+esc(det))}${note(catalogue)}${observerMessage}`,
               { ...(unmet ? { why: 'observer-' + observer.status } : {}), meta: { observer } });
           }
           const st=A.state();
           return R(okS, okS?note('✓ '+L('Live satellites on','人工衛星レイヤーを表示しました','Live-Satelliten an','Спутники включены','Satélites en vivo activados')
               +' — '+esc(A.groups().filter(g=>g.id===(gSet||A.group())).map(g=>g.name)[0]||A.group())
-              +(st.catalogue?(' · '+st.catalogue.toLocaleString()+' '+L('objects','機','Objekte','объектов','objetos')):'')):warn('')); }
+              +(st.catalogue?(' · '+esc(st.catalogue.toLocaleString())+' '+L('objects','機','Objekte','объектов','objetos')):'')):warn('')); }
     },
   },
   /* (companies-elections-live) THE NATIONAL ELECTIONS LAYER, DRIVEN — js/elections.js window.IntMapElections.
@@ -409,7 +411,7 @@ export default [
       { in: 'layers', at: 86, text: '{"type":"electionPlay","polity"?:str (a country/territory id the National elections layer carries: au ca de eu fr hk jp kr ru tw uk us),"election"?:str (an election id to start from),"on"?:bool} = PLAY THE ELECTIONS OF ONE CHAMBER IN ORDER on the National elections (国政選挙) layer — a time-lapse: each election is drawn on its OWN boundary map, and when it was fought on the same map as the previous election of that chamber the districts that CHANGED HANDS are outlined and counted. Across a redistricting nothing is compared and the legend says so. "on":false stops it. Use for 「選挙を順に再生して」「衆院選の推移を再生して」「議席の入れ替わりを見せて」, "play the elections over time", "animate the UK general elections". The layer is switched on if it is off. Report meta.swing (changedHands, since, comparable) rather than describing colours.\n' },
     ],
     schema: () => ({ type: 'object', properties: { polity: str(), election: str(), on: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const E = window.IntMapElections; if (!E) return R(false, warn(L('The National elections layer is not available.', '国政選挙レイヤーを利用できません。')));
       if (a.on === false) { E.stop(); return R(true, note('✓ ' + L('Election time-lapse stopped', '選挙の再生を止めました')), { meta: { playing: E.isPlaying() } }); }
       const on = await _elecOn(E, a);
@@ -427,16 +429,16 @@ export default [
       { in: 'layers', at: 87, text: '{"type":"electionSwing","election"?:str,"polity"?:str} = HOW MANY DISTRICTS CHANGED HANDS (勝者が変わった選挙区) in one election of the National elections layer since the previous election of the same chamber — read from the layer, which outlines them on the map. comparable:false means the two were fought on DIFFERENT boundary maps, and then no number exists: say that the districts were redrawn instead of giving one. Use for 「前回から何議席入れ替わった？」「2019年から勝者が変わった選挙区」, "how many seats flipped since the last election".\n' },
     ],
     schema: () => ({ type: 'object', properties: { election: str(), polity: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note;
+    async run(a, dctx, K) { const L = K.L;
       const E = window.IntMapElections; if (!E) return R(false, warn(L('The National elections layer is not available.', '国政選挙レイヤーを利用できません。')));
       const on = await _elecOn(E, a);
       if (on === null) return R(false, warn(L('That country or election is not in the National elections layer.', 'その国・地域または選挙は国政選挙レイヤーにありません。')));
       if (!on) return R(false, warn(L('The National elections layer could not be switched on.', '国政選挙レイヤーをオンにできませんでした。')));
       const sw = E.swing();
       if (!sw) return R(true, note(L('This is the first election of its chamber in the record — there is nothing before it to compare.', 'この議会の記録で最初の選挙なので、比べる前回がありません。')), { meta: { election: E.current(), swing: null } });
-      return R(true, note(sw.comparable
+      return R(true, note(IntMapSafe.html(sw.comparable
         ? L(sw.changedHands + ' district(s) changed hands since ' + sw.since, sw.since + ' から勝者が変わった選挙区: ' + sw.changedHands)
-        : L('The districts were redrawn since ' + sw.since + ', so seats changing hands are not compared.', sw.since + ' から区割りが変わったため、勝者の入れ替わりは比較しません。')), { meta: { election: E.current(), swing: sw } });
+        : L('The districts were redrawn since ' + sw.since + ', so seats changing hands are not compared.', sw.since + ' から区割りが変わったため、勝者の入れ替わりは比較しません。'))), { meta: { election: E.current(), swing: sw } });
     },
   },
   {
@@ -446,7 +448,7 @@ export default [
       { in: 'layers', at: 88, text: '{"type":"electionFreshness","polity"?:str} = WHEN the National elections layer\u2019s data was taken and FROM WHOM (取得日・上流), and whether the record is KNOWN TO BE BEHIND the world (更新不能): per chamber, the newest election recorded, the day the law required the next one by, and — when a newer election exists but cannot be imported — why, and the day that was last checked. Use for 「この選挙データはいつのもの？」「最新の選挙は入ってる？」「カナダの2025年の選挙は？」, "is the 2026 Russian election in here", "how up to date is this election data". Answer from meta.freshness; never infer that an election did not happen because the layer lacks it.\n' },
     ],
     schema: () => ({ type: 'object', properties: { polity: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const E = window.IntMapElections; if (!E) return R(false, warn(L('The National elections layer is not available.', '国政選挙レイヤーを利用できません。')));
       const on = await _elecOn(E, { polity: a.polity });
       if (on === null) return R(false, warn(L('That country or territory is not in the National elections layer.', 'その国・地域は国政選挙レイヤーにありません。')));

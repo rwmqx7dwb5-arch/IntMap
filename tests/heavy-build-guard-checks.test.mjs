@@ -13,12 +13,20 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decide, commandKey, sizedCommandKey, tryMutex, workerAllowance } from '../scripts/heavy-lock.mjs';
 import { verifyReceipt } from '../scripts/heavy-job.mjs';
-import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
+import { linuxMemory, pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOCK = pathToFileURL(path.join(ROOT, 'scripts', 'heavy-lock.mjs')).href;
 
 const T = (id, pid, state, expectMB) => ({ id, pid, state, expectMB, file: id, key: id });
+
+test('Linux uses reclaimable host memory within the effective container limit', () => {
+  const MiB = 1024 * 1024;
+  const meminfo = 'MemFree: 51200 kB\nMemAvailable: 1024000 kB\n';
+  assert.deepEqual(linuxMemory(meminfo, 50 * MiB, 5000 * MiB, 0, 0), { available: 1000, total: 5000 });
+  assert.deepEqual(linuxMemory(meminfo, 50 * MiB, 5000 * MiB, 600 * MiB, 175 * MiB), { available: 175, total: 600 });
+  assert.deepEqual(linuxMemory('', 50 * MiB, 5000 * MiB, 0, 0), { available: 50, total: 5000 });
+});
 
 test('decide: the first ticket waits for RAM, Windows commit headroom and sustained CPU pressure', () => {
   const input = { tickets: [T('t1', 1, 'waiting', 8192)], live: new Map([[1, 10]]) };
@@ -53,11 +61,10 @@ test('decide: a job that does not fit next to a running one waits; what the hold
   assert.deepEqual(decide({ tickets, live, freeMB: 12000 }).admit.map(t => t.id), ['t2']);
 });
 
-test('decide: a small job passes a big waiting one only when the big one still fits after it', () => {
+test('decide: a small job passes a head that cannot fit even when running work finishes', () => {
   const live = new Map([[1, 1000], [2, 10], [3, 10]]);
   const tickets = [T('t1', 1, 'running', 1000), T('t2', 2, 'waiting', 20000), T('t3', 3, 'waiting', 500)];
-  /* (no `since`: an older writer's ticket counts as having waited long — strict FIFO) */
-  assert.deepEqual(decide({ tickets, live, freeMB: 10000 }).admit, []);             /* the big one keeps its claim */
+  assert.deepEqual(decide({ tickets, live, freeMB: 10000 }).admit.map(t => t.id), ['t3']);
   assert.deepEqual(decide({ tickets, live, freeMB: 30000 }).admit.map(t => t.id), ['t2', 't3']);
 });
 
@@ -75,11 +82,20 @@ test('decide: backfill — jobs that fit pass blocked heads until a head has wai
   assert.deepEqual(r.reserving, []);
   /* only what fits: the 4.7 GB one does not fit beside the 1 GB one in 5 GB, the 1 GB one still passes */
   assert.deepEqual(decide({ tickets: young, live, freeMB: 5000, now, priorityAfterMs }).admit.map(t => t.id), ['t3']);
-  /* starvation guard: once the head has waited past the bound it claims its need — nothing new passes it */
+  /* A long wait alone cannot make a job eligible for a reservation. */
   const starving = [W('t1', 1, 8400, 11), W('t2', 2, 8400, 2), W('t3', 3, 1000, 1), W('t4', 4, 4700, 1)];
   const s = decide({ tickets: starving, live, freeMB: 7500, now, priorityAfterMs });
-  assert.deepEqual(s.admit, []);
-  assert.deepEqual(s.reserving.map(t => t.id), ['t1']);
+  assert.deepEqual(s.admit.map(t => t.id), ['t3', 't4']);
+  assert.deepEqual(s.reserving, []);
+  /* Current usage from a running job can make the reservation attainable. */
+  live.set(5, 1000);
+  const draining = [T('running', 5, 'running', 1000), ...starving];
+  const waiting = decide({ tickets: draining, live, freeMB: 7500, now, priorityAfterMs });
+  assert.deepEqual(waiting.admit, []);
+  assert.deepEqual(waiting.reserving.map(t => t.id), ['t1']);
+  const limited = decide({ tickets: draining, live, freeMB: 7500, commitFreeMB: 7200, now, priorityAfterMs });
+  assert.deepEqual(limited.admit.map(t => t.id), ['t3', 't4']);
+  assert.deepEqual(limited.reserving, []);
   /* and when the memory comes back it goes to the head first */
   assert.deepEqual(decide({ tickets: starving, live, freeMB: 9000, now, priorityAfterMs }).admit.map(t => t.id), ['t1']);
 });
@@ -145,9 +161,30 @@ test('a mutex being deleted or replaced waits; filesystem failures still surface
   }), true);
 });
 
+test('the first worker can use headroom inside its process reservation while honoring peers', () => {
+  const input = {
+    id: 'own', tickets: [T('own', 1, 'running', 4288), T('peer', 2, 'running', 1275)],
+    live: new Map([[1, 720], [2, 334]]), freeMB: 6000,
+  };
+  assert.equal(workerAllowance(input), 1491, 'parallel growth is budgeted in addition to the existing ticket');
+  assert.equal(workerAllowance(input, { useReservation: true }), 5059, 'an essential first worker may use reserved capacity');
+  assert.equal(workerAllowance({ ...input, freeMB: 4200 }, { useReservation: true }), 3259, 'the peer still retains its reservation');
+  assert.equal(workerAllowance({ ...input, cpuSaturated: true }, { useReservation: true }), 0);
+});
+
 /* ── real processes against a private lock dir ── */
-const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-type=module', '-e',
+const holder = (dir, ms, estimateMB = 85, hostRenameError = null) => spawn(process.execPath, ['--input-type=module', '-e',
   `import { registerHooks } from 'node:module';
+   import fs from 'node:fs';
+   import path from 'node:path';
+   const code = ${JSON.stringify(hostRenameError)};
+   if (code) {
+     const rename = fs.renameSync;
+     fs.renameSync = (from, to) => {
+       if (path.basename(to) === 'host.json') throw Object.assign(new Error(code), { code });
+       return rename(from, to);
+     };
+   }
    const host = 'data:text/javascript,' + encodeURIComponent(
      'export const hostSample=()=>({available:255,total:1000,at:Date.now(),rows:[]}); ' +
      'export const pressureSince=()=>null; export const processTrees=()=>new Map()');
@@ -157,6 +194,13 @@ const holder = (dir, ms, estimateMB = 85) => spawn(process.execPath, ['--input-t
    console.log('IN', Date.now()); await new Promise(r => setTimeout(r, ${ms})); console.log('OUT', Date.now());`],
   { env: { ...process.env, CI: '', INTMAP_HEAVY_SLOT: '', INTMAP_HEAVY_LOCK_DIR: dir, INTMAP_HEAVY_POLL_MS: '50' } });
 const times = p => new Promise(res => { let s = ''; p.stdout.on('data', d => s += d); p.on('exit', () => res(Object.fromEntries(s.trim().split('\n').map(l => l.split(' ')).map(([k, v]) => [k, Number(v)])))); });
+test('a fresh host reading can admit a job when Windows locks the shared cache during replacement', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-cache-replace-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const result = await times(holder(dir, 0, 85, 'EPERM'));
+  assert.ok(result.IN, 'the fresh sample remained usable');
+  assert.ok(!fs.existsSync(path.join(dir, 'host.json')), 'the simulated replacement did fail');
+});
 test('two processes that fit singly but not together enter sequentially and record observed peaks', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'heavy-lock-'));
   fs.mkdirSync(path.join(dir, 'peaks'));

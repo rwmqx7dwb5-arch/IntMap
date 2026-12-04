@@ -265,14 +265,20 @@ window.IntMapHistBundles = (function () {
       }
       return list.sort(function (a, b) { return a[0] - b[0]; });
     }
+    function splicedGapRow(f, offset, localRow, gap) {
+      var row = [f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
+        f[8].map(function (poly) { return poly.map(function (ri) { return ri + offset; }); }), f[9], null, localRow, gap];
+      // A named record's source columns belong to the gap's own view, not the parent OHM relation slot.
+      if (typeof f[10] === 'string') row[13] = f.slice(10);
+      return row;
+    }
     function install(B, c, obj, decodedBytes) {
       var pi = partOfChunk(B, c), p = B.tiled[pi], d = B.d, j, e, f;
       if (!obj || obj.c !== c - p.cOff) { var err = new Error('chunk ' + c + ' is not the bytes asked for'); err.reason = 'tiles'; throw err; }
       for (j = 0; j < (obj.f || []).length; j++) {
         e = obj.f[j]; f = e[1];
         if (d.feats[p.fOff + e[0]] !== undefined) continue;
-        d.feats[p.fOff + e[0]] = p.gi < 0 ? f : [f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
-          f[8].map(function (poly) { return poly.map(function (ri) { return ri + p.rOff; }); }), f[9], null, e[0], p.gi];
+        d.feats[p.fOff + e[0]] = p.gi < 0 ? f : splicedGapRow(f, p.rOff, e[0], p.gi);
       }
       if (d.dates && p.gi < 0) for (j = 0; j < (obj.d || []).length; j++) { e = obj.d[j]; if (d.dates[e[0]] === undefined) d.dates[e[0]] = e[1]; }
       for (j = 0; j < (obj.r || []).length; j++) { e = obj.r[j]; if (d.rings[p.rOff + e[0]] === undefined) d.rings[p.rOff + e[0]] = ringFrom(e[1], p.dir.scale); }
@@ -414,11 +420,9 @@ window.IntMapHistBundles = (function () {
         var g = gaps[i], gi = i++;
         return Promise.resolve().then(function () { return g.bytes ? parse(g.bytes, g.global) : null; }).then(function (X) {
           if (X && X.rings && X.feats) {
-            var off = d.rings.length, k, f;
+            var off = d.rings.length, k;
             for (k = 0; k < X.rings.length; k++) d.rings.push(X.rings[k]);
-            for (k = 0; k < X.feats.length; k++) { f = X.feats[k];
-              d.feats.push([f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
-                f[8].map(function (poly) { return poly.map(function (ri) { return ri + off; }); }), f[9], null, k, gi]); }
+            for (k = 0; k < X.feats.length; k++) d.feats.push(splicedGapRow(X.feats[k], off, k, gi));
             d.gapSrcs = (d.gapSrcs || []).concat(X.src ? [X.src] : []);
             d.gapSrc = d.gapSrcs.join(' · ') || null;
             d.gapPools.push({ global: g.global, off: off, nRings: X.rings.length, nFeats: X.feats.length, gi: gi, precision: X.precision || null, dateSemantics: X.dateSemantics || null });
@@ -974,8 +978,10 @@ window.IntMapHistBundles = (function () {
         if (row[12] != null && row[11] != null && pools[row[12]]) {
           const g = pools[row[12]];
           slots.push([g.view.feats, row[11]]);
-          g.view.feats[row[11]] = [row[0], row[1], row[2], row[3], row[4], row[5], row[6], row[7],
-            (row[8] || []).map((poly) => poly.map((ri) => ri - g.off)), row[9]];
+          const localRow = row.slice(0, 10);
+          localRow[8] = (row[8] || []).map((poly) => poly.map((ri) => ri - g.off));
+          if (Array.isArray(row[13])) localRow.push(...row[13]);
+          g.view.feats[row[11]] = localRow;
         }
         if (slots.length > 1) {
           const [pool, local] = slots[1];

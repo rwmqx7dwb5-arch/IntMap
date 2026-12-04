@@ -16,7 +16,11 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, list, obj } from './atlas-caps.js';
+import { R, warn } from './atlas-legacy-result.js';
+
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {
@@ -27,7 +31,7 @@ export default [
        fragment — separating the two would be worse prompt. The value is the literal the audit looks for there. (§14) a FALLBACK: reachable, but not a user-facing feature — kept out of the search's front rank so it cannot crowd out a real capability */
     policy: { ruleDocumented: '{"type":"ask"', fallback: true, asksUser: true },   /* (capability-facets) a question put to the reader — not read-only in any sense a child AI may use, though it writes nothing */
     schema: () => ({ type: 'object', properties: { question: str(), options: list(), allowText: bool(), freeText: bool(), text: str(), say: str(), prompt: str() }, required: ['question'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       {
           /* (#R84) SELECTION-STYLE clarification ("ユーザーが十分な情報を提示しない場合…選択形式で聞く"):
              a question + clickable option chips + a free-text box. Picking a chip (or typing) sends it back to Atlas. */
@@ -43,13 +47,10 @@ export default [
              had already been answered further down the page. The chips and the free-text box are
              the PICKER; the sentence above them is the RECORD. Only the picker is wrapped, and only
              the picker is removed (see the `.atl-choice-ui` handler further down). */
-          let hh='<div style="font-size:12.5px;line-height:1.6;margin-bottom:7px;">'+esc(q||L('Which one?','どれにしますか？','Welche?','Какой вариант?','¿Cuál?'))+'</div>';
-          const _wrapOpen='<div class="atl-choice-ui">', _wrapClose='</div>';
-          hh+=_wrapOpen;
-          if(opts.length){ hh+='<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:'+(allowText?'8px':'2px')+';">'
-            +opts.map(o=>'<button class="atl-choice" data-choice="'+esc(encodeURIComponent(o))+'" style="text-align:left;border:1px solid var(--glass-border,rgba(128,128,128,0.32));background:var(--input-bg);color:var(--text-main);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer;">'+esc(o)+'</button>').join('')+'</div>'; }
-          if(allowText){ hh+='<div class="atl-choice-txt" style="display:flex;gap:6px;"><input type="text" class="atl-choice-in" placeholder="'+esc(L('or type your own answer…','または自由に入力…','oder eigene Antwort…','или введите свой ответ…','o escribe tu respuesta…'))+'" style="flex:1;min-width:0;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--glass-border,rgba(128,128,128,0.3));background:var(--input-bg);color:var(--text-main);font-size:12px;outline:none;box-sizing:border-box;"><button class="atl-choice-go" title="'+L('Send','送信','Senden','Отправить','Enviar')+'" style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,0.08);background:#fff;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.14);"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>'; }   /* (#R149) white bg + BLACK icon + a real up-arrow SVG (was accent bg + plain-text "→") — "白背景黒文字に。plain textの→はやめて" */
-          hh+=_wrapClose;
+          const question = markup`<div style="font-size:12.5px;line-height:1.6;margin-bottom:7px;">${q||L('Which one?','どれにしますか？','Welche?','Какой вариант?','¿Cuál?')}</div>`;
+          const choices = opts.length ? markup`<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:${allowText?'8px':'2px'};">${opts.map(o=>markup`<button class="atl-choice" data-choice="${encodeURIComponent(o)}" style="text-align:left;border:1px solid var(--glass-border,rgba(128,128,128,0.32));background:var(--input-bg);color:var(--text-main);border-radius:10px;padding:8px 12px;font-size:12px;cursor:pointer;">${o}</button>`)}</div>` : '';
+          const freeText = allowText ? markup`<div class="atl-choice-txt" style="display:flex;gap:6px;"><input type="text" class="atl-choice-in" placeholder="${L('or type your own answer…','または自由に入力…','oder eigene Antwort…','или введите свой ответ…','o escribe tu respuesta…')}" style="flex:1;min-width:0;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--glass-border,rgba(128,128,128,0.3));background:var(--input-bg);color:var(--text-main);font-size:12px;outline:none;box-sizing:border-box;"><button class="atl-choice-go" title="${L('Send','送信','Senden','Отправить','Enviar')}" style="flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,0.08);background:#fff;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.14);"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg></button></div>` : '';
+          const hh = markup`${question}<div class="atl-choice-ui">${choices}${freeText}</div>`;
           return R(true, hh); }
     },
   },
@@ -62,22 +63,22 @@ export default [
     /* (§14) a FALLBACK: reachable, but not a user-facing feature — kept out of the search's front rank so it cannot crowd out a real capability */
     policy: { fallback: true },
     schema: () => ({ type: 'object', properties: { text: str(), contentClass: str(), checks: list(obj()), places: list(obj()) }, required: ['text'] }),
-    async run(a, dctx, K) { const mdMini = K.mdMini, _atlContentClass = K._atlContentClass, _atlVerifyChecks = K._atlVerifyChecks, _atlChecksNoteHtml = K._atlChecksNoteHtml, _atlShouldMap = K._atlShouldMap, _pinReplyPlaces = K._pinReplyPlaces, linkCards = K.linkCards, L = K.L, R = K.R;
-      { let _ah='<div class="atl-md">'+mdMini(a.text||'')+'</div>';   /* (#R149) if the answer NAMED mappable places, pin them (unless the plan already pinned) so a location-rich reply always delivers map value */
+    async run(a, dctx, K) { const mdMini = K.mdMini, _atlContentClass = K._atlContentClass, _atlVerifyChecks = K._atlVerifyChecks, _atlChecksNoteHtml = K._atlChecksNoteHtml, _atlShouldMap = K._atlShouldMap, _pinReplyPlaces = K._pinReplyPlaces, linkCards = K.linkCards, L = K.L;
+      { let parts=[ markup`<div class="atl-md">${mdMini(a.text||'')}</div>` ];   /* (#R149) if the answer NAMED mappable places, pin them (unless the plan already pinned) so a location-rich reply always delivers map value */
           /* (#R156) shared spine: a text answer may also carry a content class + verifiable checks (e.g. the model solved
              an equation in prose). Verify the checks deterministically, show the honest self-check note, and let the SAME
              class gate mapping below — so a math/code/document text answer never runs place extraction either. */
-          const _acls=_atlContentClass(a.contentClass); try{ const _cv=_atlVerifyChecks(a.checks); _ah+=_atlChecksNoteHtml(_cv); }catch(_){}
+          const _acls=_atlContentClass(a.contentClass); try{ const _cv=_atlVerifyChecks(a.checks); parts.push(_atlChecksNoteHtml(_cv)); }catch(_){}
           /* (#R150) same code-side reconciliation for the planner's direct `answer`: audit the answer text (safety net
              for an omitted places list), merge with existing pins, honest self-audit + source-concentration note. */
           { const _acit=K._curPlanCites.slice();   /* ⚠ (#R350) from the planner call that produced THIS answer. It used to be window._aiLastCitations, read at RENDER time — so a second Atlas turn finishing in between handed this reply the other turn's sources, under the heading 「Web検証済みソース」. */
-            try{ if(_atlShouldMap(_acls)) _ah+=await _pinReplyPlaces(a.places||[],{text:String(a.text||''),citations:_acit,contentClass:_acls}); }catch(e){ try{ console.warn('answer map audit',e); }catch(_){} }
+            try{ if(_atlShouldMap(_acls)) parts.push(await _pinReplyPlaces(a.places||[],{text:String(a.text||''),citations:_acit,contentClass:_acls})); }catch(e){ try{ console.warn('answer map audit',e); }catch(_){} }
             /* (#R153) the planner's direct `answer` used to render ZERO sources even when the model's hosted web search
                returned citations — the dominant "出展が全くない" (no sources at all) driver. Show the web-verified cards
                when they exist (anchored to the reply → no relevance gate). When the answer was from the model's own
                knowledge there simply are no web sources, which is honest — not a bug. */
-            try{ const sc=linkCards(_acit.map(c=>({url:c.url,title:(c.title||c.url),src:''}))); if(sc) _ah+='<div class="atl-src-h">'+L('Web-verified sources','Web検証済みソース','Web-verifizierte Quellen','Проверенные в интернете источники','Fuentes verificadas en la web')+'</div>'+sc; }catch(_){} }
-          return R(true, _ah); }
+            try{ const sc=linkCards(_acit.map(c=>({url:c.url,title:(c.title||c.url),src:''}))); if(sc) parts.push(markup`<div class="atl-src-h">${L('Web-verified sources','Web検証済みソース','Web-verifizierte Quellen','Проверенные в интернете источники','Fuentes verificadas en la web')}</div>${sc}`); }catch(_){} }
+          return R(true, markup`${parts}`); }
     },
   },
 ];

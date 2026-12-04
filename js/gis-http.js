@@ -124,10 +124,11 @@ export function stacRequestInit(request) {
     ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
 }
 
-/* STAC 1.1 common band properties can be inherited from the asset.
-   Match aliases within each level so a band override wins across spellings. */
-export function stacRasterBands(asset) {
-  const bands = asset?.bands ?? asset?.['raster:bands'];
+/* The band array belongs to the asset's file order. An asset array overrides
+   the item array as a whole. Scalar defaults still apply to each band. */
+export function stacRasterBands(asset, item) {
+  const assetBands = asset?.bands ?? asset?.['raster:bands'];
+  const bands = assetBands ?? item?.bands ?? item?.['raster:bands'];
   const fields = {
     data_type: ['data_type'], unit: ['unit'], nodata: ['nodata'],
     scale: ['raster:scale', 'scale'], offset: ['raster:offset', 'offset'],
@@ -144,16 +145,25 @@ export function stacRasterBands(asset) {
     return null;
   };
   const defaults = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(asset, keys, field)]));
-  if (!Array.isArray(bands) && Object.values(defaults).every(v => v === null)) return null;
+  const inherited = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(item, keys, field)]));
+  if ((!Array.isArray(bands) || !bands.length) &&
+      Object.values(defaults).every(v => v === null) && Object.values(inherited).every(v => v === null)) return null;
   return (Array.isArray(bands) && bands.length ? bands : [null]).map(band => {
     const resolved = { name: band?.name ?? null }, sources = {};
     for (const [field, keys] of Object.entries(fields)) {
       const own = pick(band, keys, field);
-      resolved[field] = own ?? defaults[field];
-      if (resolved[field] != null) sources[field] = own != null ? 'band' : 'asset';
+      const bandOverride = assetBands != null ? own : null;
+      resolved[field] = bandOverride ?? defaults[field] ?? own ?? inherited[field];
+      if (resolved[field] != null) sources[field] = bandOverride != null ? 'band' : defaults[field] != null ? 'asset' : own != null ? 'item-band' : 'item';
     }
     return { ...resolved, sources, ...(!Array.isArray(bands) || !bands.length ? { defaultsOnly: true } : {}) };
   });
+}
+
+export function stacAssetResolution(asset, item) {
+  const gsd = (value) => Number.isFinite(value?.gsd) && value.gsd > 0 ? value.gsd : null;
+  const own = gsd(asset), value = own ?? gsd(item);
+  return { gsd: value, gsdSource: own != null ? 'asset' : value != null ? 'item' : null };
 }
 
 export function stacAssetTime(asset, properties) {

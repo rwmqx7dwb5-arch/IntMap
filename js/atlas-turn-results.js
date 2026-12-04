@@ -2,17 +2,14 @@
  * Operations can declare a resultKey for repeated executions of exactly the same work.
  * An artifact can declare its stable ID and revision to replace an earlier edition.
  */
+import { IntMapSafe } from './safe-html-module.js';
 import { stable } from './atlas-job-core.js';
 import { makeAtlasCapabilities } from './atlas-capabilities.js';   /* (atlas-one-declaration) the table of spellings, when none is injected */
 
 let _ownRegistry = null;
 function ownRegistry() { return _ownRegistry || (_ownRegistry = makeAtlasCapabilities({}, { publish: false })); }
 
-/* ── the one marker a tool's SENTENCE carries (see `forReader` below for why) ─────────────────────────────────────
-   A comment pair, not a class: it survives any HTML a caller builds around it, it renders nothing, and it is split with no
-   DOM — so the node checks run the same code the browser does. */
-const P_OPEN = '<!--atl:p-->', P_CLOSE = '<!--/atl:p-->';
-export function proseMark(h) { return P_OPEN + h + P_CLOSE; }
+/* ── the one marker a tool's SENTENCE carries — js/atlas-legacy-result.js `proseMark` writes it, `proseSplit` below reads it (see `forReader` for why) */
 export function plainText(h) {
   /* ONE pass, each match replaced by a SPACE: a removal that joined its neighbours could rebuild a `<!--` (CodeQL js/incomplete-multi-character-sanitization) */
   return String(h == null ? '' : h).replace(/<!--[\s\S]*?-->|<[^>]*>/g, ' ')
@@ -21,13 +18,26 @@ export function plainText(h) {
 }
 /* {rest, prose}: the HTML with every marked sentence taken out, and those sentences. An unclosed marker keeps its text in `rest` — nothing is dropped by a malformed fragment. */
 export function proseSplit(html) {
-  const s = String(html == null ? '' : html), re = /<!--(\/?)atl:p-->/g;
-  let rest = '', last = 0, start = 0, depth = 0, m; const prose = [];
-  while ((m = re.exec(s))) {
-    if (m[1] === '') { if (depth === 0) { rest += s.slice(last, m.index); last = m.index; start = re.lastIndex; } depth++; }
-    else if (depth > 0) { depth--; if (depth === 0) { prose.push(s.slice(start, m.index)); last = re.lastIndex; } }
+  const { isMarkup, markup } = IntMapSafe;
+  const s = String(html ?? '');
+  const typed = isMarkup(html), source = typed ? html : s;
+  const re = /<!--(\/?)atl:p-->/g, rest = [], prose = [];
+  let last = 0, start = 0, depth = 0, match;
+  while ((match = re.exec(s))) {
+    if (!match[1]) {
+      if (depth === 0) {
+        rest.push(source.slice(last, match.index));
+        last = match.index;
+        start = re.lastIndex;
+      }
+      depth++;
+    } else if (depth > 0 && --depth === 0) {
+      prose.push(source.slice(start, match.index));
+      last = re.lastIndex;
+    }
   }
-  return { rest: rest + s.slice(last), prose };
+  rest.push(source.slice(last));
+  return { rest: typed ? markup`${rest}` : rest.join(''), prose };
 }
 
 export function makeAtlasTurnResults(deps) {
@@ -209,7 +219,7 @@ export function makeAtlasTurnResults(deps) {
       if (plainText(h).length > (modelTextMax > 0 ? modelTextMax : 2000)) return h;
       const split = proseSplit(h);
       if (!split.prose.length) return h;
-      const bare = split.rest.replace(/<!--[\s\S]*?-->/g, ' ');
+      const bare = String(split.rest).replace(/<!--[\s\S]*?-->/g, ' ');
       const visual = /<(img|svg|canvas|button|input|select|textarea|video|audio|iframe|a|table|details)\b/i.test(bare);
       return (visual || /[\p{L}\p{N}]/u.test(plainText(bare))) ? split.rest : '';
     }

@@ -18,8 +18,10 @@
  *  «your data» is. Neither ever reads another account: the database decides the account from the
  *  verified session, and no argument here can name one.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { noArgs } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* the reader is not signed in: only the reader can fix that, so it is input, not a failure to retry */
 const SIGN_IN = { code: 'SIGN_IN_REQUIRED', category: 'input', retryable: false, userGoalSatisfied: false, produced: [] };
@@ -32,20 +34,24 @@ export default [
       { in: 'more-features', at: 160, text: '{"type":"myData"} = WHAT INTMAP HOLDS ABOUT THE SIGNED-IN READER — reads the account\'s own data inventory from the database: every kind of personal data the account has rows in (profile, synced settings, saved articles and events, community posts/comments/votes, feedback, AI usage, saved places …), how many records of each, why it is kept and for how long, and whether the reader wrote it or IntMap recorded it. Use for 「私のデータは何が保存されている？」「アカウントに何が残ってる？」「個人データの一覧」, "what data do you have about me?", "what does my account store?". To hand the reader the full copy use myDataExport; ' },
     ],
     schema: () => (noArgs('myData')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to see what your account holds.', 'アカウントが保持しているデータを見るにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./account-data.js');
       const inv = await M.readInventory(HOST.DB);
       if (!inv.ok) return R(false, warn(esc(M.failureText(inv.error, lang))), inv.error === 'sign_in' ? { meta: SIGN_IN } : null);
       const v = M.inventoryView(inv.rows, lang);
-      const line = (i) => '<div style="font-size:12px;line-height:1.6;"><b>' + esc(i.label) + '</b> · ' + i.rows + (i.purpose ? ' — ' + esc(i.purpose) : '') + (i.retention ? ' <span style="opacity:.75;">(' + esc(T('kept: ', '保持: ') + i.retention) + ')</span>' : '') + '</div>';
-      let h = '<div style="font-weight:600;margin:2px 0 6px;">' + esc(T('Your data — ' + v.total + ' records', 'あなたのデータ — ' + v.total + ' 件')) + '</div>';
-      if (v.you.length) h += '<div style="font-size:11px;font-weight:600;opacity:.7;margin:6px 0 2px;">' + esc(T('What you created', 'あなたが作ったもの')) + '</div>' + v.you.map(line).join('');
-      if (v.intmap.length) h += '<div style="font-size:11px;font-weight:600;opacity:.7;margin:6px 0 2px;">' + esc(T('What IntMap recorded about your use', 'IntMap が利用について記録したもの')) + '</div>' + v.intmap.map(line).join('');
-      if (v.none.length) h += note(esc(T('None held: ', '保持なし: ') + v.none.map((i) => i.label).join(' · ')));
-      h += note(esc(T('This is the same set that deleting the account removes. A full copy can be downloaded from Account ▸ Your data.', 'アカウントを削除すると消えるものと同じ範囲です。完全なコピーは「アカウント ▸ あなたのデータ」からダウンロードできます。')));
-      return R(true, h);
+      const html = IntMapSafe.markup;
+      const line = (entry) => {
+        const purpose = entry.purpose ? ' — ' + entry.purpose : '';
+        const retention = entry.retention ? html` <span style="opacity:.75;">(${T('kept: ', '保持: ') + entry.retention})</span>` : '';
+        return html`<div style="font-size:12px;line-height:1.6;"><b>${entry.label}</b> · ${entry.rows}${purpose}${retention}</div>`;
+      };
+      const group = (title, entries) => entries.length ? html`<div style="font-size:11px;font-weight:600;opacity:.7;margin:6px 0 2px;">${title}</div>${entries.map(line)}` : '';
+      const title = T('Your data — ' + v.total + ' records', 'あなたのデータ — ' + v.total + ' 件');
+      const none = v.none.length ? note(esc(T('None held: ', '保持なし: ') + v.none.map((i) => i.label).join(' · '))) : '';
+      const sameSet = note(esc(T('This is the same set that deleting the account removes. A full copy can be downloaded from Account ▸ Your data.', 'アカウントを削除すると消えるものと同じ範囲です。完全なコピーは「アカウント ▸ あなたのデータ」からダウンロードできます。')));
+      return R(true, html`<div style="font-weight:600;margin:2px 0 6px;">${title}</div>${group(T('What you created', 'あなたが作ったもの'), v.you)}${group(T('What IntMap recorded about your use', 'IntMap が利用について記録したもの'), v.intmap)}${none}${sameSet}`);
     },
   },
   {
@@ -55,7 +61,7 @@ export default [
       { in: 'more-features', at: 170, text: '{"type":"myDataExport"} = DOWNLOAD A COMPLETE COPY OF THE SIGNED-IN READER\'S ACCOUNT DATA as one JSON file (every record of every kind the account holds, with what each kind is) — data portability. Use for 「自分のデータを書き出して」「アカウントのデータをダウンロード」「個人データのエクスポート」, "export my data", "download everything you have about me". The file is saved on the reader\'s own device; nothing is sent anywhere else; ' },
     ],
     schema: () => (noArgs('myDataExport')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to download your data.', 'データをダウンロードするにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./account-data.js');

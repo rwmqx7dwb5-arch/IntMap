@@ -49,11 +49,8 @@
  *    UNJUDGED everything else: a property of a record (`p.name`, `s.capital`), a parameter, a call into
  *             another module (`HOST.fmtMoney(…)`), `await`, `JSON.stringify`, `.textContent`.
  *
- *  ⚠ UNJUDGED IS NOT «UNSAFE». Most unjudged leaves are our own numbers and labels reached through a
- *  path the analysis does not follow. That is exactly why they are held by a LEDGER and not refused:
- *  tests/output-taint-baseline.json holds, per file, how many unjudged leaves remain. More → a new raw
- *  value was written into markup: pass it through IntMapSafe.html (or a local delegate). Fewer → lower
- *  the ledger (`node scripts/output-taint.mjs --update`) so it cannot drift back up unobserved.
+ *  Every unjudged leaf fails the gate. Use `--why` to follow the value to its definition,
+ *  where it can be encoded as text or kept as typed markup from its renderer.
  *
  *  ⚠ THE ONE THING THIS DOES DECLARE — calls into another module that are translations. Following
  *  `IntMapLang.t` into js/lang-registry.js would need cross-file flow the rest of the rule does not
@@ -80,11 +77,10 @@
  *  static text, so this runs the same plan on every tagged template and reports the ones it would refuse.
  *
  *      node scripts/output-taint.mjs            report every unjudged leaf, per file
- *      node scripts/output-taint.mjs --check    compare with the ledger (exit 1 on any difference)
- *      node scripts/output-taint.mjs --update   rewrite the ledger from the tree
- *  scripts/static-checks.mjs (§20) runs the comparison as its `output-taint` rule.
+ *      node scripts/output-taint.mjs --check    require zero unjudged leaves (exit 1 otherwise)
+ *  scripts/static-checks.mjs (§20) runs the check as its `output-taint` rule.
  * ==========================================================================*/
-import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -93,7 +89,6 @@ import { inlineScripts } from './safe-output.mjs';
 import '../js/safe-html.js';   /* publishes globalThis.IntMapSafe — the markup tag's plan is read from it */
 
 const ROOT = resolve(join(dirname(fileURLToPath(import.meta.url)), '..'));
-export const LEDGER = join(ROOT, 'tests', 'output-taint-baseline.json');
 const MIN_WHY = 40;
 
 /* ── the declared translations (see the ⚠ in the header) ─────────────────────────────────────────
@@ -1779,40 +1774,29 @@ export function measure(root = ROOT, sources = null, pages = sources ? {} : disc
 }
 const total = (m) => Object.values(m).reduce((a, b) => a + b, 0);
 
-/* the ledger is about the whole tree, so the pages are always read with it — a mutated js/ map is
-   compared together with the pages as they are (or as given) */
-export function check(root = ROOT, ledgerPath = LEDGER, sources = null, pages = discoverPages(root)) {
-  const lines = [];
-  if (!existsSync(ledgerPath)) return { ok: false, lines: [`no ledger at ${ledgerPath} — run: node scripts/output-taint.mjs --update`] };
-  const was = JSON.parse(readFileSync(ledgerPath, 'utf8')).files || {};
+export function check(root = ROOT, sources = null, pages = discoverPages(root)) {
   const m = measure(root, sources, pages);
+  const lines = [];
   for (const u of m.unparsed) lines.push(`${u} — could not be parsed, so what flows into its HTML sinks is not measured`);
   for (const t of m.templates) lines.push(`${t} — the markup tag refuses this template (js/safe-html.js)`);
   lines.push(...trustedProblems(m));
-  for (const f of [...new Set([...Object.keys(was), ...Object.keys(m.counts)])].sort()) {
-    const a = was[f] || 0, b = m.counts[f] || 0;
-    if (b > a) {
-      const where = (m.files[f] || []).flatMap((s) => s.leaves.map((l) => `${l.line} ${l.text}`)).join('; ');
-      lines.push(`${f}: ${b} unjudged value(s) reach an HTML sink, the ledger allows ${a} — pass the new one through window.IntMapSafe.html (or the file's esc delegate): ${where}`);
-    } else if (b < a) lines.push(`${f}: ${b} unjudged value(s) reach an HTML sink, the ledger still says ${a} — lower it: node scripts/output-taint.mjs --update`);
+  for (const f of Object.keys(m.counts).sort()) {
+    const where = m.files[f].flatMap((s) => s.leaves.map((l) => `${l.line} ${l.text}`)).join('; ');
+    lines.push(`${f}: ${m.counts[f]} unjudged value(s) reach an HTML sink — encode text or preserve typed markup at its source: ${where}`);
   }
-  return { ok: lines.length === 0, lines, counts: m.counts, total: total(m.counts), ledgerTotal: total(was) };
+  return { ok: lines.length === 0, lines, counts: m.counts, total: total(m.counts) };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const arg = process.argv[2] || '';
-  if (arg === '--update') {
-    const m = measure();
-    const sinks = Object.values(m.files).reduce((a, s) => a + s.length, 0);
-    writeFileSync(LEDGER, JSON.stringify({
-      '//': 'written by scripts/output-taint.mjs --update — values reaching an HTML sink (innerHTML/outerHTML/insertAdjacentHTML/setHTML, and the argument of a function found to write it into one) that the analysis cannot show to be markup-free, per file; ratcheted both ways by check:static',
-      sinks, total: total(m.counts), files: Object.fromEntries(Object.entries(m.counts).sort()),
-    }, null, 1) + '\n');
-    console.log(`output-taint: ledger written — ${total(m.counts)} unjudged values in ${Object.keys(m.counts).length} files (${sinks} sinks)`);
-  } else if (arg === '--check') {
+  const args = process.argv.slice(2);
+  if (args.some((arg) => !['--check', '--why', '--wrappers'].includes(arg))) {
+    console.error('usage: node scripts/output-taint.mjs [--check | --why] [--wrappers]');
+    process.exit(2);
+  }
+  if (args.includes('--check')) {
     const r = check();
     r.lines.forEach((l) => console.log('  · ' + l));
-    console.log(r.ok ? `output-taint: ${r.total} unjudged values, as the ledger says` : 'output-taint: FAILED');
+    console.log(r.ok ? `output-taint: ${r.total} unjudged values` : 'output-taint: FAILED');
     process.exit(r.ok ? 0 : 1);
   } else {
     const m = measure();
@@ -1821,11 +1805,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       s++; if (k.leaves.length) withExpr++;
       for (const l of k.leaves) {
         t++; console.log(`${f}:${l.line}  [${k.kind}@${k.line}]  ${l.text}`);
-        if (process.argv.includes('--why')) for (const w of l.why()) if (w.text !== l.text) console.log(`      <- ${w.line}  ${w.text}`);
+        if (args.includes('--why')) for (const w of l.why()) if (w.text !== l.text) console.log(`      <- ${w.line}  ${w.text}`);
       }
     }
     console.log(`\nsinks ${s} · with an unjudged value ${withExpr} · unjudged values ${t}`);
-    if (process.argv.includes('--wrappers')) for (const w of m.wrappers) console.log(`  sink by proxy: ${w.key} (arg ${w.index})  — ${w.file}:${w.line}`);
+    if (args.includes('--wrappers')) for (const w of m.wrappers) console.log(`  sink by proxy: ${w.key} (arg ${w.index})  — ${w.file}:${w.line}`);
     for (const p of trustedProblems(m)) console.log('✗ ' + p);
   }
 }

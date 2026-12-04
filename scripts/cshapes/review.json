@@ -96,6 +96,55 @@
     { "cite": "USCAR Civil Administration Proclamation No. 27, Geographical Boundaries of the Ryukyu Islands, 25 December 1953 (as quoted in the 琉球政府章典)" },
     { "cite": "Agreement between Japan and the United States of America concerning the Ryukyu Islands and the Daito Islands, signed 17 June 1971, in force 15 May 1972" }
    ]
+  },
+  {
+   "id": "kinmen-roc-1949",
+   "from": 710,
+   "to": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "within": [
+    [
+     118.25,
+     24.36
+    ],
+    [
+     118.5,
+     24.36
+    ],
+    [
+     118.5,
+     24.525
+    ],
+    [
+     118.25,
+     24.525
+    ],
+    [
+     118.25,
+     24.36
+    ]
+   ],
+   "withinIs": "Greater Kinmen, the isolated CShapes island ring. The bounds are in the surrounding water in the CShapes geometry; they exclude Xiamen, the mainland and the islands separated from this source ring.",
+   "history": "Greater Kinmen remained under the Republic of China when the government moved to Taiwan in 1949. CShapes places the island in mainland China throughout; its separate Taiwan record starts on December 8, which is the row boundary used for this correction, not an island transfer.",
+   "sources": [
+    {
+     "cite": "Kinmen County Gazetteer, Government and Administration, §縣政府 (1915 establishment, 1937 occupation and 1945 restoration)",
+     "url": "https://cabkc.kinmen.gov.tw/uploads/files/202304/4afadd7b-a30a-4270-9ebc-63fab7403a88.pdf#page=2"
+    },
+    {
+     "cite": "Kinmen County Government, Nationalist troops have held Dadan and Erdan since 1949",
+     "url": "https://www.kinmen.gov.tw/News_Content2.aspx?n=98E3CA7358C89100&s=688C871159341843&sms=BF7D6D478B935644"
+    }
+   ]
   }
  ],
  "edges": [
@@ -421,6 +470,243 @@
     { "cite": "Carpatho-Ukraine (English Wikipedia): the invasion of 14-18 March 1939 and the annexation of 16 March, read 2026-10-13", "url": "https://en.wikipedia.org/wiki/Carpatho-Ukraine" },
     { "cite": "Carpathian Ruthenia (English Wikipedia): the Soviet takeover, 28 October 1944, read 2026-10-13", "url": "https://en.wikipedia.org/wiki/Carpathian_Ruthenia" }
    ]
+  },
+  {
+   "id": "korea-38n-north",
+   "from": 732,
+   "to": 731,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "region": "korea-north-of-38n",
+   "history": "From the Japanese surrender the two occupation zones, and from 1948 the Republic of Korea and the Democratic People's Republic, were divided along the 38th parallel (General Order No. 1); the Military Demarcation Line of the armistice replaced it on 27 July 1953. CShapes 2.0 draws the 1953 line from 15 August 1945, so Inje, Yanggu, Hwacheon, Cheorwon, Yeoncheon and the coast north of Yangyang lie in the South for 1945-1953 and Kaesong and the Ongjin peninsula in the North.",
+   "sources": [
+    {
+     "cite": "General Order No. 1 (Supreme Commander for the Allied Powers), 2 September 1945, paragraphs 1(b) and 1(e): Japanese forces in Korea north of 38 north latitude surrender to the Soviet command, those south of it to the United States command",
+     "url": "https://en.wikisource.org/wiki/General_Order_No._1"
+    },
+    {
+     "cite": "Korean Armistice Agreement, 27 July 1953, Article I, paragraph 1 (the Military Demarcation Line replaces the parallel)",
+     "url": "https://en.wikisource.org/wiki/Korean_Armistice_Agreement"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (present-day borders carried back where no change is coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
+  },
+  {
+   "id": "korea-38n-south",
+   "from": 731,
+   "to": 732,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "region": "korea-south-of-38n",
+   "history": "From the Japanese surrender the two occupation zones, and from 1948 the Republic of Korea and the Democratic People's Republic, were divided along the 38th parallel (General Order No. 1); the Military Demarcation Line of the armistice replaced it on 27 July 1953. CShapes 2.0 draws the 1953 line from 15 August 1945, so Inje, Yanggu, Hwacheon, Cheorwon, Yeoncheon and the coast north of Yangyang lie in the South for 1945-1953 and Kaesong and the Ongjin peninsula in the North.",
+   "sources": [
+    {
+     "cite": "General Order No. 1 (Supreme Commander for the Allied Powers), 2 September 1945, paragraphs 1(b) and 1(e): Japanese forces in Korea north of 38 north latitude surrender to the Soviet command, those south of it to the United States command",
+     "url": "https://en.wikisource.org/wiki/General_Order_No._1"
+    },
+    {
+     "cite": "Korean Armistice Agreement, 27 July 1953, Article I, paragraph 1 (the Military Demarcation Line replaces the parallel)",
+     "url": "https://en.wikisource.org/wiki/Korean_Armistice_Agreement"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (present-day borders carried back where no change is coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
+  },
+  {
+   "id": "matsu-china",
+   "from": [],
+   "to": 710,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1949,
+    12,
+    7
+   ],
+   "region": "matsu-islands",
+   "absent": true,
+   "history": "The Matsu Islands off Fujian are missing from CShapes. This row gives their Qing and Republican territorial affiliation, including the wartime years when Japanese-backed armed groups held parts of the archipelago. The modern coastline does not imply that present Lienchiang County existed or held all these islands.",
+   "sources": [
+    {
+     "cite": "Lin Jinyan, History of the Fortification of the Matsu Islands in the 1950s, Matsu Daily, §1",
+     "url": "https://www.matsu-news.gov.tw/news/article/112595"
+    },
+    {
+     "cite": "Lienchiang County Cultural Affairs Department, The Matsu Islands once had three counties",
+     "url": "https://tcmb.culture.tw/zh-tw/detail?id=234971&indexCode=Culture_Event"
+    },
+    {
+     "cite": "National Land Surveying and Mapping Center, geographic TWD97 county boundaries, Open Government Data License 1.0",
+     "url": "https://data.gov.tw/en/datasets/7442"
+    }
+   ]
+  },
+  {
+   "id": "matsu-roc",
+   "from": [],
+   "to": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "region": "matsu-islands",
+   "absent": true,
+   "history": "Republic of China forces took up positions in the Matsu Islands in autumn 1949 and the islands remained under ROC administration. December 8 is when the CShapes 713 row starts, a dataset handover rather than an observed island-by-island transfer.",
+   "sources": [
+    {
+     "cite": "Lin Jinyan, History of the Fortification of the Matsu Islands in the 1950s, Matsu Daily, §1",
+     "url": "https://www.matsu-news.gov.tw/news/article/112595"
+    },
+    {
+     "cite": "Taiwan High Prosecutors Office, History of the Lienchiang Prosecutors Office, §1: the ROC retreated to Taiwan, Penghu, Kinmen and Matsu in 1949",
+     "url": "https://www.tpc.moj.gov.tw/media/85167/6101411141451.pdf#page=1"
+    },
+    {
+     "cite": "Lienchiang County Cultural Affairs Department, The Matsu Islands once had three counties",
+     "url": "https://tcmb.culture.tw/zh-tw/detail?id=234971&indexCode=Culture_Event"
+    },
+    {
+     "cite": "National Land Surveying and Mapping Center, geographic TWD97 county boundaries, Open Government Data License 1.0",
+     "url": "https://data.gov.tw/en/datasets/7442"
+    }
+   ]
+  },
+  {
+   "id": "lieyu-china",
+   "from": [],
+   "to": 710,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1949,
+    12,
+    7
+   ],
+   "region": "lieyu-island",
+   "absent": true,
+   "history": "Lesser Kinmen belonged to the Fujian island group under the Qing and the Republic. It was one of the four main islands of Kinmen County when formed in 1915. Japan occupied Greater and Lesser Kinmen in 1937; that military occupation did not transfer the Kinmen County seat to Japan. The county government moved to Dadeng before returning on 3 October 1945.",
+   "sources": [
+    {
+     "cite": "Kinmen County Gazetteer, Government and Administration, §縣政府 (1915 establishment, 1937 occupation and 1945 restoration)",
+     "url": "https://cabkc.kinmen.gov.tw/uploads/files/202304/4afadd7b-a30a-4270-9ebc-63fab7403a88.pdf#page=2"
+    },
+    {
+     "cite": "Kinmen County Gazetteer, Annals, 1945-10-03, the county magistrate and ROC forces returned to take over Kinmen",
+     "url": "https://cabkc.kinmen.gov.tw/uploads/files/202304/ddcac480-e969-4887-89bb-91898049b65e.pdf#page=22"
+    },
+    {
+     "cite": "National Land Surveying and Mapping Center, geographic TWD97 county boundaries, Open Government Data License 1.0",
+     "url": "https://data.gov.tw/en/datasets/7442"
+    }
+   ]
+  },
+  {
+   "id": "lieyu-roc",
+   "from": [],
+   "to": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "region": "lieyu-island",
+   "absent": true,
+   "history": "Lesser Kinmen remained in Republic of China hands in 1949. December 8 is the change between CShapes rows and is not an event of occupation or transfer of the island.",
+   "sources": [
+    {
+     "cite": "Kinmen County Gazetteer, Government and Administration, §縣政府 (1915 establishment, 1937 occupation and 1945 restoration)",
+     "url": "https://cabkc.kinmen.gov.tw/uploads/files/202304/4afadd7b-a30a-4270-9ebc-63fab7403a88.pdf#page=2"
+    },
+    {
+     "cite": "National Land Surveying and Mapping Center, geographic TWD97 county boundaries, Open Government Data License 1.0",
+     "url": "https://data.gov.tw/en/datasets/7442"
+    }
+   ]
+  },
+  {
+   "id": "dadan-erdan-china",
+   "from": [],
+   "to": 710,
+   "s": [1886, 1, 1],
+   "e": [1949, 12, 7],
+   "region": "dadan-erdan-islands",
+   "absent": true,
+   "history": "Dadan and Erdan historically formed part of Xiamen. This assignment records their administrative affiliation before their attachment to the 1949 Republic of China row. The two separate island outlines are both absent from the CShapes source.",
+   "sources": [
+    { "cite": "Lieyu Township Office, Dadan Island and historical administration", "url": "https://lieyu.kinmen.gov.tw/travel/cp.aspx?n=dad56e4834cd2aa6" },
+    { "cite": "Kinmen County Cultural Affairs Bureau, 2019–2020 museum development report, §Kinmen Island Group", "url": "https://kmcpao.kinmen.gov.tw/upload/金門縣108-109博物館與地方文化館發展運籌機制計畫-結案成果報告書(內文).pdf#page=77" },
+    { "cite": "National Land Surveying and Mapping Center, geographic TWD97 county boundaries, Open Government Data License 1.0", "url": "https://data.gov.tw/en/datasets/7442" }
+   ]
+  },
+  {
+   "id": "dadan-erdan-roc",
+   "from": [],
+   "to": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "region": "dadan-erdan-islands",
+   "absent": true,
+   "history": "Dadan and Erdan previously belonged to Xiamen and are absent from the CShapes outlines. Kinmen County reports Republic of China military posts on both from 1949. December 8 aligns them with the CShapes Taiwan record and does not date the postings.",
+   "sources": [
+    {
+     "cite": "Kinmen County Government, Nationalist troops have held Dadan and Erdan since 1949",
+     "url": "https://www.kinmen.gov.tw/News_Content2.aspx?n=98E3CA7358C89100&s=688C871159341843&sms=BF7D6D478B935644"
+    },
+    {
+     "cite": "Lieyu Township Office, Dadan Island and historical administration",
+     "url": "https://lieyu.kinmen.gov.tw/travel/cp.aspx?n=dad56e4834cd2aa6"
+    },
+    {
+     "cite": "National Land Surveying and Mapping Center, geographic TWD97 county boundaries, Open Government Data License 1.0",
+     "url": "https://data.gov.tw/en/datasets/7442"
+    }
+   ]
   }
  ],
  "regions": {
@@ -460,6 +746,94 @@
   "carpatho-ukraine-1939": {
    "of": { "minus": [ { "ohm": 2747872 }, { "ohm": 2747873 } ] },
    "is": "The rest of Subcarpathian Ruthenia (Carpatho-Ukraine), occupied by Hungary in March 1939: OpenHistoricalMap's Hungary of 14 March to 4 April 1939 less its Hungary of 2 November 1938."
+  },
+  "korea-north-of-38n": {
+   "of": {
+    "line": [
+     [
+      124,
+      38
+     ],
+     [
+      131.5,
+      38
+     ],
+     [
+      131.5,
+      38.8
+     ],
+     [
+      124,
+      38.8
+     ],
+     [
+      124,
+      38
+     ]
+    ]
+   },
+   "is": "The Korean peninsula north of the 38th parallel, the zone boundary General Order No. 1 (1945) states. The box's other three edges lie in the Yellow Sea, the Sea of Japan and north of every point the Republic of Korea's outline reaches (38.63°N), so the parallel is the only line it draws on that outline."
+  },
+  "korea-south-of-38n": {
+   "of": {
+    "line": [
+     [
+      124,
+      37.4
+     ],
+     [
+      131.5,
+      37.4
+     ],
+     [
+      131.5,
+      38
+     ],
+     [
+      124,
+      38
+     ],
+     [
+      124,
+      37.4
+     ]
+    ]
+   },
+   "is": "The Korean peninsula south of the 38th parallel (Kaesong, the Ongjin peninsula). The box's other three edges lie in the Yellow Sea, the Sea of Japan and south of every point the Democratic People's Republic's outline reaches (37.68°N), so the parallel is the only line it draws on that outline."
+  },
+  "matsu-islands": {
+   "of": {
+    "nlscCounty": "09007"
+   },
+   "is": "The coastal islands in the modern NLSC Lienchiang County land record, used as island geometry. The present county designation is not projected into the past."
+  },
+  "lieyu-island": {
+   "of": {
+    "nlscCounty": "09020"
+   },
+   "containing": [
+    [
+     118.238,
+     24.425
+    ]
+   ],
+   "is": "The source polygon containing the interior of Lieyu (Lesser Kinmen). The present county row also names Wuqiu, which lies outside this selected polygon."
+  },
+  "dadan-erdan-islands": {
+   "of": {
+    "nlscCounty": "09020"
+   },
+   "containing": [
+    [
+     118.1644,
+     24.3905
+    ],
+    [
+     118.1577,
+     24.3798
+    ]
+   ],
+   "is": "The source polygons containing the interiors of Dadan and Erdan. The coordinate anchors select existing separate islands in the modern county row."
   }
  },
  "notes": [
@@ -676,6 +1050,85 @@
    "e": [1944, 10, 27],
    "en": "Hungary is drawn with Uzhhorod, Mukachevo and Berehove from the First Vienna Award (2 November 1938), and with the rest of Carpatho-Ukraine from its annexation on 16 March 1939, until the Soviet offensive of October 1944; the line is OpenHistoricalMap's. CShapes 2.0, the source of this outline, leaves this ground in Czechoslovakia.",
    "jp": "ハンガリーは、第一次ウィーン裁定（1938 年 11 月 2 日）からウジホロド・ムカチェヴォ・ベレホヴェを、1939 年 3 月 16 日の併合からはカルパト・ウクライナの残りも含めて、1944 年 10 月のソ連軍の攻勢まで描いている。線は OpenHistoricalMap による。この輪郭の出典 CShapes 2.0 は、この土地をチェコスロバキアに残している。"
+  },
+  {
+   "about": [
+    "korea-38n-north",
+    "korea-38n-south"
+   ],
+   "gw": 731,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "en": "Until the armistice of 27 July 1953 the border is drawn on the 38th parallel, the line General Order No. 1 (1945) set between the two zones. CShapes 2.0, the source of this outline, draws the 1953 Military Demarcation Line from 1945.",
+   "jp": "1953 年 7 月 27 日の休戦協定までは、境界を北緯 38 度線で描いている。一般命令第 1 号（1945 年）が二つの占領地域の間に定めた線である。この輪郭の出典 CShapes 2.0 は、1953 年の軍事境界線を 1945 年から使っている。"
+  },
+  {
+   "about": [
+    "korea-38n-north",
+    "korea-38n-south"
+   ],
+   "gw": 732,
+   "s": [
+    1945,
+    8,
+    15
+   ],
+   "e": [
+    1953,
+    7,
+    26
+   ],
+   "en": "Until the armistice of 27 July 1953 the border is drawn on the 38th parallel, the line General Order No. 1 (1945) set between the two zones. CShapes 2.0, the source of this outline, draws the 1953 Military Demarcation Line from 1945.",
+   "jp": "1953 年 7 月 27 日の休戦協定までは、境界を北緯 38 度線で描いている。一般命令第 1 号（1945 年）が二つの占領地域の間に定めた線である。この輪郭の出典 CShapes 2.0 は、1953 年の軍事境界線を 1945 年から使っている。"
+  },
+  {
+   "about": [
+    "kinmen-roc-1949",
+    "lieyu-roc",
+    "dadan-erdan-roc",
+    "matsu-roc"
+   ],
+   "gw": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "en": "Kinmen and Matsu remained under Republic of China control in 1949. December 8 is the start of the CShapes Taiwan record used here. The omitted islands use modern land outlines from the National Land Surveying and Mapping Center.",
+   "jp": "金門と馬祖は1949年に中華民国側に残りました。12月8日は、ここで用いる CShapes の台湾の記録の開始日です。CShapes にない島の輪郭には、国土測繪中心が公開する現在の陸地形状を使っています。"
+  },
+  {
+   "about": [
+    "matsu-china",
+    "lieyu-china",
+    "dadan-erdan-china"
+   ],
+   "gw": 710,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1949,
+    12,
+    7
+   ],
+   "en": "Matsu, Lesser Kinmen, Dadan and Erdan follow their Qing and Republican territorial affiliation, with modern NLSC coastlines. During the Second Sino-Japanese War, Japan occupied Kinmen and Japanese-backed forces held parts of Matsu.",
+   "jp": "馬祖・小金門・大膽島・二膽島は、清・中華民国期の領域上の帰属に沿って、国土測繪中心の現在の海岸線で描きます。日中戦争中には日本が金門を占領し、馬祖の一部も日本の支援を受けた勢力が支配しました。"
   }
  ],
  "examined": [

@@ -45,9 +45,9 @@ export function attachLightbox(chatEl, closeLabel, fileStrings) {
   /* (#R773) 非画像の添付を開く。⚠ 枠は下の _open と同じ 1 本で、違うのは中に置く要素だけ。 */
   function _openFile(vid, closeLabel) {
     const rec = ATTACH_STORE.get(vid);
-    const L = (typeof fileStrings === 'function') ? (fileStrings() || {}) : (fileStrings || {});
+    const labels = (typeof fileStrings === 'function') ? (fileStrings() || {}) : (fileStrings || {});
     let node = null;
-    try { node = ATTACH_VIEW.render(rec, { L: L, fmtBytes: atlFmtBytes }); } catch (_) { return; }
+    try { node = ATTACH_VIEW.render(rec, { labels, fmtBytes: atlFmtBytes }); } catch (_) { return; }
     _open(null, closeLabel, node);
   }
   /* ⚠ NOT EXPORTED, AND NOT TOP-LEVEL EITHER. tests/layer-boot-graph-checks.test.mjs #R175 ③ allows a top-level declaration in

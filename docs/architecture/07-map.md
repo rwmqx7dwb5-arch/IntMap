@@ -706,7 +706,9 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   世界資料の収録期間を越えた日の現代基図には過去年への適用未確認の状態を付け、別の資料で確認した内陸の所属は範囲と期間を限定して返す。
   [局所境界と根拠の契約（§7.13）](../MAP-LAYERS.md)
 - **1886–2019 の国境は「日」で引く**（`js/time-borders.js` の `csFC`）。年月日はローカルの getter（`getFullYear` / `getMonth` / `getDate`）で取る
-  （`iso` は UTC なので東半球では前日になる）。年だけを渡す経路（`IntMapTime.setYear()`）は6月15日を置く。束は 710 レコード・**369 の変化日**。
+  （`iso` は UTC なので東半球では前日になる）。年だけを渡す経路（`IntMapTime.setYear()`）は6月15日を置く。
+  国境の輪郭と史料に基づく裁定は `scripts/build-cshapes.mjs` と `scripts/cshapes/review.json` に記録し、記録件数と変化日は出荷する束から求める。
+  年別地図から補う面は、各日に読める日単位の記録と Cliopatria が述べる面を引いて描く。年別の面自身が切り替わる日は、Chronos と地点照会の両方で同じ区間を使う。
 - **キャッシュの鍵は「エポック」**——その日以前で最も新しい変化日（`csEpoch`）。もう 1 つの軸は名前の表の年（`_csNameKey`。`_CS_ERA` の年単位の
   規則が切り替わりうる各年の 1 月 1 日を表から導く）。`[y,m,d]` の規則は記録の境に縛られているので軸は要らない。
 - **変化日の索引は多角形と同じレコードから導出する**（`csBounds`：開始日と終了日の翌日）。`IntMapTimeBorders` が `changeAfter` / `changeBefore` /
@@ -733,9 +735,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **OHM の `end_date` は排他で、CShapes の終了日は包含**（`hbFC` は `開始 ≤ その日 < 終了`、`csFC` は `開始 ≤ その日 ≤ 終了`。`hbBounds` は終了日
   そのもの、`csBounds` は翌日を境界に取る）。
 - **描かれる線は多角形の輪郭ではない**（`data/border-coast.js`・`scripts/build-border-coast.mjs`）。同梱の海岸線（`data/coastline.json.gz`＝Natural Earth
-  1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、15の束（`cshapes` /
+  1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、17の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
-  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon`）の全リング **136,890 本**について「描く run」を
+  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon` /
+  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **146,304 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
@@ -859,8 +862,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `text-variable-anchor` で置き場所を増やし、置く順は面積（点の `_sort`。区分名の `js/time-admin1.js` `sortKeyOf` と同じ鍵）。歴史の区分名
   （`imta-lbl` / `imta2-lbl` / `imta3-lbl`）も同じ関数（`labelFC(fc, keyOf, true)`）に訊く。詳細は [`docs/MAP-LAYERS.md`](../MAP-LAYERS.md)。
 - **現代名の記載がない歴史地名も、出典自身の地点として描く**（`js/hist-places.js` の `window.IntMapHistPlaces`）。`scripts/histplaces/pleiades-record.json`
-  の固定記録を `scripts/build-hist-places.mjs` が検査・変換し、`data/hist-places.json` に **6698地点・12646件の年代付き名称記録**を収録する（Pleiades が
-  CC BY 3.0 を明示し、集落型・代表点・日付付き名称を持ち、取得年より前に終わる名称を含むレコード）。現代名の有無で除外せず、都市名変更に実収録
+  の固定記録を `scripts/build-hist-places.mjs` が検査・変換し、`data/hist-places.json` に **10287地点・18276件の年代付き名称記録**を収録する（Pleiades が
+  Creative Commons Attribution を明示し〔継承条項つきは `offeredUnder` に記録して使い、NC・ND の明記だけを除く〕、集落型か Point の位置を持ち、代表点と日付付き名称があり、取得年より前に終わる名称を含むレコード）。各地点は出典の位置の期間（`u`）を持ち、名称はその地点が使われていた年にだけ描く。今も使われている地点は 1700 年以降は基図の現代の地名に任せる。現代名の有無で除外せず、都市名変更に実収録
   された出典IDだけを重複除外する（同じ Pleiades ID は既存の都市名変更を優先）。**現代名の不記載は廃絶の証拠ではない。** 座標の近さや同名だけで
   別のレコードを消さない。名称の期間は出典の概略の時代区分で、負数の出典年は `IntMapHistScale.fromEra()` を通す。広い期間を Chronos の下限を
   広げる根拠にしない。座標は出典の代表点。原綴り・転写・言語コード・疑問符を保持し、カードに期間と位置の限界・Pleiades へのリンク・帰属を出す。
@@ -980,8 +983,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
     シナイ＝パレスチナ・セルビア（1914）・コーカサス・メソポタミア・ルーマニア（WW1）、ポーランド・フランス・東部・フィンランド・北アフリカ・イタリア・
     西部（1944）・中国・ノルウェー・ギリシャ＝イタリア・バルカン（1941）・ビルマ（WW2）。
   - 太平洋には戦線を引かない（記録は作戦の集合。東経100度以東・南緯12度〜北緯45度の箱に入るものが 71 件で 1939–45 の各年に分布）。戦役が終わった戦線は
-    `until` で切る。`scripts/wars/places.mjs`（戦域ごとの `places-<戦争>.mjs` を束ねる）の地名はどこかから必ず引かれる。輪郭が「その日の姿」でない戦争は
-    戦線を明示する（CShapes の朝鮮半島の形は 1953 年の休戦線なので、開戦日の 38 度線を戦線として引き両方の朝鮮を切る）。
+    `until` で切る。`scripts/wars/places.mjs`（戦域ごとの `places-<戦争>.mjs` を束ねる）の地名はどこかから必ず引かれる。朝鮮戦争では国境を越えて動く支配域を当日の戦線で切り分ける。
 - **年次系列を持たない指標に、誤った年を付さない**（公開系列が無いものは版を明示するだけ）。
 - **衛星の夜間光（`dl-nightsat`）と地球の夜側は、同じ 1 つの epoch を Chronos から引く**（`js/night-lights.js` ＝ `window.IntMapNightLights`）。層に自分の
   年は無く、凡例の年の行は `legendClockYear` で Chronos に書く。LIVE なら最新の epoch、`ERA_FROM`（＝ 2012）より前は epoch なし（何も描かず凡例が理由を

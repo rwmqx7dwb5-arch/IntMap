@@ -817,6 +817,9 @@ export function authUi(HOST){
         /* re-check satellite provider access (a key-backed provider without its key falls back) */
         try{ if(HOST.mapType==='sat'){ const cur=HOST.satProviderById(HOST.satState.providerId); if(cur&&cur.tier==='pro'&&!HOST.satHasKey(cur)) HOST.satRevertToFallback(); else HOST.satRenderController(); } }catch(_){}
         try{ if(HOST.user) HOST.aiFetchUsage(); }catch(_){}   /* (#R27) refresh today's AI-quota for the signed-in user */
+        if (HOST.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+          import('./atlas-knowledge.js').then(module => module.retryKnowledgeDeletions()).catch(() => {});
+        }
         /* (watch-places) the watched places are checked while IntMap is open, for the signed-in reader only:
            the module is fetched here, after sign-in, never on a signed-out reader's boot (js/place-watch.js) */
         try{ if(HOST.user) import('./place-watch.js').then(M=>M.startWatching(HOST)).catch(()=>{});

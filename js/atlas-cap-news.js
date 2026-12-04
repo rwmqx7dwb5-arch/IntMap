@@ -16,9 +16,13 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) the company and its news events, as real-world objects */
 const WO = worldObjects;   /* the one session index (js/atlas-world-objects.js) */
 import { str, int, bool, one, noArgs, list, num } from './atlas-caps.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+
+const markup = IntMapSafe.markup;
 
 /* (news-intelligence) the windows the news pulse counts over — the facade's own (js/news-intel.js WINDOWS); a
    request between two of them takes the next one up and SAYS so, rather than quietly answering another question */
@@ -62,7 +66,7 @@ export default [
       /* (#R386) news.category — 一覧と地図を同時に絞る（docs/NEWS-EVENTS.md §9/§10）。述語は
          js/news-events.js の `passes()` 1 本なので片方だけに効く状態が作れない。⚠ **観測してから
          名乗る**: 件数とピンの本数を state provider から読み、0 件なら `partial` にする。 */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, HOST = K.HOST, fetchData = K.fetchData, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, HOST = K.HOST, fetchData = K.fetchData, esc = K.esc;
       {
           const want=String(a.text||a.category||a.q||'').trim();
           if(!want) return R(false, warn(L('Name a category','カテゴリ名を指定してください','Kategorie angeben','Укажите категорию','Indique una categoría')), {meta:{code:'NEEDS_INPUT',category:'input',retryable:true,produced:[],userGoalSatisfied:false}});
@@ -79,12 +83,12 @@ export default [
           if(!hit) return R(false, warn(L('No such event category','そのカテゴリはありません','Keine solche Kategorie','Такой категории нет','No existe esa categoría')+': '+esc(want)+' — '+cats.map(c=>esc(c.label)).join(' · ')), {meta:{code:'NOT_FOUND',category:'input',retryable:true,semanticTarget:want,produced:[],userGoalSatisfied:false}});
           E.setCategory(hit.key);
           const st=E.state()||{};
-          const n=st.visibleEventCount||0, pins=st.visiblePinCount||0;
+          const n=Number(st.visibleEventCount)||0, pins=Number(st.visiblePinCount)||0;
           let html='<div style="font-weight:600;margin:2px 0 4px;">'+esc(hit.label)+'</div>';
           html+='<div style="font-size:11px;color:var(--text-muted);line-height:1.55;">'
             +n+' '+L('matching events','件の出来事','passende Ereignisse','подходящих событий','sucesos coincidentes')+' · '+pins+' '+L('pins','ピン','Pins','меток','pines')
-            +(st.unplacedCount?(' · '+st.unplacedCount+' '+L('with no location','地点不明','ohne Ort','без места','sin ubicación')):'')
-            +(st.multiSourceCount?(' · '+st.multiSourceCount+' '+L('reported by 2+ independent outlets','は独立2媒体以上が報道','von 2+ unabhängigen Quellen','сообщили 2+ независимых источника','con 2+ medios independientes')):'')
+            +(st.unplacedCount?(' · '+Number(st.unplacedCount)+' '+L('with no location','地点不明','ohne Ort','без места','sin ubicación')):'')
+            +(st.multiSourceCount?(' · '+Number(st.multiSourceCount)+' '+L('reported by 2+ independent outlets','は独立2媒体以上が報道','von 2+ unabhängigen Quellen','сообщили 2+ независимых источника','con 2+ medios independientes')):'')
             +'</div>';
           const produced=[]; if(n) produced.push('panel'); if(pins) produced.push('map');
           return R(true, html, {meta:{code:n?'OK':'NO_RESULTS',category:n?'ok':'evidence',retryable:!n,semanticTarget:hit.key,
@@ -106,7 +110,7 @@ export default [
       { in: 'events', at: 30, text: 'NEWS PULSE BY COUNTRY: {"type":"newsPulse","window"?:"24h"|"3d"|"7d"|"14d","mode"?:"volume"|"rising","category"?:str,"n"?:int,"show"?:bool} — how many news EVENTS were FIRST REPORTED in each country over the window (from IntMap\'s own event table, every event it holds, not only the 200 in the News list), or with "mode":"rising" which countries rose most against the window before it. Shows the Layers row 「国ごとのニュースの脈」 unless "show":false, and REPLIES with the ranking and the totals. It follows the Chronos clock (the window ends at the clock\'s instant), so "what was in the news the week of 20 September" is the same call with the clock moved. Use for 「いま世界でニュースが多い国は？」, 「先週より報道が増えている国」, "where is the news this week", "which countries are rising in the news", "show me disaster news by country". The counts are what IntMap\'s news SOURCES reported, so a country with few events may simply be little covered — say so; never call it calm.\n' },
     ],
     schema: () => ({ type: 'object', properties: { window: str(), days: int(1, 14), mode: one('volume', 'rising'), category: str(), n: int(1, 40), show: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const N = window.IntMapNewsIntel;
       if (!N) return R(false, warn(L('The news pulse is not available', 'ニュースの脈を利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
       const w = newsWindowDays(a);
@@ -138,7 +142,7 @@ export default [
       { in: 'events', at: 40, text: 'COUNTRY NEWS BRIEF: {"type":"newsBrief","country":str,"window"?:"24h"|"3d"|"7d"|"14d"} — opens the brief of ONE country and replies with its facts: how many news events were first reported there in the window and in the window before, how many were reported by 2+ independent outlets, the categories, the most-reported events (headline, place, time, number of outlets), and the internet outages IODA measured in that country over the same days, each with the news first reported there around it (reported together — NOT shown to be connected; never say one caused the other). Use for 「イランの今週のニュースをまとめて」, 「ブラジルの日報」, "brief me on the news in Nigeria this week", "what happened in Japan in the last 3 days". It reads IntMap\'s whole event table, not only the loaded News list.\n' },
     ],
     schema: () => ({ type: 'object', properties: { country: str(), place: str(), window: str(), days: int(1, 14) }, anyOf: [{ required: ['country'] }, { required: ['place'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const N = window.IntMapNewsIntel;
       const q = String(a.country || a.place || '').trim();
       if (!q) return R(false, warn(L('Name a country', '国名を指定してください')), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, produced: [], userGoalSatisfied: false } });
@@ -163,7 +167,7 @@ export default [
       { in: 'events', at: 50, text: 'INTERNET OUTAGES BESIDE THE NEWS: {"type":"outageNews","days"?:1-14,"n"?:int} — the internet outage EVENTS IODA (Georgia Tech) measured in every country over the last days (start, duration, the signal that saw it, its score), each with the number of news events first reported in that country from the day before to the day after. Read live from IODA, never stored. Use for 「最近ネット遥断があった国とそのときのニュース」, "which countries had internet outages this week, and was there news". The count is what was REPORTED TOGETHER, not what was reported ABOUT the outage, and never a cause; for whether a place is offline RIGHT NOW use the internet-health layer (nethlth.report). If IODA cannot be reached say exactly that — it is not an all-clear.\n' },
     ],
     schema: () => ({ type: 'object', properties: { days: int(1, 14), n: int(1, 50) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const N = window.IntMapNewsIntel;
       if (!N) return R(false, warn(L('The news pulse is not available', 'ニュースの脈を利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
       const r = await N.outageNews({ days: a.days, limit: a.n });
@@ -183,7 +187,7 @@ export default [
       { in: 'events', at: 60, text: 'IS THE NEWS CURRENT: {"type":"newsHealth"} — when IntMap\'s news collection last ran successfully, its rhythm, and which processing steps are failing (fetch, locate, embed, assign, link, entities, summarise, prune). Use for 「ニュースは最新？」, "is the news up to date", "why are there no new events". It distinguishes 「no update for N hours」 (the collection answered and has stalled) from 「could not check」 (the status could not be read — say exactly that, never that it is down).\n' },
     ],
     schema: () => noArgs('newsHealth'),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const ok = await window.IntMapLazy.need('newsEvents');
       const E = ok && window.IntMapNewsEvents;
       if (!E || !E.health) return R(false, warn(L('The news surface is not available', 'ニュースを利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
@@ -208,7 +212,7 @@ export default [
       { in: 'events', at: 70, text: 'A COMPANY IN THE NEWS: {"type":"companyNews","company":str} — the news events whose headline or description names that company (matched against the company atlas\'s own roster by its registered name, its ticker with an exchange, or its common name with its capital letter; every match carries the sentence it rests on), opened on the company panel\'s News tab, with a line on the map from the company\'s nearest published site to each event. Use for 「トヨタの最近のニュース」, 「TSMC が出てくる出来事を地図で」, "news about Boeing", "where is Nike in the news". Only companies in the company atlas can be asked; a company it does not hold is NOT FOUND, not 「no news」.\n' },
     ],
     schema: () => ({ type: 'object', properties: { company: str(), text: str() }, anyOf: [{ required: ['company'] }, { required: ['text'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const q = String(a.company || a.text || '').trim();
       if (!q) return R(false, warn(L('Name a company', '企業名を指定してください')), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, produced: [], userGoalSatisfied: false } });
       const ok = await window.IntMapLazy.need('companyPanel');
@@ -245,7 +249,7 @@ export default [
       { in: 'events', at: 45, text: 'FOLLOW A NEWS STORY: {"type":"newsStory","event"?:publicId,"text"?:str,"terms"?:[str],"play"?:bool} — every news EVENT of the last 60 days whose HEADLINE NAMES THE SAME WORDS, in time order, opened as a card with a playable timeline (new events per day) and drawn on the map: each report at its place, coloured by when it was first reported, and each newly reached place joined to the nearest place reported before it (the order of the reports — never a cause). Give "event" (a public id — the event the reader has open is used when none is given), or "text" (a headline, or the words of a topic such as "Sudan ceasefire"), or "terms" (the words themselves, lower case). From a headline the words are SUGGESTED (names in it that other headlines also use); the reply says which words were used and offers the other threads. Replies with the number of events, first and latest report, the busiest day, how many places and countries it reached and in what order, the farthest report from the first, and the events. Use for 「この出来事の続報を追って」, 「スーダン停戦の流れを時系列で」, "follow this story", "how did the AfD story spread", "play the Iran war story on the map", "show the timeline of the Vanuatu ferry sinking". It follows the Chronos clock (the story ends at the clock\'s instant). Say that the story is the events whose headlines name the words — not a judgement that they are one story.\n' },
     ],
     schema: () => ({ type: 'object', properties: { event: str(), text: str(), terms: list(str(), 1, 6), play: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const N = window.IntMapNewsIntel;
       if (!N || typeof N.story !== 'function') return R(false, warn(L('The news story is not available', 'ニュースのストーリーを利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
       const terms = Array.isArray(a.terms) ? a.terms : (typeof a.terms === 'string' ? a.terms.split(/[,\s]+/) : []);
@@ -297,7 +301,7 @@ export default [
     ],
     phrases: () => ['過去の出来事', '出来事の履歴', '建設・閉鎖・買収', '工場の建設', '着工から稼働'].concat(['past events', 'event history', 'since 2010', 'plant closures', 'construction and closure']),
     schema: () => ({ type: 'object', properties: { q: str(), from: str(), to: str(), bbox: list(num(-180, 180), 4, 4), kinds: list(str(), 1, 7), worldRef: str(), company: str(), thread: str(), limit: int(1, 1000) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const day = (s) => { const t = Date.parse(String(s || '').trim()); return Number.isFinite(t) ? new Date(t).toISOString() : null; };
       if (a.from && !day(a.from)) return R(false, warn(L('"from" must be a date such as 2010-01-01', '"from" は 2010-01-01 のような日付で指定してください')), { meta: { code: 'BAD_INPUT', category: 'input', retryable: true, produced: [], userGoalSatisfied: false } });
       if (a.to && !day(a.to)) return R(false, warn(L('"to" must be a date such as 2024-12-31', '"to" は 2024-12-31 のような日付で指定してください')), { meta: { code: 'BAD_INPUT', category: 'input', retryable: true, produced: [], userGoalSatisfied: false } });
@@ -309,7 +313,7 @@ export default [
       if (!res || res.error || !res.data) return R(false, warn(L('The event record could not be read — this does not mean nothing happened', '出来事の記録を読めませんでした（何も起きていないという意味ではありません）')), { meta: { code: 'UPSTREAM_UNAVAILABLE', category: 'evidence', retryable: true, produced: [], userGoalSatisfied: false } });
       const d = res.data, rows = Array.isArray(d.rows) ? d.rows : [], cf = d.coverage_from ? String(d.coverage_from).slice(0, 10) : '';
       const reachesBack = !a.from || !cf || day(a.from) >= Date.parse(d.coverage_from);
-      let html = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('{n} events in the long record', '長期の記録に {n} 件')).replace('{n}', String(d.total || 0)) + '</div>';
+      let html = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('{n} events in the long record', '長期の記録に {n} 件').replace('{n}', String(d.total || 0))) + '</div>';
       html += '<div style="font-size:11.5px;color:var(--text-muted);">' + esc(L('The record covers {a} to {b} ({k} events kept)', '記録の範囲: {a} 〜 {b}（保存 {k} 件）').replace('{a}', cf).replace('{b}', d.coverage_to ? String(d.coverage_to).slice(0, 10) : '').replace('{k}', String(d.archived || 0))) + '</div>';
       if (!reachesBack) html += '<div style="font-size:12px;line-height:1.55;color:var(--warn,#b45309);">' + esc(L('You asked from {f}, but the record starts {a}: earlier years are not in it — that is a limit of the record, not evidence that nothing happened.', '{f} 以降を尋ねられましたが、記録は {a} から始まります。それ以前は記録にありません（何も起きなかったという意味ではありません）。').replace('{f}', String(a.from).slice(0, 10)).replace('{a}', cf)) + '</div>';
       html += '<ul style="margin:4px 0 6px 18px;padding:0;font-size:12px;line-height:1.5;">' + rows.slice(0, 40).map((e) => '<li>' + esc(String(e.occurred_at).slice(0, 10)) + ' <b>' + esc(e.kind) + '</b> — ' + esc(e.title) + (e.place_name ? ' <span style="color:var(--text-muted)">(' + esc(e.place_name) + ')</span>' : '') + (e.world_refs && e.world_refs.length ? ' <span style="color:var(--text-muted)">[' + esc(e.world_refs.join(', ')) + ']</span>' : '') + '</li>').join('') + '</ul>';
@@ -329,7 +333,7 @@ export default [
        documentation term it ranks nothing (DOC_TERM_MAX_DF) and only takes the word from the capability that had it */
     phrases: () => ['今日のニュース', '今日の世界', '前回から新しい', 'ニュースのまとめ'].concat(['today on the map', 'news digest', 'top news today', 'since i last looked', 'what happened today']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { day: str(), play: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const N = window.IntMapNewsIntel;
       if (!N || typeof N.edition !== 'function') return R(false, warn(L('Today on the map is not available', '今日の世界を利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
       const day = String(a.day || '').trim();
@@ -364,7 +368,7 @@ export default [
     ],
     phrases: () => ['この出来事の場所の歴史', 'この土地の過去', 'ニュースの場所の歴史', 'この場所で過去に戦争', 'この出来事の選挙区'].concat(['history of where this happened', 'event place history', 'past of this news place']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { event: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       let pid = String(a.event || '').trim();
       try { await window.IntMapLazy.need('newsEvents'); } catch (_) { }
       const NE = window.IntMapNewsEvents;
@@ -383,7 +387,7 @@ export default [
       try { EP.ensureCss(); } catch (_) { }
       const exec = { eventPast: Object.assign({ event: pid }, EP.forAtlas(rec)) };
       const ok = place.level !== 'none';
-      return R(ok, '<div><b>' + esc(L('This place’s past', 'この土地の過去') + (place.name ? ' — ' + place.name : '')) + '</b>' + EP.pastHtml(rec, lang, { inert: true }) + '</div>',
+      return R(ok, markup`<div><b>${L('This place’s past', 'この土地の過去') + (place.name ? ' — ' + place.name : '')}</b>${EP.pastHtml(rec, lang, { inert: true })}</div>`,
         { exec, meta: { code: ok ? 'OK' : 'NO_RESULTS', category: ok ? 'ok' : 'evidence', retryable: false, semanticTarget: pid, produced: ['explanation'], userGoalSatisfied: ok } });
     },
   },

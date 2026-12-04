@@ -56,7 +56,7 @@ import { figure } from './country-figures.js';   /* (atlas-capability-inputs) th
 import { loadData } from './data-door.js';   /* (data-one-door) the shipped data/ files, one read each */
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app, so this file keeps no copy. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
@@ -368,7 +368,7 @@ export function atlasQuery(HOST) {
     if (list === null) list = await D.overpassPOIs(kind, box, true, areaRel, signal);
     const bboxFallback = list === null && !!areaRel;
     if (bboxFallback) list = await D.overpassPOIs(kind, box, true, null, signal);
-    const wd = D.wikidataPOIs ? await Promise.resolve(D.wikidataPOIs(kind, box, iso3)).catch(() => null) : null;
+    const wd = D.wikidataPOIs ? await Promise.resolve(D.wikidataPOIs(kind, box, iso3, signal)).catch(() => null) : null;
     if (list === null && wd === null) return { rows: [], unavailable: 'facility-sources-unavailable' };
     const partial = list === null || wd === null || bboxFallback || !!list?._partial || !!list?._truncated;
     const source = [list && 'OpenStreetMap (ODbL)', wd && 'Wikidata (CC0)'].filter(Boolean).join(' + ');
@@ -1625,7 +1625,7 @@ export function atlasQuery(HOST) {
      the map. ⚠ The METHOD BLOCK IS NOT DECORATION: rule ② is that no column appears without the
      dataset it came from, and rule ① that every cap that bit is printed. A result that hides either
      is the 「一部の推論が事実として記載されている」 failure with a table drawn around it. */
-  const esc = (s) => globalThis.IntMapSafe.html(s);
+  const esc = (s) => IntMapSafe.html(s);
   function fmt(c, v) {
     if (v == null) return '—';
     /* ⚠ (#R620) THE COLUMN'S OWN FORMATTER RUNS FIRST, for text columns too. It used to be reached
@@ -1665,7 +1665,7 @@ export function atlasQuery(HOST) {
       + cols.map((c) => '<td style="text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + fmt(c, r.v[c.id]) + '</td>').join('')
       + res.joins.map((j) => { const jj = r.joins[j];
         return '<td style="text-align:right;white-space:nowrap;">'
-          + (jj && jj.count ? (jj.count + ' · ' + jj.km + ' km') : '—') + '</td>'; }).join('')
+          + (jj && jj.count ? (esc(jj.count) + ' · ' + esc(jj.km) + ' km') : '—') + '</td>'; }).join('')
       + '</tr>').join('');
     /* ⚠ (#R740) `width:100%` IS A CEILING, NOT A FLOOR. Six columns inside a 365 px Atlas panel had
        nowhere to go: the table could not be wider than the panel, so the only cell without
@@ -1829,11 +1829,11 @@ export function atlasQuery(HOST) {
       /* (atlas-result-delivery) a note several tables share (the three Japan tables of one file each carried the file's gaps and completeness) is said once, at its first table */
       const _said = new Set();
       ls.forEach((t) => { const own = (t.gaps || []).concat(t.completeness ? [t.completeness] : []).filter((x) => { if (_said.has(x)) return false; _said.add(x); return true; }); t._notes = own; });
-      const html = ls.map((t) => '<div style="margin:4px 0;"><b>' + esc(t.id) + '</b> — ' + esc(t.title) + (t.rows != null ? ' · ' + t.rows + ' rows' : '')
+      const html = ls.map((t) => '<div style="margin:4px 0;"><b>' + esc(t.id) + '</b> — ' + esc(t.title) + (t.rows != null ? ' · ' + Number(t.rows) + ' rows' : '')
         + '<br><span style="color:var(--text-muted);font-size:11px;">' + esc(t.columns.map((c) => c.id + (c.unit ? ' [' + c.unit + ']' : '') + (c.label && c.label !== c.id ? ' = ' + c.label : '')).join(' · ')) + '</span>'
         + (t.source ? '<br><span style="color:var(--text-muted);font-size:10.5px;">' + esc(t.source) + '</span>' : '')
         + (t._notes.length ? '<br><span style="color:var(--text-muted);font-size:10.5px;">' + esc(t._notes.join(' · ')) + '</span>' : '') + '</div>').join('');
-      return { ok: true, html, result: { ok: true, tables: ls.map((t) => { const c = Object.assign({}, t); delete c._notes; return c; }) } };
+      return { ok: true, html: IntMapSafe.trusted(html), result: { ok: true, tables: ls.map((t) => { const c = Object.assign({}, t); delete c._notes; return c; }) } };
     }
     const res = await run(a, U.signal);
     if (!res.ok) {
@@ -1844,7 +1844,7 @@ export function atlasQuery(HOST) {
          printed, counted off the registry rather than listed here. */
       if (res.error === 'unknown-column') {
         const tn = TABLES[res.table] ? tableName(TABLES[res.table]) : res.table;
-        return { ok: false, html: ('<div style="font-size:11.5px;color:#ff9f0a;margin:3px 0;font-weight:600;">'+icon('warning')+' ')
+        return { ok: false, html: IntMapSafe.trusted(('<div style="font-size:11.5px;color:#ff9f0a;margin:3px 0;font-weight:600;">'+icon('warning')+' ')
           + esc(tn + ' · ' + (res.unknown || []).join(', ') + ' — '
             + L('no such column, so this query was NOT answered',
               'という列は無いため、この問い合わせには回答していません',
@@ -1854,19 +1854,19 @@ export function atlasQuery(HOST) {
           + '</div><div style="font-size:11px;color:var(--text-muted);margin:2px 0;">'
           + esc(L('The columns this table has are', 'この表で使える列は次のとおりです',
             'Die Spalten dieser Tabelle sind', 'Столбцы этой таблицы', 'Las columnas de esta tabla son')
-            + ': ' + (res.columns || []).join(', ')) + '</div>' };
+            + ': ' + (res.columns || []).join(', ')) + '</div>') };
       }
       if (res.error === 'earthquake-catalogue-unavailable') {
-        return { ok: false, result: res, html: '<div>' + esc(L('The earthquake catalogue could not be read.',
-          '地震カタログを取得できませんでした。')) + '</div>' };
+        return { ok: false, result: res, html: IntMapSafe.trusted('<div>' + esc(L('The earthquake catalogue could not be read.',
+          '地震カタログを取得できませんでした。')) + '</div>') };
       }
-      return { ok: false, html: ('<div style="font-size:11.5px;color:#ff9f0a;margin:3px 0;font-weight:600;">'+icon('warning')+' ')
+      return { ok: false, html: IntMapSafe.trusted(('<div style="font-size:11.5px;color:#ff9f0a;margin:3px 0;font-weight:600;">'+icon('warning')+' ')
         + esc(L('This query names something IntMap does not have. The tables it does have are',
           'この問い合わせは IntMap に無いものを指しています。使える表は次のとおりです',
           'Diese Abfrage nennt etwas, das IntMap nicht hat. Vorhandene Tabellen',
           'Запрос называет то, чего в IntMap нет. Доступные таблицы',
           'La consulta nombra algo que IntMap no tiene. Las tablas disponibles son')
-          + ': ' + (res.tables || Object.keys(TABLES)).join(', ') + ' (' + (res.error || '') + ')') + '</div>' };
+          + ': ' + (res.tables || Object.keys(TABLES)).join(', ') + ' (' + (res.error || '') + ')') + '</div>') };
     }
     const compact = compactResult(res);
     announce(compact);
@@ -1919,7 +1919,7 @@ export function atlasQuery(HOST) {
         'Keine Zeile erfüllt alle Bedingungen — jede wurde tatsächlich ausgewertet.',
         'Ни одна строка не удовлетворяет всем условиям — каждое было действительно проверено.',
         'Ninguna fila cumple todas las condiciones — cada una fue evaluada.')) + '</div>';
-    return { ok: true, html: gap + coverageWarning + title + (res.matched ? tableHtml(res) : none) + methodHtml(res),
+    return { ok: true, html: IntMapSafe.trusted(gap + coverageWarning + title + (res.matched ? tableHtml(res) : none) + methodHtml(res)),
       objectIds: ids, resultKey: res.resultKey, result: res, compact, provenance: provenanceOf(res, compact.version) };
   }
 
