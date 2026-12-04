@@ -11,8 +11,12 @@ newsjp: Chronos にコンダオ島の所属と、1940年代のタイの行政区
 
 1936年4月1日付官報第15号は Khariar ザミンダーリーから Nawapara 支庁が成立したこと、第19号は旧 Deobhog 警察管区から移管した83村の村名を記す。現行の Nuapada 地区は1993年に当時の支庁全体を引き継いだ。官報の村名と現行の原子の間で1936年の外周まで特定できる地籍図は確認できなかった。 [1936年官報](https://law.odisha.gov.in/sites/default/files/2021-01/No.1%20of%20April%201%2C1936_0.pdf#page=8) [1993年布告の目録](https://revenue.odisha.gov.in/en/communication/re-org-rev-field-admns?page=1)
 
+北側の Jonk 川の鉄道渡河は1936年の鉄道管轄通知と1938年刊の測量図で照合できた。南側は1940年刊の測量図で州境の一部と Chalna、Singjhar、Barpadar などの集落名を照合した。施行時の外周を閉じるために必要な未確認区間と、各村の村域は引き続き保留した。 [鉄道管轄通知](https://law.odisha.gov.in/sites/default/files/2021-01/No.14%20of%20April%207%2C1936.pdf#page=28) [測量原図](https://zenodo.org/records/6522383)
+
 タイ官報による Thong Nian 第7村の Don Sak への移管は、1972年11月20日に公布され、翌21日に発効した。後年の第10村と第14村が1972年の外周をそのまま覆うと確認できる測量資料は未取得。 [官報原文](https://ratchakitcha.soc.go.th/documents/1289675.pdf) [Don Sak 自治体の村界図](https://www.donsak.go.th/fileupload/41169.pdf#page=9)
 
 対象6調書の再計算で、タイの Mae Hong Son と Tak に1947年10月1日から1948年8月1日までの区間を2行追加した。詳細線は原典から7断片・56,012頂点を確認した。ベトナムの22行は日付や典拠を更新した。中東・北アフリカ・中央アジアの追加を取り込んだ版でも、対象外の描画3,701行は輪郭・日付・出典まで一致した。
 
 コンダオ島は年代別政体輪郭の直接・近傍観測がともに届かないため、国会決議が述べる所属を、決議で特定できる一つの島・有効な政体・二期間に限って採用した。1979年9月12日から1991年8月12日まで旧特区、同日から11月1日まで島のみの省所属を表示する。元の2,920精密断片を保持し、二期間は同じ島の形状で、行政線の追加ストロークは0本。 [1979年国会決議](https://thuvienso.quochoi.vn/handle/11742/18078)
+
+ヴィエットチーの Tân Đức は移管時と同じ454.08 haと隣接コミューンを2009年の政令で確認した。紅河の旧境界には移管時に引き渡された図と標石の記録が必要。Vũng Rô は1985年の政令で Đại Lãnh への所属を確認し、USGS所蔵の旧図でそれ以前の概略線を確認した。1989年の分割に適用した測量線は引き続き照合する。 [Tân Đức を確定した政令](https://chinhphu.vn/default.aspx?docid=83704&pageid=27160) [Tân Đức の引渡し](https://sonnmt.phutho.gov.vn/index.php/vi/tin-hoat-dong-cua-so/ban-giao-xa-tan-duc-tinh-ha-tay-ve-tinh-phu-tho) [1985年政令](https://luatvietnam.vn/linh-vuc-khac/quyet-dinh-230-hdbt-hoi-dong-bo-truong-7770-d1.html) [Bản Nham 1:50,000 原図](https://store.usgs.gov/assets/yimages/NGA/L701468341_geo.pdf)

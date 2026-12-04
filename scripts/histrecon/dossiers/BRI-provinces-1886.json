@@ -14591,7 +14591,7 @@
     "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
     "Orissa Review, Census Special, December 2010, Nuapada"
    ],
-   "needs": "A dated cadastral map of the estate perimeter or a map of the villages listed in the 1936 schedule.",
+   "needs": "A dated cadastral or transfer plan connecting the surveyed sections and establishing the perimeters of the villages listed in the 1936 schedule.",
    "reason": "unstated-in-every-source",
    "searched": [
     {
@@ -14603,6 +14603,16 @@
      "source": "Orissa Review, Census Special, December 2010, Nuapada",
      "url": "https://magazines.odisha.gov.in/Orissareview/2010/December/engpdf/december.pdf#page=173",
      "lacks": "Records the 1993 district inheriting the subdivision then in force, without a comparison to the 1936 perimeter."
+    },
+    {
+     "source": "Fort St. George Gazette, 7 April 1936, Schedule A(c) of the railway jurisdiction notification dated 1 April",
+     "url": "https://law.odisha.gov.in/sites/default/files/2021-01/No.14%20of%20April%207%2C1936.pdf#page=28",
+     "lacks": "Locates the start of the Khariar railway section at the middle of the Jonk River, at mile 63.996 R. The notification specifies railway jurisdiction without mapping the whole estate boundary."
+    },
+    {
+     "source": "Survey of India 64 L/9 and 64 L/12, Raipur District, surveyed in 1937–39",
+     "url": "https://zenodo.org/records/6522383",
+     "lacks": "The 1938 and 1940 sheets show the Raipur–Sambalpur boundary at the Jonk railway crossing and around 20° N. The southern sheet locates transfer-schedule settlements including Chalna, Singjhar and Barpadar. The Survey of India sheets do not carry the full perimeters of the 83 villages on the date of the 1936 transfer."
     }
    ]
   },
