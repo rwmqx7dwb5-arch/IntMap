@@ -178,6 +178,23 @@ test('facility reads keep narrow windows and distinct OSM identities while shari
   assert.match(calls[1], /\(-20,170,20,180\).*\(-20,-180,20,-170\)/);
 });
 
+test('a facility batch keeps per-kind counts and matching rows with one POST', async (t) => {
+  const source = makeAtlasSources({ lang: 'en' }, {});
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    sent.push(new URLSearchParams(init.body).get('data'));
+    return json({ elements: [
+      { type: 'count', tags: { total: '1' } },
+      { type: 'node', id: 3, lat: 40, lon: 12 },
+      { type: 'count', tags: { total: '0' } },
+    ] });
+  });
+  const result = await source.overpassPOIs(['hospital', 'dam'], [[11, 39], [13, 41]]);
+  assert.deepEqual(result?.map(group => group.map(row => row.osm)), [['node/3'], []]);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0], /amenity.*out count;out center 600;.*waterway.*out count;out center 600;/);
+});
+
 test('a re-fetch of the same read via a different mirror still uses one prior resource baseline', async (t) => {
   const initial = turn(t, 'initial');
   const checkpoint = {};
