@@ -32,3 +32,11 @@ test('Swedish survey preserves source year precision and hands over on the dossi
   assert.equal(units[4].end, '1968-01-01');
   assert.deepEqual(dropped, ['12557']);
 });
+
+test('nearby survey lines cannot answer another known polity’s hierarchy', async () => {
+  const { mayAnswerSurveyUnit } = await import('../scripts/build-hist-admin-surveys.mjs');
+  assert.equal(mayAnswerSurveyUnit('CHE', 'FRA'), false);
+  assert.equal(mayAnswerSurveyUnit('CHE', 'CHE'), true);
+  assert.equal(mayAnswerSurveyUnit('CHE', undefined), true);
+  assert.equal(mayAnswerSurveyUnit(undefined, 'FRA'), true);
+});

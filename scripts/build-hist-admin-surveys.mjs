@@ -288,6 +288,12 @@ function recordUnits() {
   return { units: out, tolerance: d.tolerance, decimals: d.decimals };
 }
 
+/* Territory claimed by two identified polities remains two claims. A known
+   neighboring polity's survey cannot stand in for this unit's own hierarchy.
+   OpenHistoricalMap rows have no sovereign field, so they still use geometry. */
+export function mayAnswerSurveyUnit(unit, record) {
+  return !unit || !record || unit === record;
+}
 function retainedRows(bundles) {
   return bundles.flatMap(({ data }) => data.feats.map((f, i) => {
     const polys = f[8].map(poly => poly.map(index => data.rings[index]));
@@ -350,7 +356,7 @@ async function main() {
       if (!polys.length) continue;
       const pts = samplePoints(polys), bb = bboxOf(polys);
       if (EXTEND) {
-        const neighbors = retained.filter(r => r.s < e && r.e > s && meets(r.bb, bb));
+        const neighbors = retained.filter(r => mayAnswerSurveyUnit(u.sovereign, r.sov) && r.s < e && r.e > s && meets(r.bb, bb));
         const candidate = { polys, bb, s, e, who: S.publisher };
         if (answeredSpans(pts, bb, neighbors, s, e).spans.length ||
           neighbors.some(r => answeredSpans(samplePoints(r.polys), r.bb, [candidate], r.s, r.e).spans.length)) {
@@ -360,7 +366,8 @@ async function main() {
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
-      const ans = answeredSpans(pts, bb, pool, s, e);
+      const possibleRecords = pool.filter(r => mayAnswerSurveyUnit(u.sovereign, r.sov));
+      const ans = answeredSpans(pts, bb, possibleRecords, s, e);
       for (const iv of ans.spans) alive = subtract(alive, iv);
       const by = ans.who.map((r) => r.who || 'OpenHistoricalMap');
       /* ══ ⚠ A GAP BETWEEN TWO OF THE RECORD'S OWN ROWS IS A SEAM, NOT AN ABSENCE ══════════════════════
@@ -387,7 +394,7 @@ async function main() {
       /* the publisher's own statement, at its own precision; a year before 1 keeps its sign ('-0030') */
       const raw = (iso, p) => { const m = /^(-?\d+)-(\d\d)-(\d\d)$/.exec(iso); return !m ? iso : p === 'year' ? m[1] : p === 'month' ? m[1] + '-' + m[2] : iso; };
       for (const [a, b] of alive) {
-        placed.push({ polys, bb, s: a, e: b, who: S.publisher });
+        placed.push({ polys, bb, s: a, e: b, who: S.publisher, sov: u.sovereign });
         rows.push({
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
           a, b, polys: simp, src: S.key, nc: !!S.nonCommercial, id: u.id, sov: u.sovereign || null,

@@ -31,6 +31,11 @@ const JOBS = Object.freeze({
     outputs: ['data/hist-admin-surveys.js'],
     steps: [['--extend', 'riksarkivet,swiss-fso,rohgis', '--fetch']],
   },
+  'hist-border-coast': {
+    script: 'scripts/build-border-coast.mjs',
+    outputs: ['data/border-coast.js'],
+    steps: [[]],
+  },
   'hist-fidelity': {
     script: 'scripts/hist-fidelity.mjs',
     outputs: ['data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json'],
