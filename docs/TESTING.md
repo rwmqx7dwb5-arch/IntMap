@@ -2609,7 +2609,7 @@ script、読者向けの出典行。
 
 ### `npm run check:histplaces` — 選択規則を測ることと、出荷したバイトを測ることは別 (#R716)
 
-`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**6,698 地点・12,646 件の
+`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**10,287 地点・18,276 件の
 年代付き名称記録**。Pleiades・CC BY 3.0。**現代名を持たない**歴史地名）を、同梱の
 `scripts/histplaces/pleiades-record.json` から**再コンパイルして byte 単位で照合**する。
 
