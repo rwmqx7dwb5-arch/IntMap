@@ -58,7 +58,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-export const CASE_SETS = Object.freeze(['answers', 'records', 'open', 'user']);
+export const CASE_SETS = Object.freeze(['answers', 'records', 'open', 'delivery', 'user']);
 
 const str = (v) => (v == null ? '' : String(v));
 

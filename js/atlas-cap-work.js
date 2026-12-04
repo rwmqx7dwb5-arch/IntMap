@@ -111,6 +111,22 @@ function availability() {
   return out;
 }
 
+async function workspaceFor(needs, signal) {
+  const available = availability();
+  const local = chooseWorkspace(needs, available);
+  if (local.choice || typeof window === 'undefined') return local;
+  const { pageJobsClient } = await import('./atlas-jobs-client.js');
+  const client = pageJobsClient();
+  if (!client) return local;
+  const deadline = AbortSignal.timeout(5000);
+  const catalogue = await client.catalogue({ signal: signal ? AbortSignal.any([signal, deadline]) : deadline });
+  const placement = catalogue.capabilities?.find(cap => cap.id === 'compute.run')?.placement;
+  available['server-files'] = catalogue.ok ? { provides: placement?.workspace,
+    status: catalogue.compute?.status === 'unreachable' ? 'unreachable' : 'not-configured' }
+    : { status: catalogue.code === 'auth' ? 'sign-in-required' : catalogue.code === 'disabled' ? 'disabled' : 'unreachable' };
+  return chooseWorkspace(needs, available);
+}
+
 /* the content of a product from what the call carried — `from` names an existing part to read it out of */
 async function gather(a, K) {
   const kind = String(a.kind || '');
@@ -183,7 +199,7 @@ export default [
         return { refusal: refuse(t.why === 'not-found' ? 'not_found' : 'needs_input', t.why === 'not-found' ? L('No job matches', '一致する作業はありません') + ' «' + String(t.q) + '»' : L('There is no job yet — start one with action "start" and its goal.', '作業がまだありません。action "start" と goal で始めてください。')) }; };
 
       if (act === 'workspace') {
-        const r = chooseWorkspace(obj_(a.needs), availability());
+        const r = await workspaceFor(obj_(a.needs), dctx?.signal);
         const lines = r.considered.map((c) => '<li><b>' + esc(c.id) + '</b> — ' + (c.ok ? esc(L('satisfies the needs', '要件を満たす')) : esc(L('does not', '満たさない')) + ': <code>' + esc(c.unmet.join(', ')) + '</code>') + '<div style="color:var(--text-muted);font-size:11.5px;">' + esc(c.detail) + '</div></li>').join('');
         let kept = '';
         if (r.choice && (a.id || WORK_STATE.current)) { const t = await target(a); if (t.w) { await S.update(t.w.id, { workspace: { id: r.choice, needs: r.needs, reason: 'chosen from the job\'s declared needs' } }); kept = ' ' + L('(recorded on the job)', '（作業に記録しました）'); } }
@@ -197,7 +213,7 @@ export default [
           WORK_STATE.current = t.w.id; return say(markup`${note(esc(L('Carrying on:', '続きから:')))}${describe(t.w, L)}`, { id: t.w.id, resumed: true, products: currentProducts(t.w).length }); }
         const goal = String(a.goal || a.title || '').trim();
         if (!goal) return refuse('needs_input', L('Say what the job is (goal).', '作業の目的（goal）を指定してください。'));
-        const now = Date.now(), ws = a.needs ? chooseWorkspace(obj_(a.needs), availability()) : null;
+        const now = Date.now(), ws = a.needs ? await workspaceFor(obj_(a.needs), dctx?.signal) : null;
         const w = normalizeWork({ id: newWorkId(now), at: now, updatedAt: now, goal, title: a.title, status: 'open',
           workspace: ws && ws.choice ? { id: ws.choice, needs: ws.needs, reason: 'chosen from the job\'s declared needs' } : null, turns: [], products: [] });
         try { await S.put(w); } catch (e) { return refuse('not_saved', L('The job could not be saved on this device', 'この端末に作業を保存できませんでした') + ': ' + String((e && e.message) || e)); }
