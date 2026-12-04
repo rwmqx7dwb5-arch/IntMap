@@ -9,9 +9,9 @@ const git = (...args) => execFileSync('git', args, { maxBuffer: 128 * 1024 * 102
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const required = [
   'data/cshapes.js', 'data/hist-borders-late.js', 'data/hist-clio.js',
-  'data/hist-eras-rest.js', 'data/hist-coast-snap.js',
+  'data/hist-eras-rest.js', 'data/hist-coast-snap.js', 'data/cshapes-continuity.n03-aichi.json.gz',
 ];
-const allowed = new Set([...required, 'data/cshapes-continuity.json', 'data/cshapes-continuity.n03-aichi.json.gz']);
+const allowed = new Set([...required, 'data/cshapes-continuity.json']);
 const paths = git('diff', '--name-only', '-z', 'HEAD').toString().split('\0').filter(Boolean);
 assert.ok(paths.every(path => allowed.has(path)) && required.every(path => paths.includes(path)), paths.join('\n'));
 const files = Object.fromEntries(paths.map(path => [path, {

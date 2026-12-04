@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import pc from 'polygon-clipping';
 import { bboxOf, mpArea, readArchivalShape } from '../scripts/cshapes/cuts.mjs';
 import { applyReview } from '../scripts/build-cshapes.mjs';
@@ -98,6 +99,43 @@ lateBundle.rings = [...rings.values()];
 lateBundle.feats.forEach((row,index) => { row[8] = changed[index].map(poly=>poly.map(ring=>nextIds.get(JSON.stringify(ring)))); });
 const encodedCShapes = 'window.__CSHAPES=' + JSON.stringify(advanced) + ';\n';
 const newBasis = hash(encodedCShapes);
+const regionalCourses = review.localCourses.filter(course => course.interiorFile);
+const baselineReview = JSON.parse(previous('scripts/cshapes/review.json'));
+assert.deepEqual(regionalCourses, baselineReview.localCourses.filter(course => course.interiorFile));
+assert.equal(original.src, advanced.src);
+const neFile = 'data/ne-countries/ne_10m_admin_0_countries.json.gz';
+const neIndex = 'data/ne-countries/index.json';
+const neBytes = previous(neFile);
+const neGov = JSON.parse(previous(neIndex)).gov;
+assert.deepEqual(readFileSync(neFile), neBytes);
+assert.deepEqual(JSON.parse(readFileSync(neIndex)).gov, neGov);
+const lastDay = bundle => Math.max(...bundle.feats.map(row => day(row, 5)));
+const through = lastDay(original);
+assert.equal(lastDay(advanced), through);
+const rebound = [];
+for (const course of regionalCourses) {
+  const snapshot = bundle => bundle.feats.filter(row => row[1] === course.owner && day(row, 5) === through)
+    .map(row => [...row.slice(0, 8), polygons(bundle, row)]);
+  const prior = snapshot(original);
+  assert.equal(prior.length, 1, course.id);
+  assert.deepEqual(snapshot(advanced), prior, 'The regional national outline changed: ' + course.id);
+  const bytes = previous(course.interiorFile);
+  assert.deepEqual(readFileSync(course.interiorFile), bytes);
+  const expanded = gunzipSync(bytes).toString('utf8');
+  const doc = JSON.parse(expanded);
+  assert.equal(doc.id, course.id);
+  assert.deepEqual(doc.inputs.cshapes, {sha256: oldBasis, through});
+  assert.deepEqual(doc.inputs.modern, {sha256: hash(neBytes), id: course.modernId});
+  assert.deepEqual(doc.modernSource, {source: neGov.publisher, url: neGov.url, asOf: neGov.asOf});
+  // The two actual reference outlines, the reviewed editions and the source
+  // metadata are identical. Update the edition digest without touching coordinates.
+  const key = '"cshapes":{"sha256":"' + oldBasis + '"';
+  assert.equal(expanded.split(key).length, 2, course.id);
+  const result = expanded.replace(key, '"cshapes":{"sha256":"' + newBasis + '"');
+  assert.deepEqual(JSON.parse(result), {...doc, inputs: {...doc.inputs, cshapes: {sha256: newBasis, through}}});
+  if (!dry) writeFileSync(course.interiorFile, gzipSync(result, {level: 9}));
+  rebound.push(course.id);
+}
 lateBundle.basis[cshapes] = newBasis;
 clioBundle.basis[cshapes] = newBasis;
 clioBundle.basis[late] = save(late,'__HISTBLATE',lateBundle);
@@ -105,4 +143,4 @@ restBundle.basis[clio] = save(clio,'__HISTCLIO',clioBundle);
 save(rest,'__HISTERASREST',restBundle);
 console.log(JSON.stringify({ bytes: Buffer.byteLength(encodedCShapes), records: advanced.feats.length,
   cshapesRings: advanced.rings.length, lateRings: lateBundle.rings.length, changedLateRows: hits,
-  unchangedClioRows: clioBundle.feats.length, unchangedSheets: restBundle.snaps.length, dry }));
+  unchangedClioRows: clioBundle.feats.length, unchangedSheets: restBundle.snaps.length, rebound, dry }));

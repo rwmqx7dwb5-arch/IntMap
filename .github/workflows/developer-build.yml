@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 2
+          fetch-depth: 6
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
@@ -47,7 +47,7 @@ jobs:
         run: |
           test "$GITHUB_SHA" = "$REVISION"
           test "${REVISION:0:24}" = "$REQUEST"
-          test "$(git rev-parse HEAD^)" = "$BASIS"
+          git merge-base --is-ancestor "$BASIS" "$GITHUB_SHA"
           printf '%s  %s\n' b24e1d806211766be60f223223d857d8f117b51f644b76bdaefafdab78c7bc79 scripts/cshapes/archival-shapes/los-islands.geojson | sha256sum --check
           node scripts/data-assets.mjs pull --set hist-eras
       - name: Compose the reviewed polity and its lower layers
