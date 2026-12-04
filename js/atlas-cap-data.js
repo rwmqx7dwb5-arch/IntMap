@@ -1041,9 +1041,19 @@ export default [
   {
     row: ['data.decide', 'dataDecide', '', 'data', 'none', '', 'explanation', 'read', 'none', '', 'gisCore'],
     ui: { none: '2026-12-04' },
-    phrases: () => ['候補を選別', '原文の箇所を抽出', '該当する文章を探す'].concat(['select a relevant candidate', 'extract original passages']),
-    doc: [{ in: 'spatial-analysis', at: 58, text: 'SEMANTIC SELECTION OR EXACT EXTRACTION (候補を選別、原文の箇所を抽出、該当する文章を探す): {"type":"dataDecide","question":"…","candidates":[{"id":"…","description":"…"},…]} selects one existing id or reports no match (2–24 candidates, descriptions up to 400 characters). 要件に合う候補を選別し、該当候補がなければ空で返す。 Use for an ambiguous choice from tools, datasets, or evidence already found. With question, dataset, one-based row and field it returns exact passages from a held text column, Unicode code point offsets, the source dataset/version/row and whether the result was truncated. テキスト列から原文の箇所を抽出し、引用の始点と終点を返す。 Pass a single mode. Only use when it helps a real comparison or source-reading step. The parent Atlas turn runs this action.\n' }],
-    schema: () => ({ type: 'object', properties: { question: str(), candidates: list({ type: 'object', properties: { id: str(), description: str() }, required: ['id', 'description'] }, 2, 24), dataset: str(), row: int(1), field: str() }, required: ['question'] }),
+    phrases: () => ['候補を選別', '原文の箇所を抽出', '該当する文章を探す', '添付の原文', '列を選ぶ'].concat(['select relevant candidates', 'extract original passages', 'choose dataset fields', 'extract from held web evidence']),
+    doc: [{ in: 'spatial-analysis', at: 58, text: 'Choose candidates or locate literal passages with data.decide (候補の意味選別・原文抽出). Pass a question and exactly one input. For selection, candidatesRef {kind:"datasets"|"capabilities",ids?:[id],version?:str} reads existing entries, or {kind:"dataset-fields",dataset:id,version:str,ids?:[field]} reads a held column list. An exact ID or unique name resolves directly. Use multiple:true to select several, or pass explicit candidates [{id,description}] as before. Selection reports its basis, matched IDs and any gap. For extraction, sourceRef {kind:"web"|"attachment"|"result",id:str,version:str,range?:{start,end}} uses the edition printed by its store. For PDF attachments specify one-based page; for tool results path can name one text field. A dataset cell is sourceRef {kind:"dataset-text",dataset:id,version:str,row:int,field:str,range?:{start,end}}, or the existing dataset,row,field arguments. Ranges are half-open UTF-16. Pass extraction.nextSourceRef for the remaining window. Literal quotes are checked against the edition; model positions are window-relative Unicode code points and sourceRange is absolute UTF-16. 本文を転記せず、保持元が示す版を参照します。PDFはページ、表は行と列を指定します。抽出範囲と未処理分が結果に入ります。 The parent Atlas turn runs this action.\n' }],
+    schema: () => ({ type: 'object', properties: {
+      question: str(), multiple: bool(),
+      candidates: list({ type: 'object', properties: { id: str(), description: str() }, required: ['id', 'description'] }, 2, 24),
+      candidatesRef: { type: 'object', properties: { kind: one('datasets', 'dataset-fields', 'capabilities'),
+        dataset: str(), version: str(), category: str(), ids: list(str(), 1) }, required: ['kind'] },
+      sourceRef: { type: 'object', properties: { kind: one('web', 'attachment', 'result', 'dataset-text'),
+        id: str(), dataset: str(), version: str(), row: int(1), field: str(), page: int(1), path: str(),
+        range: { type: 'object', properties: { start: int(0), end: int(1) }, required: ['start', 'end'] },
+      }, required: ['kind', 'version'] },
+      dataset: str(), row: int(1), field: str(),
+    }, required: ['question'] }),
     async run(a, dctx, K) {
       const { decideFromData } = await import('./atlas-data-decide.js');
       return decideFromData(a, dctx, K, decisionRegistry);

@@ -2197,6 +2197,7 @@ export function makeAtlasAgent() {
           let ref;
           if (MEM && r.readResult !== true && r.name !== 'find_capability' && r.name !== 'plan') {
             try { ref = MEM.noteResult(MEM_TURN, r.id, r.name, allCalls[i]?.arguments, r); } catch (_) { /* A memory fault never takes the turn down. */ }
+            if (ref && MEM.resultReference) r.resultSourceRef = MEM.resultReference(ref);
           }
           if (ref && p?.ckey && (p.fp.readOnly || p.fp.pure) && !p.ownsReuse && r.ok === true
               && !['partial', 'running', 'needs_input', 'unobserved', 'cancelled'].includes(r.status)) {

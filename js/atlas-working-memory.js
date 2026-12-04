@@ -176,7 +176,7 @@ export function makeAtlasWorkingMemory(o) {
     const ref = refOf(turnId, callId);
     const text = textOf(rec);
     const numbers = numericLeaves(rec);
-    st.results[ref] = { ref: ref, turnId: turnId, callId: String(callId), name: s(name, 80), args: s(textOf(args || {}), 300), size: text.length,
+    st.results[ref] = { ref: ref, edition: crypto.randomUUID(), turnId: turnId, callId: String(callId), name: s(name, 80), args: s(textOf(args || {}), 300), size: text.length,
       shape: s(shapeLine(rec), 200), headline: headlineOf(rec), useful: rec.ok !== false, deliveryId: rec.deliveryId, status: s(rec.status || (rec.ok === false ? 'failed' : 'ok'), 16), numbers: numbers, text: text, evicted: false };
     const tables = tableParts(rec);
     if (tables && tables !== '{}' && tables.length <= L.persistChars) st.results[ref].tables = tables;
@@ -417,6 +417,24 @@ export function makeAtlasWorkingMemory(o) {
       message: 'The original saved result ' + ref + ' could not be read. A fresh call would be a different result.' };
   }
 
+  // Keep the archived body, its edition and its scope tied to the same result.
+  function resultReference(ref) {
+    const row = st.results[ref];
+    return row ? { kind: 'result', id: ref, version: row.edition || ref } : null;
+  }
+
+  async function decisionResult(ref, version) {
+    const row = st.results[ref];
+    if (!row || (row.edition || ref) !== version) return null;
+    const current = () => st.results[ref] === row;
+    const read = await recallStored(ref);
+    if (!current()) return null;
+    if (!read.ok || read.fromIndex || read.fromTable) return { current };
+    let external = false;
+    try { external = JSON.parse(read.text)?.ingests === 'external'; } catch (_) { /* non-JSON result */ }
+    return { text: read.text, external, current };
+  }
+
   /* ── reinjection: the block the next turn's model reads ──────────────────────────────────── */
   const fmtVal = (v) => (typeof v === 'string' ? v : textOf(v));
   const originalStatus = (r) => {
@@ -442,10 +460,10 @@ export function makeAtlasWorkingMemory(o) {
     add('SAVED FIGURES (value + where the original is; read it with read_result {call_id, path})', pins.map((p) => '- ' + p.label + ' = ' + s(fmtVal(p.value), 80) + (p.unit ? ' ' + p.unit : '') + (p.ref ? '  {' + p.ref + (p.path ? ' @' + p.path : '') + (p.verified ? ' ✓' : '') + '}' : '')), 'figures');
     const ev = Object.keys(st.evidence).map((k) => st.evidence[k]);
     add('SOURCES (what the figures came from)', ev.map((e) => '- ' + (e.publisher ? e.publisher + ' — ' : '') + s(e.title, 90) + (e.url ? ' <' + e.url + '>' : '') + (e.retrievedAt ? ' retrieved ' + e.retrievedAt : '') + (e.ref ? ' {' + e.ref + '}' : '')), 'sources');
-    add('COMPLETED WORK (read_result {call_id:"<ref>"} reads the available data)', st.done.map((d) => '- turn ' + d.turnId + ' ' + d.name + ' ' + d.status + ' {' + d.ref + '} [' + originalStatus(st.results[d.ref]) + '] ' + s(d.args, 90) + (d.headline ? ' → ' + s(d.headline, 100) : '')), 'completed');
+    add('COMPLETED WORK (read_result {call_id:"<ref>"} reads the available data)', st.done.map((d) => '- turn ' + d.turnId + ' ' + d.name + ' ' + d.status + ' {' + d.ref + '} [' + originalStatus(st.results[d.ref]) + '] ' + s(d.args, 90) + (d.headline ? ' → ' + s(d.headline, 100) : '') + (st.results[d.ref]?.edition ? ' · version ' + st.results[d.ref].edition : '')), 'completed');
     add('EARLIER GOALS', st.goals.map((g) => '- turn ' + g.turnId + ' [' + g.outcome + '] ' + s(g.request, 140)), 'goals');
     if (!secs.length) return '';
-    const head = '[ATLAS WORKING MEMORY] (kept as structure across conversation trimming — read_result {call_id:"<ref>"} for available result data, + path for one value, call_id "' + MEMORY_REF + '" for the record)\n';
+    const head = '[ATLAS WORKING MEMORY] (kept as structure across conversation trimming — read_result {call_id:"<ref>"} for available result data; data.decide can use sourceRef {kind:"result", id:<ref>, version:<listed version or ref>, path?:"…"}; + path for one value, call_id "' + MEMORY_REF + '" for the record)\n';
     /* the budget: every section gets a fair share first (so one long section never starves the rest), newest items win inside a
        section, and what does not fit is NAMED with the door that reads it */
     const room = Math.max(400, budget - head.length);
@@ -549,6 +567,6 @@ export function makeAtlasWorkingMemory(o) {
       evidence: Object.keys(st.evidence).length, decisions: Object.keys(st.decisions).length, goals: st.goals.length };
   }
   return { beginTurn, setSteps, decide, noteResult, adopt, pin, addEvidence, open, resolve, recordTurn, dropFrom, clear,
-    has, refs, recall, recallStored, block, handoffText, snapshot, restore, save, load, stats, closeGoal,
+    has, refs, recall, recallStored, resultReference, decisionResult, block, handoffText, snapshot, restore, save, load, stats, closeGoal,
     carriesOutside, state: () => st };
 }

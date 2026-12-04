@@ -103,7 +103,7 @@ export function declVersion(surface, id) {
  *  (declVersion) when a surface is given, so its replay can say which descriptions have changed since. */
 export function compactFind(result, surface, { scripted = false } = {}) {
   const r = result && typeof result === 'object' ? result : {};
-  const sem = r.basis === 'lexical+semantic';
+  const sem = r.basis === 'lexical+semantic' || !!r.decision;
   const out = { ok: r.ok, query: r.query, basis: r.basis,
     matches: (r.matches || []).map((m) => {
       const o = { id: m.id, tool: m.tool };
@@ -120,6 +120,7 @@ export function compactFind(result, surface, { scripted = false } = {}) {
   if ((!scripted || sem || !out.matches.length) && r.semantic !== undefined) out.semantic = r.semantic;
   if ((!scripted || sem) && Array.isArray(r.documentedIds)) out.documentedIds = r.documentedIds;
   if (r.objectContext) out.objectContext = r.objectContext;
+  if (r.decision) out.decision = r.decision;
   return out;
 }
 
@@ -231,13 +232,14 @@ export async function replayOne(cas, P, history = []) {
     const recorded = rec.name === 'find_capability'
       ? findByArgs.get(canon(rec.args))?.shift() ?? legacyByQuery.get(str(rec.args.query))?.shift()
       : undefined;
-    if (recorded && recorded.basis === 'lexical+semantic') {
+    if (recorded && (recorded.basis === 'lexical+semantic' || recorded.decision)) {
       /* the world's ranking, described by the declarations as they are now (see the header) */
       const matches = (recorded.matches || []).filter((match) => match?.id);
       const detailKnown = matches.some((match) => 'hasSchema' in match || 'schema' in match || match.detail);
       const detailIds = detailKnown ? matches.filter((match) => match.hasSchema ?? !match.detail).map((match) => match.id) : undefined;
       r = surface.describe(recorded.query ?? rec.args.query, matches, recorded.basis, recorded.semantic, detailIds, recorded.documentedIds);
       if (recorded.objectContext) r.objectContext = recorded.objectContext;
+      if (recorded.decision) r.decision = recorded.decision;
       rec.replayed = true;
       for (const mm of recorded.matches || []) {
         if (mm && mm.v && mm.v !== declVersion(surface, mm.id)) notes.push({ kind: 'declaration_changed', detail: mm.id + ' — the model would now be told something different about it than when «' + str(rec.args.query) + '» was recorded' });
