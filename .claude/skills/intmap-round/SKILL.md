@@ -236,7 +236,7 @@ grep -o '^\[functions\.[a-z0-9-]*\]' supabase/config.toml
 本番に届いてから検証し、受領証を残す（`AGENTS.md` §5.1・2026-11-25 改訂）:
 
 ```bash
-node scripts/worktree.mjs verified      # origin/main の HEAD（sha と件名の PR 番号）を「本番検証済み」として記録
+node scripts/worktree.mjs verified --sha <確認した公開ビルドの40桁のSHA>
 ```
 
 ## 7. 終了処理（省略できない・**この回の中で完遂する**）
