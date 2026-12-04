@@ -321,6 +321,11 @@ window.IntMapHistScale = (function () {
     for (const r of rev) if (r.edge === edge && r.raw === raw && r.ways.indexOf(id) >= 0 && (r.level == null || Number(p.admin_level) === r.level)) return r;
     return null;
   }
+  /* Among the ways in force, a dated end or a reviewed source date warrants comparing the
+     historical line itself with the present line. An unreviewed open way still follows the usual present supply. */
+  function hasHistoricalTileLine(p, rev) {
+    return !!p && (p.end_decdate != null || revisedAt(rev, 'start', p) !== null || revisedAt(rev, 'end', p) !== null);
+  }
   const decAt = (at) => { const [y, m, d] = String(at).split('-').map(Number); return decYear(y, m, d); };
   function revisedClause(rev, edge, t, clause) {
     let out = clause;
@@ -588,6 +593,6 @@ window.IntMapHistScale = (function () {
   }
   const CLAIM_KINDS = Object.freeze(['seam', 'duplicate', 'contested']);
 
-  return { FLOOR, utcAt, ymd, era, fromEra, yearText, dateText, niceTicks, decYear, ohmFilter, inForce, eraSpanOut, claimKind, CLAIM_KINDS,
+  return { FLOOR, utcAt, ymd, era, fromEra, yearText, dateText, niceTicks, decYear, ohmFilter, inForce, hasHistoricalTileLine, eraSpanOut, claimKind, CLAIM_KINDS,
            rail: { POS, breaks, toYear, toPos, DEEP_TOP } };
 })();

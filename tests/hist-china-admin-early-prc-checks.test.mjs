@@ -157,7 +157,11 @@ test('the shipped Heilongjiang shape and its measured tile stroke appear at the 
   assert.equal(visible(after, properties), true);
   assert.equal(HS.inForce(properties, 3, 4, before, corrections), false);
   assert.equal(HS.inForce(properties, 3, 4, after, corrections), true);
+  assert.equal(HS.hasHistoricalTileLine(properties, corrections), true);
+  assert.equal(HS.hasHistoricalTileLine({ ...properties, osm_id: 1 }, corrections), false);
+  assert.equal(HS.hasHistoricalTileLine({ ...properties, osm_id: 1, end_decdate: 1956 }, corrections), true);
   const other = { ...properties, admin_level: 3 };
   assert.equal(visible(before, other), true);
   assert.equal(HS.inForce(other, 3, 4, before, corrections), true);
+  assert.equal(HS.hasHistoricalTileLine(other, corrections), false);
 });

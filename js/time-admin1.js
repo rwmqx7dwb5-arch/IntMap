@@ -838,8 +838,8 @@ export function timeAdmin1(HOST) {
                977 pieces at 2023). A 512 px tile is shown at floor(zoom); nothing deeper is today's line on this screen. */
             let tz = 22; try { tz = Math.floor(GE().camera.getZoom()); } catch (_) {}
             const shown = (fs) => (fs || []).filter((f) => f._z == null || f._z <= tz);
-            /* every tile way in force at the date — the ended ones are drawn below where today's line does not run;
-               all of them state that a boundary ran there at the date */
+            /* Every tile way in force can corroborate a present line. Ended and date-reviewed ways
+               also supply the historical line wherever the present line does not coincide. */
             let ways = vtF ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
             if (changes) ways = changes.upstreamLines(ways, shownFC);
             now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
@@ -848,7 +848,7 @@ export function timeAdmin1(HOST) {
             const lines = AC.linesOf(now);
             nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
-            vto = clipLines(ways.filter(f => f.properties && f.properties.end_decdate != null), r.keepEra(nearModern), cut);
+            vto = clipLines(ways.filter(f => HS().hasHistoricalTileLine(f.properties, vtRev)), r.keepEra(nearModern), cut);
             if (changes) vto = changes.lines(vto, shownFC);
           } else {
             nearModern = null;
