@@ -406,3 +406,49 @@ test('⑨ 実データ: 海底ケーブル網（data/subcables.json）で台湾�
   assert.equal(removed.length, edges.stats.edgesRemoved);
   assert.ok(removed.every((f) => f.properties._loadAfter === 0));
 });
+
+test('既定のネットワークは短い辺を保持し、明示したスナップでも辺を潰さない', async () => {
+  const B = await boot();
+  const ds = await add(B, [line([0, 0], [0.005, 0]), line([0.005, 0], [0.010, 0]), line([0.010, 0], [0.015, 0])]);
+  for (const snap of [{}, { snapKm: 1 }]) {
+    const result = await net(B, ds, { analysis: 'centrality', ...snap });
+    assert.equal(result.ok, true, JSON.stringify(result.detail));
+    assert.equal(result.stats.nodes, 4);
+    assert.equal(result.stats.edges, 3);
+    assert.equal(result.stats.components, 1);
+  }
+});
+
+test('MultiLineString の費用は端点・共有頂点どちらで切っても保存する', async () => {
+  const B = await boot();
+  const ds = await add(B, [
+    { type: 'Feature', properties: { minutes: 100 }, geometry: { type: 'MultiLineString', coordinates: [[[0, 0], [0.5, 0], [1, 0]], [[1, 0], [2, 0]]] } },
+    line([0.5, 0], [0.5, 1], { minutes: 20 }),
+  ]);
+  const costs = async (nodesAt) => {
+    const result = await net(B, ds, { analysis: 'centrality', output: 'edges', weightField: 'minutes', nodesAt });
+    assert.equal(result.ok, true, JSON.stringify(result.detail));
+    return result.dataset.features().filter(f => f.properties._edgeRow === 0).map(f => f.properties._cost);
+  };
+  assert.deepEqual(await costs('endpoints'), [50, 50]);
+  assert.deepEqual(await costs('vertices'), [25, 25, 50]);
+});
+
+
+test('接続IDを優先し、座標で接続する線は同じ接続グループに限る', async () => {
+  const B = await boot();
+  const ds = await add(B, [
+    line([0, 0], [1, 0], { start: 'a', end: 'junction', grade: 'ground' }),
+    line([1.0001, 0], [2, 0], { start: 'junction', end: 'b', grade: 'ground' }),
+    line([1, 0], [1, 1], { start: 'elevated', end: 'c', grade: 'bridge' }),
+  ]);
+  const keyed = await net(B, ds, { analysis: 'centrality', fromNodeField: 'start', toNodeField: 'end' });
+  assert.equal(keyed.ok, true, JSON.stringify(keyed.detail));
+  assert.equal(keyed.stats.nodes, 5);
+  assert.equal(keyed.stats.components, 2);
+
+  const grouped = await net(B, ds, { analysis: 'centrality', snapGroupField: 'grade', snapKm: 0.1 });
+  assert.equal(grouped.ok, true, JSON.stringify(grouped.detail));
+  assert.equal(grouped.stats.nodes, 5);
+  assert.equal(grouped.stats.components, 2);
+});
