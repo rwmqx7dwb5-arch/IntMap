@@ -22,6 +22,7 @@ const JOBS = Object.freeze({
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
+  'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
