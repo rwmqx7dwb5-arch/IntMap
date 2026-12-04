@@ -30,7 +30,7 @@ for (const d of [second.value, third.value]) {
   assert.ok(d.rings.every(ring=>ring.every(p=>p[1] <= 50.0000001)));
 }
 const source = readFileSync('scripts/histrecon/districts/karafuto-1924.geojson');
-assert.equal(digest(source), '663908580fa24fe24772e28e5990bf097d8f5914f3b7df47b6756da5026e0118');
+assert.equal(digest(source), '58ceae1aa5ad371a9f60adbbf1fbcd7f35f620e438e3f21a7aef3321d854ff0b');
 assert.equal(second.value.sourceSha256['official-karafuto-map-1924'], digest(source));
 assert.equal(third.value.sourceSha256['official-karafuto-map-1924'], digest(source));
 

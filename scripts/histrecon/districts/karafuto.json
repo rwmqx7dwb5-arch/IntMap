@@ -2,7 +2,7 @@
   "geometry": {
     "official-karafuto-map-1924": {
       "path": "scripts/histrecon/districts/karafuto-1924.geojson",
-      "sha256": "663908580fa24fe24772e28e5990bf097d8f5914f3b7df47b6756da5026e0118",
+      "sha256": "58ceae1aa5ad371a9f60adbbf1fbcd7f35f620e438e3f21a7aef3321d854ff0b",
       "key": "name_jp",
       "sourceArchive": {
         "identifier": "ヨ292-0104",
@@ -10,7 +10,8 @@
         "pages": [
           231,
           232
-        ]
+        ],
+        "unalteredTraceSha256": "663908580fa24fe24772e28e5990bf097d8f5914f3b7df47b6756da5026e0118"
       },
       "geographicAudit": {
         "coastalRmsMetres": 1732.4,
