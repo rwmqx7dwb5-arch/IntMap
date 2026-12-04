@@ -797,14 +797,13 @@ try {
 // §12 keeps the encoder single; it never asks whether the value that reaches innerHTML / outerHTML /
 // insertAdjacentHTML / setHTML can carry markup. This splits every such value into its leaves and judges
 // each (a literal, a number, an IntMapSafe.* result, a builder in the same file whose returns are safe, a
-// declared translation…); the leaves it cannot judge are held per file to tests/output-taint-baseline.json
-// in both directions. The rule, the judge and the TRUSTED table (a reason per row, checked against the
+// declared translation…); every unjudged leaf fails the rule. The judge and the TRUSTED table (a reason per row, checked against the
 // code it names) live in scripts/output-taint.mjs. A rule here for the reason given at 15.
 try {
   const { check: outputTaintCheck } = await import('./output-taint.mjs');
   for (const l of outputTaintCheck().lines) err('output-taint', l);
 } catch (e) {
-  err('output-taint', 'could not run the output-taint ledger: ' + (e && e.message));
+  err('output-taint', 'could not run the output-taint check: ' + (e && e.message));
 }
 
 // ── 21. (output-taint-gate) a control that writes to the database says so ──

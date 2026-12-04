@@ -238,7 +238,7 @@ test('R733 ③ the note is rendered from that flag, in one line worded by why th
   const compose = liftFunction(CONSOLE_SRC, '_atlCompose');
   assert.match(compose, /ai\.__atlCut/, '_atlCompose reads the flag');
   assert.match(compose, /requestCutNote\(ai\.__atlStopped,ai\.__atlRequestCost,ai\.__atlResume,/, 'and renders the stop with its observed cost and continuation');
-  const say = (stop, cost, blocked) => requestCutNote(stop, cost, { unfinished: true, budgetCode: blocked, budgetBlocked: !!blocked }, en => en, String);
+  const say = (stop, cost, blocked) => String(requestCutNote(stop, cost, { unfinished: true, budgetCode: blocked, budgetBlocked: !!blocked }, en => en, String));
   /* (atlas-unbounded-execution) what was left undone is the unmet line's to name (.atl-unmet); this line says WHY */
   assert.match(say('budget', { cost_micros: 123000, cost_known: false }), /remaining budget.*at least \$0\.123.*additional costs/is);
   assert.match(say('budget', { cost_micros: 123000, cost_known: true }), /Request cost so far: \$0\.123/);
@@ -749,13 +749,13 @@ test('R775 ② a guess is still worse than a refusal', () => {
 
 test('R775 ③ the refusal the READER sees names the metrics, not just their identifiers', () => {
   const M = makeMetrics('jp');
-  const html = M.unknownMetric('\u540d\u76ee\u306e\u4f55\u304b').html;
+  const html = String(M.unknownMetric('\u540d\u76ee\u306e\u4f55\u304b').html);
   /* the planner still gets every key it must send back */
   M.metKeys().forEach((k) => assert.ok(html.includes(k), 'key missing from the refusal: ' + k));
   /* …and the reader is told what they are, in the language they are reading */
   assert.ok(html.includes('gdp (GDP\uff08\u540d\u76ee\uff09)'), 'the jp label is not beside the key:' + NL + html);
   assert.ok(html.includes('\u4eba\u53e3'), 'population is not named in Japanese:' + NL + html);
-  const en = makeMetrics('en').unknownMetric('x').html;
+  const en = String(makeMetrics('en').unknownMetric('x').html);
   assert.ok(en.includes('gdp (GDP (nominal))'), 'the en label is not beside the key:' + NL + en);
   assert.ok(en.includes('lifeExp (Life expectancy)'), en);
 });

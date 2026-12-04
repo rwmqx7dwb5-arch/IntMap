@@ -14,8 +14,11 @@
  *  learn.class (wave4-education) — CLASS SETS: the teacher's side of a challenge link (js/quest-class.js and its board):
  *  make a set, list the sets, read a set's results, open or close it for hand-ins, open the board.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, one } from './atlas-caps.js';
-import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+import { R, note, warn } from './atlas-legacy-result.js';
+
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {
@@ -32,9 +35,7 @@ export default [
       const said = (s) => {
         if (!s || !s.open) return note(esc(L('The learn-quest panel is closed.', '学ぶクエストのパネルは閉じています。')));
         if (!s.kind) return note(esc(L('The learn-quest panel is open on the choice of quests.', '学ぶクエストのパネルが、クエストの選択画面で開いています。')));
-        return '<div style="font-weight:600;margin:2px 0;">' + esc(E.kindTitle(s.kind, L('en', 'jp'))) + ' · ' + esc(L('question ', '問題 ')) + s.index + ' / ' + s.of + '</div>'
-          + note(esc(L('Score so far', 'ここまでの得点') + ': ' + s.points + ' / ' + s.max + ' · seed ' + s.seed + (s.blind ? ' · ' + L('the year is hidden on screen', '画面の年は隠しています') : '')))
-          + '<div style="font-size:12px;margin:2px 0;word-break:break-all;">' + esc(L('Challenge link', '挑戦リンク')) + ': ' + esc(s.link) + '</div>';
+        return markup`<div style="font-weight:600;margin:2px 0;">${E.kindTitle(s.kind, L('en', 'jp'))} · ${L('question ', '問題 ')}${s.index} / ${s.of}</div>${note(esc(L('Score so far', 'ここまでの得点') + ': ' + s.points + ' / ' + s.max + ' · seed ' + s.seed + (s.blind ? ' · ' + L('the year is hidden on screen', '画面の年は隠しています') : '')))}<div style="font-size:12px;margin:2px 0;word-break:break-all;">${L('Challenge link', '挑戦リンク')}: ${s.link}</div>`;
       };
       const meta = (s) => ({ quest: { open: !!s.open, kind: s.kind, seed: s.seed, n: s.n, index: s.index, of: s.of, phase: s.phase, link: s.link || '' } });
       if (act === 'close') {
@@ -153,7 +154,7 @@ export default [
         return fail('sign_in');
       }
       const code = a.code ? String(a.code).trim().toUpperCase() : '';
-      const setLine = (x) => '<div style="font-size:12px;line-height:1.6;"><b>' + esc(x.title || E.kindTitle(x.kind, lang)) + '</b> · ' + esc(E.kindTitle(x.kind, lang) + ' · ' + x.n + L(' questions', ' 問') + ' · ' + String(x.created_at || '').slice(0, 10) + ' · ' + x.answered + L(' handed in', ' 人提出') + ' · ' + (x.open ? L('taking answers', '受付中') : L('closed for answers', '締切'))) + ' <span style="opacity:.6;">[code ' + esc(x.code) + ']</span></div>';
+      const setLine = (x) => markup`<div style="font-size:12px;line-height:1.6;"><b>${x.title || E.kindTitle(x.kind, lang)}</b> · ${E.kindTitle(x.kind, lang) + ' · ' + x.n + L(' questions', ' 問') + ' · ' + String(x.created_at || '').slice(0, 10) + ' · ' + x.answered + L(' handed in', ' 人提出') + ' · ' + (x.open ? L('taking answers', '受付中') : L('closed for answers', '締切'))} <span style="opacity:.6;">[code ${x.code}]</span></div>`;
       if (act === 'board') {
         const st = await P.openClassBoard(code ? { code } : null);
         const ok = !!(st && st.open && (!code || (st.set && st.set.code === code)));
@@ -196,12 +197,12 @@ export default [
           const q = r.qs[x.i];
           const how = q.kind === 'where' ? (x.medianKm != null ? L('median ' + Math.round(x.medianKm) + ' km away', '中央値 ' + Math.round(x.medianKm) + ' km ずれ') : L('no taps', 'タップなし'))
             : (x.medianOff != null ? L('median ' + x.medianOff + ' y off, exact ' + x.exact, '中央値 ' + x.medianOff + ' 年ずれ・ぴったり ' + x.exact + ' 人') : L('no answers', '答えなし'));
-          return '<div style="font-size:12px;line-height:1.6;">' + (x.i + 1) + '. ' + esc(C.questionLabel(q, lang)) + ' — ' + esc(L('mean ', '平均 ') + x.mean + ' · ' + how + (x.skipped ? ' · ' + L('skipped ', 'スキップ ') + x.skipped : '')) + (x.i === T.hardest ? ' <b>' + esc(L('(hardest)', '（最難）')) + '</b>' : '') + '</div>';
-        }).join('');
-        const sLines = T.students.map((st) => esc(st.name) + ' ' + st.total).join(' · ');
-        return R(true, setLine(r.set)
+          return markup`<div style="font-size:12px;line-height:1.6;">${x.i + 1}. ${C.questionLabel(q, lang)} — ${L('mean ', '平均 ') + x.mean + ' · ' + how + (x.skipped ? ' · ' + L('skipped ', 'スキップ ') + x.skipped : '')}${x.i === T.hardest ? markup` <b>${L('(hardest)', '（最難）')}</b>` : ''}</div>`;
+        });
+        const sLines = T.students.map((st) => st.name + ' ' + st.total).join(' · ');
+        return R(true, markup`${setLine(r.set)
           + (T.count ? '<div style="font-size:12.5px;margin:2px 0;">' + esc(L(T.count + ' handed in · class mean ' + T.meanTotal + ' / ' + T.max + ' · median ' + T.medianTotal, T.count + ' 人提出・クラス平均 ' + T.meanTotal + ' / ' + T.max + '・中央値 ' + T.medianTotal)) + '</div>' + qLines
-            + note(esc(L('Students: ', '生徒: ')) + sLines) : note(esc(L('Nobody has handed in yet.', 'まだ提出はありません。')))),
+            + note(esc(L('Students: ', '生徒: ') + sLines)) : note(esc(L('Nobody has handed in yet.', 'まだ提出はありません。'))))}`,
           { meta: { classResults: { code, kind: r.set.kind, n: r.set.n, open: r.set.open, count: T.count, meanTotal: T.meanTotal, medianTotal: T.medianTotal, max: T.max, hardest: T.hardest,
             questions: T.questions.map((x) => ({ i: x.i, label: C.questionLabel(r.qs[x.i], lang), mean: x.mean, answered: x.answered, skipped: x.skipped, medianKm: x.medianKm, medianOff: x.medianOff, exact: x.exact })),
             students: T.students.map((st) => ({ name: st.name, total: st.total, scores: st.scores })) } } });

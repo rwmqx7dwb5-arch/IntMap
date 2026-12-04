@@ -139,12 +139,12 @@ test('tables and restored metric cards keep nonzero values and buttons execute t
   const ui = { esc: String, L: (en) => en, mdMini: String, HOST: { lang: 'en' } };
   const table = { kind: 'table', columns: ['value'], rows: [[0], [0.0000002], [0.000001], [-0.0004]] };
   for (const spec of [table, JSON.parse(JSON.stringify(table))]) {
-    const html = viewBlockHtml(spec, ui);
+    const html = String(viewBlockHtml(spec, ui));
     assert.match(html, /\| 2E-7 \|/);
     assert.match(html, /\| 1E-6 \|/);
     assert.match(html, /\| -4E-4 \|/);
   }
-  assert.match(viewBlockHtml({ kind: 'metrics', items: [{ label: 'Change', value: 0.000001, delta: -0.0004 }] }, ui), /1E-6.*−4E-4/);
+  assert.match(String(viewBlockHtml({ kind: 'metrics', items: [{ label: 'Change', value: 0.000001, delta: -0.0004 }] }, ui)), /1E-6.*−4E-4/);
   const command = 'Keep all filtering conditions. '.repeat(9) + 'Exclude records with incomplete coverage.';
   const result = controlRows([{ kind: 'button', label: 'Refine', run: command }], { ...ui, esc: (v) => String(v).replaceAll('"', '&quot;') });
   const id = result.drawn[0].id;

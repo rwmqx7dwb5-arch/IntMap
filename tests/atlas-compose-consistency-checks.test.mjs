@@ -120,7 +120,7 @@ test('③ with an era the dated records answer before today’s ledger; today’
   assert.equal(old.asOf, '1914');
   assert.equal(other.validity, 'modern_reference', 'a place only today’s gazetteer knows is flagged');
   assert.equal(r.meta.compose.shapes[0].validity, 'modern_reference', 'the outline is today’s, not “real” for 1914');
-  assert.match(r.html, /not the 1914 boundary/);
+  assert.match(String(r.html), /not the 1914 boundary/);
   assert.match(r.exec.validityNote, /modern_reference/);
   const f = data.features.find((x) => x.properties.t === 'shape');
   assert.equal(f.properties.ref, 1, 'drawn dashed with the other approximations');

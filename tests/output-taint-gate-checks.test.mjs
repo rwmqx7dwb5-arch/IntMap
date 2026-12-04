@@ -11,9 +11,7 @@
  *     a CSV quoter named `esc` spoils the name for everyone who receives an `esc`).
  *  ② the TRUSTED declarations are checked like claims: a missing reason, a function that is gone
  *     and an entry nothing calls are each refused.
- *  ③ the ledger (tests/output-taint-baseline.json) agrees with the tree and goes red when the fixed
- *     sinks are reverted (in memory — no file in the working tree is written), when a new raw value
- *     is added, and when one is escaped without lowering the ledger.
+ *  ③ the tree holds zero unjudged leaves and a new raw value makes the gate fail.
  *  ④ the three reported sinks stay escaped: OpenFreeMap names (js/map-extras.js), the ADS-B and AIS
  *     strings of the traffic tooltip (js/data-layers.js — built in one place, written elsewhere, so
  *     the RETURN of the builder is judged), the country card (js/countries-ui.js).
@@ -27,13 +25,12 @@
  * ==========================================================================*/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseSource, walk } from './helpers/ast.mjs';
 import { codeOnly } from '../scripts/code-only.mjs';
-import { measure, check, scan, trustedProblems, TRUSTED, LEDGER } from '../scripts/output-taint.mjs';
+import { measure, check, scan, trustedProblems, TRUSTED } from '../scripts/output-taint.mjs';
 import * as DE from '../scripts/data-effects.mjs';
 import { standalonePages } from '../scripts/js-reachability.mjs';
 
@@ -145,7 +142,7 @@ test('①h a sink by proxy: the published wrapper\'s callers in other files are 
     'a wrapper of a wrapper is found in the next round');
   /* the real tree: js/map-tooltip.js setMapTooltipHTML is found, and un-escaping a country name in its caller is red */
   assert.ok(scan().wrappers.some((w) => w.key === 'global:setMapTooltipHTML' && w.file === 'js/map-tooltip.js'), 'setMapTooltipHTML is discovered');
-  const raw = check(ROOT, LEDGER, withFile('js/wb-layers.js', (s) => s.replace("'+IntMapSafe.html(p.nm||'')+'", "'+(p.nm||'')+'")));
+  const raw = check(ROOT, withFile('js/wb-layers.js', (s) => s.replace("'+IntMapSafe.html(p.nm||'')+'", "'+(p.nm||'')+'")));
   assert.ok(raw.lines.some((l) => l.startsWith('js/wb-layers.js:') && /p\.nm/.test(l)), raw.lines.join('\n'));
 });
 
@@ -338,31 +335,24 @@ test('② a TRUSTED entry needs a reason, a function that exists where it says, 
   assert.ok(trustedProblems(r, [{ ...t0, callee: 'Nobody.calls' }]).some((p) => /nothing in js\/ calls it/.test(p)));
 });
 
-/* ══ ③ the ledger ═════════════════════════════════════════════════════════════════════════════════ */
+/* ══ ③ the zero threshold ═════════════════════════════════════════════════════════════════════════════════ */
 
-test('③ the ledger agrees with the tree, and moves only when the tree does', () => {
-  const now = check(ROOT, LEDGER, TREE);
+test('③ the tree has zero unjudged leaves and a regression fails', () => {
+  const now = check(ROOT, TREE);
   assert.ok(now.ok, now.lines.join('\n'));
-  const ledger = JSON.parse(read('tests/output-taint-baseline.json'));
-  assert.equal(ledger.total, now.total);
+  assert.equal(now.total, 0);
   /* a new raw value in a real file */
-  const added = check(ROOT, LEDGER, withFile('js/cameras.js', (s) => s + `\nfunction __probe(p){ document.body.innerHTML = '<b>' + p.name + '</b>'; }\n`));
+  const added = check(ROOT, withFile('js/cameras.js', (s) => s + `\nfunction __probe(p){ document.body.innerHTML = '<b>' + p.name + '</b>'; }\n`));
   assert.ok(added.lines.some((l) => l.startsWith('js/cameras.js:') && /p\.name/.test(l)), added.lines.join('\n'));
-  /* an unjudged value fixed without lowering the ledger: a ledger that still counts one more than the tree
-     holds (whichever file it is — the files left change as they are fixed) */
-  const f = Object.keys(ledger.files)[0];
-  const stale = join(mkdtempSync(join(tmpdir(), 'taint-ledger-')), 'ledger.json');
-  writeFileSync(stale, JSON.stringify({ ...ledger, files: { ...ledger.files, [f]: ledger.files[f] + 1 } }));
-  const lowered = check(ROOT, stale, TREE);
-  assert.ok(lowered.lines.some((l) => l.startsWith(f + ':') && /lower it/.test(l)), lowered.lines.join('\n'));
+  assert.equal(added.ok, false);
 });
 
 /* ══ ④ the three reported sinks ═══════════════════════════════════════════════════════════════════ */
 
-test('④a the OpenFreeMap country name and the country card are escaped — and reverting either turns the ledger red', () => {
-  const ofm = check(ROOT, LEDGER, withFile('js/map-extras.js', (s) => s.replace(/\(HOST\.lang==='jp'\?\(nmH\+/, "(HOST.lang==='jp'?(name+")));
+test('④a the OpenFreeMap country name and the country card are escaped — and reverting either fails the gate', () => {
+  const ofm = check(ROOT, withFile('js/map-extras.js', (s) => s.replace(/\(HOST\.lang==='jp'\?\(nmH\+/, "(HOST.lang==='jp'?(name+")));
   assert.ok(ofm.lines.some((l) => l.startsWith('js/map-extras.js:')), ofm.lines.join('\n'));
-  const card = check(ROOT, LEDGER, withFile('js/countries-ui.js', (s) => s.replace("<b>${s&&s.capital?escC(s.capital):HOST.t('dataNA')}</b>", "<b>${s&&s.capital?s.capital:HOST.t('dataNA')}</b>")));
+  const card = check(ROOT, withFile('js/countries-ui.js', (s) => s.replace("<b>${s&&s.capital?escC(s.capital):HOST.t('dataNA')}</b>", "<b>${s&&s.capital?s.capital:HOST.t('dataNA')}</b>")));
   assert.ok(card.lines.some((l) => l.startsWith('js/countries-ui.js:') && /s\.capital/.test(l)), card.lines.join('\n'));
 });
 
@@ -468,7 +458,7 @@ test('⑦ writing controls: the ledger agrees; an undeclared new one is red, dec
 
 /* ══ ⑧ wiring ════════════════════════════════════════════════════════════════════════════════════ */
 
-test('⑧ both ledgers are rules of check:static', () => {
+test('⑧ output taint and data-effect are rules of check:static', () => {
   const s = codeOnly(read('scripts/static-checks.mjs'));
   assert.match(s, /import\('\.\/output-taint\.mjs'\)[\s\S]{0,200}err\('output-taint'/);
   assert.match(s, /import\('\.\/data-effects\.mjs'\)[\s\S]{0,200}err\('data-effect'/);

@@ -22,7 +22,7 @@ import { weatherFacts, weatherProvenance } from './atlas-result-facts.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { jsonWithin } from './fetch-deadline.js';   /* (developer-embed) the open-data catalogue, read under the host's clock */
 import { clockFor } from './proxy-fetch.js';
-import './safe-html.js';   /* (developer-embed) globalThis.IntMapSafe — every href below goes through its url() */
+import { IntMapSafe } from './safe-html-module.js';   /* (developer-embed) globalThis.IntMapSafe — every href below goes through its url() */
 import { ATTACH_LOG } from './atlas-file-view.js';   /* (data-studio) a file attached in this conversation, by name — the ledger attach.recall reads */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -31,6 +31,8 @@ import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-mod
    inline in its run. `notebook.compare` (js/atlas-cap-notebook.js) runs the same engine on a stored spec,
    and a second inline copy of these thirteen names would be the list that drifts. Loads the lazy module,
    waits for the country data, binds, and answers with the engine — or null when it could not be loaded. */
+const markup = IntMapSafe.markup;
+
 export async function queryEngine(K) {
   const ensureData = K.ensureData, _mirrorLang = K._mirrorLang, countryStats = K.countryStats, _fillMetric = K._fillMetric, metSpec = K.metSpec, fmtVal = K.fmtVal, nm = K.nm, _fetchJSON = K._fetchJSON, overpassPOIs = K.overpassPOIs, wikidataPOIs = K.wikidataPOIs, resolveCountrySync = K.resolveCountrySync, _nomExtent = K._nomExtent, _bboxOK = K._bboxOK;
   await window.IntMapLazy.need('atlasQuery'); const _Q=window.IntMapQuery; if(!_Q) return null; await ensureData();
@@ -77,7 +79,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { from: str(), list: bool(), where: list(obj()), near: list(obj()), spatial: list(obj()), in: obj(), show: list(str()), order: obj(), limit: int(1, 200) } }),
     async run(a, dctx, K) { const L = K.L;
-      { const _Q=await queryEngine(K); if(!_Q) return R(false, warn(L('The query engine could not be loaded.','クエリエンジンを読み込めませんでした。','Die Abfrage-Engine konnte nicht geladen werden.','Не удалось загрузить движок запросов.','No se pudo cargar el motor de consultas.'))); const _wk=!!dctx&&dctx.source==='atlas-worker'; const _qr=await _Q.answer(a,{...(_wk?{pin:false}:null),...(dctx?.signal?{signal:dctx.signal}:null)});   /* (worker-reach) a delegated worker (js/atlas-console.js runReadCapability) gets the rows, not pins on the reader's map: the engine's own pin:false (no pins, no camera fit) */ /* ⚠⚠ (#R620) THE RESULT DECLARES WHAT IT RESOLVED. Without a `resultKey`, js/atlas-turn-results.js identifies this operation by its ARGUMENTS, and `show` is an argument — so asking the same question twice while asking for one more column printed the same rows in two tables. The engine builds the key from the table, conditions, scope, joins, ordering and limit, which is exactly «what it did» and not «how it rendered». */ const _qx={}; if(_qr.objectIds&&_qr.objectIds.length) _qx.objectIds=_qr.objectIds; if(_qr.resultKey) _qx.meta={resultKey:_qr.resultKey}; if(_qr.provenance&&_qr.provenance.length) _qx.meta=Object.assign(_qx.meta||{},{provenance:_qr.provenance}); if(_qr.ok&&Array.isArray(_qr.result?.rows)&&typeof _Q.compact==='function'){ _qx.meta=Object.assign(_qx.meta||{},{query:_qr.compact || _Q.compact(_qr.result),...(_wk?{drawn:false}:null)}); } else if(_wk&&_qr.ok&&_qr.result){ _qx.meta=Object.assign(_qx.meta||{},{query:_qr.result,drawn:false}); }   /* (worker-reach) the rows as data — the worker reads meta, not the table */   /* (atlas-cited-answers) each printed column's source and values, for the answer's source list */ if(_qr.result&&Array.isArray(_qr.result.tables)) _qx.meta=Object.assign({},_qx.meta,{working:true}); /* (atlas-result-delivery) the list of what can be asked is working material for Atlas, not an answer under its answer */ return R(_qr.ok, _qr.html, Object.keys(_qx).length?_qx:null); }   /* ⚠⚠ (#R495) THE CROSS-DATASET QUERY — the action every multi-condition question needed and none of the 126 above could serve. The engine, the tables, the columns and the honesty rules are js/atlas-query.js; this line is the door and the argument binding, because the file it sits in may not grow (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ). */
+      { const _Q=await queryEngine(K); if(!_Q) return R(false, warn(L('The query engine could not be loaded.','クエリエンジンを読み込めませんでした。','Die Abfrage-Engine konnte nicht geladen werden.','Не удалось загрузить движок запросов.','No se pudo cargar el motor de consultas.'))); const _wk=!!dctx&&dctx.source==='atlas-worker'; const _qr=await _Q.answer(a,{...(_wk?{pin:false}:null),...(dctx?.signal?{signal:dctx.signal}:null)});   /* (worker-reach) a delegated worker (js/atlas-console.js runReadCapability) gets the rows, not pins on the reader's map: the engine's own pin:false (no pins, no camera fit) */ /* ⚠⚠ (#R620) THE RESULT DECLARES WHAT IT RESOLVED. Without a `resultKey`, js/atlas-turn-results.js identifies this operation by its ARGUMENTS, and `show` is an argument — so asking the same question twice while asking for one more column printed the same rows in two tables. The engine builds the key from the table, conditions, scope, joins, ordering and limit, which is exactly «what it did» and not «how it rendered». */ const _qx={}; if(_qr.objectIds&&_qr.objectIds.length) _qx.objectIds=_qr.objectIds; if(_qr.resultKey) _qx.meta={resultKey:_qr.resultKey}; if(_qr.provenance&&_qr.provenance.length) _qx.meta=Object.assign(_qx.meta||{},{provenance:_qr.provenance}); if(_qr.ok&&Array.isArray(_qr.result?.rows)&&typeof _Q.compact==='function'){ _qx.meta=Object.assign(_qx.meta||{},{query:_qr.compact || _Q.compact(_qr.result),...(_wk?{drawn:false}:null)}); } else if(_wk&&_qr.ok&&_qr.result){ _qx.meta=Object.assign(_qx.meta||{},{query:_qr.result,drawn:false}); }   /* (worker-reach) the rows as data — the worker reads meta, not the table */   /* (atlas-cited-answers) each printed column's source and values, for the answer's source list */ if(_qr.result&&Array.isArray(_qr.result.tables)) _qx.meta=Object.assign({},_qx.meta,{working:true}); /* (atlas-result-delivery) the list of what can be asked is working material for Atlas, not an answer under its answer */ return R(_qr.ok, markup`${_qr.html}`, Object.keys(_qx).length?_qx:null); }   /* ⚠⚠ (#R495) THE CROSS-DATASET QUERY — the action every multi-condition question needed and none of the 126 above could serve. The engine, the tables, the columns and the honesty rules are js/atlas-query.js; this line is the door and the argument binding, because the file it sits in may not grow (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ). */
     },
   },
   /* ⚠⚠ (#R743) THE OTHER HALF OF THE LINE ABOVE. `data.query` READS the datasets a reader has
@@ -124,7 +126,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { op: str(), inputs: list(str()), params: obj(), title: str(), acquire: obj(), kind: one('vector', 'raster'), sample: obj(), semantics: bool(), strict: bool() }, required: ['inputs'] }),
     async run(a, dctx, K) { const L = K.L;
-      { await window.IntMapLazy.need('gisCore'); const _G=window.IntMapGis&&window.IntMapGis.atlas; if(!_G) return R(false, warn(L('The GIS engine could not be loaded.','GIS エンジンを読み込めませんでした。','Die GIS-Engine konnte nicht geladen werden.','Не удалось загрузить GIS-движок.','No se pudo cargar el motor GIS.'))); const _gr=await _G.run(a, { signal: dctx?.signal }); const meta={datasetsRead:_gr.datasetsRead,datasetsCreated:_gr.datasetsCreated,...(_gr.ok?null:{code:_gr.why,...(_gr.detail?.resume?{resume:_gr.detail.resume}:null)})}; if(_gr.ok) meta.gis={op:_gr.op,dataset:_gr.dataset.id,count:_gr.dataset.count,drawn:!!_gr.drawn,record:_gr.dataset,semantic:_gr.semantic||_gr.semantics||null}; else if (_gr.detail?.spatialIntegrity) { meta.code = _gr.why; meta.gisIntegrity = _gr.detail.spatialIntegrity; } return R(_gr.ok,_gr.ok?_gr.html:warn(_gr.html),{meta}); }   /* (atlas-completion-verdict) `datasetsRead` — what the run read, stated by js/gis-ops.js run(); js/atlas-held-data.js reads it */
+      { await window.IntMapLazy.need('gisCore'); const _G=window.IntMapGis&&window.IntMapGis.atlas; if(!_G) return R(false, warn(L('The GIS engine could not be loaded.','GIS エンジンを読み込めませんでした。','Die GIS-Engine konnte nicht geladen werden.','Не удалось загрузить GIS-движок.','No se pudo cargar el motor GIS.'))); const _gr=await _G.run(a, { signal: dctx?.signal }); const meta={datasetsRead:_gr.datasetsRead,datasetsCreated:_gr.datasetsCreated,...(_gr.ok?null:{code:_gr.why,...(_gr.detail?.resume?{resume:_gr.detail.resume}:null)})}; if(_gr.ok) meta.gis={op:_gr.op,dataset:_gr.dataset.id,count:_gr.dataset.count,drawn:!!_gr.drawn,record:_gr.dataset,semantic:_gr.semantic||_gr.semantics||null}; else if (_gr.detail?.spatialIntegrity) { meta.code = _gr.why; meta.gisIntegrity = _gr.detail.spatialIntegrity; } return R(_gr.ok,_gr.ok?markup`${_gr.html}`:warn(markup`${_gr.html}`),{meta}); }   /* (atlas-completion-verdict) `datasetsRead` — what the run read, stated by js/gis-ops.js run(); js/atlas-held-data.js reads it */
     },
   },
   {
@@ -211,7 +213,7 @@ export default [
       const _G = (window.IntMapGis || {}).atlas;
       if (!_G || typeof _G.export !== 'function') return R(false, warn(K.L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。')));
       const r = await _G.export(a);
-      return r.ok ? R(true, r.html, { meta: { gisExport: { dataset: r.dataset && r.dataset.id, format: r.format, filename: r.filename, bytes: r.bytes, stated: r.stated }, datasetsRead: r.datasetsRead } }) : R(false, warn(r.html), r.datasetsRead?{meta:{datasetsRead:r.datasetsRead}}:undefined);
+      return r.ok ? R(true, markup`${r.html}`, { meta: { gisExport: { dataset: r.dataset && r.dataset.id, format: r.format, filename: r.filename, bytes: r.bytes, stated: r.stated }, datasetsRead: r.datasetsRead } }) : R(false, warn(markup`${r.html}`), r.datasetsRead?{meta:{datasetsRead:r.datasetsRead}}:undefined);
     },
   },
   /* ⚠⚠ (data-supply) THE GIS KERNEL COULD ONLY ACQUIRE WHAT THE APP ALREADY KNEW ABOUT. `data.gis`' refs are a
@@ -248,7 +250,7 @@ export default [
         }
       }
       const r = await _G.remote({ ...a, bounds }, { signal: dctx?.signal });
-      if (!r.ok) return R(false, warn(r.html), { meta: { code: r.why, ...(r.detail?.resume ? { resume: r.detail.resume } : {}) } });
+      if (!r.ok) return R(false, warn(markup`${r.html}`), { meta: { code: r.why, ...(r.detail?.resume ? { resume: r.detail.resume } : {}) } });
       const meta = { action: a.action || 'discover', dataset: r.dataset?.id, coverage: r.coverage?.completeness };
       const acquisition = (hit) => ({
         ref: hit.ref, attempt: hit.state.attempt, datasets: hit.datasets, coverage: hit.coverage, analysis: hit.state.analysis, say: hit.state.say,
@@ -264,7 +266,7 @@ export default [
         if (held.length) meta.held = held;
       }
       const result = meta.held || a.origins?.includes('held') ? { gisRemote: { held: meta.held || [], bounds } } : undefined;
-      return R(true, r.html, { meta: { gisRemote: meta, ...(r.deliveryHtml ? { working: true, deliveryHtml: r.deliveryHtml } : {}), ...(r.datasetsCreated?.length ? { datasetsCreated: r.datasetsCreated } : {}) }, exec: result });
+      return R(true, markup`${r.html}`, { meta: { gisRemote: meta, ...(r.deliveryHtml ? { working: true, deliveryHtml: r.deliveryHtml } : {}), ...(r.datasetsCreated?.length ? { datasetsCreated: r.datasetsCreated } : {}) }, exec: result });
     },
   },
   /* ⚠⚠ (overture-maps) THE WORLD'S BUILDINGS, PLACES, ROADS AND BORDERS — read by the window you name. Overture Maps publishes ~90 M
@@ -287,9 +289,9 @@ export default [
       if (!_G || typeof _G.overture !== 'function') return R(false, warn(K.L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。')));
       const r = await _G.overture(Object.assign({}, a, { type: a.type_, signal: dctx?.signal, onBatch: dctx?.onProgress && (batch => dctx.onProgress({ done: batch.filesRead, total: batch.filesTotal, count: batch.count })) }));
       const scan = r.result || r;
-      return r.ok ? R(true, r.html, { meta: { gisOverture: { action: a.action || 'plan', dataset: r.dataset?.id,
+      return r.ok ? R(true, markup`${r.html}`, { meta: { gisOverture: { action: a.action || 'plan', dataset: r.dataset?.id,
         count: scan.count, available: scan.available, truncated: scan.truncated, complete: scan.complete,
-        coverage: r.coverage?.completeness }, datasetsCreated:r.datasetsCreated } }) : R(false, warn(r.html));
+        coverage: r.coverage?.completeness }, datasetsCreated:r.datasetsCreated } }) : R(false, warn(markup`${r.html}`));
     },
   },
   {
@@ -308,8 +310,8 @@ export default [
           try{ await _fillMetric(_sp.key); }catch(_){}   /* (#R105) load lazy WB metrics (lifeExp/internet/tfr) before ranking so it never falsely reports "metric unavailable" */
           const n=clampN(a.n); const ord=a.order==='bottom'?'bottom':'top'; const list=rank(_sp.key,ord,n); const t=(a.order==='bottom'?L('Lowest ','下位 ','Niedrigste ','Минимум ','Menor '):L('Top ','上位 ','Top ','Топ ','Top '))+n+' · '+lx(_sp.m.label);
           /* (atlas-answer-integrity) the subject, the data year and the source of exactly these rows travel with the result — js/atlas-metrics.js `metricResult` */
-          const meta=(list&&list.length)?metricResult(_sp.key,list,'ranking:'+ord):null; const dy=meta&&meta.dataYear?('<div style="font-size:11px;color:var(--text-muted);margin:2px 0;">'+L('Data year: ','データの年: ')+meta.dataYear+'</div>'):'';
-          return R(!!(list&&list.length), listHtml(t,list,_sp.key)+dy, meta?{meta}:null); }
+          const meta=(list&&list.length)?metricResult(_sp.key,list,'ranking:'+ord):null; const dy=meta&&meta.dataYear?markup`<div style="font-size:11px;color:var(--text-muted);margin:2px 0;">${L('Data year: ','データの年: ')}${meta.dataYear}</div>`:'';
+          return R(!!(list&&list.length), markup`${listHtml(t,list,_sp.key)}${dy}`, meta?{meta}:null); }
     },
   },
   {
@@ -323,7 +325,7 @@ export default [
     async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, clampN = K.clampN, ratio = K.ratio, lx = K.lx, listHtml = K.listHtml;
       { const _a=metSpec(a.metricA),_b=metSpec(a.metricB); if(!_a) return unknownMetric(a.metricA); if(!_b) return unknownMetric(a.metricB); await ensureData();
           try{ await _fillMetric(_a.key); await _fillMetric(_b.key); }catch(_){}
-          const n=clampN(a.n); const list=ratio(_a.key,_b.key,a.order==='bottom'?'bottom':'top',n); const t=lx(_a.m.label)+' / '+lx(_b.m.label); return R(!!(list&&list.length), listHtml(t,(list||[]).map(r=>({code:r.code,name:r.name,val:r.val})),'_ratio')); }
+          const n=clampN(a.n); const list=ratio(_a.key,_b.key,a.order==='bottom'?'bottom':'top',n); const t=lx(_a.m.label)+' / '+lx(_b.m.label); return R(!!(list&&list.length), markup`${listHtml(t,(list||[]).map(r=>({code:r.code,name:r.name,val:r.val})),'_ratio')}`); }
     },
   },
   {
@@ -339,7 +341,7 @@ export default [
           try{ await _fillMetric(_y.key); await _fillMetric(_x.key); }catch(_){}
           const n=clampN(a.n); const list=relate(_y.key,_x.key,a.find==='high'?'high':'low',n);
           const t=(a.find==='high'?L('High ','高い ','Hoch ','Высокий ','Alto '):L('Low ','低い ','Niedrig ','Низкий ','Bajo '))+lx(_y.m.label)+' '+L('relative to','に対する','relativ zu','относительно','en relación con')+' '+lx(_x.m.label);
-          return R(!!(list&&list.length), listHtml(t,list,_y.key)); }
+          return R(!!(list&&list.length), markup`${listHtml(t,list,_y.key)}`); }
     },
   },
   {
@@ -435,7 +437,7 @@ export default [
         const message=missingAreas.every(a=>a.code==='worldpop-busy')
           ? L('Population lookup failed (WorldPop busy) — try again.','人口を取得できませんでした（WorldPop混雑）— 再試行してください。','Bevölkerungsabfrage fehlgeschlagen — erneut.','Не удалось получить население — повторите.','Fallo al obtener población — reintenta.')
           : L('Population lookup failed','人口を取得できませんでした');
-        return R(false,warn(message),{exec:{population:{requestedTarget,requestedYear,requestedGeometries:geometries,areas:[],missingAreas}}});
+        return R(false,warn(esc(message)),{exec:{population:{requestedTarget,requestedYear,requestedGeometries:geometries,areas:[],missingAreas}}});
       }
       dctx?.signal?.throwIfAborted();
 
@@ -469,14 +471,14 @@ export default [
       const sources=[...new Set(areas.map(area=>area.source+' '+area.year))];
       const populationText=L('population: ','人口: ','Bevölkerung: ','население: ','población: ');
       const subject=requestedTarget==='radius'?esc(label)+' ':esc(label)+' — '+populationText;
-      const html=note(icon('users')+' '+subject+'<b>'+pop.toLocaleString()+'</b> · '+esc(sources.join(' / '))
-        +' · '+areaName+' '+areaText+' km²'
+      const html=note(icon('users')+' '+subject+'<b>'+esc(pop.toLocaleString())+'</b> · '+esc(sources.join(' / '))
+        +' · '+areaName+' '+esc(areaText)+' km²'
         +(sumOfCircles?' · '+L('sum of circles (overlaps counted twice)','複数円の合算（重なりは二重計上）','Summe der Kreise','сумма кругов','suma de círculos'):'')
         +(partial?' · '+L('Partial coverage','一部範囲のみ集計'):'')
         +(!headless && !painted?' · '+L('Map highlight unavailable','地図の強調表示を確認できませんでした'):''));
       const meta={ partial, code:partial?'partial_coverage':undefined,
         ...(headless?{paintsNothing:true}:{unverified:!painted,painted:painted?{polys:polyNames}:undefined}) };
-      return R(true,html,{
+      return R(true,markup`${html}`,{
         objectIds,meta,exec:{status:partial?'partial':'completed',population:{requestedTarget,requestedYear,requestedGeometries:geometries,areas,missingAreas,pop,areaKm2,partial,sumOfCircles,highlighted:painted}}
       });
     },
@@ -511,7 +513,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), country: str(), name: str(), km: num(0), radiusKm: num(0), points: list(list(), 3), limit: int(1, 4515) }, anyOf: [{ required: ['place', 'km'] }, { required: ['place', 'radiusKm'] }, { required: ['country', 'km'] }, { required: ['name', 'km'] }, { required: ['points'] }] }),
     async run(a, dctx, K) { const ADM1 = K.ADM1, L = K.L, esc = K.esc, geocode = K.geocode;
-      { const _cv=await ADM1.coverageAnswer(a,{L,esc,note,warn,geocode}); return R(_cv.ok,_cv.html,_cv.meta?{meta:_cv.meta}:null); }   /* ⚠ (#R760) WHICH first-level subdivisions a shape covers — 「which prefectures does a 500 km buffer round Tokyo cover」 spent 4 m 42 s on production 2026-09-16 and listed none, because the shipped index (4,515 units) could only be asked BY NAME. The body is js/atlas-admin1.js `coverageAnswer`; it does NOT paint (#R743) — the names go to `map.highlight`. */
+      { const _cv=await ADM1.coverageAnswer(a,{L,geocode}); return R(_cv.ok,markup`${_cv.html}`,_cv.meta?{meta:_cv.meta}:null); }   /* ⚠ (#R760) WHICH first-level subdivisions a shape covers — 「which prefectures does a 500 km buffer round Tokyo cover」 spent 4 m 42 s on production 2026-09-16 and listed none, because the shipped index (4,515 units) could only be asked BY NAME. The body is js/atlas-admin1.js `coverageAnswer`; it does NOT paint (#R743) — the names go to `map.highlight`. */
     },
   },
   {
@@ -603,7 +605,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { layer: str(), name: str(), model: one('ecmwf_ifs', 'ncep_gfs013', 'dwd_icon') }, anyOf: [{ required: ['layer', 'model'] }, { required: ['name', 'model'] }] }),
     async run(a, dctx, K) { const L = K.L;
-      { const W=window.IntMapWeatherEC; if(!W||!W.setModel) return R(false,warn('')); const want=String(a.layer||a.name||'').trim(), mid=String(a.model||'').trim(); const cfg=W.layerFor(want)||W.layerFor('ec-'+want.replace(/^(dl-)?(ec-)?/,'')); if(!cfg) return R(false,warn(L('no such weather layer','その気象レイヤーはありません','keine solche Wetterebene','нет такого слоя погоды','no existe esa capa meteorológica'))); return W.setModel(cfg.id,mid).then(r=>R(!!(r&&r.ok), (r&&r.ok)?note(icon('cloud-rain')+' '+(r.modelName||mid)+' · '+cfg.id+(r.validTime?(' · '+r.validTime):'')):warn(((r&&r.code)||'')))); }
+      { const W=window.IntMapWeatherEC; if(!W||!W.setModel) return R(false,warn('')); const want=String(a.layer||a.name||'').trim(), mid=String(a.model||'').trim(); const cfg=W.layerFor(want)||W.layerFor('ec-'+want.replace(/^(dl-)?(ec-)?/,'')); if(!cfg) return R(false,warn(L('no such weather layer','その気象レイヤーはありません','keine solche Wetterebene','нет такого слоя погоды','no existe esa capa meteorológica'))); return W.setModel(cfg.id,mid).then(r=>R(!!(r&&r.ok), (r&&r.ok)?note(icon('cloud-rain')+' '+IntMapSafe.html((r.modelName||mid)+' · '+cfg.id+(r.validTime?(' · '+r.validTime):''))):warn(IntMapSafe.html((r&&r.code)||'')))); }
     },
   },
   {
@@ -627,7 +629,7 @@ export default [
           /* no / unknown metric → full compact stat card from everything we hold */
           let rowsH=''; for(const k in METRICS){ const v=METRICS[k].get(s); if(v==null||isNaN(v)) continue; rowsH+='<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">'+esc(lx(METRICS[k].label))+'</span><b>'+esc(fmtVal(k,v))+'</b></div>'; }
           for(const k of ['capital','currency','languages']){ if(s[k]) rowsH+='<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">'+esc(lx(TXTF[k]))+'</span><b>'+esc(s[k])+'</b></div>'; }
-          return R(true,'<div style="font-weight:600;margin:2px 0 5px;">'+(s.flag?window.IntMapSafe.flag(s.flag)+' ':'')+esc(c.name)+'</div><div style="font-size:12px;line-height:1.7;">'+rowsH+'</div>'); }
+          return R(true,'<div style="font-weight:600;margin:2px 0 5px;">'+(s.flag?IntMapSafe.flag(s.flag)+' ':'')+esc(c.name)+'</div><div style="font-size:12px;line-height:1.7;">'+rowsH+'</div>'); }
     },
   },
   {
@@ -653,11 +655,11 @@ export default [
           let okC=false; try{ if(window.IntMapStatsCompare&&window.IntMapStatsCompare.open){ window.IntMapStatsCompare.open(cmpCut.kept,mkeys.length?mkeys:null,(a.source==='imf'||a.source==='wb')?a.source:null,viewM,a.order||null);   /* (news-type-polish) the bar order — the same one button the reader has */ okC=true; } }catch(_){}
           /* (#R108/#R115) plain text, NO emoji in Atlas replies; name the indicators actually selected. */
           let mlbl=''; try{ if(okC&&mkeys.length&&window.IntMapStatsCompare.indLabel) mlbl=' — '+mkeys.map(k=>window.IntMapStatsCompare.indLabel(k)).join(', '); }catch(_){}
-          let h2=okC?note(L('Country comparison opened','国の比較を開きました','Ländervergleich geöffnet','Сравнение стран открыто','Comparación abierta')+' ('+cmpCut.used+')'+esc(mlbl)):warn('');
-          if(cmpCut.dropped) h2+=warn(L('Only the first 10 countries are compared','比較は最大10か国です','Nur die ersten 10 Länder','Только первые 10 стран','Solo los primeros 10 países')+' — '+L(cmpCut.dropped+' left out: ',cmpCut.dropped+' か国を省きました: ')+esc(cmpCut.received>cmpCut.used?cds.slice(cmpCut.used).join(', '):''));
-          if(missC.length) h2+=warn(L('Not found','見つからず','Nicht gefunden','Не найдено','No encontrado')+': '+esc(missC.join(', ')));
-          if(missM.length) h2+=warn(L('Not an available indicator','比較指標にない項目','Kein verfügbarer Indikator','Нет такого показателя','Indicador no disponible')+': '+esc(missM.join(', ')));
-          return R(okC,h2,cmpCut.dropped?{ meta: { counted: { received: cmpCut.received, used: cmpCut.used, dropped: cmpCut.dropped }, userGoalSatisfied: false } }:undefined); }
+          const parts=[okC?note(L('Country comparison opened','国の比較を開きました','Ländervergleich geöffnet','Сравнение стран открыто','Comparación abierta')+' ('+Number(cmpCut.used)+')'+esc(mlbl)):warn('')];
+          if(cmpCut.dropped) parts.push(warn(L('Only the first 10 countries are compared','比較は最大10か国です','Nur die ersten 10 Länder','Только первые 10 стран','Solo los primeros 10 países')+' — '+L(cmpCut.dropped+' left out: ',cmpCut.dropped+' か国を省きました: ')+esc(cmpCut.received>cmpCut.used?cds.slice(cmpCut.used).join(', '):'')));
+          if(missC.length) parts.push(warn(L('Not found','見つからず','Nicht gefunden','Не найдено','No encontrado')+': '+esc(missC.join(', '))));
+          if(missM.length) parts.push(warn(L('Not an available indicator','比較指標にない項目','Kein verfügbarer Indikator','Нет такого показателя','Indicador no disponible')+': '+esc(missM.join(', '))));
+          return R(okC,markup`${parts}`,cmpCut.dropped?{ meta: { counted: { received: cmpCut.received, used: cmpCut.used, dropped: cmpCut.dropped }, userGoalSatisfied: false } }:undefined); }
     },
   },
   {
@@ -668,7 +670,7 @@ export default [
       { in: 'metric-keys', at: undefined },   /* documented by the chunk's own text, not a fragment */
     ],
     schema: () => ({ type: 'object', properties: { metric: str(), target: str(), key: str(), name: str(), n: int(1, 40) }, anyOf: [{ required: ['metric'] }, { required: ['target'] }, { required: ['key'] }, { required: ['name'] }] }), /* `explore` */
-    async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, countryStats = K.countryStats, isRankableCountry = K.isRankableCountry, L = K.L, METRICS = K.METRICS, XMET = K.XMET, _pearson = K._pearson, _ranks = K._ranks, lx = K.lx, nm = K.nm, esc = K.esc;
+    async run(a, dctx, K) { const ensureData = K.ensureData, metSpec = K.metSpec, unknownMetric = K.unknownMetric, _fillMetric = K._fillMetric, countryStats = K.countryStats, isRankableCountry = K.isRankableCountry, L = K.L, METRICS = K.METRICS, XMET = K.XMET, _pearson = K._pearson, _ranks = K._ranks, lx = K.lx, nm = K.nm;
       { /* (#R75) vision §10 — which indicators MOVE WITH a
           target metric, computed on the real country data (Pearson + Spearman), reported without causal claims. */
           const metric=a.metric||a.target||a.key||a.name, sp=metSpec(metric);
@@ -690,12 +692,12 @@ export default [
           if(!out.length) return R(false, warn(L('No overlapping data to correlate','相関を計算できる重複データがありません','Keine überlappenden Daten','Нет пересекающихся данных','Sin datos superpuestos')));
           out.sort((x,y)=>Math.abs(y.rho)-Math.abs(x.rho));
           const top=out.slice(0,Math.max(3,Math.min(8,(+a.n||5))));
-          let html='<div style="font-weight:600;margin:2px 0 5px;">'+icon('link')+' '+esc(lx(sp.m.label))+' — '+L('related indicators (all countries)','関連する指標（全カ国データ）','verwandte Indikatoren','связанные показатели','indicadores relacionados')+'</div>';
-          html+=top.map(t2=>{ const dir=t2.rho>0?'↗':'↘'; const st=Math.abs(t2.rho)>=0.7?L('strong','強い','stark','сильная','fuerte'):Math.abs(t2.rho)>=0.4?L('moderate','中程度','mittel','умеренная','moderada'):L('weak','弱い','schwach','слабая','débil');
-            return '<div style="display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid rgba(128,128,128,0.12);font-size:12px;"><span style="flex:0 0 auto;font-weight:700;">'+dir+'</span><span style="flex:1;min-width:0;">'+esc(t2.label)+'<br><span style="font-size:10.5px;color:var(--text-muted);">ρ='+t2.rho.toFixed(2)+' · r='+t2.r.toFixed(2)+' · n='+t2.n+(t2.outlier?(' · '+L('biggest exception','最大の例外','größte Ausnahme','главное исключение','mayor excepción')+': '+esc(t2.outlier)):'')+'</span></span><span style="flex:0 0 auto;font-size:10.5px;color:var(--text-muted);">'+st+'</span></div>'; }).join('');
-          html+='<div style="font-size:10px;color:var(--text-muted);margin-top:6px;line-height:1.5;">'
-            +L('ρ = Spearman rank correlation, r = Pearson (log scale where the metric is log-distributed). Correlation is NOT causation — third factors (income, region) can drive both sides; the listed exception countries are good places to test any explanation.','ρ=スピアマン順位相関、r=ピアソン（対数分布の指標は対数変換）。相関は因果ではありません — 所得や地域など第三の要因が両方を動かしている可能性があります。「最大の例外」の国は説明を検証する良い材料です。','ρ=Spearman, r=Pearson (log wo markiert). Korrelation ist keine Kausalität.','ρ=Спирмен, r=Пирсон (лог. где отмечено). Корреляция — не причинность.','ρ=Spearman, r=Pearson (log donde corresponde). Correlación no es causalidad.')+'</div>';
-          return R(true, note(html)); }
+          const heading=markup`<div style="font-weight:600;margin:2px 0 5px;">${icon('link')} ${lx(sp.m.label)} — ${L('related indicators (all countries)','関連する指標（全カ国データ）','verwandte Indikatoren','связанные показатели','indicadores relacionados')}</div>`;
+          const cards=top.map(t2=>{ const dir=t2.rho>0?'↗':'↘'; const st=Math.abs(t2.rho)>=0.7?L('strong','強い','stark','сильная','fuerte'):Math.abs(t2.rho)>=0.4?L('moderate','中程度','mittel','умеренная','moderada'):L('weak','弱い','schwach','слабая','débil');
+            const exception=t2.outlier?' · '+L('biggest exception','最大の例外','größte Ausnahme','главное исключение','mayor excepción')+': '+t2.outlier:'';
+            return markup`<div style="display:flex;gap:8px;align-items:baseline;padding:3px 0;border-top:1px solid rgba(128,128,128,0.12);font-size:12px;"><span style="flex:0 0 auto;font-weight:700;">${dir}</span><span style="flex:1;min-width:0;">${t2.label}<br><span style="font-size:10.5px;color:var(--text-muted);">ρ=${t2.rho.toFixed(2)} · r=${t2.r.toFixed(2)} · n=${t2.n}${exception}</span></span><span style="flex:0 0 auto;font-size:10.5px;color:var(--text-muted);">${st}</span></div>`; });
+          const caveat=L('ρ = Spearman rank correlation, r = Pearson (log scale where the metric is log-distributed). Correlation is NOT causation — third factors (income, region) can drive both sides; the listed exception countries are good places to test any explanation.','ρ=スピアマン順位相関、r=ピアソン（対数分布の指標は対数変換）。相関は因果ではありません — 所得や地域など第三の要因が両方を動かしている可能性があります。「最大の例外」の国は説明を検証する良い材料です。','ρ=Spearman, r=Pearson (log wo markiert). Korrelation ist keine Kausalität.','ρ=Спирмен, r=Пирсон (лог. где отмечено). Корреляция — не причинность.','ρ=Spearman, r=Pearson (log donde corresponde). Correlación no es causalidad.');
+          return R(true, note(markup`${heading}${cards}<div style="font-size:10px;color:var(--text-muted);margin-top:6px;line-height:1.5;">${caveat}</div>`)); }
     },
   },
   /* (#R395) THE VOLCANO SUBSYSTEM WAS RUNNABLE AND UNREACHABLE. js/beta-overlays.js has
@@ -762,8 +764,8 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { dataset: str(), country: str() } }),
     async run(a, dctx, K) { const L = K.L, esc = K.esc, resolveCountrySync = K.resolveCountrySync;
-      const ans = await openDataAnswer(a, { L, esc, note, resolveCountrySync });
-      return R(ans.ok, ans.html, { meta: ans.meta });
+      const ans = await openDataAnswer(a, { L, esc, resolveCountrySync });
+      return R(ans.ok, markup`${ans.html}`, { meta: ans.meta });
     },
   },
   {
@@ -979,8 +981,8 @@ export default [
       if (s.badPosition) notes.push(L(s.badPosition + ' row(s) had a position outside the valid range or not a number', '位置が数でない・範囲外の行が ' + s.badPosition + ' 件あります'));
       if (s.unknownColumns.length) notes.push(L('declared columns no row has: ' + s.unknownColumns.join(', '), 'どの行にも無い列が宣言されています: ' + s.unknownColumns.join('、')));
       if (s.textWithUnit.length) notes.push(L('columns that hold text although a unit was declared: ' + s.textWithUnit.join(', '), '単位が宣言されているのに文字が入っている列: ' + s.textWithUnit.join('、')));
-      const html = '<div class="atlas-gis-result"><b>' + esc(rec.title) + '</b> · ' + rec.count + ' ' + esc(L('rows', '行')) + ' · ' + s.withPosition + ' ' + esc(L('with a position', '位置あり')) + ' · <code>' + esc(rec.id) + '</code>'
-        + (notes.length ? '<div class="atlas-gis-detail">' + notes.map(esc).join('<br>') + '</div>' : '') + '</div>';
+      const details = notes.length ? markup`<div class="atlas-gis-detail">${notes.flatMap((text, i) => i ? [markup`<br>`, text] : [text])}</div>` : '';
+      const html = markup`<div class="atlas-gis-result"><b>${rec.title}</b> · ${rec.count} ${L('rows', '行')} · ${s.withPosition} ${L('with a position', '位置あり')} · <code>${rec.id}</code>${details}</div>`;
       return R(true, html, { meta: { code: 'OK', category: 'ok', retryable: false, produced: ['explanation'], userGoalSatisfied: true,
         gis: { op: 'table', dataset: rec.id, count: rec.count, drawn: false, record: { id: rec.id, title: rec.title, kind: rec.kind, count: rec.count, withGeometry: rec.withGeometry, geometryType: rec.geometryType, fields: rec.fields } },
         datasetsCreated: [{ id: rec.id, version: D.versionOf?.(rec.id) }],
@@ -996,17 +998,17 @@ export default [
    `country`, that country's file (api/v1/countries/<CODE>.json): which datasets say something about it and the
    terms of each. A catalogue that cannot be read is said to be unreadable — never «there is no open data». */
 export async function openDataAnswer(a, H) {
-  const L = H.L, esc = H.esc, note = H.note;
+  const L = H.L, esc = H.esc;
   const base = (() => { try { return new URL('api/v1/', document.baseURI).href; } catch (_) { return 'api/v1/'; } })();
   const get = (rel) => jsonWithin(base + rel, clockFor(base + rel), { cache: 'no-cache' });
-  const href = (u) => esc(IntMapSafe.url(u));   /* the same encoder the comparison card above uses */
+  const href = (u) => IntMapSafe.url(u);
   let cat;
   try { cat = await get('catalog.json'); }
   catch (e) { return { ok: false, html: note(L('The open-data catalogue could not be read', 'オープンデータのカタログを読めませんでした') + ' (' + esc(base + 'catalog.json') + ': ' + esc(e.message) + ').'), meta: { openData: { readable: false, url: base + 'catalog.json' } } }; }
   const terms = (t) => [t.credit ? L('credit required', '出典表示が必要') : null, t.shareAlike ? L('share-alike', '継承') : null, !t.commercial ? L('non-commercial', '非営利') : null].filter(Boolean).join(', ') || L('no conditions', '条件なし');
-  const row = (d) => '<li><b>' + esc(d.id) + '</b> — ' + esc(d.licences.join(', ')) + ' (' + esc(terms(d.terms)) + ')' + (d.credit.length ? '; ' + L('credit', '出典') + ': ' + esc(d.credit.join(' · ')) : '') + '; <a href="' + href(d.files[0].url) + '" target="_blank" rel="noopener">' + esc(d.files[0].url) + '</a></li>';
+  const row = (d) => markup`<li><b>${d.id}</b> — ${d.licences.join(', ')} (${terms(d.terms)})${d.credit.length ? '; ' + L('credit', '出典') + ': ' + d.credit.join(' · ') : ''}; <a href="${href(d.files[0].url)}" target="_blank" rel="noopener">${d.files[0].url}</a></li>`;
   const facts = { readable: true, catalog: base + 'catalog.json', developers: new URL('../../developers.html', base).href, offered: cat.datasets.length, withheld: cat.withheld.length };
-  let h = '<div style="font-weight:600;margin:2px 0 6px;">' + L('Open data IntMap offers for reuse', 'IntMap が再利用のために出しているオープンデータ') + '</div><div style="font-size:12px;line-height:1.6;">';
+  const sections = [];
   if (a.country) {
     const c = H.resolveCountrySync ? H.resolveCountrySync(String(a.country)) : null;
     const code = (c && c.code) || (/^[A-Za-z]{3}$/.test(String(a.country)) ? String(a.country).toUpperCase() : null);
@@ -1015,22 +1017,24 @@ export async function openDataAnswer(a, H) {
     try { f = await get('countries/' + code + '.json'); }
     catch (e) { return { ok: false, html: note(L('No open-data file for ', 'オープンデータのファイルがありません: ') + esc(code) + ' (' + esc(e.message) + ')'), meta: { openData: Object.assign(facts, { country: code }) } }; }
     const ids = Object.keys(f.terms);
-    h += esc(f.name.en) + (f.name.jp ? ' / ' + esc(f.name.jp) : '') + ' — <a href="' + href(base + 'countries/' + code + '.json') + '" target="_blank" rel="noopener">' + esc(base + 'countries/' + code + '.json') + '</a><ul>'
-      + ids.map((id) => { const t = f.terms[id]; return '<li><b>' + esc(id) + '</b> — ' + esc(t.licences.join(', ')) + ' (' + esc(terms(t)) + ')' + (t.creditLine && t.creditLine.length ? '; ' + L('credit', '出典') + ': ' + esc(t.creditLine.join(' · ')) : '') + '</li>'; }).join('') + '</ul>';
-    facts.country = { code, file: base + 'countries/' + code + '.json', datasets: ids, sections: f.sections.length };
+    const url = base + 'countries/' + code + '.json';
+    const rows = ids.map((id) => { const t = f.terms[id]; return markup`<li><b>${id}</b> — ${t.licences.join(', ')} (${terms(t)})${t.creditLine?.length ? '; ' + L('credit', '出典') + ': ' + t.creditLine.join(' · ') : ''}</li>`; });
+    sections.push(markup`${f.name.en}${f.name.jp ? ' / ' + f.name.jp : ''} — <a href="${href(url)}" target="_blank" rel="noopener">${url}</a><ul>${rows}</ul>`);
+    facts.country = { code, file: url, datasets: ids, sections: f.sections.length };
   } else {
     const q = String(a.dataset || '').trim().toLowerCase();
     const hit = (d) => !q || [d.id, ...d.credit, ...d.upstreams.map((u) => u.publisher || '')].some((s) => String(s).toLowerCase().includes(q));
     const shown = cat.datasets.filter(hit), held = cat.withheld.filter((w) => !q || w.id.toLowerCase().includes(q));
-    h += esc(L(cat.datasets.length + ' datasets are offered for reuse and ' + cat.withheld.length + ' are not.', '再利用できるデータセット ' + cat.datasets.length + ' 件、出していないもの ' + cat.withheld.length + ' 件。'))
-      + (shown.length ? '<ul>' + shown.map(row).join('') + '</ul>' : '')
-      + (held.length ? '<div>' + L('Not offered', '出していないもの') + ':</div><ul>' + held.map((w) => '<li><b>' + esc(w.id) + '</b> — ' + esc(w.reason) + (w.detail ? ': ' + esc(w.detail) : '') + '</li>').join('') + '</ul>' : '');
-    if (q && !shown.length && !held.length) h += '<div>' + esc(L('No dataset matches «' + a.dataset + '».', '«' + a.dataset + '» に当たるデータセットはありません。')) + '</div>';
+    sections.push(markup`${L(cat.datasets.length + ' datasets are offered for reuse and ' + cat.withheld.length + ' are not.', '再利用できるデータセット ' + cat.datasets.length + ' 件、出していないもの ' + cat.withheld.length + ' 件。')}`);
+    if (shown.length) sections.push(markup`<ul>${shown.map(row)}</ul>`);
+    if (held.length) sections.push(markup`<div>${L('Not offered', '出していないもの')}:</div><ul>${held.map((w) => markup`<li><b>${w.id}</b> — ${w.reason}${w.detail ? ': ' + w.detail : ''}</li>`)}</ul>`);
+    if (q && !shown.length && !held.length) sections.push(markup`<div>${L('No dataset matches «' + a.dataset + '».', '«' + a.dataset + '» に当たるデータセットはありません。')}</div>`);
     facts.matched = shown.map((d) => ({ id: d.id, licences: d.licences, terms: d.terms, credit: d.credit, url: d.files[0].url }));
     facts.withheldMatched = held;
   }
-  h += '<div style="margin-top:6px;">' + L('For developers: ', '開発者向け: ') + '<a href="' + href(facts.developers) + '" target="_blank" rel="noopener">' + esc(facts.developers) + '</a></div></div>';
-  return { ok: true, html: h, meta: { openData: facts } };
+  const title = L('Open data IntMap offers for reuse', 'IntMap が再利用のために出しているオープンデータ');
+  const html = markup`<div style="font-weight:600;margin:2px 0 6px;">${title}</div><div style="font-size:12px;line-height:1.6;">${sections}<div style="margin-top:6px;">${L('For developers: ', '開発者向け: ')}<a href="${href(facts.developers)}" target="_blank" rel="noopener">${facts.developers}</a></div></div>`;
+  return { ok: true, html, meta: { openData: facts } };
 }
 
 export async function volcanoFilterRun(a, dctx, K) { const doVolcano = K.doVolcano;
@@ -1057,13 +1061,13 @@ async function dataStudioRun(a, K) {
   const fail = (r) => R(false, warn(esc(M.reasonText((r && (r.why || r.reason)) || '', r))), { dataStudio: M.state() });
   const summary = () => {
     const s = M.state(); const out = [];
-    if (s.source) out.push(esc(s.source.name) + ' · ' + esc(L(s.source.rows + ' rows', s.source.rows + ' 行')) + ' · ' + esc(s.source.columns.join(', ')));
-    if (s.binding) out.push(esc(L('Bound by ', '結び付けた列: ')) + esc(s.binding.column) + ' (' + esc(s.binding.kind) + ') — ' + esc(L(s.binding.resolved + ' of ' + s.binding.total + ' rows placed', s.binding.total + ' 行中 ' + s.binding.resolved + ' 行')) + (s.binding.unresolved ? ' · ' + esc(L('unresolved: ', '未解決: ')) + s.binding.sample.map((u) => esc(u.cell) + ' (' + esc(u.why) + ')').join(', ') : ''));
-    else if (s.detected && s.detected.columns.length) out.push(esc(L('Place columns found: ', '場所の列の候補: ')) + s.detected.columns.map((c) => esc(c.name) + ' ' + esc(c.kind) + ' ' + Math.round(c.ratio * 100) + '%').join(', '));
-    if (s.style) out.push(esc(L('Coloured by ', '塗り分けた列: ')) + esc(s.style.field) + ' (' + esc(s.style.mode) + (s.style.method ? ', ' + esc(s.style.method) : '') + (s.legend ? ', ' + s.legend.classes + ' ' + esc(L('classes', '階級')) : '') + ')');
-    if (s.datasetId) out.push(esc(L('Dataset ', 'データセット ')) + esc(s.datasetId) + (s.drawn ? '' : ' · ' + esc(L('not on the map', '地図に出ていません'))));
-    if (s.problem) out.push(esc(s.problem.text));
-    return out.length ? '<div style="font-size:12.5px;line-height:1.5;margin-top:4px;">' + out.join('<br>') + '</div>' : '';
+    if (s.source) out.push(s.source.name + ' · ' + L(s.source.rows + ' rows', s.source.rows + ' 行') + ' · ' + s.source.columns.join(', '));
+    if (s.binding) out.push(L('Bound by ', '結び付けた列: ') + s.binding.column + ' (' + s.binding.kind + ') — ' + L(s.binding.resolved + ' of ' + s.binding.total + ' rows placed', s.binding.total + ' 行中 ' + s.binding.resolved + ' 行') + (s.binding.unresolved ? ' · ' + L('unresolved: ', '未解決: ') + s.binding.sample.map((u) => u.cell + ' (' + u.why + ')').join(', ') : ''));
+    else if (s.detected && s.detected.columns.length) out.push(L('Place columns found: ', '場所の列の候補: ') + s.detected.columns.map((c) => c.name + ' ' + c.kind + ' ' + Math.round(c.ratio * 100) + '%').join(', '));
+    if (s.style) out.push(L('Coloured by ', '塗り分けた列: ') + s.style.field + ' (' + s.style.mode + (s.style.method ? ', ' + s.style.method : '') + (s.legend ? ', ' + s.legend.classes + ' ' + L('classes', '階級') : '') + ')');
+    if (s.datasetId) out.push(L('Dataset ', 'データセット ') + s.datasetId + (s.drawn ? '' : ' · ' + L('not on the map', '地図に出ていません')));
+    if (s.problem) out.push(s.problem.text);
+    return out.length ? markup`<div style="font-size:12.5px;line-height:1.5;margin-top:4px;">${out.flatMap((text, i) => i ? [markup`<br>`, text] : [text])}</div>` : '';
   };
   if (act === 'open') {
     M.open();
@@ -1071,24 +1075,24 @@ async function dataStudioRun(a, K) {
       const rec = await ATTACH_LOG.openNamed(K._curTurn, a.attachment);
       if (!rec) { const n = ATTACH_LOG.names(K._curTurn); return R(false, warn(esc(L('No attachment called that. In this conversation: ' + (n.join(', ') || 'none'), 'その名前の添付はありません。この会話にあるのは: ' + (n.join('、') || 'なし'))))); }
       const r = await M.loadAttachment(rec); if (!r.ok) return fail(r);
-      return R(true, note('✓ ' + esc(L('Loaded into the data studio: ', 'データスタジオに読み込みました: ')) + esc(rec.name)) + summary(), { want: { open: true, loaded: true }, dataStudio: M.state() });
+      return R(true, markup`${note('✓ ' + esc(L('Loaded into the data studio: ', 'データスタジオに読み込みました: ')) + esc(rec.name))}${summary()}`, { want: { open: true, loaded: true }, dataStudio: M.state() });
     }
-    return R(true, note('✓ ' + esc(L('Data studio opened', 'データスタジオを開きました'))) + summary(), { want: { open: true }, dataStudio: M.state() });
+    return R(true, markup`${note('✓ ' + esc(L('Data studio opened', 'データスタジオを開きました')))}${summary()}`, { want: { open: true }, dataStudio: M.state() });
   }
-  if (act === 'status') return R(true, summary() || esc(L('The data studio holds no table yet', 'データスタジオにはまだ表がありません')), { dataStudio: M.state() });
+  if (act === 'status') return R(true, markup`${summary() || L('The data studio holds no table yet', 'データスタジオにはまだ表がありません')}`, { dataStudio: M.state() });
   if (act === 'bind') {
     const r = await M.bind({ column: a.column, kind: a.kind, within: a.within }); if (!r.ok) return fail(r);
     const b = M.state().binding;
-    return R(true, note('✓ ' + esc(L('Table bound to places', '表を場所に結びました'))) + summary(), { want: { binding: { column: b.column, kind: b.kind }, drawn: true }, dataStudio: M.state() });
+    return R(true, markup`${note('✓ ' + esc(L('Table bound to places', '表を場所に結びました')))}${summary()}`, { want: { binding: { column: b.column, kind: b.kind }, drawn: true }, dataStudio: M.state() });
   }
   if (act === 'style') {
     const r = await M.style({ field: a.field, mode: a.mode, method: a.method, classes: a.classes }); if (!r || !r.ok) return fail(r);
     const st = M.state().style;
-    return R(true, note('✓ ' + esc(L('Map coloured', '地図を塗り分けました'))) + summary(), { want: { style: { field: st.field, mode: st.mode }, drawn: true }, dataStudio: M.state() });
+    return R(true, markup`${note('✓ ' + esc(L('Map coloured', '地図を塗り分けました')))}${summary()}`, { want: { style: { field: st.field, mode: st.mode }, drawn: true }, dataStudio: M.state() });
   }
   if (act === 'link') {
     const r = M.link(); if (!r.ok) return fail(Object.assign({ why: r.reason }, r));
-    return R(true, note('✓ ' + esc(L('Link to this map', 'この地図のリンク'))) + ' · ' + r.chars.toLocaleString() + ' ' + esc(L('characters', '文字')) + '<div style="font-size:12px;word-break:break-all;margin:4px 0;"><a href="' + esc(IntMapSafe.url(r.url)) + '">' + esc(r.url.length > 300 ? r.url.slice(0, 300) + '…' : r.url) + '</a></div>' + '<div style="font-size:11.5px;opacity:.75">' + esc(L('The link itself holds the table\'s places and values; whoever has it can read them.', 'リンクそのものに表の場所と値が入っています。受け取った人は中身を読めます。')) + '</div>', { dataStudio: M.state() });
+    return R(true, note('✓ ' + esc(L('Link to this map', 'この地図のリンク'))) + ' · ' + esc(r.chars.toLocaleString()) + ' ' + esc(L('characters', '文字')) + '<div style="font-size:12px;word-break:break-all;margin:4px 0;"><a href="' + esc(IntMapSafe.url(r.url)) + '">' + esc(r.url.length > 300 ? r.url.slice(0, 300) + '…' : r.url) + '</a></div>' + '<div style="font-size:11.5px;opacity:.75">' + esc(L('The link itself holds the table\'s places and values; whoever has it can read them.', 'リンクそのものに表の場所と値が入っています。受け取った人は中身を読めます。')) + '</div>', { dataStudio: M.state() });
   }
   if (act === 'clear') { M.clear(); return R(true, note('✓ ' + esc(L('Table taken off the map', '表を地図から外しました'))), { want: { drawn: false }, dataStudio: M.state() }); }
   return R(false, warn(esc(L('Unknown action: ', '不明な操作: ') + act)));

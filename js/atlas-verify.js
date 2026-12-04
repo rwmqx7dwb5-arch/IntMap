@@ -19,7 +19,7 @@ import { NominatimGate } from './nominatim-gate.js';   /* (#R489) …and behind 
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* for its `featureNames` — the ONE rule for a Nominatim feature's names */
 import { nominatimIdentity, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { IntMapLang } from './lang-registry.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — the mapping note leaves as a markup object */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — the mapping note leaves as a markup object */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 
 export function makeAtlasVerify(HOST, CTX) {
@@ -121,18 +121,18 @@ export function makeAtlasVerify(HOST, CTX) {
       }catch(_){} }
       return out; }
     function _atlChecksNoteHtml(v){ if(!v||!v.ran) return '';
-      if(!v.failed.length) return '<div class="atl-check ok" style="font-size:11px;margin-top:8px;color:#2ea043;display:flex;gap:6px;align-items:flex-start;"><span>✓</span><span>'+esc(L(
+      if(!v.failed.length) return IntMapSafe.trusted('<div class="atl-check ok" style="font-size:11px;margin-top:8px;color:#2ea043;display:flex;gap:6px;align-items:flex-start;"><span>✓</span><span>'+esc(L(
         v.passed+' computation'+(v.passed===1?'':'s')+' verified independently (exact arithmetic).',
         v.passed+' 件の計算をクライアント側で独立に検算しました（厳密計算・一致）。',
         v.passed+' Berechnung'+(v.passed===1?'':'en')+' unabhängig verifiziert (exakte Arithmetik).',
         v.passed+' вычислени'+(v.passed===1?'е':'й')+' проверено независимо (точная арифметика).',
-        v.passed+' cálculo'+(v.passed===1?'':'s')+' verificado(s) de forma independiente (aritmética exacta).'))+'</span></div>';
-      return ('<div class="atl-check bad" style="font-size:11px;margin-top:8px;color:#d29922;display:flex;gap:6px;align-items:flex-start;"><span>'+icon('warning')+'</span><span>')+esc(L(
+        v.passed+' cálculo'+(v.passed===1?'':'s')+' verificado(s) de forma independiente (aritmética exacta).'))+'</span></div>');
+      return IntMapSafe.trusted(('<div class="atl-check bad" style="font-size:11px;margin-top:8px;color:#d29922;display:flex;gap:6px;align-items:flex-start;"><span>'+icon('warning')+'</span><span>')+esc(L(
         'An independent re-computation did NOT match ('+v.failed.map(f=>f.label).join('; ')+') — the transcription or a step may be wrong; treat the result with caution.',
         '独立した再計算が一致しませんでした（'+v.failed.map(f=>f.label).join('; ')+'）。読み取りまたは計算の一部が誤っている可能性があるため、結果は慎重にご確認ください。',
         'Eine unabhängige Nachrechnung stimmte NICHT überein ('+v.failed.map(f=>f.label).join('; ')+') — Transkription/Schritt evtl. falsch.',
         'Независимый пересчёт НЕ совпал ('+v.failed.map(f=>f.label).join('; ')+') — возможна ошибка в распознавании или вычислении.',
-        'Un recálculo independiente NO coincidió ('+v.failed.map(f=>f.label).join('; ')+') — la transcripción o un paso puede ser erróneo.'))+'</span></div>'; }
+        'Un recálculo independiente NO coincidió ('+v.failed.map(f=>f.label).join('; ')+') — la transcripción o un paso puede ser erróneo.'))+'</span></div>'); }
     /* ⚠⚠⚠ (#R802) A NAME IS NOT ITS POSSESSIVE, AND A PERIOD IS NOT ALWAYS A SENTENCE END.
        Measured on production 2026-09-18 (build 2026-09-18-R783), both printed under 「本文に登場したが
        未配置（正確に特定できませんでした）」 — the line that tells the reader IntMap could not locate a place:
@@ -245,7 +245,7 @@ export function makeAtlasVerify(HOST, CTX) {
       else if(s.verdict==='unplaced'){ if(s.src==='structured' || s.reason==='not_drawn' || (/\s/.test(s.name)&&_atlPlaceNameLike(s.name))){ unplaced.push(s.name);   /* a place that was LOCATED is a place, whatever its shape — the «lone token» doubt is about names that resolved to nothing */
         by[_ATL_UNPLACED_REASONS.indexOf(s.reason)>=0?s.reason:'not_found'].push(s.name); } } });   /* text-source: only multi-word failures are surfaced (a lone capitalized word is likely not a place — don't cry wolf) */
       return { mapped, unplaced, ambiguous, unplacedBy: by }; }
-    function _atlMappingNoteHtml(v, src, meta){ meta=meta||{}; const H=globalThis.IntMapSafe.markup, h=[];   /* a markup object: every value below is placed by the tag, the icons are its markup objects */
+    function _atlMappingNoteHtml(v, src, meta){ meta=meta||{}; const H=IntMapSafe.markup, h=[];   /* a markup object: every value below is placed by the tag, the icons are its markup objects */
       const n=v.mapped.length;
       if(n) h.push(H`<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">${icon('pin')} ${L(
         n+' place'+(n===1?'':'s')+' from this answer mapped — tap a pin for details',
@@ -488,7 +488,7 @@ export function makeAtlasVerify(HOST, CTX) {
           if(!drawn){ s.verdict='unplaced'; s.reason='not_drawn'; } });
         return _atlMappingNoteHtml(_atlMappingVerdict(spots), _atlAuditSources(ctx.citations||[]), {infraFail, hadNew:newPins.length>0});   /* a markup object — the note is built by the tag (_atlMappingNoteHtml above) */
       }catch(e){ try{ console.warn('reply-mapping audit failed',e); }catch(_){}   /* (#R150) NEVER an empty catch — record the cause + surface an honest note */
-        return globalThis.IntMapSafe.markup`<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;opacity:.85;">${L('Could not run the map self-check for this answer.','この回答の地図セルフチェックを実行できませんでした。','Karten-Selbstprüfung nicht möglich.','Не удалось выполнить самопроверку карты.','No se pudo verificar el mapa.')}</div>`; } };
+        return IntMapSafe.markup`<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;opacity:.85;">${L('Could not run the map self-check for this answer.','この回答の地図セルフチェックを実行できませんでした。','Karten-Selbstprüfung nicht möglich.','Не удалось выполнить самопроверку карты.','No se pudo verificar el mapa.')}</div>`; } };
     }
 
   return { _atlAuditSources, _atlChecksNoteHtml, _atlContentClass, _atlExtractPlaces, _atlGeocodeStrict, _atlMappingNoteHtml, _atlMappingVerdict, _atlNameOk, _atlNorm, _atlParseRat, _atlRegDomain, _atlShouldMap, _atlVerifyChecks, makePinReplyPlaces };

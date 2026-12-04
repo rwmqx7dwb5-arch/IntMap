@@ -47,7 +47,7 @@ export default [
       const r = B.open(spec);
       if (!r.ok) { const why = (r.issues || []).map((i) => i.path + ' ' + i.why).join('; ') || r.why; return R(false, warn(L('The workspace was refused: ', 'ワークスペースを作れませんでした: ') + esc(why))); }
       let saved = ''; if (a.save) { const s = await B.save(); saved = s.ok ? ' · ' + L('saved on this device', 'この端末に保存') : ' · ' + L('could not be saved', '保存できませんでした'); }
-      return R(true, note('✓ ' + esc(r.title) + ' — ' + r.widgets.map((w) => w.kind).join(' + ') + ' · ' + r.rows + L(' rows', ' 行') + esc(saved)));
+      return R(true, note('✓ ' + esc(r.title) + ' — ' + esc(r.widgets.map((w) => w.kind).join(' + ')) + ' · ' + esc(r.rows) + L(' rows', ' 行') + esc(saved)));
     },
   },
   {

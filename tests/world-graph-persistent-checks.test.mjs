@@ -136,7 +136,7 @@ test('⑤ the capabilities read the persistent graph; a database that does not a
   const DB = fakeDB();
   const obj = await find('research.object').run({ ref: 'wikidata:Q104518607' }, {}, mk(DB));
   assert.equal(obj.ok, true); assert.equal(obj.exec.worldObjects.via, 'graph'); assert.equal(obj.exec.worldObjects.objects[0].ref, RISAVIKA);
-  assert.match(obj.html, /throughput [\d.]+ million tonnes per annum/); assert.match(obj.html, /Wikidata Q104518607/);
+  assert.match(String(obj.html), /throughput [\d.]+ million tonnes per annum/); assert.match(String(obj.html), /Wikidata Q104518607/);
   W.clear();
   const at = owners.find((e) => e.fromMs != null).fromMs + 86400000;
   const rel = await find('research.related').run({ ref: RISAVIKA, rels: ['owned_by'], at: new Date(at).toISOString().slice(0, 10) }, {}, mk(DB));
@@ -147,8 +147,8 @@ test('⑤ the capabilities read the persistent graph; a database that does not a
   const down = { async rpc() { return { data: null, error: { code: '57014' } }; } };
   const bad = await find('research.related').run({ ref: RISAVIKA, rels: ['owned_by'] }, {}, mk(down));
   assert.equal(bad.ok, false, 'nothing held → not found');
-  assert.match(bad.html, /could not be read: failed/, 'and it says the graph could not be read');
+  assert.match(String(bad.html), /could not be read: failed/, 'and it says the graph could not be read');
   const none = await find('research.object').run({ ref: 'wikidata:Q104518607' }, {}, mk(undefined));
-  assert.equal(none.ok, false); assert.match(none.html, /unavailable/);
+  assert.equal(none.ok, false); assert.match(String(none.html), /unavailable/);
   W.clear();
 });

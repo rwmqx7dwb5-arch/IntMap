@@ -177,9 +177,9 @@ test('⑦ integrated: slim (no findings/gaps repeated), duplicates and differing
   assert.deepEqual(I.unmet.map((t) => t.task), ['a', 'b']);
   assert.ok(Math.abs(I.cost.usd - 0.05) < 1e-9);
   /* the card says what a reader should look at */
-  assert.match(r.html, /1 statement\(s\) reported by multiple workers/);
-  assert.match(r.html, /Figures differ between workers at: Dampier/);
-  assert.match(r.html, /Did not return: c \(no answer came back, network\)/);
+  assert.match(String(r.html), /1 statement\(s\) reported by multiple workers/);
+  assert.match(String(r.html), /Figures differ between workers at: Dampier/);
+  assert.match(String(r.html), /Did not return: c \(no answer came back, network\)/);
   /* every field the per-task entry always had is still there */
   for (const k of ['id', 'state', 'code', 'detail', 'summary', 'findings', 'gaps', 'sources', 'costUsd', 'calls', 'ms']) assert.ok(k in r.meta.delegated[0], k);
 });
@@ -294,7 +294,7 @@ test('㉒ research.delegate verify:true — a second worker checks the first one
   assert.equal(v.verifiers[0].of, 'a');
   assert.ok(Math.abs(v.costUsd - 0.02) < 1e-9);
   assert.equal(prompts.filter((p) => /Independently check/.test(p)).length, 1, 'only the task that asked was checked');
-  assert.match(res.html, /Checked by a second worker: 1 supported/);
+  assert.match(String(res.html), /Checked by a second worker: 1 supported/);
   assert.equal(res.meta.delegated.length, 2, 'the checker is not one of the tasks Atlas listed');
 });
 

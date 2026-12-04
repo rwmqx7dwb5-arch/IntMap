@@ -11,9 +11,7 @@
  *     whatever it interpolates; every `IntMapSafe.trusted(x)` is judged where it is written, by x; an
  *     alias of `trusted` is a leaf of its own; a template the tag would refuse is refused by the gate,
  *     with the tag's own plan. The pages (every tracked *.html) are measured too.
- *  ③ the ledger (tests/output-taint-baseline.json) agrees with the tree, and goes red when one migrated
- *     sink in js/data-layers.js, js/stats-compare.js or admin.html is put back to a raw value — in
- *     memory, no file in the working tree is written.
+ *  ③ the whole tree holds zero unjudged values and the gate rejects raw output in each migrated file.
  *  ④ scripts/safe-output.mjs: an href/src started inside the tag is not a raw URL attribute (the tag
  *     runs IntMapSafe.url itself), the same href in an untagged template still is; and a page's inline
  *     scripts are read past a comment that mentions <script>.
@@ -23,7 +21,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { measure, check, LEDGER, discoverPages } from '../scripts/output-taint.mjs';
+import { measure, check, discoverPages } from '../scripts/output-taint.mjs';
 import { scanSource, inlineScripts } from '../scripts/safe-output.mjs';
 import { parseSource } from './helpers/ast.mjs';
 import '../js/safe-html.js';
@@ -116,7 +114,7 @@ test('② a tagged template is safe whatever it interpolates; trusted(x) is judg
 
 test('② a template the tag would refuse is refused by the gate, with the tag\'s own plan', () => {
   const tree = { 'js/x.js': `const html=window.IntMapSafe.markup; function f(p){ el.innerHTML = html\`<a href=\${p.u}>x</a>\`; }` };
-  const r = check(ROOT, LEDGER, { ...jsTree(), ...tree });
+  const r = check(ROOT, { ...jsTree(), ...tree });
   assert.ok(r.lines.some((l) => /^js\/x\.js:1 .*unquoted attribute value.*refuses this template/.test(l)), r.lines.join('\n'));
 });
 
@@ -132,7 +130,7 @@ test('② the pages are in the universe: every tracked *.html, discovered — ad
   assert.equal(m2.counts['admin.html'], 1, 'a raw value written in a page is counted at its page');
 });
 
-/* ══ ③ the ledger and the three migrated files ═══════════════════════════════════════════════════ */
+/* ══ ③ the whole-tree threshold and the three migrated files ═══════════════════════════════════════════════════ */
 
 function jsTree() {
   const out = {};
@@ -151,19 +149,18 @@ const mutate = (map, rel, a, b) => {
   return { ...map, [rel]: was.replace(a, b) };
 };
 
-test('③ the ledger agrees, and the three migrated files hold no unjudged value', () => {
-  const now = check(ROOT, LEDGER, TREE, PAGES);
+test('③ no unjudged value reaches a sink in the tree', () => {
+  const now = check(ROOT, TREE, PAGES);
   assert.ok(now.ok, now.lines.join('\n'));
-  const ledger = JSON.parse(readFileSync(LEDGER, 'utf8')).files;
-  for (const f of ['js/data-layers.js', 'js/stats-compare.js', 'admin.html']) assert.equal(ledger[f] || 0, 0, f);
+  assert.equal(now.total, 0);
 });
 
 test('③ putting one migrated sink back to a raw value turns the gate red, in each of the three files', () => {
-  const dl = check(ROOT, LEDGER, mutate(TREE, 'js/data-layers.js', 'w.innerHTML=html`<label class="layer-option">', 'w.innerHTML=`<label class="layer-option">'), PAGES);
+  const dl = check(ROOT, mutate(TREE, 'js/data-layers.js', 'w.innerHTML=html`<label class="layer-option">', 'w.innerHTML=`<label class="layer-option">'), PAGES);
   assert.ok(dl.lines.some((l) => l.startsWith('js/data-layers.js:') && /i18n\[HOST\.lang\]\[key\]/.test(l)), dl.lines.join('\n'));
-  const sc = check(ROOT, LEDGER, mutate(TREE, 'js/stats-compare.js', 'tb.innerHTML=html`<b>${pw}</b>', 'tb.innerHTML=`<b>${pw}</b>'), PAGES);
+  const sc = check(ROOT, mutate(TREE, 'js/stats-compare.js', 'tb.innerHTML=html`<b>${pw}</b>', 'tb.innerHTML=`<b>${pw}</b>'), PAGES);
   assert.ok(sc.lines.some((l) => l.startsWith('js/stats-compare.js:') && /\bpw\b/.test(l)), sc.lines.join('\n'));
-  const ad = check(ROOT, LEDGER, TREE, mutate(PAGES, 'admin.html', 'tb.innerHTML=data.map(r=>html`<tr>', 'tb.innerHTML=data.map(r=>`<tr>'));
+  const ad = check(ROOT, TREE, mutate(PAGES, 'admin.html', 'tb.innerHTML=data.map(r=>html`<tr>', 'tb.innerHTML=data.map(r=>`<tr>'));
   assert.ok(ad.lines.some((l) => l.startsWith('admin.html:') && /unjudged value/.test(l)), ad.lines.join('\n'));
 });
 

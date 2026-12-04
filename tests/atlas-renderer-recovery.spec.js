@@ -139,6 +139,31 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
   await atlasButton.evaluate(button => button.testPendingAtlasPress);
   let panel = page.locator('#atlas-feed #atlas-panel');
   await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
+  const mountedPress = await page.evaluate(async () => {
+    const os = window.IntMapOS;
+    const button = document.getElementById('btn-community');
+    os.exec('tab.atlas', { source: 'ui' });
+    const closedBeforePress = !button.classList.contains('active');
+    const execute = os.execute;
+    let release;
+    const pendingExecution = new Promise(resolve => { release = resolve; });
+    os.execute = (...args) => args[0] === 'panel.tab'
+      ? pendingExecution.then(() => execute.apply(os, args))
+      : execute.apply(os, args);
+    try {
+      const pendingPress = button.onclick();
+      // Complete the saved-tab restore while the mounted tab's press waits for the executor.
+      os.exec('tab.atlas', { source: 'restore' });
+      release();
+      await pendingPress;
+      return { closedBeforePress, openAfterPress: button.classList.contains('active') };
+    } finally {
+      os.execute = execute;
+      release();
+    }
+  });
+  expect(mountedPress).toEqual({ closedBeforePress: true, openAfterPress: true });
+  await expect(panel.locator('.atl-in')).toBeVisible();
   expect(await page.evaluate(() => ({
     hasWebGL: !!document.createElement('canvas').getContext('webgl2'),
     renderer: window.IntMapGeoEngine.render.available(),
@@ -261,7 +286,7 @@ test('text stays available during real context loss and the camera works again a
   expect(service.diag.pageErrors).toEqual([]);
 });
 
-test('a saved Atlas dashboard uses the same controls and dataset version after reload', async ({ page }) => {
+test('a saved Atlas dashboard uses the same controls and dataset version after reload', async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const { diag } = await fixture(page);
   await page.goto(appURL, { waitUntil: 'domcontentloaded' });
@@ -343,8 +368,33 @@ test('a saved Atlas dashboard uses the same controls and dataset version after r
       { type: 'Feature', id: 'current', geometry: { type: 'Point', coordinates: [3, 4] }, properties: { name: 'New revision', level: 11 } },
     ] });
   }, savedRows.id);
-  await answer.getByRole('button', { name: 'Open the workspace' }).click();
-  await expect(board.getByText('Recorded Alpha')).toBeVisible();
+  const reopen = answer.getByRole('button', { name: 'Open the workspace' });
+  await reopen.click();
+  try {
+    await expect(board.getByText('Recorded Alpha')).toBeVisible();
+  } catch (error) {
+    const opening = await reopen.evaluate((button, savedRows) => {
+      const saved = button.closest('.atl-b')?.__atlSavedDatasets?.find(
+        (item) => item.id === savedRows.id && item.version === savedRows.version);
+      const registry = window.IntMapData;
+      return {
+        disabled: button.disabled,
+        boardReady: window.IntMapLazy.ready('board'),
+        boardFailure: window.IntMapLazy.downloadFailure('board'),
+        currentVersion: registry.versionOf(savedRows.id),
+        savedVersion: savedRows.version,
+        archivedVersion: saved?.body ? registry.versionOf('atlas-saved-' + saved.body.id) : null,
+        note: button.closest('.atl-ui-bd')?.querySelector('.atl-ctl-why')?.textContent,
+        moduleRequests: performance.getEntriesByType('resource')
+          .filter((entry) => /\/assets\/board-/.test(entry.name))
+          .map((entry) => ({ start: entry.startTime, duration: entry.duration })),
+      };
+    }, savedRows, { timeout: 2000 }).catch((captureError) => ({ captureError: captureError.message }));
+    await testInfo.attach('saved workspace opening', {
+      body: JSON.stringify(opening, null, 2), contentType: 'application/json',
+    });
+    throw error;
+  }
   await expect(board.getByText('New revision')).toHaveCount(0);
   await expect(board.locator('tr.sel')).toHaveCount(1);
   expect(diag.pageErrors).toEqual([]);
