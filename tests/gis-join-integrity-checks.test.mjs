@@ -189,4 +189,3 @@ test('coverage and zone comparison honor declared extents and the requested over
   assert.equal(strict.detail.input, 0);
   assert.equal(strict.detail.coverage.findings[0].kind, 'overlap');
 });
-
