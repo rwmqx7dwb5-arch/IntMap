@@ -155,7 +155,7 @@ test('the border/subdivision seam measures the nearest residual sheet and report
 
 test('the seam measures the shared-frontier stroke only when both named owners and the subdivision source are in force', async () => {
   const { borderAdminSeam } = await import('../scripts/hist-line-precision.mjs');
-  const { withoutSharedFrontierInk, sharedFrontierComparisonInk, sharedFrontierComparisonOwners } = await import('../js/hist-admin-frontiers.js');
+  const { withoutSharedFrontierInk, partitionSharedFrontierComparisonInk, sharedFrontierComparisonOwners } = await import('../js/hist-admin-frontiers.js');
   const ring = y => [[20, y], [21, y], [21, y + 1], [20, y + 1]];
   const row = (owner, end, source, polygons = [[0]]) => ['owner', owner, 1899, 1, 1, ...end, polygons, null, source];
   const cshapes = { key: 'cs', global: '__CSHAPES', draw: [[[0, 1]]], b: { rings: [ring(45)],
@@ -170,7 +170,7 @@ test('the seam measures the shared-frontier stroke only when both named owners a
   const sharedFrontiers = {
     isSharedFrontierDay: day => review.from <= day && day < review.until,
     withoutSharedFrontierInk: (features, day, evidence) => withoutSharedFrontierInk(features, day, evidence, guides, [review]),
-    sharedFrontierComparisonInk: (features, day, evidence) => sharedFrontierComparisonInk(features, day, evidence, guides, [review]),
+    partitionSharedFrontierComparisonInk: (features, day, evidence) => partitionSharedFrontierComparisonInk(features, day, evidence, guides, [review]),
     sharedFrontierComparisonOwners: (day, evidence) => sharedFrontierComparisonOwners(day, evidence, guides, [review]),
   };
   const seam = (records, year, sheetRoute, policy = sharedFrontiers) => borderAdminSeam([...records, distantAdmin], present, year,
@@ -186,4 +186,12 @@ test('the seam measures the shared-frontier stroke only when both named owners a
   assert.ok(seam([oneOwner, admin], 1900) > 60);
   const otherRecord = { ...admin, b: { ...admin.b, feats: [row(4, [1901, 1, 1], 'other source')] } };
   assert.ok(seam([cshapes, otherRecord], 1900) > 60);
+
+  const beyondEnd = [[21.06, 45.027], [21.13, 45.027], [21.13, 46], [21.06, 46]];
+  const endGuide = { frontier: [beyondEnd.slice(0, 2)] };
+  const tail = { ...admin, b: { ...admin.b, rings: [beyondEnd], feats: [row(4, [1901, 1, 1], 'reviewed')] } };
+  const endPolicy = { ...exteriorStillDrawn, partitionSharedFrontierComparisonInk: (features, day, evidence) =>
+    partitionSharedFrontierComparisonInk(features, day, evidence, endGuide, [review]) };
+  assert.equal(seam([cshapes, tail], 1900, 'normal', endPolicy), 0);
+  assert.ok(seam([cshapes, tail], 1900, 'raw', endPolicy) > 10);
 });

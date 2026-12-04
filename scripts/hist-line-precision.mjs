@@ -54,12 +54,14 @@ const runsOf = (mark, V) => (mark === 0 || mark == null ? [] : mark === 1 || !Ar
 const kmBetween = (a, b) => { const kx = KM * Math.cos((a[1] + b[1]) * 0.5 * RAD); return Math.hypot((b[0] - a[0]) * kx, (b[1] - a[1]) * KM); };
 
 /* point-to-segment distance in km (local equirectangular) */
-function segKm(p, a, b) {
+function segKm(p, a, b, extent) {
   const kx = KM * Math.cos(p[1] * RAD);
   const ax = (a[0] - p[0]) * kx, ay = (a[1] - p[1]) * KM, bx = (b[0] - p[0]) * kx, by = (b[1] - p[1]) * KM;
   const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
-  const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0;
-  return Math.hypot(ax + t * dx, ay + t * dy);
+  const projection = L ? -(ax * dx + ay * dy) / L : 0;
+  const t = Math.max(0, Math.min(1, projection));
+  const distance = Math.hypot(ax + t * dx, ay + t * dy);
+  return extent ? { distance, beyond: (extent.first && projection < 0) || (extent.last && projection > 1) } : distance;
 }
 
 /* a 0.25° grid of segments, asked "the nearest segment within r km" */
@@ -76,9 +78,25 @@ export function segIndex(segs) {
     nearest(p, r) {
       const rd = r / KM, rx = rd / Math.max(0.05, Math.cos(p[1] * RAD));
       const i0 = Math.floor((p[0] - rx) / C), i1 = Math.floor((p[0] + rx) / C), j0 = Math.floor((p[1] - rd) / C), j1 = Math.floor((p[1] + rd) / C);
-      let best = Infinity; const seen = new Set();
+      let best = Infinity, nearestRuns; const seen = new Set();
       for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const l = g.get(key(i, j)); if (!l) continue;
-        for (const k of l) { if (seen.has(k)) continue; seen.add(k); const d = segKm(p, segs[k][0], segs[k][1]); if (d < best) best = d; } }
+        for (const k of l) {
+          if (seen.has(k)) continue;
+          seen.add(k);
+          const [a, b, extent] = segs[k];
+          if (!extent) { const distance = segKm(p, a, b); if (distance < best) best = distance; continue; }
+          nearestRuns ??= new Map();
+          const candidate = segKm(p, a, b, extent);
+          if (!Number.isFinite(candidate.distance)) continue;
+          const earlier = nearestRuns.get(extent.line);
+          if (!earlier || candidate.distance < earlier.distance || (candidate.distance === earlier.distance && !candidate.beyond)) {
+            nearestRuns.set(extent.line, candidate);
+          }
+        }
+      }
+      if (nearestRuns) for (const { distance, beyond } of nearestRuns.values()) {
+        if (!beyond) best = Math.min(best, distance);
+      }
       return best;
     },
   };
@@ -390,10 +408,16 @@ function adminFrontierInk(R, day, policy, evidence) {
   return policy.withoutSharedFrontierInk(features, day, evidence);
 }
 
-function* featureSegments(features) {
+function* featureSegments(features, limitToExtent = false) {
   for (const { geometry } of features) {
     const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
-    for (const line of lines) for (let j = 1; j < line.length; j++) yield [line[j - 1], line[j]];
+    for (const line of lines) {
+      const first = line[0], last = line.at(-1);
+      const open = limitToExtent && first && (first[0] !== last[0] || first[1] !== last[1]);
+      for (let j = 1; j < line.length; j++) {
+        yield open ? [line[j - 1], line[j], { line, first: j === 1, last: j === line.length - 1 }] : [line[j - 1], line[j]];
+      }
+    }
   }
 }
 
@@ -420,8 +444,11 @@ export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', share
           const ink = adminFrontierInk(R, t, sharedFrontiers, evidence);
           for (const g of featureSegments(ink)) adm.push(g);
           if (owners.size) {
-            const candidates = sharedFrontiers.sharedFrontierComparisonInk(ink, t, evidence);
-            for (const g of featureSegments(candidates)) reviewedAdmin.push(g);
+            const { ordinary, verifiedExterior } = sharedFrontiers.partitionSharedFrontierComparisonInk(ink, t, evidence);
+            for (const g of featureSegments(ordinary)) reviewedAdmin.push(g);
+            /* A surviving exterior fragment does not double national ink past
+               its ends. Interior vertices still belong to its drawn extent. */
+            for (const g of featureSegments(verifiedExterior, true)) reviewedAdmin.push(g);
           }
         } else for (const g of drawnAt(R, t).segs) adm.push(g);
       }
