@@ -157,23 +157,12 @@ test('#R252 ④ the place popup shows both names, and still queries by the local
 /* spelling kept for the place-labels and app-body halves: browser scripts (js/place-labels.js, js/app-body.js) that run against window, the DOM and the live map. The colour itself is read from js/border-style.js's export. */
 test('#R252 ⑤ the admin-1 label is painted from js/border-style.js, not from a second copy', async () => {
   const pl = code(read('js/place-labels.js'));
-  assert.match(pl, /const A1_TEXT=\(\)=>\{[^}]*window\.IntMapBorderStyle\.admin1/,
-    'the admin-1 label colour is not read from the border-style module');
-  assert.match(pl, /'text-color':A1_TEXT\(\)/, 'the declared ofm-admin1 paint is not the border colour');
-  assert.match(pl, /\(id==='ofm-admin1'\)\?A1_TEXT\(\)/,
-    'applyLabelLang no longer repaints ofm-admin1 with the border colour — the light/dark pass would undo it');
+  assert.match(pl, /import \{ ADMIN1_COLOR \} from '\.\/border-style\.js'/);
+  assert.match(pl, /'text-color':ADMIN1_COLOR/, 'initial label paint uses the border colour');
+  assert.match(pl, /\(id==='ofm-admin1'\)\?ADMIN1_COLOR/, 'language changes keep the border colour');
+  const { ADMIN1_COLOR, ADMIN_PAINT } = await import('../js/border-style.js');
+  assert.equal(ADMIN1_COLOR, ADMIN_PAINT(1)['line-color']);
 
-  /* the colour lives in ONE place, and it is the same one the line reads.
-     (tests-by-topic) asked of the module's own export, not cut out of its text with a regex */
-  const { ADMIN1_COLOR } = await import('../js/border-style.js');
-  assert.match(String(ADMIN1_COLOR), /^#[0-9a-fA-F]{6}$/, 'ADMIN1_COLOR is no longer a colour exported by js/border-style.js — re-derive this check');
-  const col = [null, ADMIN1_COLOR];
-  assert.ok(code(read('js/app-body.js')).includes("'line-color':ADMIN1_COLOR"),
-    'the province LINE stopped reading ADMIN1_COLOR — the label and the line could drift apart');
-  /* the literal in place-labels is only the unreachable fallback, and it must agree with the real one */
-  assert.ok(pl.includes(`'${col[1]}'`), `the fallback colour in js/place-labels.js disagrees with ADMIN1_COLOR (${col[1]})`);
-
-  /* the halo carries that colour on BOTH basemaps — a light halo under #cba6f7 is ~1.4:1 */
   assert.match(pl, /\(id==='ofm-admin1'\|\|lightText\)\?'rgba\(0,0,0,0\.9\)'/,
     'the admin-1 halo follows the light/dark rule again — the violet would vanish on a light basemap');
 });

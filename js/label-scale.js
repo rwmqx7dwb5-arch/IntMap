@@ -49,6 +49,8 @@ window.IntMapLabelScale=(function(){
   /* (place-label-size-up) 「地名ラベルのテキストサイズを全体的に少し大きく」(2026-11-20): every place curve below is the previous one x ~1.09
      (country 12/17 -> 13/18.5, admin1 9.5/11.5 -> 10.4/12.5, city 9.5..19.5 -> 10.4..21.2, other 9/11 -> 9.8/12), REF follows. The
      non-place ladder (SUB_REF) is NOT raised: only place names grow. A design number; it lapses if the reader asks for another size. */
+  const COUNTRY = [[1,13],[4,18.5]];
+  const ADMIN = [0.8, 0.65, 0.55].map(ratio => COUNTRY.map(([z, px]) => [z, px * ratio]));
   const PLACE={
     /* ⚠ (#R210) country is the ONE class that went back UP, and it is a later instruction rather
        than a drift: 「国名ラベルと地名ラベルで大きさの差が少ないから、国名ラベルを大きくして差を出して
@@ -56,8 +58,8 @@ window.IntMapLabelScale=(function(){
        at z7 — where `ofm-country` stops drawing — 17 against 11.6 (was 13 vs 11.6). Every other
        class still honours #R198's 「全体的に…下げた」, and tests/labels-stack-and-scale-checks.test.mjs #R198 ①c states the exemption
        by name so the next round cannot mistake it for a regression. */
-    country:[[1,13],[4,18.5]],
-    admin1 :[[4,10.4],[7,12.5]],
+    country:COUNTRY,
+    admin1 :ADMIN[0],
     /* (city-label-grow) 「Google Earth のように、ズームするほど都市名が大きくなる」(2026-11-18). The curve used to stop at z10
        and stay flat for the other twelve zooms, so a street-level city name was the size of a regional one. It now keeps
        growing — z10 13 -> z13 16 -> z17 19.5 (top tier x1.10 = 21.4 px) — and is flat only past z17, where the tiles carry no
@@ -110,6 +112,7 @@ window.IntMapLabelScale=(function(){
   /* ── the API ──────────────────────────────────────────────────────────────────────────────── */
   /* A place name. `kind` is one of PLACE's keys. */
   function place(kind){ const s=PLACE[kind]; if(!s) throw new Error('IntMapLabelScale.place: unknown kind '+kind); return _expr(s); }
+  function admin(displayLevel){ return _expr(ADMIN[Math.min(displayLevel, 3) - 1]); }
   function placeAt(kind,z){ const s=PLACE[kind]; if(!s) throw new Error('IntMapLabelScale.placeAt: unknown kind '+kind); return _at(s,z); }
   /* The biggest a place name can be at this zoom — the thing everything else must stay under. */
   function refAt(z){ return _at(REF,z); }
@@ -158,5 +161,5 @@ window.IntMapLabelScale=(function(){
   const HALO_K=0.6;
   function halo(w){ return Math.round(w*HALO_K*100)/100; }
 
-  return { place, placeAt, placeTiered, placeTierAt, refAt, sub, subAt, subCase, halo, HALO_K, PLACE, REF, SUB_REF, SUB, SUB_RATIO, TIER_K };
+  return { admin, place, placeAt, placeTiered, placeTierAt, refAt, sub, subAt, subCase, halo, HALO_K, PLACE, REF, SUB_REF, SUB, SUB_RATIO, TIER_K };
 })();

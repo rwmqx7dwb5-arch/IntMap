@@ -22,7 +22,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const cfg = JSON.parse(readFileSync(process.env.AIPC_CFG_FILE, 'utf8'));
-const HOSTS = ['api.openai.com', 'api.anthropic.com', 'generativelanguage.googleapis.com'];
+const HOSTS = ['api.openai.com', 'api.anthropic.com', 'generativelanguage.googleapis.com', 'api.liquid.ai'];
 globalThis.Deno = { env: { get: (k) => (cfg.env || {})[k] ?? undefined }, serve: (h) => { globalThis.__h = h; } };
 
 const DEFAULT_RPC = {

@@ -10,6 +10,7 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { SEA_LABELS } from './tables.js';
+import { ADMIN1_COLOR } from './border-style.js';
 
 export function placeLabels(HOST){
  const GE=()=>IntMapGeoEngine;   /* (#R178) the renderer, through the contract — never the raw handle */
@@ -99,21 +100,6 @@ export function placeLabels(HOST){
      glance instead of being one undifferentiated amber. */
   const POI_COL_DARK=['match',POI_TIER,1,'#ffd9a0',2,'#a9dcff',3,'#ffc0d8','#cfd4dc'];
   const POI_COL_LIGHT=['match',POI_TIER,1,'#8a5300',2,'#0b4f86',3,'#8e1f52','#4b5058'];
-  /* ══ ⚠⚠ (#R252) A REGION'S NAME IS PAINTED BY THE LINE THAT DRAWS THE REGION ═══════════════════
-     「地方行政区分（紫色の境界線をしてるやつ）の名前は、境界線と同じ地名ラベルの色にして。
-       （大阪府やウィスコンシン州など）（世界共通）」
-     The dashed province line (`ref-admin1` in js/app-body.js) has been ADMIN1_COLOR — one violet, the
-     SAME one in light and in dark — since #R212; the name beside it was a near-white/near-black of its
-     own, so the two read as unrelated. It is taken from js/border-style.js rather than re-typed, so the
-     line and the label cannot drift apart ([[intmap-recurring-lessons]] G); the literal is only the
-     fallback for the impossible case where that module has not evaluated (this file is a plain script,
-     so it cannot `import`, and the value is read at CALL time, never captured at declaration time).
-     ⚠ THE HALO GOES DARK ON BOTH BASEMAPS, and that is what makes the requested colour usable rather
-     than a change of subject: #cba6f7 has ~0.72 luminance, so on the light basemap's white halo it
-     would sit at about 1.4:1 against its own outline and vanish. Contrast here is the halo's job as
-     much as the fill's (#R210's words), so the admin-1 tier — and only that tier — keeps a dark one. */
-  const A1_TEXT=()=>{ try{ return window.IntMapBorderStyle.admin1 || '#cba6f7'; }catch(_){ return '#cba6f7'; } };
-
   /* (#R27) IDEMPOTENT now. The old `_placeLabelsAdded` early-return made this a one-shot: if the very
      first call added the layers a hair before the OFM source/style was truly ready, they were never
      re-added — which is exactly why labels were missing on first load but appeared after toggling
@@ -285,7 +271,7 @@ export function placeLabels(HOST){
         layout:{visibility:'none','text-field':['get','name'],'text-font':FONT,'text-size':LS.place('admin1'),
           'text-letter-spacing':0.06,'text-max-width':8,'text-padding':4,'text-optional':true,
           'symbol-sort-key':['coalesce',['get','rank'],6]},
-        paint:{'text-color':A1_TEXT(),'text-halo-color':'rgba(0,0,0,0.9)','text-halo-width':LS.halo(1.5)}});   /* (#R252) the colour of the boundary it names — see A1_TEXT */
+        paint:{'text-color':ADMIN1_COLOR,'text-halo-color':'rgba(0,0,0,0.9)','text-halo-width':LS.halo(1.5)}});   /* (#R252) the colour of the boundary it names */
       /* ══ ⚠⚠⚠ (#R252) THE NAMES BELOW A MUNICIPALITY — AND A MISSPELLED CLASS ═══════════════════════
          「地名ラベルに、都道府県や市区町村までは出ても、それ未満の地名は出てこない。出るように。（世界共通）」
 
@@ -810,16 +796,16 @@ export function placeLabels(HOST){
       if(!_held){ GE().layers.setLayout(id,'text-field',_fld,_gen?{validate:false}:undefined); if(_lyr&&typeof _lyr==='object') _cityFieldWritten.set(_lyr,_fld); }
       GE().layers.setLayout(id,'text-font',id==='ofm-country'?fontCountry:fontExpr);   /* (#R253) the face follows the label's own language */
       /* dark map / satellite → light text; light map → dark text. */
-      const lightText = sat || isDark;
+      const lightText = id==='ofm-country' || sat || isDark;
       /* (#R210) 「全地名ラベルの白と黒の発色を濃く」— the whites go to pure white and the blacks to pure
          black. The halo goes fully opaque with it: contrast here is the halo's job as much as the fill's.
          (#R252) …and the admin-1 tier is no longer a third grey: it is painted by the line that draws
-         the region (A1_TEXT), the same colour on both basemaps, with the dark halo that colour needs. */
-      GE().layers.setPaint(id,'text-color', (id==='ofm-admin1')?A1_TEXT():(lightText?'#ffffff':'#000000'));
+         the region, the same colour on both basemaps, with the dark halo that colour needs. */
+      GE().layers.setPaint(id,'text-color', (id==='ofm-admin1')?ADMIN1_COLOR:(lightText?'#ffffff':'#000000'));
       GE().layers.setPaint(id,'text-halo-color', (id==='ofm-admin1'||lightText)?'rgba(0,0,0,0.9)':'rgba(255,255,255,0.96)');
       GE().layers.setPaint(id,'text-halo-width', LS.halo(id==='ofm-country'?1.7:id==='ofm-city'?1.6:1.45));
     });
-    /* == (#R309) THE ERA COUNTRY LABELS ARE COUNTRY LABELS, SO THEY FOLLOW THE SAME BASEMAP RULE ==
+    /* == (#R309) THE ERA COUNTRY LABELS ARE COUNTRY LABELS, SO THEY SHARE THE SAME WHITE TEXT AND DARK HALO ==
        「昔の国名ラベルの見た目や挙動も今の国名ラベルと完全に同じに。」 `imtb-lbl` / `imtb-lbl2`
        (js/time-borders.js) were painted ONCE, at layer-creation time, with frozen light-on-dark
        literals — so on a light basemap the past looked nothing like the present, which is the report.
@@ -832,28 +818,14 @@ export function placeLabels(HOST){
        ⚠ `fontSea`, not `fontExpr`: the era text is already in the reader's language and an era feature
        carries no `name:*` keys at all, so `placeFont()`'s per-label `case` would send every one of them
        to the pan-Han face. Same reason the curated sea gazetteer uses it (#R242). */
-    try{ const _eraLight = sat || isDark;
+    try{
       ['imtb-lbl','imtb-lbl2'].forEach(id=>{ if(!GE().layers.has(id)) return;
         GE().layers.setLayout(id,'text-font',fontEraCountry);
-        GE().layers.setPaint(id,'text-color', _eraLight?'#ffffff':'#000000');
-        GE().layers.setPaint(id,'text-halo-color', _eraLight?'rgba(0,0,0,0.9)':'rgba(255,255,255,0.96)');
         GE().layers.setPaint(id,'text-halo-width', LS.halo(1.7));
       }); }catch(_){}
-    /* (#R530) …and the ERA PROVINCE label is a province label, so it takes the province tier's face
-       for the same reason and its colour from the line that draws the region (#R252). It is created
-       with those values (js/time-admin1.js), but this function is the ONE place that re-decides them
-       when the basemap or the language changes, so it drives `imta-lbl` too.
-       ⚠ Same division of ownership as the two lines above: face and colours here, `text-field` in
-       js/time-admin1.js, `visibility` in `window._applyAdmin1` — never two owners for one value. And
-       `visibility` is re-asserted from here because THIS is where `cb-names` is handled, and the era
-       province names follow that switch exactly as `ofm-admin1` does. */
-    /* (#R564) BOTH era tiers, from one list. A second copy of these four lines for `imta2-lbl` would
-       be a second owner of the same four values the day one of them changes. */
-    try{ for(const _id of ['imta-lbl','imta2-lbl']){ if(!GE().layers.has(_id)) continue;
+    // Update the reader font; the subdivision layers own their rank-specific paint.
+    try{ for(const _id of ['imta-lbl','imta2-lbl','imta3-lbl']){ if(!GE().layers.has(_id)) continue;
         GE().layers.setLayout(_id,'text-font',fontSea);
-        GE().layers.setPaint(_id,'text-color',A1_TEXT());
-        GE().layers.setPaint(_id,'text-halo-color','rgba(0,0,0,0.9)');
-        GE().layers.setPaint(_id,'text-halo-width',LS.halo(1.45));
       } }catch(_){}
     try{ window._applyAdmin1&&window._applyAdmin1(); }catch(_){}
   }
