@@ -997,6 +997,7 @@ export function makeGisAtlas(core) {
           title: (action && action.title) ? String(action.title) : (url.replace(/\/+$/, '').split('/').pop() || url),
           features: r.features, sourceCrs: 'EPSG:4326', time: r.time,
           provenance: { kind: search ? 'stac-search' : 'url-features', url: url, bounds: r.coverage.requested, at: Date.now(), coverage: r.coverage,
+            acquisitionRequest: structuredClone(options),
             ...(key ? { acquisition: { attemptId: key } } : {}) },
         });
       } catch (e) {
@@ -1442,17 +1443,23 @@ export function makeGisAtlas(core) {
        the module's refusals travel back by name, and the three claims a count cannot tell apart (this release
        was read for the window / a row's box meets the window / this is everything that exists) stay separate
        in the answer — the third is always "unproven". A licence is the verbatim set the rows state. */
+    let overtureReader;
     async function overture(action) {
       const a = action || {};
       let M = null;
-      try { M = (await import('./gis-overture.js')).makeGisOverture({ data: data, sources: SOURCES() }); } catch (_) { M = null; }
+      try {
+        overtureReader ??= Promise.all([import('./gis-overture.js'), import('../src/overture-reader-client.js')])
+          .then(([service, worker]) => service.makeGisOverture({ data, sources: SOURCES(), readPlan: worker.makeOvertureReaderClient() }));
+        M = await overtureReader;
+      } catch (_) { overtureReader = null; }
       if (!M) return fail('map-unavailable', { needs: 'IntMapGisOverture' });
       const act = (a.action == null || a.action === '') ? 'plan' : String(a.action);
       const ACTS = M.actions();
       if (ACTS.indexOf(act) < 0) return fail('bad-param', { param: 'action', actions: ACTS });
       const win = (a.bounds != null) ? a.bounds : a.bbox;
       const give = (r) => (r && r.ok === false) ? fail(r.why, r.detail || null) : r;
-      const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit, version: a.release, signal: a.signal || null };
+      const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit,
+        first: a.first, version: a.release, signal: a.signal || null, onBatch: a.onBatch };
       if (act === 'release') {
         const r = give(await M.release({ version: a.release, signal: a.signal || null }));
         return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>Overture Maps</b> · ' + esc(r.version) + ' (' + esc(r.asOf) + ')<div class="atlas-gis-detail">'

@@ -246,9 +246,22 @@ export function makeGisPipeline(deps) {
         if (pv.kind === 'op') {
           const inputs = (pv.inputs || []).map((i) => sid.has(i) ? '$step:' + sid.get(i) : i);
           steps.push({ id, action: { type: 'gis', op: pv.op, inputs, params: clone(pv.params || {}), title: rec.title } });
-        } else if ((pv.kind === 'layer' || pv.kind === 'layer-raster') && pv.layer != null) {
+        } else {
+          const layer = pv.kind === 'layer' || pv.kind === 'layer-raster';
+          const raster = pv.kind === 'layer-raster' || pv.kind === 'url-raster';
+          const from = layer && pv.layer != null ? 'layer:' + pv.layer
+            : pv.kind === 'url-raster' && !pv.acquisitionRequest?.observation && pv.url ? 'url:' + pv.url
+            : pv.acquisitionRequest && pv.url && pv.kind === 'stac-search' ? 'stac:' + pv.url
+            : pv.acquisitionRequest && pv.url && pv.kind === 'url-features' ? 'ogc:' + pv.url : null;
+          if (!from) return fail('not-capturable', { id: rec.id, kind: pv.kind || 'unknown', note: 'this record has no complete acquisition recipe that can be replayed for another region' });
           const requested = pv.coverage?.requested;
           const acq = clone(pv.acquisitionRequest || {});
+          if (pv.kind === 'url-raster') {
+            // The held-read cache records additional observations and the title
+            // alongside the request. Only caller options reach the COG reader.
+            delete acq.observation; delete acq.measurementBands; delete acq.title;
+            for (const key of Object.keys(acq)) if (acq[key] == null) delete acq[key];
+          }
           if (!pv.acquisitionRequest) {
             for (const name of ['time', 'where', 'fields', 'limit']) if (requested?.[name] != null) acq[name] = clone(requested[name]);
             acq.bounds = requested ? requested.bbox : pv.bounds;
@@ -262,9 +275,9 @@ export function makeGisPipeline(deps) {
             if (!region) region = bounds;
             acq.bounds = canon(bounds) === canon(region) ? REGION : bounds;
           } else delete acq.bounds;
-          steps.push({ id, hadCursor, action: { type: 'gis', inputs: ['layer:' + pv.layer], acquire: acq,
-            ...(pv.kind === 'layer-raster' ? { kind: 'raster' } : {}), title: rec.title } });
-        } else return fail('not-capturable', { id: rec.id, kind: pv.kind || 'unknown', note: 'this record has no recipe a pipeline can re-run (an import or a Python record); it would stay fixed while the region moved' });
+          steps.push({ id, hadCursor, action: { type: 'gis', inputs: [from], acquire: acq,
+            ...(raster ? { kind: 'raster' } : {}), title: rec.title } });
+        }
         sid.set(rec.id, id);
       }
       const r = define({ id: opts.id, title: opts.title || ('captured from ' + datasetId), region, steps, source: 'captured' });

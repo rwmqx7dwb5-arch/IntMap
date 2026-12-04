@@ -164,7 +164,14 @@ export function makeAtlasSources(HOST, CTX) {
          bbox slice — and return up to 600 features instead of 90. */
       const useArea=!!areaRel;
       const extent = !useArea && asBox([box?.[0]?.[0], box?.[0]?.[1], box?.[1]?.[0], box?.[1]?.[1]]);
-      const scopes = useArea ? ['(area.__a)'] : extent ? splitBox(extent).filter(hasArea).map(({ w, s, e, n }) => '(' + [s, w, n, e].join(',') + ')') : [];
+      const coordinate = value => {
+        const text = String(value);
+        if (!text.includes('e-')) return text;
+        const [digits, exponent] = text.split('e-');
+        const sign = digits.startsWith('-') ? '-' : '';
+        return sign + '0.' + '0'.repeat(Number(exponent) - 1) + digits.replace(/^[-]|\./g, '');
+      };
+      const scopes = useArea ? ['(area.__a)'] : extent ? splitBox(extent).filter(hasArea).map(({ w, s, e, n }) => '(' + [s, w, n, e].map(coordinate).join(',') + ')') : [];
       if (!scopes.length) return null;
       /* (#R63) lite retry: fewer selectors + longer server timeout — big-country unions were 504ing ("機能してない") */
       const sels=lite?ps.sel.slice(0,2):ps.sel;

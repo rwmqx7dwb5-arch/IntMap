@@ -156,6 +156,28 @@ test('the facility query door returns bounded observations to Atlas and still tr
   assert.equal(base.ledger.summary().repeatedFetches, 0);
 });
 
+test('facility reads keep narrow windows and distinct OSM identities while sharing identical requests', async (t) => {
+  const source = makeAtlasSources({ lang: 'en' }, {});
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (_url, init) => {
+    calls.push(new URLSearchParams(init.body).get('data'));
+    return json({ elements: [
+      { type: 'node', id: 1, lat: 35.0002, lon: 139.0002, tags: { name: 'Shared' } },
+      { type: 'node', id: 2, lat: 35.0003, lon: 139.0003, tags: { name: 'Shared' } },
+      { type: 'way', id: 1, center: { lat: 35.0003, lon: 139.0003 } },
+      { type: 'node', id: 1, lat: 35.0002, lon: 139.0002 },
+    ] });
+  });
+  const window = [[139.00011, 35.00011], [139.00049, 35.00049]];
+  const [a, b] = await Promise.all([source.overpassPOIs('hospital', window), source.overpassPOIs('hospital', window)]);
+  assert.deepEqual(a.map(row => row.osm), ['node/1', 'node/2', 'way/1']);
+  assert.deepEqual(a, b);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0], /\(35\.00011,139\.00011,35\.00049,139\.00049\)/);
+  await source.overpassPOIs('hospital', [[170, -20], [-170, 20]]);
+  assert.match(calls[1], /\(-20,170,20,180\).*\(-20,-180,20,-170\)/);
+});
+
 test('a re-fetch of the same read via a different mirror still uses one prior resource baseline', async (t) => {
   const initial = turn(t, 'initial');
   const checkpoint = {};

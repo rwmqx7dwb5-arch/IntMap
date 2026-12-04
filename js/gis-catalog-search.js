@@ -115,6 +115,8 @@ export function datasetPlanningDetails(ds, raster, geometry) {
     boundsBasis: served && ds.kind === 'raster' ? 'served' : measured ? 'measured' : recorded ? 'recorded' : null,
     resolution: p.observation ? (isNum(native) && native > 0 ? { min: native, max: native, source: 'asset GSD', unit: 'm' } : null) : p.resampled ? null : gridResolution,
     gridResolution,
+    work: ds.kind === 'raster' ? { cells: ds.width * ds.height, bands: ds.bands?.length ?? null }
+      : { rows: ds.count, positions: ds.positions ?? null, windowReadable: typeof ds.readWindow === 'function' },
     format: p.format || null,
     source: p.url || null,
     quality: ds.kind === 'raster'
