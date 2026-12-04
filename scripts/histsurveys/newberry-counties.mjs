@@ -16,6 +16,7 @@ export const SOURCE = Object.freeze({
   licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   licenceStatedAt: AHCB + '/downloads/index.html',
   edition: '2.0 (2011-10-01)',
+  archiveSha256: '230de731ef2039112c1a57453d53182025b76b674eb812e141f437d15d9d558a',
 });
 
 const FIRST_DAY = 16290304;

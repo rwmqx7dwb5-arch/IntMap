@@ -2,17 +2,28 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdtemp, open, rm, stat } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import pointInPolygon from '@turf/boolean-point-in-polygon';
+import { readShpArea } from './lib/elections-geo.mjs';
 import { SOURCE, readCountyRows } from './histsurveys/newberry-counties.mjs';
 
 const ZIP_BYTES = 515_518_205;
 const LAST_MODIFIED = 'Thu, 15 Dec 2016 06:08:01 GMT';
+const MIRROR = 'https://github.com/rwmqx7dwb5-arch/IntMap/releases/download/source-newberry-counties-' +
+  SOURCE.archiveSha256.slice(0, 12) + '/US_AtlasHCB_Counties.zip';
 const normalizeDate = date => +date.replaceAll('-', '');
 const active = (row, date) => normalizeDate(row.start) <= date && date <= normalizeDate(row.lastDay);
+const WITNESSES = [
+  { date: 17750701, point: [-78.638, 35.779], parent: 'North Carolina Colony', id: 'ncs_wake' },
+  { date: 17750701, point: [-71.10, 42.31], parent: 'Massachusetts Colony', id: 'mas_suffolk' },
+  { date: 17750701, point: [-75.164, 39.950], parent: 'Pennsylvania Colony', id: 'pas_philadelphia' },
+  { date: 17880727, point: [-81.454, 39.419], parent: 'Northwest Territory', id: 'ohs_washington' },
+  { date: 17900104, point: [-84.513, 39.104], parent: 'Northwest Territory', id: 'ohs_hamilton' },
+];
 
 function member(names, extension) {
   const candidates = names.filter(name => name.toLowerCase().endsWith(extension));
@@ -38,12 +49,14 @@ async function digest(file) {
 }
 
 async function download(zip) {
-  const response = await fetch(SOURCE.download, { signal: AbortSignal.timeout(8 * 60 * 1000) });
-  if (!response.ok || response.headers.get('last-modified') !== LAST_MODIFIED) {
-    throw new Error('Unexpected Newberry archive response ' + response.status + ', ' + response.headers.get('last-modified'));
-  }
+  // Match the publisher's exact ZIP. The GitHub runner could not open Newberry's HTTPS endpoint.
+  const response = await fetch(MIRROR, { signal: AbortSignal.timeout(8 * 60 * 1000) });
+  if (!response.ok) throw new Error('Newberry original ZIP cache returned HTTP ' + response.status);
   await pipeline(Readable.fromWeb(response.body), createWriteStream(zip, { flags: 'wx' }));
   if ((await stat(zip)).size !== ZIP_BYTES) throw new Error('Newberry archive byte count changed');
+  const sha = await digest(zip);
+  if (sha !== SOURCE.archiveSha256) throw new Error('Newberry source SHA-256 changed: ' + sha);
+  return sha;
 }
 
 function stateAudit(rows, stateReference) {
@@ -79,6 +92,7 @@ async function geometryAudit(shp, offsets, rows) {
     const record = Buffer.alloc(52);
     let next = 100;
     let vertices = 0;
+    const witnesses = new Map();
     for (let i = 0; i < rows.length; i++) {
       const offset = offsets.readInt32BE(100 + i * 8) * 2;
       const length = offsets.readInt32BE(104 + i * 8) * 2;
@@ -91,11 +105,21 @@ async function geometryAudit(shp, offsets, rows) {
       if (rings < 1 || points < rings * 4 || 44 + rings * 4 + points * 16 !== length) {
         throw new Error('Unexpected ring structure at polygon ' + rows[i].idNum);
       }
+      const row = rows[i];
+      for (const witness of WITNESSES) {
+        if (row.category !== 'county-equivalent' || row.id !== witness.id || row.parent !== witness.parent || !active(row, witness.date)) continue;
+        const bytes = Buffer.alloc(length);
+        if ((await file.read(bytes, 0, length, offset + 8)).bytesRead !== length) throw new Error('Incomplete witness geometry');
+        const geometry = readShpArea(bytes);
+        if (!pointInPolygon(witness.point, geometry)) throw new Error('Witness lies outside ' + witness.id + ' on ' + witness.date);
+        witnesses.set(witness, { ...witness, name: row.name, version: row.version, citation: row.citation });
+      }
       vertices += points;
       next = offset + 8 + length;
     }
     if (next !== header.readInt32BE(24) * 2) throw new Error('SHP has unindexed bytes');
-    return { polygons: rows.length, vertices };
+    if (witnesses.size !== WITNESSES.length) throw new Error('Could not locate every dated witness in the archive');
+    return { polygons: rows.length, vertices, witnesses: [...witnesses.values()] };
   } finally {
     await file.close();
   }
@@ -104,7 +128,7 @@ async function geometryAudit(shp, offsets, rows) {
 const temporary = await mkdtemp(join(tmpdir(), 'intmap-newberry-audit-'));
 try {
   const zip = join(temporary, 'counties.zip');
-  await download(zip);
+  const sha = await download(zip);
   const files = execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split('\n');
   const attributeBytes = execFileSync('unzip', ['-p', zip, member(files, '.dbf')], { maxBuffer: 32 * 1024 * 1024 });
   const offsets = execFileSync('unzip', ['-p', zip, member(files, '.shx')]);
@@ -112,10 +136,8 @@ try {
   if (!/WGS_1984/i.test(projection) || /PROJCS/i.test(projection)) throw new Error('Expected geographic WGS84');
   const rows = readCountyRows(attributeBytes);
   const shp = join(temporary, 'counties.shp');
-  const { readFile } = await import('node:fs/promises');
   const stateReference = JSON.parse(await readFile(new URL('../data/us-states.json', import.meta.url), 'utf8'));
   await extract(zip, member(files, '.shp'), shp);
-  const sha = await digest(zip);
   const shapes = await geometryAudit(shp, offsets, rows);
   const categories = Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.category)).map(([key, values]) => [key, values.length]));
   console.log(JSON.stringify({ edition: SOURCE.edition, archive: { sha256: sha, bytes: ZIP_BYTES, lastModified: LAST_MODIFIED },
