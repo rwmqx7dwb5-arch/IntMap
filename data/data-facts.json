@@ -589,13 +589,13 @@
    "asOf": null,
    "describes": {
     "period": {
-     "start": "117",
+     "start": "-0059",
      "end": "1974"
     },
-    "extent": "Dated first-level records for Roman provinces, Canada, Palestine, Syria and Lebanon, the Russian Empire, France, Republican China, Sweden, Switzerland and Romania",
-    "method": "Each publisher's own survey of first-level units, with the publisher's dates and their stated precision carried beside every row (a year-precision date is never printed as a day); identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground",
-    "resolution": "unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends",
-    "completeness": "Only the dated lands covered by the contributing surveys, after yielding to OpenHistoricalMap wherever it has enough first-level geometry; every source credits its own date and location coverage"
+    "extent": "Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland and Romania",
+    "method": "Published outlines or documented reconstructions of first-level units, with dating evidence and precision beside each row; identical consecutive snapshot rows are collapsed into one span and every row yields to OpenHistoricalMap where its in-force geometry already covers a quarter of its ground",
+    "resolution": "Unit outlines simplified to a 0.004 degree tolerance with four decimals, with exclusive end dates",
+    "completeness": "The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence"
    },
    "unstated": [
     "accuracy"
