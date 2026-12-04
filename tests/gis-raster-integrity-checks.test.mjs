@@ -15,6 +15,20 @@ import { makeGisCog } from '../js/gis-cog.js';
 // NoData=65535, internal mask at (1,1), and a 2× average overview.
 const bytes = readFileSync(new URL('./fixtures/gis-internal-mask.tif', import.meta.url));
 
+test('GDAL-escaped band metadata retains the declared quality meanings', async () => {
+  const file = readFileSync(new URL('./fixtures/gis-gdal-quality-height.tif', import.meta.url));
+  const { cog } = rasterModules();
+  const r = await cog.readWindow('https://example.org/gdal-metadata.tif', { fetch: rangeServer(file),
+    bounds: [130, 39.98, 130.02, 40], width: 2, height: 2, quality: {
+      band: 1, rules: [0, 1, 2].map(offset => ({ offset, length: 1, acceptedValues: [0] })),
+    } });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.deepEqual([...r.raster.read(0)], [10, NaN, NaN, NaN]);
+  assert.deepEqual(r.coverage.quality.rules.map(rule => rule.meaning?.name), ['cloud', 'saturation', 'defect']);
+  assert.equal(r.coverage.quality.classificationSource, 'geotiff');
+  assert.equal(r.band.verticalReference.crsCode, 5773);
+});
+
 test('resident and ranged TIFF reads combine the internal mask with numeric NoData', async () => {
   const reader = makeGisGeotiff();
   const opened = await reader.read(bytes);

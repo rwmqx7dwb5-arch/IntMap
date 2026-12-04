@@ -934,6 +934,9 @@ export function makeGisGeotiff() {
           return value && typeof value === 'object' && !Array.isArray(value) ? value : undefined;
         } catch (_) { return undefined; }
       };
+      // GDAL also escapes each metadata value inside the XML item. A valid
+      // JSON string written directly by IntMap may itself contain entities.
+      const metadataJson = body => jsonObject(body) ?? jsonObject(decode(body));
       const provenanceKeys = {
         INTMAP_DATASET_ID: 'datasetId', INTMAP_LICENCE: 'license', INTMAP_ATTRIBUTION: 'attribution',
         INTMAP_SOURCE: 'source', INTMAP_RETRIEVED_AT: 'retrievedAt',
@@ -948,8 +951,8 @@ export function makeGisGeotiff() {
         const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
         if (!sampleAt) {
           if (Object.hasOwn(provenanceKeys, name) && body) provenance[provenanceKeys[name]] = body;
-          else if (name === 'INTMAP_PROVENANCE') provenance.raw = jsonObject(body);
-          else if (name === 'INTMAP_TIME') meta.time = jsonObject(body) ?? null;
+          else if (name === 'INTMAP_PROVENANCE') provenance.raw = metadataJson(body);
+          else if (name === 'INTMAP_TIME') meta.time = metadataJson(body) ?? null;
           else if (['TYPE', 'SOURCE_CRS_EPSG_CODE', 'TARGET_CRS_EPSG_CODE', 'INTERPOLATION_CRS_WKT',
             'INTERPOLATION_METHOD', 'RECOMMENDED_INTERPOLATION_METHOD', 'AREA_OF_USE', 'GRID_NAME',
             'PARENT_GRID_NAME', 'NUMBER_OF_NESTED_GRIDS'].includes(name) && body) {
@@ -965,10 +968,10 @@ export function makeGisGeotiff() {
         if (key === 'DESCRIPTION' && body) band.name = body;
         else if (key === 'UNITTYPE' && body) band.unit = body;
         else if (name === 'INTMAP_TEMPERATURE' && ['absolute', 'difference', 'anomaly'].includes(body)) band.temperature = body;
-        else if (name === 'INTMAP_QUANTITY') band.quantity = jsonObject(body);
-        else if (name === 'INTMAP_CLASSIFICATION') band.classification = jsonObject(body);
+        else if (name === 'INTMAP_QUANTITY') band.quantity = metadataJson(body);
+        else if (name === 'INTMAP_CLASSIFICATION') band.classification = metadataJson(body);
         else if (name === 'INTMAP_CATEGORICAL' && body === 'true') band.categorical = true;
-        else if (name === 'INTMAP_VERTICAL_REFERENCE') band.verticalReference = jsonObject(body);
+        else if (name === 'INTMAP_VERTICAL_REFERENCE') band.verticalReference = metadataJson(body);
         else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) band[key.toLowerCase()] = Number(body);
       }
       return meta;
