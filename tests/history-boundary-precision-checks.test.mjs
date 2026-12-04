@@ -337,9 +337,9 @@ test('#R712 partial builds reject incompatible shared provenance before writing'
 
 test('#R712 full rebuild starts every set fresh and does not inherit stale index metadata', () => {
   const { index, selected } = planDetailBuild({ broken: true });
-  /* every OpenHistoricalMap set and every surveyed (derived:false), reconstructed or today's-outline gap record, discovered from the one list */
+  /* The detail shards cover overview outlines. A gap with its full geometry ships no separate detail set. */
   assert.deepEqual(selected.map(s => s[0]), ['hist-borders', 'hist-admin1', 'hist-admin2', 'hist-admin3',
-    ...HIST_ADMIN_GAPS.filter(g => g.derived === false || g.reconstructed || g.todayOutline).map(g => g.file.replace(/^.*\//, '').replace(/\.js$/, ''))]);
+    ...HIST_ADMIN_GAPS.filter(g => !g.fullGeometry && (g.derived === false || g.reconstructed || g.todayOutline)).map(g => g.file.replace(/^.*\//, '').replace(/\.js$/, ''))]);
   assert.deepEqual(index.sets, {});
   assert.deepEqual(index.stats, {});
   assert.equal(index.broken, undefined);

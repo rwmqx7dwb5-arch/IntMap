@@ -386,6 +386,98 @@
       }
      ],
      "dateNote": "Separated from Primorskaya in 1884 (Положение об управлении о. Сахалином); starts at the formation of its okrugs, 15 May 1884 taken as O.S. = 27 May. Ends with the Japanese landing of 7 July 1905 N.S."
+    },
+    {
+     "from": "1905-10-21",
+     "precision": "day",
+     "to": "1909-06-30",
+     "delivery": "siberia",
+     "atoms": ["U1897-842", "U1897-783"],
+     "clipBounds": [141.5, 50, 145.5, 55],
+     "sources": [
+      {
+       "url": "https://meiji.repo.nii.ac.jp/record/3330/files/seikeironso_41_1-2_1.pdf#page=23",
+       "title": "日露戦争と樺太占領, 北樺太引渡書面の引用（明治大学）",
+       "says": "The officers exchanged writings recording the withdrawal of Japanese forces and the transfer of Northern Sakhalin to the Russian authorities on 21 October 1905 (8 October O.S.).",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1905/d915",
+       "title": "Treaty of Portsmouth, Article IX and additional article to Article IX",
+       "says": "The treaty cedes the southern part of Sakhalin and identifies 50 degrees north as the dividing line to be demarcated.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/j_russia_2005/2_3.html",
+       "title": "外務省外交史料館　天測境界標石図と樺太島日露境界画定紀要",
+       "says": "Ratifications were exchanged on 25 November. The ground survey then demarcated the line from the Sea of Okhotsk to the Tatar Strait on the astronomical 50th parallel.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The northern part returned to Russian administration on 21 October 1905; the treaty entered into force on 25 November. The provincial reorganisation took effect on 30 June 1909 N.S."
+    }
+   ]
+  },
+  {
+   "id": "RUE:Sakhalin-oblast@1909",
+   "names": {
+    "en": "Sakhalin Oblast",
+    "ja": "サハリン州",
+    "local": "Сахалинская область"
+   },
+   "spans": [
+    {
+     "from": "1909-06-30",
+     "precision": "day",
+     "to": "1914-03-11",
+     "delivery": "siberia",
+     "atoms": ["U1897-842", "U1897-783"],
+     "clipBounds": [141.5, 50, 145.5, 55],
+     "sources": [
+      {
+       "url": "https://www.prlib.ru/node/1181746",
+       "title": "Президентская библиотека — Закон 17 июня 1909 года, ПСЗ III, № 32146",
+       "says": "The law created Sakhalin Oblast from the Russian part of the island. This comprised the Aleksandrovsk and Tymovsk sections.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/j_russia_2005/2_3.html",
+       "title": "外務省外交史料館　樺太島日露境界画定紀要",
+       "says": "The surveyed boundary follows the astronomical 50th parallel across the island.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The law of 17 June O.S. (30 June N.S.) formed the oblast. Its island territory ends at the surveyed 50th parallel."
+    },
+    {
+     "from": "1914-03-11",
+     "precision": "day",
+     "to": "1917-11-07",
+     "delivery": "siberia",
+     "atoms": ["U1897-842", "U1897-783", "U1897-761"],
+     "clipBounds": [141.5, 50, 145.5, 55],
+     "clipAtoms": ["U1897-842"],
+     "sources": [
+      {
+       "url": "https://www.prlib.ru/node/1181746",
+       "title": "Президентская библиотека — Сахалинская область",
+       "says": "Udsky uyezd, with its seat at Nikolaevsk, joined Sakhalin Oblast from Primorskaya on 26 February O.S. (11 March N.S.) 1914.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://guides.rusarchives.ru/terms/118/17731/1-fondy-administrativnyh-uchrezhdeniy",
+       "title": "Фонды административных учреждений, Российские архивы",
+       "says": "The Russian archive inventory records incorporation of the mainland Udsky uyezd in 1914 and a Sakhalin governor until the February Revolution.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/j_russia_2005/2_3.html",
+       "title": "外務省外交史料館　樺太島日露境界画定紀要",
+       "says": "The 50th parallel was demarcated across the island between the two seas. The mainland remained outside that demarcation.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The mainland Udsky uyezd is included in full. The 50th parallel divides the island only. The end is the scope of this Imperial Russia dossier."
     }
    ]
   },
@@ -974,22 +1066,49 @@
    ]
   },
   {
-   "what": "Primorskaya oblast after 1904 (incl. Udsky uyezd to Sakhalin oblast 1914)",
+   "what": "Primorskaya oblast after 1904, excluding Udsky uyezd after the 1914 transfer",
    "unit": "RUE:Primorskaya@1856",
    "atoms": [
     "U1897-759",
     "U1897-760",
-    "U1897-761",
     "U1897-758"
    ],
    "from": "1904",
    "to": "1917-11-07",
-   "why": "From 1904 the oblast held Amur lands inside the 1897 Amur atom; from 1909 it lost Kamchatka, and on 26 Feb (11 Mar) 1914 Udsky uyezd went to Sakhalin oblast, itself undrawable.",
+   "why": "From 1904 the oblast held Amur lands inside the 1897 Amur atom. The other territory also changed when Kamchatka separated in 1909. The mainland Udsky uyezd is accounted for separately once transferred to Sakhalin Oblast.",
    "checked": [
     "ru.wikipedia АТД Амурской области oldid 154335287",
     "prlib.ru/history/1181746",
     "ru.wikipedia Приморская область oldid 153576990"
    ],
+   "needs": "the 1904 transfer area as a separate atom"
+  },
+  {
+   "what": "Udsky uyezd while part of unresolved Primorskaya oblast",
+   "unit": "RUE:Primorskaya@1856",
+   "atoms": ["U1897-761"],
+   "from": "1904",
+   "to": "1914-03-11",
+   "why": "The extent of Primorskaya is not yet established after the 1904 transfer from Amur. The whole Udsky uyezd passed to Sakhalin Oblast on 11 March 1914.",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Амурские сезоны — Administrative divisions of Amur Oblast, 1858–1917",
+     "url": "https://xn--80afg3aiou.xn--p1ai/sources/history/history_modern/history_modern-x%3D02.php",
+     "lacks": "The account identifies the Urmi and upper Amgun basins but gives no survey of the line they added to Primorskaya."
+    },
+    {
+     "source": "Атлас Азиатской России, map 33 (1914)",
+     "url": "https://geoportal.rgo.ru/record/9632",
+     "lacks": "The map supplies a post-reorganisation outline and does not date the separate changes assumed in the earlier span."
+    },
+    {
+     "source": "Российская национальная библиотека — Сахалинская область",
+     "url": "https://nlr.ru/elibrarypro/memo/RA6245/sakhalinskaya-oblast",
+     "lacks": "The catalogue dates the transfer of Udsky and the creation of the oblast but does not record the earlier configuration of Primorskaya."
+    }
+   ],
+   "checked": ["https://www.prlib.ru/node/1181746"],
    "needs": "the 1904 transfer area as a separate atom"
   },
   {
@@ -1009,20 +1128,19 @@
    ]
   },
   {
-   "what": "Northern Sakhalin from the Japanese invasion (Sakhalin department; Sakhalin oblast from 1909)",
+   "what": "Northern Sakhalin during the 1905 invasion and occupation",
    "atoms": [
     "U1897-842",
     "U1897-783"
    ],
    "from": "1905-07-07",
-   "to": "1917-11-07",
-   "why": "Occupied from July 1905; Portsmouth set the line at 50°N, which runs through the 1897 Aleksandrovsk okrug atom (most of it went to Japan), so Sakhalin oblast (1909) cannot be written.",
+   "to": "1905-10-21",
+   "why": "The July campaign began in the south and reached Aleksandrovsk on 24 July. The northern area passed back to Russian administration on 21 October. The stages of military control within the department during the invasion lack a matched set of boundaries.",
    "checked": [
-    "ЭСБЕ Сахалин (Викитека oldid 5352627)",
-    "en.wikipedia Treaty of Portsmouth oldid 1375195825",
-    "prlib.ru/history/1181746"
+    "https://src-h.slav.hokudai.ac.jp/coe21/publish/no11/hara_teruyuki.pdf#page=2",
+    "https://meiji.repo.nii.ac.jp/record/3330/files/seikeironso_41_1-2_1.pdf#page=23"
    ],
-   "needs": "the 1897 Aleksandrovsk okrug split at 50°N"
+   "needs": "Dated military control extents through the July invasion"
   },
   {
    "what": "Korsakov okrug between invasion and cession",

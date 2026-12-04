@@ -161,6 +161,22 @@ export function checkDossier(D, atomsByCountryIn) {
       }
       const clipProblem = clipBoundsProblem(s.clipBounds);
       if (clipProblem) E(tag + ': ' + clipProblem);
+      if (s.clipAtoms !== undefined && (s.clipBounds === undefined ||
+          !Array.isArray(s.clipAtoms) || !s.clipAtoms.length ||
+          new Set(s.clipAtoms).size !== s.clipAtoms.length ||
+          s.clipAtoms.some(id => !seen.has(id)))) {
+        E(tag + ': clipAtoms must name distinct atoms of this span and requires clipBounds');
+      }
+      if (s.authorities !== undefined) {
+        if (!Array.isArray(s.authorities) || !s.authorities.length) E(tag + ': authorities must be a nonempty array');
+        else for (const a of s.authorities) {
+          if (!['administration', 'sovereignty'].includes(a?.role) ||
+              ![a.state?.en, a.state?.jp, a.areaName?.en, a.areaName?.jp, a.source]
+                .every(value => typeof value === 'string' && value.trim()) || !/^https?:\/\//.test(a.url)) {
+            E(tag + ': an authority requires a role, English and Japanese names, and a source URL');
+          }
+        }
+      }
       const src = s.sources || [];
       if (!src.length) E(tag + ': no source');
       for (const x of src) {
