@@ -89,9 +89,8 @@ test('③ the subdivisions actually CHANGE across the clock, and are not empty a
 
 test('present and historical subdivision layers use the paint for their display level', () => {
   assert.match(APP, /id:'ref-admin1'[^]*?paint:ADMIN_PAINT\(1\)/);
-  assert.match(TA, /const PAINT = ADMIN_CLASSIFIED_PAINT\(fallbackDisplay\)/);
-  assert.match(TA, /const tilePaint = ADMIN_CLASSIFIED_PAINT\(lineDisplay\)/);
-  assert.match(TA, /paint: id === cfg\.now\.vtoLine \? tilePaint : ADMIN_PAINT\(cfg\.displayLevel\)/);
+  assert.match(TA, /const PAINT = ADMIN_PAINT\(cfg\.displayLevel\)/);
+  assert.match(TA, /function syncLine\(id\)[^]*?filter, paint: ADMIN_PAINT\(rank\)/);
   assert.match(TA, /function ensureModernDeep\(\)[^]*?paint: ADMIN_PAINT\(displayLevel\)/);
 });
 

@@ -38,7 +38,6 @@ function strokeContainment(geometries, ground) {
     return { polygon, w, s, e, n };
   });
   const rectangle = (w, s, e, n) => [[[w, s], [e, s], [e, n], [w, n], [w, s]]];
-  const cases = ['case'];
   // Order the windows with land in them first so view after view over a
   // profiled territory reaches a small exact test before the empty windows.
   const occupied = [], empty = [];
@@ -56,7 +55,7 @@ function strokeContainment(geometries, ground) {
       else empty.push(guard, false);
     }
   }
-  const result = occupied.length ? [...cases, ...occupied, ...empty, exact] : exact;
+  const result = occupied.length ? ['case', ...occupied, ...empty, exact] : exact;
   STROKE_WINDOWS.set(geometries[0], result);
   return result;
 }

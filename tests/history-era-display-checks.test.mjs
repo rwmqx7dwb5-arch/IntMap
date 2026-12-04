@@ -1,4 +1,4 @@
-import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT } from '../js/border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown
@@ -603,7 +603,7 @@ test('#R705 Cesium preserves dash ratios and represents zero gaps with solid mat
    Placement with real era bundles is measured by r707-chronos-labelplacement. */
 function definitions() {
   const result = [];
-  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => ['interpolate', ['linear'], ['zoom'], 1, 15 - 3 * level, 4, 20 - 3 * level], halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT, A1_RANK: true, before: undefined });
+  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => ['interpolate', ['linear'], ['zoom'], 1, 15 - 3 * level, 4, 20 - 3 * level], halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, A1_RANK: true, before: undefined });
   for (const [file, id] of [['js/time-borders.js', 'imtb-lbl'], ['js/time-borders.js', 'imtb-lbl2'], ['js/place-labels.js', 'ofm-country']]) {
     const line = rd(file).split('\n').find(l => l.includes("has('" + id + "')") && l.includes('layers.add('));
     assert.ok(line, 'definition exists: ' + id); vm.runInContext(line, ctx);
@@ -627,7 +627,7 @@ function definitions() {
   };
   let outdated;
   Object.assign(ctx, {
-    GE: () => engine, _imCanDraw: () => true, sentFC: null,
+    GE: () => engine, addRankedLine: def => engine.layers.add(def), _imCanDraw: () => true, sentFC: null,
     ensureVTSource: () => false, labelsOutdated: () => outdated,
     readerFont: () => ['Arial'], SORT_PROP: '_sort',
   });

@@ -117,7 +117,7 @@ import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT } from './border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from './border-style.js';
 import { administrativeAnchor, administrativeDisplayRules, displayLevelAt, displayLevelExpression } from './admin-display-hierarchy.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
@@ -710,24 +710,59 @@ export function timeAdmin1(HOST) {
         return fc;
       }
 
+      // Filter each source into rank layers once. Repeating geographic containment
+      // for color, dashes, width and opacity can delay continental tiles by seconds.
+      const lineSpecs = new Map(), alternateIds = new Map();
+      const lineIds = id => [id, ...(alternateIds.get(id) || [])];
+      const baseLine = id => [...alternateIds].find(([, ids]) => ids.includes(id))?.[0] ?? id;
+      function syncLine(id) {
+        const entry = lineSpecs.get(id), L = GE().layers;
+        if (!entry || !L.has(id)) return;
+        const { spec, before, native } = entry;
+        const expression = native ? lineDisplay : fallbackDisplay;
+        const ranks = typeof expression === 'number' ? [] :
+          [...new Set(expression.slice(2, -1).filter((_, i) => i % 2 === 0))];
+        const alternate = ranks.map(rank => id + '-rank-' + rank);
+        const baseFilter = spec.filter ?? null;
+        const filterFor = rank => {
+          const match = ['==', expression, rank];
+          return baseFilter ? ['all', baseFilter, match] : match;
+        };
+        L.setFilter(id, ranks.length ? filterFor(cfg.displayLevel) : baseFilter);
+        for (const other of alternateIds.get(id) || []) if (!alternate.includes(other) && L.has(other)) L.remove(other);
+        alternateIds.set(id, alternate);
+        for (let i = 0; i < alternate.length; i++) {
+          const other = alternate[i], rank = ranks[i], filter = filterFor(rank);
+          if (L.has(other)) L.setFilter(other, filter);
+          else L.add({ ...spec, id: other, filter, paint: ADMIN_PAINT(rank),
+            minzoom: Math.max(spec.minzoom ?? 0, ADMIN_MIN_ZOOM[rank - 1]),
+            layout: { ...spec.layout, visibility: L.getLayout?.(id, 'visibility') ?? spec.layout.visibility } }, before);
+        }
+      }
+      function addRankedLine(spec, before, native = false) {
+        lineSpecs.set(spec.id, { spec, before, native });
+        GE().layers.add(spec, before);
+        if (typeof (native ? lineDisplay : fallbackDisplay) !== 'number') syncLine(spec.id);
+      }
+      function setRankedFilter(id, filter) {
+        const entry = lineSpecs.get(id);
+        if (!entry) { GE().layers.setFilter(id, filter); return; }
+        entry.spec = { ...entry.spec, filter };
+        syncLine(id);
+      }
       function setDisplayRules(day, upper) {
-        displayRules = administrativeDisplayRules('ohm', eraBorders()?.currentFC?.(), day, upper);
+        const nextRules = administrativeDisplayRules('ohm', eraBorders()?.currentFC?.(), day, upper);
+        if (nextRules.length === displayRules.length && nextRules.every((rule, i) =>
+          rule.levels === displayRules[i].levels && rule.ground.coordinates.length === displayRules[i].ground.coordinates.length &&
+          rule.ground.coordinates.every((polygon, j) => polygon === displayRules[i].ground.coordinates[j]))) return false;
+        displayRules = nextRules;
         const nextLine = displayLevelExpression(displayRules, ['get', 'admin_level'], cfg.displayLevel, cfg.displayLevel);
         const nextFallback = displayLevelExpression(displayRules, ['get', '_lvl'], cfg.displayLevel, cfg.displayLevel);
-        if (JSON.stringify(nextLine) === JSON.stringify(lineDisplay) &&
-            JSON.stringify(nextFallback) === JSON.stringify(fallbackDisplay)) return false;
+        if (typeof nextLine === 'number' && typeof lineDisplay === 'number' &&
+            typeof nextFallback === 'number' && typeof fallbackDisplay === 'number') return false;
         lineDisplay = nextLine;
         fallbackDisplay = nextFallback;
-        const L = GE().layers;
-        for (const [ids, level] of [
-          [[cfg.vtLine, cfg.now?.vtoLine], lineDisplay],
-          [[cfg.line, cfg.gapLine], fallbackDisplay],
-        ]) {
-          const paint = ADMIN_CLASSIFIED_PAINT(level);
-          for (const id of ids) if (id && L.has(id)) {
-            for (const [key, value] of Object.entries(paint)) L.setPaint(id, key, value);
-          }
-        }
+        for (const id of lineSpecs.keys()) syncLine(id);
         return true;
       }
 
@@ -863,7 +898,7 @@ export function timeAdmin1(HOST) {
           let now = [], vto = [], sig = '';
           const revision = changes?.revision(shownFC);
           if (vtF && nativeClipped !== on) {
-            L.setFilter(cfg.vtLine, nativeVt(vtF, on));
+            setRankedFilter(cfg.vtLine, nativeVt(vtF, on));
             nativeClipped = on;
             excludedWays = '';
           }
@@ -900,7 +935,7 @@ export function timeAdmin1(HOST) {
               const ids = new Set(ended.filter(f => changes.touches(f.geometry, shownFC, f.properties)).map(f => f.properties?.osm_id).filter(id => id != null));
               const key = [...ids].sort().join(',');
               if (vtF && key !== excludedWays) {
-                L.setFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
+                setRankedFilter(cfg.vtLine, ids.size ? ['all', nativeVt(vtF), ['!', ['in', ['get', 'osm_id'], ['literal', [...ids]]]]] : nativeVt(vtF));
                 excludedWays = key;
               }
               const affected = ownPieces(ended.filter(f => ids.has(f.properties?.osm_id)));
@@ -978,7 +1013,7 @@ export function timeAdmin1(HOST) {
           if (vtAt === t) return;
           vtAt = null;
           nativeClipped = presentOn();
-          GE().layers.setFilter(cfg.vtLine, nativeVt(vtF, nativeClipped));
+          setRankedFilter(cfg.vtLine, nativeVt(vtF, nativeClipped));
           vtAt = t; if (!vtSince) vtSince = Date.now();
           excludedWays = '';
           schedulePresent();
@@ -1009,7 +1044,7 @@ export function timeAdmin1(HOST) {
           /* (hist-modern-admin) the tiles answered if they hold ANY line at this date — the open-ended ones are
              drawn by another layer (or by today's line), so asking only the native layer would read a fully
              present-day view as «the tiles never came» and put the coarse bundle line up */
-          let n = (GE().coords.queryRenderedFeatures(undefined, { layers: [cfg.vtLine] }) || []).length;
+          let n = (GE().coords.queryRenderedFeatures(undefined, { layers: lineIds(cfg.vtLine) }) || []).length;
           try { if (!n && vtF) n = (GE().coords.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }) || []).length; } catch (_) {}
           const was = vtState;
           if (n > 0) vtState = 'live';
@@ -1035,9 +1070,8 @@ export function timeAdmin1(HOST) {
              reads on top of a provincial one — the order `ref-admin1`/`borders-only-line`
              already have at Now. */
           const before = ['imtb-lbl', 'ofm-admin1', 'ofm-country', 'ofm-city'].find(id => { try { return !!GE().layers.has(id); } catch (_) { return false; } });
-          const PAINT = ADMIN_CLASSIFIED_PAINT(fallbackDisplay);
-          const tilePaint = ADMIN_CLASSIFIED_PAINT(lineDisplay);
-          if (!GE().layers.has(cfg.line)) GE().layers.add(Object.assign({
+          const PAINT = ADMIN_PAINT(cfg.displayLevel);
+          if (!GE().layers.has(cfg.line)) addRankedLine(Object.assign({
             id: cfg.line, type: 'line', source: cfg.lnSrc,
             layout: { visibility: 'none', 'line-join': 'round' },
             paint: PAINT
@@ -1047,15 +1081,15 @@ export function timeAdmin1(HOST) {
              never be visible as a change of style — #R212's rule applied to the supply, not to the
              clock. It is added AFTER the fallback so it draws on top of it in the rare frame where
              both are briefly visible. */
-          try { if (ensureVTSource() && !GE().layers.has(cfg.vtLine)) GE().layers.add(Object.assign({
+          try { if (ensureVTSource() && !GE().layers.has(cfg.vtLine)) addRankedLine(Object.assign({
             id: cfg.vtLine, type: 'line', source: VT_SRC, 'source-layer': VT_LAYER,
             filter: nativeVt(vtF || _vtFilter(cfg.lo, cfg.hi, _dec(1900, 7, 1))),
             layout: { visibility: 'none', 'line-join': 'round' },
-            paint: tilePaint
-          }, cfg.minZ ? { minzoom: cfg.minZ } : {}), before); } catch (_) {}
+            paint: PAINT
+          }, cfg.minZ ? { minzoom: cfg.minZ } : {}), before, true); } catch (_) {}
           /* (#R669) …and the same paint again for the units upstream does not hold, so that WHICH
              record answered is never visible as a change of style (#R212 applied to the supply). */
-          if (cfg.gaps && !GE().layers.has(cfg.gapLine)) GE().layers.add(Object.assign({
+          if (cfg.gaps && !GE().layers.has(cfg.gapLine)) addRankedLine(Object.assign({
             id: cfg.gapLine, type: 'line', source: cfg.gapSrc,
             layout: { visibility: 'none', 'line-join': 'round' },
             paint: PAINT
@@ -1066,10 +1100,13 @@ export function timeAdmin1(HOST) {
             if (!GE().layers.hasSource(cfg.now.nowSrc) || !GE().layers.hasSource(cfg.now.vtoSrc)) { _nowKey = _vtoKey = null; }   /* a new source is empty */
             if (!GE().layers.hasSource(cfg.now.nowSrc)) GE().layers.addSource(cfg.now.nowSrc, { type: 'geojson', data: EMPTY(), attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' });
             if (!GE().layers.hasSource(cfg.now.vtoSrc)) GE().layers.addSource(cfg.now.vtoSrc, { type: 'geojson', data: EMPTY(), attribution: VT_ATTR });
-            for (const [id, src] of [[cfg.now.nowLine, cfg.now.nowSrc], [cfg.now.vtoLine, cfg.now.vtoSrc]]) if (!GE().layers.has(id)) GE().layers.add(Object.assign({
-              id, type: 'line', source: src, layout: { visibility: 'none', 'line-join': 'round' },
-              paint: id === cfg.now.vtoLine ? tilePaint : ADMIN_PAINT(cfg.displayLevel)
-            }, cfg.minZ ? { minzoom: cfg.minZ } : {}), before);
+            for (const [id, src] of [[cfg.now.nowLine, cfg.now.nowSrc], [cfg.now.vtoLine, cfg.now.vtoSrc]]) if (!GE().layers.has(id)) {
+              const spec = Object.assign({ id, type: 'line', source: src,
+                layout: { visibility: 'none', 'line-join': 'round' }, paint: PAINT
+              }, cfg.minZ ? { minzoom: cfg.minZ } : {});
+              if (id === cfg.now.vtoLine) addRankedLine(spec, before, true);
+              else GE().layers.add(spec, before);
+            }
             const L = GE().layers;
             presentStyle = L.hasSource(cfg.now.nowSrc) && L.hasSource(cfg.now.vtoSrc) && L.has(cfg.now.nowLine) && L.has(cfg.now.vtoLine);
           } catch (_) { presentStyle = false; }
@@ -1229,7 +1266,7 @@ export function timeAdmin1(HOST) {
         try { GE().layers.setSourceData(cfg.src, { type: 'FeatureCollection', features: [] }); } catch (_) {}
         try { GE().layers.setSourceData(cfg.lnSrc, { type: 'FeatureCollection', features: [] }); } catch (_) {}
         try { if (cfg.gaps && GE().layers.hasSource(cfg.gapSrc)) GE().layers.setSourceData(cfg.gapSrc, { type: 'FeatureCollection', features: [] }); } catch (_) {}
-        try { [cfg.line, cfg.vtLine, cfg.gapLine, cfg.lbl].forEach(id => { if (id && GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); }); } catch (_) {}
+        try { [cfg.line, cfg.vtLine, cfg.gapLine, cfg.lbl].filter(Boolean).flatMap(lineIds).forEach(id => { if (id && GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); }); } catch (_) {}
       }
 
       function keyFor(d, y, m, day) {
@@ -1340,7 +1377,7 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, load, go, clear, refreshLines, relocalize, matchUpperDay, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
-        queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged,
+        queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged, lineIds, baseLine,
         schedulePresent, presentNames: () => labelsOutdated() ? [] : presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
@@ -1691,13 +1728,17 @@ export function timeAdmin1(HOST) {
              different resolutions, which is worse than either. */
           const stand = (t.vtState() === 'absent');   /* the bundle stands in ONLY on evidence */
           const needed = t.cfg === required;
-          show(t.cfg.vtLine, on && traveling);
+          const showLine = (id, visible, essential = false) => {
+            show(id, visible, essential);
+            for (const alternate of t.lineIds?.(id)?.slice(1) || []) show(alternate, visible, essential);
+          };
+          showLine(t.cfg.vtLine, on && traveling);
           /* (hist-modern-admin) today's line and the tiles' open-ended lines: the same switch as the tile line */
-          if (t.cfg.now) for (const id of [t.cfg.now.nowLine, t.cfg.now.vtoLine]) show(id, on && traveling);
-          show(t.cfg.line, on && traveling && stand, needed);
+          if (t.cfg.now) for (const id of [t.cfg.now.nowLine, t.cfg.now.vtoLine]) showLine(id, on && traveling);
+          showLine(t.cfg.line, on && traveling && stand, needed);
           /* (!) (#R669) NOT gated on `stand`. The tiles being alive is exactly why the bundle line is
              hidden, and exactly why these fifteen would vanish if they were hidden along with it. */
-          if (t.cfg.gapLine) show(t.cfg.gapLine, on && traveling, needed);
+          if (t.cfg.gapLine) showLine(t.cfg.gapLine, on && traveling, needed);
           show(t.cfg.lbl, namesOn && traveling && !t.labelsOutdated?.(), needed);
         }
         /* ⚠ THE PRESENT-DAY PROVINCE NAME IS SET HERE TOO, AND THAT IS NOT A SECOND OWNER — it is the
@@ -2018,7 +2059,7 @@ export function timeAdmin1(HOST) {
       const ways = [], seen = new Set(); let supply = null, evidence = null;
       const d = t.data(), reviewed = (d && Array.isArray(d.lines)) ? d.lines : [];
       for (const f of features || []) {
-        const id = f && f.layer && f.layer.id;
+        const id = t.baseLine(f?.layer?.id);
         if (t.cfg.now && id === t.cfg.now.nowLine) {
           const continuity = t.presentEvidence(point, +f.properties?.admin_level);
           return {supply:'modern', source:'ofm', props:f.properties, ...(continuity ? {continuity} : {})};
@@ -2058,7 +2099,7 @@ export function timeAdmin1(HOST) {
           continuity: records?.evidenceAt(_ymd(y, m, d), point) || null,
         };
       },
-      layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean)) : [],
+      layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean).flatMap(t.lineIds)) : [],
       sidesAt: (lngLat, rDeg) => {
         if (!active) return [];
         const out = [];
@@ -2068,7 +2109,8 @@ export function timeAdmin1(HOST) {
       },
       lineFacts: (features, point) => {
         const ids = new Set((features || []).map(f => f && f.layer && f.layer.id));
-        const t = TIERS.find(x => ids.has(x.cfg.vtLine) || (x.cfg.now && (ids.has(x.cfg.now.vtoLine) || ids.has(x.cfg.now.nowLine))) || ids.has(x.cfg.line) || ids.has(x.cfg.gapLine));
+        const t = TIERS.find(x => [x.cfg.vtLine, x.cfg.now?.vtoLine, x.cfg.now?.nowLine, x.cfg.line, x.cfg.gapLine]
+          .filter(Boolean).some(id => x.lineIds(id).some(layer => ids.has(layer))));
         return t ? _provLine(t, features, point) : null;
       },
       date: () => { try { const w = lastWhen; if (w instanceof Date && !isNaN(w.getTime())) return { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), exact: true }; if (w != null && isFinite(+w)) return { y: Math.round(+w), m: 7, d: 1, exact: false }; } catch (_) {} return null; } });

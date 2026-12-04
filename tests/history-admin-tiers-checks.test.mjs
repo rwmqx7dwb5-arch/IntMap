@@ -22,7 +22,7 @@
  *  calls (#R680: a hand list drops the third tier the day it is added).
  * ==========================================================================*/
 import { rowIsToday } from '../js/admin-present.js';
-import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT } from '../js/border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from '../js/border-style.js';
 import { administrativeDisplayRules, displayLevelAt, displayLevelExpression } from '../js/admin-display-hierarchy.js';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import test from 'node:test';
@@ -328,7 +328,7 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
-  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT, administrativeDisplayRules, displayLevelAt, displayLevelExpression, booleanPointInPolygon });
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, administrativeDisplayRules, displayLevelAt, displayLevelExpression, booleanPointInPolygon });
   win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
