@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 import { countryCourses, surveyedOutline } from '../js/hist-country-courses.js';
+import { segmentEvidence, PRESENT_EPS_KM } from '../js/admin-present.js';
+import { statedOtherwise } from '../js/border-same-place.js';
 
 const line = (x, properties = {}) => ({
   type: 'Feature',
@@ -18,6 +20,31 @@ const exterior = line(141, admin);
 const interior = line(141.03, admin);
 const anotherRecord = line(141, { ...admin, _frontierSource: 'other-survey' });
 const evidence = { polities: new Set([1, 2]), strokes: [line(140.93, { _gw: 1, _rec: 'cshapes' })] };
+
+test('the source-backed Lácar review blocks modern ink before the award and keeps adjacent country edges', () => {
+  const read = file => readFileSync(new URL('../data/' + file, import.meta.url), 'utf8');
+  const w = {};
+  new Function('window', read('cshapes.js'))(w);
+  const data = Object.values(w)[0];
+  const ledger = JSON.parse(read('cshapes-continuity.json'));
+  const when = 19000701;
+  const parts = data.feats.filter(row => [155, 160].includes(row[1]) &&
+    when >= row[2] * 10000 + row[3] * 100 + row[4] &&
+    when < row[5] * 10000 + row[6] * 100 + row[7]).map(row => ({
+    properties: { _gw: row[1] }, rings: row[8], geometry: {
+      type:'MultiPolygon', coordinates:row[8].map(poly => poly.map(i => data.rings[i])),
+    },
+  }));
+  assert.equal(new Set(parts.map(f => f.properties._gw)).size, 2);
+  const at = segmentEvidence(parts, ledger, when, f => f.rings);
+  const blocked = statedOtherwise(at, null, when, PRESENT_EPS_KM);
+  const reviewed = parts.flatMap(f => f.geometry.coordinates.flat(2)).filter(([x,y]) =>
+    at(x,y)?.review?.effective === 19021120 && at(x,y).precision === 'approximate');
+  assert.ok(reviewed.length > 2, 'the primary award controls actual historical ring edges');
+  assert.ok(reviewed.every(([x,y]) => blocked(x,y)));
+  assert.ok(parts.flatMap(f => f.geometry.coordinates.flat(2)).some(([x,y]) =>
+    x < -70 && y < -41 && at(x,y)?.kind === 'continuous' && !blocked(x,y)));
+});
 
 test('the Hua Hum survey gives both countries and Neuquén one measured course from the demarcation day', () => {
   const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
