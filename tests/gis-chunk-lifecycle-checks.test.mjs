@@ -34,17 +34,20 @@ async function boot() {
 class Directory {
   kind = 'directory';
   children = new Map();
+  constructor(refuseWrite) { this.refuseWrite = refuseWrite; }
   async getDirectoryHandle(name, { create } = {}) {
-    if (create && !this.children.has(name)) this.children.set(name, new Directory());
+    if (create && !this.children.has(name)) this.children.set(name, new Directory(this.refuseWrite));
     if (!this.children.has(name)) throw new DOMException(name, 'NotFoundError');
     return this.children.get(name);
   }
   async getFileHandle(name, { create } = {}) {
     if (create && !this.children.has(name)) {
       let bytes, lastModified;
+      const refuse = this.refuseWrite;
       this.children.set(name, {
         kind: 'file', name,
         async createWritable() {
+          if (refuse?.(name)) throw new DOMException('quota', 'QuotaExceededError');
           return { async write(body) { bytes = body; lastModified = Date.now(); }, async close() {} };
         },
         async getFile() { return { lastModified, arrayBuffer: async () => bytes }; },
@@ -102,6 +105,52 @@ test('OPFS startup can collect dead owners while a live tab can still read after
     Date.now = clock;
   }
   assert.equal(active.size, 0);
+});
+
+test('OPFS write failure moves the next chunk to IndexedDB and disposes both stores', async () => {
+  const root = new Directory(name => name.startsWith('owner-') && name.endsWith('-1'));
+  const liveLocks = new Set();
+  const navigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {
+    storage: { getDirectory: async () => root },
+    locks: { async request(name, _, callback) {
+      liveLocks.add(name);
+      try { return await callback({ name }); } finally { liveLocks.delete(name); }
+    } },
+  } });
+  const table = new Map();
+  globalThis.indexedDB = { open() {
+    const store = {
+      put(value, key) { table.set(key, value); return { result: key }; },
+      get(key) { return { result: table.get(key) }; },
+      delete(key) { table.delete(key); return {}; },
+    };
+    const request = { result: { transaction() {
+      const tx = { objectStore: () => store };
+      queueMicrotask(() => tx.oncomplete());
+      return tx;
+    } } };
+    queueMicrotask(() => request.onsuccess());
+    return request;
+  } };
+  globalThis.IntMapGisScale = { residentBytes: 1 };
+  const { makeChunkStore: newStore } = await import('../js/gis-packed.js?opfs-fallback');
+  const chunks = newStore();
+  try {
+    for (let i = 0; i < 3; i++) { chunks.addFeatures([feature(i)]); await chunks.settle(); }
+    assert.equal(chunks.spilledCount, 2);
+    assert.deepEqual([...table.keys()].map(key => key.slice(-2)), ['-1']);
+    const geometry = await Promise.all([0, 1, 2].map(i => chunks.geometryAt(i)));
+    assert.deepEqual(geometry.map(value => value.coordinates[0]), [0, 1, 2]);
+  } finally {
+    await chunks.dispose();
+    delete globalThis.IntMapGisScale;
+    delete globalThis.indexedDB;
+    if (navigator) Object.defineProperty(globalThis, 'navigator', navigator);
+    else delete globalThis.navigator;
+  }
+  assert.equal(table.size, 0);
+  assert.equal(liveLocks.size, 0);
 });
 
 test('packed registration measures sparse columns, temporal evidence and geometry without stubs or geometry reads', () => {

@@ -405,6 +405,7 @@ function shellBytes(cm) { let b = 0; for (const c of cm.cols) b += c.kind === 'f
    single array would have held (the property every comparison against the in-memory path depends on). */
 export function makeChunkStore() {
   const chunks = [];
+  const openedBackends = new Set();
   let count = 0, positions = 0, bytes = 0, resident = 0, cursor = 0, spilled = 0, shellsCompacted = 0;
   let spillError = null, backend, opening, settling, disposing, largestChunk = 0;
   const owner = 'owner-' + (globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2)));
@@ -471,15 +472,32 @@ export function makeChunkStore() {
     try {
       be = backend || await (opening ||= Promise.resolve(L.backend || pickBackend())
         .then(value => value?.openOwner ? value.openOwner(owner) : value)
-        .then(value => { backend = value; return value; }));
+        .then(value => {
+          backend = value;
+          if (value) openedBackends.add(value);
+          return value;
+        }));
     } catch (error) { setSpillError(error); }
     if (!be) setSpillError();
     /* the newest chunk stays: the next op reads front to back, and the one just written is not read first */
     while (!disposing && resident > L.residentBytes && cursor < chunks.length - 1) {
       const c = chunks[cursor];
       if (!c.packed.xy) { cursor++; continue; }
-      try { await writeChunk(c, be, owner + '-' + cursor); }
-      catch (error) { setSpillError(error); }
+      const key = owner + '-' + cursor;
+      try { await writeChunk(c, be, key); }
+      catch (error) {
+        // A live OPFS owner keeps its already written pages. Switch only after
+        // the current chunk has committed to the independent fallback.
+        if (L.backend || be.name !== 'opfs') setSpillError(error);
+        try {
+          const alternative = await pickIdb();
+          if (!alternative) throw error;
+          await writeChunk(c, alternative, key);
+          be = backend = alternative;
+          openedBackends.add(alternative);
+        } catch (fallbackError) { setSpillError(fallbackError); }
+      }
+      c.backend = be;
       cursor++;
       resident -= c.bytes; spilled++;
       c.packed = { n: c.packed.n, type: c.packed.type, parts: null, xy: null, odd: c.packed.odd };
@@ -521,8 +539,8 @@ export function makeChunkStore() {
     }
   }
 
-  async function readPage(page, chunk) {
-    const body = await backend?.get(page.key);
+  async function readPage(c, page, chunk) {
+    const body = await c.backend.get(page.key);
     if (!body) throw Object.assign(new Error('chunk-lost'), { why: 'chunk-lost', detail: { chunk, key: page.key } });
     return decodeBody(body, page);
   }
@@ -544,7 +562,7 @@ export function makeChunkStore() {
   }
 
   async function spilledBody(c, i) {
-    const raw = await (c.readSaved ? c.readSaved() : backend?.get(c.key));
+    const raw = await (c.readSaved ? c.readSaved() : c.backend?.get(c.key));
     if (!raw) { const e = new Error('chunk-lost'); e.why = 'chunk-lost'; e.detail = { chunk: i, key: c.key }; throw e; }
     return raw;
   }
@@ -554,7 +572,7 @@ export function makeChunkStore() {
     if (!c.pages) return decodeBody(await spilledBody(c, i), c);
     const parts = new Uint32Array(c.nParts), xy = new Float64Array(c.nXy);
     for (const page of c.pages) {
-      const packed = await readPage(page, i);
+      const packed = await readPage(c, page, i);
       const scan = reader(packed);
       for (const row of page.rows) {
         const part = scan.partOffset, coordinate = scan.coordinateOffset;
@@ -621,7 +639,7 @@ export function makeChunkStore() {
           if (positions + n > max && (!fitGeometry || !needsLOD || positions === max)) { complete = false; continue; }
           if (!read) {
             if (page !== -1) {
-              const pageBody = await readPage(c.pages[page], i);
+              const pageBody = await readPage(c, c.pages[page], i);
               pagesRead++;
               bytesRead += pageBody.parts.buffer.byteLength;
               pageIndex = c.pages[page];
@@ -687,7 +705,7 @@ export function makeChunkStore() {
       if (index < c.nShells) {
         if (c.pages) {
           const page = c.pages[c.pageOf[index]];
-          const rd = reader(await readPage(page, i));
+          const rd = reader(await readPage(c, page, i));
           const row = page.rows.indexOf(index);
           rd.seek(row, page.part[row], page.coordinate[row]);
           return rd.next();
@@ -704,12 +722,14 @@ export function makeChunkStore() {
   function dispose() {
     disposing ||= (async () => {
       if (settling) await settling.catch(() => {});
-      if (backend?.closeOwner) await backend.closeOwner();
-      else if (backend) for (const c of chunks) {
+      for (const c of chunks) {
+        if (!c.backend || c.backend.closeOwner) continue;
         for (const partKey of c.pages?.map(page => page.key) || (c.key ? [c.key] : [])) {
-          try { await backend.del(partKey); } catch (_) { }
+          try { await c.backend.del(partKey); } catch (_) { }
         }
       }
+      await Promise.allSettled(Array.from(openedBackends, store => store.closeOwner?.()));
+      openedBackends.clear();
       chunks.length = 0;
       resident = 0; spilled = 0; count = 0; positions = 0; bytes = 0; shellsCompacted = 0;
     })();
@@ -961,9 +981,23 @@ async function idbBackend() {
   await be.put('probe', new ArrayBuffer(8)); await be.del('probe');
   return be;
 }
+let IDB_PENDING = null;
+function pickIdb() {
+  if (!IDB_PENDING) {
+    IDB_PENDING = idbBackend().catch(() => null).then(value => {
+      if (!value) IDB_PENDING = null;
+      return value;
+    });
+  }
+  return IDB_PENDING;
+}
+
 let PICKED = null;
 function pickBackend() {
-  if (!PICKED) PICKED = (async () => { try { const o = await opfsBackend(); if (o) return o; } catch (_) { } try { return await idbBackend(); } catch (_) { return null; } })();
+  if (!PICKED) PICKED = (async () => {
+    try { const o = await opfsBackend(); if (o) return o; } catch (_) { }
+    return pickIdb();
+  })();
   return PICKED;
 }
 

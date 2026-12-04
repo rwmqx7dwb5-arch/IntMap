@@ -2446,7 +2446,8 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
     `rec.chunksAsync()` は 1 塊ずつ元の順序で読む。`chunk(i)` / `rec.chunks()`（同期の戸）は退避した塊に `chunk-spilled` と
     名前で答える。
   · 置き場は書込可能な OPFS または IndexedDB。OPFS はストアごとにディレクトリと Web Lock を持つ。
-    掃除はその所有権を取得できたディレクトリだけを消す。書込みが拒否された時点で `chunk-spill-failed` と理由・予算・
+    掃除はその所有権を取得できたディレクトリだけを消す。OPFS が書込みを拒んだ場合は、その書込みを IndexedDB で試す。
+    利用できる退避先がなければ `chunk-spill-failed` と理由・予算・
     書込済み塊の数を返し、新しい塊の受入を停止する。buffer・packed フィルター・塊ごとの演算は、同じ実行コンテキストで
     `run(step, { resume })` に失敗応答のトークンを渡すと処理済みの位置から続く。パネルの「再開」と同じ保存プロジェクトの
     再読込みもこの経路を使う。入力の版が変わった場合は再開を拒む。完了時に結果を登録し、取消または

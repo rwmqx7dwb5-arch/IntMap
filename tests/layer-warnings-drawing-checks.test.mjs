@@ -1153,6 +1153,7 @@ function declSource(src, name) {
     if (!n || typeof n.type !== 'string') return;
     if (n.type === 'FunctionDeclaration' && n.id && n.id.name === name) found = found || src.slice(n.start, n.end);
     if (n.type === 'VariableDeclarator' && n.id && n.id.name === name && n.init) found = found || src.slice(n.start, n.end);
+    if (n.type === 'Property' && n.method && n.key.name === name) found = found || src.slice(n.start, n.end);
     for (const k of Object.keys(n)) {
       const v = n[k];
       if (Array.isArray(v)) v.forEach(visit);
@@ -1225,7 +1226,7 @@ test('R344 ② the publish sends {add,remove}, and the whole collection is still
 });
 
 /* ── ② the adapter side of the same contract ─────────────────────────────────────────── */
-test('R344 ② the adapter diffs only a source that took a diffable whole write, and says so', () => {
+test('R344 ② the adapter diffs only a source that took a diffable whole write, and says so', async () => {
   const g = GE();
 
   /* THE FACADE USED TO DROP THE THIRD ARGUMENT — see the header. `opts` could not reach the
@@ -1235,15 +1236,52 @@ test('R344 ② the adapter diffs only a source that took a diffable whole write,
   assert.ok(!/setSourceData:\(id,d\)=>A\(\)\.setSourceData\(id,d\)/.test(g),
     'and the two-argument spelling is gone');
 
-  /* the diff is refused unless THIS source was last written whole from a diffable payload */
-  assert.match(g, /const _d=\(opts&&opts\.diff&&_sd\.diff\[id\]&&s\.updateData/);
-  /* an empty diff is not a diff */
-  assert.match(g, /\(\(opts\.diff\.add\?opts\.diff\.add\.length:0\)\+\(opts\.diff\.remove\?opts\.diff\.remove\.length:0\)\)\)\?opts\.diff:null;/);
-  /* a throw falls back to the complete write, and the permission survives it */
-  assert.match(g, /if\(_d\)\{ const _td=t0\(\); try\{ s\.updateData\(_d\); _cmd\.diffed\('sourceData'\); t1\(_cmd,'sourceData',_td\); return; \}catch\(_\)\{\} \}/);
-  assert.match(g, /_sd\.diff\[id\]=!!\(opts&&\(opts\.diffable\|\|opts\.diff\)\);/);
-  /* the whole write is still there, unconditionally, after all of it */
-  assert.match(g, /const _t=t0\(\); s\.setData\(data\); t1\(_cmd,'sourceData',_t\); \}, removeSource\(id\)\{/);
+  const writes = [];
+  let current;
+  const source = {
+    setData(data) { writes.push(['whole', data]); },
+    updateData(diff) { writes.push(['diff', diff]); },
+  };
+  current = source;
+  const commands = { on: false, skip: {}, diffed(op) { writes.push(['counted', op]); } };
+  const memo = { diff: {} };
+  const write = new Function('_m', 'CMD', '_cmd', '_sd', '_diffLatest', 't0', 't1',
+    'return ({' + declSource(g, 'setSourceData') + '}).setSourceData')(
+    () => ({ getSource: () => current }), commands, commands, memo, new WeakMap(), () => 0, () => {});
+  const full = n => ({ type: 'FeatureCollection', features: [{ id: n }] });
+  const add = { add: [{ id: 2 }], remove: [1] };
+  const update = { update: [{ id: 2, newGeometry: { type: 'Point', coordinates: [0, 0] } }] };
+
+  write('weather', full(1), { diff: add });
+  assert.deepEqual(writes, [['whole', full(1)]], 'the source has no diffable baseline yet');
+  write('weather', full(2), { diff: add });
+  write('weather', full(3), { diff: update });
+  write('weather', full(4), { diff: { add: [], remove: [], update: [] } });
+  assert.deepEqual(writes.slice(1), [['diff', add], ['counted', 'sourceData'],
+    ['diff', update], ['counted', 'sourceData'], ['whole', full(4)]]);
+  assert.equal(memo.diff.weather, true);
+
+  source.updateData = () => { throw new Error('synchronous renderer failure'); };
+  write('weather', full(5), { diff: update });
+  assert.deepEqual(writes.at(-1), ['whole', full(5)]);
+  assert.equal(memo.diff.weather, true);
+
+  const slow = Promise.withResolvers();
+  source.updateData = () => slow.promise;
+  write('weather', full(6), { diff: update });
+  write('weather', full(7), { diffable: true });
+  slow.reject(new Error('late renderer failure'));
+  await Promise.resolve();
+  assert.deepEqual(writes.slice(-2), [['whole', full(7)], ['whole', full(7)]],
+    'a late failure restores the newest complete data');
+
+  const removed = Promise.withResolvers();
+  source.updateData = () => removed.promise;
+  write('weather', full(8), { diff: update });
+  current = { setData: data => assert.fail('a replaced source received stale data: ' + data) };
+  removed.reject(new Error('old source was removed'));
+  await Promise.resolve();
+  assert.deepEqual(writes.at(-1), ['counted', 'sourceData']);
 
   /* …and the reader contract stays true: after a diff MapLibre keeps a MAP of features */
   assert.match(g, /if\(d&&d\.updateable&&typeof d\.updateable\.values==='function'\) d=\{type:'FeatureCollection',features:Array\.from\(d\.updateable\.values\(\)\)\};/);
