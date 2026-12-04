@@ -271,7 +271,8 @@ test('a saved Atlas dashboard uses the same controls and dataset version after r
   const savedRows = await page.evaluate(async (measure) => {
     await window.IntMapLazy.need('gisCore');
     const registry = window.IntMapData;
-    const id = registry.add({ id: 'gauge-observations', title: measure, features: [
+    // Exercise a dataset identifier at the board's supported limit.
+    const id = registry.add({ id: 'gauge-observations'.padEnd(80, '-'), title: measure, features: [
       { type: 'Feature', id: 'a', geometry: { type: 'Point', coordinates: [1, 2] }, properties: { name: 'Recorded Alpha', level: 4 } },
       { type: 'Feature', id: 'b', geometry: { type: 'Point', coordinates: [2, 3] }, properties: { name: 'Recorded Beta', level: 8 } },
     ] }).id;
