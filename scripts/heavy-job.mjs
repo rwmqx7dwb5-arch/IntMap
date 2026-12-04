@@ -25,7 +25,11 @@ const JOBS = Object.freeze({
   'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
   'newberry-county-shards': {
     script: 'scripts/audit-newberry-counties.mjs', outputs: [],
-    steps: [], artifact: 'newberry-county-shards',
+    steps: [], artifact: { directory: 'newberry-county-shards', option: '--shards' },
+  },
+  'newberry-county-coverage': {
+    script: 'scripts/audit-newberry-county-coverage.mjs', outputs: [],
+    steps: [], artifact: { directory: 'newberry-county-coverage', option: '--report' },
   },
 });
 const WORKFLOW = 'developer-build.yml';
@@ -76,7 +80,10 @@ function produce(name, job, out, request) {
   if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
   build(job);
   mkdirSync(out, { recursive: true });
-  if (job.artifact) node([job.script, '--shards', join(out, job.artifact)]);
+  if (job.artifact) {
+    node([job.script, job.artifact.option, join(out, job.artifact.directory)]);
+    checkOutputs(job, git('diff', '--name-only', 'HEAD'));
+  }
   const patch = job.outputs.length
     ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })
     : Buffer.alloc(0);
