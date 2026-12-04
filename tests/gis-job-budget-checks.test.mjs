@@ -80,3 +80,40 @@ test('a completed acquisition unblocks its dependent while an unrelated acquisit
   assert.deepEqual(steps, ['A', 'B', 'C']);
   assert.deepEqual((await run).ran, ['a', 'b', 'c']);
 });
+
+
+test('a budgeted computation starts while an independent supplier is pending', async () => {
+  const worker = makeGisWorker({ jobBudgetBytes: 100 });
+  const original = globalThis.window;
+  const slow = Promise.withResolvers(), started = Promise.withResolvers();
+  const data = new Set(['input']);
+  const registry = { has: id => data.has(id), get: id => data.has(id) ? { id } : null };
+  globalThis.window = { IntMapData: registry, IntMapGisWorker: worker, IntMapGis: { atlas: {
+    async run(action) {
+      if (!action.op) { await slow.promise; data.add('acquired'); return { ok: true, dataset: { id: 'acquired' } }; }
+      const lease = await worker.reserveJob({ attributes: 20, output: 20 }, action.signal);
+      assert.equal(lease.ok, true);
+      started.resolve(action.inputs);
+      lease.release();
+      data.add('computed');
+      return { ok: true, dataset: { id: 'computed' } };
+    },
+  } } };
+  const pipeline = makeGisPipeline({ concurrency: 2 });
+  const { id } = pipeline.define({ steps: [
+    { id: 'supplier', action: { action: 'acquire' } },
+    { id: 'compute', action: { op: 'compute', inputs: ['input'] } },
+  ] });
+  const run = pipeline.run(id);
+  try {
+    const turn = await Promise.race([started.promise, new Promise(resolve => setImmediate(() => resolve(null)))]);
+    assert.deepEqual(turn, ['input']);
+    assert.equal(data.has('acquired'), false);
+  } finally {
+    slow.resolve();
+    await run;
+    if (original === undefined) delete globalThis.window;
+    else globalThis.window = original;
+  }
+  assert.deepEqual((await run).ran, ['supplier', 'compute']);
+});

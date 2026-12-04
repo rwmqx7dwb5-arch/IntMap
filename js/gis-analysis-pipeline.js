@@ -211,28 +211,29 @@ export function makeGisPipeline(deps) {
       const available = D.concurrency ?? worker?.maxConcurrency?.();
       const parallel = Number.isSafeInteger(available) && available > 0 ? available : 1;
       const acquisition = ({ action }) => !action.op && (action.acquire || action.action === 'acquire');
-      // Registered inputs are stable handles. Operations over them have a job admission budget.
-      // Independent acquisitions share their own I/O window, including suppliers without byte estimates.
-      function lane(step) {
-        if (acquisition(step)) return 'acquire';
-        if (!D.exec && worker?.reserveJob && step.action.op && Array.isArray(step.action.inputs) &&
-          step.action.inputs.every(input => typeof input === 'string' &&
-            (alive(input) || STEP_RE.test(input)))) return 'compute';
-        return 'exclusive';
+      // Registered inputs are stable handles whose computations have a memory admission budget.
+      // Acquisitions and such computations can use the same parallel slots.
+      function canOverlap(step) {
+        return acquisition(step) || (!D.exec && !!worker?.reserveJob && step.action.op && Array.isArray(step.action.inputs)
+          && step.action.inputs.every(input => typeof input === 'string' && (alive(input) || STEP_RE.test(input))));
       }
-      let currentLane = null;
+      let exclusive = false;
       while (pending.size || running.size) {
-        if (!o.signal?.aborted) {
-          if (!running.size) currentLane = null;
+        if (!o.signal?.aborted && !exclusive) {
           for (const step of pending) {
-            if (running.size >= (currentLane === 'exclusive' ? 1 : parallel)) break;
+            if (running.size >= parallel) break;
             if (!step.refs.every(ref => finished.has(ref))) continue;
-            const nextLane = lane(step);
-            if (currentLane && currentLane !== nextLane) continue;
-            currentLane = nextLane;
+            const needsExclusive = !canOverlap(step);
+            if (needsExclusive && running.size) continue;
+            exclusive = needsExclusive;
             pending.delete(step);
-            const task = runStep(step).finally(() => { finished.add(step.id); running.delete(task); });
+            const task = runStep(step).finally(() => {
+              if (needsExclusive) exclusive = false;
+              finished.add(step.id);
+              running.delete(task);
+            });
             running.add(task);
+            if (exclusive) break;
           }
         }
         if (!running.size) break;

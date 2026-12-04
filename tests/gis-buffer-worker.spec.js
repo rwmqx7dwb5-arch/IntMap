@@ -345,3 +345,60 @@ test('imported text identifiers agree in the GIS panel, Atlas query and the disp
     }, before);
   }
 });
+
+
+test('the GIS panel resumes after temporary storage rejects a block', async ({ app }) => {
+  const page = app.page;
+  const state = await page.evaluate(async () => {
+    await window.IntMapLazy.need('gisCore');
+    const gis = window.IntMapGis, worker = window.IntMapGisWorker;
+    const ids = gis.data.ids();
+    const plan = worker.planBlocks, scale = globalThis.IntMapGisScale;
+    const disk = new Map();
+    const probe = { fail: true, writes: [], restore() { worker.planBlocks = plan; globalThis.IntMapGisScale = scale; } };
+    window.gisSpillResumeProbe = probe;
+    worker.planBlocks = () => ({ ok: true, plan: { unitsPerBlock: 15000, inFlight: 1 } });
+    globalThis.IntMapGisScale = { chunkAbovePositions: 1, residentBytes: 1, backend: {
+      async put(key, body) {
+        probe.writes.push(key);
+        if (probe.fail && !key.endsWith('-0')) throw new DOMException('quota', 'QuotaExceededError');
+        disk.set(key, body);
+      },
+      async get(key) { return disk.get(key); },
+      async del(key) { disk.delete(key); },
+    } };
+    const features = Array.from({ length: 1750 }, (_, i) => ({ type: 'Feature',
+      properties: { code: String(i) }, geometry: { type: 'Point', coordinates: [100 + i / 100, 30] } }));
+    const source = gis.data.add({ title: 'Spill resume fixture', features });
+    window.IntMapGisPanel.open(source.id);
+    return { ids, source: source.id, count: features.length };
+  });
+  try {
+    const panel = page.locator('#gis-panel .gis-sect-ops');
+    await panel.locator('.gis-op-select').selectOption('buffer');
+    await panel.locator('.gis-in-select[data-slot="0"]').selectOption(state.source);
+    await panel.locator('[data-param="radiusKm"] input').fill('1');
+    await panel.locator('.gis-run').click();
+    await expect(panel.locator('.gis-run')).toHaveText(/Resume|再開/);
+    await expect(panel.locator('.gis-op-msg')).toContainText('QuotaExceededError');
+    const paused = await page.evaluate(source => window.IntMapData.list().filter(d =>
+      d.provenance.op === 'buffer' && d.provenance.inputs.includes(source)).length, state.source);
+    await page.evaluate(() => { window.gisSpillResumeProbe.fail = false; });
+    await panel.locator('.gis-run').click();
+    await expect.poll(() => page.evaluate(source =>
+      window.IntMapData.list().find(d => d.provenance.op === 'buffer' && d.provenance.inputs.includes(source))?.count, state.source))
+      .toBe(state.count);
+    const writes = await page.evaluate(() => window.gisSpillResumeProbe.writes);
+    expect(paused).toBe(0);
+    expect(writes[1]).toBe(writes[2]);
+    expect(writes.filter(key => key === writes[0])).toHaveLength(1);
+  } finally {
+    await page.evaluate(async ids => {
+      await window.IntMapGisOps.disposePaused();
+      for (const id of window.IntMapData.ids()) if (!ids.includes(id)) window.IntMapData.remove(id);
+      window.gisSpillResumeProbe.restore();
+      delete window.gisSpillResumeProbe;
+      window.IntMapGisPanel.close();
+    }, state.ids);
+  }
+});
