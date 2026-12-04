@@ -72,6 +72,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Charles University, Urban and Regional Laboratory (UrRlab)",
+        "url": "https://www.arcgis.com/home/item.html?id=5ba58173a6e94832a204fd9559fdc013",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Charles University UrRlab — Czechoslovakia’s 1961 census boundaries (CC BY 4.0)"
+      },
+      {
         "publisher": "Agency for Real Estate Cadastre of the Republic of North Macedonia (AREC)",
         "url": "https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00",
         "licence": "CC BY (version not specified by the publisher)",

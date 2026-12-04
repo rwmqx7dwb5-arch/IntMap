@@ -764,6 +764,7 @@ window.IntMapPageI18N.define('ja', {
     "Central Statistics Office and Tailte Éireann — Ireland’s 1926 census boundaries (CC BY 4.0)": "アイルランド自由国の1926年国勢調査に基づく行政県と特別市の境界です。国勢調査報告書と境界変更令で有効期間を確認しています。",
     "Birch and Matthews / Civgraph — Irish electoral divisions and wards (CC BY 4.0)": "移管後のダブリン県・特別市とウィックロー県の境界です。Civgraphに収録された都市区と地区を合成しています。",
     "Charles University UrRlab — Czechoslovakia’s 1950 census boundaries (CC BY 4.0)": "1950年の国勢調査と行政地図に基づく、チェコスロヴァキアのチェコ側の13州と独立した首都プラハの境界です。",
+    "Charles University UrRlab — Czechoslovakia’s 1961 census boundaries (CC BY 4.0)": "1960年7月の改革後のチェコ側の7州とプラハ市。1969年1月の連邦化を含む適用期間を各境界の記録に示します。",
     "Kotus / Paituli — Finnish province boundaries, 1938 and 1950 (CC BY 4.0)": "歴史地図、公式の自治体・県移管記録、測量局の資料を照合して復元した、1938年と1950年のフィンランド本土の県です。",
     "National Archives of Estonia — interwar county boundaries": "1922年と1939年のエストニア共和国の県境です。独立した行政権を持った時期のタルトゥ市は、周囲の県から分けて示します。",
     "Slovak Environment Agency — historic Slovak regional boundaries (CC BY 4.0)": "チェコスロヴァキアのスロバキア側の歴史州境です。独立した行政単位になった時期のブラチスラヴァ市を周囲の州から分けて示します。",
