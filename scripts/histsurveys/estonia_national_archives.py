@@ -16,6 +16,11 @@ def boundaries(archive, tartu_file):
     if meta['crs'] != 'EPSG:3301' or list(meta['fields']) != ['ID', 'NIMI'] or len(geometries) != 11:
         raise ValueError(f'Unexpected county edition in {archive.name}')
     counties = {str(name): make_valid(from_wkb(g)) for name, g in zip(attributes[1], geometries)}
+    project = Transformer.from_crs(3301, 4326, always_xy=True).transform
+    # Both published editions contain all counties, even those withheld from
+    # the first-level output. Their bounds enclose the historical country.
+    country = MultiPolygon([part for county in counties.values() for part in polygon_parts(county)])
+    sovereign_bounds = transform(country, project, interleaved=False).bounds
     dropped = []
     if tartu_file:
         city = shape(json.loads(tartu_file.read_text(encoding='utf-8'))['boundary'])
@@ -28,7 +33,6 @@ def boundaries(archive, tartu_file):
         del counties['Harju']
         dropped.append('Harju, 1939: published county polygon includes Tallinn; the municipality layer combines Tallinn with Nõmme before their legal merger.')
 
-    project = Transformer.from_crs(3301, 4326, always_xy=True).transform
     units = []
     for name, original in sorted(counties.items()):
         geom = MultiPolygon(list(polygon_parts(original)))
@@ -37,7 +41,7 @@ def boundaries(archive, tartu_file):
         native = name if name.endswith(' linn') else name + ' maakond'
         units.append({'id': f'{archive.stem}/{name}', 'name': native,
                       'coordinates': mapping(transform(geom, project, interleaved=False))['coordinates']})
-    return {'units': units, 'dropped': dropped}
+    return {'units': units, 'dropped': dropped, 'sovereign_bounds': sovereign_bounds}
 
 
 if __name__ == '__main__':

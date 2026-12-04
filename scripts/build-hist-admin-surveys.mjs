@@ -285,6 +285,7 @@ export const GOVERNANCE = {
    (`hitMask` asks a polygon about all of a unit's points in one pass; a ray per point did not finish
    on the first trial build of this file, measured 2026-10-05: no output after 10 minutes). */
 import { samplePoints, answeredSpans } from './build-hist-admin-fill.mjs';
+import { area } from '@turf/area';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -375,6 +376,23 @@ function recordUnits() {
 export function mayAnswerSurveyUnit(unit, record) {
   return !unit || !record || unit === record;
 }
+const areaByRecord = new WeakMap();
+const surveyedFrameArea = ([west, south, east, north]) => area({
+  type: 'Polygon',
+  coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
+});
+
+/* A nationwide survey's enclosing rectangle is a generous upper bound. A
+   spatial match with an unclassified record larger than that entire rectangle
+   does not establish membership of a subdivision in the surveyed polity. */
+export function withinSurveyJurisdiction(record, maximumArea) {
+  if (record.sov || !maximumArea) return true;
+  if (!areaByRecord.has(record)) {
+    areaByRecord.set(record, area({ type: 'MultiPolygon', coordinates: record.polys }));
+  }
+  return areaByRecord.get(record) <= maximumArea;
+}
+
 function retainedRows(bundles) {
   return bundles.flatMap(({ data }) => data.feats.map((f, i) => {
     const polys = f[8].map(poly => poly.map(index => data.rings[index]));
@@ -447,7 +465,9 @@ async function main() {
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
-      const possibleRecords = pool.filter(r => mayAnswerSurveyUnit(u.sovereign, r.sov));
+      const maximumArea = u.sovereign && u.sovereignBounds ? surveyedFrameArea(u.sovereignBounds) : 0;
+      const possibleRecords = pool.filter(r => r.s < e && r.e > s && meets(r.bb, bb) &&
+        mayAnswerSurveyUnit(u.sovereign, r.sov) && withinSurveyJurisdiction(r, maximumArea));
       const ans = answeredSpans(pts, bb, possibleRecords, s, e);
       for (const iv of ans.spans) alive = subtract(alive, iv);
       const by = ans.who.map((r) => r.who || 'OpenHistoricalMap');

@@ -49,7 +49,7 @@ export async function harvest() {
     const args = ['-B', CONVERTER, archive, ...(span.start.startsWith('1939') ? [TARTU] : [])];
     const reviewed = JSON.parse(execFileSync(process.env.PYTHON || 'python', args, { encoding: 'utf8', maxBuffer: 6 * 1024 * 1024 }));
     units.push(...reviewed.units.map(({ id, name, coordinates }) => ({
-      id, name, names: { et: name }, sovereign: 'EST', coords: coordinates,
+      id, name, names: { et: name }, sovereign: 'EST', sovereignBounds: reviewed.sovereign_bounds, coords: coordinates,
       ...span, endRaw: null, endPrecision: null,
     })));
     dropped.push(...reviewed.dropped);
