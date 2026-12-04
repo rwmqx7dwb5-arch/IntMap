@@ -8,6 +8,7 @@ import { makeGisProject } from '../js/gis-project.js';
 import { makeGisPipeline } from '../js/gis-analysis-pipeline.js';
 import { makeGisRuntime } from '../js/gis-core.js';
 import { makeRenderWitness } from '../js/render-witness.js';
+import { packedParts, restorePacked } from '../js/gis-recovery.js';
 import { fakeIDB } from './helpers/geo-shared.mjs';
 import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
 import { readFileSync } from 'node:fs';
@@ -435,5 +436,36 @@ test('a giant polygon supplies a viewport-sized display and a geometry-only pan 
     runtime.gis.data.clear();
     makeGisRuntime.release(runtime.context.id);
     delete globalThis.IntMapGisScale;
+  }
+});
+
+test('packed project parts preserve XY, XYZ, XYM, XYZM and mixed coordinate dimensions', async () => {
+  const geometries = [
+    { type: 'Point', coordinates: [139, 35] },
+    { type: 'Point', coordinates: [140, 35, -0] },
+    { type: 'Point', coordinates: [141, 35, 172800] },
+    { type: 'LineString', coordinates: [[142, 35, 11, 0], [143, 36, -5, 60800]] },
+    { type: 'GeometryCollection', geometries: [
+      { type: 'Point', coordinates: [144, 35, 10, 17] }, { type: 'Point', coordinates: [145, 36, 3] },
+    ] },
+  ];
+  const rows = geometries.map((geometry, index) => ({
+    type: 'Feature', id: String(index), geometry, properties: { dims: ['XY', 'XYZ', 'XYM', 'XYZM', 'mixed'][index] },
+  }));
+  const store = makeChunkStore();
+  for (const row of rows) store.addFeatures([row]);
+  const data = makeGisDatasets();
+  const dataset = data.add({ chunked: store, sourceCrs: 'EPSG:4326' });
+  const blobs = [];
+  const parts = await packedParts(dataset, async blob => ({ id: blobs.push(blob) - 1 }));
+  const restored = await restorePacked(parts, { get: async ({ id }) => blobs[id], local: true });
+  try {
+    const after = [];
+    for (let i = 0; i < restored.chunkCount; i++) after.push(...await restored.chunkAsync(i));
+    assert.deepEqual(after, rows);
+    assert.equal(Object.is(after[1].geometry.coordinates[2], -0), true);
+  } finally {
+    data.clear();
+    await restored.dispose();
   }
 });

@@ -206,7 +206,8 @@ export function makeGisPipeline(deps) {
       }
       const pending = new Set(p.steps);
       const finished = new Set();
-      const parallel = Math.max(1, D.concurrency ?? WIN()?.IntMapGisWorker?.maxConcurrency?.() ?? 1);
+      const available = D.concurrency ?? WIN()?.IntMapGisWorker?.maxConcurrency?.();
+      const parallel = Number.isSafeInteger(available) && available > 0 ? available : 1;
       const acquisition = ({ action }) => !action.op && (action.acquire || action.action === 'acquire');
       while (pending.size && !o.signal?.aborted) {
         const ready = [];

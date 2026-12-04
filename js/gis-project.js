@@ -767,7 +767,7 @@ export function makeGisProject() {
           const previous = prior?.get(step.id);
           const held = previous ? reg.get(step.id) : null;
           if (previous && held && !held.stale && reg.versionOf?.(step.id) === previous
-            && (step.inputs || []).every(input => prior.get(input) === completed.get(input))) {
+            && (step.inputs || []).every(input => prior.has(input) && prior.get(input) === completed.get(input))) {
             completed.set(step.id, previous);
             restored++;
             restoredIds.push(step.id);
