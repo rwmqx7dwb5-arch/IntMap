@@ -121,6 +121,57 @@ test('ISO 3166-2 follows its canonical country even if an outline elsewhere shar
   for (const code of ['NL-BQ1', 'NL-BQ2', 'NL-BQ3']) assert.deepEqual(roles.get(code), { parent: 'NLD', from: 20101010 });
 });
 
+test('ISO identifier notices distinguish withdrawal, replacement and later re-use', () => {
+  const issue = (day, Change) => ({ 'Date Issued': day, Change });
+  const codes = Array.from({ length: 15 }, (_, i) => 'ZZ-' + String(i + 1).padStart(2, '0'));
+  const units = new Map(codes.map(code => [code, 'ZZZ']));
+  units.set('YY-01', 'ZZZ');
+  const { ZZZ } = isoTracking({ ZZ: [
+    issue('2021-01-01', 'Subdivisions added: ZZ-02 New County. ZZ-10 New Province.'),
+    issue('2020-01-01', 'Deletion of counties ZZ-01, ZZ-02 and ZZ-03; Change of subdivision code from ZZ-04 to ZZ-05, ZZ-06 to ZZ-07; Parent changes: ZZ-08 ZZ-09 -> ZZ-10.'),
+    issue('2019-01-01', 'Subdivisions deleted: ZZ-10 - ZZ-12 (see YY-01). Subdivisions added: ZZ-14 New County. Codes: A name: ZZ-13 -> ZZ-14. Deletion of subdivision code: ZZ-15.'),
+    issue('2018-01-01', 'Deletion of an asterisk from ZZ-08; Deletion of canton ZZ-09 in fra.'),
+  ] }, units);
+  assert.deepEqual(ZZZ.unverifiedIsoCodes, {
+    'ZZ-01': 'withdrawn', 'ZZ-02': 'reused', 'ZZ-03': 'withdrawn', 'ZZ-04': 'replaced',
+    'ZZ-06': 'replaced', 'ZZ-10': 'reused', 'ZZ-11': 'withdrawn', 'ZZ-12': 'withdrawn', 'ZZ-13': 'replaced', 'ZZ-15': 'withdrawn',
+  });
+});
+
+test('the pinned ISO notices withhold stale outlines from new fill and country-wide continuity', () => {
+  const { countries: history } = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/histadmin/iso3166-changes.json'), 'utf8'));
+  const countries = isoTracking(history, todayUnits(NE));
+  const reviewed = [
+    ['MKD', 'MK-57', 'withdrawn'], ['MKD', 'MK-05', 'replaced'], ['NOR', 'NO-19', 'withdrawn'],
+    ['EST', 'EE-44', 'replaced'], ['MAR', 'MA-01', 'reused'],
+  ];
+  for (const [parent, code, status] of reviewed) assert.equal(countries[parent].unverifiedIsoCodes[code], status);
+  assert.equal(countries.NOR.unverifiedIsoCodes['NO-03'], undefined);
+  assert.equal(countries.AUS.unverifiedIsoCodes, undefined);
+  assert.equal(countries.JPN.unverifiedIsoCodes, undefined);
+
+  const controls = [['NOR', 'NO-03'], ['AUS', 'AU-NSW'], ['JPN', 'JP-20']];
+  const checked = [...reviewed, ...controls, ['LVA', 'LV-001']];
+  const fill = load('data/hist-admin-fill.js');
+  const aglona = fill.feats.find(row => row[10] === 'LV-001' && row[11] === 'LVA');
+  assert.ok(aglona, 'the cover still has the previously published Aglona outline');
+  const sample = { wikidata: { inception: {} }, rings: fill.rings,
+    floor: Object.fromEntries(checked.map(([, code]) => [code, [19000101, 'home']])) };
+  const admits = checkFillRole(sample, { ne: NE, roles: new Map(),
+    published: { 'LVA/LV-001': [[20200101, 20210630]] } });
+  for (const [parent, code, historicStatus] of [...reviewed, ...controls]) {
+    assert.equal(admits(code, parent, 20210101, 20210102), !historicStatus, code);
+  }
+  assert.equal(admits('LV-001', 'LVA', 20200101, 20210630, aglona), true, 'the previously published bounded span remains');
+  assert.equal(admits('LV-001', 'LVA', 20211125, 20211126, aglona), false, 'it is not reopened at the ISO issue date');
+
+  const today = { f: checked.map(([i, code]) => ({ i, n: 'Unit|' + code, g: null })) };
+  const ground = trackedGround({ isoFirst: '1998-12-15', countries }, today, 20221125);
+  assert.deepEqual(ground.tracked.map(f => f.properties.code), ['NO-03', 'AU-NSW', 'JP-20']);
+  assert.deepEqual(ground.unknown.map(f => f.properties.code), [...reviewed.map(([, code]) => code), 'LV-001']);
+  assert.deepEqual(ground.newer, [], 'ISO publication does not assert the legal first day of any outline');
+});
+
 test('a prior fill window applies to its exact outline when the subdivision code is claimed by two identities', () => {
   const ring = (x) => [[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]];
   const rings = [ring(0), ring(2), ring(4), ring(6)];

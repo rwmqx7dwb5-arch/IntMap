@@ -230,9 +230,20 @@ export function collectBundles(root = ROOT) {
     if (!d) continue;
     if (d.refused && typeof d.refused === 'object' && !Array.isArray(d.refused))
       for (const [k, v] of Object.entries(d.refused)) { const code = Array.isArray(v) ? v[0] : v; out.push({ file, field: 'refused', pointer: '/refused/' + k, entry: { what: k, code }, lacks: bundleLacks(code) }); }
-    if (Array.isArray(d.years)) for (const y of d.years) for (const h of y.holes || []) for (const g of h[3] || []) {
-      if (g[0] === '*') continue;                /* the residual of small countries, each listed nowhere else: a sum, not a decision */
-      out.push({ file, field: 'holes', pointer: '/years/' + y.year + '/' + h[0] + '/' + g[0] + '/' + g[2], entry: { what: y.year + ' ' + h[0] + ' — ' + g[0] + ' ' + g[1] + '% ' + g[2], code: g[2] }, lacks: bundleLacks(g[2]) });
+    if (Array.isArray(d.years)) for (const y of d.years) for (const [i, h] of (y.holes || []).entries()) {
+      // Several reasons can describe different parts of the same country's share of one polity's hole.
+      const byCountry = new Map();
+      for (const [country, share, code] of h[3] || []) {
+        if (country === '*') continue; // The sum of smaller countries carries no individual decision.
+        if (!byCountry.has(country)) byCountry.set(country, []);
+        byCountry.get(country).push({ share, code });
+      }
+      for (const [country, reasons] of byCountry) {
+        const details = reasons.map(({ share, code }) => share + '% ' + code).join(', ');
+        const what = y.year + ' ' + h[0] + ' — ' + country + ' ' + details;
+        const lacks = [...new Set(reasons.flatMap(({ code }) => bundleLacks(code)))];
+        out.push({ file, field: 'holes', pointer: '/years/' + y.year + '/holes/' + i + '/' + country, entry: { what }, lacks });
+      }
     }
   }
   return out;

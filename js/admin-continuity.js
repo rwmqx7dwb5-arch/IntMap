@@ -284,7 +284,8 @@ export function trackedGround(ledger, today, t) {
     if (inc != null && inc > t) { out.newer.push(feat); continue; }
     const isoFrom = c ? ymdOf(c.isoFrom) : null, since = c && c.system ? ymdOf(c.system.since) : null;
     const setChanged = isoFrom != null && isoFrom > first;   /* ISO records a change to the set after its first edition */
-    const tracked = verified || (isoFrom != null && t >= isoFrom) || (since != null && t >= since)
+    const countryTracks = !c?.unverifiedIsoCodes?.[code] && ((isoFrom != null && t >= isoFrom) || (since != null && t >= since));
+    const tracked = verified || countryTracks
       || (starts != null && starts <= t && !(setChanged && t < isoFrom) && !setChange.get(f.i));
     (tracked ? out.tracked : out.unknown).push(feat);
   }

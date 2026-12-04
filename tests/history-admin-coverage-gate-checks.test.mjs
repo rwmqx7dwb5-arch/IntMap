@@ -26,8 +26,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync, rmSync, readFileSy
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'acorn';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { registry, shipTags } from '../scripts/histadmin/langs.mjs';
+import { checkFillRole, splitYmd } from '../scripts/build-hist-admin-fill.mjs';
 import { ciRuns } from './helpers/ci-reach.mjs';
 import { publishedList } from './helpers/layer-groups.mjs';   /* the default lists are views of js/layer-manifest.js */
 
@@ -45,23 +47,25 @@ const ring = (lon, lat) => [[lon, lat], [lon + 1, lat], [lon + 1, lat + 1], [lon
    refactor — #R695 learned that the hard way in #R680's harness below). The files it adds by PATH are the
    ones the builder evaluates rather than imports (so the walk cannot see them); this is #R719's list,
    a superset of the one #R680 wrote. */
+function copyInput(dir, rel) {
+  mkdirSync(dirname(join(dir, rel)), { recursive: true });
+  copyFileSync(join(ROOT, rel), join(dir, rel));
+}
+
 function copyGraph(dir, script, rel) {
   const seen = new Set();
   (function follow(abs, r) {
     if (seen.has(r)) return;
     seen.add(r);
     const body = readFileSync(abs, 'utf8');
-    mkdirSync(dirname(join(dir, r)), { recursive: true });
-    copyFileSync(abs, join(dir, r));
-    for (const m of body.matchAll(/^\s*(?:import|export)\b[^\r\n]*?from\s*['"](\.[^'"]+)['"]/gm)) {
-      const child = resolve(dirname(abs), m[1]);
+    copyInput(dir, r);
+    for (const { source } of parse(body, { ecmaVersion: 'latest', sourceType: 'module' }).body) {
+      if (!source?.value?.startsWith('.')) continue;
+      const child = resolve(dirname(abs), source.value);
       follow(child, relative(ROOT, child).split(sep).join('/'));
     }
   })(script, rel);
-  for (const f of ['js/ohm-rings.js', 'js/lang-registry.js', 'js/locales/_langs.js', 'js/hist-scale.js']) {
-    mkdirSync(dirname(join(dir, f)), { recursive: true });
-    copyFileSync(join(ROOT, f), join(dir, f));
-  }
+  for (const f of ['js/ohm-rings.js', 'js/lang-registry.js', 'js/locales/_langs.js', 'js/hist-scale.js']) copyInput(dir, f);
 }
 
 function runGate(dir, rel) {
@@ -340,17 +344,20 @@ test('#R719 ④ a shipped tier with no stated ceiling fails, and one over its ow
   assert.match(over.out, /data\/hist-admin1\.js: .*cannot be read/, over.out);
 });
 
-/* ── ⑤ EVERY ROW STARTS ON OR AFTER ITS OWN UNIT'S FLOOR ───────────────────────────────────────
-   (hist-fill-unit-dates) The fill no longer answers a country «whole or not at all»: each unit is drawn from its
-   own floor — the founding Wikidata states for it, or the derived floor the bundle ships for an undated unit. That
-   is the rule the gate must be able to catch being broken: one row moved a year before its unit's floor, and one
-   row whose unit's floor was taken out of the bundle. */
-test('#R719 ⑤ a row before its own unit\'s floor, or with no floor at all, fails check:histfill', () => {
+/* ── ⑤ THE DRAW WINDOW NEEDS EVIDENCE FOR THE ADMINISTRATIVE ROLE ────────────────────────────── */
+test('#R719 ⑤ a row before the unit’s role or without the evidence it needs fails check:histfill', () => {
   const dir = mkdtempSync(join(tmpdir(), 'r719f-'));
   try {
     mkdirSync(join(dir, 'data'), { recursive: true });
     copyGraph(dir, FILL, 'scripts/build-hist-admin-fill.mjs');
-    copyFileSync(join(ROOT, 'data', 'admin1-world.json.gz'), join(dir, 'data', 'admin1-world.json.gz'));
+    for (const f of [
+      'data/admin1-world.json.gz',
+      'data/ne-countries/ne_50m_admin_0_countries.json.gz',
+      'scripts/histadmin/iso3166-changes.json',
+      'scripts/histadmin/outline-parts.json',
+      'scripts/histadmin/published-fill-lives.json',
+      'scripts/histadmin/systems.json',
+    ]) copyInput(dir, f);
 
     const w = {}; vm.runInNewContext(read('data/hist-admin-fill.js'), { window: w });
     const d = w.__HISTADMFILL;
@@ -362,23 +369,28 @@ test('#R719 ⑤ a row before its own unit\'s floor, or with no floor at all, fai
     const original = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(original.failed, false, original.out);
 
-    /* a row that starts exactly on its own floor, moved one year earlier — addressed by its ISO 3166-2 code */
-    const own = (c) => (d.inception[c] != null ? d.inception[c] : d.floor[c] && d.floor[c][0]);
-    const k = d.feats.findIndex((f) => f[2] * 10000 + f[3] * 100 + f[4] === own(f[10]) && f[3] !== 2);
-    assert.ok(k >= 0, 'no row starts on its own floor — the fixture cannot be made');
-    const early = structuredClone(d); early.feats[k][2] -= 1;
+    const k = d.feats.findIndex((f) => d.inception[f[10]] != null);
+    assert.ok(k >= 0, 'the fixture needs a row with a documented subdivision role');
+    const early = structuredClone(d);
+    const [roleYear] = splitYmd(d.inception[early.feats[k][10]]);
+    early.feats[k].splice(2, 3, roleYear - 1, 1, 1);
     write(early);
     const r = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(r.failed, true, r.out);
-    assert.match(r.out, /start before their own unit's floor/, r.out);
+    assert.ok(r.out.includes(early.feats[k][10] + ' from ') && r.out.includes('outside its admitted subdivision role'), r.out);
 
-    /* and a row whose unit's floor is not in the bundle cannot be re-derived */
-    const code = d.feats[k][10], bare = structuredClone(d);
-    delete bare.inception[code]; delete bare.floor[code]; delete bare.lives[code];
+    /* Choose a real undated row that relies on its floor. Published or separately sourced windows can
+       still be admitted when that evidence is removed, so neither makes a valid negative fixture. */
+    const withoutFloors = checkFillRole({ ...d, floor: {} });
+    const reliant = d.feats.find((f) => d.floor[f[10]] && !withoutFloors(f[10], f[11],
+      f[2] * 10000 + f[3] * 100 + f[4], f[5] * 10000 + f[6] * 100 + f[7], f));
+    assert.ok(reliant, 'the fixture needs a real row relying on a derived floor');
+    const code = reliant[10], bare = structuredClone(d);
+    delete bare.floor[code];
     write(bare);
     const r2 = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(r2.failed, true, r2.out);
-    assert.match(r2.out, /carry no floor of their own/, r2.out);
+    assert.ok(r2.out.includes(code + ' from ') && r2.out.includes('outside its admitted subdivision role'), r2.out);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

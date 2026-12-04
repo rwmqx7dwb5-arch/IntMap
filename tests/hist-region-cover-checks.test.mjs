@@ -10,22 +10,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cellErased, hasLabel, judge, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
+import { holes, neGrid } from '../scripts/hist-fidelity.mjs';
 import { collectBundles, evaluate, BUILDER_REASONS, REFUSED_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('a cell under the same polity as Now, in a present unit, undrawn, with no later founding, is erased', () => {
-  assert.equal(cellErased({ same: true, unit: true, drawn: false, inception: null, year: 1900 }), true);
-  /* no recorded founding is evidence of continuity, not an exemption */
-  assert.equal(cellErased({ same: true, unit: true, drawn: false, inception: undefined, year: 1900 }), true);
-  assert.equal(cellErased({ same: true, unit: true, drawn: false, inception: 18500101, year: 1900 }), true);
-});
-
-test('a recorded change exempts the cell: another polity, a later founding, or the unit is drawn', () => {
-  assert.equal(cellErased({ same: false, unit: true, drawn: false, inception: null, year: 1900 }), false);
-  assert.equal(cellErased({ same: true, unit: true, drawn: false, inception: 19491001, year: 1900 }), false);
-  assert.equal(cellErased({ same: true, unit: true, drawn: true, inception: null, year: 1900 }), false);
-  assert.equal(cellErased({ same: true, unit: false, drawn: false, inception: null, year: 1900 }), false);
+test('an undrawn cell under the same polity is counted unless sources state the unit or piece was absent', () => {
+  const cell = { same: true, unit: true, drawn: false };
+  assert.equal(cellErased(cell), true);
+  for (const reason of ['withheld', 'before-formation']) assert.equal(cellErased({ ...cell, reason }), true, reason);
+  for (const reason of ['before-own-date', 'after-own-end', 'part-absent']) assert.equal(cellErased({ ...cell, reason }), false, reason);
+  assert.equal(cellErased({ ...cell, same: false }), false);
+  assert.equal(cellErased({ ...cell, drawn: true }), false);
+  assert.equal(cellErased({ ...cell, unit: false }), false);
 });
 
 test('a unit named only in another language still has a label; one named in none does not', () => {
@@ -61,6 +58,14 @@ test('the gate: within the loan is green; more than lent, or an unlent year, is 
   assert.ok(judge([{ year: 1910, erasedKm2: 1, nameless: 0 }], ledger, '2026-12-03', ROOT).some((p) => /lends this year nothing/.test(p)));
 });
 
+test('the backlog requiring date research is also guarded and expires with the original loan', () => {
+  const ledger = { expires: '2026-12-17', years: { 1900: 100 }, unverifiedDates: { 1900: 10 } };
+  const measured = { year: 1900, erasedKm2: 0, unverifiedDatesKm2: 10 };
+  assert.deepEqual(judge([measured], ledger, '2026-12-16', ROOT), []);
+  assert.match(judge([{ ...measured, unverifiedDatesKm2: 11 }], ledger, '2026-12-16', ROOT).join(), /previously missing/);
+  assert.match(judge([measured], ledger, '2026-12-17', ROOT).join(), /expired.*10 km²/);
+});
+
 test('the gate: an expired loan with erasure left is red; a nameless drawn unit is red', () => {
   const ledger = { expires: '2026-12-17', years: { 1900: 100 } };
   assert.ok(judge(rows, ledger, '2026-12-17', ROOT).some((p) => /expired/.test(p)));
@@ -89,17 +94,41 @@ test('bundle readers: refused and holes in a data/hist* bundle are read as not-d
   try {
     fs.mkdirSync(path.join(tmp, 'data'));
     fs.writeFileSync(path.join(tmp, 'data', 'hist-x.js'), 'window.X = ' + JSON.stringify({ refused: { 'AAA/Unit one': ['no-identifier'], BB: 'withheld' } }) + ';\n');
-    fs.writeFileSync(path.join(tmp, 'data', 'hist-holes.json'), JSON.stringify({ years: [{ year: 1900, holes: [['Qing', 50, 1, [['CN', 40, 'before-formation', 18860101], ['JP', 20, 'before-own-date', 18881203], ['*', 10, 'mixed']]]] }] }));
+    fs.writeFileSync(path.join(tmp, 'data', 'hist-holes.json'), JSON.stringify({ years: [{ year: 1900, holes: [['Qing', 50, 1, [['CN', 40, 'before-formation', 18860101], ['CN', 30, 'withheld'], ['CN', 10, 'before-own-date', 18951025], ['JP', 10, 'before-own-date', 18881203], ['*', 10, 'mixed']]]] }] }));
     fs.writeFileSync(path.join(tmp, 'data', 'hist-y.js.gz'), 'not read');
     fs.writeFileSync(path.join(tmp, 'data', 'histXjs'), '{"refused":{"ZZ":"withheld"}}');
     const got = collectBundles(tmp);
-    assert.deepEqual(got.map((x) => x.field + ':' + (x.field === 'holes' ? x.pointer.split('/').slice(-2, -1)[0] : x.entry.what)).sort(), ['holes:CN', 'holes:JP', 'refused:AAA/Unit one', 'refused:BB']);
+    assert.deepEqual(got.map((x) => x.field + ':' + (x.field === 'holes' ? x.pointer.split('/').at(-1) : x.entry.what)).sort(), ['holes:CN', 'holes:JP', 'refused:AAA/Unit one', 'refused:BB']);
     /* a unit a source states did not exist yet (before-own-date → stated-otherwise) is a claim, not a blank */
-    assert.deepEqual(got.find((x) => x.pointer.includes('/JP/')).lacks, []);
-    assert.ok(got.filter((x) => !x.pointer.includes('/JP/')).every((x) => x.lacks.length), 'every other builder blank is red until it names its sources');
+    assert.deepEqual(got.find((x) => x.pointer.endsWith('/JP')).lacks, []);
+    const cn = got.find((x) => x.pointer.endsWith('/CN'));
+    assert.equal(cn.lacks.length, 2);
+    assert.match(cn.lacks[0], /before-formation/);
+    assert.match(cn.lacks[1], /withheld/);
+    assert.match(cn.entry.what, /10% before-own-date/);
+    assert.ok(got.filter((x) => !x.pointer.endsWith('/JP')).every((x) => x.lacks.length), 'every other builder blank is red until it names its sources');
     const ev = evaluate(got, [], '2026-12-03');
     assert.ok(ev.red.length >= 2);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+test('absence reasons below the share threshold survive when their country qualifies', () => {
+  const { ucell, units } = neGrid();
+  const cid = new Int32Array(ucell.length).fill(-1);
+  const cov = new Uint8Array(ucell.length);
+  for (const [code, n] of [[null, 92], ['JP-20', 4], ['JP-21', 4]]) {
+    let left = n;
+    for (let k = 0; k < ucell.length && left; k++) {
+      if ((units[ucell[k]]?.code ?? null) !== code) continue;
+      cid[k] = 0;
+      left--;
+    }
+    assert.equal(left, 0, String(code));
+  }
+  const sample = { cells: { cid, cov }, per: [{ ix: 0, nm: 'Example', cells: 100, hit: 0, pct: 0 }] };
+  const fill = [{ file: 'data/hist-admin-fill.js', b: { inception: { 'JP-20': 20000101 } } }];
+  const reasons = holes(fill, 1950, sample)[0][3].filter(([country]) => country === 'JPN');
+  assert.deepEqual(reasons, [['JPN', 4, 'before-own-date', 20000101], ['JPN', 4, 'withheld']]);
 });
 
 test('every builder code is classified, and each class is a refused reason or names no source', () => {

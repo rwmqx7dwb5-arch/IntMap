@@ -106,6 +106,49 @@
   ],
   "outlineExpiries": [
     {
+      "parent": "COD",
+      "until": "2015-07-11",
+      "why": "The provincial assemblies received the division reports that put the new provinces of Orientale and of Équateur into operation on this date. The old outlines cover all successors. The reuse of the Équateur name does not carry the old boundary forward.",
+      "shapes": {
+        "CD-EQ": [
+          "d33f280d264f4e4ed6927cf110098434878dfcd5639b95629c760a02e06f5590"
+        ],
+        "CD-OR": [
+          "31f89d70b72a8776b27ec0f239b97d3d9975c15f3e1680becc378269a5a72dbd"
+        ]
+      },
+      "sources": [
+        {
+          "cite": "Journal officiel, Loi de programmation 15/004, article 8, division of the existing province on receipt of the report",
+          "url": "https://www.leganet.be/Legislation/JO/2015/Numeros/JOS.05.03.2015.pdf#page=4"
+        },
+        {
+          "cite": "Radio Okapi, contemporary report on the divisions of Orientale and Équateur",
+          "url": "https://www.radiookapi.net/node/133478"
+        }
+      ]
+    },
+    {
+      "parent": "COD",
+      "until": "2015-07-15",
+      "why": "The provincial assembly received the division report for the former Kasaï-Oriental on this date. Its outline includes both Sankuru and Lomami as well as the smaller new Kasaï-Oriental.",
+      "shapes": {
+        "CD-KE": [
+          "20442f3d9a7ce6007e634d2fbf26e1d81dec358617518c6ca09833ea1b14cf03"
+        ]
+      },
+      "sources": [
+        {
+          "cite": "Journal officiel, Loi de programmation 15/004, article 8, division of the existing province on receipt of the report",
+          "url": "https://www.leganet.be/Legislation/JO/2015/Numeros/JOS.05.03.2015.pdf#page=4"
+        },
+        {
+          "cite": "Radio Okapi, contemporary report on the Kasaï-Oriental assembly and its three successor provinces",
+          "url": "https://www.radiookapi.net/actualite/2015/07/16/rdc-le-kasai-oriental-eclate-en-trois-nouvelles-provinces"
+        }
+      ]
+    },
+    {
       "parent": "LVA",
       "until": "2021-07-01",
       "why": "Former municipal polygons in this source are abolished or have different component territories in the 2021 Annex. An ISO code retained by a successor does not carry over its earlier outline. The pre-reform Annex was compared against the Annex in force on 1 July; the first meeting transition and the statistics office map date the territorial reform.",

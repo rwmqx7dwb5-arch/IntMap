@@ -58,7 +58,7 @@ export const GOVERNANCE = {
     cadence: 'static',
     licenceUrl: 'https://github.com/amckenna41/iso3166-updates/blob/main/LICENSE',
     asOf: '2026-07-20',
-    schema: 'countries[ISO3] gives ISO and system tracking; inception and trackedSince give unit bounds; scopedOutlines and outlineWindows give documented shape periods; ambiguousOutlines lists conflicting identifiers',
+    schema: 'countries[ISO3] gives ISO and system tracking and identifiers for which the country history does not establish outline continuity; inception and trackedSince give unit bounds; scopedOutlines and outlineWindows give documented shape periods; ambiguousOutlines lists conflicting identifiers',
     period: { start: ISO_FIRST, note: 'ISO 3166-2 tracks from its first edition; researched system and subdivision dates can reach earlier' },
     extent: 'every country of the present-day first-level outline set (data/admin1-world.json.gz) that ISO 3166-2 codes',
     resolution: 'per country (ISO 3166-2) and per present-day first-level unit (documented continuity)',
@@ -123,6 +123,87 @@ export function classify(text, todayCodes, forward) {
   return why ? { codes: [...codes], why } : null;
 }
 
+/* Read the identifier changes separately from changes to the set. A code
+   replacement can leave the set intact, while no longer identifying a held
+   outline. ISO publication dates order the notices; they do not date the
+   legal creation or abolition of a unit. */
+const ISO_CODE = '[A-Z]{2}-[A-Z0-9]{1,3}';
+const ID_HEADING = /\b(?:Subdivisions? (?:added|deleted|removed)|Codes? (?:added|deleted|removed|changed)|(?:Added|Deleted|Removed) codes?|(?:Addition|Deletion|Removal) of (?:subdivision )?codes?|Codes?|Deleted|Removed|Added)\s*:|\bChange (?:of )?subdivision codes?\s*:?\s*(?:from\s+)?/gi;
+const OTHER_HEADING = /\b(?:Names? (?:changed|changes?)|Change of (?:subdivision )?name|Category changes?|Parent changes?|Subdivision layout|Spelling changes?|Remark(?: part \d+)?|Update (?:List|Code) Source)\s*:/gi;
+
+function codesIn(clause) {
+  const codes = new Set(clause.match(CODE) || []);
+  for (const [, prefix, from, to] of clause.matchAll(/\b([A-Z]{2}-)(\d{1,3})\s+(?:to|through|[–-])\s+\1(\d{1,3})\b/g)) {
+    for (let n = +from + 1; n < +to; n++) codes.add(prefix + String(n).padStart(from.length, '0'));
+  }
+  return codes;
+}
+
+function identifierEvents(text) {
+  const events = { withdrawn: new Set(), replaced: new Map(), added: new Set() };
+  for (const clause of String(text || '').split(';')) {
+    const headings = [...clause.matchAll(ID_HEADING), ...clause.matchAll(OTHER_HEADING)]
+      .sort((a, b) => a.index - b.index);
+    for (const [i, heading] of headings.entries()) {
+      const title = heading[0].toLowerCase();
+      const body = clause.slice(heading.index + heading[0].length, headings[i + 1]?.index);
+      if (/\b(?:deleted|removed|deletion|removal)\b/.test(title)) {
+        for (const code of codesIn(body)) events.withdrawn.add(code);
+      } else if (/\b(?:added|addition)\b/.test(title)) {
+        for (const code of codesIn(body)) events.added.add(code);
+      } else if (/^(?:code|change (?:of )?subdivision code)/.test(title)) {
+        const parts = body.split('->');
+        for (let j = 1; j < parts.length; j++) {
+          const from = parts[j - 1].match(CODE)?.at(-1), to = parts[j].match(CODE)?.[0];
+          if (from && to && from !== to) events.replaced.set(from, to);
+        }
+        for (const [, from, to] of body.matchAll(new RegExp(`\\b(${ISO_CODE})\\s+to\\s+(${ISO_CODE})\\b`, 'g'))) {
+          if (from !== to) events.replaced.set(from, to);
+        }
+      }
+    }
+    // In the older free-form notices, take every code in the list, but leave
+    // language-specific names and attributes to the notice's own scope.
+    const first = clause.slice(0, headings[0]?.index).trim();
+    const lead = /^(Addition|Deletion|Removal) of\s+|^(delete)\s+/i.exec(first);
+    if (!lead) continue;
+    const rest = first.slice(lead[0].length);
+    const at = rest.search(CODE);
+    if (at < 0 || ATTRIBUTE.test(rest.slice(0, at)) || /[;.:]/.test(rest.slice(0, at))) continue;
+    const list = rest.slice(at).replace(CODE, '').replace(/\b(?:and|to|through)\b/gi, '').replace(/[\s,.–-]/g, '');
+    if (list) continue;
+    const target = /^add/i.test(lead[0]) ? events.added : events.withdrawn;
+    for (const code of codesIn(rest)) target.add(code);
+  }
+  return events;
+}
+
+/* A later explicit assignment of a withdrawn/replaced code is a new
+   identifier use. The old and new polygons still have to be joined by
+   independent shape evidence. On the same issue date, read withdrawals
+   before assignments so code exchanges cannot hide a reused identifier. */
+function unverifiedIsoCodes(entries, todayCodes, iso2) {
+  const byDay = new Map();
+  for (const e of entries) {
+    const at = ymd(e['Date Issued']);
+    if (!at || at < ymd(ISO_FIRST)) continue;
+    if (!byDay.has(at)) byDay.set(at, []);
+    byDay.get(at).push(identifierEvents(e.Change));
+  }
+  const status = new Map();
+  for (const [, issues] of [...byDay].sort(([a], [b]) => a - b)) {
+    for (const { withdrawn, replaced } of issues) {
+      for (const code of withdrawn) status.set(code, 'withdrawn');
+      for (const code of replaced.keys()) if (!withdrawn.has(code)) status.set(code, 'replaced');
+    }
+    for (const { added, replaced } of issues) for (const code of [...added, ...replaced.values()]) {
+      if (status.has(code)) status.set(code, 'reused');
+    }
+  }
+  return Object.fromEntries([...status].filter(([code]) => code.startsWith(iso2 + '-') && todayCodes.has(code))
+    .sort(([a], [b]) => a.localeCompare(b)));
+}
+
 export function isoTracking(isoData, units) {
   const groups = new Map();
   for (const [code, iso3] of units) {
@@ -156,7 +237,9 @@ export function isoTracking(isoData, units) {
     }
     changes.sort((x, y) => x[0].localeCompare(y[0]));
     const last = changes.length ? changes.at(-1)[0] : null;
-    countries[i3] = { iso2: a2, isoFrom: last && last > ISO_FIRST ? last : ISO_FIRST, isoChanges: changes };
+    const unverified = unverifiedIsoCodes(entries, todayCodes, a2);
+    countries[i3] = { iso2: a2, isoFrom: last && last > ISO_FIRST ? last : ISO_FIRST, isoChanges: changes,
+      ...(Object.keys(unverified).length ? { unverifiedIsoCodes: unverified } : {}) };
   }
   return countries;
 }
@@ -193,7 +276,7 @@ export function continuityInceptions(fill, units, countries, {
     const start = Math.max(existing[0], live, roleStart ?? -Infinity);
     const country = countries[parent];
     const tracked = [ymd(country?.system?.since), ymd(country?.isoFrom)].filter((d) => d != null);
-    if (!tracked.length || start < Math.min(...tracked)) trackedSince[code] = start;
+    if (country?.unverifiedIsoCodes?.[code] || !tracked.length || start < Math.min(...tracked)) trackedSince[code] = start;
   }
   const ordered = (obj) => Object.fromEntries(Object.entries(obj).sort((a, b) => a[0].localeCompare(b[0])));
   return { inception: ordered(inception), trackedSince: ordered(trackedSince) };

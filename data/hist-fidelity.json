@@ -100,8 +100,8 @@
       "pctArea": 39.89,
       "polityLand": 80.15,
       "unitLand": 33,
-      "zero": 249,
-      "partial": 43,
+      "zero": 250,
+      "partial": 42,
       "full": 25
     },
     {
@@ -149,7 +149,7 @@
       "pct": 74.18,
       "pctArea": 69.1,
       "polityLand": 91.51,
-      "unitLand": 64.6,
+      "unitLand": 64.59,
       "zero": 107,
       "partial": 46,
       "full": 99
@@ -161,33 +161,33 @@
       "polityLand": 91.51,
       "unitLand": 76.41,
       "zero": 75,
-      "partial": 43,
-      "full": 121
+      "partial": 44,
+      "full": 120
     },
     {
       "year": 2000,
-      "pct": 96.87,
-      "pctArea": 96.36,
+      "pct": 97.13,
+      "pctArea": 96.52,
       "polityLand": 91.51,
-      "unitLand": 89.64,
+      "unitLand": 89.8,
       "zero": 27,
-      "partial": 47,
-      "full": 189
+      "partial": 44,
+      "full": 192
     },
     {
       "year": 2019,
-      "pct": 99.37,
-      "pctArea": 99.47,
+      "pct": 99.05,
+      "pctArea": 99.01,
       "polityLand": 91.51,
-      "unitLand": 92.53,
+      "unitLand": 92.11,
       "zero": 16,
-      "partial": 29,
-      "full": 223
+      "partial": 28,
+      "full": 224
     }
   ],
   "claims": {
     "seam": 1988,
     "duplicate": 149,
-    "contested": 1740
+    "contested": 1743
   }
 }

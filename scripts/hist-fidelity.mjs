@@ -421,7 +421,7 @@ function landShares(m) {
    what the shipped bundles measure, so a round that fills a hole has to re-record the ledger and
    cannot leave a stale reason standing ([[intmap-discovered-list-is-a-photograph]]). */
 export const HOLES = 'data/hist-coverage-holes.json';
-const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]] — the reason is asked of each present-day unit, so one country may carry several entries. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
+const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]] — the reason is asked of each present-day unit, so one country may carry several entries. The 5% reporting threshold is applied to the country’s combined share. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
 export const HOLE_REASONS = {
   'before-own-date': "the unit's founding (Wikidata P571) or its cited start as a subdivision of its present country (scripts/histadmin/outline-parts.json) is after this date — [YYYYMMDD], or [earliest, latest] over the units of this share",
@@ -431,9 +431,9 @@ export const HOLE_REASONS = {
   'no-identifier': 'the present-day unit carries no ISO 3166-2 or placeholder code, so nothing about its dates can be joined',
   withheld: 'the unit may be drawn at this date, but not this ground: the era record places it elsewhere or across two polities, or OpenHistoricalMap or a researched record answers for it and does not cover it now',
   'no-outline': 'the ground lies in no present-day unit of the outline set (coast, lake, or a polity outline wider than the unit set)',
-  '*': 'present-day countries each under less than 5% of the uncovered ground, together',
+  '*': 'present-day countries each under 5% of the uncovered ground, together',
 };
-const HOLE_SHARE_MIN = 5;   /* a (present-day country, reason) under less than 5% of a hole's ground is folded into «other» */
+const HOLE_SHARE_MIN = 5;   /* countries below 5% of a hole's ground are folded into «other» */
 let _ne = null;
 /* (hist-fill-unit-dates) `cell` holds the present-day COUNTRY of each 0.25° cell (as before) and `ucell` the UNIT —
    one entry of `units` per piece of the outline set, so the Amami Islands' cells are Kagoshima's (JP-46) */
@@ -506,12 +506,16 @@ export function holes(bs, y, m = null) {
   for (const p of m.per) {
     const t2 = want.get(p.ix); if (!t2) continue;
     const un = p.cells - p.hit, parts = [];
+    const countryCells = new Map();
+    for (const [key, { n }] of t2) {
+      const [country] = key.split('|');
+      countryCells.set(country, (countryCells.get(country) || 0) + n);
+    }
     let other = 0;
     for (const [key, e] of [...t2].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]))) {
-      const share = Math.round(1000 * e.n / un) / 10;
-      if (share < HOLE_SHARE_MIN) { other += e.n; continue; }
-      const [c, reason] = key.split('|');
-      parts.push([c, share, reason, ...shareExtra(e.dates)]);
+      const [country, reason] = key.split('|');
+      if (Math.round(1000 * countryCells.get(country) / un) / 10 < HOLE_SHARE_MIN) { other += e.n; continue; }
+      parts.push([country, Math.round(1000 * e.n / un) / 10, reason, ...shareExtra(e.dates)]);
     }
     if (other) parts.push(['*', Math.round(1000 * other / un) / 10]);
     out.push([p.nm, Math.round(p.pct * 10) / 10, p.cells, parts]);

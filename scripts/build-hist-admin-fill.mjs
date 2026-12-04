@@ -827,6 +827,9 @@ function fillTracking(ne, systems) {
     /* A researched current set reaches back before ISO only if ISO has no later change to that set. */
     starts.set(iso3, since != null && country.isoChanges.every(([date]) => Number(date.replaceAll('-', '')) <= since)
       ? Math.min(since, isoFrom) : isoFrom);
+    // A tracked country does not provide a window for an outline whose code
+    // has been withdrawn, superseded, or reused without matching its shape.
+    for (const code of Object.keys(country.unverifiedIsoCodes || {})) starts.set(iso3 + '/' + code, null);
   }
   return starts;
 }
@@ -848,6 +851,7 @@ function fillSubdivisionKey(code, parent, scope, polys) {
 function subdivisionEvidence(code, parent, roles, published, tracked, scope, polys) {
   const [unit, shape] = fillSubdivisionKey(code, parent, scope, polys);
   const conflict = scope.conflicts.has(unit);
+  const trackedFrom = tracked.has(unit) ? tracked.get(unit) : tracked.get(parent);
   return {
     roleStart: outlineRoleStart(roles, code, parent),
     limitOnly: roles.get(code)?.limitOnly,
@@ -855,7 +859,7 @@ function subdivisionEvidence(code, parent, roles, published, tracked, scope, pol
     outlineUntil: shape ? scope.expiries.get(unit)?.get(shape) : undefined,
     outlineContinues: shape ? scope.continuations.get(unit)?.get(shape) : undefined,
     published: conflict ? scope.publishedShapes[unit]?.[shape] : published[unit],
-    trackedFrom: conflict ? undefined : tracked.get(parent),
+    trackedFrom: conflict ? undefined : trackedFrom,
   };
 }
 

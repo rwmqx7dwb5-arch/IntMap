@@ -34,6 +34,19 @@ export const KIND_LABEL = KIND_EN;
 const DATA_URL = 'data/admin-stats.json.gz';
 
 const yearOf = (t) => { if (!t) return null; const m = /^(-?\d{1,6})-/.exec(t); return m ? Number(m[1]) : null; };
+const dayStamp = (y, m, d) => y * 10000 + m * 100 + d;
+
+function outlineDay(when) {
+  if (Number.isSafeInteger(when) && Math.abs(when) <= 999999) return { year: when, stamp: dayStamp(when, 7, 1) };
+  if (typeof when !== 'string') return null;
+  const match = /^(-?\d{1,6})-(\d\d)-(\d\d)$/.exec(when);
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return { year, stamp: dayStamp(year, month, day) };
+}
 
 export function makeAdminStats(deps) {
   const D = deps || {};
@@ -186,25 +199,36 @@ export function makeAdminStats(deps) {
       figuresWithoutBoundary: sameLevel.filter((r) => !here.has(r.code)).length, classification: 'NUTS 2021 (Eurostat GISCO); codes of other NUTS versions are not joined', table: t };
   }
 
-  /* THE HISTORICAL JOIN, BY IDENTIFIER. `bundle` is a historical subdivision bundle in which a row's key (the column after the
-     names — data/hist-admin-fill.js: an ISO 3166-2 code) names the unit it outlines: [ name, level, y0,m0,d0, y1,m1,d1, rings,
-     names, key, country ], with `inception` {code: YYYYMMDD} the unit's own stated beginning. A figure and an outline are the SAME
-     unit only when they state the same CODE — never because the names agree — and only for the years the unit exists
-     (the statistic's lifespan, definitionAt, AND the bundle's stated inception). ⚠ THE OUTLINE IS TODAY'S: a fill bundle
-     draws the present outline of a unit that still exists (js/border-coast.js todayOutline), so its row span is a
-     drawing window, not the unit's life; the answer says `outline:'present-day'` instead of letting a 1990 figure sit
-     on a boundary that did not exist in that shape. */
-  function historicalAt(bundle, code, year, unit) {
+  /* ISO-code join to the fill bundle. A numeric year represents July 1, as in the annual historical
+     maps; an ISO date requests that day. Each outline row covers [start, end). Several rows may give
+     separate pieces of one unit, so expose their indices alongside the existing names. A missing draw
+     window means no admitted outline is available for that day. The returned outline is present-day. */
+  function historicalAt(bundle, code, when, unit) {
     const feats = (bundle && bundle.feats) || [];
-    const rows = feats.filter((f) => f && f[10] === code);
+    const rows = [];
+    for (let i = 0; i < feats.length; i++) if (feats[i]?.[10] === code) rows.push(i);
     if (!rows.length) return bad('no-outline-for-code', { code: code });
-    const outlines = rows.map((f) => ({ name: f[0], row: f }));
-    const inc = bundle.inception && bundle.inception[code] != null ? Math.floor(bundle.inception[code] / 10000) : null;
-    if (year == null) return { ok: true, code: code, outline: 'present-day', inceptionYear: inc, outlines: outlines.map((o) => o.name) };
-    if (inc != null && year < inc) return bad('unit-not-yet-established', { code: code, year: year, inceptionYear: inc, via: 'bundle-inception' });
+    const inception = bundle.inception?.[code];
+    const inceptionYear = inception == null ? null : Math.floor(inception / 10000);
+    const result = (indices) => ({ ok: true, code, outline: 'present-day', inceptionYear,
+      outlines: indices.map((i) => feats[i][0]), outlineRows: indices });
+    if (when == null) return result(rows);
+    const date = outlineDay(when);
+    if (!date) return bad('invalid-outline-date', { code, date: when });
+    const { year, stamp } = date;
+    if (inception != null && stamp < inception) return bad('unit-not-yet-established', { code, year, inceptionYear, via: 'bundle-inception' });
     const guard = unit ? definitionAt(unit, year) : { ok: true, lifespan: 'unstated' };
     if (!guard.ok) return Object.assign({ code: code }, guard);
-    return { ok: true, code: code, year: year, outline: 'present-day', inceptionYear: inc, unitLifespan: guard.lifespan, outlines: outlines.map((o) => o.name) };
+    const established = outlineDay(unit?.inc);
+    const abolished = outlineDay(unit?.dis);
+    if (established && stamp < established.stamp) return bad('unit-not-yet-established', { year, inc: unit.inc });
+    if (abolished && stamp > abolished.stamp) return bad('unit-abolished', { year, dis: unit.dis });
+    const active = rows.filter((i) => {
+      const f = feats[i];
+      return dayStamp(f[2], f[3], f[4]) <= stamp && stamp < dayStamp(f[5], f[6], f[7]);
+    });
+    if (!active.length) return bad('no-outline-for-date', { code, year, day: stamp });
+    return { ...result(active), year, day: stamp, unitLifespan: guard.lifespan };
   }
 
   return { load, table, valueAt: async (kind, code, o) => { const data = await load(); const u = data.units[kind] && data.units[kind][code]; return valueAt(data, u, o); }, definitionAt, boundaries, nutsBoundaries, historicalAt, KIND_LABEL, DATA_URL };
