@@ -148,10 +148,29 @@ export function checkDossier(D, atomsByCountryIn) {
       }
       const clipProblem = clipBoundsProblem(s.clipBounds);
       if (clipProblem) E(tag + ': ' + clipProblem);
+      if (s.surveyedCourse !== undefined && (typeof s.surveyedCourse !== 'string' || !/^[a-z0-9-]+$/.test(s.surveyedCourse))) {
+        E(tag + ': surveyedCourse must name a reviewed boundary course');
+      }
       const relations = s.yieldToRelations;
       if (relations !== undefined && (!Array.isArray(relations) || !relations.length ||
           new Set(relations).size !== relations.length || relations.some((id) => !Number.isSafeInteger(id) || id <= 0))) {
         E(tag + ': yieldToRelations must give distinct positive OpenHistoricalMap relation IDs');
+      }
+      if (s.clipAtoms !== undefined && (s.clipBounds === undefined ||
+          !Array.isArray(s.clipAtoms) || !s.clipAtoms.length ||
+          new Set(s.clipAtoms).size !== s.clipAtoms.length ||
+          s.clipAtoms.some(id => !seen.has(id)))) {
+        E(tag + ': clipAtoms must name distinct atoms of this span and requires clipBounds');
+      }
+      if (s.authorities !== undefined) {
+        if (!Array.isArray(s.authorities) || !s.authorities.length) E(tag + ': authorities must be a nonempty array');
+        else for (const a of s.authorities) {
+          if (!['administration', 'sovereignty'].includes(a?.role) ||
+              ![a.state?.en, a.state?.jp, a.areaName?.en, a.areaName?.jp, a.source]
+                .every(value => typeof value === 'string' && value.trim()) || !/^https?:\/\//.test(a.url)) {
+            E(tag + ': an authority requires a role, English and Japanese names, and a source URL');
+          }
+        }
       }
       const src = s.sources || [];
       if (!src.length) E(tag + ': no source');

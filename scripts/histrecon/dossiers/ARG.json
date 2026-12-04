@@ -2017,13 +2017,26 @@
        "title": "Godio, «Los límites interprovinciales en la Constitución Nacional» (UCA repository)",
        "says": "Lists the interprovincial limits fixed through the CNLI (eight 1969 acts; 1980 and 1983 acts) and states the commission ceased definitively in 1983.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ign.gob.ar/capas-sig/metadata/hitos_internacionales.pdf",
+       "title": "Instituto Geográfico Nacional (Argentina), Hitos internacionales and Límite internacional",
+       "says": "Markers 352, 353 and 354 identify the surveyed sector. The official line represents the international and subdivision outlines here.",
+       "accessed": "2026-12-05"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The unit is stated (its existence, name and extent to the order of its boundary zones); its LINE is today's outline carried back, because limits fixed only later are not established as they ran then. Interprovincial limits were fixed by national acts in 1969–1983 (and contested before); the line in force before the act that fixed this province's last limit is not established and may run through NE atoms. As for 1955-07-28 – 1970-01-07 (Ley 18.501). How far the line then differed from today's is not measured."
+      "note": "The unit is stated (its existence, name and extent to the order of its boundary zones); its LINE is today's outline carried back, because limits fixed only later are not established as they ran then. Interprovincial limits were fixed by national acts in 1969–1983 (and contested before); the line in force before the act that fixed this province's last limit is not established and may run through NE atoms. As for 1955-07-28 – 1970-01-07 (Ley 18.501). How far the line then differed from today's is not measured. The reviewed 15.7 km at Hua Hum uses the official geographic course tied to the 1903 markers."
      },
-     "dateNote": "From the provincialisation (30 Jun 1955); the outline is approximate — see line."
+     "dateNote": "From the provincialisation (30 Jun 1955); the outline is approximate — see line.",
+     "surveyedCourse": "hua-hum-1903-survey"
     },
     {
      "from": "1970-01-07",
@@ -2065,9 +2078,22 @@
        "title": "Godio, «Los límites interprovinciales en la Constitución Nacional» (UCA repository)",
        "says": "Lists the interprovincial limits fixed through the CNLI (eight 1969 acts; 1980 and 1983 acts) and states the commission ceased definitively in 1983.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ign.gob.ar/capas-sig/metadata/hitos_internacionales.pdf",
+       "title": "Instituto Geográfico Nacional (Argentina), Hitos internacionales and Límite internacional",
+       "says": "Markers 352, 353 and 354 identify the surveyed sector. The official line represents the international and subdivision outlines here.",
+       "accessed": "2026-12-05"
       }
      ],
-     "dateNote": "From the Boletín Oficial publication of Ley 18.501 (Neuquén–Río Negro), the last national act fixing a limit of this province; NE is taken to carry the line fixed then. Earlier de facto lines are not established."
+     "dateNote": "From the Boletín Oficial publication of Ley 18.501 (Neuquén–Río Negro), the last national act fixing a limit of this province; NE is taken to carry the line fixed then. Earlier de facto lines are not established.",
+     "surveyedCourse": "hua-hum-1903-survey"
     }
    ]
   },
@@ -3109,6 +3135,66 @@
     {
      "from": "1902-11-20",
      "precision": "day",
+     "to": "1903-02-03",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2",
+       "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
+       "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The award states the local watershed and the crossing of the Hua Hum. This general outline is approximate and the field demarcation was still to come."
+     },
+     "dateNote": "The 20 November 1902 award allocated the Lácar basin to Argentina. The Hua Hum demarcation on the ground was completed on 3 February 1903."
+    },
+    {
+     "from": "1903-02-03",
+     "precision": "day",
      "to": "1955-06-30",
      "atoms": [
       "ARG-ADM2-61730980B1496247249680",
@@ -3152,13 +3238,26 @@
        "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
        "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
        "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ign.gob.ar/capas-sig/metadata/hitos_internacionales.pdf",
+       "title": "Instituto Geográfico Nacional (Argentina), Hitos internacionales and Límite internacional",
+       "says": "Markers 352, 353 and 354 identify the surveyed sector. The official line represents the international and subdivision outlines here.",
+       "accessed": "2026-12-05"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The post-award Andean line follows the outline resolved in 1902. The division of Lake Nahuel Huapi and Isla Victoria (about 557 km²) remained unsettled until Ley 18.501 (1970)."
+      "note": "The post-award Andean line follows the outline resolved in 1902. The division of Lake Nahuel Huapi and Isla Victoria (about 557 km²) remained unsettled until Ley 18.501 (1970). The reviewed 15.7 km at Hua Hum uses the official geographic course tied to the 1903 markers."
      },
-     "dateNote": "The 20 November 1902 award allocated the Lácar basin to Argentina. Ley 14.408 was published on 30 June 1955."
+     "dateNote": "The Hua Hum field demarcation was completed on 3 February 1903. Ley 14.408 was published on 30 June 1955.",
+     "surveyedCourse": "hua-hum-1903-survey"
     }
    ]
   },

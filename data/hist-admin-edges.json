@@ -3300,6 +3300,397 @@
    "tiles": "Measured 2026-12-04 on the OpenHistoricalMap vector tile 9/447/177 (land_ohm_lines): ways 198642878, 199970475 and 200875323 carry an admin_level 4 line dated 1858-05-28 to 2004-10-14, the relation's own dates, and no other admin_level 4 line with that start string; its other member ways 198641946 and 199970474 carry only an open-ended admin_level 4 line from 1858-05-28 (another relation, left as it is, so they are not listed), and 198641947 carries no admin_level 4 line."
   },
   {
+   "id": 2854609,
+   "name": "Volga German ASSR",
+   "level": 4,
+   "edge": "start",
+   "raw": "1918-10-19",
+   "at": "1923-12-19",
+   "history": "The 19 October 1918 decree created a labour commune (autonomous oblast). The 22 June 1922 decree added several uezds and volosts, and the OHM geometry uses a map of the expanded territory. VTsIK approved its transformation into the Volga German ASSR on 19 December 1923.",
+   "sources": [
+    {"cite": "RSFSR Sovnarkom, decree forming the Volga German autonomous oblast, 19 October 1918", "url": "https://docs.historyrussia.org/ru/nodes/73446"},
+    {"cite": "VTsIK, decree on changes in the territory of the Volga German Labour Commune, 22 June 1922", "url": "https://docs.historyrussia.org/ru/nodes/351309"},
+    {"cite": "Presidential Library, Volga German Labour Commune and conversion to ASSR on 19 December 1923", "url": "https://www.prlib.ru/node/619645"},
+    {"cite": "OpenHistoricalMap 2854609, checked on 4 December 2026; geometry traced from a 1922 map", "url": "https://www.openhistoricalmap.org/relation/2854609"}
+   ],
+   "ways": [205139534, 205139535, 205139536, 205139537, 205139539, 205139540, 205139541, 205139543, 205139545, 205153554, 205153558, 205382862],
+   "tiles": "Decoded all relation member ways on occupied OpenHistoricalMap tiles at zooms 7 and 9 on 4 December 2026. The 12 ways carry a level-5 line with the start 1918-10-19 and end 1936-12-05. Some also carry adjacent level-4 claims with a different end. Start, end and level isolate the ASSR line.",
+   "tileLevel": 5,
+   "tileOpposite": "1936-12-05"
+  },
+  {
+   "id": 2854276,
+   "name": "Tula Governorate",
+   "level": 4,
+   "edge": "end",
+   "raw": "1929",
+   "at": "1929-10-01",
+   "history": "Article 116 of the VTsIK decree of 14 January 1929 took effect on 1 October 1929. Tula Governorate was replaced by a district within Moscow Oblast, as set out in the July 1929 district decree. Tula was no longer a first-level governorate in October 1929.",
+   "sources": [
+    {
+     "cite": "VTsIK decree of 14 January 1929, collection of RSFSR laws, no. 10, article 116; copy published by the State Archive of Bryansk Oblast",
+     "url": "https://archive-bryansk.ru/wp-content/uploads/2022/04/atd_t1.pdf#page=52"
+    },
+    {
+     "cite": "Tula regional library, Tula historical and cultural encyclopedia, article on the administrative-territorial structure",
+     "url": "https://data.tularlic.ru/books/Tul%27skaya_istoriko-kul%27turnaya_entsiklopediya/94/"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2854276, end_date 1929",
+     "url": "https://www.openhistoricalmap.org/relation/2854276"
+    }
+   ],
+   "ways": [
+    202327821,
+    202327832,
+    202327834,
+    202327836,
+    202327837,
+    202327898,
+    205127183,
+    205127252,
+    205138390,
+    205154629,
+    205154630,
+    205154632,
+    205154635
+   ],
+   "tiles": "Measured 4 December 2026 on four z7 tiles touched by the relation. Thirteen member ways have a level-4 line from 1796-01-01 to 1929-12-31. Preserve the separately tagged open-ended lines and other starts observed on the same boundaries.",
+   "tileLevel": 4,
+   "tileRaw": "1929-12-31",
+   "tileOpposite": "1796-01-01"
+  },
+  {
+   "id": 2854579,
+   "name": "Astrakhan Governorate",
+   "level": 4,
+   "edge": "end",
+   "raw": "1929",
+   "at": "1928-05-21",
+   "history": "The joint decree of VTsIK and Sovnarkom of 21 May 1928 abolished Astrakhan Governorate and transferred its territory into Lower Volga Oblast. A subsequent district inside Lower Volga was not a first-level Astrakhan Governorate.",
+   "sources": [
+    {
+     "cite": "Russian state archives guide, Astrakhan Governorate municipal administration, citing the 21 May 1928 decree",
+     "url": "https://www.rgakfd.ru/funds/159/otdel-kommunalnogo-hozyaystva-astrahanskogo-gubispolkoma"
+    },
+    {
+     "cite": "National Library of Russia, Astrakhan Governorate and its dissolution on 21 May 1928",
+     "url": "https://nlr.ru/elibrarypro/memo/RA5903/astrakhanskaya-guberniya"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2854579, end_date 1929",
+     "url": "https://www.openhistoricalmap.org/relation/2854579"
+    }
+   ],
+   "ways": [
+    200839714,
+    200931278,
+    200931279,
+    205139534,
+    205139535,
+    205139536,
+    205139542
+   ],
+   "tiles": "Measured 4 December 2026 on eleven z7 tiles touched by the relation. Seven member ways have a level-4 line from 1780-11-07 to 1929-12-31. Other lines using 1929-12-31 start in 1708 or 1717; shared Volga ASSR ways also carry an independent level-5 line.",
+   "tileLevel": 4,
+   "tileRaw": "1929-12-31",
+   "tileOpposite": "1780-11-07"
+  },
+  {
+   "id": 2854637,
+   "name": "Orenburg Governorate (1865 outline)",
+   "level": 4,
+   "edge": "end",
+   "raw": "1928-05-14",
+   "at": "1919-08-27",
+   "history": "The 27 August 1919 VTsIK decree established Chelyabinsk Governorate with Chelyabinsk and Troitsk from Orenburg. The bundled Orenburg outline still contains Chelyabinsk and cannot denote the reduced governorate after August 1919. The 1926 census supplies a later outline, with Orenburg and Orsk but without Chelyabinsk.",
+   "sources": [
+    {
+     "cite": "State Archive of Chelyabinsk Oblast, historical guide to administrative divisions since 1919, citing the VTsIK decree of 27 August 1919",
+     "url": "https://archive74.ru/kratkaya-spravka-po-istorii-administrativno-territorialnogo-deleniya-chelyabinskoi-oblasti-s-1919-go"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2854637, end_date 1928-05-14",
+     "url": "https://www.openhistoricalmap.org/relation/2854637"
+    }
+   ],
+   "ways": [
+    200930131
+   ],
+   "tiles": "Measured 4 December 2026 on seventeen z7 tiles traversed by the relation. Only way 200930131 carries the full level-4 date identity 1865-01-01 through 1928-05-14. The ten ways with that end and a 1708 start belong to a distinct tile claim and are excluded from this revision.",
+   "tileLevel": 4,
+   "tileOpposite": "1865-01-01"
+  },
+  {
+   "id": 2898353,
+   "name": "Tolima",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Tolima from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898353 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898353"
+    }
+   ],
+   "ways": [
+    200175354,
+    200175363,
+    201937767,
+    201938305,
+    201938307,
+    201938308,
+    201938309
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201937676) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2898414,
+   "name": "Valle del Cauca",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 2, 3 and 7, joined Cali and Buga into the Departamento del Valle from 1 May 1910.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898414 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898414"
+    }
+   ],
+   "ways": [
+    200175363,
+    201938315,
+    201938316,
+    201938317,
+    201985375,
+    201985377
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201938304, 201938318) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2898587,
+   "name": "Cauca",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Cauca from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898587 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898587"
+    }
+   ],
+   "ways": [
+    54044807,
+    200820772,
+    201501134,
+    201938305,
+    201938317,
+    201939532,
+    201939533,
+    201939546,
+    201985357,
+    201985373,
+    201985377
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201937671) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2898593,
+   "name": "Santander",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Santander from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898593 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898593"
+    }
+   ],
+   "ways": [
+    47997603,
+    54450699,
+    200175375,
+    200175378,
+    200175382,
+    200175383,
+    201939577,
+    201939602,
+    201941502
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201939601) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901207,
+   "name": "Magdalena",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Magdalena from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901207 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901207"
+    }
+   ],
+   "ways": [
+    200175269,
+    201939602,
+    201941501,
+    201941502,
+    201941505,
+    201941514,
+    201941515,
+    201951163
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201939578, 200175385) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901226,
+   "name": "Caldas",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 1, 3 and 7, preserved the limits of Manizales and restored the name Caldas from 1 May 1910.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901226 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901226"
+    }
+   ],
+   "ways": [
+    200175353,
+    200175362,
+    201937765,
+    201937767,
+    201938307,
+    201938308,
+    201938309,
+    201938311,
+    201938315,
+    201938316,
+    201939582
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201938319) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901444,
+   "name": "Cundinamarca",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Cundinamarca from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901444 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901444"
+    }
+   ],
+   "ways": [
+    200175354,
+    201937675,
+    201937764,
+    201937765,
+    201937766
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201937670, 201937672) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901480,
+   "name": "Bolívar",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Bolívar from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901480 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901480"
+    }
+   ],
+   "ways": [
+    200175268,
+    200175269,
+    200175369,
+    200175375,
+    201939577,
+    201939587,
+    201939589,
+    201941505,
+    201951150,
+    201951165,
+    201951167,
+    201951168
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201941512) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
    "id": 2857927,
    "name": "VIII Región del Bio-Bío",
    "level": 4,
@@ -3463,7 +3854,9 @@
    "level": 4,
    "edge": "start",
    "raw": "1905",
+   "tileLevel": 4,
    "tileRaw": "1905-01-01",
+   "tileOpposite": null,
    "at": "1910-05-01",
    "history": "In 1905 Huila was formed from Neiva and Sur. La Plata, Paicol, Carnicerías and Nátaga joined in 1908. The department used Neiva from 1 October 1908 until Decree 340 restored the name Huila on 1 May 1910. The existing generalized Natural Earth geometry includes the 1908 transfers and carries the restored name.",
    "sources": [

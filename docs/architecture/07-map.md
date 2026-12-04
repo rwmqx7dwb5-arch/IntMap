@@ -533,6 +533,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 
 #### 歴史の束の読み込み
 
+典拠ごとに独立した地方区分の束も、`HIST_ADMIN_GAPS` を通して Chronos の日付、Atlas の検索、境界と被覆の描画に届く。
+資料の精度を保った全頂点を収録する束には詳細境界の追加ファイルを用意しない。出典別の採用基準は
+[`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) の歴史地方区分を参照。
+
 - **歴史データは起動時に読まない。読むのは「過去へ行こうとしている」ときだけ。** 国境の束（`data/cshapes.js`・印 `data/border-coast.js`・
   名前 `data/histnames.json`。失敗時は `data/hist-eras.js`）と第 1 層の歴史的行政区分（`data/hist-admin1.js` と `js/border-coast.js` の
   `HIST_ADMIN_GAPS` が列挙する継ぎ足しの記録）の**先読み**は、`window.IntMapTime.onIntent(fn)`（`js/chronos.js`）が呼ばれてから始まる。
@@ -737,10 +741,11 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **OHM の `end_date` は排他で、CShapes の終了日は包含**（`hbFC` は `開始 ≤ その日 < 終了`、`csFC` は `開始 ≤ その日 ≤ 終了`。`hbBounds` は終了日
   そのもの、`csBounds` は翌日を境界に取る）。
 - **描かれる線は多角形の輪郭ではない**（`data/border-coast.js`・`scripts/build-border-coast.mjs`）。同梱の海岸線（`data/coastline.json.gz`＝Natural Earth
-  1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、17の束（`cshapes` /
+  1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、22の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
-  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon` /
-  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **146,768 本**について「描く run」を
+  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` /
+  `hist-admin-surveys-rusmap` / `hist-admin-surveys-ristat-rsfsr` / `hist-admin-surveys-transcultural` / `hist-admin-surveys-ohm-rsfsr` /
+  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **146,997 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /

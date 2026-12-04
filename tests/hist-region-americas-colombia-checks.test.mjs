@@ -77,6 +77,6 @@ test('the restored Huila outline starts in May 1910 in both the area and the obs
   assert.equal(b.dates[2898350].start.corrected.at, '1910-05-01');
   assert.deepEqual(spanProblems([{ file:'data/hist-admin1.js', b }], ledger, (text, year) => text.includes(String(year))), []);
   assert.deepEqual(spanLines([4], ledger), [{
-    id:2898350, edge:'start', raw:'1905-01-01', at:'1910-05-01', ways:spans[0].ways,
+    id:2898350, edge:'start', raw:'1905-01-01', at:'1910-05-01', ways:spans[0].ways, level:4, opposite:null,
   }]);
 });

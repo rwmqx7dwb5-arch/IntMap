@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
+import { countryCourses, surveyedOutline } from '../js/hist-country-courses.js';
 
 const line = (x, properties = {}) => ({
   type: 'Feature',
@@ -16,6 +18,42 @@ const exterior = line(141, admin);
 const interior = line(141.03, admin);
 const anotherRecord = line(141, { ...admin, _frontierSource: 'other-survey' });
 const evidence = { polities: new Set([1, 2]), strokes: [line(140.93, { _gw: 1, _rec: 'cshapes' })] };
+
+test('the Hua Hum survey gives both countries and Neuquén one measured course from the demarcation day', () => {
+  const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+  const bundle = file => { const w = {}; new Function('window', read(file))(w); return Object.values(w)[0]; };
+  const geometry = (data, row) => ({
+    type: 'MultiPolygon',
+    coordinates: row[8].map(poly => poly.map(i => data.rings[i])),
+  });
+  const ledger = JSON.parse(read('scripts/cshapes/review.json'));
+  const local = ledger.localCourses.find(x => x.id === 'hua-hum-1903-survey');
+  const documented = ledger.sharedCourses.find(x => x.id === local.continuationOf);
+  const day = documented.effective;
+  const states = bundle('data/cshapes.js');
+  const features = documented.sides.map(owner => ({
+    type: 'Feature', properties: { _gw: owner },
+    geometry: geometry(states, states.feats.find(row => row[1] === owner &&
+      row[2] === 1902 && row[3] === 11 && row[4] === 20)),
+  }));
+  const courses = countryCourses([{ ...local, sides: documented.sides, since: day }]);
+  assert.equal(courses.apply(features, 19021120).applied.length, 0, 'legal award day precedes the field survey');
+  assert.equal(courses.apply(features, 19030202).applied.length, 0);
+  const patched = courses.apply(features, day);
+  assert.equal(patched.applied.length, 1);
+  assert.ok(patched.applied[0].strokes.some(f => f.geometry.coordinates === local.stable));
+  for (const state of patched.features) {
+    const points = state.geometry.coordinates.flat(2);
+    assert.ok(local.stable.every(point => points.includes(point)));
+  }
+
+  const divisions = bundle('data/hist-admin-recon.js');
+  const neuquen = divisions.feats.find(row => row[11] === 'ARG:NeuquenTerritory@1884' && row[2] >= 1902);
+  const corrected = surveyedOutline(geometry(divisions, neuquen), local.bbox, local.stable, local.subdivisionJoinDegrees);
+  assert.ok(corrected, 'the surveyed route attaches to the independent subdivision outline');
+  const points = corrected.coordinates.flat(2);
+  assert.ok(local.stable.every(point => points.some(p => p[0] === point[0] && p[1] === point[1])));
+});
 
 test('the in-force national stroke owns a corroborated shared frontier without removing adjacent county lines', () => {
   const actual = withoutSharedFrontierInk([exterior, interior, anotherRecord], 19000701, evidence, guides, reviews);

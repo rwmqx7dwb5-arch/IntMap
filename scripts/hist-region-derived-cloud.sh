@@ -15,8 +15,6 @@ mkdir -p "$cache" "$INTMAP_HISTRECON_CACHE"
 cp .cloud-input-regions/ohm-2941568.json "$cache/2941568.json"
 
 cp data/hist-admin1.js "$RUNNER_TEMP/hist-base-admin1.js"
-git apply --check "$RUNNER_TEMP/hist-scopes/COL/admin-dates.patch"
-git apply "$RUNNER_TEMP/hist-scopes/COL/admin-dates.patch"
 node scripts/build-hist-admin1.mjs --withdrawn
 node scripts/hist-region-inputs-cloud.mjs compare-dates "$RUNNER_TEMP"
 node scripts/hist-region-compose-cloud.mjs "$RUNNER_TEMP/hist-compose.json"

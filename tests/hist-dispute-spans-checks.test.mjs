@@ -56,6 +56,7 @@ test('② the shipped row starts at the reviewed day and carries upstream\'s dat
 });
 
 test('③ the gate fails a row that was not moved, and applySpans moves it', () => {
+  const ledger = { spans: [span] };
   const row = ['Bolshoy Ussuriysky Island dispute', 4, 1858, 5, 28, 2004, 10, 14, [], {}, B];
   const data = { feats: [row], dates: { [B]: { start: { raw: '1858-05-28' } } } };
   const bad = spanProblems([{ file: 'x', b: data }], ledger, historyNames).map(([t]) => t);
@@ -80,7 +81,7 @@ test('④ the tile line of the dispute is not drawn in 1924 and is drawn in 1935
   assert.equal(draws(other, at(1924, 6, 1)), true, 'another relation\'s line on a member way was revised');
   /* the calendar's own lines are still there */
   assert.ok(linesFor(d.levels, ledger.calendar).every((l) => d.lines.some((x) => x.id === l.id && x.edge === l.edge)));
-  assert.deepEqual(spanLines([5], ledger), [], 'a tier that does not draw level 4 carries none');
+  assert.ok(!spanLines([5], ledger).some((line) => line.id === B), 'a tier that does not draw level 4 does not carry the dispute');
 });
 
 test('⑤ every dispute row the first tier ships is either judged or left as upstream dates it — the sweep is recorded', () => {
@@ -92,4 +93,30 @@ test('⑤ every dispute row the first tier ships is either judged or left as ups
   assert.ok(disputes.length >= 20, 'the sweep sees the dispute rows');
   const judged = new Set((ledger.spans || []).map((r) => r.id));
   assert.ok(judged.has(B));
+});
+
+test('Decree 340 moves the restored Colombian divisions and their matching open-ended tile lines to 1 May 1910', () => {
+  const d = tier('data/hist-admin1.js');
+  const ids = [2898353, 2898414, 2898587, 2898593, 2901207, 2901226, 2901444, 2901480];
+  for (const id of ids) {
+    assert.deepEqual(d.feats.find(row => row[10] === id).slice(2, 5), [1910, 5, 1]);
+    assert.equal(d.dates[id].start.raw, '1910');
+  }
+
+  const before = HS.decYear(1910, 4, 30);
+  const after = HS.decYear(1910, 5, 1);
+  const draws = (properties, at) => featureFilter(HS.ohmFilter(3, 4, at, d.lines), 'layers[imta-vt-line].filter')
+    .filter({ zoom: 8 }, { type: 2, properties });
+  // Way 201985377 is shared by Valle del Cauca and Cauca in the measured tiles.
+  const shared = { type: 'administrative', admin_level: 4, osm_id: 201985377, group_id: 0,
+    start_date: '1910-01-01', start_decdate: 1910 };
+  for (const [at, visible] of [[before, false], [after, true]]) {
+    assert.equal(draws(shared, at), visible);
+    assert.equal(HS.inForce(shared, 3, 4, at, d.lines), visible);
+  }
+  const separateSpan = { ...shared, end_date: '1966-12-31', end_decdate: 1966.99 };
+  assert.equal(draws(separateSpan, before), true);
+  assert.equal(HS.inForce(separateSpan, 3, 4, before, d.lines), true);
+  assert.equal(draws({ ...shared, osm_id: 201939601 }, before), true,
+    'the line with Norte de Santander has independent chronology');
 });
