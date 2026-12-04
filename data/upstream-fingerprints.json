@@ -53,6 +53,18 @@
     "data/mobility.json"
    ]
   },
+  "https://catalog.archives.gov/id/159082231": {
+   "state": "observed",
+   "etag": "\"a1f1f77af6e8eb8398bcc09bfd4321b8\"",
+   "lastModified": "Thu, 19 Nov 2026 01:47:20 GMT",
+   "contentLength": 5454,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T21:40:35.722Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://cdn.jsdelivr.net/gh/mledoze/countries@master/countries.json": {
    "state": "observed",
    "etag": "W/\"1555ca-d086013f144b79b2\"",
