@@ -320,6 +320,11 @@ test('STAC acquires the same item’s separate QA on its own versioned grid', as
     assert.equal(refreshed.datasets.length, 1, JSON.stringify(refreshed.parts));
     assert.notEqual(refreshed.datasets[0], result.datasets[0]);
     assert.deepEqual([...data.get(refreshed.datasets[0]).read(0)], [NaN, NaN, 2, 3]);
+    qa = server(buildCog(null, { x0: 130.02, y0: 40, px: 2 * PX }), { etag: 'W/"qa-v3"' });
+    const unverified = await atlas.remote(req);
+    assert.equal(unverified.datasets.length, 0);
+    assert.ok(unverified.parts.some(p => p.state.stages.fetched.why === 'source-unreadable' ||
+      p.state.stages.fetched.facts?.reason === 'quality-asset-version-unverified'), JSON.stringify(unverified.parts));
     const calls = qa.calls;
     omitQa = true;
     const refused = await atlas.remote(req);
