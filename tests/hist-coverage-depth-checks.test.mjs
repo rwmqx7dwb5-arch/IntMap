@@ -308,11 +308,11 @@ test('⑪ the list\'s records are exactly the files the survey builder governs, 
   assert.deepEqual(SURVEYS.map((g) => g.file).sort(), Object.keys(GOVERNANCE).sort(),
     'HIST_ADMIN_GAPS (js/border-coast.js) marks as records (derived:false) exactly the files scripts/build-hist-admin-surveys.mjs builds');
   for (const G of SURVEYS) {
-    assert.equal(!!GOVERNANCE[G.file].licence, !!G.nonCommercial, G.file + ': its governance licence and the list\'s nonCommercial disagree');
+    const licence = G.licence || (G.nonCommercial ? 'CC BY-NC-SA 4.0' : undefined);
+    assert.equal(GOVERNANCE[G.file].licence, licence, G.file + ': its governance licence and bundle declaration disagree');
     const d = shipped(G.file);
     if (!d) { t.diagnostic(G.file + ' not built in this tree — its file licence is not checked'); continue; }
-    assert.equal(!!d.licence, !!G.nonCommercial, G.file + ' states licence «' + d.licence + '» but the list says nonCommercial=' + !!G.nonCommercial);
-    if (G.nonCommercial) assert.equal(d.licence, GOVERNANCE[G.file].licence, G.file + ': the file and its governance name different licences');
+    assert.equal(d.licence, licence, G.file + ': the file and its governance name different licences');
   }
 });
 
@@ -342,6 +342,11 @@ test('⑫ every surveyed row with detail is drawn from finer publisher geometry;
   for (const G of built) {
     const d = shipped(G.file), base = G.file.replace(/^.*\//, '').replace(/\.js$/, '');
     const entries = index.sets && index.sets[G.global], pub = index.publishers && index.publishers[G.global];
+    if (G.fullGeometry) {
+      assert.ok(!entries && !pub, G.file + ': the geometry already travels in the bundle');
+      if (!G.liveLines) assert.equal(d.tolerance, 0, G.file + ': the publisher geometry must not be simplified');
+      continue;
+    }
     assert.ok(entries && pub, G.file + ' is built but data/border-detail/ holds no detail for it — `node scripts/build-border-detail.mjs --sets ' + base + '`');
     /* its entries are NOT in index.json, which every zoomed view reads — only a pointer to its own index */
     assert.ok(!(top.sets && top.sets[G.global]) && top.external && top.external[G.global] === 'index-' + base + '.json', G.file + ': its detail entries must live in index-' + base + '.json, pointed to from index.json');

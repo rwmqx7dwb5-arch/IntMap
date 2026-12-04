@@ -20,11 +20,9 @@
  *    1. asks the harvester which of its units are first-level subdivisions (`admits`) — that is
  *       knowledge about the source, so it lives beside the source;
  *    2. collapses a snapshot record's identical consecutive rows into one span (`collapse`);
- *    3. YIELDS TO OPENHISTORICALMAP: on any interval where an in-force unit of data/hist-admin1.js
- *       already covers a quarter of this unit's ground, this record is silent — the reader is never
- *       shown two lines for one province (the double-claim gate in scripts/hist-fidelity.mjs may
- *       not grow), and OHM is the record IntMap's line tiles draw;
- *    4. simplifies to the first tier's own tolerance (read from data/hist-admin1.js, not typed);
+ *    3. YIELDS TO OPENHISTORICALMAP: records with a reviewed peer level yield only to substantial
+ *       coverage by their peers. Legacy records retain the quarter-share threshold;
+ *    4. uses the first tier's overview tolerance unless the bundle carries its own source outline;
  *    5. writes the publisher's dates and their precision beside each row, so the popup says
  *       «1867 – 1870» where the publisher stated years and never prints a day nobody stated.
  *  The claim is the publisher's, not IntMap's: «this unit, with this outline, from this date».

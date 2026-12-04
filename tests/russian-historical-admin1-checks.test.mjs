@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { surveyAnswers } from '../scripts/build-hist-admin-surveys.mjs';
 import { histScale } from '../scripts/hist-fidelity.mjs';
 import { spanLines } from '../scripts/histadmin/spans.mjs';
@@ -32,6 +33,11 @@ test('the Volga German correction targets its tile claim and preserves neighbour
   };
   assert.equal(scale.inForce(feature, 5, 6, scale.decYear(1920, 6, 15), rows), false);
   assert.equal(scale.inForce(feature, 5, 6, scale.decYear(1926, 12, 17), rows), true);
+  const draws = (p, lo, hi, day) => featureFilter(scale.ohmFilter(lo, hi, day, rows), 'historical subdivisions')
+    .filter({ zoom: 9 }, { type: 2, properties: p });
+  assert.equal(draws(feature, 5, 6, scale.decYear(1920, 6, 15)), false);
+  assert.equal(draws(feature, 5, 6, scale.decYear(1926, 12, 17)), true);
   const neighbour = { ...feature, admin_level: 4, end_date: '1928-12-31', end_decdate: 1928.99 };
   assert.equal(scale.inForce(neighbour, 3, 4, scale.decYear(1920, 6, 15), rows), true);
+  assert.equal(draws(neighbour, 3, 4, scale.decYear(1920, 6, 15)), true);
 });
