@@ -342,7 +342,7 @@ export function worldPacks(HOST){
           if(!b){ b=document.createElement('div'); b.className='wp-body';
             const h=el.querySelector('h4');
             if(h&&h.parentNode===el) el.insertBefore(b,h.nextSibling); else el.appendChild(b); }
-          b.innerHTML=bodyHTML;
+          b.innerHTML=window.IntMapSafe.markup`${bodyHTML}`;   /* bodyHTML: a markup object (every caller vouches for its body with IntMapSafe.trusted or builds it with the tag); a string is text */
           if(el.classList.contains('legend-collapsed')) b.style.display='none';
           try{ window._ensureLegendMinimize&&window._ensureLegendMinimize(el); }catch(_){}
           if(!same){ try{ window._tileLegends&&window._tileLegends(); }catch(_){} }
@@ -377,14 +377,14 @@ export function worldPacks(HOST){
        ⚠ (#R212) 「凡例あるくせに、一切記載がないから何の色で国々を塗っているのかわからない。」 — the
        stops here are the SAME array the paint expression is built from, never a second copy. */
     function rampLegend(stops,unit,note){
-      const grad=stops.map((s,i)=>s[1]+' '+(i/(stops.length-1)*100).toFixed(1)+'%').join(',');
+      const grad=stops.map((s,i)=>esc(s[1])+' '+(i/(stops.length-1)*100).toFixed(1)+'%').join(',');
       return '<div style="margin-top:2px;">'
         +'<div style="height:11px;border-radius:4px;border:1px solid var(--glass-border,rgba(128,128,128,0.28));background:linear-gradient(90deg,'+grad+');"></div>'
         +'<div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-muted);margin-top:2px;">'
         +stops.map(s=>'<span>'+esc(s[0])+'</span>').join('')+'</div>'
         +'<div style="font-size:9.5px;color:var(--text-muted);margin-top:1px;">'+esc(unit||'')
         +'<span style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;"><span style="width:9px;height:9px;border-radius:2px;background:#9aa0a6;opacity:.5;"></span>'
-        +L('no data','データなし','keine Daten','нет данных','sin datos')+'</span></div>'
+        +esc(L('no data','データなし','keine Daten','нет данных','sin datos'))+'</span></div>'
         +(note?('<div style="font-size:9.5px;color:var(--text-muted);margin-top:1px;">'+esc(note)+'</div>'):'')+'</div>'; }
 
     /* ══ (#R258) A LONG NOTE IS FOLDED, NOT DELETED ═══════════════════════════════════════════════

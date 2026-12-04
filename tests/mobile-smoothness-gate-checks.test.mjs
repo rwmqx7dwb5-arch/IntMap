@@ -17,8 +17,8 @@
  *     none of it; the runner writes `interactionRunner`, anywhere else `interaction`
  *   ⑦ the frame arithmetic the record is made of: phaseOf's missedVsyncPct / worstFrameMs / histogram
  *   ⑧ the ledger's own note no longer says «NOT a gate», and the instruments' documentation agrees
- *   ⑨ check:smoothness is declared, exits 1 on an over record, and is NOT_YET_REQUIRED with a reason and a removal
- *     condition — both runners say its red instead of turning it into theirs; check:perf no longer judges
+ *   ⑨ check:smoothness is declared, exits 1 on an over record, and is required (NOT_YET_REQUIRED keeps its shape: a
+ *     reason and a removal condition per entry, and both runners say such a red); check:perf no longer judges
  *   ⑪ the runner workflow: dispatch only, records then replays, --ledger + --summary, artifact, no write access
  * ==========================================================================*/
 import { test } from 'node:test';
@@ -175,7 +175,7 @@ test('mobile-smoothness-gate ⑧ nothing calls the phone ledger «not a gate» a
   assert.doesNotMatch(src('docs/TESTING.md'), /They are a RECORD: they\s+need a GPU/);
 });
 
-test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over record, and not yet required — said, with its end', () => {
+test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over record, and REQUIRED (its NOT_YET_REQUIRED entry is gone)', () => {
   const pkg = JSON.parse(src('package.json'));
   assert.equal(pkg.scripts['check:smoothness'], 'node scripts/smoothness-check.mjs');
   assert.ok(declaredGates().includes('check:smoothness'));
@@ -187,6 +187,7 @@ test('mobile-smoothness-gate ⑨ check:smoothness is declared, red on an over re
     assert.equal(isRequired(g), false);
   }
   assert.equal(isRequired('check:perf'), true);
+  assert.equal(isRequired('check:smoothness'), true, 'the runner measured every phase inside its limits — the gate stops a run');
   /* both runners say a NOT_YET_REQUIRED red instead of turning it into theirs */
   assert.match(src('scripts/ci-gates.mjs'), /\(isRequired\(g\) \? failed : notYet\)\.push\(g\)/);
   assert.match(src('scripts/ci-gates.mjs'), /for \(const g of notYet\) console\.log\(/);

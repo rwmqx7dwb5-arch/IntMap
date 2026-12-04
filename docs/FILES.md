@@ -2732,8 +2732,7 @@ scripts/
                                   除く `mainMsPerMove` ≤ 10 ms・1 move の JS の p95 ≤ 16.7 ms）。fps・vsync 落ち・最悪
                                   フレームは描画器に依るので記録だけ。判定するのは
                                   `tests/perf-phone-ledger.json` の runner の記録（`interactionRunner`）。超えたら赤、記録が無い・
-                                  別条件・runner でない・別 commit はそう述べる。まだ CI の必須ではない（`gate-universe.mjs` の
-                                  `NOT_YET_REQUIRED`）。
+                                  別条件・runner でない・別 commit はそう述べる。CI の必須の門
   build-ne-countries.mjs          Natural Earth admin-0 の 3 縮尺を**固定コミット**から読み、`data/ne-countries/` に
                                   可逆形式で書く（`js/ne-countries.js` が符号化も復号も持つ）。`--check` はオフラインで
                                   全ファイルの復号・再符号化の一致・固定コミットを確かめ、`--cache <dir>` に上流があれば

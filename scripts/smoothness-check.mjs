@@ -8,7 +8,7 @@
  *  Until 2026-12-03 these numbers were printed and judged by nobody: the record of 2026-10-02 said a finger pan ran
  *  at 44.6 fps with 19.9 % of its frames repeating a refresh, every check:perf printed it, and nobody was
  *  obliged to act on it.
- *  ⚠ NOT YET A REQUIRED CI GATE: scripts/gate-universe.mjs NOT_YET_REQUIRED says why and when that ends.
+ *  A REQUIRED CI GATE since the runner measured every finger phase inside its limits (2026-12-04, run 47174113237).
  *  Measured by scripts/mobile-trace.mjs (which exits 1 on the same limits), on GitHub's runner by
  *  .github/workflows/mobile-smoothness.yml. docs/TESTING.md «Gating: the phone's smoothness under a finger».
  * ==========================================================================*/
