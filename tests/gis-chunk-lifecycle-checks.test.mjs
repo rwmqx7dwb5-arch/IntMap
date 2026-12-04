@@ -247,6 +247,11 @@ test('a packed attribute filter skips rejected bodies and preserves geometry and
       store.addFeatures(group); await store.settle();
     }
     const record = data.add({ chunked: store });
+    assert.equal(record.spilled(), 3);
+    assert.equal(data.declareField(record.id, 'x', { type: 'number' }).ok, true);
+    assert.equal(data.restoreDeclarations(record.id, { x: { type: 'text', at: 0 } }).ok, true);
+    assert.equal(reads.length, 0);
+    assert.equal(record.fields.find(field => field.name === 'x').typeStated, 'text');
     const result = await ops.run({ op: 'filter', inputs: [record.id], params: { where: [{ field: 'x', op: '==', value: 5 }] } });
     assert.equal(result.ok, true, result.why);
     assert.deepEqual(result.dataset.features(), [keep]);
@@ -720,5 +725,31 @@ test('Atlas capability selects by direct distance and plans scalar queries witho
     geometry.distanceKm = distance;
     data.clear();
     delete globalThis.window;
+  }
+});
+
+
+test('a packed track validates time and elevation arrays without opening spilled positions', async () => {
+  const data = makeGisDatasets(), store = makeChunkStore();
+  const backend = memoryBackend();
+  backend.get = () => assert.fail('Time validation must use the packed position count');
+  globalThis.IntMapGisScale = { residentBytes: 1, backend };
+  const track = { type: 'Feature', properties: { times: ['2010', '2011'], heights: [14, 15] },
+    geometry: { type: 'LineString', coordinates: [[139, 35, 14], [140, 35, 15]] } };
+  const time = { kind: 'track', timesField: 'times', elevationField: 'heights' };
+  try {
+    store.addFeatures([feature(138), track]);
+    store.addFeatures([feature(141)]);
+    await store.settle();
+    assert.equal(store.spilledCount, 1);
+    const original = data.add({ time, features: [feature(138), track, feature(141)] });
+    const packed = data.add({ time, chunked: store });
+    assert.equal(packed.timeRefused, null);
+    assert.deepEqual(packed.time, original.time);
+    assert.equal(packed.time.readable, 1);
+  } finally {
+    data.clear();
+    await store.dispose();
+    delete globalThis.IntMapGisScale;
   }
 });

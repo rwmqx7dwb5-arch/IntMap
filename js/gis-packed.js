@@ -129,8 +129,8 @@ function indexRows(packed) {
     part[i] = scan.partOffset;
     coordinate[i] = scan.coordinateOffset;
     const row = scan.measure();
+    positions[i] = row?.positions ?? 0;
     if (!row?.extent) continue;
-    positions[i] = row.positions;
     const { w, s, e, n: top } = row.extent;
     west[i] = w; south[i] = s; east[i] = e; north[i] = top;
     mergeExtent(extent, row.extent);
@@ -805,6 +805,12 @@ export function makeChunkStore() {
   function* attributeChunks() {
     for (const c of chunks) yield shellsOf(c);
   }
+  function* positionCounts() {
+    for (const c of chunks) {
+      if (c.rowIndex) yield* c.rowIndex.positions;
+      else for (let row = 0; row < c.n; row++) yield undefined;
+    }
+  }
   function geometrySummary() {
     const types = new Set();
     let withGeometry = 0;
@@ -828,7 +834,7 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, resume, dispose, attributeRows, attributeChunks, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, resume, dispose, attributeRows, attributeChunks, positionCounts, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
     get largestChunk() { return largestChunk; },

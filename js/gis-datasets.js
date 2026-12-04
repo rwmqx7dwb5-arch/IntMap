@@ -457,7 +457,7 @@ export function makeGisDatasets() {
       if (REFUSALS.indexOf(why) < 0) throw new Error('gis-datasets: undeclared refusal code ' + why);
       return { time: null, refused: detail ? { why, detail } : { why } };
     }
-    function declareTime(decl, features) {
+    function declareTime(decl, features, positions) {
       if (decl == null) return { time: null, refused: null };
       if (typeof decl !== 'object') return refuseTime('time-declaration-not-an-object');
       const kind = String(decl.kind || '');
@@ -547,11 +547,12 @@ export function makeGisDatasets() {
         const ef = (typeof decl.elevationField === 'string' && decl.elevationField) ? decl.elevationField : null;
         let carried = 0, bad = null, read = 0;
         for (const f of features) {
+          const positionTotal = positions?.next().value;
           const p = (f && f.properties) || {};
           const arr = p[tf];
           if (arr == null) continue;
           if (!Array.isArray(arr)) { bad = { why: 'time-track-not-an-array', detail: { field: tf } }; break; }
-          const want = positionCount(f && f.geometry);
+          const want = positionTotal ?? positionCount(f?.geometry);
           if (arr.length !== want) { bad = { why: 'time-track-misaligned', detail: { field: tf, positions: want, times: arr.length } }; break; }
           if (ef) {
             const el = p[ef];
@@ -651,7 +652,8 @@ export function makeGisDatasets() {
       const summary = chunked?.geometrySummary();
       const footprint = { attributes: 0, maxRowBytes: 0, packed: !!chunked, positions: 0 };
       const id = claimId((spec && spec.id) || null);
-      const declared = declareTime((spec && spec.time) || null, attributes);
+      const time = spec?.time || null;
+      const declared = declareTime(time, attributes, time?.kind === 'track' ? chunked?.positionCounts?.() : null);
       const rec = {
         id,
         title: String((spec && spec.title) || id),
@@ -688,6 +690,7 @@ export function makeGisDatasets() {
         : footprint });
       if (chunked) {
         Object.defineProperty(rec, 'actualGeometryTypes', { value: summary.types });
+        Object.defineProperty(rec, 'attributeChunks', { value: () => chunked.attributeChunks() });
         Object.defineProperty(rec, 'filterRows', { value: (keep, tick, continuation) => chunked.filterRows(keep, tick, continuation) });
         rec.chunks = () => { let k = 0; return { next: () => (k < chunked.chunkCount ? { done: false, value: chunked.chunk(k++) } : { done: true, value: undefined }), [Symbol.iterator]() { return this; } }; };
         rec.chunkedCount = chunked.chunkCount;
@@ -1097,8 +1100,10 @@ export function makeGisDatasets() {
       return { ok: true, rec };
     }
 
-    function columnValues(features, name) {
-      return features.map((f) => ((f && f.properties) || {})[name]);
+    function* columnValues(rec, name) {
+      for (const rows of rec.attributeChunks?.() || [rec.features()]) {
+        for (const row of rows) yield row?.properties?.[name];
+      }
     }
 
     /* Does the data bear out a declared type? ⚠ `text` always does — every value can be spelt as a
@@ -1125,7 +1130,6 @@ export function makeGisDatasets() {
     function applyDeclarations(rec) {
       const s = DECL.get(rec.id);
       if (!s || !s.size) return;
-      const features = rec.features();
       for (const col of rec.fields) {
         const d = s.get(col.name);
         if (!d) continue;
@@ -1145,7 +1149,7 @@ export function makeGisDatasets() {
            go back to looking as though nothing had ever been declared about it. */
         if (d.refused) col.typeRefused = copy(d.refused);
         if (!d.type) continue;
-        const v = verifyType(d.type, columnValues(features, col.name));
+        const v = verifyType(d.type, columnValues(rec, col.name));
         if (v.ok) { col.typeStated = d.type; col.typeStatedBy = 'reader'; }
         else {
           const r = { type: d.type, bad: v.bad, checked: v.checked, example: v.example };
@@ -1374,7 +1378,7 @@ export function makeGisDatasets() {
         /* ⚠ VERIFIED AGAINST THE DATA, WITH THE EVIDENCE IN THE REFUSAL. A declaration stored on the
            caller's word is a claim with no author behind it, and the reader cannot fix what they are
            not shown — so the count of cells that are not of that type, and one of them, come back. */
-        const v = verifyType(type, columnValues(rec.features(), name));
+        const v = verifyType(type, columnValues(rec, name));
         if (!v.ok) return no('field-type-refused', { field: name, type, bad: v.bad, checked: v.checked, example: v.example });
       }
 
