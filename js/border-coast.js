@@ -74,6 +74,7 @@ export const RECON_REGIONS = ['east-asia', 'sasia-oceania', 'siberia'];
 export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
+  { file: 'data/hist-admin-surveys-counties.js', global: '__HISTADMSURVEYCOUNTIES', set: 'histadmsurveycounties', derived: false, level: 5, surveyPublisher: 'ons-england-wales-counties' },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
   { file: 'data/hist-admin-surveys-rusmap.js', global: '__HISTADMSURVEYRUSMAP', set: 'histadmsurveyrusmap', derived: false, surveyPublisher: 'rusmap', fullGeometry: true, licence: 'ODbL 1.0' },
   { file: 'data/hist-admin-surveys-ristat-rsfsr.js', global: '__HISTADMSURVEYRISTATRSFSR', set: 'histadmsurveyristatrsfsr', derived: false, surveyPublisher: 'ristat-rsfsr', fullGeometry: true },

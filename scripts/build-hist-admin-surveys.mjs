@@ -192,6 +192,22 @@ export const GOVERNANCE = {
     cadenceBasis: { kind: 'measured', observed: 'on 2026-10-05 the HGIS de las Indias gazetteer is at V4 (2023-10-26); on 2026-11-17 the Müller-Crepon replication data is at V1.0', expires: 'when either publisher releases a new version', canon: 'scripts/histsurveys/hgisindias.mjs and scripts/histsurveys/mullercrepon.mjs SOURCE' },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
+  'data/hist-admin-surveys-counties.js': {
+    period: { start: '1921', end: '1982' },
+    extent: 'Administrative counties, county boroughs and Isles of Scilly in England and Wales across four Census editions',
+    method: 'Assemble the county tier from ONS county and district records and verify the legal periods against Ordnance Survey’s register of changes.',
+    resolution: 'Native EPSG:27700 geometry transformed to WGS 84 with OSTN15; the displayed overview uses the historical survey tolerance.',
+    completeness: 'County-level areas with dated evidence in the source edition or applicable legal orders.',
+    publisher: 'Office for National Statistics and Ordnance Survey',
+    url: 'https://www.data.gov.uk/dataset/8d7d2583-3848-4959-99e7-46c86988a8a7/administrative-counties-1971-boundaries-ew',
+    licence: 'Open Government Licence v3.0',
+    licenceUrl: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Office for National Statistics and Ordnance Survey — Historic county boundaries of England and Wales',
+    cadence: 'static',
+    cadenceBasis: {kind: 'measured', observed: 'Compared the four pinned Census editions and the 1973–1982 statutory change register in December 2026', expires: 'when a publisher corrects a Census edition or an additional legal boundary edition is used', canon: 'scripts/histsurveys/ons-england-wales-editions.json'},
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
   'data/hist-admin-surveys-rusmap.js': {
     period: { start: '1914', end: '1925' },
     extent: 'Selected governorates in European Russia and central Siberia, checked against interval-specific records',
@@ -353,8 +369,8 @@ function collapse(units) {
 }
 
 /* ── the record this one yields to ──────────────────────────────────────────────────────── */
-function recordUnits() {
-  const d = loadBundle('data/hist-admin1.js');
+function recordUnits(file = 'data/hist-admin1.js') {
+  const d = loadBundle(file);
   const first = new Set(d.levels);
   const out = [];
   for (const f of d.feats) {
@@ -387,7 +403,10 @@ async function main() {
      is computed from the records, not written here. */
   const sharp = (r) => { const n = r.units.length || 1; let d = 0, m = 0; for (const u of r.units) { if (u.startPrecision === 'day') d++; else if (u.startPrecision === 'month') m++; } return d / n + m / n / 1000; };
   got.sort((p, q) => sharp(q.r) - sharp(p.r) || (p.h.mod.SOURCE.key < q.h.mod.SOURCE.key ? -1 : 1));
+  const needsCountyTier = got.some(({r}) => r.units.some(unit => unit.peerLevels?.some(level => level >= 5 && level <= 6)));
+  const secondTier = needsCountyTier ? recordUnits('data/hist-admin2.js').units : [];
   const pool = rec.units.slice();
+  const countyPool = secondTier.slice();
 
   for (const { h, r: harvested } of got) {
     const S = h.mod.SOURCE;
@@ -415,7 +434,8 @@ async function main() {
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
-      const ans = surveyAnswers(u, pts, bb, pool, s, e);
+      const targetPool = u.peerLevels ? countyPool : pool;
+      const ans = surveyAnswers(u, pts, bb, targetPool, s, e);
       for (const iv of ans.spans) alive = subtract(alive, iv);
       const by = ans.who.map((r) => r.who || 'OpenHistoricalMap');
       /* ══ ⚠ A GAP BETWEEN TWO OF THE RECORD'S OWN ROWS IS A SEAM, NOT AN ABSENCE ══════════════════════
@@ -434,7 +454,7 @@ async function main() {
       if (u.snapshotAt) {
         const observed = parseIso(u.snapshotAt);
         alive = alive.filter(([a, b]) => a <= observed && observed < b);
-      } else if (cut && !u.peerLevel) alive = alive.filter(([a, b]) => dayOf(b) - dayOf(a) >= 366);
+      } else if (cut && !u.peerLevel && !u.peerLevels) alive = alive.filter(([a, b]) => dayOf(b) - dayOf(a) >= 366);
       if (!alive.length) { st.yielded++; continue; }
       if (alive.length !== 1 || alive[0][0] !== s || alive[0][1] !== e) st.yielded++;
       const keepFull = HIST_ADMIN_GAPS.some(g => g.surveyPublisher === S.key && g.fullGeometry);
@@ -448,7 +468,7 @@ async function main() {
       /* the publisher's own statement, at its own precision; a year before 1 keeps its sign ('-0030') */
       const raw = (iso, p) => { const m = /^(-?\d+)-(\d\d)-(\d\d)$/.exec(iso); return !m ? iso : p === 'year' ? m[1] : p === 'month' ? m[1] + '-' + m[2] : iso; };
       for (const [a, b] of alive) {
-        placed.push({ polys, bb, s: a, e: b, who: S.publisher, level: u.peerLevel || LEVEL });
+        placed.push({ polys, bb, s: a, e: b, who: S.publisher, level: u.peerLevel ?? u.peerLevels?.[0] ?? LEVEL, targetPool });
         rows.push({
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
           a, b, polys: simp, src: S.key, id: u.id, sov: u.sovereign || null,
@@ -461,7 +481,7 @@ async function main() {
         st.rows++;
       }
     }
-    pool.push(...placed);
+    for (const {targetPool, ...record} of placed) targetPool.push(record);
     console.error('  ' + S.key + ' ' + JSON.stringify(st));
   }
 
@@ -484,10 +504,11 @@ async function main() {
 }
 
 export function surveyAnswers(unit, points, box, pool, start, end) {
-  if (!unit.peerLevel) return answeredSpans(points, box, pool, start, end);
+  const peerLevels = unit.peerLevels || (unit.peerLevel ? [unit.peerLevel] : null);
+  if (!peerLevels) return answeredSpans(points, box, pool, start, end);
   // A containing administration is not the same tier. At the same tier
   // require near-complete coverage before withdrawing a whole outline.
-  return answeredSpans(points, box, pool.filter(row => row.level === unit.peerLevel), start, end, 0.9);
+  return answeredSpans(points, box, pool.filter(row => peerLevels.includes(row.level)), start, end, 0.9);
 }
 
 function publishersFor(gap, sources) {
@@ -497,6 +518,7 @@ function publishersFor(gap, sources) {
 }
 
 function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
+  const level = G.level ?? LEVEL;
   /* ⚠ A PUBLISHER IS CREDITED FOR WHAT THE FILE DRAWS FROM IT, NOT FOR BEING ASKED. Measured on the
      2026-10-05 build: OpenHistoricalMap already answered every interval of Newberry's states and of the
      1926 USSR layer, so neither contributed a row — a credit to them would say the map draws their
@@ -509,7 +531,7 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   const pool = (r) => { const k = JSON.stringify(r); let i = ringKey.get(k); if (i == null) { i = rings.push(r) - 1; ringKey.set(k, i); } return i; };
   rows.forEach((r, i) => {
     const [sy, sm, sd] = split(r.a), [ey, em, ed] = split(r.b);
-    feats.push([r.name, LEVEL, sy, sm, sd, ey, em, ed, r.polys.map((p) => p.map(pool)), r.names.en ? r.names : { en: r.name, ...r.names }, r.src, r.id, r.sov]);
+    feats.push([r.name, level, sy, sm, sd, ey, em, ed, r.polys.map((p) => p.map(pool)), r.names.en ? r.names : { en: r.name, ...r.names }, r.src, r.id, r.sov]);
     dates[i] = r.dates;
   });
   const src = Object.values(sources).map((s) => s.publisher + ', ' + s.title + ' (' + s.licence + ')').join(' · ') + ' · assembled by scripts/build-hist-admin-surveys.mjs'
@@ -517,7 +539,7 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   const provenance = G.surveyPublisher ? GOVERNANCE[G.file] : null;
   const built = new Date().toISOString().slice(0, 10);
   const data = { v: 1, src, ...(provenance ? { ...provenance, generatedAt: built } : {}),
-    built, tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
+    built, tolerance: TOL, decimals: DEC, levels: [level], dateSemantics: 'exclusive-end',
     ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}),
     ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}), sources, dates, rings, feats };
   const out = path.join(ROOT, G.file);
@@ -566,12 +588,13 @@ async function check() {
   console.log('✓ hist-admin-surveys — ' + said.join(', ') + ': every row dated as its source states it, every publisher licensed and credited, no non-commercial publisher in an open record');
 }
 function checkOne(G, fail) {
+  const level = G.level ?? LEVEL;
   const ok = (c, m) => { if (!c) fail.push(G.file + ': ' + m); };
   if (!fs.existsSync(path.join(ROOT, G.file))) { fail.push(G.file + ' is missing'); return; }
   const d = loadBundle(G.file);
   ok(d && d.v === 1, 'v must be 1');
   ok(/^\d{4}-\d\d-\d\d$/.test(d.built || ''), 'built must be an ISO date');
-  ok(Array.isArray(d.levels) && d.levels.length === 1 && d.levels[0] === LEVEL, 'levels must be [' + LEVEL + ']');
+  ok(Array.isArray(d.levels) && d.levels.length === 1 && d.levels[0] === level, 'levels must be [' + level + ']');
   ok(!G.nonCommercial || d.licence === 'CC BY-NC-SA 4.0', 'a non-commercial record must state its own licence');
   ok(!G.licence || d.licence === G.licence, 'a separately licensed record must state its licence');
   const S = d.sources || {};
@@ -591,6 +614,7 @@ function checkOne(G, fail) {
   d.feats.forEach((f, i) => {
     if (f.length !== 13) { fail.push(G.file + ': feat ' + i + ' has ' + f.length + ' columns, not 13'); return; }
     if (!f[0] || !f[9] || !f[9].en) fail.push(G.file + ': feat ' + i + ' has no name');
+    if (f[1] !== level) fail.push(G.file + ': feat ' + i + ' is outside its declared administrative tier');
     if (!S[f[10]]) fail.push(G.file + ': feat ' + i + ' names publisher «' + f[10] + '», which `sources` does not declare');
     if (!(ymd(f[2], f[3], f[4]) < ymd(f[5], f[6], f[7]))) fail.push(G.file + ': feat ' + i + ' ends before it starts');
     for (const p of f[8]) for (const ri of p) { if (!(ri >= 0 && ri < d.rings.length)) fail.push(G.file + ': feat ' + i + ' points outside the ring pool'); used.add(ri); }

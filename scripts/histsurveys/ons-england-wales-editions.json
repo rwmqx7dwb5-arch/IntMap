@@ -1,0 +1,78 @@
+{
+  "referenceGrid": {
+    "file": "uk_os_OSTN15_NTv2_OSGBtoETRS.tif",
+    "url": "https://cdn.proj.org/uk_os_OSTN15_NTv2_OSGBtoETRS.tif",
+    "sha256": "5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa"
+  },
+  "periods": [
+    {
+      "start": "1921-06-19",
+      "end": "1922-01-01",
+      "basis": "Boundaries on the 1921 census day as documented by the Office for National Statistics and The National Archives.",
+      "maxOverlapM2": 2000,
+      "duplicates": 1,
+      "counties": [
+        {"service":"ADCTY_JUN_1921_EW_BGC","file":"ons-admin1921-native.json","id":"ADCTY1921CD","name":"ADCTY1921NM","count":32,"sha256":"f71915f2ebc1813fa7f441e01b38a1db070512d4bb030af91c9e8c32351551dd"},
+        {"service":"ADCTYCB_JUN_1921_EW_BGC","file":"ons-merged1921-native.json","id":"ADCTYCB1921CD","name":"ADCTYCB1921NM","count":31,"sha256":"c37f12ada98db890650faa24ff21669340eca5f359d1d5e1d2ef38ffb6f2eec9"}
+      ],
+      "independent": [
+        {"service":"CB_JUN_1921_EW_BGC_V2","file":"ons-borough1921-native.json","id":"CTYCB1921C","name":"CTYCB1921N","count":82,"sha256":"f0f2fa9a8e828799ee83b17d1cf73b7db6649af646e1ed36d5428b2d77630f11"},
+        {"service":"LAD_JUN_1921_EW_BGC","where":"LAD1921NM LIKE '%Scilly%'","file":"ons-scilly1921-native.json","id":"LAD1921CD","name":"LAD1921NM","count":1,"sha256":"558a1f1de03b766733b2acf0a25e2a1b0c2e48d6ff745a63f31a47ac849a1984"}
+      ]
+    },
+    {
+      "start": "1961-04-23",
+      "end": "1962-01-01",
+      "basis": "Office for National Statistics census geography for 23 April 1961.",
+      "maxOverlapM2": 1,
+      "duplicates": 0,
+      "counties": [
+        {"service":"Counties_Dec_1961_in_England_and_Wales_BFC_Boundaries_2022","file":"ons-county1961-native.json","id":"CTY61CD","name":"CTY61NM","count":62,"sha256":"f6e4d9c2875138b0019f7db838df62ae63bb62c4d3b44219c7c49795e583bcc2"}
+      ],
+      "independent": [
+        {"service":"LAD_Dec_1961_in_England_and_Wales_BFC_Boundaries_2022","where":"LA61NM LIKE '% CB' OR LA61NM LIKE '%Scilly%'","file":"ons-borough1961-native.json","id":"LA61CD","name":"LA61NM","count":84,"sha256":"0fa79728e1f4dd528eec40f3a382251f876af03cf59ceb230b194caad18ebecf"}
+      ]
+    },
+    {
+      "start": "1971-04-25",
+      "end": "1972-01-01",
+      "basis": "Office for National Statistics administrative county and district series for the 1971 census day specified in Statutory Instrument 1970 No. 776.",
+      "maxOverlapM2": 16000,
+      "duplicates": 0,
+      "counties": [
+        {"service":"Administrative_Counties_1971_Boundaries_EW","file":"ons-admin1971-native.json","id":"CTY71CD","name":"CTY71NM","count":59,"sha256":"afdcdcdaba6b814b1e9d350859d4faf173f48292eb9455fab4ca544e1b530318"}
+      ],
+      "independent": [
+        {"service":"Administrative_Districts_1971_Boundaries_EW","where":"DIST71NM LIKE '%C.B.%'","file":"ons-countybor1971-native.json","id":"DIST71CD","name":"DIST71NM","count":83,"sha256":"3d828b57663da8747d31179c74b4eaa86b05a21bb99e1e0f3181b997e7f7d19a"},
+        {"service":"Administrative_Districts_1971_Boundaries_EW","where":"DIST71NM='SCILLY ISLES'","file":"ons-scilly1971-native.json","id":"DIST71CD","name":"DIST71NM","count":1,"sha256":"68aae61c4f3c37e26b390d3e19f23ab9e6c7905c28afc917c9faf78a62b67661"}
+      ]
+    },
+    {
+      "start": "1974-04-01",
+      "end": "1982-04-01",
+      "basis": "Local Government Act 1972 on the 1974 reform, Ordnance Survey's post-1973 schedule of statutory boundary orders, and the Office for National Statistics 1981 Census geometry.",
+      "maxOverlapM2": 1,
+      "duplicates": 0,
+      "london": true,
+      "changes": {
+        "BERKSHIRE":"1977-04-01",
+        "BUCKINGHAMSHIRE":"1977-04-01",
+        "CORNWALL":"1977-04-01",
+        "DEVON":"1977-04-01",
+        "EAST SUSSEX":"1977-11-30",
+        "GWENT":"1981-04-01",
+        "MID GLAMORGAN":"1981-04-01",
+        "OXFORDSHIRE":"1981-04-01",
+        "SURREY":"1976-08-19",
+        "WEST SUSSEX":"1976-08-19",
+        "WILTSHIRE":"1981-04-01"
+      },
+      "counties": [
+        {"service":"Counties_1981_Boundaries_EW","file":"ons-county1981-native.json","id":"CTY81CD","name":"CTY81NM","count":55,"sha256":"98640d3e99db8c7024f30ecdc698764742076dfa9712666bd13c017820ce466b"}
+      ],
+      "independent": [
+        {"service":"Districts_1981_Boundaries_EW","where":"LAD81NM LIKE '%SCILLY%'","file":"ons-scilly1981-native.json","id":"LAD18CD","name":"LAD81NM","count":1,"sha256":"9747a50492e1724676b6d4ae9cea2795d7bd4ea41a727b27d11d8e4a1119c738"}
+      ]
+    }
+  ]
+}

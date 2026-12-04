@@ -1521,7 +1521,8 @@ export function timeAdmin1(HOST) {
        which rows IntMap assembled and which a publisher surveyed. Nothing here may assume how many
        there are or which ordinal is which: a row says its record by column 12, and the record says
        what it is by its entry. */
-    const GAPS = HIST_ADMIN_GAPS;
+    const gapsFor = (lo, hi) => HIST_ADMIN_GAPS.filter(g => (g.level ?? 4) >= lo && (g.level ?? 4) <= hi);
+    const GAPS = gapsFor(3, 4);
     /* (hist-modern-admin) `now` — the tier has a present-day counterpart drawn at Now (`ref-admin1` at levels 3-4,
        `ref-admin2` at 5-6), so where its units are today's, today's line and (first tier) today's names stand in.
        The third tier has no continuity hand-off: a present-day tile alone supplies no historical evidence. */
@@ -1530,6 +1531,7 @@ export function timeAdmin1(HOST) {
                           src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
     const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
+                          gaps: gapsFor(5, 6), gapSrc: 'imta2-gap-src', gapLine: 'imta2-gap-line',
                           src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
     const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,
