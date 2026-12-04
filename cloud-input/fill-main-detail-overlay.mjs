@@ -24,18 +24,18 @@ const revisionPattern = /^[a-f0-9]{40}$/u;
 const requestPattern = /^(?:[a-f0-9]{22}|[a-f0-9]{24})$/u;
 const numberPattern = /^[1-9][0-9]*$/u;
 const main = {
-  commit: '8da9b46ac94ec7e81eeddba7bee83ece253523d2',
-  manifestSha256: '9dec44a342d8d3ab065034434e5fabf79dffcc8dfae322b853cb28c83f42bd1d',
-  directory: { sha256: 'f94dc46d6dfd7bbc6869a00efd48f7577d653aa05b22ac6097111ccd6df7dfaf', files: 9795, bytes: 875849514 },
-  release: { tag: 'data-border-detail-f94dc46d6dfd', asset: 'border-detail-f94dc46d6dfd.tar.gz',
-    sha256: '11a3aac564ef79b40343aba0a156e7aa77e5322526cf98a1ae101b4f9c5ba3af', bytes: 230399827 },
+  commit: '188e26147dcad467900cd5be2038aaddec1a85af',
+  manifestSha256: 'fa710dc3b01e60e2a9b8d6afe49f3aeaea8f2b5591478bf6f0345bba72c82ee8',
+  directory: { sha256: 'b384f43c825adb14d60f5ff3f97513a48f64522ab9b1d8d9e954fe220077d7df', files: 9802, bytes: 877182790 },
+  release: { tag: 'data-border-detail-b384f43c825a', asset: 'border-detail-b384f43c825a.tar.gz',
+    sha256: '6edadab08b79cf9be6494c026294909eafe1455fd0a685436f1b034d526cf3d4', bytes: 230820588 },
   indexSha256: 'b7790d836c5bfc170185c9dfd1e73eeb422b5bb550610df3d4bafba78a9acabf',
 };
 const donor = {
-  publishedRun: '47380104883',
-  directory: { sha256: '5a9c16a4daf4564b0a74044a565436c25a4d0dbb3d4097c407cb8ce3bc687717', files: 10365, bytes: 903972654 },
-  release: { tag: 'data-border-detail-5a9c16a4daf4', asset: 'border-detail-5a9c16a4daf4.tar.gz',
-    sha256: '1ef6eac8eee7bfee1789f135d86eee4e1e4774655134799719410062876b7329', bytes: 236602529 },
+  publishedRun: '47436618621',
+  directory: { sha256: '0b27deaf10c3df5db1b4dde3a123a7f3e9fdbb055a0ce1a99ae1183ba94ca3d9', files: 10233, bytes: 882407776 },
+  release: { tag: 'data-border-detail-0b27deaf10c3', asset: 'border-detail-0b27deaf10c3.tar.gz',
+    sha256: 'f0cc4dfe1cc48393bb3b89993f339e8d8941518a2e57beb2ccb4a3169d27c111', bytes: 232295278 },
   indexSha256: 'c5b5aeadf8373c3fc62029d3dedd50a1a29def5f2e5348f936e41d9f46e5eef0',
   stats: { records: 3230, refined: 3230, retained: 0, vertices: 505622, bytes: 11463192, chunks: 714 },
   emptyPartsRows: 296,
@@ -222,7 +222,7 @@ async function run(out) {
   assert.deepEqual(describe(donorFiles), donor.directory);
   const base = auditedTree(baseDir, baseFiles, indexTools), incoming = auditedTree(donorDir, donorFiles, indexTools);
   const previousIndex = base.owned.get(scopeIndex);
-  assert.equal(previousIndex.sha256, main.indexSha256, 'Main Fill index differs from the pinned f94 release');
+  assert.equal(previousIndex.sha256, main.indexSha256, 'Fill index differs from the pinned base release');
   const previousStats = base.index.stats[global];
   assert.ok(['records', 'refined', 'retained', 'vertices', 'bytes', 'chunks']
     .every(key => Number.isSafeInteger(previousStats?.[key]) && previousStats[key] >= 0), 'Missing main Fill index statistics');
@@ -232,9 +232,13 @@ async function run(out) {
   const scope = auditDonor(donorDir, incoming, overview, contract.donor.publisher, { ...geometryTools, geometryKey });
   const { outside, prior, result: expectedFiles } = transplantPlan(baseFiles, incoming.owned);
   const previousScope = { ...describe(prior), indexSha256: previousIndex.sha256, stats: previousStats };
+  assert.equal(previousScope.sha256, 'f6c3795f0e87e5410c47a135788d84b3bd9f5162adf038c7c00ff5a52b526b63');
+  assert.equal(outside.get('index.json').sha256, 'dfdec9078c52896d84fa5d39d2d742c37ed94c6980c61857b791afcf04388fe0');
   assert.equal(previousScope.files, previousStats.chunks + 1, 'Main Fill fragment count disagrees with its index');
   assert.equal(previousScope.bytes, previousStats.bytes + previousIndex.bytes, 'Main Fill fragment bytes disagree with its index');
   const expected = describe(expectedFiles);
+  assert.equal(expected.files, 10240);
+  assert.equal(expected.bytes, 883741052);
   assert.notEqual(expected.sha256, main.directory.sha256, 'Main already carries this exact Fill payload');
   assert.notEqual(expected.sha256, donor.directory.sha256, 'Composite donor cannot be republished unchanged');
 
