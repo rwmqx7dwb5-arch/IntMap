@@ -7,7 +7,7 @@ import { pull, readManifest, storeFromArchive } from '../data-assets.mjs';
 
 const MAIN_BASE = '5702b8d6b41cd44835e3b5594965d8c46d6e44a6';
 const INPUT_REVISION = 'ca296e24fc3cbabf1ab13e5fdb27531dc4c0de19';
-const INPUT_REQUEST = 'ca296e24fc3cbabf1ab13e5fd';
+const INPUT_REQUEST = INPUT_REVISION.slice(0, 24);
 const DERIVATION_REVISION = '5894a206f7a4b6d93e4de79bd80ee58b904542a2';
 const MANIFEST = 'data-assets.json';
 const replayFiles = new Set([

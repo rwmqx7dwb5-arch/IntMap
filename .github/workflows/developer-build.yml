@@ -197,7 +197,7 @@ jobs:
             --output "$RUNNER_TEMP/intmap-natural-earth-admin1.geojson"
       - name: Generate the historical delivery data and record its checkpoint
         env:
-          SOURCE_REQUEST: ${{ inputs.job == 'hist-derived-checkpoint' && 'ca296e24fc3cbabf1ab13e5fd' || inputs.request }}
+          SOURCE_REQUEST: ${{ inputs.job == 'hist-derived-checkpoint' && 'ca296e24fc3cbabf1ab13e5f' || inputs.request }}
           SOURCE_REVISION: ${{ inputs.job == 'hist-derived-checkpoint' && 'ca296e24fc3cbabf1ab13e5fdb27531dc4c0de19' || inputs.revision }}
           INTMAP_HISTFILL_CACHE: ${{ runner.temp }}/intmap-wikidata
           INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
