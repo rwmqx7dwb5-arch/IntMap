@@ -2146,7 +2146,9 @@ export function timeAdmin1(HOST) {
       lineFacts: (features, point) => {
         const ids = new Set((features || []).map(f => f && f.layer && f.layer.id));
         const t = TIERS.find(x => ids.has(x.cfg.vtLine) || ids.has(x.tileRemainder) || (x.cfg.now && ids.has(x.cfg.now.nowLine)) || ids.has(x.cfg.line) || ids.has(x.cfg.gapLine));
-        return t ? _provLine(t, features, point) : null;
+        if (!t) return null;
+        const facts = _provLine(t, features, point);
+        return features[0]?.properties?._frontierOrigin ? { ...facts, sharedFrontier: true } : facts;
       },
       date: () => { try { const w = lastWhen; if (w instanceof Date && !isNaN(w.getTime())) return { y: w.getFullYear(), m: w.getMonth() + 1, d: w.getDate(), exact: true }; if (w != null && isFinite(+w)) return { y: Math.round(+w), m: 7, d: 1, exact: false }; } catch (_) {} return null; } });
 
