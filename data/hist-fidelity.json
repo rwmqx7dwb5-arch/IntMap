@@ -1,6 +1,6 @@
 {
   "note": "Targets, not observations. Coverage is a target of 100% of the land whose history is known, in every measured year; the recorded numbers are the floor reached so far, and npm run check:histfidelity fails if any year, or any polity, covers less than recorded. Ground that is today’s and unchanged must have no hole at all (npm run check:histcontinuity). What remains to fill is data/hist-coverage-holes.json. --update re-records the floor after a round raises it.",
-  "measured": "2026-12-03",
+  "measured": "2026-12-04",
   "res": 0.25,
   "unsourcedSpans": 0,
   "years": [
@@ -106,43 +106,43 @@
     },
     {
       "year": 1886,
-      "pct": 61.62,
-      "pctArea": 54.65,
+      "pct": 62.05,
+      "pctArea": 55.09,
       "polityLand": 83.78,
-      "unitLand": 46.49,
-      "zero": 162,
-      "partial": 45,
-      "full": 56
+      "unitLand": 46.85,
+      "zero": 160,
+      "partial": 46,
+      "full": 57
     },
     {
       "year": 1900,
-      "pct": 66.63,
-      "pctArea": 58.02,
+      "pct": 67.03,
+      "pctArea": 58.42,
       "polityLand": 90.89,
-      "unitLand": 53.44,
-      "zero": 132,
+      "unitLand": 53.8,
+      "zero": 131,
       "partial": 45,
-      "full": 76
+      "full": 77
     },
     {
       "year": 1914,
-      "pct": 73.94,
-      "pctArea": 70.58,
+      "pct": 74.35,
+      "pctArea": 70.97,
       "polityLand": 90.77,
-      "unitLand": 64.87,
-      "zero": 117,
+      "unitLand": 65.22,
+      "zero": 116,
       "partial": 56,
-      "full": 83
+      "full": 84
     },
     {
       "year": 1938,
-      "pct": 75.65,
-      "pctArea": 70.39,
+      "pct": 76.06,
+      "pctArea": 70.79,
       "polityLand": 91.51,
-      "unitLand": 65.79,
-      "zero": 117,
+      "unitLand": 66.16,
+      "zero": 116,
       "partial": 45,
-      "full": 93
+      "full": 94
     },
     {
       "year": 1950,
