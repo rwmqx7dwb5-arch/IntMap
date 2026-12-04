@@ -86,6 +86,7 @@ import { geometryOf, repoolGeometry, generatedPrecision } from './histborders/pr
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { readEdges, successions, applyEdges, applyWithdrawn, LEDGER as EDGES_LEDGER, GOVERNANCE as EDGES_GOVERNANCE } from './histadmin/edges.mjs';
 import { REGIMES as CAL_REGIMES, statements as calendarStatements, groundIndex as calendarGround, applyCalendar } from './histadmin/calendar.mjs';
+import { applySpans } from './histadmin/spans.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -1249,7 +1250,7 @@ async function refreshEdges() {
   ledger.calendar = { ...(ledger.calendar || {}), found: await calendarFound(units) };
   fs.writeFileSync(path.join(ROOT, EDGES_LEDGER), JSON.stringify(ledger, null, 1) + '\n');
   const bundles = units.map(u => ({ file: u.tier.file, data: u.data }));
-  const touched = [...new Set([...applyEdges(bundles, ledger), ...applyCalendar(bundles, ledger), ...applyWithdrawn(bundles, ledger)])];
+  const touched = [...new Set([...applyEdges(bundles, ledger), ...applyCalendar(bundles, ledger), ...applySpans(bundles, ledger), ...applyWithdrawn(bundles, ledger)])];
   for (const u of units) {
     if (!touched.includes(u.tier.file)) continue;
     const body = 'window.' + u.tier.global + '=' + JSON.stringify({ ...u.data, built: new Date().toISOString().slice(0, 10) }) + ';\n';
@@ -1291,7 +1292,7 @@ async function calendarFound(units) {
   return out;
 }
 
-/* (hist-findings-sweep) `--withdrawn`: apply only the ledger's `withdrawn` verdicts to the committed tiers — offline, no
+/* (hist-findings-sweep) `--withdrawn`: apply only the ledger's `withdrawn` verdicts (and the reviewed dispute `spans`, hist-dispute-spans) to the committed tiers — offline, no
    Overpass, no Wikidata (the `--edges` refresh applies the same function with everything else) */
 function withdrawnOnly() {
   const ledger = readEdges(ROOT);
@@ -1299,9 +1300,11 @@ function withdrawnOnly() {
     const p = path.join(ROOT, t.file); if (!fs.existsSync(p)) continue;
     const w = {}; new Function('window', fs.readFileSync(p, 'utf8'))(w);
     const d = w[t.global];
-    if (!applyWithdrawn([{ file: t.file, data: d }], ledger).length) continue;
+    /* (hist-dispute-spans) the reviewed dispute spans are offline too, and their tile lines ride on the calendar's */
+    const one = [{ file: t.file, data: d }];
+    if (![...applySpans(one, ledger), ...applyCalendar(one, ledger), ...applyWithdrawn(one, ledger)].length) continue;
     fs.writeFileSync(p, 'window.' + t.global + '=' + JSON.stringify(d) + ';\n');
-    console.error('· wrote ' + t.file + ' — ' + (ledger.withdrawn || []).length + ' withdrawn relation(s) applied');
+    console.error('· wrote ' + t.file + ' — ' + (ledger.withdrawn || []).length + ' withdrawn relation(s), ' + (ledger.spans || []).length + ' reviewed dispute span(s) applied');
   }
 }
 

@@ -352,6 +352,11 @@ window.IntMapHistScale = (function () {
          mesh of ritsuryō circuit boundaries across a map of the Empire of Japan.
          ⇒ a feature is placed in time only where SOMEBODY PLACED IT. An absent END still means
          «still in force», which IS a statement; an absent START is not.
+         ⚠ (hist-admin-continuity, 2026-12-02) AND WHAT IS NOT DRAWN HERE IS NOT A HOLE WHERE A SOURCE TRACKS THE GROUND.
+         This filter chooses the ERA strokes. A past date draws today's boundaries where a tracking source covers the
+         ground and no record says it changed (js/admin-continuity.js), so where an undated way runs along today's line
+         there, today's line draws that boundary exactly as at Now; the ways this filter passes also tell today's line
+         that a boundary ran there at the date.
          ⚠ AND A BOUND THAT CANNOT BE COMPARED IS STILL A BOUND. The 3,080 unusable `*_decdate`
          values documented below sit beside a perfectly good `start_date` STRING; those records
          state a start that this expression cannot order against `t`, so they are kept — what is

@@ -112,6 +112,13 @@ export function makeTimeCountries(HOST, CTX) {
       }catch(_){} }
       if(Object.keys(out.gdp).length>10||Object.keys(out.pop).length>10) yearCache[year]=out;   /* cache only a real result */
       return out; }
+    /* the figures a clock below the series' first year may not claim: cleared with their stamps, density and HDI included */
+    let belowFloor=false;   /* the clock is on a year below the Maddison floor: nothing overlaid, figures cleared */
+    function clearFigures(){ snapshotBase();
+      try{ for(const iso in countryStats){ const s=countryStats[iso]; if(!s) continue;
+        FIELDS.forEach(F=>setFigure(s,F.f,null,null,null));
+        ['gdp','gdppc','pop','density','hdi'].forEach(k=>setFigure(s,k,null,null,null)); } }catch(_){}
+      window._imHdiYear=null; }
     function overlay(year,data){ snapshotBase();
       /* (#R94i) Maddison covers 1850–2018 (#R349 extended it; the floor is read from the file); for 2019+
          there is NO Maddison year → keep the World Bank NOMINAL
@@ -182,11 +189,16 @@ export function makeTimeCountries(HOST, CTX) {
     IntMapTime.on(e=>{ clearTimeout(deb); const my=++seq;
       deb=setTimeout(async()=>{
         const y=e.year;
-        if(e.isLive || IntMapTime.isPresentYear(y)){ if(curYear!=null||window._imTimePreWB){ window._imTimePreWB=null; restore(); repaint(); } return; }
+        if(e.isLive || IntMapTime.isPresentYear(y)){ belowFloor=false; if(curYear!=null||window._imTimePreWB){ window._imTimePreWB=null; restore(); repaint(); } return; }
         const MFLOOR=(window.IntMapMaddison&&window.IntMapMaddison.minYear)||1900;
-        if(y<MFLOOR){ /* before the Maddison historical series → keep present figures, flag the floor */
-          if(curYear!=null){ restore(); } window._imTimePreWB=y; window._imTimeYear=null; repaint(); return; }
-        window._imTimePreWB=null;
+        if(y<MFLOOR){ /* below the series' first year nothing is known, and nothing is claimed: every country's figures are CLEARED with their
+             stamps (the way overlay() clears a country a year has no value for) instead of the whole world being sent back to present
+             figures under a past heading. Names stay modern here — js/time-borders.js withholds era names below the same floor. */
+          if(curYear!=null){ restore(); curYear=null; }
+          try{ if(!HOST.countryDataLoaded) await loadCountryData(); }catch(_){}
+          if(my!==seq) return;
+          clearFigures(); belowFloor=true; window._imTimePreWB=y; window._imTimeYear=y; repaint(); return; }
+        window._imTimePreWB=null; belowFloor=false;
         if(y===curYear){   /* same year → the country annual data really is unchanged, so none of the work below runs… */
           const w=+new Date(IntMapTime.when());
           if(w!==curWhen){ applyHist(); repaint(); }   /* …but the DAY moved, and both registries are keyed on the day (#R425) */
@@ -212,7 +224,9 @@ export function makeTimeCountries(HOST, CTX) {
        live, so the caller does not have to ask. Cheap and local: the World Bank figures for the year are
        already in `yearCache` if this year ever had any, and below the 1960 floor there are none by
        construction, which is exactly the range where nothing else would ever repair the row. */
-    function reapply(){ try{ if(curYear==null) return false;
+    function reapply(){ try{
+      /* below the Maddison floor nothing is on screen (curYear stays null) — but rows that arrive late must not show today's figures under that year */
+      if(curYear==null){ if(belowFloor){ clearFigures(); repaint(); return true; } return false; }
       const y=curYear, empty={}; FIELDS.forEach(F=>empty[F.f]={});
       overlay(y, yearCache[y]||empty); repaint(); return true; }catch(_){ return false; } }
     return { year:()=>curYear, floor:WB_FLOOR, _fetchYear:fetchYear, _restore:restore, reapply,

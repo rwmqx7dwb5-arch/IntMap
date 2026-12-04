@@ -941,9 +941,12 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
-admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
-                                  `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
-                                  記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
+admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
+                                  （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
+admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
+                                  （`trackedGround`・台帳 data/hist-admin-continuity.json）、変わったという記録が無い所（`evidenceOf`・
+                                  `makeContinuity`・`nearLines`・`CONTINUITY_TOL_KM`）。time-admin1.js と scripts/hist-continuity.mjs
+                                  （npm run check:histcontinuity）が同じ関数を評価する（docs/MAP-LAYERS.md §7.7）
 border-same-place.js              過去の日付の国境が**今の国境と同じ位置**にある区間を、記録の位置誤差の内で今の線と照合する純関数
                                   （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（連続性の台帳と
                                   一緒に起動後に読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
@@ -2724,10 +2727,12 @@ scripts/
                                   16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の記録として印字する。**指の 3 相の判定は
                                   `check:smoothness`（`smoothness-check.mjs`）**。
   smoothness-check.mjs            **`npm run check:smoothness`**。携帯の指の 3 相（pan-touch / pinch-touch /
-                                  pan-alerts-city）を閾値 `SMOOTHNESS`（ここが正本）で判定する。判定するのは
+                                  pan-alerts-city）を閾値 `SMOOTHNESS`（ここが正本）で判定する。判定する量は
+                                  **1 move あたりの主スレッドの仕事**（アプリの JS＋スタイル計算＋レイアウト、描画器の仕事を
+                                  除く `mainMsPerMove` ≤ 10 ms・1 move の JS の p95 ≤ 16.7 ms）。fps・vsync 落ち・最悪
+                                  フレームは描画器に依るので記録だけ。判定するのは
                                   `tests/perf-phone-ledger.json` の runner の記録（`interactionRunner`）。超えたら赤、記録が無い・
-                                  別条件・runner でない・別 commit はそう述べる。まだ CI の必須ではない（`gate-universe.mjs` の
-                                  `NOT_YET_REQUIRED`）。
+                                  別条件・runner でない・別 commit はそう述べる。CI の必須の門
   build-ne-countries.mjs          Natural Earth admin-0 の 3 縮尺を**固定コミット**から読み、`data/ne-countries/` に
                                   可逆形式で書く（`js/ne-countries.js` が符号化も復号も持つ）。`--check` はオフラインで
                                   全ファイルの復号・再符号化の一致・固定コミットを確かめ、`--cache <dir>` に上流があれば

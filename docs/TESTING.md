@@ -692,18 +692,29 @@ taken on GitHub's runner by `.github/workflows/mobile-smoothness.yml`
 pass that fetches the third-party bytes live → the judged pass replaying them → the per-rep values, median,
 min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
-so (`profile.renderer`, `profile.software`). The limits are the phone's and are not loosened for it.
+so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
 
-**Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
-`npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
-«△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
-record inside every limit). The entry is removed in the change that gets there.
+**A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
+and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
+a removal condition) until the runner measured every finger phase inside its limits (run 47174113237, 5 reps).
 
-The limits are perceptual, on a 60 Hz panel (16.7 ms a refresh): `missedVsyncPct` — frames past 25 ms,
-i.e. a refresh shown twice; `worstFrameMs` — the 99th-percentile interval; `latP95` — touchmove → the
-frame that answers it; `fps` — the mean rate. `over16_7Pct` is printed and recorded but not judged:
-it counts the 16.7–25 ms clock jitter of frames that still met the next refresh, which the histogram
-shows separately. `--ledger` refuses to write a run that is not the phone profile.
+**What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
+finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
+55 fps there. So the frame numbers (`fps`, `missedVsyncPct`, `worstFrameMs`, `latP95`, `over16_7Pct`) are recorded
+and printed and judged nowhere, and the limits are on what the renderer cannot move:
+
+* `mainMsPerMove` **≤ 10 ms** — per move: the app's JavaScript (every `touch*` listener, MapLibre's input handlers
+  included; the map's camera / render event listeners; `IntMapRuntime.frame` tasks — timed once however nested, by
+  `scripts/trace-probe.js` `S.app`), minus the forced style / layout inside it, plus ALL the style recalculation
+  and layout of the gesture's window from Chromium's own counters (`RecalcStyleDuration` + `LayoutDuration` over
+  CDP). The window closes two frames after the finger lifts. 10 ms is RAIL's share of a 60 Hz frame for the page
+  (the browser keeps about 6 ms).
+* `appMsP95PerMove` **≤ 16.7 ms** — the app JS charged to one move, 95th percentile: no single move may take a whole
+  frame by itself.
+
+Painter work, texture uploads and the GPU are outside both by construction. The forced-layout counts
+(`rectPerMove`, `stylePerMove`) and times are recorded beside them for attribution. `--ledger` refuses to write a
+run that is not the phone profile.
 `tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other profile /
 other host / other tree → said), the runner record's section, the workflow's shape and the NOT_YET_REQUIRED
 table, without a browser.
@@ -1858,8 +1869,9 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   reads every `innerHTML` / `outerHTML` assignment, `insertAdjacentHTML` and `setHTML` in `js/`,
   splits the value into the leaves written at the sink and judges each from the parse tree (literal,
   number, `IntMapSafe.*`, a same-file builder whose returns are safe — per parameter —, a local
-  helper's parameter judged at its callers, a factory dependency every offered definition of which is
-  safe, a `TRUSTED` translation). The unjudged leaves are held per file to
+  helper's parameter judged at its callers — also when it is pushed or stored on the way —, a factory
+  dependency every offered definition of which is safe, judged by the arguments its output depends on,
+  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). The unjudged leaves are held per file to
   `tests/output-taint-baseline.json` in both directions (`--update` lowers it; `--why` follows a leaf
   to the read that decides it). The `TRUSTED` rows are checked like claims: the function must exist
   where the row says, something must call it, and the row must give its reason in a sentence.
@@ -2231,6 +2243,8 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 していると 3 件を誤報**した。`src` が束の宣言であるのは**top-level のとき**だけである。
 
 `tests/historical-boundary-evidence-checks.test.mjs` は、狭い地域を挟む二国境の一方のタイルだけが着いた場合と、左右が逆のタイルを検査する。実データではマース川の前日・発効日の線、両国の輪郭、地点の移管日、Atlas の横断地点と精度を照合する。
+
+`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
 
 ## The day-exact border record below CShapes — `npm run check:histborders` (`scripts/build-hist-borders.mjs --check`, #R518, widened #R690)
 
@@ -3186,11 +3200,14 @@ span が順序どおりで、どの世紀にも在force の単位がある——
   0.25° の陸地格子で測る。政体の母集合は `data/cshapes.js` / `data/hist-borders.js` /
   `data/hist-eras.js` で、**どの記録がどの帯を答えるかはその記録自身から導く**（`js/time-borders.js`
   の定数を写さない）。観測の正本は `data/hist-fidelity.json`（紀元前 500 年から 2019 年まで 18 年ぶん・
-  `measured` にその測定日）で、前回の観測より 0.5 ポイント下がったら落第。`--update` が記録し直す。
-  実測: 1500 年 4.9%・1800 年 25.4%・1900 年 47.5%・2000 年 62.3%・2019 年 66.9%。1900 年に第1級の
-  区分が 1% 未満の政体は 82、**一部だけ**が 29、丸ごと（95% 以上）が 39。測る関数は `js/hist-knowledge.js`
+  `measured` にその測定日）。**被覆は目標**（利用者の指示 2026-12-02）: 目標は史実が分かっている土地の 100% で、記録した数は
+  そこまでの床——年の被覆・政体ごとの被覆（名前と土地で同定）・陸地の 2 つの割合のどれかが 1 か所でも記録より下がれば落第。
+  被覆には、区分の記録の単位に加えて、追跡資料が変わっていないと言える今日の単位の土地（`js/admin-continuity.js` の «T»）を数える。
+  出力の先頭に年代ごとの現在値と 100% との差を出す。`--update` が床を記録し直す。
+  実測（2026-12-02）: 1500 年 5.1%・1800 年 27.4%・1900 年 66.0%・2000 年 95.6%・2019 年 99.1%。1900 年に第1級の
+  区分が 1% 未満の政体は 132、**一部だけ**が 45、丸ごと（95% 以上）が 76。測る関数は `js/hist-knowledge.js`
   （地図の斜線と同じ）。
-- **holes / claims ledger** — `data/hist-coverage-holes.json`（穴ごとに、下にある現代の国と空いている理由）と
+- **holes / claims ledger** — `data/hist-coverage-holes.json`（**埋めるべき一覧**: 穴ごとに、下にある現代の国と空いている理由）と
   `data/hist-claims.json` は観測の写真で、出荷済みの束から測り直したものと**一致しなければ落第**。
   `--update` が撮り直す。
   ⚠ **被覆だけを見て上げてはならない**——最も安い上げ方が「誰も置いていない年に単位を描く」ことで、
@@ -3233,6 +3250,18 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 
 `scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
 
+### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
+`scripts/hist-continuity.mjs --check`（オフライン・約 2〜4 分）は、ページが使う `js/admin-continuity.js` の関数を、出荷した束と追跡の台帳
+（`data/hist-admin-continuity.json`）と世界の今日の第1級区分の輪郭（`data/admin1-world.json.gz`）に対して評価する。年も場所も選ばない——
+日付は記録の届く範囲から掃引する（記録の最初の世紀から 1800 年まで世紀ごと、1800 年から 20 年ごと、記録が述べる最新の開始年）。
+各日付で、⑴ 追跡されていて変わっていない土地に面する今の線が描かれない長さ（`lostToday`）が 0 km、⑵ そこに記録の粗い写しが描かれる
+長さ（`doubled`）が 0 km、⑶ 「後から始まった」を変更の証拠に使う行はどれも記録が開始日を**述べている**、⑷ **目標であって観測ではない**:
+資料が無くて描けない長さ（`lostUnknown`・国別の作業一覧、目標 0）は増えてはならず、描く長さ（`kept`）は減ってはならない
+（`data/hist-continuity.json`、出荷物の測定と一致しなければ落ちる。`--update` で取り直す）、⑸ 追跡の台帳が入力
+（`scripts/histadmin/iso3166-changes.json`・`scripts/histadmin/systems.json`・`data/hist-admin-fill.js` の `inception`）から再導出できる
+（`node scripts/build-hist-admin-continuity.mjs --check`。調査した制度の成立日の後に ISO の構成変更か Wikidata の設立がある項目は拒む）。
+出力の先頭に日付ごとの描く割合と残りの km。`--date YYYY-MM-DD [--in w,s,e,n]` はその日付・その場所で今と違って描かれる単位と根拠を列挙する。
+⚠ 門は束と関数を測り、ブラウザの今の線（OpenFreeMap のタイル）は測らない——そこは `tests/r530.spec.js` と本番の検証が見る。
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
 
 7 本。**どれも直した姿ではなく、元の欠陥に対して書いてある**——各本が古い挙動を置き直し、門が
@@ -5637,3 +5666,18 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### 公共交通の運行種別・時刻・到達停留所
 
 `tests/transit-service-continuity-checks.test.mjs` は、夏時間切替をまたぐ複数時計の時刻表で、期限指定の経路と到達圏を公表停留所 ID で照合する。公開 ZIP の24時超の時刻、乗降時の徒歩距離、具体種別や運行事業者の条件も試す。`tests/transit-station-handoff-checks.test.mjs` は、Atlas が駅の別名・代表点・配布版に対応する公表 ID を経路から公開 ZIP に渡すことを検査する。
+
+### `npm run check:presentchanges` — 2020 年以後の変更が一件残らず判定されているか
+
+2020 年以後、地図は今の線で描く（js/time-borders.js `modernAt`）。これが正しいのは、2019 年より後の変更を全部捕まえて判定している間だけである。
+
+- 検出: `scripts/build-present-changes.mjs`（ネットワークを使う）。次の 3 つを読み、国と日付でまとめて `data/present-changes.json` の `found` に書く。
+  - ISO 3166/MA の OBP の変更行（Wikipedia の「ISO 3166-2:XX」の表から）
+  - Wikidata の P571/P576（国、承認の限られた国家、第一級区画）
+  - OpenHistoricalMap の admin_level 2〜4 の start/end
+- 判定: `reviewed`。種類は boundary / claim / control / rename / maritime / subdivision で、それぞれに history と出典を付ける。
+- 門: `scripts/present-changes.mjs --check`（オフライン）。次のどれかがあると赤になる。
+  - 判定されていない群
+  - 消えた群を判定した項目
+  - 線が動いた（boundary）のに、前の線を描く localCourses を名指さず、描いていない理由（`pending`）も書いていない
+- 検査: `tests/present-changes-2020-checks.test.mjs`。2022 年の併合宣言を claim、2020 年のナゴルノ＝カラバフを control、Hans Island を boundary として捕まえていることを確かめる。

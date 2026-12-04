@@ -8,7 +8,7 @@
 1. 依頼を**独立な仕事**に分ける（互いの出力を要さないもの）。
 2. 2 つ以上あるなら**同じメッセージで**まとめて起動する。
 3. 依存のある仕事だけ直列にする。
-4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**（`AGENTS.md` §4）。
+4. 待ちが出たら**別の独立作業**を進める。**ポーリングしない**。
 
 ## 2. 自分でやるか、subagent へ渡すか
 
@@ -66,9 +66,10 @@
 | 歴史都市名 | `npm run check:histcities` |
 | CShapes の国境と、その下 | `npm run check:cshapes` `npm run check:histborders` |
 | 全時代の国境 | `npm run check:histeras` `npm run check:histclio` |
+| 2020 年以後の変更（今の線で描く年の判定） | `npm run check:presentchanges` |
 | 歴史的な政体名 | `npm run check:histnames` |
 | 歴史的な行政区分 | `npm run check:histadmin` `npm run check:kuni` `npm run check:histfill` `npm run check:histsurveys` `npm run check:histrecon` |
-| 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` |
+| 歴史地図の主張・線の根拠・描かない記録・消去 | `npm run check:histfidelity` `npm run check:borderprov` `npm run check:histnotdrawn` `npm run check:histregioncover` `npm run check:histcontinuity` |
 | 国境の描く辺・拡大時の輪郭・線の精度 | `npm run check:bordercoast` `npm run check:borderdetail` `npm run check:bordersame` `npm run check:histlineprecision` |
 | 歴史地点（Pleiades）・都市人口 | `npm run check:histplaces` `npm run check:histurban` |
 | Atlas の dispatch / catalogue / 能力表 | `npm run check:catalog` `npm run check:capabilities` |
@@ -94,4 +95,4 @@
 
 ## 7. セッション・PR を増やさない
 
-触る範囲が重なる仕事は **1 セッション・1 PR** に。着手前に `gh pr list` で重なりを探し、あれば乗る。並列化は subagent（§2）で。
+触る範囲が重なる仕事は **1 セッション・1 PR** に。着手前に `gh pr list` で重なりを探し、あれば乗る。
