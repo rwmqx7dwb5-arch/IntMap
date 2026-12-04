@@ -372,19 +372,21 @@ export function timeAdmin1(HOST) {
     }
 
     const STYLE_RETRY_MS = 160;  /* the styledata re-assert delay: let the adapter finish replacing its style */
+    const partsOfDay = when => when instanceof Date && !isNaN(when.getTime())
+      ? [when.getFullYear(), when.getMonth() + 1, when.getDate()] : [Math.round(+when), 7, 1];
     function makeTier(cfg) {
       let active = false, shownKey = null, shownFC = null, shownWhen = null, seq = 0;
       let wantedWhen, shownSeq = 0, declaredSeq = 0, sentFC = null, readRetry = 0, drawRetry = 0, waitingForStyle = false;
-      let handingOff = false;
+      let handingOff = false, labelSourceKey = null;
       let drawnDay = null, frontierGeometry = null, frontierReady = false, frontierWatch = null;
       let frontierDirty = false, modernFrontierMemo = null;
       const current = my => active && my === seq && wantedWhen === lastWhen;
       /* The JSON hand-off owns these sources. Native tiles and modern continuity are additional supplies. */
-      const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line, cfg.lbl];
+      const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line];
       if (cfg.gaps) { sources.push(cfg.gapSrc); layers.push(cfg.gapLine); }
-      function hasStyle() {
+      function hasStyle(requireLabel = true) {
         const L = GE().layers;
-        return sources.every(id => L.hasSource(id)) && layers.every(id => L.has(id));
+        return sources.every(id => L.hasSource(id)) && layers.every(id => L.has(id)) && (!requireLabel || L.has(cfg.lbl));
       }
       const hasTileStyle = () => GE().layers.hasSource(VT_SRC) && GE().layers.has(cfg.vtLine);
       function writeSource(id, fc) {
@@ -728,6 +730,25 @@ export function timeAdmin1(HOST) {
         return region;
       }
       function presentOn() { return presentStyle && ofmLive && !!regionOf(); }
+      function readPresentTiles() {
+        // Today's supply counts only with a loaded boundary tile and a record for this date.
+        ofmLive = false;
+        if (!presentStyle || !regionOf()) return null;
+        try { ofmLive = (GE().coords.querySourceFeatures('ofm', { sourceLayer: 'boundary' }) || []).length > 0; } catch (_) {}
+        return ofmLive ? region : null;
+      }
+      function readPresentNames(r) {
+        if (!r || !cfg.now.names) return [];
+        const ids = new Set();
+        try {
+          const filter = ['in', ['get', 'class'], ['literal', ['state', 'province']]];
+          for (const p of (GE().coords.querySourceFeatures('ofm', { sourceLayer: 'place', filter }) || [])) {
+            const c = p.geometry?.coordinates;
+            if (c && p.id != null && r.todayAt(c[0], c[1])) ids.add(p.id);
+          }
+        } catch (_) {}
+        return Array.from(ids).sort((a, b) => a - b);
+      }
       /* the length a line is judged along: the tolerance, or eight pixels at this zoom, whichever is longer —
          a world view does not need a 2 km verdict on a line drawn a kilometre a pixel */
       /* the zoom is taken at its next whole step, so the pieces are never longer than eight pixels and one step's answer
@@ -789,11 +810,8 @@ export function timeAdmin1(HOST) {
           }
           const C = GE().coords, L = GE().layers;
           const lv = ['all', ['>=', ['get', 'admin_level'], cfg.lo], ['<=', ['get', 'admin_level'], cfg.hi], ['!=', ['get', 'maritime'], 1]];
-          /* any boundary at all in the tiles on screen is the evidence the present supply is here */
-          const anyB = (C.querySourceFeatures('ofm', { sourceLayer: 'boundary' }) || []).length > 0;
-          ofmLive = anyB;
-          const r = regionOf(), on = presentOn();
-          let now = [], vto = [], names = [], sig = '';
+          const r = readPresentTiles(), on = !!r, names = readPresentNames(r);
+          let now = [], vto = [], sig = '';
           const revision = changes?.revision(shownFC);
           if (vtF && nativeClipped !== on) {
             L.setFilter(cfg.vtLine, nativeVt(vtF, on));
@@ -814,14 +832,6 @@ export function timeAdmin1(HOST) {
             now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
             if (changes) now = changes.lines(now, shownFC, false, true);
             if (cfg.gaps) now = modernFrontierLines(now, fc, day, my);
-            if (cfg.now.names) {
-              const ids = new Set();
-              for (const p of (C.querySourceFeatures('ofm', { sourceLayer: 'place', filter: ['in', ['get', 'class'], ['literal', ['state', 'province']]] }) || [])) {
-                const c = p.geometry && p.geometry.coordinates; if (!c || p.id == null) continue;
-                if (r.todayAt(c[0], c[1])) ids.add(p.id);
-              }
-              names = Array.from(ids).sort((a, b) => a - b);
-            }
             const lines = AC.linesOf(now);
             nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
@@ -969,14 +979,17 @@ export function timeAdmin1(HOST) {
          they are the same numbers. The deeper tier is the same colour at a lower weight,
          for the same reason a map draws a county thinner than a state: it is subordinate,
          not different in kind. */
-      function ensure() {
+      function ensure(labelData, key = null) {
         try {
           if (!_imCanDraw()) return false;
-          if (sentFC && !hasStyle()) sentFC = null;   /* any replacement source starts empty */
+          if (sentFC && !hasStyle(false)) sentFC = null;   /* any replacement source starts empty */
           const BS = (window.IntMapBorderStyle || {});
           const COL = BS.admin1 || '#cba6f7';
           const W = BS.admin1Width || ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.75, 8, 1.15, 12, 1.6];
-          if (!GE().layers.hasSource(cfg.src)) GE().layers.addSource(cfg.src, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'OpenHistoricalMap (CC0)' });
+          if (!GE().layers.hasSource(cfg.src)) {
+            GE().layers.addSource(cfg.src, { type: 'geojson', data: labelData || EMPTY(), attribution: 'OpenHistoricalMap (CC0)' });
+            labelSourceKey = key;
+          }
           if (!GE().layers.hasSource(cfg.lnSrc)) GE().layers.addSource(cfg.lnSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'OpenHistoricalMap (CC0)' });
           if (cfg.gaps && !GE().layers.hasSource(cfg.gapSrc)) GE().layers.addSource(cfg.gapSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: gapAttrFor(cfg.gaps, _D) });
           /* below the labels, and below the era COUNTRY line, so a national border always
@@ -1028,7 +1041,8 @@ export function timeAdmin1(HOST) {
              exists for (js/time-borders.js `_ERAFONT`, #R309). */
           const FONT = readerFont();
           const SIZE = (function () { try { return window.IntMapLabelScale.place('admin1'); } catch (_) { return ['interpolate', ['linear'], ['zoom'], 4, 9.5, 7, 11.5]; } })();
-          if (!GE().layers.has(cfg.lbl)) {
+          const useLabels = !labelsOutdated();
+          if (useLabels && !GE().layers.has(cfg.lbl)) {
             GE().layers.add({
               id: cfg.lbl, type: 'symbol', source: cfg.src, minzoom: cfg.minZ ? cfg.minZ + 1 : 4,
               layout: {
@@ -1055,8 +1069,35 @@ export function timeAdmin1(HOST) {
              ラベルと違う挙動にするな！」, and a second owner in this file would be the same defect
              wearing a different name. Both era label layers join that list instead, so travelling
              does not turn a working label into a dead one for the years it is on screen. */
-          return hasStyle();
+          return hasStyle(useLabels);
         } catch (_) { return false; }
+      }
+
+      function labelsOutdated() {
+        return labelSourceKey != null && lastWhen != null && keyFor(_D, ...partsOfDay(lastWhen)) !== labelSourceKey;
+      }
+      function retireLabelLayer() {
+        const L = GE().layers;
+        // Existing symbol tiles may still be queryable after a visibility write.
+        // Retiring the layer immediately also withdraws its old hit targets.
+        try { if (L.has(cfg.lbl)) L.remove(cfg.lbl); } catch (_) {}
+        if (!L.has(cfg.lbl)) return true;
+        try { if (L.getLayout?.(cfg.lbl, 'visibility') !== 'none') L.setLayout(cfg.lbl, 'visibility', 'none'); } catch (_) {}
+        return false;
+      }
+      function handoffLabels(my, data, key) {
+        if (labelSourceKey != null && key !== labelSourceKey) {
+          // A same-source GeoJSON update keeps the previous symbol tiles until replacements
+          // arrive. A fresh source has no tiles for the previous epoch, even mid-load.
+          const L = GE().layers;
+          if (!retireLabelLayer() || !current(my)) return false;
+          L.removeSource(cfg.src);
+          if (L.hasSource(cfg.src)) return false;
+          return current(my) && ensure(data, key);
+        }
+        writeSource(cfg.src, data);
+        labelSourceKey = key;
+        return true;
       }
 
       /* (chronos-prefetch) this tier's receipt: the instant whose units it has just handed the map (js/chronos.js `drawn`) */
@@ -1073,7 +1114,8 @@ export function timeAdmin1(HOST) {
             const fc = shownFC, sent = sentFC === fc;
             const day = cfg.gaps ? frontierDay(shownWhen) : null;
             if (!sent) {
-              writeSource(cfg.src, labelsFor(fc));
+              if (cfg.now) presentNames = readPresentNames(readPresentTiles());
+              if (!handoffLabels(my, labelsFor(fc), shownKey) || !current(my)) throw new Error('historical subdivision labels could not be handed off');
               writeSource(cfg.lnSrc, linesFor(fc));
             }
             // A reused epoch can enter or leave a review, including a return to the
@@ -1130,6 +1172,7 @@ export function timeAdmin1(HOST) {
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
         frontierDirty = false; modernFrontierMemo = null;
+        if (labelSourceKey != null) retireLabelLayer();
         if (cfg.now) { _nowKey = _vtoKey = null; }
         if (cfg.now) for (const s of [cfg.now.nowSrc, cfg.now.vtoSrc]) { try { if (GE().layers.hasSource(s)) GE().layers.setSourceData(s, EMPTY()); } catch (_) {} }
         if (cfg.now) for (const id of [cfg.now.nowLine, cfg.now.vtoLine]) { try { if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); } catch (_) {} }
@@ -1170,10 +1213,8 @@ export function timeAdmin1(HOST) {
         active = true; wantedWhen = when; const my = ++seq;
         clearTimeout(readRetry); readRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
-        const isD = (when instanceof Date) && !isNaN(when.getTime());
-        const y = isD ? when.getFullYear() : Math.round(+when);
-        const m = isD ? (when.getMonth() + 1) : 7, dd = isD ? when.getDate() : 1;
-        const stamp = isD ? when : new Date(y, 6, 1, 12, 0, 0);
+        const [y, m, dd] = partsOfDay(when);
+        const stamp = when instanceof Date && !isNaN(when.getTime()) ? when : new Date(y, 6, 1, 12, 0, 0);
         if (cfg.gaps) prepareFrontierPolicy();
         /* ══ (#R604) THE TILE LINE IS AIMED BEFORE THE BUNDLE IS EVEN ASKED FOR ══════════════════
            The date the reader chose is known synchronously; the 10 MB bundle is not, and on a cold
@@ -1236,8 +1277,8 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, load, go, clear, refreshLines, relocalize, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
-        queryCollection, frontierStrokeChanged,
-        schedulePresent, presentNames: () => presentNames, presentOn,
+        queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged,
+        schedulePresent, presentNames: () => labelsOutdated() ? [] : presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
@@ -1565,7 +1606,7 @@ export function timeAdmin1(HOST) {
           /* (!) (#R669) NOT gated on `stand`. The tiles being alive is exactly why the bundle line is
              hidden, and exactly why these fifteen would vanish if they were hidden along with it. */
           if (t.cfg.gapLine) show(t.cfg.gapLine, on && traveling, needed);
-          show(t.cfg.lbl, namesOn && traveling, needed);
+          show(t.cfg.lbl, namesOn && traveling && !t.labelsOutdated?.(), needed);
         }
         /* ⚠ THE PRESENT-DAY PROVINCE NAME IS SET HERE TOO, AND THAT IS NOT A SECOND OWNER — it is the
            same rule from the same two inputs. js/place-labels.js `applyLabelLang` also writes it, but
@@ -1597,6 +1638,18 @@ export function timeAdmin1(HOST) {
       } catch (_) { return false; }
     };
     function _applyNow(cfg) { try { return window._applyAdmin1(cfg); } catch (_) { return false; } }
+    let retiringNames = false;
+    function hideOutdatedNames() {
+      const L = GE().layers;
+      retiringNames = false;
+      for (const t of TIERS) if (t.labelsOutdated()) {
+        if (!t.retireLabelLayer()) retiringNames = true;
+        try {
+          if (t === T1 && L.has('ofm-admin1') && L.getLayout?.('ofm-admin1', 'visibility') !== 'none')
+            L.setLayout('ofm-admin1', 'visibility', 'none');
+        } catch (_) {}
+      }
+    }
     let _a1Filter;   /* `ofm-admin1`'s own filter, read once from the layer (js/place-labels.js owns it) */
 
     /* ══ (#R564) THE DEEPER TIER IS FETCHED BY THE CAMERA, NOT BY THE CLOCK ═══════════════════════
@@ -1645,6 +1698,7 @@ export function timeAdmin1(HOST) {
          Drawing nothing for a moment is correct; drawing the wrong thing is not. So travel is declared
          here, synchronously, and the era units arrive when they arrive. */
       if (!active) { active = true; for (const t of TIERS) t.setActive(true); _applyNow(); }
+      hideOutdatedNames();
       _tick = setTimeout(() => { try { T1.go(w); _deep(); } catch (_) {} }, 45);
     });
 
@@ -1657,7 +1711,9 @@ export function timeAdmin1(HOST) {
        also emit styledata, so coalesce and recheck before writing anything. */
     let styleRetry = 0;
     GE().events.on('styledata', e => {
-      if (e?.dataType === 'source' || !active || styleRetry || !_imCanDraw() || !TIERS.some(t => t.needsStyle())) return;
+      if (e?.dataType === 'source' || !active || !_imCanDraw()) return;
+      if (retiringNames) hideOutdatedNames();
+      if (styleRetry || !TIERS.some(t => t.needsStyle())) return;
       styleRetry = setTimeout(() => {
         styleRetry = 0;
         if (!active || !TIERS.some(t => t.needsStyle())) return;
@@ -1933,7 +1989,7 @@ export function timeAdmin1(HOST) {
        with no caller, would be untested surface that looks like a feature — so the module ends at what
        is actually used. They are ten lines whenever a round has a reason for them. */
     return {
-      _go: w => { lastWhen = w; active = true; for (const t of TIERS) t.setActive(true); T1.go(w); _deep(); },
+      _go: w => { lastWhen = w; active = true; for (const t of TIERS) t.setActive(true); hideOutdatedNames(); T1.go(w); _deep(); },
       _clear: () => { active = false; lastWhen = null; for (const t of TIERS) t.clear(); _know.clear(); _applyNow(); },
       active: () => active, current: () => T1.key(),
       currentFC: () => T1.fc(), deepFC: () => T2.fc(), refresh: _applyNow, coverage, note, geomAt, idAt, geomFullAt,
