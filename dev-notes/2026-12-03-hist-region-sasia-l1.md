@@ -75,3 +75,4 @@ CI の依存監査は DOMPurify 3.4.18 に GHSA-hrxw-jjj6-2g2j を検出した�
 - 履歴の二重線検査で1900年のCShapesが5,935 km増えた。国境の両側を各輪郭で計数する。うち約5,806 kmは海岸から25 kmを超える植民地境で、ニューサウスウェールズの測量郡界と位置が異なる。1850年の増分487 kmは、通常表示と異なる過去側の全域図を計測した結果だった。
 - 外周照合の資料は [Geoscience Australia の州境](https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2)。[Queensland測量法](https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1982-054)・[NSW–SA 判決原文](https://www.hcourt.gov.au/sites/default/files/eresources/1914/UKPCHCA/1.pdf#page=19)・[NSW–Victoria の判定資料](https://www.land.vic.gov.au/__data/assets/pdf_file/0041/498938/NSW-VIC_Border_Determination.pdf#page=7)で確認した。現行州境は同じ外周を同定するために使い、過去の河道を描く供給元にはしない。
 - 1900 年の豪州4植民地と郡の同一条件で再測定し、検査が二重線と判定する区間は 5,934.715 km から 0 km になった。両植民地に同一の辺が描かれる区間は、その時代の線と照合済みの郡外周だけを比較する。計器は確認済みの外周の端から先にある近接線を除外し、郡内線を描画に残す。精密境界アーカイブは公開URLから同じハッシュを再取得した。
+- 照合資料の4,931座標を差分符号化した。復号した全座標の一致を確認し、遅延読込モジュールは素のファイルで108,015 Bから23,158 B、gzipで32,243 Bから16,995 Bへ減った。
