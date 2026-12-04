@@ -1,0 +1,680 @@
+{
+ "country": "BWA",
+ "atomSet": "gb-adm1@2026-10-06",
+ "scope": {
+  "from": "1946-01-01",
+  "to": "1966-09-29"
+ },
+ "polityNote": "Bechuanaland Protectorate (1885-03-31) to the day before independence (BWA.json continues). First level: none before 1891; the Northern and Southern Protectorate (Assistant Commissioners' divisions) 1891–1923; districts from 1923 («divided, for administrative purposes, into the following districts», annual reports 1946–1965). District areas checked against the 1964 census (1965 annual report) in the dev note hist-region-africa-admin1. Districts on today's districts; where a present district holds parts of two colonial districts it is drawn with the one holding most of it (approximate).",
+ "units": [
+  {
+   "id": "BWA:Ngamiland@1929",
+   "names": {
+    "en": "Ngamiland District",
+    "local": "Ngamiland",
+    "ja": "ンガミランド県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1950",
+     "atoms": [
+      "BWA-ADM1-57670837B3917923701881",
+      "BWA-ADM1-57670837B89802666826813"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415453",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1947 (HMSO; archive.org b31415453)",
+       "says": "Same ten-district list as 1946 (Ngamiland still includes the Chobe Crown Lands; district at Mochudi still called Bakgatla).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415477",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1949 (HMSO; archive.org b31415477)",
+       "says": "Same ten districts; the Mochudi district is now called Kgatleng (Bakgatla Reserve); Ngamiland still includes the Chobe Crown Lands.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Chobe Crown Lands taken as today's Chobe atom; in 1906 the Chobe crown land also covered about 34,700 km² of today's Central atom, which is drawn with Ngwato here"
+     },
+     "dateNote": "Ngamiland 'including the Batawana Reserve and Chobe Crown Lands' in the 1946, 1947 and 1949 reports."
+    },
+    {
+     "from": "1950",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B3917923701881"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protectorate-rep-1953",
+       "title": "Bechuanaland Protectorate Report 1953; 1954; 1955; 1956 (HMSO; archive.org, Google scan)",
+       "says": "Each year lists eleven districts: Ngamiland (Batawana Reserve), Ngwato (Bamangwato Reserve and some Crown Lands) and the Tuli Block, Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Francistown (Tati Concession and some Crown Lands), Kgatleng, Kweneng, Ngwaketse, Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi, Ghanzi, Kasane (Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Ngamiland drawn as today's North-West atom; the 1964 census area is 2.3% smaller, within the census total's 2.1% shortfall"
+     },
+     "dateNote": "From the first report (1950) listing Kasane separately; 1964 census 109,295 km² vs atom 111,791 (+2.3%). · stated area 109295 km², union of the atoms 111791 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Chobe@1929",
+   "names": {
+    "en": "Chobe District",
+    "local": "Chobe",
+    "ja": "チョベ県"
+   },
+   "spans": [
+    {
+     "from": "1950",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B89802666826813"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protectorate-rep-1953",
+       "title": "Bechuanaland Protectorate Report 1953; 1954; 1955; 1956 (HMSO; archive.org, Google scan)",
+       "says": "Each year lists eleven districts: Ngamiland (Batawana Reserve), Ngwato (Bamangwato Reserve and some Crown Lands) and the Tuli Block, Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Francistown (Tati Concession and some Crown Lands), Kgatleng, Kweneng, Ngwaketse, Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi, Ghanzi, Kasane (Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Kasane district drawn as today's Chobe atom; 1964 census area 2.1% smaller, line not independently documented"
+     },
+     "dateNote": "'Kasane (Crown Lands)' from the 1950 report; 1964 census 'Chobe' 20,704 km² vs atom 21,133 (+2.1%). · stated area 20704 km², union of the atoms 21133 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Francistown@1929",
+   "names": {
+    "en": "Francistown District",
+    "local": "Francistown",
+    "ja": "フランシスタウン県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B74109899498700"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Only the Tati part is drawn; the Francistown Crown Lands (15,184 km² in 1964, about 10% of today's Central atom) lie inside the Central atom, which is drawn as Ngwato"
+     },
+     "dateNote": "'Francistown (including the Tati Concession and some Crown Lands)' 1946–1963; 1964 census Francistown (Tati) 5,339 km² vs North-East atom 5,337 (−0.04%), plus 'Francistown Crown Lands' 15,184 km². · stated area 5339 km², union of the atoms 5337 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ngwato@1929",
+   "names": {
+    "en": "Ngwato District",
+    "local": "Ngwato",
+    "ja": "ングワト県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B77729612727439"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protectorate-rep-1953",
+       "title": "Bechuanaland Protectorate Report 1953; 1954; 1955; 1956 (HMSO; archive.org, Google scan)",
+       "says": "Each year lists eleven districts: Ngamiland (Batawana Reserve), Ngwato (Bamangwato Reserve and some Crown Lands) and the Tuli Block, Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Francistown (Tati Concession and some Crown Lands), Kgatleng, Kweneng, Ngwaketse, Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi, Ghanzi, Kasane (Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Central atom assigned to Ngwato by majority (about 85%); it also holds the Francistown Crown Lands (about 10%, Francistown district) and from 1958 the separate Tuli Block district (about 3.5%)"
+     },
+     "dateNote": "Ngwato with 'some Crown Lands', and with the Tuli Block 1946–1957 (separate from the 1958 report). 1964: Ngwato 124,821 km² (printed 43,212 sq mi = misprint for 48,212); Ngwato + Tuli 5,160 + Francistown Crown Lands 15,184 = 145,165 vs Central atom 147,058 (+1.3%). · stated area 124821 km², union of the atoms 147058 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Gaberones@1929",
+   "names": {
+    "en": "Gaberones District",
+    "local": "Gaberones",
+    "ja": "ガベロネス県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B20379019036464"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "South-East atom assigned to Gaberones by majority (about 58%); the rest (about 740 km², the northern Lobatsi Block) belonged to Lobatsi district"
+     },
+     "dateNote": "'Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves)'; 1964 census 1,013 km² vs South-East atom 1,753. · stated area 1013 km², union of the atoms 1753 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ngwaketse@1929",
+   "names": {
+    "en": "Ngwaketse District",
+    "local": "Ngwaketse",
+    "ja": "ングワケツェ県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B18017563073821"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Southern atom assigned to Ngwaketse by majority (about 97%); it also holds the Barolong Farms and the southern Lobatsi Block of Lobatsi district"
+     },
+     "dateNote": "1964 census 26,646 km² vs Southern atom 27,426 (+2.9%). · stated area 26646 km², union of the atoms 27426 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Kweneng@1929",
+   "names": {
+    "en": "Kweneng District",
+    "local": "Kweneng",
+    "ja": "クウェネン県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B49806718353307"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protectorate-rep-1953",
+       "title": "Bechuanaland Protectorate Report 1953; 1954; 1955; 1956 (HMSO; archive.org, Google scan)",
+       "says": "Each year lists eleven districts: Ngamiland (Batawana Reserve), Ngwato (Bamangwato Reserve and some Crown Lands) and the Tuli Block, Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Francistown (Tati Concession and some Crown Lands), Kgatleng, Kweneng, Ngwaketse, Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi, Ghanzi, Kasane (Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/ubw.html",
+       "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
+       "says": "Change history: reserves, crown lands and freehold blocks 1885–1930s; 1957 Britannica atlas list of 12 divisions with 1936/1946 populations and areas in sq mi (Tati 2,074; Kgatleng 3,600; Kweneng 15,000; Ngamiland 34,500; Ngwaketse 9,000; Ngwato 42,080; Tuli 1,930; Gaberones 494; Lobatsi 664; Chobe+Ghanzi+Kgalagadi together 165,175; total 274,517); ~1961 Tati renamed Francistown; ~1980 Tuli merged into Central, Lobatse split, parts of Chobe to Ngamiland and Ngwato.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "'Kweneng (Bakwena Reserve)'; 1964 census 38,120 vs atom 37,099 (−2.7%); 1946 15,000 sq mi = 38,850 (−4.5%). MC 1906 Bakwena covers 97.0% of the atom. · stated area 38120 km², union of the atoms 37099 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Kgatleng@1946",
+   "names": {
+    "en": "Kgatleng District",
+    "local": "Kgatleng",
+    "ja": "カトレン県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B30841156556030"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415453",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1947 (HMSO; archive.org b31415453)",
+       "says": "Same ten-district list as 1946 (Ngamiland still includes the Chobe Crown Lands; district at Mochudi still called Bakgatla).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415477",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1949 (HMSO; archive.org b31415477)",
+       "says": "Same ten districts; the Mochudi district is now called Kgatleng (Bakgatla Reserve); Ngamiland still includes the Chobe Crown Lands.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protectorate-rep-1953",
+       "title": "Bechuanaland Protectorate Report 1953; 1954; 1955; 1956 (HMSO; archive.org, Google scan)",
+       "says": "Each year lists eleven districts: Ngamiland (Batawana Reserve), Ngwato (Bamangwato Reserve and some Crown Lands) and the Tuli Block, Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Francistown (Tati Concession and some Crown Lands), Kgatleng, Kweneng, Ngwaketse, Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi, Ghanzi, Kasane (Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/ubw.html",
+       "title": "Statoids — Districts of Botswana (Gwillim Law, updated 2015-06-30)",
+       "says": "Change history: reserves, crown lands and freehold blocks 1885–1930s; 1957 Britannica atlas list of 12 divisions with 1936/1946 populations and areas in sq mi (Tati 2,074; Kgatleng 3,600; Kweneng 15,000; Ngamiland 34,500; Ngwaketse 9,000; Ngwato 42,080; Tuli 1,930; Gaberones 494; Lobatsi 664; Chobe+Ghanzi+Kgalagadi together 165,175; total 274,517); ~1961 Tati renamed Francistown; ~1980 Tuli merged into Central, Lobatse split, parts of Chobe to Ngamiland and Ngwato.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Kgatleng drawn as today's atom; the 1964 census area is 5.4% smaller and the reserve line is not independently documented"
+     },
+     "dateNote": "First attested 1946 (not in the 1929 schedule); named Kgatleng from the 1949 report. 1964 census 7,244 vs atom 7,636 (+5.4%); 1946 Britannica 3,600 sq mi (rough). · stated area 7244 km², union of the atoms 7636 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Ghanzi@1929",
+   "names": {
+    "en": "Ghanzi District",
+    "local": "Ghanzi",
+    "ja": "ガンジ県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B99453960122440"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on today's Ghanzi line; the colonial Ghanzi–Kgalagadi line lay further north in the west, so about 10,500 km² of the atom was Kgalagadi in 1964"
+     },
+     "dateNote": "1964 census 104,707 km² vs atom 115,237 (+10.1%). · stated area 104707 km², union of the atoms 115237 km²"
+    }
+   ]
+  },
+  {
+   "id": "BWA:Kgalagadi@1929",
+   "names": {
+    "en": "Kgalagadi District",
+    "local": "Kgalagadi",
+    "ja": "カラガディ県"
+   },
+   "spans": [
+    {
+     "from": "1946",
+     "precision": "year",
+     "to": "1966-09-30",
+     "atoms": [
+      "BWA-ADM1-57670837B51384475500083"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/b31415441",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+       "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415489",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+       "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+       "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+       "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/b31415994",
+       "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+       "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn on today's Kgalagadi line; in 1964 it extended further north into today's Ghanzi atom (census area 4.2% larger than the atom)"
+     },
+     "dateNote": "1964 census 109,724 km² vs atom 105,158 (−4.2%). · stated area 109724 km², union of the atoms 105158 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1950",
+   "what": "Kasane (Chobe Crown Lands) district separated from Ngamiland (first in the 1950 report).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31415477",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1949 (HMSO; archive.org b31415477)",
+     "says": "Same ten districts; the Mochudi district is now called Kgatleng (Bakgatla Reserve); Ngamiland still includes the Chobe Crown Lands.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://archive.org/details/b31415489",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+     "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1958",
+   "what": "Tuli Block listed as a separate district (HQ Machaneng); 1956–57 it was attached to Ngwato.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+     "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+     "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1966-01-01",
+   "what": "Planned commencement of the District Councils Law (bills gazetted 1965-11-05); nine district-council areas — council areas themselves not verified here.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31415994",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+     "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1946",
+   "what": "The sources state 10 first-level units on this date for the polity as a whole; this dossier draws 9 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31415441",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1946 (HMSO; archive.org b31415441)",
+     "says": "Administration chapter: territory divided for administrative purposes into ten districts under District Commissioners — Ngamiland (Batawana Reserve and Chobe Crown Lands), Ngwato (Bamangwato Reserve, some Crown Lands) and the Tuli Block, Francistown (Tati Concession and some Crown Lands), Gaberones (Gaberones Block, Batlokwa and Bamalete Reserves), Bakgatla (Bakgatla Reserve), Kweneng (Bakwena Reserve), Ngwaketsi (Bangwaketse Reserve), Lobatsi (Lobatsi Block, Barolong Farms, some Crown Lands), Kgalagadi (Crown Lands), Ghanzi (Ghanzi farms and Crown Lands).",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1950",
+   "what": "The sources state 11 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31415489",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1950 (HMSO; archive.org b31415489)",
+     "says": "Eleven districts: the 1949 list plus Kasane (Crown Lands), headquarters Kasane; Ngamiland now only 'including the Batawana Reserve'; Tuli Block still with Ngwato.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1957",
+   "what": "The sources state 11 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+     "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+     "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1958",
+   "what": "The sources state 12 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/bechuanaland-protect-report-1956",
+     "title": "Bechuanaland Protectorate Report 1956–1963 (HMSO volumes for 1956, 1957, 1958, 1959, 1960, 1961–62, 1963; archive.org, Google scan)",
+     "says": "1956 and 1957: same eleven districts (Tuli Block with Ngwato). From the 1958 report on: Tuli Block listed as its own district with headquarters at Machaneng (twelve districts). The 1956–63 volumes name a 'Divisional Commissioner (North)' (Francistown) as an official member of councils, and the African Council members are drawn by Northern and Southern Division; police are organised in Northern (Francistown) and Southern (Gaberones) Divisions.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1964",
+   "what": "The sources state 12 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31415982",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1964 (HMSO; archive.org b31415982)",
+     "says": "Twelve administrative districts; 1964 census (13 Jan–10 Jun 1964) used one census district per administrative district 'with one exception'; local-government committee (report April 1964) proposed nine district-council areas.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1965",
+   "what": "The sources state 11 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31415994",
+     "title": "Annual Report on the Bechuanaland Protectorate for the year 1965 (HMSO; archive.org b31415994)",
+     "says": "1964 census table of population, area and density by district (sq mi / km²): Chobe 7,997/20,704; Francistown 2,062/5,339; Francistown Crown Lands 5,865/15,184; Gaberones 391/1,013; Ghanzi 40,443/104,707; Kgalagadi 42,381/109,724; Kgatleng 2,798/7,244; Kweneng 14,719/38,120; Lobatsi 628/1,624; Ngamiland 42,215/109,295; Ngwaketse 10,296/26,646; Ngwato 43,212 [misprint for 48,212; the km² column and the 220,000 total require 48,212]/124,821; Tuli Block 1,993/5,160; total 220,000/569,581. Also: 'at present divided into eleven administrative districts'; District Councils and Local Government Tax bills gazetted 5 Nov 1965, to come into effect 1 Jan 1966, new local-government system target 1 Jul 1966; nine district councils.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": []
+}

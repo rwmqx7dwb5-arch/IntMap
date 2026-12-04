@@ -2,10 +2,10 @@
   "country": "ERI",
   "atomSet": "ne-admin1@ca96624",
   "scope": {
-    "from": "1996-04-15",
+    "from": "1993-05-24",
     "to": "2019-12-31"
   },
-  "polityNote": "State of Eritrea (independent 1993-05-24). The Ethiopia–Eritrea frontier (Badme) is a polity-level question not settled in this dossier.",
+  "polityNote": "State of Eritrea (independent 1993-05-24). The Ethiopia–Eritrea frontier (Badme) is a polity-level question not settled in this dossier. From independence (1993-05-24) to 1996-04-15 the ten provinces are drawn where one province held most of a present region (by statoids' areas); the Debub-shaped atom, shared by Akele Guzai and Seraye, is unresolved. NE's labels for the Eritrean polygons do not match their shapes; atoms are matched by shape here.",
   "units": [
     {
       "id": "ERI:SouthernRedSea@1996",
@@ -55,7 +55,7 @@
           "precision": "day",
           "to": null,
           "atoms": [
-            "ERI-1562"
+            "ERI-1564"
           ],
           "sources": [
             {
@@ -71,7 +71,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids."
+          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids. · Natural Earth labels its Eritrean polygons in a rotated order; this region is drawn on the polygon whose position and area are its own (Maekel ≈1,300 km² around Asmara; Debub ≈8,000 km² south of it; Northern Red Sea ≈27,800 km² on the coast; Anseba ≈23,000 km² to the north-west), not on the one carrying its name."
         }
       ]
     },
@@ -89,7 +89,7 @@
           "precision": "day",
           "to": null,
           "atoms": [
-            "ERI-1563"
+            "ERI-1562"
           ],
           "sources": [
             {
@@ -105,7 +105,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids."
+          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids. · Natural Earth labels its Eritrean polygons in a rotated order; this region is drawn on the polygon whose position and area are its own (Maekel ≈1,300 km² around Asmara; Debub ≈8,000 km² south of it; Northern Red Sea ≈27,800 km² on the coast; Anseba ≈23,000 km² to the north-west), not on the one carrying its name."
         }
       ]
     },
@@ -157,7 +157,7 @@
           "precision": "day",
           "to": null,
           "atoms": [
-            "ERI-1564"
+            "ERI-1561"
           ],
           "sources": [
             {
@@ -173,7 +173,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids."
+          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids. · Natural Earth labels its Eritrean polygons in a rotated order; this region is drawn on the polygon whose position and area are its own (Maekel ≈1,300 km² around Asmara; Debub ≈8,000 km² south of it; Northern Red Sea ≈27,800 km² on the coast; Anseba ≈23,000 km² to the north-west), not on the one carrying its name."
         }
       ]
     },
@@ -191,7 +191,7 @@
           "precision": "day",
           "to": null,
           "atoms": [
-            "ERI-1561"
+            "ERI-1563"
           ],
           "sources": [
             {
@@ -207,7 +207,247 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids."
+          "dateNote": "Proclamation 86/1996 dated April 1996 (COI); the day 15 April is from statoids. · Natural Earth labels its Eritrean polygons in a rotated order; this region is drawn on the polygon whose position and area are its own (Maekel ≈1,300 km² around Asmara; Debub ≈8,000 km² south of it; Northern Red Sea ≈27,800 km² on the coast; Anseba ≈23,000 km² to the north-west), not on the one carrying its name."
+        }
+      ]
+    },
+    {
+      "id": "ERI:Hamasien@1993",
+      "names": {
+        "en": "Hamasien Province",
+        "ja": "ハマシエン州"
+      },
+      "spans": [
+        {
+          "from": "1993-05-24",
+          "precision": "day",
+          "to": "1996-04-15",
+          "atoms": [
+            "ERI-1561"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law)",
+              "says": "Ten awraja at independence with areas: Akele Guzai 8,400, Asmara 200, Barka 27,800, Denkalia 24,300, Gash-Setit 18,600, Hamasien 2,700, Sahel 16,400, Semhar 6,300, Senhit 5,900, Seraye 6,800 km²; 1996-04-15 six regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law), 1996 regions with their former provinces",
+              "says": "Former provinces of each 1996 region (approximate): Anseba = Barka, Senhit; Debub = Akele Guzai, Seraye; Southern Red Sea = Denkalia; Gash Barka = Barka, Gash-Setit, Seraye; Maekel = Asmara, Hamasien; Northern Red Sea = Akele Guzai, Denkalia, Sahel, Semhar.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Eritrea&oldid=1344960307",
+              "title": "Wikipedia: Regions of Eritrea (rev 1344960307)",
+              "says": "Ten provinces at independence in 1993 (Asmara, Akele Guzay, Barka, Denkalia, Gash-Setit, Hamasien, Sahel, Semhar, Senhit, Seraye), consolidated into six regions in 1996; table of former provinces per region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.ohchr.org/sites/default/files/Documents/HRBodies/HRCouncil/CoIEritrea/A_HRC_29_CRP-1_Chapter_V.pdf",
+              "title": "UN Commission of Inquiry on Eritrea, A/HRC/29/CRP.1 ch. V",
+              "says": "Proclamation No. 86/1996 (April 1996) abolished the provinces and established six regions (zobas), which still exist.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Maekel-shaped atom was Asmara (200 km²) and Hamasien; Hamasien, which held most of it, is drawn over the whole, and its parts in other regions are not drawn."
+          },
+          "dateNote": "Awraja (province) of independent Eritrea from 1993-05-24 until the six regions of Proclamation 86/1996."
+        }
+      ]
+    },
+    {
+      "id": "ERI:Denkalia@1993",
+      "names": {
+        "en": "Denkalia Province",
+        "ja": "デンカリア州"
+      },
+      "spans": [
+        {
+          "from": "1993-05-24",
+          "precision": "day",
+          "to": "1996-04-15",
+          "atoms": [
+            "ERI-1565"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law)",
+              "says": "Ten awraja at independence with areas: Akele Guzai 8,400, Asmara 200, Barka 27,800, Denkalia 24,300, Gash-Setit 18,600, Hamasien 2,700, Sahel 16,400, Semhar 6,300, Senhit 5,900, Seraye 6,800 km²; 1996-04-15 six regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law), 1996 regions with their former provinces",
+              "says": "Former provinces of each 1996 region (approximate): Anseba = Barka, Senhit; Debub = Akele Guzai, Seraye; Southern Red Sea = Denkalia; Gash Barka = Barka, Gash-Setit, Seraye; Maekel = Asmara, Hamasien; Northern Red Sea = Akele Guzai, Denkalia, Sahel, Semhar.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Eritrea&oldid=1344960307",
+              "title": "Wikipedia: Regions of Eritrea (rev 1344960307)",
+              "says": "Ten provinces at independence in 1993 (Asmara, Akele Guzay, Barka, Denkalia, Gash-Setit, Hamasien, Sahel, Semhar, Senhit, Seraye), consolidated into six regions in 1996; table of former provinces per region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.ohchr.org/sites/default/files/Documents/HRBodies/HRCouncil/CoIEritrea/A_HRC_29_CRP-1_Chapter_V.pdf",
+              "title": "UN Commission of Inquiry on Eritrea, A/HRC/29/CRP.1 ch. V",
+              "says": "Proclamation No. 86/1996 (April 1996) abolished the provinces and established six regions (zobas), which still exist.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Southern Red Sea atom was formed from Denkalia alone; the part of Denkalia that went to the Northern Red Sea region is drawn with Sahel there."
+          },
+          "dateNote": "Awraja (province) of independent Eritrea from 1993-05-24 until the six regions of Proclamation 86/1996."
+        }
+      ]
+    },
+    {
+      "id": "ERI:Barka@1993",
+      "names": {
+        "en": "Barka Province",
+        "ja": "バルカ州"
+      },
+      "spans": [
+        {
+          "from": "1993-05-24",
+          "precision": "day",
+          "to": "1996-04-15",
+          "atoms": [
+            "ERI-1563"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law)",
+              "says": "Ten awraja at independence with areas: Akele Guzai 8,400, Asmara 200, Barka 27,800, Denkalia 24,300, Gash-Setit 18,600, Hamasien 2,700, Sahel 16,400, Semhar 6,300, Senhit 5,900, Seraye 6,800 km²; 1996-04-15 six regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law), 1996 regions with their former provinces",
+              "says": "Former provinces of each 1996 region (approximate): Anseba = Barka, Senhit; Debub = Akele Guzai, Seraye; Southern Red Sea = Denkalia; Gash Barka = Barka, Gash-Setit, Seraye; Maekel = Asmara, Hamasien; Northern Red Sea = Akele Guzai, Denkalia, Sahel, Semhar.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Eritrea&oldid=1344960307",
+              "title": "Wikipedia: Regions of Eritrea (rev 1344960307)",
+              "says": "Ten provinces at independence in 1993 (Asmara, Akele Guzay, Barka, Denkalia, Gash-Setit, Hamasien, Sahel, Semhar, Senhit, Seraye), consolidated into six regions in 1996; table of former provinces per region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.ohchr.org/sites/default/files/Documents/HRBodies/HRCouncil/CoIEritrea/A_HRC_29_CRP-1_Chapter_V.pdf",
+              "title": "UN Commission of Inquiry on Eritrea, A/HRC/29/CRP.1 ch. V",
+              "says": "Proclamation No. 86/1996 (April 1996) abolished the provinces and established six regions (zobas), which still exist.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Anseba-shaped atom was Barka and Senhit; Senhit is 5,900 km², so Barka held most and is drawn over the whole; Senhit is not drawn. Wikipedia gives Senhit and Hamasien only, about 8,600 km² against the 22,450 km² atom, so statoids is followed."
+          },
+          "dateNote": "Awraja (province) of independent Eritrea from 1993-05-24 until the six regions of Proclamation 86/1996."
+        }
+      ]
+    },
+    {
+      "id": "ERI:GashSetit@1993",
+      "names": {
+        "en": "Gash-Setit Province",
+        "ja": "ガシュ・セティト州"
+      },
+      "spans": [
+        {
+          "from": "1993-05-24",
+          "precision": "day",
+          "to": "1996-04-15",
+          "atoms": [
+            "ERI-1560"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law)",
+              "says": "Ten awraja at independence with areas: Akele Guzai 8,400, Asmara 200, Barka 27,800, Denkalia 24,300, Gash-Setit 18,600, Hamasien 2,700, Sahel 16,400, Semhar 6,300, Senhit 5,900, Seraye 6,800 km²; 1996-04-15 six regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law), 1996 regions with their former provinces",
+              "says": "Former provinces of each 1996 region (approximate): Anseba = Barka, Senhit; Debub = Akele Guzai, Seraye; Southern Red Sea = Denkalia; Gash Barka = Barka, Gash-Setit, Seraye; Maekel = Asmara, Hamasien; Northern Red Sea = Akele Guzai, Denkalia, Sahel, Semhar.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Eritrea&oldid=1344960307",
+              "title": "Wikipedia: Regions of Eritrea (rev 1344960307)",
+              "says": "Ten provinces at independence in 1993 (Asmara, Akele Guzay, Barka, Denkalia, Gash-Setit, Hamasien, Sahel, Semhar, Senhit, Seraye), consolidated into six regions in 1996; table of former provinces per region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.ohchr.org/sites/default/files/Documents/HRBodies/HRCouncil/CoIEritrea/A_HRC_29_CRP-1_Chapter_V.pdf",
+              "title": "UN Commission of Inquiry on Eritrea, A/HRC/29/CRP.1 ch. V",
+              "says": "Proclamation No. 86/1996 (April 1996) abolished the provinces and established six regions (zobas), which still exist.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Gash-Barka atom was Barka, Gash-Setit and part of Seraye; Gash-Setit (18,600 km², wholly inside) held over half and is drawn over the whole."
+          },
+          "dateNote": "Awraja (province) of independent Eritrea from 1993-05-24 until the six regions of Proclamation 86/1996."
+        }
+      ]
+    },
+    {
+      "id": "ERI:Sahel@1993",
+      "names": {
+        "en": "Sahel Province",
+        "ja": "サヘル州"
+      },
+      "spans": [
+        {
+          "from": "1993-05-24",
+          "precision": "day",
+          "to": "1996-04-15",
+          "atoms": [
+            "ERI-1562"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law)",
+              "says": "Ten awraja at independence with areas: Akele Guzai 8,400, Asmara 200, Barka 27,800, Denkalia 24,300, Gash-Setit 18,600, Hamasien 2,700, Sahel 16,400, Semhar 6,300, Senhit 5,900, Seraye 6,800 km²; 1996-04-15 six regions.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/uer.html",
+              "title": "Statoids — Regions of Eritrea (Gwillim Law), 1996 regions with their former provinces",
+              "says": "Former provinces of each 1996 region (approximate): Anseba = Barka, Senhit; Debub = Akele Guzai, Seraye; Southern Red Sea = Denkalia; Gash Barka = Barka, Gash-Setit, Seraye; Maekel = Asmara, Hamasien; Northern Red Sea = Akele Guzai, Denkalia, Sahel, Semhar.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Eritrea&oldid=1344960307",
+              "title": "Wikipedia: Regions of Eritrea (rev 1344960307)",
+              "says": "Ten provinces at independence in 1993 (Asmara, Akele Guzay, Barka, Denkalia, Gash-Setit, Hamasien, Sahel, Semhar, Senhit, Seraye), consolidated into six regions in 1996; table of former provinces per region.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.ohchr.org/sites/default/files/Documents/HRBodies/HRCouncil/CoIEritrea/A_HRC_29_CRP-1_Chapter_V.pdf",
+              "title": "UN Commission of Inquiry on Eritrea, A/HRC/29/CRP.1 ch. V",
+              "says": "Proclamation No. 86/1996 (April 1996) abolished the provinces and established six regions (zobas), which still exist.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The Northern Red Sea-shaped atom was Sahel, Semhar, part of Akele Guzai and part of Denkalia; Sahel (16,400 km², the largest share, about half) is drawn over the whole, and Semhar is not drawn."
+          },
+          "dateNote": "Awraja (province) of independent Eritrea from 1993-05-24 until the six regions of Proclamation 86/1996."
         }
       ]
     }
@@ -256,17 +496,31 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Ten provinces (awrajas) 1993-05-24 → 1996-04-15",
+      "what": "Debub-shaped atom between Akele Guzai and Seraye, 1993-05-24 → 1996-04-15",
+      "atoms": [
+        "ERI-1564"
+      ],
       "from": "1993-05-24",
       "to": "1996-04-15",
-      "why": "Before scope: the provinces (Akele Guzai, Barka, Denkalia, Gash-Setit, Hamasien, Sahel, Semhar, Senhit, Seraye, Asmara) were redrawn into the six regions, whose lines cut across them.",
+      "why": "The ground was Akele Guzai and Seraye. Akele Guzai also reached into the Northern Red Sea region and Seraye into Gash-Barka, by amounts no source opened gives, so which of the two provinces held most of this ground is not stated. Asmara, Senhit, Semhar and Seraye/Akele Guzai are therefore not drawn as units for these three years.",
       "checked": [
         "statoids uer.html",
-        "Wikipedia Regions of Eritrea rev 1344960307",
-        "geoBoundaries ERI ADM2 (58 subzobas, OCHA 2020): drawn inside the 1996 regions; no source relates them to the 1993 awraja lines",
-        "statoids uer.html: awraja areas (e.g. Denkalia 24,300 km²) do not equal any union of 1996 regions"
+        "Wikipedia Regions of Eritrea rev 1344960307"
       ],
-      "needs": "sub-zoba / village atoms tagged with former awraja"
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids — Regions of Eritrea",
+          "url": "https://www.statoids.com/uer.html",
+          "lacks": "gives each province's total area and lists Akele Guzai and Seraye for Debub, but not how much of either lay in Debub"
+        },
+        {
+          "source": "Wikipedia: Regions of Eritrea (rev 1344960307)",
+          "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Eritrea&oldid=1344960307",
+          "lacks": "lists the former provinces of each region (Debub: Seraye, Akele Guzay, Hamasien) with no areas or shares"
+        }
+      ],
+      "needs": "subzoba areas tagged with their former province, or a map of the 1993 awraja lines"
     }
   ]
 }

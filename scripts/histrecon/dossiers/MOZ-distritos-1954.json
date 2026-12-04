@@ -5,7 +5,7 @@
     "from": "1954-10-20",
     "to": "1975-06-24"
   },
-  "polityNote": "Portuguese Mozambique (overseas province) from the district reform of 1954-10-20 to independence; the units are the colonial distritos (9, then 10 from 1970-08-05). Atoms: geoBoundaries MOZ ADM2 (INE / OCHA ROSEA 2019, 159 districts incl. the city districts and Lago Niassa, CC BY 3.0 IGO). Province/district = union of present districts (gb ADM1 is OSM/Wambacher and does not nest; membership is INE’s, the best ADM1 overlap of every district agrees). Two gb atoms (Ilha Licom = Likoma, Ilha Risunodo = Chizumulu) are Malawian islands and are named outside. Each district is the union of the present districts of its successor province: statoids lists no boundary change between 1954 and independence other than the 1970 split of Manica e Sofala and the 1975 transfer of Tambara and Guro, both of which follow present district lines. The lake sector off Niassa became Portuguese by the 1954 Anglo-Portuguese agreement, whose day relative to the reform is not established.",
+  "polityNote": "Portuguese Mozambique (overseas province) from the district reform of 1954-10-20 to independence; the units are the colonial distritos (9, then 10 from 1970-08-05). Atoms: geoBoundaries MOZ ADM2 (INE / OCHA ROSEA 2019, 159 districts incl. the city districts and Lago Niassa, CC BY 3.0 IGO). Province/district = union of present districts (gb ADM1 is OSM/Wambacher and does not nest; membership is INE’s, the best ADM1 overlap of every district agrees). Two gb atoms (Ilha Licom = Likoma, Ilha Risunodo = Chizumulu) are Malawian islands and are named outside. Each district is the union of the present districts of its successor province: statoids lists no boundary change between 1954 and independence other than the 1970 split of Manica e Sofala and the 1975 transfer of Tambara and Guro, both of which follow present district lines. The lake sector off Niassa became Portuguese by the Anglo-Portuguese agreement signed 1954-11-18, in force from the exchange of ratifications on 1955-10-26; before that it is drawn outside (Nyasaland).",
   "units": [
     {
       "id": "MOZ:CaboDelgado@1954",
@@ -315,7 +315,7 @@
         {
           "from": "1954-10-20",
           "precision": "day",
-          "to": "1955",
+          "to": "1955-10-26",
           "atoms": [
             "MOZ-ADM2-85939544B55402666252817",
             "MOZ-ADM2-85939544B86519405521682",
@@ -348,11 +348,11 @@
               "accessed": "2026-10-06"
             }
           ],
-          "dateNote": "Created or bounded by the reform of 1954-10-20 (statoids). Without the lake sector until the 1954 agreement is in force (see unresolved)."
+          "dateNote": "Created or bounded by the reform of 1954-10-20 (statoids). Without the lake sector until the 1954 agreement entered into force (1955-10-26); the lake is drawn outside (Nyasaland) until then."
         },
         {
-          "from": "1955",
-          "precision": "year",
+          "from": "1955-10-26",
+          "precision": "day",
           "to": null,
           "atoms": [
             "MOZ-ADM2-85939544B11916103118899",
@@ -391,6 +391,12 @@
               "title": "Wikipedia: Likoma Island, rev. 1377838870",
               "says": "Likoma and Chizumulu belong to Malawi (Likoma District), exclaves surrounded by Mozambican waters.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://find.library.upenn.edu/catalog/9968341813503681",
+              "title": "Penn Libraries catalogue: Agreement between the United Kingdom (also for the Federation of Rhodesia and Nyasaland) and Portugal regarding the Nyasaland-Mozambique frontier",
+              "says": "The agreement and exchange of notes were signed at Lisbon on 18 November 1954; ratifications were exchanged at London on 26 October 1955.",
+              "accessed": "2026-12-03"
             }
           ],
           "dateNote": "With the Mozambican sector of Lake Niassa (median line, 1954 agreement); Likoma and Chizumulu remain British."
@@ -782,23 +788,13 @@
       "from": null,
       "to": null,
       "why": "Chizumulu Island: British (Nyasaland), then Malawian (Likoma District); not Mozambican territory"
+    },
+    {
+      "atom": "MOZ-ADM2-85939544B11916103118899",
+      "from": "1954-10-20",
+      "to": "1955-10-26",
+      "why": "Lake Nyasa sector off Niassa: British (Nyasaland, Federation of Rhodesia and Nyasaland) until the 1954 Anglo-Portuguese frontier agreement, signed 1954-11-18, entered into force with the exchange of ratifications on 1955-10-26 (https://find.library.upenn.edu/catalog/9968341813503681)."
     }
   ],
-  "unresolved": [
-    {
-      "what": "Lake Niassa sector before the 1954 Anglo-Portuguese agreement took effect",
-      "atoms": [
-        "MOZ-ADM2-85939544B11916103118899"
-      ],
-      "from": "1954-10-20",
-      "to": "1955",
-      "why": "Until the 1954 agreement the boundary ran along the eastern shore and the whole lake was British (Nyasaland); the agreement is dated only to 1954, so whether the lake sector was Portuguese on 1954-10-20 is not established.",
-      "checked": [
-        "Wikipedia Lake Malawi rev. 1378635373",
-        "Wikipedia Likoma Island rev. 1377838870",
-        "pt.wikipedia Lago Niassa rev. 68311706 (no date)"
-      ],
-      "needs": "the date of signature/entry into force of the 1954 Anglo-Portuguese Lake Nyasa agreement"
-    }
-  ]
+  "unresolved": []
 }

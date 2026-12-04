@@ -12,6 +12,16 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histadmarchivalregions": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmdistricts": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
   "histadmrecon_east_asia": {
    "generationKm": 0,
    "sourceKm": 0,

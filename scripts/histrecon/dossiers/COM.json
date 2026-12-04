@@ -186,12 +186,32 @@
       "what": "Comoros as a French territory (1946–1975), including Mayotte",
       "from": "1946",
       "to": "1975-07-06",
-      "why": "Out of this dossier's scope: the colonial territory includes Mayotte, whose atoms belong to another country's set; its first-level units (circonscriptions per island) would need a polity dossier over COM and MYT atoms.",
+      "why": "Out of this dossier's scope (it starts at independence, 1975-07-06). The French territory's administrative circonscriptions are mentioned in the 1946 texts but no source read states what each covered, so which island or group of islands formed a first-level unit is not known.",
       "checked": [
         "statoids ukm.html",
-        "Müller-Crepon DVN/9JI06R (does not cover the Comoros)"
+        "Müller-Crepon DVN/9JI06R (does not cover the Comoros)",
+        "fr.wikipedia Territoire des Comores rev. 240809901",
+        "mjp.univ-perp.fr km1946 (1946 texts)"
       ],
-      "needs": "a COM+MYT polity dossier with an atom set covering Mayotte"
+      "needs": "a COM+MYT polity dossier with an atom set covering Mayotte",
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids: Islands of Comoros (G. Law)",
+          "url": "https://www.statoids.com/ukm.html",
+          "lacks": "no entry between 1912 and 1975 and no administrative division of the islands under French rule"
+        },
+        {
+          "source": "Wikipédia (fr): Territoire des Comores, rev. 240809901",
+          "url": "https://fr.wikipedia.org/w/index.php?oldid=240809901",
+          "lacks": "names the four islands as the territory's components and the 1946 decrees, but no internal administrative division"
+        },
+        {
+          "source": "Digithèque MJP: Comores, textes de 1946 (loi 46-973, décret du 25 octobre 1946)",
+          "url": "https://mjp.univ-perp.fr/constit/km1946.htm",
+          "lacks": "refers to «circonscriptions administratives» of the decree of 30 August 1945 without saying what each one covered; only the electoral circonscriptions per island are fixed"
+        }
+      ]
     }
   ]
 }

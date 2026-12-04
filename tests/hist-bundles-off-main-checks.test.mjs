@@ -114,7 +114,7 @@ const inForce = (d, t, end) => d.feats.map((f, i) => [f, i])
   .map(([, i]) => i);
 /* (hist-coverage-depth) the gap records are HIST_ADMIN_GAPS (js/border-coast.js) — the one the page imports —
    narrowed to the ones built here: a record absent from data/ is one the page also opens without */
-const GAPS = HIST_ADMIN_GAPS.filter((g) => existsSync(join(ROOT, g.file)));
+const GAPS = HIST_ADMIN_GAPS.filter((g) => g.tier !== 2 && existsSync(join(ROOT, g.file)));
 const RECORDS = [
   { file: 'cshapes.js', global: '__CSHAPES', end: 'inclusive' },
   { file: 'hist-borders.js', global: '__HISTB', end: 'exclusive' },
@@ -446,6 +446,28 @@ function adminFirstDraw(engine) {
   };
   return { ...H, record, reads, receipts, pending, flush, fire };
 }
+
+test('Chronos opens the supplemental source with the credit from the arriving history bundle', async () => {
+  const H = adminFirstDraw();
+  const credit = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> (ODbL 1.0)';
+  H.record.data.gapSrcs = [credit];
+  let loaded;
+  const bundle = new Promise(resolve => { loaded = resolve; });
+  H.win.IntMapHistBundles.open = () => bundle;
+  const L = H.win.IntMapGeoEngine.layers, add = L.addSource;
+  const credits = new Map();
+  L.addSource = (id, spec) => { credits.set(id, spec.attribution); add(id, spec); };
+
+  H.mod._go(1957);
+  await H.flush();
+  assert.ok(H.layers.has('imta-vt-line'), 'native tiles can start while the bundle is still loading');
+  assert.equal(H.sources.has('imta-gap-src'), false, 'the supplemental source waits for its attribution');
+
+  loaded(H.record);
+  await H.flush();
+  assert.equal(credits.get('imta-gap-src'), credit);
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1957]]);
+});
 
 test('Chronos first draw retries a timed-out epoch read on the selected date, including an empty answer', async () => {
   const H = adminFirstDraw();

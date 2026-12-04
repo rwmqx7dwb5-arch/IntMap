@@ -19,10 +19,12 @@
 | 部品の集合（`atomSet`） | 中身 | ライセンス | 使い道 |
 |---|---|---|---|
 | `ne-admin1@ca96624` | Natural Earth 10m admin-1（全精度・commit 固定） | パブリックドメイン | 現代の区分の「この形はいつからか」と、分割前の親区分（＝今の区分の和集合） |
+| `ne-admin1-dated-parts@2026-12-04` | Natural Earth の親区分を日付付きの OpenStreetMap 境界で分割。元の範囲を保ち、両側で同じ境界を使う | Natural Earth はパブリックドメイン。OpenStreetMap が形状に寄与する記録は ODbL 1.0（記録ごとの `sources[].offeredUnder`） | 法令で発効日を確認できる区画。シムケントは2018年6月20日時点の保存形状を概略として用いる |
 | `ristat-1897-uyezd@v3` | ロシア帝国 1897 年の郡 824（RISTAT） | CC0（出典表示の依頼） | 県 = 郡の和集合。1897 年から前後へ、外周の変化まで |
 | `gb-adm1@2026-10-06`・`gb-adm2@…`・`gb-adm3@…` | geoBoundaries gbOpen の各国 ADM1／ADM2／ADM3（データセットごとに commit 固定・`scripts/histrecon/atoms/geoboundaries-manifest.json`） | データセットごと（PD・CC0・CC BY・CC BY IGO・ODbL・CC BY-SA）。継承条項つきの部品から組んだ記録はその条件で提供（LICENSE §5、記録ごとの `sources[].offeredUnder`） | 今日の郡・市町村の和集合として、それより前の州・県。郡境がその期間に引き直されていないことを変更一覧で示せる所だけ |
 | `au-cadastre@2026-12-02` | 植民地期からの地籍区分を州別の `group` で扱う。NSW Spatial Services の郡 141 と、Tasmania の the LIST の land district 20（郡 18 と同じ名前・同じ境界、ほかに Flinders・King）。Victoria はメルボルン大学に関連する ArcGIS Online アカウント `athomas3_UOM` が公開した郡 37 で、測量年月・方法の記載はない。郡の記事と 1876 年の郡の地図で所属を独立に確認できる 1,787 parish のうち 1,777 が公開形状と一致した（`scripts/histrecon/sasia-oceania/vic-parish-county.json` の `check`）。ArcGIS の配信には commit がないため、読んだ集合の SHA-256 を `scripts/histrecon/atoms/au-cadastre.mjs` に固定する | NSW は CC BY 4.0、Tasmania は CC BY 3.0 AU、Victoria は記載なし（`unknown`） | 1901 年より前の植民地の第 1 層は、植民地期の国勢調査の集計単位である郡。NSW・Tasmania は設置から連邦成立（1901-01-01）まで、今と同じ所を公開地籍の線で描く（§0b）。Victoria は官報にある 1853 年の正式画定と 1870・1871・1873・1881・1894 年の境界変更で該当期間を分け、当時の線を確認できていない期間は後世の形状を `approximate` とし、官報と根拠を記録する。郡の存在を確認できる以前は、先行する牧畜区などの線を運ぶ部品がなく `unresolved` とする |
 | 明治（`scripts/histrecon/assembled/meiji.mjs`） | 国土数値情報 N03 1920 年の郡・町村（CC BY 4.0 相当）と e-Stat 2020 小地域の大字（政府標準利用規約 2.0・CC BY 4.0 互換） | 同左 | 府県 1871-12 → 1890-12（試作として承認済み） |
+| `mc-col-units@V1.0` | Müller-Crepon の郡の形状（Harvard Dataverse `DVN/9JI06R` V1.0）。復元では外周の出典を確認した断面のみ採用する。部品は著者の座標を使い、海に出る部分を公有の Natural Earth の陸地で切る | CC0 1.0 | ケニア、ナイジェリア、北ローデシアの州や郡。調書の `atomGroups` で資料の断面を選び、史料に基づく所属と施行期間を記録する |
 
 ### 現代の区分を部品にするときの 2 つの形
 
@@ -103,8 +105,10 @@
 | イタリアの県・郡・コムーネ 1861–1981 | Istat「Confini statistico-amministrativi: analisi storica」— CC BY 4.0 |
 | スペイン 1785–89 の州 | UAM「Nomenclátor de Floridablanca」— CC BY 4.0 |
 | 朝鮮 1910–45 の道・府郡・邑面（変更履歴つき） | 国史編纂委員会 歴史地理情報 DB（data.go.kr 15080854）— 公共著作物 第 1 類型 |
-| 英領・仏領アフリカ 20 植民地の行政単位（1898–1963 の断面） | Müller-Crepon, Harvard Dataverse `DVN/9JI06R` — CC0 |
+| 英領・仏領アフリカの行政単位の刊行断面 | Müller-Crepon, Harvard Dataverse `DVN/9JI06R` — CC0。刊行年の図は `data/hist-admin-surveys-nc.js` に入り、CShapes 2.0 に由来する外周には非商用の条件が付く。掲載時点の前後に広げる復元や郡から州を復元する場合は、外周を審査した部品を採用する |
 | アナトリアの郡 1893 頃 | Amasyalı「ottoman-anatolia-schooling-hgis」— CC BY 4.0（README）。⚠ いまは復元の部品集合 `oak-kaza@d897044`（1891–1907 年のアナトリアの州を郡の和集合で）として使っている。なぞりの位置合わせで海に出た部分は陸地で切り落とす（`scripts/histrecon/atoms/ottoman-anatolia-kaza.mjs`） |
+
+1937 年のマダガスカルは、1932 年の官報と 1933 年官製図で地域・地区の階級と名称を照合する。Müller-Crepon の 1937 年断面から両側で共有する内陸線を採り、地域は独立した Natural Earth の物理海岸で閉じる。コモロ諸島は官報の適用範囲から外れる。閉合と所属の双方を確認できた区画を、官報の名称で年の断面として公開する。地域と地区は別の階級として登録し、元座標を配信用束に保持する。 [1932年官報](https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item) · [1933年官製図](https://gallica.bnf.fr/ark:/12148/btv1b530668346)
 
 **使えない典拠（再配布不可）**: CHGIS（V4–V6・非商用・再配布禁止）と、その派生——Virtual Shanghai「Prefectures in 1909 Qing China」は CC0 と表示されるが、配布 zip の処理履歴が CHGIS V6 の 1911 年府界の融合（`Dissolve v6_1911_pref_pgn_utf`）であることを述べる（2026-10-06 確認）。上流の再配布禁止は下流の CC0 表示で消えない、GADM、SHRUG（CC BY-NC-SA）、
 India State Stories の形状（ライセンス無し）、THCTS（台湾、CC BY-NC-SA・国内限定）、IPUMS の境界、
@@ -140,7 +144,7 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
 3. 明治の府県（試作）。
 4. （2026-10-06 に組んだ段）今日の郡・市町村（geoBoundaries）を部品に、各国の `ne-admin1` 調書より前へ——
    ナイジェリアの州 1961–、ガーナ・マリ・セネガル・コートジボワール・ウガンダ（1962–）・タンザニア・アンゴラ・
-   ザンビア・ジンバブエ・モザンビーク（1954–）・スーダンと南スーダン（1948–）・チャド・トルコの県 1957–・
+   ザンビア・ジンバブエ・モザンビーク（1954–）・スーダンと南スーダン（1948–）・チャド・トルコの県 1938–・
    イラン 1986–・タイ 1947–・ベトナム 1976–・ミャンマー 1937–・ロシア連邦構成主体 1991–2008・カザフスタン 1991–・
    中華人民共和国の省 1958–79 と 2008–2019（国境の辺は Natural Earth の線）・英領インドの州 1886–1947・アナトリアのオスマンの州 1891–1907 ほか約 140 本。
 5. （次の段）部品の線が当時の線と一致すると示す変更一覧が揃えば描けるもの——各調書の `unresolved.needs` が
@@ -187,4 +191,9 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
   ファイルに併せる。ある地域の分がこのマシンに無ければ併せずに止まる（その地域を一度 `--region` で組む）。
 - いまの地域: `east-asia`（中国・朝鮮・モンゴル・台湾。日本の明治の府県は既存の検査が最上位のファイルの行を
   読んでいるので、まだ最上位）、`sasia-oceania`（植民地期ニューサウスウェールズ・タスマニアの郡）。
+
+官製図と官報で所属を照合し、当時の共有線で閉じた面は `scripts/histrecon/archival-regions/` と
+`scripts/histrecon/districts/` に階級別に置く。`node scripts/build-hist-admin-archives.mjs` がそれぞれの束を組む。
+1937年のマダガスカルは、サントマリー島とタマタヴ本島側を含む6地域8面、約437,398 km²を収録する。
+西部のモロンダヴァとタナナリヴの間は、1937年1月の四村移管後の境界を確認できた範囲まで保留する。
   読んでいるので、まだ最上位）。

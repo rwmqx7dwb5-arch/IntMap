@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T15:58:35.993Z",
+ "generatedAt": "2026-12-04T18:30:29.139Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -441,6 +441,14 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/weekly-earth.json"
+   ]
+  },
+  "https://gallica.bnf.fr/ark:/12148/btv1b530668346": {
+   "state": "unobserved",
+   "why": "status-403",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
    ]
   },
   "https://geographiclib.sourceforge.io/C++/doc/geoid.html": {
@@ -1385,6 +1393,18 @@
     "data/world-flows.json"
    ]
   },
+  "https://www.naturalearthdata.com/about/terms-of-use/": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Fri, 04 Dec 2026 18:26:35 GMT",
+   "contentLength": 9608,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T18:30:27.888Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
   "https://www.nstac.go.jp/use/literacy/ssdse/": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1421,6 +1441,15 @@
     "data/border-crossings.json",
     "data/hist-coast-snap.js",
     "data/hist-courses.js"
+   ]
+  },
+  "https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T18:30:28.845Z",
+   "subjects": [
+    "data/hist-admin-districts.js"
    ]
   },
   "https://www.sciencebase.gov/catalog/": {

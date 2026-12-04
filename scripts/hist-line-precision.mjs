@@ -190,14 +190,19 @@ function drawnAt(R, t, sheet, reviewRings) {
     const target = reviewRings?.has(ri) ? reviewLines : lines;
     target.push(V.slice(a, z + 1));
   }
-  return { segs: strokeSegments(lines), reviewSegs: strokeSegments(reviewLines) };
-}
-
-function strokeSegments(lines) {
-  if (!lines.length) return [];
-  const feature = { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: lines }, properties: {} };
-  const once = IntMapBorderCoast.strokedOnce({ type: 'FeatureCollection', features: [feature] });
-  return [...featureSegments(once.features)];
+  // A reviewed owner and an adjacent owner can contribute the same edge.
+  // Deduplicate both groups together, giving that edge the verified comparison.
+  const features = [
+    { coordinates: reviewLines, reviewed: true },
+    { coordinates: lines, reviewed: false },
+  ].filter(({ coordinates }) => coordinates.length).map(({ coordinates, reviewed }) => ({
+    type: 'Feature', geometry: { type: 'MultiLineString', coordinates }, properties: { reviewed },
+  }));
+  const once = IntMapBorderCoast.strokedOnce({ type: 'FeatureCollection', features });
+  return {
+    segs: [...featureSegments(once.features.filter(f => !f.properties.reviewed))],
+    reviewSegs: [...featureSegments(once.features.filter(f => f.properties.reviewed))],
+  };
 }
 
 /* points every STEP_KM along a set of edges, each carrying the length it stands for */

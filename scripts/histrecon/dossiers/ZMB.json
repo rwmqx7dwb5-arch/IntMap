@@ -635,6 +635,77 @@
           "dateNote": "Before Lusaka Province: Central = today’s Central (pre-2012) + today’s Lusaka (pre-2012). Ends at the earliest reported date of the Lusaka split (1973; others 1976)."
         },
         {
+          "from": "1973",
+          "precision": "year",
+          "to": "1980",
+          "atoms": [
+            "ZMB-ADM2-96606910B53104033004120",
+            "ZMB-ADM2-96606910B82726316050571",
+            "ZMB-ADM2-96606910B62371668778538",
+            "ZMB-ADM2-96606910B72559103883158",
+            "ZMB-ADM2-96606910B40769326482894",
+            "ZMB-ADM2-96606910B16035329871790",
+            "ZMB-ADM2-96606910B76461295717926",
+            "ZMB-ADM2-96606910B37920738728221",
+            "ZMB-ADM2-96606910B70902538429016",
+            "ZMB-ADM2-96606910B77122166525946",
+            "ZMB-ADM2-96606910B97598096149790",
+            "ZMB-ADM2-96606910B81629947645825",
+            "ZMB-ADM2-96606910B32717004733154",
+            "ZMB-ADM2-96606910B70191271227661",
+            "ZMB-ADM2-96606910B48730551364911",
+            "ZMB-ADM2-96606910B83885559265483"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Central without the ~360 km² Lusaka city province, drawn as all its 1964 atoms except the Lusaka district atom; the split year is ~1973 and the city-only Lusaka is kept to 1980."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uzm.html",
+              "title": "Statoids: Provinces of Zambia (G. Law, updated 2015-06-30)",
+              "says": "~1973 Lusaka province split from Central; initially only 360 km² around Lusaka, by 1988 enlarged to its present size. Census populations: Lusaka province 350,000 (1969), 691,054 (1980), 991,232 (1990).",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
+          "from": "1980",
+          "precision": "year",
+          "to": "1996",
+          "atoms": [
+            "ZMB-ADM2-96606910B53104033004120",
+            "ZMB-ADM2-96606910B82726316050571",
+            "ZMB-ADM2-96606910B62371668778538",
+            "ZMB-ADM2-96606910B72559103883158",
+            "ZMB-ADM2-96606910B40769326482894",
+            "ZMB-ADM2-96606910B16035329871790",
+            "ZMB-ADM2-96606910B76461295717926",
+            "ZMB-ADM2-96606910B37920738728221",
+            "ZMB-ADM2-96606910B70902538429016",
+            "ZMB-ADM2-96606910B77122166525946",
+            "ZMB-ADM2-96606910B97598096149790"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Central at its 1996 extent from the 1980 census; Lusaka grew out of Central in undated steps between 1973 and 1988, so the switch at 1980 is approximate."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uzm.html",
+              "title": "Statoids: Provinces of Zambia (G. Law, updated 2015-06-30)",
+              "says": "~1973 Lusaka province split from Central; initially only 360 km² around Lusaka, by 1988 enlarged to its present size. Census populations: Lusaka province 350,000 (1969), 691,054 (1980), 991,232 (1990).",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://doi.org/10.7910/DVN/BM4WW0",
+              "title": "Müller-Crepon (2021), State Reach and Development in Africa since the 1960s, replication data: africa_regions_panel (CC0 1.0)",
+              "says": "Zambia regions panel: Lusaka modelled as a separate region at its final extent from 1974.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1996",
           "precision": "year",
           "to": "2012-02",
@@ -785,6 +856,57 @@
       },
       "wikidata": "Q819998",
       "spans": [
+        {
+          "from": "1973",
+          "precision": "year",
+          "to": "1980",
+          "atoms": [
+            "ZMB-ADM2-96606910B10621059217070"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Lusaka province of ~1973 (about 360 km² around the city) drawn as the present Lusaka district atom (420 km²); the split year is ~1973 (others give 1976), and the city-only extent is kept to 1980."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uzm.html",
+              "title": "Statoids: Provinces of Zambia (G. Law, updated 2015-06-30)",
+              "says": "~1973 Lusaka province split from Central; initially only 360 km² around Lusaka, by 1988 enlarged to its present size. Census populations: Lusaka province 350,000 (1969), 691,054 (1980), 991,232 (1990).",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
+          "from": "1980",
+          "precision": "year",
+          "to": "1996",
+          "atoms": [
+            "ZMB-ADM2-96606910B81629947645825",
+            "ZMB-ADM2-96606910B32717004733154",
+            "ZMB-ADM2-96606910B70191271227661",
+            "ZMB-ADM2-96606910B48730551364911",
+            "ZMB-ADM2-96606910B10621059217070",
+            "ZMB-ADM2-96606910B83885559265483"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Lusaka at its 1996 extent (Chilanga, Chongwe, Kafue, Luangwa, Lusaka, Rufunsa) from the 1980 census, whose provincial total already far exceeds the city; the undated enlargement steps lie between 1973 and 1988, so which parts joined before 1980 is approximate."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/uzm.html",
+              "title": "Statoids: Provinces of Zambia (G. Law, updated 2015-06-30)",
+              "says": "~1973 Lusaka province split from Central; initially only 360 km² around Lusaka, by 1988 enlarged to its present size. Census populations: Lusaka province 350,000 (1969), 691,054 (1980), 991,232 (1990).",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://doi.org/10.7910/DVN/BM4WW0",
+              "title": "Müller-Crepon (2021), State Reach and Development in Africa since the 1960s, replication data: africa_regions_panel (CC0 1.0)",
+              "says": "Zambia regions panel: Lusaka modelled as a separate region at its final extent from 1974.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1996",
           "precision": "year",
@@ -1084,65 +1206,5 @@
     }
   ],
   "atomsOutside": [],
-  "unresolved": [
-    {
-      "what": "Central and Lusaka between the Lusaka split and the 1996 schedule",
-      "atoms": [
-        "ZMB-ADM2-96606910B53104033004120",
-        "ZMB-ADM2-96606910B82726316050571",
-        "ZMB-ADM2-96606910B62371668778538",
-        "ZMB-ADM2-96606910B72559103883158",
-        "ZMB-ADM2-96606910B40769326482894",
-        "ZMB-ADM2-96606910B16035329871790",
-        "ZMB-ADM2-96606910B76461295717926",
-        "ZMB-ADM2-96606910B37920738728221",
-        "ZMB-ADM2-96606910B70902538429016",
-        "ZMB-ADM2-96606910B77122166525946",
-        "ZMB-ADM2-96606910B97598096149790",
-        "ZMB-ADM2-96606910B81629947645825",
-        "ZMB-ADM2-96606910B32717004733154",
-        "ZMB-ADM2-96606910B70191271227661",
-        "ZMB-ADM2-96606910B48730551364911",
-        "ZMB-ADM2-96606910B10621059217070",
-        "ZMB-ADM2-96606910B83885559265483"
-      ],
-      "from": "1973",
-      "to": "1996",
-      "why": "Lusaka Province began as ~360 km² around the city (1973 or 1976) and was enlarged from Central in undated steps until 1988; which parts of Lusaka Rural and Feira/Luangwa moved when is not established, and the 360 km² city area is not a district atom.",
-      "checked": [
-        "statoids uzm.html and yzm.html",
-        "Wikipedia Provinces of Zambia rev. 1352041990, Lusaka Province rev. 1373665675 (no history), Kafue District rev. 1376267873, Chongwe District rev. 1375625671",
-        "Cap. 286 / S.I. 106 of 1996 (revokes S.I. 211 of 1977; text of 211/1977 and its amendments not found)",
-        "Lusaka Provincial Administration site lsk.gov.zm (no history)",
-        "Müller-Crepon regions panel DVN/BM4WW0 (models Lusaka at its final size from 1974, so it says nothing about the growth)"
-      ],
-      "needs": "S.I. 211 of 1977 and its amendments (district schedules), and an atom for Lusaka urban district of the 1970s"
-    },
-    {
-      "what": "Central Province 1973-1996",
-      "unit": "ZMB:Central@1973",
-      "from": "1973",
-      "to": "1996",
-      "why": "see previous entry",
-      "checked": [
-        "statoids uzm.html and yzm.html",
-        "Wikipedia Provinces of Zambia rev. 1352041990, Lusaka Province rev. 1373665675 (no history), Kafue District rev. 1376267873, Chongwe District rev. 1375625671",
-        "Cap. 286 / S.I. 106 of 1996 (revokes S.I. 211 of 1977; text of 211/1977 and its amendments not found)"
-      ],
-      "needs": "S.I. 211 of 1977 and amendments"
-    },
-    {
-      "what": "Lusaka Province 1973-1996",
-      "unit": "ZMB:Lusaka@1973",
-      "from": "1973",
-      "to": "1996",
-      "why": "see previous entry",
-      "checked": [
-        "statoids uzm.html and yzm.html",
-        "Wikipedia Provinces of Zambia rev. 1352041990, Lusaka Province rev. 1373665675 (no history), Kafue District rev. 1376267873, Chongwe District rev. 1375625671",
-        "Cap. 286 / S.I. 106 of 1996 (revokes S.I. 211 of 1977; text of 211/1977 and its amendments not found)"
-      ],
-      "needs": "S.I. 211 of 1977 and amendments"
-    }
-  ]
+  "unresolved": []
 }
