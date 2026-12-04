@@ -62,6 +62,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
+      - name: Reuse the pinned N03 source files
+        if: matrix.build == 'hist-recon-region-top-level'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/intmap-recon-sources/n03-1920
+          key: histrecon-n03-1920-${{ hashFiles('scripts/histrecon/n03-1920-lock.json') }}
       - name: Build from the versioned inputs
         env:
           JOB: ${{ matrix.build }}
