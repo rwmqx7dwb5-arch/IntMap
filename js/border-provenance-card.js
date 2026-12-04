@@ -214,6 +214,10 @@ export const BorderProvenanceCard = (function () {
     if (side.recordName && side.recordName !== side.name) row(T('Row name', '行の名前'), '«' + side.recordName + '»' + (side.name ? T(' — drawn as «' + side.name + '» at this date', ' — この日付では「' + side.name + '」と描いている') : ''));
     if (side.realm) row(T('Realm', '上位'), T('a realm Cliopatria draws over its members', 'Cliopatria がその構成国の上に重ねて描く上位の政体'));
     if (side.of) row(T('Part of', '所属'), side.of);
+    for (const authority of side.dates?.authorities || []) {
+      const role = authority.role === 'sovereignty' ? T('Sovereignty', '主権') : T('Administration', '統治');
+      row(role, html`${authority.state[HOST.lang] || authority.state.en} · ${link(authority.url, authority.source)}`);
+    }
     const ids = idsHtml(side, ixr, w); if (ids.length) row(T('Identifiers', '識別子'), br(ids));
     if (side.sheet != null) row(T('Dates', '日付'), T('none — this shape belongs to the sheet for ' + w.year(side.sheet) + '; the map shows the sheet nearest to the date', 'なし — この形は ' + w.year(side.sheet) + ' の年代図のもので、地図はその日付に最も近い年代図を示している'));
     else if (side.start) { row(T('From', 'から'), edgeText(side, 'start', ixr, w)); row(T('Until', 'まで'), edgeText(side, 'end', ixr, w)); }

@@ -71,7 +71,8 @@ const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-adm
    Natural Earth's own 1:10m outline, cut to 0.01° only so the overview stays light. Measured 2026-12-03: that cut
    sat a median 1.08 km and at worst 6.53 km off today's line, and with no detail tier the reader saw it at every
    zoom. Its detail is Natural Earth's geometry itself (`neUnits` below), proven the same way. */
-const SURVEY_SETS = HIST_ADMIN_GAPS.filter(g => g.derived === false || g.reconstructed || g.todayOutline).map(g => [basename(g.file, '.js'), g.global, null, g]);
+const SURVEY_SETS = HIST_ADMIN_GAPS.filter(g => !g.fullGeometry && (g.derived === false || g.reconstructed || g.todayOutline))
+  .map(g => [basename(g.file, '.js'), g.global, null, g]);
 const SETS = [...OHM_SETS, ...SURVEY_SETS];
 const isSurvey = global => SURVEY_SETS.some(s => s[1] === global);
 /* a fragment this builder owns: one of the sets' own families, by name */

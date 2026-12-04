@@ -1,0 +1,483 @@
+{
+ "country": "RUS",
+ "atomSet": "ristat-1897-uyezd@v3",
+ "atomCountries": [
+  "RUE"
+ ],
+ "atomGroups": [
+  "Sakhalin island"
+ ],
+ "scope": {
+  "from": "1920-07-25",
+  "to": "1925-05-13"
+ },
+ "polityNote": "This dossier describes the Japanese military administration of Northern Sakhalin and the successive authorities on the Russian side. The Sakhalin regional committee recognized the Far Eastern Republic on 7 September 1920, and the republic claimed constitutional jurisdiction on the island. The Russian SFSR incorporated the republic on 15 November 1922, before the creation of the Soviet Union. Mainland operations and Southern Sakhalin are outside this island record.",
+ "units": [
+  {
+   "id": "Northern-Sakhalin:Japanese-military-administration",
+   "names": {
+    "en": "Northern Sakhalin (Japanese military administration)",
+    "ja": "北樺太（日本軍政）",
+    "local": "薩哈嗹州派遣軍軍政部"
+   },
+   "spans": [
+    {
+     "from": "1920-07-25",
+     "to": "1920-09-07",
+     "precision": "day",
+     "atoms": [
+      "U1897-842",
+      "U1897-783"
+     ],
+     "clipBounds": [
+      141.5,
+      50,
+      145.5,
+      55
+     ],
+     "authorities": [
+      {
+       "role": "administration",
+       "state": {
+        "en": "Japan (military administration)",
+        "jp": "日本（軍政）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Объявление японского командования, 2 августа 1920 г.",
+       "url": "https://docs.historyrussia.org/ru/nodes/138019"
+      },
+      {
+       "role": "sovereignty",
+       "state": {
+        "en": "Russia",
+        "jp": "ロシア"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Treaty of Portsmouth, Article IX",
+       "url": "https://history.state.gov/historicaldocuments/frus1905/d915"
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://worldjpn.net/documents/texts/pw/19200703.O1J.html",
+       "title": "薩哈嗹占領に關する宣言, 1920 年 7 月 3 日",
+       "says": "Japan announced temporary occupation of points in Sakhalin Province to seek settlement of the Nikolaevsk incident.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138016",
+       "title": "Объявление японского командования, 14 июля 1920 г.",
+       "says": "The order announces military administration of the Russian part of Sakhalin and requires Russian offices to hand over their work starting on 25 July.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138019",
+       "title": "Объявление японского командования, 2 августа 1920 г.",
+       "says": "The occupation command declares Russian administrative institutions void and places civilian administration in Japanese military hands. It claims non-recognition of Russian authority from 3 July.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1905/d915",
+       "title": "Treaty of Portsmouth, Article IX",
+       "says": "The territorial cession extends to southern Sakhalin and neighbouring islands, with the dividing line on the fiftieth parallel.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/j_russia_2005/2_3.html",
+       "title": "外務省外交史料館　樺太島日露境界画定紀要",
+       "says": "The surveyed boundary follows the astronomical fiftieth parallel across the island.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138060",
+       "title": "Постановление Сахалинского областного народно-революционного комитета, 7 сентября 1920 г.",
+       "says": "The Sakhalin regional committee recognized the government of the Far Eastern Republic and resolved to include the province in the republic.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The Russian island offices were ordered to hand their work over beginning on 25 July. Japan’s 3 July declaration and the later assertion of effect from 3 July are recorded separately. The occupation did not transfer Russian territorial title to Japan. The regional committee recognized the Far Eastern Republic on 7 September."
+    },
+    {
+     "from": "1920-09-07",
+     "to": "1922-11-15",
+     "precision": "day",
+     "atoms": [
+      "U1897-842",
+      "U1897-783"
+     ],
+     "clipBounds": [
+      141.5,
+      50,
+      145.5,
+      55
+     ],
+     "authorities": [
+      {
+       "role": "administration",
+       "state": {
+        "en": "Japan (military administration)",
+        "jp": "日本（軍政）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Объявление японского командования, 2 августа 1920 г.",
+       "url": "https://docs.historyrussia.org/ru/nodes/138019"
+      },
+      {
+       "role": "sovereignty",
+       "state": {
+        "en": "Far Eastern Republic (constitutional jurisdiction)",
+        "jp": "極東共和国（憲法上の管轄）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Постановление Сахалинского областного народно-революционного комитета, 7 сентября 1920 г.",
+       "url": "https://docs.historyrussia.org/ru/nodes/138060"
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://worldjpn.net/documents/texts/pw/19200703.O1J.html",
+       "title": "薩哈嗹占領に關する宣言, 1920 年 7 月 3 日",
+       "says": "Japan announced temporary occupation of points in Sakhalin Province to seek settlement of the Nikolaevsk incident.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138016",
+       "title": "Объявление японского командования, 14 июля 1920 г.",
+       "says": "The order announces military administration of the Russian part of Sakhalin and requires Russian offices to hand over their work starting on 25 July.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138019",
+       "title": "Объявление японского командования, 2 августа 1920 г.",
+       "says": "The occupation command declares Russian administrative institutions void and places civilian administration in Japanese military hands. It claims non-recognition of Russian authority from 3 July.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138060",
+       "title": "Постановление Сахалинского областного народно-революционного комитета, 7 сентября 1920 г.",
+       "says": "The Sakhalin regional committee recognized the government of the Far Eastern Republic and resolved to include the province in the republic.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1921v02/d698",
+       "title": "Far Eastern Republic’s notification to the United States, 1921",
+       "says": "Its constituent assembly declares its jurisdiction over northern Sakhalin and reports Russian SFSR recognition of the republic on 14 May 1920.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1923v02/d650",
+       "title": "United States Department of State, Far Eastern Republic concession in northern Sakhalin",
+       "says": "The United States did not recognize the Far Eastern Republic. The company’s prospective concession in northern Sakhalin was from that republic.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The Sakhalin regional committee accepted the Far Eastern Republic on 7 September. The republic included northern Sakhalin in its constitutional jurisdiction and was recognized by the Russian SFSR. The United States did not recognize it. Japanese military administration continued."
+    },
+    {
+     "from": "1922-11-15",
+     "to": "1922-12-30",
+     "precision": "day",
+     "atoms": [
+      "U1897-842",
+      "U1897-783"
+     ],
+     "clipBounds": [
+      141.5,
+      50,
+      145.5,
+      55
+     ],
+     "authorities": [
+      {
+       "role": "administration",
+       "state": {
+        "en": "Japan (military administration)",
+        "jp": "日本（軍政）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Объявление японского командования, 2 августа 1920 г.",
+       "url": "https://docs.historyrussia.org/ru/nodes/138019"
+      },
+      {
+       "role": "sovereignty",
+       "state": {
+        "en": "Russian SFSR",
+        "jp": "ロシア・ソビエト連邦社会主義共和国"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Декрет ВЦИК об объединении РСФСР с Дальневосточной республикой, 15 ноября 1922 г.",
+       "url": "https://docs.historyrussia.org/ru/nodes/342279"
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://worldjpn.net/documents/texts/pw/19200703.O1J.html",
+       "title": "薩哈嗹占領に關する宣言, 1920 年 7 月 3 日",
+       "says": "Japan announced temporary occupation of points in Sakhalin Province to seek settlement of the Nikolaevsk incident.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138016",
+       "title": "Объявление японского командования, 14 июля 1920 г.",
+       "says": "The order announces military administration of the Russian part of Sakhalin and requires Russian offices to hand over their work starting on 25 July.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138019",
+       "title": "Объявление японского командования, 2 августа 1920 г.",
+       "says": "The occupation command declares Russian administrative institutions void and places civilian administration in Japanese military hands. It claims non-recognition of Russian authority from 3 July.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/342279",
+       "title": "Декрет ВЦИК об объединении РСФСР с Дальневосточной республикой, 15 ноября 1922 г.",
+       "says": "The Russian SFSR incorporates the Far Eastern Republic.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.dvp.sssr.su/VI.pdf#page=22",
+       "title": "Russian SFSR Foreign Affairs Commissariat, diplomatic notification on the Far Eastern Republic, November 1922",
+       "says": "The Russian SFSR explained that it accepted the entire former republic, including areas under occupation.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The Russian SFSR accepted the former Far Eastern Republic including occupied areas on 15 November. Military administration remained Japanese through the accession and the subsequent founding of the Soviet Union."
+    },
+    {
+     "from": "1922-12-30",
+     "to": "1925-04-04",
+     "precision": "day",
+     "atoms": [
+      "U1897-842",
+      "U1897-783"
+     ],
+     "clipBounds": [
+      141.5,
+      50,
+      145.5,
+      55
+     ],
+     "authorities": [
+      {
+       "role": "administration",
+       "state": {
+        "en": "Japan (military administration)",
+        "jp": "日本（軍政）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "U.S. Department of State, 14 April 1923",
+       "url": "https://history.state.gov/historicaldocuments/frus1923v02/d656"
+      },
+      {
+       "role": "sovereignty",
+       "state": {
+        "en": "Soviet Union",
+        "jp": "ソビエト連邦"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "日ソ基本条約・議定書（甲）第三条",
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/archives/pdfs/taisho14_1_12.pdf#page=35"
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1923v02/d656",
+       "title": "U.S. Department of State, 14 April 1923",
+       "says": "The United States describes Japanese military occupation and confirms that it is the Japanese government which exercises effective authority.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://history.state.gov/historicaldocuments/frus1905/d915",
+       "title": "Treaty of Portsmouth, Article IX",
+       "says": "The territorial cession extends to southern Sakhalin and neighbouring islands, with the dividing line on the fiftieth parallel.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/j_russia_2005/2_3.html",
+       "title": "外務省外交史料館　樺太島日露境界画定紀要",
+       "says": "The surveyed boundary follows the astronomical fiftieth parallel across the island.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/archives/pdfs/taisho14_1_12.pdf#page=35",
+       "title": "日ソ基本条約・議定書（甲）第三条",
+       "says": "The convention was signed on 20 January, ratifications were exchanged on 15 April, and the protocol specified full departure by 15 May 1925.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138104",
+       "title": "Совместное объявление об эвакуации, 5 апреля 1925 г.",
+       "says": "Japan and the USSR confirmed that military evacuation and transfer of the area north of 51°10′ N took effect at noon on 4 April.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The creation of the USSR changes the name of the sovereign state. Japanese military administration continues. The first territorially defined transfer is north of 51°10′ N on 4 April."
+    },
+    {
+     "from": "1925-04-04",
+     "to": "1925-04-14",
+     "precision": "day",
+     "atoms": [
+      "U1897-842",
+      "U1897-783"
+     ],
+     "clipBounds": [
+      141.5,
+      50,
+      145.5,
+      51.166666666666664
+     ],
+     "authorities": [
+      {
+       "role": "administration",
+       "state": {
+        "en": "Japan (military administration)",
+        "jp": "日本（軍政）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Совместное объявление об эвакуации, 5 апреля 1925 г.",
+       "url": "https://docs.historyrussia.org/ru/nodes/138104"
+      },
+      {
+       "role": "sovereignty",
+       "state": {
+        "en": "Soviet Union",
+        "jp": "ソビエト連邦"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "日ソ基本条約・議定書（甲）第三条",
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/archives/pdfs/taisho14_1_12.pdf#page=35"
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138104",
+       "title": "Совместное объявление об эвакуации, 5 апреля 1925 г.",
+       "says": "Japan and the USSR confirmed that military evacuation and transfer of the area north of 51°10′ N took effect at noon on 4 April.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/archives/pdfs/taisho14_1_15.pdf#page=26",
+       "title": "日本外交文書　北サガレン行政ノ引渡及占領ノ終了ニ関スル細目協定",
+       "says": "Article 1 distinguishes the northern area, the south-eastern area and the remainder. The transition lines are 51°10′ N and 142°30′ E.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.historyrussia.org/images/Archive_Sakhalin/33988_2_D_658_L_26.pdf",
+       "title": "Российский государственный военный архив – акт от 14 апреля 1925 г.",
+       "says": "The signed record confirms the evacuation by noon on 14 April south of 51°10′ N and east of 142°30′ E and the organisation of Soviet agencies there.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The joint announcement confirms that administration passed north of 51°10′ N at noon on 4 April. Japanese military administration remained south of that parallel."
+    },
+    {
+     "from": "1925-04-14",
+     "to": "1925-05-14",
+     "precision": "day",
+     "atoms": [
+      "U1897-842",
+      "U1897-783"
+     ],
+     "clipBounds": [
+      141.5,
+      50,
+      142.5,
+      51.166666666666664
+     ],
+     "authorities": [
+      {
+       "role": "administration",
+       "state": {
+        "en": "Japan (military administration)",
+        "jp": "日本（軍政）"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "Российский государственный военный архив – акт от 14 апреля 1925 г.",
+       "url": "https://www.historyrussia.org/images/Archive_Sakhalin/33988_2_D_658_L_26.pdf"
+      },
+      {
+       "role": "sovereignty",
+       "state": {
+        "en": "Soviet Union",
+        "jp": "ソビエト連邦"
+       },
+       "areaName": {
+        "en": "Northern Sakhalin",
+        "jp": "北樺太"
+       },
+       "source": "日ソ基本条約・議定書（甲）第三条",
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/archives/pdfs/taisho14_1_12.pdf#page=35"
+      }
+     ],
+     "sources": [
+      {
+       "url": "https://www.historyrussia.org/images/Archive_Sakhalin/33988_2_D_658_L_26.pdf",
+       "title": "Российский государственный военный архив – акт от 14 апреля 1925 г.",
+       "says": "The signed record confirms the evacuation by noon on 14 April south of 51°10′ N and east of 142°30′ E and the organisation of Soviet agencies there.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.historyrussia.org/images/Archive_Sakhalin/33988_2_D_658_L_25.pdf",
+       "title": "Российский государственный военный архив – акт от 14 мая 1925 г.",
+       "says": "The final signed act records complete withdrawal and restoration of Soviet authority in the remaining south-western part. The certified copy gives the 15 May noon deadline in its body.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://docs.historyrussia.org/ru/nodes/138114",
+       "title": "Телеграмма Сахалинского окружного ревкома, 14 мая 1925 г.",
+       "says": "The Sakhalin Revolutionary Committee said on 14 May that it had taken up its duties.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.mofa.go.jp/mofaj/annai/honsho/shiryo/archives/pdfs/taisho14_1_12.pdf#page=35",
+       "title": "日ソ基本条約・議定書（甲）第三条",
+       "says": "The convention was signed on 20 January, ratifications were exchanged on 15 April, and the protocol specified full departure by 15 May 1925.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "dateNote": "The south-east passed to Soviet administration by noon on 14 April. The 14 May joint act records the end of the occupation and the revolutionary committee announced that it had taken up its duties on 14 May. The treaty deadline and public commemoration fell on 15 May."
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [
+  {
+   "atom": "U1897-843",
+   "why": "Korsakov district lay in Southern Sakhalin, which was ceded to Japan under the Treaty of Portsmouth. The occupation was of the Russian portion of the island."
+  }
+ ]
+}

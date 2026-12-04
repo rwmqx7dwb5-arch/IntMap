@@ -417,7 +417,8 @@ test('#R719 ⑥ js/time-admin1.js renders every configured gap record with its o
     const w = {}; vm.runInNewContext(read(e.file), { window: w });
     const d = w[e.global];
     assert.ok(d && d.rings && d.feats, `${e.file} must define ${e.global} with rings and feats`);
-    assert.ok(d.src && /CC0|public domain|CC BY/i.test(d.src), `${e.file} must state its own provenance and licence in src`);
+    const licence = e.licence ? d.src && d.src.includes(e.licence) : /CC0|public domain|CC BY/i.test(d.src);
+    assert.ok(d.src && licence, `${e.file} must state its own provenance and licence in src`);
   }
 });
 
