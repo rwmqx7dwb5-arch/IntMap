@@ -182,28 +182,29 @@ export function collect(root = ROOT, roots = recordRoots(root)) {
 
 /* ═══ THE GENERATED BUNDLES' OWN REFUSALS ═══════════════════════════════════════════════════════════════════
    A builder can also decide not to draw — and then the decision is not in any hand-written record but in the bundle
-   it ships: data/hist-admin-fill.js `refused` ({ISO3: [code, stated, units]}: a whole country left blank) and
+   it ships: data/hist-admin-fill.js `refused` ({"ISO3/name": [code]}: one unit it cannot identify) and
    data/hist-coverage-holes.json `years[].holes` (the ground a reader sees blank, with the builder's reason). They
    are read here too, because the reader sees the blank whoever decided it. Found by SHAPE, not by file name: every
-   data/hist* bundle (not .gz) whose bytes hold a top-level `refused` map, an `unplaced` list or `years[].holes`.
+   data/hist* bundle (not .gz) whose bytes hold a top-level `refused` map or `years[].holes`.
    A builder's code says why the ground is blank in the builder's words; BUILDER_REASONS classifies each against
-   history-coverage.md §3. null = the code names no evidence at all (withheld / unplaced: the bundle does not say
-   which sources were searched). A code not in the table is red — classify it, do not let it pass unread. */
+   history-coverage.md §3. null = the code names no evidence at all (withheld: the bundle does not say
+   which sources were searched). A code mapped to an ALLOWED reason lacks nothing. A code not in the table is red — classify it, do not let it pass unread. */
 export const BUILDER_REASONS = {
-  'undated': 'upstream-undated',          /* Wikidata states too few P571 → settle the dates from the record */
-  'no-set-floor': 'upstream-undated',     /* no unit's own statement gives a floor → the same */
-  'before-set-floor': 'upstream-undated', /* drawn only from the latest founding any unit states: a country-wide floor */
-  'no-identifier': 'parts-misfit',        /* a unit carries no ISO 3166-2 / HASC code → identify it another way */
-  'never-whole': 'parts-misfit',          /* «a country is drawn only when all its units can be» */
-  'no-outline': 'parts-misfit',           /* the ground lies in no unit of the outline set */
+  /* (hist-fill-unit-dates) data/hist-admin-fill.js decides per unit; a source's own statement that the unit did not
+     exist then is a CLAIM, not a gap — the evidence travels in the bundle (`inception` / `lives`, outline-parts.json) */
+  'before-own-date': 'stated-otherwise',   /* Wikidata P571 of that unit states it began later */
+  'after-own-end': 'stated-otherwise',     /* Wikidata P576 / a reused code's predecessor states its life ended */
+  'part-absent': 'stated-otherwise',       /* a cited source states the piece was not part of the unit then */
+  'before-formation': 'upstream-undated',  /* an undated unit before its country's verified formation → settle its date */
+  'no-identifier': 'parts-misfit',         /* a unit carries no ISO 3166-2 / HASC code → identify it another way */
+  'no-outline': 'parts-misfit',            /* the ground lies in no unit of the outline set */
   'withheld': null,
-  'unplaced': null,
 };
 
 function bundleDoc(file) {
   const buf = fs.readFileSync(file);
   const has = (k) => buf.indexOf('"' + k + '":') >= 0;
-  if (!has('refused') && !has('holes') && !has('unplaced')) return null;
+  if (!has('refused') && !has('holes')) return null;
   const s = buf.toString('utf8');
   const at = s.indexOf('{');
   try { return JSON.parse(s.slice(at, s.lastIndexOf('}') + 1)); } catch (e) { throw new Error(file + ': holds a not-drawn field but does not parse as one JSON object (' + e.message + ')'); }
@@ -212,6 +213,8 @@ function bundleDoc(file) {
 function bundleLacks(code) {
   if (!(code in BUILDER_REASONS)) return ['builder reason `' + code + '` is not classified against history-coverage.md §3 (scripts/hist-not-drawn.mjs BUILDER_REASONS)'];
   const r = BUILDER_REASONS[code];
+  /* a builder code that maps to an ALLOWED reason (a source states the unit did not exist) lacks nothing */
+  if (r != null && ALLOWED_REASONS[r]) return [];
   if (r == null) return ['the bundle leaves this ground blank (`' + code + '`) without naming the sources searched'];
   return ['refused reason `' + r + '` (builder code `' + code + '`): ' + REFUSED_REASONS[r]];
 }
@@ -227,10 +230,9 @@ export function collectBundles(root = ROOT) {
     if (!d) continue;
     if (d.refused && typeof d.refused === 'object' && !Array.isArray(d.refused))
       for (const [k, v] of Object.entries(d.refused)) { const code = Array.isArray(v) ? v[0] : v; out.push({ file, field: 'refused', pointer: '/refused/' + k, entry: { what: k, code }, lacks: bundleLacks(code) }); }
-    if (Array.isArray(d.unplaced)) for (const k of d.unplaced) out.push({ file, field: 'unplaced', pointer: '/unplaced/' + k, entry: { what: k, code: 'unplaced' }, lacks: bundleLacks('unplaced') });
     if (Array.isArray(d.years)) for (const y of d.years) for (const h of y.holes || []) for (const g of h[3] || []) {
       if (g[0] === '*') continue;                /* the residual of small countries, each listed nowhere else: a sum, not a decision */
-      out.push({ file, field: 'holes', pointer: '/years/' + y.year + '/' + h[0] + '/' + g[0], entry: { what: y.year + ' ' + h[0] + ' — ' + g[0] + ' ' + g[1] + '%', code: g[2] }, lacks: bundleLacks(g[2]) });
+      out.push({ file, field: 'holes', pointer: '/years/' + y.year + '/' + h[0] + '/' + g[0] + '/' + g[2], entry: { what: y.year + ' ' + h[0] + ' — ' + g[0] + ' ' + g[1] + '% ' + g[2], code: g[2] }, lacks: bundleLacks(g[2]) });
     }
   }
   return out;

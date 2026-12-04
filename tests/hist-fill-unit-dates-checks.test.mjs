@@ -1,0 +1,157 @@
+/* (hist-fill-unit-dates) data/hist-admin-fill.js decides, PER UNIT, how far back a present-day first-level unit is
+   drawn: a unit Wikidata dates from its own stated lives; an undated unit, as continuous with today, down to its
+   country's verified formation (the later of the CShapes run of the country holding its ground on CShapes' last day
+   and the country's researched system date). No country is cut at the latest founding of its units and none is
+   refused whole. Two outline pieces with a sourced different history (scripts/histadmin/outline-parts.json): the
+   Amami Islands, which Natural Earth files under JP-47 Okinawa, and the Tokara Islands — both under United States
+   administration from SCAPIN-677 until 1952 / 1953. Each rule is evaluated (#R505), synthetically and on the shipped
+   bytes. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+import { formationFloor, unitLives, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
+import { unitPieces, readOutlineParts } from '../scripts/histadmin/outline-parts.mjs';
+import { holeWhy, neGrid, fillInceptionProblems } from '../scripts/hist-fidelity.mjs';
+import { collectBundles, BUILDER_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const load = (rel) => { const s = fs.readFileSync(path.join(ROOT, rel), 'utf8'); return JSON.parse(s.slice(s.indexOf('=') + 1).replace(/;\s*$/, '')); };
+const NE = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+const k0 = (f) => f[2] * 10000 + f[3] * 100 + f[4], k1 = (f) => f[5] * 10000 + f[6] * 100 + f[7];
+const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+const holds = (b, f, x, y) => f[8].some((poly) => inRing(b.rings[poly[0]], x, y) && !poly.slice(1).some((ri) => inRing(b.rings[ri], x, y)));
+const drawnAt = (b, x, y, t) => b.feats.filter((f) => k0(f) <= t && t < k1(f) && holds(b, f, x, y)).map((f) => f[10]);
+
+/* ── the per-unit floor ────────────────────────────────────────────────────────────────────── */
+test('① an undated unit is floored at the later of its home country\'s CShapes run and the researched system date', () => {
+  const era = { present: 20200101, window: 18860101, homeSince: (gw) => ({ 740: 18860101, 369: 19910824 })[gw] ?? null };
+  assert.deepEqual(formationFloor(740, null, era), [18860101, 'window'], 'a run reaching CShapes\' first day stops there');
+  assert.deepEqual(formationFloor(740, 18930401, era), [18930401, 'system'], 'the system date, being later, sets it');
+  assert.deepEqual(formationFloor(369, null, era), [19910824, 'home'], 'Ukraine\'s run, not Kievan Rus\'');
+  assert.deepEqual(formationFloor(369, 18000101, era), [19910824, 'home'], 'an earlier system date does not move a later run');
+  assert.deepEqual(formationFloor(null, 18930401, era), [20200101, 'present'], 'no home: drawn where the present-day map is');
+  assert.deepEqual(formationFloor(999, null, era), [20200101, 'present'], 'a home with no run to the last day: the same');
+  for (const [, why] of [formationFloor(740, null, era), formationFloor(369, null, era), formationFloor(null, null, era), formationFloor(740, 18930401, era)]) assert.ok(FLOOR_WHY[why], why);
+});
+
+test('① a dated unit keeps its own lives; an undated one gets one derived life from its floor', () => {
+  const wd = { qid: 'Q2', s: 18881203, e: null, lives: [{ qid: 'Q1', s: 18711226, e: 18760821 }, { qid: 'Q2', s: 18881203, e: null }] };
+  assert.deepEqual(unitLives(wd, [19000101, 'home'], 10000101).map((l) => [l.qid, l.start, l.end]), [['Q1', 18711226, 18760821], ['Q2', 18881203, OPEN_END]], 'a derived floor never touches a dated unit');
+  assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101).map((l) => [l.start, l.derived]), [[18930401, 'system']]);
+});
+
+test('① the CShapes run reads inclusive last days and stops at the first break', () => {
+  assert.equal(dayAfter(19450814), 19450815);
+  assert.equal(dayAfter(19000228), 19000301, '1900 is not a leap year');
+  assert.equal(dayAfter(20000228), 20000229);
+  assert.equal(dayAfter(19991231), 20000101);
+  const rows = [[740, 18860101, 19450814], [740, 19450815, 19460128], [740, 19460129, 20191231], [7, 18860101, 19000101], [7, 19100101, 20191231], [2, 18860101, 19590102]];
+  assert.equal(runStart(rows, 740, 20191231), 18860101);
+  assert.equal(runStart(rows, 7, 20191231), 19100101, 'a gap breaks the run');
+  assert.equal(runStart(rows, 2, 20191231), null, 'no row on the last day: no run');
+});
+
+test('① a stamp before year 0 decodes to a real month and day (a unit\'s own date can be BC)', () => {
+  /* measured 2026-12-04: AM-ER's Wikidata P571 (781 BC, −7809899) shipped as «−780-98-99» */
+  assert.deepEqual(splitYmd(-7809899), [-781, 1, 1]);
+  assert.deepEqual(splitYmd(-4999385), [-500, 6, 15]);
+  assert.deepEqual(splitYmd(19450814), [1945, 8, 14]);
+});
+
+/* ── no country-wide rule on the shipped bundle ────────────────────────────────────────────── */
+test('② the shipped fill has no country-wide refusal, and a country with a unit before its own date still draws its others', () => {
+  const fill = load('data/hist-admin-fill.js');
+  for (const k of Object.keys(fill.refused)) assert.match(k, /\//, 'a country-wide refusal survived: ' + k);
+  assert.deepEqual(fillInceptionProblems([{ file: 'data/hist-admin-fill.js', b: fill }]), []);
+  /* one instance, found in the data: on some date a unit of a country is before its OWN floor while a sibling is drawn */
+  const own = (c) => (fill.inception[c] != null ? fill.inception[c] : fill.floor[c] ? fill.floor[c][0] : null);
+  const byC = new Map();
+  for (const f of NE.f) { const c = String(f.n).split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/.test(p)); if (c) { if (!byC.has(f.i)) byC.set(f.i, new Set()); byC.get(f.i).add(c); } }
+  let found = null;
+  for (const f of fill.feats) {
+    const t = k0(f);
+    const late = [...byC.get(f[11]) || []].find((c) => c !== f[10] && own(c) != null && own(c) > t);
+    if (late) { found = [f[11], f[10], t, late, own(late)]; break; }
+  }
+  assert.ok(found, 'no country draws a unit while a sibling is still before its own floor — the whole-country cut is back');
+});
+
+/* ── the outline pieces ────────────────────────────────────────────────────────────────────── */
+test('③ the outline parts move the Amami Islands from JP-47 to JP-46 and split off the Tokara Islands, each with its absence', () => {
+  const us = unitPieces(NE);
+  const of = (code) => us.filter((u) => u.code === code).flatMap((u) => u.pieces);
+  const amami = of('JP-46').find((p) => p.part === 'Amami Islands'), tokara = of('JP-46').find((p) => p.part === 'Tokara Islands');
+  assert.ok(amami && tokara);
+  assert.deepEqual(amami.absent, [[19460129, 19531225]]);
+  assert.deepEqual(tokara.absent, [[19460129, 19520210]]);
+  assert.equal(amami.moved, 'JP-47');
+  const holdsPt = (polys, x, y) => polys.some((p) => inRing(p[0], x, y));
+  assert.ok(holdsPt(amami.polys, 129.5, 28.35), 'Amami Ōshima is not in the Amami part');
+  assert.ok(holdsPt(tokara.polys, 129.87, 29.85), 'Nakanoshima is not in the Tokara part');
+  /* Okinawa keeps Okinawa Island and Iheya, and holds no Amami polygon */
+  const oki = of('JP-47').flatMap((p) => p.polys);
+  assert.ok(holdsPt(oki, 127.8, 26.4) && !holdsPt(oki, 129.5, 28.35));
+  /* a selector that cuts a polygon, or selects nothing, refuses */
+  const parts = readOutlineParts();
+  assert.throws(() => unitPieces(NE, [{ ...parts[0], bbox: [129.3, 28.0, 130.5, 28.6] }]), /partly inside/);
+  assert.throws(() => unitPieces(NE, [{ ...parts[0], bbox: [0, 0, 0.1, 0.1] }]), /selects no polygon/);
+});
+
+test('③ the shipped fill: Amami is Kagoshima\'s except 1946-01-29..1953-12-24, Tokara except ..1952-02-09; Okinawa never draws Amami', () => {
+  const fill = load('data/hist-admin-fill.js');
+  const amami = [129.5, 28.35], tokara = [129.87, 29.85], kago = [130.55, 31.6];
+  for (const t of [19350701, 19460128, 19531225, 19600701, 20000701]) assert.ok(!drawnAt(fill, ...amami, t).includes('JP-47'), 'Okinawa drawn over Amami on ' + t);
+  for (const t of [19460129, 19500701, 19531224]) assert.ok(!drawnAt(fill, ...amami, t).includes('JP-46'), 'Kagoshima drawn over Amami under US administration on ' + t);
+  for (const t of [19460129, 19510701, 19520209]) assert.ok(!drawnAt(fill, ...tokara, t).includes('JP-46'), 'Kagoshima drawn over Tokara under US administration on ' + t);
+  /* where the fill draws Kagoshima's mainland after the return, it draws the returned islands too */
+  for (const t of [19531225, 19600701, 20000701]) if (drawnAt(fill, ...kago, t).includes('JP-46')) assert.ok(drawnAt(fill, ...amami, t).includes('JP-46'), 'Amami missing from Kagoshima on ' + t);
+  for (const t of [19520210, 19600701]) if (drawnAt(fill, ...kago, t).includes('JP-46')) assert.ok(drawnAt(fill, ...tokara, t).includes('JP-46'), 'Tokara missing from Kagoshima on ' + t);
+});
+
+/* ── the hole reasons, per unit ────────────────────────────────────────────────────────────── */
+test('④ a hole\'s reason is asked of the unit under it — stated date, derived floor, absence, no identifier', () => {
+  const { units } = neGrid();
+  const ix = (code, part) => units.findIndex((u) => u.code === code && (part ? u.absent.length : true));
+  const b = { inception: { 'JP-13': 18680906 }, lives: { 'LV-058': [[20090701, 20210630], [20210701, null]] }, floor: { 'JP-46': [18930401, 'system'] }, feats: [] };
+  const bs = [{ file: 'data/hist-admin-fill.js', b }];
+  assert.deepEqual(holeWhy(bs, 1860)(ix('JP-13')), ['before-own-date', 18680906]);
+  assert.deepEqual(holeWhy(bs, 1880)(ix('JP-13')), ['withheld']);
+  assert.deepEqual(holeWhy(bs, 1880)(ix('JP-46')), ['before-formation', 18930401]);
+  const amami = units.findIndex((u) => u.code === 'JP-46' && u.absent.some(([, e]) => e === 19531225));
+  assert.ok(amami >= 0, 'the Amami piece is not a unit of the hole grid');
+  assert.deepEqual(holeWhy(bs, 1950)(amami), ['part-absent', 19531225]);
+  assert.deepEqual(holeWhy(bs, 2005)(ix('LV-058')), ['before-own-date', 20090701]);
+  assert.deepEqual(holeWhy(bs, 1880)(-1), ['no-outline']);
+  const noId = units.findIndex((u) => !u.code);
+  if (noId >= 0) assert.deepEqual(holeWhy(bs, 1950)(noId), ['no-identifier']);
+});
+
+test('④ the shipped ledger breaks a country down by reason, and no country-wide reason is left', () => {
+  const H = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'hist-coverage-holes.json'), 'utf8'));
+  const seen = new Set();
+  for (const y of H.years) for (const h of y.holes) for (const p of h[3]) if (p[0] !== '*') seen.add(p[2]);
+  for (const old of ['undated', 'no-set-floor', 'before-set-floor', 'never-whole']) assert.ok(!seen.has(old), 'a country-wide reason is still recorded: ' + old);
+  for (const r of seen) assert.ok(H.reasons[r], 'reason with no text: ' + r);
+});
+
+/* ── what the not-drawn gate makes of each ─────────────────────────────────────────────────── */
+test('⑤ a stated absence is a claim (stated-otherwise); an undated unit before its formation is still owed', () => {
+  assert.equal(BUILDER_REASONS['before-own-date'], 'stated-otherwise');
+  assert.equal(BUILDER_REASONS['part-absent'], 'stated-otherwise');
+  assert.ok(ALLOWED_REASONS['stated-otherwise']);
+  assert.equal(BUILDER_REASONS['before-formation'], 'upstream-undated');
+  for (const gone of ['undated', 'no-set-floor', 'before-set-floor', 'never-whole', 'unplaced']) assert.ok(!(gone in BUILDER_REASONS), gone + ' is still classified though no builder writes it');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histfud-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'data'));
+    fs.writeFileSync(path.join(tmp, 'data', 'hist-coverage-holes.json'), JSON.stringify({ years: [{ year: 1880, holes: [['Japan', 40, 9, [['JPN', 30, 'before-own-date', 18881203], ['JPN', 20, 'before-formation', 18930401]]]] }] }));
+    const got = collectBundles(tmp);
+    assert.equal(got.length, 2, 'one country, two reasons, two entries');
+    assert.deepEqual(got.find((x) => x.entry.code === 'before-own-date').lacks, []);
+    assert.match(got.find((x) => x.entry.code === 'before-formation').lacks[0], /upstream-undated/);
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

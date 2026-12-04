@@ -239,12 +239,11 @@ test('⑧ every survey row opens on a day its publisher states, or says it was d
   }
 });
 
-test('⑨ the fill lists its unplaced units and answers Russia, Greenland and Australia on 2020-07-01', (t) => {
+test('⑨ the fill answers Russia, Greenland and Australia on 2020-07-01', (t) => {
   const FILL = HIST_ADMIN_GAPS.find((g) => g.global === '__HISTADMFILL');
   assert.ok(FILL, 'the list names the fill record');
   const d = shipped(FILL.file);
   if (!d) { t.skip(FILL.file + ' not built in this tree — node scripts/build-hist-admin-fill.mjs writes it'); return; }
-  assert.ok(Array.isArray(d.unplaced), FILL.file + ' has no `unplaced` list — it was built by a builder older than scripts/build-hist-admin-fill.mjs');
   const at = 20200701;
   const inForce = new Map();
   for (const f of d.feats) {

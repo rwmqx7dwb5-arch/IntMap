@@ -659,10 +659,10 @@ export const IntMapRefData = (function(){
        countries at zero and 38 answered only in part. OHM has no more to give — the bundles ship
        99.5% of what its Overpass holds at admin_level 3–6, and 42 countries have no administrative
        relation at ANY level from 3 to 8. So data/hist-admin-fill.js carries the units that STILL
-       STAND, back only as far as three records agree they may go: Natural Earth's outlines (public
-       domain, read from the copy already in the tree), the inception Wikidata STATES for that
-       unit's ISO 3166-2 code, and the era borders IntMap already draws. A country enters whole or
-       not at all, and a unit is withheld on any span where its ground straddled two polities of
+       STAND, each back to its own floor: Natural Earth's outlines (public
+       domain, read from the copy already in the tree), the lives Wikidata STATES for that unit's
+       ISO 3166-2 code (an undated unit runs back to its country's verified formation), and the era
+       borders IntMap already draws. Each unit is decided by itself, and a unit is withheld on any span where its ground straddled two polities of
        that era, or where the OHM record already answers. Both publishers have a row above; the
        derivation is IntMap's and the map draws these lines in the derived style, not OHM's. */
     /* ⚠⚠ (hist-coverage-depth) AND WHERE A PUBLISHER SURVEYED AND DATED THE UNITS, THE MAP DRAWS THEIR

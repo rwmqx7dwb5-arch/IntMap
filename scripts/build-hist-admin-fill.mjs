@@ -37,49 +37,55 @@
  *  says «a unit by this name governed this ground then, and this is its outline now». js/time-admin1.js
  *  marks these rows `_gap`, draws them in the derived line's own style, and `note()` says so.
  *
- *  ⚠ WITHOUT THE FIVE TESTS BELOW THIS FILE WOULD BE THE DEFECT #R530 EXISTS TO REMOVE — a
- *  present-day province painted under a historical date. Each test is the answer to one way that
- *  would be false, and a unit that fails any of them is not drawn at that date at all:
+ *  ⚠ WITHOUT THE TESTS BELOW THIS FILE WOULD BE THE DEFECT #R530 EXISTS TO REMOVE — a present-day
+ *  province painted under a historical date. Each test is the answer to one way that would be false,
+ *  and a unit that fails any of them is not drawn at that date at all. EVERY TEST IS ASKED OF ONE UNIT:
+ *  no country is cut at the latest founding of its units, and no country is refused whole.
  *
- *   1. TEMPORAL — Wikidata must STATE when the unit began (P571), and the unit is never drawn
- *      before that instant, nor after a stated dissolution (P576). An undated unit is not
- *      carried back by a year. Measured: 1,837 of the 4,515 shipped Natural Earth units resolve
- *      through their ISO 3166-2 code (P300) to an item that states an inception.
+ *   1. ITS OWN DATE — where Wikidata STATES when the unit began (P571, joined by ISO 3166-2 through P300,
+ *      or by HASC through P8119) the unit is drawn only inside those stated lives (and never after a
+ *      stated dissolution, P576). That is the unit's own floor; the country's P571 is never a floor
+ *      (.agents/rules/historical-verification.md §4c — Japan's states 1947, China's 1949).
  *      ⚠ The join is an IDENTIFIER, not a spelling: ISO 3166-2 is a code both sides publish.
  *
- *   2. THE COUNTRY'S OWN FLOOR — a subdivision cannot predate the country it subdivides, so the
- *      unit is never drawn before the inception Wikidata states for the COUNTRY (P571 on the item
- *      carrying its ISO 3166-1 alpha-3). A country that states none is not admitted at all.
- *      ⚠ MEASURED, AND IT IS THE TEST THAT DECIDED THIS FILE'S SHAPE: without it, test 4 below is
- *      satisfied by a Ukrainian oblast in the year 1000 (the ground was wholly inside Kievan Rus')
- *      and by Երևան in 782 BC (its ISO code belongs to the CITY item, whose stated inception is
- *      the city's founding). Both would have been drawn. Both are nonsense.
+ *   2. AN UNDATED UNIT IS CONTINUOUS WITH TODAY, DOWN TO ITS COUNTRY'S VERIFIED FORMATION — a unit whose
+ *      upstream states no date is drawn back (.agents/rules/history-coverage.md §2: the default is
+ *      continuity) to the LATER of
+ *        (a) the start of the unbroken run of CShapes rows of its HOME code (`homeCode`: the CShapes country
+ *            holding its ground on CShapes' last day) that reaches the end of CShapes' window — the
+ *            country's formation as the era record states it, or CShapes' first day where the run reaches
+ *            back that far (before CShapes the record verifies no identity, so the undated unit stops there);
+ *        (b) the country's researched system date (scripts/histadmin/systems.json), where one exists.
+ *      A unit on ground CShapes draws no country on, on its last day, has no home: it is drawn from the
+ *      day the page switches to the present-day map. The life is marked derived, and the floor travels in
+ *      the bundle (`floor`) with which of (a)/(b) set it, so the gates re-derive it.
+ *      ⚠ MEASURED, AND WHY (a) IS A RUN AND NOT A COUNTRY'S P571: without a floor, test 3 below is
+ *      satisfied by a Ukrainian oblast in the year 1000 (the ground was wholly inside Kievan Rus'). An
+ *      undated Ukrainian unit is drawn from the CShapes run of Ukraine (1991), never before.
  *
- *   3. WHOLE-COUNTRY — a country is drawn on the dates where EVERY ONE of its units may be drawn,
- *      and on no others; the surviving intervals are intersected across the country's units and a
- *      country whose intersection is empty ships nothing. This is the user's own second sentence
- *      made into a rule. ⚠ IT BINDS THE OUTPUT, NOT THE ADMISSION: the first build applied it to
- *      «every unit of this country is dated» and then let tests 4 and 5 silence units one at a
- *      time, and its own `--check` caught what that produces — ARM 7/11, CAN 3/13, ECU 2/24,
- *      UKR 17/25, USA 24/51, a record answering PART of a country. (France 95/101, Russia 85/86,
- *      Mexico 31/33, Colombia 33/34 and Morocco 15/16 are excluded by the dating half.)
- *
- *   4. GEOGRAPHIC — the ground under the unit must have lain inside ONE polity on that date,
+ *   3. GEOGRAPHIC — the ground under the unit must have lain inside ONE polity on that date,
  *      according to the era record IntMap already draws (data/cshapes.js 1886-2019,
  *      data/hist-borders.js 1689-1885, data/hist-eras.js below that). A unit that straddles two
  *      countries of its era is a unit whose modern outline contradicts that era, and it is
  *      withheld for exactly the span on which it straddles.
  *
- *   5. NO SECOND CLAIM ON ONE PIECE OF GROUND — where data/hist-admin{1,2,3}.js already hold an
+ *   4. NO SECOND CLAIM ON ONE PIECE OF GROUND — where data/hist-admin{1,2,3}.js already hold an
  *      in-force unit over this ground, the record speaks and the fill is silent for that span.
  *      Overlap is measured on the fill unit's own sample points, so the test is about ground and
  *      not about names.
  *
  *  THE SPANS ARE EXACT, NOT SAMPLED. Between two consecutive dates on which something relevant
  *  changes — the inception, a dissolution, the start or end of an era polity whose box meets this
- *  unit, the start or end of an overlapping record unit — nothing about tests 4 and 5 can change.
+ *  unit, the start or end of an overlapping record unit — nothing about tests 3 and 4 can change.
  *  So the tests are evaluated once per interval between those breakpoints, and a unit is emitted
  *  as one row per surviving interval. No year is guessed at and none is skipped.
+ *
+ *  ── A PIECE OF AN OUTLINE WHOSE HISTORY DIFFERS ───────────────────────────────────────────
+ *  scripts/histadmin/outline-parts.json records, with sources, the pieces of a present-day outline that
+ *  Natural Earth files under the wrong unit (the Amami Islands under JP-47 Okinawa) or that were not part
+ *  of the unit for a stated span (the Tokara and Amami Islands under United States administration). Each
+ *  unit is tested on its whole ground, and each piece is emitted as its own set of rows, its `absent` spans subtracted
+ *  (scripts/histadmin/outline-parts.mjs `unitPieces`, which scripts/hist-fidelity.mjs reads too).
  *
  *  ── WHERE THE GEOMETRY COMES FROM: THE COPY ALREADY IN THE TREE ───────────────────────────
  *  data/admin1-world.json.gz (#R290) is Natural Earth 10m admin-1, simplified once at 0.01° with
@@ -93,13 +99,14 @@
  *
  *  Output: the gap-bundle shape data/hist-kuni.js established, which js/time-admin1.js splices into
  *  the first tier:
- *      window.__HISTADMFILL = { v, src, built, tolerance, levels, rings:[ring…], feats:[feat…] }
+ *      window.__HISTADMFILL = { v, src, built, tolerance, levels, deferred, inception, lives, floor, floorWhy,
+ *                               inceptionVia, refused, rings:[ring…], feats:[feat…] }
  *      feat = [ name, lvl, sy,sm,sd, ey,em,ed, [[ringIdx…]…], names, iso3166-2, iso3 ]
- *  ⚠ THE LAST TWO COLUMNS ARE THE IDENTIFIER THE ROW WAS ADMITTED BY, and they are there because
- *  `--check` has to re-derive the whole-country rule. The first build carried only the NAME, and
- *  Natural Earth's names are not unique across countries — the check joined «Zambezi» in an
- *  admitted country to Zambia's and read a country nobody answers for as partly answered. The
- *  splice in js/time-admin1.js reads columns 0-9 by position, so the extra pair costs it nothing.
+ *  ⚠ THE LAST TWO COLUMNS ARE THE IDENTIFIER THE ROW WAS ADMITTED BY: the gates join a row to its own
+ *  unit's floor (`inception`/`lives` for a dated unit, `floor` for an undated one) by the code, never by
+ *  the name — Natural Earth's names are not unique across countries («Zambezi»). The splice in
+ *  js/time-admin1.js reads columns 0-9 by position, so the extra pair costs it nothing.
+ *  `refused` is per UNIT: a unit that carries no code at all ({"ISO3/name": ["no-identifier"]}).
  *  Dates use the same exclusive end as the tiers.
  *
  *  Usage:  node scripts/build-hist-admin-fill.mjs --check     # verify the COMMITTED bundle, offline
@@ -117,6 +124,7 @@ import { WIKIDATA } from './lib/upstream-cadence.mjs';
 import { scan as latticeScan } from '../js/hist-knowledge.js';
 import { withheldFile } from './histrecon/withheld-file.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { unitPieces, readOutlineParts } from './histadmin/outline-parts.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -137,12 +145,12 @@ export const GOVERNANCE = {
     publisher: 'Wikidata',
     url: WDQS,
     ...WIKIDATA,
-    /* (describes.*) The five tests in the header above and the committed bundle measured (1,229 rows). ⚠ THIS IS A
+    /* (describes.*) The four tests in the header above and the committed bundle measured. ⚠ THIS IS A
        RECONSTRUCTION AND THE METHOD SAYS SO: the outlines are today's, not surveyed for the years they are drawn under. */
     extent: '1,229 first-level unit rows covering 1,096 ISO 3166-2 units in 51 countries; the earliest row starts in 1927 and open-ended rows run to the present (measured on the bundle)',
-    method: 'Reconstruction, not a survey: today\'s Natural Earth 10m admin-1 outline of a unit that still stands, drawn only over the span on which three records agree it may be (Wikidata states when the unit began and, if it did, ended; the country\'s own stated inception is a floor; the ground lay inside one polity of the era record; no OpenHistoricalMap-derived unit already speaks for that ground), and only for a country whose every unit may be drawn on those dates. Dates and names are Wikidata\'s, joined by ISO 3166-2 code, never by spelling; an undated unit is not carried back',
+    method: "Reconstruction, not a survey: today's Natural Earth 10m admin-1 outline of a unit that still stands, drawn back unit by unit. A unit Wikidata dates (P571/P576, joined by ISO 3166-2 or HASC code, never by spelling) is drawn only inside its own stated lives; an undated unit is drawn back, as continuous with today, to its country's verified formation — the later of the start of the unbroken CShapes run of the country holding its ground on CShapes' last day and the country's researched system date (scripts/histadmin/systems.json) — and that derived floor is shipped per unit. On every date the ground must lie inside one polity of the era record, inside the unit's own country where CShapes draws it, and no OpenHistoricalMap-derived or researched unit may already speak for it. No country is cut at the latest founding of its units or refused whole; pieces of an outline with a sourced different history (scripts/histadmin/outline-parts.json) are drawn as their own rows",
     resolution: 'overview: the unit outline simplified once at 0.01 degrees with four decimals; from zoom 8 the Natural Earth outline itself, unsimplified (data/border-detail, scripts/build-border-detail.mjs); spans exact between the dates on which a test can change, to the day',
-    completeness: 'A unit absent here is not a statement that it did not exist: units that fail any test are withheld for that span, and a country is drawn only where all its units pass, so countries are either whole or silent (the bundle lists the units it deferred and refused)',
+    completeness: "A unit absent here is not a statement that it did not exist: each unit is withheld only for the span on which one of its own tests fails (before its own stated founding or its country's verified formation, straddling two polities, abroad, or answered by another record), and the bundle lists per unit the floor it was drawn from, the units it deferred to another record and the units it could not identify",
     builtBy: 'scripts/build-hist-admin-fill.mjs',
   },
 };
@@ -182,7 +190,7 @@ const ONLY = argOf('--only', null);
 const DIAG = args.includes('--diagnose');
 
 /* ══ ⚠⚠ (#R730) NATURAL EARTH'S OWN PLACEHOLDER IS STILL AN IDENTIFIER ═══════════════════════
-   #R719 made every row carry ISO 3166-2 so the whole-country rule is re-derived by identifier and
+   #R719 made every row carry ISO 3166-2 so every rule is re-derived by identifier and
    never by name. Measured 2026-09-15, 161 of Natural Earth's units have no ISO code and carry the
    dataset's own `XX-Ynn~` placeholder instead — Şuşa `AZ-X01~`, Gbarpolu `LR-X1~`, the Region of
    Republican Subordination `TJ-X01~`. They were extracted as `null`, shipped as `null`, and the
@@ -190,8 +198,8 @@ const DIAG = args.includes('--diagnose');
    ⇒ the tilde form is accepted AS AN IDENTIFIER (it is stable inside the outline set, and the `~`
    says on its face that it is not an ISO code — the Wikidata join keys on the ISO form and simply
    never matches these, which is correct: nobody dated them).
-   ⚠ A unit with NO code at all is a different case and stays refused: 10 units carry neither, and
-   a country holding one cannot have «answered whole» re-derived for it. */
+   ⚠ A unit with NO code at all is a different case and is skipped ALONE: 10 units carry neither, and
+   nothing about their floor could be re-derived — the bundle lists each (`refused`), and its country's other units are drawn. */
 const ISO2 = /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/;
 const ISO2_STRICT = /^[A-Z]{2}-[A-Z0-9]{1,3}$/;
 
@@ -435,9 +443,34 @@ export function eraIndex() {
   /* is a row of code `gw` in force at `t` ANYWHERE — not only near the unit: the home country's outline need not meet an
      island unit's box (MEASURED: Japan's 1946–1952 outline ends at 30°N, Okinawa's box at 28.5°N) */
   const codeAt = (gw, t) => csU.some((u) => u.gw === gw && u.s <= t && u.e > t);
-  return { meeting, homeCode, codeAt, floor: he.snaps[0].y, ceiling: ymd(csMax, 12, 31), present: ceil };
+  /* (hist-fill-unit-dates) the country's formation as the era record states it — read off every CShapes row of the code */
+  const csRows = cs.feats.map((f) => [f[1], ymd(f[2], f[3], f[4]), ymd(f[5], f[6], f[7])]);
+  const homeSince = (gw) => runStart(csRows, gw, ymd(csMax, 12, 31));
+  return { meeting, homeCode, codeAt, homeSince, floor: he.snaps[0].y, ceiling: ymd(csMax, 12, 31), present: ceil, window: csFrom };
 }
 const meets = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
+
+/* ══ (hist-fill-unit-dates) WHEN THE COUNTRY HOLDING A UNIT'S GROUND TODAY BEGAN, AS THE ERA RECORD STATES IT ═════
+   CShapes writes a country as consecutive rows of one code, each row's last day INCLUSIVE and the next row
+   starting the day after (Japan 740: …–1945-08-14, 1945-08-15–…). The run that reaches the record's last day is
+   the country the present-day units belong to; where it begins is that country's formation in the record (Ukraine
+   369 from 1991-08-24), or the record's own first day where the run reaches back that far. A code with no row on
+   the last day has no run (null). Rows are [gw, startStamp, lastDayStamp]. */
+const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+export function dayAfter(v) {
+  let [y, m, d] = splitYmd(v);
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  if (d < (m === 2 && leap ? 29 : DAYS[m - 1])) return ymd(y, m, d + 1);
+  if (m < 12) return ymd(y, m + 1, 1);
+  return ymd(y + 1, 1, 1);
+}
+export function runStart(rows, gw, last) {
+  const mine = rows.filter((r) => r[0] === gw).sort((a, b) => a[1] - b[1]);
+  let i = mine.length - 1;
+  if (i < 0 || mine[i][2] < last) return null;
+  while (i > 0 && mine[i][1] <= dayAfter(mine[i - 1][2])) i--;
+  return mine[i][1];
+}
 
 /* ── the record's own units, for test 4 ─────────────────────────────────────────────────────
    Discovered from data/ rather than listed, for the reason build-border-coast.mjs discovers the
@@ -527,23 +560,18 @@ function stampOf(iso, floorTo) {
   return ymd(y, mo, d);
 }
 
-/* ══ ⚠⚠⚠ (#R719/#R730) THE FLOOR IS THE SET, NOT THE CONSTITUTION ════════════════════════════
-   #R719 measured the defect correctly: test 3 asks «was this ground inside ONE polity on that
-   date», which a Ukrainian oblast satisfies in the year 1000 — the land was wholly inside Kievan
-   Rus' — and today's Երևան satisfies it in 782 BC, because ISO 3166-2 `AM-ER` sits on the CITY
-   item whose stated inception is the city's founding. Both would have been drawn.
-   ⚠ BUT THE FLOOR IT CHOSE WAS THE COUNTRY'S OWN P571, AND THAT IS A DIFFERENT FACT. Measured
-   2026-09-15: the item carrying `JPN` states 1947-05-03 (the post-war constitution), `CHN`
-   1949-10-01, `IND` 1947-08-15, `TUR` 1923-10-29. Under that floor a record built to fill the
-   19th and early 20th century could not draw Japan, China, India or Turkey AT ALL before the
-   middle of the 20th — which is the reader's own report, one layer further down: they opened
-   1918 Japan and got ONE prefecture.
-   ⇒ the floor is THE SET'S: the LATEST inception stated by a unit of the same country. It is
-   about the units rather than about a constitution, it can never be earlier than any unit's own
-   stated date, and it is exactly what the whole-country intersection below produces anyway —
-   which is also why it still refuses the two rows #R719 measured: Armenia is drawn from the
-   latest of its eleven provinces, not from Yerevan's 782 BC, and Ukraine from the latest of its
-   twenty-five oblasts. A country whose units state nothing is admitted by neither rule. */
+/* ══ ⚠⚠⚠ (#R719/#R730 → hist-fill-unit-dates) THE FLOOR IS THE UNIT'S OWN, NEVER THE COUNTRY'S ══════════════
+   #R719 measured the defect correctly: test 3 asks «was this ground inside ONE polity on that date», which a
+   Ukrainian oblast satisfies in the year 1000 — the land was wholly inside Kievan Rus'. Two floors for it were
+   tried and both were the COUNTRY'S: its own P571 (the item carrying `JPN` states 1947-05-03, the post-war
+   constitution — 1918 Japan got ONE prefecture), and then the «set floor», the latest founding any unit of the
+   country states — which cut every undated unit at a sibling's date and refused whole every country whose upstream
+   dated too few units. Both contradict .agents/rules/historical-verification.md §4c. Now a dated unit's floor is
+   its own stated founding and an undated unit's is its country's verified formation (`formationFloor`): the
+   Ukrainian oblast Wikidata does not date stops at Ukraine's CShapes run (1991), and one it dates at its own date.
+   ⚠ OPEN (measured on this build, not resolved by it): an ISO 3166-2 code can sit on the item of a CITY whose
+   founding is not the unit's — `AM-ER` on Yerevan (782 BC). historical-verification.md §4-3 asks that the item be
+   the unit's; this join does not ask the item's class (P31). See dev-notes/2026-12-04-hist-fill-unit-dates.md. */
 export async function wikidataSpans() {
   /* ══ ⚠⚠⚠ (hist-coverage) AN ISO 3166-2 CODE IS ITSELF DATED, AND `wdt:` READS ONLY THE CURRENT ONE ════
      The query read `?item wdt:P300 ?code`, and `wdt:` is the BEST-RANKED statement only. ISO revised the
@@ -610,7 +638,7 @@ export async function wikidataSpans() {
          every one of the 119 was in force together from 2011-01-01 to 2021-06-30.
          ⇒ each item is folded alone (the Kagawa rule, unchanged, inside it) and the code keeps one LIFE per
          item (`lives`). The top-level `s`/`e`/`qid` stay the latest-founded item's, as before. Which life the
-         outline is, the SET decides (`setLife` below): a code's life counts only where its siblings coexist. */
+         outline is, its rows say: each row lies inside one life and is named by that life's item (`main`). */
       const items = new Map();
       for (const r of list) {
         const qid = r.item.value.split('/').pop();
@@ -655,30 +683,58 @@ export async function wikidataSpans() {
   return out;
 }
 
-/* ══ (hist-fill-never-whole) WHEN A COUNTRY'S SET IS IN FORCE TOGETHER ═══════════════════════════════════
-   A unit's stated life is the union of its items' lives; the set is in force on the dates where EVERY unit
-   that states anything has one in force. The set floor (below) is the first of those dates — for a set of
-   one life per unit that is exactly the latest stated founding, as it always was. ONE function, so the
-   build and `--redate` cannot disagree about it. */
-const livesOf = (w) => (w.lives && w.lives.length ? w.lives : [{ qid: w.qid, s: w.s, e: w.e }])
-  .map((l) => [l.s, l.e == null ? ymd(9999, 1, 1) : l.e]).filter(([s, e]) => s < e);
-export function setLife(wds) {
-  let both = [[ymd(-999999, 1, 1), ymd(9999, 1, 1)]];
-  for (const w of wds) both = intersect(both, union(livesOf(w), []));
-  return both;
+/* ══ (hist-fill-unit-dates) EVERY UNIT IS DRAWN FROM ITS OWN FLOOR — ONE FUNCTION FOR THE BUILD AND `--redate` ═════
+   The floor used to be the COUNTRY'S: the first date every dated unit of the country was in force together (the
+   «set floor»), given to every undated unit too, and a country with too few dated units, or whose units were never
+   all drawable at once, was refused whole. That cut Japan's undated prefectures at the latest founding of their
+   siblings and left 164 countries blank because their upstream dated too few units — exactly what
+   .agents/rules/historical-verification.md §4c and history-coverage.md §2-3 forbid. Now:
+     · a DATED unit is drawn inside its own stated lives (`wikidataSpans` → `lives`), floored only by the era
+       record's own reach; nothing about its siblings moves it;
+     · an UNDATED unit is continuous with today down to its country's verified formation (`formationFloor`).
+   `systemsSince` reads the researched system dates from their source, scripts/histadmin/systems.json (the same file
+   scripts/build-hist-admin-continuity.mjs copies into data/hist-admin-continuity.json), so the two never depend on
+   each other's output. */
+export const OPEN_END = ymd(9999, 1, 1);
+export function systemsSince(root = ROOT) {
+  const f = path.join(root, 'scripts', 'histadmin', 'systems.json');
+  const out = new Map();
+  if (!fs.existsSync(f)) return out;
+  for (const x of JSON.parse(fs.readFileSync(f, 'utf8')).systems || []) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(x.since || ''));
+    if (m && x.country) out.set(x.country, ymd(+m[1], +m[2], +m[3]));
+  }
+  return out;
 }
-/* the floor: the first date the dated set is in force together, or — where it never is — the latest stated
-   founding, so such a country still reaches the whole-country rule and is refused there as `never-whole` */
-export function setFloorOf(wds) {
-  if (!wds.length) return null;
-  const both = setLife(wds);
-  return both.length ? both[0][0] : Math.max(...wds.map((w) => w.s));
+/* the reason a floor was set, as data — shipped in the bundle (`floorWhy`) so a reader of `floor` needs no source */
+export const FLOOR_WHY = {
+  home: "the start of the unbroken run of CShapes rows of the country holding the unit's ground on CShapes' last day (data/cshapes.js)",
+  window: "CShapes' first day: the country holding the unit's ground on CShapes' last day runs unbroken back to it, and before it the era record verifies no identity",
+  system: "the country's researched system date (scripts/histadmin/systems.json), later than its CShapes run",
+  present: "no CShapes country holds the unit's ground on CShapes' last day: drawn from the day the page switches to the present-day map",
+};
+/** [YYYYMMDD, why] — the formation floor of an undated unit: the later of (a) its home code's CShapes run and (b) the
+ *  country's system date; a unit with no home starts where the present-day map starts */
+export function formationFloor(home, systemSince, era) {
+  if (home == null) return [era.present, 'present'];
+  const run = era.homeSince(home);
+  if (run == null) return [era.present, 'present'];
+  if (systemSince != null && systemSince > run) return [systemSince, 'system'];
+  return [run, run <= era.window ? 'window' : 'home'];
+}
+/** the lives a unit may be drawn in — its stated ones (dated) or the one derived from its floor (undated) */
+export function unitLives(wd, floor, lo) {
+  if (wd) return (wd.lives && wd.lives.length ? wd.lives : [{ qid: wd.qid, s: wd.s, e: wd.e }])
+    .map((l) => ({ qid: l.qid || wd.qid, start: Math.max(l.s, lo), end: l.e == null ? OPEN_END : l.e }))
+    .filter((l) => l.start < l.end);
+  if (!floor) return [];
+  return [{ qid: null, start: Math.max(floor[0], lo), end: OPEN_END, derived: floor[1] }].filter((l) => l.start < l.end);
 }
 
 /* ══ (hist-coverage) ONE NATURAL EARTH UNIT → ITS IDENTIFIERS → ITS DATED SPAN ═══════════════════════
    The ISO 3166-2 code is the unit's key everywhere in this file and in the bundle (column 10); the HASC
    code is asked only where the ISO one is not dated. Whatever answered, the span is filed under the ISO
-   key, so `inception` and the whole-country rule keep one key per unit. */
+   key, so `inception`, `lives` and `floor` keep one key per unit. */
 const HASC = /^[A-Z]{2}\.[A-Z0-9]{2,3}$/;
 export function unitIds(nameField) {
   const parts = String(nameField || '').split('|');
@@ -688,84 +744,111 @@ export function spanOf(spans, ids) {
   return (ids.code && ISO2_STRICT.test(ids.code) && spans.get(ids.code)) || (ids.hasc && spans.get(ids.hasc)) || null;
 }
 
-/* ══ (hist-fidelity-sweep) THE STATED INCEPTIONS TRAVEL WITH THE BUNDLE ═══════════════════════════
-   `inception[code]` is the latest inception Wikidata states for that ISO 3166-2 code (YYYYMMDD, the
-   stamp the rows use), for every unit of every admitted country that states one. (hist-fill-never-whole) Where
-   SEVERAL items hold the code it is the earliest of their lives' starts — each item's own latest founding —
-   and `lives[code]` carries every life as [start, end|null], so the gate can ask that a row lies inside one. It is the evidence
-   for the two claims the rows make — «not before my own last founding» and «not before my country's
-   set was complete» — so npm run check:histfidelity can re-derive both OFFLINE from the shipped bytes,
-   the way `deferred` lets `--check` re-derive the whole-country rule. */
-function inceptionOf(countries, byCountry, spans) {
+/* ══ (hist-fidelity-sweep) THE EVIDENCE TRAVELS WITH THE BUNDLE ═══════════════════════════════════
+   `inception[code]` is the latest inception Wikidata states for that ISO 3166-2 code (YYYYMMDD, the stamp the
+   rows use), for every unit that states one. (hist-fill-never-whole) Where SEVERAL items hold the code it is the
+   earliest of their lives' starts — each item's own latest founding — and `lives[code]` carries every life as
+   [start, end|null] wherever there is more than one or a stated end, so the gate can ask that a row lies inside
+   one. (hist-fill-unit-dates) `floor[code]` = [YYYYMMDD, why] is the derived floor of a unit Wikidata does not
+   date (`formationFloor`), and `floorWhy` says what each `why` means. Together they are the evidence for the one
+   claim every row makes — «not before my own floor» — so npm run check:histfill and check:histfidelity re-derive
+   it OFFLINE from the shipped bytes. */
+const sortKeys = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+function inceptionOf(units) {
   const out = {};
-  for (const iso3 of countries) for (const u of byCountry.get(iso3).all) {
-    const w = u.code && spanOf(spans, u.ids || { code: u.code, hasc: null });
-    if (w && Number.isFinite(w.s)) out[u.code] = w.lives && w.lives.length ? Math.min(...w.lives.map((l) => l.s)) : w.s;
-  }
-  return Object.fromEntries(Object.entries(out).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  for (const u of units) if (u.wd && Number.isFinite(u.wd.s)) out[u.code] = u.wd.lives && u.wd.lives.length ? Math.min(...u.wd.lives.map((l) => l.s)) : u.wd.s;
+  return sortKeys(out);
 }
-/* (hist-fill-never-whole) the codes several Wikidata items hold, and each item's life — the evidence for rows
-   drawn in a predecessor's life (`fillInceptionProblems` in scripts/hist-fidelity.mjs reads it) */
-function livesOfCodes(countries, byCountry, spans) {
+function livesOfCodes(units) {
   const out = {};
-  for (const iso3 of countries) for (const u of byCountry.get(iso3).all) {
-    const w = u.code && spanOf(spans, u.ids || { code: u.code, hasc: null });
-    if (w && w.lives && w.lives.length > 1) out[u.code] = w.lives.map((l) => [l.s, l.e]);
+  for (const u of units) {
+    const L = u.wd && (u.wd.lives && u.wd.lives.length ? u.wd.lives : [{ s: u.wd.s, e: u.wd.e }]);
+    if (L && (L.length > 1 || L.some((l) => l.e != null))) out[u.code] = L.map((l) => [l.s, l.e == null ? null : l.e]);
   }
-  return Object.fromEntries(Object.entries(out).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  return sortKeys(out);
 }
 /* (hist-coverage) …and WHICH IDENTIFIER answered, for the units the ISO 3166-2 code did not date: the
    HASC join is the second identifier, and a reader of the bundle (and the gate) can see which units
    rest on it. Units the ISO code dated are the default and are not listed. */
-function inceptionViaOf(countries, byCountry, spans) {
+function inceptionViaOf(units) {
   const out = {};
-  for (const iso3 of countries) for (const u of byCountry.get(iso3).all) {
-    const w = u.code && spanOf(spans, u.ids || { code: u.code, hasc: null });
-    if (w && w.via && w.via !== 'P300') out[u.code] = w.via;
+  for (const u of units) if (u.wd && u.wd.via && u.wd.via !== 'P300') out[u.code] = u.wd.via;
+  return sortKeys(out);
+}
+function floorOfCodes(units) {
+  const out = {};
+  for (const u of units) if (!u.wd && u.floor) out[u.code] = u.floor;
+  return sortKeys(out);
+}
+
+/* ══ (hist-fill-unit-dates) THE OUTLINE SET AS UNITS: IDENTIFIER, PIECES, SAMPLES, OWN DATE OR DERIVED FLOOR ═══════
+   One entry per Natural Earth feature. A feature with no code at all is skipped ALONE and listed (`refused`,
+   keyed «ISO3/name»); its country's other units are drawn. The floor of an undated unit is decided per CODE from
+   all the ground that code holds (every feature and piece), so one code never carries two floors. Shared by the
+   build and `--redate`. */
+export function prepareUnits(ne, spans, era, { only = null, systems = systemsSince(), parts = readOutlineParts() } = {}) {
+  const units = [], refused = {};
+  for (const x of unitPieces(ne, parts)) {
+    if (only && x.iso3 !== only) continue;
+    const ids = unitIds(x.f.n), en = String(x.f.n || '').split('|')[0];
+    if (!ids.code) { refused[x.iso3 + '/' + en] = ['no-identifier']; continue; }
+    /* the tests are asked of the UNIT's whole ground (every piece together, as Natural Earth's one outline was);
+       the pieces only decide which rings each emitted row carries and which stated absences it loses */
+    const pieces = [];
+    for (const p of x.pieces) {
+      const polys = p.polys.map((poly) => poly.filter((r) => r && r.length >= 4)).filter((q) => q.length);
+      if (polys.length) pieces.push({ polys, part: p.part, absent: p.absent });
+    }
+    const polys = pieces.flatMap((p) => p.polys);
+    if (!polys.length) continue;
+    const pts = samplePoints(polys);
+    if (!pts.length) continue;
+    let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
+    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), polys, pts, box: [mnx, mny, mxx, mxy], pieces });
   }
-  return Object.fromEntries(Object.entries(out).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
+  const byCode = new Map();
+  for (const u of units) { if (!byCode.has(u.code)) byCode.set(u.code, []); byCode.get(u.code).push(u); }
+  for (const us of byCode.values()) {
+    const wd = us.map((u) => u.wd).find(Boolean) || null;
+    for (const u of us) u.wd = wd;
+    if (wd) continue;
+    const home = era.homeCode(us.map((u) => ({ pts: u.pts, box: u.box })));
+    const floor = formationFloor(home, systems.get(us[0].iso3), era);
+    for (const u of us) u.floor = floor;
+  }
+  return { units, refused: sortKeys(refused) };
 }
 
 /* ══ (hist-fidelity-sweep) `--redate` — RE-DATE THE COMMITTED ROWS, MOVE NO LINE ═════════════════════
-   The same shape as scripts/build-hist-admin1.mjs `--dates`, and for the same reason: a full build
-   re-asks today's Wikidata which units of every country are dated at all and re-runs the geometric tests
-   over the whole world, which is a larger and different change than the one rule this pass exists for.
-   This pass applies that ONE rule to the rows already shipped: a country is drawn from its set floor
-   (`setFloorOf`, the same function the build calls — the latest founding its units state, or where codes
-   have several lives the first date all of them are in force) — and no row starts before it. A row that ends
-   on or before the new floor leaves with its rings; nothing else changes. */
+   The same shape as scripts/build-hist-admin1.mjs `--dates`, and for the same reason: a full build re-runs the
+   geometric tests over the whole world, which is a larger and different change than a re-dating. This pass
+   applies the per-unit floor (`prepareUnits` → `unitLives`, the same functions the build calls) to the rows
+   already shipped: each row is cut to its unit's own lives — the stated ones, or the one from its derived floor.
+   A row left with nothing leaves with its rings; no row is extended and no line moves. */
 async function redate() {
   const rel = path.relative(ROOT, OUT).replace(/\\/g, '/');
   const d = loadBundle(rel).data;
   const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   const spans = await wikidataSpans();
-  const byCountry = new Map();
-  for (const f of ne.f) {
-    const ids = unitIds(f.n), code = ids.code;
-    const c = byCountry.get(f.i) || { all: [] };
-    c.all.push({ code, ids });
-    byCountry.set(f.i, c);
-  }
-  const countries = [...new Set(d.feats.map((f) => f[11]))].sort();
-  const floor = new Map(), before = new Map();
-  for (const iso3 of countries) {
-    const F = setFloorOf(byCountry.get(iso3).all.map((u) => u.code && spanOf(spans, u.ids)).filter(Boolean));
-    if (F != null) floor.set(iso3, F);
-  }
+  const era = eraIndex();
+  const { units, refused } = prepareUnits(ne, spans, era);
+  const lo = ymd(era.floor, 1, 1);
+  const allowed = new Map();
+  for (const u of units) if (!allowed.has(u.code)) allowed.set(u.code, union(unitLives(u.wd, u.floor, lo).map((l) => [l.start, l.end]), []));
   const keep = [], moved = new Map(), dropped = [];
   for (const f of d.feats) {
-    const F = floor.get(f[11]);
+    const A = allowed.get(f[10]);
     const s = ymd(f[2], f[3], f[4]), e = ymd(f[5], f[6], f[7]);
-    if (!before.has(f[11]) || s < before.get(f[11])) before.set(f[11], s);
-    if (F == null || s >= F) { keep.push(f); continue; }
-    if (e <= F) { dropped.push(f); continue; }
-    const [y, m, dd] = splitYmd(F);
-    f[2] = y; f[3] = m; f[4] = dd;
+    if (!A) { keep.push(f); continue; }
+    const got = intersect([[s, e]], A);
+    if (!got.length) { dropped.push(f); continue; }
+    if (got.length === 1 && got[0][0] === s && got[0][1] === e) { keep.push(f); continue; }
+    for (const [a, b] of got) { const g = f.slice(); [g[2], g[3], g[4]] = splitYmd(a); [g[5], g[6], g[7]] = splitYmd(b); keep.push(g); }
     moved.set(f[11], (moved.get(f[11]) || 0) + 1);
-    keep.push(f);
   }
-  for (const [iso3, n] of [...moved].sort()) console.error('  ' + iso3 + ': ' + n + ' row(s) from ' + splitYmd(before.get(iso3)).join('-') + ' → ' + splitYmd(floor.get(iso3)).join('-'));
-  if (dropped.length) console.error('  dropped ' + dropped.length + ' row(s) that end before their country\'s floor: ' + dropped.map((f) => f[10] + ' ' + f[0]).join(', '));
+  for (const [iso3, n] of [...moved].sort()) console.error('  ' + iso3 + ': ' + n + ' row(s) cut to their unit\'s own floor');
+  if (dropped.length) console.error('  dropped ' + dropped.length + ' row(s) wholly outside their unit\'s lives: ' + dropped.map((f) => f[10] + ' ' + f[0]).join(', '));
   /* the ring pool is rebuilt only when a row left, so a pass that only moved dates leaves every ring index as it was */
   if (dropped.length) {
     const remap = new Map(), pool = [];
@@ -773,10 +856,8 @@ async function redate() {
     d.rings = pool;
   }
   d.feats = keep;
-  const admitted = countries.filter((c) => byCountry.has(c));
-  const cs = new Map(admitted.map((c) => [c, { all: byCountry.get(c).all }]));
-  const head = { ...d, built: new Date().toISOString().slice(0, 10), inception: inceptionOf(admitted, cs, spans), lives: livesOfCodes(admitted, cs, spans) };
-  /* the key order the build writes: inception sits before the rings, so the file stays diffable */
+  const head = { ...d, built: new Date().toISOString().slice(0, 10), inception: inceptionOf(units), lives: livesOfCodes(units), floor: floorOfCodes(units), floorWhy: FLOOR_WHY, inceptionVia: inceptionViaOf(units), refused };
+  /* the key order the build writes: the evidence sits before the rings, so the file stays diffable */
   const { rings, feats, ...rest } = head;
   fs.writeFileSync(OUT, 'window.' + GLOBAL + '=' + JSON.stringify({ ...rest, rings, feats }) + ';\n');
   console.error('· wrote ' + rel + ' — ' + [...moved.values()].reduce((a, b) => a + b, 0) + ' row(s) re-dated in ' + moved.size + ' country(ies), ' + dropped.length + ' dropped');
@@ -853,11 +934,14 @@ function subtract(spans, cut) {
    m*100 + d` orders correctly on both sides of year 0 (the year term dominates and, within a
    negative year, a later month is nearer zero = larger). Taking it apart with `trunc` and `%`
    does not: −500-06-15 encodes as −4999385, and `trunc(v/10000)` reads −499 while `v % 100`
-   reads −85. Measured: the gate caught it as «feat 6 has an impossible month or day». */
-const splitYmd = (v) => {
-  const neg = v < 0, a = Math.abs(v);
-  const y = Math.floor(a / 10000), m = Math.floor(a / 100) % 100, d = a % 100;
-  return neg ? [-y, m, d] : [y, m, d];
+   reads −85. Measured: the gate caught it as «feat 6 has an impossible month or day».
+   ⚠ (hist-fill-unit-dates) …and decoding the ABSOLUTE value is wrong too: |−4999385| reads year 499, month 93,
+   day 85. It went unseen while every floor was modern; measured 2026-12-04, the first build with per-unit floors
+   shipped AM-ER (Wikidata 781 BC, −7809899) as «−780-98-99» and `--check` failed on it. The year is the FLOOR
+   of v / 10000, and month and day are the non-negative remainder. */
+export const splitYmd = (v) => {
+  const y = Math.floor(v / 10000), r = v - y * 10000;
+  return [y, Math.floor(r / 100), r % 100];
 };
 
 /* ── build ──────────────────────────────────────────────────────────────────────────────── */
@@ -871,81 +955,14 @@ async function main() {
   const spans = await wikidataSpans();
   console.error('· wikidata: ' + spans.size + ' ISO 3166-2 codes state an inception');
 
-  /* test 1 + test 2 — dated, and dated for the WHOLE country. */
-  const byCountry = new Map();
-  for (const f of ne.f) {
-    const ids = unitIds(f.n), code = ids.code;
-    const wd = code ? spanOf(spans, ids) : null;
-    const c = byCountry.get(f.i) || { all: [], dated: 0 };
-    c.all.push({ f, code, ids, wd });
-    if (wd) c.dated++;
-    byCountry.set(f.i, c);
-  }
-  /* ══ ⚠⚠⚠ (#R730) A SET FLOOR, SO THAT «MOSTLY DATED» IS NOT THE SAME AS «NOT DATED» ══════════
-     #R719 admitted a country only when EVERY unit states an inception, and refused the rest. What
-     the reader got from that is in their own screenshot of 1918 Japan: ONE prefecture — Shiga,
-     the only Japanese unit OpenHistoricalMap holds — on a map of the Empire of Japan. Wikidata
-     states an inception for 27 of Japan's 47 prefectures, so Japan was refused whole.
-     ⚠ AND REFUSING IS NOT NEUTRAL. «一部だけ» is what the reader reported four rounds running, and
-     a record that ships nothing leaves exactly that, because the OTHER record is partial.
-     ⇒ a unit its own upstream never dated takes the LATEST inception stated by a unit of the same
-     country. That is the weakest claim the set supports — «by this date every member that states a
-     date had been established» — and it can never draw a unit before its own stated date, because
-     it is the maximum of them. (hist-fill-never-whole) Precisely, it is the first date on which every
-     dated member has a stated life in force (`setFloorOf`): the same date wherever each code has one
-     life, and the predecessors' window where a reform reused codes (Latvia 2011-01-01, not 2021-07-01). For Japan it is 1888-12-03, the day Kagawa separated from Ehime and
-     the 47-prefecture set took the extent it still has.
-     ⚠ THE GUARD IS THAT THE SET MUST ACTUALLY BE DATED: at least three units and at least half of
-     them. Turkey states 7 of 81 and stays refused; France 95 of 101 and Japan 27 of 47 pass.
-     ⚠ The floor is a DERIVED bound and the row says so — js/time-admin1.js draws these in the
-     derived line's own style and `note()` names the record. */
-  const SET_FLOOR_MIN = 3;
-  const setFloor = new Map();
-  for (const [iso3, c] of byCountry) {
-    if (c.dated < SET_FLOOR_MIN || c.dated * 2 < c.all.length) continue;
-    const latest = setFloorOf(c.all.filter((u) => u.wd).map((u) => u.wd));
-    if (latest != null) setFloor.set(iso3, latest);
-  }
-  let floored = 0;
-  for (const [iso3, c] of byCountry) {
-    const f = setFloor.get(iso3);
-    if (f == null) continue;
-    for (const u of c.all) if (!u.wd) { u.wd = { s: f, e: null, derived: 'the first date every dated unit of the same country is in force' }; c.dated++; floored++; }
-  }
-  console.error('· set floor: ' + setFloor.size + ' country(ies) date their own undated units from the first date their dated set is in force (' + floored + ' unit(s))');
-
-  const admitted = [], refusedPartial = [], refusedNoFloor = [], refusedNoId = [];
-  /* ══ (hist-coverage) A COUNTRY THIS RECORD DOES NOT ANSWER IS A HOLE, AND A HOLE STATES ITS REASON ══
-     The four refusals below were printed to the console of whoever ran the build and then lost, so the
-     next round could not tell «Wikidata dates 3 of Algeria's 48 wilayas» from «Algeria was never asked».
-     They travel with the bundle now — `refused[ISO3] = [why, units that state a founding, units]` —
-     and scripts/hist-fidelity.mjs reads them to say, per year and per polity, WHY the ground it measures
-     as uncovered is uncovered (data/hist-coverage-holes.json). `why` is one of:
-       no-identifier  a unit carries neither an ISO 3166-2 nor a placeholder code, so «answered whole»
-                      cannot be re-derived for its country
-       undated        fewer than SET_FLOOR_MIN, or fewer than half, of its units state a founding
-       no-set-floor   dated, but no unit's own statement gives the set a floor
-       never-whole    admitted, but on no date can EVERY unit be drawn (tests 3-4 below)  */
-  const stated = (c) => c.all.filter((u) => u.wd && !u.wd.derived).length;
-  const refused = {};
-  for (const [iso3, c] of byCountry) {
-    if (c.all.some((u) => !u.code)) { refusedNoId.push(iso3); refused[iso3] = ['no-identifier', stated(c), c.all.length]; continue; }
-    if (!(c.dated === c.all.length && c.all.length >= 1)) refused[iso3] = ['undated', stated(c), c.all.length];
-    else if (!setFloor.has(iso3)) refused[iso3] = ['no-set-floor', stated(c), c.all.length];
-    if (c.dated === c.all.length && c.all.length >= 1) {
-      if (setFloor.has(iso3)) admitted.push(iso3); else refusedNoFloor.push(iso3);
-    } else if (c.dated) refusedPartial.push(iso3 + ' ' + c.dated + '/' + c.all.length);
-  }
-  if (refusedNoId.length) console.error('· ' + refusedNoId.length + ' country(ies) hold a unit with no identifier at all and are refused: ' + refusedNoId.join(' '));
-  if (refusedNoFloor.length) console.error('· ' + refusedNoFloor.length + ' dated country(ies) have no set floor and are refused: ' + refusedNoFloor.join(' '));
-  console.error('· whole-country test: ' + admitted.length + ' countries admitted, '
-    + refusedPartial.length + ' refused for being partly dated, '
-    + (byCountry.size - admitted.length - refusedPartial.length) + ' with no dated unit at all');
+  const era = eraIndex();
+  /* test 1 + test 2 — every unit's own floor: its stated lives, or its country's verified formation */
+  const { units, refused } = prepareUnits(ne, spans, era, { only: ONLY });
+  const why = {};
+  for (const u of units) { const k = u.wd ? 'dated' : u.floor[1]; why[k] = (why[k] || 0) + 1; }
+  console.error('· floors: ' + Object.entries(why).map(([k, n]) => k + ' ' + n).join(', ') + ' unit(s); ' + Object.keys(refused).length + ' unit(s) with no identifier skipped alone');
 
   const deferred = new Set();   /* (#R730) units left to data/hist-admin*.js — stated in the bundle */
-  /* (hist-coverage-depth) units whose ground the era record never places while their country is drawn */
-  const unplaced = new Set();
-  const era = eraIndex();
   const rec = recordUnits();
   const reconSpans = reconSpansByItem();
   console.error('· record units consulted for overlap: ' + rec.length);
@@ -958,241 +975,176 @@ async function main() {
     ix = rings.push(r) - 1; ringKey.set(k, ix); return ix;
   };
 
-  const stats = { units: 0, rows: 0, droppedAbroad: 0, droppedStraddle: 0, droppedUnlocated: 0, droppedOverlap: 0, droppedEmpty: 0, droppedWhole: 0 };
+  const stats = { units: 0, rows: 0, droppedAbroad: 0, droppedStraddle: 0, droppedUnlocated: 0, droppedOverlap: 0, droppedEmpty: 0, droppedAbsent: 0 };
   const qids = [];
   const pending = [];
+  const lo = ymd(era.floor, 1, 1);
 
-  let done = 0;
-  for (const iso3 of admitted) {
-    if (ONLY && iso3 !== ONLY) continue;
-    console.error('  ' + iso3 + ' (' + (++done) + '/' + admitted.length + ')');
-    const live = [];
-    for (const u of byCountry.get(iso3).all) {
-      const g = u.f.g;
-      const polys = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
-        .map((poly) => poly.filter((r) => r && r.length >= 4)).filter((p) => p.length);
-      if (!polys.length) { stats.droppedEmpty++; continue; }
-      const pts = samplePoints(polys);
-      if (!pts.length) { stats.droppedEmpty++; continue; }
-      let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
-      for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
-      const box = [mnx, mny, mxx, mxy];
+  const order = [...units].sort((a, b) => (a.iso3 < b.iso3 ? -1 : a.iso3 > b.iso3 ? 1 : 0));
+  const nC = new Set(order.map((u) => u.iso3)).size;
+  let lastC = null, done = 0;
+  for (const u of order) {
+    if (u.iso3 !== lastC) { lastC = u.iso3; console.error('  ' + u.iso3 + ' (' + (++done) + '/' + nC + ')'); }
+    const lives = unitLives(u.wd, u.floor, lo);
+    if (!lives.length) { stats.droppedEmpty++; continue; }
+    const lifeSpan = union(lives.map((l) => [l.start, l.end]), []);
+    const { pts, box } = u;
 
-      /* (#R730) the set's floor, not the constitution's — (hist-fill-never-whole) applied to each of the code's
-         lives: one per Wikidata item that holds it (`wikidataSpans`). Where they are several, the set decides
-         which one this outline is, through the whole-country intersection below. */
-      const lo = Math.max(setFloor.get(iso3), ymd(era.floor, 1, 1));
-      const lives = (u.wd.lives || [u.wd]).map((l) => ({ qid: l.qid, start: Math.max(l.s, lo), end: l.e == null ? ymd(9999, 1, 1) : l.e }))
-        .filter((l) => l.start < l.end);
-      if (!lives.length) { stats.droppedEmpty++; continue; }
-
-      /* test 3 — evaluated exactly once per interval on which the era map cannot change here.
-         ⚠ THE POINT-IN-POLYGON WORK IS DONE ONCE PER (point, polity), NOT ONCE PER INTERVAL. The
-         polities that meet this unit do not change with the date — only WHICH OF THEM are in force
-         does — so the expensive half is hoisted out of the interval loop and the loop reads a
-         precomputed column. The first build of this file did it the other way and did not finish. */
-      const near = era.meeting(box);
-      /* ══ ⚠⚠⚠ (hist-findings-sweep) A SUBDIVISION IS DRAWN INSIDE ITS OWN COUNTRY, WHERE THE RECORD DRAWS THAT COUNTRY ══
-         Test 3 asked only that the ground lie inside ONE polity, not WHICH, so a unit lying wholly inside a foreign polity
-         passed — measured 2026-10-07: «Okinawa» (JP-47) was drawn from 1945-11-26 to today, through 1946-01-29 to
-         1972-05-14, when data/cshapes.js draws the Nansei Islands as «Ryukyu Islands» (7401, under United States
-         administration; scripts/cshapes/review.json) beside Japan (740). Okinawa Prefecture did not exist then.
-         ⇒ the unit's own code is the CShapes code holding ITS ground on the record's last day (`homeCode` — from the
-         ground, not from a table of codes). On an interval where a row of that code is in force anywhere (`codeAt`), a unit
-         whose ground lies mostly in a CShapes row of ANOTHER code is not drawn there, and — like ground no polity is drawn
-         on — it is not a hole in the country (the reader sees another country there), so it joins the unit's cover.
-         ⚠ PER UNIT, NOT PER COUNTRY: CShapes codes dependencies apart from their sovereign to the end (Martinique 66,
-         Réunion 585 beside France 220) — measured on the first version, which took the country's majority code and
-         withheld Martinique and Réunion 1976–2019 as «abroad», and Kinmen (which CShapes draws inside China) 2014–2019.
-         ⚠ ONLY A CShapes ROW IS «ANOTHER COUNTRY»: a row of another record has no code to compare, and the rule is test 3
-         as it was there (and wherever the record does not draw the unit's own code at all). */
-      const home = era.homeCode([{ pts, box }]);
-      const hitsOf = near.map((eu) => {
-        const mask = hitMask(eu.polys, pts);
-        let n = 0; for (let i = 0; i < mask.length; i++) n += mask[i];
-        return { n, mask };
-      });
-      const edgeMemo = new Map();
-      let alive = [];
-      /* (hist-coverage-depth) the intervals on which the era record places NONE of this ground */
-      const silent = [];
-      /* (hist-findings-sweep) …and the ones on which it places the ground in another country than this unit's */
-      const abroad = [];
-      /* ⚠ the first interval has nothing behind it, so «no record answers» means «not drawn» there
-         — the fill never starts on a date the era record is silent about. */
-      for (const { start, end } of lives) {
-        const bps = new Set();
-        for (const eu of near) { if (eu.s > start && eu.s < end) bps.add(eu.s); if (eu.e > start && eu.e < end) bps.add(eu.e); }
-        if (era.present > start && era.present < end) bps.add(era.present);
-        let lastVerdict = false;
-        let cur = start;
-        for (const stop of [...bps].sort((a, b) => a - b).concat([end])) {
-          const inForce = [];
-          for (let k = 0; k < near.length; k++) if (near[k].s <= cur && near[k].e > cur) inForce.push(k);   /* (hist-fill-never-whole) a polity holding none of the points can still touch their cells */
-          let located = 0, best = 0;
-          const claimed = new Uint8Array(pts.length);
-          const own = new Map();
-          for (const k of inForce) {
-            let n = 0;
-            const mask = hitsOf[k].mask;
-            for (let i = 0; i < pts.length; i++) if (mask[i]) { n++; if (!claimed[i]) { claimed[i] = 1; located++; } }
-            own.set(k, n);
-          }
-          /* ══ ⚠⚠ (hist-fill-never-whole) A SAMPLE POINT STANDS FOR ITS CELL, AND A CELL THE POLITY TOUCHES IS PLACED ══
-             The lattice is GRID degrees apart, so each point answers for a GRID-wide cell around it. A point that
-             falls just outside every polity's edge — the era outline's coast drawn a few hundred metres inland of
-             Natural Earth's — is a point whose CELL the polity still covers in part: at the scale this test
-             measures, that ground is placed. MEASURED 2026-10-05 (`--only LVA --diagnose`): Carnikava (LV-020), a
-             strip of the Gulf of Riga's shore, is sampled on TWO lattice points; one sits 0.2 km outside CShapes'
-             Latvian coast, so it read `located 50%`, fell under LOCATED_MIN on every date 2011-2019, and withheld
-             all 119 of Latvia's units. ⇒ a point no polity holds is placed in the NEAREST in-force polity whose edge
-             passes within half a cell (GRID / 2) of it — the inscribed half-cell, so a cell touched only at its
-             corner still reads as unplaced. A point farther than that is still unplaced, and the straddle test
-             still decides between polities. Distances are asked lazily, only of points left unclaimed. */
-          for (let i = 0; i < pts.length; i++) {
-            if (claimed[i]) continue;
-            let nk = -1, nd = Infinity;
-            for (const k of inForce) {
-              const key = k * pts.length + i;
-              let d = edgeMemo.get(key);
-              if (d === undefined) { d = edgeDistance(near[k].polys, pts[i][0], pts[i][1], GRID / 2); edgeMemo.set(key, d); }
-              if (d < nd) { nd = d; nk = k; }
-            }
-            if (nk >= 0) { claimed[i] = 1; located++; own.set(nk, own.get(nk) + 1); }
-          }
-          let bestK = -1;
-          for (const [k, n] of own) if (n > best) { best = n; bestK = k; }
-          /* (hist-findings-sweep) the record draws this unit's country now, and the unit's ground mostly lies elsewhere */
-          const foreign = cur < era.present && home != null && bestK >= 0 && near[bestK].rec === 'cs' && near[bestK].gw !== home
-            && era.codeAt(home, cur);
-          /* ══ ⚠⚠⚠ A SEAM IN THE RECORD IS NOT A STATEMENT ABOUT THE LAND ════════════════════════
-             MEASURED on Sweden (`--only SWE --diagnose`): the intervals this test was throwing away
-             were `1719..1719`, `1814..1814`, `1905..1905` and `2019..9999` — a day at the Treaty of
-             Nystad, a day at the Treaty of Kiel, a day at the dissolution of the union, and every
-             date after data/cshapes.js's window ends. On those the era record places NOTHING here
-             (`located` is 0), which is not «this ground was somewhere else»: it is «no record covers
-             this instant». Withholding on it was withholding on the record's own seams, and it is
-             how the first build lost 16 of its 25 countries — one unit failing at one instant empties
-             the whole country's intersection.
-             So a verdict is only ever formed where the record ANSWERS. Where it says nothing, the
-             last verdict it did give stands. ⚠ That is not an assumption about the world: the first
-             interval of every unit begins at the LATER of its own stated inception and its COUNTRY's
-             (test 2), so an unanswered interval can never carry a verdict from before either. */
-          /* ══ ⚠⚠ (hist-coverage-depth) AFTER THE ERA RECORD ENDS, THE PAGE DRAWS THE PRESENT-DAY MAP ══
-             js/time-borders.js keeps the MODERN borders for every date after CShapes' window, and this
-             outline set IS the present-day map's first level: on those dates the ground is in this unit's
-             own country by the definition of the set, not by a guess. MEASURED 2026-10-05
-             (`--only IND --diagnose`): India's set is complete only from 2020-01-26 (Dadra and Nagar Haveli
-             and Daman and Diu), every one of its 36 units' first interval began after 2019-12-31, met
-             «no record answers» with nothing behind it, and India was refused whole on every date. */
-          const present = cur >= era.present;
-          /* ⚠ (hist-coverage-depth) A UNIT SMALLER THAN THE SAMPLE GRID IS SAMPLED ON ITS OWN VERTICES — on
-             its boundary — and for a coastal one about half of those lie in the sea of the coarser era
-             outline (19.4 points per degree against the unit's ~100) by construction, not by history.
-             MEASURED 2026-10-05 (`--only AUS --diagnose`): Jervis Bay Territory (0.16° × 0.08°, nine
-             vertices) read `located 50% straddle 0%` on every date 1915-2019 and withheld all of
-             Australia. LOCATED_MIN is a share of an INTERIOR lattice; on a boundary sample the era record
-             answers as soon as it places any of it, and the straddle test below still decides. */
-          const answered = present || (located > 0 && (pts.vertex || located / pts.length >= LOCATED_MIN));
-          const ok = foreign ? false : present ? true : answered ? (located - best) / located <= STRADDLE_MAX : lastVerdict;
-          if (!ok && !present && located === 0) silent.push([cur, stop]);
-          if (foreign) { abroad.push([cur, stop]); stats.droppedAbroad++; }
-          if (DIAG) console.error('    ' + u.code + ' ' + splitYmd(cur)[0] + '..' + splitYmd(stop)[0]
-            + ' located ' + (located / pts.length * 100).toFixed(0) + '% straddle '
-            + (located ? ((located - best) / located * 100).toFixed(0) : '—') + '% ' + (ok ? 'KEEP' : 'drop'));
-          if (answered) lastVerdict = ok;
-          if (ok) alive.push([cur, stop]);
-          else if (foreign) { /* counted above */ }
-          else if (!answered) stats.droppedUnlocated++;
-          else stats.droppedStraddle++;
-          cur = stop;
+    /* test 3 — evaluated exactly once per interval on which the era map cannot change here.
+       ⚠ THE POINT-IN-POLYGON WORK IS DONE ONCE PER (point, polity), NOT ONCE PER INTERVAL. The
+       polities that meet this unit do not change with the date — only WHICH OF THEM are in force
+       does — so the expensive half is hoisted out of the interval loop and the loop reads a
+       precomputed column. The first build of this file did it the other way and did not finish. */
+    const near = era.meeting(box);
+    /* ══ ⚠⚠⚠ (hist-findings-sweep) A SUBDIVISION IS DRAWN INSIDE ITS OWN COUNTRY, WHERE THE RECORD DRAWS THAT COUNTRY ══
+       Test 3 asked only that the ground lie inside ONE polity, not WHICH, so a unit lying wholly inside a foreign polity
+       passed — measured 2026-10-07: «Okinawa» (JP-47) was drawn from 1945-11-26 to today, through 1946-01-29 to
+       1972-05-14, when data/cshapes.js draws the Nansei Islands as «Ryukyu Islands» (7401, under United States
+       administration; scripts/cshapes/review.json) beside Japan (740). Okinawa Prefecture did not exist then.
+       ⇒ the unit's own code is the CShapes code holding ITS ground on the record's last day (`homeCode` — from the
+       ground, not from a table of codes). On an interval where a row of that code is in force anywhere (`codeAt`), a unit
+       whose ground lies mostly in a CShapes row of ANOTHER code is not drawn there.
+       ⚠ PER UNIT, NOT PER COUNTRY: CShapes codes dependencies apart from their sovereign to the end (Martinique 66,
+       Réunion 585 beside France 220) — measured on the first version, which took the country's majority code and
+       withheld Martinique and Réunion 1976–2019 as «abroad», and Kinmen (which CShapes draws inside China) 2014–2019.
+       ⚠ ONLY A CShapes ROW IS «ANOTHER COUNTRY»: a row of another record has no code to compare, and the rule is test 3
+       as it was there (and wherever the record does not draw the unit's own code at all). */
+    const home = era.homeCode([{ pts, box }]);
+    const hitsOf = near.map((eu) => {
+      const mask = hitMask(eu.polys, pts);
+      let n = 0; for (let i = 0; i < mask.length; i++) n += mask[i];
+      return { n, mask };
+    });
+    const edgeMemo = new Map();
+    let alive = [];
+    /* ⚠ the first interval has nothing behind it, so «no record answers» means «not drawn» there
+       — the fill never starts on a date the era record is silent about. */
+    for (const { start, end } of lives) {
+      const bps = new Set();
+      for (const eu of near) { if (eu.s > start && eu.s < end) bps.add(eu.s); if (eu.e > start && eu.e < end) bps.add(eu.e); }
+      if (era.present > start && era.present < end) bps.add(era.present);
+      let lastVerdict = false;
+      let cur = start;
+      for (const stop of [...bps].sort((a, b) => a - b).concat([end])) {
+        const inForce = [];
+        for (let k = 0; k < near.length; k++) if (near[k].s <= cur && near[k].e > cur) inForce.push(k);   /* (hist-fill-never-whole) a polity holding none of the points can still touch their cells */
+        let located = 0, best = 0;
+        const claimed = new Uint8Array(pts.length);
+        const own = new Map();
+        for (const k of inForce) {
+          let n = 0;
+          const mask = hitsOf[k].mask;
+          for (let i = 0; i < pts.length; i++) if (mask[i]) { n++; if (!claimed[i]) { claimed[i] = 1; located++; } }
+          own.set(k, n);
         }
+        /* ══ ⚠⚠ (hist-fill-never-whole) A SAMPLE POINT STANDS FOR ITS CELL, AND A CELL THE POLITY TOUCHES IS PLACED ══
+           The lattice is GRID degrees apart, so each point answers for a GRID-wide cell around it. A point that
+           falls just outside every polity's edge — the era outline's coast drawn a few hundred metres inland of
+           Natural Earth's — is a point whose CELL the polity still covers in part: at the scale this test
+           measures, that ground is placed. MEASURED 2026-10-05 (`--only LVA --diagnose`): Carnikava (LV-020), a
+           strip of the Gulf of Riga's shore, is sampled on TWO lattice points; one sits 0.2 km outside CShapes'
+           Latvian coast, so it read `located 50%` and fell under LOCATED_MIN on every date 2011-2019.
+           ⇒ a point no polity holds is placed in the NEAREST in-force polity whose edge
+           passes within half a cell (GRID / 2) of it — the inscribed half-cell, so a cell touched only at its
+           corner still reads as unplaced. A point farther than that is still unplaced, and the straddle test
+           still decides between polities. Distances are asked lazily, only of points left unclaimed. */
+        for (let i = 0; i < pts.length; i++) {
+          if (claimed[i]) continue;
+          let nk = -1, nd = Infinity;
+          for (const k of inForce) {
+            const key = k * pts.length + i;
+            let dd = edgeMemo.get(key);
+            if (dd === undefined) { dd = edgeDistance(near[k].polys, pts[i][0], pts[i][1], GRID / 2); edgeMemo.set(key, dd); }
+            if (dd < nd) { nd = dd; nk = k; }
+          }
+          if (nk >= 0) { claimed[i] = 1; located++; own.set(nk, own.get(nk) + 1); }
+        }
+        let bestK = -1;
+        for (const [k, n] of own) if (n > best) { best = n; bestK = k; }
+        /* (hist-findings-sweep) the record draws this unit's country now, and the unit's ground mostly lies elsewhere */
+        const foreign = cur < era.present && home != null && bestK >= 0 && near[bestK].rec === 'cs' && near[bestK].gw !== home
+          && era.codeAt(home, cur);
+        /* ══ ⚠⚠⚠ A SEAM IN THE RECORD IS NOT A STATEMENT ABOUT THE LAND ════════════════════════
+           MEASURED on Sweden (`--only SWE --diagnose`): the intervals this test was throwing away
+           were `1719..1719`, `1814..1814`, `1905..1905` and `2019..9999` — a day at the Treaty of
+           Nystad, a day at the Treaty of Kiel, a day at the dissolution of the union, and every
+           date after data/cshapes.js's window ends. On those the era record places NOTHING here
+           (`located` is 0), which is not «this ground was somewhere else»: it is «no record covers
+           this instant». Withholding on it was withholding on the record's own seams.
+           So a verdict is only ever formed where the record ANSWERS. Where it says nothing, the
+           last verdict it did give stands. ⚠ That is not an assumption about the world: the first
+           interval of every unit begins at its own floor (test 1 or 2) with no verdict behind it, so an
+           unanswered interval can never carry a verdict from before that floor. */
+        /* ══ ⚠⚠ (hist-coverage-depth) AFTER THE ERA RECORD ENDS, THE PAGE DRAWS THE PRESENT-DAY MAP ══
+           js/time-borders.js keeps the MODERN borders for every date after CShapes' window, and this
+           outline set IS the present-day map's first level: on those dates the ground is in this unit's
+           own country by the definition of the set, not by a guess. MEASURED 2026-10-05
+           (`--only IND --diagnose`): every one of India's 36 units whose first interval began after
+           2019-12-31 met «no record answers» with nothing behind it and was not drawn. */
+        const present = cur >= era.present;
+        /* ⚠ (hist-coverage-depth) A UNIT SMALLER THAN THE SAMPLE GRID IS SAMPLED ON ITS OWN VERTICES — on
+           its boundary — and for a coastal one about half of those lie in the sea of the coarser era
+           outline (19.4 points per degree against the unit's ~100) by construction, not by history.
+           MEASURED 2026-10-05 (`--only AUS --diagnose`): Jervis Bay Territory (0.16° × 0.08°, nine
+           vertices) read `located 50% straddle 0%` on every date 1915-2019. LOCATED_MIN is a share of an
+           INTERIOR lattice; on a boundary sample the era record answers as soon as it places any of it,
+           and the straddle test below still decides. */
+        const answered = present || (located > 0 && (pts.vertex || located / pts.length >= LOCATED_MIN));
+        const ok = foreign ? false : present ? true : answered ? (located - best) / located <= STRADDLE_MAX : lastVerdict;
+        if (foreign) stats.droppedAbroad++;
+        if (DIAG) console.error('    ' + u.code + ' ' + splitYmd(cur)[0] + '..' + splitYmd(stop)[0]
+          + ' located ' + (located / pts.length * 100).toFixed(0) + '% straddle '
+          + (located ? ((located - best) / located * 100).toFixed(0) : '—') + '% ' + (ok ? 'KEEP' : 'drop'));
+        if (answered) lastVerdict = ok;
+        if (ok) alive.push([cur, stop]);
+        else if (foreign) { /* counted above */ }
+        else if (!answered) stats.droppedUnlocated++;
+        else stats.droppedStraddle++;
+        cur = stop;
       }
-      /* merge the intervals the era map happened to split but the verdict did not */
-      alive = union(alive, []);
-      /* ══ ⚠⚠⚠ (hist-coverage-depth) GROUND NO POLITY IS DRAWN ON CANNOT MAKE A COUNTRY LOOK PARTIAL ══
-         The whole-country rule exists for what the reader SEES: a country drawn with provinces over
-         part of it. Where the era record places none of a unit's ground, the reader sees no country
-         there at all — so that unit being silent is not a hole in the country, and it must not empty
-         the country's intersection. MEASURED 2026-10-05 (`--only RUS --diagnose`): Natural Earth's
-         `RU-X01~` — a nameless nine-vertex sliver at 67.1-67.4°E 68.8°N that the coarser era outline
-         leaves in the sea — was `located 0%` on every date, and it withheld all 85 other units of
-         Russia: 46,453 cells, the largest single hole in the 2019 first-level record.
-         ⚠ ONLY `located === 0` QUALIFIES. A unit the era record places partly (Jervis Bay at 50%) is
-         ground the reader sees under a country, and the rule stands for it. */
-      if (!alive.length && !silent.length && !abroad.length) continue;
-
-      /* ⚠⚠⚠ (#R730) WHAT THE RECORD ANSWERS IS COVERAGE, NOT A GAP. Test 4 below hands ground back
-         to data/hist-admin{1,2,3}.js so nothing is drawn twice — but #R719 then intersected the
-         WHOLE-COUNTRY rule over what survived it, so a single unit the record answers emptied the
-         country. That is precisely Japan: OpenHistoricalMap holds 滋賀県 and nothing else, the fill
-         fell silent for Shiga, the intersection went empty, and 1918 Japan shipped ONE prefecture.
-         ⇒ the completeness test reads what the READER SEES — the fill's own intervals UNION the
-         record's — while the emitted rows stay only the fill's half. */
-      const alive3 = alive.map((iv) => iv.slice());
-      const answeredIv = [];
-
-      /* test 4 — the record's own units take the ground back for their own spans (`answeredSpans`). */
-      /* (hist-reconstruction) a reconstructed row naming the SAME Wikidata item answers for this unit on its span,
-         whatever the shapes' samples say — see reconSpansByItem() */
-      const byItem = union((u.wd && u.wd.qid && reconSpans.get(u.wd.qid)) || [], (u.code && reconSpans.get('iso:' + u.code)) || []);
-      for (const iv of union(answeredSpans(pts, box, rec, ymd(-999999, 1, 1), ymd(9999, 1, 1)).spans, byItem)) {
-        answeredIv.push(iv);
-        const before = alive.length;
-        alive = subtract(alive, iv);
-        if (alive.length !== before || !alive.length) stats.droppedOverlap++;
-      }
-      /* ⚠ A UNIT WHOSE WHOLE SPAN THE RECORD ANSWERS STAYS IN `live`. Dropping it here is what
-         made `live.length === all.length` false and took the country with it. */
-      const shown = union(alive3, answeredIv);
-      const cover = union(union(shown, silent), abroad);
-      if (!cover.length) continue;
-
-      live.push({ u, polys, lives, alive, shown, cover, answeredIv });
     }
+    /* merge the intervals the era map happened to split but the verdict did not */
+    alive = union(alive, []);
 
-    /* ══ ⚠⚠⚠ THE WHOLE-COUNTRY RULE IS ABOUT THE OUTPUT, NOT THE INPUT ════════════════════════
-       The first build applied it to the ADMISSION — «every unit of this country is dated» — and
-       then let tests 3 and 4 silence units one at a time. Its own `--check` caught what that
-       produces: ARM 7/11, CAN 3/13, ECU 2/24, UKR 17/25, USA 24/51 — a record answering PART of a
-       country, which is the exact defect the reader reported and the exact thing this record was
-       built not to create. So the surviving intervals are INTERSECTED across every unit of the
-       country: a country is drawn on the dates where ALL of its units may be drawn, and on no
-       others. A country whose intersection is empty ships nothing at all. */
-    let whole = live.length === byCountry.get(iso3).all.length ? [[ymd(-122999, 1, 1), ymd(9999, 1, 1)]] : [];
-    for (const L of live) whole = intersect(whole, L.cover);   /* (#R730) what the reader sees, both records together — (hist-coverage-depth) and where they see no country */
-    if (!whole.length) { stats.droppedWhole += live.length; refused[iso3] = ['never-whole', stated(byCountry.get(iso3)), byCountry.get(iso3).all.length]; continue; }
-
-    for (const L of live) {
-      const spans = intersect(whole, L.alive);
-      /* ⚠ (#R730) A UNIT THIS RECORD DRAWS NOTHING FOR IS NOT A HOLE — it is a unit the OHM record
-         answers, and the reader sees it there. `--check` re-derives the whole-country rule from the
-         shipped bytes, so the bytes have to SAY which units those are; otherwise the gate reads
-         Japan as 46 of 47 and refuses the very thing this round fixed. */
-      if (!spans.length) {
-        /* (hist-coverage-depth) a unit the record answers is DEFERRED to it; one the era record never
-           places while its country is drawn is UNPLACED — the reader sees no country over it */
-        if (intersect(whole, L.answeredIv).length) deferred.add(L.u.code); else unplaced.add(L.u.code);
-        continue;
-      }
-      const ringIx = L.polys.map((poly) => poly.map(poolRing));
-      const en = L.u.f.n.split('|')[0];
-      stats.units++;
+    /* test 4 — the record's own units take the ground back for their own spans (`answeredSpans`). */
+    /* (hist-reconstruction) a reconstructed row naming the SAME Wikidata item answers for this unit on its span,
+       whatever the shapes' samples say — see reconSpansByItem() */
+    const answeredIv = [];
+    const byItem = union((u.wd && u.wd.qid && reconSpans.get(u.wd.qid)) || [], (u.code && reconSpans.get('iso:' + u.code)) || []);
+    for (const iv of union(answeredSpans(pts, box, rec, ymd(-999999, 1, 1), ymd(9999, 1, 1)).spans, byItem)) {
+      answeredIv.push(iv);
+      const before = alive.length;
+      alive = subtract(alive, iv);
+      if (alive.length !== before || !alive.length) stats.droppedOverlap++;
+    }
+    if (!alive.length) {
+      /* a unit the record answers within its own lives is DEFERRED to it, and the bundle says so */
+      if (intersect(union(answeredIv, []), lifeSpan).length) deferred.add(u.code);
+      continue;
+    }
+    stats.units++;
+    /* (hist-fill-unit-dates) each piece of the outline is its own set of rows: the unit's spans, less what a source
+       states the piece was not part of the unit for (scripts/histadmin/outline-parts.json) */
+    const unitAlive = alive;
+    for (const piece of u.pieces) {
+      let alive = unitAlive;
+      for (const a of piece.absent || []) { const before = JSON.stringify(alive); alive = subtract(alive, a); if (JSON.stringify(alive) !== before) stats.droppedAbsent++; }
+      if (!alive.length) continue;
+      const ringIx = piece.polys.map((poly) => poly.map(poolRing));
       /* (hist-fill-never-whole) a row is one life's: it is cut where the item holding the code changes, and
          named by THAT item — Ludza Municipality 2009 and the Ludza Municipality of 2021 are two items with
          two sets of labels. Where two items' lives overlap, the later-founded one answers for the overlap. */
-      let rest = spans;
-      for (const life of [...L.lives].sort((a, b) => b.start - a.start)) {
+      let rest = alive;
+      for (const life of [...lives].sort((a, b) => b.start - a.start)) {
         const mine = intersect(rest, [[life.start, life.end]]);
         if (!mine.length) continue;
         for (const iv of mine) rest = subtract(rest, iv);
-        const qid = life.qid || L.u.wd.qid;
         for (const [s, e] of mine) {
           const [sy, sm, sd] = splitYmd(s), [ey, em, ed] = splitYmd(e);
-          pending.push({ qid, row: [en, 4, sy, sm, sd, ey, em, ed, ringIx, { en }, L.u.code, iso3] });
+          pending.push({ qid: life.qid, row: [u.en, 4, sy, sm, sd, ey, em, ed, ringIx, { en: u.en }, u.code, u.iso3] });
           stats.rows++;
         }
-        qids.push(qid);
+        if (life.qid) qids.push(life.qid);
       }
     }
   }
@@ -1201,7 +1153,7 @@ async function main() {
   const labels = await labelsFor([...new Set(qids)], ROOT, (m) => process.stderr.write(m.endsWith('   ') ? m : m + '\n'));
   let filled = 0;
   for (const p of pending) {
-    const lab = labels.get(p.qid);
+    const lab = p.qid && labels.get(p.qid);
     if (lab) { const got = labelsByTag(lab, SHIP, reg); for (const k of Object.keys(got)) if (!p.row[9][k]) { p.row[9][k] = got[k]; filled++; } }
     feats.push(p.row);
   }
@@ -1214,34 +1166,31 @@ async function main() {
     built: new Date().toISOString().slice(0, 10),
     tolerance: ne.tolerance,
     levels: [4],
-    /* (#R730) the units this record deliberately leaves to data/hist-admin{1,2,3}.js, so the gate
-       can re-derive «a country is answered whole» over what the READER sees rather than over one
-       record's half of it. */
-    /* ⚠ (hist-coverage-depth) ONE CODE, SEVERAL OUTLINES: Natural Earth carries New South Wales as the mainland
-       AND Lord Howe Island under one `AU-NSW`. The record answers the mainland (deferred) while the fill draws the
-       island — a code with ANY drawn row is drawn, and is never also listed as deferred or unplaced
-       (tests/history-fidelity-checks.test.mjs #R730 ⑧ asks it by code). */
+    /* (#R730) the units this record deliberately leaves to data/hist-admin{1,2,3}.js — `--check` verifies each
+       against the record's geometry. ⚠ (hist-coverage-depth) ONE CODE, SEVERAL OUTLINES: Natural Earth carries New
+       South Wales as the mainland AND Lord Howe Island under one `AU-NSW`; a code with ANY drawn row is drawn, and is
+       never also listed as deferred (tests/history-fidelity-checks.test.mjs #R730 ⑧ asks it by code). */
     deferred: [...deferred].filter((c) => !drawnCodes.has(c)).sort(),
-    /* (hist-coverage-depth) units the era record places nowhere on every date their country is drawn:
-       no country is drawn over them, so they are not a hole in one. `--check` re-verifies it. */
-    unplaced: [...unplaced].filter((c) => !drawnCodes.has(c) && !deferred.has(c)).sort(),
-    inception: inceptionOf(admitted, byCountry, spans),
-    lives: livesOfCodes(admitted, byCountry, spans),
+    inception: inceptionOf(units),
+    lives: livesOfCodes(units),
+    /* (hist-fill-unit-dates) the derived floor of every unit Wikidata does not date, and what each reason means */
+    floor: floorOfCodes(units),
+    floorWhy: FLOOR_WHY,
     /* (hist-coverage) the units dated through their HASC code rather than their ISO 3166-2 one */
-    inceptionVia: inceptionViaOf(admitted, byCountry, spans),
-    /* (hist-coverage) every country of the outline set this record does not draw, and why */
-    refused: Object.fromEntries(Object.entries(refused).sort((a, b) => (a[0] < b[0] ? -1 : 1))),
+    inceptionVia: inceptionViaOf(units),
+    /* (hist-fill-unit-dates) every unit of the outline set this record cannot draw at all, and why — per UNIT */
+    refused,
     rings,
     feats,
   };
   fs.writeFileSync(OUT, 'window.' + GLOBAL + '=' + JSON.stringify(data) + ';\n');
   const bytes = fs.statSync(OUT).size;
   console.error('· wrote ' + path.relative(ROOT, OUT) + ' ' + (bytes / 1e6).toFixed(2) + ' MB | units ' + stats.units
-    + ' | rows ' + stats.rows + ' | rings ' + rings.length);
+    + ' | rows ' + stats.rows + ' | rings ' + rings.length + ' | countries ' + new Set(feats.map((f) => f[11])).size);
   console.error('  withheld: ' + stats.droppedStraddle + ' interval(s) for straddling, ' + stats.droppedUnlocated
     + ' for ground the era record does not place, ' + stats.droppedOverlap + ' for ground the record already answers for, '
-    + stats.droppedWhole + ' unit(s) because their country could not be answered whole on any date, '
-    + stats.droppedAbroad + ' interval(s) for ground the era record places outside the unit’s own country');
+    + stats.droppedAbroad + ' interval(s) for ground the era record places outside the unit’s own country, '
+    + stats.droppedAbsent + ' piece(s) cut by a stated absence');
   for (const y of [1700, 1800, 1900, 1950, 2000]) {
     const st = ymd(y, 6, 15);
     console.error('  in force ' + y + ': ' + feats.filter((f) => ymd(f[2], f[3], f[4]) <= st && ymd(f[5], f[6], f[7]) > st).length);
@@ -1281,7 +1230,7 @@ function check() {
   for (let i = 0; i < d.feats.length; i++) {
     const f = d.feats[i];
     if (f.length !== 12) { fail.push('feat ' + i + ' has ' + f.length + ' columns, not 12'); break; }
-    if (!ISO2.test(String(f[10] || ''))) { fail.push('feat ' + i + ' carries no ISO 3166-2 code — the whole-country rule cannot be re-derived from a name'); break; }
+    if (!ISO2.test(String(f[10] || ''))) { fail.push('feat ' + i + ' carries no ISO 3166-2 code — its own floor cannot be joined by a name'); break; }
     if (!/^[A-Z]{2,3}$/.test(String(f[11] || ''))) { fail.push('feat ' + i + ' carries no country code'); break; }
     if (!f[0]) { fail.push('feat ' + i + ' has no name'); break; }
     if (f[3] < 1 || f[3] > 12 || f[6] < 1 || f[6] > 12 || f[4] < 1 || f[4] > 31 || f[7] < 1 || f[7] > 31) { fail.push('feat ' + i + ' has an impossible month or day'); break; }
@@ -1294,37 +1243,47 @@ function check() {
   }
   ok(used.size === d.rings.length, 'every pooled ring must be used (' + used.size + ' of ' + d.rings.length + ')');
 
-  /* ⚠ THE INVARIANT THIS FILE EXISTS FOR: a row may never be drawn before the date Wikidata
-     states, and the WHOLE-COUNTRY rule means a country is either answered completely or not at
-     all. The first is carried by the row itself; the second is re-derived here from the shipped
-     outline set, because a build that quietly admitted a partly-dated country would reproduce the
-     very defect this record was made to remove. */
-  const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
-  /* ⚠ JOINED BY THE CODE, NOT BY THE NAME. Natural Earth's unit names repeat across countries, and
-     the first version of this check counted a namesake in an answered country as an answer for a
-     country nobody answers for. */
-  const drawn = new Set(d.feats.map((f) => f[10]));
-  const defer = new Set(d.deferred || []);
-  /* (hist-coverage-depth) a unit the era record places nowhere while its country is drawn is not a hole the
-     reader can see — it counts toward «answered whole», and it may never also be drawn */
-  const unplaced = new Set(d.unplaced || []);
-  for (const code of unplaced) if (drawn.has(code) || defer.has(code)) { fail.push(code + ' is listed as unplaced and also drawn or deferred'); break; }
-  const byC = new Map();
-  for (const f of ne.f) {
-    const code = f.n.split('|').find((p) => ISO2.test(p)) || null;
-    const c = byC.get(f.i) || { all: 0, drawn: 0, deferred: 0 };
-    c.all++; if (code && drawn.has(code)) c.drawn++; else if (code && defer.has(code)) c.deferred++; else if (code && unplaced.has(code)) c.deferred++;
-    byC.set(f.i, c);
+  /* ⚠ THE INVARIANT THIS FILE EXISTS FOR (hist-fill-unit-dates): every row starts on or after ITS OWN UNIT'S floor —
+     the founding Wikidata states for it (`inception`, and inside one stated life where `lives` lists them), or, for a
+     unit Wikidata does not date, the derived floor the build shipped (`floor`). Nothing about a unit's siblings
+     enters it. A row with neither is a row whose floor nobody can re-derive, and fails. */
+  const inc = d.inception || {}, lives = d.lives || {}, floor = d.floor || {}, why = d.floorWhy || {};
+  ok(inc && typeof inc === 'object' && floor && typeof floor === 'object', 'the bundle must carry `inception` and `floor`');
+  for (const k of Object.keys(FLOOR_WHY)) ok(typeof why[k] === 'string' && why[k], '`floorWhy` must say what «' + k + '» means');
+  const early = [], unfloored = [];
+  for (const f of d.feats) {
+    const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7], code = f[10];
+    const own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null;
+    if (own == null) { unfloored.push(code); continue; }
+    const L = lives[code];
+    if (s < own || (L && !L.some(([ls, le]) => s >= ls && (le == null || e <= le)))) early.push(code + ' from ' + [f[2], f[3], f[4]].join('-') + ' (own floor ' + own + (L ? ', lives ' + JSON.stringify(L) : '') + ')');
   }
-  const partial = [...byC].filter(([, c]) => (c.drawn || c.deferred) && c.drawn + c.deferred < c.all)
-    .map(([k, c]) => k + ' ' + (c.drawn + c.deferred) + '/' + c.all);
-  ok(!partial.length, 'a country is answered completely or not at all; partly answered: ' + partial.join(', '));
-  /* ⚠ AND «DEFERRED» IS CHECKED, NOT TRUSTED. A build could satisfy the line above by listing every
-     missing code, so each deferred unit must really be covered by the record it was deferred to:
-     its outline's own interior points are tested against data/hist-admin{1,2,3}.js. */
+  ok(!unfloored.length, unfloored.length + ' row(s) carry no floor of their own (neither `inception` nor `floor`): ' + [...new Set(unfloored)].slice(0, 8).join(', '));
+  ok(!early.length, early.length + ' row(s) start before their own unit\'s floor: ' + early.slice(0, 6).join('; '));
+  /* …a floor is either stated or derived, never both; each derived one names its reason; and where the country has a
+     researched system date, no derived floor lies before it ((b) is a lower bound), and one set by it equals it */
+  const sys = systemsSince(), sysOnDisk = fs.existsSync(path.join(ROOT, 'scripts', 'histadmin', 'systems.json'));
+  const isoOf = new Map();
+  const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+  for (const f of ne.f) { const code = f.n.split('|').find((p) => ISO2.test(p)); if (code) isoOf.set(code, f.i); }
+  for (const [code, v] of Object.entries(floor)) {
+    if (inc[code] != null) { fail.push(code + ' carries both a stated inception and a derived floor'); break; }
+    if (!Array.isArray(v) || !Number.isInteger(v[0]) || !FLOOR_WHY[v[1]]) { fail.push(code + ' has a malformed floor ' + JSON.stringify(v)); break; }
+    const S = sys.get(isoOf.get(code));
+    if (S != null && v[1] !== 'present' && v[0] < S) { fail.push(code + ' is floored at ' + v[0] + ', before its country\'s system date ' + S); break; }
+    /* (a synthetic world without scripts/histadmin/systems.json cannot ask this half, and does not) */
+    if (v[1] === 'system' && sysOnDisk && v[0] !== S) { fail.push(code + ' says its floor is the system date, but ' + v[0] + ' ≠ ' + S); break; }
+  }
+  for (const [k, v] of Object.entries(d.refused || {})) if (!Array.isArray(v) || v[0] !== 'no-identifier' || !/^[A-Z]{2,3}\//.test(k)) { fail.push('refused «' + k + '» is not a unit with no identifier: ' + JSON.stringify(v)); break; }
+
+  /* ⚠ AND «DEFERRED» IS CHECKED, NOT TRUSTED: each deferred unit must really be covered by the record it was deferred
+     to — its outline's own interior points are tested against data/hist-admin{1,2,3}.js and the researched records. */
   /* ⚠ THE GEOMETRY HALF RUNS WHERE THE RECORD IS, AND SAYS WHICH HALF RAN. The bundles it reads are
      82 MB, so a synthetic world (tests/history-admin-coverage-gate-checks.test.mjs (#R719)) holds the outline set and this
      record and nothing else — the same split build-hist-kuni.mjs states for its raster. */
+  const drawn = new Set(d.feats.map((f) => f[10]));
+  const defer = new Set(d.deferred || []);
+  for (const code of defer) if (drawn.has(code)) { fail.push(code + ' is listed as deferred and also drawn'); break; }
   const recFiles = recordFiles();
   if (defer.size && !recFiles.length) console.log('· ' + defer.size + ' deferred unit(s) not verified against the record — data/hist-admin*.js is not on disk');
   if (defer.size && recFiles.length) {
@@ -1351,17 +1310,30 @@ function check() {
     }
     ok(!orphan.length, orphan.length + ' unit(s) are deferred to the record but no record row covers them: ' + orphan.slice(0, 8).join(', '));
   }
-  /* …and the row's own country column must agree with the outline set it was taken from */
-  const isoOf = new Map();
-  for (const f of ne.f) { const code = f.n.split('|').find((p) => ISO2.test(p)); if (code) isoOf.set(code, f.i); }
+  /* …the row's own country column must agree with the outline set it was taken from */
   for (const f of d.feats) if (isoOf.get(f[10]) && isoOf.get(f[10]) !== f[11]) { fail.push('feat for ' + f[10] + ' says country ' + f[11] + ', the outline set says ' + isoOf.get(f[10])); break; }
+  /* …and a piece of an outline the record moves or marks absent (scripts/histadmin/outline-parts.json) is drawn under
+     its own unit only, and never on a date a source states it was not part of it. Pieces are told apart by their rings. */
+  const sig = (r) => r.length + ':' + r[0][0] + ',' + r[0][1] + ':' + r[(r.length / 2) | 0][0];
+  const ringsOfRow = (f) => new Set(f[8].flat().map((ri) => sig(d.rings[ri])));
+  for (const x of unitPieces(ne)) for (const p of x.pieces) {
+    if (!p.part) continue;
+    const mine = new Set(p.polys.flat().filter((r) => r && r.length >= 4).map(sig));
+    for (const f of d.feats) {
+      const hits = [...ringsOfRow(f)].some((k) => mine.has(k));
+      if (!hits) continue;
+      if (f[10] !== x.code) { fail.push(p.part + ' is drawn under ' + f[10] + ', not ' + x.code); break; }
+      const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7];
+      const clash = (p.absent || []).find(([a, b]) => s < b && e > a);
+      if (clash) { fail.push(p.part + ' (' + x.code + ') is drawn ' + s + '–' + e + ', inside its stated absence ' + clash.join('–')); break; }
+    }
+  }
 
-  const answered = [...byC].filter(([, c]) => c.drawn + c.deferred === c.all && c.all).length;
   if (fail.length) { for (const m of fail) console.error('✖ ' + m); process.exit(1); }
   const span = d.feats.reduce((a, f) => [Math.min(a[0], f[2]), Math.max(a[1], f[5])], [Infinity, -Infinity]);
-  console.log('✓ hist-admin-fill — ' + d.feats.length + ' rows over ' + drawn.size + ' units in ' + answered
+  console.log('✓ hist-admin-fill — ' + d.feats.length + ' rows over ' + drawn.size + ' units in ' + new Set(d.feats.map((f) => f[11])).size
     + ' countries, ' + d.rings.length + ' pooled rings, ' + span[0] + '…' + span[1]
-    + '; every ring used, every country answered whole, no row before its stated inception');
+    + '; every ring used, every row on or after its own unit\'s floor (' + Object.keys(inc).length + ' stated, ' + Object.keys(floor).length + ' derived), every deferred unit covered, every outline piece inside its own unit and span');
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

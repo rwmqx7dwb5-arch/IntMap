@@ -1,4 +1,5 @@
-/* (hist-fill-never-whole) data/hist-admin-fill.js refused whole countries as `never-whole` — Latvia's 119
+/* (hist-fill-never-whole) data/hist-admin-fill.js once refused whole countries as `never-whole` (that rule is gone:
+   hist-fill-unit-dates decides per unit) — Latvia's 119
    municipalities on every date, 2011 included, when all 119 were in force together. Two structural causes:
    ① a code held by TWO Wikidata items (a reform reused it) was folded into ONE unit, so the predecessor's
      outline took the successor's founding and the set floor fell after three quarters of the set had ended;
@@ -49,27 +50,23 @@ test('① two items holding one code are two lives, not one unit with both items
   assert.deepEqual(jp.lives.map((l) => [l.s, l.e]), [[18881203, null]], 'one item is one life, drawn from its last founding');
 });
 
-test('① the set floor is the first date every dated unit is in force — and the old floor wherever codes have one life', async () => {
+test('① each unit is drawn inside its OWN lives — a sibling\'s founding or dissolution moves nothing (hist-fill-unit-dates)', async () => {
   const { F, m } = await spansFrom([
     row('LV-058', 'Q932445', '2009-07-01T00:00:00Z', '2021-06-30T00:00:00Z'),
     row('LV-058', 'Q97231943', '2021-07-01T00:00:00Z'),
-    row('LV-005', 'Q1', '2009-07-01T00:00:00Z', '2021-06-30T00:00:00Z'),
     row('LV-063', 'Q2', '2011-01-01T00:00:00Z', '2021-06-30T00:00:00Z'),
     row('LV-RIX', 'Q1773', '1201-01-01T00:00:00Z'),
-    row('JP-37', 'Q161454', '1888-12-03T00:00:00Z'),
-    row('JP-18', 'Q133879', '1881-02-07T00:00:00Z'),
-    row('NO-02', 'Q50615', '2024-01-01T00:00:00Z'),
-    row('NO-17', 'Q50629', '1919-01-01T00:00:00Z', '2017-12-31T00:00:00Z'),
   ]);
-  const lv = ['LV-058', 'LV-005', 'LV-063', 'LV-RIX'].map((c) => m.get(c));
-  assert.equal(F.setFloorOf(lv), 20110101, 'Latvia\'s set is in force together from the latest founding inside its predecessors\' window');
-  assert.deepEqual(F.setLife(lv), [[20110101, 20210630]]);
-  /* one life per code: exactly the latest stated founding, as before */
-  assert.equal(F.setFloorOf(['JP-37', 'JP-18'].map((c) => m.get(c))), 18881203);
-  /* a set that is never in force together keeps the latest founding, so the whole-country rule refuses it by name */
-  const no = ['NO-02', 'NO-17'].map((c) => m.get(c));
-  assert.deepEqual(F.setLife(no), []);
-  assert.equal(F.setFloorOf(no), 20240101);
+  const lo = 10000101;
+  /* Ludza: both its lives, each named by its own item — not cut at Līvāni's 2011 founding */
+  assert.deepEqual(F.unitLives(m.get('LV-058'), null, lo).map((l) => [l.qid, l.start, l.end]), [['Q932445', 20090701, 20210630], ['Q97231943', 20210701, F.OPEN_END]]);
+  /* Riga from its own founding, not from the latest of its country's units */
+  assert.deepEqual(F.unitLives(m.get('LV-RIX'), null, lo).map((l) => [l.start, l.end]), [[12010101, F.OPEN_END]]);
+  /* the era record's own reach is the only floor a dated unit shares */
+  assert.equal(F.unitLives(m.get('LV-RIX'), null, 15000101)[0].start, 15000101);
+  /* an undated unit has one derived life from its floor; with neither, nothing */
+  assert.deepEqual(F.unitLives(null, [18930401, 'system'], lo).map((l) => [l.start, l.end, l.derived]), [[18930401, F.OPEN_END, 'system']]);
+  assert.deepEqual(F.unitLives(null, null, lo), []);
 });
 
 test('② a point stands for its cell: an edge within half a cell places it, one farther does not', async () => {
@@ -97,7 +94,7 @@ test('④ the shipped bundle draws Latvia whole, from its predecessors\' lives, 
   const fill = load('data/hist-admin-fill.js');
   const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   const codes = new Set(ne.f.filter((f) => f.i === 'LVA').map((f) => f.n.split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/.test(p))));
-  assert.ok(!fill.refused.LVA, 'Latvia is refused: ' + JSON.stringify(fill.refused.LVA));
+  assert.ok(!Object.keys(fill.refused || {}).some((k) => k.startsWith('LVA/')), 'a Latvian unit is refused: ' + JSON.stringify(fill.refused));
   const lv = fill.feats.filter((f) => f[11] === 'LVA');
   const at = (y, m, d) => new Set(lv.filter((f) => f[2] * 10000 + f[3] * 100 + f[4] <= y * 10000 + m * 100 + d && f[5] * 10000 + f[6] * 100 + f[7] > y * 10000 + m * 100 + d).map((f) => f[10]));
   /* (hist-recon-expand) the defect #1015 fixed is «Latvia refused whole». Since the reconstruction draws Latvia's

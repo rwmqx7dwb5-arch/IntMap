@@ -2250,13 +2250,15 @@ data/hist-admin-fill.js           **IntMap 自身が遡らせた**現代の第1�
                                   形は同梱の Natural Earth 10m（public domain・data/admin1-world.json.gz を
                                   読む。2 本目の写しを作らない）、**有効期間は Wikidata が述べる発足日**
                                   （P571・ISO 3166-2 コード P300 で結ぶ＝綴りではなく識別子）。
-                                  ⚠ 5 つの条件を全部満たす区間だけを出す: ①上流が日付を**述べている**
-                                  ②**その国自身の発足日より前には描かない**（区分は国より前には無い）
-                                  ③その国の区分が**1つ残らず描ける日付**にだけその国を描く（出力側で交差）
+                                  ⚠ 規則は**単位ごと**（国を最も遅い発足で切らず、丸ごと拒否もしない）:
+                                  ①Wikidata が日付を述べる単位は**その単位の生涯の中だけ**（`inception`・`lives`）
+                                  ②述べない単位は今と連続とし、**その国の検証された成立**まで（CShapes の連なりの始まりと
+                                  scripts/histadmin/systems.json の制度の日付の遅いほう。単位ごとに `floor` 欄）
+                                  ③輪郭の一片の歴史が違うもの（奄美群島・トカラ列島）は scripts/histadmin/outline-parts.json
                                   ④その年にその土地が**1つの政体の中にあった**（読者が見る国境の合成——CShapes・
                                   OHM の国境・Cliopatria・年ごとの枚の残り——に照合。CShapes の窓の後は今日の地図）
-                                  ⑤OHM の記録と出版元の記録（data/hist-admin-surveys*.js）が既に答えている区間は**黙る**。
-                                  どの政体も覆わない土地の単位は国の完全性を止めず、`unplaced` 欄に載る。
+                                  ⑤OHM の記録と出版元・復元の記録が既に答えている区間は**黙る**（`deferred`）。
+                                  識別子の無い単位はその単位だけ描かず `refused` に «ISO3/名前» で載る。
                                   hist-kuni と同じく束（__HISTADM1）に**追記**され、列 10 は null なので
                                   線は `imta-gap-line` が描く。門は `npm run check:histfill`
 data/hist-admin-surveys.js        **出版元が測って日付を述べた**第1級区分のうち OHM に無いもの（`window.__HISTADMSURVEY`）。
@@ -2275,7 +2277,8 @@ data/hist-admin-recon.js          **IntMap 自身が史実から復元した**�
                                   生成は scripts/build-hist-admin-recon.mjs、門は `npm run check:histrecon`（正本 docs/HIST-RECONSTRUCTION.md）
 data/hist-coverage-holes.json     歴史地図の**穴**の観測（目標値ではない）。測った 18 年それぞれで、第1級区分が
                                   丸ごと描かれていない政体ごとに、その記録の無い土地の下にある**現代の国**と、
-                                  そこが空いている**理由**（data/hist-admin-fill.js の `refused`・最後の発足より前・
+                                  そこが空いている**理由**——その土地の現代の**単位ごと**に問うので 1 国が複数の理由を持つ
+                                  （自分の発足より前・生涯の後・一片の不在・日付の無い単位の成立より前・識別子なし・
                                   時代の記録が別の政体に置く…）。`reasons` に各理由の文。
                                   `node scripts/hist-fidelity.mjs --update` が書き、門は出荷済みの束と一致しなければ落とす
 data/hist-claims.json             第1級の単位どうしが**同じ土地を同じ瞬間に**主張している組（ページが読む）。
@@ -2565,14 +2568,16 @@ scripts/
                                   解決するか・日付の順序・英語名の有無・**窓のどの年にも描く世界があるか**）。
                                   `--fetch` が取得、無印がビルド、`--report` が被覆表。
   build-hist-admin-fill.mjs       同梱の Natural Earth 10m（data/admin1-world.json.gz）と Wikidata の発足日から
-                                  `data/hist-admin-fill.js`。**上流が日付を述べ、その国が丸ごと日付を持ち、
-                                  その年にその土地が1つの政体の中にあり、OHM と出版元の記録が黙っている**区間だけを出す。
+                                  `data/hist-admin-fill.js`。**単位ごとの床（述べられた発足か、日付の無い単位はその国の検証された
+                                  成立）より後で、その年にその土地が1つの政体の中にあり、OHM・出版元・復元の記録が黙っている**区間だけを出す。
+                                  輪郭の一片は scripts/histadmin/outline-parts.json（読むのは scripts/histadmin/outline-parts.mjs、
+                                  hist-fidelity と共有）。
                                   政体は読者が見る国境の合成（data/cshapes.js・hist-borders.js・hist-clio.js・hist-eras-rest.js。
                                   hist-fidelity の `politiesAt` と同じ）に訊く。
-                                  `--check` は出荷バイトだけを見る（「1国は丸ごと答えるか1件も答えないか」を再導出）。
+                                  `--check` は出荷バイトだけを見る（「どの行も自分の単位の床より前に始まらない」を再導出）。
                                   Wikidata との結合は **ISO 3166-2 の全ランク**（preferred を優先・ISO が改番した
-                                  旧コードも同じ項目に届く）、ISO が黙るときだけ **HASC（P8119）**。描かない国は
-                                  `refused` に理由と件数を書く。⚠ P31/P131/P150 の開始日の修飾子は**発足ではない**
+                                  旧コードも同じ項目に届く）、ISO が黙るときだけ **HASC（P8119）**。識別子の無い単位は
+                                  `refused` に書く。⚠ P31/P131/P150 の開始日の修飾子は**発足ではない**
                                   ので読まない（実測で日本の床が 1946 年に動いた）。キャッシュの置き場は
                                   `INTMAP_HISTFILL_CACHE` / `INTMAP_HISTADMIN_CACHE`（worktree から原本の
                                   node_modules へ書かないため）

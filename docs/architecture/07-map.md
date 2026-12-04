@@ -635,8 +635,9 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 台帳と同じ関数）ごとに、測定した年の未被覆の陸地を合計して並べる。2026-11-20 の上位は 中国（日付なし）・ロシア（設立日の床より前）・オーストラリア・カナダ・アルゼンチン。
 オーストラリアの植民地やカナダのルパートランドのように**政体そのものが第 1 級の単位**である所は、同じ名前の区分で埋めると被覆の水増しになるので埋めない。規則の正本は
   `.agents/rules/historical-verification.md`、門が測れないものは `docs/TESTING.md`。⑶b 穴は理由ごと記録される——丸ごと描かれていない政体ごとに
-  記録の無い土地の下の現代の国と理由を `data/hist-coverage-holes.json` が持ち、出荷済みの束と一致しなければ落とす。理由は `data/hist-admin-fill.js`
-  の `refused`。⑷ 時代の枚の名前が政体の存在しない年に描かれていないか——ページ自身の `nearest()` を評価し、存続期間のある所見
+  記録の無い土地の下の現代の国と理由を `data/hist-coverage-holes.json` が持ち、出荷済みの束と一致しなければ落とす。理由は**その土地の現代の単位ごと**に
+  `data/hist-admin-fill.js` の証拠（`inception`・`lives`・`floor`・`refused`）から問うので、1 つの国が複数の理由を持ちうる（`before-own-date`・
+  `after-own-end`・`part-absent`・`before-formation`・`no-identifier`・`withheld`・`no-outline`）。⑷ 時代の枚の名前が政体の存在しない年に描かれていないか——ページ自身の `nearest()` を評価し、存続期間のある所見
   （`scripts/histeras/match.mjs` の QID、または審査済みの行）を発見して `data/hist-era-spans.json` に判定（行＝名前を外す／`refuted`）が無ければ落第。
   行は Wikidata の P571 / P576 が述べ史実と一致するときだけ書き、`eraShown` で外れるかまで確かめる。成立側の行は `hs`（`history` の文が置く最も早い
   年）を持ち、`sBy: "history"` の行は Wikidata のどの成立年より早いときだけ認める（エラムの紀元前 3200 年頃）。⑸ 宗主国の括弧は CShapes の記録が
@@ -685,9 +686,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
     `docs/MAP-LAYERS.md` §7.7）。上流も出版元も持たず遡らせられない範囲は IntMap が史実から復元した区分（`data/hist-admin-recon.js`。正本
     `docs/HIST-RECONSTRUCTION.md`、門 `npm run check:histrecon`）。譲り順は上流 → 出版元 → 復元 → 遡らせた区分。継ぎ足す記録の一覧は
     **`js/border-coast.js` の `HIST_ADMIN_GAPS` ただ 1 か所**で、各記録の `derived` が導出か出版元の記録かを述べる。遡らせる区間の規則の正本は
-    `docs/MAP-LAYERS.md` §7.7（門 `npm run check:histfill`）。読み違えやすい 3 点: ⑴ 完全性は穴埋めの区間と上流（`data/hist-admin{1,2,3}.js`）の**和**で
-    国ごとに測り、上流に委ねた単位は束の `deferred` 欄が申告し幾何で検証される。⑵ 国の床は現在の国家の成立日ではなく、その国の単位が述べる最も遅い
-    発足日。⑶ 識別子は ISO 3166-2 とは限らない（Natural Earth の代替コード `~` 付き。Wikidata との結合は厳密な ISO 形だけ）。
+    `docs/MAP-LAYERS.md` §7.7（門 `npm run check:histfill`）。読み違えやすい 3 点: ⑴ 規則は**単位ごと**で、国を最も遅い発足日で切ることも
+    国を丸ごと拒否することもしない。上流に委ねた単位は束の `deferred` 欄が申告し幾何で検証される。⑵ 床は単位自身のもの——Wikidata が日付を述べる単位は
+    その生涯、述べない単位はその国の検証された成立（CShapes の連なりの始まりと研究した制度の日付の遅いほう。束の `floor` 欄）。国の `P571` は床にしない。
+    ⑶ 識別子は ISO 3166-2 とは限らない（Natural Earth の代替コード `~` 付き。Wikidata との結合は厳密な ISO 形だけ）。
   - 区分をクリックしたときの輪郭は上流の原寸（束の行の relation id で 1 件だけ取り直し、届いたら同じ source を差し替える）。relation → 多角形の規則は
     `js/ohm-rings.js` 1 本でブラウザとビルドが共有する。
   - 区分の名前は ① OHM の `name:<言語>` ② 同じ relation の `wikidata` 項目のラベル（空いている欄だけ） ③ 上流の `name`。1 つの項目を違う名前の

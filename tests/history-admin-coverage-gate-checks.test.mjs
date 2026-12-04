@@ -340,11 +340,12 @@ test('#R719 ④ a shipped tier with no stated ceiling fails, and one over its ow
   assert.match(over.out, /data\/hist-admin1\.js: .*cannot be read/, over.out);
 });
 
-/* ── ⑤ THE FILL RECORD ANSWERS A COUNTRY WHOLE OR NOT AT ALL ──────────────────────────────────
-   This is the reader's own second sentence made into a rule, so it is the one the gate must be
-   able to catch being broken. The mutation removes ONE unit of a country the record answers for —
-   exactly the shape 「一部にあっても全体にはない」 describes. */
-test('#R719 ⑤ dropping one unit of an answered country fails check:histfill', () => {
+/* ── ⑤ EVERY ROW STARTS ON OR AFTER ITS OWN UNIT'S FLOOR ───────────────────────────────────────
+   (hist-fill-unit-dates) The fill no longer answers a country «whole or not at all»: each unit is drawn from its
+   own floor — the founding Wikidata states for it, or the derived floor the bundle ships for an undated unit. That
+   is the rule the gate must be able to catch being broken: one row moved a year before its unit's floor, and one
+   row whose unit's floor was taken out of the bundle. */
+test('#R719 ⑤ a row before its own unit\'s floor, or with no floor at all, fails check:histfill', () => {
   const dir = mkdtempSync(join(tmpdir(), 'r719f-'));
   try {
     mkdirSync(join(dir, 'data'), { recursive: true });
@@ -354,26 +355,30 @@ test('#R719 ⑤ dropping one unit of an answered country fails check:histfill', 
     const w = {}; vm.runInNewContext(read('data/hist-admin-fill.js'), { window: w });
     const d = w.__HISTADMFILL;
     assert.ok(d && d.feats.length, 'the committed fill record must hold rows');
+    const write = (x) => writeFileSync(join(dir, 'data', 'hist-admin-fill.js'), 'window.__HISTADMFILL=' + JSON.stringify(x) + ';\n');
 
     /* well-formed first: the copy passes where the original does */
-    writeFileSync(join(dir, 'data', 'hist-admin-fill.js'), 'window.__HISTADMFILL=' + JSON.stringify(d) + ';\n');
+    write(d);
     const original = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(original.failed, false, original.out);
 
-    /* now drop every row of ONE unit and keep the rest of its country — addressed by its ISO
-       3166-2 code, because the record is joined by the code and names repeat across countries */
-    const victim = d.feats[0][10];
-    const cut = { ...d, feats: d.feats.filter((f) => f[10] !== victim) };
-    const used = new Set(); for (const f of cut.feats) for (const poly of f[8]) for (const ri of poly) used.add(ri);
-    /* re-pool so the failure is the WHOLE-COUNTRY rule and not «a ring nobody uses» */
-    const map = new Map(); const rings = [];
-    for (const ri of [...used].sort((a, b) => a - b)) { map.set(ri, rings.push(cut.rings[ri]) - 1); }
-    cut.rings = rings;
-    cut.feats = cut.feats.map((f) => [...f.slice(0, 8), f[8].map((poly) => poly.map((ri) => map.get(ri))), ...f.slice(9)]);
-    writeFileSync(join(dir, 'data', 'hist-admin-fill.js'), 'window.__HISTADMFILL=' + JSON.stringify(cut) + ';\n');
+    /* a row that starts exactly on its own floor, moved one year earlier — addressed by its ISO 3166-2 code */
+    const own = (c) => (d.inception[c] != null ? d.inception[c] : d.floor[c] && d.floor[c][0]);
+    const k = d.feats.findIndex((f) => f[2] * 10000 + f[3] * 100 + f[4] === own(f[10]) && f[3] !== 2);
+    assert.ok(k >= 0, 'no row starts on its own floor — the fixture cannot be made');
+    const early = structuredClone(d); early.feats[k][2] -= 1;
+    write(early);
     const r = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
     assert.equal(r.failed, true, r.out);
-    assert.match(r.out, /answered completely or not at all/, r.out);
+    assert.match(r.out, /start before their own unit's floor/, r.out);
+
+    /* and a row whose unit's floor is not in the bundle cannot be re-derived */
+    const code = d.feats[k][10], bare = structuredClone(d);
+    delete bare.inception[code]; delete bare.floor[code]; delete bare.lives[code];
+    write(bare);
+    const r2 = runGate(dir, 'scripts/build-hist-admin-fill.mjs');
+    assert.equal(r2.failed, true, r2.out);
+    assert.match(r2.out, /carry no floor of their own/, r2.out);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

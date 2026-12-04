@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cellErased, hasLabel, judge, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
-import { collectBundles, evaluate, BUILDER_REASONS, REFUSED_REASONS } from '../scripts/hist-not-drawn.mjs';
+import { collectBundles, evaluate, BUILDER_REASONS, REFUSED_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -84,24 +84,26 @@ test('the shipped ledger lends a date, a reason, and every swept year', () => {
   for (const y of sweepYears()) assert.ok(Number.isFinite(l.years[y]), String(y));
 });
 
-test('bundle readers: refused, holes and unplaced in a data/hist* bundle are read as not-drawn entries', () => {
+test('bundle readers: refused and holes in a data/hist* bundle are read as not-drawn entries; a source-stated absence lacks nothing', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histnd-'));
   try {
     fs.mkdirSync(path.join(tmp, 'data'));
-    fs.writeFileSync(path.join(tmp, 'data', 'hist-x.js'), 'window.X = ' + JSON.stringify({ refused: { AA: ['undated', 3], BB: 'never-whole' }, unplaced: ['Q1'] }) + ';\n');
-    fs.writeFileSync(path.join(tmp, 'data', 'hist-holes.json'), JSON.stringify({ years: [{ year: 1900, holes: [['Qing', 50, 1, [['CN', 40, 'undated'], ['*', 10, 'mixed']]]] }] }));
+    fs.writeFileSync(path.join(tmp, 'data', 'hist-x.js'), 'window.X = ' + JSON.stringify({ refused: { 'AAA/Unit one': ['no-identifier'], BB: 'withheld' } }) + ';\n');
+    fs.writeFileSync(path.join(tmp, 'data', 'hist-holes.json'), JSON.stringify({ years: [{ year: 1900, holes: [['Qing', 50, 1, [['CN', 40, 'before-formation', 18860101], ['JP', 20, 'before-own-date', 18881203], ['*', 10, 'mixed']]]] }] }));
     fs.writeFileSync(path.join(tmp, 'data', 'hist-y.js.gz'), 'not read');
-    fs.writeFileSync(path.join(tmp, 'data', 'histXjs'), '{"refused":{"ZZ":"undated"}}');
+    fs.writeFileSync(path.join(tmp, 'data', 'histXjs'), '{"refused":{"ZZ":"withheld"}}');
     const got = collectBundles(tmp);
-    assert.deepEqual(got.map((x) => x.field + ':' + x.entry.what.split(' ')[0]).sort(), ['holes:1900', 'refused:AA', 'refused:BB', 'unplaced:Q1']);
-    assert.ok(got.every((x) => x.lacks.length), 'every builder blank is red until it names its sources');
+    assert.deepEqual(got.map((x) => x.field + ':' + (x.field === 'holes' ? x.pointer.split('/').slice(-2, -1)[0] : x.entry.what)).sort(), ['holes:CN', 'holes:JP', 'refused:AAA/Unit one', 'refused:BB']);
+    /* a unit a source states did not exist yet (before-own-date → stated-otherwise) is a claim, not a blank */
+    assert.deepEqual(got.find((x) => x.pointer.includes('/JP/')).lacks, []);
+    assert.ok(got.filter((x) => !x.pointer.includes('/JP/')).every((x) => x.lacks.length), 'every other builder blank is red until it names its sources');
     const ev = evaluate(got, [], '2026-12-03');
-    assert.ok(ev.red.length >= 3);
+    assert.ok(ev.red.length >= 2);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
 test('every builder code is classified, and each class is a refused reason or names no source', () => {
-  for (const [code, r] of Object.entries(BUILDER_REASONS)) assert.ok(r === null || r in REFUSED_REASONS, code);
+  for (const [code, r] of Object.entries(BUILDER_REASONS)) assert.ok(r === null || r in REFUSED_REASONS || r in ALLOWED_REASONS, code);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histnd-'));
   try {
     fs.mkdirSync(path.join(tmp, 'data'));

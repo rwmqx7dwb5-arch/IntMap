@@ -194,19 +194,17 @@ test('④ the ISO join reads the code Natural Earth carries even when ISO has si
   } finally { delete process.env.INTMAP_HISTFILL_CACHE; fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('④ every refused country states why, every hole states why, and the reasons are written down', () => {
+test('④ every unit the fill cannot draw states why, every hole states why, and the reasons are written down', () => {
   const s = rd('data/hist-admin-fill.js');
   const fill = JSON.parse(s.slice(s.indexOf('=') + 1).replace(/;\s*$/, ''));
-  const WHY = ['undated', 'no-identifier', 'no-set-floor', 'never-whole'];
-  assert.ok(fill.refused && Object.keys(fill.refused).length > 0, 'the fill does not say which countries it refused');
-  for (const [iso, r] of Object.entries(fill.refused)) {
-    assert.ok(/^[A-Z]{2,3}$/.test(iso), iso);
-    assert.ok(WHY.includes(r[0]), iso + ' refused for «' + r[0] + '»');
-    assert.ok(Number.isInteger(r[1]) && Number.isInteger(r[2]) && r[1] <= r[2], iso + ' counts ' + r.slice(1));
+  /* (hist-fill-unit-dates) nothing is refused per COUNTRY any more: only a unit with no identifier, by itself */
+  assert.ok(fill.refused && typeof fill.refused === 'object', 'the fill does not say which units it could not identify');
+  for (const [k, r] of Object.entries(fill.refused)) {
+    assert.match(k, /^[A-Z]{2,3}\/./, 'a refusal is keyed by «ISO3/name»: ' + k);
+    assert.deepEqual(r, ['no-identifier'], k);
   }
-  /* a refused country draws nothing, and a drawn one is not refused */
-  const drawn = new Set(fill.feats.map((f) => f[11]));
-  for (const iso of Object.keys(fill.refused)) assert.ok(!drawn.has(iso), iso + ' is refused and drawn');
+  /* every undated unit's floor states its reason, and the bundle says what each reason means */
+  for (const [c, v] of Object.entries(fill.floor)) assert.ok(Number.isInteger(v[0]) && fill.floorWhy[v[1]], c + ' ' + JSON.stringify(v));
   for (const via of Object.values(fill.inceptionVia || {})) assert.equal(via, 'P8119');
 
   /* (hist-admin-continuity) the continuity ledger: today's line per swept date, worldwide — a target, its parts adding up */

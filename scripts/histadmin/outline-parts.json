@@ -1,0 +1,35 @@
+{
+  "note": "Pieces of a present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1) whose history differs from the rest of the unit, or which Natural Earth files under the wrong unit. Read by scripts/histadmin/outline-parts.mjs for scripts/build-hist-admin-fill.mjs (each part is drawn as its own set of rows, with `absent` spans subtracted) and scripts/hist-fidelity.mjs (the ground of a part is counted under the unit it belongs to). `select.bbox` [west, south, east, north] picks the polygons of the source unit (`moveFrom`, or the unit itself) whose outer ring lies wholly inside it; a polygon only partly inside fails the build, and so does a box that selects nothing — the outline set changed and the entry must be re-checked against it. `absent` is [[from, to]] with `to` exclusive (the day the part returned). Add an entry only with a citation.",
+  "parts": [
+    {
+      "code": "JP-46",
+      "part": "Amami Islands",
+      "moveFrom": "JP-47",
+      "select": { "bbox": [128.3, 27.0, 130.5, 28.6] },
+      "selectIs": "North of 27°N and east of 128°18'E: the corner USCAR Civil Administration Proclamation No. 27 (25 December 1953) draws between the Ryukyu Islands and the returned Amami Islands (it keeps Iheya inside the Ryukyus and Yoron outside). Selects Amami Ōshima, Kikai, Kakeroma/Uke/Yoro, Tokunoshima, Okinoerabu and Yoron.",
+      "why": "Natural Earth files the Amami Islands under JP-47 Okinawa. They belong to Kagoshima Prefecture (鹿児島県大島郡): before the war, and again from their return on 25 December 1953.",
+      "absent": [["1946-01-29", "1953-12-25"]],
+      "absentIs": "Separated from Japanese administration by SCAPIN-677 on 29 January 1946; returned to Japan (Kagoshima Prefecture) on 25 December 1953 under the Japan-United States agreement concerning the Amami Islands of 24 December 1953.",
+      "sources": [
+        { "cite": "SCAPIN-677, Governmental and Administrative Separation of Certain Outlying Areas from Japan, 29 January 1946", "url": "https://ja.wikipedia.org/wiki/SCAPIN#SCAPIN-677_%EF%BC%88%E6%97%A5%E6%9C%AC%E3%81%AE%E7%AF%84%E5%9B%B2%EF%BC%89" },
+        { "cite": "Agreement between Japan and the United States of America concerning the Amami Islands, signed 24 December 1953, effective 25 December 1953", "url": "https://en.wikipedia.org/wiki/Amami_Islands" },
+        { "cite": "USCAR Civil Administration Proclamation No. 27, Geographical Boundaries of the Ryukyu Islands, 25 December 1953", "url": "https://en.wikipedia.org/wiki/United_States_Civil_Administration_of_the_Ryukyu_Islands" },
+        { "cite": "IntMap's own review of the CShapes Nansei rows: scripts/cshapes/review.json (nansei-scapin-677, nansei-tokara-1952, nansei-amami-1953)" }
+      ]
+    },
+    {
+      "code": "JP-46",
+      "part": "Tokara Islands",
+      "select": { "bbox": [129.0, 28.7, 130.2, 30.1] },
+      "selectIs": "Between 28°42'N and 30°06'N, 129°E-130°12'E: the islands of Toshima village south of 30°N (Kuchinoshima, Nakanoshima, Gajajima, Suwanosejima, Akusekijima, Takarajima, Kodakarajima). Kuroshima (30°50'N), Yakushima and Kuchinoerabujima lie north of the box and stay with the rest of Kagoshima.",
+      "why": "SCAPIN-677 separated the islands south of 30°N, the Tokara Islands among them; they returned to Kagoshima Prefecture before the Amami Islands.",
+      "absent": [["1946-01-29", "1952-02-10"]],
+      "absentIs": "Separated from Japanese administration by SCAPIN-677 on 29 January 1946; returned on 10 February 1952 under SCAPIN-677/1 of 5 December 1951.",
+      "sources": [
+        { "cite": "SCAPIN-677, 29 January 1946", "url": "https://ja.wikipedia.org/wiki/SCAPIN#SCAPIN-677_%EF%BC%88%E6%97%A5%E6%9C%AC%E3%81%AE%E7%AF%84%E5%9B%B2%EF%BC%89" },
+        { "cite": "SCAPIN-677/1, 5 December 1951; return of the Tokara Islands, 10 February 1952", "url": "https://ja.wikipedia.org/wiki/%E3%83%88%E3%82%AB%E3%83%A9%E5%88%97%E5%B3%B6" },
+        { "cite": "IntMap's own review of the CShapes Nansei rows: scripts/cshapes/review.json (nansei-tokara-1952)" }
+      ]
+    }
+  ]
+}
