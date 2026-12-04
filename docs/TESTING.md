@@ -2727,6 +2727,10 @@ span が順序どおりであること／そして**どの行も出版元が述�
 重なりを測り直さないと分からず、`--check` はしない（二重主張の件数は `npm run check:histfidelity` が測る）。
 ③ 出版元の測量が史実として正しいかは測れない（`.agents/rules/historical-verification.md`）。
 
+### `npm run check:histarchives` — 官製図と官報で復元した行政区分
+
+階級ごとの調書から配信用の束を再構成し、収録期間・出典・閉じた境界を含めて出荷版と一致することを調べる。外部通信は使わない。
+
 ### `npm run check:histrecon` — IntMap が復元した区分の調書と、出荷した行が調書の内にあること
 
 `scripts/build-hist-admin-recon.mjs --check` は、調書（`scripts/histrecon/dossiers/*.json`）を 1 本ずつ

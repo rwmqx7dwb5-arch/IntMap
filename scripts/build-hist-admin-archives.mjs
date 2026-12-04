@@ -116,9 +116,10 @@ function assemble({ directory, field, level, decimals }, built) {
       ids.add(id);
     }
   }
+  const terms = [...new Set(Object.values(sources).map(source => source.licence))];
   return {
     v: 1,
-    src: 'IntMap archival reconstruction from reviewed interior lines and contemporary official records',
+    src: 'IntMap archival reconstruction from reviewed interior lines and contemporary official records. Source terms: ' + terms.join(' · '),
     built,
     tolerance: 0,
     decimals,
