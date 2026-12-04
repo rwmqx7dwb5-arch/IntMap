@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T18:04:43.344Z",
+ "generatedAt": "2026-12-04T21:42:58.288Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -140,6 +140,18 @@
     "data/ocean-currents-field.bin.gz",
     "data/ocean-currents-months.bin.gz",
     "data/ocean-currents.json"
+   ]
+  },
+  "https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b": {
+   "state": "observed",
+   "etag": "W/\"890c-PfLEckFLEt7HaQpJ6fryBh83EvA\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T21:42:58.288Z",
+   "subjects": [
+    "data/hist-admin-pei-counties.js"
    ]
   },
   "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions": {
@@ -926,6 +938,19 @@
     "data/hist-admin-recon.js"
    ]
   },
+  "https://publications.newberry.org/ahcb/pages/United_States.html": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Mon, 17 Jul 2023 21:12:34 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T21:42:58.288Z",
+   "subjects": [
+    "data/hist-admin-newberry-counties.js",
+    "data/hist-admin2.js"
+   ]
+  },
   "https://purl.stanford.edu/jd523yw3613": {
    "state": "observed",
    "etag": "W/\"940ff5a7a9fa31c9a922a93ac1582954\"",
@@ -1184,6 +1209,18 @@
    "subjects": [
     "data/whc-detail.{locale}.json.gz",
     "data/whc-sites.json"
+   ]
+  },
+  "https://www.argomaps.org/maps/commonwealth:6t053n77m/": {
+   "state": "observed",
+   "etag": "W/\"405fa5d0b1fd1ddfcda72f363f80cb8f-ssl\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T21:42:58.288Z",
+   "subjects": [
+    "data/hist-admin-pei-counties.js"
    ]
   },
   "https://www.basiclaw.gov.hk/en/basiclaw/preamble.html": {
