@@ -73,6 +73,13 @@ function fakeDb(plan, o = {}) {
     atlas_job_reserve: (a) => { if (!mine(a.p_holder) || j.spent + j.reserved + a.p_micros > j.cap) return false; j.reserved += a.p_micros; return true; },
     atlas_job_settle: (a) => { j.reserved = Math.max(0, j.reserved - a.p_reserved); j.spent += a.p_actual; return true; },
     atlas_job_task_start: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'queued') return false; t.status = 'running'; return true; },
+    atlas_job_task_progress: (a) => {
+      const t = st.tasks.get(a.p_task);
+      if (!mine(a.p_holder) || t?.status !== 'running') return false;
+      t.progress = structuredClone(a.p_progress);
+      if (a.p_yield) t.status = 'queued';
+      return true;
+    },
     atlas_job_task_finish: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'running') return false; t.status = a.p_status; t.code = a.p_code; t.result = a.p_result; t.finishes += 1; return true; },
     atlas_job_task_block: (a) => { const t = st.tasks.get(a.p_task); if (!mine(a.p_holder) || !t || t.status !== 'queued') return false; t.status = 'failed'; t.code = a.p_code; return true; },
     atlas_job_finish: (a) => { if (!mine(a.p_holder)) return false; j.status = a.p_status; j.finished = { status: a.p_status, reason: a.p_stop_reason, result: a.p_result }; j.lease_holder = null; return true; },
@@ -118,6 +125,8 @@ test('what the reader changes while the work runs reaches the next request, and 
   await runJob(base(db, async (sys, prompt) => { prompts.push(prompt); n++; if (n === 1) db.st.job.amends.push('restrict to 2020'); return goodAnswer('x' + n); }));
   assert.doesNotMatch(prompts[0], /CHANGED THE REQUEST/);
   assert.match(prompts[1], /CHANGED THE REQUEST[\s\S]*restrict to 2020/);
+  assert.match(prompts[1], /YOUR PIECE OF THE WORK:\nfind A/);
+  assert.match(prompts[2], /WHAT ANOTHER WORKER FOUND[\s\S]*x2/);
 
   const db2 = fakeDb(plan);
   const calls = [];

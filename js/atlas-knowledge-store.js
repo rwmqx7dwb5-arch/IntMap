@@ -589,14 +589,16 @@ export function makeKnowledgeStore(backend) {
     }),
     /** the account copy's way in: a claim exactly as it is (its id, times and marks already decided); the newer of two is kept */
     adopt: (e) => write(async () => { const n = normalize(e); if (!n) return false; const m = await load(); const cur = m.get(n.id); if (cur && cur.updatedAt >= n.updatedAt) return false; await B.put(n); m.set(n.id, n); emit(); return true; }),
-    adoptMany: (claims) => write(async () => {
+    adoptMany: (claims, account) => write(async () => {
       if (!claims.length) return 0;
       const { m, count } = await B.mutateAll((persisted) => {
         const m = new Map(persisted.map(normalize).filter(Boolean).map((row) => [row.id, row]));
+        const forgotten = new Set(persisted.filter(row => row.deletedAt).map(row => row.id));
+        const cutoff = persisted.find(row => row.id === '@forget-all:' + account)?.deletedAt || 0;
         const rows = [];
         for (const record of claims) {
           const n = normalize(record), current = n && m.get(n.id);
-          if (!n || (current && current.updatedAt >= n.updatedAt)) continue;
+          if (!n || forgotten.has(n.id) || (cutoff && n.at <= cutoff) || (current && current.updatedAt >= n.updatedAt)) continue;
           rows.push(n);
           m.set(n.id, n);
         }
@@ -610,7 +612,34 @@ export function makeKnowledgeStore(backend) {
     /** note (or clear, with 0) which claims the account copy holds, WITHOUT touching updatedAt and without telling listeners (a sync mark is not a change of knowledge) */
     markSynced: (ids, at) => write(async () => { const m = await load(); for (const id of ids) { const cur = m.get(String(id)); if (!cur) continue; const n = Object.assign({}, cur, { syncedAt: +at || undefined }); await B.put(n); m.set(n.id, n); } }),
     forget: (id) => write(async () => { const m = await load(); if (!m.has(String(id))) return false; await B.del(String(id)); m.delete(String(id)); emit(); return true; }),
-    clear: () => write(async () => { await load(); await B.clear(); cache = new Map(); emit(); }),
+    clear: () => write(async () => {
+      const removed = await B.mutateAll((persisted) => {
+        const remove = persisted.filter(row => !row.deletedAt).map(row => row.id);
+        return { rows: [], remove, result: remove.length };
+      });
+      if (loading) await loading.catch(() => {});
+      cache = new Map(); emit();
+      return removed;
+    }),
+    deletionLog: async (account) => (await B.all()).filter(row => row.deletedAt && row.account === account),
+    recordDeletion: ({ id, account, deletedAt, all, pending }) => write(async () => {
+      const markerId = all ? '@forget-all:' + account : String(id);
+      const { m, removed } = await B.mutateAll((persisted) => {
+        const existing = persisted.find(row => row.id === markerId && row.deletedAt);
+        const marker = existing?.deletedAt > deletedAt ? existing : { id: markerId, account, deletedAt, all, pending };
+        const m = new Map(persisted.map(normalize).filter(Boolean).map(row => [row.id, row]));
+        const remove = [...m.values()].filter(row => all ? (pending || row.at <= marker.deletedAt) : row.id === markerId)
+          .map(row => row.id);
+        for (const key of remove) m.delete(key);
+        return { rows: [marker], remove, result: { m, removed: remove.length } };
+      });
+      if (loading) await loading.catch(() => {});
+      cache = m;
+      if (removed) emit();
+      return removed;
+    }),
+    acknowledgeDeletion: (entry) => write(() => B.mutate(entry.id, current =>
+      current?.account === entry.account && current.deletedAt === entry.deletedAt ? { ...current, pending: false } : current)),
     on(fn) { if (typeof fn === 'function') subs.push(fn); return () => { const i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
   };
   return API;

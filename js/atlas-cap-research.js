@@ -1251,7 +1251,7 @@ export default [
         circles: (K.HOST?.radiusItems || []).map((circle) => ({ center: circle.center, radiusKm: circle.radiusKm })),
       } : null;
       const keyOfInput = () => delegationKey(tasks, (names) => imagesShown(names, executorImages), sessionInput());
-      const dKey = keyOfInput();
+      const dKey = await keyOfInput();
       const onlyReplay = tasks.every((task) => task?.continuationMode === 'replay');
       const runKey = onlyReplay ? dKey + ':replay' : dKey;
       const store = pageDelegationStore();   /* what the image names show NOW is part of the list's identity (atlas-delegate.js delegationKey) */
@@ -1277,7 +1277,7 @@ export default [
         const save = () => {
           if (onlyReplay || !store) return;
           const checkpoint = D.checkpoint();
-          saving = saving.then(() => keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
+          saving = saving.then(async () => await keyOfInput() === dKey && store.save(dKey, checkpoint)).then((ok) => { if (ok) saves++; }, () => {});
         };
         const unsave = store && !onlyReplay ? D.subscribe((e) => { if (e && (e.kind === 'task.ended' || e.kind === 'task.progress')) save(); }) : () => {};
         /* CANCELLATION — the turn's signal stops every running task (a worker's request is aborted, a capability's run is handed
@@ -1304,7 +1304,6 @@ export default [
         run.all.then(() => {
           if (signal && typeof signal.removeEventListener === 'function') signal.removeEventListener('abort', onAbort);
           unsave();
-          if (liveRuns.get(runKey) === entry) liveRuns.delete(runKey);
         });
       }
       const D = entry.D;
@@ -1406,6 +1405,9 @@ export default [
       const cost = newReceipts.reduce((m, r) => m + r.costUsd, 0);
       const costUnknownCalls = newReceipts.reduce((m, r) => m + (r.costUnknownCalls || 0), checkUnknownNew);
       results.forEach((r) => { if (r.state !== 'running') entry.reported.add(r.id); });
+      // A request computing its image key can arrive after the last worker settles.
+      // Keep that last arrival joinable until a response has actually collected it.
+      if (!pendingIds.length && liveRuns.get(runKey) === entry) liveRuns.delete(runKey);
       /* WHAT THE RESULTS SAY TOGETHER (js/atlas-orchestrate.js integrate) — the card says what a reader should look at; the meta
          carries the same without repeating the findings and gaps the per-task list already carries (what is not carried is not seen
          by the model — js/atlas-toolsurface.js mechanical) */
