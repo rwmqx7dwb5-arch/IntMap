@@ -286,7 +286,8 @@ export function verifyOutcome(pairs, opts) {
           excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context'
             : doc.range?.complete === false ? 'not_in_observed_range' : 'not_in_source';
           if (doc?.paragraph) {
-            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph, range: doc.range };
+            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version,
+              paragraph: doc.paragraph, start: doc.start, end: doc.end, range: doc.range };
             support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, period: c.finding.date, observation: doc });
           }
         }

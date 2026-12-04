@@ -681,8 +681,8 @@ function transcriptText(entries, focus) {
     previews.set(e.n, { shown, shortened: shown.length < body.length });
   }
   const lines = entries.map(e => {
-    const head = "[" + e.n + "] " + e.capability + " " + clip(e.args, 400) + " → " + (e.ok ? "ok" : "FAILED " + (e.code || ""))
-      + (e.conditionsVersion == null ? "" : " (request revision " + e.conditionsVersion + ")");
+    const revision = e.conditionsVersion == null ? "" : " (request revision " + e.conditionsVersion + ")";
+    const head = "[" + e.n + "] " + e.capability + " " + clip(e.args, 400) + revision + " → " + (e.ok ? "ok" : "FAILED " + (e.code || ""));
     const { shown, shortened } = previews.get(e.n);
     if (e.range) {
       const { ref, off, total } = e.range;

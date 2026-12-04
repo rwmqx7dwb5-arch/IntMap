@@ -1297,7 +1297,6 @@ export default [
         run.all.then(() => {
           if (signal && typeof signal.removeEventListener === 'function') signal.removeEventListener('abort', onAbort);
           unsave();
-          if (liveRuns.get(runKey) === entry) liveRuns.delete(runKey);
         });
       }
       const D = entry.D;
@@ -1399,6 +1398,9 @@ export default [
       const cost = newReceipts.reduce((m, r) => m + r.costUsd, 0);
       const costUnknownCalls = newReceipts.reduce((m, r) => m + (r.costUnknownCalls || 0), checkUnknownNew);
       results.forEach((r) => { if (r.state !== 'running') entry.reported.add(r.id); });
+      // A request computing its image key can arrive after the last worker settles.
+      // Keep that last arrival joinable until a response has actually collected it.
+      if (!pendingIds.length && liveRuns.get(runKey) === entry) liveRuns.delete(runKey);
       /* WHAT THE RESULTS SAY TOGETHER (js/atlas-orchestrate.js integrate) — the card says what a reader should look at; the meta
          carries the same without repeating the findings and gaps the per-task list already carries (what is not carried is not seen
          by the model — js/atlas-toolsurface.js mechanical) */
