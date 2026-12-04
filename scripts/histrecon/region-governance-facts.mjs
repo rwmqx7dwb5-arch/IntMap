@@ -41,7 +41,7 @@ export const REGION_GOVERNANCE_FACTS = {
     }
   },
   "data/hist-admin-recon-sasia-oceania.js": {
-    "generatedAt": "2026-12-03",
+    "generatedAt": "2026-12-04",
     "retrievedAt": "2026-12-03",
     "retrievalBasis": {
       "kind": "latest documented acquisition among the pinned inputs",
@@ -53,6 +53,10 @@ export const REGION_GOVERNANCE_FACTS = {
         {
           "source": "the LIST (State of Tasmania)",
           "date": "2026-12-03"
+        },
+        {
+          "source": "athomas3_UOM (ArcGIS Online; University of Melbourne affiliated account)",
+          "date": "2026-12-03"
         }
       ]
     },
@@ -63,7 +67,7 @@ export const REGION_GOVERNANCE_FACTS = {
     },
     "extent": "First-level reconstruction in AUS from scripts/histrecon/dossiers/sasia-oceania/ and its assemblers.",
     "quality": {
-      "rows": 159,
+      "rows": 211,
       "missing": {
         "name": 0,
         "start": 0,

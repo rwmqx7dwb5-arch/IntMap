@@ -25,7 +25,11 @@
 // Planning + analysis get "medium" (the quality bottleneck); the mechanical/extraction tasks stay
 // "low" for cost & latency. The brief's freshness comes from the forced web search, not reasoning.
 // (#R113) Which tasks want JSON output (structured-output / responseMimeType json).
+import type { DecisionTask } from "../decision-plan.ts";
+
 export interface TaskSpec {
+  /** A typed decision instead of a generated answer, when configured for this task. */
+  decision?: DecisionTask;
   /** the wire name — `payload.task`, lower-cased */
   name: string;
   /** the visible-output budget, in tokens (the provider adds the reasoning allowance on top) */

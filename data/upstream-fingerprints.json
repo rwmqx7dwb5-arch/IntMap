@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T09:10:42.775Z",
+ "generatedAt": "2026-12-04T14:04:21.216Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1018,6 +1018,20 @@
    "via": "head",
    "status": 200,
    "observedAt": "2026-12-02T22:10:34.987Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia.js",
+    "data/hist-admin-recon-sasia-oceania.js",
+    "data/hist-admin-recon.js"
+   ]
+  },
+  "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0": {
+   "state": "observed",
+   "etag": "462035145",
+   "lastModified": "Wed, 10 Jan 2024 04:16:57 GMT",
+   "contentLength": 2303,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T14:04:21.216Z",
    "subjects": [
     "data/hist-admin-recon-east-asia.js",
     "data/hist-admin-recon-sasia-oceania.js",

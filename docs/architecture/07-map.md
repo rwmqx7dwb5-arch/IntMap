@@ -668,6 +668,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   引き、「この年代の地方区分の記録なし」「地方区分の記録はこの土地の N% だけ」と書く。旅行時に `js/hist-knowledge.js` を動的
   import し、区分と国境の後に計算する（古い日付の結果は捨てる）。レイヤー行の注記と `coverage().known` はその日付の割合と、
   `data/hist-claims.json` の二重主張を種類別に述べ、Atlas の `time.coverage` が読む。
+  日付を動かすと、要求した日付の区分と継続性の入力が揃うまで被覆は未測定になる。斜線面と説明ラベルの両方を地図へ渡した時点で
+  Chronos に `subdivisions:coverage` の受領記録を付ける。画面を検証するときは、さらにレンダラーの idle を待つ。
 - Cesium は透明な全球画像を最下層に持ち（部分範囲の極域画像が全体へ伸びない）、背景色は最前面の可視 background から更新する。Cesium へ渡す
   ベクタタイルの面は Mercator 座標でタイル範囲に切り、低ズームでは半球未満に分け、穴を保持し辺を補間する。輪郭線は元の辺を個別にタイル範囲へ
   切る（面の切断の閉じ辺や描画 buffer を海岸線として描かない）。同一 ID 地物の更新は削除通知と追加通知を分ける（通知停止区間で両方行うと SDK が
@@ -740,7 +742,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、17の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon` /
-  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **149,148 本**について「描く run」を
+  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **146,348 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /

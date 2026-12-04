@@ -3,11 +3,20 @@
 import { samePlace, withoutCorroboratedOverlap } from './border-same-place.js';
 
 const NSW_COUNTIES = { set: 'histadmrecon_sasia_oceania', source: 'recon:AUS-nsw-counties-1829' };
+const VICTORIA_COUNTIES = { ...NSW_COUNTIES, source: 'recon:AUS-vic-counties-1849' };
 const COLONIAL_PERIOD = { from: 18860101, until: 19010101, exhaustiveLandFrontiers: true };
+const PORT_PHILLIP = { ...VICTORIA_COUNTIES, record: 'ohm', exhaustiveLandFrontiers: true };
 const REVIEWS = [
+  // The 1849 proclamation covered the survey from the coast to 36°S. The extension reached the Murray on 7 Dec 1850.
+  { ...PORT_PHILLIP, from: 18490302, until: 18501207, id: 'wade-survey', sides: ['Q18348382', 'Q35715'] },
+  { ...PORT_PHILLIP, from: 18501207, until: 18510701, id: 'victoria-south-australia', sides: ['Q18348382', 'Q35715'] },
+  { ...PORT_PHILLIP, from: 18510701, until: 18860101, id: 'victoria-south-australia', sides: ['Q56850459', 'Q35715'] },
+  { ...PORT_PHILLIP, from: 18510701, until: 18860101, id: 'nsw-victoria', sides: ['Q18348382', 'Q56850459'] },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-south-australia', sides: [901, 903], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-queensland', sides: [901, 905], record: 'cshapes' },
+  { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
+  { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'victoria-south-australia', sides: [904, 903], record: 'cshapes' },
 ];
 
 /* Allow one original 0.004° overview step plus the independent guide's
@@ -32,6 +41,7 @@ export function loadSharedFrontierGeometry() {
 }
 
 const line = coordinates => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} });
+const ownerOf = feature => feature.properties?._gw ?? feature.properties?._qid;
 
 function partition(features, test) {
   const selected = [];
@@ -42,7 +52,7 @@ function partition(features, test) {
 
 function observesBothSides(review, evidence) {
   return !!evidence?.polities && review.sides.every(id => evidence.polities.has(id))
-    && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(f.properties?._gw));
+    && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(ownerOf(f)));
 }
 
 function identifiedExterior(features, guide) {
@@ -62,8 +72,8 @@ function commonStroke(features, [left, right]) {
       visit(ap < bp ? ap + '|' + bp : bp + '|' + ap, [a, b]);
     }
   };
-  for (const f of features) if (f.properties._gw === left) collect(f, (key, segment) => segments.set(key, segment));
-  for (const f of features) if (f.properties._gw === right) collect(f, key => {
+  for (const f of features) if (ownerOf(f) === left) collect(f, (key, segment) => segments.set(key, segment));
+  for (const f of features) if (ownerOf(f) === right) collect(f, key => {
     if (segments.has(key)) common.set(key, segments.get(key));
   });
   return common.size ? [{ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: [...common.values()] }, properties: {} }] : [];
@@ -113,7 +123,7 @@ function withoutReviewedFrontierInk(features, day, evidence, table, reviews, mat
     const guide = table[review.id];
     if (!guide?.length) continue;
     const national = evidence.strokes.filter(f => f.properties?._rec === review.record
-      && review.sides.includes(f.properties?._gw));
+      && review.sides.includes(ownerOf(f)));
     if (!national.length) continue;
     const { selected, rest } = matchesRecord ? partition(result, f => matchesRecord(f, review)) : { selected: result, rest: [] };
     if (!selected.length) continue;
