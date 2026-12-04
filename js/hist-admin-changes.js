@@ -5,6 +5,16 @@ import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 import { boxOf, ptInPoly } from './routing-ops.js';
 
+// The cited parallel is carried by the Tarfaya and Southern Region dossier
+// rows. Limit the review to the observed version of the sloping OHM way.
+const OHM_LINE_REVIEWS = [{
+  way: 201136884, level: 4, startDate: '1958-01-10', endDate: '1976-02-27',
+  from: 19580410, until: 19760228, source: 'recon:MAR',
+  units: ['MAR:Tarfaya@1958', 'MAR:Southern@1971'],
+  latitude: 27 + 40 / 60, bbox: [-13.260, 27.611, -8.810, 27.667],
+}];
+const PARALLEL_EPSILON = 0.0001;
+
 const inBox = ([w, s, e, n], x, y) => w <= x && x <= e && s <= y && y <= n;
 const overlaps = ([w, s, e, n], [a, b, c, d]) => e >= a && w <= c && n >= b && s <= d;
 function rectangle([w, s, e, n]) {
@@ -35,10 +45,11 @@ function crossing(a, b, bounds) {
   return [start, end];
 }
 const geometryBounds = new WeakMap();
-function outside(features, change, contacts) {
+function outside(features, change, contacts, accepts) {
   const bbox = change.bbox;
   const result = [];
   for (const f of features) {
+    if (accepts && !accepts(f.properties)) { result.push(f); continue; }
     if (f.properties?.admin_level != null && +f.properties.admin_level !== change.level) { result.push(f); continue; }
     let bounds = geometryBounds.get(f.geometry);
     if (!bounds) { bounds = boxOf(f.geometry); geometryBounds.set(f.geometry, bounds); }
@@ -81,6 +92,45 @@ function joined(line, contacts, bbox) {
   }
   return {type:'MultiLineString', coordinates: linesOf(line).map(r => [join(r[0]), ...r.slice(1, -1), join(r.at(-1))])};
 }
+function alongParallel(features, latitude) {
+  const spans = [];
+  for (const feature of features) for (const [outer] of polygon(feature.geometry)) {
+    for (let i = 1; i < outer.length; i++) {
+      const [ax, ay] = outer[i - 1], [bx, by] = outer[i];
+      if (ax === bx || Math.abs(ay - latitude) > PARALLEL_EPSILON || Math.abs(by - latitude) > PARALLEL_EPSILON) continue;
+      spans.push([Math.min(ax, bx), Math.max(ax, bx)]);
+    }
+  }
+  const merged = [];
+  for (const span of spans.sort((a, b) => a[0] - b[0])) {
+    const last = merged.at(-1);
+    if (last && span[0] <= last[1]) last[1] = Math.max(last[1], span[1]);
+    else merged.push(span);
+  }
+  return merged;
+}
+
+function reviewWindows(features, day, pools) {
+  return OHM_LINE_REVIEWS.filter(r => r.from <= day && day < r.until).flatMap(review => {
+    const reference = features.filter(f => {
+      const p = f.properties;
+      const pool = pools[p._gapSet];
+      const row = (pool?.view || pool)?.feats?.[p._gapIx];
+      return row?.[10] === review.source && review.units.includes(row[11]);
+    });
+    const [west, south, east, north] = review.bbox;
+    return alongParallel(reference, review.latitude).flatMap(([a, b]) => {
+      const lo = Math.max(a, west), hi = Math.min(b, east);
+      return lo < hi ? [{ ...review, bbox: [lo, south, hi, north] }] : [];
+    });
+  });
+}
+
+function reviewedWay(p, review) {
+  return !!p && +p.osm_id === review.way && +p.admin_level === review.level
+    && p.start_date === review.startDate && p.end_date === review.endDate;
+}
+
 export function administrativeTransfers(record) {
  const ordered = [...record.changes].sort((a, b) => a.since - b.since || a.effective - b.effective);
  const phaseStart = (c, day) => day < c.effective ? c.since : c.effective;
@@ -89,7 +139,7 @@ export function administrativeTransfers(record) {
    return active.filter((c, i) => !active.slice(i + 1).some(next =>
      inBox(next.bbox, c.bbox[0], c.bbox[1]) && inBox(next.bbox, c.bbox[2], c.bbox[3])));
  }
- const liveContacts = new WeakMap(), revisions = new WeakMap(), shapes = new WeakMap();
+ const liveContacts = new WeakMap(), revisions = new WeakMap(), shapes = new WeakMap(), windows = new WeakMap();
  const owner = (c, file, row) => c.parents.find(code => record.parents[code].file === file && record.parents[code].rows.includes(row));
  function earlier(day, x, y) {
    let next = null;
@@ -102,9 +152,9 @@ export function administrativeTransfers(record) {
  }
  return {
   // The cache key must change even when the base record has no edge on the transfer day.
-  edges: record.changes.flatMap(c => [c.since, c.effective]),
+  edges: record.changes.flatMap(c => [c.since, c.effective]).concat(OHM_LINE_REVIEWS.flatMap(r => [r.from, r.until])),
   earlier,
-  shapes(features, day, gaps) {
+  shapes(features, day, gaps, pools = []) {
     const active = at(day);
     for (const f of features) {
       const p = f.properties, gap = gaps[p._gapSet];
@@ -123,7 +173,14 @@ export function administrativeTransfers(record) {
         f.geometry = versions.get(part);
       }
     }
-    return { type: 'FeatureCollection', features, adminChangeDay: day };
+    const fc = { type: 'FeatureCollection', features, adminChangeDay: day };
+    const reviewed = reviewWindows(features, day, pools);
+    if (reviewed.length) windows.set(fc, reviewed);
+    return fc;
+  },
+  upstreamLines(features, fc) {
+    for (const review of windows.get(fc) || []) features = outside(features, review, null, p => reviewedWay(p, review));
+    return features;
   },
   lines(features, fc, includeSurvey = false, live = false) {
     const active = at(fc?.adminChangeDay);
@@ -155,7 +212,7 @@ export function administrativeTransfers(record) {
   },
   revision(fc) { return revisions.get(fc) || 0; },
   inView(fc, bounds) {
-    const active = at(fc?.adminChangeDay);
+    const active = at(fc?.adminChangeDay).concat(windows.get(fc) || []);
     if (!bounds?.getWest) return active.length > 0;
     const w = bounds.getWest(), s = bounds.getSouth(), e = bounds.getEast(), n = bounds.getNorth();
     return active.some(({bbox:[a,b,c,d]}) => {
@@ -165,9 +222,10 @@ export function administrativeTransfers(record) {
     });
   },
   // Used to route only affected native vector-tile ways through the local clipping step.
-  touches(line, fc) {
+  touches(line, fc, properties) {
     const lines = line?.type === 'LineString' ? [line.coordinates] : line?.type === 'MultiLineString' ? line.coordinates : [];
-    return ordered.some(c => c.since <= fc?.adminChangeDay && lines.some(points => {
+    const active = ordered.filter(c => c.since <= fc?.adminChangeDay).concat((windows.get(fc) || []).filter(review => reviewedWay(properties, review)));
+    return active.some(c => lines.some(points => {
       for (let i = 1; i < points.length; i++) {
         const a = points[i - 1], b = points[i];
         if (overlaps(c.bbox, [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]) && crossing(a, b, c.bbox)) return true;

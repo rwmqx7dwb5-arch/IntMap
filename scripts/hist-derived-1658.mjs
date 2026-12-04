@@ -12,13 +12,15 @@ const read = p => readFileSync(p);
 const digest = data => createHash('sha256').update(data).digest('hex');
 const git = (...args) => execFileSync('git',args,{maxBuffer:256*1024*1024});
 assert.equal(git('status','--porcelain','--untracked-files=no').length,0);
-const parent = '59050cc5b891e89148fe75ce2abcc5f1fd2ed3cd';
-const checkpointHash = 'bc976e72bfc07f1552038020f78a1721ee81f2208a4ba552da1191bbcb75b3bc';
+const parent = '30b15a27e3f003729b47fe098a01888c5c89f4b8';
+const checkpointHash = 'e6e7bcdde5653a828bb06c92ec0c226373432a16d56520d76b9e0648e9b63012';
+const checkpointScopeHash = '03c02ea7915a46d07a977b85e799e1fa8da208ee636bc0ded9b12323ed02521c';
 const patch = join(checkpoint,'partial.patch');
 const receipt = JSON.parse(read(join(checkpoint,'partial-receipt.json')));
 assert.equal(receipt.revision,parent);
 assert.equal(receipt.patchSha256,checkpointHash);
 assert.equal(digest(read(patch)),checkpointHash);
+assert.equal(digest(read(join(checkpoint,'arg-reconstruction.js'))),checkpointScopeHash);
 const naturalEarthPath = join(process.env.RUNNER_TEMP,'intmap-derived-ne.geojson');
 const naturalEarthSha256 = '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5';
 assert.equal(digest(read(naturalEarthPath)),naturalEarthSha256);
@@ -29,8 +31,9 @@ assert.equal(digest(disputeSource),disputeSourceSha256);
 const relationCache = join(tmpdir(),'ohm-adm34-cache','rel');
 mkdirSync(relationCache,{recursive:true});
 writeFileSync(join(relationCache,'2941568.json'),disputeSource,{flag:'wx'});
-git('apply','--check',patch);
-git('apply',patch);
+const checkpointTop = 'data/hist-admin-recon.js';
+git('apply','--check','--include='+checkpointTop,patch);
+git('apply','--include='+checkpointTop,patch);
 const inputs = {
   'recon-withheld.top-level.json': '6df5b138e0872df4b0854798d90ba6f93bb8ab2e8a608928c63a9df6b61133b9',
   'recon-withheld.east-asia.json': '1d5237198a12dcee8ace50febc419bfe9ec2533688ff62ca854e46c40abc7fd6',
@@ -89,6 +92,7 @@ for (const {bundle,row,index} of entries) {
 }
 const combined='window.__HISTADMRECON='+JSON.stringify({...whole, dates, rings, feats,
   sources:{...whole.sources,[target]:scoped.sources[target]}})+';\n';
+assert.equal(combined,read(wholePath).toString('utf8'),'Updated inputs changed the checkpoint reconstruction');
 writeFileSync(wholePath,combined);
 run('scripts/build-hist-admin-recon.mjs','--check');
 const baselineClaims=JSON.parse(read('data/hist-fidelity.json')).claims;

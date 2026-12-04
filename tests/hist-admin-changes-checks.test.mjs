@@ -86,3 +86,34 @@ test('a later survey and reverse transfer on the same ground supersede the earli
   assert.deepEqual(middle.map(f=>f.properties.transfer),[c.id]);
   assert.deepEqual(latest.map(f=>f.properties.transfer),[second.id]);
 });
+
+test('the reviewed Tarfaya parallel clips only the dated OHM way and only where the replacement is present', () => {
+  const changes = administrativeTransfers({ changes: [], parents: {} });
+  const lo = -13.172764, hi = -10.028817, latitude = 27.6667;
+  const rows = ['MAR:Tarfaya@1958', 'MAR:Southern@1971'].map(id =>
+    Object.assign(Array(12).fill(null), { 10: 'recon:MAR', 11: id }));
+  const pools = [{ view: { feats: rows } }];
+  const replacement = ix => ({ type: 'Feature', properties: { _gapSet: 0, _gapIx: ix }, geometry: {
+    type: 'Polygon', coordinates: [[[lo, latitude], [hi, latitude], [hi, 28], [lo, 28], [lo, latitude]]],
+  } });
+  const way = { type: 'Feature', properties: {
+    osm_id: 201136884, admin_level: 4, start_date: '1958-01-10', end_date: '1976-02-27',
+  }, geometry: { type: 'LineString', coordinates: [[-8.8110696, 27.6665193], [-13.2594688, 27.6114518]] } };
+  const other = { ...way, properties: { ...way.properties, osm_id: 15 } };
+  const revised = { ...way, properties: { ...way.properties, end_date: '1976-02-28' } };
+  const inputs = [way, other, revised];
+  for (const [day, ix] of [[19580410, 0], [19710623, 1], [19760227, 1]]) {
+    const fc = changes.shapes([replacement(ix)], day, [], pools);
+    assert.equal(changes.touches(way.geometry, fc, way.properties), true);
+    assert.equal(changes.touches(other.geometry, fc, other.properties), false);
+    const [clipped, intact, nextEdition] = changes.upstreamLines(inputs, fc);
+    assert.equal(intact, other);
+    assert.equal(nextEdition, revised);
+    assert.deepEqual(clipped.geometry.coordinates.map(r => r.map(p => p[0])), [[-8.8110696, hi], [lo, -13.2594688]]);
+  }
+  for (const [day, features] of [[19580409, [replacement(0)]], [19760228, [replacement(1)]], [19580410, []]]) {
+    const fc = changes.shapes(features, day, [], pools);
+    assert.equal(changes.touches(way.geometry, fc, way.properties), false);
+    assert.equal(changes.upstreamLines(inputs, fc), inputs);
+  }
+});
