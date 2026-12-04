@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
@@ -22,6 +23,12 @@ const naturalEarthPath = join(process.env.RUNNER_TEMP,'intmap-derived-ne.geojson
 const naturalEarthSha256 = '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5';
 assert.equal(digest(read(naturalEarthPath)),naturalEarthSha256);
 process.env.INTMAP_NE_ADMIN1 = naturalEarthPath;
+const disputeSource = read('.cloud-input-lacar/ohm-2941568.json');
+const disputeSourceSha256 = '5a6613d975592cae9ded9ac71d7c9c5babd892dd1e407b6bcd5d2b73991d6ced';
+assert.equal(digest(disputeSource),disputeSourceSha256);
+const relationCache = join(tmpdir(),'ohm-adm34-cache','rel');
+mkdirSync(relationCache,{recursive:true});
+writeFileSync(join(relationCache,'2941568.json'),disputeSource,{flag:'wx'});
 git('apply','--check',patch);
 git('apply',patch);
 const inputs = {
@@ -138,6 +145,7 @@ writeFileSync(join(out,'receipt.json'),JSON.stringify({
   sourcePatchSha256: source.patchSha256,
   checkpointSha256: checkpointHash,
   naturalEarthSha256,
+  disputeSourceSha256,
   revision: git('rev-parse','HEAD').toString().trim(),
   patchSha256: digest(result),
   fillFiles, argFiles,

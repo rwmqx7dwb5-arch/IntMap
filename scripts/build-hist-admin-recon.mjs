@@ -598,7 +598,7 @@ export function clipSpanBounds(polys, bounds, label) {
 /* A dated disputed area already has a first-level record. Reserve exactly that ground
    when the dossier cites it, while still drawing the rest of the contemporary unit. */
 let OHM_CLAIMS;
-export function yieldToDatedClaims(outline, span, label) {
+export function yieldToDatedClaims(outline, span, label, claimDetail) {
   if (!span.yieldToRelations) return outline;
   if (!OHM_CLAIMS) {
     const window = {};
@@ -610,7 +610,8 @@ export function yieldToDatedClaims(outline, span, label) {
     const row = OHM_CLAIMS.feats.find((f) => f[10] === id &&
       f[2] * 10000 + f[3] * 100 + f[4] <= from && f[5] * 10000 + f[6] * 100 + f[7] >= to);
     if (!row) throw new Error(label + ': no first-level OHM relation ' + id + ' covers this span');
-    return withUsableRings(row[8].map((poly) => poly.map((i) => OHM_CLAIMS.rings[i])));
+    const overview = row[8].map(poly => poly.map(i => OHM_CLAIMS.rings[i]));
+    return withUsableRings(claimDetail ? claimDetail(id, overview, OHM_CLAIMS.tolerance, OHM_CLAIMS.decimals) : overview);
   });
   const remaining = pcSafe('difference', withUsableRings(outline), claimAreas, label + ' dated claims');
   if (!remaining.length) throw new Error(label + ': dated claims remove the whole outline');
@@ -841,7 +842,7 @@ function mergeWithheld() {
 /** the full-precision outlines of one record (a dossier's basename or an assembler's KEY), for
     scripts/build-border-detail.mjs: [{ id: unit id, coords: MultiPolygon }] — every span's union, so the
     detail builder can take the one whose simplification IS the shipped row (its byte-for-byte proof). */
-export async function fineUnits(recordKey) {
+export async function fineUnits(recordKey, claimDetail) {
   const out = [];
   for (const f of dossierFiles()) {
     if (path.basename(f, '.json') !== recordKey) continue;
@@ -860,7 +861,7 @@ export async function fineUnits(recordKey) {
       const outline = s.edge && ectx ? edgePolys(withUsableRings(own), s, ectx) : own;
       const label = u.id + ' span ' + k;
       const original = clipSpanBounds(outline, s.clipBounds, label);
-      const coords = yieldToDatedClaims(original, s, label);
+      const coords = yieldToDatedClaims(original, s, label, claimDetail);
       out.push({ id: u.id, coords, ...(s.yieldToRelations && { overview: datedClaimOverview(original, s, label) }) });
     }
   }
