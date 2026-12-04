@@ -53,7 +53,6 @@ import { createServer } from 'node:net';
 import { artefactNames, slugProblem } from './round-names.mjs';
 import { latestEntry, NOTES_DIR } from './dev-notes.mjs';
 import { liveDeployment } from './pages-publish-guard.mjs';
-import { siteUrl } from '../supabase/functions/_shared/site-origin.js';
 import { install as installMergeDriver, pending as mergePending } from './merge-driver.mjs';
 import { blame as blameNights } from './nightly-blame.mjs';
 import { fetchAtlasEval, atlasEvalLine } from './lib/nightly-status.mjs';
@@ -843,6 +842,7 @@ async function markVerified(sha) {
   const latest = git(['rev-parse', 'origin/main']);
   git(['merge-base', '--is-ancestor', sha, latest]);
 
+  const { siteUrl } = await import('../supabase/functions/_shared/site-origin.js');
   const url = new URL(siteUrl('build-info.json'));
   url.searchParams.set('verified', String(Date.now()));
   const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
