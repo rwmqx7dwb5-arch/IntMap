@@ -364,8 +364,16 @@ export function timeAdmin1(HOST) {
     function prepareFrontierPolicy() {
       if (frontierPolicy || frontierPolicyPending) return;
       frontierPolicyPending = true;
-      import('./hist-admin-frontiers.js').then(policy => {
-        frontierPolicy = policy;
+      import('./hist-admin-frontiers.js').then(({
+        alignReviewedFrontierInk, alignedSubdivisionInk, alignedTileInk,
+        continuousSubdivisionInk, frontierGuides, frontierWayInForce,
+        isSharedFrontierDay, loadSharedFrontierGeometry, partitionNativeFrontiers,
+      }) => {
+        frontierPolicy = {
+          alignReviewedFrontierInk, alignedSubdivisionInk, alignedTileInk,
+          continuousSubdivisionInk, frontierGuides, frontierWayInForce,
+          isSharedFrontierDay, loadSharedFrontierGeometry, partitionNativeFrontiers,
+        };
         const refresh = (day, previous) => TIERS.forEach(t => t.frontierStrokeChanged(day, previous));
         eraBorders()?.onFrontierStrokes?.(day => day != null, refresh);
         refresh();
