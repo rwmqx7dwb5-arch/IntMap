@@ -237,7 +237,7 @@ export function pieces(km) {
  * (data/hist-admin-continuity.json, built by scripts/build-hist-admin-continuity.mjs). `today` is the outline set the
  * ledger is keyed to (data/admin1-world.json.gz: { f: [{ i: ISO3, n: names incl. the ISO 3166-2 code, g }] }).
  * A unit is
- *   newer    — a documented role or outline began after t (a change: today's boundary did not exist yet);
+ *   newer    — today's outline was absent at t, because it began later or because a source states an interruption;
  *   tracked  — ISO 3166-2 covers its country at t (from the first edition, and after the country's last change to the
  *              set), or research establishes that its country's present set stood at t (`system.since`), or — where no
  *              change to the country's set is recorded after t — the unit's vetted continuation covers t;
@@ -279,6 +279,7 @@ export function trackedGround(ledger, today, t) {
     const feat = { type: 'Feature', geometry: f.g, properties: { code, iso3: f.i } };
     const unit = f.i + '/' + code;
     const window = scoped.has(unit) ? ledger.outlineWindows[outlineTrackingKey(f)] : null;
+    if (window?.absent?.some(([from, to]) => from <= t && t < to)) { out.newer.push(feat); continue; }
     const verified = window?.from != null && t >= window.from;
     if ((window?.until != null && t >= window.until) || (ambiguous.has(unit) && !verified)) { out.unknown.push(feat); continue; }
     if (inc != null && inc > t) { out.newer.push(feat); continue; }
@@ -295,10 +296,10 @@ export function trackedGround(ledger, today, t) {
 /**
  * makeContinuity({ inForce, newer, tracked, tolKm }) — the ground and the lines at one date.
  *   inForce  the units in force at the date (GeoJSON Features); `properties._open` = still in force today
- *   newer    units of today that began after the date (a record or Wikidata states it)
+ *   newer    today's outlines a record excludes at the date, including a documented interruption
  *   tracked  ground a tracking source covers at the date (trackedGround(...).tracked)
  * The ground where today's line is the date's line («T») is: tracked ground, or a unit in force whose record says it is
- * still today's — less every changed unit (one in force that has ended since, or one of today that began later).
+ * still today's — less every changed unit (one in force that has ended since, or one of today's that was absent).
  * Everywhere else no source answers, or a source says it was different: today's line is not drawn there, except where a
  * boundary in force at the date runs along it (the partial re-use), and the record's own stroke is drawn instead.
  * Returns

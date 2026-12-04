@@ -106,6 +106,39 @@ export function readOutlineParts(root = ROOT) {
   });
 }
 
+function mergeAbsences(windows) {
+  const out = [];
+  for (const [from, to] of [...windows].sort(([a], [b]) => a - b)) {
+    const prev = out.at(-1);
+    if (prev && prev[1] >= from) prev[1] = Math.max(prev[1], to);
+    else out.push([from, to]);
+  }
+  return out;
+}
+
+/** Sourced windows when an entire outline was absent, keyed by its Natural Earth parent and unit code. */
+export function readOutlineAbsences(root = ROOT) {
+  const byUnit = new Map();
+  for (const entry of readOutlineHistory(root).outlineAbsences || []) {
+    if (!/^[A-Z]{3}$/.test(entry.parent || '') || !entry.why || !Array.isArray(entry.codes) || !entry.codes.length ||
+        new Set(entry.codes).size !== entry.codes.length || !entry.codes.every((code) => CODE.test(code)) ||
+        !Array.isArray(entry.absent) || !entry.absent.length || !Array.isArray(entry.sources) || !entry.sources.some((s) => s?.url)) {
+      throw new Error(OUTLINE_PARTS + ': a whole-outline absence needs a parent, unit codes, windows, a reason and sources');
+    }
+    const absent = entry.absent.map((span) => {
+      if (!Array.isArray(span) || span.length !== 2) throw new Error(OUTLINE_PARTS + ': an absence needs two dates');
+      const [from, to] = span.map(stamp);
+      if (from >= to) throw new Error(OUTLINE_PARTS + ': an absent span does not run forward');
+      return [from, to];
+    });
+    for (const code of entry.codes) {
+      const key = entry.parent + '/' + code;
+      byUnit.set(key, mergeAbsences([...(byUnit.get(key) || []), ...absent]));
+    }
+  }
+  return byUnit;
+}
+
 /** One sourced start of the current subdivision role per ISO unit. */
 export function readOutlineRoles(root = ROOT) {
   const byCode = new Map();
@@ -152,7 +185,7 @@ export function readPublishedFillShapes(root = ROOT) {
  * a moved or split polygon is a piece of the TARGET unit's first feature. A feature left with no polygon keeps an
  * empty piece list. Returns [{ f, code, iso3, pieces }] in the order of `ne.f`.
  */
-export function unitPieces(ne, parts = readOutlineParts()) {
+export function unitPieces(ne, parts = readOutlineParts(), absences = readOutlineAbsences()) {
   const out = ne.f.map((f) => ({ f, code: codeOfName(f.n), iso3: f.i, rest: polysOf(f.g).map((p) => p), pieces: [] }));
   const byCode = new Map();
   for (const u of out) if (u.code) { if (!byCode.has(u.code)) byCode.set(u.code, []); byCode.get(u.code).push(u); }
@@ -177,7 +210,12 @@ export function unitPieces(ne, parts = readOutlineParts()) {
     if (!got.length) throw new Error(OUTLINE_PARTS + ': the box of ' + e.code + ' ' + e.part + ' selects no polygon of ' + (e.moveFrom || e.code) + ' — re-check it against data/admin1-world.json.gz');
     target.pieces.push({ polys: got, part: e.part, absent: e.absent, moved: e.moveFrom || null });
   }
-  for (const u of out) { if (u.rest.length) u.pieces.unshift({ polys: u.rest, part: null, absent: [], moved: null }); delete u.rest; }
+  for (const u of out) {
+    const absent = absences.get(u.iso3 + '/' + u.code) || [];
+    if (absent.length) for (const piece of u.pieces) piece.absent = mergeAbsences([...piece.absent, ...absent]);
+    if (u.rest.length) u.pieces.unshift({ polys: u.rest, part: null, absent, moved: null });
+    delete u.rest;
+  }
   return out;
 }
 /* a polygon whose box overlaps the selector's is «partly inside» only if one of its own vertices is inside it — a

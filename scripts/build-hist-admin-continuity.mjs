@@ -25,7 +25,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives, readOutlineExpiries,
-  readOutlineContinuations, outlineShapeDate, codeOfName, outlineIdentityConflicts,
+  readOutlineContinuations, readOutlineAbsences, outlineShapeDate, codeOfName, outlineIdentityConflicts,
 } from './histadmin/outline-parts.mjs';
 import { countryNameIndex } from './lib/country-name-index.mjs';
 import { outlineTrackingKey } from '../js/admin-continuity.js';
@@ -300,18 +300,19 @@ export function build(isoData, prior) {
     if (!s.source || !s.url) problems.push(`${s.country}: a system date without its citation`);
     c.system = { since: s.since, institution: s.institution, source: s.source, url: s.url };
   }
-  const expiries = readOutlineExpiries(), continuations = readOutlineContinuations();
-  const scopedOutlines = [...new Set([...expiries.keys(), ...continuations.keys()])].sort();
+  const expiries = readOutlineExpiries(), continuations = readOutlineContinuations(), absences = readOutlineAbsences();
+  const scopedOutlines = [...new Set([...expiries.keys(), ...continuations.keys(), ...absences.keys()])].sort();
   const outlineWindows = {}, seen = new Set();
   for (const f of ne.f) {
     const unit = f.i + '/' + codeOfName(f.n);
-    if (!expiries.has(unit) && !continuations.has(unit)) continue;
+    const absent = absences.get(unit);
+    if (!expiries.has(unit) && !continuations.has(unit) && !absent) continue;
     const key = outlineTrackingKey(f);
     if (seen.has(key)) problems.push('present outlines share a shape selector: ' + key);
     seen.add(key);
     const until = outlineShapeDate(f, expiries);
     const from = outlineShapeDate(f, continuations);
-    if (until != null || from != null) outlineWindows[key] = { from, until };
+    if (until != null || from != null || absent) outlineWindows[key] = { from, until, ...(absent ? { absent } : {}) };
   }
   return { problems, data: { v: 1, built: prior?.built || new Date().toISOString().slice(0, 10), isoFirst: ISO_FIRST,
     sources: { iso: { url: `https://github.com/${ISO_REPO}`, commit: ISO_COMMIT, licence: 'MIT' }, units: ['scripts/histadmin/outline-parts.json', 'scripts/histadmin/published-fill-lives.json', 'data/hist-admin-fill.js'], systems: 'scripts/histadmin/systems.json' },

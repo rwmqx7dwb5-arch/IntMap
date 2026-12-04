@@ -14,8 +14,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { formationFloor, prepareUnits, unitLives, checkFillRole, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
-import { continuityInceptions, isoTracking, todayUnits } from '../scripts/build-hist-admin-continuity.mjs';
-import { trackedGround } from '../js/admin-continuity.js';
+import { build as buildContinuity, continuityInceptions, isoTracking, todayUnits } from '../scripts/build-hist-admin-continuity.mjs';
+import { makeContinuity, outlineTrackingKey, trackedGround } from '../js/admin-continuity.js';
 import { unitPieces, readOutlineParts, readOutlineRoles, readPublishedFillLives, outlineShapeKey, outlineIdentityConflicts } from '../scripts/histadmin/outline-parts.mjs';
 import { holeWhy, neGrid, fillInceptionProblems } from '../scripts/hist-fidelity.mjs';
 import { collectBundles, BUILDER_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
@@ -249,6 +249,49 @@ test('③ the outline parts move the Amami Islands from JP-47 to JP-46 and split
   const parts = readOutlineParts();
   assert.throws(() => unitPieces(NE, [{ ...parts[0], bbox: [129.3, 28.0, 130.5, 28.6] }]), /partly inside/);
   assert.throws(() => unitPieces(NE, [{ ...parts[0], bbox: [0, 0, 0.1, 0.1] }]), /selects no polygon/);
+});
+
+test('the ten South Sudan outlines share one documented absence without a geometry split', () => {
+  const units = unitPieces(NE).filter((u) => u.iso3 === 'SDS');
+  assert.deepEqual(units.map((u) => u.code).sort(), ['SS-BN', 'SS-BW', 'SS-EC', 'SS-EE', 'SS-EW', 'SS-JG', 'SS-LK', 'SS-NU', 'SS-UY', 'SS-WR']);
+  for (const u of units) {
+    assert.equal(u.pieces.length, 1);
+    assert.equal(u.pieces[0].part, null);
+    assert.deepEqual(u.pieces[0].polys, [u.f.g.coordinates]);
+    assert.deepEqual(u.pieces[0].absent, [[20151224, 20200215]]);
+  }
+  const { units: seen } = neGrid();
+  const ec = seen.findIndex((u) => u.iso3 === 'SDS' && u.code === 'SS-EC');
+  for (const year of [2016, 2019]) assert.deepEqual(holeWhy([], year)(ec), ['part-absent', 20200215]);
+});
+
+test('South Sudan outline absences override positive tracking through todayAt only in the cited window', () => {
+  const { countries: history } = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/histadmin/iso3166-changes.json'), 'utf8'));
+  const { data } = buildContinuity(history);
+  const sds = NE.f.filter((f) => f.i === 'SDS');
+  assert.equal(sds.length, 10);
+  for (const f of sds) {
+    const w = data.outlineWindows[outlineTrackingKey(f)];
+    assert.deepEqual(w.absent, [[20151224, 20200215]]);
+    assert.ok(w.from == null, 'the end of a negative window is not the documented start of this precise outline');
+  }
+  const other = { i: 'TST', n: 'Other|SS-EC', g: { type: 'Polygon', coordinates: [[[20, 0], [21, 0], [21, 1], [20, 1], [20, 0]]] } };
+  const today = { f: sds.concat(other) };
+  const ledger = { ...data, inception: {}, trackedSince: {}, countries: { SDS: { isoFrom: '2011-07-09' }, TST: { isoFrom: '1998-12-15' } } };
+  for (const t of [20151223, 20151224, 20160701, 20190701, 20200214, 20200215]) {
+    const g = trackedGround(ledger, today, t);
+    const absent = t >= 20151224 && t < 20200215;
+    assert.equal(g.newer.length, absent ? 10 : 0);
+    assert.equal(g.tracked.length, absent ? 1 : 11);
+    const ec = g.newer.find((f) => f.properties.code === 'SS-EC');
+    const inForce = ec ? [{ ...ec, properties: { ...ec.properties, _open: true } }] : [];
+    const map = makeContinuity({ ...g, inForce });
+    assert.equal(map.todayAt(31.58, 4.85), !absent, 'Juba on ' + t);
+    assert.equal(map.todayAt(20.5, 0.5), true, 'the same code in another parent is unaffected');
+    assert.equal(map.todayAt(19, 0), false, 'the absence does not generate tracked coverage off the outlines');
+  }
+  const unknown = trackedGround({ ...ledger, countries: {} }, today, 20200215);
+  assert.deepEqual(unknown.tracked, [], 'expiry of evidence for absence does not establish continuity');
 });
 
 test('③ the shipped fill: Amami is Kagoshima\'s except 1946-01-29..1953-12-24, Tokara except ..1952-02-09; Okinawa never draws Amami', () => {

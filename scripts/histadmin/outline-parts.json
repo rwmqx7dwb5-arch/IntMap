@@ -1,5 +1,5 @@
 {
-  "note": "Historical evidence about the present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1). scripts/histadmin/outline-parts.mjs reads it for fill and fidelity. A role applies to the specified ISO units in the specified ISO3 parent. Its `from` is the documented start of the subdivision role. A `notBefore` rules out earlier attribution without dating the exact start. The entity's own inception is separate evidence. A part is a piece with a different history or filed under the wrong unit. `select.bbox` selects whole polygons, and refuses a box that selects nothing or cuts a polygon. `absent` is [[from, to]], with the return date to exclusive. Every entry cites its sources.",
+  "note": "Historical evidence about the present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1). scripts/histadmin/outline-parts.mjs reads it for fill, fidelity and continuity. A role applies to the specified ISO units in the specified ISO3 parent. Its `from` is the documented start of the subdivision role. A `notBefore` rules out earlier attribution without dating the exact start. The entity's own inception is separate evidence. A part is a piece with a different history or filed under the wrong unit. `select.bbox` selects whole polygons, and refuses a box that selects nothing or cuts a polygon. `absent` is [[from, to]], with `to` exclusive. An `outlineAbsences` entry applies to every piece of each named unit within its parent. The end of an absence does not establish that the outline was in force afterwards. Every entry cites its sources.",
   "roles": [
     {
       "parent": "AUS",
@@ -101,6 +101,36 @@
         { "cite": "SCAPIN-677/1, 5 December 1951, amends the definition of Japan to include the Nansei Islands north of 29°N", "url": "https://jahis.law.nagoya-u.ac.jp/scapindb/docs/scapin-677_1" },
         { "cite": "Kagoshima Prefecture, トカラ列島の日本復帰: restoration of the seven islands on 10 February 1952", "url": "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/kindai/tokarahukki.html" },
         { "cite": "IntMap's own review of the CShapes Nansei rows: scripts/cshapes/review.json (nansei-tokara-1952)" }
+      ]
+    }
+  ],
+  "outlineAbsences": [
+    {
+      "parent": "SDS",
+      "codes": ["SS-BN", "SS-BW", "SS-EC", "SS-EE", "SS-EW", "SS-JG", "SS-LK", "SS-NU", "SS-UY", "SS-WR"],
+      "absent": [["2015-12-24", "2020-02-15"]],
+      "why": "The 2 October 2015 order did not immediately replace the ten-state administration. On 24 December the old governors were dismissed and 28 new governors appointed. That administration continued in 2016 and expanded to 32 states in January 2017. On 15 February 2020 the President dissolved the 32 states and returned to ten states with three administrative areas. The end of this absence establishes no exact outline under the restored arrangement.",
+      "sources": [
+        {
+          "cite": "United Nations Panel of Experts, S/2016/70, paragraphs 100–101: the October order and the ten states still in place in mid-December",
+          "url": "https://digitallibrary.un.org/record/817920/files/S_2016_70-EN.pdf#page=35"
+        },
+        {
+          "cite": "United Nations Secretary-General, S/2016/138, paragraph 6: two decrees dismissed ten governors and appointed 28 on 24 December 2015",
+          "url": "https://www.securitycouncilreport.org/atf/cf/%7B65BFCF9B-6D27-4E9C-8CD3-CF6E4FF96FF9%7D/s_2016_138.pdf#page=2"
+        },
+        {
+          "cite": "United Nations Secretary-General, S/2016/552, paragraph 9: state and local administrations continued to be formed under the 28-state order in 2016",
+          "url": "https://digitallibrary.un.org/record/832658/files/S_2016_552-EN.pdf#page=3"
+        },
+        {
+          "cite": "United Nations Commission on Human Rights in South Sudan, A/HRC/40/CRP.1, paragraph 592: the Republican Order of 14 January 2017 expanded the set to 32 states",
+          "url": "https://digitallibrary.un.org/record/3792453/files/A_HRC_40_CRP-1-EN.pdf#page=115"
+        },
+        {
+          "cite": "Reconstituted Joint Monitoring and Evaluation Commission, Two-Year Evaluation Report, paragraph 1.6: the 32 states were dissolved on 15 February 2020 and ten states plus three administrative areas took their place",
+          "url": "https://jmecsouthsudan.com/index.php/reports/r-arcss-evaluation-reports/209-progress-report-by-h-e-maj-gen-charles-tai-gituai-rtd-interim-chairperson-of-rjmec-on-two-years-of-the-transitional-period-of-the-r-arcss-covering-the-period-22-february-2020-22-june-2022/file#page=9"
+        }
       ]
     }
   ],
