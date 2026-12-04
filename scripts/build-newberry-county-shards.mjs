@@ -1,8 +1,12 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
+import { createWriteStream } from 'node:fs';
 import { open, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { createGzip } from 'node:zlib';
 import { readShpArea } from './lib/elections-geo.mjs';
 import { SOURCE, readCountyRows } from './histsurveys/newberry-counties.mjs';
 
@@ -60,7 +64,12 @@ function includeBBox(acc, geometry) {
   }
 }
 
-export async function buildCountyShards({ dbf, shp, shx, out, archiveSha256, allowPreview = false, selected }) {
+function writeShard(out, file, data, compressed) {
+  if (!compressed) return writeFile(join(out, file), data);
+  return pipeline(Readable.from(data), createGzip(), createWriteStream(join(out, file + '.gz')));
+}
+
+export async function buildCountyShards({ dbf, shp, shx, out, archiveSha256, allowPreview = false, selected, compressed = false }) {
   if (!/^[a-f\d]{64}$/.test(archiveSha256)) throw new Error('The verified original archive SHA-256 is required');
   if (!allowPreview && archiveSha256 !== SOURCE.archiveSha256) throw new Error('The source does not match the pinned Newberry ZIP');
   const [rawRows, indexBytes] = await Promise.all([readFile(dbf), readFile(shx)]);
@@ -79,7 +88,7 @@ export async function buildCountyShards({ dbf, shp, shx, out, archiveSha256, all
   if (selected && [...selected].some(shard => !partition.has(shard))) throw new Error('Requested shard is outside the candidate directory');
   if (!partition.size) throw new Error('No county versions to generate');
 
-  const manifest = { v: 1, source: SOURCE, archiveSha256, candidateOnly: allowPreview, shards: [] };
+  const manifest = { v: 1, source: SOURCE, archiveSha256, candidateOnly: allowPreview, compression: compressed ? 'gzip' : null, shards: [] };
   await mkdir(out, { recursive: true });
   const shapeFile = await open(shp);
   try {
@@ -116,8 +125,7 @@ export async function buildCountyShards({ dbf, shp, shx, out, archiveSha256, all
       const data = 'window.' + global + '=' + JSON.stringify(record) + ';\n';
       const factsFile = stem + '.facts.json';
       const factsBytes = JSON.stringify(facts) + '\n';
-      await writeFile(join(out, file), data);
-      await writeFile(join(out, factsFile), factsBytes);
+      await Promise.all([writeShard(out, file, data, compressed), writeShard(out, factsFile, factsBytes, compressed)]);
       manifest.shards.push({
         file, global, bbox, start, end, features: feats.length,
         parent: versions[0].row.parent, countyType: versions[0].row.countyType,

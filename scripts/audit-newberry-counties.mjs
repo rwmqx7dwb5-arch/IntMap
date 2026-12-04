@@ -10,6 +10,7 @@ import { pipeline } from 'node:stream/promises';
 import pointInPolygon from '@turf/boolean-point-in-polygon';
 import { readShpArea } from './lib/elections-geo.mjs';
 import { SOURCE, readCountyRows } from './histsurveys/newberry-counties.mjs';
+import { buildCountyShards } from './build-newberry-county-shards.mjs';
 
 const ZIP_BYTES = 515_518_205;
 const LAST_MODIFIED = 'Thu, 15 Dec 2016 06:08:01 GMT';
@@ -127,6 +128,8 @@ async function geometryAudit(shp, offsets, rows) {
 
 const temporary = await mkdtemp(join(tmpdir(), 'intmap-newberry-audit-'));
 try {
+  const [mode, output] = process.argv.slice(2);
+  if (mode && (mode !== '--shards' || !output)) throw new Error('Select --shards <candidate directory> or omit arguments for the audit only');
   const zip = join(temporary, 'counties.zip');
   const sha = await download(zip);
   const files = execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split('\n');
@@ -142,6 +145,15 @@ try {
   const categories = Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.category)).map(([key, values]) => [key, values.length]));
   console.log(JSON.stringify({ edition: SOURCE.edition, archive: { sha256: sha, bytes: ZIP_BYTES, lastModified: LAST_MODIFIED },
     shapes, categories, byStateAtSourceEnd: stateAudit(rows, stateReference) }, null, 2));
+  if (output) {
+    const dbf = join(temporary, 'counties.dbf'), shx = join(temporary, 'counties.shx');
+    await Promise.all([extract(zip, member(files, '.dbf'), dbf), extract(zip, member(files, '.shx'), shx)]);
+    const result = await buildCountyShards({ dbf, shp, shx, out: output, archiveSha256: sha, compressed: true });
+    if (result.shards.reduce((n, part) => n + part.features, 0) !== categories['county-equivalent']) {
+      throw new Error('The candidate shards omit county-equivalent versions');
+    }
+    console.log('Wrote ' + result.shards.length + ' verified jurisdiction and unit-type candidate shards.');
+  }
 } finally {
   await rm(temporary, { recursive: true, force: true });
 }
