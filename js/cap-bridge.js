@@ -227,7 +227,7 @@ export function makeCapabilityBridge(deps) {
         res = await execute({ name: 'run_capability', arguments: { id: cap.id, args } }, facts);
       }
       catch (e) { stats.unobserved++; return { v: PROTOCOL.version, seq: s, kind, ok: false, observed: false, why: 'execute-threw', detail: String((e && e.message) || e), capability: cap.id }; }
-      if (cap.ingests === 'external') turn.externalContentSeen = true;     /* §3: from now on 'explicit' rows ask */
+      if (cap.ingests === 'external' || res?.ingests === 'external') turn.externalContentSeen = true;     /* §3: from now on 'explicit' rows ask */
       return { v: PROTOCOL.version, seq: s, kind, ok: !!(res && res.ok), observed: true, capability: cap.id, result: jsonSafe(res) };
     })();
     done.set(key, { seq: s, promise: run });
