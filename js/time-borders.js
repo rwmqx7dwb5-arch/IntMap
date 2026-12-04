@@ -1206,7 +1206,7 @@ export function timeBorders(HOST){
           const row=_rowOf.get(match.f.geometry);
           parts.push(part([p],match.f.properties,row?{...row,review:rule}:null));
         }
-        else parts.push(part([p],{NAME:'',_rec:'sheet',BORDERPRECISION:f.properties.BORDERPRECISION},null));
+        else parts.push(part([p],{NAME:'',_rec:'sheet',_sheetNameUnavailable:rule.from,BORDERPRECISION:f.properties.BORDERPRECISION},null));
         result={...result,features:result.features.flatMap(x=>x===f?parts:[x])};
         applied.push(rule.id+(match?'':'-unresolved'));
       }
@@ -3453,11 +3453,11 @@ export function timeBorders(HOST){
       if(!active||(typeof shownY!=='number'&&!comp)||!shownFC||!shownFC.features) return {active:false,era:false};
       const feats=comp?shownFC.features.filter(f=>(f.properties||{})._rec==='sheet'):shownFC.features;
       const sy=comp?shownSheet:shownY;
-      let named=0,blank=0; const ty=new Map(), wh=new Map();
+      let named=0,blank=0,unconfirmed=0; const ty=new Map(), wh=new Map();
       for(const f of feats){ const p=f.properties||{};
         /* (hist-era-span-fidelity) a name THIS map withheld is not a shape upstream left unnamed — the
            sentence below says «upstream leaves unnamed», so the two are counted apart */
-        if(p.NAME||p.name) named++; else if(p._wName){ if(!wh.has(p._wName)) wh.set(p._wName,Object.assign({name:String(p._wName),side:p._wSide,year:+p._wYear},p._wSide==='gap'?{year2:+p._wYear2}:{})); } else blank++;
+        if(p.NAME||p.name) named++; else if(p._sheetNameUnavailable) unconfirmed++; else if(p._wName){ if(!wh.has(p._wName)) wh.set(p._wName,Object.assign({name:String(p._wName),side:p._wSide,year:+p._wYear},p._wSide==='gap'?{year2:+p._wYear2}:{})); } else blank++;
         /* ⚠ upstream spells the same field both ways across its own files (48 `TYPE` / 93 `type`,
            measured in scripts/build-hist-eras.mjs). The bundle folds them to one; the remote
            fallback hands them over as upstream wrote them, so both are read here. */
@@ -3465,7 +3465,7 @@ export function timeBorders(HOST){
       const ys=(comp?rsYears(_rsD):erYears(_erD))||[], i=ys.indexOf(sy);
       return { active:true, era:sy!=null, year:sy, asked:shownYear, feats:feats.length,
                composite:comp?Object.assign({},_made.get(shownFC)||{}):null,
-               named, blank, withheld:[...wh.values()], types:[...ty.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),
+               named, blank, unconfirmed, withheld:[...wh.values()], types:[...ty.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),
                prev:(i>0)?ys[i-1]:null, next:(i>=0&&i<ys.length-1)?ys[i+1]:null };
     }catch(_){ return {active:false,era:false}; } }
     /* the reader's-language year, through the platform — js/hist-scale.js owns the era convention and
@@ -3481,7 +3481,10 @@ export function timeBorders(HOST){
       const Y=_yTxt(c.year), nb=[c.prev,c.next].filter(y=>y!=null).map(_yTxt).join(' / ');
       const n=String(c.feats), b=String(c.blank);
       const tn=c.types.reduce((s,e)=>s+e[1],0), t=String(tn), lst=c.types.map(e=>e[0]+' ×'+e[1]).join(' · ');
-      return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c); }
+      const reviewed=c.unconfirmed?' '+_LTB.arr(LA(
+        'A reviewed outline is shown without its label because the reference sheet could not be verified.',
+        '参照図を確認できないため、史料を照合した領域は名前を付けず輪郭だけを描いている。')):'';
+      return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c)+reviewed; }
     /* (hist-coverage-expansion) what a composed world is made of, counted off the collection on the source.
        New text: en + jp (CONSTITUTION §7). */
     function _compNote(m){ const o=+m.ohm||0, c=+m.cs||0, k=String(+m.clio||0), sh=(m.sheet!=null)?_yTxt(m.sheet):null;
@@ -3584,6 +3587,12 @@ export function timeBorders(HOST){
        The nine-language tuples already in this file are frozen, not withdrawn, and `typeNote`'s
        nine reach this card unchanged. */
     function blankNote(f){ const p=(f&&f.properties)||{}, lines=[];
+      if(p._sheetNameUnavailable) return {
+        title:_LTB.arr(LA('Historical label unavailable','歴史上の名前を確認できない領域')),
+        lines:[_LTB.arr(LA(
+          'The fallback sheet uses the name «'+p._sheetNameUnavailable+'». The outline is shown without its label because the reviewed reference sheet could not be verified.',
+          '代替図では「'+p._sheetNameUnavailable+'」と記されている。史料で照合した参照図を確認できないため、名前を付けず輪郭だけを描いている。'))]
+      };
       /* ══ (hist-era-span-fidelity) A SHAPE WHOSE NAME THE READER'S YEAR WITHHOLDS ══════════════════
          Upstream DID name it — so the card must not say «upstream draws this without a name», which
          would be false. It says which name upstream gave, which unit that name is bound to, and the

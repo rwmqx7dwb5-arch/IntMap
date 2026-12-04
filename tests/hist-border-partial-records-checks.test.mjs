@@ -78,6 +78,13 @@ test('an upstream fallback without the pinned reference leaves the reviewed plac
   const names = point=>frame.fc.features.filter(f=>ptInPoly(point,f.geometry)).map(f=>f.properties.NAME);
   assert.deepEqual(names([141.35,43.06]), ['']);
   assert.deepEqual(names([135.77,35.01]), ['Japan']);
+  const reviewed = frame.fc.features.find(f=>ptInPoly([141.35,43.06],f.geometry));
+  assert.match(api.blankNote(reviewed).title, /Historical label unavailable/);
+  assert.match(api.blankNote(reviewed).lines.join(' '), /reference sheet could not be verified/);
+  await api._go(1500);
+  assert.equal(api.coverage().named, 1);
+  assert.equal(api.coverage().blank, 0);
+  assert.equal(api.coverage().unconfirmed, 1);
 });
 
 test('1900 with both of CShapes\' side records unreadable: CShapes is drawn and both are named missing', async () => {

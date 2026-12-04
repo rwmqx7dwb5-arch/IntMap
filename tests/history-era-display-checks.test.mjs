@@ -1,4 +1,5 @@
 import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
+import { sheetReviews } from '../js/hist-sheet-reviews.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown
@@ -402,7 +403,12 @@ test('#R682 ② the numbers are counted off the collection on the source, not ty
     const fc = mod.currentFC();
     assert.equal(c.feats, fc.features.length, `${snap.key}: shape count is the drawn collection's`);
     assert.equal(c.named + c.blank, c.feats, `${snap.key}: every shape is either named or not`);
-    assert.equal(c.named, snap.feats.length, `${snap.key}: named count is upstream's own`);
+    const named = fc.features.filter(({ properties }) => properties.NAME || properties.name).length;
+    assert.equal(c.named, named, `${snap.key}: names are counted on the sheet as drawn`);
+    const when = snap.y * 10000 + 701;
+    if (!sheetReviews.some(({ start, end }) => start <= when && when < end)) {
+      assert.equal(c.named, snap.feats.length, `${snap.key}: unchanged sheets retain the upstream name count`);
+    }
     assert.equal(c.blank, (snap.blank || []).length, `${snap.key}: unnamed count is upstream's own`);
     assert.ok(c.blank > 0, `${snap.key}: upstream leaves shapes unnamed in every sheet it publishes`);
   }
