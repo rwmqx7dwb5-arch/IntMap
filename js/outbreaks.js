@@ -57,12 +57,15 @@
    ⚠ THIS BLOCK IS AT TOP LEVEL ON PURPOSE. Everything below is inside the module factory and needs a
    renderer, a HOST and js/world-packs.js; `vm` can run none of that. Nothing here touches the DOM,
    the map or `HOST`. */
+import './safe-html.js';
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
 import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the WHO list and the extracted counts, under a clock of silence */
 import { clockFor } from './proxy-fetch.js';
+
+const markup = globalThis.IntMapSafe.markup;
 export const IntMapWhoDonName = (function () {
   const NORM = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -582,7 +585,7 @@ export function outbreaks(HOST) {
           + esc(L.arr(LA('Could not load the outbreak archive.', 'アウトブレイクのアーカイブを読み込めませんでした。', 'Ausbruchsarchiv konnte nicht geladen werden.', 'Не удалось загрузить архив вспышек.', 'No se pudo cargar el archivo de brotes.'))) + '</div>';
       }
       b += '</div>';
-      panel.open(window.IntMapSafe.trusted(b));
+      panel.open(globalThis.IntMapSafe.trusted(b));
       wire();
     }
 
@@ -757,11 +760,11 @@ export function outbreaks(HOST) {
       const act = String(a.action || (a.close ? 'close' : 'open')).toLowerCase();
       if (act === 'close') {
         setRow(false);
-        return { ok: true, html: L.arr(LA('Closed the outbreak layer.', 'アウトブレイクのレイヤーを閉じました。', 'Ausbruchs-Ebene geschlossen.', 'Слой вспышек закрыт.', 'Capa de brotes cerrada.')) };
+        return { ok: true, html: markup`${L.arr(LA('Closed the outbreak layer.', 'アウトブレイクのレイヤーを閉じました。', 'Ausbruchs-Ebene geschlossen.', 'Слой вспышек закрыт.', 'Capa de brotes cerrada.'))}` };
       }
       if (a.days != null || a.all) winDays = a.all ? null : (Number(a.days) === 0 ? null : Number(a.days));
       try { await load(); } catch (_) {
-        return { ok: false, html: L.arr(LA('Could not load the WHO outbreak archive.', 'WHO のアウトブレイク・アーカイブを読み込めませんでした。', 'Das WHO-Ausbruchsarchiv konnte nicht geladen werden.', 'Не удалось загрузить архив вспышек ВОЗ.', 'No se pudo cargar el archivo de brotes de la OMS.')), meta: { code: 'unavailable' } };
+        return { ok: false, html: markup`${L.arr(LA('Could not load the WHO outbreak archive.', 'WHO のアウトブレイク・アーカイブを読み込めませんでした。', 'Das WHO-Ausbruchsarchiv konnte nicht geladen werden.', 'Не удалось загрузить архив вспышек ВОЗ.', 'No se pudo cargar el archivo de brotes de la OMS.'))}`, meta: { code: 'unavailable' } };
       }
       await fetchTail();
 
@@ -780,7 +783,7 @@ export function outbreaks(HOST) {
           if (!hit) {
             return {
               ok: false, meta: { code: 'not_found', pathogens: names.slice(0, 40) },
-              html: L.arr(LA('WHO published no Disease Outbreak News about that in this window.', 'この期間に、それについての WHO の Disease Outbreak News はありません。', 'Die WHO hat dazu in diesem Zeitraum keine Disease Outbreak News veröffentlicht.', 'ВОЗ не публиковала об этом Disease Outbreak News в этот период.', 'La OMS no publicó Disease Outbreak News sobre eso en este periodo.')),
+              html: markup`${L.arr(LA('WHO published no Disease Outbreak News about that in this window.', 'この期間に、それについての WHO の Disease Outbreak News はありません。', 'Die WHO hat dazu in diesem Zeitraum keine Disease Outbreak News veröffentlicht.', 'ВОЗ не публиковала об этом Disease Outbreak News в этот период.', 'La OMS no publicó Disease Outbreak News sobre eso en este periodo.'))}`,
             };
           }
           pathogen = hit;
@@ -804,7 +807,7 @@ export function outbreaks(HOST) {
       shown.forEach((e) => e.c.forEach((i) => byC.set(i, (byC.get(i) || 0) + 1)));
       const lead = [...byC.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8);
       const line = (k, v) => '<div style="display:flex;gap:8px;"><span style="opacity:.62;min-width:8em;">' + k + '</span><span>' + v + '</span></div>';
-      const html = line(esc(L.arr(LA('Time window', '期間', 'Zeitraum', 'Период', 'Periodo'))),
+      const html = globalThis.IntMapSafe.trusted(line(esc(L.arr(LA('Time window', '期間', 'Zeitraum', 'Период', 'Periodo'))),
         esc((winDays == null ? '…' : iso(new Date(clockDay().getTime() - winDays * DAY_MS))) + ' → ' + iso(clockDay())))
         + line(esc(L.arr(LA('WHO notes', 'WHO 公表', 'WHO-Meldungen', 'публикаций ВОЗ', 'notas de la OMS'))), esc(fmt(shown.length)))
         + (pathogen ? line(esc(L.arr(LA('Pathogen', '病原体', 'Erreger', 'Возбудитель', 'Patógeno'))), esc(pathogen)) : '')
@@ -812,7 +815,7 @@ export function outbreaks(HOST) {
         + (lead.length ? line(esc(L.arr(LA('Most notes', '最多', 'Meiste Meldungen', 'Больше всего', 'Más notas'))),
           lead.map(([i, n]) => esc(countryName(i)) + ' ' + esc(fmt(n))).join(' · ')) : '')
         + (shown.some((e) => !e.c.length) ? line(esc(L.arr(LA('Not one country', '広域・全球', 'Kein einzelnes Land', 'Не одна страна', 'No es un solo país'))),
-          esc(fmt(shown.filter((e) => !e.c.length).length)) + ' <span style="opacity:.62">' + esc(L.arr(LA('listed, not placed', '一覧のみ・地図には無し', 'gelistet, nicht verortet', 'в списке, не на карте', 'listadas, no ubicadas'))) + '</span>') : '');
+          esc(fmt(shown.filter((e) => !e.c.length).length)) + ' <span style="opacity:.62">' + esc(L.arr(LA('listed, not placed', '一覧のみ・地図には無し', 'gelistet, nicht verortet', 'в списке, не на карте', 'listadas, no ubicadas'))) + '</span>') : ''));
 
       return {
         ok: true, html,

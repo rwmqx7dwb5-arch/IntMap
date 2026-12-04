@@ -160,7 +160,7 @@ describe('§ #R743 · the surface Atlas is handed', () => {
     assert.equal(data.get(counted.dataset.id).features()[0].properties.count, 1);
 
     /* The reply tells the planner the id, in the reader's own languages, and says what to do with it. */
-    assert.ok(buf.html.indexOf(buf.dataset.id) >= 0, 'the answer does not carry the id it made');
+    assert.ok(String(buf.html).indexOf(buf.dataset.id) >= 0, 'the answer does not carry the id it made');
 
     /* ⚠ RESOLVING THE SAME LAYER TWICE DOES NOT BAKE IT TWICE within one step. */
     const before = data.list().length;

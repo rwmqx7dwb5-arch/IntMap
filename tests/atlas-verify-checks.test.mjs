@@ -520,9 +520,8 @@ test('R156 #3 content-class spine + code-side geo gate', async () => {
     { text: 'Let U be the matrix. Thus V·P = U.', citations: [], contentClass: 'math' });
   assert.equal(out, '', '_pinReplyPlaces early-returns for a non-geo class');
   assert.equal(asked, 0, '…before a single lookup');
-  /* the answer dispatch + vision turn gate mapping on the SAME class — that call site is closure code
-     in js/atlas-console.js, so it stays a spelling */
-  assert.match(html, /if\(_atlShouldMap\(_acls\)\) _ah\+=await _pinReplyPlaces\(a\.places\|\|\[\],\{text:String\(a\.text\|\|''\),citations:_acit,contentClass:_acls\}\);/, 'answer dispatch gates mapping on the class');
+  /* the answer dispatch passes the same content class that guards its map call */
+  assert.match(html, /if\(_atlShouldMap\((_acls)\)\)\s*[^;{}\r\n]*?\bawait _pinReplyPlaces\(a\.places\|\|\[\],\{text:String\(a\.text\|\|''\),citations:_acit,contentClass:\1\}\)/, 'answer dispatch gates mapping on the class');
 });
 
 test('R156 #4 exact-rational deterministic verification', () => {
@@ -543,9 +542,9 @@ test('R156 #4 exact-rational deterministic verification', () => {
   assert.ok(r && r.n === 1n && r.d === 22n, 'parses "a/b" exact fractions');
   assert.ok(V._atlParseRat('0.1').d === 10n, 'and a decimal as the fraction it is');
   /* honest self-check note (verified / did-not-match) */
-  assert.match(V._atlChecksNoteHtml({ ran: 1, passed: 1, failed: [] }), /verified independently/);
-  assert.match(V._atlChecksNoteHtml(v), /did NOT match \(wrong product\)/);
-  assert.equal(V._atlChecksNoteHtml({ ran: 0, passed: 0, failed: [] }), '', 'nothing checked, nothing claimed');
+  assert.match(String(V._atlChecksNoteHtml({ ran: 1, passed: 1, failed: [] })), /verified independently/);
+  assert.match(String(V._atlChecksNoteHtml(v)), /did NOT match \(wrong product\)/);
+  assert.equal(String(V._atlChecksNoteHtml({ ran: 0, passed: 0, failed: [] })), '', 'nothing checked, nothing claimed');
 });
 
 test('R156 #8 IntMapAtlasDebug exposes the new spine', () => {

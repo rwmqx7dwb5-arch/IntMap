@@ -187,9 +187,9 @@ test('③ research.scenario run: one call to the model, the four fields in the a
   assert.equal(calls[0].start, '2026-10-01T00:00Z');
   assert.equal(calls[1].type, 'impact');
   assert.equal(calls[1].lat, 31.6, 'the exposure is around the vent the model resolved');
-  for (const h of ['Assumptions', 'Data used', 'Not considered', 'Uncertainty']) assert.ok(res.html.includes(h), h);
-  assert.ok(res.html.includes('RESULT'));
-  assert.ok(res.html.includes('mood'));
+  for (const h of ['Assumptions', 'Data used', 'Not considered', 'Uncertainty']) assert.ok(String(res.html).includes(h), h);
+  assert.ok(String(res.html).includes('RESULT'));
+  assert.ok(String(res.html).includes('mood'));
   assert.equal(res.meta.scenario.complete, true);
   assert.equal(res.meta.ash.lat, 31.6);
 });

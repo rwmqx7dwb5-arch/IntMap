@@ -109,7 +109,7 @@ test('⑥ Atlas time.polityArc: the page\'s facts; candidates or NOT_FOUND move 
   const r = await P.atlas({ name: 'Mongol Empire' }, K);
   assert.equal(r.ok, true);
   assert.deepEqual([r.meta.polityArc.first.y, r.meta.polityArc.last.y, r.meta.polityArc.largest.year, r.meta.polityArc.largest.km2], [1206, 1293, 1279, arc('Mongol Empire').pk[1]]);
-  assert.match(r.html, /not of the territory really controlled/);
+  assert.match(String(r.html), /not of the territory really controlled/);
   const amb = await P.atlas({ name: 'Ottoman' }, K);
   assert.equal(amb.ok, false); assert.equal(amb.meta.code, 'AMBIGUOUS'); assert.ok(amb.meta.candidates.length > 1);
   const none = await P.atlas({ name: 'Zzzyzx Kingdom' }, K);

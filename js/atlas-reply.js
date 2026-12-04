@@ -16,12 +16,13 @@
  *  tests/atlas-console-kernel-checks.test.mjs (#R199) re-derives that byte-identity from the two files on every commit.
  * ==========================================================================*/
 import { makeAtlasAnnotate } from './atlas-annotate.js';   /* (#R492) the in-reply unit / clock / abbreviation notes — js/atlas-annotate.js */
-import './safe-html.js';   /* (safe-output-single-module) the one output encoder — publishes globalThis.IntMapSafe */
+import { IntMapSafe } from './safe-html-module.js';   /* (safe-output-single-module) the one output encoder — publishes globalThis.IntMapSafe */
 import { makeAtlasMarkdown, mapReplyCode } from './atlas-markdown.js';   /* (#R494) the block parser — see the header of that file */
 import { makeAtlasHighlight } from './atlas-highlight.js';  /* (#R494) code-block token colouring */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { note, warn } from './atlas-legacy-result.js';
 export function makeAtlasReply(HOST, CTX) {
-  const L=CTX.L, esc=CTX.esc, fitTo=CTX.fitTo, fmtVal=CTX.fmtVal, highlight=CTX.highlight, note=CTX.note, warn=CTX.warn;
+  const L=CTX.L, esc=CTX.esc, fitTo=CTX.fitTo, fmtVal=CTX.fmtVal, highlight=CTX.highlight;
   /* (#R492) the in-reply notes. ⚠ MADE HERE, not at module scope: a js/ module may hold no unexported
      top-level declaration (tests/layer-boot-graph-checks.test.mjs #R175 ③), so the lexicon and the compiled regexes live inside the factory. */
   const { annotateAtlasHTML, annotateAtlasText, annotateOptions, wireAtlasAnnotations } = makeAtlasAnnotate();
@@ -336,7 +337,7 @@ export function makeAtlasReply(HOST, CTX) {
          (IntMapSafe.trusted): every author text run above went through esc(), the parser and the annotation pass emit only
          their own tags, and the held blocks are our code/table markup and KaTeX output (trust:false). A reader in another
          file interpolates it into a template, which takes this object as it is and escapes anything that is not one. */
-      return globalThis.IntMapSafe.trusted(html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||'')); }
+      return IntMapSafe.trusted(html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||'')); }
     mdMini.withProseTransform=mdMini;
     /* (#R156) ONE-TIME wiring for the renderer's interactive bits, at document level so it works in EVERY Atlas
        surface (floating panel, sidebar tab, workspace window): (a) a Copy button on each code block copies the raw
@@ -490,22 +491,23 @@ export function makeAtlasReply(HOST, CTX) {
          the screen as "these are the sources" — a claim about provenance that the code knew was false.
          The cap on what is VISIBLE stays (six cards is the row this layout was designed for); what
          changes is that the rest are rendered, hidden, behind a chip that says how many there are. */
-      const card=c=>{ const dom=(c.agg&&c.src)?c.src:c.host;   /* (#R154) aggregator card shows the PUBLISHER name (from src), not the ugly "news.google.com" */
-        return '<a class="atl-lc" href="'+esc(globalThis.IntMapSafe.url(c.url))+'" target="_blank" rel="noopener">'
-        +'<img class="atl-lc-ico" src="https://www.google.com/s2/favicons?domain='+esc(encodeURIComponent(c.host))+'&sz=64" alt="" loading="lazy" data-im-error="hideSelf">'
-        +'<span class="atl-lc-tx"><span class="atl-lc-t">'+esc(c.title)+'</span><span class="atl-lc-d">'+esc(dom)+'</span></span></a>'; };
-      const shown=clean.slice(0,6).map(card).join('');
-      const restList=clean.slice(6);
-      if(!restList.length) return '<div class="atl-lc-row">'+shown+'</div>';
-      const more=esc(L('Show all sources','すべてのソースを表示','Alle Quellen anzeigen','Показать все источники','Mostrar todas las fuentes'));
-      return '<div class="atl-lc-row">'+shown
-        +'<span class="atl-lc-rest" hidden>'+restList.map(card).join('')+'</span>'
-        +'<button class="atl-lc-more" type="button" title="'+more+'" aria-label="'+more+'" aria-expanded="false" data-n="'+restList.length+'">+'+restList.length+'</button></div>'; }catch(_){ return ''; } }
+      const html = IntMapSafe.markup;
+      const card = (c) => {
+        const domain = c.agg && c.src ? c.src : c.host;
+        const url = IntMapSafe.url(c.url);
+        return html`<a class="atl-lc" href="${url}" target="_blank" rel="noopener"><img class="atl-lc-ico" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(c.host)}&amp;sz=64" alt="" loading="lazy" data-im-error="hideSelf"><span class="atl-lc-tx"><span class="atl-lc-t">${c.title}</span><span class="atl-lc-d">${domain}</span></span></a>`;
+      };
+      const shown = clean.slice(0,6).map(card), restList = clean.slice(6);
+      if (!restList.length) return html`<div class="atl-lc-row">${shown}</div>`;
+      const more = L('Show all sources','すべてのソースを表示','Alle Quellen anzeigen','Показать все источники','Mostrar todas las fuentes');
+      return html`<div class="atl-lc-row">${shown}<span class="atl-lc-rest" hidden>${restList.map(card)}</span><button class="atl-lc-more" type="button" title="${more}" aria-label="${more}" aria-expanded="false" data-n="${restList.length}">+${restList.length}</button></div>`;
+    }catch(_){ return ''; } }
     function listHtml(title,list,metric){ if(!list||!list.length) return note(icon('warning')+' '+L('No matching countries / metric unavailable.','該当国なし／指標が利用できません。','Keine passenden Länder / Kennzahl nicht verfügbar.','Нет данных по показателю.','Sin países coincidentes / métrica no disponible.'));
       const painted=highlight(list.map(r=>r.code)); fitTo(list.map(r=>r.code));
-      return '<div style="font-weight:600;margin:2px 0 4px;">'+esc(title)+'</div><ol style="margin:0;padding-left:22px;line-height:1.65;font-size:12px;">'
-        +list.map(r=>'<li>'+esc(r.name)+' <span style="color:var(--text-muted);">'+esc(fmtVal(metric,r.val))+'</span></li>').join('')+'</ol>'
-        +(painted?'':warn(L('The map highlight could not be drawn (map still loading)','地図上のハイライトは描画できませんでした（地図読込中）','Kartenhervorhebung konnte nicht gezeichnet werden','Выделение на карте не нарисовано','El resaltado en el mapa no se pudo dibujar')));
+      const html = IntMapSafe.markup;
+      const rows = list.map(r=>html`<li>${r.name} <span style="color:var(--text-muted);">${fmtVal(metric,r.val)}</span></li>`);
+      const warning = painted?'':warn(L('The map highlight could not be drawn (map still loading)','地図上のハイライトは描画できませんでした（地図読込中）','Kartenhervorhebung konnte nicht gezeichnet werden','Выделение на карте не нарисовано','El resaltado en el mapa no se pudo dibujar'));
+      return html`<div style="font-weight:600;margin:2px 0 4px;">${title}</div><ol style="margin:0;padding-left:22px;line-height:1.65;font-size:12px;">${rows}</ol>${warning}`;
     }
   return { _atlBadSourceHost, _atlCleanUrl, _atlRelevantCards, _atlStanza, dropLeadTitle, linkCards, listHtml, mdMini };
 }

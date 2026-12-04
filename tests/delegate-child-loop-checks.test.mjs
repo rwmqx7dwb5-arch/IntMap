@@ -161,7 +161,7 @@ test('③ resume: a closed page\'s finished task is answered from the store — 
     assert.equal(asked.web, 1, 'the task the closed page had not finished runs');
     assert.equal(by2.web.state, 'done'); assert.ok(!by2.web.resumed);
     assert.equal(second.meta.resume.resumed, 1);
-    assert.match(second.html, /from the earlier run, not run again/, 'the reader sees which task was not run again');
+    assert.match(String(second.html), /from the earlier run, not run again/, 'the reader sees which task was not run again');
 
     /* fresh:true runs everything again */
     const asked3 = { pop: 0 };

@@ -1,3 +1,4 @@
+import { IntMapSafe } from './safe-html-module.js';
 import { constraintMessage } from './transit-constraints.js';
 /* ============================================================================
  *  IntMap · Atlas capabilities — the `routing.*` namespace   (js/atlas-cap-routing.js)
@@ -25,6 +26,8 @@ import { fileCardHtml, offerFile } from './atlas-cap-file.js';   /* (atlas-capab
 import { IntMapLang } from './lang-registry.js';
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+
+const markup = IntMapSafe.markup;
 
 function routeAreaKey(ring) {
   const points = ring.map(p => JSON.stringify(p));
@@ -189,7 +192,7 @@ export default [
       {   /* ⚠ (#R278) lng/lat used to be DROPPED here: every sibling case (rfCoverage, earthquake, tsunami, nightSky, sunHours…) reads explicit coordinates first, this one only ever called geocode(a.place||…), and geocode('') falls back to the last place or the map centre. So {type:'isochrone',lng:136.934,lat:35.133} answered «✓ 60分の到達圏» and drew it at 10°E 20°N — measured, not supposed. A wrong place reported as success is the same lie as a circle reported as a reach. */
           /* ⚠ (#R299) …AND WITH NO PLACE NAMED IT ASKED `geocode('')`, whose documented answer is the last place or THE MAP CENTRE
              (js/atlas-geo-resolve.js): 「到達圏」 alone drew an area around whatever was on screen and reported it. A name, a coordinate or the reader's own pinned point — otherwise the question comes back. */
-          const _org=a.place||a.from||a.origin||a.center; const ll=(a.lng!=null&&a.lat!=null&&isFinite(+a.lng)&&isFinite(+a.lat))?{lng:+a.lng,lat:+a.lat,name:String(a.place||a.from||'')}:(_org?await geocode(_org):((typeof K._herePoint!=='undefined'&&K._herePoint)?K._herePoint:null)); if(!ll) return R(false, warn(whereMiss(L('From where? Give a place.','どこから？地点を指定してください。','Von wo? Ort angeben.','Откуда? Укажите место.','¿Desde dónde? Indica un lugar.')+' '+esc(a.place||a.from||''), a.place||a.from||a.origin||a.center)));
+          const _org=a.place||a.from||a.origin||a.center; const ll=(a.lng!=null&&a.lat!=null&&isFinite(+a.lng)&&isFinite(+a.lat))?{lng:+a.lng,lat:+a.lat,name:String(a.place||a.from||'')}:(_org?await geocode(_org):((typeof K._herePoint!=='undefined'&&K._herePoint)?K._herePoint:null)); if(!ll) return R(false, warn(markup`${whereMiss(markup`${L('From where? Give a place.','どこから？地点を指定してください。','Von wo? Ort angeben.','Откуда? Укажите место.','¿Desde dónde? Indica un lugar.')} ${a.place||a.from||''}`, a.place||a.from||a.origin||a.center)}`));
           const rawM=String(a.mode||a.profile||a.by||'').toLowerCase();
           if(/transit|train|rail|metro|subway|tram|bus|ferry|電車|鉄道|地下鉄|列車|バス|フェリー|公共/.test(rawM)){   /* (#R91) rail reachability isochrone */
             const implicitMode = /metro|subway|地下鉄/.test(rawM) ? 'SUBWAY' : /tram/.test(rawM) ? 'TRAM'
@@ -207,7 +210,7 @@ export default [
                 const _tt=await TT.reach({ origin:ll, minutes:_mm.length?_mm:[60], time:a.departAt, timeZone:a.timeZone, transitModes,
                   agencyName:a.agencyName, maxWalkM:a.maxWalkM, mode:/bike|bicycle|cycl|自転車/.test(String(a.access||''))?'bike':'walk' });
                 if (_tt?.reason === 'invalid-time') return R(false, warn(L('Give a valid departure date and time with its UTC offset.', '出発日時を UTC オフセット付きで指定してください。')));
-                if(_tt&&_tt.reason==='date-outside-window') return R(false, warn(L('That date is outside the published timetable we hold ('+_tt.window.start+' to '+_tt.window.end+') — choose a date inside it.','その日付は保持している公表時刻表の範囲外です（'+_tt.window.start+'〜'+_tt.window.end+'）— この範囲の日付を指定してください。')));
+                if(_tt&&_tt.reason==='date-outside-window') return R(false, warn(esc(L('That date is outside the published timetable we hold ('+_tt.window.start+' to '+_tt.window.end+') — choose a date inside it.','その日付は保持している公表時刻表の範囲外です（'+_tt.window.start+'〜'+_tt.window.end+'）— この範囲の日付を指定してください。'))));
                 if(_tt&&_tt.ok){ await window.IntMapLazy.need('transitReach'); const _dr=await window.IntMapTransitReach.drawTimetable(_tt);
                   if(_dr){ const _at=(_tt.attribution||[]).map(x=>L('Timetables','時刻表')+': '+x.publisher+', '+x.licence+', '+x.via).join(' / ');
                     const _bd=_tt.crossesBorder?(L(' It runs over a border: reachable in '+_tt.countries.join(', ')+'.',' 国境をまたいで到達できます: '+_tt.countries.join('、')+'。')):'';
@@ -217,11 +220,11 @@ export default [
                       _tt.mappedTransferStops > 0 && L('Some transfers use mapped walking links (© OpenStreetMap contributors, ODbL).', '一部の乗換は徒歩網を使用しています（© OpenStreetMap contributors、ODbL）。'),
                       _tt.frequencyDependentStops > 0 && L('Some stops rely on frequency service with a wait estimated at half the published headway.', '一部の停留所への到達では、頻度運行の待ち時間を公表間隔の半分と見積もっています。'),
                     ].filter(Boolean);
-                    return R(true, note(icon('train')+' '+esc(ll.name||a.place||'')+' — '+_tt.minutes.join(' / ')+' '+L('min by public transport (timetable)','分・公共交通の到達圏（時刻表）'))
-                      +note(_tt.stops.length+' '+L('stops reached on the '+_tt.date+' timetable (scheduled departures, transfers included — not live: no real-time feed is read). The rest of each budget is walked (or cycled), a straight-line estimate, so the outline is an approximation of street reach.',' か所の停留所に到達（'+_tt.date+'の公表時刻表・乗換込み。リアルタイム情報は取得していないため遅延は反映されません）。残りの時間は徒歩（または自転車）で、直線距離からの目安のため外形は道路到達の近似です。')+_bd+(_at?(' '+_at+'.'):'')) + conditions.map((text) => note(text)).join('')); } } } }catch(_){}
+                    return R(true, note(icon('train')+' '+esc(ll.name||a.place||'')+' — '+esc(_tt.minutes.join(' / '))+' '+L('min by public transport (timetable)','分・公共交通の到達圏（時刻表）'))
+                      +note(_tt.stops.length+' '+esc(L('stops reached on the '+_tt.date+' timetable (scheduled departures, transfers included — not live: no real-time feed is read). The rest of each budget is walked (or cycled), a straight-line estimate, so the outline is an approximation of street reach.',' か所の停留所に到達（'+_tt.date+'の公表時刻表・乗換込み。リアルタイム情報は取得していないため遅延は反映されません）。残りの時間は徒歩（または自転車）で、直線距離からの目安のため外形は道路到達の近似です。'))+esc(_bd)+(_at?(' '+esc(_at)+'.'):'')) + markup`${conditions.map((text) => note(esc(text)))}`); } } } }catch(_){}
             if (constrained || (implicitMode && implicitMode !== 'RAIL')) return R(false, warn(L('No published timetable area could be confirmed for those conditions.', 'その条件で到達できる範囲を公表時刻表で確認できませんでした。')));
             let tr=null; try{ await window.IntMapLazy.need('transitReach'); tr=await window.IntMapTransitReach.open({lng:ll.lng,lat:ll.lat},tmin); }catch(_){}
-            if(tr&&tr.ok) return R(true, note(icon('train')+' '+esc(ll.name||a.place||'')+' — '+tr.minutes+' '+L('min by rail','分・鉄道到達圏','Min per Bahn','мин по ж/д','min en tren'))+note(tr.stations.length+' '+L('stations reachable within the time budget, riding the REAL OSM rail network (edge time = length ÷ line-class speed) — colored green→orange by minutes. Not a live timetable.','駅に時間内で到達可能。実在のOSM鉄道網を辿り（所要＝距離÷路線種別速度）、緑→橙で所要時間を色分け。実時刻表ではありません。','Bahnhöfe im Zeitbudget erreichbar (echtes OSM-Bahnnetz).','станций достижимо (реальная ж/д сеть OSM).','estaciones alcanzables (red ferroviaria real OSM).')));
+            if(tr&&tr.ok) return R(true, note(icon('train')+' '+esc(ll.name||a.place||'')+' — '+Number(tr.minutes)+' '+L('min by rail','分・鉄道到達圏','Min per Bahn','мин по ж/д','min en tren'))+note(tr.stations.length+' '+L('stations reachable within the time budget, riding the REAL OSM rail network (edge time = length ÷ line-class speed) — colored green→orange by minutes. Not a live timetable.','駅に時間内で到達可能。実在のOSM鉄道網を辿り（所要＝距離÷路線種別速度）、緑→橙で所要時間を色分け。実時刻表ではありません。','Bahnhöfe im Zeitbudget erreichbar (echtes OSM-Bahnnetz).','станций достижимо (реальная ж/д сеть OSM).','estaciones alcanzables (red ferroviaria real OSM).')));
             return R(false, warn(withIcons(L('No rail reachable here in that time (or the rail-data service is busy). Try a point nearer a station, or {icon:car}/{icon:walk}.','この時間で到達できる鉄道が見つかりません（またはデータ混雑）。駅の近くや車・徒歩をお試しください。','Kein Bahnnetz erreichbar.','Ж/д недоступна.','Sin ferrocarril alcanzable.'))));
           }
           const mode=/walk|foot|徒歩|pedestr|zu ?fu|пешк|a ?pie/.test(rawM)?'pedestrian':(/bike|bicycle|cycl|自転車|\brad\b|вело|bici/.test(rawM)?'bicycle':'auto');
@@ -230,7 +233,7 @@ export default [
           try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(9,12-Math.max.apply(null,mins)/15)}); }catch(_){}
           let r=null; try{ r=await window.IntMapIsochrone.run({lng:ll.lng,lat:ll.lat},{mode,minutes:mins}); }catch(_){}
           const ic=mode==='pedestrian'?icon('walk'):mode==='bicycle'?icon('bicycle'):icon('car');
-          if(r&&r.ok) return R(true, note(icon('target')+' '+ic+' '+esc(ll.name||a.place||'')+' — '+r.minutes.join(' / ')+' '+L('min reachable','分の到達圏','Min erreichbar','мин зона','min alcanzable'))
+          if(r&&r.ok) return R(true, note(icon('target')+' '+ic+' '+esc(ll.name||a.place||'')+' — '+esc(r.minutes.join(' / '))+' '+L('min reachable','分の到達圏','Min erreichbar','мин зона','min alcanzable'))
             +note(withIcons(L('Reachable area along the REAL road network (Valhalla / OpenStreetMap) — drive / walk / cycle, not a distance circle. Adjust mode & time in the {icon:target} panel.','実際の道路網に沿った到達圏（Valhalla／OpenStreetMap）— 車・徒歩・自転車で、距離の円ではありません。モードと時間は{icon:target}パネルで調整できます。','Erreichbarkeit entlang des echten Straßennetzes (Valhalla/OSM) — Auto/Fuß/Rad, kein Distanzkreis.','Зона доступности по реальной дорожной сети (Valhalla/OSM) — авто/пешком/вело, не круг.','Área alcanzable por la red vial real (Valhalla/OSM) — coche/pie/bici, no un círculo.'))));
           return R(false, warn(((r&&r.reason==='render')?L('The reachable area was computed, but the map layer could not be created (the map style was still loading) — try again in a moment.','到達圏は計算できましたが、地図レイヤーを作成できませんでした（地図の読み込み中）— 少し待って再試行してください。','Die Erreichbarkeit wurde berechnet, aber die Kartenebene konnte nicht angelegt werden (Kartenstil lädt noch) — gleich erneut versuchen.','Зона доступности рассчитана, но слой карты не удалось создать (стиль карты ещё загружается) — повторите через момент.','El área alcanzable se calculó, pero no se pudo crear la capa del mapa (el estilo aún se está cargando) — inténtalo en un momento.'):L('Could not compute the reachable area (routing service busy) — try again.','到達圏を算出できませんでした（サービス混雑）— 再試行してください。','Erreichbarkeit fehlgeschlagen — erneut versuchen.','Не удалось рассчитать — попробуйте снова.','No se pudo calcular — reintenta.')))); }
     },
@@ -254,7 +257,7 @@ export default [
       if (!A || !B) {
         const miss = [!A ? a.from : null, !B ? a.to : null].filter((x) => x != null && String(x).trim());
         const need = L('Need start & destination', '始点と終点が必要', 'Start & Ziel nötig', 'Нужны старт и финиш', 'Origen y destino');
-        return R(false, warn(miss.length ? miss.map((m) => whereMiss(need, m)).join(' ') : need), { meta: { code: 'PLACE_NOT_FOUND', unresolved: miss.map(String) } });
+        return R(false, warn(miss.length ? markup`${miss.map((m, i) => markup`${i ? ' ' : ''}${whereMiss(markup`${need}`, m)}`)}` : esc(need)), { meta: { code: 'PLACE_NOT_FOUND', unresolved: miss.map(String) } });
       }
       const SR = window.IntMapRoute;
       if (!SR || typeof SR.run !== 'function') return R(false, warn(L('The sea-route engine is not available.', '海路の計算機能を利用できません。')), { meta: { code: 'unavailable' } });
@@ -263,14 +266,14 @@ export default [
       try { r = await SR.run({ from: [A.lng, A.lat], to: [B.lng, B.lat] }); } catch (_) { r = { ok: false, opId: null, reason: 'error' }; }
       try { GE().camera.fitBounds([[Math.min(A.lng, B.lng), Math.min(A.lat, B.lat)], [Math.max(A.lng, B.lng), Math.max(A.lat, B.lat)]], { padding: 80, duration: 900 }); } catch (_) { }
       const meta = { seaRoute: { opId: r && r.opId != null ? r.opId : null, km: (r && r.km) || null, reason: (r && r.reason) || null } };
-      const head = icon('ship') + ' ' + L('Sea route', '海路', 'Seeroute', 'Морской путь', 'Ruta marítima') + ': ' + esc(A.name || a.from || '') + ' → ' + esc(B.name || a.to || '');
+      const head = icon('ship') + ' ' + esc(L('Sea route', '海路', 'Seeroute', 'Морской путь', 'Ruta marítima')) + ': ' + esc(A.name || a.from || '') + ' → ' + esc(B.name || a.to || '');
       /* computed but not on the map is the verdict's to call (partial / not_rendered), read from the engine's state */
       if (r && (r.ok || r.reason === 'not_rendered')) return R(true, note(head + (r.km ? ' · ' + Math.round(r.km).toLocaleString() + ' km' : '')), { meta });
       const why = { on_land: L('no navigable water near one of the points', '一方の地点の近くに航行可能な海域がありません'),
         no_sea_route: L('no sea route connects the two points', '2 地点を結ぶ海路がありません'),
         no_land_data: L('the land mask is not loaded yet — try again', '陸地データの読み込み中です。再試行してください'),
         superseded: L('a newer route replaced this one before it finished', '完了前に新しいルートに置き換えられました') }[r && r.reason] || L('the route could not be computed', 'ルートを計算できませんでした');
-      return R(false, warn(head + ' — ' + why), { meta: Object.assign({ code: (r && r.reason) || 'failed' }, meta) });
+      return R(false, warn(head + ' — ' + esc(why)), { meta: Object.assign({ code: (r && r.reason) || 'failed' }, meta) });
     },
   },
   {
@@ -420,7 +423,7 @@ export default [
           const next=publishedShapeHandoff(routeRequest,r);
           const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics,...(next&&{next})};
           if(r?.ok&&r.transit){
-            const totMin=Math.round(r.duration/60), hrs=Math.floor(totMin/60), rem=totMin%60, dur=hrs?(hrs+' h '+rem+' min'):(totMin+' min'); const tf=r.transfers||0;
+            const totMin=Math.round(r.duration/60), hrs=Math.floor(totMin/60), rem=totMin%60, dur=hrs?(hrs+' h '+rem+' min'):(totMin+' min'); const tf=Number(r.transfers)||0;
             const _ic=m=>{ m=String(m||'').toUpperCase(); return /WALK|FOOT/.test(m)?icon('walk'):/SUBWAY|METRO/.test(m)?icon('train'):/TRAM|LIGHT_RAIL|STREETCAR/.test(m)?icon('train'):/BUS|COACH/.test(m)?icon('bus'):/FERRY|BOAT/.test(m)?icon('ship'):/HIGHSPEED|LONG_DISTANCE/.test(m)?icon('train'):/RAIL|TRAIN|REGIONAL|SUBURBAN|NIGHT/.test(m)?icon('train'):icon('train'); };
             const _tm=iso=>{ try{ const d=new Date(iso); return isFinite(d.getTime())?d.toLocaleTimeString(IntMapLang.locale(HOST.lang,"en-GB"),{hour:'2-digit',minute:'2-digit'}):''; }catch(_){ return ''; } };
             const seq=(r.legs||[]).map(l=>_ic(l.mode)+(l.route&&!l.walk?(' '+esc(l.route)):'')).join(' → ');
@@ -445,7 +448,7 @@ export default [
               const bd=t.borders&&t.borders.crossings&&t.borders.crossings.length?t.borders.crossings.map(c=>{ const p=c.post; return c.from+' → '+c.to+(p&&p.name?(' ('+L('nearest border post','最寄りの国境検問所')+': '+p.name+(p.hours?', '+p.hours:'')+')'):''); }).join('; '):'';
               return L('Public-transit trip plan from the operator’s PUBLISHED TIMETABLE — scheduled departures for '+(t.date||'that day')+', not live (no real-time feed is read, so delays and cancellations are not reflected). Walks use published station connections or mapped walking links where available. Other walks are estimated from straight-line distance.','公共交通の経路は事業者が公表した時刻表に基づきます（'+(t.date||'その日')+'の定期ダイヤ）。リアルタイム情報は取得していないため、遅延・運休は反映されません。徒歩は公表された駅通路または地図上の徒歩網があれば利用し、それ以外は直線距離から見積もります。')+(bd?(' '+L('Border crossed: ','通過する国境: ')+bd+'.'):'')+(at?(' '+at+'.'):''); };
             let h=_hdr+(alts?('<div style="font-size:11px;color:var(--text-muted);margin:2px 0 5px;">'+alts.length+' '+L('options — tap one to show it on the map','件の候補 — タップで地図に表示','Optionen — zum Anzeigen antippen','вариантов — нажмите, чтобы показать','opciones — toca para ver en el mapa')+'</div>'):'')+body
-              +note(r.provider==='timetable' ? ttNote() : r.jrEstimate
+              +note(r.provider==='timetable' ? esc(ttNote()) : r.jrEstimate
                 ? L('Intercity Japan rail: real Shinkansen lines and stations, with times estimated from the operators’ published timetables (express pattern + service frequency) — not live times. Local segments use open GTFS (Transitous) where available; where none exists (e.g. Nagoya) they are distance-based estimates, marked as such. The line between stations is schematic.','日本の都市間鉄道: 実在の新幹線路線・停車駅に基づき、所要時間は各社の公表時刻表（速達パターン＋運行頻度）からの概算です（リアルタイムではありません）。ローカル区間は公開GTFS（Transitous）があれば実データ、無い地域（例: 名古屋圏）は距離ベースの目安と明記しています。駅間の線形は概略です。','Japan-Fernverkehr: echte Shinkansen-Linien/Bahnhöfe, Zeiten aus den veröffentlichten Fahrplänen geschätzt (kein Echtzeitfahrplan). Lokale Abschnitte per offenem GTFS, sonst gekennzeichnete Distanzschätzung. Linienverlauf zwischen Bahnhöfen schematisch.','Междугородние ж/д Японии: реальные линии и станции синкансэна, время — оценка по опубликованным расписаниям (не в реальном времени). Местные участки — открытый GTFS, иначе помеченная оценка по расстоянию. Линия между станциями схематична.','Tren interurbano de Japón: líneas y estaciones reales de Shinkansen, tiempos estimados de los horarios publicados (no en vivo). Tramos locales con GTFS abierto o estimación marcada. Trazado entre estaciones esquemático.')
                 : r.railEstimate
                 ? L('Routed along the REAL rail network (OpenStreetMap), naming the actual lines and stations it rides (walk to the nearest station). JR/Shinkansen publish no open timetable (GTFS), so the time is estimated from typical speeds per line class (high-speed / conventional) — not a live schedule.','実在の鉄道網（OpenStreetMap）に沿って路線名・駅名まで特定した「列車が走る経路」です（最寄り駅までは徒歩）。JR・新幹線等は公開時刻表（GTFS）が無いため、所要時間は路線種別（新幹線／在来線）の標準速度からの概算で、実際の時刻表ではありません。','Entlang des echten Schienennetzes (OSM), mit echten Linien- und Bahnhofsnamen — Zeit ist aus typischen Geschwindigkeiten geschätzt, kein Fahrplan.','Проложено по реальной ж/д сети (OSM) с реальными названиями линий и станций — время оценено по типовым скоростям, не расписание.','Trazado por la red ferroviaria real (OSM), con nombres reales de líneas y estaciones — tiempo estimado por velocidades típicas, no horario.')
@@ -463,7 +466,7 @@ export default [
               const m2=stt==='rate_limited'?L('Too many requests — wait a moment and try again.','リクエストが多すぎます — 少し待って再試行してください。','Zu viele Anfragen — kurz warten und erneut versuchen.','Слишком много запросов — подождите и повторите.','Demasiadas solicitudes — espera y reintenta.')
                 :stt==='provider_timeout'?L('The routing service timed out — try again.','経路サービスがタイムアウトしました — 再試行してください。','Zeitüberschreitung beim Routingdienst — erneut versuchen.','Тайм-аут сервиса маршрутов — повторите.','El servicio de rutas agotó el tiempo — reintenta.')
                 :L('The routing service is unreachable right now (outage or network) — the route was NOT computed. Try again shortly.','経路サービスに接続できません（障害またはネットワーク）— 経路は計算されていません。しばらくして再試行してください。','Routingdienst nicht erreichbar — Route NICHT berechnet. Später erneut versuchen.','Сервис маршрутов недоступен — маршрут НЕ рассчитан. Повторите позже.','Servicio de rutas no disponible — la ruta NO se calculó. Reintenta en breve.');
-              return fail(warn(m2)); }
+              return fail(warn(esc(m2))); }
             if(stt==='no_open_timetable') return fail(warn(L('The bundled timetables do not cover this journey.','この旅程は内蔵時刻表の対象外です。')));
             if(stt==='timetable_window') return fail(warn(L('The requested date is outside the bundled timetable window.','指定日は内蔵時刻表の収録期間外です。')));
             if(stt==='transit_waypoint_unserved') return fail(warn(L('The bundled timetable has no usable stop for a required waypoint.','必須の経由地に対応する停留所が内蔵時刻表にありません。')));
@@ -472,7 +475,7 @@ export default [
             if(constraintNote) return fail(warn(esc(constraintNote)));
             if(isTr) return fail(warn(L('No public-transit journey matched in the sources checked.','確認した資料からは条件に合う公共交通の旅程が見つかりませんでした。')));
             const snapTx=(r&&r.snapKm)?(' '+L('One point is ~'+r.snapKm+' km from the nearest routable road (outside road-data coverage / across water).','一方の地点が最寄りの経路可能な道路から約'+r.snapKm+' km離れています（道路データ対象外／水域越えの可能性）。','Ein Punkt liegt ~'+r.snapKm+' km von der nächsten routbaren Straße (außerhalb der Abdeckung).','Точка в ~'+r.snapKm+' км от ближайшей дороги (вне покрытия).','Un punto está a ~'+r.snapKm+' km de la carretera más cercana (fuera de cobertura).')):'';
-            return fail(warn(L('No route found (no road connection between these points).','経路が見つかりません（この2地点間に陸路の接続がありません）。','Keine Route gefunden (keine Straßenverbindung).','Маршрут не найден (нет дорожного соединения).','Sin ruta (sin conexión por carretera).')+snapTx)); }
+            return fail(warn(L('No route found (no road connection between these points).','経路が見つかりません（この2地点間に陸路の接続がありません）。','Keine Route gefunden (keine Straßenverbindung).','Маршрут не найден (нет дорожного соединения).','Sin ruta (sin conexión por carretera).')+esc(snapTx))); }
           /* (#R132) 経路10-10 §7.1/§10/§12/§16: road reply mirrors transit — selectable alternative cards
              (fastest/shortest/+X min) in the SAME .atl-trips/.atl-trip structure the existing selectAlt handler
              drives (data-rset), plus rich turn-by-turn (IntMapRouting.maneuver) with lane guidance and step→map. */
@@ -539,10 +542,10 @@ export default [
       const card = await offerFile('intmap-route.' + fmt, mime, bytes);
       const ja = !!(K.HOST && K.HOST.lang === 'jp');
       const kb = Math.max(1, Math.round(bytes.length / 1024)) + ' KB';
-      const status = '<span style="color:var(--ok,#248a3d)">✓ ' + esc(ja
+      const status = markup`<span style="color:var(--ok,#248a3d)">✓ ${ja
         ? '書き出したファイルを読み直して確認しました（' + result.segments + ' 区間・' + result.points + ' 点）'
-        : 'Verified from the file (' + result.segments + ' segments, ' + result.points + ' track points)') + '</span>';
-      const html = fileCardHtml(esc, ja, { id: card.id, name: card.name, facts: (fmt === 'gpx' ? 'GPX 1.1' : 'GeoJSON') + ' · ' + kb, status, canOpen: false });
+        : 'Verified from the file (' + result.segments + ' segments, ' + result.points + ' track points)'}</span>`;
+      const html = fileCardHtml(ja, { id: card.id, name: card.name, facts: (fmt === 'gpx' ? 'GPX 1.1' : 'GeoJSON') + ' · ' + kb, status, canOpen: false });
       return R(true, html, { meta: { file: { id: card.id, name: card.name, format: fmt, bytes: bytes.length,
         routeSetId:payload.routeSetId,routeRevision:payload.routeRevision,shapeGap:payload.shapeGap,...result } } });
     },
@@ -575,7 +578,7 @@ export async function droneRun(a, dctx, K) { const L = K.L, geocode = K.geocode,
                 {padding:90,pitch:Math.max(GE().camera.getPitch(),55),duration:900}); }catch(_){}
             if(!res) return R(false, warn(''));
             const bad=res.violations.filter(v=>v.severity==='critical'||v.severity==='error');
-            const head=icon('drone')+' '+esc(D.route().name)+' · '+(res.dist3DM/1000).toFixed(2)+' km · '+Math.round(res.timeS/60)+' min · '+Math.round(res.batteryPct)+'% '+L('battery','バッテリー','Akku','батарея','batería');
+            const head=icon('drone')+' '+esc(D.route().name)+' · '+(res.dist3DM/1000).toFixed(2)+' km · '+Math.round(res.timeS/60)+' min · '+Math.round(res.batteryPct)+'% '+esc(L('battery','バッテリー','Akku','батарея','batería'));
             return R(true, (bad.length?warn(head+'\n'+bad.map(v=>'· '+esc(v.text)).join('\n')):note(head+' · ✓ '+L('all conditions met','全条件を満たします','alle Bedingungen erfüllt','все условия выполнены','todas las condiciones cumplidas')))); }
           if(act==='followterrain'||act==='follow'){ D.open(); const res=await D.followTerrain();
             if(!res) return R(false, warn(L('No route to adjust','調整する経路がありません','Keine Route','Нет маршрута','No hay ruta')));
@@ -621,8 +624,11 @@ export async function droneRun(a, dctx, K) { const L = K.L, geocode = K.geocode,
             const cf=await O.checkConflicts();
             if(!cf) return R(false, warn(L('No route to check','点検する経路がありません','Keine Route','Нет маршрута','No hay ruta')));
             if(!cf.checked) return R(true, note('✓ '+L('There is no other saved route to check against','照合できる保存済みの経路がありません','Keine zweite gespeicherte Route','Нет второго сохранённого маршрута','No hay otra ruta guardada')));
-            if(!cf.conflicts) return R(true, note('✓ '+L('No conflict with the '+cf.checked+' other saved route(s)','ほかの保存済み経路 '+cf.checked+' 本との干渉はありません','Kein Konflikt mit '+cf.checked+' anderen Routen','Конфликтов с '+cf.checked+' маршрутами нет','Sin conflicto con las otras '+cf.checked+' rutas')));
-            return R(true, warn(cf.conflicts+' '+L('conflict(s)','件の干渉','Konflikte','конфликтов','conflictos')+'\n'
+            if(!cf.conflicts) {
+              const checked=Number(cf.checked);
+              return R(true, note('✓ '+L('No conflict with the '+checked+' other saved route(s)','ほかの保存済み経路 '+checked+' 本との干渉はありません','Kein Konflikt mit '+checked+' anderen Routen','Конфликтов с '+checked+' маршрутами нет','Sin conflicto con las otras '+checked+' rutas')));
+            }
+            return R(true, warn(Number(cf.conflicts)+' '+L('conflict(s)','件の干渉','Konflikte','конфликтов','conflictos')+'\n'
               +cf.minima.filter(m=>m.conflict).map(m=>'· '+esc(m.name||m.route)+': '+Math.round(m.horizM)+' m / '+Math.round(m.vertM)+' m / '+Math.round(m.timeS)+' s').join('\n'))); }
           D.open(); return R(true, note(icon('drone')+' '+L('Drone planner open','ドローン航法を開きました','Drohnenplaner geöffnet','Планировщик открыт','Planificador abierto'))); }
 }

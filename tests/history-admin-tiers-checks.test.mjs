@@ -606,15 +606,19 @@ function synthOrder(n, counts) {
 async function orderHarness(n, counted) {
   const layers = new Map(), sources = new Map(), handlers = new Map(), counts = {};
   const ready = new Map();
+  const sourceReady = (id, data) => {
+    if (data?.features?.length && ready.has(id)) { ready.get(id)(); ready.delete(id); }
+  };
   const L = {
     hasSource: (id) => sources.has(id),
-    addSource: (id, spec) => sources.set(id, { spec, data: null }),
-    setSourceData: (id, d) => {
-      if (sources.has(id)) sources.get(id).data = d;
-      if (d?.features?.length && ready.has(id)) { ready.get(id)(); ready.delete(id); }
+    addSource: (id, spec) => { sources.set(id, { spec, data: spec.data }); sourceReady(id, spec.data); },
+    removeSource: (id) => sources.delete(id),
+    setSourceData: (id, data) => {
+      if (sources.has(id)) { sources.get(id).data = data; sourceReady(id, data); }
     },
     has: (id) => layers.has(id),
     add: (spec) => layers.set(spec.id, { spec }),
+    remove: (id) => layers.delete(id),
     setLayout: () => {}, setFilter: () => {}
   };
   const bus = { on: (k, f) => handlers.set(k, (handlers.get(k) || []).concat(f)), once: (k, f) => bus.on(k, f),

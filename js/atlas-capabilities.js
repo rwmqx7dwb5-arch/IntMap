@@ -988,7 +988,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
         verify: function (ctx, args, before, after, raw) {
           if (raw && raw.ok === false) return { status: 'failed', code: legacyCode(raw) || 'failed', html: (raw && raw.html) || '' };
           var html = (raw && raw.html) || '';
-          var marks = (html.match(/data-mark="1"/g) || []).length;
+          var marks = (String(html).match(/data-mark="1"/g) || []).length;
           var claimed = (raw && raw.meta && raw.meta.chart && +raw.meta.chart.plotted) || 0;
           if (!marks) return { status: 'partial', produced: [], code: 'not_rendered', observed: { chart: { marks: 0, claimed: claimed } }, html: html };
           if (claimed && marks !== claimed) return { status: 'partial', produced: [], code: 'not_rendered', observed: { chart: { marks: marks, claimed: claimed } }, html: html };

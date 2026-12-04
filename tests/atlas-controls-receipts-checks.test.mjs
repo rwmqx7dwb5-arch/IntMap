@@ -21,7 +21,7 @@ test('a call returns the controls it DREW, each with the id that stands on its m
   assert.equal(r.ok, true);
   assert.deepEqual(r.meta.drawn.map((d) => [d.kind, d.at]), [['button', '[0]'], ['tabs', '[2]']]);
   assert.deepEqual(r.meta.problems.map((p) => p.at), ['[1].options']);
-  const onPage = [...r.html.matchAll(/data-ctl-id="([^"]+)"/g)].map((m) => m[1]);
+  const onPage = [...String(r.html).matchAll(/data-ctl-id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(onPage, r.meta.drawn.map((d) => d.id), 'every drawn id is on the page, and nothing else');
   assert.equal(r.meta.drawn[1].options, 2);
   const again = await inline([{ kind: 'button', label: 'Again', run: 'show Japan' }]);

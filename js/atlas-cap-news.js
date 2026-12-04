@@ -16,10 +16,13 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) the company and its news events, as real-world objects */
 const WO = worldObjects;   /* the one session index (js/atlas-world-objects.js) */
 import { str, int, bool, one, noArgs, list, num } from './atlas-caps.js';
 import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+
+const markup = IntMapSafe.markup;
 
 /* (news-intelligence) the windows the news pulse counts over — the facade's own (js/news-intel.js WINDOWS); a
    request between two of them takes the next one up and SAYS so, rather than quietly answering another question */
@@ -80,12 +83,12 @@ export default [
           if(!hit) return R(false, warn(L('No such event category','そのカテゴリはありません','Keine solche Kategorie','Такой категории нет','No existe esa categoría')+': '+esc(want)+' — '+cats.map(c=>esc(c.label)).join(' · ')), {meta:{code:'NOT_FOUND',category:'input',retryable:true,semanticTarget:want,produced:[],userGoalSatisfied:false}});
           E.setCategory(hit.key);
           const st=E.state()||{};
-          const n=st.visibleEventCount||0, pins=st.visiblePinCount||0;
+          const n=Number(st.visibleEventCount)||0, pins=Number(st.visiblePinCount)||0;
           let html='<div style="font-weight:600;margin:2px 0 4px;">'+esc(hit.label)+'</div>';
           html+='<div style="font-size:11px;color:var(--text-muted);line-height:1.55;">'
             +n+' '+L('matching events','件の出来事','passende Ereignisse','подходящих событий','sucesos coincidentes')+' · '+pins+' '+L('pins','ピン','Pins','меток','pines')
-            +(st.unplacedCount?(' · '+st.unplacedCount+' '+L('with no location','地点不明','ohne Ort','без места','sin ubicación')):'')
-            +(st.multiSourceCount?(' · '+st.multiSourceCount+' '+L('reported by 2+ independent outlets','は独立2媒体以上が報道','von 2+ unabhängigen Quellen','сообщили 2+ независимых источника','con 2+ medios independientes')):'')
+            +(st.unplacedCount?(' · '+Number(st.unplacedCount)+' '+L('with no location','地点不明','ohne Ort','без места','sin ubicación')):'')
+            +(st.multiSourceCount?(' · '+Number(st.multiSourceCount)+' '+L('reported by 2+ independent outlets','は独立2媒体以上が報道','von 2+ unabhängigen Quellen','сообщили 2+ независимых источника','con 2+ medios independientes')):'')
             +'</div>';
           const produced=[]; if(n) produced.push('panel'); if(pins) produced.push('map');
           return R(true, html, {meta:{code:n?'OK':'NO_RESULTS',category:n?'ok':'evidence',retryable:!n,semanticTarget:hit.key,
@@ -310,7 +313,7 @@ export default [
       if (!res || res.error || !res.data) return R(false, warn(L('The event record could not be read — this does not mean nothing happened', '出来事の記録を読めませんでした（何も起きていないという意味ではありません）')), { meta: { code: 'UPSTREAM_UNAVAILABLE', category: 'evidence', retryable: true, produced: [], userGoalSatisfied: false } });
       const d = res.data, rows = Array.isArray(d.rows) ? d.rows : [], cf = d.coverage_from ? String(d.coverage_from).slice(0, 10) : '';
       const reachesBack = !a.from || !cf || day(a.from) >= Date.parse(d.coverage_from);
-      let html = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('{n} events in the long record', '長期の記録に {n} 件')).replace('{n}', String(d.total || 0)) + '</div>';
+      let html = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('{n} events in the long record', '長期の記録に {n} 件').replace('{n}', String(d.total || 0))) + '</div>';
       html += '<div style="font-size:11.5px;color:var(--text-muted);">' + esc(L('The record covers {a} to {b} ({k} events kept)', '記録の範囲: {a} 〜 {b}（保存 {k} 件）').replace('{a}', cf).replace('{b}', d.coverage_to ? String(d.coverage_to).slice(0, 10) : '').replace('{k}', String(d.archived || 0))) + '</div>';
       if (!reachesBack) html += '<div style="font-size:12px;line-height:1.55;color:var(--warn,#b45309);">' + esc(L('You asked from {f}, but the record starts {a}: earlier years are not in it — that is a limit of the record, not evidence that nothing happened.', '{f} 以降を尋ねられましたが、記録は {a} から始まります。それ以前は記録にありません（何も起きなかったという意味ではありません）。').replace('{f}', String(a.from).slice(0, 10)).replace('{a}', cf)) + '</div>';
       html += '<ul style="margin:4px 0 6px 18px;padding:0;font-size:12px;line-height:1.5;">' + rows.slice(0, 40).map((e) => '<li>' + esc(String(e.occurred_at).slice(0, 10)) + ' <b>' + esc(e.kind) + '</b> — ' + esc(e.title) + (e.place_name ? ' <span style="color:var(--text-muted)">(' + esc(e.place_name) + ')</span>' : '') + (e.world_refs && e.world_refs.length ? ' <span style="color:var(--text-muted)">[' + esc(e.world_refs.join(', ')) + ']</span>' : '') + '</li>').join('') + '</ul>';
@@ -384,7 +387,7 @@ export default [
       try { EP.ensureCss(); } catch (_) { }
       const exec = { eventPast: Object.assign({ event: pid }, EP.forAtlas(rec)) };
       const ok = place.level !== 'none';
-      return R(ok, '<div><b>' + esc(L('This place’s past', 'この土地の過去') + (place.name ? ' — ' + place.name : '')) + '</b>' + EP.pastHtml(rec, lang, { inert: true }) + '</div>',
+      return R(ok, markup`<div><b>${L('This place’s past', 'この土地の過去') + (place.name ? ' — ' + place.name : '')}</b>${EP.pastHtml(rec, lang, { inert: true })}</div>`,
         { exec, meta: { code: ok ? 'OK' : 'NO_RESULTS', category: ok ? 'ok' : 'evidence', retryable: false, semanticTarget: pid, produced: ['explanation'], userGoalSatisfied: ok } });
     },
   },

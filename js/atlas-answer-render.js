@@ -27,7 +27,7 @@ import { makeAtlasEvidence } from './atlas-evidence.js';
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 
 export function makeAtlasAnswerRender() {
   return (function () {
@@ -173,7 +173,7 @@ export function makeAtlasAnswerRender() {
            (js/atlas-evidence.js canonicalizeUrl refuses any other scheme), so the guard here is the
            sink's own copy of that fact rather than a new judgment. (safe-output-single-module) The guard
            is imported now, so it runs in the node checks too — it used to be skipped where there was no window. */
-        const safeHref = r.finalUrl ? globalThis.IntMapSafe.url(r.finalUrl) : '';
+        const safeHref = r.finalUrl ? IntMapSafe.url(r.finalUrl) : '';
         return safeHref
           ? '<a class="atl-cite" href="' + esc(safeHref) + '" target="_blank" rel="noopener" title="' + label + '" data-n="' + Number(n) + '">' + short + '</a>'
           : '<span class="atl-cite atl-cite-data" title="' + label + '" data-n="' + Number(n) + '">' + short + '</span>';
@@ -353,15 +353,26 @@ export function makeAtlasAnswerRender() {
   function demoteUnfetchedLinks(html, allowed) {
     const key = (u) => canonicalizeUrl(String(u || '').replace(/&amp;/g, '&')).url?.split('#')[0];
     const ok = new Set((allowed || []).map(key).filter(Boolean));
-    return String(html == null ? '' : html).replace(
-      /<a\s+([^>]+)>([\s\S]*?)<\/a>/gi,
-      (m, attrs, label) => {
+    const markup = IntMapSafe.markup;
+    const source = IntMapSafe.isMarkup(html) ? html : String(html ?? '');
+    let tags;
+    return source.replace(
+      /<a\s+((?:[^"'<>]|"[^"]*"|'[^']*')+)>([\s\S]*?)<\/a>/gi,
+      (match, attrs, label, offset) => {
+        const end = offset + match.length;
+        const closing = end - '</a>'.length;
+        const original = () => source.slice(offset, end);
+        if (!tags) {
+          tags = new Set(); let cursor = 0;
+          markup.parts(source).forEach((part, i) => { if (i % 2) tags.add(cursor); cursor += part.length; });
+        }
+        if (!tags.has(offset) || !tags.has(closing)) return original();
         const href = /(?:^|\s)href="([^"]+)"/i.exec(attrs)?.[1];
         /* citation pills are built from the registry, never from prose — they are not this rule's business */
-        if (/atl-cite/.test(attrs)) return m;
+        if (/atl-cite/.test(attrs)) return original();
         const h = hostOf(href);
-        if (!h || ok.has(key(href))) return m;
-        return label;   /* the readable half survives; the unearned claim does not */
+        if (!h || ok.has(key(href))) return original();
+        return source.slice(closing - label.length, closing);
       });
   }
 

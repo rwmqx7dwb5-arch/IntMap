@@ -174,17 +174,21 @@ test('⑧ job → add table / dataset / code / chart → carry on after a "reloa
   S.WORK_STATE.store = cap.workStore(); S.WORK_STATE.current = null;
   r = await run({ action: 'list', query: 'tariffs' }); assert.equal(r.meta.work.count, 1);
   r = await run({ action: 'start', id }); assert.equal(r.meta.work.resumed, true); assert.equal(r.meta.work.products, 4);
+  assert.match(String(r.html), /<ul[^>]*><li><b>/, 'the product list is rendered when resuming a job');
   r = await run({ action: 'compare', product: 'tariffs' });
   assert.equal(r.meta.work.by, 'rows'); assert.equal(r.meta.work.added, 1); assert.equal(r.meta.work.changed, 1);
   r = await run({ action: 'restore', product: 'cities' });
   assert.ok(r.ok, r.html); assert.match(r.meta.work.dataset, /^ds-\d+$/); assert.equal(r.meta.work.count, 2);
   r = await run({ action: 'get', product: 'fit' });
-  assert.ok(r.html.includes('result = 1'));
+  assert.ok(String(r.html).includes('result = 1'));
   r = await run({ action: 'export', as: 'md' });
   assert.ok(r.ok, r.html); assert.match(p.saved.at(-1).name, /\.md$/);
   r = await run({ action: 'export', as: 'file', product: 'tariffs' });
   assert.ok(r.ok, r.html); assert.equal(p.saved.at(-1).name, 'tariffs-v2.csv');
-  r = await run({ action: 'finish', summary: 'done' }); assert.equal(r.meta.work.status, 'done');
+  r = await run({ action: 'finish', summary: 'Research & review <draft>' }); assert.equal(r.meta.work.status, 'done');
+  r = await run({ action: 'open', id });
+  assert.match(String(r.html), /<ul[^>]*><li><b>/, 'the product list is rendered when opening a job');
+  assert.match(String(r.html), />Research &amp; review &lt;draft&gt;<\/div>/, 'the saved summary is escaped once');
 });
 
 test('⑨ refusals are named and a missing job is not invented', async () => {
@@ -195,7 +199,7 @@ test('⑨ refusals are named and a missing job is not invented', async () => {
   r = await run({ action: 'start' }); assert.equal(r.meta.work.code, 'needs_input');
   r = await run({ action: 'workspace', needs: { language: 'python', binaryFiles: true } });
   assert.equal(r.ok, false); assert.equal(r.meta.work.code, 'no_workspace');
-  assert.ok(r.html.includes('not-in-this-build'));
+  assert.ok(String(r.html).includes('not-in-this-build'));
   await run({ action: 'start', goal: 'g' });
   r = await run({ action: 'add', kind: 'code', name: 'big', text: 'x'.repeat((1 << 20) + 5) });
   assert.equal(r.meta.work.code, 'too-large');
@@ -266,7 +270,7 @@ test('reference exports read every part, refuse same-count corruption and import
   const next = S.withProduct(first.work, { name: 'survey', kind: 'dataset', content: { format: 'geojson', features: [] } });
   const id = next.work.id, product = first.product.id;
   await S.WORK_STATE.store.put(next.work);
-  assert.match((await run({ action: 'get', id, product })).html, /260 features.*30 days/);
+  assert.match(String((await run({ action: 'get', id, product })).html), /260 features.*30 days/);
   assert.match(S.workToMarkdown(first.work), /260 features.*server reference/);
   assert.ok((await run({ action: 'export', as: 'file', id, product })).ok);
   assert.deepEqual(JSON.parse(await blob.text()).features.at(-1), features.at(-1));
@@ -366,8 +370,8 @@ test('invalid table keys explain how to correct them in both languages while pre
     for (const [args, code, message] of [[badKey, 'invalid-key-columns', invalid], [compare, 'key-column-missing', missing]]) {
       const result = await run(args, k);
       assert.equal(result.meta.work.code, code);
-      assert.match(result.html, message);
-      assert.ok(!result.html.includes(code));
+      assert.match(String(result.html), message);
+      assert.ok(!String(result.html).includes(code));
     }
   }
 });

@@ -46,7 +46,7 @@
  *  the module EVALUATES rather than merely parses (#R505).
  * ==========================================================================*/
 import { IntMapLang } from './lang-registry.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — the figure leaves as a markup object */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — the figure leaves as a markup object */
 
 export function atlasChart(HOST, CTX) {
   /* Self-sufficient by construction: js/lazy-modules.js mounts a lazy module with HOST alone, and a
@@ -56,7 +56,7 @@ export function atlasChart(HOST, CTX) {
      ⚠ The bare `L` binding is shape ④ of scripts/i18n-helpers.mjs: `npm run check:i18n` reads the
      five positional arguments below, and a language added later needs no edit in this file. */
   const L = (CTX && CTX.L) || IntMapLang.pick(function () { try { return HOST ? HOST.lang : 'en'; } catch (_) { return 'en'; } });
-  const esc = (s) => (CTX && CTX.esc ? CTX.esc(s) : window.IntMapSafe.html(s));
+  const esc = (s) => (CTX && CTX.esc ? CTX.esc(s) : IntMapSafe.html(s));
 
   /* ⚠ EVERY PLOTTED MARK CARRIES `data-mark`. The chart observer (js/atlas-capabilities.js) counts
      them IN THE EMITTED HTML and holds the total against the count the renderer reports, so what is
@@ -147,7 +147,7 @@ export function atlasChart(HOST, CTX) {
   /* ── the figure shell. Title, the drawing, a legend when there is more than one series, and the
         caption that carries the source and any dropped rows. ─────────────────────────────────── */
   /* a MARKUP OBJECT (js/safe-html.js): every label below goes through esc() and the rest is this file's own SVG/HTML */
-  function figure(inner, o) {
+  function figure(inner, o, save) {
     const legend = (o.legend || []).length > 1
       ? '<div class="atl-ch-lg">' + o.legend.map((s, i) =>
         '<span class="atl-ch-lgi"><i class="atl-ch-sw" style="background:var(--chart-cat-' + (i % 10 + 1) + ')"></i>' + esc(s) + '</span>').join('') + '</div>'
@@ -159,7 +159,7 @@ export function atlasChart(HOST, CTX) {
         '{n} строк(и) без пригодного значения не показаны',
         '{n} fila(s) sin valor utilizable no se dibujan').split('{n}').join(o.dropped)
       : '';
-    return globalThis.IntMapSafe.trusted('<figure class="atl-ch" style="max-width:' + MAXW + 'px;">'
+    return IntMapSafe.trusted('<figure data-atl-chart="' + esc(save()) + '" class="atl-ch" style="max-width:' + MAXW + 'px;">'
       + (o.title ? '<div class="atl-ch-t">' + esc(o.title) + '</div>' : '')
       + inner + legend
       + '<figcaption class="atl-ch-c">' + esc(String(o.source == null ? '' : o.source).trim() || L('source not stated', '出典の記載なし', 'Quelle nicht angegeben', 'источник не указан', 'fuente no indicada')) + esc(drops) + (o.note ? ' · ' + esc(o.note) : '') + '</figcaption>'
@@ -191,7 +191,7 @@ export function atlasChart(HOST, CTX) {
   }
 
   /* ── LINE / SCATTER ─────────────────────────────────────────────────────────────────────────── */
-  function numeric(spec, kind) {
+  function numeric(spec, kind, save) {
     const H = 168, pad = { l: 40, r: 8, t: 14, b: 26 };
     const iw = VBW - pad.l - pad.r, ih = H - pad.t - pad.b;
     let dropped = 0;
@@ -255,12 +255,12 @@ export function atlasChart(HOST, CTX) {
       'gráfico {kind}, de {x0} a {x1}, valores de {y0} a {y1}')
       .split('{kind}').join(kind).split('{x0}').join(xa(xlo)).split('{x1}').join(xa(xhi))
       .split('{y0}').join(full(Math.min.apply(null, ys))).split('{y1}').join(full(Math.max.apply(null, ys)));
-    return { ok: true, plotted, kind, html: figure(open(H, aria) + body + '</svg>', { title: spec.title, source: spec.source, dropped, legend: series.map((s) => s.label) }) };
+    return { ok: true, plotted, kind, html: figure(open(H, aria) + body + '</svg>', { title: spec.title, source: spec.source, dropped, legend: series.map((s) => s.label) }, save) };
   }
 
   /* ── BAR — a ranked comparison. Horizontal, because the labels are country and city names and a
         vertical bar chart 320px wide cannot show them. ────────────────────────────────────────── */
-  function bars(spec) {
+  function bars(spec, save) {
     const s0 = (spec.series || [])[0] || {};
     const c = clean(s0.points, false);
     const rows = c.rows.filter((r) => r.label);
@@ -293,14 +293,14 @@ export function atlasChart(HOST, CTX) {
         'столбчатая диаграмма, {n} значений от {y0} до {y1}',
         'gráfico de barras, {n} valores de {y0} a {y1}')
         .split('{n}').join(rows.length).split('{y0}').join(full(Math.min.apply(null, vs))).split('{y1}').join(full(Math.max.apply(null, vs)))) + '">' + html + '</div>',
-      { title: spec.title, source: spec.source, dropped: c.dropped, legend: [] }),
+      { title: spec.title, source: spec.source, dropped: c.dropped, legend: [] }, save),
     };
   }
 
   /* ── TIMELINE — events on a real time axis. IntMap's subject is largely history (CShapes, the war
         layers, the historical city names, Chronos), and until now an answer about a stretch of time
         could only draw the map at ONE instant of it. ─────────────────────────────────────────── */
-  function timeline(spec) {
+  function timeline(spec, save) {
     const H = 96, pad = { l: 8, r: 8, t: 30, b: 22 };
     const iw = VBW - pad.l - pad.r;
     let dropped = 0;
@@ -367,7 +367,7 @@ export function atlasChart(HOST, CTX) {
       'хронология, {n} событий с {y0} по {y1}',
       'cronología, {n} eventos de {y0} a {y1}')
       .split('{n}').join(evs.length).split('{y0}').join(yr(t0)).split('{y1}').join(yr(t1));
-    return { ok: true, plotted: evs.length, kind: 'timeline', html: figure(open(H, aria) + g + '</svg>', { title: spec.title, source: spec.source, dropped, legend: [], note: unlabelled ? L('{n} label(s) are shown on the dots only (hover or focus a dot)', '{n} 件のラベルは点にだけ付いています（点に触れるか選択すると表示）', '{n} Beschriftung(en) nur an den Punkten (Hover oder Fokus)', '{n} подпис(ей) только у точек (наведите или выберите точку)', '{n} etiqueta(s) solo en los puntos (pase el cursor o enfoque el punto)').split('{n}').join(unlabelled) : '' }) };
+    return { ok: true, plotted: evs.length, kind: 'timeline', html: figure(open(H, aria) + g + '</svg>', { title: spec.title, source: spec.source, dropped, legend: [], note: unlabelled ? L('{n} label(s) are shown on the dots only (hover or focus a dot)', '{n} 件のラベルは点にだけ付いています（点に触れるか選択すると表示）', '{n} Beschriftung(en) nur an den Punkten (Hover oder Fokus)', '{n} подпис(ей) только у точек (наведите или выберите точку)', '{n} etiqueta(s) solo en los puntos (pase el cursor o enfoque el punto)').split('{n}').join(unlabelled) : '' }, save) };
   }
 
   /* ── the one entry point ────────────────────────────────────────────────────────────────────── */
@@ -383,13 +383,11 @@ export function atlasChart(HOST, CTX) {
         'el tipo de gráfico debe ser uno de {kinds}').split('{kinds}').join(KINDS.join(', ')));
     }
     try {
-      const result = kind === 'bar' ? bars(spec) : kind === 'timeline' ? timeline(spec) : numeric(spec, kind);
-      if (!result.ok) return result;
-      const { title, source, x, y, series, events }=spec;
-      const saved=esc(JSON.stringify({kind,title,source,x,y,series,events}));
-      /* the figure leaves as a MARKUP OBJECT (js/safe-html.js — figure() made it one; the attribute added here is esc()'d), so a
-         reader in another file takes it into a template as it is */
-      return { ...result, html:globalThis.IntMapSafe.trusted(String(result.html).replace('<figure ', '<figure data-atl-chart="'+saved+'" ')) };
+      const save = () => {
+        const { title, source, x, y, series, events } = spec;
+        return JSON.stringify({ kind, title, source, x, y, series, events });
+      };
+      return kind === 'bar' ? bars(spec, save) : kind === 'timeline' ? timeline(spec, save) : numeric(spec, kind, save);
     } catch (e) { return refuse('render_failed', (e && e.message) || 'error'); }
   }
 
