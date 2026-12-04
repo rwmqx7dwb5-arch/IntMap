@@ -2097,6 +2097,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Natural Resources Canada（Open Government Licence – Canada） | カナダの州・準州 | 1867–2003 の年ごとの図 |
   | Virtual Shanghai（ENP-China・CC0） | 中華民国の省 | 1912–1949、出版元が区切る期間ごと |
   | RISTAT（CC0・帰属の依頼つき） | ロシア帝国の県・州・郡、RSFSR のクルスク県 | 1897 年。ウラリスクとクルスクは境界の連続を確認した期間にも使用。郡は北樺太などの復元にも使用 |
+  | [コソボ地籍庁](https://geoportal.rks-gov.net/portal/main)、官報・中央選挙管理委員会 | 38自治体。公刊の統計地域、UNMIKの30自治体、移行時期の区分を分ける | 2019年から。2018年のモンテネグロ境界協定施行後の地籍図に基づく |
   | Rusmap（ODbL 1.0） | 欧露・シベリアの県の概略輪郭 | 地図と管轄の変更記録で確認した期間 |
   | Transcultural Empire / heiDATA（CC BY 4.0） | RSFSR 直轄の県・州・地方・自治共和国など | 1926 年の調査。年内の成立・変更が分かる行はその日以降。オレンブルクは別の史料でも確かめた二期間 |
   | OpenHistoricalMap（CC0） | 照合したウラル州とシベリア地方の二つの輪郭 | 1923–1934、各 relation の有効期間 |
