@@ -374,6 +374,7 @@ export function makeGisProject() {
            and lose their meaning. `null` when the registry cannot be asked, which is a different
            record from `{}` 「誰も何も述べていない」. */
         declarations: (reg && typeof reg.declarations === 'function') ? reg.declarations(rec.id) : null,
+        fieldStatements: statementsFrom(rec.fields, true),
         features: rec.features(),
       });
     }
@@ -577,6 +578,7 @@ export function makeGisProject() {
           id: step.id,
           title: step.title,
           features: Array.isArray(step.features) ? step.features : [],
+          fieldStatements: step.fieldStatements || null,
           sourceCrs: step.sourceCrs || null,
           provenance: step.provenance || { kind: 'unknown' }, createdAt: step.createdAt,
           time: step.time || null,
@@ -1092,15 +1094,23 @@ export function makeGisProject() {
        columns, read back off the columns. ⚠ IT IS NOT TRUSTED — if the round trip does not reproduce
        the description exactly, reuse() drops the entry and the op runs. A second opinion about what a
        column states would be a second opinion; a reversal that is CHECKED is a measurement. */
-    function statementsFrom(fields) {
+    function statementsFrom(fields, inheritedOnly = false) {
       if (!Array.isArray(fields)) return null;
       const out = {};
       for (const f of fields) {
-        if (!f || f.unit == null) continue;
+        if (!f) continue;
+        const unit = !inheritedOnly || f.unitStated === 'inherited' ? f.unit : null;
+        const quantity = !inheritedOnly || f.quantityStated === 'inherited' ? f.quantity : null;
+        if (unit == null && quantity == null) continue;
         out[f.name] = {
-          unit: f.unit,
+          unit,
           unitStated: (f.unitStatedAt != null) ? f.unitStatedAt : ((f.unitStated != null) ? f.unitStated : null),
-          unitFrom: (f.unitFrom != null) ? f.unitFrom : null,
+          unitFrom: f.unitFrom ?? null,
+          ...(quantity != null && {
+            quantity,
+            quantityStated: f.quantityStatedAt ?? f.quantityStated ?? null,
+            quantityFrom: f.quantityFrom ?? null,
+          }),
         };
       }
       return Object.keys(out).length ? out : null;
