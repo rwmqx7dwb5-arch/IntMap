@@ -296,13 +296,17 @@ async function event(db, job, kind, data) {
    It is checkpointed like a model request (a cancelled or stopped job does not run it) and runs ONCE — a capability that came back
    with an observed refusal or failure ends the task `failed`/`refused` with that code; nothing is repeated (one-pass-or-a-reason §5).
    A twin the host did not hand over is `kind_unsupported`, by name. */
-/* These GIS operations have a row-local kernel. Their existing whole-dataset implementations
-   remain the path for strict semantics, dynamic time schemas and non-point buffers. */
+/* Each output row belongs to one left row. Binary operations compare that row
+   against the complete right input, preserving order and cross-boundary matches. */
+const GIS_LEFT_LOCAL = Object.freeze({ buffer: 1, filter: 1, relate: 2, spatialJoin: 2, aggregate: 2 });
+const isDynamicTime = (dataset) => dataset?.time && dataset.time.kind !== "constant";
+
 function partitionSpec(args, source) {
-  if (args?.strict || args?.inputs?.length !== 1 || !["buffer", "filter"].includes(args.op)) return null;
+  const arity = Object.hasOwn(GIS_LEFT_LOCAL, args?.op) ? GIS_LEFT_LOCAL[args.op] : null;
+  if (!arity || args.strict || args?.inputs?.length !== arity) return null;
   const output = source?.artifact || source?.data?.output;
   const dataset = output?.header?.intmap?.dataset || source?.data?.result?.intmap?.dataset;
-  if (dataset?.time && dataset.time.kind !== "constant") return null;
+  if (isDynamicTime(dataset)) return null;
   const steps = Number(args.params?.steps ?? 64);
   if (args.op === "buffer" && (!Number.isFinite(steps) || steps <= 0 || !(Number(args.params?.radiusKm) > 0) ||
     (output && (output.geometryTypes?.length !== 1 || output.geometryTypes[0] !== "Point")))) return null;
@@ -310,7 +314,7 @@ function partitionSpec(args, source) {
      profile in this work. This controls batch size, independent of the requested precision.
      Reprofile when the kernel, worker memory limit or artifact payload limit changes. */
   const rows = args.op === "buffer" ? Math.max(1, Math.floor(16384 / (steps + 1))) : 256;
-  return { rows, dataset, output };
+  return { rows, dataset, output, arity };
 }
 
 function partitionInput(contract, input) {
@@ -321,6 +325,11 @@ function partitionInput(contract, input) {
   return partitionSpec(a, input);
 }
 
+function heldGisInput(ref, inputs) {
+  if (typeof ref !== "string") return null;
+  return inputs.find(i => ref === i.from || ref === i.artifact?.id || ref === "@" + i.from + ":data.result");
+}
+
 async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   const a = task.contract.args;
   if (!lane.partitionedGis || task.contract.capability !== "data.gis" || !partitionSpec(a)) return null;
@@ -329,6 +338,25 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   let spec = partitionSpec(a, matching);
   const isFile = typeof x === "string" && /^(url:)?https:\/\//i.test(x);
   if (!matching && !isFile) return null;
+  // A fixed side is resolved once per lease. Raw URL operands and row-varying
+  // time use the ordinary execution path, which owns their complete schema.
+  const rightRef = a.inputs[1], rightInput = heldGisInput(rightRef, inputs);
+  const right = spec.arity === 2 ? (rightInput ? annotateJobDataset(rightInput.data?.result, rightInput)
+    : resolveArgs({ input: rightRef }, inputs, { annotate: annotateJobDataset }).args?.input) : null;
+  if (spec.arity === 2 && (!isFC(right) || isDynamicTime(right.intmap?.dataset))) {
+    if (!matching?.artifact || isFC(matching.data?.result)) return null;
+    const data = await wholeData(ctx, { task_id: matching.taskId, result: { data: matching.data } });
+    if (!isFC(data?.result)) return { out: { ok: false, code: "input_unavailable", text: "The left input artifact could not be verified." } };
+    const complete = inputs.map(input => input === matching ? { ...input, data } : input);
+    const resolved = resolveArgs(a, complete, { annotate: annotateJobDataset });
+    if (!resolved.ok) return { out: { ok: false, code: "input_ref_unresolved", text: resolved.why } };
+    const values = resolved.args.inputs.map(ref => {
+      const held = heldGisInput(ref, complete);
+      return held ? annotateJobDataset(held.data?.result, held) : ref;
+    });
+    return { out: await lane.run("data.gis", { ...resolved.args, inputs: values }, { signal: ctx.signal }) };
+  }
+  const withRight = (left) => right ? [left, right] : [left];
   const scope = await digestJobPart([task.contract, readsOf(inputs), cp.amends || []]);
   const saved = task.progress?.scope === scope && task.progress?.kind === "gis-parts" ? task.progress : null;
   const state = saved || { kind: "gis-parts", scope, conditionsVersion: (cp.amends || []).length, index: 0, offset: 0,
@@ -346,12 +374,12 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
     const features = annotated?.features;
     if (!features) return null;
     const dataset = annotated.intmap?.dataset;
-    if (features.length <= spec.rows || (dataset?.time && dataset.time.kind !== "constant") ||
+    if (features.length <= spec.rows || isDynamicTime(dataset) ||
       (a.op === "buffer" && features.some((feature) => feature?.geometry?.type !== "Point"))) {
-      return { out: await lane.run("data.gis", { ...a, inputs: [annotated] }, { signal: ctx.signal }) };
+      return { out: await lane.run("data.gis", { ...a, inputs: withRight(annotated) }, { signal: ctx.signal }) };
     }
     const held = await keepOutput(ctx, task, out.data, out.sources || [], 0, undefined, true);
-    if (!held.output?.partVersions) return { out: await lane.run("data.gis", { ...a, inputs: [annotated] }, { signal: ctx.signal }) };
+    if (!held.output?.partVersions) return { out: await lane.run("data.gis", { ...a, inputs: withRight(annotated) }, { signal: ctx.signal }) };
     source = state.source = held.output;
     sourceTask = task.task_id;
     if (await save(false) !== true) return { state: "lost" };
@@ -361,7 +389,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   spec = partitionSpec(a, { artifact: source });
   const resources = state.resources;
   const first = state.source?.parts || 0;
-  const remote = lane.independentCompute && (source.parts > 1 || source.count > spec.rows);
+  const remote = !right && lane.independentCompute && (source.parts > 1 || source.count > spec.rows);
   const segmentAt = ctx.now();
   for (let index = state.index; index < source.parts; index++) {
     const rows = await readJobFeaturePart(ctx.db, ARTIFACTS, ctx.job.id, sourceTask, source, index);
@@ -377,7 +405,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
       const ref = { id: source.id, version: source.version, index, offset, count: selected.length,
         digest: remote ? await digestJobPart(selected) : undefined };
       const started = performance.now();
-      const out = await lane.run("data.gis", { ...a, inputs: [value] }, { signal: ctx.signal,
+      const out = await lane.run("data.gis", { ...a, inputs: withRight(value) }, { signal: ctx.signal,
         partition: { ref, remote, columns: source.columns } });
       const elapsed = performance.now() - started;
       if (ctx.leaseState.action === "lost") return { state: "lost" };
@@ -435,7 +463,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
       completeness: "partial", reason: "op-rows-not-computed", from: a.op };
   }
   const header = { type: "FeatureCollection", intmap: { dataset: { ...dataset, fields } } };
-  const sources = matching?.sources || source.sources.map((url) => ({ url }));
+  const sources = [...(matching?.sources || source.sources.map((url) => ({ url }))), ...(right?.intmap?.sources || [])];
   const output = await featureArtifact(ctx, task, { header, columns: state.columns, count: state.count,
     geometryTypes: state.geometryTypes, sources, provenance, first, partVersions: state.partVersions,
     bytes: collectionBytes(header, state.partVersions.length, state.payloadBytes) });

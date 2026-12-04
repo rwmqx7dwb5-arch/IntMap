@@ -102,6 +102,57 @@ const quantityPlan = [
   { id: 'filtered', kind: 'capability', capability: 'data.gis', args: { op: 'filter', inputs: ['buffer'], params: { where: [{ field: 'sample', op: '<', value: 23 }] } } },
 ];
 
+test('spatial joins and zonal vector aggregation resume against the same right-side version', async () => {
+  const west = 178, east = -178;
+  const polygon = { type: 'Polygon', coordinates: [[[west, -2], [east, -2], [east, 2], [west, 2], [west, -2]]] };
+  const zones = Array.from({ length: 520 }, (_, i) => ({ type: 'Feature', geometry: polygon, properties: { zone: i } }));
+  const members = [179, -179, 17].map((lon, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, 0] }, properties: { sample: i } }));
+  const fc = features => ({ type: 'FeatureCollection', features });
+  const make = (id, args) => ({ id, kind: 'capability', capability: 'data.gis', args });
+  const join = { op: 'spatialJoin', params: { predicate: 'contains', cardinality: 'all' } };
+  const count = { op: 'aggregate', params: { stat: 'count' } };
+  const plan = planJob([
+    make('zones', { inputs: [sourceUrl] }), make('members', { inputs: [fc(members)] }),
+    make('join', { ...join, inputs: ['@zones:data.result', 'members'] }),
+    make('count', { ...count, inputs: ['zones', '@members:data.result'] }),
+  ], { kinds: ['capability'], capabilityOk: () => true, datasetSlots: () => ['inputs'] });
+  assert.equal(plan.ok, true, plan.error);
+  const db = fakeDb(plan.tasks);
+  const gis = makeHeadlessGis({ loadGis, now: () => 0 });
+  const lane = makeServerCaps({ gis, fetchGeoJson: async () => ({ ok: true, json: fc(zones) }) });
+  const run = lane.run.bind(lane), completed = new Set();
+  let stopped = false;
+  lane.run = async (id, args, opts) => {
+    if (!opts.partition) return run(id, args, opts);
+    const key = JSON.stringify([args.op, opts.partition.ref]);
+    assert.ok(!completed.has(key), 'completed work was repeated after resuming');
+    if (!stopped && args.op === 'spatialJoin' && completed.size) {
+      stopped = true;
+      return { ok: false, code: 'test_interruption', text: 'Stopped between committed parts' };
+    }
+    const result = await run(id, args, opts);
+    if (result.ok) completed.add(key);
+    return result;
+  };
+  await replay(db, lane, { inlineOutputBytes: 30_000 });
+  const row = db.st.tasks.get('join');
+  assert.equal(row.code, 'test_interruption');
+  assert.ok(row.progress.partVersions.length);
+  const first = row.progress.partVersions[0];
+  Object.assign(db.st.job, { status: 'running', lease_holder: 'next-holder' });
+  Object.assign(row, { status: 'queued', result: null });
+  assert.equal((await replay(db, lane, { inlineOutputBytes: 30_000 })).outcome, 'finished');
+  assert.equal(row.result.data.output.partVersions[0], first);
+  for (const [task, spec] of [['join', join], ['count', count]]) {
+    const got = db.st.tasks.get(task);
+    assert.equal(got.status, 'done', JSON.stringify(got.result?.gaps));
+    const output = got.result.data.output;
+    const parts = Array.from({ length: output.parts }, (_, i) => db.st.artifacts.find(a => a.task_id === task && a.part === output.first + i).body.features);
+    const expected = await gis.run({ ...spec, inputs: [zones, members] });
+    assert.deepEqual(parts.flat(), expected.features);
+  }
+});
+
 test('versioned GIS parts survive a stopped process and feed a later operation', { timeout: 180000 }, async (t) => {
   const large = process.env.INTMAP_ATLAS_FULL_COMPUTE === '1';
   const features = points(large ? 20000 : 761);

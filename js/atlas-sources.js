@@ -16,6 +16,8 @@
 import { overpassQuery } from './overpass.js';   /* the one Overpass client, with a clock — js/overpass.js */
 import { fetchViaProxy } from './proxy-fetch.js';   /* (#R452) the app's ONE relay ladder — see _fetchText below */
 import { IntMapLang } from './lang-registry.js';
+import { asBox, hasArea, splitBox } from './gis-catalog-search.js';
+import { jsonWithin } from './fetch-deadline.js';
 
 export function makeAtlasSources(HOST, CTX) {
   const _fetchJSON=CTX._fetchJSON, askAIJSON=CTX.askAIJSON, countryStats=CTX.countryStats, nm=CTX.nm;
@@ -157,31 +159,72 @@ export function makeAtlasSources(HOST, CTX) {
        js/overpass.js — no file but that one spells an Overpass endpoint. `ms`, when given, LOWERS the
        budget the query's own [timeout:] declares; a failure THROWS. */
     const overpassRaw=(q,ms,signal)=>overpassQuery(q,{budgetMs:ms,signal:signal||CTX.turnSignal?.()});
-    async function overpassPOIs(kindStr,box,lite,areaRel,signal){ const ps=poiSelectors(kindStr); if(!ps) return null;
+    const POI_OUTPUT_LIMIT = 600;
+    const boxOf = box => asBox([box?.[0]?.[0], box?.[0]?.[1], box?.[1]?.[0], box?.[1]?.[1]]);
+    const coordinate = value => {
+      const text = String(value);
+      if (!text.includes('e-')) return text;
+      const [digits, exponent] = text.split('e-');
+      const sign = digits.startsWith('-') ? '-' : '';
+      return sign + '0.' + '0'.repeat(Number(exponent) - 1) + digits.replace(/^[-]|\./g, '');
+    };
+
+    async function overpassPOIs(kindStr,box,lite,areaRel,signal){
+      const kinds = Array.isArray(kindStr) ? kindStr : [kindStr];
+      const plans = kinds.map(kind => {
+        const source = poiSelectors(kind);
+        return source && { source, selectors: lite ? source.sel.slice(0, 2) : source.sel };
+      });
+      if (!plans.length || plans.some(plan => !plan)) return null;
       /* (#R64) whole-admin-area coverage ("地点が一部地域だけ"): when the place resolved to a real OSM admin
          relation (a country/state), query by AREA — every tagged facility in the whole territory, not a clamped
          bbox slice — and return up to 600 features instead of 90. */
       const useArea=!!areaRel;
-      const bb=useArea?'(area.__a)':'('+(+box[0][1]).toFixed(3)+','+(+box[0][0]).toFixed(3)+','+(+box[1][1]).toFixed(3)+','+(+box[1][0]).toFixed(3)+')';
-      /* (#R63) lite retry: fewer selectors + longer server timeout — big-country unions were 504ing ("機能してない") */
-      const sels=lite?ps.sel.slice(0,2):ps.sel;
-      const q2='[out:json][timeout:'+(lite?60:25)+'];'+(useArea?('area('+(3600000000+(+areaRel))+')->.__a;'):'')+'('+sels.map(s2=>s2+bb+';').join('')+');out center 600;';
-      /* (#R63) RACE the mirrors in parallel with a hard client-side abort — the old sequential ladder could sit
-         silent for minutes on a big area (the reported "機能してない"). First good answer wins, the rest abort
-         (js/overpass.js, `race`; the budget is the query's own [timeout:] above). */
-      const j=await overpassQuery(q2,{race:true,signal:signal||CTX.turnSignal?.()}).catch(()=>null);
+      const extent = !useArea && boxOf(box);
+      const scopes = useArea ? ['(area.__a)'] : extent ? splitBox(extent).filter(hasArea).map(({ w, s, e, n }) => '(' + [s, w, n, e].map(coordinate).join(',') + ')') : [];
+      if (!scopes.length) return null;
+      // Overpass emits each output instruction in order. A count before its
+      // bounded features preserves matching kinds and each kind's coverage.
+      const batched = plans.length > 1;
+      const groups = plans.map(({ selectors }) => '(' + selectors.flatMap(selector => scopes.map(scope => selector + scope + ';')).join('') +
+        ');' + (batched ? 'out count;' : '') + 'out center ' + POI_OUTPUT_LIMIT + ';');
+      const q2='[out:json][timeout:'+(lite?60:25)+'];'+(useArea?('area('+(3600000000+(+areaRel))+')->.__a;'):'')+groups.join('');
+      const j=await overpassQuery(q2,{signal:signal||CTX.turnSignal?.()}).catch(()=>null);
       if(!j||!Array.isArray(j.elements)) return null;
+      if (!batched) {
+        const answer = poiRows(j.elements, j.elements.length >= POI_OUTPUT_LIMIT, plans[0]);
+        return Array.isArray(kindStr) ? [answer] : answer;
+      }
+      let at = 0;
+      const out = [];
+      for (const plan of plans) {
+        const marker = j.elements[at++];
+        const rawTotal = marker?.tags?.total, total = Number(rawTotal);
+        if (marker?.type !== 'count' || rawTotal == null || !Number.isSafeInteger(total) || total < 0) return null;
+        const delivered = Math.min(total, POI_OUTPUT_LIMIT);
+        const rows = j.elements.slice(at, at + delivered);
+        if (rows.length !== delivered || rows.some(row => row.type === 'count')) return null;
+        out.push(poiRows(rows, total > delivered, plan));
+        at += delivered;
+      }
+      return at === j.elements.length ? out : null;
+    }
+
+    function poiRows(elements, truncated, plan) {
       const out=[],seen=new Set();
-      for(const el of j.elements){ const lat=(el.lat!=null)?el.lat:(el.center&&el.center.lat), lon=(el.lon!=null)?el.lon:(el.center&&el.center.lon); if(lat==null||lon==null) continue;
-        const t2=el.tags||{}; const nm2=t2.name||t2['name:en']||t2.operator||''; const key=(nm2||'?')+'|'+(+lat).toFixed(3)+'|'+(+lon).toFixed(3); if(seen.has(key)) continue; seen.add(key);
+      for(const el of elements){ const lat=(el.lat!=null)?el.lat:(el.center&&el.center.lat), lon=(el.lon!=null)?el.lon:(el.center&&el.center.lon); if(lat==null||lon==null) continue;
+        const osm = el.type && el.id != null ? el.type + '/' + el.id : '';
+        if (osm && seen.has(osm)) continue;
+        if (osm) seen.add(osm);
+        const t2=el.tags||{}; const nm2=t2.name||t2['name:en']||t2.operator||'';
         /* (#R72) keep the OSM wikipedia/wikidata/website tags so the pin popup can offer a real detail link */
         out.push({lng:+lon,lat:+lat,name:nm2,kind:t2.man_made||t2.industrial||t2.power||t2.amenity||t2.aeroway||t2.military||t2.landuse||t2.leisure||t2.railway||'',
           /* (world-object-graph) the element's OWN id — `node/123` — travels with the pin: the identity of the thing in OSM, which a
              later search, a renamed label or a refined coordinate does not change */
-          osm:(el.type&&el.id!=null)?el.type+'/'+el.id:'',
-          wiki:t2.wikipedia||'',wd:t2.wikidata||'',web:t2.website||t2['contact:website']||''}); if(out.length>=600) break; }
-      out._partial=lite && sels.length < ps.sel.length;
-      out._truncated=(j.elements.length>=600||out.length>=600);
+          osm,
+          wiki:t2.wikipedia||'',wd:t2.wikidata||'',web:t2.website||t2['contact:website']||''}); if(out.length>=POI_OUTPUT_LIMIT) break; }
+      out._partial=plan.selectors.length < plan.source.sel.length;
+      out._truncated=truncated;
       return out; }
     /* (#R63) AI fallback for facilities OpenStreetMap doesn't tag ("ネット検索等から地図にマッピング"): a
        strict-JSON list of REAL notable facilities with best-estimate coordinates, clamped to the search box and
@@ -219,14 +262,20 @@ export function makeAtlasSources(HOST, CTX) {
       [/desalination|淡水化|entsalzung|опреснит|desalinizadora/i,['Q51932686']],
       [/data ?cent(er|re)|データセンター|rechenzentrum|дата-центр|centro de datos/i,['Q671224']]
     ];
-    async function wikidataPOIs(kindStr,box,iso3){
+    async function wikidataPOIs(kindStr,box,iso3,signal){
       let qids=null; for(const k of WD_KINDS){ if(k[0].test(String(kindStr||''))){ qids=k[1]; break; } }
       if(!qids) return null;   /* kind has no curated Wikidata class → OSM/AI handle it */
       const langWD=({jp:'ja'})[HOST.lang]||HOST.lang||'en';
       const cls='VALUES ?cls { '+qids.map(q=>'wd:'+q).join(' ')+' } ?item wdt:P31 ?cls. ';
+      const extent = !iso3 && boxOf(box);
+      const boxes = extent ? splitBox(extent).filter(hasArea) : [];
+      if (!iso3 && !boxes.length) return null;
       const scope=iso3
         ?('?country wdt:P298 "'+String(iso3).replace(/[^A-Z]/g,'')+'". ?item wdt:P17 ?country; wdt:P625 ?coord. ')
-        :('SERVICE wikibase:box { ?item wdt:P625 ?coord. bd:serviceParam wikibase:cornerSouthWest "Point('+(+box[0][0]).toFixed(3)+' '+(+box[0][1]).toFixed(3)+')"^^geo:wktLiteral. bd:serviceParam wikibase:cornerNorthEast "Point('+(+box[1][0]).toFixed(3)+' '+(+box[1][1]).toFixed(3)+')"^^geo:wktLiteral. } ');
+        : boxes.map(({ w, s, e, n }) =>
+          '{ SERVICE wikibase:box { ?item wdt:P625 ?coord. bd:serviceParam wikibase:cornerSouthWest "Point(' +
+          [w, s].map(coordinate).join(' ') + ')"^^geo:wktLiteral. bd:serviceParam wikibase:cornerNorthEast "Point(' +
+          [e, n].map(coordinate).join(' ') + ')"^^geo:wktLiteral. } }').join(' UNION ') + ' ';
       /* (#R72) also pull the Wikipedia ARTICLE sitelink (UI language, then English) so the pin popup can link to it */
       const wikiHost=wikiLang(HOST.lang);   /* (#R318) 'zh-hans.wikipedia.org' does not exist — wikiLang() strips the script subtag */
       const q2='SELECT ?item ?itemLabel ?coord ?artL ?artE WHERE { '+cls+scope
@@ -234,11 +283,9 @@ export function makeAtlasSources(HOST, CTX) {
         +'OPTIONAL { ?artE schema:about ?item; schema:isPartOf <https://en.wikipedia.org/>. } '
         +'SERVICE wikibase:label { bd:serviceParam wikibase:language "'+langWD+',en". } } LIMIT 400';
       try{
-        const c=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>{ try{ c&&c.abort(); }catch(_){} },26000);
-        const opt={headers:{'Accept':'application/sparql-results+json'}}; if(c) opt.signal=c.signal;
-        const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q2),opt);
-        clearTimeout(tm); if(!r.ok) return null;
-        const j=await r.json(); const rows=j?.results?.bindings; if(!Array.isArray(rows)) return null;
+        const j = await jsonWithin('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q2), 26000,
+          { headers: { Accept: 'application/sparql-results+json' }, signal: signal || CTX.turnSignal?.() });
+        const rows=j?.results?.bindings; if(!Array.isArray(rows)) return null;
         const out=[];
         for(const b of rows){ try{
           const m=/Point\(([-0-9.eE]+) ([-0-9.eE]+)\)/.exec((b.coord&&b.coord.value)||''); if(!m) continue;

@@ -23,6 +23,7 @@ import { icon } from './icons.js';
 import { shapeBasisOf } from './atlas-shape-resolve.js';   /* (eval-shape-grading) every shape the highlight leaves carries its basis — the one rule, js/atlas-shape-resolve.js */   /* (icon-system) the one icon set — js/icons.js */
 
 import { placeFits } from './atlas-geo-object.js';
+import { continuousBounds, wrapLongitude } from './gis-catalog-search.js';
 import { mapAuthorship } from './atlas-shape-resolve.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -767,12 +768,19 @@ export default [
           if(!box){ try{ const b2=GE().camera.getBounds(); box=[[b2.getWest(),b2.getSouth()],[b2.getEast(),b2.getNorth()]]; }catch(_){} pname=pname||L('the current view','現在の表示範囲','der aktuellen Ansicht','текущая область','la vista actual'); }
           if(!box) return R(false, warn(''));
           /* clamp to a sane Overpass area ONLY for raw-bbox searches (area queries cover the full territory) */
-          if(!areaRel){ const cx2=(box[0][0]+box[1][0])/2, cy2=(box[0][1]+box[1][1])/2; const sx2=Math.min(30,box[1][0]-box[0][0])||1, sy2=Math.min(24,box[1][1]-box[0][1])||1; box=[[cx2-sx2/2,cy2-sy2/2],[cx2+sx2/2,cy2+sy2/2]]; }
+          if(!areaRel){
+            const frame = continuousBounds(box.flat());
+            if (frame) {
+              const [w, s, e, n] = frame, lng = (w + e) / 2, lat = (s + n) / 2;
+              const x = (Math.min(30, e - w) || 1) / 2, y = (Math.min(24, n - s) || 1) / 2;
+              box = [[wrapLongitude(lng - x), Math.max(-90, lat - y)], [wrapLongitude(lng + x), Math.min(90, lat + y)]];
+            }
+          }
           if(a.color!=null&&String(a.color).trim()!==''){ const pc3=parseColor(a.color); if(pc3) K._poiColor=pc3; }
           /* (#R63/#R64) staged search: full area/bbox Overpass union → lite retry (2 selectors, 60 s) → bbox
              fallback if the area query failed → AI-known facilities.
              (#R69) Wikidata runs in PARALLEL as an independent second source and is merged in. */
-          const wdP=wikidataPOIs(kindStr,box,isoPoi);
+          const wdP=wikidataPOIs(kindStr,box,isoPoi,dctx?.signal);
           let res=await overpassPOIs(kindStr,box,false,areaRel,dctx?.signal);
           if(res===null) res=await overpassPOIs(kindStr,box,true,areaRel,dctx?.signal);
           const bboxFallback=res===null&&!!areaRel;
@@ -781,19 +789,21 @@ export default [
           const osmN=res===null?unavailableLabel(L):res.length;
           const limited=!!(bboxFallback||res?._partial);
           const truncated=!!res?._truncated;
+          if (dctx?.signal?.aborted) return R(false, warn(L('Facility search cancelled.', '施設検索を中止しました。')));
           const partial=res===null||wd===null||limited||truncated; let wdN=0;
           if(wd&&wd.length){
-            const normN=s2=>{ try{ return String(s2||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,''); }catch(_){ return String(s2||'').toLowerCase().replace(/\W+/g,''); } };
-            const have=new Set((res||[]).map(p2=>normN(p2.name)).filter(Boolean));
+            const have = new Set((res || []).map(row => row.wd).filter(Boolean));
             const merged=(res||[]).slice();
-            for(const w of wd){ const nw=normN(w.name);
-              if(nw&&have.has(nw)) continue;                                                    /* same facility, same name */
-              if(merged.some(p2=>Math.abs(p2.lat-w.lat)<0.02&&Math.abs(p2.lng-w.lng)<0.03)) continue;   /* same site ~2 km */
-              merged.push(w); have.add(nw); wdN++; }
+            for(const w of wd){
+              if(w.wd && have.has(w.wd)) continue;
+              if(w.wd) have.add(w.wd);
+              merged.push(w); wdN++;
+            }
             res=merged;
           }
           let aiUsed=false;
           if(!res||!res.length){ try{ const aiL=await aiFacilities(kindStr,pname,box); if(aiL&&aiL.length){ res=aiL; aiUsed=true; } }catch(_){} }
+          if (dctx?.signal?.aborted) return R(false, warn(L('Facility search cancelled.', '施設検索を中止しました。')));
           if(res===null&&wd!==null) return R(false, warn(L('Facility count unknown. OpenStreetMap could not be queried. Wikidata returned no matches.','施設の件数は不明です。OpenStreetMap から取得できず、Wikidata の検索結果は0件でした。','Anzahl unbekannt. OpenStreetMap konnte nicht abgefragt werden. Wikidata lieferte keine Treffer.','Число объектов неизвестно. OpenStreetMap недоступен. Wikidata не вернула совпадений.','Cantidad desconocida. No se pudo consultar OpenStreetMap. Wikidata no devolvió coincidencias.')));
           if(res===null) return R(false, warn(L('Facility count unknown. OpenStreetMap could not be queried and no fallback returned a facility.','施設の件数は不明です。OpenStreetMap から取得できず、代替の情報源からも施設を特定できませんでした。')));
           clearPois(); K._pois=res;

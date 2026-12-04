@@ -178,8 +178,8 @@ export default [
         if (act === 'capture') { const m = need('dataset', a.dataset); if (m) return m; r = PL.capture(String(a.dataset), { id: pid || undefined, title: a.name, region: a.region }); text = L('Captured as pipeline ' + (r && r.id), 'パイプライン ' + (r && r.id) + ' として保存しました'); }
         else if (act === 'pipelines') { r = pid ? PL.describe(pid) : { ok: true, pipelines: PL.list() }; text = L('Pipelines', 'パイプライン'); }
         else if (act === 'plan') { const m = need('pipeline', pid); if (m) return m; r = PL.plan(pid, { region: a.region, params: (a.step && a.params) ? { [String(a.step)]: a.params } : null }); text = L('Plan (nothing was run)', '計画（実行はしていません）'); }
-        else if (act === 'region') { const m = need('pipeline', pid) || need('region', a.region); if (m) return m; r = await PL.setRegion(pid, a.region); text = L('Recomputed for the new region: ' + ((r && r.ran && r.ran.length) || 0) + ' ran, ' + ((r && r.reused && r.reused.length) || 0) + ' reused', '新しい地域で再計算: 実行 ' + ((r && r.ran && r.ran.length) || 0) + '・再利用 ' + ((r && r.reused && r.reused.length) || 0)); }
-        else { const m = need('pipeline', pid); if (m) return m; r = await PL.run(pid, { refresh: !!a.refresh }); text = L('Pipeline run: ' + ((r && r.ran && r.ran.length) || 0) + ' ran, ' + ((r && r.reused && r.reused.length) || 0) + ' reused', 'パイプライン実行: 実行 ' + ((r && r.ran && r.ran.length) || 0) + '・再利用 ' + ((r && r.reused && r.reused.length) || 0)); }
+        else if (act === 'region') { const m = need('pipeline', pid) || need('region', a.region); if (m) return m; r = await PL.setRegion(pid, a.region, { signal: dctx?.signal }); text = L('Recomputed for the new region: ' + ((r && r.ran && r.ran.length) || 0) + ' ran, ' + ((r && r.reused && r.reused.length) || 0) + ' reused', '新しい地域で再計算: 実行 ' + ((r && r.ran && r.ran.length) || 0) + '・再利用 ' + ((r && r.reused && r.reused.length) || 0)); }
+        else { const m = need('pipeline', pid); if (m) return m; r = await PL.run(pid, { refresh: !!a.refresh, signal: dctx?.signal }); text = L('Pipeline run: ' + ((r && r.ran && r.ran.length) || 0) + ' ran, ' + ((r && r.reused && r.reused.length) || 0) + ' reused', 'パイプライン実行: 実行 ' + ((r && r.ran && r.ran.length) || 0) + '・再利用 ' + ((r && r.reused && r.reused.length) || 0)); }
         return say(!!(r && r.ok), text, r || {});
       }
       if (act === 'remove') {
@@ -280,13 +280,16 @@ export default [
     doc: [
       { in: 'spatial-analysis', at: 53, text: 'READ OVERTURE MAPS BY WINDOW: {"type":"gisOverture","action":"release"|"themes"|"plan"|"query"|"acquire","theme"?:str,"type_"?:str,"bounds"?:[w,s,e,n],"where"?:[{"field":str,"op":">="|">"|"<="|"<"|"=="|"!="|"contains"|"in"|"between","value":…}],"columns"?:[str],"limit"?:int,"release"?:str,"title"?:str}. 世界の建物・場所・道路・住所・境界を Overture Maps（オーバーチュア）から、指定した窓のぶんだけ読む（建物データ・場所データ）。themes lists which themes/types the latest release holds (read from its catalogue — never assume); plan names the FILES a window meets; query reads the rows and states what it read (row groups, MB, seconds) with up to 10 sample rows; acquire registers the rows as a dataset id for the next step (relate nearer-than, aggregate, draw). A condition field is a column or a dotted path (names.primary, taxonomy.primary, class, subtype, height). ALWAYS give bounds: an unbounded read of the planet is refused by being slow, not by a rule. Overture\'s place classes are POI classes — there is no "seaport" or "semiconductor" class; match names or use the base theme (infrastructure: pier, ferry_terminal …). Each row states its licence; "worldCompleteness" is always "unproven".' },
     ],
-    schema: () => ({ type: 'object', properties: { action: one('release', 'themes', 'plan', 'query', 'acquire'), theme: str(), type_: str(), bounds: list(num()), where: { type: 'array', items: { type: 'object', properties: { field: str(), op: one('>=', '>', '<=', '<', '==', '!=', 'contains', 'in', 'between') }, required: ['field'] } }, columns: list(str()), limit: int(1, 1000000), release: str(), title: str() } }),
+    schema: () => ({ type: 'object', properties: { action: one('release', 'themes', 'plan', 'query', 'acquire'), theme: str(), type_: str(), bounds: list(num()), where: { type: 'array', items: { type: 'object', properties: { field: str(), op: one('>=', '>', '<=', '<', '==', '!=', 'contains', 'in', 'between') }, required: ['field'] } }, columns: list(str()), limit: int(1, 1000000), first: { ...bool(), description: 'Preview only. With limit, stop after proving there are more rows and leave the total unknown. Omit for exact counts.' }, release: str(), title: str() } }),
     async run(a, dctx, K) { 
       await window.IntMapLazy.need('gisCore');
       const _G = (window.IntMapGis || {}).atlas;
       if (!_G || typeof _G.overture !== 'function') return R(false, warn(K.L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。')));
-      const r = await _G.overture(Object.assign({}, a, { type: a.type_ }));
-      return r.ok ? R(true, r.html, { meta: { gisOverture: { action: a.action || 'plan', dataset: r.dataset && r.dataset.id, count: r.count == null && r.result ? r.result.count : r.count, coverage: r.coverage && r.coverage.completeness }, datasetsCreated:r.datasetsCreated } }) : R(false, warn(r.html));
+      const r = await _G.overture(Object.assign({}, a, { type: a.type_, signal: dctx?.signal, onBatch: dctx?.onProgress && (batch => dctx.onProgress({ done: batch.filesRead, total: batch.filesTotal, count: batch.count })) }));
+      const scan = r.result || r;
+      return r.ok ? R(true, r.html, { meta: { gisOverture: { action: a.action || 'plan', dataset: r.dataset?.id,
+        count: scan.count, available: scan.available, truncated: scan.truncated, complete: scan.complete,
+        coverage: r.coverage?.completeness }, datasetsCreated:r.datasetsCreated } }) : R(false, warn(r.html));
     },
   },
   {
