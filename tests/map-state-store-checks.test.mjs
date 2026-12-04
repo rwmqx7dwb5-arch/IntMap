@@ -80,6 +80,16 @@ test('① every canonical link the specs open means the same map after a round t
   }
 });
 
+test('a shared map preserves year precision and keeps older date links day-specific', () => {
+  const bare = '#v=1.0000,2.0000,3.00,0,0,g&tt=2024-06-15';
+  assert.deepEqual(decode(bare).time, { at: '2024-06-15' });
+  const year = bare + '&tp=y';
+  assert.deepEqual(decode(year).time, { at: '2024-06-15', precision: 'year' });
+  assert.equal(encode(decode(year)), year);
+  const clock = { isLive: () => false, iso: () => '2024-06-15', state: () => ({ precision: 'year' }) };
+  assert.equal(timeOf(clock).precision, 'year');
+});
+
 /* ══ ② what an absent field states, and the legacy forms ═════════════════════════════════════════ */
 test('② an absent field is a statement: no tt is «now», no ct follows, no l is «no data layers»', () => {
   const st = decode('#v=20.0000,40.0000,4.00,0,0,f');

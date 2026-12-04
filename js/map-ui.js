@@ -145,7 +145,7 @@ window.IntMapPlaceClear=function(inp,btn,gap){
 MapState.own('time', {
   read: () => timeOf(IntMapTime),
   apply: (v) => { try {
-    if (v && 'at' in v) { const d = new Date(v.at); if (!isNaN(d.getTime())) IntMapTime.set(d, { source: 'restore' }); }
+    if (v && 'at' in v) { const d = new Date(v.at); if (!isNaN(d.getTime())) IntMapTime.set(d, { source: 'restore', precision: v.precision }); }
     else if (v && 'daysAgo' in v) IntMapTime.setDaysAgo(v.daysAgo, { source: 'restore' });
     else if (!IntMapTime.isLive()) IntMapTime.setNow({ source: 'restore' });
   } catch (_) { } },

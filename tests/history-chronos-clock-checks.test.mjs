@@ -170,13 +170,16 @@ test('#R604 ① Chronos は西暦1年に到達する（Date.UTC の2桁年規則
   for (const y of [1, 5, 50, 99, 100, 1500, 1850]) {
     T.setYear(y);
     assert.equal(T.year(), y, `setYear(${y}) landed in ${T.year()}`);
+    assert.equal(T.state().precision, 'year');
     assert.equal(T.iso().slice(0, 4), String(y).padStart(4, '0'), `iso() disagrees for ${y}`);
   }
   /* 下限より前は下限に丸められる（未来は LIVE に戻る、という既存の対称) */
   T.set(new Date('0000-06-15T00:00:00Z'));
+  assert.equal(T.state().precision, 'day');
   assert.equal(T.year(), 1, 'below the floor clamps to the floor');
   T.setNow();
   assert.equal(T.isLive(), true, 'setNow releases every subscriber');
+  assert.equal(T.state().precision, null);
 });
 
 /* 実測: 伊豆国 (relation 2687374) は end_date 1871-08-29、タイルの end_decdate は 1871.6589。

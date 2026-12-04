@@ -15,6 +15,8 @@ export interface ChronosEvent {
   /** YYYY-MM-DD, with the expanded year form outside 0…9999 (js/hist-scale.js `ymd`) */
   iso: string;
   year: number;
+  /** Whether the reader selected a calendar year or a day; null in live mode. */
+  precision: 'year' | 'day' | null;
   isLive: boolean;
   source: string;
 }
@@ -22,6 +24,7 @@ export interface ChronosEvent {
 export interface ChronosSetOptions {
   source?: string;
   allowFuture?: boolean;
+  precision?: 'year' | 'day';
 }
 
 export interface Chronos {

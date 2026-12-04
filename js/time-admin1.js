@@ -1587,7 +1587,7 @@ export function timeAdmin1(HOST) {
         return active && fc?.newer ? fc : null;
       }
       const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang &&
-        sig[3] === fc.unknown && sig[4] === coastSnapshot();
+        sig[3] === fc.unknown && sig[4] === coastSnapshot() && sig[5] === lastWhen;
       const ready = () => published === lastWhen && measured(currentCollection());
       function declare() {
         published = lastWhen;
@@ -1596,6 +1596,7 @@ export function timeAdmin1(HOST) {
       }
       const load = () => mod || (mod = Promise.all([
         import('./hist-knowledge-hatch.js'), import('../src/hist-knowledge-worker-client.js'),
+        import('./historical-surface-loader.js'),
       ]).catch(() => { mod = null; return null; }));
       function loadLand() {
         return landP ||= HOST.loadNECountries('10m').then(fc => fc.features, () => { landP = null; return null; });
@@ -1669,19 +1670,22 @@ export function timeAdmin1(HOST) {
         if (!fc) { cancelPending(); return; }
         if (ready()) return;
         if (measured(fc)) { declare(); return; }
-        const { newer, unknown } = fc, lang = HOST.lang, coast = coastSnapshot();
+        const { newer, unknown } = fc, lang = HOST.lang, coast = coastSnapshot(), when = lastWhen;
         if (pending?.fc === fc && pending.newer === newer && pending.unknown === unknown &&
-            pending.lang === lang && pending.coast === coast) return;
+            pending.lang === lang && pending.coast === coast && pending.when === when) return;
         cancelPending();
         const my = ++seq;
-        const ticket = pending = { fc, newer, unknown, lang, coast };
-        const current = () => my === seq && currentCollection() === fc &&
+        const ticket = pending = { fc, newer, unknown, lang, coast, when };
+        const current = () => my === seq && lastWhen === when && currentCollection() === fc &&
           fc.newer === newer && fc.unknown === unknown && HOST.lang === lang && coast === coastSnapshot();
         try {
           const needsLand = newer.length > 0 || !!unknown?.length;
           const [modules, earth] = await Promise.all([load(), needsLand ? loadLand() : []]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
-          const [M, { startHistoricalCoverage }] = modules;
+          const [M, { startHistoricalCoverage }, { loadHistoricalSurfaces }] = modules;
+          const day = partsOfDay(when);
+          const evidence = needsLand ? await loadHistoricalSurfaces(day, lastPrecision === 'day').catch(() => []) : [];
+          if (!current()) return;
           const land = earth.flatMap(f => M.polysOf(f.geometry)).concat((coast || []).flatMap(M.polysOf));
           /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
              tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
@@ -1696,7 +1700,7 @@ export function timeAdmin1(HOST) {
             g.polys.push(...polys);
           }
           const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
-          const request = startHistoricalCoverage(pol, units, M.unknownGround, land);
+          const request = startHistoricalCoverage(pol, units, M.unknownGround, { land, evidence });
           ticket.cancel = request.cancel;
           const [r, by] = await Promise.all([request.promise, claims()]);
           if (!r || !current()) return;
@@ -1715,8 +1719,8 @@ export function timeAdmin1(HOST) {
           L.setSourceData(SRC, r.areas);
           L.setSourceData(LSRC, r.labels);
           if (!current() || !L.has(FILL) || !L.has(LBL)) return;
-          last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
-          sig = [fc, newer, lang, unknown, coast];
+          last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k, surfaceSources: r.surfaceSources };
+          sig = [fc, newer, lang, unknown, coast, when];
           declare();
         } finally {
           if (pending === ticket) pending = null;
@@ -1741,7 +1745,7 @@ export function timeAdmin1(HOST) {
         state: () => ready() ? last : null
       };
     })();
-    let active = false, lastWhen = null;
+    let active = false, lastWhen = null, lastPrecision = null;
 
     /* the marks may land after a bundle has already been drawn whole */
     try { BC().onArrive(() => { for (const t of TIERS) t.refreshLines(); }); } catch (_) {}
@@ -1923,7 +1927,7 @@ export function timeAdmin1(HOST) {
     IntMapTime.on(e => {
       clearTimeout(_tick);
       if (e.isLive || IntMapTime.isPresentYear(e.year)) { active = false; lastWhen = null; for (const t of TIERS) t.clear(); _know.clear(); _applyNow(); return; }
-      const w = e.when; lastWhen = w;
+      const w = e.when; lastWhen = w; lastPrecision = e.precision;
       /* ══ ⚠⚠⚠ TODAY'S PROVINCES GO THE MOMENT THE CLOCK LEAVES NOW, NOT WHEN THE ERA DATA ARRIVES ══
          MEASURED as an intermittent failure of tests/r530.spec.js ① — 1 run in 3, and only ever the
          COLD one, with four modern province lines still painted over 1900. The window is exactly the
@@ -2034,6 +2038,12 @@ export function timeAdmin1(HOST) {
         /* (hist-admin-continuity) the measure is over the ground the map cannot answer for (`_know`), per present-day country */
         kn = (K.none + K.partial) ? ' ' + _LT.arr(LA('For ' + N + ' present-day countries no source shows their subdivisions on this date, and for ' + Q + ' only partly; records of the time cover ' + P + '% of that ground, and the rest is hatched.',
                                'この日付の地方区分をどの資料も示していない今日の国が ' + N + '、一部だけの国が ' + Q + '。その土地のうち当時の記録があるのは ' + P + '% で、残りには斜線を引いている。')) : '';
+        if (K.none + K.partial) {
+          const credits = [...new Set((K.surfaceSources || []).map(({ source }) => source.attribution))].join(' · ');
+          kn += ' ' + _LT.arr(LA('Land is measured against today’s coastline, with dated observations where available.',
+                                 '陸域は現在の海岸線を基準とし、年代付きの観測がある範囲ではその記録を使う。'));
+          if (credits) kn += ' ' + credits;
+        }
         const C = K.claims || {}, cs = String(C.seam || 0), cd = String(C.duplicate || 0), cc = String(C.contested || 0);
         if ((C.seam || 0) + (C.duplicate || 0) + (C.contested || 0)) kn += ' ' + _LT.arr(LA(
           'Some ground is claimed by two units at once: ' + cs + ' seam(s) — a handover both records date only to the year; ' + cd + ' duplicate(s) — upstream holds one unit twice; ' + cc + ' contested — two different units claim the same ground (a dispute, an overlapping jurisdiction, or a change whose end was not recorded; IntMap has not judged which held it).',
@@ -2229,7 +2239,7 @@ export function timeAdmin1(HOST) {
        with no caller, would be untested surface that looks like a feature — so the module ends at what
        is actually used. They are ten lines whenever a round has a reason for them. */
     return {
-      _go: w => { lastWhen = w; active = true; for (const t of TIERS) t.setActive(true); hideOutdatedNames(); T1.go(w); _deep(); },
+      _go: w => { lastWhen = w; lastPrecision = w instanceof Date ? 'day' : 'year'; active = true; for (const t of TIERS) t.setActive(true); hideOutdatedNames(); T1.go(w); _deep(); },
       _clear: () => { active = false; lastWhen = null; for (const t of TIERS) t.clear(); _know.clear(); _applyNow(); },
       active: () => active, current: () => T1.key(),
       currentFC: () => T1.fc(), deepFC: () => T2.fc(), refresh: _applyNow, coverage, note, geomAt, idAt, geomFullAt,

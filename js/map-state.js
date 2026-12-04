@@ -41,7 +41,7 @@
 import { IntMapTime } from './chronos.js';   /* (one-present-year) «is this year the present?» is the clock's question, asked of it */
 
 /** @typedef {{ lng:number, lat:number, zoom:number, bearing:number, pitch:number, proj:('globe'|'flat'|null) }} ViewValue */
-/** @typedef {null | { at:string, instant?:(string|null), year?:(number|null) } | { daysAgo:number }} TimeValue */
+/** @typedef {null | { at:string, instant?:(string|null), year?:(number|null), precision?:'year' } | { daysAgo:number }} TimeValue */
 /** @typedef {null | { xray:boolean, at:string, swipe?:(number|null) }} CompareValue */
 /** @typedef {{ gen:number, full:boolean, cause:string, later:(fn:()=>void, ms:number)=>void, current:()=>boolean, state:Object<string,any> }} RestoreCtx */
 /** @typedef {{ read?:()=>any, apply?:(value:any, ctx:RestoreCtx, prepared?:any)=>void, prepare?:(value:any, ctx:RestoreCtx)=>any }} Owner */
@@ -77,7 +77,7 @@ export const SCHEMA = Object.freeze([
      rule reads a new link's silence as «off» too. */
   { key: 'display', params: ['d'],         restore: 'full',   at: [700, 1800, 3200],  session: null,     owner: 'js/map-ui.js',
     doc: 'the map display items the link carries — the manifest\'s `share` rows of `kind: \'display\'` that are ticked; with no `d`, the ids `l` names (links from before this field)' },
-  { key: 'time',    params: ['tt', 'ts'],  restore: 'full',   at: [900],              session: 'year',   owner: 'js/map-ui.js',
+  { key: 'time',    params: ['tt', 'ts', 'tp'],  restore: 'full',   at: [900],              session: 'year',   owner: 'js/map-ui.js',
     doc: 'the master clock: null is «now»; `ts` is the day-based form links used before #R101' },
   { key: 'compare', params: ['cmp', 'ct'], restore: 'full',   at: [1300],             session: null,     owner: 'js/compare.js',
     doc: 'the comparison window: open or not, X-ray, swipe (`cmp=s`, or `cmp=s<percent>` for where the divider stands) or side by side, and its own instant (\'\' follows the main map)' },
@@ -213,7 +213,10 @@ export function decode(hash) {
   /** @type {string[]|null} */ let display = null; if (d != null) { try { display = decodeURIComponent(d).split(','); } catch (_) { display = []; } }
   /** @type {TimeValue} */ let time = null;
   const tt = param(H, 'tt');
-  if (tt != null) { try { time = { at: decodeURIComponent(tt) }; } catch (_) { time = null; } }
+  if (tt != null) { try {
+    time = { at: decodeURIComponent(tt) };
+    if (param(H, 'tp') === 'y') time.precision = 'year';
+  } catch (_) { time = null; } }
   else { const ts = /[#&]ts=(\d+)/.exec(H); if (ts) time = { daysAgo: 3650 - parseInt(ts[1], 10) }; }
   /** @type {CompareValue} */ let compare = null;
   const cmp = param(H, 'cmp');
@@ -253,7 +256,10 @@ export function encode(st) {
     const ls = st.layers || []; if (ls.length) h += '&l=' + ls.join(',');
     const ds = st.display || []; if (ds.length) h += '&d=' + ds.join(',');
     const t = st.time;
-    if (t && 'at' in t && t.at) h += '&tt=' + encodeURIComponent(t.at);
+    if (t && 'at' in t && t.at) {
+      h += '&tt=' + encodeURIComponent(t.at);
+      if (t.precision === 'year') h += '&tp=y';
+    }
     else if (t && 'daysAgo' in t && isFinite(t.daysAgo)) h += '&ts=' + Math.round(3650 - t.daysAgo);
     const c = st.compare;
     if (c) { const sw = c.swipe != null && isFinite(+c.swipe) ? Math.max(0, Math.min(100, Math.round(+c.swipe))) : null;
@@ -320,7 +326,8 @@ export function timeOf(T) {
   if (!T || typeof T.isLive !== 'function' || T.isLive()) return null;
   let instant = null; try { const d = typeof T.get === 'function' ? T.get() : null; instant = d ? d.toISOString() : null; } catch (_) { instant = null; }
   let year = null; try { year = typeof T.year === 'function' ? T.year() : null; } catch (_) { year = null; }
-  return { at: typeof T.iso === 'function' ? T.iso() : (instant || ''), instant, year };
+  const time = { at: typeof T.iso === 'function' ? T.iso() : (instant || ''), instant, year };
+  return T.state?.().precision === 'year' ? { ...time, precision: 'year' } : time;
 }
 
 /* ══ THE STORE ═══════════════════════════════════════════════════════════════════════════════════ */

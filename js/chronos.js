@@ -79,7 +79,7 @@ function clock(name){
      deepest subsystem can answer, and that subsystem's own arithmetic file states it with the
      measurement and the expiry beside it (js/hist-scale.js `FLOOR`), where a gate compares it
      against the shipped era bundle. A copy here is what #R604 spent a round undoing. */
-  const subs=[]; let _when=null; let _bcast=false;
+  const subs=[]; let _when=null; let _precision=null; let _bcast=false;
   /* ══ (chronos-prefetch) WHAT EACH DRAWER HAS DRAWN, SAID BY THE DRAWER ══════════════════════════
      «The map shows the new instant» is a claim only the module that handed its collection to the map
      can make: an observer that counts features in a source sees an EMPTY source as «not drawn» and a
@@ -138,7 +138,7 @@ function clock(name){
      each subsystem does with a year it cannot source is that subsystem's own answer. */
   const now=()=>new Date();
   function ev(source){ const w=_when, live=(w==null); const d=live?now():new Date(w);
-    return { date: live?null:new Date(w), when:d, iso: ymdISO(d), year:d.getFullYear(), isLive:live, source:source||'api' }; }
+    return { date: live?null:new Date(w), when:d, iso: ymdISO(d), year:d.getFullYear(), precision:_precision, isLive:live, source:source||'api' }; }
   function broadcast(source){ if(_bcast) return; _bcast=true;
     _movedAt=_perf();
     const e=ev(source);
@@ -170,6 +170,7 @@ function clock(name){
     if(nd){ const floor=atUTC(ymin(),0,1); if(nd<floor) nd=floor;
       if(!opts.allowFuture){ const n=now(); if(nd.getTime()>n.getTime()) nd=null; } }   /* future → live */
     _when=nd;
+    _precision=nd ? (opts.precision === 'year' ? 'year' : 'day') : null;
     /* a past YEAR is the strongest intent there is — Atlas, a share link, a restored session and every
        control in the panel all arrive here, so none of them has to remember to say so separately.
        Future instants (the forecast, the tides) and «earlier this year» are not a journey into the
@@ -178,11 +179,11 @@ function clock(name){
     return broadcast(opts.source), OS; };
   OS.setYear=function(y,opts){ y=Math.round(+y); if(!(y>=ymin())) return OS;
     if(OS.isPresentYear(y)) return OS.setNow(opts);
-    return OS.set(atUTC(y,5,15,12,0,0), opts); };   /* mid-June noon UTC: neutral season/terminator */
+    return OS.set(atUTC(y,5,15,12,0,0), { ...opts, precision:'year' }); };   /* mid-June noon UTC: neutral season/terminator */
   OS.setDaysAgo=function(days,opts){ days=Math.round(+days||0);
     if(days<=0) return OS.setNow(opts);
     const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-days); return OS.set(d,opts); };
-  OS.setNow=function(opts){ _when=null; return broadcast((opts||{}).source), OS; };
+  OS.setNow=function(opts){ _when=null; _precision=null; return broadcast((opts||{}).source), OS; };
   /* the reader's intent to leave the present is the PAGE's (see the note above the factory) — every clock answers it */
   OS.intent=function(source){ pageIntent(source); return OS; };
   OS.intended=()=>pageIntended();

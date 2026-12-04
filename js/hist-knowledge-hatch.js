@@ -24,30 +24,91 @@ const collection = features => ({ type: 'FeatureCollection', features });
 /* Coverage targets are today's comparison ground. Political outlines can
    contain territorial waters; use the coast before measuring or shading them.
    Keep the dated source geometries themselves as the inputs for known ground. */
-function restrictToLand(polities, land) {
+function restrictToLand(polities, land, evidence) {
   const masks = land.map(polygon => ({
     polygon, box: bboxOf([polygon]), shape: feature({ type: 'Polygon', coordinates: polygon }),
   }));
-  return polities.map(pol => ({
+  const observations = indexObservations(evidence);
+  const sources = new Set();
+  const clipped = polities.map(pol => ({
     ...pol,
     polys: pol.polys.flatMap(polygon => {
       const box = bboxOf([polygon]);
       const candidates = masks.filter(mask => overlaps(box, mask.box));
-      if (!candidates.length) return [];
+      let reference = [];
       try {
         // Trim distant edges before the intersection. The rectangular cut lies
         // outside the target, including where a target edge spans its own box.
         const frame = box.map((value, index) => value + (index < 2 ? -1e-6 : 1e-6));
         const nearby = candidates.map(({ shape }) =>
           bboxClip(shape, frame).geometry.coordinates).filter(poly => poly.length);
-        return nearby.length ? polygonClipping.intersection([polygon], nearby) : [];
+        if (nearby.length) reference = polygonClipping.intersection([polygon], nearby);
       } catch (_) {
         const boundaries = candidates.map(mask => mask.shape);
         const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
-        return mask ? polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry) : [];
+        if (mask) reference = polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry);
       }
+      return applyObservations(polygon, box, reference, observations, sources);
     }),
   }));
+  return { polities: clipped, sources: [...sources] };
+}
+
+function indexObservations(evidence) {
+  const levels = new Map();
+  for (const { priority, features, ...receipt } of evidence || []) {
+    if (!levels.has(priority)) levels.set(priority, []);
+    for (const row of features) {
+      const kind = row.properties?.surface;
+      if (kind !== 'land' && kind !== 'water') continue;
+      for (const poly of polysOf(row.geometry)) {
+        levels.get(priority).push({ kind, poly, box: bboxOf([poly]), receipt });
+      }
+    }
+  }
+  return [...levels].sort(([a], [b]) => a - b).map(([, rows]) => rows);
+}
+
+const decimalClipper = {
+  intersection: (...shapes) => polysOf(preciseIntersection(collection(shapes.map(shape => feature(multi(shape)))))?.geometry),
+  difference: (...shapes) => polysOf(preciseDifference(collection(shapes.map(shape => feature(multi(shape)))))?.geometry),
+  union: (...shapes) => {
+    const populated = shapes.filter(shape => shape.length);
+    if (populated.length <= 1) return populated[0] || [];
+    return polysOf(preciseUnion(collection(populated.map(shape => feature(multi(shape)))))?.geometry);
+  },
+};
+
+function applyObservationLevel(clipper, polygon, reference, rows) {
+  const land = [], water = [], sources = new Set();
+  for (const row of rows) {
+    const inside = clipper.intersection([polygon], [row.poly]);
+    if (!inside.length) continue;
+    (row.kind === 'land' ? land : water).push(inside);
+    sources.add(row.receipt);
+  }
+  if (!sources.size) return { reference, sources };
+  // Equal-precision disagreements leave the lower-precision/reference surface in place.
+  const dry = land.length ? clipper.union(...land) : [];
+  const wet = water.length ? clipper.union(...water) : [];
+  const confirmedDry = wet.length && dry.length ? clipper.difference(dry, wet) : dry;
+  const confirmedWet = wet.length && dry.length ? clipper.difference(wet, dry) : wet;
+  if (confirmedDry.length) reference = clipper.union(reference, confirmedDry);
+  if (confirmedWet.length && reference.length) reference = clipper.difference(reference, confirmedWet);
+  return { reference, sources: confirmedDry.length || confirmedWet.length ? sources : [] };
+}
+
+function applyObservations(polygon, box, reference, observations, sources) {
+  for (const rows of observations) {
+    const nearby = rows.filter(row => overlaps(box, row.box));
+    if (!nearby.length) continue;
+    let result;
+    try { result = applyObservationLevel(polygonClipping, polygon, reference, nearby); }
+    catch (_) { result = applyObservationLevel(decimalClipper, polygon, reference, nearby); }
+    reference = result.reference;
+    for (const receipt of result.sources) sources.add(receipt);
+  }
+  return reference;
 }
 
 function subtractKnown(polys, records) {
@@ -103,7 +164,8 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  if (opts.land) polities = restrictToLand(polities, opts.land);
+  const surface = opts.land ? restrictToLand(polities, opts.land, opts.evidence) : { polities, sources: [] };
+  polities = surface.polities;
   const m = measure(polities, units, opts.res || KNOW.res);
   const resolution = opts.fineRes || KNOW.fineRes;
   const records = units.flatMap(unit => unit.polys.map(polygon => ({ polygon, box: bboxOf([polygon]) })));
@@ -130,5 +192,5 @@ export function unknownGround(polities, units, opts = {}) {
     const label = gapLabel(missing, resolution);
     if (label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: label }, properties });
   }
-  return { measure: m, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
+  return { measure: m, surfaceSources: surface.sources, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
 }

@@ -1,9 +1,9 @@
-export function startHistoricalCoverage(polities, units, fallback, land) {
+export function startHistoricalCoverage(polities, units, fallback, options) {
   let worker;
   try {
     worker = new Worker(new URL('./hist-knowledge-worker.js', import.meta.url), { type: 'module' });
   } catch (_) {
-    return { promise: Promise.resolve().then(() => fallback(polities, units, { land })), cancel() {} };
+    return { promise: Promise.resolve().then(() => fallback(polities, units, options)), cancel() {} };
   }
 
   let cancel;
@@ -18,9 +18,9 @@ export function startHistoricalCoverage(polities, units, fallback, land) {
     worker.onerror = error => {
       error.preventDefault();
       stop();
-      Promise.resolve().then(() => fallback(polities, units, { land })).then(resolve, reject);
+      Promise.resolve().then(() => fallback(polities, units, options)).then(resolve, reject);
     };
-    try { worker.postMessage(land ? { polities, units, land } : { polities, units }); }
+    try { worker.postMessage(options ? { polities, units, options } : { polities, units }); }
     catch (error) { stop(); reject(error); }
   });
   return { promise, cancel };
