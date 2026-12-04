@@ -46,5 +46,6 @@ newsjp: トルコの歴史地図で1957年から1990年までの県の空白を�
 - `data/hist-courses.js`（`--rebasis`、続けて本生成）
 - `data/border-provenance-gaps.json`（`--gaps`）
 - `data/hist-fidelity.json`・`data/hist-coverage-holes.json`・`data/hist-claims.json`（`hist-fidelity --update`）
+- `data/hist-continuity.json`（`hist-continuity --update`）。継続性の台帳は復元束の更新とは別の生成物。先の CI では台帳が古いままで `check:histcontinuity` が落ちたため、main を取り込んだ状態で世界の30日付を再計測した。変更されていないと典拠が追跡する区域で、現代の境界線の欠落や粗い線への置き換えは0件。
 
 再記録後の世界全体の第1級の被覆は、1975 年が 81.3%、1950 年が 73.4%。
