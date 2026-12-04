@@ -281,6 +281,15 @@
     "data/hist-admin-surveys.js"
    ]
   },
+  "https://doi.org/10.34894/UWMSLX": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T15:58:35.993Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://doi.org/10.5194/acp-15-1029-2015": {
    "state": "observed",
    "etag": null,
@@ -312,6 +321,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/hist-admin-surveys-nc.js"
+   ]
+  },
+  "https://doi.org/10.7910/DVN/T8UXHK": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 0,
+   "via": "head",
+   "status": 202,
+   "observedAt": "2026-12-04T15:58:35.993Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://doi.org/10.7910/DVN/ULQYM5": {
@@ -1043,6 +1064,18 @@
     "data/hist-admin-recon-east-asia.js",
     "data/hist-admin-recon-sasia-oceania.js",
     "data/hist-admin-recon.js"
+   ]
+  },
+  "https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26": {
+   "state": "observed",
+   "etag": "-1799141279",
+   "lastModified": "Mon, 28 Sep 2026 22:43:44 GMT",
+   "contentLength": 2035,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T15:58:35.993Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0": {

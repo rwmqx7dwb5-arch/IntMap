@@ -60,14 +60,41 @@ const LEVEL = 4;
    `paidBy` is the js/reference-data.js row naming the same URL. */
 export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
-    /* (describes.*) The method in this file's header, and the committed bundle measured (222 rows). The claim is each
+    /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
-    period: { start: '117', end: '1950' },
-    extent: '222 first-level unit rows from six publishers (Roman provinces 28, Canada 9, Palestine and Syria-Lebanon 6, Russian Empire 1897 45, France 1870–1940 95, Republican China 39); the earliest row starts in 117 and the latest ends in 1950 (measured on the bundle)',
-    method: 'Each publisher\'s own survey of first-level units, with the publisher\'s dates and their stated precision carried beside every row (a year-precision date is never printed as a day); identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
+    period: { start: '-0059', end: '1950' },
+    extent: '256 first-level unit rows from nine sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (39); dates reach 1950',
+    method: 'Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
-    completeness: 'Only the regions and eras these six publishers surveyed, and only where OpenHistoricalMap holds no unit; a region absent here is not a statement that it had no first-level units',
+    completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
     upstreams: [
+      {
+        "publisher": "Ancient World Mapping Center, University of North Carolina at Chapel Hill",
+        "url": "https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26",
+        "licence": "ODbL 1.0",
+        "licenceUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)"
+      },
+      {
+        "publisher": "Arend Elias Oostindiër and Rombert Stapel",
+        "url": "https://doi.org/10.34894/UWMSLX",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)"
+      },
+      {
+        "publisher": "Victor Gay, Paula E. Gobbi and Marc Goñi",
+        "url": "https://doi.org/10.7910/DVN/T8UXHK",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)"
+      },
       {
         "publisher": "Ancient World Mapping Center & Pedar Foss (MAGIS), via Pelagios; dates and Latin names from Pleiades",
         "url": "https://github.com/pelagios/magis-pleiades-regions",
