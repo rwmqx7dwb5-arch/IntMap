@@ -13,6 +13,7 @@ import { IntMapLang } from './lang-registry.js';
 import { MODELS, discover, RUNNERS } from './specialist-models.js';
 import { takePrefetch } from './atlas-prefetch.js';
 import { readerIO } from './atlas-model-prefetch.js';   /* the reading half of this capability, registered there (a capability module holds no top-level statement) */
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const T = IntMapLang.pickArgs();
 const nm = (m, L) => L(m.name[0], m.name[1]);
@@ -27,7 +28,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { text: str(), domain: one('flood', 'air', 'heat', 'power', 'agriculture', 'earthquake') } }),
     async run(a, dctx, K) {
-      const R = K.R, L = K.L, esc = K.esc, warn = K.warn;
+      const L = K.L, esc = K.esc;
       const hits = discover({ text: a.text, domain: a.domain });
       if (!hits.length) return R(false, warn(esc(L('No specialist model in the registry matches that. IntMap\'s own simulators (sim.*) and data layers may still answer it.', 'その主題に合う専門モデルは登録にありません。IntMap 自身のシミュレーター（sim.*）やデータレイヤーが答えられるかもしれません。'))), { meta: { code: 'NO_MATCH', category: 'data', retryable: false, produced: [], userGoalSatisfied: false } });
       let h = '<div style="font-weight:600;margin:2px 0 4px;">' + esc(L('Specialist models', '専門モデル')) + '</div><table style="width:100%;font-size:12px;border-collapse:collapse;">';
@@ -52,7 +53,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { model: one('flood.glofas', 'air.cams'), place: str(), lat: num(-90, 90), lng: num(-180, 180) }, required: ['model'] }),
     async run(a, dctx, K) {
-      const R = K.R, warn = K.warn, L = K.L, esc = K.esc, geocode = K.geocode, GE = K.GE, addPin = K.addPin;
+      const L = K.L, esc = K.esc, geocode = K.geocode, GE = K.GE, addPin = K.addPin;
       const fail = (msg, code, cat) => R(false, warn(esc(msg)), { meta: { code, category: cat || 'input', retryable: false, produced: [], userGoalSatisfied: false } });
       const m = MODELS.find((x) => x.id === a.model);
       if (!m) return fail(L('Unknown model «' + a.model + '». Known: ' + MODELS.map((x) => x.id).join(', ') + '. Use modelDiscover.', '「' + a.model + '」というモデルはありません。登録: ' + MODELS.map((x) => x.id).join('、') + '。modelDiscover で探してください。'), 'INVALID_INPUT');

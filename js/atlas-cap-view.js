@@ -21,6 +21,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* (#732) `placeRules.selfLocWords` — view.locate's `phrases` */
 import { requestFix, FIX_FAILURE } from './locate-me.js';   /* (installable-app) the ONE reading of the device position — view.locate below */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {
@@ -32,7 +33,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { mode: one('globe', 'flat') }, required: ['mode'] }),
-    async run(a, dctx, K) { const kexec = K.kexec, R = K.R, note = K.note, esc = K.esc, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const kexec = K.kexec, esc = K.esc, L = K.L, _featTogHtml = K._featTogHtml;
       { const flat=(a.mode==='flat'); const ok=kexec(flat?'view.proj.flat':'view.proj.globe', flat?'btn-view-flat':'btn-view-globe'); return R(ok, ok?note('✓ '+esc(flat?L('Flat map','平面地図','Flache Karte','Плоская карта','Mapa plano'):L('Globe','地球儀','Globus','Глобус','Globo')))+_featTogHtml('globe'):warn('')); }   /* (#R151) offer the 3D-globe on/off switch */
     },
   },
@@ -45,7 +46,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { mode: one('map', 'satellite', 'sat') }, required: ['mode'] }),
-    async run(a, dctx, K) { const kexec = K.kexec, R = K.R, note = K.note, esc = K.esc, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const kexec = K.kexec, esc = K.esc, L = K.L, _featTogHtml = K._featTogHtml;
       { const sat=(a.mode==='satellite'||a.mode==='sat'); const ok=kexec(sat?'view.base.sat':'view.base.map', sat?'btn-view-sat':'btn-view-map'); return R(ok, ok?note('✓ '+esc(sat?L('Satellite','衛星','Satellit','Спутник','Satélite'):L('Map','地図','Karte','Карта','Mapa')))+_featTogHtml('satellite'):warn('')); }   /* (#R147) offer the Satellite on/off button */
     },
   },
@@ -84,7 +85,7 @@ export default [
     },
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat(), zoom: num(0, 24), scale: str() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }] }),
       /* ⚠⚠⚠ (#R740) THE MOVER DECLARES WHERE IT ACTUALLY SENT THE CAMERA (`meta.dest`, read by js/atlas-capabilities.js). Without it a re-flight to where the reader already was answered `no_change`, i.e. FAILED, and 「ヨーロッパの気温を…」 spent 7 steps and 92 s flying to Europe four times (it even switched language) before `repeated_calls` ended the turn. Every branch that moves declares; a branch that resolved nothing declares nothing, which is the honest 「cannot be measured」 and leaves the old verdict. #R736's rule, on the camera. */
-    async run(a, dctx, K) { const WORLD_RE = K.WORLD_RE, GE = K.GE, R = K.R, note = K.note, L = K.L, DEIXIS_RE = K.DEIXIS_RE, placeExtent = K.placeExtent, _setLast = K._setLast, flyToBox = K.flyToBox, esc = K.esc, _ambigNote = K._ambigNote, geocode = K.geocode, _bboxOK = K._bboxOK, warn = K.warn;
+    async run(a, dctx, K) { const WORLD_RE = K.WORLD_RE, GE = K.GE, L = K.L, DEIXIS_RE = K.DEIXIS_RE, placeExtent = K.placeExtent, _setLast = K._setLast, flyToBox = K.flyToBox, esc = K.esc, _ambigNote = K._ambigNote, geocode = K.geocode, _bboxOK = K._bboxOK;
       { const exZ=(a.zoom!=null)?+a.zoom:null; const placeStr=String(a.place||'').trim(); let _dst=null; const _D=()=>_dst?{meta:{dest:_dst}}:null;
           /* "the whole world / earth / globe" → zoom OUT to the planet, NEVER geocode (was → "World Bank building"). */
           if(WORLD_RE.test(placeStr) || /^(world|globe|earth)$/i.test(String(a.scale||''))){ try{ const _c=GE().camera.getCenter(); _dst={lng:+_c.lng,lat:20,zoom:(exZ!=null?exZ:1.4)}; GE().camera.flyTo({center:[_dst.lng,20],zoom:_dst.zoom,duration:1100}); }catch(_){ _dst=null; try{ GE().camera.zoomTo(1.4); }catch(__){} } return R(true, note(icon('world')+' '+L('Whole world','全世界','Ganze Welt','Весь мир','El mundo entero')), _D()); }
@@ -110,7 +111,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool() } }),
-    async run(a, dctx, K) { const { kexec, R, note, _featTogHtml, warn } = K;
+    async run(a, dctx, K) { const { kexec, _featTogHtml } = K;
       const on = a.on !== false, ok = kexec('view.terrain.set', null, { on });
       return R(ok, ok ? note('✓ 3D ' + (on ? 'on' : 'off')) + _featTogHtml('terrain3d') : warn(''));
     },
@@ -123,7 +124,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool() } }),
-    async run(a, dctx, K) { const setGrid = K.setGrid, clickId = K.clickId, R = K.R, note = K.note, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const setGrid = K.setGrid, clickId = K.clickId, L = K.L, _featTogHtml = K._featTogHtml;
       { let ok=false; try{ if(typeof setGrid==='function'){ setGrid(a.on!==false); ok=true; } else ok=clickId('btn-tool-grid'); }catch(_){ ok=clickId('btn-tool-grid'); } return R(ok, ok?note('✓ '+L('Grid','グリッド','Gitter','Сетка','Cuadrícula')+': '+(a.on===false?'off':'on'))+_featTogHtml('grid'):warn('')); }
     },
   },
@@ -135,7 +136,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('resetNorth')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { const ok=clickId('btn-compass'); return R(ok, ok?note('✓ '+L('Reset north','北を上に','Norden zurücksetzen','Сброс на север','Restablecer norte')):warn('')); }
     },
   },
@@ -149,7 +150,7 @@ export default [
     phrases: () => ['拡大して', '縮小して', 'ズームして'].concat(['zoom in', 'zoom out']),
     goal: function (a) { return (a.to != null) ? [{ axis: 'zoom', want: +a.to, tol: 0.05 }] : null; },   /* the camera's postcondition (see view.flyTo) */
     schema: () => ({ type: 'object', properties: { to: num(0, 24), delta: num(), dir: one('in', 'out') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L;
+    async run(a, dctx, K) { const L = K.L;
       { let tz=null; try{ const GE=IntMapGeoEngine.camera; if(a.to!=null){ tz=+a.to; GE.zoomTo(tz,{duration:600}); } else if(a.delta!=null){ tz=GE.getZoom()+(+a.delta); GE.zoomTo(tz,{duration:400}); } else if(String(a.dir||'')==='out'){ tz=GE.getZoom()-1; GE.zoomOut(); } else { tz=GE.getZoom()+1; GE.zoomIn(); } }catch(_){}   /* (#R160) zoom control via IntMapGeoEngine (renderer abstraction) */
           /* (#R61) report the TARGET, not the pre-animation zoom (the old note read the camera mid-flight and
              printed a stale value — a false "done" report). */
@@ -172,7 +173,7 @@ export default [
       return g;
     },
     schema: () => ({ type: 'object', properties: { deg: num(), delta: num(), dir: str(), toward: str(), pitch: num(0, 180) } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L;
+    async run(a, dctx, K) { const L = K.L;
       { let tb=null; try{ const GE=IntMapGeoEngine.camera; const DIRB={north:0,n:0,northeast:45,ne:45,east:90,e:90,southeast:135,se:135,south:180,s:180,southwest:225,sw:225,west:270,w:270,northwest:315,nw:315,'北':0,'北東':45,'東':90,'南東':135,'南':180,'南西':225,'西':270,'北西':315}; const dd=DIRB[String(a.dir||a.toward||'').toLowerCase().trim()]; tb=(a.deg!=null)?+a.deg:(dd!=null?dd:(a.delta!=null?(GE.getBearing()+(+a.delta)):0)); GE.easeTo({bearing:tb,pitch:a.pitch!=null?+a.pitch:GE.getPitch(),duration:600}); }catch(_){}   /* (#R152/#R160) camera read+drive via IntMapGeoEngine (renderer abstraction) */
           return R(true, note('✓ '+L('Bearing','方位','Ausrichtung','Азимут','Rumbo')+' → '+Math.round(tb!=null&&isFinite(tb)?tb:IntMapGeoEngine.camera.getBearing())+'°')); }
     },
@@ -193,7 +194,7 @@ export default [
       /* (#R171) the ceiling comes from the CAMERA now, not a literal 85 — with Settings ▸ "Map tilt limit"
          set to Unlimited, Atlas can tilt as far as the map itself can, and an angle past the top is resolved
          into the equivalent (pitch, bearing) instead of being clamped flat. */
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L;
+    async run(a, dctx, K) { const L = K.L;
       { let tp=null; try{ const GE=IntMapGeoEngine.camera; tp=(a.deg!=null)?+a.deg:(a.delta!=null?(GE.getPitch()+(+a.delta)):(a.on===false?0:60));
             const _T=window.IntMapTilt, _cap=_T?_T.ceiling():85, opt={duration:600};
             if(_T&&_T.isUnlimited()&&tp>180){ const r=_T.fromAngle(tp,GE.getBearing()); opt.pitch=r.pitch; opt.bearing=r.bearing; }
@@ -212,7 +213,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { dir: str(), direction: str(), fraction: num(0, 1) }, anyOf: [{ required: ['dir'] }, { required: ['direction'] }] }),
-    async run(a, dctx, K) { const GE = K.GE, R = K.R, note = K.note, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const GE = K.GE, L = K.L, esc = K.esc;
       { try{ const dir=String(a.dir||a.direction||'').toLowerCase().trim(); const f=(a.fraction!=null?+a.fraction:0.45); const D={north:[0,-1],south:[0,1],east:[1,0],west:[-1,0],northeast:[1,-1],northwest:[-1,-1],southeast:[1,1],southwest:[-1,1],up:[0,-1],down:[0,1],left:[-1,0],right:[1,0],'北':[0,-1],'南':[0,1],'東':[1,0],'西':[-1,0]}; const v=D[dir]||[0,0]; const el=GE().render.container&&GE().render.container(); const W=(el&&el.clientWidth)||800,H=(el&&el.clientHeight)||600; GE().camera.panBy([v[0]*W*f, v[1]*H*f],{duration:700}); }catch(_){} return R(true, note('✓ '+L('Pan','移動','Verschieben','Сдвиг','Desplazar')+(a.dir?(' '+esc(a.dir)):''))); }
     },
   },
@@ -224,7 +225,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, _featTogHtml = K._featTogHtml;
       { const want=!(a.on===false||/^(off|exit)$/i.test(String(a.mode||'')));
           try{ if(want){ if(!document.fullscreenElement&&document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); }
             else if(document.fullscreenElement&&document.exitFullscreen) await document.exitFullscreen();
@@ -247,7 +248,7 @@ export default [
     phrases: () => { const w = makeAtlasGeoResolve.placeRules.selfLocWords || {}; return Object.keys(w).reduce((acc, k) => acc.concat(w[k]), []); },
     chips: 'pin',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => (noArgs('locate')),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, GE = K.GE, _selfLocSeed = K._selfLocSeed, note = K.note;
+    async run(a, dctx, K) { const L = K.L, GE = K.GE, _selfLocSeed = K._selfLocSeed;
       { /* (installable-app) THE READING IS js/locate-me.js's — the permission pre-check (#R155), the 25 s
            GPS budget and its guard (#R170) and the five reasons a reading ends without a position. This
            door keeps only what is Atlas's own: the words it says to the reader and the fact it hands the model. */
@@ -283,7 +284,7 @@ export default [
       { in: 'navigation-view', at: 121, text: '{"type":"openShared","text":str} opens a MAP LINK or shared text on the map / 共有されたリンクを地図で開く — a Google Maps, Apple Maps or OpenStreetMap URL, a geo: URI, or coordinates like "35.68, 139.76" become that exact point (a pin is dropped and «Here, now» opens for it); an IntMap share link opens as itself; a link that carries only a place name, or plain text, is searched; a short link (maps.app.goo.gl) cannot be expanded by a web page and is reported as such. Use it when the reader pastes a link: 「このリンクの場所を開いて」「このGoogleマップのURLを地図に」, "open this maps link". ' },
     ],
     schema: () => ({ type: 'object', properties: { text: str() }, required: ['text'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const text = String(a.text || '').trim();
       if (!text) return R(false, warn(L('Which link? Paste the link or the text to open.', 'どのリンクですか？開くリンクか文を貼り付けてください。')));
       const SI = await import('./share-inbox.js');
@@ -293,7 +294,7 @@ export default [
         : r.kind === 'intmap' ? L('Opening the IntMap link', 'IntMap のリンクを開きます')
         : r.kind === 'unexpandable' ? L('This is a short link; a web page cannot read where it leads.', '短縮リンクのため、行き先をウェブページから読めません。') + (r.query ? ' ' + L('Searching for', '検索:') + ' «' + esc(r.query) + '»' : '')
         : L('Nothing in that text names a place.', 'その文には場所が含まれていません。');
-      return R(!!r.ok, r.ok ? K.note(what) : warn(what), { exec: { openShared: r } });
+      return R(!!r.ok, r.ok ? note(what) : warn(what), { exec: { openShared: r } });
     },
   },
   /* ⚠ (#R493) THE ONLY CAPABILITY WHOSE RESULT IS A PICTURE. Every other row hands Atlas facts
@@ -315,7 +316,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { include: { type: 'string', enum: ['screen', 'map'] }, reason: str(), frameId: str() } }),
     async run(a, dctx, K) {
-      const { VFRAMES, R, warn, esc } = K;
+      const { VFRAMES, esc } = K;
       const frame = a.frameId === undefined ? await VFRAMES.captureFrame(a, dctx?.signal)
         : await VFRAMES.recallFrame(a.frameId, dctx?.signal);
       // Only the observations belong to the text result. The frame ledger supplies the pixels.

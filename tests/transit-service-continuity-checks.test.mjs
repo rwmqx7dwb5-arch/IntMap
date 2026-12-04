@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import timetable from '../js/transit-planner.js';
 import routingCaps from '../js/atlas-cap-routing.js';
+import { plainText } from '../js/atlas-turn-results.js';
 import { gtfsServiceStart } from '../js/transit-clock.js';
 import { transitRequestMs } from '../js/transit-constraints.js';
 import { GEO_IMPORT } from '../js/geo-import.js';
@@ -106,10 +107,10 @@ test('Atlas forwards timed transit reach conditions and retains a timetable fail
   const cap = routingCaps.find((entry) => entry.row[0] === 'routing.isochrone');
   const input = { lng:7.26, lat:43.7, mode:'transit', access:'bike', minutes:30, departAt:'2026-03-29T02:30',
     timeZone:'Europe/Paris', transitModes:['REGIONAL_RAIL'], agencyName:'Coastal Rail', maxWalkM:0 };
-  const result = await cap.run(input, {}, { GE:() => ({ camera:{ flyTo() {} } }), R:(ok, text) => ({ok,text}),
-    L:(en) => en, warn:String, whereMiss:String, esc:String, note:String });
+  const result = await cap.run(input, {}, { GE:() => ({ camera:{ flyTo() {} } }),
+    L:(en) => en, whereMiss:String, esc:String });
   assert.equal(result.ok, false);
-  assert.match(result.text, /UTC offset/);
+  assert.match(plainText(result.html), /UTC offset/);
   assert.deepEqual(requests, [{ origin:{lng:7.26,lat:43.7,name:''}, minutes:[30], time:input.departAt, timeZone:input.timeZone,
     transitModes:input.transitModes, agencyName:input.agencyName, maxWalkM:0, mode:'bike' }]);
   assert.equal(estimateCalls, 0);

@@ -57,6 +57,7 @@
  * ==========================================================================*/
 
 /** what an entry may hold — a field outside this list is a typo nothing would ever read */
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 const ENTRY_KEYS = ['row', 'doc', 'phrases', 'policy', 'goal', 'chips', 'catalogueSilent', 'schema', 'run', 'science', 'scenario', 'ui', 'commands', 'independentRead'];
 /* `independentRead` opts a verified, map/session-independent reader into first-arrival scheduling. */
 /* `commands` — the IntMapOS command ids this capability drives (its GUI implementation), held by scripts/atlas-capability-audit.mjs command-declared. */
@@ -299,7 +300,7 @@ export function capabilityRows(modules, previousIds) {
 
 /* What the dispatch answers a spelling no row owns — the switch's `default`, moved whole: a control
    the action names by `target`/`name` is pressed if the page has one, otherwise 「不明な操作」. */
-export async function unknownAction(a, dctx, K) { const doControl = K.doControl, R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+export async function unknownAction(a, dctx, K) { const doControl = K.doControl, L = K.L, esc = K.esc;
       { if(a.target||a.name){ const c=doControl({target:a.target||a.name,value:a.value,on:a.on}); if(c.ok) return c; } return R(false, warn(L('Unknown action','不明な操作','Unbekannte Aktion','Неизвестное действие','Acción desconocida')+': '+esc(a.type||''))); }
 }
 
