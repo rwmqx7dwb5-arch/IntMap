@@ -60,14 +60,13 @@ const WA_BOUNDARY_REGISTER = {
   publisher: 'Western Australian Electoral Boundaries',
   url: 'https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf',
 };
+const WA_GAZETTE = 'https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/';
+const WA_GAZETTE_PUBLISHER = 'Western Australian Government Gazette';
 const WA_GAZETTES = [
-  'gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21',
-  'gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16',
-  'gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2',
-].map(path => ({
-  publisher: 'Western Australian Government Gazette',
-  url: 'https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/' + path,
-}));
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2' },
+];
 const WA_SOUTH_PERTH_PLAN = {
   publisher: 'State Library of Western Australia',
   url: 'https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43',
