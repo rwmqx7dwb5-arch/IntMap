@@ -108,6 +108,8 @@
 | 英領・仏領アフリカの行政単位の刊行断面 | Müller-Crepon, Harvard Dataverse `DVN/9JI06R` — CC0。刊行年の図は `data/hist-admin-surveys-nc.js` に入り、CShapes 2.0 に由来する外周には非商用の条件が付く。掲載時点の前後に広げる復元や郡から州を復元する場合は、外周を審査した部品を採用する |
 | アナトリアの郡 1893 頃 | Amasyalı「ottoman-anatolia-schooling-hgis」— CC BY 4.0（README）。⚠ いまは復元の部品集合 `oak-kaza@d897044`（1891–1907 年のアナトリアの州を郡の和集合で）として使っている。なぞりの位置合わせで海に出た部分は陸地で切り落とす（`scripts/histrecon/atoms/ottoman-anatolia-kaza.mjs`） |
 
+1937 年のマダガスカルは、1932 年の官報と 1933 年官製図で地域・地区の階級と名称を照合する。Müller-Crepon の 1937 年断面から両側で共有する内陸線を採り、地域は独立した Natural Earth の物理海岸で閉じる。コモロ諸島は官報の適用範囲から外れる。閉合と所属の双方を確認できた区画を、官報の名称で年の断面として公開する。地域と地区は別の階級として登録し、元座標を配信用束に保持する。 [1932年官報](https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item) · [1933年官製図](https://gallica.bnf.fr/ark:/12148/btv1b530668346)
+
 **使えない典拠（再配布不可）**: CHGIS（V4–V6・非商用・再配布禁止）と、その派生——Virtual Shanghai「Prefectures in 1909 Qing China」は CC0 と表示されるが、配布 zip の処理履歴が CHGIS V6 の 1911 年府界の融合（`Dissolve v6_1911_pref_pgn_utf`）であることを述べる（2026-10-06 確認）。上流の再配布禁止は下流の CC0 表示で消えない、GADM、SHRUG（CC BY-NC-SA）、
 India State Stories の形状（ライセンス無し）、THCTS（台湾、CC BY-NC-SA・国内限定）、IPUMS の境界、
 Berkeley/China Data Center、UN SALB。
