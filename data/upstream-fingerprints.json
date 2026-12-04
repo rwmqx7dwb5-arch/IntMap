@@ -299,6 +299,15 @@
     "data/hist-urban.json"
    ]
   },
+  "https://doi.org/10.11588/data/10064": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T16:16:57.991Z",
+   "subjects": [
+    "data/hist-admin-surveys-transcultural.js"
+   ]
+  },
   "https://doi.org/10.34894/NQOASN": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1111,6 +1120,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/us-elections.json"
+   ]
+  },
+  "https://rusmap.org/data/": {
+   "state": "observed",
+   "etag": "\"6b0d8772-e7c\"",
+   "lastModified": "Mon, 30 Nov 2026 14:25:54 GMT",
+   "contentLength": 3708,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:16:57.991Z",
+   "subjects": [
+    "data/hist-admin-surveys-rusmap.js"
    ]
   },
   "https://sansad.in/getFile/loksabhaquestions/annex/13/AU901.pdf?source=pqals": {

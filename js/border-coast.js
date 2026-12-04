@@ -70,11 +70,15 @@ import { clockFor } from './proxy-fetch.js';
                     ⚠ `withheld` stays on the entry without a region: the withheld ground of every region is ONE file
                     (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
 /* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
-export const RECON_REGIONS = ['east-asia', 'sasia-oceania'];
+export const RECON_REGIONS = ['east-asia', 'sasia-oceania', 'siberia'];
 export const HIST_ADMIN_GAP_RECORDS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              tier: 1, derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   tier: 1, derived: false },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', tier: 1, derived: false, nonCommercial: true },
+  { file: 'data/hist-admin-surveys-rusmap.js', global: '__HISTADMSURVEYRUSMAP', set: 'histadmsurveyrusmap', tier: 1, derived: false, surveyPublisher: 'rusmap', fullGeometry: true, licence: 'ODbL 1.0' },
+  { file: 'data/hist-admin-surveys-ristat-rsfsr.js', global: '__HISTADMSURVEYRISTATRSFSR', set: 'histadmsurveyristatrsfsr', tier: 1, derived: false, surveyPublisher: 'ristat-rsfsr', fullGeometry: true },
+  { file: 'data/hist-admin-surveys-transcultural.js', global: '__HISTADMSURVEYTRANSCULTURAL', set: 'histadmsurveytranscultural', tier: 1, derived: false, surveyPublisher: 'transcultural', fullGeometry: true },
+  { file: 'data/hist-admin-surveys-ohm-rsfsr.js', global: '__HISTADMSURVEYOHMRSFSR', set: 'histadmsurveyohmrsfsr', tier: 1, derived: false, surveyPublisher: 'ohm-rsfsr', fullGeometry: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     tier: 1, derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    tier: 1, derived: true, reconstructed: true, withheld: true },
   /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key
@@ -82,6 +86,7 @@ export const HIST_ADMIN_GAP_RECORDS = [
      RECON_REGIONS that disagree. */
   { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', tier: 1, derived: true, reconstructed: true, region: 'east-asia' },
   { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', tier: 1, derived: true, reconstructed: true, region: 'sasia-oceania' },
+  { file: 'data/hist-admin-recon-siberia.js', global: '__HISTADMRECON_SIBERIA', set: 'histadmrecon_siberia', tier: 1, derived: true, reconstructed: true, region: 'siberia', fullGeometry: true },
   { file: 'data/hist-admin-recon-east-asia-a2.js', global: '__HISTADMRECON_EAST_ASIA_A2', set: 'histadmrecon_east_asia_a2', tier: 2, derived: true },
   { file: 'data/hist-admin-recon-east-asia-a3.js', global: '__HISTADMRECON_EAST_ASIA_A3', set: 'histadmrecon_east_asia_a3', tier: 3, derived: true },
   { file: 'data/hist-admin-recon-karafuto-a2.js', global: '__HISTADMRECON_KARAFUTO_A2', set: 'histadmrecon_karafuto_a2', tier: 2, derived: true },

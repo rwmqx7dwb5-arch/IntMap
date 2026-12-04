@@ -206,9 +206,9 @@ export function timeAdmin1(HOST) {
          of which 1,142 and 1,600 end before 1800.
 
        The fallback geometry now uses 0.004° / 4 decimals in both tiers. Measured
-       2026-09-15: data/hist-admin1.js is 41,459,358 B (2026-12-04, after the reviewed handover, calendar dates and dispute spans
+       2026-09-15: data/hist-admin1.js is 41,460,688 B (2026-12-04, after the reviewed handover, calendar dates and dispute spans
        were written into its `dates` and its tile `lines`, and one withdrawn relation left it; the rings did not move) and 2,180,014 vertices;
-       data/hist-admin2.js is 40,660,406 B and 1,871,841 vertices (LF bytes); and (#R719)
+       data/hist-admin2.js is 40,660,646 B and 1,871,841 vertices (LF bytes); and (#R719)
        data/hist-admin3.js is 1,165,187 B and 39,725 vertices.
        This is the build target, not a guarantee about the source's survey accuracy.
        Geometry-only refinement preserves labels, validity intervals and corrected shapes.
@@ -982,7 +982,10 @@ export function timeAdmin1(HOST) {
           if (n > 0) vtState = 'live';
           else if (vtState !== 'live' && vtSince && (Date.now() - vtSince) > GRACE_MS
                    && shownFC && shownFC.features && shownFC.features.length) vtState = 'absent';
-          if (vtState !== was) { if (vtState === 'absent') refreshLines(); _applyNow(); }
+          if (vtState !== was) {
+            if (vtState === 'absent') refreshLines();
+            _applyNow();
+          }
         } catch (_) {}
         return vtState;
       }

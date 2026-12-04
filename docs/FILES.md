@@ -2205,7 +2205,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは23・全 146,829 リング分／
+                                  **発見された**束すべて・いまは28・全 147,058 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは
@@ -2276,8 +2276,8 @@ data/hist-admin-surveys-nc.js     同じ形で、**CC BY-NC-SA 4.0** の条件�
 data/hist-admin-recon.js          **IntMap 自身が史実から復元した**第1級区分（`window.__HISTADMRECON`）。区分＝部品の和集合、
                                   所属＝出典つきの事実（調書 scripts/histrecon/dossiers/*.json と明治の府県 scripts/histrecon/meiji-*.json）。
                                   地域ごとの調書（dossiers/<region>/）は data/hist-admin-recon-<region>.js（`window.__HISTADMRECON_<REGION>`、
-                                  js/border-coast.js の RECON_REGIONS。いまは east-asia と sasia-oceania）に分かれ、`--region <region>` で単独に組む（同 §5）。
-                                  js/border-coast.js の RECON_REGIONS。いまは east-asia）に分かれ、`--region <region>` で単独に組む（同 §5）。
+                                  js/border-coast.js の RECON_REGIONS）に分かれ、`--region <region>` で単独に組む（同 §5）。
+                                  siberia の束には北樺太とウツク郡、および日本軍政と法的帰属の異なる北樺太の期間を収録する。
                                   部品の集合が当時の土地を持たない所は scripts/histrecon/annex/<KEY>.json が別の集合から足す（scripts/histrecon/annex.mjs）。
                                   部品は Natural Earth admin-1（全精度）・RISTAT 1897 年の郡・国土数値情報 N03 1920 と e-Stat 2020 小地域。
                                   生成は scripts/build-hist-admin-recon.mjs、門は `npm run check:histrecon`（正本 docs/HIST-RECONSTRUCTION.md）
