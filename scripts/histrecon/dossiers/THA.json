@@ -1071,7 +1071,7 @@
    "wikidata": "Q240463",
    "spans": [
     {
-     "from": "1972-11-20",
+     "from": "1972-11-21",
      "precision": "day",
      "atoms": [
       "THA-ADM2-78962969B23472682189323",
@@ -1108,12 +1108,13 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://th.wikipedia.org/w/index.php?oldid=13318608",
-       "title": "จังหวัดนครศรีธรรมราช (th.wikipedia, revision 13318608)",
-       "says": "20 Nov 1972: village 7 of Thong Nian (Khanom, Nakhon Si Thammarat) moved to Don Sak (Surat Thani).",
-       "accessed": "2026-10-06"
+       "url": "https://ratchakitcha.soc.go.th/documents/1289675.pdf#page=2",
+       "title": "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+       "says": "Section 1 transfers the whole village of Ban Nang Kam (village 7 of Thong Nian, Khanom, Nakhon Si Thammarat) to Don Sak, Surat Thani. Section 4 sets commencement on the day after the 20 November 1972 publication.",
+       "accessed": "2026-12-04"
       }
-     ]
+     ],
+     "dateNote": "Published in the Royal Gazette on 20 November 1972. Effective on 21 November under section 4."
     }
    ]
   },
@@ -1703,7 +1704,7 @@
    "wikidata": "Q244691",
    "spans": [
     {
-     "from": "1972-11-20",
+     "from": "1972-11-21",
      "precision": "day",
      "atoms": [
       "THA-ADM2-78962969B90673540736584",
@@ -1744,12 +1745,13 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://th.wikipedia.org/w/index.php?oldid=13318608",
-       "title": "จังหวัดนครศรีธรรมราช (th.wikipedia, revision 13318608)",
-       "says": "20 Nov 1972: village 7 of Thong Nian (Khanom, Nakhon Si Thammarat) moved to Don Sak (Surat Thani).",
-       "accessed": "2026-10-06"
+       "url": "https://ratchakitcha.soc.go.th/documents/1289675.pdf#page=2",
+       "title": "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+       "says": "Section 1 transfers the whole village of Ban Nang Kam (village 7 of Thong Nian, Khanom, Nakhon Si Thammarat) to Don Sak, Surat Thani. Section 4 sets commencement on the day after the 20 November 1972 publication.",
+       "accessed": "2026-12-04"
       }
-     ]
+     ],
+     "dateNote": "Published in the Royal Gazette on 20 November 1972. Effective on 21 November under section 4."
     }
    ]
   },
@@ -4274,15 +4276,15 @@
    ]
   },
   {
-   "date": "1972-11-20",
+   "date": "1972-11-21",
    "precision": "day",
-   "what": "20 Nov 1972: village 7 of Thong Nian (Khanom, Nakhon Si Thammarat) moved to Don Sak (Surat Thani).",
+   "what": "The whole of Ban Nang Kam moves from Nakhon Si Thammarat to Surat Thani.",
    "sources": [
     {
-     "url": "https://th.wikipedia.org/w/index.php?oldid=13318608",
-     "title": "จังหวัดนครศรีธรรมราช (th.wikipedia, revision 13318608)",
-     "says": "20 Nov 1972: village 7 of Thong Nian (Khanom, Nakhon Si Thammarat) moved to Don Sak (Surat Thani).",
-     "accessed": "2026-10-06"
+     "url": "https://ratchakitcha.soc.go.th/documents/1289675.pdf#page=2",
+     "title": "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+     "says": "Section 1 transfers the whole village of Ban Nang Kam (village 7 of Thong Nian, Khanom, Nakhon Si Thammarat) to Don Sak, Surat Thani. Section 4 sets commencement on the day after the 20 November 1972 publication.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -4539,7 +4541,7 @@
    "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
   },
   {
-   "what": "Surat Thani Province 1947-10-01 to 1972-11-20",
+   "what": "Surat Thani Province 1947-10-01 to 1972-11-21",
    "unit": "THA:SuratThani",
    "atoms": [
     "THA-ADM2-78962969B23472682189323",
@@ -4563,13 +4565,26 @@
     "THA-ADM2-78962969B32749980960035"
    ],
    "from": "1947-10-01",
-   "to": "1972-11-20",
-   "why": "Partial-subdistrict or village transfers with a neighbouring province (20 Nov 1972) moved its line inside today's amphoe atoms.",
+   "to": "1972-11-21",
+   "why": "The whole village of Ban Nang Kam entered Surat Thani on 21 November 1972. The official current register lists Ban Nang Kam as village 10 and Ban Nang Kam Mai as village 14. The extent of village 7 at the transfer is still unresolved.",
    "checked": [
     "th.wikipedia amphoe and khet history sections (878 + 50 articles)",
-    "จังหวัดนครศรีธรรมราช (th.wikipedia, revision 13318608)"
+    "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+    "Thai Department of Health Service Support, Don Sak subdistrict village register"
    ],
-   "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
+   "needs": "A dated village boundary map or survey for Ban Nang Kam as village 7 in 1972",
+   "searched": [
+    {
+     "source": "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+     "url": "https://ratchakitcha.soc.go.th/documents/1289675.pdf#page=2",
+     "lacks": "Names the transferred village and the commencement rule without delimiting village 7."
+    },
+    {
+     "source": "Thai Department of Health Service Support, Don Sak subdistrict village register",
+     "url": "https://3doctor.hss.moph.go.th/main/rp_village?ampid=8403&ampn=4LiU4Lit4LiZ4Liq4Lix4LiB&prov=ODQ%3D&provn=4Liq4Li44Lij4Liy4Lip4LiO4Lij4LmM4LiY4Liy4LiZ4Li1&region=11&tamid=840301&tamname=4LiU4Lit4LiZ4Liq4Lix4LiB",
+     "lacks": "Lists the current villages 10 and 14 without a 1972 perimeter or a crosswalk to the transferred village 7."
+    }
+   ]
   },
   {
    "what": "Uthai Thani Province 1947-10-01 to 1959-05-01",
@@ -4615,7 +4630,7 @@
    "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
   },
   {
-   "what": "Nakhon Si Thammarat Province 1947-10-01 to 1972-11-20",
+   "what": "Nakhon Si Thammarat Province 1947-10-01 to 1972-11-21",
    "unit": "THA:NakhonSiThammarat",
    "atoms": [
     "THA-ADM2-78962969B90673540736584",
@@ -4643,13 +4658,26 @@
     "THA-ADM2-78962969B32450695169109"
    ],
    "from": "1947-10-01",
-   "to": "1972-11-20",
-   "why": "Partial-subdistrict or village transfers with a neighbouring province (20 Nov 1972) moved its line inside today's amphoe atoms.",
+   "to": "1972-11-21",
+   "why": "Ban Nang Kam was village 7 of Thong Nian, Khanom, until the whole village entered Surat Thani on 21 November 1972. The current village 10 and 14 listings in Don Sak do not delimit the area that left Nakhon Si Thammarat.",
    "checked": [
     "th.wikipedia amphoe and khet history sections (878 + 50 articles)",
-    "จังหวัดนครศรีธรรมราช (th.wikipedia, revision 13318608)"
+    "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+    "Thai Department of Health Service Support, Don Sak subdistrict village register"
    ],
-   "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
+   "needs": "A dated village boundary map or survey for Ban Nang Kam as village 7 in 1972",
+   "searched": [
+    {
+     "source": "Revolutionary Council Announcement No. 249, Royal Gazette, vol. 89, special issue 174 ก, pp. 1–2",
+     "url": "https://ratchakitcha.soc.go.th/documents/1289675.pdf#page=2",
+     "lacks": "Names the transferred village and the commencement rule without delimiting village 7."
+    },
+    {
+     "source": "Thai Department of Health Service Support, Don Sak subdistrict village register",
+     "url": "https://3doctor.hss.moph.go.th/main/rp_village?ampid=8403&ampn=4LiU4Lit4LiZ4Liq4Lix4LiB&prov=ODQ%3D&provn=4Liq4Li44Lij4Liy4Lip4LiO4Lij4LmM4LiY4Liy4LiZ4Li1&region=11&tamid=840301&tamname=4LiU4Lit4LiZ4Liq4Lix4LiB",
+     "lacks": "Lists the current villages 10 and 14 without a 1972 perimeter or a crosswalk to the transferred village 7."
+    }
+   ]
   },
   {
    "what": "Nakhon Pathom Province 1947-10-01 to 1959",
