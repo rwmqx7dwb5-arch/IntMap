@@ -60,7 +60,10 @@ import { DatabaseSync } from 'node:sqlite';
 
 const DOI = 'doi:10.34894/NQOASN';
 const API = `https://dataverse.nl/api/datasets/:persistentId/?persistentId=${DOI}`;
-const FILE_LABEL = 'Russian Empire 1897 - Provinces';
+/* the provinces file's label: «Russian Empire 1897 - Provinces» to version 3.3, «provinces_1897.gpkg» from version 4.0
+   (measured 2026-12-02: same 1,265,664 bytes; the checksum below still decides whether the bytes are the record's) */
+const FILE_LABELS = ['Russian Empire 1897 - Provinces', 'provinces_1897.gpkg'];
+const FILE_LABEL = FILE_LABELS.join(' / ');
 
 export const SOURCE = {
   key: 'ristat',
@@ -96,7 +99,7 @@ export async function fetchRaw() {
   fs.mkdirSync(CACHE, { recursive: true });
   const meta = await getJson(API);
   const v = meta.data.latestVersion;
-  const f = v.files.find(x => x.label === FILE_LABEL);
+  const f = v.files.find(x => FILE_LABELS.includes(x.label));
   if (!f) throw new Error(`ristat: no file «${FILE_LABEL}» in ${API}`);
   const res = await fetch(`https://dataverse.nl/api/access/datafile/${f.dataFile.id}`, { signal: AbortSignal.timeout(300000) });
   if (!res.ok) throw new Error(`ristat download HTTP ${res.status}`);
