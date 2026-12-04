@@ -114,11 +114,11 @@ test('#R155 Atlas geolocation asks / gives actionable denial (not a dead-end)', 
   const blocked = await run({ geolocation: geo(1), permissions: { query: async () => ({ state: 'denied' }) } });
   assert.equal(blocked.ok, false);
   assert.equal(asked, 0, 'permission state pre-check: a hard-blocked site is not asked again');
-  assert.match(blocked.html, /blocked for this site.*browser/i, 'and is told where to turn it back on');
+  assert.match(String(blocked.html), /blocked for this site.*browser/i, 'and is told where to turn it back on');
   const denied = await run({ geolocation: geo(1), permissions: { query: async () => ({ state: 'prompt' }) } });
-  assert.match(denied.html, /permission was denied.*browser settings/i, 'distinguishes PERMISSION_DENIED');
+  assert.match(String(denied.html), /permission was denied.*browser settings/i, 'distinguishes PERMISSION_DENIED');
   const noFix = await run({ geolocation: geo(2), permissions: { query: async () => ({ state: 'granted' }) } });
-  assert.doesNotMatch(noFix.html, /denied|blocked/i, 'a sensor with no fix is not reported as a refusal');
+  assert.doesNotMatch(String(noFix.html), /denied|blocked/i, 'a sensor with no fix is not reported as a refusal');
 });
 
 test('#R155 Atlas typography: forceful format mandate + sharper heading render', () => {

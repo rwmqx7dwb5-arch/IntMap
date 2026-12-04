@@ -87,8 +87,9 @@ test('legend: both ends of a route in the places table are references (they had 
   assert.equal(r.ok, true);
   const rel = r.meta.compose.links[0];
   assert.ok(rel.fromId && rel.toId, 'the published relation names its end-points by id');
-  assert.ok(r.html.indexOf('data-geo="' + rel.fromId + '"') >= 0 && r.html.indexOf('data-geo="' + rel.toId + '"') >= 0);
-  const spans = r.html.match(/<span class="atl-cmp-rel">.*?<\/span><span class="atl-cmp-arr">/);
+  const html = String(r.html);
+  assert.ok(html.indexOf('data-geo="' + rel.fromId + '"') >= 0 && html.indexOf('data-geo="' + rel.toId + '"') >= 0);
+  const spans = html.match(/<span class="atl-cmp-rel">.*?<\/span><span class="atl-cmp-arr">/);
   assert.match(spans[0], /data-geo=/, 'the badge inside the route row is clickable');
   assert.equal(r.meta.compose.placed[1].note, 'Gare du Nord is the terminus', 'the hover text is data written at placement');
 });

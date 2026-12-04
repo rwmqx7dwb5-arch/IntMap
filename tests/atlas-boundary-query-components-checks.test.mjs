@@ -64,8 +64,8 @@ test('a single Atlas lookup retains each independent source and differentiates p
   assert.equal(partial.ok, true);
   assert.equal(partial.meta.status, 'partial');
   assert.equal(partial.meta.userGoalSatisfied, false);
-  assert.match(partial.html, /Reviewed archive/);
-  assert.match(partial.html, /separate-chart/);
+  assert.match(String(partial.html), /Reviewed archive/);
+  assert.match(String(partial.html), /separate-chart/);
   assert.deepEqual(partial.exec.borderSource.sources.map(s => [s.id, s.status]).sort(),
     [['archive', 'read'], ['review', 'read'], ['separate-chart', 'unavailable']]);
 
@@ -73,14 +73,14 @@ test('a single Atlas lookup retains each independent source and differentiates p
   const failed = await run();
   assert.equal(failed.ok, false);
   assert.equal(failed.meta.code, 'SOURCE_UNREADABLE');
-  assert.doesNotMatch(failed.html, /No matching historical/);
+  assert.doesNotMatch(String(failed.html), /No matching historical/);
   assert.deepEqual(failed.exec.borderSource.sources.map(s => [s.id, s.reason]).sort(),
     [['archive', 'network'], ['review', 'timeout'], ['separate-chart', 'network']]);
 
   state = 'empty';
   const empty = await run();
   assert.equal(empty.ok, true);
-  assert.match(empty.html, /No matching historical/);
+  assert.match(String(empty.html), /No matching historical/);
   assert.equal(empty.exec.borderSource.sections.length, 0);
   assert.ok(empty.exec.borderSource.sources.every(s => s.status === 'read'));
 

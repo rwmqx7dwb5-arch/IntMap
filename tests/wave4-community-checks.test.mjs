@@ -191,11 +191,11 @@ test('④ the doors and the Atlas capabilities, evaluated with a stand-in databa
   const K3 = kernel({ lang: 'en', user: null, DB });
   const amb = await open.run({ title: 'Kansai' }, {}, K3);
   assert.equal(amb.meta.code, 'AMBIGUOUS', 'a title two listings match opens nothing and lists both');
-  assert.match(amb.html, /Kansai trip \(2\)/);
+  assert.match(String(amb.html), /Kansai trip \(2\)/);
   const area = await browse.run({ area: true }, {}, K3);
   assert.equal(area.meta.code, 'NEEDS_INPUT', 'no map to read an area from → asked, not the whole world quietly');
   const all = await browse.run({ query: 'Kansai' }, {}, K3);
-  assert.equal(all.ok, true); assert.ok(all.html.includes(tok) && all.html.includes('Kept by 1 reader'), 'each entry with its token and reach');
+  assert.equal(all.ok, true); assert.ok(String(all.html).includes(tok) && String(all.html).includes('Kept by 1 reader'), 'each entry with its token and reach');
 });
 
 test('⑥ the hold and the reports are on the collection; the directory reads a page, in an index', () => {

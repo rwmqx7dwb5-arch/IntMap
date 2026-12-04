@@ -35,10 +35,10 @@ test('a final deliverable is stable across additional working calls, and a compa
 test('a human-readable Japanese reason survives with no spaces and machine diagnostics stay out of the completed answer', () => {
   const t = makeAtlasTurnContinuity();
   const L = (en, jp) => jp;
-  const text = t.unfinishedHtml([
+  const text = String(t.unfinishedHtml([
     { need: '西埠頭から岬', state: 'partial', explanation: '公表経路未取得' },
     { need: '航路', state: 'failed', why: 'unresolved_geometry' }
-  ], L, String);
+  ], L, String));
   assert.match(text, /西埠頭から岬.*公表経路未取得/);
   assert.doesNotMatch(text, /unresolved_geometry/);
 });

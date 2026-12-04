@@ -66,7 +66,7 @@ test('browser delegation publishes the selected second result and all findings t
   assert.deepEqual(head.dataRef.geometryTypes, ['Point']);
   assert.equal(reply.meta.delegatedMaterial.survey.findings.at(-1).claim, 'Finding 48');
   assert.deepEqual(reply.meta.delegatedMaterial.survey.data.result, result);
-  assert.doesNotMatch(reply.html, /PAYLOAD-END/);
+  assert.doesNotMatch(String(reply.html), /PAYLOAD-END/);
 });
 
 test('plan IDs isolate new work and invalid revisions leave geo, coverage and active step unchanged', () => {

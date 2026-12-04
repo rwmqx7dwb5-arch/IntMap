@@ -172,8 +172,8 @@ test('research.delegate compares units on a page that has not loaded GIS', async
     const facts = result.meta.integrated.facts;
     assert.equal(facts.counts.agree, 1);
     assert.equal(facts.counts.pending, 1);
-    assert.match(result.html, /pending unit verification/);
-    assert.doesNotMatch(result.html, /differ in what they measure/);
+    assert.match(String(result.html), /pending unit verification/);
+    assert.doesNotMatch(String(result.html), /differ in what they measure/);
     assert.equal(globalThis.window.IntMapGisUnits, undefined);
   } finally {
     webEvidence.clear();

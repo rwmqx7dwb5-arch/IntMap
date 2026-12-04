@@ -37,8 +37,11 @@ import { jsonWithin } from './fetch-deadline.js';
 import { datasetPlanningDetails } from './gis-catalog-search.js';
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app, so this file keeps no copy. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { IntMapLang } from './lang-registry.js';
+
+const markup = IntMapSafe.markup;
+const linesWithBreaks = (lines) => lines.flatMap((line, i) => i ? [markup`<br>`, line] : [line]);
 
 export function makeGisAtlas(core) {
   return (function () {
@@ -55,17 +58,13 @@ export function makeGisAtlas(core) {
     }
 
     function refusalHtml(why, d) {
-      let s = '<div class="atlas-gis-refused"><b>' + esc(L('Could not run that step', 'その処理は実行できませんでした')) + '</b> — <code>' + esc(why) + '</code>';
-      if (d) {
-        const lines = [];
-        for (const k of Object.keys(d)) {
-          const v = d[k];
-          if (v == null) continue;
-          lines.push(esc(k) + ': ' + esc(typeof v === 'object' ? JSON.stringify(v) : v));
-        }
-        if (lines.length) s += '<div class="atlas-gis-detail">' + lines.join('<br>') + '</div>';
+      const lines = [];
+      for (const [key, value] of Object.entries(d || {})) {
+        if (value == null) continue;
+        lines.push(key + ': ' + (typeof value === 'object' ? JSON.stringify(value) : value));
       }
-      return s + '</div>';
+      const details = lines.length ? markup`<div class="atlas-gis-detail">${linesWithBreaks(lines)}</div>` : '';
+      return markup`<div class="atlas-gis-refused"><b>${L('Could not run that step', 'その処理は実行できませんでした')}</b> — <code>${why}</code>${details}</div>`;
     }
 
     /* ⚠ THE SENTENCE IS WRITTEN HERE, IN THE PROJECT'S OWN LANGUAGES, for the reason js/gis-panel.js
@@ -80,8 +79,6 @@ export function makeGisAtlas(core) {
       } catch (_) { }
       return en;
     }
-
-    const esc = (s) => globalThis.IntMapSafe.html(s);
 
     /* ⚠ THE STATS ARE PRINTED AS THE RUNNER WROTE THEM, key and all — the same decision
        js/gis-panel.js statsText made and for the same reason: a sentence per statistic would be a
@@ -1045,13 +1042,9 @@ export function makeGisAtlas(core) {
       const more = rows.filter((r) => r.next != null);
       return {
         ok: true, acquired: rows, dataset: rows[0], inputs: ids,
-        html: '<div class="atlas-gis-result"><b>' + esc(L('Acquired', '取得しました')) + '</b> — '
-          + rows.map((r) => esc(r.title) + ' · ' + r.count + ' ' + esc(r.kind === 'raster' ? L('pixels', '画素') : L('rows', '行')) + ' · <code>' + esc(r.id) + '</code>').join('<br>')
-          + '<div class="atlas-gis-next">'
-          + esc(more.length
-            ? L('More remains for that window — ask again with acquire.cursor.', 'その範囲にはまだ続きがあります — acquire.cursor を付けてもう一度。')
-            : L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。'))
-          + '</div></div>',
+        html: markup`<div class="atlas-gis-result"><b>${L('Acquired', '取得しました')}</b> — ${linesWithBreaks(rows.map((r) => markup`${r.title} · ${r.count} ${r.kind === 'raster' ? L('pixels', '画素') : L('rows', '行')} · <code>${r.id}</code>`))}<div class="atlas-gis-next">${more.length
+          ? L('More remains for that window — ask again with acquire.cursor.', 'その範囲にはまだ続きがあります — acquire.cursor を付けてもう一度。')
+          : L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。')}</div></div>`,
       };
     }
 
@@ -1067,12 +1060,12 @@ export function makeGisAtlas(core) {
     function semanticsOf() { return core.semantics || null; }
     function warningsHtml(ws) {
       if (!ws || !ws.length) return '';
-      return '<div class="atlas-gis-semantic"><b>' + esc(L('Check before you rely on this', 'この結果を使う前の確認')) + '</b><br>'
-        + ws.map((w) => esc((w.severity === 'caution' ? '! ' : '') + L(w.message.en, w.message.jp))).join('<br>') + '</div>';
+      const messages = ws.map((w) => (w.severity === 'caution' ? '! ' : '') + L(w.message.en, w.message.jp));
+      return markup`<div class="atlas-gis-semantic"><b>${L('Check before you rely on this', 'この結果を使う前の確認')}</b><br>${linesWithBreaks(messages)}</div>`;
     }
     function describeHtml(descs) {
-      return '<div class="atlas-gis-semantic"><b>' + esc(L('What the data means', 'データの意味')) + '</b><br>'
-        + descs.map((d) => esc(d.title) + ' — ' + esc(L('not stated: ', '未記述: ') + (d.unstated.join(', ') || '-'))).join('<br>') + '</div>';
+      const descriptions = descs.map((d) => d.title + ' — ' + L('not stated: ', '未記述: ') + (d.unstated.join(', ') || '-'));
+      return markup`<div class="atlas-gis-semantic"><b>${L('What the data means', 'データの意味')}</b><br>${linesWithBreaks(descriptions)}</div>`;
     }
     function semanticDescribe(ids) {
       const S = semanticsOf();
@@ -1080,7 +1073,7 @@ export function makeGisAtlas(core) {
       const descs = ids.map((id) => S.describe(id));
       const bad = descs.find((d) => !d.ok);
       if (bad) return fail(bad.why, bad.detail);
-      return { ok: true, semantics: descs, inputs: ids, dataset: datasetRow(data.get(ids[0])), html: '<div class="atlas-gis-result">' + describeHtml(descs) + '</div>' };
+      return { ok: true, semantics: descs, inputs: ids, dataset: datasetRow(data.get(ids[0])), html: markup`<div class="atlas-gis-result">${describeHtml(descs)}</div>` };
     }
 
     /* ══ (atlas-completion-verdict) EVERY ANSWER OF THIS DOOR STATES WHAT IT READ ══════════════════════
@@ -1144,7 +1137,7 @@ export function makeGisAtlas(core) {
       const semWarn = (sem && sem.ok) ? sem.warnings : [];
       if (a.semantics === true) {
         return { ok: true, op: op, inputs: ids, dryRun: true, semantic: { warnings: semWarn, caution: sem && sem.ok ? sem.caution : 0, inputs: ids.map((id) => S && S.describe(id)) },
-          dataset: datasetRow(data.get(ids[0])), html: '<div class="atlas-gis-result"><b>' + esc(op) + '</b> — ' + esc(L('checked, not run', '確認のみ（実行していません）')) + (semWarn.length ? warningsHtml(semWarn) : '<br>' + esc(L('No semantic warning from what is stated.', '述べられている範囲では意味上の警告はありません。'))) + '</div>' };
+          dataset: datasetRow(data.get(ids[0])), html: markup`<div class="atlas-gis-result"><b>${op}</b> — ${L('checked, not run', '確認のみ（実行していません）')}${semWarn.length ? warningsHtml(semWarn) : markup`<br>${L('No semantic warning from what is stated.', '述べられている範囲では意味上の警告はありません。')}`}</div>` };
       }
       if (a.strict === true && sem && sem.ok && sem.caution > 0) return fail('semantic-mismatch', { op: op, warnings: semWarn.filter((w) => w.severity === 'caution') });
       if (a.title != null && String(a.title).trim() !== '') step.title = String(a.title);
@@ -1166,11 +1159,8 @@ export function makeGisAtlas(core) {
       /* (#R759) 何をどこから取ったか、そしてまだ続きがあるか。See fromLayer. */
       if (cache.acquired && cache.acquired.length) out.acquired = cache.acquired.map(({ row }) => row);
       const st = statsText(res.stats);
-      out.html = '<div class="atlas-gis-result"><b>' + esc(op) + '</b> → ' + esc(row.title)
-        + ' · ' + row.count + ' ' + esc(row.kind === 'raster' ? L('pixels', '画素') : L('rows', '行'))
-        + ' · <code>' + esc(row.id) + '</code>'
-        + (st ? ' — ' + esc(st) : '')
-        + '<div class="atlas-gis-next">' + esc(L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。')) + '</div>' + warningsHtml(semWarn) + '</div>';
+      const unit = row.kind === 'raster' ? L('pixels', '画素') : L('rows', '行');
+      out.html = markup`<div class="atlas-gis-result"><b>${op}</b> → ${row.title} · ${row.count} ${unit} · <code>${row.id}</code>${st ? ' — ' + st : ''}<div class="atlas-gis-next">${L('Use this id as the input of the next step.', 'この id を次の処理の入力に使えます。')}</div>${warningsHtml(semWarn)}</div>`;
 
       return out;
     }
@@ -1212,8 +1202,7 @@ export function makeGisAtlas(core) {
       return said({
         ok: true, drawn: true, dataset: datasetRow(ds), sid: d.sid || null, ...(view ? { viewport: view } : {}),
         band: (d.band == null) ? null : d.band, legend: d.legend || null, quality: d.quality || null,
-        html: '<div class="atlas-gis-result">' + esc(description) + ': '
-          + esc(ds.title) + ' · ' + ds.count + ' ' + esc(L('rows', '行') + coverage) + '</div>',
+        html: markup`<div class="atlas-gis-result">${description}: ${ds.title} · ${ds.count} ${L('rows', '行')}${coverage}</div>`,
       });
     }
 
@@ -1259,8 +1248,7 @@ export function makeGisAtlas(core) {
       return {
         ok: true, exported: true, format: res.format, filename: res.filename, bytes: res.bytes.length, stated: st,
         dataset: datasetRow(data.get(r.id)),
-        html: '<div class="atlas-gis-result">' + esc(L('Saved as a file', 'ファイルに書き出しました')) + ': ' + esc(res.filename)
-          + ' · ' + esc(res.format) + (parts.length ? '<div class="atlas-gis-detail">' + parts.map(esc).join('<br>') + '</div>' : '') + '</div>',
+        html: markup`<div class="atlas-gis-result">${L('Saved as a file', 'ファイルに書き出しました')}: ${res.filename} · ${res.format}${parts.length ? markup`<div class="atlas-gis-detail">${linesWithBreaks(parts)}</div>` : ''}</div>`,
       };
     }
 
@@ -1321,8 +1309,8 @@ export function makeGisAtlas(core) {
         if (!S || typeof S.capabilityTable !== 'function') return fail('map-unavailable', { needs: 'IntMapGisSources' });
         const t = S.capabilityTable();
         const u = t.summary.unstated;
-        return Object.assign({}, t, { html: '<div class="atlas-gis-result"><b>' + esc(L('What the sources of this app state they can supply', 'このアプリの供給元が述べている取得能力')) + '</b> — ' + t.summary.total
-          + '<div class="atlas-gis-detail">' + esc(L('stated nothing about: ', '何も述べていない項目: ')) + esc('extent ' + u.extent + ' · time ' + u.time + ' · end ' + u.boundedEnd + ' · offscreen ' + u.offscreen) + '</div></div>' });
+        const unstated = 'extent ' + u.extent + ' · time ' + u.time + ' · end ' + u.boundedEnd + ' · offscreen ' + u.offscreen;
+        return Object.assign({}, t, { html: markup`<div class="atlas-gis-result"><b>${L('What the sources of this app state they can supply', 'このアプリの供給元が述べている取得能力')}</b> — ${t.summary.total}<div class="atlas-gis-detail">${L('stated nothing about: ', '何も述べていない項目: ')}${unstated}</div></div>` });
       }
       /* (data-facts) 分析の前に、同梱データが述べていること——対象時点・範囲・測り方・細かさ・完全性・精度・更新周期——を
          機械可読に渡す。値は data/data-facts.json（各 builder の GOVERNANCE 宣言から scripts/data-governance.mjs が
@@ -1337,7 +1325,7 @@ export function makeGisAtlas(core) {
         const stem = (s) => String(s).replace(/^data\//, '').replace(/\.(json|js|bin)(\.gz)?$/, '');
         const asked = (a.ref == null || a.ref === '') ? [] : String(a.ref).split(',').map((x) => x.trim()).filter(Boolean);
         if (!asked.length) {
-          return { ok: true, subjects: names.map((n) => ({ subject: n, period: reg.subjects[n].describes.period != null, cadence: reg.subjects[n].cadence })), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets with a declared description', '説明が宣言されているデータ')) + '</b> — ' + names.length + '<br>' + esc(L('pass ref to read one', 'ref を渡すと 1 件ずつ読めます')) + '</div>' };
+          return { ok: true, subjects: names.map((n) => ({ subject: n, period: reg.subjects[n].describes.period != null, cadence: reg.subjects[n].cadence })), html: markup`<div class="atlas-gis-result"><b>${L('Datasets with a declared description', '説明が宣言されているデータ')}</b> — ${names.length}<br>${L('pass ref to read one', 'ref を渡すと 1 件ずつ読めます')}</div>` };
         }
         const found = [], missing = [];
         for (const q of asked) {
@@ -1345,11 +1333,11 @@ export function makeGisAtlas(core) {
           if (hit) found.push(Object.assign({ subject: hit }, reg.subjects[hit])); else missing.push(q);
         }
         const mm = found.length > 1 ? temporalMismatch(found.map((f) => ({ id: f.subject, period: f.describes.period, asOf: f.asOf }))) : null;
+        const summary = found.map((f) => markup`<code>${f.subject}</code> · ${Object.keys(f.describes).join(', ') || L('no description stated', '説明の宣言なし')} · ${L('cadence', '更新周期')} ${f.cadence == null ? L('not stated', '未申告') : f.cadence + ' (' + (f.cadenceBasis || '?') + ')'}`);
+        const unknown = missing.length ? markup`<div class="atlas-gis-detail">${L('not in the registry: ', '台帳に無い: ')}${missing.join(', ')}</div>` : '';
+        const overlap = mm?.pairs.length ? markup`<div class="atlas-gis-detail">${L('PERIODS DO NOT OVERLAP: ', '対象時点が重なりません: ')}${mm.pairs.map((p) => p.a + ' / ' + p.b + ' (' + p.gapYears + ' y)').join('; ')}</div>` : '';
         return { ok: true, facts: found, notDeclared: missing, timeMismatch: mm,
-          html: '<div class="atlas-gis-result"><b>' + esc(L('What these datasets state about themselves', 'データ自身が述べていること')) + '</b><br>'
-            + found.map((f) => '<code>' + esc(f.subject) + '</code> · ' + esc(Object.keys(f.describes).join(', ') || L('no description stated', '説明の宣言なし')) + ' · ' + esc(L('cadence', '更新周期')) + ' ' + esc(f.cadence == null ? L('not stated', '未申告') : f.cadence + ' (' + (f.cadenceBasis || '?') + ')')).join('<br>')
-            + (missing.length ? '<div class="atlas-gis-detail">' + esc(L('not in the registry: ', '台帳に無い: ')) + esc(missing.join(', ')) + '</div>' : '')
-            + (mm && mm.pairs.length ? '<div class="atlas-gis-detail">' + esc(L('PERIODS DO NOT OVERLAP: ', '対象時点が重なりません: ')) + esc(mm.pairs.map((p) => p.a + ' / ' + p.b + ' (' + p.gapYears + ' y)').join('; ')) + '</div>' : '') + '</div>' };
+          html: markup`<div class="atlas-gis-result"><b>${L('What these datasets state about themselves', 'データ自身が述べていること')}</b><br>${linesWithBreaks(summary)}${unknown}${overlap}</div>` };
       }
       /* what stage each thing reached, for one reference or for all of them (js/gis-pipeline.js) */
       if (act === 'status') {
@@ -1357,40 +1345,37 @@ export function makeGisAtlas(core) {
         const one = a.ref != null && a.ref !== '';
         const v = one ? P.latest(String(a.ref).replace(/^remote:/, '')) : null;
         const all = one ? null : P.list();
-        const line = (x) => '<code>' + esc(x.ref) + '</code> · ' + esc(x.analysis) + (x.blockedAt ? ' · ' + esc(L('stopped at', '止まった段')) + ' ' + esc(x.blockedAt) : '') + ' — ' + esc(x.say);
+        const line = (x) => markup`<code>${x.ref}</code> · ${x.analysis}${x.blockedAt ? ' · ' + L('stopped at', '止まった段') + ' ' + x.blockedAt : ''} — ${x.say}`;
+        const body = one ? line(v) : (all.length ? linesWithBreaks(all.slice(0, 40).map(line)) : L('nothing has been discovered or read in this session', 'このセッションではまだ何も発見・取得していません'));
         return { ok: true, state: v, states: all, summary: P.summary(), catalogHealth: P.catalogHealth(),
-          html: '<div class="atlas-gis-result"><b>' + esc(L('How far each dataset got', '各データがどの段まで進んだか')) + '</b><br>' + (one ? line(v) : (all.length ? all.slice(0, 40).map(line).join('<br>') : esc(L('nothing has been discovered or read in this session', 'このセッションではまだ何も発見・取得していません')))) + '</div>' };
+          html: markup`<div class="atlas-gis-result"><b>${L('How far each dataset got', '各データがどの段まで進んだか')}</b><br>${body}</div>` };
       }
       if (act === 'catalogs') {
         const cs = M.catalogs();
-        return { ok: true, catalogs: cs, html: '<div class="atlas-gis-result"><b>' + esc(L('Catalogues that are asked', '問い合わせるカタログ')) + '</b><br>'
-          + cs.map((c) => esc(c.id) + ' · ' + esc(c.kind) + ' · ' + esc(c.label)).join('<br>') + '</div>' };
+        return { ok: true, catalogs: cs, html: markup`<div class="atlas-gis-result"><b>${L('Catalogues that are asked', '問い合わせるカタログ')}</b><br>${linesWithBreaks(cs.map((c) => c.id + ' · ' + c.kind + ' · ' + c.label))}</div>` };
       }
       if (act === 'add') {
         const r = give(M.add({ id: a.id, kind: a.kind, url: a.url, label: a.label, operator: a.operator }));
-        return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result">' + esc(L('Catalogue added', 'カタログを追加しました')) + ': <code>' + esc(r.catalog.id) + '</code></div>' });
+        return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result">${L('Catalogue added', 'カタログを追加しました')}: <code>${r.catalog.id}</code></div>` });
       }
       function catalogueCard(title, r, silent) {
         const count = r.total == null ? L('Search in progress', '検索中') : L(r.total + ' matches', r.total + ' 件');
-        const names = r.entries.map(e => '<li>' + esc(e.title) + (e.rights.license ? ' · ' + esc(e.rights.license) : '') + '</li>').join('');
-        return '<div class="atlas-gis-result"><b>' + esc(title) + '</b> · ' + esc(count)
-          + (names ? '<ul>' + names + '</ul>' : '')
-          + (silent.length ? '<p>' + esc(L(silent.length + ' catalogues did not answer.', silent.length + ' 件のカタログから回答を得られませんでした。')) + '</p>' : '') + '</div>';
+        const names = r.entries.map(e => markup`<li>${e.title}${e.rights.license ? ' · ' + e.rights.license : ''}</li>`);
+        const missing = silent.length ? markup`<p>${L(silent.length + ' catalogues did not answer.', silent.length + ' 件のカタログから回答を得られませんでした。')}</p>` : '';
+        return markup`<div class="atlas-gis-result"><b>${title}</b> · ${count}${names.length ? markup`<ul>${names}</ul>` : ''}${missing}</div>`;
       }
       if (act === 'discover') {
         const r = give(await M.discover({ q: a.q, ref: a.ref, bbox: win, time: a.time, catalogs: a.catalogs, kinds: a.kinds, limit: a.limit, signal: a.signal || null }));
         if (r.ok === false) return r;
         const silent = r.catalogs.filter((c) => !c.answered);
-        return Object.assign({}, r, { deliveryHtml: catalogueCard(L('Datasets found', '見つかったデータセット'), r, silent), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets found', '見つかったデータセット')) + '</b> — ' + r.total + '<br>'
-          + r.entries.map((e) => '<code>' + esc(e.ref) + '</code> ' + esc(e.title) + ' · ' + esc(e.match.spatial) + '/' + esc(e.match.temporal) + ' · ' + esc(e.rights.license == null ? L('licence not stated', 'ライセンス記載なし') : e.rights.license)).join('<br>')
-          + (silent.length ? '<div class="atlas-gis-detail">' + esc(L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')) + silent.map((c) => c.id + ' (' + c.why + ')').join(', ') + '</div>' : '')
-          + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
+        const title = L('Datasets found', '見つかったデータセット');
+        const entries = r.entries.map((e) => markup`<code>${e.ref}</code> ${e.title} · ${e.match.spatial}/${e.match.temporal} · ${e.rights.license ?? L('licence not stated', 'ライセンス記載なし')}`);
+        const missing = silent.length ? markup`<div class="atlas-gis-detail">${L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')}${silent.map((c) => c.id + ' (' + c.why + ')').join(', ')}</div>` : '';
+        return Object.assign({}, r, { deliveryHtml: catalogueCard(title, r, silent), html: markup`<div class="atlas-gis-result"><b>${title}</b> — ${r.total}<br>${linesWithBreaks(entries)}${missing}<div class="atlas-gis-next">${r.note}</div></div>` });
       }
       if (act === 'inspect') {
         const r = give(await M.inspect(a.ref, { bbox: win, signal: a.signal || null }));
-        return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>' + esc(r.collection.title) + '</b> · <code>' + esc(r.ref) + '</code><br>'
-          + esc(L('licence', 'ライセンス')) + ': ' + esc(r.collection.rights.license == null ? L('not stated', '記載なし') : r.collection.rights.license)
-          + '<br>' + esc(JSON.stringify(r.evidence)) + '<br>' + esc(L('read it with', '読むには')) + ': <code>' + esc([r.refs.features].concat(r.refs.grids).join('</code> <code>')) + '</code></div>' });
+        return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>${r.collection.title}</b> · <code>${r.ref}</code><br>${L('licence', 'ライセンス')}: ${r.collection.rights.license ?? L('not stated', '記載なし')}<br>${JSON.stringify(r.evidence)}<br>${L('read it with', '読むには')}: ${[r.refs.features].concat(r.refs.grids).map((ref, i) => markup`${i ? ' ' : ''}<code>${ref}</code>`)}</div>` });
       }
       if (act === 'search' || act === 'follow') {
         /* until:"ready" returns the first candidate whose data was read and found usable and leaves the rest of the search running; follow:<handle> (or action follow) returns the finished list */
@@ -1398,41 +1383,47 @@ export function makeGisAtlas(core) {
         const r = give(handle != null && handle !== '' ? await M.follow(handle) : await M.search({ q: a.q, ref: a.ref, bbox: win, time: a.time, maxGsd: a.maxGsd, minGsd: a.minGsd, maxCloud: a.maxCloud, licensed: a.licensed, kinds: a.kinds, origins: a.origins, strict: a.strict, catalogs: a.catalogs, limit: a.limit, items: a.items, until: a.until, width: a.width, height: a.height, band: a.band, asset: a.asset, signal: a.signal || null }));
         if (r.ok === false) return r;
         const silent = r.catalogs.filter((c) => !c.answered);
-        const earlyHtml = r.early ? '<div class="atlas-gis-detail"><b>' + esc(L('READY NOW (first usable candidate, data read and inspected)', 'すぐ使える候補（データを実際に読んで確認済み）')) + '</b>: <code>' + esc(r.early.ref) + '</code> · ' + esc(r.early.state.analysis) + (r.early.datasets.length ? ' · ' + esc(L('datasets', 'データセット')) + ' <code>' + esc(r.early.datasets.join(', ')) + '</code>' : '') + '<br>' + esc(L('still asking: ', 'まだ問い合わせ中: ')) + esc(r.stillAsking.join(', ') || '-') + ' · ' + esc(L('finished list: search with follow:', '完了後の一覧: follow を指定して search: ')) + '<code>' + esc(r.follow) + '</code></div>' : '';
+        const early = r.early;
+        const earlyDatasets = early?.datasets.length ? markup` · ${L('datasets', 'データセット')} <code>${early.datasets.join(', ')}</code>` : '';
+        const earlyHtml = early ? markup`<div class="atlas-gis-detail"><b>${L('READY NOW (first usable candidate, data read and inspected)', 'すぐ使える候補（データを実際に読んで確認済み）')}</b>: <code>${early.ref}</code> · ${early.state.analysis}${earlyDatasets}<br>${L('still asking: ', 'まだ問い合わせ中: ')}${r.stillAsking.join(', ') || '-'} · ${L('finished list: search with follow:', '完了後の一覧: follow を指定して search: ')}<code>${r.follow}</code></div>` : '';
         const newReceipts = handle == null || handle === '' ? r.early?.datasetsCreated || (r.acquisitionAttempts || []).flatMap((hit) => hit.datasetsCreated) : [];
-        return Object.assign({}, r, { datasetsCreated: registered(newReceipts), deliveryHtml: catalogueCard(L('Datasets matching', '条件に合うデータセット'), r, silent), html: '<div class="atlas-gis-result"><b>' + esc(L('Datasets matching', '条件に合うデータセット')) + '</b> — ' + (r.total == null ? esc(L('(early, list unfinished)', '（先着・一覧は未完了）')) : r.total) + earlyHtml + '<br>'
-          + r.entries.map((e) => '<code>' + esc(e.ref) + '</code> ' + esc(e.title) + ' · ' + esc([e.match.spatial, e.match.temporal, e.match.resolution].join('/')) + (e.resolution ? ' · ' + esc(String(e.resolution.min)) + ' m' : '') + ' · ' + esc(e.rights.license == null ? L('licence not stated', 'ライセンス記載なし') : e.rights.license)).join('<br>')
-          + (silent.length ? '<div class="atlas-gis-detail">' + esc(L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')) + esc(silent.map((c) => c.id + ' (' + (c.kind_of_silence || c.why) + ')').join(', ')) + '</div>' : '')
-          + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
+        const title = L('Datasets matching', '条件に合うデータセット');
+        const total = r.total ?? L('(early, list unfinished)', '（先着・一覧は未完了）');
+        const entries = r.entries.map((e) => markup`<code>${e.ref}</code> ${e.title} · ${[e.match.spatial, e.match.temporal, e.match.resolution].join('/')}${e.resolution ? ' · ' + e.resolution.min + ' m' : ''} · ${e.rights.license ?? L('licence not stated', 'ライセンス記載なし')}`);
+        const missing = silent.length ? markup`<div class="atlas-gis-detail">${L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')}${silent.map((c) => c.id + ' (' + (c.kind_of_silence || c.why) + ')').join(', ')}</div>` : '';
+        return Object.assign({}, r, { datasetsCreated: registered(newReceipts), deliveryHtml: catalogueCard(title, r, silent), html: markup`<div class="atlas-gis-result"><b>${title}</b> — ${total}${earlyHtml}<br>${linesWithBreaks(entries)}${missing}<div class="atlas-gis-next">${r.note}</div></div>` });
       }
       if (act === 'items') {
         const r = give(await M.items(a.ref, { bbox: win, time: a.time, limit: a.limit, cursor: a.cursor, maxCloud: a.maxCloud, strict: a.strict, signal: a.signal || null }));
-        return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>' + esc(a.ref) + '</b> — ' + r.returned + (r.matched != null ? ' / ' + r.matched : '') + (r.continues ? ' (+)' : '') + '<br>'
-          + r.items.map((x) => esc(x.id) + ' · ' + esc(String(x.datetime)) + (x.gsd != null ? ' · ' + esc(String(x.gsd)) + ' m' : '') + (x.cloud != null ? ' · cloud ' + esc(String(x.cloud)) + '%' : '')).join('<br>') + '</div>' });
+        if (r.ok === false) return r;
+        const items = r.items.map((x) => x.id + ' · ' + String(x.datetime) + (x.gsd != null ? ' · ' + x.gsd + ' m' : '') + (x.cloud != null ? ' · cloud ' + x.cloud + '%' : ''));
+        return Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>${a.ref}</b> — ${r.returned}${r.matched != null ? ' / ' + r.matched : ''}${r.continues ? ' (+)' : ''}<br>${linesWithBreaks(items)}</div>` });
       }
       if (act === 'scenes') {
         const r = give(await M.scenes({ bbox: win, time: a.time, modality: a.modality, maxCloud: a.maxCloud, catalogs: a.catalogs, perModality: a.perModality, limit: a.limit, signal: a.signal || null }));
         if (r.ok === false) return r;
         const silent = r.catalogs.filter((c) => !c.answered);
-        const lic = (x) => esc(x.license == null ? L('licence not stated', 'ライセンス記載なし') : x.license);
         const kinds = Object.keys(r.result).map((k) => {
           const m = r.result[k];
-          return '<div class="atlas-gis-detail"><b>' + esc(k) + '</b> — ' + m.found + (m.periodApplied ? '' : ' (' + esc(L('period not applied', '期間は適用していません')) + ')') + '<br>'
-            + (m.found ? m.scenes.slice(0, 8).map((x) => '<code>' + esc(x.collection) + '</code> ' + esc(x.id) + ' · ' + esc(String(x.datetime)) + (x.cloud != null ? ' · cloud ' + esc(String(x.cloud)) + '%' : '') + (x.gsd != null ? ' · ' + esc(String(x.gsd)) + ' m' : '') + (x.sar ? ' · ' + esc([x.sar.mode, (x.sar.polarizations || []).join('+')].filter(Boolean).join(' ')) : '') + ' · ' + lic(x)).join('<br>')
-              : esc(L('NONE: ', '無し: ')) + esc(m.none.say)) + '</div>';
-        }).join('');
-        return Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>' + esc(L('Satellite, SAR, LiDAR and elevation data found', '見つかった衛星・SAR・LiDAR・標高データ')) + '</b>' + kinds
-          + (r.excluded.length ? '<div class="atlas-gis-detail">' + esc(L('NOT OFFERED (non-commercial licence): ', '提供しない（非商用ライセンス）: ')) + esc(r.excluded.map((x) => x.ref + ' (' + x.license + ')').join(', ')) + '</div>' : '')
-          + (silent.length ? '<div class="atlas-gis-detail">' + esc(L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')) + esc(silent.map((c) => c.id + ' (' + c.why + ')').join(', ')) + '</div>' : '')
-          + '<div class="atlas-gis-next">' + esc(r.note) + '</div></div>' });
+          const period = m.periodApplied ? '' : ' (' + L('period not applied', '期間は適用していません') + ')';
+          const scenes = m.found ? linesWithBreaks(m.scenes.slice(0, 8).map((x) => {
+            const metadata = [x.cloud != null ? ' · cloud ' + x.cloud + '%' : '', x.gsd != null ? ' · ' + x.gsd + ' m' : '', x.sar ? ' · ' + [x.sar.mode, (x.sar.polarizations || []).join('+')].filter(Boolean).join(' ') : ''].join('');
+            return markup`<code>${x.collection}</code> ${x.id} · ${String(x.datetime)}${metadata} · ${x.license ?? L('licence not stated', 'ライセンス記載なし')}`;
+          })) : L('NONE: ', '無し: ') + m.none.say;
+          return markup`<div class="atlas-gis-detail"><b>${k}</b> — ${m.found}${period}<br>${scenes}</div>`;
+        });
+        const excluded = r.excluded.length ? markup`<div class="atlas-gis-detail">${L('NOT OFFERED (non-commercial licence): ', '提供しない（非商用ライセンス）: ')}${r.excluded.map((x) => x.ref + ' (' + x.license + ')').join(', ')}</div>` : '';
+        const missing = silent.length ? markup`<div class="atlas-gis-detail">${L('NOT ANSWERED (this is not "nothing there"): ', '応答なし（「無かった」ではありません）: ')}${silent.map((c) => c.id + ' (' + c.why + ')').join(', ')}</div>` : '';
+        return Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>${L('Satellite, SAR, LiDAR and elevation data found', '見つかった衛星・SAR・LiDAR・標高データ')}</b>${kinds}${excluded}${missing}<div class="atlas-gis-next">${r.note}</div></div>` });
       }
       if (act === 'acquire') {
         const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, cursor: a.cursor, filter: a.filter, band: a.band, asset: a.asset, item: a.item, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
         if (r.ok === false) return r;
         const st = r.state;
-        return Object.assign({}, r, { datasetsCreated: r.datasetsCreated || [], html: '<div class="atlas-gis-result"><b>' + esc(r.ref) + '</b> · ' + esc(st.analysis) + (st.blockedAt ? ' · ' + esc(L('stopped at', '止まった段')) + ' ' + esc(st.blockedAt) : '') + '<br>' + esc(st.say)
-          + (r.parts.length > 1 ? '<br>' + r.parts.map((x) => esc(x.label) + ': ' + esc(x.state ? x.state.analysis + (x.state.blockedAt ? ' @' + x.state.blockedAt : '') : '—')).join(' · ') : '')
-          + (r.datasets.length ? '<br>' + esc(L('datasets', 'データセット')) + ': <code>' + esc(r.datasets.join(', ')) + '</code>' : '') + '</div>' });
+        const stopped = st.blockedAt ? ' · ' + L('stopped at', '止まった段') + ' ' + st.blockedAt : '';
+        const parts = r.parts.length > 1 ? markup`<br>${r.parts.map((x) => x.label + ': ' + (x.state ? x.state.analysis + (x.state.blockedAt ? ' @' + x.state.blockedAt : '') : '—')).join(' · ')}` : '';
+        const ids = r.datasets.length ? markup`<br>${L('datasets', 'データセット')}: <code>${r.datasets.join(', ')}</code>` : '';
+        return Object.assign({}, r, { datasetsCreated: r.datasetsCreated || [], html: markup`<div class="atlas-gis-result"><b>${r.ref}</b> · ${st.analysis}${stopped}<br>${st.say}${parts}${ids}</div>` });
       }
       return fail('bad-param', { param: 'action', actions: ACTS });
     }
@@ -1463,32 +1454,29 @@ export function makeGisAtlas(core) {
         first: a.first, version: a.release, signal: a.signal || null, onBatch: a.onBatch };
       if (act === 'release') {
         const r = give(await M.release({ version: a.release, signal: a.signal || null }));
-        return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>Overture Maps</b> · ' + esc(r.version) + ' (' + esc(r.asOf) + ')<div class="atlas-gis-detail">'
-          + esc(L('releases: ', 'リリース: ')) + esc(r.releases.join(', ')) + '</div></div>' });
+        return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>Overture Maps</b> · ${r.version} (${r.asOf})<div class="atlas-gis-detail">${L('releases: ', 'リリース: ')}${r.releases.join(', ')}</div></div>` });
       }
       if (act === 'themes') {
         const r = give(await M.themes({ version: a.release, signal: a.signal || null }));
-        return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>Overture ' + esc(r.release.version) + '</b><br>'
-          + r.themes.map((t) => esc(t.theme) + ': ' + esc(t.types.map((x) => x.type).join(', '))).join('<br>') + '</div>' });
+        return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>Overture ${r.release.version}</b><br>${linesWithBreaks(r.themes.map((t) => t.theme + ': ' + t.types.map((x) => x.type).join(', ')))}</div>` });
       }
       if (act === 'plan') {
         const r = give(await M.plan(ask));
-        return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>' + esc(r.theme + '/' + r.type) + '</b> · ' + esc(r.release.version) + ' — '
-          + r.files.length + ' / ' + r.filesTotal + ' ' + esc(L('files meet the window', 'ファイルが窓に掛かります')) + '</div>' });
+        return r.ok === false ? r : Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>${r.theme}/${r.type}</b> · ${r.release.version} — ${r.files.length} / ${r.filesTotal} ${L('files meet the window', 'ファイルが窓に掛かります')}</div>` });
       }
       const r0 = (act === 'acquire') ? give(await M.acquire(Object.assign({}, ask, { title: a.title }))) : give(await M.query(ask));
       if (r0.ok === false) return r0;
       const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences,
         available: r0.available, truncated: r0.truncated, complete: r0.read.complete };
-      const head = '<div class="atlas-gis-result"><b>Overture ' + esc(rd.release) + '</b> — ' + rd.count + ' ' + esc(L('rows', '行'));
-      const tail = '<div class="atlas-gis-detail">' + (r0.reused ? esc(L('Reused the held release and window', '保持済みの版と範囲を再利用しました'))
-        : esc(L('read: ', '読み取り: ')) + esc(rd.read.rowGroups.read + '/' + rd.read.rowGroups.total + ' row groups · ' + Math.round(rd.read.bytes / 1e6) + ' MB · ' + Math.round(rd.read.ms / 100) / 10 + ' s'))
-        + (rd.complete === false ? '<br>' + esc(L('Preview. The total matching row count is unknown.', 'プレビューです。条件に合う全件数は未確認です。')) : '')
-        + '<br>' + esc(L('licence stated by the rows: ', '行が述べているライセンス: ')) + esc(rd.licences.length ? rd.licences.join('; ') : L('none stated', '記載なし')) + '</div></div>';
-      if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset && !r0.reused ? createdReceipt(r0.dataset) : [], reused: r0.reused === true, id: r0.id, coverage: r0.coverage, result: rd, html: head + ' → <code>' + esc(r0.id) + '</code>' + tail };
+      const read = r0.reused ? L('Reused the held release and window', '保持済みの版と範囲を再利用しました')
+        : L('read: ', '読み取り: ') + rd.read.rowGroups.read + '/' + rd.read.rowGroups.total + ' row groups · ' + Math.round(rd.read.bytes / 1e6) + ' MB · ' + Math.round(rd.read.ms / 100) / 10 + ' s';
+      const id = act === 'acquire' ? markup` → <code>${r0.id}</code>` : '';
+      const preview = rd.complete === false ? markup`<br>${L('Preview. The total matching row count is unknown.', 'プレビューです。条件に合う全件数は未確認です。')}` : '';
+      const html = markup`<div class="atlas-gis-result"><b>Overture ${rd.release}</b> — ${rd.count} ${L('rows', '行')}${id}<div class="atlas-gis-detail">${read}${preview}<br>${L('licence stated by the rows: ', '行が述べているライセンス: ')}${rd.licences.length ? rd.licences.join('; ') : L('none stated', '記載なし')}</div></div>`;
+      if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset && !r0.reused ? createdReceipt(r0.dataset) : [], reused: r0.reused === true, id: r0.id, coverage: r0.coverage, result: rd, html };
       return { ok: true, count: r0.count, available: rd.available, truncated: rd.truncated, complete: rd.complete,
         read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
-        sample: r0.features.slice(0, 10).map((f) => f.properties), html: head + tail };
+        sample: r0.features.slice(0, 10).map((f) => f.properties), html };
     }
 
     const API = {

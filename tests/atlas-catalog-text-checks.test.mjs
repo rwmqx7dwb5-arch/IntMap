@@ -143,7 +143,7 @@ test('R740 ③ a refusal a planner cannot act on is a loop — every one names t
      know what any of them means; measured on production, twelve bare identifiers went into the reply
      bubble. The enumeration is still DERIVED from the records, which is what this line is for;
      tests/r775 ③ measures that both halves actually arrive. */
-  const unlisted = M.metKeys().filter((k) => !refusal.html.includes(k));
+  const unlisted = M.metKeys().filter((k) => !String(refusal.html).includes(k));
   assert.deepEqual(unlisted, [],
     'unknownMetric must list the keys it counted, so the planner reads the answer instead of guessing again');
   assert.equal(refusal.ok, false);

@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { bool, num, one, noArgs } from './atlas-caps.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -98,15 +99,15 @@ export default [
           const _st=N.summary(), _C=window.IntMapRouteCards, _o={lang:HOST.lang};
           const _dist=_C.distance(_st.remainingDistance,_o), _dur=_C.duration(_st.remainingDuration,_o);
           const _eta=_st.eta?_C.clock(new Date(_st.eta),_o):'';
-          let _h=note(esc(_dur)+' · '+esc(_dist)+(_eta?(' · '+L('arrive ','到着 ','Ankunft ','прибытие ','llegada ')+esc(_eta)):''));
-          if(_st.nextManeuver) _h+=note(esc(_C.distance(_st.nextManeuver.distance,_o))+' · '+esc(_st.nextManeuver.road||_st.currentRoad||''));
+          const lines=[note(esc(_dur)+' · '+esc(_dist)+(_eta?(' · '+L('arrive ','到着 ','Ankunft ','прибытие ','llegada ')+esc(_eta)):''))];
+          if(_st.nextManeuver) lines.push(note(esc(_C.distance(_st.nextManeuver.distance,_o))+' · '+esc(_st.nextManeuver.road||_st.currentRoad||'')));
           /* ⚠ THE HONESTY LINE (§6). Without a traffic provider the duration is the router's own
              estimate and the reply says so — 「渋滞考慮」 may never be printed on a number that has none. */
-          _h+=note((_st.etaMeta&&_st.etaMeta.traffic)
+          lines.push(note((_st.etaMeta&&_st.etaMeta.traffic)
             ? L('Traffic-aware.','交通状況を反映しています。','Verkehrsabhängig.','С учётом пробок.','Con tráfico.')
-            : L('Standard travel time — traffic not included.','標準所要時間です（交通状況未反映）。','Standardfahrzeit — ohne Verkehr.','Обычное время — без пробок.','Tiempo estándar — sin tráfico.'));
-          if(_st.offRoute) _h+=warn(L('Off route.','経路を外れています。','Abseits der Route.','Вне маршрута.','Fuera de ruta.'));
-          return R(true, _h);
+            : L('Standard travel time — traffic not included.','標準所要時間です（交通状況未反映）。','Standardfahrzeit — ohne Verkehr.','Обычное время — без пробок.','Tiempo estándar — sin tráfico.')));
+          if(_st.offRoute) lines.push(warn(L('Off route.','経路を外れています。','Abseits der Route.','Вне маршрута.','Fuera de ruta.')));
+          return R(true, IntMapSafe.markup`${lines}`);
         }
     },
   },

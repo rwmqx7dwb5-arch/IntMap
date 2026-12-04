@@ -242,11 +242,9 @@ globally-defined helper, `window.IntMapSafe`, whose one body is the file `js/saf
 `js/admin-literal.js` shape), so it is loaded the same way everywhere: `src/main.js` imports it right
 after the three pinned slots (none of which, nor anything they import, touches `IntMapSafe`; no inline
 script in `index.html` does), `sources.html` and `admin.html` load it with `<script src>` before the
-script that renders (`vite.config.js` copies it for them), an ES module that needs it does
-`import './safe-html.js'` and reads `globalThis.IntMapSafe` — which works in Node as well — and a Node
-check that evaluates a classic file with a `window` of its own hands that window the real object
-(`tests/helpers/safe-html.mjs`), never a copy or an identity stub. Until safe-output-single-module the
-body was inline in `index.html`'s first `<head>` script, which no module and neither static page could
+script that renders (`vite.config.js` copies it for them). `js/safe-html-module.js` exports the same
+object for ES modules. A Node check that evaluates a classic file with a `window` of its own hands
+that window the real object (`tests/helpers/safe-html.mjs`). Before the shared encoder, the body was inline in `index.html`'s first `<head>` script, which no module and neither static page could
 reach, so each of them kept an escaper of its own.
 
 **One encoder, not one per file.** A local `esc` is a one-line delegate to `IntMapSafe.html`, never
@@ -285,13 +283,10 @@ pushed into an array on its way to the sink; `s.replace(re, fn)` when `s` is saf
 safe values or the parts of `s` it is handed; a translation from the `TRUSTED` table. `TRUSTED` is the one declared part — `IntMapLang.t`,
 `IntMapLang.pick` (and its `.arr`) and `HOST.t` — and each row names the file and function that
 implement it and says in a sentence why its output cannot carry the caller's data; a row whose function
-is gone, that nothing calls, or that has no reason fails the gate. What cannot be judged is held per
-file to `tests/output-taint-baseline.json` in both directions (434 leaves in 75 files at introduction;
-`--update` lowers it, `--why` follows a leaf into its definitions). **Unjudged is not unsafe** — most
-leaves are our own numbers and labels reached through a path the analysis does not follow — which is why
-it is a ledger and not a refusal. Building the ledger surfaced external data written raw, all now through
-`IntMapSafe.html`: OpenFreeMap/OSM country names (`js/map-extras.js`, the label-isolate chip), every
-ADS-B string of the aircraft tooltip and the MMSI / IMO / draught of the ship half (`js/data-layers.js`
+is gone, that nothing calls, or that has no reason fails the gate. The gate requires zero unjudged
+leaves across the tree. `--why` follows a leaf into its definitions. Data written into markup as text
+goes through `IntMapSafe.html` or a markup template. This includes OpenFreeMap/OSM country names
+(`js/map-extras.js`, the label-isolate chip), every ADS-B string of the aircraft tooltip and the MMSI / IMO / draught of the ship half (`js/data-layers.js`
 `trafficTooltipHTML`), the country card's name, capital, currency, languages, neighbours and time zones
 (`js/countries-ui.js`), the Open-Meteo model id and precipitation (`js/weather.js`), the webcam feed's
 credit line (`js/cameras.js`) and the gazetteer name in the seismic felt-report table (`js/seismic.js`).

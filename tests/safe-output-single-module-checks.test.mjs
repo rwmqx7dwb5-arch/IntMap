@@ -146,22 +146,30 @@ test('④ an ES module that reads globalThis.IntMapSafe imports ./safe-html.js',
 /* ── ⑤ ─────────────────────────────────────────────────────────────────────── */
 const TEN = ['js/gis-atlas.js', 'js/atlas-map-compose.js', 'js/atlas-annotate.js', 'js/atlas-highlight.js', 'js/atlas-query.js',
   'js/layer-manifest.js', 'js/waves.js', 'js/time-borders.js', 'js/routing-cards.js', 'js/sources-list.js'];
-test('⑤ the ten files that kept copies delegate to the encoder, and the delegate is safe when evaluated', () => {
+test('⑤ the ten files that kept copies use the shared encoder and leave text inert', () => {
   for (const f of TEN) {
     const src = rd(f);
     assert.equal(scanSource(src).escaper.length, 0, `${f} still carries an escaper of its own`);
-    /* the delegate: a one-parameter function whose whole body is <window|globalThis>.IntMapSafe.html(param) */
-    const del = [...nodes(parse(src))].filter((n) => /^(?:FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(n.type)
+    /* The delegate calls IntMapSafe.html directly with the parameter. */
+    const all = [...nodes(parse(src))];
+    const del = all.filter((n) => /^(?:FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(n.type)
       && n.params.length === 1 && n.params[0].type === 'Identifier').map((n) => {
       let e = n.body;
       if (e.type === 'BlockStatement') { if (e.body.length !== 1 || e.body[0].type !== 'ReturnStatement') return null; e = e.body[0].argument; }
-      if (!e || e.type !== 'CallExpression' || !/^(?:window|globalThis)\.IntMapSafe\.html$/.test(src.slice(e.callee.start, e.callee.end))) return null;
+      if (!e || e.type !== 'CallExpression' || !/^(?:(?:window|globalThis)\.)?IntMapSafe\.html$/.test(src.slice(e.callee.start, e.callee.end))) return null;
       if (!(e.arguments.length === 1 && e.arguments[0].type === 'Identifier' && e.arguments[0].name === n.params[0].name)) return null;
       return src.slice(n.start, n.end).replace(/^function\s+\w+/, 'function');
     }).filter(Boolean);
-    assert.ok(del.length >= 1, `${f} has a one-line delegate to IntMapSafe.html`);
-    for (const d of del) {
-      const fn = new Function('window', 'globalThis', 'return (' + d + ');')({ IntMapSafe: SAFE }, { IntMapSafe: SAFE });
+    const isMarkup = (n) => /^(?:(?:window|globalThis)\.)?IntMapSafe\.markup$/.test(src.slice(n.start, n.end));
+    const markupNames = all.filter((n) => n.type === 'VariableDeclarator' && n.id.type === 'Identifier'
+      && n.init && isMarkup(n.init)).map((n) => n.id.name);
+    const usesMarkup = all.some((n) => n.type === 'TaggedTemplateExpression'
+      && (isMarkup(n.tag) || markupNames.includes(n.tag.name)));
+    assert.ok(del.length || usesMarkup, `${f} uses the encoder directly or through its markup tag`);
+    const encoders = del.map((d) => new Function('window', 'globalThis', 'IntMapSafe', 'return (' + d + ');')(
+      { IntMapSafe: SAFE }, { IntMapSafe: SAFE }, SAFE));
+    if (usesMarkup) encoders.push((value) => String(SAFE.markup`${value}`));
+    for (const fn of encoders) {
       for (const h of HOSTILE) assert.ok(inertInAttr(fn(h)), `${f}: ${JSON.stringify(h)} → ${fn(h)}`);
       assert.equal(fn(null), '', `${f}: null is empty`);
     }
@@ -220,7 +228,8 @@ test('⑦ a copy re-added to one of those files is counted by the gate', () => {
   assert.ok(problems.some((p) => p.startsWith(f + ': 1 escaper where the ledger allows 0')), problems.join('\n'));
   /* and an unguarded href put back into the Atlas link cards */
   const reply = rd('js/atlas-reply.js');
-  const bare = reply.replace("href=\"'+esc(globalThis.IntMapSafe.url(c.url))+'\"", "href=\"'+esc(c.url)+'\"");
+  assert.match(reply, /const url = IntMapSafe\.url\(c\.url\);\s*return html[^\n]*href="\$\{url\}"/);
+  const bare = reply.replace('return html`<a class="atl-lc" href="${url}"', 'return `<a class="atl-lc" href="${c.url}"');
   assert.notEqual(bare, reply);
   assert.equal(scanSource(bare).rawUrlAttr.length, scanSource(reply).rawUrlAttr.length + 1);
 });

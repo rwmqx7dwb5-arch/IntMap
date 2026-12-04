@@ -380,20 +380,16 @@ test('#R719 ⑤ dropping one unit of an answered country fails check:histfill', 
 /* ── ⑥ THE GAP RECORDS ARE A LIST, AND EACH ROW SAYS WHICH LIST ENTRY IT CAME FROM ────────────
    Two derived records both start their own row numbering at 0, so without the twelfth column the
    second record's row 3 would be stroked with the first record's coastline marks. */
-test('#R719 ⑥ js/time-admin1.js splices every gap record and tags each row with its own', () => {
-  /* ⚠ SPELLING, ON PURPOSE, FOR THE SPLICE: the gap list lives in the layer and the row tagging in
-     the door that opens the records on another thread (js/hist-bundles.js, since
-     hist-bundles-off-main); each record the list names is then EVALUATED below for its own
-     provenance. (tests/history-admin-tiers-checks runs the factory; tests/hist-bundles-off-main-checks
-     runs the splice itself against the shipped files.) */
-  const s = read('js/time-admin1.js'), door = read('js/hist-bundles.js');
+test('#R719 ⑥ js/time-admin1.js renders every configured gap record with its own provenance', () => {
+  /* hist-bundles-off-main-checks exercises row tagging and ring ownership in the Worker
+     against the shipped files. Here check what the renderer imports and consumes. */
+  const s = read('js/time-admin1.js');
   assert.ok(!/cfg\.gapGlobal|cfg\.gapFile/.test(s), 'the single-gap spelling is gone — a second record may not need a second mechanism');
   assert.match(s, /import \{[^}]*\bHIST_ADMIN_GAPS\b[^}]*\} from '\.\/border-coast\.js';/, 'the list is imported, not held as a literal in the layer');
   assert.ok(!/const GAPS = \[/.test(s), 'js/time-admin1.js holds no literal gap list of its own');
   const files = HIST_ADMIN_GAPS.map((e) => e.file);
   assert.ok(files.includes('data/hist-kuni.js') && files.includes('data/hist-admin-fill.js'),
     'both derived records are spliced into the first tier');
-  assert.match(door, /f\[9\], null, k, gi\]/, 'each spliced row carries the ORDINAL of the record it came from');
   assert.match(s, /_gapSet: \(f\[12\] == null\) \? -1 : f\[12\]/, 'and the feature carries it to the line builder');
   /* the credit is assembled from what is loaded, not typed once about one bundle */
   assert.match(s, /function gapAttrFor\(gaps, d\)/, 'the attribution is derived from the records themselves');
