@@ -2119,6 +2119,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
   | Ancient World Mapping Center（ODbL 1.0） | 共和政ローマの属州の概略境界。史料で広域の地名と行政単位の対応を確認したもの | 紀元前 60 年の図 |
+  | NOVA FCSH / Instituto de História Contemporânea（利用条件の明記なし） | [Atlas, Cartografia Histórica](http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en) の100 m/画素の原図からポルトガル本土17県を復元 | 1849年 |
   | ポルトガル国土総局 DGT（CAOP RAA 2024、CC BY 4.0） | アゾレス9島を歴史法令の管轄区に結合し、カペリーニョスの噴火前の海岸線を現地調査の図から復元 | 1835年の2区、1836年の3区。オルタは1957年の噴火の前まで、他の2区は1975年の地域委員会への移管前まで |
   | Lukasb1992・Malyszkz（CC BY-SA 3.0） | ポーランドの49県を地理座標のある公開図から復元。ワルシャワ県のザビェシュキ飛び地を含む | 1975年6月1日の改編後から同年末まで |
   | Oostindiër・Stapel（CC BY-SA 4.0） | ブラバント公領の6課税管区。公領の所属が単独で記録された地域を管区別に結合 | 1374 年の成人数調査 |

@@ -70,6 +70,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Atlas, Cartografia Histórica (NOVA FCSH / Instituto de História Contemporânea)",
+        "url": "http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en",
+        "licence": "unknown",
+        "licenceUrl": "http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en",
+        "attribution": true,
+        "creditRequired": false,
+        "paidBy": "NOVA FCSH — Districts of mainland Portugal, 1849"
+      },
+      {
         "publisher": "Kosovo Cadastral Agency (Agjencia Kadastrale e Kosovës)",
         "url": "https://geoportal.rks-gov.net/portal/main",
         "licence": "unknown",
