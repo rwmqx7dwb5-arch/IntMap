@@ -10,3 +10,5 @@ date: 2026-12-04
 1936年4月1日付官報第15号は Khariar ザミンダーリーから Nawapara 支庁が成立したこと、第19号は旧 Deobhog 警察管区から移管した83村の村名を記す。現行の Nuapada 地区は1993年に当時の支庁全体を引き継いだ。官報の村名と現行の原子の間で1936年の外周まで特定できる地籍図は確認できなかった。 [1936年官報](https://law.odisha.gov.in/sites/default/files/2021-01/No.1%20of%20April%201%2C1936_0.pdf#page=8) [1993年布告の目録](https://revenue.odisha.gov.in/en/communication/re-org-rev-field-admns?page=1)
 
 タイ官報による Thong Nian 第7村の Don Sak への移管は、1972年11月20日に公布され、翌21日に発効した。後年の第10村と第14村が1972年の外周をそのまま覆うと確認できる測量資料は未取得。 [官報原文](https://ratchakitcha.soc.go.th/documents/1289675.pdf) [Don Sak 自治体の村界図](https://www.donsak.go.th/fileupload/41169.pdf#page=9)
+
+対象6調書の再計算で、タイの Mae Hong Son と Tak に1947年10月1日から1948年8月1日までの区間を2行追加した。詳細線は原典から7断片・56,012頂点を確認した。ベトナムの22行は日付や典拠を更新した。中東・北アフリカ・中央アジアの追加を取り込んだ版でも、対象外の描画3,701行は輪郭・日付・出典まで一致した。
