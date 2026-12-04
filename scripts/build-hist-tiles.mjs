@@ -40,11 +40,11 @@
  *  Range requests. (`orderKey` has the measurement that chose this over the alternatives.)
  *
  *  ══ COORDINATES ═══════════════════════════════════════════════════════════════════════════════
- *  A ring is stored as integer deltas at the record's decimal scale (10^d, d the most decimals any
- *  coordinate of that record is written with) — but ONLY when every coordinate of that ring comes back
+ *  A ring is stored as integer deltas at the record's declared decimal scale, or the precision found
+ *  in its coordinates if there is no declaration — but ONLY when every coordinate of that ring comes back
  *  as the identical double (`Object.is`); IEEE division is correctly rounded, so int/10^d IS the
- *  decimal the record wrote. Any ring that does not (a third ordinate, an exponent, a -0) is kept as
- *  written. MEASURED: no ring of the eight records needs that, and the delta form halves the gzip.
+ *  decimal the record wrote. Any ring that does not (a finer calculated cut, a third ordinate, an
+ *  exponent, a -0) is kept as written. A handful of finer points never enlarges the other rings' deltas.
  *
  *  ══ EVERY BUILD PROVES ITS OUTPUT ═════════════════════════════════════════════════════════════
  *  After cutting, the tiles are read back THROUGH THE DOOR'S JOB (openTiled, then every chunk fed)
@@ -154,7 +154,8 @@ export async function tileRecord(door, { file, global, bytes }, chunkBytes = CHU
 
   let dec = 0;
   for (const r of rings) for (const c of r || []) for (const v of (Array.isArray(c) ? c : [])) { const k = decimalsOf(v); if (k !== Infinity && k > dec) dec = k; }
-  const scale = 10 ** Math.min(dec, 9);
+  const declared = Number.isInteger(d.decimals) && d.decimals >= 0 ? d.decimals : dec;
+  const scale = 10 ** Math.min(dec, declared, 9);
 
   /* when each ring is needed: the union of the spans of the rows (or the era sheets) that name it */
   const rs = new Float64Array(rings.length).fill(Infinity), re = new Float64Array(rings.length).fill(-Infinity);

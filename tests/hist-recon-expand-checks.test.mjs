@@ -77,6 +77,14 @@ test('Neuquén yields the dated Lácar dispute without losing the rest of the te
   const overview = datedClaimOverview(outline, disputed, territory.id);
   assert.deepEqual(pc.intersection(overview, area), []);
   assert.deepEqual(pc.xor(pc.union(overview, area), outline), []);
+  const fineArea = area.map(poly => poly.map(ring => ring.map(([x, y]) => [x + 0.001, y])));
+  const detail = yieldToDatedClaims(outline, disputed, territory.id, (id, coarse) => {
+    assert.equal(id, 2941568);
+    assert.equal(JSON.stringify(coarse), JSON.stringify(area));
+    return fineArea;
+  });
+  assert.deepEqual(pc.intersection(detail, fineArea), []);
+  assert.deepEqual(pc.xor(pc.union(detail, fineArea), outline), []);
   assert.strictEqual(yieldToDatedClaims(outline, before, territory.id), outline);
   assert.strictEqual(yieldToDatedClaims(outline, after, territory.id), outline);
   assert.throws(() => yieldToDatedClaims(outline, { ...disputed, to: '1902-11-21' }, territory.id), /no first-level OHM relation 2941568 covers this span/);
