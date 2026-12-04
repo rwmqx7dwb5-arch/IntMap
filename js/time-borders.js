@@ -225,9 +225,10 @@ export function timeBorders(HOST){
       const L=GE().layers;
       if(!active||!rendered||rendered.day!==day||rendered.fc!==shownFC||
         !L.hasSource('imtb-ln-src')||!L.has('imtb-line')) return null;
-      const modern=rendered.modern&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line');
+      const modern=rendered.modern?.length&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line');
       return {polities:new Set(rendered.fc.features.map(f=>f.properties?._gw??f.properties?._qid).filter(id=>id!=null)),
-        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,reference:rendered.reference,revision:frontierRevision};
+        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,reference:rendered.reference,
+        witness:modern&&_prTiles?.fc===rendered.fc?_prTiles.witness:rendered.reference,revision:frontierRevision};
     }
     function onFrontierStrokes(applies,listener){
       const observer={applies,listener}; frontierObservers.add(observer);
@@ -677,10 +678,11 @@ export function timeBorders(HOST){
          the finest step worth comparing (js/border-same-place.js `stepKm`). */
       const rest=proven?clipLines(pieces,(x,y,p,a,b)=>!proven(x,y,p,a,b),cuts):pieces;
       const zoom=GE().camera?.get?.()?.zoom;
-      const same=samePlace&&region&&rest.length?samePlace(_strokeFor0(shownFC).features,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
+      const witness=now.length||(samePlace&&region&&rest.length)?_strokeFor0(shownFC).features:null;
+      const same=samePlace&&region&&rest.length?samePlace(witness,rest,{epsKm:PRESENT_EPS_KM,stepKm:isFinite(zoom)?40075/(512*2**zoom):0,
         excluded:_sameExcluded(region),eligible:f=>SAME_PLACE_RECORDS.has(f.properties?._rec)}):null;
       const used=same?.matchedKm?same:null, drawn=used?.modern.length?now.concat(used.modern):now;
-      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null};
+      _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null,witness:drawn.length?witness:null};
       L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:drawn});
       paintedModernStroke={fc:shownFC,day:_drawnWhen==null?null:_whenYmd(_drawnWhen),features:drawn};
       if(L.hasSource('imtb-ln-src')) setEraStroke(shownFC);

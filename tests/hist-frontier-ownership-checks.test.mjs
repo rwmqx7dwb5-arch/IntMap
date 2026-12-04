@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { alignReviewedFrontierInk, alignedSubdivisionInk, corroboratedFrontiers, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
+import { alignReviewedFrontierInk, alignedSubdivisionInk, corroboratedFrontiers, frontierGuides, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
 import { frontierSourcePoint } from '../js/border-provenance.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 
@@ -67,6 +67,29 @@ test('a shared dated OHM way supplies its detailed coordinates to the country wi
   assert.equal(path.properties.osm_id, 10, 'the administrative way retains its own ID');
   assert.deepEqual(detailed.map(f => f.geometry), refined.shared.map(f => f.geometry),
     'both representations carry the same accepted course');
+});
+
+test('a national boundary carried by proven continuity still aligns the dated subdivision', () => {
+  const earlierRecord = [olderOutline];
+  const reference = [];
+  const modern = meridian(24.017, { adm0_l: 'AAA', adm0_r: 'BBB' });
+  const ways = [publishedFrontier];
+  const guides = frontierGuides(reference, earlierRecord, ways, ways, 0.1);
+  assert.strictEqual(guides.strokes, reference, 'the continuity layer keeps its canonical coordinates');
+  const unrelated = meridian(24.025, { osm_id: 11 });
+  const admin = partitionNativeFrontiers([publishedFrontier, unrelated], { strokes: [modern] }, guides.native, 0.1);
+  assert.deepEqual([...admin.ids], [10]);
+  assert.ok(admin.remainder.some(f => f.geometry.coordinates.some(([x,y]) => x === 24.017 && y === 50)));
+  assert.ok(admin.remainder.every(f => f.properties.osm_id === 10));
+});
+
+test('a native way can continue along the canonical country line beyond an adopted part of that same way', () => {
+  const reference = [ink([[24.08,49],[24.08,50]], olderOutline.properties)];
+  const ways = [publishedFrontier];
+  const { native, strokes } = frontierGuides(reference, [olderOutline], ways, ways, 0.1);
+  assert.ok(strokes.some(f => f.properties.frontierWay === 10));
+  assert.ok(native.some(f => f.geometry.coordinates.some(([,y]) => y > 50.5)));
+  assert.ok(native.every(f => f.geometry.coordinates.every(([,y]) => y > 49.5)));
 });
 
 test('a dated way can corroborate a match only during its ordered effective span', () => {

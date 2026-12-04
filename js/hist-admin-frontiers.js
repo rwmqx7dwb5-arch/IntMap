@@ -85,6 +85,27 @@ export function refineNationalFrontiers(strokes, sharedWays) {
   return { strokes: shared.length ? other : strokes, shared };
 }
 
+/* The dated country record can identify a shared way after its visible stroke
+ * has been replaced by a finer, proven continuous course. A native way already
+ * adopted by the country layer only needs work on its remaining extent. */
+export function frontierGuides(reference, witness, nationalWays, sharedWays, toleranceKm) {
+  const { strokes, shared } = refineNationalFrontiers(reference, sharedWays);
+  if (shared.length && witness === reference) return { strokes, lines: shared, native: [] };
+  const proven = corroboratedFrontiers({ strokes: witness }, nationalWays);
+  if (!shared.length) return { strokes, lines: proven, native: proven };
+  const adopted = new Map();
+  for (const guide of shared) {
+    const id = guide.properties?.osm_id;
+    if (!adopted.has(id)) adopted.set(id, []);
+    adopted.get(id).push(guide);
+  }
+  const native = proven.flatMap(guide => {
+    const copies = adopted.get(guide.properties?.osm_id);
+    return copies ? partitionCorroboratedOverlap([guide], copies, toleranceKm).leftover : [guide];
+  });
+  return { strokes, lines: shared.concat(native), native };
+}
+
 /* The witness establishes which subdivision pieces are the actual frontier.
  * Inter-source distance is allowed only for those pieces. The accepted
  * national course is then also drawn by the original administrative feature. */

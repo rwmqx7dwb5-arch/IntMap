@@ -806,7 +806,7 @@ export function timeAdmin1(HOST) {
       let _nowKey = null, _vtoKey = null;
       const guidesFor = (day, evidence) =>
         guideContext?.day === day && guideContext.revision === evidence.revision ? guideContext.lines : [];
-      function readGuides(day, evidence, shown) {
+      function readGuides(day, evidence, shown, tolerance) {
         if (!evidence || !aimDate) {
           const changed = guideContext?.lines.length > 0;
           guideContext = null;
@@ -817,29 +817,24 @@ export function timeAdmin1(HOST) {
         const dated = f => frontierPolicy.frontierWayInForce(f, at);
         const ways = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })).filter(dated));
         const key = shapeKey(ways, true), previous = guideContext, cached = latestFrontierGuides;
-        if (cached?.day !== day || cached.reference !== evidence.reference || cached.key !== key) {
-          const reference = evidence.reference || evidence.strokes;
+        const reference = evidence.reference || evidence.strokes, witness = evidence.witness || reference;
+        if (cached?.day !== day || cached.reference !== reference || cached.witness !== witness || cached.key !== key || cached.tolerance !== tolerance) {
           const IDs = [...new Set(ways.map(f => f.properties?.osm_id).filter(id => id != null))];
-          let shared = [];
+          let confirmed = [];
           if (IDs.length && evidence.reference) {
             const query = ['all', _vtFilter(3, 7, at), ['in', ['get','osm_id'], ['literal', IDs]]];
             const subdivisions = shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: query })).filter(dated);
             const sameWays = new Set(subdivisions.map(f => f.properties.osm_id));
-            const confirmed = ways.filter(f => sameWays.has(f.properties?.osm_id));
-            const refined = frontierPolicy.refineNationalFrontiers(reference, confirmed);
-            if (refined.strokes !== reference) eraBorders()?.acceptSharedFrontierCourse?.(day, reference, refined.strokes);
-            shared = refined.shared;
+            confirmed = ways.filter(f => sameWays.has(f.properties?.osm_id));
           }
-          const lines = shared.length ? shared : frontierPolicy.corroboratedFrontiers({ ...evidence, strokes: reference }, ways);
-          latestFrontierGuides = { day, reference: evidence.reference, key, lines };
+          const { strokes, lines, native } = frontierPolicy.frontierGuides(reference, witness, ways, confirmed, tolerance);
+          if (strokes !== reference) eraBorders()?.acceptSharedFrontierCourse?.(day, reference, strokes);
+          latestFrontierGuides = { day, reference, witness, key, tolerance, lines, native };
         }
         const resolved = latestFrontierGuides;
         const revision = eraBorders()?.frontierStrokesAt?.(day)?.revision ?? evidence.revision;
         if (previous?.resolved === resolved && previous.revision === revision) return false;
-        const adopted = new Set((eraBorders()?.frontierStrokesAt?.(day)?.strokes || [])
-          .map(f => f.properties?.frontierWay).filter(id => id != null));
-        guideContext = { day, revision, lines: resolved.lines,
-          native: resolved.lines.filter(f => !adopted.has(f.properties?.osm_id)), resolved };
+        guideContext = { day, revision, lines: resolved.lines, native: resolved.native, resolved };
         return !!previous?.lines.length || resolved.lines.length > 0;
       }
       function nativeFrontierInk(ended, evidence, day, tolerance) {
@@ -894,12 +889,12 @@ export function timeAdmin1(HOST) {
           let tz = 22; try { tz = Math.floor(GE().camera.getZoom()); } catch (_) {}
           if (GE().camera?.getZoom?.() < cfg.minZ) return;
           const shown = (fs) => (fs || []).filter((f) => f._z == null || f._z <= tz);
-          const newGuides = readGuides(day, evidence, shown);
-          if (newGuides) evidence = frontierEvidence(fc, day, my);
-          const reviseGap = frontierDirty || newGuides; frontierDirty = false;
           // The equatorial 1024-unit overview tile grid gives the largest quantisation
           // displacement at this zoom. The historical record's error is separate.
           const tolerance = Math.min(0.65, 40075 / (1024 * 2 ** Math.max(0, tz)));
+          const newGuides = readGuides(day, evidence, shown, tolerance);
+          if (newGuides) evidence = frontierEvidence(fc, day, my);
+          const reviseGap = frontierDirty || newGuides; frontierDirty = false;
           if (!cfg.now) {
             const pieces = evidence && vtF && guideContext?.native.length
               ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
