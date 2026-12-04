@@ -118,6 +118,11 @@ test('spatial joins and zonal vector aggregation resume against the same right-s
   ], { kinds: ['capability'], capabilityOk: () => true, datasetSlots: () => ['inputs'] });
   assert.equal(plan.ok, true, plan.error);
   const db = fakeDb(plan.tasks);
+  const runtime = await loadGis();
+  const rightRegistrations = [];
+  const unsubscribe = runtime.data.subscribe((event, dataset) => {
+    if (event === 'add' && dataset.id === 'in2') rightRegistrations.push(dataset.count);
+  });
   const gis = makeHeadlessGis({ loadGis, now: () => 0 });
   const lane = makeServerCaps({ gis, fetchGeoJson: async () => ({ ok: true, json: fc(zones) }) });
   const run = lane.run.bind(lane), completed = new Set();
@@ -138,14 +143,20 @@ test('spatial joins and zonal vector aggregation resume against the same right-s
   const row = db.st.tasks.get('join');
   assert.equal(row.code, 'test_interruption');
   assert.ok(row.progress.partVersions.length);
+  assert.deepEqual(runtime.data.ids(), [], 'the stopped lease releases its registered input');
   const first = row.progress.partVersions[0];
   Object.assign(db.st.job, { status: 'running', lease_holder: 'next-holder' });
   Object.assign(row, { status: 'queued', result: null });
   assert.equal((await replay(db, lane, { inlineOutputBytes: 30_000 })).outcome, 'finished');
   assert.equal(row.result.data.output.partVersions[0], first);
+  unsubscribe();
+  assert.deepEqual(rightRegistrations, [3, 3, 3], 'one registration per active lease and binary operation');
+  assert.deepEqual(runtime.data.ids(), [], 'no job state crosses the serial GIS registry boundary');
   for (const [task, spec] of [['join', join], ['count', count]]) {
     const got = db.st.tasks.get(task);
     assert.equal(got.status, 'done', JSON.stringify(got.result?.gaps));
+    const fixed = db.st.tasks.get('members').result.data.output;
+    assert.deepEqual(got.result.data.execution.right, { source: fixed.id, version: fixed.version });
     const output = got.result.data.output;
     const parts = Array.from({ length: output.parts }, (_, i) => db.st.artifacts.find(a => a.task_id === task && a.part === output.first + i).body.features);
     const expected = await gis.run({ ...spec, inputs: [zones, members] });

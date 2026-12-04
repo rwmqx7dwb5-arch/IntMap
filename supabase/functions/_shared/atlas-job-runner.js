@@ -341,6 +341,9 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   // A fixed side is resolved once per lease. Raw URL operands and row-varying
   // time use the ordinary execution path, which owns their complete schema.
   const rightRef = a.inputs[1], rightInput = heldGisInput(rightRef, inputs);
+  if (rightInput?.data?.unreadable) {
+    return { out: { ok: false, code: "input_unavailable", text: "The right input artifact could not be verified." } };
+  }
   const right = spec.arity === 2 ? (rightInput ? annotateJobDataset(rightInput.data?.result, rightInput)
     : resolveArgs({ input: rightRef }, inputs, { annotate: annotateJobDataset }).args?.input) : null;
   if (spec.arity === 2 && (!isFC(right) || isDynamicTime(right.intmap?.dataset))) {
@@ -391,66 +394,82 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   const first = state.source?.parts || 0;
   const remote = !right && lane.independentCompute && (source.parts > 1 || source.count > spec.rows);
   const segmentAt = ctx.now();
-  for (let index = state.index; index < source.parts; index++) {
-    const rows = await readJobFeaturePart(ctx.db, ARTIFACTS, ctx.job.id, sourceTask, source, index);
-    if (!rows) return { out: { ok: false, code: "input_unavailable", text: "A part of the input artifact could not be verified." } };
-    for (let offset = state.offset; offset < rows.length; offset += spec.rows) {
-      if (ctx.leaseState.action) return { state: ctx.leaseState.action === "lost" ? "lost" : "stopped" };
-      if (ctx.signal?.aborted || windowEnding(ctx) || ctx.now() - segmentAt >= (remote ? ctx.budgetMs : 650)) {
-        return { state: await save(true) === true ? "yielded" : "lost" };
-      }
-      const selected = rows.slice(offset, offset + spec.rows);
-      const value = annotateJobDataset({ ...source.header, features: selected }, { from: matching?.from || x,
-        artifact: source, sources: matching?.sources || source.sources.map((url) => ({ url })) });
-      const ref = { id: source.id, version: source.version, index, offset, count: selected.length,
-        digest: remote ? await digestJobPart(selected) : undefined };
-      const started = performance.now();
-      const out = await lane.run("data.gis", { ...a, inputs: withRight(value) }, { signal: ctx.signal,
-        partition: { ref, remote, columns: source.columns } });
-      const elapsed = performance.now() - started;
-      if (ctx.leaseState.action === "lost") return { state: "lost" };
-      if (!out?.ok) {
-        if (ctx.leaseState.action) return { state: "stopped" };
-        if (ctx.signal?.aborted) return { state: await save(true) === true ? "yielded" : "lost" };
-        return { out };
-      }
-      const fc = out.data.result;
-      for (const { rows: part, payloadBytes: payload } of featureParts(fc.features, ctx.inlineOutputBytes ?? INLINE_OUTPUT_BYTES)) {
-        state.partVersions.push(await putFeatures(ctx, task, first + state.partVersions.length, part));
-        if (Number.isFinite(state.payloadBytes)) state.payloadBytes += payload;
-      }
-      state.count += fc.features.length;
-      const names = new Set(state.columns);
-      for (const row of fc.features) for (const name of Object.keys(row?.properties || {})) names.add(name);
-      state.columns = [...names];
-      state.geometryTypes = [...new Set(state.geometryTypes.concat(jobGeometryTypes(fc.features)))];
-      const dataset = fc.intmap?.dataset;
-      const failedGeometry = dataset?.provenance?.coverage?.computed;
-      if (failedGeometry?.failed > 0) {
-        state.failedGeometry ||= { failed: 0, why: {} };
-        state.failedGeometry.failed += failedGeometry.failed;
-        for (const [code, count] of Object.entries(failedGeometry.why || {})) {
-          state.failedGeometry.why[code] = (state.failedGeometry.why[code] || 0) + count;
+  async function writePartitions(runPart) {
+    for (let index = state.index; index < source.parts; index++) {
+      const rows = await readJobFeaturePart(ctx.db, ARTIFACTS, ctx.job.id, sourceTask, source, index);
+      if (!rows) return { out: { ok: false, code: "input_unavailable", text: "A part of the input artifact could not be verified." } };
+      for (let offset = state.offset; offset < rows.length; offset += spec.rows) {
+        if (ctx.leaseState.action) return { state: ctx.leaseState.action === "lost" ? "lost" : "stopped" };
+        if (ctx.signal?.aborted || windowEnding(ctx) || ctx.now() - segmentAt >= (remote ? ctx.budgetMs : 650)) {
+          return { state: await save(true) === true ? "yielded" : "lost" };
         }
+        const selected = rows.slice(offset, offset + spec.rows);
+        const value = annotateJobDataset({ ...source.header, features: selected }, { from: matching?.from || x,
+          artifact: source, sources: matching?.sources || source.sources.map((url) => ({ url })) });
+        const ref = { id: source.id, version: source.version, index, offset, count: selected.length,
+          digest: remote ? await digestJobPart(selected) : undefined };
+        const started = performance.now();
+        const out = await runPart({ ...a, inputs: withRight(value) }, { signal: ctx.signal,
+          partition: { ref, remote, columns: source.columns } });
+        const elapsed = performance.now() - started;
+        if (ctx.leaseState.action === "lost") return { state: "lost" };
+        if (!out?.ok) {
+          if (ctx.leaseState.action) return { state: "stopped" };
+          if (ctx.signal?.aborted) return { state: await save(true) === true ? "yielded" : "lost" };
+          return { out };
+        }
+        const fc = out.data.result;
+        for (const { rows: part, payloadBytes: payload } of featureParts(fc.features, ctx.inlineOutputBytes ?? INLINE_OUTPUT_BYTES)) {
+          state.partVersions.push(await putFeatures(ctx, task, first + state.partVersions.length, part));
+          if (Number.isFinite(state.payloadBytes)) state.payloadBytes += payload;
+        }
+        state.count += fc.features.length;
+        const names = new Set(state.columns);
+        for (const row of fc.features) for (const name of Object.keys(row?.properties || {})) names.add(name);
+        state.columns = [...names];
+        state.geometryTypes = [...new Set(state.geometryTypes.concat(jobGeometryTypes(fc.features)))];
+        const dataset = fc.intmap?.dataset;
+        const failedGeometry = dataset?.provenance?.coverage?.computed;
+        if (failedGeometry?.failed > 0) {
+          state.failedGeometry ||= { failed: 0, why: {} };
+          state.failedGeometry.failed += failedGeometry.failed;
+          for (const [code, count] of Object.entries(failedGeometry.why || {})) {
+            state.failedGeometry.why[code] = (state.failedGeometry.why[code] || 0) + count;
+          }
+        }
+        if (!state.dataset || !state.dataset.fields?.length) state.dataset = dataset;
+        else if (dataset?.fields) {
+          const fields = new Map(state.dataset.fields.map((f) => [f.name, f]));
+          for (const f of dataset.fields) if (!fields.has(f.name)) fields.set(f.name, f);
+          state.dataset.fields = [...fields.values()];
+        }
+        resources.wallMs = (resources.wallMs || 0) + (out.data.resources?.wallMs ?? elapsed);
+        if (out.data.resources) {
+          resources.cpuMs = (resources.cpuMs || 0) + out.data.resources.cpuMs;
+          resources.maxRssBytes = Math.max(resources.maxRssBytes || 0, out.data.resources.rssBytes);
+        }
+        state.index = index;
+        state.offset = Math.min(rows.length, offset + spec.rows);
+        if (await save(false) !== true) return { state: "lost" };
       }
-      if (!state.dataset || !state.dataset.fields?.length) state.dataset = dataset;
-      else if (dataset?.fields) {
-        const fields = new Map(state.dataset.fields.map((f) => [f.name, f]));
-        for (const f of dataset.fields) if (!fields.has(f.name)) fields.set(f.name, f);
-        state.dataset.fields = [...fields.values()];
-      }
-      resources.wallMs = (resources.wallMs || 0) + (out.data.resources?.wallMs ?? elapsed);
-      if (out.data.resources) {
-        resources.cpuMs = (resources.cpuMs || 0) + out.data.resources.cpuMs;
-        resources.maxRssBytes = Math.max(resources.maxRssBytes || 0, out.data.resources.rssBytes);
-      }
-      state.index = index;
-      state.offset = Math.min(rows.length, offset + spec.rows);
-      if (await save(false) !== true) return { state: "lost" };
+      state.index = index + 1;
+      state.offset = 0;
     }
-    state.index = index + 1;
-    state.offset = 0;
+    return null;
   }
+
+  let interruption;
+  try {
+    interruption = right && lane.withFixedRight
+      ? await lane.withFixedRight(ctx.signal, writePartitions)
+      : await writePartitions((args, context) => lane.run("data.gis", args, context));
+  } catch (error) {
+    if (ctx.leaseState.action === "lost") return { state: "lost" };
+    if (ctx.leaseState.action) return { state: "stopped" };
+    if (ctx.signal?.aborted) return { state: await save(true) === true ? "yielded" : "lost" };
+    throw error;
+  }
+  if (interruption) return interruption;
   // The completed manifest is published only after all parts are present. Per-block counts or
   // field distributions are not stated as whole-collection statistics.
   const dataset = state.dataset || spec.dataset || {};
@@ -470,7 +489,8 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   return { out: { ok: true, text: a.op + " -> " + state.count + " feature(s).", sources, data: {
     op: a.op, count: state.count, columns: state.columns, result: null, output, provenance,
     execution: { location: remote ? "compute-worker" : "edge", complete: !state.failedGeometry, source: source.id,
-      version: source.version, inputParts: source.parts, resources },
+      version: source.version, inputParts: source.parts,
+      ...(rightInput?.artifact && { right: { source: rightInput.artifact.id, version: rightInput.artifact.version } }), resources },
   } } };
 }
 

@@ -56,66 +56,88 @@ export function makeHeadlessGis(deps) {
     return arr(cat.ops).filter((o) => g.flow.runsWithoutScreen(o));
   }
 
+  async function execute(g, a, fixed) {
+    checkSignal(a.signal);
+    const op = catalogue(g).find((o) => o.id === a.op);
+    if (!op) throw new HeadlessError("unknown_op", "see the operation list");
+    const sets = arr(a.inputs);
+    if (sets.length !== op.inputs) throw new HeadlessError("wrong_input_count", op.id + " takes " + op.inputs + " input(s)");
+    if (fixed && (!a.partition || sets.length !== 2 || (fixed.features && fixed.features !== sets[1]))) {
+      throw new HeadlessError("fixed_input_changed", "The partition's right input changed within its lease.");
+    }
+    try {
+      const ids = sets.map((features, i) => {
+        const id = "in" + (i + 1);
+        if (fixed && i === 1 && fixed.features === features) return id;
+        const name = arr(a.names)[i] ? String(arr(a.names)[i]).slice(0, 500) : "";
+        const input = arr(a.lineage)[i] || {};
+        const provenance = { ...(isObj(input.provenance) ? input.provenance : {}), kind: "import", file: input.sources?.[0] || name || "(unnamed input " + (i + 1) + ")", format: "geojson", readAt: deps.now(), upstream: { task: input.from, version: input.version, sources: input.sources } };
+        const metadata = input.metadata || {};
+        // This registration is a materialized input. A predecessor's recipe still belongs to
+        // that predecessor, which the output identifies by version.
+        const fieldStatements = metadata.fieldStatements || Object.fromEntries(arr(metadata.fields).filter((f) => f?.name).map((f) => [f.name, {
+          ...f, unitStated: f.unitStatedAt ?? f.unitStated ?? (f.unit != null ? "source" : null),
+          quantityStated: f.quantityStatedAt ?? f.quantityStated ?? (f.quantity != null ? "source" : null),
+        }]));
+        const added = g.data.add({ id, title: name || id, features, provenance,
+          time: metadata.time, sourceCrs: metadata.sourceCrs, fieldStatements });
+        if (added && added.ok === false) throw new HeadlessError("bad_input", String(added.why || "input refused"));
+        // A left partition retains schema checks, including columns with
+        // no values in that part and collisions with generated output names.
+        if (i === 0 && Array.isArray(a.inputColumns)) {
+          const existing = new Set(added.fields.map((f) => f.name));
+          for (const name of a.inputColumns) if (!existing.has(name)) added.fields.push({ name });
+        }
+        if (fixed && i === 1) fixed.features = features;
+        return id;
+      });
+      const step = { op: op.id, inputs: ids, params: isObj(a.params) ? a.params : {}, strict: a.strict === true };
+      if (step.strict && typeof g.semantics?.check !== 'function') throw new HeadlessError("semantic_check_unavailable", "Strict semantic validation could not be performed.");
+      await g.geometry.ready();
+      checkSignal(a.signal);
+      const r = await g.flow.run({ ...step, signal: a.signal });
+      checkSignal(a.signal);
+      if (r?.why === "semantic-mismatch") {
+        throw new HeadlessError(r.why, arr(r.detail?.warnings).map((w) => w.message?.en || w.code).join(' ') || r.why);
+      }
+      if (!r || !r.ok) throw new HeadlessError("op_refused", String((r && r.why) || "refused"));
+      const ds = g.data.get(r.dataset.id);
+      const features = arr(ds && (typeof ds.features === "function" ? ds.features() : ds.features)); /* js/gis-project.js reads the body the same way: rec.features() */
+      const manifest = a.partition ? null : await g.flow.account(r.dataset.id);
+      checkSignal(a.signal);
+      const { fields, provenance, sourceCrs, crs, time } = g.data.describe(r.dataset.id);
+      return { op: op.id, features, manifest, metadata: { fields, provenance, sourceCrs, crs, time } };
+    } finally {
+      // Outputs and the changing left input belong to this partition only.
+      if (fixed) {
+        for (const id of g.data.ids()) if (id !== "in2" || !fixed.features) g.data.remove(id);
+      }
+    }
+  }
+
+  // All registry users, including MCP calls and other job leases, wait for this
+  // scope. On yield, cancellation, or error the right input is released too.
+  async function inRegistry(signal, run) {
+    checkSignal(signal);
+    const g = await gis();
+    return withRegistry(g.data, async () => {
+      checkSignal(signal);
+      g.data.clear();
+      try { return await run(g); }
+      finally { g.data.clear(); }
+    });
+  }
+
   return {
     execution: async () => (await gis()).flow.executionOf('server'),
     ops: async () => catalogue(await gis()).map((o) => ({ id: o.id, inputs: o.inputs, accepts: o.accepts, output: o.output, params: o.params })),
     /* run({ op, inputs, params, names? }) — `names[i]` is where input i came from (a file's address, the task that made it): it is written into
        the provenance the GIS keeps for that input, so the manifest names the real source (it said `headless-input` for every file, measured
        2026-11-27). An input with no name is said to be unnamed, not given a made-up one. */
-    run: async (a) => {
-      checkSignal(a.signal);
-      const g = await gis();
-      const op = catalogue(g).find((o) => o.id === a.op);
-      if (!op) throw new HeadlessError("unknown_op", "see the operation list");
-      const sets = arr(a.inputs);
-      if (sets.length !== op.inputs) throw new HeadlessError("wrong_input_count", op.id + " takes " + op.inputs + " input(s)");
-      /* Job slices and MCP requests can create different runners in the same Edge isolate.
-         The exclusive owner is the registry, from first registration through manifest capture. */
-      return withRegistry(g.data, async () => {
-        checkSignal(a.signal);
-        g.data.clear();
-        try {
-          const ids = sets.map((features, i) => {
-            const id = "in" + (i + 1);
-            const name = arr(a.names)[i] ? String(arr(a.names)[i]).slice(0, 500) : "";
-            const input = arr(a.lineage)[i] || {};
-            const provenance = { ...(isObj(input.provenance) ? input.provenance : {}), kind: "import", file: input.sources?.[0] || name || "(unnamed input " + (i + 1) + ")", format: "geojson", readAt: deps.now(), upstream: { task: input.from, version: input.version, sources: input.sources } };
-            const metadata = input.metadata || {};
-            // This registration is a materialized input. A predecessor's recipe still belongs to
-            // that predecessor, which the output identifies by version.
-            const fieldStatements = metadata.fieldStatements || Object.fromEntries(arr(metadata.fields).filter((f) => f?.name).map((f) => [f.name, {
-              ...f, unitStated: f.unitStatedAt ?? f.unitStated ?? (f.unit != null ? "source" : null),
-              quantityStated: f.quantityStatedAt ?? f.quantityStated ?? (f.quantity != null ? "source" : null),
-            }]));
-            const added = g.data.add({ id, title: name || id, features, provenance,
-              time: metadata.time, sourceCrs: metadata.sourceCrs, fieldStatements });
-            if (added && added.ok === false) throw new HeadlessError("bad_input", String(added.why || "input refused"));
-            // A left partition retains schema checks, including columns with
-            // no values in that part and collisions with generated output names.
-            if (i === 0 && Array.isArray(a.inputColumns)) {
-              const existing = new Set(added.fields.map((f) => f.name));
-              for (const name of a.inputColumns) if (!existing.has(name)) added.fields.push({ name });
-            }
-            return id;
-          });
-          const step = { op: op.id, inputs: ids, params: isObj(a.params) ? a.params : {}, strict: a.strict === true };
-          if (step.strict && typeof g.semantics?.check !== 'function') throw new HeadlessError("semantic_check_unavailable", "Strict semantic validation could not be performed.");
-          await g.geometry.ready();
-          checkSignal(a.signal);
-          const r = await g.flow.run({ ...step, signal: a.signal });
-          checkSignal(a.signal);
-          if (r?.why === "semantic-mismatch") {
-            throw new HeadlessError(r.why, arr(r.detail?.warnings).map((w) => w.message?.en || w.code).join(' ') || r.why);
-          }
-          if (!r || !r.ok) throw new HeadlessError("op_refused", String((r && r.why) || "refused"));
-          const ds = g.data.get(r.dataset.id);
-          const features = arr(ds && (typeof ds.features === "function" ? ds.features() : ds.features)); /* js/gis-project.js reads the body the same way: rec.features() */
-          const manifest = a.partition ? null : await g.flow.account(r.dataset.id);
-          checkSignal(a.signal);
-          const { fields, provenance, sourceCrs, crs, time } = g.data.describe(r.dataset.id);
-          return { op: op.id, features, manifest, metadata: { fields, provenance, sourceCrs, crs, time } };
-        } finally { g.data.clear(); }
-      });
-    },
+    run: (a) => inRegistry(a.signal, (g) => execute(g, a)),
+    withFixedRight: (signal, run) => inRegistry(signal, (g) => {
+      const fixed = {};
+      return run((a) => execute(g, a, fixed));
+    }),
   };
 }
