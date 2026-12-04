@@ -2418,7 +2418,7 @@ export function makeGisRaster() {
        answered as lat +90 always was. Nothing that answered before changes its number; a replayed
        step that was an `outside` refusal may now be a value (and a bilinear fraction at a wrapped
        longitude is taken in the wrapped frame). */
-    const KERNEL_VERSION = 'raster-8';
+    const KERNEL_VERSION = 'raster-9';
 
     const API = {
       /* see KERNEL_VERSION above — js/gis-project.js records which kernel answered */
@@ -2432,7 +2432,7 @@ export function makeGisRaster() {
       totalRules: () => TOTAL_RULE_NAMES.slice(),
       validate,
       sampleCategoricalSafe: (method) => SAMPLE_METHOD_FACTS[method]?.categoricalSafe === true,
-      integritySampleIndexes, spatialIntegrity, bboxOf, pixelAreaKm2, sample, zonal, mask, diff, describeBands, fromSampler, fromSamplerAsync,
+      integritySampleIndexes, spatialIntegrity, bboxOf, pixelAreaKm2, sample, zonal, mask, diff, gridDelta, describeBands, fromSampler, fromSamplerAsync,
       /* (#R752) the arithmetic js/gis-ops.js's rasterCalc / mosaic / rasterize / polygonize run on.
          ⚠ `polygonize` is ALWAYS ASYNC (it walks the grid three times and keeps its own phases).
          ⚠ (#R756) `combine` / `merge` — and `mask` / `diff` / `zonal` above — answer SYNCHRONOUSLY

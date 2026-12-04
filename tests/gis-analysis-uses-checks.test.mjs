@@ -411,6 +411,25 @@ test('raster resampling repairs only the missing window in a completed plan', as
   assert.deepEqual(repaired.dataset.read(0), first.dataset.read(0));
 });
 
+test('pointwise raster operations take bounded strips from a split input', async () => {
+  const B = await boot({warp:true, budgetBytes:256});
+  const calls = [];
+  const spec = (id, value) => ({
+    kind:'raster', id, width:4, height:4, grid:{west:0,north:4,pixelLng:1,pixelLat:1},
+    bands:[{name:'v', unit:'m'}], read:() => null,
+    loadBand() { throw new Error('full band must remain unloaded'); },
+    async readRegion({x,y,width,height}) {
+      calls.push([id,x,y,width,height]);
+      return {ok:true, region:{values:new Float64Array(width * height).fill(value)}};
+    },
+  });
+  const a = B.data.add(spec('a', 9)), b = B.data.add(spec('b', 4));
+  const out = await B.ops.run({op:'rasterDiff', inputs:[a.id,b.id]});
+  assert.equal(out.ok, true, JSON.stringify(out));
+  assert.deepEqual(Array.from(out.dataset.read(0)), Array(16).fill(5));
+  assert.deepEqual(calls, [['a',0,0,4,2], ['b',0,0,4,2], ['a',0,2,4,2], ['b',0,2,4,2]]);
+});
+
 test('R819 ⑥c キャッシュが無い構築では、予算超過の陳述がそのまま運ばれる', async () => {
   const B = await boot({ warp: true, budgetBytes: 256 });
   /* 結果キャッシュを切る＝断片を置く場所が無い。⚠ 黙って縮めず、warp の陳述を運ぶ。 */

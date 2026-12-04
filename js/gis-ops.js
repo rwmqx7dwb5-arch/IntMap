@@ -4633,6 +4633,65 @@ export function makeGisOps() {
       return null;
     }
 
+    // Same-cell operations can keep only the requested source rows in
+    // memory. Their numerical rules remain in the raster kernel.
+    async function rasterStrips(RK, inputs, ctx, operation) {
+      const base = inputs[0][0], {width, height} = base;
+      for (const [ds] of inputs) {
+        const validity = RK.validate(ds);
+        if (!validity.ok) return validity;
+        const delta = RK.gridDelta(base, ds);
+        if (delta) return fail('grid-mismatch', delta);
+      }
+      const sources = [];
+      for (const [ds, band] of inputs) {
+        if (ds.readRegion) sources.push({ds, band});
+        else {
+          const error = await prepareRaster(ctx, [ds, [band]]);
+          if (error) return error;
+          const read = RK.values(ds, band);
+          if (!read.ok) return read;
+          sources.push({ds, band, values:read.values});
+        }
+      }
+      const bytes = Math.min(budgetBytesNow() ?? 8 * 1024 * 1024, 8 * 1024 * 1024);
+      const rows = Math.max(1, Math.floor(bytes / (width * (sources.length + 1) * 8)));
+      const total = (ctx?.done?.() ?? 0) + width * height;
+      const progress = ctx ? {...ctx, tick: units => ctx.tick(units, total)} : null;
+      let out;
+      try { out = new Float64Array(width * height); }
+      catch (_) { return fail('raster-too-large', {cells:width * height}); }
+      let result, count = 0, nodataCount = 0, failed = 0, failedError = null, kept = 0, dropped = 0;
+      for (let y = 0; y < height; y += rows) {
+        if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled', {done:ctx?.done?.(), total});
+        const h = Math.min(rows, height - y);
+        const grid = {...base.grid, north:base.grid.north - base.grid.pixelLat * y};
+        if (base.grid.latAxis?.edges) grid.latAxis = {...base.grid.latAxis, edges:base.grid.latAxis.edges.slice(y, y + h + 1)};
+        const inputsNow = [];
+        for (const {ds, band, values} of sources) {
+          let cells;
+          if (values) cells = values.subarray ? values.subarray(y * width, (y + h) * width) : values.slice(y * width, (y + h) * width);
+          else {
+            const block = await ds.readRegion({band, x:0, y, width, height:h, signal:ctx?.signal});
+            if (!block.ok) return block;
+            cells = block.region.values;
+          }
+          inputsNow.push({width, height:h, grid, bands:[ds.bands[band]], read:() => cells});
+        }
+        result = await operation(inputsNow, progress);
+        if (!result?.ok) return result;
+        out.set(result.raster.read(0), y * width);
+        count += result.count ?? 0;
+        nodataCount += result.nodataCount ?? 0;
+        failed += result.failed ?? 0;
+        failedError ??= result.failedError ?? null;
+        kept += result.kept ?? 0;
+        dropped += result.dropped ?? 0;
+      }
+      return {...result, count, nodataCount, failed, failedError, kept, dropped,
+        raster:{...result.raster, width, height, grid:base.grid, read:(i = 0) => i === 0 ? out : null}};
+    }
+
     async function runSample(ptDs, rasDs, params, R, ctx) {
       const RK = rasterKernel();
       const b = bandIndexOf(rasDs, params.band);
@@ -4861,9 +4920,15 @@ export function makeGisOps() {
          working cancel. A grid large enough to be worth cancelling was exactly the one that could
          not be. The kernels stay synchronous when `ctx` is absent, so a caller with no cancel path
          is not made to await -- the shape that would have been two implementations of one walk. */
-      const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
-      if (unreadable) return unreadable;
-      const r = await RK.mask(rasDs, b.index, { op: op, value: value }, { ctx: ctx });
+      let r;
+      if (rasDs.readRegion) {
+        r = await rasterStrips(RK, [[rasDs, b.index]], ctx,
+          ([window], progress) => RK.mask(window, 0, {op, value}, {ctx:progress}));
+      } else {
+        const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
+        if (unreadable) return unreadable;
+        r = await RK.mask(rasDs, b.index, {op, value}, {ctx});
+      }
       if (!r || !r.ok) return r || fail('mask-failed');
       return { ok: true, raster: r.raster, stats: { kept: r.kept, dropped: r.dropped, nodata: r.nodataCount } };
     }
@@ -5335,6 +5400,14 @@ export function makeGisOps() {
 
       if (!(await ctx.tick(1, 1))) return fail('cancelled', { done: ctx.done(), total: 1 });
 
+      if (aDs.readRegion || bDs.readRegion) {
+        const r = await rasterStrips(RK, [[aDs, ba.index], [bDs, bb.index]], ctx,
+          ([a, b], progress) => RK.combine(a, b, 0, 0, here, {name, unit, temperature, nodata:band.nodata, ctx:progress}));
+        if (!r?.ok) return r || fail('calc-failed');
+        if (r.failed > 0 && r.count === 0) return fail('expr-failed-every-pixel', {pixels:r.failed, error:firstError || r.failedError || null});
+        return {ok:true, raster:r.raster,
+          stats:{count:r.count, nodata:r.nodataCount, failed:r.failed, error:r.failedError || null, worker:'not-used: windowed-input'}};
+      }
       const unreadable = await prepareRaster(ctx, [aDs, [ba.index]], [bDs, [bb.index]]);
       if (unreadable) return unreadable;
       /* ══ (#R819) もう一方のスレッドへ運ぶ。運べなければ、ここで同じ答えを出す ══════════════
@@ -6787,11 +6860,16 @@ export function makeGisOps() {
       const RK = rasterKernel();
       const b = bandIndexOf(aDs, params.band);
       if (!b.ok) return b.res;
-      const unreadable = await prepareRaster(ctx, [aDs, [b.index]], [bDs, [b.index]]);
-      if (unreadable) return unreadable;
-      /* (#R759) 口を渡すのはここである。The kernel decides whether it can be used and says so in the
-         result; this layer's whole part is to HAND IT OVER, which is the part that was missing. */
-      const r = await RK.diff(aDs, bDs, b.index, { ctx: ctx, worker: workerKernel() });
+      let r;
+      if (aDs.readRegion || bDs.readRegion) {
+        r = await rasterStrips(RK, [[aDs, b.index], [bDs, b.index]], ctx,
+          ([a, b], progress) => RK.diff(a, b, 0, {ctx:progress}));
+        if (r?.ok) r.worker = {used:false, reason:'windowed-input'};
+      } else {
+        const unreadable = await prepareRaster(ctx, [aDs, [b.index]], [bDs, [b.index]]);
+        if (unreadable) return unreadable;
+        r = await RK.diff(aDs, bDs, b.index, {ctx, worker:workerKernel()});
+      }
       if (!r || !r.ok) return r || fail('diff-failed');
       /* ⚠ WHICH THREAD ANSWERED IS PART OF THE ANSWER, not a log line. `stats` is what js/gis-panel.js
          and js/gis-atlas.js print as the runner wrote it, so a run that fell back to the main thread
