@@ -75,3 +75,7 @@ newsjp: 歴史地図に、アルゼンチンのパタゴニアの国家直轄領
 ## 8. 組み立てのあとに作り直したもの
 - 再構成の環が増えたので、海岸の印（`data/border-coast.js`）・川筋（`data/hist-courses.js`）・詳細線（`data/border-detail/`、`--sets hist-admin-recon,hist-admin-fill` で作り直して Release に公開・`data-assets.json`）・出典の索引（`data/border-provenance-gaps.json`、`--gaps`）を作り直した。文書の環の数（136,884 → 136,890）も直した。
 - `scripts/histrecon/sample-points.mjs`（速い標本器）が `samplePoints` と違う点を返していた。main の束でも 3,639 行のうち 4 行（イルクーツク 1851 年 2 行・ウガンダのリラ・マダガスカルのアツィナナナ）が食い違い、検査は ⌊n/400⌋ 行おきにしか見ないので、行数が変わったこの回で初めて当たった。原因は、`scan` が行の中心を掛け算で、セルの境を切り上げで決めるのに対し、`samplePoints` は足し算で進めた中心を `inRing` の厳密な `<` で問うこと。辺の上に丸め誤差の範囲で乗る点が別の側に落ちていた。速い側を、同じ y・同じ交差の判定・同じ交点の式で 1 行ずつ問うように直し、全 3,665 行で一致を確かめた。
+
+## CI の依存関係監査
+
+PR のサイトビルドは合格した。依存関係監査では main と同じ DOMPurify 3.4.18 が GHSA-hrxw-jjj6-2g2j に該当した。修正版の下限 3.5.0 を override に指定し、npm が解決した 3.5.1 をロックした。Cesium の依存範囲に適合し、ブラウザー配信用とビルド用の監査、依存範囲、セキュリティ回帰14件に合格した。 [DOMPurify の勧告](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)
