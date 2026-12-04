@@ -11,9 +11,9 @@
       "absent": [["1946-01-29", "1953-12-25"]],
       "absentIs": "Separated from Japanese administration by SCAPIN-677 on 29 January 1946; returned to Japan (Kagoshima Prefecture) on 25 December 1953 under the Japan-United States agreement concerning the Amami Islands of 24 December 1953.",
       "sources": [
-        { "cite": "SCAPIN-677, Governmental and Administrative Separation of Certain Outlying Areas from Japan, 29 January 1946", "url": "https://ja.wikipedia.org/wiki/SCAPIN#SCAPIN-677_%EF%BC%88%E6%97%A5%E6%9C%AC%E3%81%AE%E7%AF%84%E5%9B%B2%EF%BC%89" },
-        { "cite": "Agreement between Japan and the United States of America concerning the Amami Islands, signed 24 December 1953, effective 25 December 1953", "url": "https://en.wikipedia.org/wiki/Amami_Islands" },
-        { "cite": "USCAR Civil Administration Proclamation No. 27, Geographical Boundaries of the Ryukyu Islands, 25 December 1953", "url": "https://en.wikipedia.org/wiki/United_States_Civil_Administration_of_the_Ryukyu_Islands" },
+        { "cite": "SCAPIN-677, Governmental and Administrative Separation of Certain Outlying Areas from Japan, 29 January 1946", "url": "https://jahis.law.nagoya-u.ac.jp/scapindb/docs/scapin-677" },
+        { "cite": "Agreement between Japan and the United States of America concerning the Amami Islands, signed 24 December 1953, effective 25 December 1953", "url": "https://treaties.un.org/Pages/showDetails.aspx?objid=080000028014822a" },
+        { "cite": "USCAR Civil Administration Proclamation No. 27, Geographical Boundaries of the Ryukyu Islands, 25 December 1953", "url": "https://www.cas.go.jp/jp/ryodo/kenkyu/assets/pdf/senkaku/material/senkaku-vol002-no05.pdf#page=4" },
         { "cite": "IntMap's own review of the CShapes Nansei rows: scripts/cshapes/review.json (nansei-scapin-677, nansei-tokara-1952, nansei-amami-1953)" }
       ]
     },
@@ -26,8 +26,9 @@
       "absent": [["1946-01-29", "1952-02-10"]],
       "absentIs": "Separated from Japanese administration by SCAPIN-677 on 29 January 1946; returned on 10 February 1952 under SCAPIN-677/1 of 5 December 1951.",
       "sources": [
-        { "cite": "SCAPIN-677, 29 January 1946", "url": "https://ja.wikipedia.org/wiki/SCAPIN#SCAPIN-677_%EF%BC%88%E6%97%A5%E6%9C%AC%E3%81%AE%E7%AF%84%E5%9B%B2%EF%BC%89" },
-        { "cite": "SCAPIN-677/1, 5 December 1951; return of the Tokara Islands, 10 February 1952", "url": "https://ja.wikipedia.org/wiki/%E3%83%88%E3%82%AB%E3%83%A9%E5%88%97%E5%B3%B6" },
+        { "cite": "SCAPIN-677, 29 January 1946", "url": "https://jahis.law.nagoya-u.ac.jp/scapindb/docs/scapin-677" },
+        { "cite": "SCAPIN-677/1, 5 December 1951, amends the definition of Japan to include the Nansei Islands north of 29°N", "url": "https://jahis.law.nagoya-u.ac.jp/scapindb/docs/scapin-677_1" },
+        { "cite": "Kagoshima Prefecture, トカラ列島の日本復帰: restoration of the seven islands on 10 February 1952", "url": "https://www.pref.kagoshima.jp/ab23/pr/gaiyou/rekishi/kindai/tokarahukki.html" },
         { "cite": "IntMap's own review of the CShapes Nansei rows: scripts/cshapes/review.json (nansei-tokara-1952)" }
       ]
     }
