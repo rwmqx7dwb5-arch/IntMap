@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { closedRing } from './build-border-coast.mjs';
 import { PRESENT_EPS_KM } from '../js/admin-present.js';
-import { nearestSheet } from '../js/hist-sheet-pick.js';
+import { pickSheet, pieceIn } from '../js/hist-sheet-pick.js';
 import * as frontierPolicy from '../js/hist-admin-frontiers.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,6 +50,7 @@ const mPerPx = (z, lat) => 40075016.7 * Math.cos(lat * RAD) / (512 * 2 ** z);
 
 const evalBundle = (rel, g) => { const w = {}; new Function('window', readFileSync(join(ROOT, rel), 'utf8'))(w); return w[g]; };
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
+const FILL_ONLY = '__HISTCOASTSNAP';
 const runsOf = (mark, V) => (mark === 0 || mark == null ? [] : mark === 1 || !Array.isArray(mark) ? [[0, V.length - 1]] : mark);
 const kmBetween = (a, b) => { const kx = KM * Math.cos((a[1] + b[1]) * 0.5 * RAD); return Math.hypot((b[0] - a[0]) * kx, (b[1] - a[1]) * KM); };
 
@@ -118,7 +119,11 @@ function records() {
     out.push({ key, file: s.file, global: s.global, b, draw: s.draw, tol, dec });
   }
   const last = Math.max(...takeovers(out).map((x) => Math.floor(x.day / 10000)));
-  for (const R of out) if (Array.isArray(R.b.snaps) && Number.isFinite(last)) R.sheetEnd = last;
+  const ceiling = out.find(R => R.global === '__CSHAPES')?.b.window?.[1];
+  for (const R of out) if (Array.isArray(R.b.snaps) && Number.isFinite(last)) {
+    R.sheetEnd = last;
+    R.sheetCeiling = ceiling;
+  }
   return out;
 }
 
@@ -126,11 +131,8 @@ function records() {
    gate follows the page's closest-sheet rule, either in the composition or as an
    emergency full-sheet fallback. A fallback can still be drawn after CShapes begins. */
 function sheetAt(R, y, route = 'raw') {
-  if (route !== 'fallback' && R.sheetEnd != null && y >= R.sheetEnd) return null;
-  if (route !== 'raw') {
-    const year = nearestSheet(y, R.b.snaps.map((s) => s.y), R.sheetEnd ?? Infinity);
-    return R.b.snaps.find((s) => s.y === year) ?? null;
-  }
+  if (route !== 'raw') return y <= (R.sheetCeiling ?? Infinity) ? pickSheet(y, R.b.snaps, R.sheetEnd ?? Infinity) : null;
+  if (R.sheetEnd != null && y >= R.sheetEnd) return null;
   let latest = null;
   for (const sheet of R.b.snaps) if (sheet.y <= y && (!latest || sheet.y > latest.y)) latest = sheet;
   return latest;
@@ -139,12 +141,13 @@ function sheetAt(R, y, route = 'raw') {
 /* The polygons a record draws at day t, from either a selected sheet or its dated rows. */
 function polysAt(R, t, sheet) {
   const b = R.b, y = Math.floor(t / 10000), out = [];
+  if (R.global === FILL_ONLY) return out; // time-borders._linesFor skips coast-snap fills.
   if (Array.isArray(b.snaps)) {
     if (!inWindow(b, t)) return out;
     const s = sheet === undefined ? sheetAt(R, y) : sheet;
     if (!s) return out;
-    for (const f of s.feats || []) for (const p of f[2] || []) out.push(p);
-    for (const ps of s.blank || []) for (const p of ps) out.push(p);   /* `blank` is a list of unnamed rows' polygon lists */
+    for (const f of s.feats || []) if (pieceIn(f[1]?.on, t)) for (const p of f[2] || []) out.push(p);
+    for (const [i, ps] of (s.blank || []).entries()) if (pieceIn(s.blankWhen?.[i], t)) for (const p of ps) out.push(p);
     return out;
   }
   for (const f of datedRows(b, t)) for (const p of f[8] || []) out.push(p);
@@ -300,6 +303,7 @@ export async function defects() {
   const out = {};
   for (const [key, set] of Object.entries(marks.sets)) {
     if (!existsSync(join(ROOT, set.file))) continue;
+    if (set.global === FILL_ONLY) { out[key] = { file: set.file, generationKm: 0, sourceKm: 0, km: 0, kmYears: 0 }; continue; }
     const b = evalBundle(set.file, set.global);
     if (!b || !Array.isArray(b.rings)) continue;
     const P = b.precision || {}, tol = Number(P.targetTolerance ?? b.tolerance ?? 0) || 0;
