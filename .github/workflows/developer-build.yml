@@ -18,6 +18,9 @@ permissions:
 
 jobs:
   build:
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -30,12 +33,26 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
+        if: inputs.job != 'hist-fill-detail-archive'
       - name: Build and verify the versioned inputs
+        if: inputs.job != 'hist-fill-detail-archive'
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
           REQUEST: ${{ inputs.request }}
         run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: inputs.job == 'hist-fill-detail-archive' && github.ref == 'refs/heads/feat/hist-fill-detail-cloud'
+        with:
+          name: developer-build
+          path: ${{ runner.temp }}/east-detail
+          github-token: ${{ github.token }}
+          run-id: 47369725239
+      - name: Verify and reindex the published Fill geometry
+        if: inputs.job == 'hist-fill-detail-archive' && github.ref == 'refs/heads/feat/hist-fill-detail-cloud'
+        env:
+          REQUEST: ${{ inputs.request }}
+        run: bash cloud-input/run-fill-detail.sh "$RUNNER_TEMP/east-detail" "$RUNNER_TEMP/intmap-dev-job"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build

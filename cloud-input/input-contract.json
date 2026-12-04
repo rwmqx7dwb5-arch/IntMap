@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "eastDirectory": {
+    "sha256": "2d2f772daaa529d27d2cbb39fbaf585a22317ed8b8c528e1d4fcd610513e8245",
+    "files": 9927,
+    "bytes": 897414392
+  },
+  "eastInputArchive": {
+    "actionsRun": "47369725239",
+    "request": "a5b78e8c0d5d8771ff0ece12",
+    "head": "29f26f638c4aaa237787f37adfb74de5a37cef60",
+    "sha256": "797aa8c08a857b3dd865881a264878bc186684e70b3a6ffab8037db19d241d91",
+    "bytes": 234703946
+  },
+  "placeholderFillRows": 1229,
+  "donor": {
+    "archive": "data-border-detail-a15a355079e6",
+    "directorySha256": "a15a355079e613111c0c5c0ac856f07c653c50f37e5d304c869c36c611e4e7bf",
+    "tarSha256": "2ef790866804e84ee759a5ddd6e992ea3425dd78ee5b59990c90a21001321f2c",
+    "tarBytes": 219979482,
+    "indexSha256": "ead4ad5a5e9372ea4ddca8090e267c411e4d67cf7f5e16df110e06245b217847",
+    "stats": {
+      "records": 3444,
+      "refined": 3444,
+      "retained": 0,
+      "vertices": 533911,
+      "bytes": 12096495,
+      "chunks": 741
+    },
+    "emptyPartsRows": 302,
+    "publisher": {
+      "file": "data/hist-admin-fill.js",
+      "licence": null,
+      "sources": {
+        "naturalearth": {
+          "publisher": "Natural Earth",
+          "licence": "public domain"
+        }
+      },
+      "targetTolerance": 0,
+      "decimals": 6,
+      "inlandKm": 6
+    }
+  },
+  "oldOverview": {
+    "sha256": "2f9a7c1bbe29946fa0989489a6bc1a35021050113a00d472ebe0a2e83a40bdbd",
+    "rows": 3444,
+    "sourceCommit": "dcc8c4be2ea5bbb985425273be963dd126f93345"
+  },
+  "newOverview": {
+    "sha256": "3a0f4d35cabe6e65e6d0f83ab66dbfa1096559180d7048e02fc53d81e3d653f4",
+    "rows": 3230,
+    "actionsRun": "47369244555"
+  },
+  "precisionProof": {
+    "sha256": "ba9c38115ac642204b568244477bd9b520865517d9c231a946909bce22fb9c81",
+    "retired": 213,
+    "reusable": 888,
+    "newlyNeeded": 0,
+    "countries": [
+      "BHR",
+      "CIV",
+      "COD",
+      "CPV",
+      "CZE",
+      "ESP",
+      "EST",
+      "FRA",
+      "GBR",
+      "GHA",
+      "GIN",
+      "GRC",
+      "GRL",
+      "GTM",
+      "IDN",
+      "IND",
+      "IRN",
+      "IRQ",
+      "ISL",
+      "ITA",
+      "JPN",
+      "KAZ",
+      "KEN",
+      "KOS",
+      "LCA",
+      "LVA",
+      "MAR",
+      "MEX",
+      "MKD",
+      "MNE",
+      "MRT",
+      "MUS",
+      "NAM",
+      "NLD",
+      "NOR",
+      "OMN",
+      "PAK",
+      "PHL",
+      "RUS",
+      "SDS",
+      "SRB",
+      "STP",
+      "TTO",
+      "TWN",
+      "UGA",
+      "VNM",
+      "ZAF"
+    ]
+  }
+}
