@@ -12,8 +12,6 @@
  *  (the code the browser paints with) over the SHIPPED data/wars.json and data/cshapes.js. Nine
  *  of those were found by the build's own audit while #R381 was written, INCLUDING ONE #R349
  *  SHIPPED — the Battle of France, whose sides were declared back to front for its whole span.
- *  ⚠ #R519's third lesson is not about code at all: CShapes carries ONE geometry for the two Koreas
- *  from 1945-08-15 to 2019, and that geometry is the 1953 armistice line, not the 38th parallel.
  *  ⚠ Files read as text go through `readLF` (#R283: CRLF in a Windows working copy, LF in the index).
  * ==========================================================================*/
 import test from 'node:test';
@@ -37,7 +35,7 @@ const raw = (p) => readFileSync(join(ROOT, p), 'utf8');
 /* comments are prose: a rule asserted only inside a comment block asserts nothing */
 
 /* (ww2-tour) the war, the record and «what will a reader see» are read by one helper, shared with tests/ww2-tour-checks */
-import { wars, CS, dnum, polysOf, war, cutsFor, faction } from './helpers/war-faction.mjs';
+import { wars, CS, dnum, polysOf, war, cutsFor, faction, countryAt } from './helpers/war-faction.mjs';
 const WARS = wars;
 const front = (id, fid) => war(id).fronts.find((f) => f.id === fid);
 const LANGS = ['en', 'jp', 'de', 'ru', 'es', 'zh', 'zh-hans', 'fr', 'ko'];
@@ -784,7 +782,7 @@ test('R409 ⑱: the operation claims its click, and the legend cap allows for an
    war-layer形式へ追加すると、既存基盤をそのまま使えるので強いです。」 The base WAS reusable. These
    are the three ways reusing it could go quietly wrong: a war no row reaches, a name that DEFAULTS
    (a two-branch ternary over an id is a default, and the default was WW2), and a base map that is
-   already an answer (CShapes' one Korean geometry is the 1953 armistice line). */
+   already an answer: military control depends on the country outlines and the dated front. */
 
 /* ── ① the Layers panel and the curated record name the same wars ────────────────────────────── */
 test('R519 ①: every row is a war in data/wars.json, and every war has a row', () => {
@@ -853,50 +851,26 @@ test('R519 ⑤: the war name is looked up, not chosen by a two-branch ternary', 
   }
 });
 
-/* ── ⑥ ⚠ the Korean War opens on the border it opened on, not on the one it ended on ─────────── */
-test('R519 ⑥: on 25 June 1950 the map shows the 38th parallel, not the 1953 armistice line', () => {
-  const korea = wars.wars.find((w) => w.id === 'korea');
-  assert.ok(korea, 'no Korean War in the shipped record');
-
-  /* the base map really is the wrong shape — measured, not assumed, so the check below is known to
-     be asking something */
-  const t0 = 19500625;
-  const nk = CS.feats.find((f) => f[1] === 731
-    && f[2] * 10000 + f[3] * 100 + f[4] <= t0 && f[5] * 10000 + f[6] * 100 + f[7] >= t0);
-  assert.ok(nk, 'CShapes has no North Korea on 25 June 1950');
-  let edge = Infinity;
-  for (const poly of polysOf(nk)) for (const ring of poly) for (const p of ring) {
-    if (p[0] >= 126.6 && p[0] <= 128.5 && p[1] < edge) edge = p[1];
+/* The recognized boundary and military control give different answers before the armistice. */
+test('R519 ⑥: Korea keeps the national boundary and the war front in force on the selected day', () => {
+  const dates = front('korea', 'korea50').dates;
+  for (const date of ['1950-06-25', '1950-10-01']) {
+    const record = dates.find(d => d.d === date);
+    assert.ok(record.pts.length >= 2 && record.pts.every(([, lat]) => lat === 38), date + ': the 38th parallel');
+    assert.deepEqual(record.cuts, [], date + ': the line follows the national boundary');
   }
-  assert.ok(edge < 38, "CShapes' North Korea now stops at " + edge.toFixed(3)
-    + '°N; this check exists because its polygon used to reach below the 38th parallel');
 
-  /* ⚠ THIS ASKS THE GEOMETRY, NOT A CITY. Kaesong is an ANCHOR of the line the record quotes for that
-     day, so the cut passes through it and the answer is whichever side of a town-hall coordinate the
-     arithmetic lands on (scripts/wars/ww1.mjs says exactly this about Ypres and Cambrai). So the
-     question is asked of the pieces: on the opening day the front has to divide BOTH Koreas. */
-  const t = dnum('1950-06-25');
-  const piecesFor = (gw) => {
-    const f = CS.feats.find((x) => x[1] === gw
-      && x[2] * 10000 + x[3] * 100 + x[4] <= t && x[5] * 10000 + x[6] * 100 + x[7] >= t);
-    assert.ok(f, 'CShapes has no gw' + gw + ' on 25 June 1950');
-    const tl = korea.control[gw];
-    let base = 'NEUTRAL';
-    if (tl) for (const [dd, k] of tl) { if (dd <= '1950-06-25') base = k; }
-    return { base, pieces: WarGeom.warPieces(polysOf(f), base, cutsFor(korea, gw, '1950-06-25')) };
-  };
-
-  const north = piecesFor(731);
-  assert.ok(north.pieces.some((p) => p.faction !== north.base),
-    'on 25 June 1950 the whole of CShapes’ North Korea is painted ' + north.base
-    + '; that polygon reaches down to 37.789°N, so the Ongjin peninsula and Kaesong — in the Republic of'
-    + ' Korea until 1951 — are being handed to the north. The record needs a front along the 38th parallel'
-    + ' cutting gw731 from the opening day');
-  const south = piecesFor(732);
-  assert.ok(south.pieces.some((p) => p.faction !== south.base),
-    'on 25 June 1950 the whole of CShapes’ South Korea is painted ' + south.base
-    + '; that polygon reaches up to 38.625°N, so the ground north of the parallel that the war began on'
-    + ' is being handed to the south. The same front has to cut gw732 as well');
+  const points = [[126.554, 37.971], [127.706, 38.107]]; // Kaesong, Hwacheon
+  for (const [date, codes, factions] of [
+    ['1950-06-25', [732, 731], ['UN', 'DPRK']],
+    ['1950-10-01', [732, 731], ['UN', 'DPRK']],
+    ['1952-06-01', [732, 731], ['DPRK', 'UN']],
+    ['1953-07-26', [732, 731], ['DPRK', 'UN']],
+    ['1953-07-27', [731, 732], ['DPRK', 'UN']],
+  ]) {
+    assert.deepEqual(points.map(p => countryAt(date, p)?.[1]), codes, date + ': national boundaries');
+    assert.deepEqual(points.map(p => faction('korea', date, p)), factions, date + ': military control');
+  }
 });
 
 /* ── ⑦ no year of any war is a blank map ────────────────────────────────────────────────────── */

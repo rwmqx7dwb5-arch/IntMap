@@ -811,6 +811,50 @@
  "ground": {
   "rows": [
    {
+    "name": "Ryukyu Kingdom",
+    "s": 1521,
+    "e": 1688,
+    "over": [
+     "Maynila",
+     "Tokugawa Shogunate"
+    ],
+    "wd": "Q28025",
+    "reference": {
+     "year": 1520,
+     "point": [
+      127.719,
+      26.217
+     ]
+    },
+    "history": "The unified Ryukyu Kingdom founded in 1429 governed Okinawa Island from Shuri. Maynila never governed the island. Satsuma invaded in 1609 and subordinated the kingdom, but the Shuri court and kingdom continued. This reviews the source polygon containing Shuri only; it makes no claim about Amami. The 1521 and 1689 bounds come from the erroneous Cliopatria change and the start of the OpenHistoricalMap window, not changes of sovereignty.",
+    "sources": [
+     "https://www.mlit.go.jp/tagengo-db/en/R1-00872.html",
+     "https://www.archives.pref.okinawa.jp/event_information/past_exhibitions/10811"
+    ]
+   },
+   {
+    "name": "Ryukyu Kingdom",
+    "s": 1522,
+    "e": 1688,
+    "over": [
+     "Maynila",
+     "Tokugawa Shogunate"
+    ],
+    "wd": "Q28025",
+    "reference": {
+     "year": 1520,
+     "point": [
+      125.314,
+      24.779
+     ]
+    },
+    "history": "The Miyakojima City Museum bulletin dates the transfer of governing authority to the Shuri court to 1522, based on the royal encomium inscription. The city's cultural resources plan also dates consolidation of Shuri rule in the region to 1522. The correction is specific to the documented Miyako Island polygon. Cliopatria had already drawn the island with Ryukyu in its 1520 record; this review reuses that outline only over the years reviewed here.",
+    "sources": [
+     "https://www.city.miyakojima.lg.jp/soshiki/kyouiku/syougaigakusyu/hakubutsukan/files/kiyou14-02.pdf#page=1",
+     "https://www.city.miyakojima.lg.jp/soshiki/kyouiku/syougaigakusyu/syougaikakusyu/files/bunkazaikeikaku02.pdf#page=4"
+    ]
+   },
+   {
     "name": "Mahdist State",
     "s": 1885,
     "over": [
@@ -3406,6 +3450,86 @@
   ]
  },
  "places": [
+  {
+   "name": "Maynila",
+   "s": 1521,
+   "e": 1521,
+   "within": [
+    [
+     125.2,
+     24.7
+    ],
+    [
+     125.47,
+     24.7
+    ],
+    [
+     125.47,
+     24.92
+    ],
+    [
+     125.2,
+     24.92
+    ],
+    [
+     125.2,
+     24.7
+    ]
+   ],
+   "history": "Miyakojima City Museum dates the transfer of governing authority on Miyako Island to the Shuri court to 1522. The source polygon is Miyako Island, while Maynila was on Luzon.",
+   "note": {
+    "en": "The outline is of Miyako Island. Miyakojima City Museum dates the transfer of governing authority to the Ryukyu Kingdom to 1522. This date comes before the transfer, and Maynila was in Luzon.",
+    "jp": "輪郭は宮古島です。宮古島市総合博物館の紀要によると、琉球王国への統治権の移譲は1522年です。表示年は移譲より前で、マニラはルソン島にありました。"
+   },
+   "sources": [
+    {
+     "publisher": "Miyakojima City Museum, Bulletin 14",
+     "url": "https://www.city.miyakojima.lg.jp/soshiki/kyouiku/syougaigakusyu/hakubutsukan/files/kiyou14-02.pdf"
+    }
+   ]
+  },
+  {
+   "name": "Warring States Japan",
+   "s": 1500,
+   "e": 1547,
+   "within": [
+    [
+     139.87,
+     41.38
+    ],
+    [
+     140.59,
+     41.38
+    ],
+    [
+     140.59,
+     41.99
+    ],
+    [
+     139.87,
+     41.99
+    ],
+    [
+     139.87,
+     41.38
+    ]
+   ],
+   "history": "Ainu communities lived across Ezo, and the documented Wajin settlements were fortified sites along the Oshima coast. The agreement delimiting a continuous Wajin territory dates to around 1550.",
+   "note": {
+    "en": "The source outline covers part of the Oshima Peninsula. Ezo was an Ainu cultural region, with fortified Wajin settlements along the southern coast. The surviving settlements at Matsumae and Kaminokuni do not establish rule over the whole outline. A continuous Wajin territory was first delimited around 1550.",
+    "jp": "輪郭は渡島半島の一部です。蝦夷地はアイヌの文化圏で、南岸には和人の館が点在しました。松前や上ノ国に拠点が残ったことから、輪郭全体の支配を示すことはできません。連続した和人地の範囲が定まったのは1550年ごろです。"
+   },
+   "sources": [
+    {
+     "publisher": "Richard L. Edmonds, Japanese Journal of Human Geography 33(3), 1981",
+     "url": "https://doi.org/10.4200/jjhg1948.33.193"
+    },
+    {
+     "publisher": "City of Hakodate, Shinori Tate archaeological site",
+     "url": "https://www.city.hakodate.hokkaido.jp/docs/2018032900043/"
+    }
+   ]
+  },
   {
    "name": "French Indochina",
    "within": [
