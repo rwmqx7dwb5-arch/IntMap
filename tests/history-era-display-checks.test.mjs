@@ -706,15 +706,16 @@ async function eraDefs(withStyle) {
   const { mod, bundle, HOST, win, ge } = await loadModule();
   if (withStyle) vm.runInNewContext(transformSync(rd('js/border-style.js'), { format: 'iife' }).code, win);
   await importModule('js/label-scale.js', { globals: { window: win } });
-  const defs = new Map(), sources = new Map(), order = [];
+  const defs = new Map(), sources = new Map(), order = [], visibility = new Map();
   const noop = () => {};
   const chain = new Proxy(function () {}, { get: () => chain, apply: () => chain });
   ge.set(new Proxy({ layers: { has: id => defs.has(id), hasSource: id => sources.has(id),
     add: (def, before) => { defs.set(def.id, def); order.push([def.id, before]); }, addSource: (id, def) => sources.set(id, def),
-    setSourceData: noop } }, { get: (t, k) => k in t ? t[k] : chain }));
+    setSourceData: noop, setLayout: (id, key, value) => { if (key === 'visibility') visibility.set(id, value); }
+  } }, { get: (t, k) => k in t ? t[k] : chain }));
   win._applyBorders = noop; HOST.canDraw = () => true;
   await mod._go(bundle.snaps[0].y);
-  return { defs: plain(Object.fromEntries(defs)), order, mod };
+  return { defs: plain(Object.fromEntries(defs)), order, mod, visibility };
 }
 async function todayDefs() {
   const style = await importModule('js/border-style.js', { globals: { window: {} } });
@@ -730,6 +731,19 @@ async function todayDefs() {
   return plain(defs);
 }
 const strokeOf = (def) => { const p = { ...def.paint }; delete p['line-dasharray']; const l = { ...def.layout }; delete l.visibility; return { paint: p, layout: l }; };
+test('the historical country switch hides both stroke sources and leaves polity fill and labels available', async () => {
+  const { mod, visibility } = await eraDefs(true);
+  mod.showLayers(true, false);
+  for (const id of ['imtb-line', 'imtb-casing', 'imtb-now-line', 'imtb-now-casing', 'imtb-approx-label'])
+    assert.equal(visibility.get(id), 'none', id);
+  assert.equal(visibility.get('imtb-fill'), 'visible');
+  assert.equal(visibility.get('imtb-lbl'), 'visible');
+  mod.showLayers(true, true);
+  assert.equal(visibility.get('imtb-line'), 'visible');
+  assert.equal(visibility.get('imtb-now-line'), 'visible');
+  mod.showLayers(false, true);
+  assert.ok([...visibility.values()].every(value => value === 'none'));
+});
 for (const withStyle of [true, false]) test(`hist-border-same-look: the era border and its casing are today's (border-style ${withStyle ? 'evaluated' : 'absent'})`, async () => {
   const today = await todayDefs(), { defs, order, mod } = await eraDefs(withStyle);
   assert.ok(today['borders-only-line'] && today['borders-only-casing'], 'today\'s border was not drawn by the lifted code');
