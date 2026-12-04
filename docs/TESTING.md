@@ -3177,7 +3177,7 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （日付の分かる記録＝OpenHistoricalMap と CShapes は各々の範囲を 10 年ごと、それより前は historical-basemaps の全ての枚）で測る。
 年や国を選ばない。時代の国境の記録線のうち今の国境（Natural Earth 1:10m）の位置誤差の内にある長さと、そのうちまだ
 記録の粗い線で描かれる長さを測る。照合は地図と同じ `js/border-same-place.js` の `samePlace` で行う。
-**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
+現在の境界と一定区間を並走し、史料がその日付に異なる線を示していない部分を照合する。近接するだけの交差は、単年計測の `nearKm` で読める。**照合する記録のどの日付でも、粗いまま描かれる長さが記録した測定（`tests/hist-border-continuity-baseline.json`）より増えたら落ちる。**
 減った分は `--update` で記録する。固定の上限は持たない（下がるほど良い）。
 史実の側（1900 年のアルザス＝ロレーヌは今の線にならない、1950 年の独仏国境・1900 年の北緯 49 度線・スイスは
 今の線になる）は `tests/hist-border-continuity-checks.test.mjs` が年と場所を名指して確かめる。

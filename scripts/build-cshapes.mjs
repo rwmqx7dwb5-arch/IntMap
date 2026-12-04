@@ -145,6 +145,7 @@ export const GOVERNANCE = (() => {
     url: 'https://data.gov.tw/en/datasets/7442', licence: 'Open Government Data License, version 1.0 (Taiwan)',
     licenceUrl: 'https://data.gov.tw/en/license', attribution: true, retrievedAt: '2026-12-04',
     paidBy: 'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',
+    cite: 'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. Available under the Open Government Data License, version 1.0.',
     contributes: 'the outlines of selected islands in Kinmen and Matsu (COUNTY_MOI_1090820)' };
   return {
   'data/cshapes.js': { ...own, upstreams: [cshapes, ohm, nlsc],

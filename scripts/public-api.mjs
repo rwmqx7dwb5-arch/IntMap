@@ -92,6 +92,9 @@ export const LICENCES = Object.freeze([
     credit: false, shareAlike: false, commercial: true },
   { id: 'CC-BY-3.0', match: /^cc by 3\.0$/, url: 'https://creativecommons.org/licenses/by/3.0/', credit: true, shareAlike: false, commercial: true },
   { id: 'CC-BY-4.0', match: /^cc by 4\.0$/, url: 'https://creativecommons.org/licenses/by/4.0/', credit: true, shareAlike: false, commercial: true },
+  /* Taiwan's terms permit reuse for any purpose (§2.1) and require attribution (§3.2). */
+  { id: 'OGDL-Taiwan-1.0', match: /^(ogdl taiwan 1\.0|taiwan open government data license, version 1\.0|open government data license, version 1\.0 \(taiwan\))$/,
+    url: 'https://data.gov.tw/en/license', credit: true, shareAlike: false, commercial: true },
   { id: 'ODbL-1.0', match: /^odbl( 1\.0)?$/, url: 'https://opendatacommons.org/licenses/odbl/1-0/', credit: true, shareAlike: true, commercial: true },
   { id: 'CC-BY-NC-SA-3.0-IGO', match: /^cc by nc sa 3\.0 igo$/, url: 'https://creativecommons.org/licenses/by-nc-sa/3.0/igo/',
     credit: true, shareAlike: true, commercial: false },
