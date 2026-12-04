@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { applySpans, spanLines } from '../scripts/histadmin/spans.mjs';
 
 const dossier = name => JSON.parse(readFileSync(new URL('../scripts/histrecon/dossiers/' + name + '.json', import.meta.url)));
 const early = dossier('CHL-provinces-1928');
@@ -35,4 +36,28 @@ test('Aysén continues on both sides of the final award and only its earlier out
   assert.deepEqual(before.atoms, after.atoms);
   assert.match(before.line.note, /valley Chile claimed/);
   assert.match(after.line.note, /Southern Patagonian Ice Field/);
+});
+
+test('Biobío retains Ñuble until the law takes effect on 6 September 2018', () => {
+  const ledger = JSON.parse(readFileSync(new URL('../data/hist-admin-edges.json', import.meta.url)));
+  const relation = 2857927;
+  const source = ['VIII Región del Bio-Bío', 3, 1978, 10, 11, 2018, 2, 14, [], {}, relation];
+  const data = { feats: [source], dates: {} };
+  const biobio = late.units.find(unit => unit.id === 'CHL:Biobio@1979');
+  const nuble = late.units.find(unit => unit.id === 'CHL:Nuble@1979');
+  const file = 'data/hist-admin1.js';
+
+  assert.deepEqual(applySpans([{ file, data }], ledger), [file]);
+  assert.deepEqual(source.slice(2, 8), [1978, 10, 11, 2018, 9, 6]);
+  assert.equal(data.dates[relation].end.raw, '2018-02-14');
+  assert.equal(data.dates[relation].end.corrected.at, active(biobio.spans, '2018-09-06').from);
+  assert.equal(active(nuble.spans, '2018-09-05'), undefined);
+  assert.equal(active(nuble.spans, '2018-09-06').from, '2018-09-06');
+
+  const tile = spanLines([4], ledger).find(line => line.id === relation);
+  assert.equal(tile.edge, 'end');
+  assert.equal(tile.raw, '2018-02-14');
+  assert.equal(tile.at, '2018-09-06');
+  assert.ok(tile.ways.includes(11427522));
+  assert.ok(!tile.ways.includes(200817010));
 });
