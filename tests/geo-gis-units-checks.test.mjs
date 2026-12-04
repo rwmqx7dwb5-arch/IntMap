@@ -367,6 +367,20 @@ describe('§ #R774 · units in arithmetic', () => {
     assert.equal(r.dataset.bands[0].unit, '°C');
   });
 
+  test('temperature intervals survive chained arithmetic and affine conversions', async () => {
+    const { data, ops } = await boot();
+    const c = await diff(ops, data, '°C', [20], '°C', [10]);
+    const k = await diff(ops, data, 'K', [293.15], 'K', [283.15]);
+    assert.equal(c.dataset.bands[0].temperature, 'difference');
+    assert.equal(k.dataset.bands[0].temperature, 'difference');
+    const delta = await ops.run({ op: 'rasterDiff', inputs: [c.dataset.id, k.dataset.id], params: {} });
+    assert.ok(Math.abs(delta.dataset.read()[0]) < 1e-9);
+    const base = data.add(gridOf([7], '°C'));
+    const sum = await ops.run({ op: 'rasterCalc', inputs: [base.id, c.dataset.id], params: { expr: 'a + b' } });
+    assert.equal(sum.dataset.read()[0], 17);
+    assert.equal(sum.dataset.bands[0].temperature, 'absolute');
+  });
+
   /* ══ ② 同じ量でないものは、名前を付けて拒む ═══════════════════════════════════════════════════ */
 
   test('#R774 ② m と kg は引けない — もっともらしい数を返さない', async () => {

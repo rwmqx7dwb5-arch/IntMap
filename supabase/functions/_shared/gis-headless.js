@@ -90,9 +90,9 @@ export function makeHeadlessGis(deps) {
             const added = g.data.add({ id, title: name || id, features, provenance,
               time: metadata.time, sourceCrs: metadata.sourceCrs, fieldStatements });
             if (added && added.ok === false) throw new HeadlessError("bad_input", String(added.why || "input refused"));
-            // A filter validates names against the complete input schema, including a column
-            // that has no values in this particular partition. Its row predicate stays unchanged.
-            if (a.op === "filter" && Array.isArray(a.inputColumns)) {
+            // A left partition retains schema checks, including columns with
+            // no values in that part and collisions with generated output names.
+            if (i === 0 && Array.isArray(a.inputColumns)) {
               const existing = new Set(added.fields.map((f) => f.name));
               for (const name of a.inputColumns) if (!existing.has(name)) added.fields.push({ name });
             }
