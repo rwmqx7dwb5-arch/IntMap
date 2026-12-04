@@ -159,6 +159,10 @@ after enabling.
 
 `node scripts/atlas-compute-worker.mjs` は信頼された HTTPS プロキシの背後で動かす。既定の待受は `127.0.0.1:8789`。ワーカーの `ATLAS_COMPUTE_SECRET` と Supabase 側の同名のシークレットをそろえ、Supabase 側の `ATLAS_COMPUTE_URL` に HTTPS のベース URL を設定する。各ホストで 1 処理ずつ実行する。配備時は Node の GIS 依存をリポジトリのロックファイルでそろえる。
 
+ワーカーの `ATLAS_COMPUTE_REVISION` に配備したコードのコミットを設定する。認証付きの `GET /health` が受け付ける実行方式と版を返す。Atlas の作業場選択は、この応答と Supabase 側で許可された方式の両方を参照する。GIS の全体演算も独立ワーカーに送り、分割時は従来の部分の版、全体演算時は引数一式のダイジェストを照合する。ワーカー応答には処理前後のプロセス RSS、待機と復号の時間、演算の時間を記録する。
+
+永続ジョブは、独立ワーカーへ投入した演算をジョブと入力版から導いた同じ識別子で照会する。待ち行列から実行に移るまでの時間はプログラムの実行期限に含めない。Edge 側の接続が切れても同じワーカープロセスから結果を取得できる。ワーカーの再起動で未回収の状態が失われたときは、版を照合した入力から再実行する。DB が成果物を確定してから、ワーカー上の一時結果を解放する。Python と DuckDB は実際のインタープリターとコンテナイメージの版を結果に残す。
+
 Python と DuckDB を提供するホストでは `docker build -t intmap-atlas-program services/atlas-compute` で実行イメージを作り、ワーカーの `ATLAS_COMPUTE_IMAGE` に配備したイメージ名を設定する。各実行はネットワークなし、ホストのファイルのマウントなし、読み取り専用のルートと使い捨て作業領域で動く。外部計算を追加する場合は、ワーカー側に `ATLAS_COMPUTE_MCP_URL`、`ATLAS_COMPUTE_MCP_TOOLS`（読み取り専用を確認したツール名のカンマ区切り）、必要なら `ATLAS_COMPUTE_MCP_TOKEN` を設定する。Supabase 側の `ATLAS_COMPUTE_PROGRAMS` には接続先で稼働を確認できた方式だけをカンマ区切りで指定する（`python`、`duckdb`、`mcp`）。
 
 ## Supabase: Edge Functions and migrations

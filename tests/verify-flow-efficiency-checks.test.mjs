@@ -79,6 +79,17 @@ test('④ a push of a tree that already passed on its PR skips the tests — and
   assert.match(ask, /green=false/);
 });
 
+test('main deployment reads regression results without waiting for the PR aggregate runner', () => {
+  for (const id of ['pages', 'aws']) {
+    const job = CI.jobs[id];
+    assert.ok(job.needs.includes('checks'));
+    assert.ok(job.needs.includes('reuse'));
+    assert.ok(!job.needs.includes('checks-gate'));
+    assert.match(job.if, /needs\.checks\.result == 'success' \|\| \(needs\.checks\.result == 'skipped' && needs\.reuse\.outputs\.green == 'true'\)/);
+    assert.match(job.if, /needs\.browser-gate\.result == 'success' && needs\.server-ready\.result == 'success'/);
+  }
+});
+
 test('⑤ the regression suite is split on more machines than before, and a partition for any count', () => {
   const legs = CI.jobs.checks.strategy.matrix.include;
   assert.ok(legs.length >= 4 && legs.every((l, i) => l.shard === i + 1 && l.of === legs.length), 'shards 1..n of n');

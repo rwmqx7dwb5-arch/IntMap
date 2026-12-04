@@ -452,7 +452,11 @@ async function runCapabilityTask(ctx, task, inputs) {
   /* the conditions of a capability task are its arguments, written when the job was planned (or when the reader's change revised them —
      contract.writtenAt, atlas_job_revise): a change of request that came later did not reach them */
   const conditions = Number(c.writtenAt) || 0;
-  const fin = async (status, code, result) => { await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, result, conditions, inputs), p_cost: 0, p_calls: 0 }); return { state: status }; };
+  const fin = async (status, code, result) => {
+    const saved = await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id,
+      p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, result, conditions, inputs), p_cost: 0, p_calls: 0 });
+    return saved === true ? { state: status } : { state: "lost", lost: true };
+  };
   const cp = await checkpoint(ctx);
   if (!cp || cp.ok !== true) return { state: "lost", lost: true };
   if (cp.action !== "go") return fin("cancelled", cp.action, null);
@@ -492,14 +496,20 @@ async function runCapabilityTask(ctx, task, inputs) {
     if (d.output && d.output.id) outputs.set(String(d.output.id), fc);
   }
   if (ctx.signal?.aborted) return ctx.leaseState.action === "lost" ? { state: "lost", lost: true } : { state: "yielded" };
-  const programScope = c.capability === "compute.run" ? await digestJobPart([c, readsOf(inputs), cp.amends || []]) : null;
-  const remoteTaskId = programScope && programScope === task.progress?.scope ? task.progress.remoteTaskId : undefined;
-  const out = partitioned ? partitioned.out : await lane.run(c.capability, ra.args, { signal: ctx.signal, outputs, remoteTaskId });
+  const external = c.capability === "compute.run" && ra.args?.engine === "mcp";
+  const workerEligible = !partitioned && (c.capability === "compute.run" || (c.capability === "data.gis" && ra.args?.op && lane.independentCompute));
+  const computeScope = workerEligible ? await digestJobPart([c, readsOf(inputs), cp.amends || []]) : null;
+  const remoteTaskId = computeScope && computeScope === task.progress?.scope ? task.progress.remoteTaskId : undefined;
+  const workerJobId = computeScope && !external ? await digestJobPart([job.id, task.task_id, computeScope]) : undefined;
+  const out = partitioned ? partitioned.out : await lane.run(c.capability, ra.args, { signal: ctx.signal, outputs, remoteTaskId, workerJobId });
   if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
-  if (ctx.leaseState.action) return fin("cancelled", ctx.leaseState.action, null);
+  if (ctx.leaseState.action) {
+    if (workerJobId) await lane.cancelCompute?.(workerJobId);
+    return fin("cancelled", ctx.leaseState.action, null);
+  }
   if (ctx.signal?.aborted) return { state: "yielded" };
-  if (out?.remoteTask?.id && programScope) {
-    const progress = { scope: programScope, conditionsVersion: (cp.amends || []).length, remoteTaskId: out.remoteTask.id };
+  if (out?.remoteTask?.id && computeScope) {
+    const progress = { scope: computeScope, conditionsVersion: (cp.amends || []).length, remoteTaskId: out.remoteTask.id };
     const ok = await rpc(db, "atlas_job_task_progress", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_progress: progress, p_yield: true });
     return ok === true ? { state: "yielded", release: true } : { state: "lost", lost: true };
   }
@@ -519,11 +529,13 @@ async function runCapabilityTask(ctx, task, inputs) {
   }
   catch (e) { return fin("failed", s(e && e.code, 60) || "artifact_not_written", { summary: s(out.text, 400), findings: [], gaps: ["The result could not be kept whole on the server, so it is not given as the result."], sources }); }
   const incomplete = data?.execution?.complete === false;
-  return fin(incomplete ? "partial" : "done", incomplete ? "some_geometry_uncomputed" : "", {
+  const committed = await fin(incomplete ? "partial" : "done", incomplete ? "some_geometry_uncomputed" : "", {
     summary: s(out.text, 4000) || "(no text)", findings: [],
     gaps: incomplete ? ["Some features could not be computed; see the dataset's coverage and cause."] : [],
     sources, data, capability: s(c.capability, 80),
   });
+  if (workerJobId && !committed.lost) await lane.cancelCompute?.(workerJobId);
+  return committed;
 }
 
 /* ── A WORKER THAT CALLS CAPABILITIES ITSELF (contract.tools) ───────────────────────────────────────────────────────────

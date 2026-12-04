@@ -229,6 +229,10 @@ comment (2026-10-11: none does).
 CI shard turning an online gate red. ⚠ `npm run check:<x>` typed by hand is not guarded; to reproduce a runner,
 `node --import ./scripts/no-network.mjs scripts/<gate>.mjs --check`.
 
+The main deployment reads the regression matrix's conclusion directly. A skipped matrix is accepted
+only with a green receipt for the same tree. The required check name on pull requests still uses
+the aggregation job. In run 47209224122, that job queued for 7m 14s and ran for 3s.
+
 ### Every job has a timeout — a hang costs its own length, not six hours (ci-job-timeouts)
 
 ⚠ MEASURED 2026-10-13: `Regression 3/3` of a pull request hung after its last reported test and ran until GitHub's
@@ -693,6 +697,10 @@ pass that fetches the third-party bytes live → the judged pass replaying them 
 min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
 so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
+
+Runtime changes in a pull request trigger this measurement automatically. The receipt binds the measured
+inputs to a Git tree fingerprint. The measurement job runs `node scripts/smoothness-check.mjs --require-current`
+so an old receipt cannot supply its verdict. Changes confined to documentation do not trigger another measurement.
 
 **A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
 and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
@@ -1336,6 +1344,10 @@ The Atlas compute container workflow builds the deployed program image and sends
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
+
+Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
+The evaluator opens the GeoJSON and CSV downloads and checks row count, required rows and the fields that
+must occur together on each row. The offline tests exercise the same file evaluator with correct and altered downloads.
 
 The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank and position, search basis, lexical and semantic match counts, and the separate inspection leads. A recorded turn connects promotion and execution to the returned search results and records the model, effective effort, cache usage, the request’s accounted cost and the delivery state when observed. For a requested map, the report separates first useful display from active work time through the first observed correct map.
 
