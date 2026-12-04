@@ -21,6 +21,21 @@ const JOBS = Object.freeze({
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
+  'hist-admin1-reviewed-spans': {
+    script: 'scripts/build-hist-admin1.mjs',
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-admin3.js'],
+    steps: [['--withdrawn']],
+  },
+  'hist-fidelity': {
+    script: 'scripts/hist-fidelity.mjs',
+    outputs: ['data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json'],
+    steps: [['--update']],
+  },
+  'hist-region-cover': {
+    script: 'scripts/hist-region-cover.mjs',
+    outputs: ['scripts/hist-region-cover-ledger.json'],
+    steps: [['--update']],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
