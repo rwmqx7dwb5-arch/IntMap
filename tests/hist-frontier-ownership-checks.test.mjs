@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { alignReviewedFrontierInk, alignedSubdivisionInk, corroboratedFrontiers, frontierGuides, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
+import { alignReviewedFrontierInk, alignedSubdivisionInk, continuousSubdivisionInk, corroboratedFrontiers, frontierGuides, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
 import { frontierSourcePoint } from '../js/border-provenance.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 
@@ -102,6 +102,20 @@ test('a native way can continue along the canonical country line beyond an adopt
   assert.ok(strokes.some(f => f.properties.frontierWay === 10));
   assert.ok(native.some(f => f.geometry.coordinates.some(([,y]) => y > 50.5)));
   assert.ok(native.every(f => f.geometry.coordinates.every(([,y]) => y > 49.5)));
+});
+
+test('continuity keeps the historic shared way where its modern subdivision coverage ends', () => {
+  const exact = meridian(24, { _rec: 'cshapes', frontierWay: 10 });
+  const aToday = ink([[24,49],[24,50]], { admin_level:4 });
+  const independentToday = ink([[24.002,50],[24.002,51]], { admin_level:4 });
+  const unrelatedEra = meridian(24.03, { osm_id:11 });
+  const result = continuousSubdivisionInk([publishedFrontier, unrelatedEra], [aToday, independentToday],
+    { strokes:[exact] }, [publishedFrontier], () => false, undefined, 0.3);
+  assert.ok(result.length);
+  assert.ok(result.every(f => f.properties.osm_id === 10));
+  const copied = result.flatMap(f => f.geometry.coordinates);
+  assert.ok(copied.every(([x,y]) => x === 24 && y >= 49.99));
+  assert.ok(copied.some(([,y]) => y === 51), 'a nearby modern line does not suppress the absent shared part');
 });
 
 test('a dated way can corroborate a match only during its ordered effective span', () => {

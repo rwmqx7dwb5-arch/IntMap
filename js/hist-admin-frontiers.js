@@ -2,6 +2,8 @@
  * An exterior guide identifies the same boundary; it supplies no historical ink. */
 import { samePlace, partitionCorroboratedOverlap, withoutCorroboratedOverlap } from './border-same-place.js';
 import { RECORD_PRECISION } from './hist-courses.js';
+import { clipLines } from './admin-present.js';
+import { linesOf, nearLines } from './admin-continuity.js';
 
 const NSW_COUNTIES = { set: 'histadmrecon_sasia_oceania', source: 'recon:AUS-nsw-counties-1829' };
 const VICTORIA_COUNTIES = { ...NSW_COUNTIES, source: 'recon:AUS-vic-counties-1849' };
@@ -131,19 +133,22 @@ export function alignedSubdivisionInk(features, evidence, corroborated = [], gui
   return result === identified.eraMatched ? features : rest.concat(identified.era, result);
 }
 
-function alignWithNational(features, strokes) {
-  if (!features.length || !strokes.length) return features;
-  const snapped = samePlace(features, strokes, {
+function snapToCountry(features, strokes) {
+  return samePlace(features, strokes, {
     epsKm: HISTORICAL_TOLERANCE_KM, corroboratingToleranceKm: GUIDE_TOLERANCE_KM,
     align: true, preserveUnmatched: true,
   });
+}
+
+function alignWithNational(features, strokes) {
+  if (!features.length || !strokes.length) return features;
+  const snapped = snapToCountry(features, strokes);
   return snapped.matchedKm && snapped.aligned?.length ? snapped.era.concat(snapped.aligned) : features;
 }
 
 /* OHM publishes a dated way at each applicable administrative level. Its
  * osm_id is stronger evidence than the apparent closeness of two tile paths. */
-export function alignedTileInk(features, evidence, corroborated, toleranceKm) {
-  if (!features.length || !corroborated.length) return features;
+function partitionTileInk(features, corroborated, toleranceKm) {
   const byWay = new Map();
   for (const guide of corroborated) {
     const id = guide.properties?.osm_id;
@@ -164,8 +169,32 @@ export function alignedTileInk(features, evidence, corroborated, toleranceKm) {
     shared.push(...cut.shared);
     remainder.push(...cut.leftover);
   }
+  return { shared, remainder };
+}
+
+export function alignedTileInk(features, evidence, corroborated, toleranceKm) {
+  if (!features.length || !corroborated.length) return features;
+  const { shared, remainder } = partitionTileInk(features, corroborated, toleranceKm);
   const aligned = alignWithNational(shared, evidence.strokes);
   return aligned === shared ? features : remainder.concat(aligned);
+}
+
+/* An active OHM way that both layers use can continue past a modern
+ * subdivision line. Keep the shared part even when continuity removes
+ * ordinary era ink, and use the modern layer where it draws that same course. */
+export function continuousSubdivisionInk(features, present, evidence, guides, keepEra, cut, toleranceKm) {
+  if (!evidence?.strokes.length || !guides?.length) return clipLines(features, keepEra, cut);
+  const { shared, remainder } = partitionTileInk(features, guides, toleranceKm);
+  const snapped = shared.length ? snapToCountry(shared, evidence.strokes) : null;
+  if (!snapped?.aligned.length) return clipLines(features, keepEra, cut);
+  let aligned = snapped.aligned;
+  if (present.length) {
+    const followsCourse = nearLines(linesOf(present), Math.min(toleranceKm / 8, 0.02));
+    aligned = samePlace(aligned, present, {
+      epsKm: toleranceKm, excluded: (x, y) => !followsCourse(x, y), preserveUnmatched: true,
+    }).era;
+  }
+  return clipLines(remainder.concat(snapped.era), keepEra, cut).concat(aligned);
 }
 
 /** Transfer just the affected native IDs to a source that can carry the

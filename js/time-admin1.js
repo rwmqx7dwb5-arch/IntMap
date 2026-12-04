@@ -740,6 +740,7 @@ export function timeAdmin1(HOST) {
          So a boundary is struck once. ⚠ ONLY ON EVIDENCE THAT TODAY'S TILES ARE THERE (`ofmLive`): offline, the era lines are
          drawn whole, as before — a reader with no present-day supply keeps the record's line rather than losing it. */
       let region = null, regionFC = null, ofmLive = false, presentStyle = false, presentNames = [], _presT = 0, vtF = null;
+      let continuityFrontierMemo = null;
       let excludedWays = '', nearModern = null, nearSig = '', nativeClipped = false;
       function regionOf() {
         if (!cfg.now || !shownFC || !shownFC.newer || !AC) return null;   /* the tracking evidence is not in yet */
@@ -884,6 +885,16 @@ export function timeAdmin1(HOST) {
         modernFrontierMemo = { fc, day, revision: evidence.revision, guide: guideContext, ready: frontierReady, key, unchanged: kept === lines, lines: kept };
         return kept;
       }
+      function continuityFrontierInk(ended, now, evidence, region, day, step, tolerance) {
+        const keep = region.keepEra(nearModern), cut = AC.pieces(step);
+        const guides = evidence ? guidesFor(day, evidence) : [];
+        if (!guides.length) return clipLines(ended, keep, cut);
+        const key = shapeKey(ended, true) + '/' + shapeKey(now), memo = continuityFrontierMemo;
+        if (memo?.region === region && memo.context === guideContext && memo.step === step && memo.key === key) return memo.lines;
+        const lines = frontierPolicy.continuousSubdivisionInk(ended, now, evidence, guides, keep, cut, tolerance);
+        continuityFrontierMemo = { region, context: guideContext, step, key, lines };
+        return lines;
+      }
       function presentNow() {
         const fc = shownFC, day = drawnDay, my = shownSeq;
         if (!isDrawn(fc, day, my)) return;
@@ -922,7 +933,7 @@ export function timeAdmin1(HOST) {
           const revision = changes?.revision(shownFC);
           let ids = new Set();
           if (on) {
-            const cut = AC.pieces(pieceKm());
+            const step = pieceKm(), cut = AC.pieces(step);
             /* ⚠ ONLY THE TILES THE MAP IS SHOWING. The source cache also holds deeper tiles from earlier views (and a globe
                keeps several zooms at once); reading those drew a finer «today's line» at a past date than `ref-admin1`
                draws at Now at the same zoom (measured 2026-12-02 over China at z3.6: the z3 tile's 11 lines at Now,
@@ -937,7 +948,8 @@ export function timeAdmin1(HOST) {
             const lines = AC.linesOf(now);
             nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
-            vto = clipLines(ways.filter(f => f.properties && f.properties.end_decdate != null), r.keepEra(nearModern), cut);
+            const ended = ways.filter(f => f.properties && f.properties.end_decdate != null);
+            vto = continuityFrontierInk(ended, now, evidence, r, day, step, tolerance);
             if (changes) vto = changes.lines(vto, shownFC);
           } else {
             nearModern = null;
@@ -959,7 +971,6 @@ export function timeAdmin1(HOST) {
             if (evidence) vto = frontierPolicy.alignedTileInk(vto, evidence, guideContext?.native || [], tolerance);
             vto = vto.concat(native.remainder);
           }
-          if (on && evidence) vto = frontierPolicy.alignedTileInk(vto, evidence, guideContext?.native || [], tolerance);
           /* ⚠ ONLY WHAT CHANGED IS HANDED TO THE MAP. This runs on every `idle`; handing the same lines back re-tiles the
              source, the map renders, goes idle, and asks again — a loop that held the page in CI (tests/r530.spec.js,
              2026-12-03). The same lines are «already there», not work to redo (.agents/rules/one-pass-or-a-reason.md). */
