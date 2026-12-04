@@ -3835,11 +3835,11 @@ export function geojsonUpload(HOST){
       return '<div style="font-size:10px;padding-left:18px">'+esc(text)+'</div>';
     }
     function swatchBackground(it){
-      const colors=it.legend?.classes.map(c=>esc(c.color))||[];
-      return colors.length>1?'linear-gradient(90deg,'+colors.join(',')+')':colors[0]||esc(it.col);
+      const colors=it.legend?.classes.map(c=>c.color)||[];
+      return colors.length>1?'linear-gradient(90deg,'+colors.join(',')+')':colors[0]||it.col;
     }
     function renderList(){ if(!listEl) return;
-      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${swatchBackground(it)};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
+      listEl.innerHTML=items.map(it=>`<div style="display:flex;align-items:center;gap:6px;font-size:11px;padding:2px 0;"><span style="width:11px;height:11px;border-radius:3px;background:${esc(swatchBackground(it))};flex:0 0 auto;"></span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.name)}</span><button data-rm="${it.n}" title="${IntMapLang.t(HOST.lang,"Remove","削除","Entfernen","Удалить","Quitar")}" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:13px;line-height:1;">×</button></div>`+viewStatus(it)+legendRows(it.legend)+sourceQuality(it)).join('');
       listEl.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeItem(+b.getAttribute('data-rm'))); }
     /* ══ (#R576) WHY THE FILE COULD NOT BE READ, IN THE READER'S LANGUAGE ═══════════════════
        js/geo-import.js returns a CODE. The sentences are here because a decoder has no business
