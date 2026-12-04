@@ -54,6 +54,12 @@ const JOBS = Object.freeze({
     steps: [['--update']],
     verify: ['--check'],
   },
+  'hist-coverage-ledger': {
+    script: 'scripts/hist-fidelity.mjs',
+    outputs: ['data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json'],
+    steps: [['--update']],
+    verify: ['--check'],
+  },
   'hist-soviet-surveys': {
     ...adminDerived,
     before: [

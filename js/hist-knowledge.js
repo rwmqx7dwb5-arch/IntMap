@@ -33,7 +33,7 @@
  * fixtures. hist-knowledge-hatch.js prepares the drawable missing surfaces.
  * ========================================================================== */
 
-export const KNOW = Object.freeze({ res: 0.25, fineRes: 0.1, nonePct: 1, fullPct: 95 });
+export const KNOW = Object.freeze({ res: 0.25, fineRes: 0.1 });
 
 /** the grid's dimensions and its cell centres, for a resolution in degrees */
 export function grid(res) {
@@ -89,7 +89,7 @@ export function polysOf(geom) {
   if (geom.type === 'MultiPolygon') return geom.coordinates;
   return [];
 }
-export function status(pct) { return pct < KNOW.nonePct ? 'none' : pct < KNOW.fullPct ? 'partial' : 'full'; }
+export function status(pct) { return pct === 0 ? 'none' : pct === 100 ? 'full' : 'partial'; }
 
 /* the coarse pass is held between calls: a date change on the page re-runs it, and a fresh 1M-cell
    pair of arrays per date change is garbage the reader pays for in jank */

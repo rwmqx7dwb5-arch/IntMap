@@ -54,7 +54,7 @@ import { spanProblems } from './histadmin/spans.mjs';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
-import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
+import { measure, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { pickSheet, pieceIn } from '../js/hist-sheet-pick.js';
@@ -67,7 +67,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 && proce
 const has = (k) => process.argv.includes(k);
 const OBSERVED = 'data/hist-fidelity.json';
 /* (利用者の指示 2026-12-02) the coverage is a TARGET: 100% of the land whose history is known, every year, everywhere */
-const OBSERVED_NOTE = 'Targets, not observations. Coverage is a target of 100% of the land whose history is known, in every measured year; the recorded numbers are the floor reached so far, and npm run check:histfidelity fails if any year, or any polity, covers less than recorded. Ground that is today’s and unchanged must have no hole at all (npm run check:histcontinuity). What remains to fill is data/hist-coverage-holes.json. --update re-records the floor after a round raises it.';
+const OBSERVED_NOTE = 'Coverage observations on 1 July of each sampled year at 0.25° resolution. polityLand and unitLand use one physical reference for world land, the present-day coastline and inland-water outlines. pct and pctArea measure coverage inside the dated polity outlines. The target is 100% of land to which dated administrative divisions apply. Remaining measured gaps are in data/hist-coverage-holes.json. npm run check:histfidelity checks the recorded coverage floor.';
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。この宣言は少なくとも「どの bundle を書くか」と
@@ -387,15 +387,16 @@ export function coverage(bs, y) {
    denominator is the polity layer, so drawing MORE polities lowers it although not one province was lost —
    the composition this round adds does exactly that. Two shares whose denominator is the land itself say
    what each layer covers of the world: `polityLand` (any polity drawn) and `unitLand` (a first-level unit
-   drawn), both area-weighted. Land is the present-day outline set the holes are read against (neGrid). */
+   drawn), both area-weighted against the same present-day physical land reference. Subdivision
+   outlines identify the present-day country under a cell but can contain water and omit land. */
 /** the share of the world's land inside a drawn polity at `y` (area-weighted, the neGrid land) */
 export function polityLandAt(y, opt) { return landShares(measure(politiesAt(y, opt), [], RES)).polityLand; }
 function landShares(m) {
-  const { G, cell } = neGrid(), cid = m.cells.cid, cov = m.cells.cov;
+  const { G, landAt } = neGrid(), cid = m.cells.cid, cov = m.cells.cov;
   let L = 0, P = 0, U = 0;
   for (let j = 0; j < G.NY; j++) {
     const w = Math.cos(G.latC(j) * Math.PI / 180), base = j * G.NX;
-    for (let i = 0; i < G.NX; i++) { const k = base + i; if (cell[k] < 0) continue; L += w; if (cid[k] >= 0) P += w; if (cov[k]) U += w; }
+    for (let i = 0; i < G.NX; i++) { const k = base + i; if (!landAt(k)) continue; L += w; if (cid[k] >= 0) P += w; if (cov[k]) U += w; }
   }
   return { polityLand: L ? 100 * P / L : 0, unitLand: L ? 100 * U / L : 0 };
 }
@@ -418,7 +419,7 @@ function landShares(m) {
    what the shipped bundles measure, so a round that fills a hole has to re-record the ledger and
    cannot leave a stale reason standing ([[intmap-discovered-list-is-a-photograph]]). */
 export const HOLES = 'data/hist-coverage-holes.json';
-const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. The breakdown uses the present outlines and the Natural Earth physical coast to identify land. Per measured year: [polity, % of its measured outline carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered land, % of that land, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
+const HOLES_NOTE = 'Every measured land gap inside a dated polity is included, including gaps above 95% coverage. The present-day physical coast and inland water identify land. Per measured year: [polity, % of its measured land area carrying a first-level unit, land cells (0.25°), [[present-day ISO3 under the uncovered land, % of that uncovered land area, reason, …]]]. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity compares it against the shipped bundles.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
 const HOLE_REASONS = {
   undated: 'Wikidata states a founding (P571) for fewer than three, or fewer than half, of this country\'s present-day first-level units — [stated, units]',
@@ -448,7 +449,6 @@ function neGrid() {
   let coast;
   const land = new Int8Array(cell.length);
   function landAt(k) {
-    if (cell[k] >= 0) return true;
     if (!land[k]) {
       coast ??= buildWater(JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'coastline.json.gz')))));
       land[k] = coast.onLand(G.lonC(k % G.NX), G.latC(Math.floor(k / G.NX))) ? 1 : -1;
@@ -475,32 +475,42 @@ function holeWhy(bs, y) {
   };
 }
 export function holes(bs, y, m = null) {
-  if (!m) m = measure(politiesAt(y), firstLevelAt(bs, y), RES);
-  const { iso, cell, landAt } = neGrid();
+  if (!m) m = coverage(bs, y);
+  const { G, iso, cell, landAt } = neGrid();
   const why = holeWhy(bs, y);
   const out = [];
-  /* the per-cell arrays measure() just filled: cid (which polity) and cov (covered) */
   const cid = m.cells.cid, cov = m.cells.cov;
-  const want = new Map();
-  for (const p of m.per) if (knowStatus(p.pct) !== 'full') want.set(p.ix, new Map());
-  for (let k = 0; k < cid.length; k++) {
-    const c = cid[k]; if (c < 0 || cov[k]) continue;
-    const t2 = want.get(c); if (!t2) continue;
-    if (!landAt(k)) continue;
-    const ii = cell[k], key = ii < 0 ? null : iso[ii];
-    t2.set(key, (t2.get(key) || 0) + 1);
+  const targets = new Map(m.per.map((p) => [p.ix, { cells: 0, land: 0, known: 0, missing: new Map() }]));
+  for (let j = 0; j < G.NY; j++) {
+    const area = Math.cos(G.latC(j) * Math.PI / 180);
+    const start = j * G.NX;
+    for (let k = start; k < start + G.NX; k++) {
+      const target = targets.get(cid[k]);
+      if (!target || !landAt(k)) continue;
+      target.cells++;
+      target.land += area;
+      if (cov[k]) {
+        target.known += area;
+        continue;
+      }
+      const key = iso[cell[k]] ?? null;
+      target.missing.set(key, (target.missing.get(key) || 0) + area);
+    }
   }
   for (const p of m.per) {
-    const t2 = want.get(p.ix); if (!t2?.size) continue;
-    const un = [...t2.values()].reduce((sum, n) => sum + n, 0), parts = [];
+    const { cells, land, known, missing } = targets.get(p.ix);
+    if (!missing.size) continue;
+    const un = [...missing.values()].reduce((sum, n) => sum + n, 0), parts = [];
     let other = 0;
-    for (const [c, n] of [...t2].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))) {
+    for (const [c, n] of [...missing].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])))) {
       const share = Math.round(1000 * n / un) / 10;
       if (share < HOLE_SHARE_MIN) { other += n; continue; }
       parts.push([c || '', share, ...why(c)]);
     }
     if (other) parts.push(['*', Math.round(1000 * other / un) / 10]);
-    out.push([p.nm, Math.round(p.pct * 10) / 10, p.cells, parts]);
+    const pct = 100 * known / land;
+    const decimals = Math.max(1, 1 - Math.floor(Math.log10(100 - pct)));
+    out.push([p.nm, +pct.toFixed(decimals), cells, parts]);
   }
   return out;
 }
@@ -876,7 +886,7 @@ async function main() {
   if (has('--gaps')) {
     /* (hist-coverage-gaps) what to fill next: uncovered km² summed over the measured years from --from,
        by present-day country and reason, with the years it lies in and the polities that hold the ground */
-    const from = +arg('--from', 1700), agg = new Map();
+    const from = +arg('--from', Math.min(...observed.years.map((r) => r.year))), agg = new Map();
     for (const { year, g } of gapYears) {
       if (year < from) continue;
       for (const [k, e] of g) {

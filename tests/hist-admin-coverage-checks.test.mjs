@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import { grid, KNOW } from '../js/hist-knowledge.js';
+import { grid, KNOW, measure, status } from '../js/hist-knowledge.js';
 import { holes } from '../scripts/hist-fidelity.mjs';
 
 const run = () => execFileSync(process.execPath, ['scripts/hist-fidelity.mjs', '--gaps', '--from', '1800', '--top', '8'], { encoding: 'utf8', maxBuffer: 1 << 24 });
@@ -31,5 +31,18 @@ test('the holes ledger counts land inside a historical outline using the physica
   cid[at(0.125, 0.125)] = 0; // Gulf of Guinea
   cid[at(-40.125, 0.125)] = 1; // open Atlantic
   const per = [{ ix: 0, nm: 'Coarse outline', cells: 2, pct: 0 }, { ix: 1, nm: 'Offshore outline', cells: 1, pct: 0 }];
-  assert.deepEqual(holes([], 1900, { cells: { cid, cov }, per }), [['Coarse outline', 0, 2, [['FRA', 100, 'withheld']]]]);
+  assert.deepEqual(holes([], 1900, { cells: { cid, cov }, per }), [['Coarse outline', 0, 1, [['FRA', 100, 'withheld']]]]);
+});
+
+test('a remaining land gap above 95% coverage still appears in the ledger', () => {
+  const rectangle = (east) => [[[2, 48], [east, 48], [east, 49], [2, 49], [2, 48]]];
+  const result = measure([{ nm: 'Measured outline', polys: [rectangle(8.25)] }], [{ polys: [rectangle(8)] }]);
+  assert.equal(result.per[0].pct, 96);
+  assert.equal(status(96), 'partial');
+  assert.equal(status(0.5), 'partial');
+  const [[name, pct, cells, places]] = holes([], 1900, result);
+  assert.equal(name, 'Measured outline');
+  assert.equal(pct, 96);
+  assert.equal(cells, 100);
+  assert.equal(places.reduce((sum, place) => sum + place[1], 0), 100);
 });
