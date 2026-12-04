@@ -598,8 +598,8 @@ test('#R705 Cesium preserves dash ratios and represents zero gaps with solid mat
 });
 
 /* ══ #R711 — a visible, uncollided name remains eligible above the former zoom cutoffs ═══════════
-   The shipped label definitions are EXECUTED (the one statement that adds each layer is run against
-   a recording engine); placement with real era bundles is measured by r707-chronos-labelplacement. */
+   The shipped layer creation and administrative extent fade are run against a recording engine.
+   Placement with real era bundles is measured by r707-chronos-labelplacement. */
 function definitions() {
   const result = [];
   const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, A1_TEXT: () => '#fff', A1_RANK: true, before: undefined });
@@ -609,16 +609,49 @@ function definitions() {
   }
   const modern = rd('js/place-labels.js').match(/if\(!GE\(\)\.layers\.has\('ofm-admin1'\)\)[\s\S]*?\}\);/);
   assert.ok(modern); vm.runInContext(modern[0], ctx);
-  const admin = rd('js/time-admin1.js').match(/if\s*\(!GE\(\)\.layers\.has\(cfg\.lbl\)\)\s*\{[\s\S]*?\n\s*\}\);\s*fitLabelNames\(\);\s*\}/);
-  assert.ok(admin, 'each historical administrative label is added and receives its extent fade');
-  const fitted = [];
-  Object.assign(ctx, { FONT: ['Arial'], SIZE: 12, COL: '#fff', DEEP_Z: 6, SORT_PROP: '_sort',
-    fitLabelNames: () => { assert.equal(result.at(-1).id, ctx.cfg.lbl); fitted.push(ctx.cfg.lbl); } });
+  // Run the real tier creation and extent fade. A retired epoch may still have a
+  // label source, but its label layer only returns when the source is current.
+  const admin = codeOnly(rd('js/time-admin1.js'));
+  const defs = new Map();
+  const engine = {
+    layers: {
+      has: id => defs.has(id), add: def => defs.set(def.id, def), hasSource: () => true,
+      getPaint: (id, key) => defs.get(id)?.paint[key],
+      setPaint: (id, key, value) => { defs.get(id).paint[key] = value; },
+      getFilter: id => defs.get(id)?.filter,
+      setFilter: (id, value) => { defs.get(id).filter = value; },
+    },
+    render: { canvas: () => ({ clientWidth: 800, clientHeight: 600 }) },
+    camera: { zoomRange: () => [0, 22] },
+  };
+  let outdated;
+  Object.assign(ctx, {
+    GE: () => engine, _imCanDraw: () => true, sentFC: null,
+    ensureVTSource: () => false, labelsOutdated: () => outdated,
+    readerFont: () => ['Arial'], SORT_PROP: '_sort',
+  });
+  vm.runInContext(rd('js/country-extent.js'), ctx);
+  vm.runInContext(['hasStyle', 'fitLabelNames', 'ensure'].map(name => liftFunction(admin, name)).join('\n'), ctx);
   for (const deep of [false, true]) {
-    ctx.cfg = { lbl: deep ? 'imta2-lbl' : 'imta-lbl', src: 'test', deep };
-    vm.runInContext(admin[0], ctx);
+    const lbl = deep ? 'imta2-lbl' : 'imta-lbl';
+    ctx.cfg = { lbl, src: lbl + '-src', lnSrc: lbl + '-line-src', line: lbl + '-line', minZ: deep ? 6 : 0, deep };
+    ctx.sources = [ctx.cfg.src, ctx.cfg.lnSrc];
+    ctx.layers = [ctx.cfg.line];
+    outdated = true;
+    assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' leaves the boundary style ready');
+    assert.ok(!defs.has(lbl), lbl + ' does not reattach the old label source');
+    outdated = false;
+    assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' attaches when its source is current');
+    const definition = defs.get(lbl);
+    const opacity = createExpression(plain(definition.paint['text-opacity']), 'layers[0].paint.text-opacity');
+    assert.equal(opacity.result, 'success', lbl + ' has a valid opacity expression');
+    assert.ok(opacity.value.evaluate({ zoom: 8 }, { properties: { _imNameWidth: 0.1 } }) > 0,
+      lbl + ' keeps a small unit visible at that zoom');
+    assert.equal(opacity.value.evaluate({ zoom: 8 }, { properties: { _imNameWidth: 1000 } }), 0,
+      lbl + ' fades a unit wider than the view');
+    assert.ok(Array.isArray(definition.filter), lbl + ' removes fully faded names from hit testing');
+    result.push(definition);
   }
-  assert.deepEqual(fitted, ['imta-lbl', 'imta2-lbl']);
   return result;
 }
 const labelDefs = definitions();
