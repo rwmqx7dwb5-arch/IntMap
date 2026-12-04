@@ -647,7 +647,7 @@ async function build(region = TOP) {
   for (const m of await assemblers(region)) {
     if (!includesCountry(m.COUNTRY)) continue;
     const g = await m.candidates({ log: (x) => console.error('    ' + x) });
-    const list = applyAnnex(m.KEY, g.list, (x) => console.error('    ' + x));
+    const list = await applyAnnex(m.KEY, g.list, (x) => console.error('    ' + x));
     groups.push({ key: m.KEY, country: m.COUNTRY, file: g.file, units: g.units, unresolved: g.unresolved, list: list.map((c) => ({ ...c, polys: () => c.polys })) });
   }
 
@@ -839,7 +839,7 @@ export async function fineUnits(recordKey) {
   }
   for (const m of await assemblers()) {
     if (m.KEY !== recordKey) continue;
-    for (const c of applyAnnex(m.KEY, (await m.candidates()).list)) out.push({ id: c.unit.id, coords: c.polys });
+    for (const c of await applyAnnex(m.KEY, (await m.candidates()).list)) out.push({ id: c.unit.id, coords: c.polys });
   }
   return out;
 }
