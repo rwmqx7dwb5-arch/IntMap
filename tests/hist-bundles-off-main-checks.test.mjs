@@ -28,6 +28,7 @@
  *       the door (the records are DISCOVERED from data/border-coast.js's own registry of pools).
  * ==========================================================================*/
 import { test } from 'node:test';
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 import { clockStub } from './helpers/clock-stub.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -326,7 +327,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
   const win = { IntMapGeoEngine: GE, clipLines, ownPieces, rowIsToday, addEventListener: () => {},
     IntMapTime: clockStub({ on: (fn) => clockListeners.push(fn), onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
-    IntMapMemBudget: { maySpeculate: () => false }, IntMapLabelScale: { halo: size => size } };
+    IntMapMemBudget: { maySpeculate: () => false }, ADMIN1_COLOR, ADMIN_PAINT };
   win.window = win;
   win.IntMapFetchWithin = FW;
   const ctx = vm.createContext({ window: win, console, navigator: {}, fetch: serve, Response, TextDecoder,
@@ -339,7 +340,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
      lines and binds each imported name to what THIS page's window holds under it — js/time-admin1.js's
      IntMapBorderCoast is the instance evaluated here (in a scope of its own on the same page, since both
      files now declare that name at their top level), reading this page's marks. */
-  for (const p of ['js/hist-scale.js', 'js/hist-bundles.js']) vm.runInContext(rd(p), ctx, { filename: p });
+  for (const p of ['js/hist-scale.js', 'js/hist-bundles.js', 'js/label-scale.js']) vm.runInContext(rd(p), ctx, { filename: p });
   const bc = vm.createContext({ window: win, document: ctx.document, console });
   vm.runInContext(asClassicScript(rd('js/border-coast.js')), bc, { filename: 'js/border-coast.js' });
   win.IntMapBorderCoast = bc.IntMapBorderCoast;
