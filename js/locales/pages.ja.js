@@ -749,6 +749,8 @@ window.IntMapPageI18N.define('ja', {
     "Geoscience Australia — Australia’s Land Borders": "オーストラリアの現行陸上州境。異なる地図資料がニューサウスウェールズやヴィクトリアの同じ境界を表す区間を照合します。地図の線は当時の記録から描きます。",
     "NSW Spatial Services — NSW Administrative Boundaries: County, parts of the reconstructed colonial counties": "ニューサウスウェールズ植民地の郡を、各郡の設置から1901年の連邦成立まで、現在の地籍境界を用いて描いています。",
     "the LIST (State of Tasmania) — ASSIST Land Districts, parts of the reconstructed colonial counties": "タスマニアの地籍区は1836年に設けられた郡の名称と境界を受け継いでいます。IntMap はその境界を用いて、ヴァン・ディーメンズ・ランド（後のタスマニア）の郡を公布から1901年の連邦成立まで描いています。",
+    "Central Intelligence Agency and Library of Congress — administrative maps of China, 1952 and 1954": "米中央情報局が作成し、米国議会図書館が公開した当時の行政地図。境界の位置精度は原図の縮尺と位置合わせに従う。区分が変わった日は法令と当時の実施報告で確認する。",
+    "Yaguang Geographical Institute — Great map of the People’s Republic of China, May 1950": "亜光輿地学社が1950年5月に刊行した第三版で、歴史行政地図が示す所属を照合する。原図の画像は出典リンクから確認できる。",
     "IntMap — reconstructed historical first-level divisions: dossiers of cited facts": "どの記録も述べていない歴史の地方区分を IntMap が自分で復元したもの。区分は史実の境界線と一致する細かい単位の和集合で、所属は 1 件ずつ法令・官報・変更一覧を出典にしている。調書はリポジトリで公開している。",
     "athomas3_UOM — Counties of Victoria (ArcGIS Online)": "2024年に ArcGIS で公開された郡の輪郭です。IntMap は教区の記録と歴史地図で照合し、植民地期の各郡を描く時期は官報で確かめています。境界の変更があり、当時の線を復元できていない箇所は概略として表示します。",
     "Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces": "1893 年ごろのオスマン朝アナトリアの郡（カザ）——1899 年の行政区画図からなぞったもので、IntMap が 1891〜1907 年のオスマンの州を復元する部品です。内陸の線の精度はその地図のもの（数 km）で、海岸ではなぞりのずれで海に出た部分を取り除いています。",

@@ -20,6 +20,7 @@
  *
  * Usage:  node scripts/histrecon/dossier-check.mjs <dossier.json> [more…]      exit 1 on any error
  * ========================================================================== */
+import { archiveCoverage } from './historical-plate.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -129,6 +130,14 @@ export function checkDossier(D, atomsByCountryIn) {
       if (s.line != null) {
         if (s.line.certainty !== 'approximate') E(tag + ': line.certainty must be «approximate»');
         if (!s.line.note || s.line.note.split(/\s+/).length < 8) E(tag + ': line.note must say what about the line is not established');
+      }
+      if (s.plateCoverage) {
+        try {
+          const { period } = archiveCoverage(s.plateCoverage, u.id);
+          if (a < period[0] || b > period[1]) E(tag + ': span exceeds the historically corroborated plate interval');
+        } catch (error) {
+          E(tag + ': ' + error.message);
+        }
       }
       const clipProblem = clipBoundsProblem(s.clipBounds);
       if (clipProblem) E(tag + ': ' + clipProblem);

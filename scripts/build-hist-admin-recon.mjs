@@ -56,6 +56,7 @@ import { checkDossier, norm, atomCountriesOf, catalogueView, clipBoundsProblem }
 import { datasetOf, MANIFEST } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
+import { archiveCoverage } from './histrecon/historical-plate.mjs';
 import { samplePointsFast as samplePoints } from './histrecon/sample-points.mjs';   /* the fill's samplePoints, by scanline — identical points (scripts/histrecon/sample-points.mjs) */
 import { heavyEntry } from './heavy-lock.mjs';
 // A metadata refresh only reads the small regional payloads and never builds geometry.
@@ -204,11 +205,26 @@ export const GOVERNANCE = (() => {
     cadenceBasis: { kind: 'measured', observed: 'on 2026-10-05 every atom set is pinned (Natural Earth commit ca96624, RISTAT version 3, N03 1920, e-Stat 2020); the record changes only when the research in a dossier changes', expires: 'when a dossier is revised or an atom set is re-pinned', canon: 'scripts/histrecon/atoms/*.mjs SET and scripts/histrecon/dossiers/[<region>/]*.json' },
     builtBy: 'scripts/build-hist-admin-recon.mjs',
   };
+  const archivalUpstreams = {
+    'east-asia': [{
+      publisher: 'Central Intelligence Agency, archived by the Library of Congress',
+      url: 'https://www.loc.gov/item/2013591015/',
+      licence: 'Public domain (work of the U.S. federal government)',
+      licenceUrl: 'https://uscode.house.gov/us/usc/t17/s105/',
+      attribution: true,
+      creditRequired: false,
+      paidBy: 'Central Intelligence Agency and Library of Congress — administrative maps of China, 1952 and 1954',
+    }],
+  };
   const out = { 'data/hist-admin-recon.js': rec };
   for (const r of RECON_REGIONS) {
     const file = 'data/hist-admin-recon-' + r + '.js';
     out[file] = {
       ...rec,
+      ...(archivalUpstreams[r] ? {
+        method: rec.method + '. Corroborated historical maps also fill gaps within a dated unit when the sources establish its outline or affiliation.',
+        upstreams: [...rec.upstreams, ...archivalUpstreams[r]],
+      } : {}),
       schema: 'scripts/build-hist-admin-recon.mjs --check (source record, unit, and dated span)',
       accuracy: 'The unit and its dates are checked against the cited dossier or assembler. Positional accuracy varies by source and has no independent survey estimate. Approximate outlines carry their line note on the row.',
       paidBy: 'IntMap — reconstructed historical first-level divisions: dossiers of cited facts',
@@ -504,6 +520,29 @@ const pcSafe = (op, a, rest, label) => {
 };
 const meetBox = (p, q) => p[0] <= q[2] && q[0] <= p[2] && p[1] <= q[3] && q[1] <= p[3];
 const planarArea = (polys) => { let s = 0; for (const p of polys) p.forEach((r, i) => { let a = 0; for (let j = 0; j + 1 < r.length; j++) a += r[j][0] * r[j + 1][1] - r[j + 1][0] * r[j][1]; s += (i ? -1 : 1) * Math.abs(a) / 2; }); return s; };
+export function withArchivedCoverage(list) {
+  const reviewed = list.filter(({ span }) => span.plateCoverage).map((candidate) => ({
+    candidate, fill: archiveCoverage(candidate.span.plateCoverage, candidate.unit.id),
+  }));
+  if (!reviewed.length) return list;
+  return list.map((candidate) => {
+    const review = reviewed.find((item) => item.candidate === candidate);
+    if (!review) return candidate;
+    return { ...candidate, polys: () => {
+      const own = candidate.polys();
+      const label = candidate.unit.id + ' historical plate coverage';
+      const box = bboxOf(review.fill.polys);
+      const overlaps = (other) => other.from < candidate.to && candidate.from < other.to;
+      const occupied = list.filter((other) => other !== candidate && overlaps(other)).flatMap((other) =>
+        other.polys().filter((polygon) => meetBox(bboxOf([polygon]), box))).map((polygon) => [polygon]);
+      for (const item of reviewed) {
+        if (item !== review && overlaps(item.candidate) && meetBox(bboxOf(item.fill.polys), box)) occupied.push(item.fill.polys);
+      }
+      const addition = occupied.length ? pcSafe('difference', review.fill.polys, occupied, label) : review.fill.polys;
+      return addition.length ? pcSafe('union', own, [addition], label) : own;
+    } };
+  });
+}
 const vkey = (x, y) => x.toFixed(7) + ',' + y.toFixed(7);
 
 /** the problems of a dossier's edge declaration, judged on catalogues only (the gate runs it from the lock) */
@@ -632,7 +671,7 @@ async function build(region = TOP) {
           return clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k);
         } });
     }
-    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
+    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list: withArchivedCoverage(list), parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
   }
   for (const m of await assemblers(region)) {
     if (ONLY && m.COUNTRY !== ONLY) continue;

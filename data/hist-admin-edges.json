@@ -3298,6 +3298,48 @@
     200875323
    ],
    "tiles": "Measured 2026-12-04 on the OpenHistoricalMap vector tile 9/447/177 (land_ohm_lines): ways 198642878, 199970475 and 200875323 carry an admin_level 4 line dated 1858-05-28 to 2004-10-14, the relation's own dates, and no other admin_level 4 line with that start string; its other member ways 198641946 and 199970474 carry only an open-ended admin_level 4 line from 1858-05-28 (another relation, left as it is, so they are not listed), and 198641947 carries no admin_level 4 line."
+  },
+  {
+   "id": 2885964,
+   "name": "Heilongjiang",
+   "level": 4,
+   "edge": "start",
+   "raw": "1954",
+   "tileRaw": "1954-01-01",
+   "at": "1954-08-20",
+   "history": "Heilongjiang and Songjiang merged on 1 August 1954. This relation has the borders after the Baicheng-area counties passed to Jilin: their transfer order was issued on 12 August, and the contemporary implementation report dates their new provincial administration to 20 August 1954. The December 1954 map corroborates the post-transfer arrangement. The earlier enlargement and the later handover of government offices are separate events.",
+   "sources": [
+    {
+     "cite": "People’s Daily, 14 October 1954, p. 3: the 23 former Liaodong, Liaoxi and Heilongjiang cities and counties came under Jilin on 20 August",
+     "url": "https://cn.govopendata.com/renminribao/1954/10/14/3/"
+    },
+    {
+     "cite": "Jilin Provincial Library, Chronicle of Jilin in 1954, pp. 6–7: Northeast Administrative Committee Order No. 1336, 12 August",
+     "url": "https://www.jilinlib.cn/szzy/jlsbnjs/201101/P020110118730823061600.pdf#page=7"
+    },
+    {
+     "cite": "Heilongjiang Provincial People’s Congress: merger into the new Heilongjiang province, 1 August 1954",
+     "url": "https://www.hljrd.gov.cn/content.html?id=2256"
+    },
+    {
+     "cite": "CIA, China, communist administrative divisions (December 1954), Library of Congress, plate ct003711",
+     "url": "https://www.loc.gov/item/2013591017/"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2885964: start_date 1954; the shape excludes the Baicheng, Taonan and Zhenlai county seats and the former Kaitong and Dalai-area representatives",
+     "url": "https://www.openhistoricalmap.org/relation/2885964"
+    }
+   ],
+   "ways": [
+    198642878,
+    200875323,
+    201785650,
+    201785658,
+    201785659,
+    201785668,
+    201785669
+   ],
+   "tiles": "Measured in all 50 z8 and 105 z9 tiles crossed by the 151 member ways on 2026-12-05. These seven ways carry an open-ended administrative level 4 line with start_date 1954-01-01; no independent level 4 line shares that date on these ways. Witness tiles: 9/447/177 (198642878, 200875323); 9/432/182 (201785650); 9/430/179 (201785658, 201785659); 9/432/183 (201785668); 9/428/167 (201785669). The remaining 144 ways do not carry that level and start-date combination."
   }
  ]
 }
