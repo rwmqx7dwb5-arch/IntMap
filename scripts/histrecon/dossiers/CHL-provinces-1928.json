@@ -5,7 +5,7 @@
   "from": "1928-02-01",
   "to": "1979-10-25"
  },
- "polityNote": "Republic of Chile, from the 1928 provinces (DFL 8.582, in force 1 Feb 1928) to the day before DL 2.867 re-delimited the regions (26 Oct 1979), where CHL.json (Natural Earth atoms) begins. Atoms are today's comunas (geoBoundaries CHL ADM3), grouped by the 1970 province and department each one lay in; every outline is today's comuna lines carried back and is marked approximate. Tacna department, ceded to Peru in 1929, lies outside the atom set.",
+ "polityNote": "Republic of Chile, from the 1928 provinces (DFL 8.582, in force 1 Feb 1928) to the day before DL 2.867 re-delimited the regions (26 Oct 1979), where CHL.json (Natural Earth atoms) begins. The map switches from provinces to regions in the affected areas as the new regional regime begins in August 1974 and January 1976. Atoms are today's comunas (geoBoundaries CHL ADM3), grouped by the 1970 province and department each one lay in; every outline is today's comuna lines carried back and is marked approximate. Tacna department, ceded to Peru in 1929, lies outside the atom set.",
  "units": [
   {
    "id": "CHL:Aconcagua@1928",
@@ -19,7 +19,7 @@
     {
      "from": "1928-02-01",
      "precision": "day",
-     "to": "1936",
+     "to": "1936-11-26",
      "atoms": [
       "CHL-ADM3-31580391B10324071759475",
       "CHL-ADM3-31580391B14657055065495",
@@ -76,16 +76,16 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157529935",
-       "title": "Wikipedia (es) — Provincia de Valparaíso (1842-1976) (oldid 157529935)",
-       "says": "Valparaíso province was restored in 1936 with the Valparaíso and Quillota departments.",
-       "accessed": "2026-12-03"
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157389081",
-       "title": "Wikipedia (es) — Provincia de Linares (1865-1976) (oldid 157389081)",
-       "says": "Linares province was restored in 1936 with its former departments.",
-       "accessed": "2026-12-03"
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -95,8 +95,8 @@
      "dateNote": "From DFL 8.582, in force 1 February 1928."
     },
     {
-     "from": "1936",
-     "precision": "year",
+     "from": "1936-11-26",
+     "precision": "day",
      "to": "1976-01-01",
      "atoms": [
       "CHL-ADM3-31580391B14657055065495",
@@ -122,18 +122,6 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157529935",
-       "title": "Wikipedia (es) — Provincia de Valparaíso (1842-1976) (oldid 157529935)",
-       "says": "Valparaíso province was restored in 1936 with the Valparaíso and Quillota departments.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157389081",
-       "title": "Wikipedia (es) — Provincia de Linares (1865-1976) (oldid 157389081)",
-       "says": "Linares province was restored in 1936 with its former departments.",
-       "accessed": "2026-12-03"
-      },
-      {
        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
        "title": "DL 1.230 (1975) — text, art. 10",
        "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
@@ -144,13 +132,25 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Zapallar (part in Valparaíso)."
      },
-     "dateNote": "Valparaíso and Linares were restored in 1936. The law and day are not stated in the sources read, so the year is the precision."
+     "dateNote": "Ley 5.951 restored Valparaíso with the departments of Valparaíso and Quillota, separating it from Aconcagua. The law took effect on its publication in the Diario Oficial on 1936-11-26."
     }
    ]
   },
@@ -745,7 +745,7 @@
     {
      "from": "1937-03-18",
      "precision": "day",
-     "to": "1976-01-01",
+     "to": "1975-11-04",
      "atoms": [
       "CHL-ADM3-31580391B10529430884395",
       "CHL-ADM3-31580391B19608003332303",
@@ -786,6 +786,18 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -793,6 +805,69 @@
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén)."
      },
      "dateNote": "Ley 6.027 split Chiloé; in force 30 days after publication on 16 February 1937 (computed)."
+    },
+    {
+     "from": "1975-11-04",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10529430884395",
+      "CHL-ADM3-31580391B19608003332303",
+      "CHL-ADM3-31580391B21345235865978",
+      "CHL-ADM3-31580391B46058913461950",
+      "CHL-ADM3-31580391B57791198662521",
+      "CHL-ADM3-31580391B626536000946",
+      "CHL-ADM3-31580391B86648787376177",
+      "CHL-ADM3-31580391B86809383773766",
+      "CHL-ADM3-31580391B96087672142878",
+      "CHL-ADM3-31580391B96800266009932",
+      "CHL-ADM3-31580391B96879426416605",
+      "CHL-ADM3-31580391B97524572804690",
+      "CHL-ADM3-31580391B97832823017356"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1017499",
+       "title": "Ley 6.027 (1937) — text",
+       "says": "Divides Chiloé into Llanquihue (capital Puerto Montt) and Chiloé (capital Ancud), in force 30 days after publication on 16 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén). The available Guaitecas commune covers the northern part of the transferred district; the southern islands and Corcovado drainage sectors cannot be isolated in these modern commune outlines."
+     },
+     "dateNote": "DL 1.230, published 4 November 1975, transferred the Guaitecas district to Region XI except Isla Guafo."
     }
    ]
   },
@@ -1251,7 +1326,7 @@
     {
      "from": "1928-02-01",
      "precision": "day",
-     "to": "1936",
+     "to": "1936-12-10",
      "atoms": [
       "CHL-ADM3-31580391B18574566883140",
       "CHL-ADM3-31580391B30689600516350",
@@ -1287,16 +1362,16 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157529935",
-       "title": "Wikipedia (es) — Provincia de Valparaíso (1842-1976) (oldid 157529935)",
-       "says": "Valparaíso province was restored in 1936 with the Valparaíso and Quillota departments.",
-       "accessed": "2026-12-03"
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157389081",
-       "title": "Wikipedia (es) — Provincia de Linares (1865-1976) (oldid 157389081)",
-       "says": "Linares province was restored in 1936 with its former departments.",
-       "accessed": "2026-12-03"
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -1306,8 +1381,8 @@
      "dateNote": "From DFL 8.582, in force 1 February 1928."
     },
     {
-     "from": "1936",
-     "precision": "year",
+     "from": "1936-12-10",
+     "precision": "day",
      "to": "1976-01-01",
      "atoms": [
       "CHL-ADM3-31580391B18574566883140",
@@ -1324,18 +1399,6 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157529935",
-       "title": "Wikipedia (es) — Provincia de Valparaíso (1842-1976) (oldid 157529935)",
-       "says": "Valparaíso province was restored in 1936 with the Valparaíso and Quillota departments.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157389081",
-       "title": "Wikipedia (es) — Provincia de Linares (1865-1976) (oldid 157389081)",
-       "says": "Linares province was restored in 1936 with its former departments.",
-       "accessed": "2026-12-03"
-      },
-      {
        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
        "title": "DL 1.230 (1975) — text, art. 10",
        "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
@@ -1346,13 +1409,25 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: San Javier (part in Maule)."
      },
-     "dateNote": "Valparaíso and Linares were restored in 1936. The law and day are not stated in the sources read, so the year is the precision."
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
     }
    ]
   },
@@ -1706,7 +1781,7 @@
     {
      "from": "1928-02-01",
      "precision": "day",
-     "to": "1936-11-27",
+     "to": "1936-12-10",
      "atoms": [
       "CHL-ADM3-31580391B1133378435836",
       "CHL-ADM3-31580391B18384583028835",
@@ -1746,10 +1821,16 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=156894531",
-       "title": "Wikipedia (es) — Provincia de Curicó (1865-1976) (oldid 156894531)",
-       "says": "Ley 5.955 of 27 November 1936 restored Curicó province with the Curicó and Mataquito departments.",
-       "accessed": "2026-12-03"
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -1759,7 +1840,7 @@
      "dateNote": "From DFL 8.582, in force 1 February 1928."
     },
     {
-     "from": "1936-11-27",
+     "from": "1936-12-10",
      "precision": "day",
      "to": "1976-01-01",
      "atoms": [
@@ -1782,12 +1863,6 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=156894531",
-       "title": "Wikipedia (es) — Provincia de Curicó (1865-1976) (oldid 156894531)",
-       "says": "Ley 5.955 of 27 November 1936 restored Curicó province with the Curicó and Mataquito departments.",
-       "accessed": "2026-12-03"
-      },
-      {
        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
        "title": "DL 1.230 (1975) — text, art. 10",
        "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
@@ -1798,13 +1873,25 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pencahue (part in Maule)."
      },
-     "dateNote": "Ley 5.955 of 27 November 1936 restored Curicó. The source does not say whether that is the promulgation or the day in force."
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
     }
    ]
   },
@@ -2163,8 +2250,8 @@
    "wikidata": "Q56318749",
    "spans": [
     {
-     "from": "1936",
-     "precision": "year",
+     "from": "1936-12-10",
+     "precision": "day",
      "to": "1976-01-01",
      "atoms": [
       "CHL-ADM3-31580391B36749756539305",
@@ -2184,18 +2271,6 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157529935",
-       "title": "Wikipedia (es) — Provincia de Valparaíso (1842-1976) (oldid 157529935)",
-       "says": "Valparaíso province was restored in 1936 with the Valparaíso and Quillota departments.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157389081",
-       "title": "Wikipedia (es) — Provincia de Linares (1865-1976) (oldid 157389081)",
-       "says": "Linares province was restored in 1936 with its former departments.",
-       "accessed": "2026-12-03"
-      },
-      {
        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
        "title": "DL 1.230 (1975) — text, art. 10",
        "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
@@ -2206,13 +2281,25 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: San Javier (part in Maule)."
      },
-     "dateNote": "Valparaíso and Linares were restored in 1936. The law and day are not stated in the sources read, so the year is the precision."
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
     }
    ]
   },
@@ -2226,8 +2313,8 @@
    "wikidata": "Q17621228",
    "spans": [
     {
-     "from": "1936",
-     "precision": "year",
+     "from": "1936-11-26",
+     "precision": "day",
      "to": "1976-01-01",
      "atoms": [
       "CHL-ADM3-31580391B10324071759475",
@@ -2259,18 +2346,6 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157529935",
-       "title": "Wikipedia (es) — Provincia de Valparaíso (1842-1976) (oldid 157529935)",
-       "says": "Valparaíso province was restored in 1936 with the Valparaíso and Quillota departments.",
-       "accessed": "2026-12-03"
-      },
-      {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=157389081",
-       "title": "Wikipedia (es) — Provincia de Linares (1865-1976) (oldid 157389081)",
-       "says": "Linares province was restored in 1936 with its former departments.",
-       "accessed": "2026-12-03"
-      },
-      {
        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
        "title": "DL 1.230 (1975) — text, art. 10",
        "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
@@ -2281,13 +2356,25 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
      },
-     "dateNote": "Valparaíso and Linares were restored in 1936. The law and day are not stated in the sources read, so the year is the precision."
+     "dateNote": "Ley 5.951 restored Valparaíso with the departments of Valparaíso and Quillota, separating it from Aconcagua. The law took effect on its publication in the Diario Oficial on 1936-11-26."
     }
    ]
   },
@@ -2301,7 +2388,7 @@
    "wikidata": "Q56318745",
    "spans": [
     {
-     "from": "1936-11-27",
+     "from": "1936-12-10",
      "precision": "day",
      "to": "1976-01-01",
      "atoms": [
@@ -2321,12 +2408,6 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://es.wikipedia.org/w/index.php?oldid=156894531",
-       "title": "Wikipedia (es) — Provincia de Curicó (1865-1976) (oldid 156894531)",
-       "says": "Ley 5.955 of 27 November 1936 restored Curicó province with the Curicó and Mataquito departments.",
-       "accessed": "2026-12-03"
-      },
-      {
        "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
        "title": "DL 1.230 (1975) — text, art. 10",
        "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
@@ -2337,13 +2418,25 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
      },
-     "dateNote": "Ley 5.955 of 27 November 1936 restored Curicó. The source does not say whether that is the promulgation or the day in force."
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
     }
    ]
   },
@@ -2718,7 +2811,7 @@
     {
      "from": "1974-08-01",
      "precision": "day",
-     "to": "1979-10-26",
+     "to": "1975-11-04",
      "atoms": [
       "CHL-ADM3-31580391B1368067434005",
       "CHL-ADM3-31580391B21213947843857",
@@ -2742,6 +2835,18 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -2749,6 +2854,54 @@
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Cisnes (part in Chiloé)."
      },
      "dateNote": "DL 575: regions I, II, VIII, XI and XII took the regional regime from 1 August 1974."
+    },
+    {
+     "from": "1975-11-04",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B1368067434005",
+      "CHL-ADM3-31580391B21213947843857",
+      "CHL-ADM3-31580391B25445680924192",
+      "CHL-ADM3-31580391B31116083585510",
+      "CHL-ADM3-31580391B36216303545368",
+      "CHL-ADM3-31580391B38314507677764",
+      "CHL-ADM3-31580391B39895407148935",
+      "CHL-ADM3-31580391B47577742989715",
+      "CHL-ADM3-31580391B52503329212096",
+      "CHL-ADM3-31580391B64264256248068"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Cisnes (part in Chiloé). The Guaitecas commune represents the northern part of the transferred territory. Southern islands and the Corcovado drainage sectors cut through the available commune outlines."
+     },
+     "dateNote": "DL 1.230, published 4 November 1975, transferred the Guaitecas district to Region XI except Isla Guafo."
     }
    ]
   },
@@ -2811,7 +2964,7 @@
     {
      "from": "1976-01-01",
      "precision": "day",
-     "to": "1979-10-26",
+     "to": "1976-01-07",
      "atoms": [
       "CHL-ADM3-31580391B11498535404629",
       "CHL-ADM3-31580391B16312294796125",
@@ -2884,6 +3037,12 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -2891,6 +3050,94 @@
       "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
      },
      "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    },
+    {
+     "from": "1976-01-07",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B11498535404629",
+      "CHL-ADM3-31580391B16312294796125",
+      "CHL-ADM3-31580391B16776746231466",
+      "CHL-ADM3-31580391B1737108115017",
+      "CHL-ADM3-31580391B18247129618874",
+      "CHL-ADM3-31580391B20234968505516",
+      "CHL-ADM3-31580391B20253935546381",
+      "CHL-ADM3-31580391B21147601031988",
+      "CHL-ADM3-31580391B26254927650389",
+      "CHL-ADM3-31580391B29877596026205",
+      "CHL-ADM3-31580391B30105740387181",
+      "CHL-ADM3-31580391B31290112069554",
+      "CHL-ADM3-31580391B31899948739001",
+      "CHL-ADM3-31580391B32014603083922",
+      "CHL-ADM3-31580391B36538579898586",
+      "CHL-ADM3-31580391B37440353370461",
+      "CHL-ADM3-31580391B39616453759581",
+      "CHL-ADM3-31580391B39902805409744",
+      "CHL-ADM3-31580391B42295611215123",
+      "CHL-ADM3-31580391B45879249461091",
+      "CHL-ADM3-31580391B5292255055119",
+      "CHL-ADM3-31580391B54255694075203",
+      "CHL-ADM3-31580391B54842462376014",
+      "CHL-ADM3-31580391B56777636401083",
+      "CHL-ADM3-31580391B57152254375369",
+      "CHL-ADM3-31580391B58927276287382",
+      "CHL-ADM3-31580391B6088277903523",
+      "CHL-ADM3-31580391B61733069646330",
+      "CHL-ADM3-31580391B63125251966154",
+      "CHL-ADM3-31580391B67871198178279",
+      "CHL-ADM3-31580391B68594600356064",
+      "CHL-ADM3-31580391B69208313187276",
+      "CHL-ADM3-31580391B73601844049871",
+      "CHL-ADM3-31580391B74270597548549",
+      "CHL-ADM3-31580391B74302481356480",
+      "CHL-ADM3-31580391B74695454961778",
+      "CHL-ADM3-31580391B7497461884357",
+      "CHL-ADM3-31580391B75731196997799",
+      "CHL-ADM3-31580391B79402141795326",
+      "CHL-ADM3-31580391B79880685307186",
+      "CHL-ADM3-31580391B80757598530871",
+      "CHL-ADM3-31580391B83492364018828",
+      "CHL-ADM3-31580391B86030802741485",
+      "CHL-ADM3-31580391B86167013469223",
+      "CHL-ADM3-31580391B87733461001789",
+      "CHL-ADM3-31580391B91511130713675",
+      "CHL-ADM3-31580391B95143676071953",
+      "CHL-ADM3-31580391B95168081259880",
+      "CHL-ADM3-31580391B9676780849010",
+      "CHL-ADM3-31580391B97492234005028"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. The law transfers both contemporary communes. Present-day San Pedro and Alhué represent their approximate extents."
+     },
+     "dateNote": "DL 1.317, published 7 January 1976, transferred San Pedro and Alhué to Region VI."
     }
    ]
   },
@@ -3302,6 +3549,12 @@
        "title": "DL 1.317 (1976) — text",
        "says": "Creates provinces in regions III–VII, IX and X, renames the Área Metropolitana, and moves Navidad to Region VI, published 7 Jan 1976.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
@@ -3323,6 +3576,7 @@
       "CHL-ADM3-31580391B19794981613671",
       "CHL-ADM3-31580391B24538840197761",
       "CHL-ADM3-31580391B25014857799049",
+      "CHL-ADM3-31580391B26249790717390",
       "CHL-ADM3-31580391B26974030864681",
       "CHL-ADM3-31580391B27473438500733",
       "CHL-ADM3-31580391B27551569767549",
@@ -3347,6 +3601,7 @@
       "CHL-ADM3-31580391B8715492284201",
       "CHL-ADM3-31580391B87314310357751",
       "CHL-ADM3-31580391B92061396410742",
+      "CHL-ADM3-31580391B97834622040490",
       "CHL-ADM3-31580391B98477687116493"
      ],
      "sources": [
@@ -3357,17 +3612,17 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6566",
-       "title": "DL 1.317 (1976) — text",
-       "says": "Creates provinces in regions III–VII, IX and X, renames the Área Metropolitana, and moves Navidad to Region VI, published 7 Jan 1976.",
-       "accessed": "2026-12-03"
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins)."
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins). The transferred San Pedro and Alhué communes use present-day outlines; the original districts cut across some of those outlines."
      },
-     "dateNote": "DL 1.317, published 7 January 1976, moved Navidad to Region VI."
+     "dateNote": "DL 1.317, published 7 January 1976, moved Navidad, San Pedro and Alhué to Region VI."
     }
    ]
   },
@@ -3462,7 +3717,6 @@
       "CHL-ADM3-31580391B19608003332303",
       "CHL-ADM3-31580391B21345235865978",
       "CHL-ADM3-31580391B23161891747404",
-      "CHL-ADM3-31580391B25445680924192",
       "CHL-ADM3-31580391B26030551478673",
       "CHL-ADM3-31580391B26603680019364",
       "CHL-ADM3-31580391B26682446129827",
@@ -3520,18 +3774,50 @@
        "title": "DL 575 (1974) — Regionalización del país",
        "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Purranque (part in Llanquihue), Puyehue (part in Valdivia), Río Negro (part in Llanquihue), Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén)."
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Purranque (part in Llanquihue), Puyehue (part in Valdivia), Río Negro (part in Llanquihue), Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén). DL 1.230 transferred the Guaitecas district to Region XI before Region X began to operate; some southern islands and Corcovado drainage areas are outside the Guaitecas commune used for that transfer."
      },
      "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
     }
    ]
   }
  ],
- "events": [],
+ "events": [
+  {
+   "date": "1975-11-04",
+   "precision": "day",
+   "what": "DL 1.230 transfers Guaitecas to Region XI, except Isla Guafo",
+   "sources": [
+    {
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+     "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+     "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+     "accessed": "2026-12-04"
+    },
+    {
+     "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+     "title": "DL 2.868 (1979) — original text, art. 40",
+     "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  }
+ ],
  "counts": [
   {
    "date": "1930-11-27",
