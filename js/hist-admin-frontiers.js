@@ -185,8 +185,8 @@ function observesBothSides(review, evidence) {
     && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(ownerOf(f)));
 }
 
-function identifiedExterior(features, guide) {
-  return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true });
+function identifiedExterior(features, guide, exclusive = false) {
+  return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true, exclusive, preserveUnmatched: exclusive });
 }
 
 /* The same drawn edge on both named colonies is their actual common stroke.
@@ -258,12 +258,16 @@ function withoutReviewedFrontierInk(features, day, evidence, table, reviews, mat
     const { selected, rest } = partition(result, f => (!align || !f.properties?._frontierOrigin) &&
       (!matchesRecord || matchesRecord(f, review)));
     if (!selected.length) continue;
-    const identified = identifiedExterior(selected, guide);
+    const identified = identifiedExterior(selected, guide, align);
     if (!identified.eraMatched?.length) continue;
     const shared = commonStroke(national, review.sides);
     if (align) {
-      const aligned = alignWithNational(identified.eraMatched, shared.length ? shared : national);
-      if (aligned !== identified.eraMatched) result = rest.concat(identified.era, aligned);
+      // A common stroke can cover just one part of the confirmed exterior.
+      // Adjacent pieces may still be drawn by only one of the two owners.
+      const preferred = alignWithNational(identified.eraMatched, shared);
+      const { selected: linked, rest: residual } = partition(preferred, f => !!f.properties?._frontierOrigin);
+      const aligned = alignWithNational(residual, national);
+      if (linked.length || aligned !== residual) result = rest.concat(identified.era, linked, aligned);
       continue;
     }
     if (shared.length) {

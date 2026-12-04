@@ -24,3 +24,7 @@ OHM の有効な国境と行政区分に同じ way があり、同日の国境�
 | パンジャーブの印パ国境、1950-07-01 | z7 | 1,025 | 1.053 km | 0 m |
 
 母集団は、同じ日付に国境と行政区分の両方に存在する OHM way のうち、公開済みの国境に対応する区間から先に選んだ頂点。ここでの距離は描線間の距離であり、地籍測量の精度ではない。対象日の所属と時期は、[ヴェルサイユ条約第27条](https://history.state.gov/historicaldocuments/frus1919Parisv13/ch11subch1)、[リガ条約の原記録](https://pamiecpolski.archiwa.gov.pl/traktat-ryski/)、[国連のトーゴランド統合記録](https://cdn.un.org/unyearbook/yun/pdf/1956/1956_382.pdf#page=1)、[インド官報に掲載されたパンジャーブ境界裁定](https://egazette.gov.in/WriteReadData/1947/E-2372-1947-0000-110389.pdf#page=8) と照合した。
+
+
+Victoria・南オーストラリア・NSW の資料と適用期間も維持した。1849年の Wade 測量、1850年12月7日の北への延長、1851年7月1日の政体の切替、1886年の CShapes への切替後を検査する。陸上ガイドは同一区間と判断する証拠に使い、表示用には当時の資料から採った座標を両レイヤーに渡す。 [布告と測量記録を収録する枢密院判決](https://www.hcourt.gov.au/sites/default/files/eresources/1914/UKPCHCA/1.pdf#page=16)
+実際の資料束でも、1849年3月から1870年までの5日では各21頂点、1890年7月には Victoria・NSW の993頂点が、同日の国境線上にあることを確かめた。

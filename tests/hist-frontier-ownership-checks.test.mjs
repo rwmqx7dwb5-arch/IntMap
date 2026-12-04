@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { alignedSubdivisionInk, corroboratedFrontiers, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
+import { alignReviewedFrontierInk, alignedSubdivisionInk, corroboratedFrontiers, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
 import { frontierSourcePoint } from '../js/border-provenance.js';
+import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 
 const ink = (coordinates, properties = {}) => ({
   type: 'Feature', geometry: { type: 'LineString', coordinates }, properties,
@@ -94,4 +95,65 @@ test('the provenance click on the shared line reads the archived outline it repr
   assert.equal(reference.lat, 50);
   const closerIndependent = meridian(24);
   assert.strictEqual(frontierSourcePoint(click, [closerIndependent, ...strokes]), click);
+});
+
+test('reviewed colonial frontiers retain both tiers across the Wade, White, Victoria and CShapes periods', () => {
+  const path = (id, north, south) =>
+    sharedFrontierGuides[id].map(line => line.filter(([,lat]) => lat <= north && lat >= south))
+      .sort((a,b) => b.length - a.length)[0];
+  const victoria = { _frontierSet: 'histadmrecon_sasia_oceania', _frontierSource: 'recon:AUS-vic-counties-1849' };
+  const cases = [
+    { day: 18500701, guide: path('wade-survey', -37.1, -37.9), sides: ['Q18348382', 'Q35715'], record: 'ohm' },
+    { day: 18501207, guide: path('victoria-south-australia', -34.5, -35.9), sides: ['Q18348382', 'Q35715'], record: 'ohm' },
+    { day: 18510701, guide: path('nsw-victoria', -35.1, -36.6), sides: ['Q18348382', 'Q56850459'], record: 'ohm' },
+    { day: 18900701, guide: path('victoria-south-australia', -35, -35.8), sides: [904, 903], record: 'cshapes' },
+    { day: 18900701, guide: path('nsw-victoria', -35.1, -36.6), sides: [901, 904], record: 'cshapes' },
+  ];
+  for (const { day, guide, sides, record } of cases) {
+    assert.ok(guide.length > 4, day);
+    const frontier = guide.map(([x,y]) => [x - 0.025,y]);
+    const admin = ink(guide, victoria);
+    const inland = ink(guide.map(([x,y]) => [x+0.20,y-0.18]), victoria);
+    const country = (id, path) => ink(path, { _rec: record, [typeof id === 'string' ? '_qid' : '_gw']: id });
+    const strokes = [country(sides[0], frontier), country(sides[1], frontier.slice().reverse())];
+    const evidence = { polities: new Set(sides), strokes };
+    const input = [admin,inland];
+    const aligned = alignReviewedFrontierInk(input, day, evidence, false, sharedFrontierGuides);
+    const shares = aligned.filter(f => f.properties._frontierOrigin);
+    assert.ok(shares.length > 0, 'subdivision retains ink on the reviewed frontier at ' + day);
+    assert.ok(aligned.includes(inland), 'the inland boundary remains independent at ' + day);
+    assert.strictEqual(strokes[0].geometry.coordinates, frontier, 'the country retains its own available stroke');
+    const vertices = new Set(frontier.map(p => p.join(',')));
+    assert.ok(shares.some(s => s.geometry.coordinates.some(p => vertices.has(p.join(',')))),
+      'the subdivision carries the country source vertices at ' + day);
+    const isOnFrontier = ([x,y]) => frontier.slice(1).some(([bx,by], i) => {
+      const [ax,ay] = frontier[i], dx = bx - ax, dy = by - ay;
+      return Math.abs(dx*(y-ay)-dy*(x-ax)) < 1e-11 &&
+        x >= Math.min(ax,bx)-1e-10 && x <= Math.max(ax,bx)+1e-10 &&
+        y >= Math.min(ay,by)-1e-10 && y <= Math.max(ay,by)+1e-10;
+    });
+    assert.ok(shares.every(s => s.geometry.coordinates.every(isOnFrontier)),
+      'both tiers use the same path throughout the confirmed part at ' + day);
+    assert.strictEqual(alignReviewedFrontierInk(input, day, { ...evidence, polities: new Set([sides[0]]) },
+      false, sharedFrontierGuides), input, 'one side does not establish a frontier');
+    if (day === 18501207) assert.strictEqual(alignReviewedFrontierInk(input, 18501206, evidence,
+      false, sharedFrontierGuides), input, 'the northern part does not borrow a future survey');
+  }
+});
+
+test('a two-owner stroke on one part does not prevent alignment to the adjoining one-owner stroke', () => {
+  const guide = [[140, -39], [140,-38], [140,-37]];
+  const county = ink(guide, { _frontierSet:'reconstruction', _frontierSource:'survey' });
+  const own = [[139.95,-39],[139.95,-38],[139.95,-37]];
+  const evidence = { polities:new Set([1,2]), strokes:[
+    ink(own,{_gw:1,_rec:'cshapes'}),
+    ink(own.slice(0,2).reverse(),{_gw:2,_rec:'cshapes'}),
+  ] };
+  const reviews = [{ set:'reconstruction', source:'survey', id:'frontier',
+    from:18860101,until:19010101,sides:[1,2],record:'cshapes' }];
+  const actual = alignReviewedFrontierInk([county],18900615,evidence,false,{ frontier:[guide] },reviews);
+  const aligned = actual.filter(f => f.properties._frontierOrigin).flatMap(f => f.geometry.coordinates);
+  assert.ok(aligned.some(([x,y]) => x === 139.95 && y < -38.5));
+  assert.ok(aligned.some(([x,y]) => x === 139.95 && y > -37.5));
+  assert.deepEqual(evidence.strokes[0].geometry.coordinates,own);
 });
