@@ -1,0 +1,35 @@
+{
+  "_": "IntMap · the datasets that live OUTSIDE git. Each set is named by the sha256 of its content (the digest is defined in scripts/data-assets.mjs) and carried by a GitHub Release asset of this repository. `npm run data:pull` places them; `npm run data:publish <set>` publishes a regenerated one and rewrites its entry. docs/TESTING.md and DECISIONS.md explain why.",
+  "v": 1,
+  "repo": "rwmqx7dwb5-arch/IntMap",
+  "sets": {
+    "border-detail": {
+      "path": "data/border-detail",
+      "kind": "dir",
+      "sha256": "7bdcecd2c9d031ac8905beda57be70292d620e21673365c0fc2ea4e22df5c252",
+      "builder": "scripts/build-border-detail.mjs",
+      "files": 9873,
+      "bytes": 896735287,
+      "release": {
+        "tag": "data-border-detail-7bdcecd2c9d0",
+        "asset": "border-detail-7bdcecd2c9d0.tar.gz",
+        "sha256": "307037311449ee4933d7db323e3d725fce62b218d97b02e41ecb50bd0ab74301",
+        "bytes": 234884101
+      }
+    },
+    "hist-eras": {
+      "path": "data/hist-eras.js",
+      "kind": "file",
+      "sha256": "50d1d07745fbc6d4924d216c4dae68cdc2abd60bd0f75b980453b58b83682c88",
+      "builder": "scripts/build-hist-eras.mjs",
+      "files": 1,
+      "bytes": 10644703,
+      "release": {
+        "tag": "data-hist-eras-50d1d07745fb",
+        "asset": "hist-eras-50d1d07745fb.tar.gz",
+        "sha256": "a966af23d1f8d6a7909ac2a24caf598cf5598aa3dcba276e1b3e80238484f6a0",
+        "bytes": 3459649
+      }
+    }
+  }
+}

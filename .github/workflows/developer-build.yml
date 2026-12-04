@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   plan:
+    if: inputs.job != 'hist-derived'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -121,6 +122,64 @@ jobs:
         with:
           name: historical-delivery-tiles
           path: ${{ runner.temp }}/intmap-dev-job/tiles
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
+  # This branch runs the verified result of the reconstruction once.
+  derived:
+    if: inputs.job == 'hist-derived'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47357859665'
+          name: developer-build
+          path: ${{ runner.temp }}/intmap-recon-source
+      - name: Verify the published source snapshots and prepare them for the generators
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          test "$GITHUB_SHA" = "$REVISION"
+          mkdir "$RUNNER_TEMP/intmap-wikidata"
+          printf '%s  %s\n' '261ac62b75e1492500788185c28bc2e85232cb037deaa401eb687cc9b15c2a8a' scripts/histrecon/histrecon-wikidata-51f6f15163fd.tar.gz | sha256sum -c
+          tar -xzf scripts/histrecon/histrecon-wikidata-51f6f15163fd.tar.gz -C "$RUNNER_TEMP/intmap-wikidata"
+          curl --fail --location --silent --show-error --max-time 45 --retry 3 --retry-all-errors \
+            'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson' \
+            --output "$RUNNER_TEMP/intmap-natural-earth-admin1.geojson"
+      - name: Generate and verify the final historical delivery data
+        env:
+          INTMAP_HISTFILL_CACHE: ${{ runner.temp }}/intmap-wikidata
+          INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
+          INTMAP_NE_ADMIN1: ${{ runner.temp }}/intmap-natural-earth-admin1.geojson
+          NODE_OPTIONS: --max-old-space-size=10000
+        run: |
+          node scripts/histrecon/region-derivatives.mjs \
+            "$RUNNER_TEMP/intmap-recon-source" "$RUNNER_TEMP/intmap-derived" \
+            scripts/histrecon/region-derivative-reference.json \
+            ec102a85e5400d945dfde2695c26f8990c602484 ec102a85e5400d945dfde269
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: historical-derived-data
+          path: |
+            ${{ runner.temp }}/intmap-derived/result.patch
+            ${{ runner.temp }}/intmap-derived/receipt.json
+            ${{ runner.temp }}/intmap-derived/asset
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
