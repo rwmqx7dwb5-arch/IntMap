@@ -70,6 +70,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Kosovo Cadastral Agency (Agjencia Kadastrale e Kosovës)",
+        "url": "https://geoportal.rks-gov.net/portal/main",
+        "licence": "unknown",
+        "licenceUrl": "https://akk.rks-gov.net/en/lajme/511/default",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Kosovo Cadastral Agency — Official municipal boundaries"
+      },
+      {
         "publisher": "National Land Survey of Iceland (Landmælingar Íslands), now the Icelandic Institute of Natural History",
         "url": "https://www.natt.is/is/frettir/2020/11/gomlu-sveitarfelogin-eru-thau-gleymd",
         "licence": "CC BY 4.0",
