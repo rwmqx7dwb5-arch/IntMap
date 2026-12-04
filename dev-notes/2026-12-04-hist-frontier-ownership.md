@@ -3,6 +3,7 @@ title: 歴史地図で国境と区分線が共有する辺を一本にする
 date: 2026-12-04
 newsen: Chronos uses the same coordinates in both layers where dated records identify a shared national and subdivision boundary.
 newsjp: Chronos で国境と行政区分が同じ境界を示す区間に、両レイヤーで同じ座標を使います。
+perf-growth: async.chunks.border-same-place, async.chunks.hist-admin-frontiers
 ---
 
 国境と区分線の両方が同じ辺を持つ場合でも、別々の描画経路から手渡されていた。2026-12-03 の検査では、戦間期のポーランド東境で CShapes と OHM の区分線の位置差は中央値 5.6 km だった。1920 年 6 月はリガの予備講和前に当たるため、後の条約線を前倒しで使わない。
@@ -40,3 +41,5 @@ Victoria・南オーストラリア・NSW の資料と適用期間も維持し�
 ヴィクトリアの郡は調書生成器が英語名に州名の括弧書きを付けていた。37郡52期間の英語表記を郡名そのものにそろえ、座標・日付・出典に対応する既存の郡 ID を使う。
 
 ほかの調書を確認し、タスマニアやナイジェリアの親地域名、ベナンの分割前の説明、スーダンなどの年代を名称から除いた。対象は73単位82期間。時期や所属は対応する項目に残る。恒久指示で記述欄を定め、`check:histrecon` が en・ja の名称に同種の括弧書きが加わるとエラーを返す。
+
+CI で `border-same-place` は +2.8 kB、`hist-admin-frontiers` は +4.4 kB（未圧縮）。前者には双方の部分区間を照合して切断端を計算する処理、後者にはタイルの有効期間・共有座標・独立した並走線を保つ処理が加わった。いずれも必要時に読み込まれ、遅延読み込み全体の増加は gzip で +3.0 kB。起動時のリクエスト数は 13 のまま、起動時 JavaScript と CSS は合計で gzip +1.8 kB だった。
