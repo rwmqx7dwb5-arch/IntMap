@@ -228,7 +228,7 @@ export function makeAtlasToolSurface(deps) {
     /* (atlas-skills) a skill is found by the same door and read by the same door: the answer to a request
        carries the few skills it shares words with (names and one line each, never their text), and the
        query "skill:<id>" returns one section. It changes nothing a capability answer says. */
-    async function find(query, args, observedObjects) {
+    async function find(query, args, observedObjects, turn) {
       var sid = parseSkillQuery(query);
       if (sid) {
         var read = readSkill(sid, { section: args && args.section, lang: args && args.language });
@@ -236,7 +236,7 @@ export function makeAtlasToolSurface(deps) {
         if (read.ok) { try { read.readiness = await skillReadiness(skillById(sid), { capabilities: CAPS, probes: deps.probes || {} }); } catch (_) { read.readiness = { error: 'readiness_unobserved' }; } }
         return read;
       }
-      return findCapabilities(query, args, observedObjects);
+      return findCapabilities(query, args, observedObjects, turn);
     }
     /* ══ (atlas-child-loop-reuse) WHICH MATCHES ARE SPELLED OUT WHEN THE RANKER IS SURE OF NONE ═════════════════════════════════════════════════
        With nothing strong, every match used to arrive whole: 「稜線の両側の植生を比較」 shares only the category word 比較 with the registry, so 58
@@ -347,7 +347,7 @@ export function makeAtlasToolSurface(deps) {
         };
       }
     }
-    async function findCapabilities(query, hints, observedObjects) {
+    async function findCapabilities(query, hints, observedObjects, turn) {
       var r = null, q = String(query || '');
       const objectContext = observedObjects === undefined ? objectContextFor(q, hints) : observedObjects;
       const options = objectContext ? { ...FIND_OPTS, objectContext } : FIND_OPTS;
@@ -358,7 +358,23 @@ export function makeAtlasToolSurface(deps) {
          request, or standing out in meaning) arrives whole; the rest arrive as one line each. With nothing strong there is no basis to tell
          them apart, so every one arrives whole. */
       var strongIds = ((r && r.strong) || []).map(function (x) { return x.id; });
-      var ranked = (r && r.ranked) || [];
+      let ranked = (r && r.ranked) || [];
+      let decision;
+      if (turn && deps.decideCapabilities && q.trim() && r?.basis !== 'exact' && !strongIds.length
+        && !/^[a-z][\w-]*(?:\.[a-z][\w-]*)+$/iu.test(q.trim())) {
+        const ids = [...new Set([...ranked, ...(r?.belowThreshold || [])].map(row => row.id))]
+          .filter(id => { const cap = CAPS.resolve(id); return cap && !cap.withdrawn && fits(cap, hints)
+            && (!hints?.category || hints.category === cap.category); });
+        try {
+          decision = await deps.decideCapabilities(q, ids, turn);
+          const chosen = (decision?.choices || []).filter(id => ids.includes(id));
+          if (chosen.length) {
+            const present = new Set(ranked.map(row => row.id));
+            ranked = [...ranked, ...chosen.filter(id => !present.has(id)).map(id => ({ id }))];
+            strongIds = chosen;
+          }
+        } catch (_) { turn.callSignal?.throwIfAborted(); }
+      }
       var rankedIds = ranked.map(function (x) { return x.id; });
       var res = describe(query, ranked, r?.basis || 'lexical', r?.semantic || { state: 'unavailable', reason: 'search_unobserved' },
         detailFor(rankedIds, strongIds, hints), strongIds);
@@ -390,6 +406,7 @@ export function makeAtlasToolSurface(deps) {
           + 'Call find_capability again with the same query and "want" (the output you need: ' + VOCAB().want.join(', ') + ') and/or "have" (what you hold or will name: '
           + VOCAB().have.join(', ') + ') to have the ones that fit spelled out, or with one id to read that one. ' + (res.note || '');
       }
+      if (decision) res.decision = decision;
       var skills = searchSkills(q, { want: 2, semantic: r && r.skillMatches });
       if (skills.length) {
         res.skills = skills;
@@ -523,7 +540,7 @@ export function makeAtlasToolSurface(deps) {
         var name = String((call && call.name) || '');
         var args = (call && call.arguments) || {};
 
-        if (name === 'find_capability') return find(args.query, args);
+        if (name === 'find_capability') return find(args.query, args, undefined, turn);
 
         var built = actionFor(name, args, tools);
         if (built.error === 'unknown_capability') {
@@ -550,6 +567,17 @@ export function makeAtlasToolSurface(deps) {
           return { ok: false, error: 'execution_failed', message: (e && e.message) || 'the action threw' };
         }
         var out = mechanical(res, built);
+        if (out.ok && turn && deps.decideHeldDatasets && built.cap?.id === 'data.gisRemote') {
+          const a = built.action;
+          const g = out.details?.gisRemote;
+          if (g && a.action === 'search' && a.origins?.length === 1 && a.origins[0] === 'held'
+            && a.q?.trim() && !a.ref && !a.follow && !a.until && !a.items && !g.held?.length) {
+            try {
+              const result = await deps.decideHeldDatasets(a, res.exec?.gisRemote?.bounds, turn);
+              if (result) g.decision = result;
+            } catch (_) { turn.callSignal?.throwIfAborted(); }
+          }
+        }
         if (res?.deliveryId) out.deliveryId = res.deliveryId;
         if (turn?.planTarget) out.requirement = { id: turn.planTarget, step: turn.planStep + 1 };
         return out;
@@ -605,7 +633,7 @@ export function makeAtlasToolSurface(deps) {
     var META_CARRIED = { status: 1, code: 1, permanent: 1, auditFindings: 1, auditNote: 1, produced: 1, unverified: 1, resultKey: 1, artifact: 1,
       research: 1, web: 1, external: 1, finish: 1, retrieved: 1, webNote: 1, delegated: 1, delegatedCostUsd: 1, delegatedCostUnknownCalls: 1, integrated: 1, maxChildren: 1, given: 1,
       record: 1, unresolved: 1, painted: 1, operationId: 1, capabilityId: 1, brief: 1, category: 1, retryable: 1, message: 1, userGoalSatisfied: 1,
-      failure: 1, recovery: 1 };
+      failure: 1, recovery: 1, externalSource: 1 };
     function mechanical(res, built) {
       var meta = (res && res.meta) || {};
       var ok = !!(res && res.ok);
@@ -650,7 +678,7 @@ export function makeAtlasToolSurface(deps) {
         endsTurn: (ok && built.cap && ENDS_TURN(built.cap.id)) ? true : undefined,
         /* (#R801) the registry's column 11, stamped on the result the way `endsTurn` is: the loop
            reads a flag on the result, never a capability's name (tests/atlas-agent-loop-checks.test.mjs #R511 ⑩, r663 ⑥) */
-        ingests: (built.cap && built.cap.ingests === 'external') ? 'external' : undefined,
+        ingests: (built.cap?.ingests === 'external' || meta.externalSource === true) ? 'external' : undefined,
         /* ⚠⚠⚠ (#732) WHAT THE CALL DID, AS THE CAPABILITY STATES IT. `meta.resultKey` is the identity a case
            declares for its own work (#R441 — 「ここから」 and the coordinates it resolved to are one start),
            and it never left the console: js/atlas-agent.js knew a call only by its ARGUMENTS, so the same line

@@ -814,7 +814,7 @@ export function makeAtlasState(HOST) {
           time = { ...time, start: isoDate(time.start), end: isoDate(time.end) };
         }
         return {
-          id: d.id, title: d.title, kind: d.kind, count: d.count, bounds: d.bounds || undefined,
+          id: d.id, version: d.version, title: d.title, kind: d.kind, count: d.count, bounds: d.bounds || undefined,
           boundsBasis: d.boundsBasis || undefined, time, timeRefused: d.timeRefused || undefined,
           bands: bands.length ? bands.slice(0, 8).map(function (b) { return { name: b.name, unit: b.unit, kind: b.kind }; }) : undefined,
           additionalBands: bands.length > 8 ? bands.length - 8 : undefined,

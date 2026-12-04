@@ -1620,6 +1620,8 @@ Without both secrets the workflow **fails** and says which one is missing. A tok
 
 ### Offline Atlas checks
 
+`tests/atlas-decision-references-checks.test.mjs` evaluates held Web, attachment, result and dataset editions. It checks literal Japanese and emoji offsets across a long source window, validates returned candidate IDs, and checks exact discovery, weak discovery and fallback with the model transport replaced by test responses.
+
 `.github/workflows/atlas-offline.yml` runs `node scripts/atlas-eval.mjs --offline --out _offline` and uploads
 `atlas-eval-offline` (JSON and Markdown). The receipt identifies the checkout SHA, requested SHA, corpus
 and cassette-set SHA-256, timestamp, and the phase and reason for an unavailable check. Partial measurement

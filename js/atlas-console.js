@@ -138,6 +138,7 @@ export function atlasConsole(HOST){
     const L=IntMapLang.pick(()=>_mirrorLang()), LA=IntMapLang.pickArgs();   /* (#R241) LA = the ARRAY form; see `pickArgs` in js/lang-registry.js. ONE statement: this file is under a shrink-only ceiling (tests/atlas-console-kernel-checks.test.mjs #R199 ⑤), and the rule is that a feature moves out, never that the ceiling moves up. */
     const safeUrl=value=>IntMapSafe.url(value);
     const datasetRegistry=()=>window.IntMapData;
+    const gisEngine=()=>window.IntMapGis;
     const needModule=name=>window.IntMapLazy?.need(name);
     const esc=s=>IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
     const lx=arr=>L.arr(arr);   /* (#R241) through `pick()` itself, so a language past the arguments given gets its inline-table entry instead of English at index 0 */
@@ -1304,6 +1305,31 @@ export function atlasConsole(HOST){
     const atlasObjects=()=>window.IntMapObjects||null;
     const TOOLS=makeAtlasToolSurface({ capabilities:CAPS, schemas:SCHEMAS, independentReads:INDEPENDENT_READS,
       parseColor,
+      decideCapabilities: async (question, ids, facts) => {
+        if (!_curTurnKey || !facts.callSignal || ids.length < 2) return null;
+        const { decideFromData, DECISION_CANDIDATE_LIMIT } = await import('./atlas-data-decide.js');
+        const scoped = ids.slice(0, DECISION_CANDIDATE_LIMIT);
+        const result = await decideFromData({ question, multiple: true, candidatesRef: { kind: 'capabilities', ids: scoped } },
+          { turnKey: _curTurnKey, signal: facts.callSignal }, { CAPS, L, esc, askAIJSONEnvelope });
+        const selection = result.meta?.selection;
+        return selection ? { ...selection, availableCandidates: ids.length } : null;
+      },
+      decideHeldDatasets: async (action, bounds, facts) => {
+        const registry = datasetRegistry();
+        const gis = gisEngine()?.atlas;
+        if (!_curTurnKey || !facts.callSignal || !gis || !registry || registry.get(action.q.trim()) || (action.inView && !bounds)) return null;
+        const { decideFromData, DECISION_CANDIDATE_LIMIT } = await import('./atlas-data-decide.js');
+        // Reuse the catalogue's filters to find eligible held records before asking about wording.
+        const scope = await gis.remote({ ...action, bounds: bounds || action.bounds, q: undefined, limit: DECISION_CANDIDATE_LIMIT },
+          { signal: facts.callSignal });
+        const records = (scope?.entries || []).filter(entry => registry.get(entry.id) && !registry.stale(entry.id));
+        if (records.length < 2) return null;
+        const result = await decideFromData({ question: action.q, candidatesRef: { kind: 'datasets', ids: records.map(entry => entry.id) } },
+          { turnKey: _curTurnKey, signal: facts.callSignal }, { CAPS, L, esc, askAIJSONEnvelope }, () => registry);
+        const selection = result.meta?.selection;
+        if (!selection) return null;
+        return { ...selection, availableCandidates: scope.total, candidate: records.find(entry => entry.id === selection.id) };
+      },
       focusedObjects:()=>ASTATE.focusObjects(ASTATE.snapshot({only:['objects']}).objects),
       objectById:id=>{ const item=atlasObjects()?.getObj?.(id); return item?ASTATE.describeMapObject(item):null; },
       external:{ has:()=>{ try{ const v=JSON.parse(localStorage.getItem('intmap.mcp.servers.v1')||'[]'); return Array.isArray(v)&&v.length>0; }catch(_){ return false; } }, search:(q)=>import('./atlas-mcp-client.js').then(m=>m.pageClient(HOST).searchTools(q)) },   /* (mcp-client) the reader's MCP servers — a lazy chunk, loaded only once a server is registered */
@@ -1475,7 +1501,7 @@ export function atlasConsole(HOST){
       const map= snap && { lastPlace:snap.selection?.lastPlace, countryCard:snap.selection?.countryCard, pinnedPoint:snap.pinnedPoint, comparison:snap.comparison, objects:snap.objects };
       return {text:p, state:ctx, mem:(function(){ try{ return WM.block(); }catch(_){ return ''; } })(), verifierContext:{ map, workingContext:wc } }; }   /* (atlas-working-memory) taken ONCE per turn, before this turn's own goal is filed, so the request item and this block are the same bytes on every step */
     function _agentInput(req, q, c0, sentNames){ let tail=''; try{ const now=stateContext(); if(now&&now!==c0.state) tail+='[CURRENT MAP STATE — now, after the calls above]\n'+now+'\n\n'; }catch(_){}
-      try{ tail+=ATTACH_LOG.declare(_curTurn,sentNames,true); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
+      try{ tail+=ATTACH_LOG.declare(_curTurn,sentNames,true)+ATTACH_LOG.decisionRefs(_curTurn,sentNames); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
       try{ tail+=PLAN.promptBlock(); }catch(_){}   /* (atlas-plan-on-map) Atlas's own plan with each step's OBSERVED state, on every step and every later turn — js/atlas-plan.js */
       if(req?.hasNumberEvidence) tail+='When using a value from details.numberEvidence, write its value and unit followed by [[num:ID]] with that record’s exact id. Match the subject, period and source version.\n'; if(req&&req.final) tail+='[Answer the reader now. Do not call any more tools.]\n';
       if(tail.trim()===c0.sentContext) tail='';
@@ -2667,7 +2693,7 @@ export function atlasConsole(HOST){
                 if(surfaces.has(drawing.source)&&GE().layers.hasSource(surfaces.get(drawing.source))) continue;
                 const sid=await replyRecovery.restoreReplyGisDrawing(delivered,drawing,datasetRegistry(),async(id,options)=>{
                   const start=performance.now();
-                  try { return answer.isConnected&&mapAvailable()?await window.IntMapGis?.draw(id,options):null; }
+                  try { return answer.isConnected&&mapAvailable()?await gisEngine()?.draw(id,options):null; }
                   finally { recoveryTiming('map-generate',start); }
                 });
                 if(sid) surfaces.set(drawing.source,sid);
@@ -4246,4 +4272,3 @@ export function atlasConsole(HOST){
     return { open, toggle, close:_atlClose, mountTab, panel:ensure, run, runDirect, openBriefing:(p)=>{ try{ open(); }catch(_){} return BRIEFING.openPacked(p); }, closeBriefing:()=>BRIEFING.close(), askHere, askReading:()=>READ.askReading(), dispatch:a=>dispatch(a), wctx:()=>{ try{ return JSON.parse(JSON.stringify(_wctx)); }catch(_){ return null; } }, state:()=>{ try{ return stateContext(); }catch(_){ return ''; } } };
   })();
 }
-
