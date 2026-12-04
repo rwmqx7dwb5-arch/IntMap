@@ -5,6 +5,7 @@ import { setTimeout as realSetTimeout } from 'node:timers';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { ADMIN_PAINT } from '../js/border-style.js';
+import { account } from '../js/data-governance.js';
 import { ringMarkerForBundle } from '../scripts/build-border-coast.mjs';
 import { loadDoor, tileRecord } from '../scripts/build-hist-tiles.mjs';
 import { IntMapRefData } from '../js/reference-data.js';
@@ -201,6 +202,22 @@ test('district and village sources keep their own licences and visible credits',
   const archive = GOVERNANCE[karafuto.file].upstreams.find((u) => u.publisher === 'National Archives of Japan');
   assert.ok(sources.some((r) => r.n === archive.paidBy && r.u === archive.url));
   assert.equal(archive.licence, undefined);
+
+  for (const [file, declaration] of Object.entries(GOVERNANCE)) {
+    const record = HIST_ADMIN_GAP_RECORDS.find((candidate) => candidate.file === file);
+    assert.ok(record, file);
+    const browser = { window: {} };
+    vm.runInNewContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), browser);
+    const shipped = plain(browser.window[record.global]);
+    assert.equal(Object.keys(shipped)[0], 'gov', file);
+    assert.deepEqual(shipped.gov, declaration, file);
+    assert.deepEqual(account(shipped).undeclared, [], file);
+    assert.equal(shipped.gov.quality.rows, shipped.feats.length, file);
+    const credit = sources.find((row) => row.n === shipped.gov.paidBy);
+    assert.ok(credit?.credit && credit.cite, file);
+    assert.equal(credit.lic, shipped.gov.licence, file);
+    assert.equal(credit.licUrl, shipped.gov.licenceUrl, file);
+  }
 });
 
 test('gazetted Western Australian road districts switch tiers at federation and retain their verified boundary edges', async () => {
