@@ -64,7 +64,7 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacContinuation, readStacContinuation } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacAssetRelease, stacContinuation, readStacContinuation } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
@@ -385,7 +385,7 @@ export function makeGisRemote(deps) {
            that is not tiled with overviews still opens, and says so in the answer to cog() */
         cog: isCogType(type) && /cloud-optimized|cog/i.test(type),
         tiff: isCogType(type), bands, ...stacAssetTime(a, item), ...stacAssetResolution(a, item),
-        version: a?.version ?? item?.version ?? null,
+        release: stacAssetRelease(a, item),
         /* a SAS-signed or token-protected asset cannot be fetched anonymously; the collection says so
            by an `msft:` / `auth:` member and the address is not usable as it stands */
         needsSigning: !!(a && Object.keys(a).some((k) => /^(auth|storage):/.test(k) && /schemes|requires/.test(k) && a[k]) ) || /\bsig=|X-Amz-Signature=/i.test(String(a && a.href)),
@@ -966,7 +966,7 @@ export function makeGisRemote(deps) {
         const url = asset.href, uk = 'url:' + url;
         const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
         const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
-        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, ...(item.quality && {sceneQuality: item.quality}), gsd: matches.gsd, gsdSource: matches.gsdSource };
+        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, ...(item.quality && {sceneQuality: item.quality}), ...(asset.release && { release: asset.release }), gsd: matches.gsd, gsdSource: matches.gsdSource };
         const selection = { bounds: boundsOf(window), width, height, band: o.band, ...(o.quality && {quality:o.quality}), observation };
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
@@ -978,7 +978,7 @@ export function makeGisRemote(deps) {
           return part;
         }
         const qualityAsset = companion && { href: companion.href, asset: companion.key, item: item.id,
-          collection: key, bands: companion.bands, productVersion: companion.version };
+          collection: key, bands: companion.bands, release: companion.release };
         /* may an anonymous reader take it? asked of the file itself, in the host's words */
         const pr = await probeAsset(url, { signal: o.signal || null });
         if (!pr.ok) {

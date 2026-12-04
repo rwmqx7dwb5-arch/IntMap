@@ -873,24 +873,27 @@ export function makeGisAtlas(core) {
           return fail('stac-asset-source-unresolved', { assetSource: source, url, matches: matches.length });
         }
         const props = matches[0], bands = props['asset-bands:' + source.key];
-        let assetTime;
+        let assetTime, release;
         try {
           measurementBands = typeof bands === 'string' ? JSON.parse(bands) : null;
+          const statedRelease = props['asset-release:' + source.key];
+          release = typeof statedRelease === 'string' ? JSON.parse(statedRelease) : null;
           const rawTime = props['asset-time:' + source.key];
           assetTime = typeof rawTime === 'string' ? JSON.parse(rawTime) : {
             datetime: props.datetime || (props.stac_start ? props.stac_start + '/' + (props.stac_end || '..') : null),
             datetimeSource: 'item',
           };
         } catch (_) { return fail('stac-asset-source-unresolved', { assetSource: source, url }); }
-        observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key, ...assetTime,
+        observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key, ...assetTime, ...(release && { release }),
           catalogue: { dataset: source.dataset, version, url: catalogue.provenance?.url } };
         if (a.opts.quality?.assetKey != null) {
           const key = a.opts.quality.assetKey, href = props['asset:' + key];
           try {
             const bands = props['asset-bands:' + key];
+            const version = props['asset-release:' + key];
             if (typeof href === 'string') qualityAsset = { href, asset: key, item: observation.item,
               collection: observation.collection, bands: typeof bands === 'string' ? JSON.parse(bands) : null,
-              productVersion: props['asset-version:' + key] ?? props.version ?? null };
+              release: typeof version === 'string' ? JSON.parse(version) : null };
           } catch (_) { return fail('quality-asset-unresolved', { item: observation.item, asset: key }); }
         }
       }

@@ -184,6 +184,14 @@ export function stacAssetResolution(asset, item) {
   return { gsd: value, gsdSource: own != null ? 'asset' : value != null ? 'item' : null };
 }
 
+export function stacAssetRelease(asset, item) {
+  const release = record => Object.fromEntries(Object.entries(record || {}).filter(([name, value]) =>
+    /^(?:version|(?:[\w-]+:)?(?:product_version|processing_version|processing_baseline)|(?:product|processing):version)$/.test(name) &&
+    (typeof value === 'string' ? value.trim() : typeof value === 'number' && Number.isFinite(value))));
+  const byAsset = release(asset), byItem = release(item);
+  return Object.keys(byAsset).length || Object.keys(byItem).length ? { asset: byAsset, item: byItem } : null;
+}
+
 export function stacAssetTime(asset, properties) {
   const read = value => {
     if (typeof value?.datetime === 'string' && value.datetime) return value.datetime;

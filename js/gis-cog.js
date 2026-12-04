@@ -493,7 +493,9 @@ export function makeGisCog(deps) {
     const qualityEvidence = !quality ? { status: 'not-assessed', reason: 'pixel-quality-policy-not-stated' } : {
       status: 'applied', band: quality.band, policySource: 'caller',
       ...(qualityGrid && { source: { url: qualityGrid.source.url, item: q.qualityAsset.item, asset: q.qualityAsset.asset,
-        collection: q.qualityAsset.collection, etag: qualityGrid.source.etag, productVersion: q.qualityAsset.productVersion ?? null,
+        collection: q.qualityAsset.collection, etag: qualityGrid.source.etag,
+        productVersion: q.qualityAsset.release?.asset?.version ?? q.qualityAsset.release?.item?.version ?? null,
+        ...(q.qualityAsset.release && { release: q.qualityAsset.release }),
         grid: { crs: qualityGrid.crs, width: qualityGrid.width, height: qualityGrid.height, pixelToModel: qualityGrid.pixelToModel },
         alignment: 'nearest-quality-cell-at-native-measurement-centre' } }),
       ...(qualityBand?.classification && { classification: qualityBand.classification,

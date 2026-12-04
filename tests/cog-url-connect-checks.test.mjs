@@ -274,7 +274,8 @@ test('STAC acquires the same item’s separate QA on its own versioned grid', as
   let qa = server(buildCog(null, { x0: 130.01, y0: 40, px: 2 * PX }), { etag: '"qa-v1"' });
   let omitQa = false;
   const scene = { type: 'Feature', id: 'one', collection: 'imagery', bbox: bounds,
-    geometry: { type: 'Point', coordinates: [130.02, 39.995] }, properties: { datetime: '2024-05-01T12:00:00Z', gsd: 1000 },
+    geometry: { type: 'Point', coordinates: [130.02, 39.995] },
+    properties: { datetime: '2024-05-01T12:00:00Z', gsd: 1000, 'quality:processing_baseline': '05.10' },
     assets: { data: { href: href + '/value.tif', type }, quality: { href: href + '/qa.tif', type, version: 'L2-1',
       'classification:classes': [{ value: 0, name: 'clear' }, { value: 1, name: 'cloud' }] } } };
   const savedFetch = globalThis.fetch;
@@ -301,6 +302,7 @@ test('STAC acquires the same item’s separate QA on its own versioned grid', as
     assert.equal(evidence.source.asset, 'quality');
     assert.equal(evidence.source.etag, '"qa-v1"');
     assert.equal(evidence.source.productVersion, 'L2-1');
+    assert.deepEqual(evidence.source.release, { asset: { version: 'L2-1' }, item: { 'quality:processing_baseline': '05.10' } });
     assert.equal(evidence.source.grid.crs, 'EPSG:4326');
     assert.equal(evidence.exclusion.rejected, 1);
     assert.equal(evidence.exclusion.unknown, 1);
