@@ -222,7 +222,7 @@ test('⑧ every survey row opens on a day its publisher states, or says it was d
     d.feats.forEach((f, i) => {
       const dt = d.dates && d.dates[i];
       const st = dt && dt.start;
-      assert.ok(st && st.raw, G.file + ' row ' + i + ' (' + f[0] + ') carries no source start date');
+      assert.ok(st && (st.raw || st.derived), G.file + ' row ' + i + ' (' + f[0] + ') carries neither a source start date nor a dated derivation');
       if (st.derived) {
         assert.ok(typeof st.basis === 'string' && st.basis.trim(), G.file + ' row ' + i + ' (' + f[0] + ') marks its start derived and names no basis');
       } else {
@@ -441,4 +441,14 @@ test('⑬ zoomed in, the gap line of a surveyed row is its detail; zoomed out, t
   const base = G.file.replace(/^.*\//, '').replace(/\.js$/, '');
   assert.ok(calls.includes('data/border-detail/index-' + base + '.json'), 'the record\'s own index was fetched when its row needed detail');
   assert.ok(calls.every((p) => p === 'data/border-detail/index.json' || p === 'data/border-detail/index-' + base + '.json' || new RegExp('^data/border-detail/' + base + '-[a-f0-9]{16}\\.json$').test(p)), 'only the index, this record\'s own index and its own fragments were fetched: ' + calls.join(', '));
+});
+
+test('a nationwide survey rejects an unidentified record larger than its enclosing region', async () => {
+  const { withinSurveyJurisdiction } = await import('../scripts/build-hist-admin-surveys.mjs');
+  const square = (edge) => [[[[0, 0], [edge, 0], [edge, edge], [0, edge], [0, 0]]]];
+  const nationalFrameArea = 5e10;
+  assert.equal(withinSurveyJurisdiction({ polys: square(1) }, nationalFrameArea), true);
+  assert.equal(withinSurveyJurisdiction({ polys: square(4) }, nationalFrameArea), false);
+  assert.equal(withinSurveyJurisdiction({ polys: square(4) }, 0), true);
+  assert.equal(withinSurveyJurisdiction({ sov: 'documented', polys: square(4) }, nationalFrameArea), true);
 });
