@@ -21,6 +21,7 @@ import { requireData, placed, readManifest } from './data-assets.mjs';
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { requireModule } from './lib/import-module.mjs';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
+import { unitPieces } from './histadmin/outline-parts.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
@@ -217,14 +218,27 @@ const decimalsOf = v => { const t = String(v), e = t.indexOf('e-'); if (e >= 0) 
 /* the publisher key a fill fragment names for each unit, beside the unit's ISO 3166-2 code */
 const NE_KEY = 'naturalearth';
 export const NE_ADMIN1_RAW = process.env.INTMAP_NE_ADMIN1 || join(tmpdir(), 'intmap-ne-admin1', 'ne_10m_admin_1_states_provinces.geojson');
-function neUnits() {
-  if (!existsSync(NE_ADMIN1_RAW)) throw new Error('no Natural Earth admin-1 at ' + NE_ADMIN1_RAW + ' — node scripts/build-admin1.mjs --fetch-raw');
+export function todayOutlineUnits(features, parts) {
+  const f = [];
+  for (const { properties, geometry } of features) {
+    const code = properties?.iso_3166_2;
+    if (!code || (geometry?.type !== 'Polygon' && geometry?.type !== 'MultiPolygon')) continue;
+    f.push({ n: code, g: geometry });
+  }
   const out = new Map();
-  for (const f of JSON.parse(readFileSync(NE_ADMIN1_RAW, 'utf8')).features) {
-    const k = f.properties && f.properties.iso_3166_2; if (!k || !f.geometry) continue;
-    if (!out.has(k)) out.set(k, []); out.get(k).push(f);
+  for (const { code, pieces } of unitPieces({ f }, parts)) {
+    if (!code) continue;
+    for (const { polys } of pieces) {
+      if (!out.has(code)) out.set(code, []);
+      out.get(code).push({ type: 'MultiPolygon', coordinates: polys });
+    }
   }
   return out;
+}
+
+function neUnits() {
+  if (!existsSync(NE_ADMIN1_RAW)) throw new Error('no Natural Earth admin-1 at ' + NE_ADMIN1_RAW + ' — node scripts/build-admin1.mjs --fetch-raw');
+  return todayOutlineUnits(JSON.parse(readFileSync(NE_ADMIN1_RAW, 'utf8')).features);
 }
 
 async function build(names = null) {
@@ -313,16 +327,16 @@ async function build(names = null) {
       };
       let decimals = 0;
       if (gap.todayOutline) {
-        /* the row's column 10 is its ISO 3166-2 code; the outline it was cut from is the Natural Earth unit with that
-           code, simplified exactly as scripts/build-admin1.mjs does (`simplifyGeom`, the bundle's own tolerance) */
+        /* Natural Earth pieces are filed by the same sourced partition as the fill. An exact match to the
+           shipped overview of the piece proves that its original vertices belong to this row. */
         const units = neUnits(), { simplifyGeom } = await import('./build-admin1.mjs');
         for (let i = 0; i < d.feats.length; i++) {
           if (!wanted.has(rowKeys[i])) continue;
-          for (const u of units.get(d.feats[i][10]) || []) {
-            const g = simplifyGeom(u.geometry, d.tolerance); if (!g) continue;
+          for (const geometry of units.get(d.feats[i][10]) || []) {
+            const g = simplifyGeom(geometry, d.tolerance); if (!g) continue;
             const coarse = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
             if (fp(coarse) !== rowKeys[i]) continue;
-            const fine = surveyPolys(u.geometry);
+            const fine = surveyPolys(geometry);
             for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
             accept([NE_KEY, d.feats[i][10]], coarse, fine);
             break;
