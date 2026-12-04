@@ -123,7 +123,6 @@ run('hist-region-cover','--update');
 run('hist-not-drawn','--tighten');
 // The workflow uploads this candidate before running the final precision gate.
 run('data-governance','--update');
-run('data-governance','--check');
 
 
 const historyFrom = path => JSON.parse(git('show',expectedRevision+':'+path).toString('utf8'));

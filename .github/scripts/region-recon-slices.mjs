@@ -3,8 +3,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildTopLevelSlice } from '../build-hist-admin-recon.mjs';
-import { verifyReceipt } from '../heavy-job.mjs';
+import { buildTopLevelSlice } from '../../scripts/build-hist-admin-recon.mjs';
+import { verifyReceipt } from '../../scripts/heavy-job.mjs';
 
 const groups = {
   west: ['GHA-territories-1874', 'GHA-territories-1950', 'NGA-colonial-1861'],
