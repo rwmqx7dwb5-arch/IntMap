@@ -225,6 +225,15 @@ export const GOVERNANCE = {
         "paidBy": "National Archives of Estonia — interwar county boundaries"
       },
       {
+        "publisher": "Slovak Environment Agency (SAŽP), for the Ministry of Environment of the Slovak Republic (MŽP SR)",
+        "url": "https://data.sazp.sk/atlas-krajiny-slovenskej-republiky/ogc-open-web-services-w3s",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Slovak Environment Agency — historic Slovak regional boundaries (CC BY 4.0)"
+      },
+      {
         "publisher": "Virtual Shanghai (ENP-China Project)",
         "url": "https://www.virtualshanghai.net/Maps/Base?ID=2210",
         "licence": "CC0 1.0",
