@@ -1345,6 +1345,8 @@ The Atlas compute container workflow builds the deployed program image and sends
 
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
+After updating reviewed administrative dates, run `node scripts/heavy-job.mjs hist-admin-dates --remote` to apply the date ledger to the published tiers and recompute the historical claims and coverage ledgers from the same checkout. Review the resulting changes to coverage and overlapping claims before committing.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
@@ -2348,9 +2350,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 147,028 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 147,257 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,028 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,257 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -3220,8 +3222,7 @@ span が順序どおりで、どの世紀にも在force の単位がある——
   被覆には、区分の記録の単位に加えて、追跡資料が変わっていないと言える今日の単位の土地（`js/admin-continuity.js` の «T»）を数える。
   出力の先頭に年代ごとの現在値と 100% との差を出す。`--update` が床を記録し直す。
   実測（2026-12-02）: 1500 年 5.1%・1800 年 27.4%・1900 年 66.0%・2000 年 95.6%・2019 年 99.1%。1900 年に第1級の
-  区分が 1% 未満の政体は 132、**一部だけ**が 45、丸ごと（95% 以上）が 76。測る関数は `js/hist-knowledge.js`
-  （地図の斜線と同じ）。
+  区分が 1% 未満の政体は 132、**一部だけ**が 45、丸ごと（95% 以上）が 76。測る関数は `js/hist-knowledge.js` の `measure()`。
 - **holes / claims ledger** — `data/hist-coverage-holes.json`（**埋めるべき一覧**: 穴ごとに、下にある現代の国と空いている理由）と
   `data/hist-claims.json` は観測の写真で、出荷済みの束から測り直したものと**一致しなければ落第**。
   `--update` が撮り直す。

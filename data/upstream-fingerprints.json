@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T16:00:09.403Z",
+ "generatedAt": "2026-12-04T18:04:43.344Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -262,6 +262,15 @@
     "data/hist-urban.json"
    ]
   },
+  "https://doi.org/10.11588/data/10064": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T16:16:57.991Z",
+   "subjects": [
+    "data/hist-admin-surveys-transcultural.js"
+   ]
+  },
   "https://doi.org/10.34894/NQOASN": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -276,7 +285,7 @@
    "state": "unprobeable",
    "why": "server-states-no-validator",
    "status": 200,
-   "observedAt": "2026-12-04T16:00:09.403Z",
+   "observedAt": "2026-12-04T15:58:35.993Z",
    "subjects": [
     "data/hist-admin-surveys.js"
    ]
@@ -321,7 +330,7 @@
    "contentLength": 0,
    "via": "head",
    "status": 202,
-   "observedAt": "2026-12-04T16:00:09.403Z",
+   "observedAt": "2026-12-04T15:58:35.993Z",
    "subjects": [
     "data/hist-admin-surveys.js"
    ]
@@ -1043,6 +1052,18 @@
     "data/hist-admin-surveys.js"
    ]
   },
+  "https://rusmap.org/data/": {
+   "state": "observed",
+   "etag": "\"6b0d8772-e7c\"",
+   "lastModified": "Mon, 30 Nov 2026 14:25:54 GMT",
+   "contentLength": 3708,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:16:57.991Z",
+   "subjects": [
+    "data/hist-admin-surveys-rusmap.js"
+   ]
+  },
   "https://sansad.in/getFile/loksabhaquestions/annex/13/AU901.pdf?source=pqals": {
    "state": "observed",
    "etag": null,
@@ -1076,7 +1097,7 @@
    "contentLength": 2035,
    "via": "head",
    "status": 200,
-   "observedAt": "2026-12-04T16:00:09.403Z",
+   "observedAt": "2026-12-04T15:58:35.993Z",
    "subjects": [
     "data/hist-admin-surveys.js"
    ]

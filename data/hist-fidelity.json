@@ -96,63 +96,63 @@
     },
     {
       "year": 1850,
-      "pct": 42.43,
-      "pctArea": 39.66,
+      "pct": 42.41,
+      "pctArea": 39.64,
       "polityLand": 80.88,
-      "unitLand": 33.05,
+      "unitLand": 33.04,
       "zero": 250,
-      "partial": 42,
-      "full": 27
+      "partial": 43,
+      "full": 26
     },
     {
       "year": 1886,
-      "pct": 60.91,
-      "pctArea": 53.78,
+      "pct": 60.89,
+      "pctArea": 53.76,
       "polityLand": 86.07,
-      "unitLand": 46.99,
+      "unitLand": 46.97,
       "zero": 191,
-      "partial": 46,
-      "full": 62
+      "partial": 47,
+      "full": 61
     },
     {
       "year": 1900,
-      "pct": 66.79,
-      "pctArea": 58.23,
+      "pct": 66.96,
+      "pctArea": 58.39,
       "polityLand": 91.45,
-      "unitLand": 53.96,
+      "unitLand": 54.11,
       "zero": 136,
-      "partial": 45,
-      "full": 82
+      "partial": 46,
+      "full": 81
     },
     {
       "year": 1914,
-      "pct": 73.51,
-      "pctArea": 69.71,
+      "pct": 76.83,
+      "pctArea": 71.62,
       "polityLand": 91.48,
-      "unitLand": 64.57,
+      "unitLand": 66.33,
       "zero": 117,
-      "partial": 57,
-      "full": 87
+      "partial": 59,
+      "full": 85
     },
     {
       "year": 1938,
-      "pct": 76.04,
-      "pctArea": 70.5,
+      "pct": 75.45,
+      "pctArea": 70.1,
       "polityLand": 91.52,
-      "unitLand": 65.89,
-      "zero": 119,
-      "partial": 49,
-      "full": 99
+      "unitLand": 65.53,
+      "zero": 120,
+      "partial": 50,
+      "full": 97
     },
     {
       "year": 1950,
-      "pct": 74.69,
-      "pctArea": 69.44,
+      "pct": 74.18,
+      "pctArea": 69.1,
       "polityLand": 91.51,
-      "unitLand": 64.9,
-      "zero": 109,
-      "partial": 45,
-      "full": 107
+      "unitLand": 64.6,
+      "zero": 110,
+      "partial": 46,
+      "full": 105
     },
     {
       "year": 1975,
@@ -186,8 +186,8 @@
     }
   ],
   "claims": {
-    "seam": 1988,
+    "seam": 1991,
     "duplicate": 149,
-    "contested": 1745
+    "contested": 1744
   }
 }

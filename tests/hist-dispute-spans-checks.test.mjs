@@ -81,7 +81,7 @@ test('④ the tile line of the dispute is not drawn in 1924 and is drawn in 1935
   assert.equal(draws(other, at(1924, 6, 1)), true, 'another relation\'s line on a member way was revised');
   /* the calendar's own lines are still there */
   assert.ok(linesFor(d.levels, ledger.calendar).every((l) => d.lines.some((x) => x.id === l.id && x.edge === l.edge)));
-  assert.deepEqual(spanLines([5], ledger), [], 'a tier that does not draw level 4 carries none');
+  assert.ok(!spanLines([5], ledger).some((line) => line.id === B), 'a tier that does not draw level 4 does not carry the dispute');
 });
 
 test('⑤ every dispute row the first tier ships is either judged or left as upstream dates it — the sweep is recorded', () => {

@@ -12,6 +12,10 @@ on:
         description: Request identifier from the local build command
         required: true
         type: string
+      survey_sources:
+        description: Comma-separated publisher keys for a historical survey extension
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -35,14 +39,15 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/historical-survey-python"
           converter="$RUNNER_TEMP/historical-survey-python/bin/python"
-          "$converter" -m pip install 'rdata==1.1.0' 'pyproj==3.8.0' 'shapely==2.2.0'
+          "$converter" -m pip install 'rdata==1.1.0' 'pyproj==3.8.0' 'shapely==2.2.0' 'pyogrio==0.12.1' 'svg.path==7.0'
           printf 'PYTHON=%s\n' "$converter" >> "$GITHUB_ENV"
       - name: Build and verify the versioned inputs
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
           REQUEST: ${{ inputs.request }}
-        run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST"
+          SURVEY_SOURCES: ${{ inputs.survey_sources }}
+        run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST" "$SURVEY_SOURCES"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build
