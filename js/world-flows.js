@@ -37,6 +37,7 @@ import { clearOfCard, frameBox } from './card-clearance.js';
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the escaper below */
 import { DIRECTED, basisOf, placeIndex, findPlace, searchPlaces, placeName, yearFor, midYearMs, heldFromMs, migrationPartners,
   cablePartners, flightPartners, summarise, totalsSeries, totalAt, arcFeatures } from './world-flows-core.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /** the app's one escaper (js/safe-html.js) — read once, here */
 const esc = (s) => globalThis.IntMapSafe.html(String(s == null ? '' : s));
@@ -554,7 +555,7 @@ export function summary() {
 /* ══ ATLAS — `data.worldFlows` (js/atlas-cap-data.js) — the same readings, in sentences, and the same card ═══════════ */
 /** `a` = { country, kind?, direction?: 'out'|'in', year?, top?, show? }; K = the Atlas kernel's internals (R, L, warn, note, HOST) */
 export async function atlas(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, lg = (K.HOST && K.HOST.lang) || 'en';
+  const L = K.L, lg = (K.HOST && K.HOST.lang) || 'en';
   let P;
   try { P = await places(); } catch (_) { return R(false, warn(esc(L('The record of world flows could not be read', '世界とのつながりの記録を読み込めませんでした'))), { meta: { code: 'UNAVAILABLE', category: 'transient', retryable: true, produced: [], userGoalSatisfied: false } }); }
   const i = findPlace(P, a.country);

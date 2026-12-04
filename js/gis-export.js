@@ -1014,6 +1014,7 @@ export function makeGisExport() {
         const bd = all[b] || {};
         if (bd.name != null && String(bd.name) !== '') items.push('<Item name="DESCRIPTION" sample="' + s + '" role="description">' + xmlEsc(bd.name) + '</Item>');
         if (bd.unit != null && String(bd.unit) !== '') items.push('<Item name="UNITTYPE" sample="' + s + '" role="unittype">' + xmlEsc(bd.unit) + '</Item>');
+        if (['absolute', 'difference', 'anomaly'].includes(bd.temperature)) items.push('<Item name="INTMAP_TEMPERATURE" sample="' + s + '">' + bd.temperature + '</Item>');
       });
       /* §1 — only what is stated. */
       if (rec.id != null) items.push('<Item name="INTMAP_DATASET_ID">' + xmlEsc(rec.id) + '</Item>');

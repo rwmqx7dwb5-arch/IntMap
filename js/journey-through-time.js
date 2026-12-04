@@ -35,6 +35,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapTime } from './chronos.js';   /* static: a dynamic import of a start-up module splits it into a chunk of its own (check:perf, eager requests) */
 import { nameIn, htmlText, bordersNow } from './year-book.js';
 import { borderSamples, greatCircleLine, featureAt, featuresAt, wrapLng, countryOutlines, distM, boxOf } from './routing-ops.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* the longest straight piece of a great-circle leg before it is sampled. Measured: at 25 km the chord of a
    great circle departs from the arc by under 15 m at any latitude (sagitta = L²/8R), far inside the sampler's own
@@ -350,7 +351,7 @@ function lineFeatures(j, colorOf, lang) {
    for the instant on the clock — what the map is showing — as time.coverage and time.yearbook read it. ══ */
 const DRAW_PREFIX = 'journey:';
 export async function atlasRun(a, K) {
-  const R = K.R, warn = K.warn, L = K.L, note = K.note, HOST = K.HOST;
+  const L = K.L, HOST = K.HOST;
   let lang = 'en'; try { lang = (HOST && HOST.lang) || 'en'; } catch (_) { lang = 'en'; }
   /* the waypoints — coordinates as given, or names IntMap places itself (the model names, IntMap resolves) */
   const wps = [];

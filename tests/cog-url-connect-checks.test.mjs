@@ -274,9 +274,11 @@ test('STAC reads the asset observation and searches past a geographically comple
   const later = item('later', '2024-10-12T12:00:00Z');
   const inherited = item('fine', instant, { 'raster:scale': 0.1, 'raster:offset': -30, nodata: 100100, unit: 'm', bands: [{ name: 'height' }] });
   const local = item('fine', instant, { bands: [{ name: 'height', 'raster:scale': 0.1, 'raster:offset': -30, nodata: 100100, unit: 'm' }] });
+  const defaults = item('fine', instant);
+  Object.assign(defaults.properties, { gsd: 10, unit: 'm', nodata: 100100, 'raster:scale': 0.1, 'raster:offset': -30 });
   let expected;
   const complete = item('fine', instant);
-  for (const [first, second, full] of [[coarse, inherited, false], [local, coarse, false], [coarse, complete, true], [complete, coarse, true]]) {
+  for (const [first, second, full] of [[coarse, inherited, false], [local, coarse, false], [coarse, defaults, false], [coarse, complete, true], [complete, coarse, true]]) {
     const data = makeGisDatasets();
     const layers = { acquireFields: () => ['bounds', 'width', 'height'] };
     const atlas = makeGisAtlas({ data, layers, warp: w.IntMapGisWarp, crs: w.IntMapGisCrs });
@@ -295,7 +297,8 @@ test('STAC reads the asset observation and searches past a geographically comple
     };
     try {
       await atlas.remote({ action: 'add', kind: 'stac', url: base, id: 'test-stac' });
-      const result = await atlas.remote({ action: 'acquire', ref: 'test-stac/imagery', bounds: bbox, time: '2024-04-12', width: 100, height: 100 });
+      const result = await atlas.remote({ action: 'acquire', ref: 'test-stac/imagery', bounds: bbox, time: '2024-04-12', width: 100, height: 100,
+        ...(second === defaults && { maxGsd: 20 }) });
       if (full) {
         assert.equal(result.datasets.length, 1, JSON.stringify(result.parts?.map(p => [p.item, p.state.analysis])));
         assert.equal(result.coverage.completeness, 'all');
@@ -307,7 +310,7 @@ test('STAC reads the asset observation and searches past a geographically comple
       assert.equal(dataset.provenance.coverage.resolution.meets, true);
       if (full) continue;
       assert.equal(dataset.bands[0].unit, 'm');
-      assert.equal(dataset.bands[0].measurementSource.stac.unit, second === inherited ? 'asset' : 'band');
+      assert.equal(dataset.bands[0].measurementSource.stac.unit, second === inherited ? 'asset' : second === defaults ? 'item' : 'band');
       const values = Array.from(dataset.read(0));
       assert.ok(Number.isNaN(values[0]));
       assert.equal(values[1], 100101 * 0.1 - 30);
@@ -315,6 +318,29 @@ test('STAC reads the asset observation and searches past a geographically comple
       expected = values;
     } finally { globalThis.fetch = prevFetch; }
   }
+});
+
+test('a projected overview must satisfy the finest part of a broad window', async () => {
+  const { w } = await boot();
+  const { makeGisCog } = await import('../js/gis-cog.js');
+  let want;
+  const grid = { crs: 'EPSG:3857', width: 2, height: 2, affine: { x0: -2e7, y0: 2e7, dx: 2e7, dy: 2e7 },
+    bands: [{ name: 'z' }],
+    levelFor: options => {
+      want = options;
+      const level = options.dy >= 14000 ? 1 : 0;
+      return { ok: true, level, dx: level ? 14000 : 7000, dy: level ? 14000 : 7000, meets: true };
+    },
+    levelAt: async () => ({ ok: true, grid: { bands: [{ name: 'z' }], readRegion: async () => ({ ok: true, region: {
+      width: 2, height: 2, affine: { x0: -2e7, y0: 2e7, dx: 2e7, dy: 2e7 }, values: Float64Array.of(1, 1, 1, 1),
+    } }) } }),
+  };
+  const cog = makeGisCog({ warp: w.IntMapGisWarp, crs: w.IntMapGisCrs, geotiff: { readUrl: async () => ({ ok: true, grid }) } });
+  const result = await cog.readWindow('https://fixtures.test/mercator.tif', { bounds: [-1, 0, 1, 80], width: 10, height: 800 });
+  assert.equal(result.ok, true, JSON.stringify(result.detail));
+  assert.ok(want.dy >= 11131 && want.dy < 11133, String(want.dy));
+  assert.equal(result.coverage.resolution.level, 0);
+  assert.equal(result.coverage.resolution.requiredDy, want.dy);
 });
 
 test('⑤ a UTM file is read: only its tiles, on the right ground, and the central meridian is where UTM says', async () => {

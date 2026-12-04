@@ -40,3 +40,8 @@ export async function syncKnowledge() {
   if (!knowledgeOn() || !knowledgeSyncOn()) return { ok: false, reason: 'sync-off' };
   return knowledgeSync().syncNow(Date.now());
 }
+
+export const retryKnowledgeDeletions = () => knowledgeSync().retryDeletions();
+if (typeof window !== 'undefined') {
+  window.addEventListener?.('online', () => { void retryKnowledgeDeletions().catch(() => {}); });
+}

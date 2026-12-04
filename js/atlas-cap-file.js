@@ -11,6 +11,7 @@
  * ==========================================================================*/
 import { str, int, list, one, obj } from './atlas-caps.js';
 import { FORMATS } from './file-doc.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* the DOM half is its own on-demand chunk, reached by a literal dynamic import (no window global, no lazy-registry entry: nothing else needs it). The ONE instance lives in that chunk (atlasFileOnce): this module holds no state, because the kernel's copy and the module are two instances (scripts/atlas-caps-split.mjs) */
 const fileMaker = async () => (await import('./atlas-file-make.js')).atlasFileOnce();
@@ -42,7 +43,7 @@ export default [
     schema: () => ({ type: 'object', required: ['title'], properties: {
       format: one.apply(null, FORMATS), title: str(), subtitle: str(), author: str(), date: str(), filename: str(), markdown: str(),
       blocks: list(obj()), tables: list(obj()), sources: list({}), table: {}, images: list(obj()) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const refuse = (code, text) => R(false, warn(esc(text) + ' (' + esc(code) + ')'), { meta: { file: { code } } });
       let F = null; try { F = await fileMaker(); } catch (_) { /* answered below */ }
       if (!F) return refuse('unavailable', L('The file writer could not be loaded.', 'ファイル作成モジュールを読み込めませんでした。'));

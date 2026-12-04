@@ -20,6 +20,7 @@ import { str, int, list } from './atlas-caps.js';
 import { notebookStore, restoreView, keepingOn } from './atlas-notebook.js';
 import { diffResults, newId, normalize, NOTEBOOK_SHOWN } from './atlas-notebook-store.js';
 import { queryEngine } from './atlas-cap-data.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* an entry named by id, or — when Atlas only has the reader's words — the newest one they match */
 async function findEntry(a) {
@@ -39,7 +40,7 @@ const fmtN = (v) => (typeof v === 'number' && isFinite(v)) ? (Math.abs(v) >= 100
 const HIDDEN = NOTEBOOK_SHOWN ? undefined : { withdrawn: { why: 'the owner hid the investigation notebook on 2026-10-04 (「機能だけ残すけど、いったんユーザーには存在せず、見えないように」) — the case exists only to answer FEATURE_WITHDRAWN. To restore: set NOTEBOOK_SHOWN to true in js/atlas-notebook-store.js, then node scripts/atlas-caps.mjs --write', proofCode: 'FEATURE_WITHDRAWN' } };
 /* a withdrawn capability answers to no spoken alias (system.monitor's row is the same): the aliases return with the switch */
 const ALIAS = (a) => (NOTEBOOK_SHOWN ? a : '');
-const gone = (K, code) => K.R(false, K.warn(K.esc(K.L('The investigation notebook is not available.', '調査ノートは現在ご利用いただけません。'))), { meta: { code } });
+const gone = (K, code) => R(false, warn(K.esc(K.L('The investigation notebook is not available.', '調査ノートは現在ご利用いただけません。'))), { meta: { code } });
 
 export default [
   {
@@ -49,7 +50,7 @@ export default [
       { in: 'notebook', at: 10, text: '{"type":"notebook","query"?:str,"limit"?:int} = THE READER\'S INVESTIGATION NOTEBOOK (調査ノート) — every question they asked Atlas before, on this device (and on every device when they turned account sync on), with its date, its answer, how many map steps drew it and how many rows its queries found. Searched by the reader\'s own words (all terms must occur; newest first). Use it when they refer to something they investigated earlier — 「前に調べた」「先週の台湾の件」「この前の地震の問い合わせ」「my earlier question about…」 — instead of answering as if the conversation were new, and pass the id it returns to notebookOpen or notebookCompare. ' },
     ],
     schema: () => ({ type: 'object', properties: { query: str(), limit: int(1, 200) } }),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       if (!NOTEBOOK_SHOWN) return gone(K, 'FEATURE_WITHDRAWN');
       const all = await notebookStore().list(String(a.query || '').trim());
       const n = Math.max(1, Math.min(200, +a.limit || 20));
@@ -70,7 +71,7 @@ export default [
       { in: 'notebook', at: 20, text: '{"type":"notebookOpen","id":str,"only"?:["time"|"layers"|"camera",…]} = REOPEN ONE NOTEBOOK ENTRY (調査ノートを開く・地図を再現): the clock, the layers and the camera are put back exactly as that answer left them and READ BACK (a section that did not come back is named), and the result hands you that answer\'s text and THE EXACT CALLS that drew its map, as {"type":…} objects. Re-issue the ones the reader needs — they are the same calls, so they draw the same thing — or answer from the stored text; nothing is re-run for you. "query" instead of "id" opens the newest entry matching those words. ' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), query: str(), only: list(str()) } }),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       if (!NOTEBOOK_SHOWN) return gone(K, 'FEATURE_WITHDRAWN');
       const f = await findEntry(a);
       if (!f.e) return R(false, warn(esc(f.why === 'needs-id' ? L('Name the entry to open (its id) or the words to find it by.', '開く記録の id か、探す言葉を指定してください。') : L('No notebook entry matches', '一致する記録はありません') + ' «' + String(f.q || '') + '»')), { meta: { code: f.why === 'needs-id' ? 'needs_input' : 'not_found' } });
@@ -99,7 +100,7 @@ export default [
       { in: 'notebook', at: 30, text: '{"type":"notebookCompare","id":str} = 今と比べる / WHAT CHANGED SINCE: runs every query a notebook entry made AGAIN, NOW, on the same specification, and compares the rows BY THEIR IDENTITY — rows that newly match, rows that no longer match, values that changed (with the difference) — computed by IntMap, not judged. The comparison is filed in the notebook beside the original, so the same question builds a history. Where either side matched more rows than it kept, it says that a row «gone» may only have moved below the row limit. An entry with no query rows has nothing to compare mechanically: answer its question again instead (the reader can press 「もう一度訊く」). ' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), query: str() } }),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, note = K.note, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       if (!NOTEBOOK_SHOWN) return gone(K, 'FEATURE_WITHDRAWN');
       const f = await findEntry(a);
       if (!f.e) return R(false, warn(esc(f.why === 'needs-id' ? L('Name the entry to compare (its id) or the words to find it by.', '比べる記録の id か、探す言葉を指定してください。') : L('No notebook entry matches', '一致する記録はありません') + ' «' + String(f.q || '') + '»')), { meta: { code: f.why === 'needs-id' ? 'needs_input' : 'not_found' } });

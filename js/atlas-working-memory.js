@@ -42,7 +42,7 @@ const LIMITS = Object.freeze({
   bodyChars: 1500000,       /* all stored result bodies together — memory; the persisted copy has its own, smaller, cap below */
   persistChars: 900000,     /* what is written to the device store (localStorage holds ~5M characters per origin, shared) */
   numbersPerResult: 60,     /* numeric leaves indexed per result */
-  pins: 200, done: 300, open: 60, evidence: 120, goals: 60, turns: 80,
+  pins: 200, done: 300, closedOpen: 60, evidence: 120, goals: 60, turns: 80,
   blockChars: 7000,         /* the reinjected block, per turn */
 });
 
@@ -200,28 +200,40 @@ export function makeAtlasWorkingMemory(o) {
     if (!archive || row.archive || !row.text) return null;
     if (writes.has(row)) return writes.get(row);
     const body = row.text;
+    row.archiveState = 'saving';
     const pending = Promise.resolve().then(() => archive.write(body)).then(ref => {
-      if (!ref) return null;
+      if (!ref) throw new Error('Archive did not commit the result');
       if (st.results[row.ref] !== row) {
         void archive.remove(ref);
         return null;
       }
       row.archive = ref;
+      delete row.archiveState;
+      evict(false);
       later();
       return ref;
-    }).catch(() => null).finally(() => writes.delete(row));
+    }).catch(() => {
+      row.archiveState = 'failed';
+      return null;
+    }).finally(() => writes.delete(row));
     writes.set(row, pending);
     return pending;
   }
   /* Preserve the index in memory when a body's residency budget is exhausted. */
-  function evict() {
+  function evict(schedule = true) {
     let total = bodyChars();
     const refs = rankedResults().reverse().map(r=>r.ref);
     for (let i = 0; i < refs.length && total > L.bodyChars; i++) {
       const r = st.results[refs[i]];
       if (!r.text) continue;
-      archiveResult(r);
-      total -= r.text.length; r.text = ''; r.evicted = true;
+      if (!archive || r.archive) {
+        total -= r.text.length;
+        r.text = '';
+        r.evicted = true;
+      } else if (schedule) {
+        archiveResult(r);
+        total -= r.text.length;
+      }
     }
     let retained = 0;
     for (const ref of refs.reverse()) {
@@ -254,16 +266,25 @@ export function makeAtlasWorkingMemory(o) {
     later(); return st.evidence[id];
   }
   function open(text, kind, turnId) {
-    const t = s(text, 400); if (!t) return null;
+    const t = String(text ?? ''); if (!t) return null;
     const type = s(kind || 'owed', 16);
     const turn = turnId ?? st.goal?.turnId;
     const dup = st.open.find((x) => x.text === t && x.kind === type && x.state === 'open' && (type === 'job' || x.turnId === turn));
     if (dup) return dup;
     const rec = { id: 'o' + (++st.seq), text: t, kind: type, turnId: turn, state: 'open' };
-    st.open.push(rec); if (st.open.length > L.open) st.open.splice(0, st.open.length - L.open);
+    st.open.push(rec);
+    later();
     return rec;
   }
-  function resolve(idOrText) { st.open.forEach((x) => { if (x.state === 'open' && (x.id === idOrText || x.text === idOrText)) x.state = 'resolved'; }); }
+  function pruneClosed() {
+    let excess = st.open.filter(row => row.state !== 'open').length - L.closedOpen;
+    if (excess > 0) st.open = st.open.filter(row => row.state === 'open' || excess-- <= 0);
+  }
+  function resolve(idOrText) {
+    st.open.forEach((x) => { if (x.state === 'open' && (x.id === idOrText || x.text === idOrText)) x.state = 'resolved'; });
+    pruneClosed();
+    later();
+  }
   /* what the finished turn leaves: the question and reply whole, what is still owed, what it settled */
   function recordTurn(t) {
     t = t || {};
@@ -290,8 +311,7 @@ export function makeAtlasWorkingMemory(o) {
           progress: r.state, reason: r.code, updatedTurnId: turnId };
         if (current) Object.assign(current, fields);
         else {
-          st.open.push({ id: 'o' + (++st.seq), text: s(r.label, 400), kind: 'deliverable', turnId, state: 'open', ...fields });
-          if (st.open.length > L.open) st.open.splice(0, st.open.length - L.open);
+          st.open.push({ id: 'o' + (++st.seq), text: r.label, kind: 'deliverable', turnId, state: 'open', ...fields });
         }
       }
     }
@@ -315,6 +335,7 @@ export function makeAtlasWorkingMemory(o) {
       closeGoal(t.outcome || 'answered');
     }
     (Array.isArray(t.evidence) ? t.evidence : []).forEach(addEvidence);
+    pruneClosed();
     save();
   }
   function dropFrom(turnId) {        /* a rewound conversation: what those turns settled goes with them */
@@ -398,6 +419,14 @@ export function makeAtlasWorkingMemory(o) {
 
   /* ── reinjection: the block the next turn's model reads ──────────────────────────────────── */
   const fmtVal = (v) => (typeof v === 'string' ? v : textOf(v));
+  const originalStatus = (r) => {
+    if (r?.archiveState === 'saving') return 'original in memory; archiving';
+    if (r?.archiveState === 'failed') return r.text ? 'original in memory; archive write failed' : 'archive write failed; original unavailable';
+    if (r?.archive) return 'original saved';
+    return r?.text ? 'original in memory' : 'original unavailable';
+  };
+  const openLine = (x) => '- (' + x.kind + ', turn ' + x.turnId + ') ' + x.text
+    + (x.deliverable ? ' [plan ' + x.planId + ' v' + x.requestVersion + '/' + x.deliverable + ': ' + x.progress + (x.reason ? ' (' + x.reason + ')' : '') + '] ' + JSON.stringify(x.demand) : '');
   function block(opts2) {
     opts2 = opts2 || {};
     const budget = opts2.budget || L.blockChars;
@@ -405,8 +434,7 @@ export function makeAtlasWorkingMemory(o) {
     const add = (title, lines, olderLabel) => { if (lines.length) secs.push({ title: title, lines: lines, older: olderLabel }); };
     if (st.goal) add('MOST RECENT GOAL (before this request)', [s(st.goal.request, 600)].concat(st.goal.steps.length ? ['steps: ' + st.goal.steps.map((x, i) => (i + 1) + '. ' + x.title + (x.state ? ' [' + x.state + ']' : '')).join(' / ')] : []));
     const openNow = st.open.filter((x) => x.state === 'open');
-    add('STILL OPEN (owed or asked, not yet resolved)', openNow.map((x) => '- (' + x.kind + ', turn ' + x.turnId + ') ' + x.text
-      + (x.deliverable ? ' [plan ' + x.planId + ' v' + x.requestVersion + '/' + x.deliverable + ': ' + x.progress + (x.reason ? ' (' + x.reason + ')' : '') + '] ' + JSON.stringify(x.demand) : '')), 'open');
+    add('STILL OPEN (owed or asked, not yet resolved)', openNow.map(openLine), 'open');
     /* decisions the live [WORKING CONTEXT] already prints are mirrored in the snapshot but not repeated here */
     const dec = Object.keys(st.decisions).map((k) => st.decisions[k]).filter((d) => d.by !== 'wctx');
     add('DECIDED (conditions fixed so far — still in force unless the reader changes them)', dec.map((d) => '- ' + d.key + ': ' + s(fmtVal(d.value), 300) + ' (turn ' + d.turnId + ', ' + d.by + ')'), 'decisions');
@@ -414,10 +442,10 @@ export function makeAtlasWorkingMemory(o) {
     add('SAVED FIGURES (value + where the original is; read it with read_result {call_id, path})', pins.map((p) => '- ' + p.label + ' = ' + s(fmtVal(p.value), 80) + (p.unit ? ' ' + p.unit : '') + (p.ref ? '  {' + p.ref + (p.path ? ' @' + p.path : '') + (p.verified ? ' ✓' : '') + '}' : '')), 'figures');
     const ev = Object.keys(st.evidence).map((k) => st.evidence[k]);
     add('SOURCES (what the figures came from)', ev.map((e) => '- ' + (e.publisher ? e.publisher + ' — ' : '') + s(e.title, 90) + (e.url ? ' <' + e.url + '>' : '') + (e.retrievedAt ? ' retrieved ' + e.retrievedAt : '') + (e.ref ? ' {' + e.ref + '}' : '')), 'sources');
-    add('COMPLETED WORK (each result is kept whole — read_result {call_id:"<ref>"})', st.done.map((d) => '- turn ' + d.turnId + ' ' + d.name + ' ' + d.status + ' {' + d.ref + '} ' + s(d.args, 90) + (d.headline ? ' → ' + s(d.headline, 100) : '')), 'completed');
+    add('COMPLETED WORK (read_result {call_id:"<ref>"} reads the available data)', st.done.map((d) => '- turn ' + d.turnId + ' ' + d.name + ' ' + d.status + ' {' + d.ref + '} [' + originalStatus(st.results[d.ref]) + '] ' + s(d.args, 90) + (d.headline ? ' → ' + s(d.headline, 100) : '')), 'completed');
     add('EARLIER GOALS', st.goals.map((g) => '- turn ' + g.turnId + ' [' + g.outcome + '] ' + s(g.request, 140)), 'goals');
     if (!secs.length) return '';
-    const head = '[ATLAS WORKING MEMORY] (kept as structure: it survives trimming of the conversation, and every figure below can be read back from the original — read_result {call_id:"<ref>"} for a result, + path for one value, call_id "' + MEMORY_REF + '" for everything)\n';
+    const head = '[ATLAS WORKING MEMORY] (kept as structure across conversation trimming — read_result {call_id:"<ref>"} for available result data, + path for one value, call_id "' + MEMORY_REF + '" for the record)\n';
     /* the budget: every section gets a fair share first (so one long section never starves the rest), newest items win inside a
        section, and what does not fit is NAMED with the door that reads it */
     const room = Math.max(400, budget - head.length);
@@ -444,12 +472,12 @@ export function makeAtlasWorkingMemory(o) {
     const o2 = [];
     o2.push('# Atlas working memory — handoff');
     if (st.goal) o2.push('\n## Goal in hand (turn ' + st.goal.turnId + ')\n' + st.goal.request + (st.goal.steps.length ? '\n' + st.goal.steps.map((x, i) => (i + 1) + '. ' + x.title + ' [' + x.state + ']').join('\n') : ''));
-    o2.push('\n## Open\n' + (st.open.filter((x) => x.state === 'open').map((x) => '- (' + x.kind + ', turn ' + x.turnId + ') ' + x.text).join('\n') || '- nothing'));
+    o2.push('\n## Open\n' + (st.open.filter((x) => x.state === 'open').map(openLine).join('\n') || '- nothing'));
     o2.push('\n## Decided\n' + (Object.keys(st.decisions).map((k) => '- ' + k + ': ' + fmtVal(st.decisions[k].value) + ' (turn ' + st.decisions[k].turnId + ', ' + st.decisions[k].by + ')').join('\n') || '- nothing'));
     o2.push('\n## Saved figures\n' + (Object.keys(st.pins).map((k) => { const p = st.pins[k]; return '- ' + p.label + ' = ' + fmtVal(p.value) + (p.unit ? ' ' + p.unit : '') + (p.ref ? ' {' + p.ref + (p.path ? ' @' + p.path : '') + '}' : ''); }).join('\n') || '- nothing'));
     o2.push('\n## Sources\n' + (Object.keys(st.evidence).map((k) => { const e = st.evidence[k]; return '- ' + (e.publisher ? e.publisher + ' — ' : '') + e.title + (e.url ? ' <' + e.url + '>' : '') + (e.retrievedAt ? ' retrieved ' + e.retrievedAt : '') + (e.ref ? ' {' + e.ref + '}' : ''); }).join('\n') || '- nothing'));
     o2.push('\n## Completed work\n' + (st.done.map((d) => '- turn ' + d.turnId + ' ' + d.name + ' ' + d.status + ' {' + d.ref + '} args ' + d.args + (d.headline ? ' → ' + d.headline : '')).join('\n') || '- nothing'));
-    o2.push('\n## Stored results (ref · tool · size · numbers)\n' + (Object.keys(st.results).map((k) => { const r = st.results[k]; return '- {' + r.ref + '} ' + r.name + ' ' + r.size + ' chars' + (r.archive ? ' (original saved)' : r.evicted ? ' (body evicted)' : '') + ' · ' + r.shape + ' · ' + r.numbers.slice(0, 6).map((n) => n.path + '=' + n.value).join(', '); }).join('\n') || '- nothing'));
+    o2.push('\n## Stored results (ref · tool · size · numbers)\n' + (Object.keys(st.results).map((k) => { const r = st.results[k]; return '- {' + r.ref + '} ' + r.name + ' ' + r.size + ' chars (' + originalStatus(r) + ') · ' + r.shape + ' · ' + r.numbers.slice(0, 6).map((n) => n.path + '=' + n.value).join(', '); }).join('\n') || '- nothing'));
     o2.push('\n## Earlier goals\n' + (st.goals.map((g) => '- turn ' + g.turnId + ' [' + g.outcome + '] ' + g.request).join('\n') || '- none'));
     return o2.join('\n');
   }
@@ -463,10 +491,14 @@ export function makeAtlasWorkingMemory(o) {
     if (!snap || typeof snap !== 'object' || snap.v !== VERSION) return false;
     const base = fresh();
     st = Object.assign(base, clone(snap) || {});
+    for (const row of Object.values(st.results)) {
+      if (row.archiveState === 'saving') row.archiveState = 'failed';
+    }
     return true;
   }
   function save() {
     if (!store) return false;
+    evict();
     const c = { ...st, results: {} };
     const order = rankedResults();
     let total = 0;

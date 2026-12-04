@@ -17,6 +17,7 @@
  *  entry names them.
  * ==========================================================================*/
 import { str, num, list, one } from './atlas-caps.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* A preview keeps roughly one panel of rows and a bounded number of cells.
    Registered datasets remain available through the scrollable GIS table. */
@@ -115,7 +116,7 @@ export default [
         inputs: list(str()), outputs: list(str()), reuse: one('auto', 'pure', 'previous', 'fresh'), title: str(), timeoutSec: num(1, 300), grants: list(one('read', 'state')),
       },
     }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       await window.IntMapLazy.need('gisCore');
       const C = window.IntMapCompute;
       if (!C) return R(false, warn(esc(L('The Python sandbox could not be loaded.', 'Python の実行環境を読み込めませんでした。'))));

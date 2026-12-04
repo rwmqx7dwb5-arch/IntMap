@@ -41,14 +41,17 @@ for (const change of ['none', 'request', 'contract', 'input']) {
     assert.equal(task.status, 'refused');
     assert.equal(task.result.intermediate, true);
     if (change === 'input') db.st.tasks.get('source').result.data.output.version = 'revised';
-    if (change === 'request') job.amends.push({ note: 'Different area' });
+    if (change === 'request') job.amends.push('Use the revised area filter.');
     if (change === 'contract') task.contract.goal = 'New conditions';
     Object.assign(job, { status: 'running', lease_holder: 'h2' });
     task.status = 'queued';
     let rounds = 0;
-    await run(() => ++rounds === 1 ? { calls: [call] } : { summary: 'Finished', output: '@1:data.result' });
+    const revised = change === 'request' ? { ...call, args: { ...call.args, params: { where: [{ field: 'id', op: '>=', value: 0 }] } } } : call;
+    const output = change === 'request' ? '@2:data.result' : '@1:data.result';
+    await run(() => ++rounds === 1 ? { calls: [revised] } : { summary: 'Finished', output });
     assert.equal(task.status, 'done');
     assert.equal(fetches(), change === 'none' ? 1 : 2);
+    if (change === 'request') assert.deepEqual(task.progress.entries.map(entry => entry.conditionsVersion), [0, 1]);
     assert.deepEqual((await client.output(job.id, 'w')).features, features);
   });
 }

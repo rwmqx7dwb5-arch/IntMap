@@ -33,7 +33,8 @@ test('complete paragraphs are verified before shortening for display, and the sa
   assert.equal(checked.checked[0].observation.paragraph, 2);
   assert.equal(checked.checked[0].sourceVersion, 'edition-5');
   assert.ok(checked.checked[0].context.length < para.length);
-  pairs[0].by.findings[0].excerpt = para.slice(0, -1);
+  // This exact excerpt ends before the supporting statement.
+  pairs[0].by.findings[0].excerpt = para.slice(0, para.lastIndexOf(claim)).trim();
   assert.equal(verifyOutcome(pairs, { heldText: () => para }).counts.supported, 1);
 });
 

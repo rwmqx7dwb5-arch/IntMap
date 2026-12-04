@@ -12,6 +12,7 @@ import { runGeoMl } from './geo-ml-run.js';
 import { farmlandCountQuery, parseFarmland } from './geo-ml.js';
 import { makeAdminStats, KIND_LABEL, KIND_EN, KIND_JA } from './admin-stats.js';
 import { jsonWithin } from './fetch-deadline.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* 特徴の和名。language-keyed な object ではなく 特徴 id → 和名 の表（英名は FEATURES.label）。表示のたびに L(英名, 和名) で解く */
 const FEATURE_JP = {"buildings":"建物","residential":"住居系の建物","commercial":"商業・事務所系の建物","industrial":"工場・倉庫の建物","roads_major":"幹線道路","roads_local":"生活道路・サービス道路","paths":"歩道・小径","rail":"鉄道・地下鉄・路面電車","stations":"駅・停留所","food":"飲食店","shops":"店舗","offices":"事務所","education":"学校・大学","health":"医療施設","tourism":"観光・宿泊","green":"公園・運動場","water":"水面・海岸線","port":"桟橋・岸壁・ドック","port_land":"港湾・埠頭の用地","cranes":"クレーン・コンテナヤード"};
@@ -29,7 +30,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), lat: num(-90, 90), lng: num(-180, 180), sideKm: num(0.2, 20), within: str(), bounds: list(num()), candidates: list(obj()), candidatePlaces: list(str()), cellKm: num(0.5, 20), maxCells: int(4, 200), k: int(1, 30), signal: str(), year: int(2017, 2025) } }),
     async run(a, dctx, K) {
-      const R = K.R, warn = K.warn, L = K.L, esc = K.esc, geocode = K.geocode, GE = K.GE, note = K.note;
+      const L = K.L, esc = K.esc, geocode = K.geocode, GE = K.GE;
       const fail = (msg, code) => R(false, warn(esc(msg)), { meta: { code, category: 'input', retryable: false, produced: [], userGoalSatisfied: false } });
       let ref = (a.lat != null && a.lng != null) ? { lat: +a.lat, lng: +a.lng, name: String(a.place || '') } : (a.place ? await geocode(a.place) : null);
       if (!ref) return fail(L('Similar to what? Give a place name or a latitude and longitude for the reference region.', '何に似た地域ですか？基準となる場所の名前か緯度経度を指定してください。'), 'NEEDS_INPUT');
@@ -88,7 +89,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { kind: str(), country: str(), prefix: str(), level: str(), year: int(-3000, 3000), toleranceYears: int(0, 100), draw: { type: 'boolean' }, top: int(1, 200) } }),
     async run(a, dctx, K) {
-      const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+      const L = K.L, esc = K.esc;
       const fail = (msg, code, retry) => R(false, warn(esc(msg)), { meta: { code, category: 'input', retryable: !!retry, produced: [], userGoalSatisfied: false } });
       const dataFail = (msg, code, retry) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retry, produced: [], userGoalSatisfied: false } });
       const AS = makeAdminStats();
@@ -172,7 +173,7 @@ export default [
     phrases: () => ['表を行政区分に結んで色分け', '都道府県を値で色分け', '州ごとの濃淡'].concat(['shade areas by my table', 'colour the states by a value', 'join a table to boundaries']),
     schema: () => ({ type: 'object', properties: { title: str(), rows: list(obj(), 1), country: str(), unit: str(), source: str(), classes: int(2, 9), method: str(), compare: str(), cuts: list(num()) }, required: ['rows', 'source'] }),
     async run(a, dctx, K) {
-      const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+      const L = K.L, esc = K.esc;
       const fail = (msg, code) => R(false, warn(esc(msg)), { meta: { code, category: 'input', retryable: false, produced: [], userGoalSatisfied: false } });
       if (dctx && dctx.source === 'atlas-worker') return fail(L('A delegated worker cannot change the reader\'s map; hand the table back to the turn that delegated.', '委譲された作業者は地図を変えられません。表を委譲元のターンに返してください。'), 'draws_on_reader_map');
       /* No cap on the row count: every row the caller gave is joined. `received` is the denominator of every count below — what was asked, not what survived a filter. */
@@ -247,7 +248,7 @@ export default [
     phrases: () => ['複数年の変化', '地域の分類', '変化の解釈', '目的変数からのモデル'].concat(['multi-year change', 'region classes', 'spatial cross-validation']),
     schema: () => ({ type: 'object', properties: { op: str(), observations: list(obj()), season: str(), minObs: int(3, 60), alpha: num(0.001, 0.5), asOf: str(), toleranceDays: int(1, 3650), title: str(), regions: list(obj()), place: str(), sideKm: num(0.2, 20), examples: list(obj()), change: obj(), facilities: list(obj()), news: list(obj()), stats: list(obj()), changeSeries: list(obj()), toleranceYears: num(0, 20), nearKm: num(0, 200), target: obj(), features: list(obj()), predictAt: obj(), gridCells: int(4, 400), coords: { type: 'boolean' }, folds: int(3, 10), blockKm: num(0.1, 5000), bufferKm: num(0, 5000), cutoff: num(1900, 2200) }, required: ['op'] }),
     async run(a, dctx, K) {
-      const R = K.R, warn = K.warn, L = K.L, esc = K.esc, geocode = K.geocode;
+      const L = K.L, esc = K.esc, geocode = K.geocode;
       await window.IntMapLazy.need('gisCore');
       const D = window.IntMapData;
       if (!D) return R(false, warn(esc(L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。'))), { meta: { code: 'UNAVAILABLE', category: 'system', retryable: true, produced: [], userGoalSatisfied: false } });
