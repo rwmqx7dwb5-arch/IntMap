@@ -30,6 +30,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { cacheDir } from './ne-admin1.mjs';
+import { checkedRows, readPinnedRows } from '../source-cache.mjs';
 
 export const SET = 'au-cadastre@2026-12-02';
 
@@ -104,9 +105,14 @@ const memo = new Map();
 async function layerRows(layer) {
   if (memo.has(layer.group)) return memo.get(layer.group);
   const file = path.join(cacheDir(), 'au-cadastre-' + layer.group + '-' + layer.fetched + '.json');
-  let red;
-  if (fs.existsSync(file)) red = JSON.parse(fs.readFileSync(file, 'utf8'));
-  else {
+  const repin = Boolean(process.env.INTMAP_AU_CADASTRE_REPIN);
+  let red = null;
+  if (fs.existsSync(file) && !repin) red = checkedRows(JSON.parse(fs.readFileSync(file, 'utf8')), layer.sha256);
+  if (!red && !repin) {
+    red = await readPinnedRows(layer.sha256);
+    if (red) fs.writeFileSync(file, JSON.stringify(red));
+  }
+  if (!red) {
     /* one pass, or a reason (.agents/rules/one-pass-or-a-reason.md §5): fetched again only after an observed 5xx or
        network error, at most 3 attempts, each printed; a 4xx is final */
     let fc = null;
@@ -123,7 +129,7 @@ async function layerRows(layer) {
       await new Promise((res) => setTimeout(res, 2000 * attempt));
     }
     red = reduce(layer, fc);
-    if (red.sha256 !== layer.sha256 && !process.env.INTMAP_AU_CADASTRE_REPIN)
+    if (red.sha256 !== layer.sha256 && !repin)
       throw new Error('au-cadastre ' + layer.group + ': the publisher now answers ' + red.sha256 + ', pinned ' + layer.sha256 + ' — the lines may have moved; re-read the dossier and re-pin (INTMAP_AU_CADASTRE_REPIN=1)');
     fs.writeFileSync(file, JSON.stringify(red));
   }
