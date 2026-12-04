@@ -37,6 +37,9 @@ export async function fetchRaw() {
   }));
 }
 
+const FEDERATION = '1969-01-01';
+const FEDERATION_BASIS = 'Constitutional Act 143/1968 took effect on 1 January 1969. The Slovak Socialist Republic became a constituent republic and its regional boundaries became the next tier within the federation.';
+
 const DATES = {
   six: {
     start: '1949-02-01', startRaw: '1949-02-01', startBasis: 'Act 280/1948 and Slovak National Council Act 14/1949 aligned historical districts with the regional boundaries on 1 February 1949.',
@@ -83,11 +86,16 @@ const DATES = {
 export async function harvest() {
   const records = JSON.parse(execFileSync(process.env.PYTHON || 'python',
     ['-B', CONVERTER, CACHE], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
-  const units = records.map(({ id, name, period, coords }) => ({
-    id: period + '/' + id, name, names: { sk: name }, sovereign: 'CSK', coords,
-    ...DATES[period], startPrecision: 'day', startDerived: true, endDerived: true,
-    endRaw: null, endPrecision: null,
-  }));
+  const units = records.flatMap(({ id, name, period, coords }) => {
+    const dates = DATES[period];
+    if (dates.start >= FEDERATION) return [];
+    const end = dates.end > FEDERATION ? { end: FEDERATION, endBasis: FEDERATION_BASIS } : {};
+    return [{
+      id: period + '/' + id, name, names: { sk: name }, sovereign: 'CSK', coords,
+      ...dates, ...end, startPrecision: 'day', startDerived: true, endDerived: true,
+      endRaw: null, endPrecision: null,
+    }];
+  });
   return { units, dropped: [] };
 }
 
