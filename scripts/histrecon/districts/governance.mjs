@@ -1,4 +1,6 @@
 /* The district builder and the governance gate identify these records by their output paths. */
+import { DISTRICT_GOVERNANCE_FACTS } from './governance-facts.mjs';
+
 const NORTHERN_COAST = {
   publisher: 'OpenStreetMap contributors and Wambacher, via geoBoundaries (William & Mary geoLab)',
   url: 'https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson',
@@ -85,8 +87,14 @@ const DISTRICT_CADENCE_BASIS = {
   observed: 'The reconstruction cites period documents and identifies its input editions in the district facts.',
   expires: 'Rebuild when a source edition, an evidentiary finding or the reconstructed geometry changes.',
 };
+const ODBL = {
+  licence: 'ODbL 1.0',
+  licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+  creditRequired: true,
+};
 const SHARED = {
   publisher: 'IntMap',
+  schema: 'Historical district bundle v1 (scripts/build-hist-admin-districts.mjs --check)',
   resolution: 'The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.',
   completeness: 'Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.',
   priority: { rank: 'per-record', over: 'Administrative records establish membership and dates; the geometry inputs are used on the ground and dates the evidence supports.' },
@@ -97,8 +105,26 @@ const SHARED = {
   },
   builtBy: 'scripts/build-hist-admin-districts.mjs',
 };
+const CHISHIMA = {
+  ...SHARED,
+  retrievedAt: '2026-12-04',
+  retrievalBasis: 'Pinned geographic input editions retrieved by the district build on 2026-12-04 UTC (Actions run 47385157960).',
+};
+const KARAFUTO = {
+  ...SHARED,
+  ...ODBL,
+  retrievedAt: '2026-12-04',
+  retrievalBasis: 'Official map foldout and physical coastline inputs collected and checked on 2026-12-04 UTC (Actions run 47396967144).',
+  cadenceBasis: { ...DISTRICT_CADENCE_BASIS, canon: 'scripts/histrecon/districts/karafuto.json' },
+  upstreams: [KARAFUTO_MAP, KARAFUTO_LAW, NORTHERN_COAST, OSM_COAST],
+};
 const WA_ROAD_DISTRICTS = {
   ...SHARED,
+  licence: 'Per component',
+  licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/docs/HIST-RECONSTRUCTION.md',
+  creditRequired: true,
+  retrievedAt: '2026-12-04',
+  retrievalBasis: 'Historical maps, gazettes, cadastre and coastline inputs collected and checked on 2026-12-04 UTC (Actions run 47410672944).',
   extent: 'Four surveyed local road districts in Western Australia, including the successor municipality of South Perth.',
   method: 'The gazettes establish the district extent and effective date. The reconstruction registers boundaries from the government road district map and the South Perth cadastre. Minilya uses the 1988 Digital Earth Australia mean sea level shoreline as a geographic proxy.',
   accuracy: 'The South Perth cadastral fit has a 0.319 km residual. Minilya has inland chart differences of 8.0–15.1 km at two independent landmarks.',
@@ -108,42 +134,51 @@ const WA_ROAD_DISTRICTS = {
 
 export const GOVERNANCE = {
   'data/hist-admin-recon-east-asia-a2.js': {
-    ...SHARED,
-    period: { start: '1869', end: '1945' },
+    ...CHISHIMA,
+    ...ODBL,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-east-asia-a2.js'],
+    paidBy: 'IntMap — Chishima district data',
     extent: 'Source-supported historical county divisions of Chishima.',
     method: 'IntMap reconstructs local divisions from documented island membership and period boundaries. Each record gives the applicable licence for its geometry and cites the administrative documents separately.',
     accuracy: 'The northern island outlines show physical coasts, while the period documents establish historical membership. Boundary traces and reconstructed extents identify their own sources.',
     upstreams: [NORTHERN_COAST, OSM_COAST, CHISHIMA_PROCLAMATION],
   },
   'data/hist-admin-recon-east-asia-a3.js': {
-    ...SHARED,
+    ...CHISHIMA,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-east-asia-a3.js'],
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    creditRequired: true,
+    paidBy: 'IntMap — Chishima village data',
     extent: 'Source-supported historical municipal divisions of the southern Chishima Islands.',
     method: 'The CODH Historical Administrative Areas Dataset Beta supplies outlines. Dated Japanese government records establish the municipal status and applicable periods.',
     accuracy: 'The municipal outlines are historical reconstructions and cite the geographic dataset used for the applicable edition.',
     upstreams: [CODH, TSUKUBA, N03, GAZETTE],
   },
   'data/hist-admin-recon-karafuto-a2.js': {
-    ...SHARED,
-    period: { start: '1924-04-01', end: '1924-12-25' },
+    ...KARAFUTO,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-karafuto-a2.js'],
+    paidBy: 'IntMap — southern Karafuto subprefecture and district data',
     extent: 'Sixteen districts and nine subprefectures of southern Karafuto recorded in the 1924 administrative map.',
     method: 'Digitized and georeferenced county lines in the dated official foldout. Each subprefecture consists of its legally assigned counties.',
     accuracy: 'The archive map geometry has an independent coastal RMS residual of 1.73 km and maximum residual of 6.10 km. Two named detached islands use independently identified physical shorelines.',
-    upstreams: [KARAFUTO_MAP, KARAFUTO_LAW, NORTHERN_COAST, OSM_COAST],
   },
   'data/hist-admin-recon-karafuto-a3.js': {
-    ...SHARED,
-    period: { start: '1924-04-01', end: '1924-12-25' },
+    ...KARAFUTO,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-karafuto-a3.js'],
+    paidBy: 'IntMap — southern Karafuto village data',
     extent: 'Three southern Karafuto villages whose formally defined jurisdiction covers their entire county.',
     method: 'Reuses the county footprints only where the legally stated municipal jurisdiction covers the entire county.',
     accuracy: 'The date and district membership follow the official notices; the inherited geographic precision is that of the mapped counties.',
-    upstreams: [KARAFUTO_MAP, KARAFUTO_LAW, NORTHERN_COAST, OSM_COAST],
   },
   'data/hist-admin-recon-western-australia-a1.js': {
     ...WA_ROAD_DISTRICTS,
-    period: { start: '1900-05-04', end: '1901-01-01' },
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-a1.js'],
+    paidBy: 'IntMap — Western Australia road district data (colony)',
   },
   'data/hist-admin-recon-western-australia-a2.js': {
     ...WA_ROAD_DISTRICTS,
-    period: { start: '1901-01-01', end: '1915-01-08' },
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-a2.js'],
+    paidBy: 'IntMap — Western Australia road district and municipal data (state)',
   },
 };

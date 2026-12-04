@@ -6,33 +6,117 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import polygonClipping from 'polygon-clipping';
+import { measureQuality } from '../js/data-governance.js';
 import { areaKm2 } from '../js/year-book.js';
 import { ringMarkerForBundle } from './build-border-coast.mjs';
 import { annexPolys } from './histrecon/annex.mjs';
 import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
+import { GOVERNANCE } from './histrecon/districts/governance.mjs';
+import { DISTRICT_GOVERNANCE_FACTS } from './histrecon/districts/governance-facts.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const [option, input, target] = process.argv.slice(2);
-if (option !== '--check') await heavyEntry(import.meta.url);
+if (option !== '--check' && option !== '--refresh-governance') await heavyEntry(import.meta.url);
 if (option === '--check' && !input) {
   for (const name of readdirSync(resolve(root, 'scripts/histrecon/districts')).filter(file => file.endsWith('.json')).sort()) {
     execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--check', name.slice(0, -5)], { stdio: 'inherit' });
   }
   process.exit(0);
 }
-const region = (option === '--check' ? input : target) || 'east-asia';
-assert.match(region, /^[a-z]+(?:-[a-z]+)*$/u, 'Pass a historical district region slug');
-const factsFile = 'scripts/histrecon/districts/' + region + '.json';
 const date = /^\d{4}-\d{2}-\d{2}$/u;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => readFileSync(resolve(root, file));
-const namesFor = tier => ({
+const namesFor = (region, tier) => ({
   file: 'data/hist-admin-recon-' + region + '-a' + tier + '.js',
   global: '__HISTADMRECON_' + region.toUpperCase().replaceAll('-', '_') + '_A' + tier,
 });
 const unpack = (bytes, global) => JSON.parse(bytes.toString('utf8').slice(global.length + 8).replace(/;\s*$/u, ''));
 const tierOf = level => level <= 4 ? 1 : level <= 6 ? 2 : 3;
+const loadRegion = region => {
+  assert.match(region, /^[a-z]+(?:-[a-z]+)*$/u, 'Pass a historical district region slug');
+  const file = 'scripts/histrecon/districts/' + region + '.json';
+  const bytes = read(file);
+  const facts = JSON.parse(bytes);
+  const tiers = [...new Set(facts.districts.map(district => tierOf(district.level)))].sort();
+  return { facts, tiers, sha256: digest(bytes) };
+};
+
+const governanceFactsFile = 'scripts/histrecon/districts/governance-facts.mjs';
+const recorded = { ...DISTRICT_GOVERNANCE_FACTS };
+
+function measuredGovernance({ feats, dates, sources, rings }, observed) {
+  assert.match(observed.generatedAt, date, 'Record the UTC build day for these published rows');
+  assert.ok(feats.length, 'An empty district bundle has no date coverage to report');
+  const rows = feats.map((row, i) => ({
+    name: row[0],
+    start: dates[i]?.start?.raw,
+    end: dates[i]?.end?.raw,
+    country: row[12],
+    source: row[10],
+    unit: row[11],
+    sourceMissing: sources[row[10]] ? 0 : 1,
+    nonPositiveSpan: dates[i]?.start?.raw < dates[i]?.end?.raw ? 0 : 1,
+    invalidRingReferences: row[8].flat().filter(index => !Number.isInteger(index) || !rings[index] || rings[index].length < 4).length,
+  }));
+  const start = rows.map(row => row.start).sort()[0];
+  const excludedEnd = rows.map(row => row.end).sort().at(-1);
+  dateParts(start);
+  dateParts(excludedEnd);
+  const end = new Date(Date.parse(excludedEnd + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10);
+  const zero = { min: 0, max: 0 };
+  const quality = measureQuality(rows, {
+    fields: {
+      name: {}, start: {}, end: {}, country: {}, source: {}, unit: {},
+      sourceMissing: zero, nonPositiveSpan: zero, invalidRingReferences: zero,
+    },
+    key: ['source', 'unit', 'start', 'end'],
+  });
+  return {
+    generatedAt: observed.generatedAt,
+    asOf: end,
+    period: { start, end },
+    quality,
+  };
+}
+
+function governanceFor(file, facts) {
+  assert.ok(GOVERNANCE[file], 'Missing source declaration for ' + file);
+  const { generatedAt, asOf, period, quality, ...source } = GOVERNANCE[file];
+  return { ...source, ...facts };
+}
+
+function writeGovernanceFacts() {
+  const sorted = Object.fromEntries(Object.entries(recorded).sort(([a], [b]) => a.localeCompare(b)));
+  const header = '/* Measured from the district reconstruction bundles by build-hist-admin-districts.mjs. */\n';
+  writeFileSync(resolve(root, governanceFactsFile), header + 'export const DISTRICT_GOVERNANCE_FACTS = '
+    + JSON.stringify(sorted, null, 2) + ';\n');
+}
+
+function refreshGovernance(region) {
+  const { tiers } = loadRegion(region);
+  return tiers.map(tier => {
+    const { file, global } = namesFor(region, tier);
+    const text = read(file).toString('utf8');
+    const bundle = unpack(text, global);
+    const facts = measuredGovernance(bundle, recorded[file] || {});
+    const gov = governanceFor(file, facts);
+    recorded[file] = facts;
+    const payloadStart = 'window.' + global + '={'
+      + (bundle.gov ? '"gov":' + JSON.stringify(bundle.gov) + ',' : '');
+    assert.ok(text.startsWith(payloadStart), 'Unexpected district bundle header in ' + file);
+    return { file, text: 'window.' + global + '={"gov":' + JSON.stringify(gov) + ',' + text.slice(payloadStart.length) };
+  });
+}
+
+if (option === '--refresh-governance') {
+  const regions = input ? [input] : readdirSync(resolve(root, 'scripts/histrecon/districts'))
+    .filter(file => file.endsWith('.json')).sort().map(file => file.slice(0, -5));
+  const updates = regions.flatMap(refreshGovernance);
+  for (const { file, text } of updates) writeFileSync(resolve(root, file), text);
+  writeGovernanceFacts();
+  process.exit(0);
+}
 
 function dateParts(value) {
   assert.match(value, date);
@@ -176,7 +260,7 @@ function geometricRows(facts, input) {
   });
 }
 
-function bundle(facts, districts) {
+function bundle(facts, factsSha256, districts) {
   const rings = [], byRing = new Map();
   const indexRing = ring => {
     assert.ok(ring.length >= 4);
@@ -205,7 +289,7 @@ function bundle(facts, districts) {
     boundaryPolicy: 'shared-land-edges',
     dateSemantics: 'exclusive-end',
     sourceSha256: Object.fromEntries([...new Set(districts.flatMap(row => [row.geometry, ...(row.supplements || [])]))].map(key => [key, facts.geometry[key].sha256])),
-    factsSha256: digest(read(factsFile)),
+    factsSha256,
     sources, dates, metrics, rings, feats,
   };
 }
@@ -248,14 +332,18 @@ function samePeriod(row, district) {
     && row.slice(5, 8).join('-') === dateParts(district.to).join('-');
 }
 
-const facts = JSON.parse(read(factsFile));
-const tiers = [...new Set(facts.districts.map(district => tierOf(district.level)))].sort();
+const region = (option === '--check' ? input : target) || 'east-asia';
+const { facts, tiers, sha256: factsSha256 } = loadRegion(region);
 if (option === '--check') {
   const prior = new Map();
   for (const tier of tiers) {
-    const { file, global } = namesFor(tier);
+    const { file, global } = namesFor(region, tier);
     const shipped = unpack(read(file), global);
-    assert.equal(shipped.factsSha256, digest(read(factsFile)));
+    assert.equal(shipped.factsSha256, factsSha256);
+    const measured = measuredGovernance(shipped, recorded[file] || {});
+    assert.deepEqual(recorded[file], measured, 'Measured district provenance is stale for ' + file);
+    assert.equal(Object.keys(shipped)[0], 'gov', 'District provenance must be readable from the file head');
+    assert.deepEqual(shipped.gov, governanceFor(file, measured), 'Shipped district provenance is stale for ' + file);
     assert.equal(shipped.boundaryPolicy, 'shared-land-edges');
     const expected = facts.districts.filter(district => tierOf(district.level) === tier);
     assert.equal(shipped.feats.length, expected.length);
@@ -278,7 +366,7 @@ if (option === '--check') {
     if (shipped.landEdgeMarks) ringMarkerForBundle(shipped);
   }
 } else {
-  assert.ok(['--fetch', '--source'].includes(option) && input, 'Use --fetch <cache directory> [region] or --source <cache directory> [region]');
+  assert.ok(['--fetch', '--source'].includes(option) && input, 'Use --fetch <cache directory> [region], --source <cache directory> [region], --check [region], or --refresh-governance [region]');
   if (option === '--fetch') {
     mkdirSync(input, { recursive: true });
     const editions = new Map(Object.values(facts.geometry).filter(source => !source.path).map(source => [source.sha256, source]));
@@ -292,13 +380,18 @@ if (option === '--check') {
   }
   const rows = geometricRows(facts, input);
   const prior = new Map();
+  const observed = { generatedAt: new Date().toISOString().slice(0, 10) };
   for (const tier of tiers) {
-    const { file, global } = namesFor(tier);
-    const output = bundle(facts, rows.filter(district => tierOf(district.level) === tier));
+    const { file, global } = namesFor(region, tier);
+    const output = bundle(facts, factsSha256, rows.filter(district => tierOf(district.level) === tier));
     prior.set(tier, output);
     output.landEdgeMarks = landMarksFor(prior, facts.districts, tier);
     if (output.landEdgeMarks) ringMarkerForBundle(output);
-    writeFileSync(resolve(root, file), 'window.' + global + '=' + JSON.stringify(output) + ';\n');
+    const measured = measuredGovernance(output, observed);
+    const gov = governanceFor(file, measured);
+    recorded[file] = measured;
+    writeFileSync(resolve(root, file), 'window.' + global + '=' + JSON.stringify({ gov, ...output }) + ';\n');
     console.log(JSON.stringify(output.metrics));
   }
+  writeGovernanceFacts();
 }
