@@ -20,11 +20,9 @@
  *    1. asks the harvester which of its units are first-level subdivisions (`admits`) — that is
  *       knowledge about the source, so it lives beside the source;
  *    2. collapses a snapshot record's identical consecutive rows into one span (`collapse`);
- *    3. YIELDS TO OPENHISTORICALMAP: on any interval where an in-force unit of data/hist-admin1.js
- *       already covers a quarter of this unit's ground, this record is silent — the reader is never
- *       shown two lines for one province (the double-claim gate in scripts/hist-fidelity.mjs may
- *       not grow), and OHM is the record IntMap's line tiles draw;
- *    4. simplifies to the first tier's own tolerance (read from data/hist-admin1.js, not typed);
+ *    3. YIELDS TO OPENHISTORICALMAP: records with a reviewed peer level yield only to substantial
+ *       coverage by their peers. Legacy records retain the quarter-share threshold;
+ *    4. uses the first tier's overview tolerance unless the bundle carries its own source outline;
  *    5. writes the publisher's dates and their precision beside each row, so the popup says
  *       «1867 – 1870» where the publisher stated years and never prints a day nobody stated.
  *  The claim is the publisher's, not IntMap's: «this unit, with this outline, from this date».
@@ -194,6 +192,90 @@ export const GOVERNANCE = {
     cadenceBasis: { kind: 'measured', observed: 'on 2026-10-05 the HGIS de las Indias gazetteer is at V4 (2023-10-26); on 2026-11-17 the Müller-Crepon replication data is at V1.0', expires: 'when either publisher releases a new version', canon: 'scripts/histsurveys/hgisindias.mjs and scripts/histsurveys/mullercrepon.mjs SOURCE' },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
+  'data/hist-admin-surveys-rusmap.js': {
+    period: { start: '1914', end: '1925' },
+    extent: 'Selected governorates in European Russia and central Siberia, checked against interval-specific records',
+    method: 'Keep the approximate Rusmap polygons and limit their display to periods supported by the maps, territorial rosters and transfer decrees in the reviewed extract. Existing coverage must come from equivalent administrative units.',
+    resolution: 'Publisher coordinates at full resolution; dates retain the precision of their evidence',
+    completeness: 'Reviewed governorate outlines only',
+    publisher: 'A. D. Volkov, Historical Map of Russia',
+    url: 'https://rusmap.org/data/',
+    licence: 'ODbL 1.0',
+    licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)',
+    priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'reviewed the 2026-11-30 export on 2026-12-04', expires: 'when a later export is reviewed', canon: 'scripts/histsurveys/rusmap-record.json' },
+    retrievedAt: '2026-12-04', generatedAt: '2026-12-04', asOf: '1914–1925',
+    accuracy: 'Approximate source lines checked against contemporary maps and legal transfers; publisher vertices retained without adjustment.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 4, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
+  'data/hist-admin-surveys-ristat-rsfsr.js': {
+    period: { start: '1898', end: '1925' },
+    extent: 'Uralsk Oblast of the Russian Empire and Kursk Governorate of the RSFSR',
+    method: 'Check the 1897 RISTAT perimeters against contemporary district rosters and official maps, for the periods the records support',
+    resolution: 'Coordinates at the harvester’s precision; earliest stated precision retained in the row dates',
+    completeness: 'Uralsk Oblast and Kursk Governorate over the reviewed spans',
+    publisher: 'Electronic Repository of Russian Historical Statistics (RISTAT)',
+    url: 'https://doi.org/10.34894/NQOASN',
+    licence: 'CC0 1.0 with a request for attribution',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    attribution: false, creditRequired: false,
+    paidBy: 'Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)',
+    priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'the version 4.0 provincial file was checked against published archive records and the 1914 map', expires: 'when a finer dated geometry is available', canon: 'scripts/histsurveys/ristat-rsfsr.mjs' },
+    retrievedAt: '2026-12-02', generatedAt: '2026-12-04', asOf: '1898–1917 and 1919–1925',
+    accuracy: 'The 1914 atlas shows the Uralsk provincial footprint. The Kursk district register attests its 1897 perimeter before the named transfers, including Putivl.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 2, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
+  'data/hist-admin-surveys-transcultural.js': {
+    period: { start: '1919', end: '1928' },
+    extent: 'Direct subdivisions of the RSFSR from the 1926 Soviet census GIS, with independently reviewed spans for Orenburg',
+    method: 'Use census geometry, combining mapped subordinates with their parent as defined by contemporary decrees. The legal start limits the use of the census geometry where a unit formed or changed that year.',
+    resolution: 'Coordinates at the harvester’s precision, with the antimeridian split and no overview simplification',
+    completeness: 'The 1926 census and two independently reviewed Orenburg intervals. Union republics and subordinate districts are outside this first-level RSFSR set',
+    publisher: 'Transcultural Empire project (Heidelberg University / Freie Universität Berlin), heiDATA',
+    url: 'https://doi.org/10.11588/data/10064',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)',
+    priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'on 2026-12-02 the 1926 census GIS, version 3.0, was checked', expires: 'when a publisher announces a new edition', canon: 'scripts/histsurveys/transcultural.mjs' },
+    retrievedAt: '2026-12-02', generatedAt: '2026-12-04', asOf: '1926-12-17',
+    accuracy: 'Historical census cartography at the coordinates supplied by the publisher; independently checked territorial status and limited Orenburg dates.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 34, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
+  'data/hist-admin-surveys-ohm-rsfsr.js': {
+    period: { start: '1923', end: '1934' },
+    extent: 'Ural Oblast and two geographic phases of Siberian Krai',
+    method: 'Assemble each reviewed OHM relation from its member ways and draw the complete boundaries even where live tiles carry only part of a relation.',
+    resolution: 'Original member-way coordinates without rounding or simplification; day-precision spans',
+    completeness: 'The three reviewed relations only',
+    publisher: 'OpenHistoricalMap contributors',
+    url: 'https://www.openhistoricalmap.org/',
+    licence: 'CC0 1.0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    attribution: false, creditRequired: false,
+    paidBy: 'OpenHistoricalMap (CC0 1.0)',
+    priority: { rank: 'dated OHM relations', over: 'covers both historical Siberian Krai outlines, so the census snapshot can yield at the same level' },
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'OHM relations downloaded on 2026-12-04', expires: 'when a reviewed relation gains a new version', canon: 'scripts/histsurveys/ohm-rsfsr-record.json' },
+    retrievedAt: '2026-12-04', generatedAt: '2026-12-04', asOf: '1923–1934',
+    accuracy: 'Positions exactly as published for each reviewed OHM relation; dates checked against the reorganization decrees.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 3, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
 };
 
 /* the overlap that hands ground to the record — the same share scripts/build-hist-admin-fill.mjs
@@ -279,7 +361,7 @@ function recordUnits() {
     if (!first.has(f[1])) continue;
     const polys = f[8].map((poly) => poly.map((ri) => d.rings[ri]).filter((r) => r && r.length >= 4)).filter((p) => p.length);
     if (!polys.length) continue;
-    out.push({ polys, bb: bboxOf(polys), s: ymd(f[2], f[3], f[4]), e: ymd(f[5], f[6], f[7]) });
+    out.push({ polys, bb: bboxOf(polys), s: ymd(f[2], f[3], f[4]), e: ymd(f[5], f[6], f[7]), level: f[1] });
   }
   return { units: out, tolerance: d.tolerance, decimals: d.decimals };
 }
@@ -333,7 +415,7 @@ async function main() {
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
-      const ans = answeredSpans(pts, bb, pool, s, e);
+      const ans = surveyAnswers(u, pts, bb, pool, s, e);
       for (const iv of ans.spans) alive = subtract(alive, iv);
       const by = ans.who.map((r) => r.who || 'OpenHistoricalMap');
       /* ══ ⚠ A GAP BETWEEN TWO OF THE RECORD'S OWN ROWS IS A SEAM, NOT AN ABSENCE ══════════════════════
@@ -349,21 +431,27 @@ async function main() {
          these records states, inside which a handover's dating cannot be told apart. A unit the
          record does not answer at all keeps its whole span, however short (a census year is a year). */
       const cut = !(alive.length === 1 && alive[0][0] === s && alive[0][1] === e);
-      if (cut) alive = alive.filter(([a, b]) => dayOf(b) - dayOf(a) >= 366);
+      if (u.snapshotAt) {
+        const observed = parseIso(u.snapshotAt);
+        alive = alive.filter(([a, b]) => a <= observed && observed < b);
+      } else if (cut && !u.peerLevel) alive = alive.filter(([a, b]) => dayOf(b) - dayOf(a) >= 366);
       if (!alive.length) { st.yielded++; continue; }
       if (alive.length !== 1 || alive[0][0] !== s || alive[0][1] !== e) st.yielded++;
-      const fc = simplifyGeoJSON({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polys } }] }, { tolerance: TOL, decimals: DEC });
-      const g = fc.features[0].geometry;
-      const simp = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+      const keepFull = HIST_ADMIN_GAPS.some(g => g.surveyPublisher === S.key && g.fullGeometry);
+      const geometry = { type: 'MultiPolygon', coordinates: polys };
+      const g = keepFull ? geometry : simplifyGeoJSON(
+        { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry }] },
+        { tolerance: TOL, decimals: DEC }).features[0].geometry;
+      const simp = multi(g);
       st.units++;
       const who = [...new Set(by)].join(' / ') || 'another record';
       /* the publisher's own statement, at its own precision; a year before 1 keeps its sign ('-0030') */
       const raw = (iso, p) => { const m = /^(-?\d+)-(\d\d)-(\d\d)$/.exec(iso); return !m ? iso : p === 'year' ? m[1] : p === 'month' ? m[1] + '-' + m[2] : iso; };
       for (const [a, b] of alive) {
-        placed.push({ polys, bb, s: a, e: b, who: S.publisher });
+        placed.push({ polys, bb, s: a, e: b, who: S.publisher, level: u.peerLevel || LEVEL });
         rows.push({
           name: u.name, names: Object.fromEntries(Object.entries(u.names || { en: u.name }).filter(([, v]) => v)),
-          a, b, polys: simp, src: S.key, nc: !!S.nonCommercial, id: u.id, sov: u.sovereign || null,
+          a, b, polys: simp, src: S.key, id: u.id, sov: u.sovereign || null,
           dates: {
             start: { raw: raw(u.start, u.startPrecision), precision: u.startPrecision, ...(u.startDerived ? { derived: true, basis: u.startBasis } : {}), ...(a !== s ? { derived: true, basis: who + ' answers for this ground until here' } : {}) },
             end: u.end ? { raw: raw(u.end, u.endPrecision), precision: u.endPrecision, ...(u.endDerived ? { derived: true, basis: u.endBasis } : {}), ...(b !== e ? { derived: true, basis: who + ' answers for this ground from here' } : {}) }
@@ -382,14 +470,33 @@ async function main() {
      HIST_ADMIN_GAPS (js/border-coast.js) declares as non-derived takes exactly the publishers whose own
      `nonCommercial` matches its own — the separation data/cshapes.js keeps for CShapes. */
   for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
-    const mine = rows.filter((r) => r.nc === !!G.nonCommercial);
-    const S = Object.fromEntries(Object.entries(sources).filter(([, v]) => !!v.nonCommercial === !!G.nonCommercial));
-    write(G, mine, S, TOL, DEC);
+    const keys = new Set(publishersFor(G, sources));
+    if (args.includes('--only') && G.surveyPublisher && !keys.has(G.surveyPublisher)) continue;
+    if (args.includes('--only') && !G.surveyPublisher &&
+        Object.keys(sources).every(key => HIST_ADMIN_GAPS.some(g => g.surveyPublisher === key))) continue;
+    const mine = rows.filter((r) => keys.has(r.src));
+    const S = Object.fromEntries(Object.entries(sources).filter(([key]) => keys.has(key)));
+    const publisher = hs.find(h => h.mod.SOURCE.key === G.surveyPublisher)?.mod.SOURCE;
+    write(G, mine, S, G.fullGeometry ? (publisher?.geometryTolerance ?? 0) : TOL, DEC,
+      !!(G.fullGeometry && publisher?.sourceCoordinates));
   }
   if (Object.keys(dropped).length) console.error('  not first-level / dropped: ' + JSON.stringify(dropped));
 }
 
-function write(G, rows, sources, TOL, DEC) {
+export function surveyAnswers(unit, points, box, pool, start, end) {
+  if (!unit.peerLevel) return answeredSpans(points, box, pool, start, end);
+  // A containing administration is not the same tier. At the same tier
+  // require near-complete coverage before withdrawing a whole outline.
+  return answeredSpans(points, box, pool.filter(row => row.level === unit.peerLevel), start, end, 0.9);
+}
+
+function publishersFor(gap, sources) {
+  if (gap.surveyPublisher) return Object.keys(sources).filter(key => key === gap.surveyPublisher);
+  const separate = new Set(HIST_ADMIN_GAPS.map(g => g.surveyPublisher).filter(Boolean));
+  return Object.keys(sources).filter(key => !separate.has(key) && !!sources[key].nonCommercial === !!gap.nonCommercial);
+}
+
+function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   /* ⚠ A PUBLISHER IS CREDITED FOR WHAT THE FILE DRAWS FROM IT, NOT FOR BEING ASKED. Measured on the
      2026-10-05 build: OpenHistoricalMap already answered every interval of Newberry's states and of the
      1926 USSR layer, so neither contributed a row — a credit to them would say the map draws their
@@ -407,8 +514,12 @@ function write(G, rows, sources, TOL, DEC) {
   });
   const src = Object.values(sources).map((s) => s.publisher + ', ' + s.title + ' (' + s.licence + ')').join(' · ') + ' · assembled by scripts/build-hist-admin-surveys.mjs'
     + (G.nonCommercial ? ' · this file: CC BY-NC-SA 4.0' : '');
-  const data = { v: 1, src, built: new Date().toISOString().slice(0, 10), tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
-    ...(G.nonCommercial ? { licence: 'CC BY-NC-SA 4.0' } : {}), sources, dates, rings, feats };
+  const provenance = G.surveyPublisher ? GOVERNANCE[G.file] : null;
+  const built = new Date().toISOString().slice(0, 10);
+  const data = { v: 1, src, ...(provenance ? { ...provenance, generatedAt: built } : {}),
+    built, tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
+    ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}),
+    ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}), sources, dates, rings, feats };
   const out = path.join(ROOT, G.file);
   fs.writeFileSync(out, 'window.' + G.global + '=' + JSON.stringify(data) + ';\n');
   console.error('· wrote ' + G.file + ' ' + (fs.statSync(out).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length + ' | sources ' + Object.keys(sources).join(','));
@@ -429,7 +540,10 @@ async function checkGovernance(fail) {
   const rows = ROW_BY_URL;
   for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
     if (!fs.existsSync(path.join(ROOT, G.file))) continue;
-    const d = loadBundle(G.file), decl = (GOVERNANCE[G.file] || {}).upstreams || [];
+    const d = loadBundle(G.file), record = GOVERNANCE[G.file] || {};
+    const decl = record.upstreams || (record.publisher ? [record] : []);
+    if (record.quality && (record.quality.rows !== d.feats.length || d.quality?.rows !== d.feats.length))
+      fail.push(G.file + ': the published row count changed — record the actual measurement in GOVERNANCE');
     const want = Object.keys(d.sources || {}).map((k) => S[k]).filter(Boolean);
     if (decl.length !== want.length) fail.push(G.file + ': GOVERNANCE names ' + decl.length + ' publisher(s), the bundle credits ' + want.length + ' — rewrite the literal from scripts/histsurveys/*.mjs SOURCE');
     for (const w of want) {
@@ -459,7 +573,9 @@ function checkOne(G, fail) {
   ok(/^\d{4}-\d\d-\d\d$/.test(d.built || ''), 'built must be an ISO date');
   ok(Array.isArray(d.levels) && d.levels.length === 1 && d.levels[0] === LEVEL, 'levels must be [' + LEVEL + ']');
   ok(!G.nonCommercial || d.licence === 'CC BY-NC-SA 4.0', 'a non-commercial record must state its own licence');
+  ok(!G.licence || d.licence === G.licence, 'a separately licensed record must state its licence');
   const S = d.sources || {};
+  ok(!G.surveyPublisher || Object.keys(S).every(key => key === G.surveyPublisher), 'a single-publisher record may contain only its own source');
   for (const [k, s] of Object.entries(S)) {
     ok(!!s.nonCommercial === !!G.nonCommercial, 'publisher ' + k + (s.nonCommercial ? ' is non-commercial and may not be combined into an open record' : ' is open but sits in the non-commercial record'));
     ok(s.licence && /^https?:/.test(s.licenceUrl || '') && /^https?:/.test(s.licenceStatedAt || ''), 'publisher ' + k + ' must state its licence, its licence URL and where the licence was read');
