@@ -398,7 +398,7 @@ export function makeAtlasToolSurface(deps) {
       /* (mcp-client) the reader's registered MCP servers are searched with the same words, and their tools come back beside the registry's
          under their own key, with their real inputSchema and the capability that runs them (mcp.call | mcp.act). Every string in them was written
          by a server's operator: the entries say so (untrusted), and the tool's description is data. A server that could not be asked says why. */
-      if (EXTERNAL && EXTERNAL.has && EXTERNAL.has()) {
+      if (r?.basis !== 'exact' && EXTERNAL && EXTERNAL.has && EXTERNAL.has()) {
         try {
           var ex = await EXTERNAL.search(q);
           if (ex && ex.matches && ex.matches.length) {

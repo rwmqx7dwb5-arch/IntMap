@@ -368,7 +368,7 @@ export function atlasQuery(HOST) {
     if (list === null) list = await D.overpassPOIs(kind, box, true, areaRel, signal);
     const bboxFallback = list === null && !!areaRel;
     if (bboxFallback) list = await D.overpassPOIs(kind, box, true, null, signal);
-    const wd = D.wikidataPOIs ? await Promise.resolve(D.wikidataPOIs(kind, box, iso3)).catch(() => null) : null;
+    const wd = D.wikidataPOIs ? await Promise.resolve(D.wikidataPOIs(kind, box, iso3, signal)).catch(() => null) : null;
     if (list === null && wd === null) return { rows: [], unavailable: 'facility-sources-unavailable' };
     const partial = list === null || wd === null || bboxFallback || !!list?._partial || !!list?._truncated;
     const source = [list && 'OpenStreetMap (ODbL)', wd && 'Wikidata (CC0)'].filter(Boolean).join(' + ');

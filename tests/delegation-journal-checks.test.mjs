@@ -27,6 +27,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { journalArgs, recordJournal, JOURNAL_OUTCOMES } from '../supabase/functions/_shared/ai-ledger.js';
 import { delegationModel, delegationPolicy, DELEGATION_DEFAULTS, REPLAY_KEY_OK, MAX_TURN_KEY } from '../supabase/functions/ai-proxy/config.ts';
 import { replayKeyFor } from '../supabase/functions/ai-proxy/replay.ts';
+import { black, white } from './helpers/atlas-image-pair.mjs';
 import { priceOf, MODEL_PRICE_USD_PER_MTOK } from '../supabase/functions/_shared/ai-provider.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -281,6 +282,25 @@ test('⑤ a duplicate that arrives while the first is running waits for it (awai
   await post(WORKER, asWorker()); await post(WORKER, asWorker());
   assert.equal(providerCalls(), 2, 'without a key nothing is held: the request runs as it did');
   assert.equal(W.rows.size, 0);
+});
+
+test('a worker using the same replay header with a changed image receives a separate provider answer', async () => {
+  reset();
+  const answer = summary => {
+    const response = OK_ANSWER();
+    response.output[0].content[0].text = JSON.stringify({ summary, findings: [] });
+    return { json: response };
+  };
+  W.provider = [answer('old image'), answer('new image')];
+  const headers = asWorker({ 'x-intmap-replay': KEY });
+  const send = (image, stream) => post({ ...WORKER, images: [image], ...(stream && { stream: true }) }, headers)
+    .then(response => response.json());
+  assert.match((await send(black)).text, /old image/);
+  assert.match((await send(white)).text, /new image/);
+  const replay = await send(white, true);
+  assert.match(replay.text, /new image/);
+  assert.equal(replay.meta.replay.kind, 'replayed');
+  assert.equal(providerCalls(), 2);
 });
 
 /* ── ⑥ the model tier ─────────────────────────────────────────────────────────────────────────── */

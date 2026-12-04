@@ -47,7 +47,7 @@ import { callOpenAI } from "./providers/openai.ts";
 import { callGemini, callGeminiRetry, callGeminiTurn, geminiRetry } from "./providers/gemini.ts";
 import { callAnthropic, callAnthropicTurn } from "./providers/anthropic.ts";
 import { listModels } from "./models.ts";
-import { awaitAnswer, claimAnswer, beatAnswer, finishAnswer, replayed, replayKeyFor } from "./replay.ts";
+import { awaitAnswer, bindWorkerReplayKey, claimAnswer, beatAnswer, finishAnswer, replayed, replayKeyFor } from "./replay.ts";
 
 /* (speed-overhaul) the subject a bearer token CLAIMS — unverified, read only to start the plan lookup early
    (see its use in ask()). Never an identity: getUser() is what decides who the caller is. */
@@ -164,8 +164,34 @@ export async function ask(req: Request): Promise<Response> {
      a run whose isolate stopped beating, nothing registered — falls through to the ordinary path
      below, which claims the key and runs (claim_ai_answer counts the attempt). */
   const replayHdr = String(req.headers.get("x-intmap-replay") || "").slice(0, MAX_TURN_KEY);
+  const replayConfiguration = parentTurn ? [delegation.mode, isDev ? "developer" : "reader",
+    ...["AI_PROVIDER", "AI_MODEL", "ATLAS_DELEGATION_MODEL"].map(name => Deno.env.get(name) || "")] : [];
+  const readPayload = async () => {
+    const raw = await readCapped(req, MAX_BODY_BYTES);
+    try {
+      const parsed = raw ? JSON.parse(new TextDecoder("utf-8").decode(raw)) : {};
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (_) { return {}; }
+  };
+  let earlyPayload;
+  let boundReplay = "";
   if (replayHdr && REPLAY_KEY_OK.test(replayHdr) && turnId && !isGloss) {
-    const held = await awaitAnswer(db, user.id, turnId, replayHdr);
+    if (parentTurn) {
+      // An authenticated, keyed worker retry still has to send the complete capped request.
+      try { earlyPayload = await readPayload(); } catch (error) {
+        if (error instanceof RelayError && error.code === "upstream_too_large") {
+          return await bail({ error: "too_large", message: "Request body is too large." }, 413);
+        }
+        earlyPayload = {};
+      }
+      if (String(earlyPayload.task || "").toLowerCase() === "atlas_delegate") {
+        const key = replayKeyFor({ protocol2Turn: false, delegate: true, turnId, bodyKey: earlyPayload.replayKey,
+          headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
+        boundReplay = await bindWorkerReplayKey(key, parentTurn, workerKey, earlyPayload, replayConfiguration);
+      }
+    }
+    const lookup = parentTurn ? boundReplay : replayHdr;
+    const held = lookup ? await awaitAnswer(db, user.id, turnId, lookup) : null;
     if (held && held.state === "done" && held.body) {
       const a = replayed(held.status, held.body, held.attempts);
       return json(a.body, a.status);
@@ -329,25 +355,19 @@ export async function ask(req: Request): Promise<Response> {
     protocol?: number; input?: unknown[]; tools?: unknown[]; toolChoice?: string;
     /* (atlas-stream-replay) the key this request's answer is held under — see ANSWER_LEASE_S */
     replayKey?: string;
-  } = {};
+  } = earlyPayload || {};
   /* ⚠ REFUSED BEFORE IT IS READ, when the caller declares a size — and CUT OFF WHILE IT IS READ when
      the caller does not. (#R801) This used to be `req.arrayBuffer()` followed by a length check,
      which is a check on what had already been buffered; readCapped cancels the stream at the ceiling. */
-  {
-    let raw: Uint8Array | null = null;
+  if (!earlyPayload) {
     try {
-      raw = await readCapped(req, MAX_BODY_BYTES);
+      payload = await readPayload();
     } catch (e) {
       if (e instanceof RelayError && e.code === "upstream_too_large") {
         await refund();
         return await bail({ error: "too_large", message: "Request body is too large." }, 413);
       }
-      raw = null;
     }
-    try {
-      payload = raw ? JSON.parse(new TextDecoder("utf-8").decode(raw)) : {};
-      if (!payload || typeof payload !== "object" || Array.isArray(payload)) payload = {};
-    } catch (_) { payload = {}; }
   }
 
   /* == (#R722) THE DEVELOPER CHOOSES THE MODEL. NOBODY ELSE DOES, AND NOT ON THE CLIENT'S WORD ===
@@ -879,8 +899,10 @@ export async function ask(req: Request): Promise<Response> {
      A request without a key runs exactly as it did. */
   /* (atlas-delegation) …and a WORKER's call too (spec.delegate): its duplicate is the other one that costs a provider bill and
      a slot of the child's call allowance, so it is claimed and held under the child's own turn key like an Atlas turn
-     (replay.ts replayKeyFor says why). The early check above already returns a done answer for any keyed turn. */
-  const replayKey = replayKeyFor({ protocol2Turn: !!turnReq, delegate: !!spec.delegate, turnId, bodyKey: payload.replayKey, headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
+     (replay.ts replayKeyFor says why). */
+  const selectedReplay = replayKeyFor({ protocol2Turn: !!turnReq, delegate: !!spec.delegate, turnId, bodyKey: payload.replayKey, headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
+  const replayKey = spec.delegate ? boundReplay || await bindWorkerReplayKey(selectedReplay, parentTurn, workerKey,
+    payload as Record<string, unknown>, replayConfiguration) : selectedReplay;
   const keyedAnswer = async (sink: StreamSink | null): Promise<{ status: number; body: Record<string, unknown> }> => {
     if (!replayKey) return answer(sink);
     for (;;) {

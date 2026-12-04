@@ -421,7 +421,12 @@ Deno.serve(async (req) => {
     if (op === "catalogue") {
       if (!await authenticatedUser(req)) return json({ error: "auth", message: "Login required." }, 401);
       if (env("ATLAS_JOBS").toLowerCase() === "off") return json({ error: "disabled" }, 503);
-      return json({ ok: true, capabilities: makeServerCaps({ executor: compute() }).catalogue() });
+      const executor = compute();
+      const health = await executor?.health();
+      const ready = health ? { ...executor, programs: health.programs } : null;
+      return json({ ok: true, capabilities: makeServerCaps({ executor: ready }).catalogue(),
+        compute: { status: !executor ? "not-configured" : !health ? "unreachable" : "reachable",
+          ...(health && { revision: health.revision, node: health.node }) } });
     }
     if (op === "tick") {
       const secret = env("ATLAS_JOBS_SECRET");

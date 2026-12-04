@@ -189,7 +189,13 @@ export const { jsonWithin, readWithin } = (() => {
    * and a timeout reaching the same branch as a refusal is correct: in both cases nothing arrived. */
   async function jsonWithin(url, ms, init, opts) {
     const r = await readWithin(url, ms, init, opts);
-    if (!r.ok) throw failed(new Error('http ' + r.status), 'http', { status: r.status, url: String(url) });
+    if (!r.ok) {
+      const retry = r.headers?.get?.('retry-after');
+      const retryAfter = retry == null ? NaN : /^\d+$/.test(retry) ? 1000 * Number(retry) : Date.parse(retry) - Date.now();
+      const error = failed(new Error('http ' + r.status), 'http', { status: r.status, url: String(url) });
+      if (Number.isFinite(retryAfter)) error.retryAfterMs = Math.max(0, retryAfter);
+      throw error;
+    }
     try { return JSON.parse(r.text); } catch (e) { throw failed(e, 'parse', { status: r.status, url: String(url) }); }
   }
 

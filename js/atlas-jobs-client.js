@@ -65,16 +65,16 @@ export function makeJobsClient(o) {
       if (!r.ok || !j || !j.jobId) return { ok: false, code: (j && (j.code || j.error)) || ('http_' + r.status), at: j?.at, from: j?.from, task: j?.task, capability: j?.capability, httpStatus: r.status, available: j && Array.isArray(j.available) ? j.available : undefined };
       return { ok: true, jobId: j.jobId, created: j.created === true, status: j.status };
     },
-    async catalogue() {
+    async catalogue({ signal } = {}) {
       if (!fetchFn || !endpoint) return { ok: false, code: 'not_configured' };
       try {
         const headers = typeof authHeaders === 'function' ? await authHeaders() : { 'Content-Type': 'application/json' };
-        const response = await fetchFn(endpoint, { method: 'POST', headers, body: JSON.stringify({ op: 'catalogue' }) });
+        const response = await fetchFn(endpoint, { method: 'POST', headers, signal, body: JSON.stringify({ op: 'catalogue' }) });
         const body = await response.json();
         if (!response.ok || !body?.ok || !Array.isArray(body.capabilities)) {
           return { ok: false, code: body?.error || 'catalogue_unavailable' };
         }
-        return { ok: true, capabilities: body.capabilities };
+        return { ok: true, capabilities: body.capabilities, compute: body.compute };
       } catch { return { ok: false, code: 'catalogue_unavailable' }; }
     },
     async list(limit) {
