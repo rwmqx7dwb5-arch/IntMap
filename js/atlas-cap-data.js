@@ -996,11 +996,11 @@ export default [
     },
   },
   {
-    row: ['data.classify', 'dataClassify', '', 'data', 'none', 'gis.dataset', 'explanation', 'read', 'none', '', 'gisCore'],
+    row: ['data.classify', 'dataClassify', '', 'data', 'none', 'gis.dataset', 'explanation', 'session', 'none', '', 'gisCore'],
     ui: { none: '2026-12-04' },
     phrases: () => ['意味で分類', '本文を分類', '文章にラベルを付ける'].concat(['classify text', 'label rows by meaning', 'categorize records']),
-    doc: [{ in: 'spatial-analysis', at: 51, text: 'CLASSIFY DATASET ROWS BY MEANING (データセットの行を意味で分類、本文を分類、文章にラベルを付ける): {"type":"dataClassify","dataset":"DATASET_ID","fields":["textColumn"],"question":"the criterion and any time/place scope","labels":["first meaning","second meaning"],"outputColumn":"category"} 本文の意味分類。行ごとのラベル付け・分類別件数を返す。 Adds a model classification to a derived dataset, retaining original geometry and fields. Choose actual columns and state how to distinguish labels in the question. Do exact date/numeric/spatial filters with GIS first. Each call advances up to 12 rows and returns the latest derived dataset id, per-label counts, and classified/insufficient/failed/too_large/pending counts. Repeat the same arguments on the original dataset to continue if needed. Use the output status column to distinguish unavailable rows, and use the derived dataset id for GIS operations. Never describe incomplete coverage as complete. Parent Atlas runs this action.\n' }],
-    schema: () => ({ type: 'object', properties: { dataset: str(), fields: list(str(), 1), question: str(), labels: list(str(), 2), outputColumn: str() }, required: ['dataset', 'fields', 'question', 'labels', 'outputColumn'] }),
+    doc: [{ in: 'spatial-analysis', at: 51, text: 'CLASSIFY DATASET ROWS BY MEANING (データセットの行を意味で分類、本文を分類、文章にラベルを付ける): {"type":"dataClassify","dataset":"DATASET_ID","fields":["textColumn"],"question":"the criterion and any time/place scope","labels":["first meaning","second meaning"],"outputColumn":"category"} 本文の意味分類。行ごとのラベル付け・分類別件数を返す。 Adds a model classification to a derived dataset, retaining original geometry and fields. Choose actual columns and state how to distinguish labels in the question. Do exact date/numeric/spatial filters with GIS first. One call advances through the available rows until it finishes or can no longer proceed. Use asOf (ISO date or UTC timestamp) for relative time criteria. The result reports processing and coverage separately, plus the derived dataset id and counts of classified, insufficient, failed, too_large and pending rows. When partial and retryable, repeat on the original dataset after the reported wait if any. In compute.run pass classification.continuation as resume to continue, and grant state. Use the output status column to distinguish unavailable rows, and use the derived dataset id for GIS operations. Never describe incomplete coverage as complete. Parent Atlas runs this action.\n' }],
+    schema: () => ({ type: 'object', properties: { dataset: str(), fields: list(str(), 1), question: str(), labels: list(str(), 2), outputColumn: str(), asOf: str(), resume: str() }, required: ['dataset', 'fields', 'question', 'labels', 'outputColumn'] }),
     async run(a, dctx, K) {
       const { L, esc } = K;
       const turn = modelCallKey(dctx, K);
@@ -1008,8 +1008,8 @@ export default [
       if (turn.parentTurnId) return R(false, warn(L('Ask the parent Atlas turn to classify the dataset.', '親のAtlasターンでデータセットを分類してください。')));
       const { classifyDataset } = await import('./atlas-data-classify.js');
       const D = await decisionRegistry();
-      const result = await classifyDataset({ ...a, registry: D, signal,
-        ask: (prompt) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, signal, task: 'atlas_classify', webMode: 'off' }) });
+      const result = await classifyDataset({ ...a, registry: D, signal, deadlineAt: dctx?.deadlineAt, onProgress: dctx?.progress,
+        ask: (prompt, request) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, ...request, task: 'atlas_classify', webMode: 'off' }) });
       if (!result.record) {
         const message = {
           CLASSIFY_SOURCE: L('Choose a current, nonempty vector dataset.', '有効な行を持つベクターデータセットを選んでください。'),
@@ -1017,16 +1017,23 @@ export default [
           CLASSIFY_RUNNING: L('Classification of these rows is already running.', 'この分類はすでに実行中です。'),
           CLASSIFY_SOURCE_READ: L('Atlas could not read the rows. Filter the source dataset and try again.', '行を読み込めませんでした。元のデータセットを絞り込んで再試行してください。'),
           CLASSIFY_SOURCE_CHANGED: L('The source dataset changed during classification. Retry with the current version.', '分類中に元データが変わりました。現在の版で再試行してください。'),
+          CLASSIFY_RESUME: L('This continuation does not match the current classification. Use its latest result or start again with the current data.', 'この再開情報は現在の分類と一致しません。最新の分類結果を使うか、現在のデータで分類を始めてください。'),
         }[result.code];
         return R(false, warn(message), { meta: { code: result.code, userGoalSatisfied: false } });
       }
-      const { record, counts, labels, outputColumn } = result;
-      const complete = counts.pending + counts.failed + counts.too_large === 0;
-      return R(true, note(esc(L('Prepared classification dataset ', '分類データセットを作成しました ') + record.id)), {
-        meta: { code: complete ? 'OK' : 'CLASSIFICATION_PARTIAL', category: complete ? 'ok' : 'partial', retryable: !!(counts.pending || counts.failed),
-          produced: ['explanation'], userGoalSatisfied: complete,
-          classification: { dataset: record.id, counts, labels, column: outputColumn, statusColumn: outputColumn + '_status', probabilityColumn: outputColumn + '_probability' },
-          datasetsCreated: [{ id: record.id, version: D.versionOf(record.id) }],
+      const { record, counts, labels, outputColumn, complete, retryable, halt, progressKey, issues, continuation, published } = result;
+      const covered = complete && counts.insufficient + counts.too_large === 0;
+      const message = complete
+        ? L('Prepared classification dataset ', '分類データセットを作成しました ')
+        : L('Prepared partial classification dataset ', '途中までの分類データセットを作成しました ');
+      return R(true, note(esc(message + record.id)), {
+        exec: { status: complete ? 'completed' : 'partial' },
+        meta: { code: complete ? 'OK' : 'CLASSIFICATION_PARTIAL', category: complete ? 'ok' : 'partial', retryable, progressKey,
+          produced: ['explanation'], userGoalSatisfied: covered,
+          classification: { dataset: record.id, version: D.versionOf(record.id), counts, labels, column: outputColumn,
+            statusColumn: outputColumn + '_status', probabilityColumn: outputColumn + '_probability',
+            complete, covered, retryable, halt, issues, continuation },
+          ...(published ? { datasetsCreated: [{ id: record.id, version: D.versionOf(record.id) }] } : {}),
         },
       });
     },

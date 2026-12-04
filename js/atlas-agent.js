@@ -1420,6 +1420,7 @@ export function makeAtlasAgent() {
         let tm = null, timeout, timedOut;
         const arm = () => {
           if (!(lim.toolTimeoutMs > 0) || (callAbort && callAbort.signal.aborted)) return;
+          facts.deadlineAt = Date.now() + lim.toolTimeoutMs;
           tm = setTimeout(() => {
             let cancelled = false;
             if (callAbort) { try { callAbort.abort(); cancelled = true; } catch (_) { /* could not signal */ } }

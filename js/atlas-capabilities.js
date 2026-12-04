@@ -438,7 +438,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       ["map.elevationProfile","elevationProfile","crossSection,terrainProfile,elevationCrossSection,heightProfile,climbProfile","map","none","panel.profile","panel,explanation","session","none","points",""],
       ["routing.export","routeExport","exportRoute,downloadRoute,routeGpx,routeGeoJson,saveRoute,routeFile","routing","none","","explanation","persist","none","",""],
       ["geo.shadeAreas","shadeAreas","colourAreas,joinTableToAreas,areaChoropleth,shadeRegions,shadeUnits","map","paint","map.object","map,explanation","session","none","",""],
-      ["data.classify","dataClassify","","data","none","gis.dataset","explanation","read","none","","gisCore"],
+      ["data.classify","dataClassify","","data","none","gis.dataset","explanation","session","none","","gisCore"],
       ["data.decide","dataDecide","","data","none","","explanation","read","none","","gisCore"],
     ];
     /* ⚠ GENERATED ROWS — END */
@@ -1762,7 +1762,8 @@ export function makeAtlasCapabilities(HOST, OPTS) {
            that needs to know which turn it is serving can ask — and one that does not is unchanged. */
         return runtime.dispatch(a, { turnId: (opts && opts.turnId) || null, source: (opts && opts.source) || '',
           operationId: (opts && opts.operationId) || '', capabilityId: cap.id,
-          turnKey: opts?.turnKey, requestKey: opts?.requestKey, signal: opts?.signal,
+          turnKey: opts?.turnKey, requestKey: opts?.requestKey, signal: opts?.signal, deadlineAt: opts?.deadlineAt,
+          runWithoutWriteLock: opts?.runWithoutWriteLock,
           /* (atlas-orchestration) the executor's progress(p) for THIS operation, so a case that runs for a while (research.delegate) can say what it is doing in the work trace */
           progress: (opts && typeof opts.progress === 'function') ? opts.progress : undefined });
       };

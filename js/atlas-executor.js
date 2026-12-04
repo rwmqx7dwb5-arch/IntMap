@@ -419,7 +419,27 @@ function makeAtlasExecutor(HOST, CTX) {
 
         /* 5 — the lock, then the BEFORE observation. In that order: a snapshot taken before the
                lock describes a world another operation is still allowed to change. */
-        var releaseLock = await acquire((cap.effects && cap.effects.conflictKeys) || [], op);
+        var conflictKeys = cap.effects?.conflictKeys || [];
+        var releaseLock = await acquire(conflictKeys, op);
+        var finishWrites = null;
+        const observeWrites = () => State?.observeWrites?.(op.turnId, cap.effects?.writes, operationId);
+        // An interpreter can call another capability that owns these same write keys.
+        // Record writes only while this operation holds the lock, including the final commit.
+        const runWithoutWriteLock = async run => {
+          if (!releaseLock) throw new Error('Atlas operation already released its write lock');
+          finishWrites?.();
+          finishWrites = null;
+          releaseLock();
+          releaseLock = null;
+          try {
+            return await run();
+          } finally {
+            if (!signal.aborted) {
+              releaseLock = await acquire(conflictKeys, op);
+              if (!signal.aborted) finishWrites = observeWrites();
+            }
+          }
+        };
         try {
           if (signal.aborted) return stopped();
 
@@ -436,7 +456,7 @@ function makeAtlasExecutor(HOST, CTX) {
           if (signal.aborted) return stopped();
           op.beforeState = State ? State.snapshot({ only: sectionsFor(cap) }) : null;
 
-          var finishWrites = State?.observeWrites?.(op.turnId, cap.effects?.writes, operationId);
+          finishWrites = observeWrites();
 
           /* 6/7 — run, and AWAIT. A thrown error and a rejected promise are the same failure. */
           phase(op, 'started');
@@ -454,7 +474,7 @@ function makeAtlasExecutor(HOST, CTX) {
               turnId: op.turnId, source: op.source,
               /* (atlas-verify-metrics) the KEY the model calls of this run are made under: a delegated worker's own child key, else absent (the capability uses the reader's turn key) */
               turnKey: op.turnKey, requestKey,
-              signal: signal, operationId: operationId,
+              signal: signal, operationId: operationId, deadlineAt: opts.deadlineAt, runWithoutWriteLock,
               progress: function (p) { op.progress = p; phase(op, 'progress', { progress: p }); }
             });
             if (raw && typeof raw.then === 'function') raw = await raw;
@@ -559,7 +579,7 @@ function makeAtlasExecutor(HOST, CTX) {
           var r = Results.make(_base);
           return settle(r);
         } finally {
-          try { if (finishWrites) finishWrites(); } finally { releaseLock(); }
+          try { if (finishWrites) finishWrites(); } finally { releaseLock?.(); }
         }
       })().catch(function (e) {
         if (signal.aborted) return stopped();

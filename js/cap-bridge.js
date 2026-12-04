@@ -124,6 +124,9 @@ export function makeCapabilityBridge(deps) {
   const turn = deps.turn || {};
   const now = deps.now || (() => Date.now());
   const t0 = now();
+  let deadline = Math.min(t0 + limits.deadlineMs, turn.deadlineAt ?? Infinity);
+  const controller = new AbortController();
+  const signal = turn.signal ? AbortSignal.any([turn.signal, controller.signal]) : controller.signal;
   const classOf = (cap) => {
     if (typeof deps.effectsOf === 'function') { const e = deps.effectsOf(cap); return e && e.class ? String(e.class) : null; }
     return effectClass(cap);
@@ -182,7 +185,7 @@ export function makeCapabilityBridge(deps) {
       /* the program's way to READ a dataset the session holds (an earlier step's output included): read-only, so the
          grant it needs is 'read' — a program granted nothing cannot read the session at all */
       if (!grants.has('read')) return refuse(s, 'not-granted', { kind, class: 'read', granted: Array.from(grants) });
-      if (cancelled) return refuse(s, 'cancelled', { kind, detail: cancelled });
+      if (signal.aborted) return refuse(s, 'cancelled', { kind, detail: cancelled });
       if (typeof deps.readDataset !== 'function') return refuse(s, 'unknown-dataset', { kind, id: String(msg.id || ''), detail: 'this run was opened without a dataset reader' });
       let p = null;
       try { p = await deps.readDataset(String(msg.id || '')); }
@@ -196,8 +199,8 @@ export function makeCapabilityBridge(deps) {
     if (kind === 'describe') return Object.assign({ v: PROTOCOL.version, seq: s, kind, ok: true }, describe(cap));
 
     /* ── call ── every refusal below happens BEFORE anything runs ── */
-    if (cancelled) return refuse(s, 'cancelled', { kind, capability: cap.id, detail: cancelled });
-    if (now() - t0 > limits.deadlineMs) return refuse(s, 'deadline', { kind, capability: cap.id, limitMs: limits.deadlineMs });
+    if (signal.aborted) return refuse(s, 'cancelled', { kind, capability: cap.id, detail: cancelled });
+    if (now() > deadline) return refuse(s, 'deadline', { kind, capability: cap.id, limitMs: limits.deadlineMs });
     const cls = classOf(cap);
     if (typeof deps.forbid === 'function') { let why = null; try { why = deps.forbid(cap); } catch (_) { why = null; } if (why) return refuse(s, 'not-granted', { kind, capability: cap.id, class: cls, detail: String(why) }); }
     if (!grants.has(cls)) return refuse(s, 'not-granted', { kind, capability: cap.id, class: cls, granted: Array.from(grants) });
@@ -219,7 +222,10 @@ export function makeCapabilityBridge(deps) {
     stats.calls++; stats.executed++; bump(stats.byCapability, cap.id); bump(stats.byClass, cls);
     const run = (async () => {
       let res = null;
-      try { res = await execute({ name: 'run_capability', arguments: { id: cap.id, args } }, turn); }
+      try {
+        const facts = Object.assign(Object.create(turn), { callSignal: signal, deadlineAt: deadline });
+        res = await execute({ name: 'run_capability', arguments: { id: cap.id, args } }, facts);
+      }
       catch (e) { stats.unobserved++; return { v: PROTOCOL.version, seq: s, kind, ok: false, observed: false, why: 'execute-threw', detail: String((e && e.message) || e), capability: cap.id }; }
       if (cap.ingests === 'external') turn.externalContentSeen = true;     /* §3: from now on 'explicit' rows ask */
       return { v: PROTOCOL.version, seq: s, kind, ok: !!(res && res.ok), observed: true, capability: cap.id, result: jsonSafe(res) };
@@ -228,16 +234,19 @@ export function makeCapabilityBridge(deps) {
     inFlight.add(run);
     try {
       const r = await run;
-      if (cancelled) { stats.unobserved++; return { v: PROTOCOL.version, seq: s, kind, ok: false, observed: false, why: 'cancelled', capability: cap.id, detail: cancelled }; }
+      if (signal.aborted) { stats.unobserved++; return { v: PROTOCOL.version, seq: s, kind, ok: false, observed: false, why: 'cancelled', capability: cap.id, detail: cancelled }; }
       return r;
     } finally { inFlight.delete(run); }
   }
 
   return {
     handle, calls: () => log.map((e) => Object.assign({}, e)), logOmitted: () => logOmitted, grants: () => Array.from(grants), limits: () => Object.assign({}, limits),
-    /* stop a runaway: later calls are refused 'cancelled'; calls in flight finish in the executor (it cannot be
-       aborted from here) and their outcome is reported as not observed — nobody is told they failed */
-    cancel(reason) { cancelled = String(reason || 'cancelled'); },
+    // The Python runtime measures its execution window from the start of the program.
+    setDeadline(until) { deadline = Math.min(deadline, until); },
+    cancel(reason) {
+      cancelled = String(reason || 'cancelled');
+      controller.abort();
+    },
     /* what the run did — the part of the work Atlas is told, beside the program's final value */
     summary() {
       return { calls: stats.calls, executed: stats.executed, repeats: stats.repeats, refused: Object.assign({}, stats.refused),

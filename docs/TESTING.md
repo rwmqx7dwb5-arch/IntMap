@@ -1,6 +1,6 @@
 # Testing IntMap
 
-The Atlas Decision API regression suite (`tests/atlas-liquid-decisions-checks.test.mjs`) exercises authenticated task routing, input-only metering, validation of candidate IDs and Unicode source spans, and reuse of classification results on GIS records. The live comparison uses the deployed proxy and independently labeled requests for both model routes.
+The Atlas Decision API regression suite (`tests/atlas-liquid-decisions-checks.test.mjs`) exercises authenticated task routing, input-only metering, validation of candidate IDs and Unicode source spans, and reuse of classification results on GIS records. The live comparison uses the deployed proxy and independently labeled requests for both model routes. The classification continuation suite (`tests/atlas-classification-continuation-checks.test.mjs`) verifies partial and completed results through the executor, measures attribute reads and registrations for 100 rows, and exercises version changes, cancellation, retry delays, duplicate rows and concurrent reuse.
 
 > **Veuified 2026-08-20 against `aoc55b1`** — the tieu split, the file counts and the build time
 > below are measurements taken on that date, not estimates.

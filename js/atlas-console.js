@@ -1307,7 +1307,7 @@ export function atlasConsole(HOST){
       focusedObjects:()=>ASTATE.focusObjects(ASTATE.snapshot({only:['objects']}).objects),
       objectById:id=>{ const item=atlasObjects()?.getObj?.(id); return item?ASTATE.describeMapObject(item):null; },
       external:{ has:()=>{ try{ const v=JSON.parse(localStorage.getItem('intmap.mcp.servers.v1')||'[]'); return Array.isArray(v)&&v.length>0; }catch(_){ return false; } }, search:(q)=>import('./atlas-mcp-client.js').then(m=>m.pageClient(HOST).searchTools(q)) },   /* (mcp-client) the reader's MCP servers — a lazy chunk, loaded only once a server is registered */
-      runAction:(action,turn)=>(_turnRunAction?_turnRunAction(action,turn):_kernelRun(action)),
+      runAction:(action,turn)=>(_turnRunAction?_turnRunAction(action,turn):_kernelRun(action,turn)),
       /* (atlas-skills) what a skill's work needs, asked of the page: an observation handed to Atlas beside the skill's text, never a gate (js/atlas-skills.js skillReadiness) */
       probes:{
         layer:ref=>{ try{ const r=resolveLayer(ref); return r?{ available:true, label:r.label }:{ available:false, reason:'no-such-layer' }; }catch(_){ return { available:null, reason:'layer-register-unreadable' }; } },
@@ -1319,9 +1319,9 @@ export function atlasConsole(HOST){
     /* (exec-platform) NO ATLAS TURN IS OPEN — a background job's saved operation applied when the reader comes back, or a program run from the compute card. The call goes through the kernel
        itself (IntMapOS.execute: resolve, validate, run, verify, the undo ledger), the same door a turn's own call reaches, with no turn id. It answered 'no_turn' before, so those paths could
        never run a capability outside a live question (the browser spec of the Python bridge failed on exactly that). A turn-only capability (research.delegate) still says so for itself. */
-    async function _kernelRun(action){ try{ const type=action&&action.type; const args=Object.assign({},action); delete args.type; for(const k of Object.keys(args)) if(k.slice(0,2)==='__') delete args[k];
+    async function _kernelRun(action,turn){ try{ const type=action&&action.type; const args=Object.assign({},action); delete args.type; for(const k of Object.keys(args)) if(k.slice(0,2)==='__') delete args[k];
       const OS=_OSK; if(!OS||typeof OS.execute!=='function') return { ok:false, error:'no_turn', message:'no turn is running' };
-      const r=await OS.execute(type,args,{ source:'program' }); const st=r&&r.status; const ok=st==='completed'||st==='partial';
+      const r=await OS.execute(type,args,{ source:'program', signal:turn?.callSignal, deadlineAt:turn?.deadlineAt }); const st=r&&r.status; const ok=st==='completed'||st==='partial';
       return { ok:ok, html:(r&&r.html)||'', meta:Object.assign({ status:st, code:r&&r.code, produced:(r&&r.produced)||[] },(r&&r.meta)||(r&&r.rawResult&&r.rawResult.meta)||{}) }; }
       catch(e){ return { ok:false, error:'execution_failed', message:String((e&&e.message)||e) }; } }
     /* ---- (#R43) CHOROPLETH — genuine "data + map" combined output ("データやレイヤー、地図を組み合わせた複合的な
@@ -3352,7 +3352,7 @@ export function atlasConsole(HOST){
         const beforeRemoval=removing?mapIds():null;
         const signal=_linkSignals(turnSignal,a.__callSignal);
         try{ const _cap=CAPS.resolve(a.type); const _args={}; Object.keys(a).forEach(k=>{ if(k!=='type'&&k.slice(0,2)!=='__') _args[k]=a[k]; });
-          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:'atlas', turnId, turnKey, externalContent:a.__externalContent===true, signal});
+          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:'atlas', turnId, turnKey, externalContent:a.__externalContent===true, signal, deadlineAt:a.__deadlineAt});
           if(superseded()||signal?.aborted) return fails;
           if(_ar?.status==='needs_input'&&_ar.code==='needs_confirm'){
             confirmation=_requestConfirmation(ai,_ar,signal);
@@ -3733,7 +3733,7 @@ export function atlasConsole(HOST){
       const _ranActions=[];
       const readerLayerEdits=new Map();
       stopLayerWatch=watchReaderLayers(id=>readerLayerEdits.set(id,ASTATE.turn(turn)?.writeIntervals?.length||0));
-      const _runOne=async(action,turn)=>{ if(gen!==_runGen||_turnSignal?.aborted||turn?.callSignal?.aborted) return {ok:false,error:'aborted'}; const debug=_atlasDbg; action.__externalContent=!!(turn&&turn.externalContentSeen); action.__callSignal=(turn&&turn.callSignal)||undefined; action.__deliveryId=turn?.callId; let _asked=null; try{ if(_atlasDbg) _asked=JSON.parse(JSON.stringify(action,(k,v)=>String(k).slice(0,2)==='__'?undefined:v)); }catch(_){}   /* (atlas-quality-lab) the action AS THE SURFACE BUILT IT, before the dispatch adds its own stamps — the key a replay answers it by */   /* (#R801) stamped UNCONDITIONALLY from the agent's turn record, so a `__externalContent` the model wrote into its arguments is overwritten rather than read; `__` keys never reach the executor's arguments (below) nor `callKey` */ const before=((ai.__atlResults||[]).length);
+      const _runOne=async(action,turn)=>{ if(gen!==_runGen||_turnSignal?.aborted||turn?.callSignal?.aborted) return {ok:false,error:'aborted'}; const debug=_atlasDbg; action.__externalContent=!!(turn&&turn.externalContentSeen); action.__callSignal=(turn&&turn.callSignal)||undefined; action.__deadlineAt=turn?.deadlineAt; action.__deliveryId=turn?.callId; let _asked=null; try{ if(_atlasDbg) _asked=JSON.parse(JSON.stringify(action,(k,v)=>String(k).slice(0,2)==='__'?undefined:v)); }catch(_){}   /* (atlas-quality-lab) the action AS THE SURFACE BUILT IT, before the dispatch adds its own stamps — the key a replay answers it by */   /* (#R801) stamped UNCONDITIONALLY from the agent's turn record, so a `__externalContent` the model wrote into its arguments is overwritten rather than read; `__` keys never reach the executor's arguments (below) nor `callKey` */ const before=((ai.__atlResults||[]).length);
         /* Alternative answers for one declared deliverable share a card. Separate targets can share a plan step. */
         if(!action.__goalKey&&TRES.ANSWER_TYPES[action.type]&&turn?.planTarget) action.__goalKey='goal:'+_turnKey+':'+turn.planStep+':'+turn.planTarget;
         _ranActions.push(action);
