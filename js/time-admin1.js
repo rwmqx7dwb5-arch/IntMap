@@ -1671,6 +1671,7 @@ export function timeAdmin1(HOST) {
         if (ready()) return;
         if (measured(fc)) { declare(); return; }
         const { newer, unknown } = fc, lang = HOST.lang, coast = coastSnapshot(), when = lastWhen;
+        const exact = lastPrecision === 'day';
         if (pending?.fc === fc && pending.newer === newer && pending.unknown === unknown &&
             pending.lang === lang && pending.coast === coast && pending.when === when) return;
         cancelPending();
@@ -1680,12 +1681,12 @@ export function timeAdmin1(HOST) {
           fc.newer === newer && fc.unknown === unknown && HOST.lang === lang && coast === coastSnapshot();
         try {
           const needsLand = newer.length > 0 || !!unknown?.length;
-          const [modules, earth] = await Promise.all([load(), needsLand ? loadLand() : []]);
+          const modulesP = load();
+          const evidenceP = needsLand ? modulesP.then(modules => current() && modules
+            ? modules[2].loadHistoricalSurfaces(partsOfDay(when), exact).catch(() => []) : []) : [];
+          const [modules, earth, evidence] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
-          const [M, { startHistoricalCoverage }, { loadHistoricalSurfaces }] = modules;
-          const day = partsOfDay(when);
-          const evidence = needsLand ? await loadHistoricalSurfaces(day, lastPrecision === 'day').catch(() => []) : [];
-          if (!current()) return;
+          const [M, { startHistoricalCoverage }] = modules;
           const land = earth.flatMap(f => M.polysOf(f.geometry)).concat((coast || []).flatMap(M.polysOf));
           /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
              tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
