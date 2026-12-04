@@ -251,7 +251,7 @@ export function makeGisGeotiff() {
     const TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8, 17: 8, 18: 8 };
 
     const T = {
-      NEW_SUBFILE: 254, WIDTH: 256, HEIGHT: 257, BITS: 258, COMPRESSION: 259, PHOTOMETRIC: 262,
+      NEW_SUBFILE: 254, WIDTH: 256, HEIGHT: 257, BITS: 258, COMPRESSION: 259, PHOTOMETRIC: 262, FILL_ORDER: 266,
       STRIP_OFFSETS: 273, SAMPLES: 277, ROWS_PER_STRIP: 278, STRIP_COUNTS: 279,
       PLANAR: 284, PREDICTOR: 317, TILE_WIDTH: 322, TILE_HEIGHT: 323,
       TILE_OFFSETS: 324, TILE_COUNTS: 325, SAMPLE_FORMAT: 339,
@@ -942,8 +942,9 @@ export function makeGisGeotiff() {
        refusals below are the IMAGE's, so an overview that is compressed in a way this reader cannot
        decode is refused when that overview is opened — not at open of the file, where it would make
        a readable full-resolution grid unreachable for a reason about a picture nobody asked for. */
-    async function buildImage(rd, src, le, ctx, chain, index, base) {
-      const tags = chain[index].tags;
+    async function buildImage(rd, src, le, ctx, chain, index, base, maskIndex) {
+      const entry = chain[index], tags = entry.tags;
+      const isMask = !!(entry.subfile & 4);
       const len = rd.size;
 
       const width = one(tags.get(T.WIDTH), 0);
@@ -963,7 +964,11 @@ export function makeGisGeotiff() {
       if (bitsList.length !== 1 && bitsList.length !== spp) return bad('tiff-corrupt', { bitsPerSample: bitsList.length, samples: spp });
       const bits = bitsList[0];
       for (const b of bitsList) if (b !== bits) return bad('bits-unsupported', { bitsPerSample: bitsList.slice(), reason: 'unequal' });
-      if (!(bits === 8 || bits === 16 || bits === 32 || bits === 64)) return bad('bits-unsupported', { bits: bits });
+      if (isMask ? bits !== 1 || spp !== 1 : ![8, 16, 32, 64].includes(bits)) {
+        return bad('bits-unsupported', { bits, samplesPerPixel: spp, internalMask: isMask });
+      }
+      const fillOrder = one(tags.get(T.FILL_ORDER), 1);
+      if (isMask && fillOrder !== 1 && fillOrder !== 2) return bad('tiff-corrupt', { fillOrder, internalMask: true });
 
       const fmtField = tags.get(T.SAMPLE_FORMAT);
       const fmtList = fmtField ? fmtField.values : [1];
@@ -1004,7 +1009,7 @@ export function makeGisGeotiff() {
       }
 
       const predictor = one(tags.get(T.PREDICTOR), 1);
-      if (predictor !== 1 && predictor !== 2 && predictor !== 3) return bad('predictor-unsupported', { predictor: predictor });
+      if (isMask ? predictor !== 1 : ![1, 2, 3].includes(predictor)) return bad('predictor-unsupported', { predictor });
       /* Horizontal differencing on 64-bit samples would have to wrap in a 64-bit integer domain
          this reader does not carry, so it is still named rather than approximated. */
       if (predictor === 2 && bits === 64) return bad('predictor-unsupported', { predictor: 2, bits: 64 });
@@ -1026,6 +1031,7 @@ export function makeGisGeotiff() {
         return bad('tiff-corrupt', { offsets: offsets.values.length, byteCounts: counts.values.length });
       }
       const bytesPer = bits >> 3;
+      const rowBytes = cols => isMask ? Math.ceil(cols / 8) : cols * chunkSpp * bytesPer;
       const rps = tiled ? 0 : one(tags.get(T.ROWS_PER_STRIP), height);
       if (!tiled && !(rps > 0)) return bad('tiff-corrupt', { rowsPerStrip: rps });
 
@@ -1111,7 +1117,7 @@ export function makeGisGeotiff() {
         if (/^nan$/i.test(t)) nodata = NaN;
         else { const n = Number(t); if (isFinite(n)) nodata = n; }
       }
-      if (nodata === null && base) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
+      if (nodata === null && base && !isMask) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
       const meta = gdalMetadata(tags, spp);
       const bands = [];
       for (let i = 0; i < spp; i++) {
@@ -1163,12 +1169,12 @@ export function makeGisGeotiff() {
             band: band, x0: cx * tileW, y0: cy * tileH, rows: tileH, chunkWidth: tileW,
             cols: Math.min(tileW, width - cx * tileW),
             validRows: Math.min(tileH, height - cy * tileH),
-            expected: tileW * tileH * chunkSpp * bytesPer,
+            expected: rowBytes(tileW) * tileH,
           };
         }
         const y0 = k * rps;
         const rows = Math.min(rps, height - y0);
-        return { band: band, x0: 0, y0: y0, rows: rows, chunkWidth: width, cols: width, validRows: rows, expected: rows * width * chunkSpp * bytesPer };
+        return { band: band, x0: 0, y0: y0, rows: rows, chunkWidth: width, cols: width, validRows: rows, expected: rowBytes(width) * rows };
       }
 
       /* ⚠ WHICH CHUNKS COVER THIS WINDOW — the sentence that makes the tiling worth having. A COG
@@ -1303,6 +1309,18 @@ export function makeGisGeotiff() {
         const x0 = Math.max(plan.x0, R.x), x1 = Math.min(plan.x0 + plan.cols, R.x + R.w);
         if (!(y1 > y0) || !(x1 > x0)) return;
         const raw = chunkBytes(i, plan);
+        if (isMask) {
+          const stride = rowBytes(plan.chunkWidth);
+          for (let yy = y0; yy < y1; yy++) {
+            const rowBase = (yy - plan.y0) * stride;
+            const dstBase = (yy - R.y) * R.w - R.x;
+            for (let xx = x0; xx < x1; xx++) {
+              const col = xx - plan.x0, bit = col & 7;
+              out[dstBase + xx] = (raw[rowBase + (col >> 3)] >> (fillOrder === 1 ? 7 - bit : bit)) & 1;
+            }
+          }
+          return;
+        }
         const rdv = dvOf(raw);
         /* ⚠ THE WHOLE CHUNK IS UN-PREDICTED, even for a window that wants three of its columns:
            horizontal differencing accumulates from column 0, so a partial pass would answer with
@@ -1338,12 +1356,19 @@ export function makeGisGeotiff() {
         }
       }
 
+      let internalMask;
+      function applyMask(values, validity) {
+        for (const band of values) {
+          for (let i = 0; i < band.length; i++) if (!validity[i]) band[i] = NaN;
+        }
+      }
+
       const bandOf = (bandIndex) => (typeof bandIndex === 'number' && isFinite(bandIndex)) ? Math.floor(bandIndex) : 0;
 
       function readBand(bandIndex) {
         const b = bandOf(bandIndex);
         if (!(b >= 0 && b < spp)) return raise('band-out-of-range', { band: bandIndex, bands: spp });
-        const out = new Float64Array(width * height);
+        const out = isMask ? new Uint8Array(width * height) : new Float64Array(width * height);
         const R = { x: 0, y: 0, w: width, h: height };
         /* ⚠ THIS BAND'S CHUNKS, not every chunk in the file. Over separate planes the other planes
            hold other bands, and walking them would decompress five sixths of a six-band file to
@@ -1358,6 +1383,7 @@ export function makeGisGeotiff() {
             out.set(row, r1 * width);
           }
         }
+        if (internalMask) applyMask([out], internalMask.read(0));
         return out;
       }
 
@@ -1395,7 +1421,7 @@ export function makeGisGeotiff() {
         /* a bottom-up file stores its rows south-first: ask for the file's rows, turn them over afterwards */
         const R = { x: x, y: flipY ? height - (y + rh) : y, w: rw, h: rh };
         const outs = many ? many.map(() => new Float64Array(rw * rh)) : null;
-        const out = outs ? outs[0] : new Float64Array(rw * rh);
+        const out = outs ? outs[0] : isMask ? new Uint8Array(rw * rh) : new Float64Array(rw * rh);
         const c = ctxOf(q);
         if (c.aborted?.()) return bad('cancelled');
         const missing = nodata ?? (typeof q.rawNodata === 'number' ? q.rawNodata : null);
@@ -1422,6 +1448,11 @@ export function makeGisGeotiff() {
             arr.copyWithin(r0 * rw, r1 * rw, (r1 + 1) * rw);
             arr.set(row, r1 * rw);
           }
+        }
+        if (internalMask) {
+          const validity = await internalMask.readRegion({ x, y, width: rw, height: rh, signal: c.signal });
+          if (!validity.ok) return validity;
+          applyMask(outs || [out], validity.region.values);
         }
         return {
           ok: true,
@@ -1467,9 +1498,14 @@ export function makeGisGeotiff() {
           wholeFile: !!src.wholeFile, rangeSupported: src.rangeSupported === undefined ? null : src.rangeSupported,
           requests: () => (src.requests || 0),
         },
-        level: index, isOverview: index > 0, flipY: flipY,
+        level: index, isOverview: index > 0, flipY: flipY, internalMask: maskIndex !== undefined,
         read: readBand, readAll: readAll, readRegion: readRegion,
       };
+      if (maskIndex !== undefined) {
+        const mask = await buildImage(rd, src, le, ctx, chain, maskIndex, grid);
+        if (!mask.ok) return mask;
+        internalMask = mask.grid;
+      }
       return { ok: true, grid: grid };
     }
 
@@ -1519,10 +1555,24 @@ export function makeGisGeotiff() {
         chain.push({ at: at, tags: nx.tags, subfile: one(nx.tags.get(T.NEW_SUBFILE), 0) });
         at = nx.next;
       }
-      let overviews = 0;
-      for (let i = 1; i < chain.length; i++) if (chain[i].subfile & 1) overviews++;
+      const isMask = entry => !!(entry.subfile & 4);
+      const isOverview = entry => !!(entry.subfile & 1) && !isMask(entry);
+      const dimensions = entry => [one(entry.tags.get(T.WIDTH), 0), one(entry.tags.get(T.HEIGHT), 0)];
+      const maskBySize = new Map();
+      for (let i = 1; i < chain.length; i++) {
+        if (!isMask(chain[i])) continue;
+        const key = [!!(chain[i].subfile & 1), ...dimensions(chain[i])].join('/');
+        if (maskBySize.has(key)) return bad('tiff-corrupt', { internalMask: 'ambiguous', ifd: i });
+        maskBySize.set(key, i);
+      }
+      const maskFor = entry => maskBySize.get([isOverview(entry), ...dimensions(entry)].join('/'));
+      const fullMask = maskFor(chain[0]);
+      if (isMask(chain[0]) || (fullMask === undefined && [...maskBySize.keys()].some(k => k.startsWith('false/')))) {
+        return bad('tiff-corrupt', { internalMask: 'no-matching-image' });
+      }
+      const overviews = chain.filter(isOverview).length;
 
-      const built = await buildImage(rd, src, le, ctx, chain, 0, null);
+      const built = await buildImage(rd, src, le, ctx, chain, 0, null, fullMask);
       if (!built.ok) return built;
       const grid = built.grid;
 
@@ -1539,7 +1589,8 @@ export function makeGisGeotiff() {
         const dy = i === 0 ? grid.affine.dy : (stated ? own.affine.dy : (h > 0 ? grid.affine.dy * (grid.height / h) : null));
         return {
           index: i, width: w, height: h, dx: dx, dy: dy,
-          reduced: !!(c.subfile & 1), isOverview: i > 0,
+          reduced: !!(c.subfile & 1), isOverview: isOverview(c),
+          internalMask: isMask(c), hasMask: maskFor(c) !== undefined,
           georeference: i === 0 ? grid.georeference : (stated ? 'stated' : 'derived'),
         };
       });
@@ -1549,8 +1600,10 @@ export function makeGisGeotiff() {
         const k = (typeof i === 'number' && isFinite(i)) ? Math.floor(i) : -1;
         if (!(k >= 0 && k < chain.length)) return bad('level-out-of-range', { level: i, levels: chain.length });
         if (opened.has(k)) return { ok: true, grid: opened.get(k) };
+        if (!levels[k].isOverview) return bad('level-out-of-range', { level: k, reason: 'not-image-overview' });
+        if (grid.internalMask && !levels[k].hasMask) return bad('level-out-of-range', { level: k, reason: 'mask-overview-missing' });
         let b;
-        try { b = await buildImage(rd, src, le, ctxOf(opts), chain, k, grid); }
+        try { b = await buildImage(rd, src, le, ctxOf(opts), chain, k, grid, maskFor(chain[k])); }
         catch (e) {
           if (e && typeof e.why === 'string') return bad(e.why, e.detail === null ? undefined : e.detail);
           throw e;
@@ -1573,6 +1626,7 @@ export function makeGisGeotiff() {
         let best = 0, meets = false;
         for (let i = 0; i < levels.length; i++) {
           const L = levels[i];
+          if (i > 0 && (!L.isOverview || r.fullResolution || (grid.internalMask && !L.hasMask))) continue;
           if (!(L.dx > 0) || !(L.dy > 0) || !(L.width > 0) || !(L.height > 0)) continue;
           if (!(L.dx <= wantX + (r.toleranceX || 0) && L.dy <= wantY + (r.toleranceY || 0))) continue;
           if (!meets || L.dx > levels[best].dx) { best = i; meets = true; }

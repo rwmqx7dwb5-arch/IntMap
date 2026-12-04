@@ -247,10 +247,6 @@ export function makeGisCog(deps) {
        bounded in coordinate units before division by the number of cells. */
     const toleranceX = wgs ? Number.EPSILON * (Math.abs(b[0]) + Math.abs(b[2])) / q.width : 0;
     const toleranceY = wgs ? Number.EPSILON * (Math.abs(b[1]) + Math.abs(b[3])) / q.height : 0;
-    const pick = g.levelFor({ dx: wantDx, dy: wantDy, toleranceX, toleranceY });
-    if (!pick.ok) return pick;
-    const lv = await g.levelAt(pick.level);
-    if (!lv.ok) return lv;
     const bandIndex = (q.band && Number.isInteger(q.band.index)) ? q.band.index : 0;
     /* q.bands (an array of band indexes) reads them in ONE call — an embedding tile has 64 planes and a change pair needs
        four or five bands, and each plane's tiles are fetched side by side — and answers `rasters` (one per band, same lattice). */
@@ -258,6 +254,15 @@ export function makeGisCog(deps) {
     if (Array.isArray(q.bands) && (!many || many.length !== q.bands.length)) return bad('bad-param', { param: 'bands', value: q.bands });
     const catalogueBands = q.measurementBands;
     const noBandArray = catalogueBands?.[0]?.defaultsOnly === true;
+    // Overview generation can discard cell sums and validity weights. Read
+    // original samples whenever the analysis needs counts or a cell total.
+    const usesCellTotal = (many || [bandIndex]).some(i =>
+      ((!many ? q.band?.quantity : undefined) ?? g.bands?.[i]?.quantity ?? catalogueBands?.[noBandArray ? 0 : i]?.quantity)?.space === 'total');
+    const fullResolution = q.method === 'sum' || usesCellTotal;
+    const pick = g.levelFor({ dx: wantDx, dy: wantDy, toleranceX, toleranceY, ...(fullResolution && { fullResolution }) });
+    if (!pick.ok) return pick;
+    const lv = await g.levelAt(pick.level);
+    if (!lv.ok) return lv;
     const part = await lv.grid.readRegion({ bbox: readBox, ...(many ? { bands: many } : { band: bandIndex }),
       signal: q.signal, rawNodata: q.rawNodata, rawSamples: q.rawSamples || !!catalogueBands });
     if (!part.ok) return part;
