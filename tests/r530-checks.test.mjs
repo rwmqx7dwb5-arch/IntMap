@@ -90,8 +90,9 @@ test('③ the subdivisions actually CHANGE across the clock, and are not empty a
 test('present and historical subdivision layers use the paint for their display level', () => {
   assert.match(APP, /id:'ref-admin1'[^]*?paint:ADMIN_PAINT\(1\)/);
   assert.match(TA, /const PAINT = ADMIN_PAINT\(cfg\.displayLevel\)/);
-  assert.equal((TA.match(/paint: PAINT\b/g) || []).length, 5,
-    'the clipped tile remainder uses the same tier paint as the other subdivision lines');
+  assert.match(TA, /function syncLine\(id\)[^]*?filter, paint: ADMIN_PAINT\(rank\)/);
+  assert.match(TA, /addRankedLine\(\{\s*id: tileRemainder,[^]*?paint: PAINT\s*\}, before, true\)/,
+    'a way moved out of the native layer keeps its rank-specific paint');
   assert.match(TA, /function ensureModernDeep\(\)[^]*?paint: ADMIN_PAINT\(displayLevel\)/);
 });
 
