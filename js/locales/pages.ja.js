@@ -753,6 +753,7 @@ window.IntMapPageI18N.define('ja', {
     "政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品": "国勢調査 2020 年の小地域の境界——明治の府県の間を移った 1889 年以前の旧村を切り分けるのに使う。",
     "Virtual Shanghai (ENP-China Project) — Provinces in Republican China, 1912-1949 (CC0 1.0)": "中華民国の省（1912–49 年）。出典が述べる期間のとおりに、OpenHistoricalMap に記録が無い土地で描く。",
     "Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)": "ロシア帝国の県・州（1897 年国勢調査時点）。1897 年だけ、OpenHistoricalMap に記録が無い土地で描く。",
+    "Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)": "1870〜1940年のフランス本土の県境を年ごとに収録。1871年のアルザス＝ロレーヌ割譲と1919年の復帰を反映しています。",
     "Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)": "1896 年のオスマン帝国のエルサレムとレバノン山の自治県、および 1926 年のフランス委任統治下の諸国。その年に限り、OpenHistoricalMap に記録が無い土地で描く。",
     "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)": "ローマの属州。バリントン・アトラスが描く西暦 117 年の姿と、ヴェローナ表が示す 303〜324 年ごろの姿の 2 時点に限って描く。",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "スペイン領アメリカの州（1701–1808 年、年ごとに）。CC BY-NC-SA のため、非商用の別ファイルに分けて持つ。",
