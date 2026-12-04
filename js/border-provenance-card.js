@@ -22,7 +22,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
 import { distM } from './routing-ops.js';
-import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource, frontierSourcePoint } from './border-provenance.js';
+import { PROVENANCE_INDEX, remember, last, boundaryClockRevision, borderLookup, boundaryWords, observeBoundarySource, frontierSourcePoint } from './border-provenance.js';
 import { boundaryTimeFacts, indexedBoundaryRecord } from './hist-boundary-times.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -382,6 +382,7 @@ export const BorderProvenanceCard = (function () {
 
   let _pop = null;
   function _close() { try { if (_pop) _pop.remove(); } catch (_) { /* gone */ } _pop = null; }
+  IntMapTime.on(_close);
   /* the line the card is about is lit while the card stands: its first drawn feature, joined with the viewport's other pieces of it */
   const HL_OWNER = 'border-provenance';
   function _light(GE, pop, hits) {
@@ -392,9 +393,11 @@ export const BorderProvenanceCard = (function () {
       if (pop && pop.on) pop.on('close', () => clearHighlight(GE, HL_OWNER));
     } catch (_) { /* the card stands without it */ }
   }
-  async function present(GE, HOST, lngLat, prov, hits, card) {
-    remember(prov);
+  async function present(GE, HOST, lngLat, prov, hits, card, revision) {
+    if (revision !== boundaryClockRevision()) return null;
     card ||= await render(prov, HOST, GE);
+    if (revision !== boundaryClockRevision()) return null;
+    remember(prov);
     _close();
     _pop = GE().ui.attach(GE().ui.popup({ closeButton: true, closeOnClick: true, maxWidth: '340px', className: 'plc-popup bp-popup' }).setLngLat(lngLat).setHTML(html`${card}`));
     _light(GE, _pop, hits);
@@ -450,17 +453,23 @@ export const BorderProvenanceCard = (function () {
   async function atlas(a, K) {
     const HOST = K.HOST, geocode = K.geocode;
     const w = W(HOST), T = w.T;
+    const revision = boundaryClockRevision();
+    const changed = () => R(false, warn(K.esc(T('The map date changed while reading this boundary.', '境界を読み込んでいる間に地図の日付が変わりました。'))), { meta: {
+      code: 'DATE_CHANGED', category: 'input', retryable: true, userGoalSatisfied: false, produced: [],
+    } });
     let pt = null;
     if (a.lng != null && a.lat != null && isFinite(+a.lng) && isFinite(+a.lat)) pt = { lng: +a.lng, lat: +a.lat };
     else if (a.place) { const ll = await geocode(String(a.place)); if (!ll) return R(false, warn(K.esc(T('Could not find that place', 'その場所が見つかりません') + ': ' + a.place)), { meta: { code: 'PLACE_NOT_FOUND', category: 'input', retryable: true, userGoalSatisfied: false, produced: [] } }); pt = { lng: +ll.lng, lat: +ll.lat }; }
     let prov = null;
     if (pt) prov = await buildArea(pt, a.radiusKm && isFinite(+a.radiusKm) ? Math.max(0, +a.radiusKm) : 0);
     else prov = last();
+    if (revision !== boundaryClockRevision()) return changed();
     if (!prov) return R(false, warn(K.esc(T('Which line? Press a border on the map, or name a place or give coordinates.', 'どの線ですか？ 地図の境界線を押すか、地名か座標を指定してください。'))), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, userGoalSatisfied: false, produced: [] } });
     const GE = () => IntMapGeoEngine;
     const indexes = new Map();
     const timelines = new Map();
     const card = await render(prov, HOST, GE, indexes, timelines);
+    if (revision !== boundaryClockRevision()) return changed();
     const sources = [...(prov.sources || []), ...indexes.values()];
     prov = { ...prov, sources, sections: prov.sections.map(section => section.sides
       ? { ...section, sides: section.sides.map(side => ({ ...side, times: timelines.get(side) })) } : section) };
@@ -476,7 +485,8 @@ export const BorderProvenanceCard = (function () {
       '地図の日付に該当する歴史境界の記録は見つかりませんでした。現代地図のタイルの出典は境界線そのものから確認できます。'
     ))), { exec });
     /* Use the same rendered evidence and source reads in the map and the answer. */
-    if (pt && a.open !== false) { try { await present(GE, HOST, pt, prov, null, card); } catch (_) { /* the answer stands */ } }
+    if (pt && a.open !== false) { try { await present(GE, HOST, pt, prov, null, card, revision); } catch (_) { /* the answer stands */ } }
+    if (revision !== boundaryClockRevision()) return changed();
     /* (atlas-cited-answers) the same facts as data, for the answer's source list (js/atlas-answer-sources.js): each record
        drawing a shape here, named as the card names it, in both languages the list can be read in */
     const en = W({ lang: 'en' }), jp = W({ lang: 'jp' });
@@ -498,8 +508,16 @@ export const BorderProvenanceCard = (function () {
   }
 
   return {
-    async openAt({ GE, HOST, lngLat, point, hits, pad }) { const prov = await buildLine(GE, lngLat, point, hits, pad); return present(GE, HOST, lngLat, prov, hits); },
-    async openArea({ GE, HOST, lngLat }) { const prov = await buildArea(lngLat, 0); return present(GE, HOST, lngLat, prov); },
+    async openAt({ GE, HOST, lngLat, point, hits, pad, revision = boundaryClockRevision() }) {
+      if (revision !== boundaryClockRevision()) return null;
+      const prov = await buildLine(GE, lngLat, point, hits, pad);
+      return present(GE, HOST, lngLat, prov, hits, null, revision);
+    },
+    async openArea({ GE, HOST, lngLat }) {
+      const revision = boundaryClockRevision();
+      const prov = await buildArea(lngLat, 0);
+      return present(GE, HOST, lngLat, prov, null, null, revision);
+    },
     atlas,
   };
 })();

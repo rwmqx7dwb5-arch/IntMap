@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { registerReader } from '../js/border-provenance.js';
+import { registerReader, remember } from '../js/border-provenance.js';
 import { BorderProvenanceCard } from '../js/border-provenance-card.js';
 import { makeGisSemantics } from '../js/gis-semantics.js';
 import { buildExtract } from '../js/border-extract.js';
+import { IntMapTime } from '../js/chronos.js';
 
 test('Chronos and Atlas retain each stated date with its own meaning', async () => {
   const side = {
@@ -43,6 +44,41 @@ test('Chronos and Atlas retain each stated date with its own meaning', async () 
   } finally {
     globalThis.fetch = previousFetch;
   }
+});
+
+test('changing date clears the old boundary card and refuses a late answer on its previous date', async (t) => {
+  const HOST = { lang: 'en' };
+  const K = { HOST, esc: String };
+  const at = { lng: 9, lat: 54 };
+  const choose = year => IntMapTime.setYear(year, { source: 'test' });
+  t.after(() => IntMapTime.setNow({ source: 'test' }));
+  choose(1863);
+  remember({ kind: 'area', at, date: { y: 1863, m: 1, d: 1, exact: true }, sources: [],
+    sections: [{ family: 'country', sides: [{ rec: 'ohm', name: 'Previous district', start: [1850, 1, 1], end: [1864, 1, 1] }] }] });
+  choose(1864);
+  assert.equal((await BorderProvenanceCard.atlas({ open: false }, K)).meta.code, 'NEEDS_INPUT');
+
+  let closed = 0;
+  const pop = {
+    setLngLat() { return this; }, setHTML() { return this; }, remove() { closed++; },
+    getElement() { return { querySelectorAll: () => [], querySelector: () => null }; },
+  };
+  const GE = () => ({ ui: { attach: value => value, popup: () => pop } });
+  await BorderProvenanceCard.openArea({ GE, HOST, lngLat: at });
+  assert.equal(closed, 0);
+  choose(1865);
+  assert.equal(closed, 1);
+
+  let entered, release;
+  const checking = new Promise(resolve => { entered = resolve; });
+  const blocked = new Promise(resolve => { release = resolve; });
+  registerReader({ id: 'late-boundary-answer', family: 'subdivision', layers: () => [], sidesAt: () => [],
+    async queryAt() { entered(); await blocked; return { sides: [] }; } });
+  const pending = BorderProvenanceCard.atlas({ ...at, open: false }, K);
+  await checking;
+  choose(1866);
+  release();
+  assert.equal((await pending).meta.code, 'DATE_CHANGED');
 });
 
 test('the GIS semantic record keeps recording separate from acquisition', () => {
