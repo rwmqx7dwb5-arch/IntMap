@@ -122,8 +122,9 @@ import { WIKIDATA } from './lib/upstream-cadence.mjs';
 import { scan as latticeScan } from '../js/hist-knowledge.js';
 import { withheldFile } from './histrecon/withheld-file.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { pieceIn, sheetReach } from '../js/hist-sheet-pick.js';
 import {
-  unitPieces, readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives, readPublishedFillShapes,
+  unitPieces, readOutlineParts, readOutlineAbsences, readOutlineRoles, outlineRoleStart, readPublishedFillLives, readPublishedFillShapes,
   readOutlineExpiries, readOutlineContinuations, outlineIdentityConflicts, outlineShapeKey,
 } from './histadmin/outline-parts.mjs';
 import { isoTracking, todayUnits } from './build-hist-admin-continuity.mjs';
@@ -345,9 +346,14 @@ export function hitMask(polys, pts) {
    none of the three boundaries is typed here. */
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
 
-export function eraIndex() {
-  const cs = loadBundle('data/cshapes.js').data;
-  const hb = loadBundle('data/hist-borders.js').data;
+export function eraIndex({
+  cs = loadBundle('data/cshapes.js').data,
+  hb = loadBundle('data/hist-borders.js').data,
+  cl = optionalEraBundle('data/hist-clio.js'),
+  rs = optionalEraBundle('data/hist-eras-rest.js'),
+  ol = optionalEraBundle('data/hist-borders-late.js'),
+  sheets = cl && rs ? rs : loadBundle('data/hist-eras.js').data,
+} = {}) {
   /* ══ ⚠⚠⚠ (hist-coverage-depth) THE ERA RECORD IS THE ONE THE READER SEES, NOT THE BAND CHAIN ══════
      #991 made the page draw a COMPOSITION (js/time-borders.js `compositeAt` / `csComposite`): below
      CShapes, OpenHistoricalMap in its band, Seshat's Cliopatria on the ground OHM leaves, and the
@@ -358,12 +364,7 @@ export function eraIndex() {
      date 2009-2019, because CShapes does not draw Greenland and Cliopatria does — the reader saw
      Greenland drawn and no unit on it. ⇒ the same composition scripts/hist-fidelity.mjs
      `politiesAt` measures; the band chain answers only if the composed files are absent. */
-  const cl = fs.existsSync(path.join(ROOT, 'data/hist-clio.js')) ? loadBundle('data/hist-clio.js').data : null;
-  const rs = fs.existsSync(path.join(ROOT, 'data/hist-eras-rest.js')) ? loadBundle('data/hist-eras-rest.js').data : null;
-  const he = (cl && rs) ? rs : loadBundle('data/hist-eras.js').data;
-  /* (hist-colonial-era-borders) from 1886 the page composes OpenHistoricalMap on the ground CShapes leaves,
-     BEFORE Cliopatria (data/hist-borders-late.js, already less CShapes' ground) — the same order politiesAt reads */
-  const ol = fs.existsSync(path.join(ROOT, 'data/hist-borders-late.js')) ? loadBundle('data/hist-borders-late.js').data : null;
+  const composed = Boolean(cl && rs);
 
   const pack = (d, feats, nameOf) => feats.map((f, i) => {
     const polys = f[8].map((poly) => poly.map((ri) => d.rings[ri]).filter((r) => r && r.length >= 4)).filter((p) => p.length);
@@ -373,31 +374,37 @@ export function eraIndex() {
   }).filter((u) => u.polys.length);
 
   /* (hist-findings-sweep) `gw` from the row the id names — `pack` drops rows with no polygon, so a position in its output is not a row */
-  const csU = pack(cs, cs.feats, (f, i) => 'cs' + i).map((u) => ({ ...u, rec: 'cs', gw: cs.feats[+u.id.slice(2)][1] }));
+  const csU = pack(cs, cs.feats, (f, i) => 'cs' + i)
+    .map((u) => ({ ...u, e: dayAfter(u.e), rec: 'cs', gw: cs.feats[+u.id.slice(2)][1] }));
   const hbU = pack(hb, hb.feats, (f, i) => 'hb' + i).map((u) => ({ ...u, rec: 'hb' }));
   /* a realm (`r`) is the union of member rows drawn beside it — its ground is answered through them,
      exactly as `politiesAt` counts it */
-  const clU = cl && rs ? pack(cl, cl.feats.filter((f) => !(f[9] && f[9].r)), (f, i) => 'cl' + i).map((u) => ({ ...u, rec: 'cl' })) : [];
+  const clU = composed ? pack(cl, cl.feats.filter((f) => !(f[9] && f[9].r)), (f, i) => 'cl' + i).map((u) => ({ ...u, rec: 'cl' })) : [];
   const olU = ol ? pack(ol, ol.feats, (f, i) => 'ol' + i).map((u) => ({ ...u, rec: 'ol' })) : [];
   let csMin = Infinity, csMax = -Infinity;
   for (const f of cs.feats) { csMin = Math.min(csMin, f[2]); csMax = Math.max(csMax, f[5]); }
   const hbWin = hb.window || [Infinity, -Infinity];
 
-  /* ⚠ THE SHEETS BECOME SPANS TOO, SO THE THREE RECORDS ANSWER IN ONE SHAPE. Each snapshot stands
-     until the next one opens, and the last one stands until data/hist-borders.js takes over — the
-     same reading js/time-borders.js gives them. A polity is then a {polys, bb, s, e} whichever
-     record it came from, and nothing below this line has to know which. */
+  /* The same nearest-sheet reach and piece dates that the map draws. The
+     residual sheets also answer where CShapes is silent during its period. */
+  const floor = sheets.snaps[0].y;
+  const sheetLast = composed ? csMax : hbWin[0] - 1;
   const heU = [];
-  he.snaps.forEach((s, i) => {
-    const from = ymd(s.y, 1, 1);
-    const to = (i + 1 < he.snaps.length) ? ymd(he.snaps[i + 1].y, 1, 1) : (clU.length ? ymd(csMin, 1, 1) : ymd(hbWin[0], 1, 1));
-    s.feats.forEach((f, k) => {
-      const polys = f[2].map((poly) => poly.map((ri) => he.rings[ri]).filter((r) => r && r.length >= 4)).filter((p) => p.length);
+  sheets.snaps.forEach((sheet, i) => {
+    const [first, last] = sheetReach(sheet.y, sheets.snaps, csMin, floor, sheetLast);
+    if (first > last) return;
+    const start = ymd(first, 1, 1), end = ymd(last + 1, 1, 1);
+    const append = (id, geometry, when) => {
+      const s = Math.max(start, when?.[0] ?? start);
+      if (s >= end || !pieceIn(when, s)) return;
+      const polys = geometry.map((poly) => poly.map((ri) => sheets.rings[ri]).filter((r) => r && r.length >= 3)).filter((p) => p.length);
       if (!polys.length) return;
       let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
       for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
-      heU.push({ id: 'he' + i + '_' + k, rec: 'he', polys, bb: [mnx, mny, mxx, mxy], s: from, e: to });
-    });
+      heU.push({ id, rec: 'he', polys, bb: [mnx, mny, mxx, mxy], s, e: Math.min(end, when?.[1] ?? end) });
+    };
+    sheet.feats.forEach((f, k) => append('he' + i + '_' + k, f[2], f[1]?.on));
+    (sheet.blank || []).forEach((polys, k) => append('he' + i + '_blank' + k, polys, sheet.blankWhen?.[k]));
   });
 
   /* ⚠ EACH RECORD ONLY ANSWERS FOR ITS OWN BAND, and the bands are the records' own reach: outside
@@ -419,7 +426,7 @@ export function eraIndex() {
                        : u.rec === 'hb' ? [hbFrom, csFrom]
                        : u.rec === 'cl' ? [ymd(-999999, 1, 1), ceil]
                        : u.rec === 'ol' ? [csFrom, ceil]
-                       : [ymd(he.snaps[0].y, 1, 1), clU.length ? csFrom : hbFrom]);
+                       : [ymd(floor, 1, 1), ymd(sheetLast + 1, 1, 1)]);
 
   /** every polity from any of the three records whose box meets this one, with its span clipped to
       the band its record answers for. Computed ONCE per fill unit. */
@@ -436,7 +443,8 @@ export function eraIndex() {
   /* (hist-findings-sweep) the CShapes code that holds a country's present-day units on the record's last day — the
      country's own outline in the record, found from the units' ground and not from a table of codes */
   function homeCode(ptsList) {
-    const last = csU.filter((u) => u.e >= ymd(csMax, 12, 31)), n = new Map();
+    const finalDay = ymd(csMax, 12, 31);
+    const last = csU.filter((u) => u.s <= finalDay && u.e > finalDay), n = new Map();
     for (const { pts, box } of ptsList) for (const u of last) { if (!meets(u.bb, box)) continue;
       const m = hitMask(u.polys, pts); let k = 0; for (let i = 0; i < m.length; i++) k += m[i]; if (k) n.set(u.gw, (n.get(u.gw) || 0) + k); }
     let best = null, bn = 0; for (const [g, k] of n) if (k > bn) { best = g; bn = k; }
@@ -448,7 +456,10 @@ export function eraIndex() {
   /* (hist-fill-unit-dates) the country's formation as the era record states it — read off every CShapes row of the code */
   const csRows = cs.feats.map((f) => [f[1], ymd(f[2], f[3], f[4]), ymd(f[5], f[6], f[7])]);
   const homeSince = (gw) => runStart(csRows, gw, ymd(csMax, 12, 31));
-  return { meeting, homeCode, codeAt, homeSince, floor: he.snaps[0].y, ceiling: ymd(csMax, 12, 31), present: ceil, window: csFrom };
+  return { meeting, homeCode, codeAt, homeSince, floor, ceiling: ymd(csMax, 12, 31), present: ceil, window: csFrom };
+}
+function optionalEraBundle(file) {
+  return fs.existsSync(path.join(ROOT, file)) ? loadBundle(file).data : null;
 }
 const meets = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
 
@@ -865,7 +876,8 @@ function subdivisionEvidence(code, parent, roles, published, tracked, scope, pol
 
 /** Re-derive the admissible intervals from the same committed inputs used by build and redate. */
 export function checkFillRole(bundle, { roles = readOutlineRoles(), ne, published = readPublishedFillLives(), tracked,
-  expiries = readOutlineExpiries(), continuations = readOutlineContinuations(), publishedShapes = readPublishedFillShapes() } = {}) {
+  expiries = readOutlineExpiries(), continuations = readOutlineContinuations(), publishedShapes = readPublishedFillShapes(),
+  absences = readOutlineAbsences() } = {}) {
   if (!bundle.wikidata) return null;   /* older bundles and the legacy fixture */
   const outlines = ne || JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   tracked ??= fillTracking(outlines, systemsSince());
@@ -883,7 +895,7 @@ export function checkFillRole(bundle, { roles = readOutlineRoles(), ne, publishe
       const wd = life == null ? null : { s: life, lives: raw.lives?.[code]?.map(([s, e]) => ({ s, e })) };
       const evidence = subdivisionEvidence(code, parent, roles, published, tracked, scope, polys);
       const allowed = union(unitLives(wd, bundle.floor?.[code], -Infinity, evidence).map((r) => [r.start, r.end]), []);
-      memo.set(key, allowed);
+      memo.set(key, (absences.get(unit) || []).reduce(subtract, allowed));
     }
     return memo.get(key).some(([a, b]) => a <= start && end <= b);
   };
@@ -946,6 +958,7 @@ async function redate() {
   const spans = await wikidataSpans();
   const era = eraIndex();
   const { units, refused, scope } = prepareUnits(ne, spans, era);
+  const absences = readOutlineAbsences();
   const lo = ymd(era.floor, 1, 1);
   const allowed = new Map();
   for (const u of units) {
@@ -954,14 +967,15 @@ async function redate() {
   }
   const keep = [], moved = new Map(), dropped = [];
   for (const f of d.feats) {
-    const scoped = usesShape(scope, f[11] + '/' + f[10]);
+    const unit = f[11] + '/' + f[10];
+    const scoped = usesShape(scope, unit);
     const shape = scoped ? f[8].map((p) => p.map((i) => d.rings[i])) : null;
     const key = fillSubdivisionKey(f[10], f[11], scope, shape).join('/');
     const A = allowed.get(key);
     const s = ymd(f[2], f[3], f[4]), e = ymd(f[5], f[6], f[7]);
-    if (!A && !scoped) { keep.push(f); continue; }
-    if (!A) { dropped.push(f); continue; }
-    const got = intersect([[s, e]], A);
+    if (!A && scoped) { dropped.push(f); continue; }
+    const candidate = A ? intersect([[s, e]], A) : [[s, e]];
+    const got = (absences.get(unit) || []).reduce(subtract, candidate);
     if (!got.length) { dropped.push(f); continue; }
     if (got.length === 1 && got[0][0] === s && got[0][1] === e) { keep.push(f); continue; }
     for (const [a, b] of got) { const g = f.slice(); [g[2], g[3], g[4]] = splitYmd(a); [g[5], g[6], g[7]] = splitYmd(b); keep.push(g); }
@@ -1440,15 +1454,15 @@ function check() {
   const sig = (r) => r.length + ':' + r[0][0] + ',' + r[0][1] + ':' + r[(r.length / 2) | 0][0];
   const ringsOfRow = (f) => new Set(f[8].flat().map((ri) => sig(d.rings[ri])));
   for (const x of unitPieces(ne)) for (const p of x.pieces) {
-    if (!p.part) continue;
-    const mine = new Set(p.polys.flat().filter((r) => r && r.length >= 4).map(sig));
+    if (!p.part && !p.absent.length) continue;
+    const mine = p.part && new Set(p.polys.flat().filter((r) => r && r.length >= 4).map(sig));
     for (const f of d.feats) {
-      const hits = [...ringsOfRow(f)].some((k) => mine.has(k));
+      const hits = mine ? [...ringsOfRow(f)].some((k) => mine.has(k)) : f[11] === x.iso3 && f[10] === x.code;
       if (!hits) continue;
       if (f[10] !== x.code) { fail.push(p.part + ' is drawn under ' + f[10] + ', not ' + x.code); break; }
       const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7];
       const clash = (p.absent || []).find(([a, b]) => s < b && e > a);
-      if (clash) { fail.push(p.part + ' (' + x.code + ') is drawn ' + s + '–' + e + ', inside its stated absence ' + clash.join('–')); break; }
+      if (clash) { fail.push((p.part || x.iso3) + ' (' + x.code + ') is drawn ' + s + '–' + e + ', inside its stated absence ' + clash.join('–')); break; }
     }
   }
 
