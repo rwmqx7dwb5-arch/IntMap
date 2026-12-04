@@ -58,6 +58,7 @@ import { countryOutlines } from './routing-ops.js';
 import { instantOf, instantLabel } from './journey-through-time.js';
 import { IntMapEraName } from './time-borders.js';   /* the one «Base (Gloss)» decomposition the records' names are read with */
 import { claimChange } from './family-history.js';   /* the one judgement of «a claim began or ended» against «land changed hands» */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* ══ THE LATTICE ══════════════════════════════════════════════════════════════════════════════════
    How many cells a comparison lays when Atlas does not name a step. MEASURED 2026-10-13 (Node 24, this file over the
@@ -667,7 +668,7 @@ function instantsOf(a) {
   return out;
 }
 export async function atlasRun(a, K) {
-  const R = K.R, warn = K.warn, L = K.L, note = K.note, HOST = K.HOST;
+  const L = K.L, HOST = K.HOST;
   let lang = 'en'; try { lang = (HOST && HOST.lang) || 'en'; } catch (_) { lang = 'en'; }
   const [I0, I1raw] = instantsOf(a);
   if (!I0) return R(false, warn(htmlText(L('Give the first instant as a year or a YYYY-MM-DD date ("from").', '1 つ目の時点（from）を年か YYYY-MM-DD 形式の日付で指定してください。'))), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, produced: [], userGoalSatisfied: false } });

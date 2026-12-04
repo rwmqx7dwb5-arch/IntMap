@@ -30,7 +30,7 @@ test('a named pin, reply link, place list and next turn retain the requested ide
   const K = {GLEDGER:ledger, geocode:geo.geocode, _lnorm:s=>String(s).toLowerCase(),
     _setLast:remember, addPin:(lng,lat)=>pins.push([lng,lat]), HOST:{}, GE:()=>({}), R:ok=>ok, esc:String, note:String, warn:String};
   const request = {place:countryB.name, country:countryB.country, countryCode:countryB.countryCode, parent:countryB.parent, kind:countryB.kind};
-  assert.equal(await pin.run(request, {}, K), true);
+  assert.equal((await pin.run(request, {}, K)).ok, true);   /* R is imported by the capability (js/atlas-legacy-result.js), not read off K */
   assert.deepEqual(queries, ['Bridgeport, Connecticut, United States']);
   const center = [countryB.lng, countryB.lat];
   assert.deepEqual(pins, [center]);
@@ -42,7 +42,7 @@ test('a named pin, reply link, place list and next turn retain the requested ide
   assert.ok(compose.linkProse('Bridgeport', refs).includes('data-geo="' + refs[0].id + '"'));
   ledger.beginTurn(2);
   last = countryA;
-  assert.equal(await pin.run(request, {}, K), true);
+  assert.equal((await pin.run(request, {}, K)).ok, true);   /* R is imported by the capability (js/atlas-legacy-result.js), not read off K */
   assert.equal(queries.length, 1, 'the qualified result was reused');
   const there = await geo.geocode('そこ');
   assert.deepEqual([there.lng,there.lat], center);

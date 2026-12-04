@@ -55,8 +55,10 @@ test('#R709 eligibility is source-based; modern identity, non-settlements, dates
     rights: 'Creative Commons Attribution 3.0', names: [{ r: 'A', a: '', l: '', s: -500, e: 500 }] };
   assert.ok(eligible(p, 2026));
   assert.ok(eligible({ ...p, names: [...p.names, { r: 'A', s: 1700, e: 2100 }] }, 2026));
-  assert.ok(!eligible({ ...p, types: ['bath', 'river'] }, 2026));
-  assert.ok(!eligible({ ...p, rights: p.rights + ' Share-Alike' }, 2026));
+  assert.ok(!eligible({ ...p, types: ['bath', 'river'] }, 2026), 'neither a settlement nor a located point');
+  assert.ok(eligible({ ...p, types: ['bath'], loc: [{ g: 'Point' }] }, 2026), 'a located point is a place a label can name');
+  assert.ok(eligible({ ...p, rights: p.rights + ' Share-Alike' }, 2026), 'share-alike is used (.agents/rules/data-licence-policy.md)');
+  assert.ok(!eligible({ ...p, rights: 'Creative Commons Attribution-NonCommercial 3.0' }, 2026), 'only an explicit NC / ND term refuses');
   assert.ok(!eligible({ ...p, rights: '' }, 2026));
   assert.ok(!eligible({ ...p, rp: [181, 20] }, 2026));
   assert.ok(!eligible({ ...p, names: [{ r: 'A', s: 10, e: 1 }] }, 2026));

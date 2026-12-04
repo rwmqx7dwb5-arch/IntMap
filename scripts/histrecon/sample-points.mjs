@@ -3,7 +3,7 @@
  *
  * The same points scripts/build-hist-admin-fill.mjs `samplePoints` returns — the cells of a GRID lattice over the
  * unit's box whose centres lie inside it, capped to MAX_SAMPLE by an even stride, else the unit's own vertices —
- * decided by ONE even-odd pass per lattice row (the crossings of each ring, sorted once) instead of one ray cast per cell.
+ * decided by ONE even-odd scanline pass over the same accumulated lattice instead of one ray cast per cell.
  *
  * WHY: MEASURED 2026-10-06 (hist-recon-expand) — a full reconstruction build ran past two hours. Indonesia alone
  * spent 218 s of 295 s in samplePoints → inPolys: regencies of tens of thousands of vertices, every lattice cell of
@@ -18,27 +18,6 @@
  * ========================================================================== */
 import { GRID, MAX_SAMPLE } from '../build-hist-admin-fill.mjs';
 
-/* ⚠ (hist-region-americas) THE ROW IS DECIDED WITH THE FILL'S OWN ARITHMETIC, NOT js/hist-knowledge.js `scan`.
-   MEASURED 2026-12-04 on the shipped data/hist-admin-recon.js: 4 of 3,639 rows came back different from
-   samplePoints (RUE:Irkutsk@1851 twice, UGA:Lira@1997 60 vs 61 points, MDG:Atsinanana@2009 191 vs 189). `scan`
-   places a row at y0 + (j + 0.5)·res and a cell boundary at ceil((x − x0)/res − 0.5), while samplePoints walks
-   ACCUMULATED centres (x += GRID) and asks inRing's strict `x < crossing`; a centre within rounding of an edge
-   fell on different sides. The test sampled every ⌊n/400⌋-th row, so which rows it saw depended on how many
-   rows the bundle had — main passed by not landing on them. So each row here is asked at the same accumulated
-   y, each edge crosses by the same predicate ((yi > y) !== (yj > y)) and at the same expression
-   ((xj − xi)·(y − yi)/(yj − yi) + xi, with j the previous vertex), and a cell is inside a ring when an odd
-   number of crossings lie strictly to its right — inRing's count, sorted once per row instead of per cell. */
-function rowCrossings(r, y) {
-  const out = [];
-  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
-    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
-    if ((yi > y) !== (yj > y)) out.push((xj - xi) * (y - yi) / (yj - yi) + xi);
-  }
-  return out.sort((a, b) => a - b);
-}
-/* how many of the sorted crossings lie strictly right of x (inRing toggles on x < crossing) */
-function rightOf(cs, x) { let lo = 0, hi = cs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (cs[m] > x) hi = m; else lo = m + 1; } return cs.length - lo; }
-
 export function samplePointsFast(polys) {
   const rings = polys.map((p) => p[0]);
   let mnx = Infinity, mny = Infinity, mxx = -Infinity, mxy = -Infinity;
@@ -49,21 +28,38 @@ export function samplePointsFast(polys) {
   const NX = Math.max(1, xs.length), NY = Math.max(1, ys.length);
   let out = [];
   if (xs.length && ys.length) {
+    /* ⚠ (hist-region-mena-turkey, 2026-12-04) THE ROW AND THE COLUMN ARE THE ACCUMULATED xs[i] / ys[j], AND THE
+       CROSSING IS inRing's OWN EXPRESSION. The first version asked js/hist-knowledge.js `scan`, which puts a row
+       at y0 + (j + 0.5)·R and a crossing into a column by ceil/floor of (x − x0)/R − 0.5. Those are the lattice
+       in exact arithmetic but not in floats: Atsinanana (Madagascar, 2009) has a vertical edge at x = 48.529 and
+       the accumulated column centre is 48.52900000000001 — inRing says outside, the index arithmetic said inside
+       of the neighbouring span, and two cells differed (191 vs 189). A cell is inside a pair of crossings
+       [c0, c1) exactly when inRing's ray from it crosses an odd number of edges: c0 <= x < c1. */
     const inside = new Uint8Array(xs.length * ys.length);
-    const pb = polys.map((p) => { let a = Infinity, b = -Infinity; for (const q of p[0]) { if (q[1] < a) a = q[1]; if (q[1] > b) b = q[1]; } return [a, b]; });
-    for (let j = 0; j < ys.length; j++) {
-      const y = ys[j];
-      for (let k = 0; k < polys.length; k++) {
-        if (y < pb[k][0] || y > pb[k][1]) continue;
-        const poly = polys[k], outer = rowCrossings(poly[0], y);
-        if (!outer.length) continue;
-        const holes = poly.slice(1).map((h) => rowCrossings(h, y)).filter((h) => h.length);
-        for (let i = 0; i < xs.length; i++) {
-          if (inside[i * ys.length + j] || !(rightOf(outer, xs[i]) & 1)) continue;
-          if (holes.some((h) => rightOf(h, xs[i]) & 1)) continue;
-          inside[i * ys.length + j] = 1;
+    const NYc = ys.length, y0 = ys[0];
+    for (const p of polys) {
+      const mask = new Uint8Array(xs.length * ys.length);
+      const rows = new Array(NYc);
+      for (const r of p) for (let a = 0, b = r.length - 1; a < r.length; b = a++) {
+        const xi = r[a][0], yi = r[a][1], xj = r[b][0], yj = r[b][1];
+        if (yi === yj) continue;
+        const lo = Math.min(yi, yj), hi = Math.max(yi, yj);
+        const ja = Math.max(0, Math.floor((lo - y0) / GRID) - 1), jb = Math.min(NYc - 1, Math.ceil((hi - y0) / GRID) + 1);
+        for (let j = ja; j <= jb; j++) {
+          const y = ys[j];
+          if ((yi > y) === (yj > y)) continue;
+          (rows[j] || (rows[j] = [])).push((xj - xi) * (y - yi) / (yj - yi) + xi);
         }
       }
+      for (let j = 0; j < NYc; j++) {
+        const cs = rows[j]; if (!cs || cs.length < 2) continue;
+        cs.sort((u, v) => u - v);
+        for (let k = 0; k + 1 < cs.length; k += 2) {
+          let i = lowerBound(xs, cs[k]);
+          for (; i < xs.length && xs[i] < cs[k + 1]; i++) mask[i * NYc + j] = 1;
+        }
+      }
+      for (let k = 0; k < mask.length; k++) if (mask[k]) inside[k] = 1;
     }
     for (let i = 0; i < xs.length; i++) for (let j = 0; j < ys.length; j++) if (inside[i * ys.length + j]) out.push([xs[i], ys[j], i, j]);
   }
@@ -78,4 +74,11 @@ export function samplePointsFast(polys) {
   out.win = win;
   if (vertex) out.vertex = true;
   return out;
+}
+
+/* the first index whose value is >= v (xs is increasing) */
+function lowerBound(xs, v) {
+  let lo = 0, hi = xs.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (xs[m] < v) lo = m + 1; else hi = m; }
+  return lo;
 }

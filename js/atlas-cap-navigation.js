@@ -17,6 +17,7 @@
  *  entry names them.
  * ==========================================================================*/
 import { bool, num, one, noArgs } from './atlas-caps.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   /* ══ (#R347) ACTIVE NAVIGATION — §34 ═════════════════════════════════════════════════════
@@ -47,7 +48,7 @@ export default [
          Atlas holds no copy, derives no distance and predicts no arrival — it phrases what the store
          already decided. That is why 「あと何分？」 works while a reroute is in flight: the answer comes
          from the same object the nav UI is rendering. */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       {
           let N=window.IntMapNavigation;
           if(!N){ try{ await window.IntMapLazy.need('navigation'); N=window.IntMapNavigation; }catch(_){} }
@@ -74,7 +75,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('stopNavigation')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L;
+    async run(a, dctx, K) { const L = K.L;
       {
           const N=window.IntMapNavigation;
           if(!N||N.state()==='idle') return R(true, note(L('Navigation is not running.','案内は実行されていません。','Navigation läuft nicht.','Навигация не запущена.','La navegación no está activa.')));
@@ -90,7 +91,7 @@ export default [
       { in: 'navigation', at: 30, text: '{"type":"navStatus"} = ANSWER FROM THE LIVE NAVIGATION STATE \u2014 remaining time, remaining distance, arrival clock time, the next maneuver and the road it is on, whether the driver is off route, and whether the time includes traffic or is the router\u2019s plain estimate. Use for 「あと何分？」「このまま行ったら何時着？」「次の曲がり角は？」「残りどのくらい？」, "how much longer", "what time will I arrive", "what is the next turn", "am I still on route"; ' },
     ],
     schema: () => (noArgs('navStatus')),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, HOST = K.HOST, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, HOST = K.HOST, esc = K.esc;
       {
           const N=window.IntMapNavigation;
           if(!N||N.state()==='idle') return R(false, warn(L('Navigation is not running.','案内は実行されていません。','Navigation läuft nicht.','Навигация не запущена.','La navegación no está activa.')));
@@ -116,7 +117,7 @@ export default [
       { in: 'navigation', at: 40, text: '{"type":"navCamera","mode"?:"follow"|"north"|"overview"|"free"} = how the camera behaves while navigating \u2014 "follow" turns with the vehicle (heading-up) and keeps it low on the screen, "north" keeps north up, "overview" frames the whole remaining route, "free" stops following. {"type":"recenter"} alone resumes following after the user has panned away. Use for 「全体表示」「現在地に戻して」「北を上に」, "show the whole route", "recenter", "overview"; ' },
     ],
     schema: () => ({ type: 'object', properties: { mode: one('follow', 'north', 'overview', 'free'), camera: one('follow', 'north', 'overview', 'free') } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, t = K.t, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, t = K.t, esc = K.esc;
       {
           const N=window.IntMapNavigation;
           if(!N||N.state()==='idle') return R(false, warn(L('Navigation is not running.','案内は実行されていません。','Navigation läuft nicht.','Навигация не запущена.','La navegación no está activa.')));
@@ -134,7 +135,7 @@ export default [
       { in: 'navigation', at: 50, text: '{"type":"navVoice","mode"?:"off"|"alerts"|"guidance"} = spoken guidance — "guidance" announces every turn at four distances, "alerts" speaks only the final call and re-routes, "off" is silent. {"type":"mute"} / {"type":"unmute"} are shortcuts. Use for 「音声案内を止めて」「ミュート」, "mute", "turn the voice back on". THE TIME AND DISTANCE COME FROM THE NAVIGATION STATE, NEVER FROM YOUR OWN ARITHMETIC: do not estimate an arrival time, and do not say a route is traffic-aware unless navStatus said so — the open routers carry no traffic and the reply says which it is.\n' },
     ],
     schema: () => ({ type: 'object', properties: { mode: one('off', 'alerts', 'guidance'), voice: one('off', 'alerts', 'guidance') } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, t = K.t, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, t = K.t, esc = K.esc;
       {
           const N=window.IntMapNavigation;
           if(!N||N.state()==='idle') return R(false, warn(L('Navigation is not running.','案内は実行されていません。','Navigation läuft nicht.','Навигация не запущена.','La navegación no está activa.')));
