@@ -1467,7 +1467,58 @@
    "wikidata": "Q275758",
    "spans": [
     {
-     "from": "1948-07-27",
+     "from": "1947-10-01",
+     "to": "1948-08-01",
+     "precision": "day",
+     "atoms": [
+      "THA-ADM2-78962969B53904723449117",
+      "THA-ADM2-78962969B69259908761909",
+      "THA-ADM2-78962969B92609473950758",
+      "THA-ADM2-78962969B62571443706919",
+      "THA-ADM2-78962969B25324759841331",
+      "THA-ADM2-78962969B22995817485860",
+      "THA-ADM2-78962969B38032656496356",
+      "THA-ADM2-78962969B10518066707852"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=List_of_districts_of_Thailand&oldid=1343307025",
+       "title": "Wikipedia — List of districts of Thailand (oldid 1343307025)",
+       "says": "The 878 amphoe (as of 2018-12-31) with their province; Bangkok's 50 khet are listed separately.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://th.wikipedia.org/wiki/%E0%B8%AB%E0%B8%A1%E0%B8%A7%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B9%88:%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2",
+       "title": "th.wikipedia — the history sections of all 878 amphoe articles (category อำเภอของประเทศไทย) and the 50 Bangkok khet articles, read 2026-10-06",
+       "says": "Every inter-province transfer stated there after 1 Oct 1947: 1948, 1949, 1950, 1951, 1952, 1959 (two), 1962, 1968, 1972 (two) and 1974; none after 10 Jun 1974 other than whole-amphoe province creations.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://web.archive.org/web/20120516194741id_/http://www.ratchakitcha.soc.go.th/DATA/PDF/2491/A/043/452.PDF#page=2",
+       "title": "Royal Gazette, Mae Hong Son and Tak Provincial Boundaries Alteration Act, vol. 65, part 43, p. 453, §§2–3",
+       "says": "Published 27 July 1948. The Act took effect on 1 August 1948 and transferred the whole Tha Song Yang minor district from Mae Hong Son Province to Tak Province.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://cms-media.fda.moph.go.th/461152983531528192/2023/05/iEDgUWwcvE2ff6sjMntvD7E1.pdf#page=2",
+       "title": "Tha Song Yang district planning annex, Thai Food and Drug Administration, p. 2",
+       "says": "The annex lists the six present subdistricts of Tha Song Yang. This establishes the present district footprint used for the reconstruction.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER35/DRAWER082/GENERAL/DATA0000/00000058.PDF#page=7",
+       "title": "Royal Gazette, Royal Decree Establishing Districts, vol. 75, part 55, pp. 321–327, §§2, 3(20) and 4",
+       "says": "Published 22 July 1958 and effective the next day. Tha Song Yang minor district in Mae Ramat, Tak, became a full district under the same province.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 2019 Tha Song Yang amphoe outline represents the minor district transferred in full on 1 August 1948. Its 1948 survey line is unverified. The later elevation to an amphoe on 23 July 1958 changed district rank within Tak."
+     }
+    },
+    {
+     "from": "1948-08-01",
      "precision": "day",
      "atoms": [
       "THA-ADM2-78962969B53904723449117",
@@ -1494,12 +1545,28 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://th.wikipedia.org/w/index.php?oldid=13319124",
-       "title": "อำเภอแม่สะเรียง (th.wikipedia, revision 13319124)",
-       "says": "27 Jul 1948: the Tha Song Yang minor district moved from Mae Sariang (Mae Hong Son) to Mae Sot (Tak).",
-       "accessed": "2026-10-06"
+       "url": "https://web.archive.org/web/20120516194741id_/http://www.ratchakitcha.soc.go.th/DATA/PDF/2491/A/043/452.PDF#page=2",
+       "title": "Royal Gazette, Mae Hong Son and Tak Provincial Boundaries Alteration Act, vol. 65, part 43, p. 453, §§2–3",
+       "says": "Published 27 July 1948. The Act took effect on 1 August 1948 and transferred the whole Tha Song Yang minor district from Mae Hong Son Province to Tak Province.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://cms-media.fda.moph.go.th/461152983531528192/2023/05/iEDgUWwcvE2ff6sjMntvD7E1.pdf#page=2",
+       "title": "Tha Song Yang district planning annex, Thai Food and Drug Administration, p. 2",
+       "says": "The annex lists the six present subdistricts of Tha Song Yang. This establishes the present district footprint used for the reconstruction.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER35/DRAWER082/GENERAL/DATA0000/00000058.PDF#page=7",
+       "title": "Royal Gazette, Royal Decree Establishing Districts, vol. 75, part 55, pp. 321–327, §§2, 3(20) and 4",
+       "says": "Published 22 July 1958 and effective the next day. Tha Song Yang minor district in Mae Ramat, Tak, became a full district under the same province.",
+       "accessed": "2026-12-04"
       }
-     ]
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 2019 Tha Song Yang amphoe outline represents the minor district transferred in full on 1 August 1948. Its 1948 survey line is unverified. The later elevation to an amphoe on 23 July 1958 changed district rank within Tak."
+     }
     }
    ]
   },
@@ -3651,7 +3718,58 @@
    "wikidata": "Q269270",
    "spans": [
     {
-     "from": "1948-07-27",
+     "from": "1947-10-01",
+     "to": "1948-08-01",
+     "precision": "day",
+     "atoms": [
+      "THA-ADM2-78962969B960185402947",
+      "THA-ADM2-78962969B46384371201306",
+      "THA-ADM2-78962969B31524896745165",
+      "THA-ADM2-78962969B54063413445494",
+      "THA-ADM2-78962969B97978229640938",
+      "THA-ADM2-78962969B96104759744449",
+      "THA-ADM2-78962969B61327440501471",
+      "THA-ADM2-78962969B58793256407954"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=List_of_districts_of_Thailand&oldid=1343307025",
+       "title": "Wikipedia — List of districts of Thailand (oldid 1343307025)",
+       "says": "The 878 amphoe (as of 2018-12-31) with their province; Bangkok's 50 khet are listed separately.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://th.wikipedia.org/wiki/%E0%B8%AB%E0%B8%A1%E0%B8%A7%E0%B8%94%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B9%88:%E0%B8%AD%E0%B8%B3%E0%B9%80%E0%B8%A0%E0%B8%AD%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%97%E0%B8%A8%E0%B9%84%E0%B8%97%E0%B8%A2",
+       "title": "th.wikipedia — the history sections of all 878 amphoe articles (category อำเภอของประเทศไทย) and the 50 Bangkok khet articles, read 2026-10-06",
+       "says": "Every inter-province transfer stated there after 1 Oct 1947: 1948, 1949, 1950, 1951, 1952, 1959 (two), 1962, 1968, 1972 (two) and 1974; none after 10 Jun 1974 other than whole-amphoe province creations.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://web.archive.org/web/20120516194741id_/http://www.ratchakitcha.soc.go.th/DATA/PDF/2491/A/043/452.PDF#page=2",
+       "title": "Royal Gazette, Mae Hong Son and Tak Provincial Boundaries Alteration Act, vol. 65, part 43, p. 453, §§2–3",
+       "says": "Published 27 July 1948. The Act took effect on 1 August 1948 and transferred the whole Tha Song Yang minor district from Mae Hong Son Province to Tak Province.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://cms-media.fda.moph.go.th/461152983531528192/2023/05/iEDgUWwcvE2ff6sjMntvD7E1.pdf#page=2",
+       "title": "Tha Song Yang district planning annex, Thai Food and Drug Administration, p. 2",
+       "says": "The annex lists the six present subdistricts of Tha Song Yang. This establishes the present district footprint used for the reconstruction.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER35/DRAWER082/GENERAL/DATA0000/00000058.PDF#page=7",
+       "title": "Royal Gazette, Royal Decree Establishing Districts, vol. 75, part 55, pp. 321–327, §§2, 3(20) and 4",
+       "says": "Published 22 July 1958 and effective the next day. Tha Song Yang minor district in Mae Ramat, Tak, became a full district under the same province.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 2019 Tha Song Yang amphoe outline represents the minor district transferred in full on 1 August 1948. Its 1948 survey line is unverified. The later elevation to an amphoe on 23 July 1958 changed district rank within Tak."
+     }
+    },
+    {
+     "from": "1948-08-01",
      "precision": "day",
      "atoms": [
       "THA-ADM2-78962969B960185402947",
@@ -3676,12 +3794,28 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://th.wikipedia.org/w/index.php?oldid=13319124",
-       "title": "อำเภอแม่สะเรียง (th.wikipedia, revision 13319124)",
-       "says": "27 Jul 1948: the Tha Song Yang minor district moved from Mae Sariang (Mae Hong Son) to Mae Sot (Tak).",
-       "accessed": "2026-10-06"
+       "url": "https://web.archive.org/web/20120516194741id_/http://www.ratchakitcha.soc.go.th/DATA/PDF/2491/A/043/452.PDF#page=2",
+       "title": "Royal Gazette, Mae Hong Son and Tak Provincial Boundaries Alteration Act, vol. 65, part 43, p. 453, §§2–3",
+       "says": "Published 27 July 1948. The Act took effect on 1 August 1948 and transferred the whole Tha Song Yang minor district from Mae Hong Son Province to Tak Province.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://cms-media.fda.moph.go.th/461152983531528192/2023/05/iEDgUWwcvE2ff6sjMntvD7E1.pdf#page=2",
+       "title": "Tha Song Yang district planning annex, Thai Food and Drug Administration, p. 2",
+       "says": "The annex lists the six present subdistricts of Tha Song Yang. This establishes the present district footprint used for the reconstruction.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://infocenter.oic.go.th/FILEWEB/CABINFOCENTER35/DRAWER082/GENERAL/DATA0000/00000058.PDF#page=7",
+       "title": "Royal Gazette, Royal Decree Establishing Districts, vol. 75, part 55, pp. 321–327, §§2, 3(20) and 4",
+       "says": "Published 22 July 1958 and effective the next day. Tha Song Yang minor district in Mae Ramat, Tak, became a full district under the same province.",
+       "accessed": "2026-12-04"
       }
-     ]
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 2019 Tha Song Yang amphoe outline represents the minor district transferred in full on 1 August 1948. Its 1948 survey line is unverified. The later elevation to an amphoe on 23 July 1958 changed district rank within Tak."
+     }
     }
    ]
   },
@@ -3984,15 +4118,15 @@
  ],
  "events": [
   {
-   "date": "1948-07-27",
+   "date": "1948-08-01",
    "precision": "day",
-   "what": "27 Jul 1948: the Tha Song Yang minor district moved from Mae Sariang (Mae Hong Son) to Mae Sot (Tak).",
+   "what": "1 Aug 1948: the whole Tha Song Yang minor district passed from Mae Sariang (Mae Hong Son Province) to Mae Sot (Tak Province). The Act was published on 27 July.",
    "sources": [
     {
-     "url": "https://th.wikipedia.org/w/index.php?oldid=13319124",
-     "title": "อำเภอแม่สะเรียง (th.wikipedia, revision 13319124)",
-     "says": "27 Jul 1948: the Tha Song Yang minor district moved from Mae Sariang (Mae Hong Son) to Mae Sot (Tak).",
-     "accessed": "2026-10-06"
+     "url": "https://web.archive.org/web/20120516194741id_/http://www.ratchakitcha.soc.go.th/DATA/PDF/2491/A/043/452.PDF#page=2",
+     "title": "Royal Gazette, Mae Hong Son and Tak Provincial Boundaries Alteration Act, vol. 65, part 43, p. 453, §§2–3",
+     "says": "Published 27 July 1948. The Act took effect on 1 August 1948 and transferred the whole Tha Song Yang minor district from Mae Hong Son Province to Tak Province.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -4461,29 +4595,6 @@
    "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
   },
   {
-   "what": "Tak Province 1947-10-01 to 1948-07-27",
-   "unit": "THA:Tak",
-   "atoms": [
-    "THA-ADM2-78962969B53904723449117",
-    "THA-ADM2-78962969B69259908761909",
-    "THA-ADM2-78962969B92609473950758",
-    "THA-ADM2-78962969B62571443706919",
-    "THA-ADM2-78962969B25324759841331",
-    "THA-ADM2-78962969B22995817485860",
-    "THA-ADM2-78962969B58793256407954",
-    "THA-ADM2-78962969B38032656496356",
-    "THA-ADM2-78962969B10518066707852"
-   ],
-   "from": "1947-10-01",
-   "to": "1948-07-27",
-   "why": "Partial-subdistrict or village transfers with a neighbouring province (27 Jul 1948) moved its line inside today's amphoe atoms.",
-   "checked": [
-    "th.wikipedia amphoe and khet history sections (878 + 50 articles)",
-    "อำเภอแม่สะเรียง (th.wikipedia, revision 13319124)"
-   ],
-   "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
-  },
-  {
    "what": "Nonthaburi Province 1947-10-01 to 1959",
    "unit": "THA:Nonthaburi",
    "atoms": [
@@ -4746,27 +4857,6 @@
    "checked": [
     "th.wikipedia amphoe and khet history sections (878 + 50 articles)",
     "อำเภอละอุ่น (th.wikipedia, revision 13318612)"
-   ],
-   "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
-  },
-  {
-   "what": "Mae Hong Son Province 1947-10-01 to 1948-07-27",
-   "unit": "THA:MaeHongSon",
-   "atoms": [
-    "THA-ADM2-78962969B960185402947",
-    "THA-ADM2-78962969B46384371201306",
-    "THA-ADM2-78962969B31524896745165",
-    "THA-ADM2-78962969B54063413445494",
-    "THA-ADM2-78962969B97978229640938",
-    "THA-ADM2-78962969B96104759744449",
-    "THA-ADM2-78962969B61327440501471"
-   ],
-   "from": "1947-10-01",
-   "to": "1948-07-27",
-   "why": "Partial-subdistrict or village transfers with a neighbouring province (27 Jul 1948) moved its line inside today's amphoe atoms.",
-   "checked": [
-    "th.wikipedia amphoe and khet history sections (878 + 50 articles)",
-    "อำเภอแม่สะเรียง (th.wikipedia, revision 13319124)"
    ],
    "needs": "tambon-level atoms (geoBoundaries has no THA ADM3) for the transferred subdistricts"
   },
