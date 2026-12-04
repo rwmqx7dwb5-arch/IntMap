@@ -30,8 +30,8 @@ export async function harvest() {
     id: name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll(' ', '-'),
     name, names: { pt: name }, sovereign: 'PRT', sovereignBounds: [-9.6, 36.9, -6.1, 42.2], coords,
     start: '1849-01-01', startRaw: '1849', startPrecision: 'year',
-    end: '1850-01-01', endRaw: null, endPrecision: null, endDerived: true,
-    endBasis: 'The publisher dates this historical map to 1849.',
+    end: '1851-01-01', endRaw: null, endPrecision: null, endDerived: true,
+    endBasis: 'The 1850 Collecção Official de Legislação Portuguesa records no change between these administrative districts. The decree of 19 October 1850 affected two municipalities inside the same Lisbon district. The checked continuation ends with the 1850 collection.',
   }));
   return { units, dropped: [] };
 }
