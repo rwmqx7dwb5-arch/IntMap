@@ -462,10 +462,6 @@ export function atlasQuery(HOST) {
      values and said which column is a number, a date or text; re-deciding that here would be the
      same judgement in two places, and the drift would show as a column that can be compared in the
      panel and not in a query. A user column is cost 0 / origin `raw` — it IS the source record. */
-  function userTables() {
-    const R = (typeof window !== 'undefined') && window.IntMapData;
-    return R ? R.list() : [];
-  }
   /* ⚠ (#R732) ONE WALK, TWO FACTS. The extent and the number of positions are read in the same pass
      because both are wanted about the same shape and at the same moment: the extent is what lets a
      spatial predicate REJECT a pair without measuring it, and the count is what the work budget is
@@ -598,15 +594,16 @@ export function atlasQuery(HOST) {
      itself in the method block. */
   function syncUserTables() {
     const live = Object.create(null);
-    for (const ds of userTables()) {
+    const registry = (typeof window !== 'undefined') && window.IntMapData;
+    for (const ds of registry ? registry.list() : []) {
       if (ds.kind === 'raster') continue;
       const id = String(ds.id).toLowerCase();
       live[id] = true;
-      const version = window.IntMapData.versionOf?.(ds.id) ?? null;
+      const version = registry.versionOf?.(ds.id) ?? null;
       TABLES[id] = { id, label: LA(ds.title, ds.title, ds.title, ds.title, ds.title),
         rows: (_scope, signal, geometry = true) => userRows(ds, version, geometry, signal),
         geo: true, user: true, fields: ds.fields, geometryAt: ds.geometryAt,
-        currentVersion: () => window.IntMapData.versionOf?.(ds.id) ?? null,
+        currentVersion: () => registry.versionOf?.(ds.id) ?? null,
         source: (ds.provenance && ds.provenance.kind === 'op') ? 'IntMap · ' + ds.provenance.op : String((ds.provenance && ds.provenance.file) || ds.title) };
     }
     for (const k in TABLES) if (TABLES[k].user && !live[k]) delete TABLES[k];
