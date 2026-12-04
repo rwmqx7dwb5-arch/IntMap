@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    if: inputs.job != 'hist-1658-merge'
+    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -83,4 +83,35 @@ jobs:
           name: historical-integrated-1658
           path: ${{ runner.temp }}/1658-result
           if-no-files-found: warn
+          retention-days: 3
+
+  publish-1658:
+    if: inputs.job == 'hist-1658-publish'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Publish the checked detail and verify the reader's download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DELIVERY: ${{ inputs.request }}
+          NODE_OPTIONS: --max-old-space-size=9000
+        run: bash scripts/hist-1658-publish-cloud.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: historical-1658-publication
+          path: ${{ runner.temp }}/1658-publication
+          if-no-files-found: error
           retention-days: 3
