@@ -106,3 +106,12 @@ test('a great-circle segment crosses a narrow window beyond its drawn chord, and
     assert.ok(geom.distanceKm(point(180, top), l) < 1e-7);
   }
 });
+
+test('disjoint curved and straight edges can have their closest points in both interiors', () => {
+  const arc = line([-1, 60], [1, 60]);
+  const north = polygon([-2, 60.01], [2, 60.01], [2, 60.1], [-2, 60.1]);
+  const expected = geom.distanceKm(point(0, 60.00377879663051), point(0, 60.01));
+  for (const d of [geom.distanceKm(arc, north), geom.distanceKm(north, arc)]) {
+    assert.ok(Math.abs(d - expected) <= 1e-6, 'distance km ' + d + ' vs ' + expected);
+  }
+});

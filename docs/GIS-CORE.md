@@ -456,7 +456,7 @@ map していて、**`DECL` に足して `ORDER` に足し忘れた op は run()
 | `centroid` | 1 | 何でも | `Point` | 無し（球面の重心。面積・長さで重み付け。§2.5.6） |
 | `pointOnSurface` | 1 | 何でも | `Point` | 無し（必ず面の内側・線の上に来る点。§2.5.6） |
 | `convexHull` | 1 | 何でも | `Polygon` | `by`（列名。省略＝全部で 1 群。§2.5.6） |
-| `simplify` | 1 | 何でも | 入力と同じ | `toleranceKm`（必須。§2.5.6） |
+| `simplify` | 1 | 何でも | 入力と同じ | `toleranceKm`（必須）・`preserveCoverage`・`cover`（§2.5.6） |
 | `grid` | 1（範囲） | 何でも | `Polygon` | `shape`（`square`/`hexagon`）・`cellKm`（必須）・`clip`・`bbox`（§2.10） |
 | `sample` | 2（点・**格子**） | `Point`／— | 入力と同じ | `band`・`method`・`outName` |
 | `resample` | 2（**格子**・**格子**） | — | **格子** | `method`（必須）・`rule`（§1.4b） |
@@ -588,7 +588,9 @@ geometry で、格子はそれを持たない——この鍵が無ければ、**
 - **距離は球面上の最短距離**。点対点には haversine、線にはバッファと同じ大円弧、面の境界には述語と同じ
   経度をほどいた直線を使う。面境界上の最近点は球面距離そのものを最小にする位置であり、辺に中間頂点を
   加えても形と距離が保たれる。距離索引は線の極値と継ぎ目も含めた外接範囲から候補を集める。
-  `nearestJoin` と `nearer-than` は同じ距離を使う。WGS 84 楕円体上の点対点距離の規則は §5.10 にある。
+  `nearestJoin` と `nearer-than` は同じ距離を使い、`stats.distanceAccuracy` に地表面・線・面境界のモデルを載せる。
+  座標直線を含む離れた辺同士の内部探索の許容は 1 mm。これは出典の位置精度や球面と楕円体の差とは別である。
+  WGS 84 楕円体上の点対点距離の規則は §5.10 にある。
 
 #### 2.4.1 ⚠⚠⚠ (#R764) 球はどこまで信用してよいのか — 推測ではなく実測
 
@@ -824,9 +826,10 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
 - ⚠ **`simplify` の答えは必ず `validate()` を通る**（§5.9 の 3 段すべて）。自己交差・外環から出た穴・重なった
   パートは、その環（またはパート）だけを許容の半分でやり直し、必要なら元の位置まで戻す。戻した環の数が
   `ringsBackedOff`。
-- ⚠ **`simplify` は地物ごと**（`topology: 'per-feature'`）。隣り合う 2 つの区域を別々に単純化すると、共有辺の
-  上でそれぞれ別の頂点が残り、共有辺は 1 本でなくなる（細い隙間と重なりができる）。共有辺を保つには被覆全体を
-  一度に扱う必要があり、この扉はそれを取らない。
+- **`simplify` の既定は地物ごと**（`topology: 'per-feature'`）。隣接区域を一体として扱うなら
+  `preserveCoverage:true` を指定する。この経路は排他的で共有辺の頂点が揃った区域群を受け取り、共有鎖を一度だけ
+  簡略化する。外周・日付変更線の固定点・接合点を保持し、出力の妥当性、共有辺、重複、元の被覆範囲を検査する。
+  `cover` に GeoJSON の Polygon または MultiPolygon を渡すと要求範囲も検査する。
 - `bbox` / `centroid` / `pointOnSurface` / `convexHull` は位置と単位ベクトルの算術だけなので別スレッドへ運べる
   （`needs: []`）。`simplify` は km をアプリの半径で測るので `geodesy` を要する。
 
@@ -2120,6 +2123,11 @@ Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メン�
 
 ### 5.9.2 ⚠⚠⚠ 4 段目は「この幾何は幾何か」ではなく「この区域群は区分か」（#R819）
 
+公開 `coverage` には検査対象範囲 `cover` を渡せる。`compareZones` は比較の前に両側を検査する。
+重複・空隙・境界のポリシーは `forbid`／`report`／`allow`。違反は位置と面積を持つ所見として返る。
+`gapToleranceKm`、`edgeToleranceKm` と GeoJSON の `cover` を渡せば、分析の許容幅と被覆範囲を明示できる。
+
+
 `validate()` の 3 段（位置・1 パートの環・MultiPolygon のパート同士）は**1 つの幾何**についての問いで、
 自分の註で 4 段目を**別の主題**として名指していた——地物どうしの重複・区域間の隙間・共有境界の不一致。
 **それぞれ単体で完全に妥当な 2 つの市区町村**が 1 ha 重なっていれば、両方に結合した人口はその 1 ha の
@@ -2411,7 +2419,7 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   ⚠ **チャンクのレコードは `features()` を持つが、`MATERIALIZE_MAX_POSITIONS`（1,600 万位置）を超えると
   `too-large-to-materialize` で拒む**（OOM の代わりに名前のある拒否）。`chunks()` が 1 塊ずつの配列を返す。
   ⚠ **チャンクを入力にできる op**: `filter` / `compute` / `timeWindow` / `sample` / `spatialJoin` / `nearestJoin`（左の行が互いに独立なので、
-  群ごとに走らせて連結すれば全体の答えと同じ＝行ごとに一致を測る）。出力もチャンク。それ以外は、収まる間は
+  群ごとに走らせて連結すれば全体の答えと同じ＝行ごとに一致を測る）。両側の結合と `dissolve` は後述。出力もチャンク。それ以外は、収まる間は
   退避から非同期で読み戻して走らせ、超えれば `input-too-large-for-op`。書き出しは
   `IntMapGisExport.writeAsync` で GeoJSON と CSV を Blob に 1 塊ずつ組む。
 - **チャンクの地物を地図に描く**。通常の `map.drawDataset`・GIS 操作卓から、現在の表示範囲に重なるチャンクを
@@ -2466,45 +2474,11 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   （拡張の初回読込 11 s）／DuckDB native 1.1 s（`memory_limit=128MB` でも 1.4 s）。**同値性は測った**（`scripts/gis-engine-equivalence.mjs`・DuckDB Spatial 対 `relateBlock`・intersects / within / contains）: 内部の点・辺や頂点の上の点・辺を共有する面・穴・線・長い辺は**全ペア同じ行**で、
   違ったのは日付変更線（180 をまたぐ面・±180 上の座標）と極（緯度 90 の点）だけ。⇒ 平面の世界（経度 ±180・緯度 ±90 を含まず、辺が反経線をまたがない）に入る入力だけを `js/gis-engine-domain.js` の `planarEquivalent` が許し、
   外れたら既存 GIS に戻って理由を `stats.engineDeclined` に書く。**外部の DuckDB-Wasm と Spatial 拡張の配信は未実装**。無言にもしない: 選択は `stats.engine`・`provenance.computedBy` に記録され、辞退・例外は同じ step を既存 GIS へ戻して `stats.engineDeclined` に理由を残す。
-- ⚠ **近傍依存（近傍検索・和集合の縫い直し）は未着手**で、分けたのは
-  「出力画素ごとに独立な位置計算」と「1 呼びで完結する幾何演算」だけ。
-  ⚠ **出力格子を丸ごと確保するのはやめた**（§1.4b-1 の受け皿）——`to4326` / `resample` の契約は
-  そのままで、`opts.sink` を渡した呼びだけが窓で受け取る。
-- ⚠ **`available()`（能力）と `probe()`（実測）は別の問い**: CSP が `blob:` を拒むことは throw では
-  なく error イベントで出るので、同期では原理的に答えられない。
-- **分割読み込みは格子にはあり、地物にはまだ無い。** GeoTIFF は **`{size, read(offset,length)}` と
-  いう 1 つの契約**でバイトを取り、HTTP Range の供給元と全バイトの供給元が同じ画素を返す（§1.4a）。
-  窓を覆う tile／strip だけを読み、overviews から**要求を満たす最も粗い段**を選べる。⚠ 一方
-  `features()` は今も**保持している配列を返す**（扉が 1 つ、という意味であってストリーミングでは
-  ない）。⇒ 地物の大きさは、いまも「メモリに載るか」で決まる。
-- **格子の再標本化は 6 方式**（§1.4b）。nearest・bilinear・cubic が**点**を訊き、average・sum・mode は
-  出力画素が**覆う範囲**を集約する。⚠ その違いは `kind:'point'|'areal'` として**宣言されて**おり、
-  areal の方式は footprint を要求する（無ければ `sample-cell-not-stated` で断る）。⚠ `sum` は
-  **総量を保つ**ので average とは別の実装である（人口を平均すると人が消える）。一覧は
-  `IntMapGisRaster.sampleMethods()` が母集合。
-- **解析用の座標系は選べる。ただし選ぶのは読者で、格納は動かない。** データセットの `crs` は
-  **今も常に `EPSG:4326`**（下流の全部が lng/lat 度を前提にしているので、ここは動かさない）。動いた
-  のは**測る面**のほう: `measure` op が `crs` を取り、`js/gis-crs.js` の `projection()` が作る面
-  （UTM 60 帯・Web メルカトル・Mollweide・正距方位）の上で面積と長さを測る。⚠ **歪みが同じ行に
-  載る**（`…ScaleMin` / `…ScaleMax`）——60°N の Web メルカトルの面積は真値の 4 倍で、註の無いその数は
-  この記録が繰り返し捕まえている形そのものだから。⚠ **自動では選ばない**: `suggest()` は並べるだけで、
-  `assess()` は「何度はみ出したか」を返す。
-- **GeoTIFF は #R756 で BigTIFF・PlanarConfiguration 2・predictor 3 を読むようになった。**
-  ⚠ **分岐を足したのではない**——BigTIFF は offset 幅・IFD の項目数・項目長が違うだけなので、
-  その 4 つを読み取り器の引数にした（同じ 1 本の walk が両方の容器を読む）。predictor 3 は
-  **バイト平面を分けてから差分を取る**ので、整数の predictor 2 の一般化ではなく別の算法である。
-  **読まないものは今も名前を付けて断る**: JPEG-in-TIFF・**8 バイト以外の offset 幅を述べる BigTIFF**・
-  登録名つきのその他の圧縮・8 の倍数でない bit 深度・**地理参照の無い TIFF**（§1.4a）。
-  ⚠ JPEG-in-TIFF が残るのは手抜きではない: 量子化表とハフマン表がタグ 347 に分離され、
-  プラットフォームの復号器は 8bit sRGB を返す——**この扉が運ぶ標本ではない**。⚠ 範囲取得に
-  対応していないサーバも同じ——黙って全体を落とさず `range-unsupported` で断り、全体取得でよいと
-  読者が述べたときだけそうする（そのときは答えが `wholeFile` と述べる）。
-- **供給元の `completeness` が `all` になるのは、その行が自分でそう述べたときだけ**（§5.5・§5.6）。
-  #R756 で `heritage` と `volcanoes` が述べるようになり、**取り込んだファイル以外で初めて `all` が
-  到達可能**になった。⚠ **(#R763) それが「点けてから」でなくなった**——`load()` を述べる 3 行
-  （`heritage`・`volcanoes`・`pharma`）は**一度も描かれていなくても**読める。残りの行が今も読めない
-  のは宣言が足りないからではなく、**上流の実態がカメラ矩形や件数上限を持つから**である（#R759 の実測）。
-### ⚠⚠⚠ (#R783) 「宣言を足せば取れる」ではない — 航空を実測した
+- **分割した空間結合と和集合**。右全体が配列なら `spatialJoin` と `nearestJoin` は左の各群で一つの索引を
+  使う。右もチャンクなら右の元行順で候補を読み、未読群も検査して採否を決める。索引のスロットと元の行番号を
+  区別する。最近傍は同じ左行に対して距離計算済みの右行を再評価しない。
+  空間結合は候補・転送・出力の見積もりを使って仕事を分け、全件出力は packed へ順に確定する。
+  `dissolve` は群ごとに部分和集合を作り、最終段でも統合する。各掃引の間に中止を確認する。
 
 `aircraft` は #R783 で**窓を指定した取得口**を持った（`acquire(req)` は `req.bbox` を使い、
 **カメラを 1 度も読まない**）。本番の `aviation-feed` を 4 窓で叩いた実測:

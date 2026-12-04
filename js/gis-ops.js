@@ -768,12 +768,15 @@ export function makeGisOps() {
       simplify: {
         /* Douglas–Peucker with the tolerance in KILOMETRES on the ground, every answer passing the
            kernel's validity walk (a ring that would cross itself is simplified again at half the
-           tolerance). ⚠ PER FEATURE: two neighbours simplified apart no longer share their edge —
-           `stats.simplify.topology` says so, in the kernel's word. */
+           tolerance). Whole-coverage mode simplifies shared edges together. */
         id: 'simplify',
         surface: ['sphere', 'degree-plane'], inputs: 1, accepts: ['any'], output: 'same-as-input',
         needsGeodesy: true, needsGeometry: true,
-        params: [{ name: 'toleranceKm', type: 'number', required: true, unit: 'km' }],
+        params: [
+          { name: 'toleranceKm', type: 'number', required: true, unit: 'km' },
+          { name: 'preserveCoverage', type: 'boolean', required: false, default: false },
+          { name: 'cover', type: 'text', required: false },
+        ],
       },
       relate: {
         /* The spatial WHERE: keep the features of input 0 that stand in `predicate` to ANY feature
@@ -1350,6 +1353,7 @@ export function makeGisOps() {
           /* 両方とも距離（km）で、両方とも呼び手のものである。既定 0 ＝書かれているとおりに測る。 */
           { name: 'gapToleranceKm', type: 'number', required: false, unit: 'km' },
           { name: 'edgeToleranceKm', type: 'number', required: false, unit: 'km' },
+          { name: 'cover', type: 'text', required: false },
           { name: 'limit', type: 'number', required: false },
         ],
       },
@@ -1393,8 +1397,8 @@ export function makeGisOps() {
          この層が持てない読者の主張である（.agents/rules/no-ad-hoc-hardcoding.md §4）。
          ⚠ 時点は**述べられていれば**運ばれ、述べられていなければ「述べられていない」と載る。
          現代の区分を遡らせることも、片方の日付をもう片方に代入することもしない。
-         ⚠ それぞれの側が本当に分割になっているかは ① の coverage が測り、条件は 'report' で
-         ある——重複は誤りではなく、係争・重複・継ぎ目を機械は分けられない。 */
+         それぞれの側が分割になっているかは coverage で測る。既定では所見を報告し、
+         必須の条件と対象範囲を指定したときは比較前に検査する。 */
       compareZones: {
         id: 'compareZones',
         surface: ['degree-plane'], inputs: 2, accepts: ['Polygon', 'Polygon'], output: 'Polygon',
@@ -1402,6 +1406,12 @@ export function makeGisOps() {
         params: [
           { name: 'field', type: 'field', required: false, input: 0 },
           { name: 'quantity', type: 'quantity', required: false, input: 0 },
+          { name: 'overlaps', type: 'enum', required: false, valuesOf: 'coverage-modes' },
+          { name: 'gaps', type: 'enum', required: false, valuesOf: 'coverage-modes' },
+          { name: 'edges', type: 'enum', required: false, valuesOf: 'coverage-modes' },
+          { name: 'gapToleranceKm', type: 'number', required: false, unit: 'km' },
+          { name: 'edgeToleranceKm', type: 'number', required: false, unit: 'km' },
+          { name: 'cover', type: 'text', required: false },
           { name: 'outName', type: 'text', required: false },
         ],
       },
@@ -2003,44 +2013,253 @@ export function makeGisOps() {
     function joinWriter(plan, mode, drop, countName, kit) {
       const out = [];
       let matched = 0, unmatched = 0, pairs = 0, oneToMany = 0, maxPartners = 0;
+      const record = (f, total, sa) => {
+        if (!total) {
+          unmatched++;
+          /* A row with no partner keeps its original cells. */
+          if (!drop) out.push(kit && kit.active ? { type: 'Feature', geometry: f.geometry || null, properties: kit.stamp(Object.assign({}, props(f)), kit.own(sa)) } : f);
+          return;
+        }
+        matched++;
+        pairs += total;
+        maxPartners = Math.max(maxPartners, total);
+        if (total > 1) oneToMany++;
+      };
+      const partner = (f, m, sa, total) => {
+        const merged = Object.assign({}, props(f));
+        for (const n of plan.wanted) {
+          const v = m.props[n];
+          if (v !== undefined) merged[plan.prefix + n] = v;
+        }
+        if (m.extra) Object.assign(merged, m.extra);
+        if (countName) merged[countName] = total;
+        if (kit && kit.watching) kit.stamp(merged, kit.pair(sa, m.span || null));
+        return { type: 'Feature', geometry: f.geometry || null, properties: merged };
+      };
       return {
         rows: out,
-        take(f, matches, sa) {
-          if (!matches.length) {
-            unmatched++;
-            /* ⚠ THE FEATURE TRAVELS UNCHANGED. A row with no partner keeps the properties the
-               reader imported, byte for byte — the same thing runJoin does, so an unmatched row is
-               recognisable as one rather than as a row with empty new columns. */
-            if (!drop) out.push(kit && kit.active ? { type: 'Feature', geometry: f.geometry || null, properties: kit.stamp(Object.assign({}, props(f)), kit.own(sa)) } : f);
-            return;
-          }
-          matched++;
-          pairs += matches.length;
-          if (matches.length > maxPartners) maxPartners = matches.length;
-          if (matches.length > 1) oneToMany++;
-          const p = props(f);
-          const use = (mode === 'all') ? matches : matches.slice(0, 1);
-          for (const m of use) {
-            const merged = Object.assign({}, p);
-            for (const n of plan.wanted) { const v = m.props[n]; if (v !== undefined) merged[plan.prefix + n] = v; }
-            if (m.extra) Object.assign(merged, m.extra);
-            /* ⚠ HOW MANY PARTNERS THERE REALLY WERE, ON THE ROW. Under 'first' this is the only
-               thing that can tell a reader their forty facilities became one — the count is the
-               answer to 「1 対多だった」 and dropping it would make 'first' look like 1-to-1. */
-            if (countName) merged[countName] = matches.length;
-            /* (spatiotemporal-join) the period of THIS pair — see makeTimeKit. */
-            if (kit && kit.watching) kit.stamp(merged, kit.pair(sa, m.span || null));
-            out.push({ type: 'Feature', geometry: f.geometry || null, properties: merged });
-          }
+        record, partner,
+        take(f, matches, sa, total = matches.length) {
+          record(f, total, sa);
+          const n = mode === 'all' ? matches.length : Math.min(matches.length, 1);
+          for (let i = 0; i < n; i++) out.push(partner(f, matches[i], sa, total));
         },
-        stats: () => ({
-          matched: matched, unmatched: unmatched, pairs: pairs,
-          oneToMany: oneToMany, maxPartners: maxPartners, columns: plan.wanted.length,
-        }),
+        stats: () => ({ matched, unmatched, pairs, oneToMany, maxPartners, columns: plan.wanted.length }),
       };
     }
 
     const JOIN_COUNT = '_joinPartners';
+
+    /* Join bounds use the same represented edges as the exact predicate. Our index expects
+       ordinary min/max boxes, so widen seam-crossing bounds in longitude only. */
+    function joinBounds(GG, g) {
+      const b = GG.bbox?.(g) || bboxOf(g);
+      /* +/-180 spell the same meridian, and a point at either pole has every longitude. */
+      return b && (b[0] > b[2] || b[0] <= -180 || b[2] >= 180 || b[1] <= -90 || b[3] >= 90)
+        ? [-180, b[1], 180, b[3]] : b;
+    }
+
+    function prepareJoinRight(features, offset, GG, kit, timed) {
+      const rows = [], entries = [];
+      for (let i = 0; i < features.length; i++) {
+        const f = features[i], g = f && f.geometry;
+        if (!g) continue;
+        const row = { slot: rows.length, row: offset + i, geometry: g, props: props(f), span: timed ? kit.spanB(f) : null };
+        rows.push(row);
+        /* A disconnected multipart footprint should not nominate pairs in the gap. The candidate
+           still names the complete feature, and each operation asks its predicate once per row. */
+        if (g.type === 'MultiPolygon' && g.coordinates?.length > 1) {
+          for (const coordinates of g.coordinates) entries.push({ row, bbox: joinBounds(GG, { type: 'Polygon', coordinates }) });
+        } else {
+          entries.push({ row, bbox: joinBounds(GG, g) });
+        }
+      }
+      const source = candidateSource(entries);
+      const each = (box, pad, visit) => {
+        let seen = null;
+        if (entries.length > rows.length) seen = new Set();
+        source.each(box, pad, (entry) => {
+          const row = entry.row;
+          if (seen) {
+            if (seen.has(row.slot)) return true;
+            seen.add(row.slot);
+          }
+          return visit(row);
+        });
+      };
+      return { rows, geoms: rows.map(row => row.geometry), candidates: { indexed: source.indexed, each, stats: source.stats } };
+    }
+
+    function materializedJoinRight(bDs, GG, kit, timed, ctx) {
+      let right = ctx.carry?.rightJoinPlan;
+      if (!right || right.dataset !== bDs) {
+        right = { ...prepareJoinRight(bDs.features(), 0, GG, kit, timed), dataset: bDs };
+        if (ctx.carry) ctx.carry.rightJoinPlan = right;
+      }
+      return right;
+    }
+
+    function usesPartitionedJoin(id, right) {
+      if (id !== 'spatialJoin' && id !== 'nearestJoin') return false;
+      if (typeof right?.chunks === 'function') return true;
+      const budget = PACKED?.limits().residentBytes;
+      return Number.isFinite(budget) && right.count * JOIN_STAGED_PAIR_BYTES > budget;
+    }
+
+    function featureChunks(ds) {
+      if (typeof ds.chunksAsync === 'function') return ds.chunksAsync();
+      if (typeof ds.chunks === 'function') return ds.chunks();
+      return [ds.features()];
+    }
+
+    /* The chunk order is part of the source, and every original row occupies a slot in it,
+       including rows without a geometry. Candidate partitions own whole geometries, so a shape
+       crossing a storage boundary never needs clipping or duplication. */
+    async function* partitionedJoinRight(bDs, GG, kit, timed, ctx) {
+      let offset = 0;
+      const per = Math.max(1, Math.floor((PACKED?.limits().residentBytes ?? Infinity) / JOIN_STAGED_PAIR_BYTES));
+      for await (const features of featureChunks(bDs)) {
+        for (let lo = 0; lo < features.length; lo += per) {
+          if (ctx.signal?.aborted) return;
+          yield prepareJoinRight(lo === 0 && features.length <= per ? features : features.slice(lo, lo + per), offset + lo, GG, kit, timed);
+        }
+        offset += features.length;
+      }
+    }
+
+    function spatialCandidates(right, box, pad, kit, sa) {
+      const rows = [];
+      right.candidates.each(box, pad, (other) => {
+        if (kit.admits(sa, other.span)) rows.push(other.slot);
+        return true;
+      });
+      rows.sort((a, b) => a - b);
+      return rows;
+    }
+
+    function spatialMatch(right, slot, distance) {
+      const row = right.rows[slot];
+      return { row: row.row, props: row.props, span: row.span, extra: distance == null ? null : { _distanceKm: distance } };
+    }
+
+    /* Charge each materialized output row for its shells and its geometry (before the packed
+       compression). Spill in bounded batches. Report the measured result size independently
+       of whether an output needed packing. */
+    async function spatialJoinOutput(w, plan) {
+      const packed = await loadPacked();
+      const limits = packed?.limits();
+      const byGeometry = new WeakMap();
+      let store = null, seen = 0, positions = 0, largestBatchBytes = 0, pendingBytes = 0, retained = false;
+      const bytesPerRow = JOIN_ROW_WORK_BYTES + plan.wanted.length * JOIN_CELL_WORK_BYTES;
+      const flush = async () => {
+        if (!w.rows.length) return;
+        store.addFeatures(w.rows);
+        w.rows.length = 0;
+        seen = 0;
+        largestBatchBytes = Math.max(largestBatchBytes, pendingBytes);
+        pendingBytes = 0;
+        await store.settle();
+      };
+      return {
+        limit: limits?.residentBytes,
+        bytesPerRow,
+        async checkpoint() {
+          if (!packed) return;
+          for (; seen < w.rows.length; seen++) {
+            const g = w.rows[seen]?.geometry;
+            let n = g && byGeometry.get(g);
+            if (g && n == null) { n = positionsIn(g); byGeometry.set(g, n); }
+            n ||= 0;
+            positions += n;
+            pendingBytes += bytesPerRow + n * VALIDATE_BYTES_PER_POSITION;
+          }
+          if (!store && (positions > limits.chunkAbovePositions || pendingBytes > limits.residentBytes)) store = packed.makeChunkStore();
+          if (store && pendingBytes >= Math.min(limits.residentBytes, limits.mapGroupPositions * VALIDATE_BYTES_PER_POSITION)) await flush();
+        },
+        async result(led, options, kit) {
+          if (store) await flush();
+          const result = withKit(withGeoStats({ ok: true, features: store ? null : w.rows, ...(store ? { chunked: store } : {}), renamed: plan.renamed },
+            led, Object.assign(w.stats(), options, { outputPositions: positions, maxEstimatedOutputBatchBytes: Math.max(largestBatchBytes, pendingBytes) })), kit);
+          retained = result.ok;
+          return result;
+        },
+        async dispose() { if (store && !retained) await store.dispose(); },
+      };
+    }
+
+    async function partitionedSpatialJoin(aDs, bDs, GG, predicate, maxKm, mode, kit, timed, w, led, ctx, output) {
+      const rows = aDs.features();
+      const batch = rows.map((f) => {
+        const g = f?.geometry;
+        return { f, g, bbox: g ? joinBounds(GG, g) : null, sa: timed ? kit.spanA(f) : null, matches: [], total: 0 };
+      });
+      const cancelled = () => fail('cancelled', { done: ctx.done(), total: rows.length });
+      const dense = mode === 'all' && Number.isFinite(output.limit) && bDs.count * JOIN_STAGED_PAIR_BYTES > output.limit;
+      const stage = dense ? PACKED.makeChunkStore() : null;
+      /* The mapped runner gives a dense result one left row at a time. Stage its output while
+         counting partners, then stamp the count on each completed chunk. */
+      const staged = [];
+      let stagedBytes = 0;
+      const save = async () => {
+        if (!staged.length) return;
+        stage.addFeatures(staged);
+        staged.length = 0;
+        stagedBytes = 0;
+        await stage.settle();
+      };
+      let indexed = false;
+      try {
+        if (batch.some(entry => entry.g)) for await (const right of partitionedJoinRight(bDs, GG, kit, timed, ctx)) {
+          indexed ||= right.candidates.indexed;
+          for (const entry of batch) {
+            if (!entry.g) continue;
+            if (!(await ctx.tick(0, rows.length))) return cancelled();
+            const cands = spatialCandidates(right, entry.bbox, maxKm, kit, entry.sa);
+            const r = GG.relateBlock(right.geoms, [entry.g], [cands], predicate, maxKm);
+            for (let k = 0; k < r.failed; k++) led.ok({ ok: false, why: r.why, detail: r.detail });
+            const hits = r.hits[0];
+            entry.total += hits.length;
+            const take = mode === 'all' ? hits.length : Math.min(hits.length, entry.matches.length ? 0 : 1);
+            const bytesPerRow = stage ? output.bytesPerRow + positionsIn(entry.g) * VALIDATE_BYTES_PER_POSITION : 0;
+            for (let j = 0; j < take; j++) {
+              const match = spatialMatch(right, hits[j], r.dist?.[0]?.[j]);
+              if (!stage) entry.matches.push(match);
+              else {
+                staged.push(w.partner(entry.f, match, entry.sa, 0));
+                stagedBytes += bytesPerRow;
+                if (stagedBytes >= output.limit) await save();
+              }
+            }
+          }
+        }
+        for (let i = 0; i < batch.length; i++) {
+          if (!(await ctx.tick(1, rows.length))) return cancelled();
+          const { f, sa, matches, total } = batch[i];
+          if (mode === 'refuse' && total > 1) return fail('join-one-to-many', { input: 0, row: i, partners: total, cardinality: JOIN_CARDINALITY });
+          w.record(f, total, sa);
+          if (stage && total) {
+            await save();
+            for (let c = 0; c < stage.chunkCount; c++) {
+              const chunk = await stage.chunkAsync(c);
+              for (const row of chunk) {
+                row.properties[JOIN_COUNT] = total;
+                w.rows.push(row);
+                await output.checkpoint();
+                if (!(await ctx.tick(0, rows.length))) return cancelled();
+              }
+            }
+          } else {
+            for (const match of matches) {
+              w.rows.push(w.partner(f, match, sa, total));
+              await output.checkpoint();
+              if (!(await ctx.tick(0, rows.length))) return cancelled();
+            }
+            if (!matches.length) await output.checkpoint();
+          }
+        }
+        return { ok: true, indexed };
+      } finally { if (stage) await stage.dispose(); }
+    }
 
     async function runSpatialJoin(aDs, bDs, params, R, ctx) {
       const GG = geometry();
@@ -2062,28 +2281,27 @@ export function makeGisOps() {
       if (!kit.ok) return kit;
       const timed = kit.watching || !!kit.when;
 
-      /* Read once with its box and its properties, so a 50,000-row input is not walked through its
-         accessors again for every left feature — the shape runAggregate uses. */
-      let right = ctx.carry?.rightPlan;
-      if (!right || right.dataset !== bDs) {
-        const rows = [];
-        for (const f of bDs.features()) {
-          const g = f && f.geometry;
-          if (!g) continue;
-          rows.push({ row: rows.length, geometry: g, bbox: bboxOf(g), props: props(f), span: timed ? kit.spanB(f) : null });
-        }
-        right = { dataset: bDs, rows, geoms: rows.map(row => row.geometry), candidates: candidateSource(rows) };
-        if (ctx.carry) ctx.carry.rightPlan = right;
+      const led = makeGeoLedger();
+      const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit);
+      const output = await spatialJoinOutput(w, plan);
+      try {
+        return await runSpatialJoinOutput(aDs, bDs, GG, predicate, maxKm, card, kit, timed, w, led, ctx, output);
+      } finally { await output.dispose(); }
+    }
+
+    async function runSpatialJoinOutput(aDs, bDs, GG, predicate, maxKm, card, kit, timed, w, led, ctx, output) {
+      const model = predicate === 'nearer-than' && GG.distanceAccuracy ? { distanceAccuracy: GG.distanceAccuracy() } : {};
+      if (usesPartitionedJoin('spatialJoin', bDs)) {
+        if (!bDs.withGeometry) return fail('no-features', { input: 1 });
+        const r = await partitionedSpatialJoin(aDs, bDs, GG, predicate, maxKm, card.mode, kit, timed, w, led, ctx, output);
+        if (!r.ok) return r;
+        return output.result(led, { predicate, cardinality: card.mode, indexed: r.indexed, partitionedRight: true, ...model }, kit);
       }
+      const right = materializedJoinRight(bDs, GG, kit, timed, ctx);
       const { rows: others, geoms: rightGeoms, candidates: cand } = right;
-      /* ⚠ 「相手に地物が 1 つも無い」 IS NOT 「一致が 0 件だった」. The second is an answer about the
-         reader's data and the first is about their inputs, and `relate` already tells them apart by
-         this name. */
       if (!others.length) return fail('no-features', { input: 1 });
 
       const pad = (predicate === 'nearer-than') ? maxKm : 0;
-      const led = makeGeoLedger();
-      const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit);
       const rows = aDs.features();
       /* One row's partners → the output. ⚠ THE ORDER OF THE PARTNERS IS INPUT 1'S, NOT THE INDEX'S: candidateSource
          hands candidates over in the order its grid happens to hold them, and the unindexed fallback in row order, so
@@ -2091,23 +2309,28 @@ export function makeGisOps() {
          recipe would replay to a different answer. The candidates are therefore sorted by the row they came from
          BEFORE they are asked, and the hits come back in that order — that is what makes 「最初の一致」 a statement
          about the reader's data instead of about the index. */
-      const emit = (li, f, hitRows, dists, sa) => {
-        const matches = new Array(hitRows.length);
-        for (let k = 0; k < hitRows.length; k++) matches[k] = { row: hitRows[k], props: others[hitRows[k]].props, span: others[hitRows[k]].span, extra: dists ? { _distanceKm: dists[k] } : null };
-        /* ⚠ 'first' DOES NOT STOP THE WALK, and 'refuse' cannot either: both need to know HOW MANY partners there were, and a walk that stopped at the first would report 1 for every row — the silence `cardinality` exists to remove. */
-        if (card.mode === 'refuse' && matches.length > 1) return fail('join-one-to-many', { input: 0, row: li, partners: matches.length, cardinality: JOIN_CARDINALITY });
-        w.take(f, matches, sa);
+      const emit = async (li, f, hitRows, dists, sa) => {
+        const count = hitRows.length;
+        if (card.mode === 'refuse' && count > 1) return fail('join-one-to-many', { input: 0, row: li, partners: count, cardinality: JOIN_CARDINALITY });
+        const span = card.mode === 'all' ? count : Math.min(1, count);
+        w.record(f, count, sa);
+        for (let k = 0; k < span; k++) {
+          w.rows.push(w.partner(f, spatialMatch(right, hitRows[k], dists?.[k]), sa, count));
+          await output.checkpoint();
+          if (!(await ctx.tick(0, rows.length))) return fail('cancelled', { done: ctx.done(), total: rows.length });
+        }
+        if (!span) await output.checkpoint();
         return null;
       };
       const ledgerOf = (res) => { for (let k = 0; k < res.failed; k++) led.ok({ ok: false, why: res.why, detail: res.detail }); };
       /* The time condition first (the cheaper question): a pair that did not hold at the same time is not a candidate whatever the geometry says. */
-      const candsOf = (g, sa) => { const c = []; cand.each(bboxOf(g), pad, (o) => { if (!kit.admits(sa, o.span)) return true; c.push(o.row); return true; }); c.sort((x, y) => x - y); return c; };
+      const candsOf = (g, sa) => spatialCandidates(right, joinBounds(GG, g), pad, kit, sa);
       const N = rows.length;
-      let li = 0, carriedRows = 0, carriedBlocks = 0, fellBack = 0, note = 'not-used: this thread';
+      let li = 0, carriedRows = 0, carriedBlocks = 0, fellBack = 0, maxWorkerCandidates = 0, maxWorkerBlockBytes = 0, note = 'not-used: this thread';
       const inlineRow = (i) => {
         const f = rows[i], g = f && f.geometry, sa = timed ? kit.spanA(f) : null;
         /* A row that states no place cannot stand in a spatial relation to anything. It has no partner — which is a different fact from 「探したが無かった」 and is counted as such. */
-        if (!g) { w.take(f, [], sa); return null; }
+        if (!g) { w.take(f, [], sa); return output.checkpoint().then(() => null); }
         const r = GG.relateBlock(rightGeoms, [g], [candsOf(g, sa)], predicate, maxKm);
         ledgerOf(r);
         return emit(i, f, r.hits[0], r.dist ? r.dist[0] : null, sa);
@@ -2118,7 +2341,7 @@ export function makeGisOps() {
       const probe = ctx.forceSpatialWorker ? 0 : Math.min(N, JOIN_PROBE_ROWS);
       for (; li < probe; li++) {
         if (!(await ctx.tick(1, N))) return fail('cancelled', { done: ctx.done(), total: N });
-        const bad = inlineRow(li); if (bad) return bad;
+        const bad = await inlineRow(li); if (bad) return bad;
       }
       const probeMs = nowMs() - t0;
       const projected = probe ? (probeMs / probe) * (N - li) : 0;
@@ -2151,34 +2374,65 @@ export function makeGisOps() {
           ledgerOf(got);
           for (let k = 0; k < b.to - b.from; k++) {
             const i = b.from + k, f = rows[i];
-            if (!b.gs[k]) { w.take(f, [], b.sas[k]); continue; }
-            const e = emit(i, f, got.hits[k], got.dist ? got.dist[k] : null, b.sas[k]);
+            if (!b.gs[k]) { w.take(f, [], b.sas[k]); await output.checkpoint(); continue; }
+            const e = await emit(i, f, got.hits[k], got.dist ? got.dist[k] : null, b.sas[k]);
             if (e) { bad = e; return; }
           }
         };
-        /* block size: the memory budget js/gis-worker.js states, in positions, with a row ceiling so lanes stay fed */
-        let capPositions = 200000;
+        /* Reserve for the actual candidate pairs and likely result cells, in addition to the
+           left geometries. A row too large for one message stays on this thread. */
+        let capBytes = Math.min(carry.bytesPerLane, 200000 * VALIDATE_BYTES_PER_POSITION);
         try {
-          let tot = 0; for (let i = li; i < N; i++) { const g = rows[i] && rows[i].geometry; if (g) tot += positionsIn(g); }
-          const plan2 = W.planBlocks({ units: Math.max(1, tot), bytesPerUnit: VALIDATE_BYTES_PER_POSITION, inFlight: W.maxConcurrency() });
-          if (plan2 && plan2.ok) capPositions = Math.max(1, plan2.plan.unitsPerBlock);
+          let tot = 0; for (let i = li; i < N; i++) tot += positionsIn(rows[i]?.geometry);
+          const plan2 = W.planBlocks({ units: Math.max(1, tot), bytesPerUnit: VALIDATE_BYTES_PER_POSITION, inFlight: carry.lanes });
+          if (plan2?.ok) capBytes = Math.min(capBytes, Math.floor(plan2.plan.budgetBytes / plan2.plan.inFlight));
         } catch (_) { }
+        const bytesPerPair = JOIN_PAIR_WORK_BYTES + (card.mode === 'all' ? JOIN_ROW_WORK_BYTES : 0);
         const lanes = carry.lanes;
-        const startAt = li;
+        let pending = null;
         while (li < N && !cancelled && !bad) {
           const from = li, gs = [], cands = [], sas = [];
-          let pos = 0;
-          while (li < N && gs.length < JOIN_BLOCK_MAX_ROWS && (!gs.length || pos < capPositions)) {
-            if (!(await ctx.tick(1, N))) { cancelled = true; break; }
-            const g = rows[li] && rows[li].geometry, sa = timed ? kit.spanA(rows[li]) : null;
-            gs.push(g || null); sas.push(sa); cands.push(g ? candsOf(g, sa) : []);
-            if (g) pos += positionsIn(g);
-            li++;
+          let bytes = 0, candidateCount = 0;
+          while (li < N && gs.length < JOIN_BLOCK_MAX_ROWS) {
+            if (!pending) {
+              if (!(await ctx.tick(1, N))) { cancelled = true; break; }
+              const g = rows[li]?.geometry || null, sa = timed ? kit.spanA(rows[li]) : null;
+              const list = g ? candsOf(g, sa) : [];
+              const positions = positionsIn(g);
+              const outputCount = card.mode === 'all' ? Math.max(1, list.length) : 1;
+              pending = { g, sa, list, bytes: list.length * bytesPerPair + (1 + outputCount) * positions * VALIDATE_BYTES_PER_POSITION + JOIN_ROW_WORK_BYTES };
+            }
+            if (bytes + pending.bytes > capBytes) break;
+            gs.push(pending.g); sas.push(pending.sa); cands.push(pending.list);
+            bytes += pending.bytes; candidateCount += pending.list.length;
+            pending = null; li++;
           }
-          if (cancelled || !gs.length) break;
-          const job = carry.job(gs, cands, predicate, maxKm);
-          inflight.push({ from: from, to: li, gs: gs, cands: cands, sas: sas, promise: pool.relate(job, stop.signal) });
-          while (inflight.length >= lanes && !cancelled && !bad) await settleOldest();
+          if (cancelled) break;
+          if (gs.length) {
+            const job = carry.job(gs, cands, predicate, maxKm);
+            maxWorkerBlockBytes = Math.max(maxWorkerBlockBytes, bytes);
+            maxWorkerCandidates = Math.max(maxWorkerCandidates, candidateCount);
+            carriedRows += gs.length;
+            inflight.push({ from, to: li, gs, cands, sas, promise: pool.relate(job, stop.signal) });
+            while (inflight.length >= lanes && !cancelled && !bad) await settleOldest();
+          } else {
+            /* Finish earlier messages before this row so both output and refusal order stay exact. */
+            while (inflight.length && !cancelled && !bad) await settleOldest();
+            if (cancelled || bad) break;
+            const { g, sa, list } = pending;
+            const hits = [], dists = predicate === 'nearer-than' ? [] : null;
+            const per = Math.max(1, Math.floor(capBytes / bytesPerPair));
+            for (let j = 0; j < list.length; j += per) {
+              if (!(await ctx.tick(0, N))) { cancelled = true; break; }
+              const r = GG.relateBlock(rightGeoms, [g], [list.slice(j, j + per)], predicate, maxKm);
+              ledgerOf(r);
+              for (const hit of r.hits[0]) hits.push(hit);
+              if (dists) for (const distance of r.dist[0]) dists.push(distance);
+            }
+            if (cancelled) break;
+            bad = await emit(li, rows[li], hits, dists, sa);
+            pending = null; li++;
+          }
         }
         while (inflight.length && !cancelled && !bad) await settleOldest();
         stop.abort();   /* nothing is in flight any more; a block still running (cancel, refusal) ends with its thread */
@@ -2186,17 +2440,15 @@ export function makeGisOps() {
         if (carry.own) pool.close();
         if (cancelled) return fail('cancelled', { done: ctx.done(), total: N });
         if (bad) return bad;
-        carriedRows = li - startAt;
         note = 'carried: ' + carriedBlocks + ' blocks on ' + lanes + ' lanes' + (fellBack ? ', ' + fellBack + ' blocks computed here' : '');
       } else {
         for (; li < N; li++) {
           if (!(await ctx.tick(1, N))) return fail('cancelled', { done: ctx.done(), total: N });
-          const bad = inlineRow(li); if (bad) return bad;
+          const bad = await inlineRow(li); if (bad) return bad;
         }
       }
-      return withKit(withGeoStats({ ok: true, features: w.rows, renamed: plan.renamed }, led,
-        Object.assign(w.stats(), { predicate: predicate, cardinality: card.mode, indexed: cand.indexed, worker: note, carriedRows,
-          workerBlocks: carriedBlocks, workerFallbackBlocks: fellBack })), kit);
+      return output.result(led, { predicate, cardinality: card.mode, indexed: cand.indexed, worker: note, carriedRows,
+        workerBlocks: carriedBlocks, workerFallbackBlocks: fellBack, maxWorkerCandidates, maxWorkerBlockBytes, ...model }, kit);
     }
 
     /* ══ (gis-worker-columnar) THE PAIRS OF A SPATIAL JOIN, ON ANOTHER THREAD ═════════════════════════
@@ -2217,6 +2469,13 @@ export function makeGisOps() {
     const JOIN_PROBE_ROWS = 64;
     /* Left rows per block at most, so every lane has a block to work on when the first one is large. Sizing only. */
     const JOIN_BLOCK_MAX_ROWS = 20000;
+    /* Per-unit working estimates. A candidate may be present in the JS array, both packed
+       payloads, and the returned hit and distance arrays. A row owns its feature/property
+       shells and the appended cell slots; the geometry is charged separately. */
+    const JOIN_PAIR_WORK_BYTES = 4 * Float64Array.BYTES_PER_ELEMENT + 2 * Int32Array.BYTES_PER_ELEMENT;
+    const JOIN_ROW_WORK_BYTES = 16 * Float64Array.BYTES_PER_ELEMENT;
+    const JOIN_CELL_WORK_BYTES = 2 * Float64Array.BYTES_PER_ELEMENT;
+    const JOIN_STAGED_PAIR_BYTES = JOIN_PAIR_WORK_BYTES + JOIN_ROW_WORK_BYTES;
     let JOIN_KEY = 0;
     /* `globalThis.IntMapGisScale.joinCarryFloorMs` is how a check states a smaller world (js/gis-packed.js limits() does the same for its numbers); nothing in the product sets it. */
     function joinFloorMs() { try { const v = globalThis.IntMapGisScale && globalThis.IntMapGisScale.joinCarryFloorMs; if (typeof v === 'number' && isFinite(v) && v >= 0) return v; } catch (_) { } return JOIN_CARRY_FLOOR_MS; }
@@ -2235,14 +2494,19 @@ export function makeGisOps() {
       const holder = (ctx && ctx.carry) || null;
       let h = (holder && holder.pool) ? holder : null;
       if (!h) {
-        const lanes = Math.max(1, W.maxConcurrency());
-        h = { pool: mod.bufferPool(lanes), lanes: lanes, rightsFor: null, key: null, rights: null };
+        const budget = typeof W.budgetBytes === 'function' ? W.budgetBytes() : P.limits().residentBytes;
+        const rightBytes = rightGeoms.reduce((bytes, g) => bytes + positionsIn(g) * VALIDATE_BYTES_PER_POSITION + JOIN_ROW_WORK_BYTES, 0);
+        const maxLanes = Math.max(1, W.maxConcurrency());
+        const lanes = Math.min(maxLanes, Math.floor((budget - rightBytes) / Math.max(1, rightBytes)));
+        if (lanes < 1 || budget <= (lanes + 1) * rightBytes) return no('right-exceeds-worker-budget');
+        const bytesPerLane = Math.floor((budget - (lanes + 1) * rightBytes) / lanes);
+        h = { pool: mod.bufferPool(lanes), lanes, bytesPerLane, rightsFor: null, key: null, rights: null };
         if (holder) { Object.assign(holder, h); h = holder; }
       }
-      /* the right-hand set is packed once per input and keyed by it, so a lane that already holds it is not sent it again */
+      /* The right-hand set is packed once and sent just to the lanes that use it. */
       if (h.rightsFor !== bDs) { h.rightsFor = bDs; h.key = 'r' + (++JOIN_KEY); h.rights = P.pack(rightGeoms); }
       return {
-        ok: true, pool: h.pool, lanes: h.lanes, own: !holder,
+        ok: true, pool: h.pool, lanes: h.lanes, bytesPerLane: h.bytesPerLane, own: !holder,
         job: (gs, cands, predicate, maxKm) => {
           const n = gs.length, candOff = new Int32Array(n + 1);
           let tot = 0; for (let i = 0; i < n; i++) { candOff[i] = tot; tot += cands[i].length; }
@@ -2274,97 +2538,100 @@ export function makeGisOps() {
       if (!kit.ok) return kit;
       const timed = kit.watching || !!kit.when;
 
-      const targets = [];
-      for (const f of bDs.features()) {
-        const g = f && f.geometry;
-        if (!g) continue;
-        targets.push({ row: targets.length, geometry: g, bbox: bboxOf(g), props: props(f), span: timed ? kit.spanB(f) : null });
-      }
-      if (!targets.length) return fail('no-features', { input: 1 });
+      const partitioned = usesPartitionedJoin('nearestJoin', bDs);
+      const materialized = partitioned ? null : materializedJoinRight(bDs, GG, kit, timed, ctx);
+      if (!(partitioned ? bDs.withGeometry : materialized.rows.length)) return fail('no-features', { input: 1 });
 
-      const cand = candidateSource(targets);
-      const Rk = earthKm();
-      /* The furthest two points on a sphere of this radius can be. Derived, not chosen: it is the
-         radius IntMapGeodesy publishes, so 「上限を述べなかった」 is 「地球の裏側まで」 and not a
-         number written here. */
-      const halfWay = Math.PI * Rk;
-      const cap = (maxKm != null) ? Math.min(maxKm, halfWay) : halfWay;
+      /* Without an explicit cap the farthest comparable points are antipodes. The first radius
+         comes from the index's measured cell size; a linear scan asks the full cap once. */
+      const Rk = earthKm(), halfWay = Math.PI * Rk;
+      const cap = maxKm == null ? halfWay : Math.min(maxKm, halfWay);
       const kmPerDeg = Math.PI * Rk / 180;
-      /* ⚠⚠⚠ THE FIRST RADIUS IS THE INDEX'S OWN CELL, AND THAT IS WHY IT IS NOT A TUNING KNOB.
-         js/gis-index.js derives its cell size FROM THE DATA (the median item size, or the core span
-         over √n), so one cell is 「この記録では近いとはどのくらいか」 already measured. A fixed
-         seed would be a constant with no observation behind it, which §4 of
-         .agents/rules/no-ad-hoc-hardcoding.md forbids; with no index mounted there is no grid to
-         ask and the walk is over every target anyway, so the first radius is the cap and the search
-         is one pass. */
-      const seed = (() => {
-        const s = cand.stats();
-        const deg = s && s.cellDeg;
-        const km = (typeof deg === 'number' && isFinite(deg) && deg > 0) ? deg * kmPerDeg : 0;
-        return (km > 0 && km < cap) ? km : cap;
-      })();
+      const seedOf = (cand) => {
+        const deg = cand.stats()?.cellDeg;
+        const km = deg * kmPerDeg;
+        return km > 0 && km < cap ? km : cap;
+      };
+      const seed = materialized ? seedOf(materialized.candidates) : null;
+      let indexed = materialized?.candidates.indexed || false;
 
       const led = makeGeoLedger();
       const w = joinWriter(plan, 'first', params.unmatched === 'drop', null, kit);
       const rows = aDs.features();
-      let ties = 0, passes = 0, capped = 0;
-      for (let li = 0; li < rows.length; li++) {
-        if (!(await ctx.tick(1, rows.length))) return fail('cancelled', { done: ctx.done(), total: rows.length });
-        const f = rows[li];
-        const g = f && f.geometry;
-        const sa = timed ? kit.spanA(f) : null;
-        if (!g) { w.take(f, [], sa); continue; }
-        const gb = bboxOf(g);
-        let radius = seed, best = null, bestItem = null, tie = 0;
-        /* ⚠⚠⚠ WHY THE ANSWER IS THE TRUE NEAREST AND NOT THE NEAREST IN A BOX. padBoxKm grows the
-           query box so that NOTHING within `radius` km of it is left out (#R743 measured the round
-           that got this backwards), so once a partner is found at `best ≤ radius` there can be no
-           closer one outside the box — the box already contained every target that near. When the
-           best found is FURTHER than the radius searched, the radius becomes that distance and the
-           same query is asked once more: the second pass sees the same winner, now inside its own
-           box, and stops. When nothing at all was found the radius grows by 4× until it reaches the
-           cap, where the box is the world and the walk is exhaustive.
-           ⚠ THE LOOP IS NOT A RETRY OF A FAILURE (.agents/rules/one-pass-or-a-reason.md §5): each
-           pass is a DIFFERENT, strictly larger question, it terminates in at most log₄(cap/seed)+1
-           of them, and `stats.passes` reports the total so an index that is not helping is visible
-           rather than assumed. */
+      let ties = 0, passes = 0, capped = 0, distanceEvaluations = 0;
+      const compare = (entry, cand, seedKm) => {
+        const { g, gb, sa } = entry;
+        const visited = new Set();
+        let radius = entry.best == null ? seedKm : entry.best;
+        /* A padded box is conservative. Once it has grown to the best distance all nearer
+           candidates and ties have been covered. Keep the best and skip already visited rows
+           between passes, including candidates that were undated or geometrically unusable. */
         for (;;) {
           passes++;
-          best = null; bestItem = null; tie = 0;
           cand.each(gb, radius, (o) => {
+            if (visited.has(o.slot)) return true;
+            visited.add(o.slot);
             if (!kit.admits(sa, o.span)) return true;
+            distanceEvaluations++;
             const r = GG.attempt.distanceKm(g, o.geometry);
             if (!r.ok) {
-              /* An empty geometry is not within any distance of anything — the reading relateOne
-                 already makes, so one empty row does not poison the dataset. */
               if (r.why !== 'no-comparable-parts') led.ok(r);
               return true;
             }
             const d = r.value;
-            if (d == null) return true;
-            if (maxKm != null && d > maxKm) return true;
-            if (best == null || d < best) { best = d; bestItem = o; tie = 1; return true; }
-            /* ⚠ A TIE IS TWO DISTANCES THAT ARE THE SAME FLOAT, not two that are close. A
-               tolerance here would be a claim about measurement error that nobody in this project
-               has measured; the lowest row of input 1 wins, so the answer is the reader's own
-               order rather than the index's. */
-            if (d === best) { tie++; if (o.row < bestItem.row) bestItem = o; }
+            if (d == null || (maxKm != null && d > maxKm)) return true;
+            if (entry.best == null || d < entry.best) { entry.best = d; entry.item = o; entry.tie = 1; return true; }
+            if (d === entry.best) { entry.tie++; if (o.row < entry.item.row) entry.item = o; }
             return true;
           });
-          if (best != null && best <= radius) break;
-          if (radius >= cap) { if (best == null) capped++; break; }
-          radius = (best != null) ? Math.min(best, cap) : Math.min(radius * 4, cap);
+          if (entry.best != null && entry.best <= radius) break;
+          if (radius >= cap) break;
+          radius = entry.best != null ? Math.min(entry.best, cap) : Math.min(radius * 4, cap);
         }
-        if (best == null || bestItem == null) { w.take(f, [], sa); continue; }
+      };
+      const entryOf = (f) => ({
+        g: f?.geometry, gb: joinBounds(GG, f?.geometry), sa: timed ? kit.spanA(f) : null, best: null, item: null, tie: 0,
+      });
+      const write = (f, { sa, best, item, tie }) => {
+        if (!item) { w.take(f, [], sa); return; }
         if (tie > 1) ties++;
-        const extra = { _nearestKm: best, _nearestRow: bestItem.row };
-        if (idField) extra._nearestId = bestItem.props[idField];
-        w.take(f, [{ row: bestItem.row, props: bestItem.props, span: bestItem.span, extra: extra }], sa);
+        const extra = { _nearestKm: best, _nearestRow: item.row };
+        if (idField) extra._nearestId = item.props[idField];
+        w.take(f, [{ row: item.row, props: item.props, span: item.span, extra }], sa);
+      };
+      const cancel = () => fail('cancelled', { done: ctx.done(), total: rows.length });
+      if (partitioned) {
+        const batch = rows.map(entryOf);
+        for await (const { candidates: cand } of partitionedJoinRight(bDs, GG, kit, timed, ctx)) {
+          indexed ||= cand.indexed;
+          const seedKm = seedOf(cand);
+          for (const entry of batch) {
+            if (!(await ctx.tick(0, rows.length))) return cancel();
+            if (entry.g) compare(entry, cand, seedKm);
+          }
+        }
+        if (ctx.signal?.aborted) return cancel();
+        for (let i = 0; i < rows.length; i++) {
+          if (!(await ctx.tick(1, rows.length))) return cancel();
+          const entry = batch[i];
+          if (entry.g && entry.best == null) capped++;
+          write(rows[i], entry);
+        }
+      } else {
+        for (const f of rows) {
+          if (!(await ctx.tick(1, rows.length))) return cancel();
+          const entry = entryOf(f);
+          if (entry.g) {
+            compare(entry, materialized.candidates, seed);
+            if (entry.best == null) capped++;
+          }
+          write(f, entry);
+        }
       }
       return withKit(withGeoStats({ ok: true, features: w.rows, renamed: plan.renamed }, led,
         Object.assign(w.stats(), {
-          ties: ties, passes: passes, searchedToLimit: capped,
-          indexed: cand.indexed, seedKm: seed, capKm: cap,
+          ties: ties, passes: passes, searchedToLimit: capped, distanceEvaluations,
+          indexed, seedKm: seed, capKm: cap, distanceAccuracy: GG.distanceAccuracy?.(), ...(partitioned ? { partitionedRight: true } : {}),
         })), kit);
     }
 
@@ -3450,7 +3717,7 @@ export function makeGisOps() {
           const v = s[k];
           if (!(k in out)) { out[k] = v; continue; }
           if (out[k] == null && v != null) { out[k] = v; continue; }
-          if (typeof v === 'number' && typeof out[k] === 'number') out[k] = /^max/.test(k) ? Math.max(out[k], v) : out[k] + v;
+          if (typeof v === 'number' && typeof out[k] === 'number' && k !== 'seedKm' && k !== 'capKm') out[k] = /^max/.test(k) ? Math.max(out[k], v) : out[k] + v;
           if (k === 'time' && v && out[k]) out[k] = mergeStats([out[k], v]);
         }
       }
@@ -3466,7 +3733,14 @@ export function makeGisOps() {
 
     async function runMappedGroups(id, ds, params, R, ctx) {
       const src = ds[0];
-      const per = Math.max(1, Math.floor(PACKED.limits().mapGroupPositions / Math.max(1, (src.positions || 0) / Math.max(1, src.count || 1))));
+      const limits = PACKED.limits();
+      const typicalPositions = Math.max(1, (src.positions || 0) / Math.max(1, src.count || 1));
+      let per = Math.max(1, Math.floor(limits.mapGroupPositions / typicalPositions));
+      if (usesPartitionedJoin(id, ds[1]) && params.cardinality === 'all') {
+        /* Every right partner can match every left row. Budget that case when deciding how many
+           left rows may accumulate pending results while sharing a traversal of the right. */
+        per = Math.min(per, Math.max(1, Math.floor(limits.residentBytes / (Math.max(1, ds[1].count) * JOIN_STAGED_PAIR_BYTES))));
+      }
       const wrapped = Object.assign({}, ctx, { tick: (u) => ctx.tick(u, src.count) });
       const out = PACKED.makeChunkStore();
       const stats = [], warnings = new Map();
@@ -3492,17 +3766,27 @@ export function makeGisOps() {
             if (found.sample && warning.sample) found.sample = found.sample.concat(warning.sample).slice(0, 3);
           }
         }
-        out.addFeatures(res.features || []);
-        await out.settle();
+        if (res.chunked) {
+          try {
+            for (let i = 0; i < res.chunked.chunkCount; i++) {
+              out.addFeatures(await res.chunked.chunkAsync(i));
+              await out.settle();
+            }
+          } finally { await res.chunked.dispose(); }
+        } else {
+          out.addFeatures(res.features || []);
+          await out.settle();
+        }
         return null;
       };
       /* (gis-scale) read back one chunk at a time: from memory, or from where it was spilled to */
       try {
-        const it = typeof src.chunksAsync === 'function' ? src.chunksAsync() : src.chunks();
-        for await (const rows of { [Symbol.asyncIterator]: () => it }) {
+        for await (const rows of featureChunks(src)) {
           if (ctx.signal?.aborted) return fail('cancelled', { done: ctx.done(), total: src.count });
-          for (const f of rows) group.push(f);
-          if (group.length >= per) { const bad = await flush(); if (bad) return bad; }
+          for (const f of rows) {
+            group.push(f);
+            if (group.length >= per) { const bad = await flush(); if (bad) return bad; }
+          }
         }
         const bad = await flush();
         if (bad) return bad;
@@ -3862,37 +4146,54 @@ export function makeGisOps() {
       const GG = geometry();
       const by = (params.by == null || String(params.by).trim() === '') ? null : String(params.by);
       if (by && !hasField(ds, by)) return fail('unknown-field', { field: by });
-      /* Map keeps insertion order, so the groups come out in the order they first appear in the
-         reader's own table rather than in some order this file invented. */
-      const groups = new Map();
-      for (const f of ds.features()) {
-        const g = f && f.geometry;
-        if (!g || !polygonsOf(g).length) continue;
-        const key = by ? String(props(f)[by]) : '';
-        if (!groups.has(key)) groups.set(key, { geoms: [], n: 0, first: props(f) });
-        const grp = groups.get(key);
-        grp.geoms.push(g);
-        grp.n++;
+      const groups = new Map(), led = makeGeoLedger();
+      const dissolve = kernelDoor(GG, 'dissolveAsync');
+      const tick = () => ctx.tick(0, ds.count);
+      const cancelled = () => fail('cancelled', { done: ctx.done(), total: ds.count });
+      const merge = async (geoms) => dissolve ? dissolve(geoms, tick) : GG.attempt.union(geoms);
+      /* Merge each bounded input batch first. Binary levels keep a logarithmic number of
+         aggregate geometries per group and merge connections across every batch boundary. */
+      for await (const rows of featureChunks(ds)) {
+        const batch = new Map();
+        for (const f of rows) {
+          if (!(await ctx.tick(1, ds.count))) return cancelled();
+          const g = f?.geometry;
+          if (!g || !polygonsOf(g).length) continue;
+          const key = by ? String(props(f)[by]) : '';
+          if (!groups.has(key)) groups.set(key, { levels: [], n: 0, first: props(f), failed: false });
+          const group = groups.get(key);
+          group.n++;
+          if (!group.failed) {
+            if (!batch.has(key)) batch.set(key, []);
+            batch.get(key).push(g);
+          }
+        }
+        for (const [key, geoms] of batch) {
+          if (!(await tick())) return cancelled();
+          const group = groups.get(key);
+          let result = await merge(geoms);
+          let level = 0;
+          while (result.ok && result.geometry && group.levels[level]) {
+            result = await merge([group.levels[level], result.geometry]);
+            group.levels[level++] = null;
+          }
+          if (result.why === 'cancelled' || ctx.signal?.aborted) return cancelled();
+          if (!led.ok(result)) { group.failed = true; group.levels.length = 0; }
+          else if (result.geometry) group.levels[level] = result.geometry;
+        }
       }
       if (!groups.size) return fail('no-features', { input: 0 });
       const out = [];
-      const led = makeGeoLedger();
-      /* (#R764) 群ごとの union が費用の本体。件数は群の数であって地物の数ではない。 */
-      const grps = Array.from(groups.values());
-      for (let gi = 0; gi < grps.length; gi++) {
-        if (ctx && !(await ctx.tick(1, grps.length))) return fail('cancelled', { done: ctx.done(), total: grps.length });
-        const grp = grps[gi];
-        const r = GG.attempt.union(grp.geoms);
-        if (!led.ok(r)) continue;
-        const merged = r.geometry;
-        if (!merged) continue;
-        /* ⚠ ONLY THE GROUPING COLUMN SURVIVES, plus how many members went in. The other columns of
-           the members disagree with one another by construction — that is what a group is — and
-           carrying the first member's values would attach one municipality's population to the
-           merged prefecture and print it as the prefecture's. */
-        const extra = { _dissolvedFrom: grp.n, _areaKm2: areaKm2(merged) };
-        if (by) extra[by] = grp.first[by];
-        out.push({ type: 'Feature', properties: extra, geometry: merged });
+      for (const group of groups.values()) {
+        if (!(await tick())) return cancelled();
+        if (group.failed) continue;
+        const parts = group.levels.reverse().filter(Boolean);
+        const result = parts.length > 1 ? await merge(parts) : { ok: true, geometry: parts[0] };
+        if (result.why === 'cancelled' || ctx.signal?.aborted) return cancelled();
+        if (!led.ok(result) || !result.geometry) continue;
+        const extra = { _dissolvedFrom: group.n, _areaKm2: areaKm2(result.geometry) };
+        if (by) extra[by] = group.first[by];
+        out.push({ type: 'Feature', properties: extra, geometry: result.geometry });
       }
       return withGeoStats({ ok: true, features: out }, led);
     }
@@ -3964,8 +4265,13 @@ export function makeGisOps() {
     }
 
     async function runSimplify(ds, params, R, ctx) {
-      const door = kernelDoor(geometry(), 'simplify');
-      if (!door) return fail('geometry-unavailable', { kernel: 'geometry', op: 'simplify' });
+      const preserve = params.preserveCoverage === true || params.preserveCoverage === 'true';
+      const cover = coverGeometry(params.cover);
+      if (!cover.ok) return cover;
+      if (cover.value && !preserve) return fail('bad-param', { param: 'cover', detail: 'requires-preserveCoverage' });
+      const name = preserve ? 'simplifyCoverage' : 'simplify';
+      const door = kernelDoor(geometry(), name);
+      if (!door) return fail('geometry-unavailable', { kernel: 'geometry', op: name });
       if (params.toleranceKm == null || String(params.toleranceKm).trim() === '') return fail('missing-param', { param: 'toleranceKm' });
       const tol = R.asNumber(params.toleranceKm);
       /* 0 is the identity, and the kernel accepts it; a negative distance is not a distance */
@@ -3975,6 +4281,21 @@ export function makeGisOps() {
       /* the kernel's own counters, summed over the rows it answered for */
       const totals = { toleranceKm: tol, positionsBefore: 0, positionsAfter: 0, ringsBackedOff: 0, topology: null };
       const rows = ds.features();
+      const simplifiedRow = (f, g) => {
+        const extra = {};
+        if (Object.prototype.hasOwnProperty.call(props(f), '_areaKm2')) extra._areaKm2 = areaKm2(g);
+        return { type: 'Feature', properties: withProps(props(f), extra), geometry: g };
+      };
+      if (preserve) {
+        if (ds.geometryType !== 'Polygon') return fail('geometry-type', { input: 0, expected: 'Polygon', geometryType: ds.geometryType });
+        if (!(await ctx.tick(0, rows.length))) return fail('cancelled', { done: ctx.done(), total: rows.length });
+        const members = rows.filter(f => f?.geometry);
+        const r = door(members.map(f => f.geometry), tol, { cover: cover.value });
+        if (!r.ok) return r;
+        if (!(await ctx.tick(rows.length, rows.length))) return fail('cancelled', { done: ctx.done(), total: rows.length });
+        const { geometries, ok, ...simplify } = r;
+        return { ok: true, features: members.map((f, i) => simplifiedRow(f, geometries[i])), stats: { simplify } };
+      }
       for (let i = 0; i < rows.length; i++) {
         if (!(await ctx.tick(1, rows.length))) return fail('cancelled', { done: ctx.done(), total: rows.length });
         const f = rows[i];
@@ -3985,10 +4306,7 @@ export function makeGisOps() {
         if (!r.geometry) continue;
         for (const k of ['positionsBefore', 'positionsAfter', 'ringsBackedOff']) if (typeof r[k] === 'number' && isFinite(r[k])) totals[k] += r[k];
         if (r.topology != null) totals.topology = String(r.topology);
-        const extra = {};
-        /* a simplified area is a different area, and `_areaKm2` on the row must be the row's own */
-        if (Object.prototype.hasOwnProperty.call(props(f), '_areaKm2')) extra._areaKm2 = areaKm2(r.geometry);
-        out.push({ type: 'Feature', properties: withProps(props(f), extra), geometry: r.geometry });
+        out.push(simplifiedRow(f, r.geometry));
       }
       return withGeoStats({ ok: true, features: out }, led, { simplify: totals });
     }
@@ -4269,22 +4587,9 @@ export function makeGisOps() {
         if (maxKm == null) return fail('missing-param', { param: 'maxKm' });
         if (!(maxKm >= 0)) return fail('bad-param', { param: 'maxKm', value: params.maxKm });
       }
-      const others = [];
-      for (const f of bDs.features()) {
-        const g = f && f.geometry;
-        if (!g) continue;
-        others.push({ geometry: g, bbox: bboxOf(g) });
-      }
+      const { rows: others, candidates: cand } = prepareJoinRight(bDs.features(), 0, GG, null, false);
       if (!others.length) return fail('no-features', { input: 1 });
-
-      /* ⚠ THE DISTANCE IS HANDED ON AS A DISTANCE (#R743). It used to be converted to degrees here
-         and the degrees given to a box test that applied them to both axes; padBoxKm carries the
-         measurement that made that an inward error at every latitude but the equator. */
       const pad = (predicate === 'nearer-than') ? maxKm : 0;
-
-      /* ⚠ THE INDEX IS BUILT ON THE OTHER SIDE, ONCE — one grid for the whole run, queried per
-         feature of input 0, which is the direction the cost runs in. */
-      const cand = candidateSource(others);
       const subjects = aDs.features();
       const out = [];
       const led = makeGeoLedger();
@@ -4292,7 +4597,7 @@ export function makeGisOps() {
         if (!(await ctx.tick(1, subjects.length))) return fail('cancelled', { done: ctx.done(), total: subjects.length });
         const g = f && f.geometry;
         if (!g) continue;
-        const gb = bboxOf(g);
+        const gb = joinBounds(GG, g);
         let best = null, hit = false;
 
         if (predicate === 'disjoint') {
@@ -4336,7 +4641,8 @@ export function makeGisOps() {
           out.push({ type: 'Feature', properties: withProps(props(f), { _distanceKm: best }), geometry: g });
         } else out.push(f);
       }
-      return withGeoStats({ ok: true, features: out }, led);
+      const model = predicate === 'nearer-than' && GG.distanceAccuracy ? { distanceAccuracy: GG.distanceAccuracy() } : {};
+      return withGeoStats({ ok: true, features: out }, led, model);
     }
 
     /* Hyndman & Fan type 7 (see AGG_STATS): h = (n−1)·p/100, linear between the two order statistics
@@ -6061,12 +6367,25 @@ export function makeGisOps() {
        丸めない: kernel が `bad-tolerance` で名指して断るほうが、読者に何が起きたか伝わる。 */
     function numOf(v) { return (v == null || String(v).trim() === '') ? null : v; }
 
+    function coverGeometry(raw) {
+      if (raw == null || (typeof raw === 'string' && !raw.trim())) return { ok: true, value: null };
+      let value = raw;
+      if (typeof raw === 'string') {
+        try { value = JSON.parse(raw); } catch (_) { return fail('bad-param', { param: 'cover', detail: 'invalid-json' }); }
+      }
+      if (value?.type === 'Feature') value = value.geometry;
+      if (!value || !polygonsOf(value).length) return fail('bad-param', { param: 'cover', detail: 'needs-polygon' });
+      return { ok: true, value };
+    }
+
     async function runCoverage(ds, params, ctx) {
       const GG = geometry();
       /* run() は module と clipper までを見る。「この構築の幾何は集合について答えられるのか」は
          扉そのものに訊く——古い版の kernel を積んだ構築で、無い関数を呼んで落ちるより、
          既にある語で断るほうがよい。 */
       if (!GG || typeof GG.coverage !== 'function') return fail('geometry-unavailable', { needs: 'coverage' });
+      const cover = coverGeometry(params.cover);
+      if (!cover.ok) return cover;
       const feats = ds.features();
       if (!feats.length) return fail('no-features', { input: 0 });
       /* 添字 → 身元。kernel は**渡した配列の位置**で所見を述べるので、対応表は渡すその配列から
@@ -6077,7 +6396,7 @@ export function makeGisOps() {
       const r = GG.coverage(feats, {
         overlaps: wordOf(params.overlaps), gaps: wordOf(params.gaps), edges: wordOf(params.edges),
         gapToleranceKm: numOf(params.gapToleranceKm), edgeToleranceKm: numOf(params.edgeToleranceKm),
-        limit: numOf(params.limit),
+        limit: numOf(params.limit), cover: cover.value,
       });
       /* ⚠ 拒否は kernel の語彙のまま上がる。ここで言い換えれば、同じ 1 つの事実に 2 つの綴りが
          出来る——この file が `geometry-op-unavailable` について既に断っていることと同じ。 */
@@ -6424,6 +6743,39 @@ export function makeGisOps() {
       const outName = field ? (wordOf(params.outName) || (field + '_apportioned')) : null;
       if (outName && (hasField(aDs, outName) || hasField(bDs, outName))) return fail('output-column-in-use', { name: outName });
 
+      const cover = coverGeometry(params.cover);
+      if (!cover.ok) return cover;
+      const conditions = {
+        overlaps: wordOf(params.overlaps) || 'report',
+        gaps: wordOf(params.gaps) || 'report',
+        edges: wordOf(params.edges),
+        gapToleranceKm: numOf(params.gapToleranceKm), edgeToleranceKm: numOf(params.edgeToleranceKm),
+        cover: cover.value,
+      };
+      const explicitlyAsked = Object.keys(conditions).some(key => params[key] != null && params[key] !== '');
+      const strict = !!cover.value || Object.values(conditions).includes('forbid');
+      const partition = [];
+      for (const [input, list] of [A, B].entries()) {
+        if (!(await ctx.tick(0, A.length))) return fail('cancelled', { done: ctx.done(), total: A.length });
+        const r = GG.coverage(list.map(x => x.geometry), conditions);
+        if (!r?.ok) {
+          if (explicitlyAsked) return r || fail('geometry-failed', { failed: 1 });
+          partition.push({ asked: null, unmeasured: r?.why || null });
+          continue;
+        }
+        const v = r.value;
+        const finding = (f) => ({
+          ...f, features: f.features.map(i => list[i].id),
+          areaKm2: f.geometry && polygonsOf(f.geometry).length ? areaKm2(f.geometry) : null,
+        });
+        const report = {
+          conforms: v.conforms, counts: v.counts, asked: v.asked, truncated: !!v.truncated,
+          findings: v.findings.map(finding), tolerated: v.tolerated.map(finding),
+        };
+        if (strict && !report.conforms) return fail('geometry-invalid', { input, coverage: report });
+        partition.push(report);
+      }
+
       const timeA = timeStatement(R, aDs), timeB = timeStatement(R, bDs);
       for (const b of B) b.areaKm2 = areaKm2(b.geometry);
       const cand = candidateSource(B);
@@ -6497,24 +6849,16 @@ export function makeGisOps() {
       const r2 = unmatched(A, uB.geometry, 'unmatched-b');
       if (r2) return r2;
 
-      /* それぞれの側が本当に分割になっているか。⚠ 条件は 'report' ——重なりは誤りではなく、
-         係争・重複・継ぎ目を機械は分けられない。数えるだけで、違反にはしない。 */
-      const partition = (list) => {
-        const r = GG.coverage(list.map((x) => x.geometry), { overlaps: 'report', gaps: 'report' });
-        if (!r || !r.ok) return { asked: null, unmeasured: (r && r.why) || null };
-        const v = r.value || {};
-        return { counts: v.counts, asked: v.asked, truncated: !!v.truncated };
-      };
       const stats = {
         matched: matched, a: A.length, b: B.length,
         /* ⚠ 述べられていない時点は「述べられていない」と載る。片方の日付をもう片方に代入しない。 */
         time: { a: timeA, b: timeB },
         apportioned: field ? apportionable : null,
         apportionWhy: (field && !apportionable && agg) ? (agg.why || null) : null,
-        partition: { a: partition(A), b: partition(B) },
+        partition: { a: partition[0], b: partition[1] },
       };
       const res = withGeoStats({ ok: true, features: out }, led, stats);
-      if (res.ok) res.resolved = { compareZones: { time: stats.time, apportioned: stats.apportioned, column: outName } };
+      if (res.ok) res.resolved = { compareZones: { time: stats.time, apportioned: stats.apportioned, column: outName, coverage: { a: partition[0].asked, b: partition[1].asked } } };
       return res;
     }
 
@@ -7255,7 +7599,8 @@ export function makeGisOps() {
         accepts: ({ rows }) => ({ ok: !!available() && rows > JOIN_PROBE_ROWS }),
         async run({ inputs, params, signal, onProgress }) {
           if (!available()) return fail('worker-not-available');
-          if (typeof inputs[1].chunks === 'function') return fail('worker-needs-materialized-right-input');
+          await loadPacked();
+          if (usesPartitionedJoin('spatialJoin', inputs[1])) return fail('worker-needs-materialized-right-input');
           const R = registry(), ctx = Object.assign(makeCtx({ signal, onProgress }), { forceSpatialWorker: true });
           const result = typeof inputs[0].chunks === 'function' && await loadPacked()
             ? await runMapped('spatialJoin', inputs, params, R, ctx)
@@ -7500,18 +7845,20 @@ export function makeGisOps() {
         }
         else declined = { engine: ext.engine.name, why: (out && (out.why || out.reason)) || 'engine-answered-nothing' };
       }
+      if (!res && (decl.id === 'spatialJoin' || decl.id === 'nearestJoin')) await loadPacked();
+      const partitioned = !res && usesPartitionedJoin(decl.id, ds[1]);
       const bigAt = res ? -1 : ds.findIndex((d) => d && typeof d.chunks === 'function');
       if (res) { /* an engine answered */ }
-      else if (bigAt < 0) res = await runner();
+      else if ((bigAt < 0 && !partitioned) || decl.id === 'dissolve') res = await runner();
       else if (!(await loadPacked())) return fail('input-too-large-for-op', { op: decl.id, input: bigAt, rows: ds[bigAt].count, positions: ds[bigAt].positions, max: null });
       else {
-        const mapped = bigAt === 0 && MAPPED[decl.id];
+        const mapped = (bigAt === 0 || partitioned) && MAPPED[decl.id];
         const max = PACKED.limits().materializeMaxPositions;
-        const over = ds.findIndex((d, i) => (!mapped || i > 0) && typeof d.chunks === 'function' && d.positions > max);
+        const over = partitioned ? -1 : ds.findIndex((d, i) => (!mapped || i > 0) && typeof d.chunks === 'function' && d.positions > max);
         if (over >= 0) return fail('input-too-large-for-op', { op: decl.id, input: over, rows: ds[over].count, positions: ds[over].positions, max: max });
         try {
           for (let i = mapped ? 1 : 0; i < ds.length; i++) {
-            if (!ds[i].featuresAsync) continue;
+            if (!ds[i].featuresAsync || (partitioned && i === 1)) continue;
             const features = await ds[i].featuresAsync(ctx.signal);
             ds[i] = Object.assign({}, ds[i], { features: () => features });
           }
@@ -7728,7 +8075,8 @@ export function makeGisOps() {
        the overlap / the bracket (or none, when unstated or disjoint). Geometry and columns are unchanged. */
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
-    const KERNEL_VERSION = 'ops-18';
+    /* Nearest joins retain the source row even when earlier rows have no geometry. */
+    const KERNEL_VERSION = 'ops-19';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,

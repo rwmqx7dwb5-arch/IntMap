@@ -79,12 +79,10 @@
  *  onePlane). Until wave4-refine it was folded into a line or refused.
  *
  *  ══ DISTANCE AND THE PREDICATES ═══════════════════════════════════════════════════════════════
- *  distanceKm measures on _R_EARTH_KM, using great-circle line edges and coordinate-linear ring boundaries.
- *  projects into a local equirectangular frame CENTRED ON THE QUERY POINT to find the nearest
- *  parameter and then measures the real geodesic to it, so the projection only chooses WHICH point
- *  and never reports the distance; segment↔segment is 0 when they cross and the min of the four
- *  point↔segment otherwise. Areal shapes contribute 0 when they intersect, and their boundaries
- *  otherwise. ⚠ 「道路そのものからの距離」 is this, and it is the thing an ops/Atlas path that had
+ *  distanceKm measures on _R_EARTH_KM, using great-circle line edges and coordinate-linear ring
+ *  boundaries. Intersection gives zero. Disjoint pieces use vertex-to-edge minima and bounded
+ *  edge-interior refinement where a pair involves a coordinate-linear ring edge.
+ *  ⚠ This is 「道路そのものからの距離」; an ops/Atlas path that had
  *  replaced a line by its bounding-box centre could not answer at all.
  *
  *  ⚠ EVERYTHING IS INSIDE THE FACTORY (tests/layer-boot-graph-checks.test.mjs #R175 ③) and window.* is read at CALL time, so this
@@ -726,7 +724,7 @@ export function makeGisGeometry() {
       const la1 = a[1] * D2R, la2 = b[1] * D2R;
       const dLa = la2 - la1, dLo = (b[0] - a[0]) * D2R;
       const h = Math.sin(dLa / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dLo / 2) ** 2;
-      return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+      return h < 0.5 ? 2 * R * Math.asin(Math.sqrt(h)) : R * vangle(vecOf(a), vecOf(b));
     }
 
     /* Minimise spherical distance along a coordinate-linear ring edge. Its closest point
@@ -826,7 +824,7 @@ export function makeGisGeometry() {
       if (!r.ok) return r;
       if (r.value) return OKV(0);
       const d = distanceApart(a, b);
-      return (d == null) ? NO('no-comparable-parts') : OKV(d);
+      return (d == null) ? NO('no-comparable-parts') : { ...OKV(d.km), edgeInteriorToleranceKm: d.toleranceKm };
     }
 
     function distanceKm(a, b) {
@@ -834,28 +832,141 @@ export function makeGisGeometry() {
       return r.ok ? r.value : null;
     }
 
-    /* The minimum over the pieces, for two shapes already known not to meet. */
+    /* The minimum over the pieces of two shapes already known not to meet. The
+       spherical index is distinct from the lon/lat ring index: its 3D bounds also
+       contain arc bulges, wrap around the date line and apply near the poles. */
     function distanceApart(a, b) {
-      let best = Infinity;
       const A = distanceParts(a), B = distanceParts(b);
-      const take = (v) => { if (v != null && v < best) best = v; };
-      const against = (p, other) => {
-        if (other.arcs.length) {
-          const v = vecOf(p);
-          for (const arc of other.arcs) take(vectorToArcKm(v, arc));
+      if (!A.tree || !B.tree) return null;
+      const R = earthKm(), tolerance = EDGE_PAIR_TOL_KM / R;
+      const mixedEdges = (A.hasLinear && B.pieces.length > 0) || (B.hasLinear && A.pieces.length > 0);
+      const toleranceKm = mixedEdges ? EDGE_PAIR_TOL_KM : 0;
+      let best = vangle(A.first, B.first);
+      const stack = [[A.tree, B.tree, 0]];
+      while (stack.length && best > 0) {
+        const [pa, pb, lower] = stack.pop();
+        if (lower >= 2 * Math.sin(best / 2)) continue;
+        if (pa.piece && pb.piece) {
+          best = piecePairMinimum(pa.piece, pb.piece, best, tolerance);
+          continue;
         }
-        for (const ring of other.rings) for (let i = 1; i < ring.length; i++) take(pointToLinearKm(p, ring[i - 1], ring[i]));
+        const splitA = !pa.piece && (pb.piece || pa.width >= pb.width);
+        const pairs = splitA ? [[pa.left, pb], [pa.right, pb]] : [[pa, pb.left], [pa, pb.right]];
+        for (const pair of pairs) pair.push(sphereBoxGap(pair[0], pair[1]));
+        if (pairs[0][2] < pairs[1][2]) pairs.reverse();
+        stack.push(...pairs);
+      }
+      return { km: best * R, toleranceKm };
+    }
+
+    function sphereBoxGap(a, b) {
+      const d = (i) => Math.max(0, a.lo[i] - b.hi[i], b.lo[i] - a.hi[i]);
+      return Math.max(0, Math.hypot(d(0), d(1), d(2)) - 16 * Number.EPSILON);
+    }
+
+    function sphereTree(nodes) {
+      if (nodes.length === 1) return nodes[0];
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const n of nodes) for (let i = 0; i < 3; i++) {
+        lo[i] = Math.min(lo[i], n.lo[i]);
+        hi[i] = Math.max(hi[i], n.hi[i]);
+      }
+      let axis = 0;
+      for (let i = 1; i < 3; i++) if (hi[i] - lo[i] > hi[axis] - lo[axis]) axis = i;
+      nodes.sort((a, b) => (a.lo[axis] + a.hi[axis]) - (b.lo[axis] + b.hi[axis]));
+      const mid = nodes.length >> 1;
+      return { lo, hi, width: hi[axis] - lo[axis], left: sphereTree(nodes.slice(0, mid)), right: sphereTree(nodes.slice(mid)) };
+    }
+
+    function pointAgainstPiece(p, u, piece, R) {
+      if (!piece.curve) return vangle(u, piece.start);
+      if (piece.curve.geodesic) return vectorToArcKm(u, piece.curve) / R;
+      return pointToLinearKm(p, piece.a, piece.b) / R;
+    }
+
+    function piecePairMinimum(a, b, best, tolerance) {
+      const R = earthKm();
+      best = Math.min(best, pointAgainstPiece(a.a, a.start, b, R));
+      if (!a.curve && !b.curve) return best;
+      if (a.curve) best = Math.min(best, pointAgainstPiece(a.b, a.end, b, R));
+      if (b.curve) best = Math.min(best, pointAgainstPiece(b.a, b.start, a, R), pointAgainstPiece(b.b, b.end, a, R));
+      if (!a.curve || !b.curve || (a.curve.geodesic && b.curve.geodesic) || (a.curve.parallel && b.curve.parallel)) return best;
+      return refineEdgePair(a, b, best, tolerance);
+    }
+
+    /* Absolute numeric target for disjoint edge interiors, independent of the precision of
+       the data and the error of the sphere. Endpoint/ring minimisation uses the analytic
+       derivative above. */
+    const EDGE_PAIR_TOL_KM = 1e-6;
+    const DISTANCE_ACCURACY = Object.freeze({
+      datum: 'sphere', line: 'great-circle', polygonBoundary: 'linear-in-degrees',
+      edgeInteriorToleranceKm: EDGE_PAIR_TOL_KM,
+    });
+
+    function curvePiece(curve, lo, hi, start, end) {
+      const width = hi - lo;
+      return { curve, lo, hi, start, end, error: curve.acceleration * width * width / 8 };
+    }
+
+    function chordAngle(chord) { return 2 * Math.asin(Math.min(1, Math.max(0, chord / 2))); }
+
+    /* Exact closest points on the two Euclidean chords. The constrained quadratic has
+       its minimum on one of the four sides or at its one interior stationary point. */
+    function chordPair(a, b) {
+      const u = vlin(a.end, 1, a.start, -1), v = vlin(b.end, 1, b.start, -1);
+      const r = vlin(a.start, 1, b.start, -1);
+      const uu = vdot(u, u), vv = vdot(v, v), uv = vdot(u, v), ur = vdot(u, r), vr = vdot(v, r);
+      const clamp = (n, d) => d ? Math.max(0, Math.min(1, n / d)) : 0;
+      let best = Infinity, x = 0, y = 0;
+      const visit = (s, t) => {
+        const d = vlen(vlin(r, 1, vlin(u, s, v, -t), 1));
+        if (d < best) { best = d; x = s; y = t; }
       };
-      for (const p of A.points) {
-        for (const q of B.isolated) take(haversineKm(p, q));
-        against(p, B);
+      visit(0, clamp(vr, vv)); visit(1, clamp(vr + uv, vv));
+      visit(clamp(-ur, uu), 0); visit(clamp(uv - ur, uu), 1);
+      const axis = vcross(u, v), den = vdot(axis, axis);
+      if (den > 0) {
+        const x0 = vdot(vcross(v, r), axis) / den, y0 = vdot(vcross(u, r), axis) / den;
+        if (x0 > 0 && x0 < 1 && y0 > 0 && y0 < 1) visit(x0, y0);
       }
-      for (let i = 0; i < B.points.length; i++) {
-        const q = B.points[i];
-        if (i >= B.isolated.length) for (const p of A.isolated) take(haversineKm(p, q));
-        against(q, A);
+      return { chord: best, x, y };
+    }
+
+    function edgePairLower(a, b, chord) {
+      const error = a.error + b.error + 16 * Number.EPSILON;
+      const ordinary = chordAngle(chord - error);
+      if (chord <= Math.SQRT2) return ordinary;
+      // Near antipodes the ordinary chord is indistinguishable from 2. The complementary
+      // chord remains well conditioned. Its maximum along the two interpolants is at a corner.
+      const sum = (u, v) => Math.hypot(u[0] + v[0], u[1] + v[1], u[2] + v[2]);
+      const opposite = Math.max(sum(a.start, b.start), sum(a.start, b.end), sum(a.end, b.start), sum(a.end, b.end));
+      return Math.max(ordinary, Math.PI - chordAngle(opposite + error));
+    }
+
+    /* A twice-differentiable unit-vector curve and its linear endpoint interpolant
+       differ by at most max(|v''|)·width²/8. The chord/chord distance minus both
+       deviations is thus a lower bound; evaluating the corresponding real points
+       supplies an upper bound. Only boxes that can improve that bound subdivide. */
+    function refineEdgePair(first, second, best, tolerance) {
+      const stack = [[first, second]];
+      while (stack.length && best > tolerance) {
+        const [a, b] = stack.pop(), c = chordPair(a, b);
+        const lower = edgePairLower(a, b, c.chord);
+        if (lower >= best - tolerance) continue;
+        const va = a.curve.at(a.lo + (a.hi - a.lo) * c.x).v;
+        const vb = b.curve.at(b.lo + (b.hi - b.lo) * c.y).v;
+        best = Math.min(best, vangle(va, vb));
+        if (lower >= best - tolerance) continue;
+        const p = a.error >= b.error ? a : b;
+        const mid = (p.lo + p.hi) / 2;
+        if (mid === p.lo || mid === p.hi) continue;
+        const m = p.curve.at(mid).v;
+        const left = curvePiece(p.curve, p.lo, mid, p.start, m);
+        const right = curvePiece(p.curve, mid, p.hi, m, p.end);
+        if (p === a) stack.push([right, b], [left, b]);
+        else stack.push([a, right], [a, left]);
       }
-      return isFinite(best) ? best : null;
+      return best;
     }
 
     /* ── the predicates ───────────────────────────────────────────────────────────────────────── */
@@ -1437,10 +1548,30 @@ export function makeGisGeometry() {
     function distanceParts(g) {
       if (DISTANCE_PARTS.has(g)) return DISTANCE_PARTS.get(g);
       const { arcs, isolated } = lineEdges(g);
-      const rings = ringStrands(g), points = isolated.slice();
-      for (const arc of arcs) points.push(arc.a, arc.b);
-      for (const ring of rings) for (let i = 1; i < ring.length; i++) points.push(ring[i]);
-      const parts = { arcs, rings, points, isolated };
+      const pieces = arcs.map(arc => ({ ...curvePiece(arc, 0, 1, arc.origin, arc.end), a: arc.a, b: arc.b }));
+      let hasLinear = false;
+      for (const ring of ringStrands(g)) for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1], b = ring[i];
+        const isGeodesic = a[0] === b[0] || (a[1] === 0 && b[1] === 0 && Math.abs(b[0] - a[0]) <= 180);
+        const gc = isGeodesic ? edgeCurve(a, b, 'gc') : null;
+        if (gc && gc.degenerate) continue;
+        const curve = gc && !gc.antipodal ? gc : edgeCurve(a, b, 'linear');
+        if (curve.degenerate) continue;
+        if (!curve.geodesic) hasLinear = true;
+        pieces.push({ ...curvePiece(curve, 0, 1, vecOf(a), vecOf(b)), a, b });
+      }
+      const node = (piece) => ({
+        lo: piece.start.map((v, i) => Math.min(v, piece.end[i]) - piece.error),
+        hi: piece.start.map((v, i) => Math.max(v, piece.end[i]) + piece.error),
+        piece,
+      });
+      const nodes = pieces.map(node);
+      for (const p of isolated) {
+        const v = vecOf(p);
+        nodes.push(node({ a: p, start: v, end: v, error: 0 }));
+      }
+      const first = nodes.length ? nodes[0].piece.start : null;
+      const parts = { pieces, first, hasLinear, tree: nodes.length ? sphereTree(nodes) : null };
       if (g && typeof g === 'object') DISTANCE_PARTS.set(g, parts);
       return parts;
     }
@@ -1480,13 +1611,14 @@ export function makeGisGeometry() {
         const nrm = vunit(vcross(va, vb));
         if (!nrm || Math.PI - w <= AXIS_EPS) return { antipodal: true };
         const ua = vcross(nrm, va);
-        return { a, b, origin: va, end: vb, tangent: ua, normal: nrm, angle: w,
+        return { a, b, origin: va, end: vb, tangent: ua, normal: nrm, angle: w, geodesic: true, acceleration: w * w,
           at: (t) => ({ v: vlin(va, Math.cos(t * w), ua, Math.sin(t * w)), left: nrm }), span: (t0, t1) => (t1 - t0) * w };
       }
       const dl = (b[0] - a[0]) * D2R, dp = (b[1] - a[1]) * D2R;
       if (Math.abs(dl) <= AXIS_EPS && Math.abs(dp) <= AXIS_EPS) return { degenerate: true };
       const latAt = (t) => (a[1] + (b[1] - a[1]) * t) * D2R;
       return {
+        acceleration: (Math.abs(dl) + Math.abs(dp)) ** 2, parallel: dp === 0,
         at: (t) => {
           const lo = (a[0] + (b[0] - a[0]) * t) * D2R, la = latAt(t);
           const cl = Math.cos(la), sl = Math.sin(la), co = Math.cos(lo), so = Math.sin(lo);
@@ -3740,6 +3872,7 @@ export function makeGisGeometry() {
       available,
       union, intersection, difference, dissolve, bufferKm,
       intersects, contains, within, disjoint, distanceKm,
+      distanceAccuracy: () => DISTANCE_ACCURACY,
       pointInGeometry,
       relateBlock,
       /* (gis-foundation-refine) see the block above bboxR — plain names answer the value or null. */
@@ -3928,6 +4061,7 @@ export function makeGisGeometry() {
     const API = Object.assign(delegated(PORTABLE, []), {
       /* (#R749) see KERNEL_VERSION above — js/gis-project.js records which engine answered. */
       version: () => KERNEL_VERSION,
+      distanceAccuracy: () => K().distanceAccuracy(),
       /* The dynamic import of the sweep line, which is this side's business and not the kernel's. */
       ready,
       /* (#R819) the other thread. `install` provides the kernel itself; `ops` is what a dep-less
