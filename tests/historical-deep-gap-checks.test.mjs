@@ -189,7 +189,7 @@ test('district and village sources keep their own licences and visible credits',
   const sources = IntMapRefData.dataSources;
   const licenses = (record) => GOVERNANCE[record.file].upstreams.filter((u) => u.creditRequired);
   const county = licenses(DEEP), village = licenses(VILLAGES);
-  assert.deepEqual(county.map((u) => u.licence), ['ODbL 1.0', 'CC BY 4.0']);
+  assert.deepEqual(county.map((u) => u.licence), ['ODbL 1.0', 'ODbL 1.0']);
   assert.deepEqual(village.map((u) => u.licence), ['CC BY 4.0']);
   for (const u of [...county, ...village]) {
     const row = sources.find((r) => r.n === u.paidBy);
@@ -197,7 +197,8 @@ test('district and village sources keep their own licences and visible credits',
     assert.equal(row.lic, u.licence);
     assert.equal(row.licUrl, u.licenceUrl);
   }
-  const archive = GOVERNANCE[DEEP.file].upstreams.find((u) => u.publisher === 'National Archives of Japan');
+  const karafuto = HIST_ADMIN_GAP_RECORDS.find(({ file }) => file.endsWith('karafuto-a2.js'));
+  const archive = GOVERNANCE[karafuto.file].upstreams.find((u) => u.publisher === 'National Archives of Japan');
   assert.ok(sources.some((r) => r.n === archive.paidBy && r.u === archive.url));
   assert.equal(archive.licence, undefined);
 });

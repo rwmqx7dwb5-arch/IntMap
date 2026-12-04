@@ -132,7 +132,8 @@ export const BorderProvenanceCard = (function () {
       else bits.push(T('not stated', '述べられていない'));
       if (d.derived && d.basis) bits.push(T('basis: ' + d.basis, '根拠: ' + (d.basisJp || d.basis)));
       if (d.corrected && d.corrected.at) bits.push(T('drawn from the reviewed date ' + d.corrected.at + (d.corrected.wareki ? ' (' + d.corrected.wareki + ')' : ''), '査読済みの日付 ' + d.corrected.at + (d.corrected.wareki ? '（' + d.corrected.wareki + '）' : '') + ' で描いている'));
-      return lab + ' ' + shown + ' — ' + bits.join(' · ');
+      const boundary = isEnd ? T(' (exclusive)', '（この日を含まない）') : '';
+      return lab + ' ' + shown + boundary + ' — ' + bits.join(' · ');
     }
     if (side.index && ixr && (ixr.missing || (ixr.row && ixr.row[1] == null))) return lab + ' ' + shown + ' — ' + T('who stated this day is not known: ', 'この日を誰が述べたかは分からない: ') + missingText(ixr, w, side);
     return lab + ' ' + shown;
@@ -235,9 +236,8 @@ export const BorderProvenanceCard = (function () {
     if (side.rec === 'gap') {
       if (ixr && ixr.row) {
         const r = ixr.row, srcs = (set && set.sources) || {}, s = r[1] != null ? srcs[r[1]] : null;
-        if (s && Array.isArray(s.administrativeSources) && s.licence) {
-          row(T('Licence', 'ライセンス'), s.licenceUrl ? link(s.licenceUrl, s.licence) : s.licence);
-        } else if (set && set.src) row(T('Licence', 'ライセンス'), set.src);
+        if (s?.licence) row(T('Licence', 'ライセンス'), s.licenceUrl ? link(s.licenceUrl, s.licence) : s.licence);
+        else if (set && set.src) row(T('Licence', 'ライセンス'), set.src);
         if (s) {
           const title = s.title || s.publisher || s.url || '';
           const name = T(title, s.titleJp || title);
