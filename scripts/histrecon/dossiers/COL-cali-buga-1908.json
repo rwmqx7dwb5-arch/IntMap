@@ -1,0 +1,185 @@
+{
+ "country": "COL",
+ "atomSet": "gb-adm2@2026-10-06",
+ "atomIds": [
+  "COL-ADM2-7082276B16171151514761",
+  "COL-ADM2-7082276B16460113853729",
+  "COL-ADM2-7082276B1809548619611",
+  "COL-ADM2-7082276B19709317443254",
+  "COL-ADM2-7082276B27401481263527",
+  "COL-ADM2-7082276B28574289150765",
+  "COL-ADM2-7082276B32366816455434",
+  "COL-ADM2-7082276B32711967571175",
+  "COL-ADM2-7082276B33285563238152",
+  "COL-ADM2-7082276B33539636068872",
+  "COL-ADM2-7082276B34643153596427",
+  "COL-ADM2-7082276B37421860048311",
+  "COL-ADM2-7082276B37830397780712",
+  "COL-ADM2-7082276B46612550724020",
+  "COL-ADM2-7082276B49686436836196",
+  "COL-ADM2-7082276B51151260265899",
+  "COL-ADM2-7082276B51677864129735",
+  "COL-ADM2-7082276B54316712133185",
+  "COL-ADM2-7082276B54920381077672",
+  "COL-ADM2-7082276B55716898367144",
+  "COL-ADM2-7082276B61798378462298",
+  "COL-ADM2-7082276B62857285064431",
+  "COL-ADM2-7082276B64894766259605",
+  "COL-ADM2-7082276B65356767722018",
+  "COL-ADM2-7082276B72857503251060",
+  "COL-ADM2-7082276B77686816472796",
+  "COL-ADM2-7082276B82326475607220",
+  "COL-ADM2-7082276B86237155674580",
+  "COL-ADM2-7082276B89105760254188",
+  "COL-ADM2-7082276B91777379467178"
+ ],
+ "scope": {
+  "from": "1908-10-01",
+  "to": "1910-04-30"
+ },
+ "polityNote": "The Republic of Colombia. The departments of Cali and Buga were in force from Decree 916 on 1 October 1908 until their merger into Valle on 1 May 1910. Present-day municipalities approximate the documented membership where their local jurisdiction can be followed.",
+ "units": [
+  {
+   "id": "COL:CaliDepartment@1908",
+   "names": {
+    "en": "Cali Department",
+    "ja": "カリ県",
+    "local": "Departamento de Cali"
+   },
+   "spans": [
+    {
+     "from": "1908-10-01",
+     "to": "1910-05-01",
+     "precision": "day",
+     "atoms": [
+      "COL-ADM2-7082276B1809548619611",
+      "COL-ADM2-7082276B28574289150765",
+      "COL-ADM2-7082276B32711967571175",
+      "COL-ADM2-7082276B33285563238152",
+      "COL-ADM2-7082276B33539636068872",
+      "COL-ADM2-7082276B34643153596427",
+      "COL-ADM2-7082276B37421860048311",
+      "COL-ADM2-7082276B49686436836196",
+      "COL-ADM2-7082276B51677864129735",
+      "COL-ADM2-7082276B54920381077672",
+      "COL-ADM2-7082276B61798378462298",
+      "COL-ADM2-7082276B72857503251060",
+      "COL-ADM2-7082276B82326475607220"
+     ],
+     "sources": [
+      {
+       "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=9",
+       "title": "Diario Oficial — Decreto 916 de 1908, articles 19, 20 and 27",
+       "says": "Article 19 names the municipalities of Cali, Jamundí, Pavas, Dagua, Vijes, Yumbo, Palmira, Candelaria, Florida, Pradera, Buenaventura, Anchicayá, Centro, Micay, Naya and Timbiquí in the department of Cali."
+      },
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15",
+       "title": "Decree 340 of 1910, articles 2 and 7",
+       "says": "Cali and Buga join into the new Departamento del Valle from 1 May 1910."
+      },
+      {
+       "url": "https://www.imcy.gov.co/yumbo-celebra-sus-152-anos-de-vida-municipal/",
+       "title": "Instituto Municipal de Cultura de Yumbo, historical municipality names",
+       "says": "Pavas is La Cumbre, Juntas is Dagua and Rosario is Jamundí. They were all part of the historic Cali jurisdiction."
+      },
+      {
+       "url": "https://www.datos.gov.co/stories/en/s/Conoce-mi-bello-municipio/cwdb-c7fk/",
+       "title": "Datos Abiertos Colombia, López de Micay",
+       "says": "The previous municipality name changed to López in 1915. It lies between the Naya and Timbiquí."
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The legal membership is documented. Present-day municipal geometry approximates the historical extent. The department’s finer coastal and rural boundaries are not verified."
+     },
+     "dateNote": "Decree 916 took effect on 1 October 1908. Decree 340 created Valle on 1 May 1910."
+    }
+   ]
+  },
+  {
+   "id": "COL:BugaDepartment@1908",
+   "names": {
+    "en": "Buga Department",
+    "ja": "ブガ県",
+    "local": "Departamento de Buga"
+   },
+   "spans": [
+    {
+     "from": "1908-10-01",
+     "to": "1910-05-01",
+     "precision": "day",
+     "atoms": [
+      "COL-ADM2-7082276B16171151514761",
+      "COL-ADM2-7082276B16460113853729",
+      "COL-ADM2-7082276B19709317443254",
+      "COL-ADM2-7082276B27401481263527",
+      "COL-ADM2-7082276B32366816455434",
+      "COL-ADM2-7082276B37830397780712",
+      "COL-ADM2-7082276B46612550724020",
+      "COL-ADM2-7082276B51151260265899",
+      "COL-ADM2-7082276B54316712133185",
+      "COL-ADM2-7082276B55716898367144",
+      "COL-ADM2-7082276B62857285064431",
+      "COL-ADM2-7082276B64894766259605",
+      "COL-ADM2-7082276B65356767722018",
+      "COL-ADM2-7082276B77686816472796",
+      "COL-ADM2-7082276B86237155674580",
+      "COL-ADM2-7082276B89105760254188",
+      "COL-ADM2-7082276B91777379467178"
+     ],
+     "sources": [
+      {
+       "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=9",
+       "title": "Diario Oficial — Decreto 916 de 1908, articles 19, 20 and 27",
+       "says": "Article 20 lists the municipalities of Buga, Cerrito, Guacarí, San Pedro, Tuluá, Bugalagrande, San Vicente, Zarzal, Roldanillo, Bolívar, Huasanó, Toro, Yotoco, Unión, Cartago and Victoria in the department of Buga."
+      },
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15",
+       "title": "Decree 340 of 1910, articles 2 and 7",
+       "says": "Cali and Buga join into the new Departamento del Valle from 1 May 1910."
+      },
+      {
+       "url": "https://portal-hidroclimatologico.cvc.gov.co/sites/default/files/archivosAdjuntos/and_cau_01_car_amb_urb_andalucia_4.pdf#page=21",
+       "title": "Corporación Autónoma Regional del Valle del Cauca, Andalucía",
+       "says": "The historic municipality of San Vicente took the name Andalucía by a departmental ordinance in 1921."
+      },
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO/GACETA%20DEL%20CONGRESO/GACETA%20DEL%20CONGRESO%202021/GC%201693%20DE%202021.PDF#page=13",
+       "title": "Gaceta del Congreso 1693, p. 13",
+       "says": "Trujillo was established in the jurisdiction of the former district of Huasanó. Its municipality was later created by Ordenanza 19 of 1930."
+      },
+      {
+       "url": "https://biblioteca.dane.gov.co/media/libros/LD_70129_1985_EJ_3.PDF#page=11",
+       "title": "DANE, historical municipal tables, Valle del Cauca",
+       "says": "The later municipality of Ginebra was separated from Guacarí."
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The legal membership is documented. Present-day municipal geometry approximates the historical extent. The department’s finer coastal and rural boundaries are not verified."
+     },
+     "dateNote": "Decree 916 took effect on 1 October 1908. Decree 340 created Valle on 1 May 1910."
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Precise municipal outlines for Anchicayá, Centro and Naya in the 1908 department of Cali",
+   "checked": [
+    "Diario Oficial, Decreto 916 article 19 and Archivo General de la Nación, Decreto 4 de 1908 on Naya",
+    "geoBoundaries gbOpen Colombia ADM2 release 9469f09"
+   ],
+   "why": "The contemporary decree names these municipalities. Their full 1908 boundaries are not independently mapped in the present-day municipal fabric."
+  },
+  {
+   "what": "The full footprints of 1908 districts now divided among later districts of Buga and its neighbours",
+   "checked": [
+    "Diario Oficial, Decreto 916 article 20 and DANE historical municipal tables",
+    "geoBoundaries gbOpen Colombia ADM2 release 9469f09"
+   ],
+   "why": "The old names identify the principal areas. Some subsequent transfers and rural boundaries are not spatially resolved by the surviving evidence."
+  }
+ ]
+}
