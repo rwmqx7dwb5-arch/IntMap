@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const [mode, root] = process.argv.slice(2);
+const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
+const read = file => JSON.parse(readFileSync(file, 'utf8'));
+const write = (file, data) => writeFileSync(file, JSON.stringify(data) + '\n');
+const country = ['ARG', 'COL', 'VEN'];
+const scopes = country.map(code => ({
+  code, dir: join(root, code), report: read(join(root, code, 'report.json')),
+}));
+const seeds = [
+  ['top-level', '6df5b138e0872df4b0854798d90ba6f93bb8ab2e8a608928c63a9df6b61133b9'],
+  ['east-asia', '1d5237198a12dcee8ace50febc419bfe9ec2533688ff62ca854e46c40abc7fd6'],
+  ['sasia-oceania', 'd615c6154dcacf795323bf8f22d6d1301dff32db30ef3a92568f1a82cdb97e27'],
+];
+assert.equal(read('scripts/histrecon/dossiers/siberia/RUS-northern-sakhalin-occupation.json').unresolved?.length ?? 0, 0);
+if (mode === 'withheld') {
+  write(join(root, 'withheld-config.json'), {
+    seed: seeds.map(([region, digest]) => ({
+      name: 'recon-withheld.' + region + '.json', path: '.cloud-input-lacar/recon-withheld.' + region + '.json.gz',
+      digest, compressed: true,
+    })),
+    replacement: scopes.map(({dir, report}) => ({
+      path: join(dir, 'withheld.json'), keys: Object.keys(report.records), digest: sha(join(dir, 'withheld.json')),
+    })),
+  });
+} else {
+  assert.equal(mode, 'assemble');
+  const config = {
+    baseline: { bundle: join(root, 'baseline.js'), detail: join(root, 'baseline-detail') },
+    scopes: scopes.map(({code, dir}) => {
+      const detail = join(dir, 'detail'), index = read(join(detail, 'index-hist-admin-recon.json'));
+      const assets = readdirSync(detail);
+      const stats = index.stats.__HISTADMRECON;
+      assert.ok(stats.records > 0);
+      assert.equal(stats.records, stats.refined, code + ' retains unrefined rows');
+      const receipt = {
+        country: code, revision: process.env.GITHUB_SHA, retained: [], stats,
+        inputs: Object.fromEntries(['report.json', 'reconstruction.js', 'withheld.json'].map(name => [name, sha(join(dir, name))])),
+        assets: Object.fromEntries(assets.map(name => [name, sha(join(detail, name))])),
+      };
+      const file = join(dir, 'receipt.json');
+      write(file, receipt);
+      return { country: code, dir, revision: receipt.revision, receiptSha256: sha(file) };
+    }),
+    output: join(root, 'combined'),
+  };
+  write(join(root, 'compose-config.json'), config);
+}
