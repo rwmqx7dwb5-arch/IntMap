@@ -14,7 +14,7 @@ const geometryUrl = 'https://github.com/rwmqx7dwb5-arch/IntMap/releases/download
 export const SOURCE = {
   key,
   publisher: 'Hawaiʻi State Historic Preservation Division and Hawaiʻi Statewide GIS Program',
-  title: 'Hawaiian Kingdom — tax districts of Hawaiʻi island in 1847',
+  title: 'Hawaiian Kingdom — tax districts in 1847',
   url: moku,
   download: geometryUrl,
   licence: 'Public domain',
@@ -22,8 +22,8 @@ export const SOURCE = {
   licenceStatedAt: moku,
   citation: 'Hawaiʻi State Historic Preservation Division and Hawaiʻi Statewide GIS Program, Moku (Historic Land Divisions). Statute Laws of His Majesty Kamehameha III, 1845–1846, Part III, chapter II §§I–II, printed pp. 163–164. Hawaiʻi State Archives, tax ledger series 224-2-1847, John B. Kaiana.',
   basis: {
-    en: 'The law appointed tax officers for five districts of Hawaiʻi island. The 1847 tax ledger confirms District 3, Hilo and Puna. The outlines follow the state’s reconstruction of historic moku from ahupuaʻa records. Hilo and Puna share one fiscal district. Coastlines follow the state GIS; the map is a year-resolution reconstruction.',
-    jp: 'ハワイ島の5徴税区は王国法令に基づき、第3区「ヒロとプナ」は1847年の徴税台帳でも確認できます。境界は州が旧来の土地単位アフプアアの記録からまとめたモクを使い、ヒロとプナを一つの徴税区に結合しています。海岸線は州の地理資料です。',
+    en: 'The 1846 law describes the fiscal districts. The outlines follow the state’s reconstruction of historic moku from ahupuaʻa records, combined where the law lists several lands in one district. The 1847 tax ledger confirms the joint Hilo and Puna district. Coastlines follow the state GIS; the map is a year-resolution reconstruction.',
+    jp: '徴税区の所属は1846年の王国法令に従い、州が旧来の土地単位アフプアアの記録からまとめたモクを結合しています。ヒロとプナの合同区は1847年の徴税台帳でも確認できます。海岸線には州の地理資料を使い、期間は年単位です。',
   },
   additionalSource: { url: law, label: 'Kamehameha III’s Organic Act, Part III, chapter II, §II' },
 };
@@ -31,10 +31,10 @@ export const SOURCE = {
 export const GOVERNANCE = {
   'data/hist-admin-hawaii-tax-districts.js': {
     period: { start: '1847', end: '1847' },
-    extent: 'The five Hawaiian Kingdom tax districts of Hawaiʻi island in 1847',
-    method: 'Match the districts named in the Organic Act to the state historic moku. Combine Hilo and Puna as confirmed by John B. Kaiana’s surviving 1847 tax ledger.',
+    extent: 'Fifteen Hawaiian Kingdom tax districts in 1847 on Hawaiʻi, Maui, Molokaʻi, Lānaʻi, Kauaʻi and Niʻihau',
+    method: 'Match districts named in the law to state historic moku, combining them where the law lists several traditional lands in a district. Combine Hilo and Puna as confirmed by John B. Kaiana’s surviving 1847 tax ledger.',
     resolution: 'State source geometry in geographic coordinates, without simplification. The positional accuracy of the historic boundaries is unstated.',
-    completeness: 'The five fiscal districts of Hawaiʻi island in the reference year. Other islands and dates are outside this reconstruction.',
+    completeness: 'Hawaiʻi, Maui, Molokaʻi, Lānaʻi and Niʻihau main islands, and two districts of Kauaʻi. The reference year is 1847.',
     upstreams: [{
       publisher: 'Hawaiʻi State Historic Preservation Division and Hawaiʻi Statewide GIS Program',
       url: 'https://www.arcgis.com/home/item.html?id=cccddcec38bf4e0ea5516b17d6b104cf',
@@ -54,12 +54,25 @@ export const GOVERNANCE = {
   },
 };
 
+// Numbers follow the statute’s list for each governing island. The IDs in the
+// last column are the state export’s permanent keys in the checked input.
+// Niʻihau and Honuaʻula use the reviewed mainland component of multipart rows.
 const districts = [
-  ['Kona', 'コナ', ['Kona']],
-  ['Kaʻū', 'カウ', ['Kaʻū']],
-  ['Hilo and Puna', 'ヒロとプナ', ['Hilo', 'Puna']],
-  ['Hāmākua', 'ハマクア', ['Hāmākua']],
-  ['Kohala', 'コハラ', ['Kohala']],
+  ['hawaii', 1, 'Kona', 'コナ', 'Kona', [20]],
+  ['hawaii', 2, 'Kaʻū', 'カウ', 'Kaʻū', [21]],
+  ['hawaii', 3, 'Hilo and Puna', 'ヒロとプナ', 'Hilo a Puna', [16, 17], { ledger: true }],
+  ['hawaii', 4, 'Hāmākua', 'ハマクア', 'Hāmākua', [18]],
+  ['hawaii', 5, 'Kohala', 'コハラ', 'Kohala', [19]],
+  ['maui', 1, 'Kahakuloa and Kāʻanapali', 'カハクロアとカアナパリ', 'Kahakuloa a Kāʻanapali', [23]],
+  ['maui', 2, 'Lāhainā, Olowalu and Ukumehame', 'ラハイナ・オロワル・ウクメハメ', 'Lāhainā, Olowalu a ʻUkumehame', [27]],
+  ['maui', 3, 'Waikapū to Waiheʻe and Hāmākuapoko to Kula', 'ワイカプーからワイヘエ、ハーマークアポコからクラ', 'Waikapū a Waiheʻe, Hāmākuapoko a Kula', [24, 26, 29]],
+  ['maui', 4, 'Honuaʻula', 'ホヌアウラ', 'Honuaʻula', [22], { islandPart: 0 }],
+  ['maui', 5, 'Hāmākualoa, Koʻolau, Hāna, Kīpahulu, Kaupō and Kahikinui', 'ハーマークアロア・コオラウ・ハーナ・キーパフル・カウポー・カヒキヌイ', 'Hāmākualoa, Koʻolau, Hāna, Kīpahulu, Kaupō a Kahikinui', [25, 28, 30, 31, 33, 32]],
+  ['maui', 6, 'Molokaʻi', 'モロカイ', 'Molokaʻi', [7, 8]],
+  ['maui', 7, 'Lānaʻi', 'ラナイ', 'Lānaʻi', [15]],
+  ['kauai', 2, 'Haleleʻa', 'ハレレア', 'Haleleʻa', [3]],
+  ['kauai', 3, 'Koʻolau', 'コオラウ', 'Koʻolau', [2]],
+  ['kauai', 6, 'Niʻihau', 'ニイハウ', 'Niʻihau', [1], { islandPart: 0 }],
 ];
 
 export async function fetchMoku() {
@@ -73,31 +86,27 @@ export function districtsOfHawaii(bytes) {
     throw new Error('Hawaiʻi moku: the input differs from the reviewed state export');
   }
   const { features } = JSON.parse(bytes);
-  const island = features.filter(f => f.properties.mokupuni === "Hawai'i");
-  const byName = new Map(island.map(f => [f.properties.moku, f]));
-  if (island.length !== districts.flatMap(d => d[2]).length || byName.size !== island.length) {
-    throw new Error('Hawaiʻi moku: the reviewed land divisions are incomplete');
-  }
-  return districts.map(([name, jp, names], index) => {
-    const members = names.map(n => {
-      const member = byName.get(n);
-      const { type, coordinates } = member?.geometry ?? {};
+  const byId = new Map(features.map(f => [f.properties.objectid, f.geometry]));
+  return districts.map(([governor, number, name, jp, haw, mokuIds, options = {}]) => {
+    const members = mokuIds.map(id => {
+      const { type, coordinates } = byId.get(id) ?? {};
       if (!coordinates || !['MultiPolygon', 'Polygon'].includes(type)) {
-        throw new Error(`Hawaiʻi moku: missing polygon for ${n}`);
+        throw new Error(`Hawaiʻi moku: missing polygon for state record ${id}`);
       }
-      return { id: member.properties.objectid, polygons: type === 'Polygon' ? [coordinates] : coordinates };
+      const polygons = type === 'Polygon' ? [coordinates] : coordinates;
+      if (options.islandPart === undefined) return polygons;
+      if (!polygons[options.islandPart]) throw new Error(`Hawaiʻi moku: missing main island for state record ${id}`);
+      return [polygons[options.islandPart]];
     });
-    const number = index + 1;
     return {
-      id: `hawaii-tax-1847-${number}`,
-      number,
+      id: `${governor}-tax-1847-${number}`,
       name,
-      names: { en: name, jp, haw: names.join(' a ') },
-      mokuIds: members.map(m => m.id),
-      coords: members.length === 1 ? members[0].polygons : polygonClipping.union(...members.map(m => m.polygons)),
+      names: { en: name, jp, haw },
+      mokuIds,
+      coords: members.length === 1 ? members[0] : polygonClipping.union(...members),
       start: '1847-01-01',
       end: '1848-01-01',
-      evidence: number === 3 ? ledger : law,
+      evidence: options.ledger ? ledger : law,
     };
   });
 }
@@ -108,7 +117,7 @@ export function hawaiiTaxDistrictBundle(bytes) {
   for (const district of districtsOfHawaii(bytes)) {
     dates[feats.length] = {
       start: { raw: '1847', precision: 'year', derived: true,
-        basis: district.number === 3 ? `${cite} Kaiana’s 1847 tax ledger, Hawaiʻi State Archives series 224-2-1847: ${ledger}` : cite },
+        basis: district.evidence === ledger ? `${cite} Kaiana’s 1847 tax ledger, Hawaiʻi State Archives series 224-2-1847: ${ledger}` : cite },
       end: { raw: '1847', precision: 'year', derived: true, basis: 'End of the historical reference year.' },
       line: { certainty: 'approximate', note: 'Hawaiʻi State GIS reconstruction of historic moku from ahupuaʻa records.' },
     };
