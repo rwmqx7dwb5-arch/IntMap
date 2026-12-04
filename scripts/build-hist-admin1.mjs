@@ -87,6 +87,7 @@ import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { readEdges, successions, applyEdges, applyWithdrawn, LEDGER as EDGES_LEDGER, GOVERNANCE as EDGES_GOVERNANCE } from './histadmin/edges.mjs';
 import { REGIMES as CAL_REGIMES, statements as calendarStatements, groundIndex as calendarGround, applyCalendar } from './histadmin/calendar.mjs';
 import { applySpans } from './histadmin/spans.mjs';
+import { applyReviewedGeometry } from './histadmin/reviewed-geometry.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -1093,11 +1094,12 @@ async function main() {
   await nameStage([{ feats, tagsById: byId(tagJson), write: true }].concat(await otherTiers(GLOBAL)));
 
   const src = 'OpenHistoricalMap contributors (CC0) · openhistoricalmap.org';
-  const body = 'window.' + GLOBAL + '=' + JSON.stringify({
+  const bundle = {
     v: 1, src, built: new Date().toISOString().slice(0, 10), since: SINCE, tolerance: TOL,
     levels: LEVELS, decimals: DECIMALS, dateSemantics: 'exclusive-end', dates, rings: pool, feats,
     precision: generatedPrecision(TOL, DECIMALS, feats.length)
-  }) + ';\n';
+  };
+  const body = 'window.' + GLOBAL + '=' + JSON.stringify(reviewedGeometry(bundle, readEdges(ROOT)).data) + ';\n';
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, body);
 
@@ -1294,6 +1296,23 @@ async function calendarFound(units) {
 
 /* (hist-findings-sweep) `--withdrawn`: apply only the ledger's `withdrawn` verdicts (and the reviewed dispute `spans`, hist-dispute-spans) to the committed tiers — offline, no
    Overpass, no Wikidata (the `--edges` refresh applies the same function with everything else) */
+function reviewedGeometry(data, ledger) {
+  const result = applyReviewedGeometry(data, ledger);
+  const reviews = new Map((ledger.shapeJoins || []).flatMap(rule => rule.recipients.map(id => [id, rule])));
+  for (const row of result.data.feats) {
+    const rule = reviews.get(row[10]);
+    if (!rule) continue;
+    const geometry = { joins:[rule.donor], sources:rule.sources };
+    const previous = result.data.dates[row[10]];
+    if (JSON.stringify(previous?.geometry) === JSON.stringify(geometry)) continue;
+    if (!result.changed) result.data = { ...result.data, dates:{ ...result.data.dates } };
+    result.data.dates[row[10]] = { ...previous, geometry };
+    result.changed = true;
+  }
+  result.changed ||= result.joined > 0;
+  return result;
+}
+
 function withdrawnOnly() {
   const ledger = readEdges(ROOT);
   for (const t of tiers()) {
@@ -1301,9 +1320,11 @@ function withdrawnOnly() {
     const w = {}; new Function('window', fs.readFileSync(p, 'utf8'))(w);
     const d = w[t.global];
     /* (hist-dispute-spans) the reviewed dispute spans are offline too, and their tile lines ride on the calendar's */
-    const one = [{ file: t.file, data: d }];
-    if (![...applySpans(one, ledger), ...applyCalendar(one, ledger), ...applyWithdrawn(one, ledger)].length) continue;
-    fs.writeFileSync(p, 'window.' + t.global + '=' + JSON.stringify(d) + ';\n');
+    const geometry = reviewedGeometry(d, ledger);
+    const one = [{ file: t.file, data: geometry.data }];
+    const dates = [...applySpans(one, ledger), ...applyCalendar(one, ledger), ...applyWithdrawn(one, ledger)];
+    if (!geometry.changed && !dates.length) continue;
+    fs.writeFileSync(p, 'window.' + t.global + '=' + JSON.stringify(geometry.data) + ';\n');
     console.error('· wrote ' + t.file + ' — ' + (ledger.withdrawn || []).length + ' withdrawn relation(s), ' + (ledger.spans || []).length + ' reviewed dispute span(s) applied');
   }
 }

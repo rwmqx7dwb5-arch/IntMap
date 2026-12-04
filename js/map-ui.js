@@ -2951,6 +2951,8 @@ export function labelPopup(HOST){
         if(c&&typeof c.at==='string'&&c.at) basis.push(IntMapLang.t(HOST.lang,
           (edge==='start'?'start':'end')+' drawn from the reviewed date '+c.at+(c.wareki?' ('+c.wareki+')':''),
           (edge==='start'?'始まり':'終わり')+'は査読済みの日付 '+c.at+(c.wareki?'（'+c.wareki+'）':'')+' で描いている')); }
+      if(dates?.geometry?.joins?.length) basis.push(IntMapLang.t(HOST.lang,
+        'Outline assembled from documented parts', '史料で所属を確認した区画から構成した輪郭'));
       const tail=basis.length?' · '+basis.join(' · '):'';
       if(!how.length) return line+tail;
       return line+tail+' · '+IntMapLang.t(HOST.lang,

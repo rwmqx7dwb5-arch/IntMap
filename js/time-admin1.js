@@ -1919,15 +1919,22 @@ export function timeAdmin1(HOST) {
     function geomFullAt(props) {
       const id = idAt(props);
       if (id == null) return Promise.resolve(null);
+      const tier = props._tier === 'a2' ? T2 : T1;
+      const joined = tier.data()?.dates?.[id]?.geometry?.joins || [];
       let p = _fullGeom.get(id); if (p) return p;
       p = (async function () {
         try {
           /* OpenHistoricalMap's Overpass, through the one client (js/overpass.js): it used to have no clock */
-          const j = await window.IntMapOverpass('[out:json][timeout:60];relation(id:' + id + ');out geom;', { historical: true });
-          const el = (j.elements || []).find(e => e.type === 'relation');
-          if (!el) return null;
+          const ids = [id, ...joined];
+          const j = await window.IntMapOverpass('[out:json][timeout:60];relation(id:' + ids.join(',') + ');out geom;', { historical: true });
           const R = window.IntMapOhmRings; if (!R) return null;
-          return R.geometryOf(el);   /* no area floor: the sliver may BE the unit the reader tapped */
+          const elements = new Map((j.elements || []).filter(e => e.type === 'relation').map(e => [e.id, e]));
+          if (ids.some(key => !elements.has(key))) return null;
+          const geometries = ids.map(key => R.geometryOf(elements.get(key)));
+          if (geometries.some(g => !g)) return null;
+          if (!joined.length) return geometries[0];
+          const { combineReviewedOutlines } = await import('./hist-admin-changes.js');
+          return combineReviewedOutlines(geometries);
         } catch (_) { return null; }
       })();
       /* a failed flight is not remembered as an answer — the next click may succeed */

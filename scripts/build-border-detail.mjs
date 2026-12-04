@@ -5,7 +5,10 @@
    vertices, so a visible part of an empire never fetches its entire outline.
    (hist-coverage-depth) The surveyed gap records (HIST_ADMIN_GAPS (js/border-coast.js), derived:false) are sets too:
    their detail is the publisher's own geometry from its harvester's local cache, unsimplified, in
-   fragment families of their own — see SURVEY_SETS below. */
+   fragment families of their own — see SURVEY_SETS below.
+   --sets <OHM admin set> --only-relations <ids> --was <previous overview>
+   reuses the existing Release's detail for every unchanged row. Check just
+   the source cache for these relations with --check-source --only <set> --only-relations <ids>. */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -16,6 +19,7 @@ import { detailPolys, sourcePolys } from './build-hist-admin1.mjs';
 import { ringsOf, round } from './build-hist-borders.mjs';
 import { loadGeom } from './histborders/fetch.mjs';
 import { geometryOf } from './histborders/precision.mjs';
+import { joinReviewedGeometry } from './histadmin/reviewed-geometry.mjs';
 import { markRing, water, closedRing, INLAND_KM } from './build-border-coast.mjs';
 import { requireData, placed, readManifest } from './data-assets.mjs';
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
@@ -228,9 +232,116 @@ function neUnits() {
   return out;
 }
 
-async function build(names = null) {
+function adminGeometry(data, cache, rel) {
+  const ids = data.dates?.[rel.id]?.geometry?.joins || [];
+  const relations = [rel, ...ids.map(id => {
+    const source = loadGeom(cache, id);
+    if (!source || source.id !== id) throw new Error('missing reviewed OHM detail for ' + rel.id + ' and ' + id);
+    return source;
+  })];
+  const raw = relations.map(sourcePolys);
+  const at = (tolerance, decimals) => relations.map((source, i) => detailPolys(source, tolerance, decimals, raw[i]));
+  const combine = (faces, decimals) => faces.reduce((recipient, donor) => joinReviewedGeometry(recipient, donor, decimals));
+  const coarseFaces = at(data.tolerance, data.decimals);
+  return {
+    coarse: combine(coarseFaces, data.decimals),
+    detail() {
+      const fineFaces = at(TOL, DEC);
+      return { fine: combine(fineFaces, DEC), sourceFaces: ids.length ? coarseFaces.map((face, i) => [face, fineFaces[i]]) : null };
+    },
+  };
+}
+
+function detailEligible(before, coarse, fine, sourceFaces) {
+  if (!sourceFaces) return eligible(before, coarse, fine);
+  // Different simplification scales can leave different narrow holes at the
+  // splice. Each source face must independently keep its own shells and holes.
+  return JSON.stringify(before) === JSON.stringify(coarse)
+    && sourceFaces.every(([overview, detail]) => eligible(overview, overview, detail));
+}
+
+const fragmentName = (file, body) => file + '-' + createHash('sha256').update(body).digest('hex').slice(0, 16) + '.json';
+
+function reuseRelationDetails(file, previous, previousStats, before, data, rowKeys, only) {
+  if (before.feats.length !== data.feats.length || previousStats?.records !== before.feats.length || !previous) {
+    throw new Error(file + ': relation-only detail requires the exact previous overview and its detail index');
+  }
+  if (previousStats.refined !== Object.keys(previous).length || previousStats.retained !== before.feats.length - previousStats.refined) {
+    throw new Error(file + ': the old detail index has inconsistent row counts');
+  }
+  const entries = {}, byKey = new Map(), rows = new Set();
+  const oldKeys = before.feats.map(row => fp(geometryOf(before, row)));
+  for (const [i, entry] of Object.entries(previous)) {
+    if (entry[0] !== oldKeys[i]) throw new Error(file + ': the old detail index does not match --was at row ' + i);
+  }
+  for (const [i, row] of data.feats.entries()) {
+    if (row[10] !== before.feats[i][10]) throw new Error(file + ': relation-only detail cannot change row order at ' + i);
+    if (only.has(row[10])) {
+      rows.add(i);
+      continue;
+    }
+    if (rowKeys[i] !== oldKeys[i]) throw new Error(file + ': unselected relation ' + row[10] + ' changed coarse geometry');
+    const entry = previous[i];
+    if (!entry) continue;  // an existing coarse-only row stays coarse-only
+    entries[i] = [entry[0], entry[1].map(part => part.slice())];
+    if (!byKey.has(entry[0])) byKey.set(entry[0], new Set());
+    byKey.get(entry[0]).add(row[10]);
+  }
+  const found = new Set([...rows].map(i => data.feats[i][10]));
+  for (const id of only) if (!found.has(id)) throw new Error(file + ': selected relation is not published: ' + id);
+
+  const byPath = new Map();
+  for (const [key, parts] of Object.values(entries)) for (const [path] of parts) {
+    if (!byPath.has(path)) byPath.set(path, new Set());
+    byPath.get(path).add(key);
+  }
+  return { entries, byKey, byPath, rows };
+}
+
+function rewriteReusedFragments(file, { entries, byKey, byPath }) {
+  const renamed = new Map(), pending = new Map();
+  for (const [path, keys] of byPath) {
+    if (!new RegExp('^' + file + '-[a-f0-9]{16}\\.json$').test(path)) throw new Error('invalid old chunk path: ' + path);
+    const text = readLF(join(OUT, path)).trimEnd();
+    if (fragmentName(file, text) !== path) throw new Error('old chunk content hash differs: ' + path);
+    const chunk = JSON.parse(text);
+    for (const key of keys) if (!Array.isArray(chunk.lines?.[key])) throw new Error('old chunk missing indexed geometry: ' + path);
+    let changed = false;
+    for (const key of Object.keys(chunk.lines)) {
+      if (!keys.has(key)) {
+        delete chunk.lines[key]; delete chunk.relations[key]; changed = true;
+      } else if (!byKey.get(key).has(chunk.relations[key])) {
+        chunk.relations[key] = Math.min(...byKey.get(key)); changed = true;
+      }
+    }
+    if (changed) {
+      const body = JSON.stringify(chunk), name = fragmentName(file, body);
+      pending.set(name, body + '\n'); renamed.set(path, name);
+    }
+  }
+  for (const [, parts] of Object.values(entries)) for (const part of parts) part[0] = renamed.get(part[0]) ?? part[0];
+  return pending;
+}
+
+function measureRelationDetails(records, entries) {
+  const paths = new Set(Object.values(entries).flatMap(([, parts]) => parts.map(([path]) => path)));
+  const refined = Object.keys(entries).length;
+  const stats = { records, refined, retained: records - refined, vertices: 0, bytes: 0, chunks: paths.size };
+  for (const path of paths) {
+    const body = readLF(join(OUT, path));
+    stats.bytes += Buffer.byteLength(body);
+    for (const lines of Object.values(JSON.parse(body).lines)) for (const line of lines) stats.vertices += line.length;
+  }
+  return stats;
+}
+
+async function build(names = null, only = null, wasFile = null) {
   const previous = names === null ? null : existsSync(join(OUT, 'index.json')) ? loadIndex(OUT) : null;
   const { index, selected } = planDetailBuild(previous, names);
+  if (only && (!wasFile || selected.length !== 1 || selected[0][3] || selected[0][0] === 'hist-borders')) {
+    throw new Error('--only-relations needs --sets with one OHM administrative set and --was <previous overview>');
+  }
+  const was = only ? read(wasFile) : null;
   mkdirSync(OUT, { recursive: true });
   const W = water();
   for (const [file, global, cacheDir, gap] of selected) {
@@ -241,13 +352,19 @@ async function build(names = null) {
     if (gap && !!gap.nonCommercial !== !!licence) throw new Error(file + ': HIST_ADMIN_GAPS (js/border-coast.js) says nonCommercial=' + !!gap.nonCommercial + ' but the bundle states licence ' + licence);
     const wanted = new Map();
     const rowKeys = d.feats.map((f, i) => { const p = geometryOf(d, f), key = fp(p); if (!wanted.has(key)) wanted.set(key, { p, rows: [] }); wanted.get(key).rows.push(i); return key; });
-    const entries = index.sets[global] = {}, stats = index.stats[global] = { records: d.feats.length, refined: 0, retained: 0, vertices: 0, bytes: 0, chunks: 0 };
+    const reuse = only ? reuseRelationDetails(file, previous.sets[global], previous.stats[global], was, d, rowKeys, only) : null;
+    const entries = index.sets[global] = reuse ? reuse.entries : {};
+    const stats = index.stats[global] = { records: d.feats.length, refined: 0, retained: 0, vertices: 0, bytes: 0, chunks: 0 };
+    if (reuse) for (const [key, item] of wanted) {
+      item.rows = item.rows.filter(i => reuse.rows.has(i));
+      if (!item.rows.length) wanted.delete(key);
+    }
     const buffers = new Map();
     function flush(cell) {
       const chunk = buffers.get(cell); if (!chunk) return; buffers.delete(cell);
       /* OHM fragments: { lines, relations } exactly as before. A surveyed record's: its licence (if any),
          the lines, and for each geometry the [publisher key, upstream id] it was taken from. */
-      const body = JSON.stringify(gap ? { ...(licence ? { licence } : {}), lines: chunk.lines, records: chunk.relations } : { lines: chunk.lines, relations: chunk.relations }), name = file + '-' + createHash('sha256').update(body).digest('hex').slice(0, 16) + '.json';
+      const body = JSON.stringify(gap ? { ...(licence ? { licence } : {}), lines: chunk.lines, records: chunk.relations } : { lines: chunk.lines, relations: chunk.relations }), name = fragmentName(file, body);
       writeFileSync(join(OUT, name), body + '\n');
       for (const [key, rows] of chunk.rows) for (const i of rows) entries[i][1].push([name, chunk.bounds[key]]);
       stats.bytes += Buffer.byteLength(body) + 1; stats.chunks++;
@@ -265,9 +382,9 @@ async function build(names = null) {
       for (const p of line) { const b = c.bounds[key]; b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1]); }
       stats.vertices += line.length;
     }
-    function accept(id, coarse, fine) {
+    function accept(id, coarse, fine, sourceFaces) {
       const key = fp(coarse), item = wanted.get(key);
-      if (!item || !eligible(item.p, coarse, fine)) return;
+      if (!item || !detailEligible(item.p, coarse, fine, sourceFaces)) return;
       wanted.delete(key);
       const lines = [];
       for (const poly of fine) for (const ring of poly) {
@@ -291,7 +408,27 @@ async function build(names = null) {
       }
       stats.refined += item.rows.length;
     }
-    if (gap) {
+    if (reuse) {
+      const staged = [];
+      // Verify every requested relation before either replacing an old fragment or adding a new one.
+      for (const i of reuse.rows) {
+        const id = d.feats[i][10], rel = loadGeom(cache, id);
+        if (!rel || rel.id !== id) throw new Error(file + ': cached source missing for selected relation ' + id);
+        const geometry = adminGeometry(d, cache, rel), key = rowKeys[i];
+        const detail = geometry.detail();
+        if (fp(geometry.coarse) !== key || !detailEligible(wanted.get(key).p, geometry.coarse, detail.fine, detail.sourceFaces)) {
+          throw new Error(file + ': selected relation does not reproduce its published overview and source topology: ' + id);
+        }
+        staged.push({ i, id, key, coarse: geometry.coarse, ...detail });
+      }
+      const pending = rewriteReusedFragments(file, reuse);
+      const kept = new Map(Object.values(entries).map(entry => [entry[0], entry]));
+      for (const { i, id, key, coarse, fine, sourceFaces } of staged) {
+        if (kept.has(key)) entries[i] = kept.get(key);
+        else accept(id, coarse, fine, sourceFaces);
+      }
+      for (const [path, body] of pending) writeFileSync(join(OUT, path), body);
+    } else if (gap) {
       /* ══ THE PUBLISHER'S OUTLINE, PROVEN TO BE THE SOURCE OF THE SHIPPED ONE ═══════════════════════
          Each row names its publisher (col 10) and that publisher's own id for the unit (col 11). The
          harvester is asked again (it reads only its local cache) and the unit with that id is taken —
@@ -370,17 +507,23 @@ async function build(names = null) {
         const id = d.feats[i][10], path = join(cache, 'rel', id + '.json');
         if (!existsSync(path)) continue;
         const rel = JSON.parse(readFileSync(path, 'utf8')); if (!rel || rel.id !== id) continue;
-        const raw = sourcePolys(rel), coarse = detailPolys(rel, d.tolerance, d.decimals, raw);
-        if (wanted.has(fp(coarse))) accept(id, coarse, detailPolys(rel, TOL, DEC, raw));
+        const geometry = adminGeometry(d, cache, rel);
+        if (wanted.has(fp(geometry.coarse))) {
+          const { fine, sourceFaces } = geometry.detail();
+          accept(id, geometry.coarse, fine, sourceFaces);
+        }
         if (i % 500 === 0) console.log(file, i, '/', d.feats.length, stats.refined, 'matched');
       }
     }
     for (const cell of [...buffers.keys()]) flush(cell); stats.retained = stats.records - stats.refined;
-    console.log(global, JSON.stringify(stats));
+    if (reuse) index.stats[global] = measureRelationDetails(d.feats.length, entries);
+    console.log(global, JSON.stringify(index.stats[global]));
   }
   writeIndex(OUT, index);
   const used = detailAssets(index);
-  for (const name of readdirSync(OUT)) if (ownAsset(name) && !used.has(name)) unlinkSync(join(OUT,name));
+  for (const name of readdirSync(OUT)) {
+    if (ownAsset(name) && (!only || name.startsWith(selected[0][0] + '-')) && !used.has(name)) unlinkSync(join(OUT, name));
+  }
   console.log('detail index written', JSON.stringify(index.stats));
 }
 
@@ -550,10 +693,14 @@ function retainUnsafe(index, rejected) {
   check();
 }
 
-async function checkSource(repair = false) {
+async function checkSource(repair = false, relations = null) {
   const index = loadIndex(OUT);
   const onlyAt=process.argv.indexOf('--only'),only=onlyAt>=0?process.argv[onlyAt+1]:null,rejected=new Map();
   if(only&&!OHM_SETS.some(s=>s[0]===only))throw new Error('unknown source set: '+only);
+  if (relations && (repair || !only || only === 'hist-borders')) {
+    throw new Error('--check-source --only-relations needs --only <OHM administrative set>');
+  }
+  const checkedRelations = new Set();
   for(const [file,global,cacheDir] of OHM_SETS) {
     if(only&&only!==file)continue;
     const data=read(join(ROOT,'data',file+'.js')), cache=join(tmpdir(),cacheDir), checked=new Set();let count=0;
@@ -569,24 +716,34 @@ async function checkSource(repair = false) {
       }
     }
     for(const [i,entry] of Object.entries(index.sets[global])) {
+      const relation = data.feats[i][10];
+      if (relations && !relations.has(relation)) continue;
+      if (relations) checkedRelations.add(relation);
       if(checked.has(entry[0]))continue;checked.add(entry[0]);
       const chunk=entry[1].length?JSON.parse(readFileSync(join(OUT,entry[1][0][0]),'utf8')):null;
       const id=chunk?chunk.relations[entry[0]]:file==='hist-borders'?coastIds.get(entry[0]):data.feats[i][10];
       if(!id)throw new Error('source id could not be reproduced: '+file+' '+i);
       const rel=loadGeom(cache,id);if(!rel)throw new Error('cached source missing: '+id);
-      let coarse,fine;
+      let coarse,fine,sourceFaces;
       if(file==='hist-borders') {
         const side=new Map(),get=id=>{if(!side.has(id))side.set(id,loadGeom(cache,id));return side.get(id);};
         coarse=ringsOf(rel,get,data.precision.targetTolerance).polys.map(p=>p.map(r=>round(r,data.precision.decimals)));
         fine=ringsOf(rel,get,TOL).polys.map(p=>p.map(r=>round(r,DEC)));
-      }else{const raw=sourcePolys(rel);coarse=detailPolys(rel,data.tolerance,data.decimals,raw);fine=detailPolys(rel,TOL,DEC,raw);}
-      if(!eligible(geometryOf(data,data.feats[i]),coarse,fine)) {
+      } else {
+        const geometry = adminGeometry(data, cache, rel);
+        coarse = geometry.coarse;
+        ({ fine, sourceFaces } = geometry.detail());
+      }
+      if(!detailEligible(geometryOf(data,data.feats[i]),coarse,fine,sourceFaces)) {
         if(!rejected.has(global))rejected.set(global,new Set());rejected.get(global).add(entry[0]);
         console.log('retain coarse topology:',file,i,'relation',id);continue;
       }
       count++;
     }
     console.log(file,count,'unique source geometries preserve every shell and hole');
+  }
+  if (relations) for (const id of relations) {
+    if (!checkedRelations.has(id)) throw new Error('detail was not published for selected relation: ' + id);
   }
   if(rejected.size){if(repair)retainUnsafe(index,rejected);else throw new Error('source topology differs in '+[...rejected.values()].reduce((n,s)=>n+s.size,0)+' geometries; --repair-source retains their existing coarse outlines');}
 }
@@ -598,10 +755,35 @@ const outsideGit = () => {
   const set = Object.values(readManifest(ROOT)?.sets || {}).find((s) => s.path === 'data/border-detail');
   if (set && placed(ROOT, set).state === 'link') throw new Error('data/border-detail is a link into the shared data store. Run `node scripts/data-assets.mjs materialize border-detail` first, then `npm run data:publish border-detail` after the build.');
 };
+const option = name => {
+  const at = process.argv.indexOf(name);
+  return at === -1 ? undefined : process.argv[at + 1] || '';
+};
+function selectedRelations() {
+  const raw = option('--only-relations');
+  if (raw === undefined) return null;
+  const ids = raw.split(',').map(value => value.trim());
+  const relations = new Set(ids.map(Number));
+  if (ids.some(id => !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) || relations.size !== ids.length) {
+    throw new Error('--only-relations requires distinct positive OHM relation IDs');
+  }
+  return relations;
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if(process.argv.includes('--reindex')){outsideGit();const a=process.argv.indexOf('--reindex'),w=process.argv.indexOf('--was');reindexRemoved(process.argv[a+1],process.argv[w+1]);}else if(process.argv.includes('--repair-source')){outsideGit();await checkSource(true);}else if(process.argv.includes('--check-source'))await checkSource();else if(process.argv.includes('--check')){requireData(ROOT,'data/border-detail');check();}else {
+  const relations = selectedRelations();
+  if (process.argv.includes('--reindex')) {
+    if (relations) throw new Error('--only-relations cannot be used with --reindex');
+    outsideGit(); reindexRemoved(option('--reindex'), option('--was'));
+  } else if (process.argv.includes('--repair-source')) {
+    outsideGit(); await checkSource(true, relations);
+  } else if (process.argv.includes('--check-source')) {
+    await checkSource(false, relations);
+  } else if (process.argv.includes('--check')) {
+    if (relations) throw new Error('--only-relations cannot be used with --check');
+    requireData(ROOT, 'data/border-detail'); check();
+  } else {
     outsideGit();
-    const at = process.argv.indexOf('--sets');
-    await build(at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim()));
+    const sets = option('--sets');
+    await build(sets === undefined ? null : sets.split(',').map(s => s.trim()), relations, option('--was'));
   }
 }
