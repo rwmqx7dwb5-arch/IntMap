@@ -1731,7 +1731,7 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "mn.wikipedia gives 1960 for the re-creation of Selenge; a sum article gives 1959 — the year between is withheld.",
+     "dateNote": "Selenge's land office dates the decree restoring the aimag to 31 December 1959. Transfers are recorded in 1960; the exact effective date on the decree day remains unresolved.",
      "line": {
       "certainty": "approximate",
       "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. 1937–1956 composition follows the 1937 Bulgan list by count only; 1982–1994 it excludes the Khötöl area of Darkhan city now in Saikhan sum."
@@ -1983,7 +1983,7 @@
     {
      "from": "1956",
      "precision": "year",
-     "to": "1959",
+     "to": "1959-12-31",
      "atoms": [
       "MNG-ADM2-93677404B10404624632937",
       "MNG-ADM2-93677404B15769150174360",
@@ -2027,9 +2027,9 @@
      }
     },
     {
-     "from": "1959",
-     "precision": "year",
-     "to": "1975-12-11",
+     "from": "1959-12-31",
+     "precision": "day",
+     "to": "1976-01-01",
      "atoms": [
       "MNG-ADM2-93677404B15769150174360",
       "MNG-ADM2-93677404B1659658679068",
@@ -2064,10 +2064,10 @@
        "accessed": "2026-12-03"
       },
       {
-       "url": "https://mn.wikipedia.org/w/index.php?oldid=854322",
-       "title": "Эрдэнэт (mn.wikipedia, permanent revision)",
-       "says": "A People's Great Khural Presidium decision of 11 December 1975 made Bulgan aimag's Erdenet khoroo into Erdenet city.",
-       "accessed": "2026-12-03"
+       "url": "https://nli.gov.mn/wp-content/uploads/2025/02/2021-3.pdf#page=121",
+       "title": "Decree No. 266 of the Presidium of the People's Great Khural, 11 December 1975, sections 1 and 2 (official text reproduced by the National Legal Institute)",
+       "says": "Effective 1 January 1976, Erdenet khoroo in Bulgan becomes a city of national status. The decree creates Nairamdal and Bayan-Öndör and transfers Khyalganat from Bulgan.",
+       "accessed": "2026-12-05"
       },
       {
        "url": "https://en.wikipedia.org/w/index.php?oldid=1385449063",
@@ -2076,14 +2076,14 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Sources give only the year 1959 for this change; no day is claimed.",
+     "dateNote": "Decree No. 222 restoring Selenge is dated 31 December 1959. This span carries only the land held by Bulgan across the transition.",
      "line": {
       "certainty": "approximate",
       "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. The 1937 sum list gives counts (8 Selenge, 1 Arkhangai, 4 Khövsgöl, 2 Töv), not names; the present sums are assigned by adjacency. 1976–1994 the Khyalganat part of present Khangal sum belonged to Erdenet city."
      }
     },
     {
-     "from": "1975-12-11",
+     "from": "1976-01-01",
      "precision": "day",
      "to": "1978-01-30",
      "atoms": [
@@ -2107,10 +2107,10 @@
      ],
      "sources": [
       {
-       "url": "https://mn.wikipedia.org/w/index.php?oldid=854322",
-       "title": "Эрдэнэт (mn.wikipedia, permanent revision)",
-       "says": "A People's Great Khural Presidium decision of 11 December 1975 made Bulgan aimag's Erdenet khoroo into Erdenet city.",
-       "accessed": "2026-12-03"
+       "url": "https://nli.gov.mn/wp-content/uploads/2025/02/2021-3.pdf#page=121",
+       "title": "Decree No. 266 of the Presidium of the People's Great Khural, 11 December 1975, sections 1 and 2 (official text reproduced by the National Legal Institute)",
+       "says": "Effective 1 January 1976, Erdenet khoroo in Bulgan becomes a city of national status. The decree creates Nairamdal and Bayan-Öndör and transfers Khyalganat from Bulgan.",
+       "accessed": "2026-12-05"
       },
       {
        "url": "https://en.wikipedia.org/w/index.php?oldid=1385449063",
@@ -2125,7 +2125,7 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Decree date for Erdenet city (mn.wikipedia); en.wikipedia infobox gives 1976 and statoids ~1979 for its separation from Bulgan.",
+     "dateNote": "Decree No. 266 was signed on 11 December 1975 and took effect on 1 January 1976. The 1978 Jargalant change is separate.",
      "line": {
       "certainty": "approximate",
       "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. The 1937 sum list gives counts (8 Selenge, 1 Arkhangai, 4 Khövsgöl, 2 Töv), not names; the present sums are assigned by adjacency. 1976–1994 the Khyalganat part of present Khangal sum belonged to Erdenet city."
@@ -2579,7 +2579,7 @@
     {
      "from": "1956",
      "precision": "year",
-     "to": "1959",
+     "to": "1959-12-31",
      "atoms": [
       "MNG-ADM2-93677404B10296672671184",
       "MNG-ADM2-93677404B1457855182850",
@@ -2650,8 +2650,8 @@
      }
     },
     {
-     "from": "1959",
-     "precision": "year",
+     "from": "1959-12-31",
+     "precision": "day",
      "to": "1980-02-14",
      "atoms": [
       "MNG-ADM2-93677404B10296672671184",
@@ -2704,7 +2704,7 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Sources give only the year 1959 for this change; no day is claimed.",
+     "dateNote": "Decree No. 222 restoring Selenge is dated 31 December 1959. This span carries only the land held by Töv across the transition.",
      "line": {
       "certainty": "approximate",
       "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. The Ulaanbaatar city land, the Nalaikh, Baganuur and Bagakhangai areas and the Govisümber land are carried by present sums whose old limits are unknown."
@@ -4087,7 +4087,7 @@
    },
    "spans": [
     {
-     "from": "1975-12-11",
+     "from": "1976-01-01",
      "precision": "day",
      "to": "1978-01-30",
      "atoms": [
@@ -4095,10 +4095,10 @@
      ],
      "sources": [
       {
-       "url": "https://mn.wikipedia.org/w/index.php?oldid=854322",
-       "title": "Эрдэнэт (mn.wikipedia, permanent revision)",
-       "says": "A People's Great Khural Presidium decision of 11 December 1975 made Bulgan aimag's Erdenet khoroo into Erdenet city.",
-       "accessed": "2026-12-03"
+       "url": "https://nli.gov.mn/wp-content/uploads/2025/02/2021-3.pdf#page=121",
+       "title": "Decree No. 266 of the Presidium of the People's Great Khural, 11 December 1975, sections 1 and 2 (official text reproduced by the National Legal Institute)",
+       "says": "Effective 1 January 1976, Erdenet khoroo in Bulgan becomes a city of national status. The decree creates Nairamdal and Bayan-Öndör and transfers Khyalganat from Bulgan.",
+       "accessed": "2026-12-05"
       },
       {
        "url": "https://en.wikipedia.org/w/index.php?oldid=1385449063",
@@ -4113,10 +4113,10 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Decree date for Erdenet city (mn.wikipedia); en.wikipedia infobox gives 1976 and statoids ~1979 for its separation from Bulgan.",
+     "dateNote": "Decree No. 266 was signed on 11 December 1975 and took effect on 1 January 1976. The 1978 Jargalant change is separate.",
      "line": {
       "certainty": "approximate",
-      "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. Erdenet city is drawn as present Bayan-Öndör and Jargalant; its Khyalganat khoroo (1976–1994) inside present Khangal sum is not drawn."
+      "note": "Approximate footprint of modern Bayan-Öndör only. The contemporary municipal subdivisions were Nairamdal, Bayan-Öndör and Khyalganat. Khyalganat, now within Khangal sum, has no established perimeter here. Jargalant enters the city on 30 January 1978."
      }
     },
     {
@@ -4494,21 +4494,21 @@
    ]
   },
   {
-   "date": "1960",
-   "precision": "year",
-   "what": "Selenge aimag re-created (1959 in one source)",
+   "date": "1959-12-31",
+   "precision": "day",
+   "what": "Decree No. 222 issued to restore Selenge aimag",
    "sources": [
     {
-     "url": "https://mn.wikipedia.org/w/index.php?oldid=875415",
-     "title": "Монгол Улсын засаг захиргаа, нутаг дэвсгэрийн хуваарь (mn.wikipedia, permanent revision)",
-     "says": "In 1956 Selenge aimag was abolished: Yöröö, Darkhan, Khushaat, Shaamar, Bayangol, Orkhontuul sums and three towns went to Töv, Baruunbüren and Tsagaannuur to Bulgan; Selenge was re-created in 1960.",
-     "accessed": "2026-12-03"
+     "url": "https://selenge.gazar.gov.mn/?p=1111",
+     "title": "Сэлэнгэ аймгийн газрын албаны түүхэн товчоон танилцуулга (Selenge land office administrative history)",
+     "says": "Decree No. 102 of 27 July 1956 dissolved Selenge and divided it between Töv and Bulgan. Decree No. 222 of 31 December 1959 restored Selenge from the two aimags.",
+     "accessed": "2026-12-05"
     },
     {
-     "url": "https://mn.wikipedia.org/w/index.php?oldid=875129",
-     "title": "Алтанбулаг сум (Сэлэнгэ) (mn.wikipedia, permanent revision)",
-     "says": "Altanbulag was a Töv sum from 1956 and has belonged to Selenge since 1959.",
-     "accessed": "2026-12-03"
+     "url": "https://sudalgaa.gov.mn/download/bulgan-aymgiyn-gazar-zokhion-bayguulaltyn-eronkhiy-tolovlogoo-bot-1-dvg#page=42",
+     "title": "Булган аймгийн газар зохион байгуулалтын ерөнхий төлөвлөгөө, volume 1, p. 42 (Bulgan land-management plan)",
+     "says": "The administrative history records the return of Baruunbüren and Tsagaannuur to Selenge in 1960.",
+     "accessed": "2026-12-05"
     }
    ]
   },
@@ -4564,15 +4564,15 @@
    ]
   },
   {
-   "date": "1975-12-11",
+   "date": "1976-01-01",
    "precision": "day",
-   "what": "Erdenet khoroo of Bulgan made Erdenet city",
+   "what": "Erdenet khoroo of Bulgan becomes a city of national status under decree No. 266",
    "sources": [
     {
-     "url": "https://mn.wikipedia.org/w/index.php?oldid=854322",
-     "title": "Эрдэнэт (mn.wikipedia, permanent revision)",
-     "says": "A People's Great Khural Presidium decision of 11 December 1975 made Bulgan aimag's Erdenet khoroo into Erdenet city.",
-     "accessed": "2026-12-03"
+     "url": "https://nli.gov.mn/wp-content/uploads/2025/02/2021-3.pdf#page=121",
+     "title": "Decree No. 266 of the Presidium of the People's Great Khural, 11 December 1975, sections 1 and 2 (official text reproduced by the National Legal Institute)",
+     "says": "Effective 1 January 1976, Erdenet khoroo in Bulgan becomes a city of national status. The decree creates Nairamdal and Bayan-Öndör and transfers Khyalganat from Bulgan.",
+     "accessed": "2026-12-05"
     },
     {
      "url": "https://en.wikipedia.org/w/index.php?oldid=1385449063",
@@ -4798,7 +4798,7 @@
    "reason": "unstated-in-every-source"
   },
   {
-   "what": "Present Selenge sums not named in the 1956 transfer list, 1956 → 1959",
+   "what": "Present Selenge sums not named in the 1956 transfer list, 1956 to 30 December 1959",
    "atoms": [
     "MNG-ADM2-93677404B25826466624869",
     "MNG-ADM2-93677404B33793870278074",
@@ -4809,7 +4809,7 @@
     "MNG-ADM2-93677404B94192220818262"
    ],
    "from": "1956",
-   "to": "1959",
+   "to": "1959-12-31",
    "why": "When Selenge was abolished in 1956 only Yöröö, Darkhan, Khushaat, Shaamar, Bayangol, Orkhontuul and three towns (to Töv) and Baruunbüren, Tsagaannuur (to Bulgan) are named; which of the two aimags received the land of these present sums is not stated.",
    "checked": [
     "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
@@ -4846,7 +4846,7 @@
    "reason": "unstated-in-every-source"
   },
   {
-   "what": "Selenge aimag land 1959 → 1960",
+   "what": "Selenge aimag land on 31 December 1959",
    "atoms": [
     "MNG-ADM2-93677404B10404624632937",
     "MNG-ADM2-93677404B15519148095195",
@@ -4869,41 +4869,42 @@
     "MNG-ADM2-93677404B93316443433377",
     "MNG-ADM2-93677404B94192220818262"
    ],
-   "from": "1959",
-   "to": "1960",
-   "why": "Sources disagree on the year Selenge aimag was re-created (1959 in the Altanbulag sum article, 1960 in the general article on administrative divisions).",
+   "from": "1959-12-31",
+   "to": "1960-01-01",
+   "why": "The Selenge land office dates the restoration decree to 31 December 1959. The Bulgan official plan records the local transfers in 1960. The effective clause for the day of the decree is unavailable.",
    "checked": [
-    "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
-    "mn.wikipedia Алтанбулаг сум (Сэлэнгэ) oldid 875129"
+    "Selenge land office administrative history",
+    "Bulgan land-management plan, volume 1, p. 42"
    ],
-   "needs": "the decree re-creating Selenge aimag",
+   "needs": "the effective clause and transfer schedule of Decree No. 222",
    "searched": [
     {
-     "source": "mn.wikipedia Монгол Улсын засаг захиргаа… oldid 875415",
-     "url": "https://mn.wikipedia.org/w/index.php?oldid=875415",
-     "lacks": "a stated holder, line or date for this ground in this window"
+     "source": "Selenge land office administrative history",
+     "url": "https://selenge.gazar.gov.mn/?p=1111",
+     "lacks": "the date the decree took effect"
     },
     {
-     "source": "mn.wikipedia Алтанбулаг сум (Сэлэнгэ) oldid 875129",
-     "url": "https://mn.wikipedia.org/w/index.php?oldid=875129",
-     "lacks": "a stated holder, line or date for this ground in this window"
+     "source": "Bulgan land-management plan, volume 1, p. 42",
+     "url": "https://sudalgaa.gov.mn/download/bulgan-aymgiyn-gazar-zokhion-bayguulaltyn-eronkhiy-tolovlogoo-bot-1-dvg#page=42",
+     "lacks": "the effective day within the transition"
     }
    ],
    "reason": "unstated-in-every-source"
   },
   {
-   "what": "Mandal sum 1959 → 1994-05-06",
+   "what": "Modern Mandal sum footprint during and after the Selenge restoration",
    "atoms": [
     "MNG-ADM2-93677404B74033139803686"
    ],
-   "from": "1959",
+   "from": "1959-12-31",
    "to": "1994-05-06",
-   "why": "Mandal was returned to Töv by resolution No.81 of 1941 and is a Selenge sum by 1994, but the date it went back to Selenge is not given (only that it lay between 1959 and 1994).",
+   "why": "The historical Mandal returned to Selenge at the restoration in 1959, but its present footprint also includes the Tünkhel area, which remained in Töv until 1965, as well as the separately constituted town of Züünkharaa. The contemporary perimeters of these parts are not established here.",
    "checked": [
     "mn.wikipedia Мандал сум oldid 830588",
-    "mn.wikipedia Сэлэнгэ аймаг oldid 860699"
+    "Mandal territorial development plan, 2022",
+    "Gatsuurt cultural heritage assessment, p. 24"
    ],
-   "needs": "the decree moving Mandal sum from Töv to Selenge",
+   "needs": "the boundaries of the historical Mandal, Tünkhel and Züünkharaa jurisdictions",
    "searched": [
     {
      "source": "mn.wikipedia Мандал сум oldid 830588",
@@ -4911,9 +4912,14 @@
      "lacks": "a stated holder, line or date for this ground in this window"
     },
     {
-     "source": "mn.wikipedia Сэлэнгэ аймаг oldid 860699",
-     "url": "https://mn.wikipedia.org/w/index.php?oldid=860699",
-     "lacks": "a stated holder, line or date for this ground in this window"
+     "source": "Mandal territorial development plan, 2022, p. 11",
+     "url": "https://egazar.gov.mn/plan/document/8834#page=11",
+     "lacks": "the delineations of the three components before the formation of the current Mandal"
+    },
+    {
+     "source": "Gatsuurt cultural heritage assessment, p. 24",
+     "url": "https://www.ebrd.com/content/dam/ebrd_dxp/documents/owcs-archive/Environment/esia-47987-int-her-mon.pdf#page=24",
+     "lacks": "the separate historical outline of Tünkhel, which the assessment says moved to Selenge in 1965"
     }
    ],
    "reason": "unstated-in-every-source"
