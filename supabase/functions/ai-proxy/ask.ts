@@ -580,8 +580,7 @@ export async function ask(req: Request): Promise<Response> {
       ? await bail({ error: "provider_unavailable", message: "Liquid decisions are unavailable." }, 503)
       : await bail({ error: "bad_request", message: "Invalid input for a decision task." }, 400);
   }
-  const provider = decision ? "liquid"
-    : (graderProvider || devPick?.provider || Deno.env.get("AI_PROVIDER") || "anthropic").toLowerCase();
+  const provider = (graderProvider || (decision && "liquid") || devPick?.provider || Deno.env.get("AI_PROVIDER") || "anthropic").toLowerCase();
   /* (atlas-mainloop-reliability) the documents an earlier call of this turn already put at the provider — named, not re-sent */
   if (provider === "openai" && turnReq) for (const d of await acceptDocRefs(user.id, (payload as { docRefs?: unknown }).docRefs)) if (docs.length < MAX_DOCS) docs.push(d);
   // (#R115) On OpenAI, atlas_plan ALSO runs in JSON mode: the R113c exclusion was a GEMINI-latency

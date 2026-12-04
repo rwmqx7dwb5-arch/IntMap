@@ -134,7 +134,7 @@ test('atlas-quality-lab ③ the grader is a provider other than the one answerin
      its provider comes from the shared rule, and a developer's pick does not reach it */
   assert.match(src, /"atlas_grade",/, 'atlas_grade is an accepted task');
   assert.match(src, /import \{[^}]*graderProviderFor[^}]*\} from "\.\.\/_shared\/atlas-grade-schema\.js"/);
-  assert.match(src, /const provider = \(graderProvider \|\| devPick\?\.provider/, 'the grader provider wins over a developer pick');
+  assert.match(src, /const provider = \(graderProvider \|\| \(decision && "liquid"\) \|\| devPick\?\.provider/, 'the grader provider wins over a developer pick');
   assert.deepEqual([...TASKS.values()].filter((t) => t.grader).map((t) => t.name).sort(), ['atlas_grade']);
   assert.match(src, /if \(TASKS\.get\(String\(payload\.task \|\| ""\)\.toLowerCase\(\)\)\?\.grader\) return null;/, 'a developer\'s pick never reaches the grader — so its model is the grader provider\'s default (envModel is AI_PROVIDER\'s id and the grader is never AI_PROVIDER)');
   assert.deepEqual(TASKS.get('atlas_grade').schema, SHARED.ATLAS_GRADE_SCHEMA, 'the server owns the grade\'s shape');

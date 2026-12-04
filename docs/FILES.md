@@ -1056,9 +1056,6 @@ article-reader.js                 サイドバー内の記事リーダー。本�
 
 ### 3.7 `js/` — Atlas と AI
 
-- `atlas-data-classify.js` は選択した列の意味分類を実行し、分類と処理状態を持つ派生データセットを登録する。
-- `atlas-data-decide.js` は候補IDの選別と、登録済みのテキスト列からの原文抽出を扱う。
-
 ```
 atlas-persona.js                  Atlas の人格の**正本**（名前・製品名の表記・立場・由来・性格・対人姿勢・事実優先・
                                   意見・感情表現・自己設定・非開示。全 system prompt の先頭に入る唯一の写し）
@@ -1197,6 +1194,8 @@ file-text.js                        md・txt・html・csv・json の書き出し
 atlas-cap-compute.js              Atlas の能力 — Python の隔離実行（compute.run・綴り `python`。実行は `js/compute-sandbox.js`）
 atlas-cap-jobs.js                 Atlas の能力 — 永続ジョブの入口（`jobs.start` / `jobs.status` / `jobs.cancel` / `jobs.amend`）。ターンを閉じてもサーバ側で続く仕事を始め・見て・止め・指示を足す
 atlas-cap-data.js                 Atlas の能力 — データの問い合わせ・分析・読み取り（data.*）
+atlas-data-classify.js            意味分類と処理状態を持つ派生データセットを登録する。
+atlas-data-decide.js              候補IDの選別と、登録済みテキスト列からの原文抽出を扱う。
 atlas-cap-dialog.js               Atlas の能力 — 回答と問い返し（dialog.*）
 atlas-cap-geo.js                  Atlas の能力 — 似た地域を探す（geo.similar）／複数年の変化・地域の分類・変化の解釈・予測モデル（geo.ml。js/geo-ml-run.js の扉と引数の束縛）・行政区分の人口（geo.regionStat。js/admin-stats.js）
 atlas-cap-model.js                Atlas の能力 — 専門モデルを探す・実行する（model.find / model.run。js/specialist-models.js の扉）・2 時点の画像の変化（geo.imageChange。本体は js/imagery-change-atlas.js）
