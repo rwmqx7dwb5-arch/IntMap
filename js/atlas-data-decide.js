@@ -224,27 +224,27 @@ function selectionArgumentsValid(rows) {
 
 export async function decideFromData(action, dctx, K, getRegistry) {
   const { L, esc } = K;
-  const fail = (code, en, jp, details) => R(false, warn(esc(L(en, jp))),
+  const fail = (code, message, details) => R(false, warn(esc(message)),
     { meta: { code, decisionGap: { reason: code, ...details }, userGoalSatisfied: false } });
   const turn = modelCallKey(dctx, K);
   turn.turnId ||= dctx?.operationId;
-  if (turn.parentTurnId) return fail('decision_parent_required', 'Ask the parent Atlas turn to run this decision.', '親のAtlasターンでこの判断を実行してください。');
+  if (turn.parentTurnId) return fail('decision_parent_required', L('Ask the parent Atlas turn to run this decision.', '親のAtlasターンでこの判断を実行してください。'));
   const signal = dctx?.signal ?? K.turnSignal?.();
   const { question, candidates, candidatesRef, sourceRef, dataset, row, field, multiple = false } = action;
   if (typeof question !== 'string' || !question.trim() || question.length > 900) {
-    return fail('decision_question_invalid', 'Provide a decision question of up to 900 characters.', '900文字以内で判断条件を指定してください。');
+    return fail('decision_question_invalid', L('Provide a decision question of up to 900 characters.', '900文字以内で判断条件を指定してください。'));
   }
   const legacySource = dataset !== undefined || row !== undefined || field !== undefined;
   if ([candidates !== undefined, candidatesRef !== undefined, sourceRef !== undefined, legacySource].filter(Boolean).length !== 1
     || (multiple && !candidates && !candidatesRef)) {
-    return fail('decision_mode_invalid', 'Specify one source or one set of candidates.', '原文参照か候補のいずれか一つを指定してください。');
+    return fail('decision_mode_invalid', L('Specify one source or one set of candidates.', '原文参照か候補のいずれか一つを指定してください。'));
   }
   if (candidates !== undefined || candidatesRef !== undefined) {
     const registry = candidatesRef && candidatesRef.kind !== 'capabilities' ? await getRegistry() : null;
     const snapshot = candidatesRef && await candidateSnapshot(candidatesRef, registry, K.CAPS);
     if (candidatesRef && (!snapshot || (candidatesRef.version !== undefined && candidatesRef.version !== snapshot.version)
       || (candidatesRef.kind === 'dataset-fields' && !candidatesRef.version))) {
-      return fail('decision_candidates_unavailable', 'The candidate reference or edition is unavailable.', '指定された候補かその版がありません。',
+      return fail('decision_candidates_unavailable', L('The candidate reference or edition is unavailable.', '指定された候補かその版がありません。'),
         snapshot ? { currentVersion: snapshot.version } : undefined);
     }
     const rows = snapshot?.rows ?? candidates;
@@ -256,15 +256,15 @@ export async function decideFromData(action, dctx, K, getRegistry) {
       return names.length === 1 ? names[0].id : null;
     })();
     if (!exactId && (!Array.isArray(rows) || !selectionArgumentsValid(rows))) {
-      return fail('decision_candidate_count', 'Provide 2–24 distinct candidate IDs and short descriptions.', '2〜24件の重複のない候補IDと短い説明を指定してください。',
+      return fail('decision_candidate_count', L('Provide 2–24 distinct candidate IDs and short descriptions.', '2〜24件の重複のない候補IDと短い説明を指定してください。'),
         snapshot && { candidateCount: rows.length, candidatesRef: { ...candidatesRef, version: snapshot.version } });
     }
     const selection = exactId ? { id: exactId, probability: null, status: 'matched', basis: 'exact' }
       : await select(question, rows, multiple, K, turn, signal, snapshot && [snapshot.version, snapshot.identity]);
-    if (!selection) return fail('decision_unavailable', 'Liquid did not return a usable decision.', 'Liquidから有効な判断結果を取得できませんでした。');
+    if (!selection) return fail('decision_unavailable', L('Liquid did not return a usable decision.', 'Liquidから有効な判断結果を取得できませんでした。'));
     const current = snapshot && await candidateSnapshot(candidatesRef, registry, K.CAPS);
     if (snapshot && (current?.identity !== snapshot.identity || current.version !== snapshot.version)) {
-      return fail('decision_candidates_changed', 'The candidates changed during selection.', '選別中に候補が変わりました。');
+      return fail('decision_candidates_changed', L('The candidates changed during selection.', '選別中に候補が変わりました。'));
     }
     const selectedCount = multiple ? selection.choices.length : Number(selection.id !== null);
     const summary = selectedCount ? (multiple ? selection.choices.join(', ') : selection.id)
@@ -282,21 +282,21 @@ export async function decideFromData(action, dctx, K, getRegistry) {
   try { held = await heldText(ref, dctx, K, getRegistry, turn, signal, legacySource); }
   catch (e) {
     signal?.throwIfAborted();
-    return fail('decision_source_unreadable', 'The held source could not be read.', '保持済み資料を読み取れませんでした。');
+    return fail('decision_source_unreadable', L('The held source could not be read.', '保持済み資料を読み取れませんでした。'));
   }
   signal?.throwIfAborted();
-  if (!held || held.current?.() === false) return fail('decision_source_unavailable', 'The source reference or edition is unavailable.', '指定された資料かその版がありません。');
+  if (!held || held.current?.() === false) return fail('decision_source_unavailable', L('The source reference or edition is unavailable.', '指定された資料かその版がありません。'));
   if (typeof held.text !== 'string' || !held.text.trim()) {
-    return fail(held.missing || 'decision_text_unavailable', 'This source has no readable text at this location.', '指定箇所には読み取れる原文がありません。', { source: held.source });
+    return fail(held.missing || 'decision_text_unavailable', L('This source has no readable text at this location.', '指定箇所には読み取れる原文がありません。'), { source: held.source });
   }
   const window = sourceWindow(held.text, ref.range, question);
-  if (!window || !window.body.trim()) return fail('decision_range_invalid', 'Choose a valid UTF-16 text range with content.', '本文がある有効なUTF-16範囲を指定してください。',
+  if (!window || !window.body.trim()) return fail('decision_range_invalid', L('Choose a valid UTF-16 text range with content.', '本文がある有効なUTF-16範囲を指定してください。'),
     { source: held.source, availableRange: { start: 0, end: held.text.length } });
   const { body, requested, processed } = window;
   const answer = await askDecision({ question, text: body }, K, turn, signal);
   const spans = exactSpans(answer, body, processed.start);
-  if (!spans) return fail('decision_unavailable', 'Liquid did not return verified source passages.', 'Liquidから検証可能な原文箇所を取得できませんでした。');
-  if (held.current?.() === false) return fail('decision_source_changed', 'The source changed during extraction.', '抽出中に元データが変わりました。');
+  if (!spans) return fail('decision_unavailable', L('Liquid did not return verified source passages.', 'Liquidから検証可能な原文箇所を取得できませんでした。'));
+  if (held.current?.() === false) return fail('decision_source_changed', L('The source changed during extraction.', '抽出中に元データが変わりました。'));
   held.used?.();
   const next = processed.end < requested.end ? { ...ref, version: held.source.version, range: { start: processed.end, end: requested.end } } : null;
   const missing = [...(next ? ['unprocessed_range'] : []), ...(answer.truncated ? ['additional_passages'] : []),

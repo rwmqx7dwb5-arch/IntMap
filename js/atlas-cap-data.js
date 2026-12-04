@@ -1008,7 +1008,10 @@ export default [
       if (turn.parentTurnId) return R(false, warn(L('Ask the parent Atlas turn to classify the dataset.', '親のAtlasターンでデータセットを分類してください。')));
       const { classifyDataset } = await import('./atlas-data-classify.js');
       const D = await decisionRegistry();
-      const result = await classifyDataset({ ...a, registry: D, signal, deadlineAt: dctx?.deadlineAt, onProgress: dctx?.progress,
+      const onProgress = dctx?.progress && (({ done, total }) => dctx.progress({ done, total,
+        text: L('Processed {done} of {total} rows', '{total} 行中 {done} 行を処理').replace('{done}', done).replace('{total}', total),
+      }));
+      const result = await classifyDataset({ ...a, registry: D, signal, deadlineAt: dctx?.deadlineAt, onProgress,
         ask: (prompt, request) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, ...request, turnId: turn.turnId || dctx?.operationId, task: 'atlas_classify', webMode: 'off' }) });
       if (!result.record) {
         const message = {

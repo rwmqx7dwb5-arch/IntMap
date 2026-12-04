@@ -267,12 +267,19 @@ export async function classifyDataset({ registry, dataset, fields, question, lab
       const prior = state.results.get(i);
       if (prior && (prior.status !== 'failed' && prior.status !== 'pending' || !prior.retryable || prior.retryAt > Date.now())) continue;
       if (!prior && retrying) continue;
-      const values = fields.map(field => [field, row.properties?.[field] ?? null]);
+      const properties = row.properties || {};
+      const values = fields.map(field => [field, Object.hasOwn(properties, field) ? properties[field] ?? null : null]);
       if (values.every(([, value]) => value == null || (typeof value === 'string' && !value.trim()))) {
         put(i, { status: 'insufficient' });
         continue;
       }
-      const text = JSON.stringify(Object.fromEntries(values));
+      let text;
+      try {
+        text = JSON.stringify(Object.fromEntries(values));
+      } catch (_) {
+        put(i, { status: 'failed', code: 'invalid_row', retryable: false });
+        continue;
+      }
       const fits = rows => JSON.stringify({ question: criterion, labels, rows }).length <= MAX_PROMPT_CHARS;
       if (text.length > MAX_ROW_CHARS || !fits([text])) {
         put(i, { status: 'too_large' });
