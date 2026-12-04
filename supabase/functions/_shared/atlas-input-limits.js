@@ -22,6 +22,8 @@
  *  tests/atlas-native-tools-checks.test.mjs and tests/atlas-child-loop-reuse-checks.test.mjs hold SERVER ≥ 2 × CLIENT.
  * ==========================================================================*/
 
+export const LIQUID_DECISION_MODEL = 'd1.3-ultra';
+
 export const INPUT_LIMITS = Object.freeze({
   LEGACY_PROMPT_CHARS: 24_000,
   TEXT_ATTACHMENTS: Object.freeze({ files: 8, item: 120_000, total: 400_000 }),

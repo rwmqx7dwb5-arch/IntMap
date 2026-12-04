@@ -23,7 +23,7 @@ import { previewSink, sseEncode, HEARTBEAT_MS } from "../_shared/ai-stream.js";
 /* (edge-spend-and-models) The model table, the provider-answer ceilings and the one door to a paid
    provider are shared with every other function that holds a provider key — see that file's header
    for what was found when each of them lived here and in four other places. */
-import { OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, PROVIDER_DEFAULT_MODEL, costMicros, priceOf, HOSTED_SEARCH_MICROS, usesOpenAICacheWrites, outputCeilingOf } from "../_shared/ai-provider.js";
+import { LIQUID_DECISION_MODEL, OPENAI_DEFAULT_MODEL, FALLBACK_CHAIN, PROVIDER_DEFAULT_MODEL, costMicros, priceOf, HOSTED_SEARCH_MICROS, usesOpenAICacheWrites, outputCeilingOf } from "../_shared/ai-provider.js";
 /* (atlas-quality-lab) the independent grader's shape, budget and provider rule — shared with
    scripts/atlas-eval/grade.mjs, which reads the grade back against the same criteria */
 import { graderProviderFor } from "../_shared/atlas-grade-schema.js";
@@ -44,6 +44,7 @@ import type { ImgPart, FilePart, DocPart, WebCitation } from "./media.ts";
 import { ProviderError, webOutcome, transientRetry } from "./provider-call.ts";
 import type { Meter, StreamSink } from "./provider-call.ts";
 import { callOpenAI } from "./providers/openai.ts";
+import { callLiquidDecisions } from "./providers/liquid-decisions.ts";
 import { callGemini, callGeminiRetry, callGeminiTurn, geminiRetry } from "./providers/gemini.ts";
 import { callAnthropic, callAnthropicTurn } from "./providers/anthropic.ts";
 import { listModels } from "./models.ts";
@@ -347,6 +348,7 @@ export async function ask(req: Request): Promise<Response> {
     docRefs?: unknown;   /* (atlas-mainloop-reliability) references to documents an earlier call of the turn uploaded — doc-refs.ts */
     web?: boolean; webMode?: string; task?: string; requestedCount?: number; schema?: unknown; imageDetail?: string;
     effortHint?: string; turnId?: string;
+    decisionMode?: unknown;
     /* (atlas-unbounded-turns) the output budget Atlas chose for THIS request — honoured on a task whose file says outputHint */
     maxOutputHint?: number;
     /* (#R722) developer-only, ignored for everyone else - see the block after the parse. */
@@ -568,7 +570,17 @@ export async function ask(req: Request): Promise<Response> {
     await refund();
     return await bail({ error: "no_independent_grader", message: "No provider other than the one answering Atlas is configured, so no independent grade can be given." }, 503);
   }
-  const provider = (graderProvider || devPick?.provider || Deno.env.get("AI_PROVIDER") || "anthropic").toLowerCase();   /* devPick is null for atlas_grade (above) */
+  const liquidKey = spec.decision ? Deno.env.get("LIQUID_API_KEY") : undefined;
+  const liquid = spec.decision && (spec.decision.required || (liquidKey && !devPick && Deno.env.get("ATLAS_LIQUID_EFFORT") !== "off"));
+  const decision = liquid && !web && !imgs.length && !files.length && !docs.length
+    ? spec.decision?.prepare(prompt, payload.decisionMode) : null;
+  if ((liquid && !decision) || (spec.decision?.required && !liquidKey)) {
+    await refund();
+    return !liquidKey
+      ? await bail({ error: "provider_unavailable", message: "Liquid decisions are unavailable." }, 503)
+      : await bail({ error: "bad_request", message: "Invalid input for a decision task." }, 400);
+  }
+  const provider = (graderProvider || (decision && "liquid") || devPick?.provider || Deno.env.get("AI_PROVIDER") || "anthropic").toLowerCase();
   /* (atlas-mainloop-reliability) the documents an earlier call of this turn already put at the provider — named, not re-sent */
   if (provider === "openai" && turnReq) for (const d of await acceptDocRefs(user.id, (payload as { docRefs?: unknown }).docRefs)) if (docs.length < MAX_DOCS) docs.push(d);
   // (#R115) On OpenAI, atlas_plan ALSO runs in JSON mode: the R113c exclusion was a GEMINI-latency
@@ -608,7 +620,7 @@ export async function ask(req: Request): Promise<Response> {
   const tier = hint.model ? { model: hint.model, ignored: "" } : tierCfg;
   if (hint.ignored) try { console.error("ai-proxy model_hint_ignored", hint.ignored); } catch (_) { /* ignore */ }
   if (tier.ignored) try { console.error("ai-proxy delegation_model_ignored", tier.ignored); } catch (_) { /* ignore */ }
-  const model = tier.model || devPick?.model || envModel || PROVIDER_DEFAULT_MODEL[provider] || OPENAI_DEFAULT_MODEL;
+  const model = decision ? LIQUID_DECISION_MODEL : tier.model || devPick?.model || envModel || PROVIDER_DEFAULT_MODEL[provider] || OPENAI_DEFAULT_MODEL;
   /* /!\ A CHOSEN MODEL DOES NOT FALL BACK. The fallback exists so that a model the PROJECT lost
      access to cannot blanket-kill Atlas for every reader - an unattended substitution is the right
      answer when nobody asked for this model in particular. When the developer asked for this model
@@ -621,7 +633,7 @@ export async function ask(req: Request): Promise<Response> {
      with no documented ceiling is not raised past HARD_MAX_OUTPUT. Every other task keeps maxOutputFor's budget,
      HARD_MAX_OUTPUT included. Decided here, after the model is known; the spend reservation below scales with it. */
   const baseTokens = maxOutputFor(spec, requestedCount);
-  let maxTokens = hintedMaxOutput(spec, baseTokens, payload.maxOutputHint, outputCeilingOf(model));
+  let maxTokens = decision ? 0 : hintedMaxOutput(spec, baseTokens, payload.maxOutputHint, outputCeilingOf(model));
   /* set when the money fences could not hold the budget Atlas asked for and a smaller one was reserved instead (below) */
   let outputFitted: { asked: number; used: number } | null = null;
   /* (atlas-native-tools) THE PROMPT-CACHE KEY: the same instructions and the same functions produce the same key,
@@ -648,7 +660,9 @@ export async function ask(req: Request): Promise<Response> {
   if (!isDev && !isGloss && rootTurn) {
     const chars = prompt.length + system.length + files.reduce((n, f) => n + f.text.length, 0)
       + (turnReq ? JSON.stringify(turnReq.items).length + JSON.stringify(turnReq.tools).length : 0);
-    const estimatedInput = chars + imgs.length * 1600;
+    const estimatedInput = decision
+      ? decision.jobs.reduce((n, job) => n + new TextEncoder().encode(JSON.stringify(job)).byteLength + 128, 0)
+      : chars + imgs.length * 1600;
     const pr = priceOf(model, estimatedInput);
     const mayWriteCache = provider === "anthropic" || (provider === "openai" && usesOpenAICacheWrites(model));
     const inputMicros = estimatedInput * pr.input * (mayWriteCache ? 1.25 : 1)
@@ -724,7 +738,9 @@ export async function ask(req: Request): Promise<Response> {
     recordHealth(db, { outcome, wallMs: Date.now() - startedAt, attempts, fallbackTo: fellBackTo, ...extra });
   try {
     let out: { text: string; finishReason: string; incompleteReason?: string | null; webAttached?: boolean; webUsed?: boolean; webCount?: number; webSources?: number | null; webFailure?: string; citations?: WebCitation[]; schemaAttached?: boolean; served?: string; reasoningEffort?: string; inputTransformations?: Array<{ type: string; reason?: string; id?: string }>; output?: TurnItem[] };
-    if (provider === "openai") {
+    if (decision && liquidKey) {
+      out = await callLiquidDecisions(decision, liquidKey, meter);
+    } else if (provider === "openai") {
       const key = Deno.env.get("OPENAI_API_KEY");
       if (!key) throw new ProviderError("provider_unavailable", "OPENAI_API_KEY not set", 502, false, {});
       // (#R114) webMode:"required" → force the hosted web search so a latest-info task really runs it.
@@ -821,7 +837,7 @@ export async function ask(req: Request): Promise<Response> {
          visible instead of being believed. */
       /* (#R722) `model` is what was ASKED for; `modelServed` is what the provider says ANSWERED.
          They differ exactly when the fallback chain walked, which is the thing nobody could see. */
-      meta: { provider, model, modelServed: out.served || "", ...(callId && out.reasoningEffort ? { reasoningEffort: out.reasoningEffort } : {}), modelChosenBy: !tier.model && devPick?.model ? "developer" : "server", ...(graderProvider ? { independentGrader: true } : {}), task, webAttached: !!out.webAttached, webUsed: !!out.webUsed, webSearches: out.webCount || 0, schemaAttached: !!out.schemaAttached, finishReason: out.finishReason,
+      meta: { provider, model, modelServed: out.served || "", ...(callId && out.reasoningEffort ? { reasoningEffort: out.reasoningEffort } : {}), modelChosenBy: !decision && !tier.model && devPick?.model ? "developer" : "server", ...(graderProvider ? { independentGrader: true } : {}), task, webAttached: !!out.webAttached, webUsed: !!out.webUsed, webSearches: out.webCount || 0, schemaAttached: !!out.schemaAttached, finishReason: out.finishReason,
         /* (atlas-completion) whether the answer ENDED, in the provider's own words (providers/*.ts incompleteReason) —
            the text above is kept whole either way; js/atlas-agent.js reads these two as the reply's `finish` */
         status: out.incompleteReason ? "incomplete" : "complete", incompleteReason: out.incompleteReason || null,
