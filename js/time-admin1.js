@@ -632,6 +632,7 @@ export function timeAdmin1(HOST) {
         for (const f of (fc.features || [])) {
           if (!f.properties || !f.properties._gap) continue;
           const gi = (f.properties._gapSet >= 0) ? f.properties._gapSet : -1;
+          if (cfg.gaps[gi]?.liveLines && vtState === 'live') continue;
           const K = (gi >= 0 && cfg.gaps[gi]) ? viewOf(gi) : null;
           const m = (gi >= 0) ? marks[gi] : null;
           const mine = [];
@@ -965,7 +966,11 @@ export function timeAdmin1(HOST) {
           if (n > 0) vtState = 'live';
           else if (vtState !== 'live' && vtSince && (Date.now() - vtSince) > GRACE_MS
                    && shownFC && shownFC.features && shownFC.features.length) vtState = 'absent';
-          if (vtState !== was) { if (vtState === 'absent') refreshLines(); _applyNow(); }
+          if (vtState !== was) {
+            if (vtState === 'absent') refreshLines();
+            else if (cfg.gaps?.some(g => g.liveLines)) refreshGap(shownFC, drawnDay, shownSeq);
+            _applyNow();
+          }
         } catch (_) {}
         return vtState;
       }

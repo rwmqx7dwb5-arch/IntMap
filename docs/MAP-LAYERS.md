@@ -2099,6 +2099,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | RISTAT（CC0・帰属の依頼つき） | ロシア帝国の県（губерния）、RSFSR のクルスク県 | 1897 年。クルスクは行政記録で境界の連続を確認した期間にも使用 |
   | Rusmap（ODbL 1.0） | 欧露・シベリアの県の概略輪郭 | 地図と管轄の変更記録で確認した期間 |
   | Transcultural Empire / heiDATA（CC BY 4.0） | RSFSR 直轄の県・州・地方・自治共和国など | 1926 年の調査。年内の成立・変更が分かる行は、その日以降 |
+  | OpenHistoricalMap（CC0） | 照合したウラル州とシベリア地方の二つの輪郭 | 1923–1934、各 relation の有効期間 |
   | TRF-GIS（Victor Gay・Harvard Dataverse・CC BY 4.0） | フランス本土の県と、1922 年に正式に県となったベルフォール領 | 1870–1940 の年次配置。ベルフォール領は 1871 年から県に相当する行政単位として掲載 |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
@@ -2128,9 +2129,9 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
      別の記録に譲ったために生じた端や、次の図から導いた端は `derived` とその根拠を持ち、
      ポップアップの「出典の日付」が出版元の日付と、導出した端とその根拠を述べる。
 
-  ロシアの 3 典拠は個別の束に分け、使える形の全頂点を束に収録する。詳細境界の別ファイルを取得せず、
-  ズームしてもこの輪郭を使う。Rusmap の抽出資料（ODbL 1.0）は `scripts/histsurveys/rusmap-record.json` に、
-  配信用の派生データは `data/hist-admin-surveys-rusmap.js` に置く。
+  ロシアの調査資料は典拠ごとの束に分け、調査に使った輪郭を収録する。OHM の新しい関係は束で面と名称を提供し、
+  境界線はライブタイルが取得できるときはタイル自身が描く。Rusmap の抽出資料（ODbL 1.0）は
+  `scripts/histsurveys/rusmap-record.json` に、配信用の派生データは `data/hist-admin-surveys-rusmap.js` に置く。
 
 - ⚠⚠⚠ **どの記録も述べていない区分は、IntMap が史実から復元する** — `data/hist-admin-recon.js`
   （`window.__HISTADMRECON`）。生成は `scripts/build-hist-admin-recon.mjs`、門は `npm run check:histrecon`、

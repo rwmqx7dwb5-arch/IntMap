@@ -3298,6 +3298,25 @@
     200875323
    ],
    "tiles": "Measured 2026-12-04 on the OpenHistoricalMap vector tile 9/447/177 (land_ohm_lines): ways 198642878, 199970475 and 200875323 carry an admin_level 4 line dated 1858-05-28 to 2004-10-14, the relation's own dates, and no other admin_level 4 line with that start string; its other member ways 198641946 and 199970474 carry only an open-ended admin_level 4 line from 1858-05-28 (another relation, left as it is, so they are not listed), and 198641947 carries no admin_level 4 line."
+  },
+  {
+   "id": 2854609,
+   "name": "Volga German ASSR",
+   "level": 4,
+   "edge": "start",
+   "raw": "1918-10-19",
+   "at": "1923-12-19",
+   "history": "The 19 October 1918 decree created a labour commune (autonomous oblast). The 22 June 1922 decree added several uezds and volosts, and the OHM geometry uses a map of the expanded territory. VTsIK approved its transformation into the Volga German ASSR on 19 December 1923.",
+   "sources": [
+    {"cite": "RSFSR Sovnarkom, decree forming the Volga German autonomous oblast, 19 October 1918", "url": "https://docs.historyrussia.org/ru/nodes/73446"},
+    {"cite": "VTsIK, decree on changes in the territory of the Volga German Labour Commune, 22 June 1922", "url": "https://docs.historyrussia.org/ru/nodes/351309"},
+    {"cite": "Presidential Library, Volga German Labour Commune and conversion to ASSR on 19 December 1923", "url": "https://www.prlib.ru/node/619645"},
+    {"cite": "OpenHistoricalMap 2854609, checked on 4 December 2026; geometry traced from a 1922 map", "url": "https://www.openhistoricalmap.org/relation/2854609"}
+   ],
+   "ways": [205139534, 205139535, 205139536, 205139537, 205139539, 205139540, 205139541, 205139543, 205139545, 205153554, 205153558, 205382862],
+   "tiles": "Decoded all relation member ways on occupied OpenHistoricalMap tiles at zooms 7 and 9 on 4 December 2026. The 12 ways carry a level-5 line with the start 1918-10-19 and end 1936-12-05. Some also carry adjacent level-4 claims with a different end. Start, end and level isolate the ASSR line.",
+   "tileLevel": 5,
+   "tileOpposite": "1936-12-05"
   }
  ]
 }

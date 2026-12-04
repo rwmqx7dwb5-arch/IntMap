@@ -226,6 +226,25 @@ export const GOVERNANCE = {
     cadenceBasis: { kind: 'measured', observed: '1926 census GIS, version 3.0', expires: 'when a publisher announces a new edition', canon: 'scripts/histsurveys/transcultural.mjs' },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
+  'data/hist-admin-surveys-ohm-rsfsr.js': {
+    period: { start: '1923', end: '1934' },
+    extent: 'Ural Oblast and two geographic phases of Siberian Krai',
+    method: 'Use individually reviewed OHM relations for the subdivision polygons, names and labels. The live OHM ways provide the strokes; the bundled overview serves as a fallback.',
+    resolution: '0.004 degree overview outlines with four decimals; day-precision spans',
+    completeness: 'The three reviewed relations only',
+    upstreams: [{
+      publisher: 'OpenHistoricalMap contributors',
+      url: 'https://www.openhistoricalmap.org/',
+      licence: 'CC0 1.0',
+      licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      attribution: false, creditRequired: false,
+      paidBy: 'OpenHistoricalMap (CC0 1.0)',
+    }],
+    priority: { rank: 'dated OHM relations', over: 'covers both historical Siberian Krai outlines, so the census snapshot can yield at the same level' },
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'OHM relations downloaded 4 December 2026', expires: 'when a reviewed relation gains a new version', canon: 'scripts/histsurveys/ohm-rsfsr-record.json' },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
 };
 
 /* the overlap that hands ground to the record — the same share scripts/build-hist-admin-fill.mjs
@@ -423,7 +442,8 @@ async function main() {
         Object.keys(sources).every(key => HIST_ADMIN_GAPS.some(g => g.surveyPublisher === key))) continue;
     const mine = rows.filter((r) => keys.has(r.src));
     const S = Object.fromEntries(Object.entries(sources).filter(([key]) => keys.has(key)));
-    write(G, mine, S, G.fullGeometry ? 0 : TOL, DEC);
+    const declaredTolerance = hs.find(h => h.mod.SOURCE.key === G.surveyPublisher)?.mod.SOURCE.geometryTolerance;
+    write(G, mine, S, G.fullGeometry ? (declaredTolerance ?? 0) : TOL, DEC);
   }
   if (Object.keys(dropped).length) console.error('  not first-level / dropped: ' + JSON.stringify(dropped));
 }
