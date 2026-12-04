@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { rasterParts, restoreRaster } from '../js/gis-recovery.js';
+import { rasterFingerprint, rasterParts, restoreRaster } from '../js/gis-recovery.js';
 import { GEO_IMPORT } from '../js/geo-import.js';
 import { makeGisExport } from '../js/gis-export.js';
 import { makeGisGeotiff } from '../js/gis-geotiff.js';
@@ -146,7 +146,11 @@ test('stored raster regions read only intersecting parts and preserve missing sa
   const saved = [];
   const manifest = await rasterParts({...source, ...raster, loadBand() { throw new Error('must save by windows'); }},
     async blob => { saved.push(blob); return {id: saved.length - 1}; });
-  const reopened = restoreRaster(manifest, source, {get: async ({id}) => saved[id]});
+  const fingerprint = await rasterFingerprint(manifest, source);
+  const reopened = restoreRaster(manifest, {...source, rasterFingerprint:fingerprint}, {get: async ({id}) => saved[id]});
+  assert.equal(fingerprint.algorithm, 'sha256/raster-parts-v1');
+  assert.match(fingerprint.sha256, /^[a-f0-9]{64}$/);
+  assert.deepEqual(reopened.recoveryFingerprint, fingerprint);
   assert.deepEqual(Array.from(await reopened.loadBand()), [10, 11, 12, 13, 20, NaN, 22, 23, 30, 31, 32, 33]);
 });
 
@@ -166,4 +170,21 @@ test('windowed warp does not decode a whole source band and matches resident int
     assert.equal(actual.report.memory.sourceHeld, 'window');
   }
   assert.ok(observed.some(([, , width, height]) => width * height < 16));
+});
+
+
+test('large north-up TIFF registration retains windows and leaves the full band unloaded', async () => {
+  const {geotiff, warp} = rasterModules();
+  const opened = await geotiff.readSource({size: bytes.length, async read(at, len) { return bytes.subarray(at, at + len); }});
+  assert.equal(opened.ok, true);
+  const dataset = warp.retainNorthUp(opened.grid, 'EPSG:4326');
+  assert.ok(dataset);
+  assert.equal(dataset.read(), null);
+  const before = await dataset.readRegion({x: 0, y: 1, width: 2, height: 1});
+  assert.deepEqual(Array.from(before.region.values), [30, NaN]);
+  const preview = await dataset.readPreview(0, 2, 2);
+  assert.equal(preview.ok, true, JSON.stringify(preview));
+  assert.equal(preview.values.length, 4);
+  assert.equal(dataset.read(), null);
+  assert.equal((await dataset.loadBand()).length, 16);
 });

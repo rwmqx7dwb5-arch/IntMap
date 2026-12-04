@@ -275,7 +275,7 @@ export const KERNELS = {
      are reached only by a caller that states them; a recipe that states none takes the same
      path. ⚠ Measured against #R783 ① — six methods, on-thread and off — byte for byte. */
   /* (atlas-gis-coordinate-integrity) Wide inverse sampling no longer repeats source columns. Geographic warps handle the longitude seam before converting to pixels. */
-  'js/gis-warp.js': { version: 'warp-5', sha256: 'f69aa74cd833c087c47d11ed81f3e664a260d72031c8ae6b82e4b0c673f1646c' },
+  'js/gis-warp.js': { version: 'warp-5', sha256: '24462008b4006211ee2d63b8b43c9688682dd0045afb95b6f0e2ea6f2155115d' },
     /* (#R783) HASH ONLY: every function in FUNCS now declares what it does to a unit (keeps /
      dimensionless / no-unit / changes) so js/gis-units.js can ASK instead of guessing. The
      evaluator is untouched — the same expression over the same rows returns the same numbers. */

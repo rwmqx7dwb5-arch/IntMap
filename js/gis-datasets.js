@@ -845,6 +845,7 @@ export function makeGisDatasets() {
       if (typeof src.loadBand === 'function') Object.defineProperties(rec, {
         loadBand: { value: src.loadBand },
         recoveryBodyId: { value: src.recoveryBodyId },
+        recoveryFingerprint: { value: src.recoveryFingerprint },
       });
       return registerRecord(rec, spec?.checkpointState);
     }

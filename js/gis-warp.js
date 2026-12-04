@@ -1806,6 +1806,53 @@ export function makeGisWarp() {
       }
     }
 
+    // When the file already matches the geographic raster contract, keep
+    // its read windows through registration. The full plane remains available
+    // to consumers that explicitly load it.
+    function retainNorthUp(source, code) {
+      if (!source.source?.ranged || !CRS()?.isWgs84(code) || typeof source.readRegion !== 'function') return null;
+      const affine = affineOf(source);
+      if (!affine.ok) return null;
+      const [west, pixelLng, skewX, north, skewY, rowStep] = affine.affine;
+      const pixelLat = -rowStep, { width, height, bands } = source;
+      if (skewX !== 0 || skewY !== 0 || pixelLng <= 0 || pixelLat <= 0 ||
+          pixelLng * width > 360 + pixelLng * COUNT_EPS || north > 90 || north - pixelLat * height < -90) return null;
+      const grid = { west, north, pixelLng, pixelLat };
+      const resident = new Map(), loading = new Map();
+      return {
+        width, height, bands, grid, crs: WGS84, sourceCrs: code,
+        read: (i = 0) => resident.get(i) ?? null,
+        readRegion: source.readRegion,
+        loadBand(i = 0) {
+          if (resident.has(i)) return Promise.resolve(resident.get(i));
+          if (!loading.has(i)) loading.set(i, source.readAll(i).then(result => {
+            if (!result.ok) throw new Error(result.why);
+            resident.set(i, result.values);
+            return result.values;
+          }).finally(() => loading.delete(i)));
+          return loading.get(i);
+        },
+        async readPreview(band, maxWidth, maxHeight, signal) {
+          const w = Math.min(width, maxWidth), h = Math.min(height, maxHeight);
+          const target = { west, north, width: w, height: h, pixelLng: width * pixelLng / w, pixelLat: height * pixelLat / h };
+          const requested = source.levelFor({ dx: target.pixelLng, dy: target.pixelLat, fullResolution: categoricalRasterBand(bands[band]) });
+          if (!requested.ok) return requested;
+          const level = await source.levelAt(requested.level);
+          if (!level.ok) return level;
+          const file = level.grid;
+          const previewSource = { ...file, crs: code, bands: [file.bands[band]],
+            readRegion: window => file.readRegion({ ...window, band }) };
+          const result = await resample(previewSource, target, { method: 'nearest', signal });
+          if (!result.ok) return result;
+          const measured = RAS().describeBands(result.grid, 0);
+          if (!measured.ok) return measured;
+          const stats = [];
+          stats[band] = measured.bands[0];
+          return { ok: true, width: w, height: h, values: result.grid.read(0), stats };
+        },
+      };
+    }
+
     /* ── to4326 ───────────────────────────────────────────────────────────────────────────────── */
 
     async function to4326(g, opts) {
@@ -2048,7 +2095,7 @@ export function makeGisWarp() {
     const KERNEL_VERSION = 'warp-5';
     const API = {
       /* which implementation answered — see KERNEL_VERSION above */
-      version: () => KERNEL_VERSION,
+      version: () => KERNEL_VERSION, retainNorthUp,
       methods, to4326, resample, align, mosaicGrid, placement,
       /* the vocabularies, published for the same reason js/gis-raster.js publishes its condition
          ops: a UI reads the declaration rather than keeping a hand-written copy of it */

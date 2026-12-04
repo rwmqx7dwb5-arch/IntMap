@@ -80,6 +80,27 @@ async function packedParts(record, put) {
   return refs;
 }
 
+async function sha256(bytes) {
+  if (!globalThis.crypto?.subtle) return null;
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function putRasterPart(put, blob) {
+  const ref = await put(blob);
+  if (ref.sha256 || !globalThis.crypto?.subtle) return ref;
+  return {...ref, sha256: await sha256(await blob.arrayBuffer())};
+}
+
+export async function rasterFingerprint(planes, source) {
+  if (!planes.every(plane => plane.refs.every(ref => /^[0-9a-f]{64}$/.test(ref.sha256)))) return null;
+  const {width, height, grid, bands} = source;
+  const spec = {width, height, grid, bands:bands.map(b => b.name),
+    planes:planes.map(({type, partCells, refs}) => ({type, partCells, digests:refs.map(ref => ref.sha256)}))};
+  const digest = await sha256(new TextEncoder().encode(encode(spec)));
+  return digest ? {algorithm:'sha256/raster-parts-v1', sha256:digest} : null;
+}
+
 export async function rasterParts(record, put) {
   const planes = [];
   const count = record.width * record.height;
@@ -93,7 +114,7 @@ export async function rasterParts(record, put) {
         const samples = tile?.region?.values;
         if (!tile?.ok || samples?.length !== record.width * height) throw new Error(tile?.why || 'recovery-raster-length');
         const values = samples instanceof Float64Array ? samples : Float64Array.from(samples);
-        refs.push(await put(new Blob([values])));
+        refs.push(await putRasterPart(put, new Blob([values])));
       }
       planes.push({type:'Float64Array', partCells:partRows * record.width, refs});
       continue;
@@ -111,7 +132,7 @@ export async function rasterParts(record, put) {
         const sample = samples[j];
         part[j - start] = typeof sample === 'number' ? sample : NaN;
       }
-      refs.push(await put(new Blob([part])));
+      refs.push(await putRasterPart(put, new Blob([part])));
     }
     planes.push({type:Type.name, refs});
   }
@@ -140,6 +161,7 @@ async function save(record, version, stillCurrent) {
       };
       format = 'raster';
       parts = await rasterParts(record, put);
+      source.rasterFingerprint = await rasterFingerprint(parts, source);
     } else if (typeof record.checkpointChunk === 'function') {
       format = 'packed';
       parts = await packedParts(record, put);
@@ -281,6 +303,7 @@ export function restoreRaster(planes, source, {get, signal: lifetimeSignal} = {}
   }
   return {
     read: (i = 0) => samples.get(i) || null, readRegion, readPreview,
+    recoveryFingerprint: source.rasterFingerprint ?? null,
     loadBand(i = 0) {
       if (!planes[i]) return Promise.resolve(null);
       if (samples.has(i)) return Promise.resolve(samples.get(i));

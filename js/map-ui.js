@@ -4134,7 +4134,9 @@ export function geojsonUpload(HOST){
         if(!inDeg) return refuse('crs-not-stated',null);
         code='EPSG:4326';
       }
-      if(code!=='EPSG:4326'||g.affine||g.model){
+      const retained=window.IntMapGisWarp.retainNorthUp?.(g,code);
+      if(retained) g=retained;
+      else if(code!=='EPSG:4326'||g.affine||g.model){
         /* ⚠ EVEN A GRID THAT IS ALREADY IN DEGREES GOES THROUGH, when what it carries is a FILE's
            affine rather than the registry's {west,north,pixelLng,pixelLat}: the warp is where the
            two shapes are reconciled, and a second conversion written here would be the copy this
@@ -4148,12 +4150,16 @@ export function geojsonUpload(HOST){
         const spec={
           kind:'raster', title:label, crs:'EPSG:4326', sourceCrs:(stated?code:null),
           width:g.width, height:g.height, grid:g.grid, bands:g.bands, read:(i)=>g.read(i),
+          ...(retained&&{loadBand:retained.loadBand,readRegion:retained.readRegion,readPreview:retained.readPreview}),
           time,
           provenance:{kind:'import',file:label,format:r.format,readAt:new Date().toISOString(),...source,
             ...(fileProvenance&&Object.keys(fileProvenance).length&&{fileProvenance}),
             ...(verticalReference&&{verticalReference,verticalTransform:'none'})},
         };
-        if(inspect) spec.provenance.inspection=window.IntMapGisRaster.describeBands(spec);
+        if(inspect){
+          if(retained) for(let i=0;i<retained.bands.length;i++) await retained.loadBand(i);
+          spec.provenance.inspection=window.IntMapGisRaster.describeBands(spec);
+        }
         rec=window.IntMapData.add(spec);
       }catch(e){ rec=null; try{ console.warn('[upload] grid not registered',e); }catch(_){} }
       /* ⚠ add() RETURNS THE RECORD OR THROWS — it has no {ok:false} arm (js/gis-datasets.js

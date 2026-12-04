@@ -1599,7 +1599,7 @@ export function makeGisGeotiff() {
       if (isMask(chain[0]) || (fullMask === undefined && [...maskBySize.keys()].some(k => k.startsWith('false/')))) {
         return bad('tiff-corrupt', { internalMask: 'no-matching-image' });
       }
-      const overviews = chain.filter(isOverview).length;
+      const overviews = chain.slice(1).filter(isOverview).length;
 
       const built = await buildImage(rd, src, le, ctx, chain, 0, null, fullMask);
       if (!built.ok) return built;
@@ -1618,7 +1618,7 @@ export function makeGisGeotiff() {
         const dy = i === 0 ? grid.affine.dy : (stated ? own.affine.dy : (h > 0 ? grid.affine.dy * (grid.height / h) : null));
         return {
           index: i, width: w, height: h, dx: dx, dy: dy,
-          reduced: !!(c.subfile & 1), isOverview: isOverview(c),
+          reduced: !!(c.subfile & 1), isOverview: i > 0 && isOverview(c),
           internalMask: isMask(c), hasMask: maskFor(c) !== undefined,
           georeference: i === 0 ? grid.georeference : (stated ? 'stated' : 'derived'),
         };
