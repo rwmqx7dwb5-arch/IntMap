@@ -172,7 +172,13 @@ export async function placeHistory(pt, when) {
     (TA && typeof TA.placeRecords === 'function') ? TA.placeRecords(lng, lat).then((v) => ({ v }), (e) => ({ e })) : Promise.resolve({ e: { reason: 'history-subdivisions-not-loaded' } }),
   ]);
   const out = { at: { lng, lat } };   /* no clock of its own: the card's record carries `asOf` */
-  if(nat.v?.governingAuthorities?.length) out.governingAuthorities=nat.v.governingAuthorities;
+  const authorities = [...(nat.v?.governingAuthorities || [])];
+  for (const row of adm.v || []) {
+    for (const authority of row.dates?.authorities || []) {
+      authorities.push({ ...authority, since: row.s, until: row.e });
+    }
+  }
+  if (authorities.length) out.governingAuthorities = authorities;
   if (nat.e) out.nation = { status: 'unavailable', reason: String(nat.e.reason || 'failed'), entries: [], gaps: [], records: [], missing: [] };
   else { const c = compose(Object.assign({}, nat.v, { now: today() })); out.nation = Object.assign({ status: (c.entries.length ? 'ok' : (c.records.length ? 'none' : 'unavailable')), reason: c.records.length ? null : 'no-record-readable' }, c); }
   if (adm.e) out.admin = { status: 'unavailable', reason: String(adm.e.reason || 'failed'), entries: [] };
@@ -445,7 +451,7 @@ export function historyMarkup(rec, lang, opts) {
   const ownership = rec.boundaryEvidence && rec.boundaryEvidence.kind !== 'modern' ? rec.boundaryEvidence :
     (rec.boundaryEvidence ? null : N.entries.at(-1)?.ownership?.at(-1));
   if (ownership) parts.push(html`<div class="ph-src">${boundaryWords(ownership, lang)}${ownership.survey ? sourceLink(ownership.survey, L('Survey', '調査資料')) : ''}${ownership.modernSource ? sourceLink(ownership.modernSource.url, ownership.modernSource.source) : ''}</div>`);
-  const governing=rec.boundaryEvidence?.governingAuthority?[rec.boundaryEvidence.governingAuthority]:rec.governingAuthorities||[];
+  const governing = rec.governingAuthorities || (rec.boundaryEvidence?.governingAuthority ? [rec.boundaryEvidence.governingAuthority] : []);
   for(const a of governing){
     const state=a.state[lang]||a.state.en, area=a.areaName[lang]||a.areaName.en;
     const role=a.role==='sovereignty'?L('Sovereignty', '主権') : L('Administration', '統治');
