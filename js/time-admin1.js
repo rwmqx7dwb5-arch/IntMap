@@ -525,19 +525,32 @@ export function timeAdmin1(HOST) {
         /* (hist-admin-continuity) today's units whose record STATES a start after this date, and which of today's units a
            tracking source covers — asked AFTER the date's own units are handed over: until the answer is in, today's line
            is not drawn (regionOf) */
-        if (cfg.now) newerAt(t, d).catch(() => ({ newer: [], tracked: [], unknown: [] })).then((g) => {
-          fc.newer = g.newer; fc.tracked = g.tracked; fc.unknown = g.unknown;
-          /* the evidence changes which units today's supply stands in for, so the names and the era lines are derived again
-             (a unit still in force today is named and drawn by today's supply, never by its record) */
-          if (shownFC === fc && current(shownSeq)) {
-            regionFC = null;
-            if (sentFC === fc) apply(fc);   /* a pending hand-off will already see this evidence */
-          }
-        });
+        readContinuity(fc, t, d);
         // A reviewed transfer can replace its source geometry. Let the final collection
         // own the rows and rings it may still need for clicks and source detail.
         collectionViews.set(fc, {data:d, rows:ix});
         return fc;
+      }
+
+      const continuityReads = new WeakSet();
+      function readContinuity(fc, t, d) {
+        if (!cfg.now || fc.newer || continuityReads.has(fc)) return;
+        continuityReads.add(fc);
+        newerAt(t, d).then(g => {
+          continuityReads.delete(fc);
+          fc.newer = g.newer; fc.tracked = g.tracked; fc.unknown = g.unknown;
+          // The evidence can replace both lines and labels with their present-day equivalents.
+          if (shownFC === fc && current(shownSeq)) {
+            regionFC = null;
+            if (sentFC === fc) apply(fc);   /* a pending hand-off will already see this evidence */
+          }
+        }, () => {
+          continuityReads.delete(fc);
+          const my = shownSeq;
+          if (shownFC === fc && current(my)) setTimeout(() => {
+            if (shownFC === fc && current(my)) readContinuity(fc, t, d);
+          }, 4000);
+        });
       }
 
       /* (hist-admin-continuity) the record's own dates for a row: OHM's by relation, a gap record's by its own row */
@@ -1117,9 +1130,10 @@ export function timeAdmin1(HOST) {
               if (sent && revisitsFrontier) frontierDirty = true;
               sentFC = fc; drawnDay = day;
               clearTimeout(drawRetry); drawRetry = 0;
-              if (declaredSeq !== my) { declaredSeq = my; _declare(); }
+              const newDate = declaredSeq !== my;
+              if (newDate) { declaredSeq = my; _declare(); }
               if (!sent || revisitsFrontier) schedulePresent();
-              if (!sent) { try { cfg.onApply?.(fc); } catch (_) {} }
+              if (!sent || newDate) { try { cfg.onApply?.(); } catch (_) {} }
               return;
             }
           }
@@ -1235,6 +1249,7 @@ export function timeAdmin1(HOST) {
         const key = keyFor(d, y, m, dd);
         if (shownKey === key) {
           shownSeq = my; shownWhen = stamp;
+          readContinuity(shownFC, _ymd(y, m, dd), d);
           handoff(my);
           return;
         }
@@ -1248,7 +1263,9 @@ export function timeAdmin1(HOST) {
           } catch (_) { return; }
           if (!current(my)) return;
         }
-        shownKey = key; shownSeq = my; shownWhen = stamp; apply(fc);
+        shownKey = key; shownSeq = my; shownWhen = stamp;
+        readContinuity(fc, _ymd(y, m, dd), d);
+        apply(fc);
       }
 
       async function relocalize() {
@@ -1271,7 +1288,7 @@ export function timeAdmin1(HOST) {
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
-        fc: () => shownFC, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
+        fc: () => shownFC, sent: () => sentFC, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
         geom: ix => { try { return _D ? geomOf(dataFor(shownFC), ix) : null; } catch (_) { return null; } },
         contains
       };
@@ -1397,7 +1414,20 @@ export function timeAdmin1(HOST) {
        when both are drawn, so the count at the reader's date is the pairs whose two rows are on the map. */
     const _know = (function () {
       const SRC = 'imta-know-src', LSRC = 'imta-know-lbl-src', FILL = 'imta-know-fill', LBL = 'imta-know-lbl', IMG = 'imta-know-hatch';
-      let mod = null, seq = 0, timer = 0, sig = null, last = null, ledger = null, ledgerP = null, img = false;
+      let mod = null, seq = 0, timer = 0, sig = null, last = null, published = null, ledger = null, ledgerP = null, img = false;
+      function currentCollection() {
+        const fc = T1.sent();
+        // The dated rows arrive before continuity evidence. Computing with its lists still
+        // undefined turns that intermediate frame into an apparently completed 0% result.
+        return active && lastWhen && T1.when()?.getTime() === lastWhen.getTime() && fc?.newer ? fc : null;
+      }
+      const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang;
+      const ready = () => published === lastWhen && measured(currentCollection());
+      function declare() {
+        published = lastWhen;
+        _applyNow();
+        IntMapTime.drawn?.('subdivisions:coverage', published);
+      }
       const load = () => mod || (mod = import('./hist-knowledge.js').catch(() => { mod = null; return null; }));
       function claims() {
         if (ledger) return Promise.resolve(ledger);
@@ -1461,11 +1491,12 @@ export function timeAdmin1(HOST) {
       }
       async function compute() {
         const my = ++seq;
-        if (!active) return;
-        const fc = T1.fc();
-        if (!fc) return;
-        if (sig && sig[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang) return;
-        const M = await load(); if (!M || my !== seq || !active) return;
+        const fc = currentCollection();
+        if (!fc || ready()) return;
+        if (measured(fc)) { declare(); return; }
+        const lang = HOST.lang;
+        const current = () => my === seq && currentCollection() === fc && HOST.lang === lang;
+        const M = await load(); if (!M || !current()) return;
         /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
            tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
            the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
@@ -1480,7 +1511,7 @@ export function timeAdmin1(HOST) {
         }
         const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
         const r = M.unknownGround(pol, units);
-        const by = await claims(); if (my !== seq || !active) return;
+        const by = await claims(); if (!current()) return;
         const k = { seam: 0, duplicate: 0, contested: 0 };
         if (by) {
           const live = new Map(); for (const f of fc.features) { const ck = f.properties && f.properties._ck; if (ck) live.set(ck, f); }
@@ -1491,22 +1522,32 @@ export function timeAdmin1(HOST) {
           }
         }
         for (const lf of r.labels.features) { lf.properties.txt = text(lf.properties); lf.properties.rank = -lf.properties.pct; }
+        if (!ensure()) return;
+        const L = GE().layers;
+        L.setSourceData(SRC, r.areas);
+        L.setSourceData(LSRC, r.labels);
+        if (!current() || !L.has(FILL) || !L.has(LBL)) return;
         last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
-        sig = [fc, fc.newer, HOST.lang];
-        if (ensure()) { try { GE().layers.setSourceData(SRC, r.areas); GE().layers.setSourceData(LSRC, r.labels); } catch (_) {} }
-        _applyNow();
+        sig = [fc, fc.newer, lang];
+        declare();
       }
       return {
         schedule() { clearTimeout(timer); timer = setTimeout(() => { compute().catch(() => {}); }, 120); },
         /* asked again whenever the map settles, and a no-op when the collection has not moved */
-        settle() { const fc = T1.fc(); if (active && (!sig || sig[0] !== fc || sig[1] !== (fc && fc.newer))) this.schedule(); },
+        settle() { if (currentCollection() && !ready()) this.schedule(); },
         relabel() { sig = null; this.schedule(); },
-        clear() { seq++; clearTimeout(timer); sig = null; last = null;
+        clear() { seq++; clearTimeout(timer); sig = null; last = null; published = null;
           try { if (GE().layers.hasSource(SRC)) GE().layers.setSourceData(SRC, { type: 'FeatureCollection', features: [] }); } catch (_) {}
           try { if (GE().layers.hasSource(LSRC)) GE().layers.setSourceData(LSRC, { type: 'FeatureCollection', features: [] }); } catch (_) {} },
         reassert() { img = false; sig = null; if (active) this.schedule(); },
-        visible(on) { try { for (const id of [FILL, LBL]) if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', on ? 'visible' : 'none'); } catch (_) {} },
-        state: () => last
+        visible(on) {
+          const visibility = on && ready() ? 'visible' : 'none';
+          try {
+            const L = GE().layers;
+            for (const id of [FILL, LBL]) if (L.has(id) && L.getLayout?.(id, 'visibility') !== visibility) L.setLayout(id, 'visibility', visibility);
+          } catch (_) {}
+        },
+        state: () => ready() ? last : null
       };
     })();
     let active = false, lastWhen = null;
@@ -1681,6 +1722,7 @@ export function timeAdmin1(HOST) {
          Drawing nothing for a moment is correct; drawing the wrong thing is not. So travel is declared
          here, synchronously, and the era units arrive when they arrive. */
       if (!active) { active = true; for (const t of TIERS) t.setActive(true); _applyNow(); }
+      else _know.visible(false);
       hideOutdatedNames();
       _tick = setTimeout(() => { try { T1.go(w); _deep(); } catch (_) {} }, 45);
     });
