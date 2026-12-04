@@ -133,6 +133,15 @@ test('the shipped Heilongjiang shape and its measured tile stroke appear at the 
   assert.deepEqual(healed.slice(2, 5), [1954, 8, 20]);
   assert.equal(bundle.dates[2885964].start.raw, '1954');
   assert.equal(bundle.dates[2885964].start.corrected.at, '1954-08-20');
+  const shape = { type: 'MultiPolygon', coordinates: healed[8].map((poly) => poly.map((id) => bundle.rings[id])) };
+  for (const [name, point] of [['Harbin', [126.63, 45.75]], ['Qiqihar', [123.96, 47.34]]]) {
+    assert.equal(booleanPointInPolygon(point, shape), true, name);
+  }
+  for (const [name, point] of [
+    ['Baicheng', [122.84, 45.62]], ['Zhenlai', [123.20, 45.85]], ['Taonan', [122.78, 45.34]], ['Jilin', [126.55, 43.84]],
+  ]) {
+    assert.equal(booleanPointInPolygon(point, shape), false, name);
+  }
   const corrections = bundle.lines.filter(line => line.id === 2885964);
   assert.equal(corrections.length, 1);
   const win = {};
