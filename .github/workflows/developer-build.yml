@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ startsWith(inputs.job, 'hist-district-') && inputs.revision || github.sha }}
+          ref: ${{ (startsWith(inputs.job, 'hist-district-') || inputs.job == 'hist-fill-candidate') && inputs.revision || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -37,7 +37,7 @@ jobs:
       - uses: ./.github/actions/data-assets
         if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts'
       - name: Build and verify the versioned inputs
-        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && !startsWith(inputs.job, 'hist-district-')
+        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-fill-candidate' && !startsWith(inputs.job, 'hist-district-')
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
@@ -130,6 +130,54 @@ jobs:
             --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+      - name: Re-derive the historical measurements on the exact Fill candidate
+        if: inputs.job == 'hist-fill-candidate' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
+        timeout-minutes: 65
+        env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" = "$REVISION" ]]
+          node scripts/build-hist-admin-fill.mjs --check
+          node scripts/build-hist-clio.mjs --check
+          node scripts/build-on-this-day.mjs --check
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync, writeFileSync} from 'node:fs';
+          import {build} from './scripts/build-hist-admin-continuity.mjs';
+          const input = JSON.parse(readFileSync('scripts/histadmin/iso3166-changes.json')).countries;
+          const output = 'data/hist-admin-continuity.json';
+          const prior = JSON.parse(readFileSync(output));
+          const {data, problems} = build(input, prior);
+          assert.deepEqual(problems, []);
+          const stable = value => JSON.stringify({...value, built:null});
+          if (stable(data) !== stable(prior)) writeFileSync(output, JSON.stringify(data) + '\n');
+          JS
+          node scripts/build-hist-admin-continuity.mjs --check
+          node scripts/build-border-coast.mjs
+          node scripts/build-hist-courses.mjs --rebasis
+          node scripts/build-border-provenance.mjs --gaps
+          node scripts/hist-fidelity.mjs --update
+          node scripts/hist-continuity.mjs --update
+          node scripts/hist-region-cover.mjs --update
+          node scripts/hist-not-drawn.mjs --tighten
+          node scripts/hist-not-drawn.mjs --check
+          node scripts/data-governance.mjs --update
+          node --test tests/hist-fill-unit-dates-checks.test.mjs tests/hist-fill-era-index-checks.test.mjs tests/hist-fill-never-whole-checks.test.mjs tests/hist-admin-changes-checks.test.mjs tests/admin-stats-checks.test.mjs tests/historical-admin-unknown-overlap-checks.test.mjs
+          out="$RUNNER_TEMP/intmap-dev-job"
+          mkdir -p "$out"
+          git diff --name-only -- data scripts/hist-region-cover-ledger.json scripts/hist-not-drawn-loans.json > "$out/files.txt"
+          test -s "$out/files.txt"
+          while IFS= read -r file; do
+            mkdir -p "$out/$(dirname "$file")"
+            cp -- "$file" "$out/$file"
+          done < "$out/files.txt"
+          (cd "$out"; xargs -d '\n' sha256sum < files.txt > hashes.txt)
+          jq -n --arg request "$REQUEST" --arg revision "$REVISION" \
+            --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
+            --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
+            '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+          node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build
