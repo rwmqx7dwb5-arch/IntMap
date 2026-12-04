@@ -168,3 +168,19 @@ test('⑨ contemporary sheets distinguish Ainu country from the Wajin forts in s
   }
   assert.ok(at(1500, tokyo).some(p => /Japan/.test(p.nm)), 'the Hokkaido correction does not reassign Honshu');
 });
+
+test('Chronos switches Svalbard and draws Matsu from their dated territorial records', async () => {
+  const { api } = await timeBorders({ lang: 'en', fetch: repoFetch });
+  const svalbard = [16, 78.265], matsu = [119.939, 26.155];
+  const owners = async (date, point) => {
+    const { fc } = await api.collectionAt(date);
+    return fc.features.filter(({ geometry }) => {
+      const polys = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+      return polys.some(([outer, ...holes]) => pointInRing(point, outer) && holes.every(r => !pointInRing(point, r)));
+    }).map(({ properties }) => properties);
+  };
+  assert.deepEqual(await owners(new Date(1920, 6, 1), svalbard), []);
+  assert.deepEqual(await owners(new Date(1925, 7, 13), svalbard), []);
+  assert.ok((await owners(new Date(1925, 7, 14), svalbard)).some(p => p.NAME === 'Norway'));
+  assert.deepEqual((await owners(new Date(1912, 6, 1), matsu)).map(p => p._gw), [710]);
+});

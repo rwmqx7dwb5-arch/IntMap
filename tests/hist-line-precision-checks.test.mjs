@@ -212,3 +212,20 @@ test('the seam measures the shared-frontier stroke only when both named owners a
   assert.equal(seam([cshapes, tail], 1900, 'normal', endPolicy), 0);
   assert.ok(seam([cshapes, tail], 1900, 'raw', endPolicy) > 10);
 });
+
+test('precision counts the peak simultaneous ink of a dated residual edition', async () => {
+  const { measureResidualInk } = await import('../scripts/hist-line-precision.mjs');
+  const before = [19000101, 19000701], after = [19000701, 19010101];
+  const b = { snaps: [{ y: 1900, cuts: [19000701], feats: [
+    [['N'], null, [[0]]],
+    [['N'], { on: before }, [[1]]],
+  ], blank: [[[0], [2]]], blankWhen: [after] }] };
+  const ink = [
+    { generationKm: 3, sourceKm: 4, km: 4 },
+    { generationKm: 5, sourceKm: 2, km: 5 },
+    { generationKm: 7, sourceKm: 10, km: 10 },
+  ];
+  const measured = measureResidualInk(b, ink, [1886, 1900], 1900);
+  assert.deepEqual([measured.generationKm, measured.sourceKm, measured.km], [10, 14, 14]);
+  assert.ok(measured.kmYears > 11 && measured.kmYears < 12);
+});
