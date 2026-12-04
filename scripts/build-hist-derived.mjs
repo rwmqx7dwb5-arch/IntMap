@@ -1,4 +1,7 @@
 import { execFileSync } from 'node:child_process';
+import { heavyEntry } from './heavy-lock.mjs';
+
+await heavyEntry(import.meta.url);
 
 // Derive the published instruments from the pinned bundles in this checkout.
 const steps = [
