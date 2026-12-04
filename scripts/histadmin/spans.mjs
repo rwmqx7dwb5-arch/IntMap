@@ -1,5 +1,5 @@
 /* ============================================================================
- *  IntMap · a dispute drawn only while it was one   (hist-dispute-spans)
+ *  IntMap · reviewed administrative spans   (hist-dispute-spans)
  * ----------------------------------------------------------------------------
  *  OpenHistoricalMap holds some disputed ground as a first-level unit of its own: «Bolshoy Ussuriysky
  *  Island dispute» (r2889972, admin_level 4), «Tacna-Arica», «Chaco», «Maine Disputed Territory»… The
@@ -23,6 +23,11 @@
  *  `revisedClause`, which revises a feature only where its way AND its string match).
  *  ⚠ A way listed here must carry the relation's own dates in the tiles and no other relation's at the
  *  same level with the same string — the revision is keyed by way and string, not by relation.
+ *  An unchanged boundary handed from one unit to the next can instead have lineContinuity:
+ *    { with: <other relation id>, ways: [<observed outer way ids>] }
+ *  Both corrections must record the same ways, level, shape and handover day. The tiles evidence
+ *  describes the lines observed in force across that day and the absence of either relation's raw
+ *  edge tag there. The tile reader receives no replacement for those lines.
  * ==========================================================================*/
 export const LEDGER = 'data/hist-admin-edges.json';
 
@@ -32,7 +37,7 @@ const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] ||
 
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
-  return (ledger.spans || []).filter((r) => levels.includes(r.level))
+  return (ledger.spans || []).filter((r) => levels.includes(r.level) && r.lineContinuity === undefined)
     .map((r) => ({ id: r.id, edge: r.edge, raw: r.raw, at: r.at, ways: r.ways }));
 }
 
@@ -59,6 +64,21 @@ export function applySpans(bundles, ledger) {
   return [...touched];
 }
 
+const observedWayIds = (ways) => Array.isArray(ways) && ways.length > 0
+  && ways.every((id) => Number.isInteger(id) && id > 0) && new Set(ways).size === ways.length;
+
+function continuousPair(r, spans) {
+  const evidence = r.lineContinuity;
+  if (r.ways !== undefined || evidence?.with === r.id || !Number.isInteger(evidence?.with)
+    || !observedWayIds(evidence.ways)) return undefined;
+  const opposite = r.edge === 'start' ? 'end' : 'start';
+  const partner = spans.find((p) => p.id === evidence.with && p.edge === opposite
+    && p.level === r.level && p.at === r.at && p.lineContinuity?.with === r.id && p.ways === undefined);
+  const partnerWays = partner?.lineContinuity.ways;
+  if (observedWayIds(partnerWays) && partnerWays.length === evidence.ways.length
+    && evidence.ways.every((id) => partnerWays.includes(id))) return partner;
+}
+
 /**
  * The gate, offline: every entry reviewed and sourced, applied to the shipped row.
  * @param bundles [{file, b}] — the shipped tiers as data
@@ -66,17 +86,28 @@ export function applySpans(bundles, ledger) {
  */
 export function spanProblems(bundles, ledger, historyNames) {
   const out = [];
-  for (const r of ledger.spans || []) {
+  const spans = ledger.spans || [];
+  for (const r of spans) {
     const tag = 'r' + r.id + ' «' + r.name + '» ' + r.edge + ' at ' + r.at;
     if (!(Number.isInteger(r.id) && r.name && (r.edge === 'start' || r.edge === 'end') && DAY.test(String(r.at)) && r.raw)) { out.push(['span-malformed', tag + ': needs id, name, edge (start|end), at (a day) and upstream\'s raw string']); continue; }
     if (!(r.history && historyNames(r.history, dayOf(r.at)[0]))) out.push(['span-unreviewed', tag + ': the `history` sentence does not name the year']);
     if (!(Array.isArray(r.sources) && r.sources.length && r.sources.every((s) => s && s.cite))) out.push(['span-unsourced', tag + ': cite the sources that date it']);
-    if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
+    const observed = typeof r.tiles === 'string' && r.tiles.length > 30;
+    const pair = r.lineContinuity === undefined ? undefined : continuousPair(r, spans);
+    if (r.lineContinuity !== undefined) {
+      if (!observed || !pair) out.push(['span-continuity', tag + ': record the observed tile lines and pair with the opposite edge at the same day and level on the same ways']);
+    } else if (!(observed && Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger))) {
+      out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
+    }
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     let seen = false;
     for (const { file, b } of bundles) for (const f of b.feats) {
       if (f[10] !== r.id) continue;
       seen = true;
+      if (pair && !(Array.isArray(f[8]) && f[8].length && b.feats.some((other) => other[10] === pair.id
+        && JSON.stringify(other[8]) === JSON.stringify(f[8])))) {
+        out.push(['span-continuity-shape', tag + ': the paired row r' + pair.id + ' must ship the same geometry in ' + file]);
+      }
       if (f[1] !== r.level) out.push(['span-level', tag + ': the row in ' + file + ' is level ' + f[1] + ', the entry says ' + r.level]);
       if (f[k] !== y || f[k + 1] !== m || f[k + 2] !== d) out.push(['span-not-applied', tag + ': «' + f[0] + '» in ' + file + ' still has its ' + r.edge + ' at ' + [f[k], f[k + 1], f[k + 2]].join('-') + ' — node scripts/build-hist-admin1.mjs --withdrawn']);
       const e = ((b.dates || {})[r.id] || {})[r.edge] || {};
