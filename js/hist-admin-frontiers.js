@@ -17,6 +17,9 @@ const REVIEWS = [
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-queensland', sides: [901, 905], record: 'cshapes' },
   { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
   { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'victoria-south-australia', sides: [904, 903], record: 'cshapes' },
+  // The 1898 delimitation record and the 1902 award distinguish the proposals
+  // from the settled line. The Argentine dossier carries the later exterior as an approximation.
+  { set: 'histadmrecon', source: 'recon:ARG', from: 18981001, until: 19021120, id: 'andes-1902-award', sides: [155, 160], record: 'cshapes' },
 ];
 
 /* Allow one original 0.004° overview step plus the independent guide's

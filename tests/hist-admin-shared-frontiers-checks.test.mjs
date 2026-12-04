@@ -163,3 +163,28 @@ test('the observed Broken Hill county exterior yields while the shared county in
     }
   }
 });
+
+test('the 1898–1902 Andean review keeps the territorial interior and the active national stroke', () => {
+  const guide = sharedFrontierGuides['andes-1902-award'].find(path => path.length > 1000);
+  const at = guide.findIndex(([x, y], i) => i > 20 && i < guide.length - 20 && x < -72.9 && y > -49.1 && y < -48.9);
+  assert.ok(at > 20);
+  const coords = guide.slice(at - 20, at + 20);
+  const properties = { _frontierSet: 'histadmrecon', _frontierSource: 'recon:ARG' };
+  const exterior = { ...line(0, properties), geometry: { type: 'LineString', coordinates: coords } };
+  const interior = { ...exterior, properties: { ...properties, interior: true }, geometry: {
+    type: 'LineString', coordinates: coords.map(([x, y]) => [x + 0.4, y]),
+  } };
+  const national = [155, 160].map(gw => ({ ...line(0, { _gw: gw, _rec: 'cshapes' }), geometry: {
+    type: 'LineString', coordinates: coords.map(([x, y]) => [x - 0.08, y]),
+  } }));
+  const proof = { polities: new Set([155, 160]), strokes: national };
+  const input = [exterior, interior];
+  const result = withoutSharedFrontierInk(input, 19000701, proof, sharedFrontierGuides);
+  assert.ok(result.some(row => row.properties.interior));
+  assert.ok(!result.some(row => !row.properties.interior && row.geometry.coordinates.some(([x, y]) => x === guide[at][0] && y === guide[at][1])));
+  for (const day of [18980930, 19021120]) {
+    assert.equal(withoutSharedFrontierInk(input, day, proof, sharedFrontierGuides), input);
+  }
+  const oneSide = { polities: new Set([160]), strokes: national.slice(1) };
+  assert.equal(withoutSharedFrontierInk(input, 19000701, oneSide, sharedFrontierGuides), input);
+});

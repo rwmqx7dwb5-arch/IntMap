@@ -90,6 +90,10 @@ newsjp: 歴史地図に、アルゼンチンのパタゴニアの国家直轄領
 - 海岸の印・川筋・出典索引と被覆台帳を再生成した。海岸の印は全 146,768 リングを収録する。最新 main の配信済み詳細を土台に、アルゼンチンの 55 行と穴埋め 1,229 行の詳細を更新し、同じ形と出典を持つ既存の詳細を再利用した。係争の台帳は出典と地物の識別子に展開して比較し、705 組すべてが一致した。
 - `scripts/histrecon/sample-points.mjs`（速い標本器）が `samplePoints` と違う点を返していた。main の束でも 3,639 行のうち 4 行（イルクーツク 1851 年 2 行・ウガンダのリラ・マダガスカルのアツィナナナ）が食い違い、検査は ⌊n/400⌋ 行おきにしか見ないので、行数が変わったこの回で初めて当たった。原因は、`scan` が行の中心を掛け算で、セルの境を切り上げで決めるのに対し、`samplePoints` は足し算で進めた中心を `inRing` の厳密な `<` で問うこと。辺の上に丸め誤差の範囲で乗る点が別の側に落ちていた。速い側を、同じ y・同じ交差の判定・同じ交点の式で 1 行ずつ問うように直し、全 3,665 行で一致を確かめた。
 
+## 1902年裁定前のアンデス側の境界線
+
+地図の1900年7月1日を照合すると、サンタクルスとチュブの西端で国境と直轄領の線が約30 km重なって計測された。1902年の比較図はこの区間の1898年提案と裁定線を区別している。両国の当時の政体線がそろう場合は、後年の県境から借りた外周を重ねない。外周の照合には既存の IGN・UNHCR・OCHA ROLAC の区部データを使い、地図に表示する当時の政体線は既存資料から採る。1900年の対象地域で増加分が0 kmになることを照合した。 [1898年の提案と裁定線を収録した1902年比較図](https://commons.wikimedia.org/wiki/Special:Redirect/file/General%20map%20of%20the%20southern%20region%20of%20the%20Argentine%20R%C3%A9public%20and%20Chile%20-%20Showing%20the%20Argentine%20and%20Chilian%20projects%20and%20the%20boundary%20line%20settled%20by%20the%20Arbitrator%20-%20grav%C3%A9%20par%20A.%20Simon%20-%20btv1b530666241.jpg) [1902年11月20日の裁定](https://legal.un.org/riaa/cases/vol_ix/37-49.pdf)
+
 ## CI の依存関係監査
 
 PR のサイトビルドは合格した。依存関係監査では main と同じ DOMPurify 3.4.18 が GHSA-hrxw-jjj6-2g2j に該当した。修正版の下限 3.5.0 を override に指定し、npm が解決した 3.5.1 をロックした。Cesium の依存範囲に適合し、ブラウザー配信用とビルド用の監査、依存範囲、セキュリティ回帰14件に合格した。 [DOMPurify の勧告](https://github.com/cure53/DOMPurify/security/advisories/GHSA-hrxw-jjj6-2g2j)
