@@ -972,5 +972,5 @@ export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
     : spec.action === 'resume' ? L('Read the saved reconstruction progress.', '原図復元の途中記録を読み込みました。')
       : L('Read the source map.', '原図を読み取りました。'))
     : mapSourceReason(result.why, L) || L('A GIS operation could not finish the extraction.', 'GIS 演算を終了できず、原図を抽出できませんでした。');
-  return R(result.ok, (result.ok ? note : warn)(esc(message)), { meta, exec: { web, mapSource } });
+  return R(result.ok, (result.ok ? note(esc(message)) : warn(esc(message))), { meta, exec: { web, mapSource } });
 }

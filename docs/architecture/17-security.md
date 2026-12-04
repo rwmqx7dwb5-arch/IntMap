@@ -25,16 +25,15 @@
   マークアップ値で、別のテンプレートへはそのまま入る（`+` で連結すると文字列に戻るので、組み立て関数は ``html`…` `` を返し sink でだけ文字列になる）。
 - `.trusted(x)` ＝ テンプレートが作っていないマークアップ（`IntMapSafe.flag` の画像など）を入れる唯一の口（呼び出しは書かれた場所で `x` を門が判定する）。
 - **読み込み方は全経路で同じファイル**（アプリは `src/main.js` が固定の 3 枠の直後に import。`sources.html`・`admin.html` は描画する script より前に `<script src>`——`vite.config.js` がコピー。
-  ES module は `import './safe-html.js'` して `globalThis.IntMapSafe` を読む。classic なファイルを `new Function('window', …)` で評価する Node の検査は `tests/helpers/safe-html.mjs` で本物を渡す）。
+  ES module は `js/safe-html-module.js` から同じ `IntMapSafe` を import できる。classic なファイルを `new Function('window', …)` で評価する Node の検査は `tests/helpers/safe-html.mjs` で本物を渡す）。
 - **ファイルごとの独自エスケープは持たない**（局所の `esc` は `window.IntMapSafe.html` を呼ぶ 1 行の委譲）。
 - **門**は `scripts/safe-output.mjs`（`check:static` の 1 規則。独自エスケープ・生きた文書でのテキスト化・`IntMapSafe.url` を通らない href/src の始まりを形で数え、
   `scripts/safe-output-ledger.json` より増えたら落ち、減ったら `--write` で下げさせる。XML を書き出すもの——GeoTIFF の PAM・GPX/KML——は理由つきで `kept`）。
 - **sink に流れ込む値そのものも測る**（`scripts/output-taint.mjs`＝`check:static` の `output-taint` 規則）。`js/` の全 HTML sink（`innerHTML` / `outerHTML` の代入・`insertAdjacentHTML`・MapLibre の
   `setHTML`）に差し込まれる式を葉に分け、各葉を判定する——リテラル・数値（算術・`Math.*`・`.toFixed`・Date の書式）・`IntMapSafe.*` の戻り値・戻り値が全部安全な同じファイルの組み立て関数
-  （引数ごと）・`js/` 全体でその名前の関数が全部安全な注入依存（`{ esc }`）・宣言された翻訳関数（`TRUSTED`。定義場所と理由の文を持つ）。判定できない葉はファイルごとに
-  `tests/output-taint-baseline.json` と両方向に照合する（未判定は「危険」ではない）。`--why` は葉を定義まで辿る。同じ規則が `.markup` タグを読み（タグ付きテンプレートは安全、`.trusted(x)` は
+  （引数ごと）・`js/` 全体でその名前の関数が全部安全な注入依存（`{ esc }`）・宣言された翻訳関数（`TRUSTED`。定義場所と理由の文を持つ）。未判定の葉が 1 件でもあれば門を落とす。`--why` は葉を定義まで辿る。同じ規則が `.markup` タグを読み（タグ付きテンプレートは安全、`.trusted(x)` は
   呼ばれた場所で判定、`trusted` を呼ばずに参照する箇所は未判定の葉）、タグ自身の `plan` を全テンプレートの文面に走らせて実行時に拒否されるものを落とす。母集合は `js/**/*.js` と、追跡されて
-  いる全 `*.html` の inline script（`git ls-files`。`scripts/safe-output.mjs` の `inlineScripts`）。`js/data-layers.js`・`js/stats-compare.js`・`admin.html` は未判定の値を持たない。
+  いる全 `*.html` の inline script（`git ls-files`。`scripts/safe-output.mjs` の `inlineScripts`）。
   引数を sink に書く関数で `window` / `globalThis` に公開されたもの・export されたもの（`js/map-tooltip.js` の `setMapTooltipHTML` 等。`--wrappers` が一覧を出す）は AST から
   発見し、その呼び出しも sink として判定する。門に見えないもの: 渡されたオブジェクト越しの呼び出し（`HOST.N` 等）——1 つの関数に解決できないので、定義側の引数が未判定の葉のまま残る。
 - **書き込む操作要素は自分でそう述べる**（Atlas がボタンを押す前の確認——`js/atlas-controls.js` `controlEffect` → `js/atlas-executor.js` 4b——は `data-effect` しか読まない。

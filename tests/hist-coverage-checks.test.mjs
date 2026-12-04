@@ -355,12 +355,12 @@ test('⑥ Atlas time.coverage carries the subdivision record\'s own answer for t
   const K = { R: (ok, html, extra) => ({ ok, html, ...(extra || {}) }), L: (en) => en, warn: (x) => x, esc: (x) => String(x) };
   const r = await cap.run({}, {}, K);
   assert.deepEqual(r.subdivisions, { pct: 47.2, pctArea: 43.8, unrecorded: 82, partial: 29, whole: 39, claims: known.claims });
-  assert.match(r.html, /Subdivisions recorded for 47\.2% of the land inside a polity \(82 polities with no record and 29 with a partial one — hatched on the map\); ground claimed twice: 3 seam, 1 duplicate, 2 contested/);
+  assert.match(String(r.html), /Subdivisions recorded for 47\.2% of the land inside a polity \(82 polities with no record and 29 with a partial one — hatched on the map\); ground claimed twice: 3 seam, 1 duplicate, 2 contested/);
   /* another instant: the clock's numbers are not about it */
   asked = new Date(Date.UTC(1500, 5, 15, 12));
   const r2 = await cap.run({ year: 1500 }, {}, K);
   assert.equal(r2.subdivisions, undefined);
-  assert.doesNotMatch(r2.html, /Subdivisions recorded/);
+  assert.doesNotMatch(String(r2.html), /Subdivisions recorded/);
 });
 
 test('① the page reaches the shared measure through a memoising loader, and the dead-export gate sees that reader', async () => {

@@ -160,11 +160,11 @@ test('③ the Atlas capabilities, evaluated with a stand-in database', async () 
   assert.equal(ask.meta.code, 'NEEDS_INPUT', 'no collection named → asked, never «everything» by default');
   assert.equal(DB.calls.filter((c) => c.rpc).length, 0, 'and nothing was published');
   const none = await pub.run({ collection: 'Atlantis' }, {}, K);
-  assert.equal(none.meta.code, 'NOT_FOUND'); assert.match(none.html, /Trip/, 'the collections there are, listed');
+  assert.equal(none.meta.code, 'NOT_FOUND'); assert.match(String(none.html), /Trip/, 'the collections there are, listed');
   const first = await pub.run({ collection: 'trip' }, {}, K);
   assert.equal(first.ok, true); assert.equal(first.meta.code, 'OK');
   assert.match(first.meta.link, /\?collection=[0-9a-f]{32}$/, 'the result carries the link');
-  assert.ok(first.html.includes(first.meta.link), 'and says it');
+  assert.ok(String(first.html).includes(first.meta.link), 'and says it');
   assert.equal(DB.calls.find((c) => c.rpc === 'publish_collection').args.p_collection, 'Trip', 'the collection as it is spelled in the account');
   const again = await pub.run({ collection: 'Trip' }, {}, K);
   assert.equal(again.meta.code, 'ALREADY_PUBLISHED'); assert.equal(again.meta.link, first.meta.link, 'publishing again answers with the same link');

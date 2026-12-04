@@ -99,16 +99,16 @@ export const ATTACH_VIEW = (function () {
 
   /** 開閉するボタン。⚠ 押す前と押したあとで**違うことを述べる**——「残り N を表示」と「折りたたむ」。
    *  何も述べないシェブロン 1 個は、畳まれているものの量を読者に隠す。 */
-  function folder(L, hidden, onToggle) {
+  function folder(labels, hidden, onToggle) {
     const b = el('button', 'atl-fv-fold'); b.type = 'button';
     let open = false;
-    const label = () => { b.textContent = open ? (L.collapse || '') : hidden(); };
+    const label = () => { b.textContent = open ? (labels.collapse || '') : hidden(); };
     b.addEventListener('click', (e) => { e.stopPropagation(); open = !open; onToggle(open); label(); });
     label();
     return b;
   }
 
-  function tableNode(tb, L) {
+  function tableNode(tb, labels) {
     const wrap = el('div', 'atl-fv-tablewrap');
     const t = el('table', 'atl-fv-table');
     const head = document.createElement('thead'), hr = document.createElement('tr');
@@ -127,7 +127,7 @@ export const ATTACH_VIEW = (function () {
     if (rest > 0) {
       /* ⚠ 残りは押されたときに初めて作る。開かれない表のために数万セルを組まない。 */
       let built = null;
-      wrap.appendChild(folder(L, () => L.moreRows(rest), (open) => {
+      wrap.appendChild(folder(labels, () => labels.moreRows(rest), (open) => {
         if (open && !built) { built = document.createDocumentFragment(); for (let i = shown; i < tb.rows.length; i++) built.appendChild(rowNode(i)); body.appendChild(built); built = true; }
         else if (open) body.querySelectorAll('tr').forEach((tr, i) => { if (i >= shown - 1) tr.hidden = false; });
         else body.querySelectorAll('tr').forEach((tr, i) => { if (i >= shown - 1) tr.hidden = true; });
@@ -137,7 +137,7 @@ export const ATTACH_VIEW = (function () {
   }
 
   /** 長い本文は畳んで開く。短ければボタンは出ない（畳むものが無いのにボタンだけ在る状態を作らない）。 */
-  function textNode(text, cls, L) {
+  function textNode(text, cls, labels) {
     const box = el('div', 'atl-fv-textbox');
     const s = String(text || '');
     if (s.length <= FOLD_CHARS) { box.appendChild(el('pre', cls, s)); return box; }
@@ -146,7 +146,7 @@ export const ATTACH_VIEW = (function () {
     if (cut < FOLD_CHARS / 2) cut = FOLD_CHARS;
     const pre = el('pre', cls, s.slice(0, cut));
     box.appendChild(pre);
-    box.appendChild(folder(L, () => L.moreChars(s.length - cut), (open) => { pre.textContent = open ? s : s.slice(0, cut); }));
+    box.appendChild(folder(labels, () => labels.moreChars(s.length - cut), (open) => { pre.textContent = open ? s : s.slice(0, cut); }));
     return box;
   }
 
@@ -167,15 +167,15 @@ export const ATTACH_VIEW = (function () {
 
   /** 見出し——名前・大きさ・そして**この画面が何を見せているのか**。
    *  抽出したものを「ファイル」と呼ばないための行がここにある。 */
-  function headNode(rec, L, fmtBytes) {
+  function headNode(rec, labels, fmtBytes) {
     const h = el('div', 'atl-fv-head');
     h.appendChild(el('div', 'atl-fv-name', rec.name || ''));
     const meta = [];
     if (rec.size) meta.push(fmtBytes(rec.size));
-    const from = L.from(rec.from);
+    const from = labels.from(rec.from);
     if (from) meta.push(from);
     if (rec.encoding && rec.encoding !== 'utf-8') meta.push(rec.encoding);
-    if (rec.truncated) meta.push(L.truncated);
+    if (rec.truncated) meta.push(labels.truncated);
     if (meta.length) h.appendChild(el('div', 'atl-fv-meta', meta.join(' · ')));
     return h;
   }
@@ -183,14 +183,14 @@ export const ATTACH_VIEW = (function () {
   /** 添付 1 件を、全画面ビューアに置ける要素にする。
    *  返す要素は `__release()` を持つことがある（PDF の Blob URL を閉じるときに返すため）。
    *  @param rec      ATL_FILE.read が返した記録（kind:'text' | 'doc' | 'image'）
-   *  @param opts.L        localised strings（呼び出し元が言語を持っている）
+   *  @param opts.labels        localised strings（呼び出し元が言語を持っている）
    *  @param opts.fmtBytes atlFmtBytes（同じ書式を 2 実装しない）
    */
   function render(rec, opts) {
-    const L = (opts && opts.L) || {}, fmtBytes = (opts && opts.fmtBytes) || ((n) => String(n));
+    const labels = (opts && opts.labels) || {}, fmtBytes = (opts && opts.fmtBytes) || ((n) => String(n));
     const box = el('div', 'atl-fv');
-    if (!rec) { box.appendChild(el('div', 'atl-fv-empty', L.gone || '')); return box; }
-    box.appendChild(headNode(rec, L, fmtBytes));
+    if (!rec) { box.appendChild(el('div', 'atl-fv-empty', labels.gone || '')); return box; }
+    box.appendChild(headNode(rec, labels, fmtBytes));
     const body = el('div', 'atl-fv-body');
 
     if (rec.kind === 'image' && rec.dataUrl) {
@@ -208,17 +208,17 @@ export const ATTACH_VIEW = (function () {
         box.__release = () => { try { URL.revokeObjectURL(url); } catch (_) {} };
         /* ⚠ 表示器を持たないブラウザ（多くの携帯）は frame を空白にして何も言わない。
            開く道を必ず 1 本添える。 */
-        const a = el('a', 'atl-fv-open', L.openExternally || '');
+        const a = el('a', 'atl-fv-open', labels.openExternally || '');
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
         box.appendChild(a);
-      } else body.appendChild(el('div', 'atl-fv-empty', L.gone || ''));
+      } else body.appendChild(el('div', 'atl-fv-empty', labels.gone || ''));
     } else {
       const text = String(rec.text || '');
       const js = prettyJson(text);
       const tb = js ? null : asTable(text);
-      if (js) body.appendChild(textNode(js, 'atl-fv-pre', L));
-      else if (tb) body.appendChild(tableNode(tb, L));
-      else body.appendChild(textNode(text, 'atl-fv-pre', L));
+      if (js) body.appendChild(textNode(js, 'atl-fv-pre', labels));
+      else if (tb) body.appendChild(tableNode(tb, labels));
+      else body.appendChild(textNode(text, 'atl-fv-pre', labels));
     }
     box.appendChild(body);
     return box;

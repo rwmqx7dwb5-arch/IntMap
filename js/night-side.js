@@ -369,7 +369,7 @@ window.IntMapNightSide=(function(){
   /* what the canvas holds: the instant it was computed for, whether it is the exact (full-size)
      picture, the job key it came from — and how long the last full paint took, request → canvas */
   let shownAt=null, shownFull=false, shownKey='', everFull=false, lastPaintMs=null;
-  function paintJob(W,H,ms,L){
+  function paintJob(W,H,ms,lightImage){
     const rows=(()=>{ try{ return GE().layers.imageRowLatitudes(COORDS,H); }catch(_){ return null; } })();
     const S=solar(new Date(ms));
     const out=new ImageData(W,H), o=out.data;
@@ -379,7 +379,7 @@ window.IntMapNightSide=(function(){
     const cosH=new Float64Array(W), sx=new Int32Array(W);
     for(let c=0;c<W;c++){ const lng=-180+360*(c+0.5)/W;
       cosH[c]=Math.cos(th0+D*lng);
-      sx[c]=L?Math.max(L.lo||0,Math.min(L.hi!=null?L.hi:L.w-1,Math.round((lng+180)/360*L.w))):0; }   /* lo/hi: seamCols */
+      sx[c]=lightImage?Math.max(lightImage.lo||0,Math.min(lightImage.hi!=null?lightImage.hi:lightImage.w-1,Math.round((lng+180)/360*lightImage.w))):0; }   /* lo/hi: seamCols */
     const SIN_DAY=0, SIN_NIGHT=Math.sin(TWILIGHT_END*D);   /* the two ends of the ramp, as sines */
     const y0=Math.log(Math.tan(Math.PI/4+LIM*D/2));
     const U0=UNLIT[0], U1=UNLIT[1], U2=UNLIT[2];
@@ -391,8 +391,8 @@ window.IntMapNightSide=(function(){
         const ph=lat*D, a=Math.sin(ph)*sinDec, b=Math.cos(ph)*cosDec;
         /* the source mosaic is Web-Mercator, so its own row for this latitude is a Mercator lookup */
         const my=Math.log(Math.tan(Math.PI/4+Math.max(-LIM,Math.min(LIM,lat))*D/2));
-        const sy=L?Math.max(0,Math.min(L.h-1,Math.round((y0-my)/(2*y0)*L.h))):0;
-        const rowBase=L?sy*L.w:0, oBase=r*W*4;
+        const sy=lightImage?Math.max(0,Math.min(lightImage.h-1,Math.round((y0-my)/(2*y0)*lightImage.h))):0;
+        const rowBase=lightImage?sy*lightImage.w:0, oBase=r*W*4;
         for(let c=0;c<W;c++){
           const k=oBase+c*4;
           const sinEl=a+b*cosH[c];
@@ -400,7 +400,7 @@ window.IntMapNightSide=(function(){
           let n;
           if(sinEl<=SIN_NIGHT) n=1;
           else { const t=Math.asin(sinEl)/D/TWILIGHT_END; n=t*t*(3-2*t); }
-          if(L){ const j2=(rowBase+sx[c])*4; o[k]=L.d[j2]; o[k+1]=L.d[j2+1]; o[k+2]=L.d[j2+2]; }
+          if(lightImage){ const j2=(rowBase+sx[c])*4; o[k]=lightImage.d[j2]; o[k+1]=lightImage.d[j2+1]; o[k+2]=lightImage.d[j2+2]; }
           else { o[k]=U0; o[k+1]=U1; o[k+2]=U2; }
           o[k+3]=n>=1?255:Math.round(255*n);
         }
@@ -408,13 +408,13 @@ window.IntMapNightSide=(function(){
       return true;
     } };
   }
-  const paintKey=(ms,L,N)=>Math.round(ms/60000)+'|'+(L?(L.w+':'+lightsEpoch):'unlit')+'|'+N;
+  const paintKey=(ms,lightImage,N)=>Math.round(ms/60000)+'|'+(lightImage?(lightImage.w+':'+lightsEpoch):'unlit')+'|'+N;
   function paint(){
-    const ms=clockMs(), L=lights, N=imgSize(), key=paintKey(ms,L,N);
+    const ms=clockMs(), lightImage=lights, N=imgSize(), key=paintKey(ms,lightImage,N);
     if(job&&job.key===key) return;                     /* that picture is already being drawn */
     if(!job&&shownFull&&shownKey===key) return;         /* …or is already on the canvas */
     const sizes=[Math.max(1,N>>2), N];                  /* coarse, then exact */
-    const P={ key, ms, L, t0:performance.now(), stage:0, J:paintJob(sizes[0],sizes[0],ms,L) };
+    const P={ key, ms, lightImage, t0:performance.now(), stage:0, J:paintJob(sizes[0],sizes[0],ms,lightImage) };
     job=P;
     const slice=()=>{
       if(job!==P||!built) return;                       /* replaced by a newer paint, or taken down */
@@ -424,7 +424,7 @@ window.IntMapNightSide=(function(){
       shown=P.J.out; shownAt=P.ms; shownFull=last; shownKey=P.key;
       if(last){ job=null; everFull=true; lastPaintMs=Math.round(performance.now()-P.t0); }
       try{ GE().layers.touchDynamicImage(DYN); }catch(_){}
-      if(!last){ P.stage++; P.J=paintJob(sizes[P.stage],sizes[P.stage],P.ms,P.L); _post(slice); }
+      if(!last){ P.stage++; P.J=paintJob(sizes[P.stage],sizes[P.stage],P.ms,P.lightImage); _post(slice); }
     };
     _post(slice);
   }

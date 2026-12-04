@@ -505,11 +505,13 @@ test('R667 ①: a place that could not be resolved is said so; nothing given lea
   const { whereMiss } = geoFor();
   const sentence = 'Where? Give an epicenter (place, or lng/lat).';
   /* nothing was given — the caller's own sentence, byte for byte */
-  assert.equal(whereMiss(sentence, ''), sentence);
-  assert.equal(whereMiss(sentence, null), sentence);
-  assert.equal(whereMiss(sentence, '   '), sentence, 'and whitespace is nothing');
+  const noPlace = whereMiss(sentence, '');
+  assert.ok(globalThis.IntMapSafe.isMarkup(noPlace));
+  assert.equal(String(noPlace), sentence);
+  assert.equal(String(whereMiss(sentence, null)), sentence);
+  assert.equal(String(whereMiss(sentence, '   ')), sentence, 'and whitespace is nothing');
   /* a place WAS given and did not resolve — and the answer names it */
-  const said = whereMiss(sentence, '東北沖（日本海溝）');
+  const said = String(whereMiss(sentence, '東北沖（日本海溝）'));
   assert.match(said, /東北沖（日本海溝）/, 'the reader and Atlas are told WHICH name failed');
   assert.match(said, /lng\/lat/, '…and what to do instead');
   assert.ok(!said.includes(sentence), 'it replaces the question that reads as "you gave me nothing"');
@@ -517,7 +519,10 @@ test('R667 ①: a place that could not be resolved is said so; nothing given lea
 
 test('R667 ①b: the name is escaped — it arrives from the model and lands in HTML', () => {
   const { whereMiss } = geoFor();
-  const said = whereMiss('Where?', '<img src=x onerror=alert(1)>');
+  const result = whereMiss('Where?', '<img src=x onerror=alert(1)>');
+  const { isMarkup, markup } = globalThis.IntMapSafe;
+  assert.ok(isMarkup(result));
+  const said = String(markup`${result}`);
   assert.ok(!/<img/.test(said), 'no markup survives');
   assert.match(said, /&lt;img/);
 });
@@ -529,7 +534,7 @@ test('R667 ②: the sentence is translated in all nine languages, not five', () 
   for (const code of ['en', 'ja', 'de', 'ru', 'es', 'fr', 'ko', 'zh-Hant', 'zh-Hans']) {
     LANGCODE = code;
     const { whereMiss } = geoFor();
-    const said = whereMiss('Where?', 'Tohoku-oki');
+    const said = String(whereMiss('Where?', 'Tohoku-oki'));
     assert.match(said, /Tohoku-oki/, code + ': the name is interpolated');
     assert.ok(!said.includes('{n}'), code + ': the placeholder was consumed');
     seen.set(code, said);

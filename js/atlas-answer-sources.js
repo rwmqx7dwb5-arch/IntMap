@@ -27,10 +27,8 @@
  *  ⚠ NOTHING HERE IS WRITTEN BY A MODEL. Credits, licences and citations are the records' own words; the
  *  only sentences this file writes are its own labels, in en + jp (CONSTITUTION.md §7).
  *
- *  The core (`collect`, `numbersIn`, `linkNumbers`, `footerHtml`, `plainItems`) touches no DOM and no
- *  global (the escaper is handed in — window.IntMapSafe.html in the page), so tests/atlas-cited-answers-checks.test.mjs
- *  drives the module the browser runs. `attach` and
- *  `bind` are the browser half.
+ *  The core (`collect`, `numbersIn`, `linkNumbers`, `footerMarkup`, `plainItems`) touches no DOM, so
+ *  tests/atlas-cited-answers-checks.test.mjs drives the module the browser runs. `attach` and `bind` are the browser half.
  * ==========================================================================*/
 
 import { claimQualification, compareQuantity } from './atlas-evidence.js';
@@ -38,7 +36,8 @@ import { numberEvidence } from './atlas-number-evidence.js';
 import { IntMapLang } from './lang-registry.js';
 import { collectObstacles, fitOverlay } from './geo-engine.js';
 /* (safe-output-single-module) the ONE URL guard — js/safe-html.js publishes globalThis.IntMapSafe */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
+const markup = IntMapSafe.markup;
 
 /* ⚠ (atlas-figure-sources) FOUR KINDS, TWO QUESTIONS. number / line / map answer 「where does this come from」 for DATA and for the BACKGROUND the answer sits on.
    'figure' answers it for what ATLAS MADE — the zone, the route, the ring it drew. The basemap's credit (Esri, NASA …) is not the basis of a shape Atlas
@@ -56,7 +55,6 @@ export function makeAtlasAnswerSources(deps) {
   deps = deps || {};
   const lang = () => { try { return String(deps.lang ? deps.lang() : 'en'); } catch (_) { return 'en'; } };
   const T = IntMapLang.pick(lang), LA = IntMapLang.pickArgs();
-  const esc = deps.esc;   /* the one encoder, handed in (window.IntMapSafe.html — js/atlas-console.js `esc`) */
   /* a label held as data: a positional tuple (js/lang-registry.js pickArgs — English first), or a string */
   function say(x) {
     if (x == null) return '';
@@ -217,6 +215,18 @@ export function makeAtlasAnswerSources(deps) {
   }
   const lockedContext = (fact, text) => (!fact.modality || fact.modality === 'observed') &&
     [fact.definition, fact.scope].every((part) => !part || mentions(text, say(part)));
+  const asProse = (source) => IntMapSafe.isMarkup(source) ? source : String(source ?? '');
+  const joinProse = (source, parts) => typeof source === 'string' ? parts.join('') : markup`${parts}`;
+  function mapProse(source, transform) {
+    let cursor = 0;
+    const parts = markup.parts(source).map((text, i, all) => {
+      const part = source.slice(cursor, cursor + text.length);
+      cursor += text.length;
+      return transform(text, part, i, all);
+    });
+    return joinProse(source, parts);
+  }
+
   /**
    * linkNumbers(html, items, id) adds a mark when the quantity has a unique matching source and named measure.
    * Text inside links, code and existing superscripts is left alone; entities are never read as digits.
@@ -226,18 +236,16 @@ export function makeAtlasAnswerSources(deps) {
     const references = new Map();
     for (const item of items || []) for (const quantity of item.quantities || []) references.set(quantity.id, { item, quantity });
     if (String(html || '').includes('[[num:')) {
-      const tokens = String(html).split(/(<[^>]*>)/);
       let ignored = 0, preceding = '';
-      for (let i = 0; i < tokens.length; i++) {
-        if (tokens[i].startsWith('<')) {
-          const tag = /^<\s*(\/)?\s*([a-z0-9]+)/i.exec(tokens[i]);
+      html = mapProse(asProse(html), (text, part, i) => {
+        if (i % 2) {
+          const tag = /^<\s*(\/)?\s*([a-z0-9]+)/i.exec(text);
           if (tag && SKIP[tag[2].toLowerCase()]) ignored = Math.max(0, ignored + (tag[1] ? -1 : 1));
           if (!tag || !INLINE_STYLE.test(tag[2])) preceding = '';
-          continue;
+          return part;
         }
-        if (ignored) { preceding = ''; continue; }
-        const text = tokens[i];
-        tokens[i] = text.replace(/\s*\[\[num:([a-z0-9-]+)\]\]/gi, (all, key, offset) => {
+        if (ignored) { preceding = ''; return part; }
+        const linked = part.replace(/\s*\[\[num:([a-z0-9-]+)\]\]/gi, (all, key, offset) => {
           const ref = references.get(key);
           if (!ref) return '';
           const before = preceding + text.slice(0, offset);
@@ -254,33 +262,34 @@ export function makeAtlasAnswerSources(deps) {
             ? mark([ref.item], id) : '';
         });
         preceding = text;
-      }
-      html = tokens.join('');
+        return linked;
+      });
     }
     if (!nums.length) return html;
-    const parts = String(html || '').split(/(<[^>]*>)/);
     let skip = 0, contextBefore = '';
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i];
-      if (!p) continue;
-      if (p[0] === '<') {
+    return mapProse(asProse(html), (p, part, i, parts) => {
+      if (!p) return part;
+      if (i % 2) {
         const m = /^<\s*(\/)?\s*([a-zA-Z0-9]+)/.exec(p);
         if (m && SKIP[m[2].toLowerCase()] && !/\/\s*>$/.test(p)) skip = Math.max(0, skip + (m[1] ? -1 : 1));
         if (!m || !INLINE_STYLE.test(m[2])) contextBefore = '';
-        continue;
+        return part;
       }
-      if (skip) continue;
+      if (skip) return part;
       /* split out entities so `&#39;` is never read as 39 */
-      parts[i] = p.split(/(&[#a-zA-Z0-9]+;)/).map((seg) => {
-        if (!seg) return seg;
+      let cursor = 0;
+      const segments = p.split(/(&[#a-zA-Z0-9]+;)/).map((seg) => {
+        const fragment = part.slice(cursor, cursor + seg.length);
+        cursor += seg.length;
+        if (!seg) return fragment;
         if (seg[0] === '&') {
           contextBefore += ' ';
-          return seg;
+          return fragment;
         }
         const text = contextBefore + seg, offset = contextBefore.length;
         contextBefore = text;
         const toks = numbersIn(text).filter((t) => t.digits >= MIN_DIGITS);
-        if (!toks.length || toks.at(-1).index < offset) return seg;
+        if (!toks.length || toks.at(-1).index < offset) return fragment;
         /* ⚠ (atlas-result-delivery) THE MARK GOES AFTER THE PHRASE THE NUMBER BELONGS TO, NOT AFTER THE NUMBER. A Japanese quantity is its unit
            («40か国», «11月11日», «1,463,865,525人», «40位»), so a mark written at the digits' last character split the word: 「40[1]か国」. The
            number says which values to cite; the mark is written where the phrase ends (the next space, punctuation or bracket, or the end of
@@ -299,17 +308,21 @@ export function makeAtlasAnswerSources(deps) {
             if (!at.hit.includes(citation.item)) at.hit.push(citation.item);
           } else ends.push({ e, hit: [citation.item] });
         });
-        if (!ends.length) return seg;
-        let out = '', last = 0;
-        ends.forEach((x) => { out += seg.slice(last, x.e) + mark(x.hit, id); last = x.e; });
-        return out + seg.slice(last);
-      }).join('');
-    }
-    return parts.join('');
+        if (!ends.length) return fragment;
+        const out = []; let last = 0;
+        ends.forEach((x) => { out.push(fragment.slice(last, x.e), mark(x.hit, id)); last = x.e; });
+        out.push(fragment.slice(last));
+        return joinProse(part, out);
+      });
+      return joinProse(part, segments);
+    });
   }
   function mark(hit, id) {
-    return '<sup class="atl-srcn">' + hit.map((it) => '<a href="#' + esc(anchor(id, it.n)) + '" data-atl-srcn="' + it.n + '" title="'
-      + esc(T('This value is in ', 'この値の出典: ') + say(it.what) + (it.of ? ' (' + say(it.of) + ')' : '') + ' — ' + it.source) + '">[' + it.n + ']</a>').join('') + '</sup>';
+    const links = hit.map((it) => {
+      const title = T('This value is in ', 'この値の出典: ') + say(it.what) + (it.of ? ' (' + say(it.of) + ')' : '') + ' — ' + it.source;
+      return markup`<a href="#${anchor(id, it.n)}" data-atl-srcn="${it.n}" title="${title}">[${it.n}]</a>`;
+    });
+    return markup`<sup class="atl-srcn">${links}</sup>`;
   }
   const anchor = (id, n) => 'atl-src-' + String(id || 'a').replace(/[^a-zA-Z0-9_-]/g, '') + '-' + n;
 
@@ -326,9 +339,14 @@ export function makeAtlasAnswerSources(deps) {
   const hostName = (u) => { try { return new URL(String(u).replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
   function chipHtml(href, label, hidden) {
     const host = hostName(href) || String(label).replace(/^www\./, '');
-    return '<a class="atl-sc" href="' + esc(globalThis.IntMapSafe.url(String(href).replace(/&amp;/g, '&'))) + '" target="_blank" rel="noopener" data-host="' + esc(host) + '"' + (hidden ? ' hidden' : '') + '>'
-      + '<img class="atl-sc-ico" src="https://www.google.com/s2/favicons?domain=' + esc(encodeURIComponent(host)) + '&amp;sz=32" alt="" width="12" height="12" loading="lazy" data-im-error="hideSelf">'
-      + '<span class="atl-sc-name">' + esc(host) + '</span></a>';
+    const safeHref = IntMapSafe.url(String(href).replace(/&amp;/g, '&'));
+    const image = markup`<img class="atl-sc-ico" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&amp;sz=32" alt="" width="12" height="12" loading="lazy" data-im-error="hideSelf">`;
+    return markup`<a class="atl-sc" href="${safeHref}" target="_blank" rel="noopener" data-host="${host}"${hidden ? 'hidden' : ''}>${image}<span class="atl-sc-name">${host}</span></a>`;
+  }
+  function tagOffsets(html) {
+    const tags = new Set(); let cursor = 0;
+    markup.parts(html).forEach((part, i) => { if (i % 2) tags.add(cursor); cursor += part.length; });
+    return tags;
   }
   /** chipSources(html) → { html, sources:[{ url, host }] } — every distinct page the prose cited, once */
   function chipSources(html) {
@@ -341,15 +359,22 @@ export function makeAtlasAnswerSources(deps) {
       if (!hits.length || inner.replace(one, '').replace(/[\s,、;；·・]+/g, '') !== '') return null;
       hits.forEach((h) => note(h.href));
       const shown = hits.slice(0, 2), rest = hits.slice(2);
-      return '<span class="atl-scs">' + shown.map((h) => chipHtml(h.href, h.label, false)).join('')
-        + (rest.length ? rest.map((h) => chipHtml(h.href, h.label, true)).join('') + '<button type="button" class="atl-sc-more" aria-expanded="false">+' + rest.length + '</button>' : '') + '</span>';
+      const hidden = rest.length ? markup`${rest.map((h) => chipHtml(h.href, h.label, true))}<button type="button" class="atl-sc-more" aria-expanded="false">+${rest.length}</button>` : '';
+      return markup`<span class="atl-scs">${shown.map((h) => chipHtml(h.href, h.label, false))}${hidden}</span>`;
     };
     const group = new RegExp('[(（]\\s*((?:' + A_HOST + '[\\s,、;；·・]*)+)\\s*[)）]', 'g');
-    let out = String(html == null ? '' : html).replace(group, (m, inner) => cluster(inner) || m);
+    const source = asProse(html);
+    let sourceTags;
+    const grouped = source.replace(group, (match, inner, _href, _label, offset) => {
+      const anchor = offset + match.indexOf('<a');
+      return ((sourceTags ||= tagOffsets(source)).has(anchor) && cluster(inner)) || source.slice(offset, offset + match.length);
+    });
     /* a host anchor standing alone, outside brackets and not already a chip */
-    out = out.replace(one, (m, href, label, off, whole) => {
-      if (!HOSTISH.test(String(label).trim())) return m;
-      note(href); return '<span class="atl-scs">' + chipHtml(href, label, false) + '</span>';
+    let groupedTags;
+    const withSingles = grouped.replace(one, (match, href, label, offset) => {
+      if (!(groupedTags ||= tagOffsets(grouped)).has(offset) || !HOSTISH.test(String(label).trim())) return grouped.slice(offset, offset + match.length);
+      note(href);
+      return markup`<span class="atl-scs">${chipHtml(href, label, false)}</span>`;
     });
     /* ⚠ (atlas-answer-panel) A CITATION THAT FILLS A PARAGRAPH ON ITS OWN IS THE END OF THE PARAGRAPH BEFORE IT. The model often writes
        «…本文。» and then the host in brackets on a line of its own; the markdown pass makes that a paragraph of its own, so the chip sat
@@ -358,7 +383,14 @@ export function makeAtlasAnswerSources(deps) {
        CONTAINS, not by where the model happened to break the line. The first paragraph of an answer has nothing before it and stays. */
     /* what a chip paragraph is made of, read without a nested pattern: the host names are the chips' only text, the tags are markup, and «+N» is the fold button's */
     const chipsOnly = (body) => /^(?:<[^<>]*>|[\s,、;；·・+0-9])*$/.test(body.replace(/<span class="atl-sc-name">[^<]*<\/span>/g, ''));   /* tags, and whitespace/separators/«+N» between them — and nothing else; tested, never stripped */
-    out = out.replace(/<\/p>\s*<p class="atl-p[^"]*">(<span class="atl-scs">[\s\S]*?)<\/p>/g, (m, body) => (chipsOnly(body) ? ' ' + body + '</p>' : m));
+    let singleTags;
+    const out = withSingles.replace(/<\/p>\s*<p class="atl-p[^"]*">(<span class="atl-scs">[\s\S]*?)<\/p>/g, (match, body, offset) => {
+      const end = offset + match.length, closing = end - '</p>'.length;
+      singleTags ||= tagOffsets(withSingles);
+      if (!singleTags.has(offset) || !singleTags.has(closing) || !chipsOnly(body)) return withSingles.slice(offset, end);
+      const contents = withSingles.slice(closing - body.length, closing);
+      return typeof withSingles === 'string' ? ' ' + contents + '</p>' : markup` ${contents}</p>`;
+    });
     return { html: out, sources };
   }
 
@@ -367,8 +399,8 @@ export function makeAtlasAnswerSources(deps) {
     const what = say(it.what) + (it.of ? ' (' + say(it.of) + ')' : '') + (it.unit ? ' [' + it.unit + ']' : '');
     return { what, source: it.source, licence: it.licence || '', cite: it.cite || '' };
   }
-  /** footerHtml(items, { id, pending }) — '' when nothing is sourced (an answer without sources shows none) */
-  function footerHtml(items, o) {
+  /** footerMarkup(items, { id, pending }) — '' when nothing is sourced (an answer without sources shows none) */
+  function footerMarkup(items, o) {
     o = o || {};
     if (!(items && items.length) && !o.pending && !(o.web && o.web.length)) return '';
     /* ONE COLLAPSED LINE: how many sources and the first two by name; the list, the credit line and Cite open under it. */
@@ -383,51 +415,42 @@ export function makeAtlasAnswerSources(deps) {
     const count = own.length + web.length;
     const sum = (count || !mapRows.length ? T('Sources of this answer', 'この回答の出典') : T('Map credits', '地図の帰属')) + (count ? ' · ' + count : '')
       + (names.length ? ' — ' + names.slice(0, 2).join(', ') + (names.length > 2 ? ' …' : '') : '');
-    let h = '<details class="atl-srcs" data-atl-srcs="' + esc(o.id || '') + '"' + (o.open ? ' open' : '') + '>';
-    h += '<summary class="atl-srcs-h" title="' + esc(T('Read from the tools this answer ran — not written by Atlas. A number marked [n] equals a value that source returned; a number without a mark was not matched to any of them.',
-      'この回答が実行した道具の結果から IntMap が組み立てたもので、Atlas が書いたものではありません。[n] の付いた数字は、その出典が返した値と一致したものです。印の無い数字は、どの結果とも照合できなかったものです。')) + '">' + esc(sum) + '</summary>';
-    /* (atlas-answer-integrity) ONE LINE, AND IT SAYS WHAT THE MARK MEANS. The note was three sentences about how the list is
-       assembled («not written by Atlas», «only numbered numbers are verified») set at the same weight as the sources, and
-       readers asked what the answer was based on could not find the sources under it (2026-11-17). The whole account is
-       still here — in the line's tooltip, for whoever asks how the list was made. */
-    /* the key to the mark is shown only when the answer actually carries marks (o.linked) — the account of how the list was made is the summary's tooltip */
-    if (o.linked) h += '<div class="atl-srcs-note">' + esc(T('[n] marks a number that matches that source.', '[n] は、その出典の値と一致した数字です。')) + '</div>';
-    if (web.length) {
-      h += '<ol class="atl-srcs-list" data-group="web">';
-      web.forEach((w) => { h += '<li data-kind="web"><span class="atl-srcs-what">' + esc(w.title || w.host) + '</span> — <a class="atl-srcs-src" href="' + esc(globalThis.IntMapSafe.url(w.url)) + '" target="_blank" rel="noopener">' + esc(w.host) + '</a>'
-        + (w.date ? ' <span class="atl-srcs-lic">· ' + esc(w.date) + '</span>' : '') + '</li>'; });
-      h += '</ol>';
-    }
-    if (own.length) {
-      /* what Atlas made, and what the background and the data are credited to, are two lists: one answers for the figures, the other for everything under them */
-      const groups = [
-        { k: 'figure', head: T('Shapes Atlas drew', 'Atlas が描いた図形'), rows: own.filter((it) => it.kind === 'figure') },
-        { k: 'data', head: T('Data', 'データ'), rows: own.filter((it) => it.kind !== 'figure') },
-      ].filter((g) => g.rows.length);
-      groups.forEach((g) => {
-        if (groups.length > 1) h += '<div class="atl-srcs-group">' + esc(g.head) + '</div>';
-        h += '<ol class="atl-srcs-list" data-group="' + g.k + '">';
-        g.rows.forEach((it) => {
-          const x = itemText(it);
-          h += '<li id="' + esc(anchor(o.id, it.n)) + '" data-n="' + it.n + '" data-kind="' + esc(it.kind) + '"><span class="atl-srcs-n">[' + it.n + ']</span> '
-            + '<span class="atl-srcs-what">' + esc(x.what) + '</span> — <span class="atl-srcs-src">' + esc(x.source) + '</span>'
-            + (x.licence ? ' <span class="atl-srcs-lic">· ' + esc(x.licence) + '</span>' : '')
-            + (it.date && it.kind !== 'line' ? ' <span class="atl-srcs-lic">· ' + esc(it.date) + '</span>' : '')
-            + (x.cite ? '<div class="atl-srcs-cite-line">' + esc(T('Cite as: ', '引用: ') + x.cite) + '</div>' : '')
-            + (it.kind === 'line' && it.at ? ' <button type="button" class="atl-srcs-btn" data-atl-line="' + esc(it.at.lng + ',' + it.at.lat) + '">'
-              + esc(T('Where this line comes from', 'この線の根拠')) + '</button>' : '')
-            + '</li>';
-        });
-        h += '</ol>';
+    const title = T('Read from the tools this answer ran — not written by Atlas. A number marked [n] equals a value that source returned; a number without a mark was not matched to any of them.',
+      'この回答が実行した道具の結果から IntMap が組み立てたもので、Atlas が書いたものではありません。[n] の付いた数字は、その出典が返した値と一致したものです。印の無い数字は、どの結果とも照合できなかったものです。');
+    const summary = markup`<summary class="atl-srcs-h" title="${title}">${sum}</summary>`;
+    /* Show the key only when the answer carries citation marks. The summary's tooltip always explains how the sources were assembled. */
+    const key = o.linked ? markup`<div class="atl-srcs-note">${T('[n] marks a number that matches that source.', '[n] は、その出典の値と一致した数字です。')}</div>` : '';
+    const webRows = web.map((w) => {
+      const href = IntMapSafe.url(w.url);
+      const date = w.date ? markup` <span class="atl-srcs-lic">· ${w.date}</span>` : '';
+      return markup`<li data-kind="web"><span class="atl-srcs-what">${w.title || w.host}</span> — <a class="atl-srcs-src" href="${href}" target="_blank" rel="noopener">${w.host}</a>${date}</li>`;
+    });
+    const webList = webRows.length ? markup`<ol class="atl-srcs-list" data-group="web">${webRows}</ol>` : '';
+    /* What Atlas made and the data it drew on answer different questions. */
+    const groups = [
+      { k: 'figure', head: T('Shapes Atlas drew', 'Atlas が描いた図形'), rows: own.filter((it) => it.kind === 'figure') },
+      { k: 'data', head: T('Data', 'データ'), rows: own.filter((it) => it.kind !== 'figure') },
+    ].filter((g) => g.rows.length);
+    const ownLists = groups.map((g) => {
+      const heading = groups.length > 1 ? markup`<div class="atl-srcs-group">${g.head}</div>` : '';
+      const rows = g.rows.map((it) => {
+        const x = itemText(it);
+        const licence = x.licence ? markup` <span class="atl-srcs-lic">· ${x.licence}</span>` : '';
+        const date = it.date && it.kind !== 'line' ? markup` <span class="atl-srcs-lic">· ${it.date}</span>` : '';
+        const cite = x.cite ? markup`<div class="atl-srcs-cite-line">${T('Cite as: ', '引用: ') + x.cite}</div>` : '';
+        const line = it.kind === 'line' && it.at ? markup` <button type="button" class="atl-srcs-btn" data-atl-line="${it.at.lng + ',' + it.at.lat}">${T('Where this line comes from', 'この線の根拠')}</button>` : '';
+        return markup`<li id="${anchor(o.id, it.n)}" data-n="${it.n}" data-kind="${it.kind}"><span class="atl-srcs-n">[${it.n}]</span> <span class="atl-srcs-what">${x.what}</span> — <span class="atl-srcs-src">${x.source}</span>${licence}${date}${cite}${line}</li>`;
       });
-    }
-    if (mapRows.length) h += '<div class="atl-srcs-mapcredit">' + esc(T('Map background credits (not a source of the answer): ', '背景地図の帰属（この回答の出典ではありません）: ') + mapRows.map((it) => it.source).join(' · ')) + '</div>';
-    if (o.credit) h += '<div class="atl-srcs-credit-line">' + esc(T('Credit line: ', '出典表記: ') + o.credit) + '</div>';
-    if (o.pending) h += '<div class="atl-srcs-note atl-srcs-wait">' + esc(T('Reading the records of the lines on the map…', '地図の線の記録を読んでいます…')) + '</div>';
-    /* the citation formats (APA · Chicago · BibTeX · RIS) stay whole — behind one small menu instead of a heading of their own */
-    h += '<details class="atl-srcs-citebox atl-menu"><summary>' + esc(T('Cite this answer', 'この回答を引用する')) + '</summary><div class="atl-srcs-citebody"></div></details>';
-    return h + '</details>';
+      return markup`${heading}<ol class="atl-srcs-list" data-group="${g.k}">${rows}</ol>`;
+    });
+    const mapCredit = mapRows.length ? markup`<div class="atl-srcs-mapcredit">${T('Map background credits (not a source of the answer): ', '背景地図の帰属（この回答の出典ではありません）: ') + mapRows.map((it) => it.source).join(' · ')}</div>` : '';
+    const credit = o.credit ? markup`<div class="atl-srcs-credit-line">${T('Credit line: ', '出典表記: ') + o.credit}</div>` : '';
+    const wait = o.pending ? markup`<div class="atl-srcs-note atl-srcs-wait">${T('Reading the records of the lines on the map…', '地図の線の記録を読んでいます…')}</div>` : '';
+    /* The citation formats stay behind one small menu. */
+    const citeBox = markup`<details class="atl-srcs-citebox atl-menu"><summary>${T('Cite this answer', 'この回答を引用する')}</summary><div class="atl-srcs-citebody"></div></details>`;
+    return markup`<details class="atl-srcs" data-atl-srcs="${o.id || ''}"${o.open ? 'open' : ''}>${summary}${key}${webList}${ownLists}${mapCredit}${credit}${wait}${citeBox}</details>`;
   }
+  const footerHtml = (items, options) => String(footerMarkup(items, options));
 
   /** plainItems(items) → the list as stored data and as text (the notebook, a briefing, a copy): no values, no markup */
   function plainItems(items) {
@@ -443,7 +466,7 @@ export function makeAtlasAnswerSources(deps) {
     return out;
   }
 
-  return { numbersIn, collect, linkNumbers, chipSources, footerHtml, plainItems, creditsOf, anchor, say, T, lang, MIN_DIGITS };
+  return { numbersIn, collect, linkNumbers, chipSources, footerHtml, footerMarkup, plainItems, creditsOf, anchor, say, T, lang, MIN_DIGITS };
 }
 
 /* ══ THE BROWSER HALF ═════════════════════════════════════════════════════════════════════════════════
@@ -539,7 +562,7 @@ export function attachSources(ctx) {
     let web = [];
     return {
       head: (html) => {
-        let out = core.linkNumbers(html, items, bubble.__atlSrcId); if (out !== html) linked = true;
+        let out = core.linkNumbers(html, items, bubble.__atlSrcId); if (String(out) !== String(html)) linked = true;
         const c = core.chipSources(out); out = c.html;
         const known = (typeof ctx.cites === 'function' ? (ctx.cites(bubble) || []) : []);
         web = c.sources.map((w) => { const m = known.find((k) => k && k.url === w.url) || {};
@@ -548,7 +571,7 @@ export function attachSources(ctx) {
         return out;
       },
       /* read AFTER head(): whether any number was actually linked decides whether the mark's key is shown */
-      get footer() { return o.final ? core.footerHtml(items, { id: bubble.__atlSrcId, pending, credit, linked, web, open: !!bubble.__atlSrcsOpen }) : ''; },
+      get footer() { return o.final ? core.footerMarkup(items, { id: bubble.__atlSrcId, pending, credit, linked, web, open: !!bubble.__atlSrcsOpen }) : ''; },
       items,
     };
   }
@@ -671,7 +694,7 @@ export function attachSources(ctx) {
     bubble.__atlSrcCredit=String(saved?.credit || '');
     if(saved?.facts) bubble.__atlSrcExtra={facts:saved.facts};
     const numbered=core.linkNumbers(head,items,id);
-    return {head:core.chipSources(numbered).html,srcs:core.footerHtml(items,{id,web,credit:bubble.__atlSrcCredit,linked:numbered!==head})};
+    return {head:core.chipSources(numbered).html,srcs:core.footerMarkup(items,{id,web,credit:bubble.__atlSrcCredit,linked:String(numbered)!==String(head)})};
   }
   return { compose, bind, ready, checkpoint, restore };
 }

@@ -18,6 +18,7 @@
  *  «your data» is. Neither ever reads another account: the database decides the account from the
  *  verified session, and no argument here can name one.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { noArgs } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
@@ -40,13 +41,17 @@ export default [
       const inv = await M.readInventory(HOST.DB);
       if (!inv.ok) return R(false, warn(esc(M.failureText(inv.error, lang))), inv.error === 'sign_in' ? { meta: SIGN_IN } : null);
       const v = M.inventoryView(inv.rows, lang);
-      const line = (i) => '<div style="font-size:12px;line-height:1.6;"><b>' + esc(i.label) + '</b> · ' + i.rows + (i.purpose ? ' — ' + esc(i.purpose) : '') + (i.retention ? ' <span style="opacity:.75;">(' + esc(T('kept: ', '保持: ') + i.retention) + ')</span>' : '') + '</div>';
-      let h = '<div style="font-weight:600;margin:2px 0 6px;">' + esc(T('Your data — ' + v.total + ' records', 'あなたのデータ — ' + v.total + ' 件')) + '</div>';
-      if (v.you.length) h += '<div style="font-size:11px;font-weight:600;opacity:.7;margin:6px 0 2px;">' + esc(T('What you created', 'あなたが作ったもの')) + '</div>' + v.you.map(line).join('');
-      if (v.intmap.length) h += '<div style="font-size:11px;font-weight:600;opacity:.7;margin:6px 0 2px;">' + esc(T('What IntMap recorded about your use', 'IntMap が利用について記録したもの')) + '</div>' + v.intmap.map(line).join('');
-      if (v.none.length) h += note(esc(T('None held: ', '保持なし: ') + v.none.map((i) => i.label).join(' · ')));
-      h += note(esc(T('This is the same set that deleting the account removes. A full copy can be downloaded from Account ▸ Your data.', 'アカウントを削除すると消えるものと同じ範囲です。完全なコピーは「アカウント ▸ あなたのデータ」からダウンロードできます。')));
-      return R(true, h);
+      const html = IntMapSafe.markup;
+      const line = (entry) => {
+        const purpose = entry.purpose ? ' — ' + entry.purpose : '';
+        const retention = entry.retention ? html` <span style="opacity:.75;">(${T('kept: ', '保持: ') + entry.retention})</span>` : '';
+        return html`<div style="font-size:12px;line-height:1.6;"><b>${entry.label}</b> · ${entry.rows}${purpose}${retention}</div>`;
+      };
+      const group = (title, entries) => entries.length ? html`<div style="font-size:11px;font-weight:600;opacity:.7;margin:6px 0 2px;">${title}</div>${entries.map(line)}` : '';
+      const title = T('Your data — ' + v.total + ' records', 'あなたのデータ — ' + v.total + ' 件');
+      const none = v.none.length ? note(esc(T('None held: ', '保持なし: ') + v.none.map((i) => i.label).join(' · '))) : '';
+      const sameSet = note(esc(T('This is the same set that deleting the account removes. A full copy can be downloaded from Account ▸ Your data.', 'アカウントを削除すると消えるものと同じ範囲です。完全なコピーは「アカウント ▸ あなたのデータ」からダウンロードできます。')));
+      return R(true, html`<div style="font-weight:600;margin:2px 0 6px;">${title}</div>${group(T('What you created', 'あなたが作ったもの'), v.you)}${group(T('What IntMap recorded about your use', 'IntMap が利用について記録したもの'), v.intmap)}${none}${sameSet}`);
     },
   },
   {

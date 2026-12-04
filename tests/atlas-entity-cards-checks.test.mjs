@@ -50,7 +50,7 @@ test('the card: the name on a line of its own, what it is under it, one switch p
   const shapes = [{ id: 's1', item: 1, want: 'area', basis: 'real', source: 'OpenStreetMap' }];
   const cards = groupEntities({ records, shapes, fills: [], tag: 'ja' });
   const hidden = new Set(['s1']);
-  const h = cardsHtml(cards, { esc, L, tag: 'ja', hidden: (id) => hidden.has(id), shapeText: (s) => 'real outline — ' + s.source, sourceText: null });
+  const h = String(cardsHtml(cards, { esc, L, tag: 'ja', hidden: (id) => hidden.has(id), shapeText: (s) => 'real outline — ' + s.source, sourceText: null }));
   assert.match(h, /<div class="atl-ent-nm" lang="ja">延辺朝鮮族自治州<\/div><div class="atl-ent-d">role1<\/div>/);
   assert.equal((h.match(/class="atl-ent-el[ "]/g) || []).length, 2, 'the point and the outline');
   assert.match(h, /class="atl-ent-el" data-figs="s1" aria-pressed="false"/, 'a figure that is off says so');

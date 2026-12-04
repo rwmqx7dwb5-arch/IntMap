@@ -222,11 +222,11 @@ test('R494 ⑩ the seventh source is rendered, not silently dropped', () => {
   const list = Array.from({ length: 9 }, (_, i) => ({
     url: 'https://example' + i + '.org/a', title: 'Article ' + i, src: 'Example ' + i,
   }));
-  const h = R.linkCards(list);
+  const h = String(R.linkCards(list));
   assert.equal((h.match(/class="atl-lc"/g) || []).length, 9, 'every card is in the DOM');
   assert.ok(h.includes('class="atl-lc-rest" hidden'), 'the overflow starts hidden');
   assert.ok(/class="atl-lc-more"[^>]*>\+3</.test(h), 'and a chip says how many there are');
-  const six = R.linkCards(list.slice(0, 6));
+  const six = String(R.linkCards(list.slice(0, 6)));
   assert.ok(!six.includes('atl-lc-more'), 'six or fewer needs no chip');
 });
 
@@ -534,7 +534,7 @@ test('R151 #11 Atlas source cards drop SNS / UGC / shorteners / video hosts', ()
   assert.equal(R._atlBadSourceHost('www.reuters.com'), false, '…and a newsroom is not');
   assert.equal(R._atlCleanUrl('https://twitter.com/a/b'), null, 'R153: _atlCleanUrl (used by linkCards AND the inline evidence links) drops bad hosts');
   assert.ok(R._atlCleanUrl('https://www.reuters.com/world/x'), '…and keeps a real source');
-  assert.equal((R.linkCards([{ url: 'https://x.com/a', title: 'A', src: 'X' }, { url: 'https://www.reuters.com/a', title: 'B', src: 'Reuters' }]).match(/class="atl-lc"/g) || []).length, 1,
+  assert.equal((String(R.linkCards([{ url: 'https://x.com/a', title: 'A', src: 'X' }, { url: 'https://www.reuters.com/a', title: 'B', src: 'Reuters' }])).match(/class="atl-lc"/g) || []).length, 1,
     'the source cards never show the dropped host');
   // prompt reinforcement — a spelling: the analysis prompt is assembled in the console's closure
   assert.match(html, /NEVER cite social media, user-generated forums, link shorteners or video platforms/, 'analysis prompt forbids SNS sources');

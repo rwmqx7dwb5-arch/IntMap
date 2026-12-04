@@ -36,11 +36,11 @@ test('Atlas and the place card report the modern drawing after the dated nationa
   assert.equal(history.boundaryEvidence.kind, 'modern');
   const map = await H.borders.boundaryEvidenceAt(new Date(date), pt);
   assert.equal(history.boundaryEvidence.source, map.source);
-  assert.match(r.html, /present-day boundary/);
+  assert.match(String(r.html), /present-day boundary/);
   const post = history.nation.gaps.find(g => g.afterTheRecords);
   assert.equal(post.scope, 'dated historical records');
   assert.equal(post.mapSource, map.source);
-  assert.doesNotMatch(r.html, /No historical record covers these years/);
+  assert.doesNotMatch(String(r.html), /No historical record covers these years/);
   // A change during a year must not return both jurisdictions for a question about one day.
   const magome = { lng: 137.5663, lat: 35.5261 };
   for (const [at, unit] of [['2005-02-12', 'Nagano'], ['2005-02-13', 'Gifu']]) {
@@ -49,7 +49,7 @@ test('Atlas and the place card report the modern drawing after the dated nationa
     assert.deepEqual(entries.map(e => e.name), [unit]);
     assert.match(entries[0].transferSource, /city\.nakatsugawa\.lg\.jp/);
     assert.match(entries[0].geometrySource, /mlit\.go\.jp/);
-    assert.ok(answer.html.includes(entries[0].geometrySource) && answer.html.includes(entries[0].transferSource));
+    assert.ok(String(answer.html).includes(entries[0].geometrySource) && String(answer.html).includes(entries[0].transferSource));
   }
   const ancient = await action.run({ ...pt, date: '-44-03-15' }, {}, K);
   assert.equal(ancient.exec.placeHistory.atDate.date, '-000044-03-15');
