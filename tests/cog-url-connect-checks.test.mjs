@@ -337,7 +337,8 @@ test('a versioned Geodetic TIFF applies its declared pair and bilinear offset be
     warp: w.IntMapGisWarp, crs: w.IntMapGisCrs });
   const keys = [1024, 0, 1, 2, 1025, 0, 1, 1, 2048, 0, 1, 4326, 4096, 0, 1, 5773, 4099, 0, 1, 9001];
   const dem = server(buildCog(keys), { etag: '"dem-v1"' });
-  const grid = server(buildCog(null, { x0: 130, y0: 40, px: 2 * PX },
+  const pointKeys = [1024, 0, 1, 2, 1025, 0, 1, 2, 2048, 0, 1, 4326];
+  const grid = server(buildCog(pointKeys, { x0: 130.01, y0: 39.99, px: 2 * PX },
     '<GDALMetadata><Item name="TYPE">VERTICAL_OFFSET_VERTICAL_TO_VERTICAL</Item>' +
     '<Item name="source_crs_epsg_code">5773</Item><Item name="target_crs_epsg_code">3855</Item>' +
     '<Item name="DESCRIPTION" sample="0" role="description">vertical_offset</Item></GDALMetadata>'), { etag: '"grid-v1"' });
@@ -363,6 +364,8 @@ test('a versioned Geodetic TIFF applies its declared pair and bilinear offset be
     const stale = await resolve({ ...options,
       verticalCorrection: { ...options.verticalCorrection, etag: '"grid-v0"' } });
     assert.equal(stale.why, 'source-unreadable');
+    const outside = await resolve({ ...options, bounds: [130, 39.99, 130.01, 40], width: 1, height: 1 });
+    assert.equal(outside.why, 'vertical-grid-coverage-incomplete');
   } finally { globalThis.fetch = prevFetch; }
 });
 
