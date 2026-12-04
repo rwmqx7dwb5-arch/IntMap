@@ -816,28 +816,24 @@ export function timeAdmin1(HOST) {
         const f = _vtFilter(1, 2, at);
         const dated = f => frontierPolicy.frontierWayInForce(f, at);
         const ways = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })).filter(dated));
-        const key = shapeKey(ways), previous = guideContext, cached = latestFrontierGuides;
+        const key = shapeKey(ways, true), previous = guideContext, cached = latestFrontierGuides;
         if (cached?.day !== day || cached.reference !== evidence.reference || cached.key !== key) {
           const reference = evidence.reference || evidence.strokes;
-          const geographic = { ...evidence, strokes: reference };
-          latestFrontierGuides = {
-            day, reference: evidence.reference, key, lines: frontierPolicy.corroboratedFrontiers(geographic, ways),
-            promoted: false,
-          };
+          const IDs = [...new Set(ways.map(f => f.properties?.osm_id).filter(id => id != null))];
+          let shared = [];
+          if (IDs.length && evidence.reference) {
+            const query = ['all', _vtFilter(3, 7, at), ['in', ['get','osm_id'], ['literal', IDs]]];
+            const subdivisions = shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: query })).filter(dated);
+            const sameWays = new Set(subdivisions.map(f => f.properties.osm_id));
+            const confirmed = ways.filter(f => sameWays.has(f.properties?.osm_id));
+            const refined = frontierPolicy.refineNationalFrontiers(reference, confirmed);
+            if (refined.strokes !== reference) eraBorders()?.acceptSharedFrontierCourse?.(day, reference, refined.strokes);
+            shared = refined.shared;
+          }
+          const lines = shared.length ? shared : frontierPolicy.corroboratedFrontiers({ ...evidence, strokes: reference }, ways);
+          latestFrontierGuides = { day, reference: evidence.reference, key, lines };
         }
         const resolved = latestFrontierGuides;
-        if (cfg.gaps && !resolved.promoted && evidence.reference && resolved.lines.length) {
-          const IDs = [...new Set(resolved.lines.map(f => f.properties?.osm_id).filter(id => id != null))];
-          const query = ['all', _vtFilter(3, 7, at), ['in', ['get','osm_id'], ['literal', IDs]]];
-          const subdivisions = shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: query })).filter(dated);
-          const shared = new Set(subdivisions.map(f => f.properties.osm_id));
-          if (shared.size) {
-            const confirmed = resolved.lines.filter(f => shared.has(f.properties?.osm_id));
-            const refined = frontierPolicy.refineNationalFrontiers(evidence.reference, confirmed);
-            resolved.promoted = true;
-            eraBorders()?.acceptSharedFrontierCourse?.(day, evidence.reference, refined);
-          }
-        }
         const revision = eraBorders()?.frontierStrokesAt?.(day)?.revision ?? evidence.revision;
         if (previous?.resolved === resolved && previous.revision === revision) return false;
         const adopted = new Set((eraBorders()?.frontierStrokesAt?.(day)?.strokes || [])
@@ -848,7 +844,7 @@ export function timeAdmin1(HOST) {
       }
       function nativeFrontierInk(ended, evidence, day, tolerance) {
         if (!evidence || !guideContext?.native.length) return { ids: new Set(), remainder: [] };
-        const key = shapeKey(ended), memo = nativeFrontierMemo;
+        const key = shapeKey(ended, true), memo = nativeFrontierMemo;
         if (memo?.context === guideContext && memo?.day === day && memo?.revision === evidence.revision
           && memo?.key === key && memo?.tolerance === tolerance) return memo.ink;
         const ink = frontierPolicy.partitionNativeFrontiers(ended, evidence, guideContext.native, tolerance);
@@ -863,10 +859,15 @@ export function timeAdmin1(HOST) {
         excludedWays = key;
         nativeClipped = on;
       }
-      function shapeKey(fs) {
+      function shapeKey(fs, ways = false) {
         let n = 0, h = 0;
         const run = (l) => { for (const p of l) { n++; h = (h * 31 + Math.round(p[0] * 1e5) * 7 + Math.round(p[1] * 1e5)) | 0; } };
-        for (const f of fs) { const g = f && f.geometry; if (!g) continue; if (g.type === 'LineString') run(g.coordinates); else if (g.type === 'MultiLineString') g.coordinates.forEach(run); }
+        for (const f of fs) {
+          const g = f?.geometry; if (!g) continue;
+          if (ways) h = (h * 31 + (+f.properties?.osm_id || 0)) | 0;
+          if (g.type === 'LineString') run(g.coordinates);
+          else if (g.type === 'MultiLineString') g.coordinates.forEach(run);
+        }
         return fs.length + ':' + n + ':' + h;
       }
       function modernFrontierLines(lines, fc, day, my) {
@@ -900,7 +901,7 @@ export function timeAdmin1(HOST) {
           // displacement at this zoom. The historical record's error is separate.
           const tolerance = Math.min(0.65, 40075 / (1024 * 2 ** Math.max(0, tz)));
           if (!cfg.now) {
-            const pieces = evidence && vtF
+            const pieces = evidence && vtF && guideContext?.native.length
               ? ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: vtF }))) : [];
             const { ids, remainder } = nativeFrontierInk(pieces, evidence, day, tolerance);
             writeTileRemainder(remainder);
@@ -946,7 +947,9 @@ export function timeAdmin1(HOST) {
             const reviewed = changes?.inView(shownFC, GE().camera?.getBounds?.())
               ? new Set(ended.filter(f => changes.touches(f.geometry, shownFC, f.properties)).map(f => f.properties?.osm_id).filter(id => id != null))
               : new Set();
-            const native = nativeFrontierInk(ownPieces(ended.filter(f => !reviewed.has(f.properties?.osm_id))), evidence, day, tolerance);
+            const affectedByFrontier = guideContext?.native.length
+              ? ownPieces(ended.filter(f => !reviewed.has(f.properties?.osm_id))) : [];
+            const native = nativeFrontierInk(affectedByFrontier, evidence, day, tolerance);
             const affected = ownPieces(ended.filter(f => reviewed.has(f.properties?.osm_id)));
             vto = ownPieces(open).concat(affected);
             if (changes) vto = changes.lines(changes.upstreamLines(vto, shownFC), shownFC);
@@ -975,7 +978,7 @@ export function timeAdmin1(HOST) {
         } catch (_) {}
       }
       function writeTileRemainder(lines) {
-        const key = shapeKey(lines);
+        const key = shapeKey(lines, true);
         if (key === _vtoKey || !GE().layers.hasSource(tileRemainderSrc)) return;
         writeSource(tileRemainderSrc, { type: 'FeatureCollection', features: lines });
         _vtoKey = key;

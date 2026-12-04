@@ -166,8 +166,9 @@ function pieceIndex(pieces, eps) {
   }
   function nearest(x, y) { const c = closest(x, y, eps); return c && c.p; }
   function any(x, y, radius = eps) { let hit = false; visit(x, y, () => (hit = true), radius); return hit; }
+  const projectHit = (x, y, filter) => closest(x, y, 2 * eps, filter);
   function project(x, y, filter) {
-    const c = closest(x, y, 2 * eps, filter); if (!c) return null;
+    const c = projectHit(x, y, filter); if (!c) return null;
     const { p, t } = c;
     return [p.a[0] + (p.b[0] - p.a[0]) * t, p.a[1] + (p.b[1] - p.a[1]) * t];
   }
@@ -182,7 +183,7 @@ function pieceIndex(pieces, eps) {
     const along = (x - p.a[0]) * kx * wx + (y - p.a[1]) * KM_LAT * wy;
     return parallel && along >= 0 && along <= wx * wx + wy * wy;
   }
-  return { nearest, any, project, follows };
+  return { nearest, any, project, projectHit, follows };
 }
 
 /* ⚠ ALONG, NOT ONLY NEAR. A line that crosses another, or a third border that leaves a matched one at a tripoint,
@@ -292,6 +293,63 @@ export function partitionCorroboratedOverlap(features, visible, epsKm) {
   };
 }
 
+/* Match extent along the source course, including the space between source
+ * vertices. An angular test on the old course alone can leave its straight
+ * chords beside the accepted river bends. Each projected interval is tied
+ * to the source path named by the reciprocal match. */
+function projectAlignment(era, pieces, index, target, sourceOf, eps) {
+  const locations = new Map(pieces.map((p, i) => [p, i]));
+  const cumulative = new Float64Array(pieces.length + 1);
+  pieces.forEach((p, i) => { cumulative[i + 1] = cumulative[i] + p.len; });
+  const intervals = [], used = new Set();
+  for (const p of target) {
+    const owner = sourceOf.get(p);
+    const accepts = q => q.f === owner.f && q.l === owner.l;
+    const head = index.projectHit(...p.a, accepts), tail = index.projectHit(...p.b, accepts);
+    if (!head || !tail) continue;
+    const h = locations.get(head.p), t = locations.get(tail.p);
+    const span = Math.abs(cumulative[h] + head.t * head.p.len - cumulative[t] - tail.t * tail.p.len);
+    if (span > p.len + 2 * eps) continue;
+    const a = h + head.t, b = t + tail.t;
+    used.add(p);
+    if (a === b) continue;
+    intervals.push({ a: Math.min(a, b), b: Math.max(a, b), f: owner.f, l: owner.l,
+      head: a < b ? p.a : p.b, tail: a < b ? p.b : p.a });
+  }
+  intervals.sort((u, v) => u.a - v.a);
+  const cuts = [];
+  for (const cut of intervals) {
+    const last = cuts.at(-1);
+    if (last && last.f === cut.f && last.l === cut.l && cut.a <= last.b) {
+      if (cut.b > last.b) { last.b = cut.b; last.tail = cut.tail; }
+    } else cuts.push(cut);
+  }
+  const remainder = [], changed = new Set();
+  remainder.skipped = pieces.skipped;
+  let pos = 0, distance = 0;
+  pieces.forEach((p, i) => {
+    let start = i, anchor = p.a;
+    while (pos < cuts.length && cuts[pos].b <= i) {
+      const cut = cuts[pos++];
+      if (cut.b === i && cut.f === p.f && cut.l === p.l) anchor = cut.tail;
+    }
+    let j = pos;
+    while (j < cuts.length && cuts[j].a < i + 1) {
+      const cut = cuts[j];
+      if (cut.a > start) remainder.push({ ...p, a: anchor, b: cut.head, first: p.first || start > i });
+      distance += (Math.min(cut.b, i + 1) - Math.max(cut.a, i)) * p.len;
+      changed.add(p.f);
+      start = cut.b; anchor = cut.tail;
+      if (start >= i + 1) break;
+      j++;
+    }
+    if (anchor !== p.a) changed.add(p.f);
+    if (start < i + 1) remainder.push({ ...p, a: anchor, first: p.first || start > i });
+  });
+  const remaining = used.size ? rebuild(era, remainder, remainder.map(() => true), true, changed) : era;
+  return { remaining, used, distance };
+}
+
 /**
  * samePlace(era, modern, { epsKm, stepKm, excluded, eligible })
  *   era      — the record's border lines for the date (Features of LineString / MultiLineString)
@@ -357,14 +415,29 @@ export function samePlace(era, modern, opts) {
     return true;
   });
   const mKeep = keepLongGroups(M, mNear, min);
+  const kept = M.filter((_, i) => mKeep[i]);
+  let eraKm = 0, candidateKm = 0;
+  E.forEach((p, i) => { eraKm += p.len; if (close[i]) candidateKm += p.len; });
+  if (sourceOf) {
+    const projected = projectAlignment(eraFeats, E, eIx, kept, sourceOf, eps);
+    // Keep the target course with the original source feature's attributes.
+    const assigned = kept.filter(p => projected.used.has(p)).map(p => {
+      const source = sourceOf.get(p);
+      return { ...p, f: source.f, l: p.f + ':' + p.l + ':' + source.l, target: p.f };
+    });
+    const restyle = opts.alignProperties && (p => opts.alignProperties(eraFeats[p.f], modFeats[p.target]));
+    return {
+      era: projected.remaining,
+      modern: rebuild(modFeats, M, M.map(p => projected.used.has(p))),
+      aligned: rebuild(eraFeats, assigned, assigned.map(() => true), false, null, restyle),
+      matchedKm: projected.distance, candidateKm, comparableKm: projected.distance, eraKm,
+    };
+  }
   /* 3. the record's piece goes only where an accepted piece of today's line runs along it */
-  const kept = M.filter((_, i) => mKeep[i]), kIx = pieceIndex(kept, eps);
+  const kIx = pieceIndex(kept, eps);
   const besideKept = (p, i) => {
     const [x, y] = mid(p);
-    const nearest = kIx.nearest(x, y);
-    if (!nearest || !along(eWin[i], kIx)) return false;
-    const owner = sourceOf?.get(nearest);
-    if (owner && (owner.f !== p.f || owner.l !== p.l)) return false;
+    if (!kIx.nearest(x, y) || !along(eWin[i], kIx)) return false;
     if (!opts.exclusive) return true;
     const point = kIx.project(x, y);
     const candidate = eIx.nearest(point[0], point[1]);
@@ -375,26 +448,14 @@ export function samePlace(era, modern, opts) {
      but it does not stay beside today's line as a doubled stroke either */
   const copy = eligible ? keepLongGroups(E, E.map((p, i) => !eligible[p.f] && besideKept(p, i) && !excluded(...mid(p))), min) : null;
   const eGone = E.map((p, i) => (eRun[i] && besideKept(p, i)) || !!copy?.[i]);
-  let matchedKm = 0, eraKm = 0, candidateKm = 0, comparableKm = 0;
-  E.forEach((p, i) => {
-    eraKm += p.len;
-    if (close[i]) candidateKm += p.len;
-    if (eRun[i] || copy?.[i]) comparableKm += p.len;
-    if (eGone[i]) matchedKm += p.len;
-  });
   const changed = opts.preserveUnmatched ? new Set() : null;
-  if (changed) E.forEach((p, i) => { if (eGone[i]) changed.add(p.f); });
-  const result = { era: rebuild(eraFeats, E, eGone.map((g) => !g), true, changed), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, comparableKm, eraKm };
+  let matchedKm = 0, comparableKm = 0;
+  E.forEach((p, i) => {
+    if (eRun[i] || copy?.[i]) comparableKm += p.len;
+    if (eGone[i]) { matchedKm += p.len; changed?.add(p.f); }
+  });
+  const result = { era: rebuild(eraFeats, E, eGone.map(g => !g), true, changed),
+    modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, comparableKm, eraKm };
   if (opts.captureEra) result.eraMatched = rebuild(eraFeats, E, eGone);
-  if (sourceOf) {
-    // Keep the target course, including all its bends, with the administrative
-    // feature's own attributes. A target run can cross several source ways.
-    const assigned = kept.map(p => {
-      const source = sourceOf.get(p);
-      return { ...p, f: source.f, l: p.f + ':' + p.l + ':' + source.l, target: p.f };
-    });
-    const restyle = opts.alignProperties && (p => opts.alignProperties(eraFeats[p.f], modFeats[p.target]));
-    result.aligned = rebuild(eraFeats, assigned, assigned.map(() => true), false, null, restyle);
-  }
   return result;
 }

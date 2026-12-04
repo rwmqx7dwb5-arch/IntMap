@@ -69,18 +69,20 @@ export function corroboratedFrontiers(evidence, nationalWays) {
  * can contribute the detailed course to both layers. Reviewed local
  * courses already cite stronger evidence and take precedence. */
 export function refineNationalFrontiers(strokes, sharedWays) {
-  if (!strokes.length || !sharedWays.length) return strokes;
+  if (!strokes.length || !sharedWays.length) return { strokes, shared: [] };
   const { groups, other } = byPositionalError(strokes);
-  let moved = false;
+  const shared = [];
   for (const [epsKm, selected] of groups) {
     const matched = samePlace(selected, sharedWays, {
       epsKm, corroboratingToleranceKm: GUIDE_TOLERANCE_KM, align: true, preserveUnmatched: true,
       alignProperties: (source, target) => ({ ...source.properties, frontierWay: target.properties?.osm_id }),
     });
-    if (matched.matchedKm) { other.push(...matched.era, ...matched.aligned); moved = true; }
-    else other.push(...selected);
+    if (matched.matchedKm) {
+      other.push(...matched.era, ...matched.aligned);
+      shared.push(...matched.modern);
+    } else other.push(...selected);
   }
-  return moved ? other : strokes;
+  return { strokes: shared.length ? other : strokes, shared };
 }
 
 /* The witness establishes which subdivision pieces are the actual frontier.

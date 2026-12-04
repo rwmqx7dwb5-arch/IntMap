@@ -56,13 +56,15 @@ test('a shared dated OHM way supplies its detailed coordinates to the country wi
   const reviewed = meridian(25, { _rec: 'cshapes', course: 'instrument' });
   const national = [olderOutline, reviewed];
   const refined = refineNationalFrontiers(national, [path]);
-  assert.ok(refined.includes(reviewed));
-  const detailed = refined.filter(f => f.properties.frontierWay === 10);
+  assert.ok(refined.strokes.includes(reviewed));
+  const detailed = refined.strokes.filter(f => f.properties.frontierWay === 10);
   assert.ok(detailed.length > 0);
   assert.ok(detailed.every(f => f.properties._rec === olderOutline.properties._rec));
   for (const vertex of path.geometry.coordinates.slice(1,-1))
     assert.ok(detailed.some(f => f.geometry.coordinates.includes(vertex)));
   assert.equal(path.properties.osm_id, 10, 'the administrative way retains its own ID');
+  assert.deepEqual(detailed.map(f => f.geometry), refined.shared.map(f => f.geometry),
+    'both representations carry the same accepted course');
 });
 
 test('a dated way can corroborate a match only during its ordered effective span', () => {
@@ -71,4 +73,13 @@ test('a dated way can corroborate a match only during its ordered effective span
   assert.ok(!frontierWayInForce(way({ start_decdate: 1700.5, end_decdate: 1701.5 }), 1701.5));
   assert.ok(!frontierWayInForce(way({ start_decdate: 1700, end_date: 'unknown' }), 1701));
   assert.ok(!frontierWayInForce(way({ start_date: '1700' }), 1701));
+});
+
+test('a detailed confirmed course replaces the old chords along its proven extent', () => {
+  const loop = ink([[24,49],[23.94,49.3],[24.11,49.32],[24.01,49.65],[23.96,50.3],[24.03,50.8],[24,51]], { osm_id: 10 });
+  const { strokes, shared } = refineNationalFrontiers([olderOutline], [loop]);
+  assert.ok(shared.length);
+  const remainingCoarse = strokes.filter(f => f.properties.frontierWay == null);
+  assert.ok(!remainingCoarse.some(f => f.geometry.coordinates.some(([x,y]) => x === 24.08 && y > 49.16 && y < 50.84)),
+    'the old course must not continue beside the matching bends');
 });
