@@ -21,6 +21,7 @@
      node scripts/hist-line-precision.mjs                    # seam, sweep and rank over the default years
      node scripts/hist-line-precision.mjs --years 1500,1900   # chosen years
      node scripts/hist-line-precision.mjs --json out.json     # also write the rows
+     node scripts/hist-line-precision.mjs --border-admin [--sheet-route fallback|raw]
    It writes nothing into the repository. */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -28,6 +29,8 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { closedRing } from './build-border-coast.mjs';
 import { PRESENT_EPS_KM } from '../js/admin-present.js';
+import { nearestSheet } from '../js/hist-sheet-pick.js';
+import * as frontierPolicy from '../js/hist-admin-frontiers.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const KM = 111.32, RAD = Math.PI / 180;
@@ -96,36 +99,67 @@ function records() {
     const tol = Number(P.targetTolerance ?? b.tolerance ?? NaN), dec = Number(P.decimals ?? b.decimals ?? NaN);
     out.push({ key, file: s.file, global: s.global, b, draw: s.draw, tol, dec });
   }
+  const last = Math.max(...takeovers(out).map((x) => Math.floor(x.day / 10000)));
+  for (const R of out) if (Array.isArray(R.b.snaps) && Number.isFinite(last)) R.sheetEnd = last;
   return out;
 }
 
-/* the polygons a record draws at day t. A ring-pooled row bundle answers by its rows' dates inside the band its
-   own head states (`window`); a sheet bundle (`snaps`) answers with the latest sheet at or before the year, as the
-   era layer's `nearest` does for the years between two sheets. */
-function polysAt(R, t) {
+/* The source-level sweep and takeover comparisons use each earlier edition. The seam
+   gate follows the page's closest-sheet rule, either in the composition or as an
+   emergency full-sheet fallback. A fallback can still be drawn after CShapes begins. */
+function sheetAt(R, y, route = 'raw') {
+  if (route !== 'fallback' && R.sheetEnd != null && y >= R.sheetEnd) return null;
+  if (route !== 'raw') {
+    const year = nearestSheet(y, R.b.snaps.map((s) => s.y), R.sheetEnd ?? Infinity);
+    return R.b.snaps.find((s) => s.y === year) ?? null;
+  }
+  let latest = null;
+  for (const sheet of R.b.snaps) if (sheet.y <= y && (!latest || sheet.y > latest.y)) latest = sheet;
+  return latest;
+}
+
+/* The polygons a record draws at day t, from either a selected sheet or its dated rows. */
+function polysAt(R, t, sheet) {
   const b = R.b, y = Math.floor(t / 10000), out = [];
-  if (Array.isArray(b.window) && !(b.window[0] <= y && y <= b.window[1])) return out;
   if (Array.isArray(b.snaps)) {
-    let s = null; for (const x of b.snaps) if (x.y <= y && (!s || x.y > s.y)) s = x;
+    if (!inWindow(b, t)) return out;
+    const s = sheet === undefined ? sheetAt(R, y) : sheet;
     if (!s) return out;
     for (const f of s.feats || []) for (const p of f[2] || []) out.push(p);
     for (const ps of s.blank || []) for (const p of ps) out.push(p);   /* `blank` is a list of unnamed rows' polygon lists */
     return out;
   }
-  for (const f of b.feats || []) {
-    if (!(ymd(f[2], f[3], f[4]) <= t && t < ymd(f[5], f[6], f[7]))) continue;
-    for (const p of f[8] || []) out.push(p);
-  }
+  for (const f of datedRows(b, t)) for (const p of f[8] || []) out.push(p);
   return out;
 }
 
-/* the drawn edges of a record at day t: unique rings, the runs the ledger strokes */
-function drawnAt(R, t) {
-  const seen = new Set(), segs = [];
-  for (const p of polysAt(R, t)) for (const ri of p) {
+function inWindow(b, t) {
+  const y = Math.floor(t / 10000);
+  return !Array.isArray(b.window) || (b.window[0] <= y && y <= b.window[1]);
+}
+
+function* datedRows(b, t, endInclusive = false) {
+  if (!inWindow(b, t)) return;
+  for (const f of b.feats || []) {
+    const end = ymd(f[5], f[6], f[7]);
+    if (ymd(f[2], f[3], f[4]) <= t && (endInclusive ? t <= end : t < end)) yield f;
+  }
+}
+
+/* Unique rings, with the same marked runs used for the layer's overview strokes. */
+function* markedRuns(R, polygons) {
+  const seen = new Set();
+  for (const p of polygons) for (const ri of p) {
     if (seen.has(ri) || !R.b.rings[ri]) continue; seen.add(ri);
     const V = closedRing(R.b.rings[ri]); if (V.length < 2) continue;
-    for (const [a, z] of runsOf(R.draw[ri], V)) for (let j = a; j < z; j++) segs.push([V[j], V[j + 1]]);
+    for (const [a, z] of runsOf(R.draw[ri], V)) yield [V, a, z];
+  }
+}
+
+function drawnAt(R, t, sheet) {
+  const segs = [];
+  for (const [V, a, z] of markedRuns(R, polysAt(R, t, sheet))) {
+    for (let j = a; j < z; j++) segs.push([V[j], V[j + 1]]);
   }
   return { segs };
 }
@@ -283,26 +317,118 @@ export async function defects() {
   return out;
 }
 
+/* the dates the border/subdivision seam is held on: two in OpenHistoricalMap's band, three in CShapes' (the interwar
+   eastern Poland of the report among them) — about a minute together */
+const SEAM_YEARS = [1750, 1850, 1900, 1925, 1936];
 async function gate(update) {
   const now = await defects();
+  await frontierPolicy.loadSharedFrontierGeometry();
+  { const recs = records(), present = presentLines(recs);
+    for (const y of SEAM_YEARS) for (const r of borderAdminSeam(recs, present, y, { sharedFrontiers: frontierPolicy })) if (now[r.key]) now[r.key].doubledKm = (now[r.key].doubledKm || 0) + r.doubledKm;
+    for (const r of Object.values(now)) r.doubledKm = Math.round(r.doubledKm || 0); }
   const led = existsSync(LEDGER) ? JSON.parse(readFileSync(LEDGER, 'utf8')) : { records: {} };
   const bad = [];
   for (const [k, r] of Object.entries(now)) {
     const was = led.records[k];
-    for (const f of ['generationKm', 'sourceKm']) if (!update && (!was ? r[f] > 0 : r[f] > was[f])) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was ? was[f] : 0} km — a line drawn below the standard was added`);
+    for (const f of ['generationKm', 'sourceKm', 'doubledKm']) if (!update && (!was ? r[f] > 0 : r[f] > (was[f] ?? 0))) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was ? was[f] : 0} km — a line drawn below the standard was added`);
   }
   const list = Object.entries(now).filter(([, r]) => r.generationKm + r.sourceKm > 0).sort((a, b) => b[1].kmYears - a[1].kmYears);
   const total = list.reduce((n, [, r]) => n + r.km, 0);
   console.log(`hist-line-precision: ${total} km of drawn historical line below the standard — target 0 km. Work list (km × years shown):`);
   for (const [k, r] of list) console.log(`  ${k.padEnd(16)} generation ${String(r.generationKm).padStart(9)} km  source ${String(r.sourceKm).padStart(9)} km  ${String(r.kmYears).padStart(9)} k(km·yr)  ${r.file}`);
+  const seamList = Object.entries(now).filter(([, r]) => r.doubledKm > 0).sort((a, b) => b[1].doubledKm - a[1].doubledKm);
+  console.log(`border and subdivisions drawn as two lines for one boundary (${SEAM_YEARS.join(', ')}): ${seamList.reduce((n, [, r]) => n + r.doubledKm, 0)} km — target 0`);
+  for (const [k, r] of seamList) console.log(`  ${k.padEnd(16)} doubled ${String(r.doubledKm).padStart(9)} km`);
   if (update) {
     /* only ever lower: a record's figure is the smaller of the ledger's and today's */
     const records = {};
-    for (const [k, r] of Object.entries(now)) { const was = led.records[k]; records[k] = was ? { generationKm: Math.min(was.generationKm, r.generationKm), sourceKm: Math.min(was.sourceKm, r.sourceKm) } : { generationKm: r.generationKm, sourceKm: r.sourceKm }; }
-    writeFileSync(LEDGER, JSON.stringify({ about: 'Drawn historical line (km) below the precision standard, per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.', target: 0, records }, null, 1) + '\n');
+    for (const [k, r] of Object.entries(now)) { const was = led.records[k]; records[k] = was ? { generationKm: Math.min(was.generationKm, r.generationKm), sourceKm: Math.min(was.sourceKm, r.sourceKm), doubledKm: Math.min(was.doubledKm ?? r.doubledKm, r.doubledKm) } : { generationKm: r.generationKm, sourceKm: r.sourceKm, doubledKm: r.doubledKm }; }
+    writeFileSync(LEDGER, JSON.stringify({ about: 'Drawn historical line (km) below the precision standard, and national line drawn beside a subdivision line for the same boundary (doubledKm), per stroked record — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.', target: 0, records }, null, 1) + '\n');
     return;
   }
   if (bad.length) { for (const b of bad) console.error('✖ ' + b); process.exit(1); }
+}
+
+function strokeFeature(R, polygons, properties) {
+  const coordinates = Array.from(markedRuns(R, polygons), ([points, a, z]) => points.slice(a, z + 1));
+  return { type: 'Feature', geometry: { type: 'MultiLineString', coordinates }, properties };
+}
+
+/* The same active owner IDs and marked overview lines supplied by the national layer.
+   CShapes alone reads its stated end date inclusively in the renderer. */
+function nationalFrontierEvidence(recs, day) {
+  const cs = recs.find(R => R.global === '__CSHAPES');
+  const polities = new Set(), strokes = [];
+  if (cs) for (const row of datedRows(cs.b, day, true)) {
+    const gw = row[1];
+    if (!Number.isInteger(gw)) continue;
+    polities.add(gw);
+    const feature = strokeFeature(cs, row[8] || [], { _rec: 'cshapes', _gw: gw });
+    if (feature.geometry.coordinates.length) strokes.push(feature);
+  }
+  return { polities, strokes };
+}
+
+function* adminFrontierSegments(R, day, policy, evidence) {
+  const bySource = new Map();
+  for (const row of datedRows(R.b, day)) {
+    const source = typeof row[10] === 'string' ? row[10] : undefined;
+    if (!bySource.has(source)) bySource.set(source, []);
+    for (const polygon of row[8] || []) bySource.get(source).push(polygon);
+  }
+  const features = Array.from(bySource, ([source, polygons]) => strokeFeature(R, polygons,
+    { _frontierSet: R.key, _frontierSource: source }));
+  for (const { geometry } of policy.withoutSharedFrontierInk(features, day, evidence)) {
+    const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
+    for (const line of lines) for (let j = 1; j < line.length; j++) yield [line[j - 1], line[j]];
+  }
+}
+
+/* ══ THE BORDER AND THE SUBDIVISIONS ON ONE DATE — ONE BOUNDARY, ONE LINE ═════════════════════════════════════════
+   「国境に面した区分の辺は、国境と同じ線でなければおかしい」 A national border is also the outer edge of every first-level
+   subdivision that touches it, but the two are drawn from different records (CShapes / OpenHistoricalMap / Cliopatria against
+   OpenHistoricalMap subdivisions, the surveys, the reconstructions, the Natural Earth fill), each with its own digitising.
+   Where both draw the same boundary the reader sees two lines a few kilometres apart (measured 2026-12-03 on interwar Poland's
+   eastern border: CShapes 5.6 km from the OHM voivodeships at the median). For each date: the national line, sampled every
+   STEP_KM where it differs from today (today's stretches are the continuity work's), against the first-level subdivision lines
+   drawn that day. ON_LINE_KM or less — one line. Up to MATCH_KM — two lines for one boundary (`doubledKm`). Beyond — no
+   subdivision draws that boundary (not a mismatch). */
+export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', sharedFrontiers } = {}) {
+  if (!['normal', 'fallback', 'raw'].includes(sheetRoute)) throw new Error('Unknown sheet route: ' + sheetRoute);
+  const t = ymd(y, 7, 1);
+  const evidence = sheetRoute === 'normal' && sharedFrontiers?.isSharedFrontierDay(t) ? nationalFrontierEvidence(recs, t) : null;
+  const adm = [], nat = [];
+  for (const R of recs) {
+    const lv = R.b.levels;
+    if (Array.isArray(lv)) {
+      if (lv.some((l) => l <= 4)) {
+        const segs = evidence ? adminFrontierSegments(R, t, sharedFrontiers, evidence) : drawnAt(R, t).segs;
+        for (const g of segs) adm.push(g);
+      }
+      continue;
+    }
+    /* compositeAt draws the residual sheet beside the dated sources. collectionAt
+       reaches the full sheet by itself when the ordinary supplies cannot answer. */
+    const fullSheet = R.global === '__HISTERAS';
+    if ((sheetRoute === 'normal' && fullSheet) || (sheetRoute === 'fallback' && !fullSheet)) continue;
+    const sheet = Array.isArray(R.b.snaps) ? sheetAt(R, y, sheetRoute) : undefined;
+    nat.push({ R, sheetYear: sheet?.y, segs: drawnAt(R, t, sheet).segs });
+  }
+  if (!adm.length) return [];
+  const A = segIndex(adm), rows = [];
+  for (const { R, sheetYear, segs } of nat) {
+    if (!segs.length) continue;
+    let km = 0, today = 0, one = 0, doubled = 0; const d = [];
+    for (const s of samples(segs)) {
+      km += s.w;
+      if (present.national.nearest(s.p, PRESENT_EPS_KM) <= PRESENT_EPS_KM) { today += s.w; continue; }
+      const x = A.nearest(s.p, MATCH_KM);
+      if (x <= ON_LINE_KM) one += s.w; else if (x <= MATCH_KM) { doubled += s.w; d.push(x); }
+    }
+    d.sort((a, b) => a - b);
+    rows.push({ year: y, key: R.key, sheetYear, drawnKm: km, todayKm: today, oneKm: one, doubledKm: doubled, med: q(d, 0.5), p90: q(d, 0.9), max: d.length ? d[d.length - 1] : NaN });
+  }
+  return rows;
 }
 
 const DEFAULT_YEARS = [-1000, -500, 0, 300, 600, 900, 1100, 1300, 1500, 1600, 1688, 1700, 1750, 1800, 1850, 1885, 1900, 1914, 1925, 1938, 1950, 1975, 2000];
@@ -311,6 +437,18 @@ async function main() {
   const arg = process.argv.slice(2), opt = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
   const years = opt('--years') ? opt('--years').split(',').map(Number) : DEFAULT_YEARS;
   if (arg.includes('--check') || arg.includes('--update')) return gate(arg.includes('--update'));
+  if (arg.includes('--border-admin')) {
+    const recs = records(), present = presentLines(recs);
+    const sheetRoute = opt('--sheet-route') ?? 'normal';
+    if (sheetRoute === 'normal') await frontierPolicy.loadSharedFrontierGeometry();
+    console.log('Sheet route: ' + { normal: 'normal composition (nearest residual sheet)', fallback: 'full-sheet fallback (nearest edition)', raw: 'raw sources (last edition at or before year)' }[sheetRoute]);
+    console.log('year  record            sheet  drawn km  today km   one line km   doubled km   gap med/p90/max km');
+    for (const y of years) for (const r of borderAdminSeam(recs, present, y, { sheetRoute, sharedFrontiers: frontierPolicy })) console.log(String(r.year).padStart(5) + '  ' + r.key.padEnd(16)
+      + String(r.sheetYear ?? '—').padStart(6)
+      + String(Math.round(r.drawnKm)).padStart(9) + String(Math.round(r.todayKm)).padStart(10) + String(Math.round(r.oneKm)).padStart(14) + String(Math.round(r.doubledKm)).padStart(13)
+      + '   ' + fmt(r.med) + '/' + fmt(r.p90) + '/' + fmt(r.max));
+    return;
+  }
   const recs = records(), present = presentLines(recs);
 
   console.log('── 1. THE SEAM — each record on the eve against the finer record that takes over (km) ──');

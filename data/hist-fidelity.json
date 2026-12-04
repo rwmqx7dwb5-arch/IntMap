@@ -1,6 +1,6 @@
 {
   "note": "Targets, not observations. Coverage is a target of 100% of the land whose history is known, in every measured year; the recorded numbers are the floor reached so far, and npm run check:histfidelity fails if any year, or any polity, covers less than recorded. Ground that is today’s and unchanged must have no hole at all (npm run check:histcontinuity). What remains to fill is data/hist-coverage-holes.json. --update re-records the floor after a round raises it.",
-  "measured": "2026-12-03",
+  "measured": "2026-12-04",
   "res": 0.25,
   "unsourcedSpans": 0,
   "years": [
@@ -156,13 +156,13 @@
     },
     {
       "year": 1975,
-      "pct": 81.28,
-      "pctArea": 77.43,
+      "pct": 81.35,
+      "pctArea": 77.5,
       "polityLand": 91.51,
-      "unitLand": 72.23,
+      "unitLand": 72.3,
       "zero": 81,
-      "partial": 47,
-      "full": 111
+      "partial": 45,
+      "full": 113
     },
     {
       "year": 2000,

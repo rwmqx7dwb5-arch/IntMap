@@ -307,5 +307,7 @@ export function samePlace(era, modern, opts) {
   const eGone = E.map((p, i) => (eRun[i] && besideKept(p, i)) || !!copy?.[i]);
   let matchedKm = 0, eraKm = 0, candidateKm = 0;
   E.forEach((p, i) => { eraKm += p.len; if (eGone[i]) matchedKm += p.len; if (close[i]) candidateKm += p.len; });
-  return { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, eraKm };
+  const result = { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, eraKm };
+  if (opts.captureEra) result.eraMatched = rebuild(eraFeats, E, eGone);
+  return result;
 }

@@ -68,3 +68,9 @@ CI の依存監査は DOMPurify 3.4.18 に GHSA-hrxw-jjj6-2g2j を検出した�
   - 次の PR で描く。決まらない parish（約 22,600 km²、Gippsland に多い）だけを郡の形から外し、線は `approximate` と注記する。
 - **Queensland** の今日の郡（322）は 1901-03-07 に定められたもので、植民地期の 109 郡とは別物。植民地期の区分は牧畜区（州の Herbarium の 15 区、日付なし）になる。
 - **South Australia**（南部の郡と北部の「郡外」）、**Western Australia**（land district は Landgate の Personal Use のみ）、**Northern Territory** は未着手。
+
+## main 取り込み後に確認した共有境界
+
+- main のトルコ復元189行を引き継いだ。最上位3,536行・東アジア129行・南アジアとオセアニア159行の詳図全3,824行を照合し、既存の公開座標を再利用した。海岸線の印は17束137,084本。
+- 履歴の二重線検査で1900年のCShapesが5,935 km増えた。国境の両側を各輪郭で計数する。うち約5,806 kmは海岸から25 kmを超える植民地境で、ニューサウスウェールズの測量郡界と位置が異なる。1850年の増分487 kmは、通常表示と異なる過去側の全域図を計測した結果だった。
+- 外周照合の資料は [Geoscience Australia の州境](https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2)。[Queensland測量法](https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1982-054)・[NSW–SA 判決原文](https://www.hcourt.gov.au/sites/default/files/eresources/1914/UKPCHCA/1.pdf#page=19)・[NSW–Victoria の判定資料](https://www.land.vic.gov.au/__data/assets/pdf_file/0041/498938/NSW-VIC_Border_Determination.pdf#page=7)で確認した。現行州境は同じ外周を同定するために使い、過去の河道を描く供給元にはしない。

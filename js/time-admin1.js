@@ -359,8 +359,26 @@ export function timeAdmin1(HOST) {
        fine for one bundle and silently wrong for two, because index 12 means a different province
        in each. Everything a bundle knows about itself now lives in its own closure, and the module
        holds only what the two tiers must agree on: the clock, and the switchboard. */
+    const frontierDay = when => when ? _ymd(when.getFullYear(), when.getMonth() + 1, when.getDate()) : null;
+    let frontierPolicy = null, frontierPolicyPending = false;
+    function prepareFrontierPolicy() {
+      if (frontierPolicy || frontierPolicyPending) return;
+      frontierPolicyPending = true;
+      import('./hist-admin-frontiers.js').then(policy => {
+        frontierPolicy = policy;
+        eraBorders()?.onFrontierStrokes?.(policy.isSharedFrontierDay, T1.frontierStrokeChanged);
+        T1.frontierStrokeChanged();
+      }).catch(() => {});
+    }
+
     function makeTier(cfg) {
       let active = false, shownKey = null, shownFC = null, shownWhen = null, seq = 0;
+      let drawnWhen = null, drawnEpoch = 0;
+      let frontierGeometry = null, frontierReady = false, frontierWatch = null;
+      function commitDay(when, fc) {
+        if (frontierDay(drawnWhen) !== frontierDay(when) || shownFC !== fc) drawnEpoch++;
+        drawnWhen = when;
+      }
       const HB = () => window.IntMapHistBundles;
       const cache = HB()?.epochMemo?.() || new Map();
 
@@ -544,7 +562,31 @@ export function timeAdmin1(HOST) {
          their own, from the same rings, drawn whenever the layer is on. The rule is not «Japan» and
          not a list of names — it is _gap, which is «this row has no relation id», which is «the
          tiles cannot be carrying it». */
+      function frontierEvidence(fc, day) {
+        if (!frontierPolicy?.isSharedFrontierDay(day)) return null;
+        const evidence = eraBorders()?.frontierStrokesAt?.(day);
+        if (!evidence) return null;
+        if (frontierReady) return evidence;
+        if (frontierWatch?.epoch !== drawnEpoch) {
+          const watch = { epoch: drawnEpoch, fc, day };
+          frontierWatch = watch;
+          frontierGeometry ||= frontierPolicy.loadSharedFrontierGeometry();
+          frontierGeometry.then(() => {
+            frontierReady = true;
+            if (active && drawnEpoch === watch.epoch && shownFC === watch.fc &&
+              frontierDay(drawnWhen) === watch.day) _setGap(watch.fc);
+          }).catch(() => {});
+        }
+        return null;
+      }
+      function frontierStrokeChanged(day, previous) {
+        if (!active || !shownFC || drawnWhen == null) return;
+        const paintedDay = frontierDay(drawnWhen);
+        if (frontierPolicy?.isSharedFrontierDay(paintedDay) &&
+          (day === undefined || day === paintedDay || previous === paintedDay)) _setGap(shownFC);
+      }
       function gapLinesFor(fc) {
+        const day = frontierDay(drawnWhen), evidence = frontierEvidence(fc, day);
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
            of the coastline in the same violet dashes as a real provincial border — the claim #R531
            took off the country line and #R564 took off the provinces, and Japan is almost all coast.
@@ -571,9 +613,13 @@ export function timeAdmin1(HOST) {
             const polys = (g.type === 'Polygon') ? [g.coordinates] : (g.coordinates || []);
             for (const poly of polys) for (const ring of poly) mine.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: {} });
           }
-          for (const x of eraPart(f, mine)) feats.push(x);
+          const source = evidence ? K?.feats?.[f.properties._gapIx]?.[10] : null;
+          for (const x of eraPart(f, mine)) feats.push(source == null ? x :
+            { ...x, properties: { ...x.properties, _frontierSet: cfg.gaps[gi].set, _frontierSource: source } });
         }
-        return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc, true) : feats });
+        let lines = changes ? changes.lines(feats, fc, true) : feats;
+        if (evidence) lines = frontierPolicy.withoutSharedFrontierInk(lines, day, evidence);
+        return onceEach({ type: 'FeatureCollection', features: lines });
       }
       function _setGap(fc) {
         try { if (cfg.gaps && GE().layers.hasSource(cfg.gapSrc)) GE().layers.setSourceData(cfg.gapSrc, gapLinesFor(fc)); } catch (_) {}
@@ -957,18 +1003,23 @@ export function timeAdmin1(HOST) {
       }
 
       /* (chronos-prefetch) this tier's receipt: the instant whose units it has just handed the map (js/chronos.js `drawn`) */
-      function _declare() { try { IntMapTime.drawn('subdivisions:' + cfg.key, shownWhen); } catch (_) {} }
-      function apply(fc) {
-        const my = seq; shownFC = fc; schedulePresent();
-        if (cfg.onApply) { try { cfg.onApply(fc); } catch (_) {} }
+      function _declare() { try { IntMapTime.drawn('subdivisions:' + cfg.key, drawnWhen); } catch (_) {} }
+      function apply(fc, when, key) {
+        const my = seq;
+        const commit = () => {
+          commitDay(when, fc);
+          shownFC = fc; shownKey = key; schedulePresent();
+          if (cfg.onApply) { try { cfg.onApply(fc); } catch (_) {} }
+          GE().layers.setSourceData(cfg.src, labelsFor(fc));
+          GE().layers.setSourceData(cfg.lnSrc, linesFor(fc));
+          _setGap(fc); _applyNow(); _declare();
+        };
         try {
-          if (GE().layers.hasSource(cfg.src) && GE().layers.has(cfg.line)) {
-            GE().layers.setSourceData(cfg.src, labelsFor(fc)); GE().layers.setSourceData(cfg.lnSrc, linesFor(fc)); _setGap(fc); _applyNow(); _declare(); return;
-          }
+          if (GE().layers.hasSource(cfg.src) && GE().layers.has(cfg.line)) { commit(); return; }
         } catch (_) {}
-        if (ensure()) { try { GE().layers.setSourceData(cfg.src, labelsFor(fc)); GE().layers.setSourceData(cfg.lnSrc, linesFor(fc)); _setGap(fc); } catch (_) {} _applyNow(); _declare(); }
+        if (ensure()) { try { commit(); } catch (_) {} }
         /* (#R140's shape) the style was mid-load — don't latch the era units absent until a reload. */
-        else whenStyleReady().then(() => { if (active && seq === my) apply(fc); });
+        else whenStyleReady().then(() => { if (active && seq === my) apply(fc, when, key); });
       }
 
       /* the marks landed after a collection had already been drawn whole: re-derive the lines from
@@ -978,7 +1029,7 @@ export function timeAdmin1(HOST) {
       }
 
       function clear() {
-        active = false; shownKey = null; shownFC = null; shownWhen = null; vtSince = 0;
+        active = false; shownKey = null; shownFC = null; shownWhen = null; drawnWhen = null; drawnEpoch++; vtSince = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
         if (cfg.now) { _nowKey = _vtoKey = null; }
@@ -1018,7 +1069,9 @@ export function timeAdmin1(HOST) {
         const isD = (when instanceof Date) && !isNaN(when.getTime());
         const y = isD ? when.getFullYear() : Math.round(+when);
         const m = isD ? (when.getMonth() + 1) : 7, dd = isD ? when.getDate() : 1;
-        shownWhen = isD ? when : new Date(y, 6, 1, 12, 0, 0);
+        const selectedWhen = isD ? when : new Date(y, 6, 1, 12, 0, 0);
+        shownWhen = selectedWhen;
+        if (cfg.gaps) prepareFrontierPolicy();
         /* ══ (#R604) THE TILE LINE IS AIMED BEFORE THE BUNDLE IS EVEN ASKED FOR ══════════════════
            The date the reader chose is known synchronously; the 10 MB bundle is not, and on a cold
            page it is seconds away (the window #R530 measured as modern provinces painted over 1900).
@@ -1048,7 +1101,17 @@ export function timeAdmin1(HOST) {
         if (d.lines && vtRev !== d.lines) { vtRev = d.lines; vtAt = null; vtAim(y, m, dd); }
         const key = keyFor(d, y, m, dd);
         if (shownKey === key) {
-          try { if (ensure()) { _applyNow(); _declare(); } else whenStyleReady().then(() => { if (active && shownKey === key && ensure()) { _applyNow(); _declare(); } }); } catch (_) {}
+          const reuse = () => {
+            const before = frontierDay(drawnWhen), after = frontierDay(selectedWhen);
+            commitDay(selectedWhen, shownFC);
+            if (cfg.gaps && before !== after &&
+              (frontierPolicy?.isSharedFrontierDay(before) || frontierPolicy?.isSharedFrontierDay(after))) _setGap(shownFC);
+            _applyNow(); _declare();
+          };
+          try {
+            if (ensure()) reuse();
+            else whenStyleReady().then(() => { if (active && my === seq && shownKey === key && ensure()) reuse(); });
+          } catch (_) {}
           return;
         }
         let fc = cache.get(key);
@@ -1056,16 +1119,16 @@ export function timeAdmin1(HOST) {
           try { fc = await fcAt(d, y, m, dd); cache.set(key, fc); } catch (_) { fc = null; }
           if (my !== seq || !active) return;
         }
-        if (fc) { shownKey = key; apply(fc); }
+        if (fc) apply(fc, selectedWhen, key);
       }
 
       async function relocalize() {
         try {
           if (!active || shownKey == null || !_D) return;
-          const w = shownWhen, key = shownKey, my = seq; if (!w) return;
+          const w = drawnWhen, key = shownKey, my = seq, epoch = drawnEpoch; if (!w) return;
           const fc = await fcAt(_D, w.getFullYear(), w.getMonth() + 1, w.getDate());
-          if (my !== seq || shownKey !== key) return;   /* the reader moved on while it was asked */
-          cache.set(key, fc); apply(fc);
+          if (my !== seq || shownKey !== key || drawnEpoch !== epoch) return;   /* the reader moved on while it was asked */
+          cache.set(key, fc); apply(fc, w, key);
         } catch (_) {}
       }
 
@@ -1081,7 +1144,7 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, load, go, clear, refreshLines, relocalize, reassert, ensure, vtProbe, vtState: () => vtState,
-        queryCollection,
+        queryCollection, frontierStrokeChanged,
         schedulePresent, presentNames: () => presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
