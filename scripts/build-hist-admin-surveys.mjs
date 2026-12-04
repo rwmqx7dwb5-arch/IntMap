@@ -107,6 +107,15 @@ export const GOVERNANCE = {
         "paidBy": "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)"
       },
       {
+        "publisher": "Lukasb1992 and Krzysztof Zajączkowski (Malyszkz), Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File:Poland_(1975%E2%80%931991)_location_map.svg",
+        "licence": "CC BY-SA 3.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Lukasb1992 and Malyszkz — Polish voivodeships of 1975 (CC BY-SA 3.0)"
+      },
+      {
         "publisher": "Nejjar (University of Oxford), via Harvard Dataverse",
         "url": "https://doi.org/10.7910/DVN/YOHIFN",
         "licence": "CC0 1.0",
