@@ -5,6 +5,10 @@ import { makeGisDatasets } from '../js/gis-datasets.js';
 import { makeGisGeometry } from '../js/gis-geometry.js';
 import { makeGisOps } from '../js/gis-ops.js';
 import { makeGisProject } from '../js/gis-project.js';
+import { makeGisPipeline } from '../js/gis-analysis-pipeline.js';
+import { makeGisRuntime } from '../js/gis-core.js';
+import { makeRenderWitness } from '../js/render-witness.js';
+import { fakeIDB } from './helpers/geo-shared.mjs';
 import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
 import { readFileSync } from 'node:fs';
 
@@ -261,4 +265,175 @@ test('cache admission measures large typed arrays before cloning them', () => {
     assert.equal(cache.stats().tooLarge, 1);
     assert.equal(cache.stats().entries, 0);
   } finally { globalThis.structuredClone = original; }
+});
+
+test('a raster with a saved content digest does not open bands to make a manifest or cache key', async () => {
+  const { data } = await boot();
+  const project = makeGisProject();
+  let calls = 0;
+  try {
+    const record = data.add({
+      kind: 'raster', width: 2, height: 1, grid: { west: 0, north: 1, pixelLng: 1, pixelLat: 1 },
+      bands: [{ name: 'height' }], read: () => { calls++; throw Error('read'); },
+      loadBand: async () => { calls++; throw Error('loadBand'); },
+    });
+    Object.defineProperty(record, 'recoveryFingerprint', {
+      value: { algorithm: 'sha256/raster-parts-v1', sha256: 'ab'.repeat(32) },
+    });
+    const manifest = await project.manifest(record.id);
+    assert.equal(manifest.answer.fingerprint, 'ab'.repeat(32));
+    assert.equal(manifest.answer.fingerprintOf, 'sha256/raster-parts-v1');
+    assert.equal((await project.verify(record.id, manifest)).verdict, 'same');
+    const key = await project.cache.keyFor({ op: 'sample', inputs: [record.id] });
+    assert.equal(key.ok, true, key.reason);
+    assert.equal(calls, 0);
+  } finally { delete globalThis.window; }
+});
+
+test('reopening a cancelled project reuses completed datasets of the same versions', async () => {
+  const { data } = await boot();
+  const project = makeGisProject();
+  const projects = new Map();
+  globalThis.indexedDB = fakeIDB(projects);
+  try {
+    const first = data.add({ features: [feature(1)] });
+    const second = data.add({ features: [feature(2)] });
+    const saved = await project.save('resume interrupted');
+    assert.equal(saved.ok, true, saved.why);
+    data.clear();
+    const controller = new AbortController();
+    const interrupted = await project.load(saved.id, {
+      signal: controller.signal,
+      onProgress: event => { if (event.id === second.id) controller.abort(); },
+    });
+    assert.equal(interrupted.cancelled, true);
+    assert.deepEqual(interrupted.restoredIds, [first.id]);
+    const version = data.versionOf(first.id);
+    const resumed = await project.load(saved.id);
+    assert.equal(resumed.ok, true);
+    assert.deepEqual(resumed.resumed, [first.id]);
+    assert.equal(data.versionOf(first.id), version);
+    assert.deepEqual(data.get(second.id).features(), [feature(2)]);
+  } finally {
+    delete globalThis.indexedDB;
+    delete globalThis.window;
+  }
+});
+
+test('independent acquisitions overlap, and computation starts after both dependencies commit', async () => {
+  const data = makeGisDatasets();
+  const { promise: release, resolve } = Promise.withResolvers();
+  const { promise: overlap, resolve: bothStarted } = Promise.withResolvers();
+  let running = 0;
+  const pipeline = makeGisPipeline({ data, concurrency: 2, exec: async action => {
+    if (action.acquire) {
+      if (++running === 2) bothStarted();
+      await release;
+      return { ok: true, dataset: data.add({ features: [feature(action.acquire.value)] }) };
+    }
+    const features = action.inputs.map(id => data.get(id).features()[0]);
+    return { ok: true, dataset: data.add({ features }) };
+  } });
+  const defined = pipeline.define({ steps: [
+    { id: 'a', action: { acquire: { value: 1 } } },
+    { id: 'b', action: { acquire: { value: 2 } } },
+    { id: 'join', action: { op: 'join', inputs: ['$step:a', '$step:b'] } },
+  ] });
+  assert.equal(defined.ok, true);
+  const pending = pipeline.run(defined.id);
+  try {
+    assert.equal(await Promise.race([overlap.then(() => true), new Promise(done => setTimeout(done, 80, false))]), true);
+    assert.equal(data.ids().length, 0);
+  } finally { resolve(); }
+  const report = await pending;
+  assert.deepEqual(report.ran, ['a', 'b', 'join']);
+  assert.deepEqual(data.get(report.datasets.join).features(), [feature(1), feature(2)]);
+});
+
+test('a witness leaves the old viewport unconfirmed when the observed generation changed', async () => {
+  const witness = makeRenderWitness({});
+  const old = { version: 'vector:4', generation: 2, loaded: 1, ready: true };
+  const adapter = {
+    getStyle: () => ({ layers: [{ id: 'dots', source: 'gis' }] }),
+    getZoom: () => 6,
+    getCanvas: () => ({ width: 640, height: 480 }),
+    isVisible: () => true,
+    queryRenderedFeatures: () => assert.fail('Should not attribute pixels to an obsolete generation'),
+  };
+  const drawn = { observable: true, surfaces: { gis: { state: 'drawn', owners: [], viewport: old } } };
+  const result = await witness.look(adapter, drawn, { pixels: false }, null, observe => observe(true),
+    () => ({ ...old, generation: 3 }));
+  assert.equal(result.surfaces.gis.verdict, 'unconfirmed');
+  assert.equal(result.surfaces.gis.reason, 'viewport_pending');
+  assert.equal(result.surfaces.gis.viewport.observedGeneration, null);
+});
+
+test('a giant polygon supplies a viewport-sized display and a geometry-only pan diff', async () => {
+  const scope = {};
+  new Function('window', readFileSync(new URL('../js/geodesy.js', import.meta.url), 'utf8'))(scope);
+  let box = [-1, -1, 1, 1];
+  const events = new Map(), writes = [];
+  let item;
+  const bridge = {
+    padding: 0,
+    engine: {
+      camera: { getBounds: () => ({
+        getWest: () => box[0], getSouth: () => box[1], getEast: () => box[2], getNorth: () => box[3],
+      }) },
+      render: { size: () => ({ width: 400, height: 400 }) },
+      events: {
+        on: (name, listener) => events.set(name, listener),
+        off: name => events.delete(name),
+      },
+      layers: {
+        hasSource: () => true,
+        setSourceData: (sid, payload, options) => writes.push({ sid, payload, options }),
+      },
+    },
+    add(fc, _, __, opts) {
+      item = { n: 1, sid: 'shape', fc, viewport: opts.viewport };
+      return item;
+    },
+    item: () => item,
+    remove: () => {},
+    renderList: () => {},
+  };
+  scope.GeoJSONUpload = {
+    add: () => assert.fail('A packed result should use the viewport reader'),
+    addViewport: (name, opts, attach) => attach(name, opts, bridge),
+  };
+  const runtime = makeGisRuntime({ scope });
+  assert.equal(runtime.ok, true);
+  globalThis.IntMapGisScale = { mapGroupPositions: 20 };
+  try {
+    const ring = Array.from({ length: 500 }, (_, i) => {
+      const theta = i * 2 * Math.PI / 500;
+      return [Math.cos(theta) * 10, Math.sin(theta) * 10];
+    });
+    ring.push(ring[0]);
+    const row = { type: 'Feature', id: 'source', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
+    const chunks = makeChunkStore();
+    chunks.addFeatures([row]);
+    const ds = runtime.gis.data.add({ chunked: chunks });
+    const draw = await runtime.gis.draw(ds.id, { fit: false });
+    assert.equal(draw.ok, true, JSON.stringify(draw));
+    assert.deepEqual([draw.viewport.loaded, draw.viewport.complete, draw.viewport.simplified], [1, true, 1]);
+    assert.equal(draw.viewport.positions, 5);
+    box = [0, 0, 2, 2];
+    events.get('move')();
+    await events.get('moveend')();
+    assert.equal(writes.length, 1);
+    const diff = writes[0].options.diff;
+    assert.deepEqual(diff.add, []);
+    assert.deepEqual(diff.remove, []);
+    assert.equal(diff.update.length, 1);
+    assert.equal(diff.update[0].id, 0);
+    assert.equal(item.viewport.generation, draw.viewport.generation + 1);
+    assert.deepEqual(await ds.geometryAt(0), row.geometry);
+  } finally {
+    item?.disposeViewport?.();
+    runtime.gis.data.clear();
+    makeGisRuntime.release(runtime.context.id);
+    delete globalThis.IntMapGisScale;
+  }
 });

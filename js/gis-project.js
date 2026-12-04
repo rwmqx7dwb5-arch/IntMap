@@ -193,7 +193,10 @@ export function makeGisProject() {
           tx.oncomplete = () => finish({ ok: true, value });
           tx.onerror = () => finish({ ok: false, why, detail: errText(tx.error) });
           tx.onabort = () => finish({ ok: false, why, detail: errText(tx.error) });
-          try { fn(tx.objectStore(store), (v) => { value = v; }); }
+          try {
+            const primary = Array.isArray(store) ? store[0] : store;
+            fn(tx.objectStore(primary), v => { value = v; }, tx);
+          }
           catch (e) { try { tx.abort(); } catch (_) { } finish({ ok: false, why, detail: errText(e) }); }
         });
       });
@@ -319,7 +322,7 @@ export function makeGisProject() {
       return out;
     }
 
-    function stepFor(rec, reg) {
+    function stepFor(rec, reg, splitRaster = false) {
       const prov = rec.provenance || { kind: 'unknown' };
       const base = { id: rec.id, title: rec.title || rec.id, sourceCrs: rec.sourceCrs || null, createdAt: rec.createdAt };
       if (prov.kind === 'op') {
@@ -351,7 +354,7 @@ export function makeGisProject() {
           width: rec.width, height: rec.height,
           grid: Object.assign({}, rec.grid),
           bands: JSON.parse(JSON.stringify(bands)),
-          samples: bands.map((_, i) => rec.read(i)),
+          ...(!splitRaster && { samples: bands.map((_, i) => rec.read(i)) }),
         });
       }
       /* Anything that is not an op is a body — an import, and also the `unknown` provenance a
@@ -421,11 +424,6 @@ export function makeGisProject() {
       return 'prj-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
     }
 
-    async function loadProjectBands(rec) {
-      if (!rec.loadBand) return;
-      for (const index of rec.bands.keys()) await rec.loadBand(index);
-    }
-
     async function removeProjectParts(ids) {
       if (!ids?.length) return { ok: true };
       return withStore('readwrite', store => {
@@ -462,16 +460,22 @@ export function makeGisProject() {
           partBytes += body.size;
           return { id: part };
         };
+        const partsApi = await import('./gis-recovery.js');
         for (const rec of records) {
-          if (rec.loadBand && rec.provenance?.kind !== 'op') await loadProjectBands(rec);
-          const step = stepFor(rec, reg);
-          if (step.kind === 'body') {
-            const { PART_BYTES, packedParts, vectorParts } = await import('./gis-recovery.js');
+          const isRasterBody = rec.kind === 'raster' && rec.provenance?.kind !== 'op';
+          const splitRaster = isRasterBody && (rec.loadBand || rec.readRegion ||
+            rec.count * rec.bands.length * Float64Array.BYTES_PER_ELEMENT > partsApi.PART_BYTES);
+          const step = stepFor(rec, reg, splitRaster);
+          if (splitRaster) {
+            step.parts = await partsApi.rasterParts(rec, put);
+            step.partFormat = 'raster';
+            step.rasterFingerprint = await partsApi.rasterFingerprint(step.parts, step);
+          } else if (step.kind === 'body') {
             if (rec.checkpointChunk) {
-              step.parts = await packedParts(rec, put);
+              step.parts = await partsApi.packedParts(rec, put);
               step.partFormat = 'packed';
-            } else if (cacheFootprint(step.features, PART_BYTES) > PART_BYTES) {
-              step.parts = await vectorParts({ features: () => step.features }, put);
+            } else if (cacheFootprint(step.features, partsApi.PART_BYTES) > partsApi.PART_BYTES) {
+              step.parts = await partsApi.vectorParts({ features: () => step.features }, put);
               step.partFormat = 'vector';
               delete step.features;
             }
@@ -567,10 +571,14 @@ export function makeGisProject() {
       return readOne(id).then((r) => {
         if (!r.ok) return r;
         if (!r.value) return { ok: false, why: 'not-found' };
-        return withStore('readwrite', st => { st.delete(id); }).then(w => {
+        const ids = r.value.partIds || [];
+        return withStore('readwrite', (st, done, tx) => {
+          st.delete(id);
+          if (ids.length) for (const part of ids) tx.objectStore(PARTS).delete(part);
+        }, ids.length ? [STORE, PARTS] : STORE).then(w => {
           if (!w.ok) return w;
           interruptedLoads.delete(id);
-          return removeProjectParts(r.value.partIds);
+          return { ok: true };
         });
       });
     }
@@ -617,6 +625,7 @@ export function makeGisProject() {
         }, (e) => ({ ok: false, why: 'op-failed', detail: errText(e) }));
       }
       if (step.kind === 'body' && Array.isArray(step.parts)) return restorePackedStep(reg, step, opts);
+      if (step.kind === 'raster-body' && step.partFormat === 'raster') return restoreRasterStep(reg, step, opts);
       try { reg.remove(step.id); } catch (_) { }
       try {
         if (step.kind === 'raster-body') {
@@ -653,6 +662,33 @@ export function makeGisProject() {
       }
     }
 
+    async function restoreRasterStep(reg, step, opts) {
+      try {
+        const { restoreRaster } = await import('./gis-recovery.js');
+        const refs = step.parts.flatMap(plane => plane.refs);
+        // Keep immutable Blob handles, not decoded samples. IndexedDB can then
+        // delete the saved project independently of a currently open raster.
+        const held = await withStore('readonly', (store, done) => {
+          const blobs = new Map();
+          done(blobs);
+          for (const { id } of refs) {
+            const request = store.get(id);
+            request.onsuccess = () => {
+              if (request.result?.body) blobs.set(id, request.result.body);
+            };
+          }
+        }, PARTS);
+        if (!held.ok || refs.some(ref => !held.value.has(ref.id))) throw new Error('project-part-missing');
+        opts?.signal?.throwIfAborted();
+        const reader = restoreRaster(step.parts, step, { get: async ref => held.value.get(ref.id) });
+        reg.remove(step.id);
+        reg.add({ ...step, ...reader, kind: 'raster' });
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, why: opts?.signal?.aborted ? 'cancelled' : 'add-failed', detail: errText(error) };
+      }
+    }
+
     async function restorePackedStep(reg, step, opts) {
       let chunked;
       try {
@@ -680,7 +716,7 @@ export function makeGisProject() {
        they were skipped. A reused step is restored under its own id with the answer its own recipe
        produces under conditions that were measured to be the same; it is counted in `restored` exactly
        as a recomputed one is, and named here as well so a reader can see which. */
-    function loadShell() { return { restored: 0, reused: [], failed: [], engineChanged: [], engineUnknown: [], declarationsRefused: [], savedVersion: null }; }
+    function loadShell() { return { restored: 0, reused: [], resumed: [], failed: [], engineChanged: [], engineUnknown: [], declarationsRefused: [], savedVersion: null }; }
 
     function load(id, opts) {
       const reg = registry();
@@ -723,9 +759,13 @@ export function makeGisProject() {
           /* ⚠ EVERY REMAINING STEP IS NAMED, not just the one the stop landed on. A caller told only
              「中止しました」 cannot tell the reader which of their saved layers are missing, and the
              steps after a cancel are missing for exactly the same reason as the first. */
-          if (sig && sig.aborted) { cancelled = true; failed.push({ id: step.id, why: 'cancelled', detail: { step: i + 1, steps: steps } }); return; }
+          const stop = () => {
+            cancelled = true;
+            failed.push({ id: step.id, why: 'cancelled', detail: { step: i + 1, steps: steps } });
+          };
+          if (sig?.aborted) return stop();
           const previous = prior?.get(step.id);
-          const held = reg.get(step.id);
+          const held = previous ? reg.get(step.id) : null;
           if (previous && held && !held.stale && reg.versionOf?.(step.id) === previous
             && (step.inputs || []).every(input => prior.get(input) === completed.get(input))) {
             completed.set(step.id, previous);
@@ -735,6 +775,7 @@ export function makeGisProject() {
             return;
           }
           if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: null, total: null }); } catch (_) { } }
+          if (sig?.aborted) return stop();
           return restoreStep(reg, step, { signal: sig, onProgress: (inner) => { if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: inner.done, total: inner.total }); } catch (_) { } } } }).then((res) => {
             if (res.ok) {
               restored++;
@@ -873,7 +914,8 @@ export function makeGisProject() {
         if (rec.kind === 'raster') {
           const bands = Array.isArray(rec.bands) ? rec.bands : [];
           if (rec.loadBand) return { ...base, kind: 'raster', width: rec.width, height: rec.height, grid: rec.grid,
-            bands, read: rec.read, loadBand: rec.loadBand, recoveryBodyId: rec.recoveryBodyId };
+            bands, read: rec.read, loadBand: rec.loadBand, readRegion: rec.readRegion, readPreview: rec.readPreview,
+            recoveryBodyId: rec.recoveryBodyId, recoveryFingerprint: rec.recoveryFingerprint };
           const held = bands.map((_, i) => rec.read(i));
           return Object.assign(base, { kind: 'raster', width: rec.width, height: rec.height, grid: rec.grid, bands: bands, read: (i) => (held[i] || []) });
         }
