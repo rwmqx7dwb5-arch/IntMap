@@ -109,8 +109,40 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
   expect(now.title, 'no coverage sentence at Now').toBe('');
 
   /* ── ② 1900 年 — 今回の欠陥そのもの ───────────────────────────────────────── */
-  await page.evaluate(() => window.IntMapTime.set(new Date(1900, 5, 15, 12, 0, 0), 'r530-spec'));
+  let releaseContinuity;
+  let captureRequest;
+  const holdContinuity = new Promise(resolve => { releaseContinuity = resolve; });
+  const requestHeld = new Promise(resolve => { captureRequest = resolve; });
+  await page.route('**/data/hist-admin-continuity.json', async route => {
+    captureRequest();
+    await holdContinuity;
+    await route.fallback();
+  }, { times: 1 });
+  const date = '1900-06-15';
+  try {
+    await page.evaluate(() => { window.IntMapTime.setYear(1900, { source: 'r530-spec' }); });
+    await page.waitForFunction(date => {
+      const time = window.IntMapTime.drawnState();
+      const handoff = time.layers['subdivisions:a1'];
+      return handoff?.iso === date && handoff.at >= time.movedAt;
+    }, date, { timeout: 90_000 });
+    await requestHeld;
+    // Neither an empty hatch nor an old non-empty hatch is evidence for the requested day.
+    expect(await page.evaluate(() => window.IntMapTimeAdmin1.coverage().known)).toBeNull();
+  } finally {
+    releaseContinuity();
+  }
+  await page.waitForFunction(date => {
+    const time = window.IntMapTime.drawnState();
+    const handoff = time.layers['subdivisions:coverage'];
+    return handoff?.iso === date && handoff.at >= time.movedAt;
+  }, date, { timeout: 90_000 });
   await eraDrawn(page);
+  await page.waitForFunction(() => ['imta-know-src', 'imta-know-lbl-src'].every(id => {
+    const map = window.__imap;
+    return map.getSource(id) && map.isSourceLoaded(id);
+  }), null, { timeout: 30_000 });
+  expect(await page.evaluate(() => window.IntMapTimeAdmin1.coverage().known.full)).toBeGreaterThan(0);
   const past = await page.evaluate(READ);
 
   expect(past.active, 'the admin-1 time machine is travelling').toBe(true);

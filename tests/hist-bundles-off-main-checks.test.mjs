@@ -218,7 +218,11 @@ test('a county’s record provenance survives a tiled Worker and whole-file fall
   const { loadDoor, tileRecord } = await import('../scripts/build-hist-tiles.mjs');
   const packedBy = loadDoor();
   const regional = bundle('hist-admin-recon-sasia-oceania.js');
-  const county = regional.feats[156];
+  const inForce = 19000615;
+  const matching = regional.feats.filter((row) => row[11] === 'AUS:NSW-county:Yancowinna'
+    && ymd(row[2], row[3], row[4]) <= inForce && inForce < ymd(row[5], row[6], row[7]));
+  assert.equal(matching.length, 1, 'exactly one sourced Yancowinna county is in force');
+  const [county] = matching;
   assert.equal(county[0], 'County of Yancowinna');
   const rings = [], polygons = county[8].map(p => p.map(i => rings.push(regional.rings[i]) - 1));
   const authored = county.slice(); authored[8] = polygons;
@@ -461,7 +465,10 @@ test('Chronos first draw retries a timed-out epoch read on the selected date, in
   await H.flush();
   assert.equal(H.sources.get('imta-src').features.length, 0);
   assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
-  assert.ok(![...H.pending.values()].some(t => t.ms === 4000));
+  const reads = H.reads.slice();
+  await H.fire(4000);
+  assert.deepEqual(H.reads, reads, 'a continuity retry must not reread a successfully drawn empty epoch');
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
 });
 
 test('Chronos first draw holds the collection through two rejected renderer writes and repairs partial styles', async () => {
