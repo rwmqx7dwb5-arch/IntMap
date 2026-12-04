@@ -17,9 +17,20 @@ import { politiesAt, polityLandAt, repoFetch } from '../scripts/hist-fidelity.mj
 import { grid, scan } from '../js/hist-knowledge.js';
 import { timeBorders } from '../scripts/histeras/time-borders.mjs';
 import { pointInRing } from '../scripts/histborders/geom.mjs';
+import { identityOf } from '../scripts/build-hist-clio.mjs';
 
 const bundle = (rel, g) => { const w = {}; new Function('window', fs.readFileSync(new URL('../' + rel, import.meta.url), 'utf8'))(w); return w[g]; };
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
+
+test('the identity span covers a cited continuation from an earlier outline', () => {
+  const review = JSON.parse(fs.readFileSync(new URL('../scripts/histclio/review.json', import.meta.url), 'utf8'));
+  const continuation = review.ground.rows.find(r => r.name === 'Ryukyu Kingdom' && r.s === 1521);
+  const properties = { Name: continuation.name, Type: 'POLITY', FromYear: 1429, ToYear: 1520, Wikidata: continuation.wd };
+  const facts = { [continuation.wd]: { s: [1429], e: [1879] } };
+  const ids = rows => identityOf([{ properties }], 1680, facts, {}, { rows }).ids;
+  assert.deepEqual(ids([continuation])[continuation.name], [1429, 1680]);
+  assert.deepEqual(ids([{ ...continuation, sources: [] }])[continuation.name], [1429, 1520]);
+});
 
 test('① a piece is drawn on [start, end) of its own dates; a sheet\'s epoch counts its cuts', () => {
   assert.equal(pieceIn(null, 17000101), true);

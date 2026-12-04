@@ -3455,6 +3455,7 @@
    "s": 1521,
    "e": 1521,
    "within": [[125.20,24.70],[125.47,24.70],[125.47,24.92],[125.20,24.92],[125.20,24.70]],
+   "history": "Miyakojima City Museum dates the transfer of governing authority on Miyako Island to the Shuri court to 1522. The source polygon is Miyako Island, while Maynila was on Luzon.",
    "note": {
     "en": "The outline is of Miyako Island. Miyakojima City Museum dates the transfer of governing authority to the Ryukyu Kingdom to 1522. This date comes before the transfer, and Maynila was in Luzon.",
     "jp": "輪郭は宮古島です。宮古島市総合博物館の紀要によると、琉球王国への統治権の移譲は1522年です。表示年は移譲より前で、マニラはルソン島にありました。"
@@ -3468,6 +3469,7 @@
    "s": 1500,
    "e": 1547,
    "within": [[139.87,41.38],[140.59,41.38],[140.59,41.99],[139.87,41.99],[139.87,41.38]],
+   "history": "Ainu communities lived across Ezo, and the documented Wajin settlements were fortified sites along the Oshima coast. The agreement delimiting a continuous Wajin territory dates to around 1550.",
    "note": {
     "en": "The source outline covers part of the Oshima Peninsula. Ezo was an Ainu cultural region, with fortified Wajin settlements along the southern coast. The surviving settlements at Matsumae and Kaminokuni do not establish rule over the whole outline. A continuous Wajin territory was first delimited around 1550.",
     "jp": "輪郭は渡島半島の一部です。蝦夷地はアイヌの文化圏で、南岸には和人の館が点在しました。松前や上ノ国に拠点が残ったことから、輪郭全体の支配を示すことはできません。連続した和人地の範囲が定まったのは1550年ごろです。"

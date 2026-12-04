@@ -1040,9 +1040,18 @@ export function identityOf(features, lastY, facts, wikiQ, ground) {
   const drawn = (p) => p.Type === 'POLITY' && astro(p.FromYear) <= lastY;
   for (const ft of features) { const p = ft.properties; if (!drawn(p)) continue;
     const k = bare(p.Name), sp = spanOf.get(k) || [Infinity, -Infinity]; sp[0] = Math.min(sp[0], astro(p.FromYear)); sp[1] = Math.max(sp[1], Math.min(astro(p.ToYear), lastY)); spanOf.set(k, sp); }
-  /* (sudan-mahdist-1886) a judged `ground` row draws the polity from the year history gives — the span its QID is
-     decided on, and the one the gate re-decides on, starts there */
-  for (const R of (ground && ground.rows) || []) { const sp = spanOf.get(R.name); if (sp) sp[0] = Math.min(sp[0], R.s); }
+  /* The gate uses the same span as the identity decision. An earlier reference can also carry a polity
+     forward through the years the review documents, bounded by the release window. */
+  for (const review of ground?.rows || []) {
+    const span = spanOf.get(review.name);
+    if (!span) continue;
+    if (review.reference && validGroundReference(review)
+        && review.reference.year >= span[0] && review.reference.year <= span[1]
+        && verifiedQid(review.wd, review.name, [review.s, review.e], facts)) {
+      span[1] = Math.max(span[1], Math.min(review.e, lastY));
+    }
+    span[0] = Math.min(span[0], review.s);
+  }
   const verdict = new Map();
   /* the release's own QID first; when it is shown NOT to be the polity, the item of the Wikipedia article the
      same row names — measured 2026-10-04: «Han Dynasty» carries Q1068371 (Chauhan) and names the article
