@@ -24,7 +24,7 @@ newsjp: Chronos にスウェーデン、スイス、ルーマニアの歴史行�
 
 ## 北欧・東欧の候補
 
-- ポーランドの面積被覆は 1931 年の 100% に対し、1938 年は 61.67%、1950 年は 15.40%。[Atlas Fontium / IAPN の 1931 年の公刊形状](https://data.atlasfontium.pl/layers/datafontium_data%3Ageonode%3Awojewodztwa1) は 17 区分が得られたが、同年の公開地図は既に県を描く。1921 年の版に含まれる Vilnius 周辺と上シレジアは、ポーランド統計局が当時の調査の対象外だったと記す。1931 年版の輪郭は [1938 年の県境変更](https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19380220199) を越えて使えない。[Census Mosaic のポーランド GIS](https://mosaic.ipums.org/historical-gis-datafiles) は非営利の科学利用と登録を条件とする。
+- ポーランドの面積被覆は 1931 年の 100% に対し、1938 年は 61.67%、1950 年は 15.40%。[Atlas Fontium / IAPN の 1931 年の公刊形状](https://data.atlasfontium.pl/layers/datafontium_data%3Ageonode%3Awojewodztwa1) は 17 区分が得られたが、同年の公開地図は既に県を描く。1921 年の版に含まれる Vilnius 周辺と上シレジアは、ポーランド統計局が当時の調査の対象外だったと記す。1931 年版の輪郭は [1938 年の県境変更法](https://eli.gov.pl/api/acts/DU/1938/240/text.html) を越えて使えない。[Census Mosaic のポーランド GIS](https://mosaic.ipums.org/historical-gis-datafiles) は非営利の科学利用と登録を条件とする。
 - ポーランドの1938年6月15日の公開地図と OpenHistoricalMap の記録を照合すると、ビャウィストク、キェルツェ、ルブリンは1938年4月1日に終了扱いだった。[1937年法](https://eli.gov.pl/api/acts/DU/1937/350/text.html) に列挙される同日の改編対象は別の4県であり、3県の境界変更を定めた [1938年法](https://eli.gov.pl/api/acts/DU/1938/240/text.html) は1939年4月1日に施行された。既収録の輪郭と IAPN の1931年図の面積 IoU は順に92.55%、95.12%、97.39%。既収録の輪郭を維持して審査済み日付を訂正する。46枚のズーム6〜8のタイルで、1938年6月時点に第1級の線が足りない構成線を県ごとに15本、15本、16本確認し、同じ終了日を持つものを訂正の対象にした。
 - フィンランドの面積被覆は 1938 年に 1.16%、1950 年に 0.30%。[WarSampo](https://seco.cs.aalto.fi/projects/sotasampo/en/) の戦時自治体ポリゴンと県所属を照合した。候補では 488 自治体に形状があり、県の単純合成は 102.4 km² に及ぶ県同士の重複や、Helsinki 周辺などの欠けを残す。ソ連側の自治体が同居するため、条約前後を分けて検証する必要がある。
 - [FinnONTO/SAPO の自治体形状](https://ropengov.github.io/sorvi/reference/polygons1909_2009.html) は sorvi の自治体台帳に URI で結合すると、1938年は596行中471行、1950年は536行中471行で形状が得られた。刊行された [1939年の統計年鑑](https://otos.stat.fi/bitstreams/b580db7b-372f-414b-9014-855673ee846f/download) で自治体所属を確認できる。[1938〜1940年の県地図](https://commons.wikimedia.org/wiki/File:Provinces_of_Finland_1938_-_1940.svg) は県の配置を補助的に確認できたが、10都市で地理座標に合わせた際の1点除外検証は平均5.87 km、最大15.66 kmずれた。精密な県境としては採らない。戦後の版には1955年の区割り変更と1956年の Porkkala 返還が描かれるので、1950年の形状には使わない。[フィンランド政府の Porkkala 返還記録](https://valtioneuvosto.fi/-/paaministeri-vanhanen-porkkalan-palautuksen-50-vuotisjuhlassa)
@@ -39,6 +39,8 @@ newsjp: Chronos にスウェーデン、スイス、ルーマニアの歴史行�
 同じ被覆計器でクラウド生成済みのスイスの州境を測ると、1850年は42.31%から100%（32から76格子）、1938年・1950年は41.53%から100%（31から75格子）になった。既存調書が描く1960年・1975年は100%。1870–1940年のフランス県境とジュネーヴが国境沿いで合計約4.01 km²重なる。別の主権国の調査は、その地域の行政区分の有無を判定する際に代用しない。所属を確定できない OpenHistoricalMap は引き続き形状で照合する。
 
 [固定版からのクラウド生成](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47362357641) はスウェーデン80行、スイス75行、ルーマニア71行を追加した。既存の公開済み調査面は保持した。詳しい縮尺の断片は出典の座標で生成する。公開済み索引の幾何指紋で位置が変わった既存行を対応づけ、新しく加わる出典の細密線だけを生成する。
+
+[先行資料を含むクラウド生成](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47368849829) で、先行する34調査行の輪郭・有効期間・出典を含む482行に水際、由来、主張の束と検証用台帳を同期した。新しい概形索引と細密索引は同じ482行に対応し、公開した細密資産には771,490点がある。
 
 ## 西欧・中欧の次の候補
 
