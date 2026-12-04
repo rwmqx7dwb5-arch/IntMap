@@ -123,7 +123,6 @@ import { clockFor } from './proxy-fetch.js';
 import { registerReader, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) the line pieces and «is this row still today's» */
 import { clipLines, ownPieces, rowIsToday } from './admin-present.js';
-import { startHistoricalCoverage } from '../src/hist-knowledge-worker-client.js';
 /* (hist-admin-continuity) a past date's subdivisions are today's where a tracking source covers the ground and no record
    says it changed — js/admin-continuity.js */
 /* ⚠ LOADED ON TRAVEL, NOT AT BOOT: the rule is needed only once the clock leaves Now, and a static import put it in the
@@ -1433,7 +1432,9 @@ export function timeAdmin1(HOST) {
         _applyNow();
         IntMapTime.drawn?.('subdivisions:coverage', T1.when());
       }
-      const load = () => mod || (mod = import('./hist-knowledge-hatch.js').catch(() => { mod = null; return null; }));
+      const load = () => mod || (mod = Promise.all([
+        import('./hist-knowledge-hatch.js'), import('../src/hist-knowledge-worker-client.js'),
+      ]).catch(() => { mod = null; return null; }));
       function claims() {
         if (ledger) return Promise.resolve(ledger);
         if (ledgerP) return ledgerP;
@@ -1511,7 +1512,9 @@ export function timeAdmin1(HOST) {
         const current = () => my === seq && currentCollection() === fc &&
           fc.newer === newer && fc.unknown === unknown && HOST.lang === lang;
         try {
-          const M = await load(); if (!M || !current()) return;
+          const modules = await load();
+          if (!modules || !current()) return;
+          const [M, { startHistoricalCoverage }] = modules;
           /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
              tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
              the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
