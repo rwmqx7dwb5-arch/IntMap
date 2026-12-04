@@ -16,9 +16,14 @@ on:
         description: Exact worktree commit confirmed by the local client
         required: true
         type: string
+      reuse_run:
+        description: Previous reconstruction run whose unchanged groups may be reused
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   plan:
@@ -26,10 +31,13 @@ jobs:
     timeout-minutes: 5
     outputs:
       builds: ${{ steps.plan.outputs.builds }}
+      reuse_revision: ${{ steps.plan.outputs.reuse_revision }}
+      reuse_request: ${{ steps.plan.outputs.reuse_request }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.reuse_run != '' && 16 || 1 }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -38,13 +46,28 @@ jobs:
         env:
           JOB: ${{ inputs.job }}
           REVISION: ${{ inputs.revision }}
+          REUSE_RUN: ${{ inputs.reuse_run }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           test "$GITHUB_SHA" = "$REVISION"
-          builds=$(node scripts/heavy-job.mjs plan "$JOB")
+          previous=
+          if [[ -n "$REUSE_RUN" ]]; then
+            [[ "$JOB" == hist-recon && "$REUSE_RUN" =~ ^[1-9][0-9]*$ ]]
+            metadata=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REUSE_RUN" \
+              --jq '[.head_sha,.display_title,.event,.path] | @tsv')
+            IFS=$'\t' read -r previous title event workflow <<< "$metadata"
+            [[ "$previous" =~ ^[0-9a-f]{40}$ && "$event" == workflow_dispatch ]]
+            [[ "${workflow%@*}" == .github/workflows/developer-build.yml ]]
+            [[ "$title" =~ ^Developer\ build\ ([0-9a-f]{24})$ ]]
+            printf 'reuse_revision=%s\nreuse_request=%s\n' "$previous" "${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+            git fetch --no-tags origin "$previous"
+          fi
+          builds=$(node scripts/heavy-job.mjs plan "$JOB" "$previous")
           printf 'builds=%s\n' "$builds" >> "$GITHUB_OUTPUT"
 
   build:
     needs: plan
+    if: needs.plan.outputs.builds != '[]'
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -97,14 +120,15 @@ jobs:
           retention-days: 3
 
   assemble:
-    if: inputs.job == 'hist-recon'
-    needs: build
+    if: ${{ !cancelled() && inputs.job == 'hist-recon' && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
+    needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.reuse_run != '' && 16 || 1 }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version-file: .nvmrc
@@ -112,15 +136,30 @@ jobs:
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: needs.plan.outputs.builds != '[]'
         with:
           pattern: hist-recon-*
           path: ${{ runner.temp }}/intmap-recon-parts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: needs.plan.outputs.reuse_revision != ''
+        with:
+          pattern: hist-recon-*
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.reuse_run }}
+          path: ${{ runner.temp }}/intmap-recon-prior
       - name: Verify the regional artifacts and regenerate delivery tiles
         env:
           REQUEST: ${{ inputs.request }}
           REVISION: ${{ inputs.revision }}
           NODE_OPTIONS: --max-old-space-size=10000
-        run: node scripts/heavy-job.mjs assemble "$RUNNER_TEMP/intmap-dev-job" "$REQUEST" "$REVISION" "$RUNNER_TEMP/intmap-recon-parts"
+          INTMAP_RECON_REUSE_REVISION: ${{ needs.plan.outputs.reuse_revision }}
+          INTMAP_RECON_REUSE_REQUEST: ${{ needs.plan.outputs.reuse_request }}
+          INTMAP_RECON_REUSE_DIR: ${{ runner.temp }}/intmap-recon-prior
+        run: |
+          if [[ -n "$INTMAP_RECON_REUSE_REVISION" ]]; then
+            git fetch --no-tags origin "$INTMAP_RECON_REUSE_REVISION"
+          fi
+          node scripts/heavy-job.mjs assemble "$RUNNER_TEMP/intmap-dev-job" "$REQUEST" "$REVISION" "$RUNNER_TEMP/intmap-recon-parts"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build

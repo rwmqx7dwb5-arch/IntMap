@@ -69,8 +69,13 @@ export function verifyReceipt(result, name, request, expected, patch) {
   return matchesReceipt(result, name, request, expected, digest(patch));
 }
 
-export function jobMatrix(name) {
-  if (name === RECON) return [...RECON_REGIONS.map(partName), ...topShards().map(shard => shard.name)];
+export function jobMatrix(name, previous) {
+  if (name === RECON) {
+    const jobs = [...RECON_REGIONS.map(partName), ...topShards().map(shard => shard.name)];
+    const reuse = previous ? reusableJobs(previous) : new Set();
+    if (previous && !reuse.size) throw new Error('The previous run has no reusable group under the current tracked inputs.');
+    return jobs.filter(job => !reuse.has(job));
+  }
   if (!Object.hasOwn(JOBS, name) && !topCountryJob(name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
   return [name];
 }
@@ -135,11 +140,39 @@ function requireCleanRequest(request, revision) {
   process.env.INTMAP_HISTRECON_BUILD_DATE = revisionDate(revision);
 }
 
-function reconstructionCacheKey(name) {
+// Only archived inputs with declared geographic consumers may be changed while
+// reusing an earlier result. A new or global input requires a fresh build.
+const SCOPED_INPUTS = new Map([['scripts/histrecon/estat-koaza.mjs', new Set(['JPN'])]]);
+const TRANSPORT = new Set(['.github/workflows/developer-build.yml', 'scripts/heavy-job.mjs',
+  'docs/TESTING.md', 'tests/remote-historical-reconstruction-checks.test.mjs']);
+
+export function reusableNames(changed, shards, regions) {
+  const countries = new Set();
+  for (const file of changed) {
+    if (TRANSPORT.has(file)) continue;
+    if (!SCOPED_INPUTS.has(file)) return new Set();
+    for (const country of SCOPED_INPUTS.get(file)) countries.add(country);
+  }
+  const names = shards.filter(shard => shard.countries.every(country => !countries.has(country))).map(shard => shard.name);
+  if ([...countries].every(country => shards.some(shard => shard.countries.includes(country)))) {
+    names.push(...regions.map(partName));
+  }
+  return new Set(names);
+}
+
+function reusableJobs(previous) {
+  if (!/^[0-9a-f]{40}$/u.test(previous)) throw new Error('Invalid previous reconstruction revision.');
+  git('merge-base', '--is-ancestor', previous, 'HEAD');
+  const files = git('diff', '--name-only', previous + '..HEAD').split('\n').filter(Boolean);
+  const regions = revisionDate(previous) === revisionDate('HEAD') ? RECON_REGIONS : [];
+  return reusableNames(files, topShards(), regions);
+}
+
+function reconstructionCacheKey(name, revision = 'HEAD') {
   const shard = topCountryJob(name);
   const region = RECON_REGIONS.find(region => partName(region) === name);
   if (!shard && !region) return '';
-  const files = git('ls-tree', '-r', 'HEAD', '--', 'scripts', 'data', 'js', 'package-lock.json', 'data-assets.json', '.nvmrc');
+  const files = git('ls-tree', '-r', revision, '--', 'scripts', 'data', 'js', 'package-lock.json', 'data-assets.json', '.nvmrc');
   const dossiers = 'scripts/histrecon/dossiers/';
   const countries = new Set(shard?.countries ?? []);
   const inputLines = files.split('\n').filter(line => {
@@ -155,7 +188,7 @@ function reconstructionCacheKey(name) {
     if (region) return suffix.startsWith(region + '/');
     return !suffix.includes('/') && countries.has(JSON.parse(readFileSync(file, 'utf8')).country);
   });
-  const buildDate = region ? revisionDate('HEAD') : '';
+  const buildDate = region ? revisionDate(revision) : '';
   return digest(JSON.stringify(['history-cache-v1', name, shard?.countries, buildDate,
     process.version, process.platform, process.arch, inputLines]));
 }
@@ -213,24 +246,38 @@ async function produce(name, out, request, revision) {
 async function assemble(out, request, revision, partsRoot) {
   requireCleanRequest(request, revision);
   const expected = input();
+  const { INTMAP_RECON_REUSE_REVISION: prior, INTMAP_RECON_REUSE_REQUEST: priorRequest,
+    INTMAP_RECON_REUSE_DIR: priorDir } = process.env;
+  const reuse = prior ? reusableJobs(prior) : new Set();
+  if (prior && (!/^[0-9a-f]{24}$/u.test(priorRequest ?? '') || !priorDir)) {
+    throw new Error('Missing previous reconstruction request or artifact directory.');
+  }
+  const source = (name) => reuse.has(name) ? {
+    dir: join(priorDir, name), request: priorRequest, input: { ...expected, revision: prior },
+    key: reconstructionCacheKey(name, prior),
+  } : { dir: join(partsRoot, name), request, input: expected };
+  const accepted = (result, name, src, patchSha256) =>
+    matchesReceipt(result, name, src.request, src.input, patchSha256) && (!src.key || result.cacheKey === src.key);
   const parts = [];
   for (const region of RECON_REGIONS) {
     const name = partName(region);
-    const dir = join(partsRoot, name);
+    const src = source(name);
+    const { dir } = src;
     const patch = join(dir, 'result.patch');
     const withheld = join(dir, 'withheld.json');
     const result = JSON.parse(readFileSync(join(dir, 'receipt.json'), 'utf8'));
-    if (!matchesReceipt(result, name, request, expected, await digestFile(patch)) ||
+    if (!accepted(result, name, src, await digestFile(patch)) ||
       result.withheldSha256 !== await digestFile(withheld)) throw new Error('Cannot verify the regional artifacts for ' + region);
     parts.push({ region, patch, withheld, changed: validatePatch(patch, regionOutputs(region)), elapsedMs: result.elapsedMs });
   }
   const shards = [];
   for (const { name } of topShards()) {
-    const dir = join(partsRoot, name);
+    const src = source(name);
+    const { dir } = src;
     const patch = join(dir, 'result.patch');
     const file = join(dir, 'top-shard.json');
     const result = JSON.parse(readFileSync(join(dir, 'receipt.json'), 'utf8'));
-    if (!matchesReceipt(result, name, request, expected, await digestFile(patch)) ||
+    if (!accepted(result, name, src, await digestFile(patch)) ||
         result.shardSha256 !== await digestFile(file) || statSync(patch).size > 0) {
       throw new Error('Cannot verify the country shard ' + name);
     }
@@ -260,18 +307,23 @@ async function assemble(out, request, revision, partsRoot) {
   const shardMilliseconds = Object.fromEntries(shards.map(part => [part.name, part.elapsedMs]));
   console.log('Regional duration (ms): ' + JSON.stringify(regionMilliseconds) + '; country shards (ms): ' + JSON.stringify(shardMilliseconds) + '; serial assembly: ' + (Date.now() - started));
   await writeArtifact(RECON, out, request, RECON_OUTPUTS, {
-    withheldSha256: await digestFile(withheld), tileSha256, regionMilliseconds, shardMilliseconds, assemblyMilliseconds: Date.now() - started,
+    withheldSha256: await digestFile(withheld), tileSha256, regionMilliseconds, shardMilliseconds,
+    ...(prior && { reused: { revision: prior, request: priorRequest, jobs: [...reuse].sort() } }),
+    assemblyMilliseconds: Date.now() - started,
   });
 }
 
-async function remoteBuild(name, job) {
+async function remoteBuild(name, job, reuseRun) {
   const ref = git('symbolic-ref', '--short', 'HEAD');
   const expected = input();
   if (git('ls-remote', 'origin', 'refs/heads/' + ref).split(/\s+/u)[0] !== expected.revision) {
     throw new Error('Push the exact worktree commit before moving the build to a runner.');
   }
   const request = randomBytes(12).toString('hex');
-  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name, '--raw-field', 'request=' + request, '--raw-field', 'revision=' + expected.revision);
+  const args = ['workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name,
+    '--raw-field', 'request=' + request, '--raw-field', 'revision=' + expected.revision];
+  if (reuseRun) args.push('--raw-field', 'reuse_run=' + reuseRun);
+  const response = gh(...args);
   let id = response.match(/\/actions\/runs\/(\d+)/u)?.[1];
   const started = Date.now();
   while (!id && Date.now() - started < 60_000) {
@@ -336,7 +388,7 @@ async function collectRemoteBuild(name, job, id, request, expected, status, conc
 
 async function main([name, option, out, request, revision]) {
   if (name === 'plan') {
-    console.log(JSON.stringify(jobMatrix(option)));
+    console.log(JSON.stringify(jobMatrix(option, out)));
     return;
   }
   if (name === 'cache-key') {
@@ -359,8 +411,14 @@ async function main([name, option, out, request, revision]) {
     const requestId = previousBuild(run, expected.revision);
     return collectRemoteBuild(name, job, out, requestId, expected, run.status, run.conclusion);
   }
+  if (option === '--reuse') {
+    if (name !== RECON || !/^[1-9][0-9]*$/u.test(out ?? '') || request) {
+      throw new Error('--reuse needs one previous whole reconstruction run ID.');
+    }
+    return remoteBuild(name, job, out);
+  }
   if (option === '--remote' || ((name === RECON || shard) && !option)) return remoteBuild(name, job);
-  if (option && option !== '--local') throw new Error('Select --local, --remote, --resume <run-id> or omit the option for automatic placement.');
+  if (option && option !== '--local') throw new Error('Select --local, --remote, --resume <run-id>, --reuse <run-id> or omit the option for automatic placement.');
   if (shard) throw new Error('Country shards use a cloud runner.');
   const slot = await heavySlot({ key: job.script, elastic: true, ...(option ? {} : { maxWaitMs: 5_000 }) })
     .catch(error => {

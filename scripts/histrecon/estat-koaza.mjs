@@ -31,6 +31,17 @@ import { zipEntries, shapefileToGeoJSON } from '../lib/elections-geo.mjs';
 
 const CACHE = process.env.INTMAP_HISTRECON_CACHE || join(tmpdir(), 'intmap-histrecon-cache');
 const MODERN_JAPAN = JSON.parse(readFileSync(new URL('./modern-japan-lock.json', import.meta.url), 'utf8'));
+const ESTAT_ARCHIVE = '59f44d7e39450ec0c9c25aaa1914da6b3502180fbc6ece54647afc38bc79cf6a';
+const ESTAT_ARCHIVE_URL = 'https://github.com/rwmqx7dwb5-arch/IntMap/releases/download/histrecon-source-cache/';
+let estatArchive;
+async function archivedEstat(name) {
+  const path = join(CACHE, ESTAT_ARCHIVE + '.zip');
+  estatArchive ??= readPinnedArchive(path, ESTAT_ARCHIVE_URL + ESTAT_ARCHIVE + '.zip', ESTAT_ARCHIVE).then(zipEntries);
+  const item = (await estatArchive).get(name);
+  if (!item) throw new Error('The reviewed e-Stat archive has no ' + name);
+  return item;
+}
+
 const ESTAT = (code) => 'https://www.e-stat.go.jp/gis/statmap-search/data?dlserveyId=A002005212020&code=' + code + '&coordSys=1&format=shape&downloadType=5&datum=2000';
 const N03PAGE = 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2024.html';
 const N03DATA = 'https://nlftp.mlit.go.jp/ksj/gml/data/N03/';
@@ -59,6 +70,10 @@ async function cached(dir, name, url, log) {
     return readPinnedArchive(f, url, pin, {
       ...(dir === 'estat-2020' && { fingerprint: repackedShapefileDigest }),
       fetchImpl: async (...args) => {
+        if (dir === 'estat-2020') {
+          log('GET verified e-Stat snapshot ' + name);
+          return new Response(await archivedEstat(name));
+        }
         log('GET ' + url);
         const response = await fetch(...args);
         if (response.ok) await sleep(500);

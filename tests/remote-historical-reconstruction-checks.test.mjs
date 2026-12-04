@@ -5,7 +5,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { jobMatrix, previousBuild, verifyReceipt } from '../scripts/heavy-job.mjs';
+import { jobMatrix, previousBuild, reusableNames, verifyReceipt } from '../scripts/heavy-job.mjs';
 import { RECON_REGIONS } from '../js/border-coast.js';
 import { topCountryJob, topShards } from '../scripts/histrecon/top-shards.mjs';
 import { zip } from './helpers/zip.mjs';
@@ -101,4 +101,11 @@ test('repacked e-Stat inputs can change write dates but no geometry or database 
   assert.equal(repackedShapefileDigest(archive(5)), pinned);
   assert.notEqual(repackedShapefileDigest(archive(5, 43)), pinned);
   assert.notEqual(repackedShapefileDigest(archive(5, 42, 44)), pinned);
+});
+
+test('earlier outputs are reused only outside declared changed source scopes', () => {
+  const shards = [{ name: 'japan', countries: ['JPN'] }, { name: 'india', countries: ['IND'] }];
+  const assets = ['scripts/histrecon/estat-koaza.mjs', '.github/workflows/developer-build.yml'];
+  assert.deepEqual([...reusableNames(assets, shards, ['regional'])], ['india', 'hist-recon-region-regional']);
+  assert.deepEqual([...reusableNames([...assets, 'data-assets.json'], shards, ['regional'])], []);
 });
