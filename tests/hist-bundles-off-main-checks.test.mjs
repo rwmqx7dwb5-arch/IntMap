@@ -33,6 +33,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync, readdirSync, openSync, readSync, closeSync, existsSync } from 'node:fs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { clipLines, ownPieces, rowIsToday } from '../js/admin-present.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker as NodeWorker } from 'node:worker_threads';
@@ -253,11 +254,14 @@ test('hist-bundles-off-main ⑥: js/time-borders.js draws the same collections t
 });
 
 function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDraw = () => new Promise(() => {}) }) {
-  const sources = new Map(), layers = new Map(), handlers = new Map();
+  const sources = new Map(), layers = new Map(), handlers = new Map(), instances = new Map(), clockListeners = [];
   const L = {
-    hasSource: (id) => sources.has(id), addSource: (id, s) => sources.set(id, s.data),
+    hasSource: (id) => sources.has(id),
+    addSource: (id, s) => { sources.set(id, s.data); instances.set(id, { tiles: [] }); },
+    removeSource: (id) => { sources.delete(id); instances.delete(id); },
     setSourceData: (id, d) => { if (sources.has(id)) sources.set(id, d); },
     has: (id) => layers.has(id), add: (spec) => layers.set(spec.id, spec),
+    remove: (id) => layers.delete(id),
     getLayout: (id, prop) => layers.get(id)?.layout[prop],
     setLayout: (id, prop, value) => { if (layers.has(id)) layers.get(id).layout[prop] = value; }, setFilter: () => {},
   };
@@ -265,8 +269,8 @@ function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDra
     events: { on: (type, fn) => { if (!handlers.has(type)) handlers.set(type, []); handlers.get(type).push(fn); }, once: () => {}, off: () => {} },
     camera: { getZoom: () => 3, getBounds: () => null },
     coords: { queryRenderedFeatures: () => [] } };
-  const win = { IntMapGeoEngine: GE, addEventListener: () => {},
-    IntMapTime: clockStub({ on: () => {}, onIntent: () => {}, min: 1, drawn }),
+  const win = { IntMapGeoEngine: GE, clipLines, ownPieces, rowIsToday, addEventListener: () => {},
+    IntMapTime: clockStub({ on: (fn) => clockListeners.push(fn), onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
     IntMapMemBudget: { maySpeculate: () => false }, IntMapLabelScale: { halo: size => size } };
   win.window = win;
@@ -295,7 +299,7 @@ function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDra
   win.HIST_ADMIN_GAPS = GAPS;
   vm.runInContext(asClassicScript(rd('js/time-admin1.js')), ctx, { filename: 'js/time-admin1.js' });
   const mod = ctx.timeAdmin1({ canDraw, lang: 'en', isMobile: () => true });   /* (module-graph) the exported factory */
-  return { mod, sources, layers, handlers, win, ctx };
+  return { mod, sources, layers, handlers, instances, win, ctx, emitClock: (state) => clockListeners.forEach(fn => fn(state)) };
 }
 async function adminAt(H, y) {
   const before = H.mod.current();
@@ -464,6 +468,142 @@ test('Chronos first draw waits for the style and submits only the latest request
   await H.flush();
   assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Early');
   assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1957]);
+});
+
+test('Chronos past-to-past switches retire old label tiles before new tiles paint', async () => {
+  const H = adminFirstDraw();
+  const src = 'imta-src', lbl = 'imta-lbl', lines = 'imta-ln-src', gap = 'imta-gap-src';
+  const L = H.win.IntMapGeoEngine.layers;
+  // A stale symbol bucket can still be returned after its layout is hidden, until
+  // the renderer drops the old layer or replaces its tiles.
+  const loadTiles = () => { H.instances.get(src).tiles = H.sources.get(src).features.map(f => f.properties.NAME); };
+  const painted = () => H.layers.has(lbl) ? H.instances.get(src).tiles : [];
+  const move = (year) => H.emitClock({ year, when: vm.runInContext('new Date(' + year + ',6,1)', H.ctx) });
+  H.mod._go(1957);
+  await H.flush();
+  loadTiles();
+  assert.deepEqual(Array.from(painted()), ['Early']);
+  const old = H.instances.get(src), lineSource = H.instances.get(lines), gapSource = H.instances.get(gap);
+
+  const at = H.record.at;
+  let release;
+  const waiting = new Promise(resolve => { release = resolve; });
+  H.record.at = async t => { if (t === 19580701) await waiting; return at(t); };
+  move(1958);
+  assert.equal(H.layers.has(lbl), false, 'remove the obsolete layer synchronously at the clock notification');
+  assert.deepEqual(painted(), []);
+  assert.deepEqual(H.reads, [19570701], 'the new date has not started its debounced read');
+  await H.fire(45);
+  assert.equal(H.layers.has(lbl), false, 'aiming the new date cannot recreate the obsolete symbol layer');
+  assert.equal(H.instances.get(src), old);
+  assert.deepEqual(Array.from(old.tiles), ['Early']);
+
+  move(1957);
+  await H.fire(45);
+  assert.equal(H.instances.get(src), old, 'returning within the rendered epoch restores its original source');
+  assert.deepEqual(Array.from(painted()), ['Early']);
+  move(1958);
+  await H.fire(45);
+
+  const removeSource = L.removeSource;
+  let replaced = 0;
+  L.removeSource = id => {
+    if (id === src) {
+      assert.equal(H.layers.has(lbl), false, 'remove the symbol layer before releasing its tile cache');
+      replaced++;
+    }
+    removeSource(id);
+    for (const notify of H.handlers.get('styledata') || []) notify();
+    H.mod.refresh();
+  };
+  release();
+  await H.flush();
+  assert.equal(H.sources.get(src).features[0].properties.NAME, 'Late');
+  assert.notEqual(H.instances.get(src), old);
+  assert.equal(replaced, 1);
+  assert.equal(H.instances.get(lines), lineSource);
+  assert.equal(H.instances.get(gap), gapSource);
+  assert.deepEqual(painted(), [], 'hand-off succeeded before the new tiles loaded');
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1958]);
+  loadTiles();
+  assert.deepEqual(Array.from(painted()), ['Late']);
+  move(1958);
+  assert.equal(H.layers.has(lbl), true, 'a same-epoch clock notification keeps the layer');
+  await H.fire(45);
+  assert.equal(replaced, 1, 'a same-epoch request reuses the source and its tiles');
+  assert.deepEqual(Array.from(painted()), ['Late']);
+
+  const retire = L.removeSource;
+  L.removeSource = id => {
+    if (id !== src) { retire(id); return; }
+    L.removeSource = retire;
+  };
+  const removeLayer = L.remove;
+  L.remove = id => {
+    if (id !== lbl) { removeLayer(id); return; }
+    L.remove = removeLayer;
+  };
+  move(1957);
+  assert.equal(L.getLayout(lbl, 'visibility'), 'none', 'hide the layer while a failed removal is retried');
+  for (const notify of H.handlers.get('styledata')) notify({ dataType: 'style' });
+  assert.equal(H.layers.has(lbl), false, 'the next style event retires the old layer before the read');
+  await H.fire(45);
+  assert.deepEqual(painted(), [], 'a failed source retirement does not reveal the stale names');
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1958]);
+  await H.fire(160);
+  assert.equal(replaced, 2, 'the style retry retires the blocked source once');
+  loadTiles();
+  assert.deepEqual(Array.from(painted()), ['Early']);
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1957]);
+});
+
+test('Chronos first draw uses ready present-day labels and restores the historical fallback offline', async () => {
+  let ready = false, resume, live = true;
+  const style = new Promise(resolve => { resume = resolve; });
+  const H = adminFirstDraw({ canDraw: () => ready, whenCanDraw: () => style });
+  const ring = [[3, 1], [4, 1], [4, 2], [3, 2], [3, 1]];
+  H.record.data.rings.push(ring);
+  H.record.data.feats.push(['Continuing', 3, 1950, 1, 1, 9999, 12, 31, [[1]], { en: 'Continuing' }, 9001]);
+  const at = H.record.at;
+  H.record.at = async t => [...await at(t), 2];
+  const engine = H.win.IntMapGeoEngine, L = engine.layers;
+  engine.coords.querySourceFeatures = (source, query) => {
+    if (source !== 'ofm' || !live) return [];
+    if (query.sourceLayer === 'boundary') return [{ geometry: { type: 'LineString', coordinates: ring } }];
+    if (query.sourceLayer === 'place') return [{ id: 13, geometry: { type: 'Point', coordinates: [3.5, 1.5] } }];
+    return [];
+  };
+  L.add({ id: 'ofm-admin1', layout: {} });
+  const filter = ['has', 'name'], nameFilters = [];
+  L.getFilter = () => filter;
+  L.setFilter = (id, value) => { if (id === 'ofm-admin1') nameFilters.push(value); };
+  const writes = [], setData = L.setSourceData;
+  L.setSourceData = (id, data) => {
+    if (id === 'imta-src') writes.push(Array.from(data.features, f => f.properties.NAME));
+    setData(id, data);
+  };
+
+  H.mod._go(1957);
+  await H.flush();
+  assert.deepEqual(writes, []);
+  // The continuity inputs settle while the style is waiting. Use the shipped region rule.
+  const fc = H.mod.currentFC();
+  Object.assign(fc, { newer: [], tracked: [], unknown: [] });
+  H.ctx.readyContinuity = await import('../js/admin-continuity.js');
+  vm.runInContext('AC = readyContinuity;', H.ctx);
+  ready = true;
+  resume();
+  await H.flush();
+  assert.deepEqual(writes, [['Early']], 'the first label payload already uses the available modern supply');
+  assert.deepEqual(JSON.parse(JSON.stringify(nameFilters.at(-1))), ['all', filter, ['in', ['id'], ['literal', [13]]]]);
+  await H.fire(60);
+  assert.deepEqual(writes, [['Early']], 'the first settled-map check does not submit an identical label update');
+
+  live = false;
+  for (const idle of H.handlers.get('idle') || []) idle();
+  await H.fire(60);
+  assert.deepEqual(writes, [['Early'], ['Early', 'Continuing']]);
+  assert.equal(H.layers.get('ofm-admin1').layout.visibility, 'none');
 });
 
 test('Chronos first draw repairs on an independent style event after the delayed attempts expire', async () => {
