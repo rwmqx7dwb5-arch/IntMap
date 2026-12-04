@@ -18,7 +18,7 @@ test('the dated title review covers the eight pinned Cliopatria rows and disting
   assert.equal(rows.length, 8);
   for (const [names, , sy, sm, sd, ey, em, ed, , meta] of rows) {
     const review = reviewedTitle('clio', names.en, meta.w, packedDate(sy, sm, sd), packedDate(ey, em, ed));
-    assert.equal(review?.names.en, duchy);
+    assert.equal(review?.nameEn, duchy);
     assert.equal(review?.qid, 'Q159856');
   }
   assert.equal(reviewedTitle('clio', county, landgraviate, 12590101, 12610101), null);

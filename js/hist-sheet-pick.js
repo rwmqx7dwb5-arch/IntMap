@@ -23,12 +23,13 @@ const TITLE_REVIEWS = [
     originalWiki: 'Landgraviate of Brabant',
     from: 12600101,
     to: 14310101,
-    names: { en: 'Duchy of Brabant', jp: 'ブラバント公国' },
+    nameEn: 'Duchy of Brabant',
+    nameJp: 'ブラバント公国',
     qid: 'Q159856',
     wiki: 'Duchy of Brabant',
     evidence: [
-      { url: 'https://agatha.arch.be/data/ead/BE-A0510_000439_003451/annexes/BE-A0510_000439_003451_fre.ead.pdf#page=169', names: { en: 'Belgian State Archives, 1374 charters', jp: 'ベルギー国立公文書館 1374年の文書' } },
-      { url: 'https://pure.uva.nl/ws/files/70237586/9789048551804.pdf#page=147', names: { en: 'Oostindiër and Stapel, Figure 5.1', jp: 'オースティンディア・スタペル 図5.1' } },
+      { url: 'https://agatha.arch.be/data/ead/BE-A0510_000439_003451/annexes/BE-A0510_000439_003451_fre.ead.pdf#page=169', labelEn: 'Belgian State Archives, 1374 charters', labelJp: 'ベルギー国立公文書館 1374年の文書' },
+      { url: 'https://pure.uva.nl/ws/files/70237586/9789048551804.pdf#page=147', labelEn: 'Oostindiër and Stapel, Figure 5.1', labelJp: 'オースティンディア・スタペル 図5.1' },
     ],
   },
 ];

@@ -1316,7 +1316,7 @@ export function timeBorders(HOST){
       return {type:'FeatureCollection',features:feats}; }
     /* one Cliopatria row's properties — the map's (`clFC`) and the place timeline's (`placeRecords`), so the two cannot
        disagree about which name a row carries, which it withholds, or which realm it belongs to */
-    function _clProps(f,head){ const m=f[9]||{}, title=reviewedClioTitle(f), own=title?.names||f[0], NAME=own.en||'', qid=title?.qid||f[1];   /* `head`: the bundle's head (its `places` sentences) */
+    function _clProps(f,head){ const m=f[9]||{}, title=reviewedClioTitle(f), own=title?{en:title.nameEn,jp:title.nameJp}:f[0], NAME=own.en||'', qid=title?.qid||f[1];   /* `head`: the bundle's head (its `places` sentences) */
         /* (hist-coverage-expansion) a name scripts/histclio/review.json withholds — the shape is Cliopatria's,
            the name is not drawn before the year history places the polity's beginning or after its end
            (clio-lifespan-review: `ws` says which, `wc` that the year is approximate), or between two lives
