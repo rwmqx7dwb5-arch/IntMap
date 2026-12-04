@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { liftFunction } from './helpers/lift-function.mjs';
 import assert from 'node:assert/strict';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import { administrativeAnchor, administrativeDisplayRules, displayLevelAt, displayLevelExpression } from '../js/admin-display-hierarchy.js';
+import { administrativeAnchor, administrativeDisplayRules, displayLevelAt, displayLevelExpression, prepareHistoricalDisplayGeometry } from '../js/admin-display-hierarchy.js';
 import { ADMIN_MIN_ZOOM, ADMIN_PAINT } from '../js/border-style.js';
 
 const polygon = x => ({ type: 'Polygon', coordinates: [[[x, 0], [x + 5, 0], [x + 5, 5], [x, 5], [x, 0]]] });
@@ -52,6 +52,38 @@ test('line classification selects a rank with its own stroke and zoom threshold'
   assert.deepEqual(ADMIN_MIN_ZOOM, [0, 6, 8]);
 });
 
+
+test('lazy containment windows preserve the full border and its holes', async () => {
+  const day = 19500615;
+  const countries = collection([[{ _gw: 365 }, 0]]);
+  const outline = Array.from({ length: 2048 }, (_, i) => {
+    const angle = i * 2 * Math.PI / 2048;
+    return [60 * Math.cos(angle), 30 * Math.sin(angle)];
+  });
+  outline.push(outline[0]);
+  countries.features[0].geometry.coordinates = [outline, [[1, 1], [1, 3], [3, 3], [3, 1], [1, 1]]];
+  const [original] = administrativeDisplayRules('ohm', countries, day);
+  assert.equal(original.within[0], 'within');
+  assert.equal(prepareHistoricalDisplayGeometry(countries, 20000101), undefined);
+  await prepareHistoricalDisplayGeometry(countries, day);
+  const [optimized] = administrativeDisplayRules('ohm', countries, day);
+  assert.equal(optimized.within[0], 'case');
+  assert.deepEqual(optimized.within.at(-1), original.within, 'lines crossing windows use the full geometry');
+  const inShape = (point, [, geometry]) => booleanPointInPolygon(point, geometry, { ignoreBoundary: true });
+  const withinWindows = point => {
+    for (let i = 1; i < optimized.within.length - 1; i += 2) {
+      if (inShape(point, optimized.within[i])) {
+        const result = optimized.within[i + 1];
+        return result !== false && inShape(point, result);
+      }
+    }
+    return inShape(point, optimized.within.at(-1));
+  };
+  for (const point of [[2, 2], [6, 5], [29.9, 10], [30.1, 10], [80, 5]]) {
+    assert.equal(withinWindows(point), inShape(point, original.within), point.join(','));
+  }
+  assert.strictEqual(administrativeDisplayRules('ohm', countries, day)[0].within, optimized.within);
+});
 
 test('a historical label point stays inside a concave polygon and outside its hole', () => {
   const geometry = { type: 'Polygon', coordinates: [
