@@ -48,6 +48,11 @@ All rights reserved.
    license; such a file names, for each record in it, the source and the license
    it is offered under (for the reconstructed historical divisions,
    data/hist-admin-recon.js, see docs/HIST-RECONSTRUCTION.md).
+   The polygons of Escaufourt, Frettes, Sainte-Livière and Gernicourt are
+   adapted from IGN ADMIN EXPRESS COG 2026. Pont-Farcy uses IGN ADMIN EXPRESS
+   COG 2017, as distributed by La Manufacture des lamas. Both editions use
+   France’s Licence Ouverte / Open Licence 2.0. Their sources and modifications
+   appear in the in-app data sources and dossiers.
 
 6. Commercial Licensing
    To obtain a commercial license, contact the copyright holder.

@@ -1,0 +1,96 @@
+{
+ "country": "FRA",
+ "atomSet": "fra-dated-transfers@2026-12-04",
+ "atomGroups": [
+  "Calvados",
+  "Manche"
+ ],
+ "scope": {
+  "from": "1976-01-01",
+  "to": "2017-12-31"
+ },
+ "polityNote": "Calvados and Manche after the closing date of FRA-departements-1943. Pont-Farcy and Pleines-Œuvres belonged to Calvados until 1 January 2018. The effective transfer placed the whole former commune inside Manche.",
+ "units": [
+  {
+   "id": "FRA:calvados@1976",
+   "names": {
+    "en": "Calvados",
+    "ja": "カルヴァドス県",
+    "local": "Calvados"
+   },
+   "wikidata": "Q3249",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B48646093113646",
+      "FRA-IGN-14513"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy (14513) and its associated commune Pleines-Œuvres (14507) passed from Calvados to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000036266882",
+       "title": "Decree 2017-1756, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy, formerly in Calvados, was transferred to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-cog-2017-2018-france-entiere",
+       "title": "IGN ADMIN EXPRESS COG 2017 — Pont-Farcy (14513), consolidated distribution by La Manufacture des lamas",
+       "accessed": "2026-12-04",
+       "says": "The full-resolution pre-transfer municipality outline covers Pont-Farcy and Pleines-Œuvres. Both territories belonged to Calvados before their association in 1973."
+      }
+     ],
+     "dateNote": "The departments continue from the preceding dossier. The period ends immediately before Decree 2017-1756 takes effect on 1 January 2018."
+    }
+   ]
+  },
+  {
+   "id": "FRA:manche@1976",
+   "names": {
+    "en": "Manche",
+    "ja": "マンシュ県",
+    "local": "Manche"
+   },
+   "wikidata": "Q12589",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "FRA-ADM2-29444166B25199754609160"
+     ],
+     "sources": [
+      {
+       "url": "https://www.insee.fr/fr/statistiques/fichier/8740222/v_mvt_commune_2026.csv",
+       "title": "INSEE, Code officiel géographique 2026 — commune changes from 1943",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy (14513) and its associated commune Pleines-Œuvres (14507) passed from Calvados to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000036266882",
+       "title": "Decree 2017-1756, articles 1, 2 and 4",
+       "accessed": "2026-12-04",
+       "says": "Pont-Farcy, formerly in Calvados, was transferred to Manche on 2018-01-01."
+      },
+      {
+       "url": "https://www.data.gouv.fr/datasets/admin-express-cog-2017-2018-france-entiere",
+       "title": "IGN ADMIN EXPRESS COG 2017 — Pont-Farcy (14513), consolidated distribution by La Manufacture des lamas",
+       "accessed": "2026-12-04",
+       "says": "The full-resolution pre-transfer municipality outline covers Pont-Farcy and Pleines-Œuvres. Both territories belonged to Calvados before their association in 1973."
+      }
+     ],
+     "dateNote": "The departments continue from the preceding dossier. The period ends immediately before Decree 2017-1756 takes effect on 1 January 2018."
+    }
+   ]
+  }
+ ]
+}
