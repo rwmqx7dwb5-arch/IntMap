@@ -214,11 +214,15 @@ test('a provider wait leaves successful decisions held and a repeated call does 
   assert.equal(posts, 1);
 });
 
-test('a provider retry inside the deadline sends the unresolved rows only', async () => {
+test('a provider retry still sends only unresolved rows when the wait elapsed before the scan could resume', async t => {
+  const now = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now });
   const registry = makeGisDatasets();
   const input = registry.add({ features: [row('open', 1), row('closed', 2)] });
   const requests = [];
-  const answer = await classifyDataset({ ...argsFor(input.id), registry, ask: async payload => {
+  const answer = await classifyDataset({ ...argsFor(input.id), registry, onProgress: ({ done }) => {
+    if (done === 1) queueMicrotask(() => t.mock.timers.setTime(now + 20));
+  }, ask: async payload => {
     requests.push(JSON.parse(payload).rows);
     if (requests.length === 1) {
       return reply([decision, { status: 'failed', reason: 'provider_rate_limit', retryable: true, retryAfterMs: 10 }]);
@@ -228,6 +232,32 @@ test('a provider retry inside the deadline sends the unresolved rows only', asyn
   assert.deepEqual(requests, [['{"body":"open"}', '{"body":"closed"}'], ['{"body":"closed"}']]);
   assert.equal(answer.complete, true);
   assert.deepEqual(answer.labels, { open: 1, closed: 1 });
+});
+
+test('a retry wake-up before the provider time leaves the request waiting', async t => {
+  const now = Date.now();
+  t.mock.timers.enable({ apis: ['Date'], now });
+  let timerScheduled;
+  let scheduled = new Promise(resolve => { timerScheduled = resolve; });
+  t.mock.method(globalThis, 'setTimeout', (wake, delay) => { timerScheduled({ wake, delay }); return 1; });
+  const registry = makeGisDatasets();
+  const input = registry.add({ features: [row('closed', 1)] });
+  let posts = 0;
+  const result = classifyDataset({ ...argsFor(input.id), registry, ask: async () => {
+    if (++posts === 1) return reply([{ status: 'pending', reason: 'provider_rate_limit', retryAfterMs: 10 }]);
+    return reply([{ status: 'classified', label: 'closed', probability: 0.85 }]);
+  } });
+  const first = await Promise.race([scheduled, result]);
+  assert.equal(first.delay, 10);
+  scheduled = new Promise(resolve => { timerScheduled = resolve; });
+  first.wake();
+  const second = await Promise.race([scheduled, result]);
+  assert.equal(second.delay, 10);
+  assert.equal(posts, 1);
+  t.mock.timers.setTime(now + 10);
+  second.wake();
+  assert.equal((await result).complete, true);
+  assert.equal(posts, 2);
 });
 
 test('a state-granted program releases its GIS write lock while awaiting classification', async t => {

@@ -153,19 +153,23 @@ async function publish(registry, source, state, columns, provenance, signal) {
   }
 }
 
-function waitUntil(at, signal) {
-  signal.throwIfAborted();
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => {
-      signal?.removeEventListener('abort', abort);
-      resolve();
-    }, Math.max(0, at - Date.now()));
-    function abort() {
-      clearTimeout(timer);
-      reject(signal.reason);
-    }
-    signal?.addEventListener('abort', abort, { once: true });
-  });
+async function waitUntil(at, signal) {
+  while (true) {
+    signal.throwIfAborted();
+    const delay = at - Date.now();
+    if (delay <= 0) return;
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', abort);
+        resolve();
+      }, delay);
+      function abort() {
+        clearTimeout(timer);
+        reject(signal.reason);
+      }
+      signal.addEventListener('abort', abort, { once: true });
+    });
+  }
 }
 
 function sourceIsCurrent(registry, source, version) {
@@ -244,15 +248,16 @@ export async function classifyDataset({ registry, dataset, fields, question, lab
         if (Date.now() >= stopAt || localLimit.aborted) return 'deadline';
         throw error;
       }
+      const answeredAt = Date.now();
       for (const [j, item] of items.entries()) {
         const answer = answers[j];
-        const retryAt = answer.retryAfterMs ? Date.now() + answer.retryAfterMs : null;
+        const retryAt = answer.retryAfterMs ? answeredAt + answer.retryAfterMs : null;
         for (const index of item.indices) put(index, retryAt ? { ...answer, retryAt } : answer);
       }
       onProgress?.({ done: state.observed, total: source.count });
       if (!sourceIsCurrent(registry, source, version)) return 'source_changed';
       const wait = answers.reduce((ms, answer) => Math.max(ms, answer.retryAfterMs || 0), 0);
-      if (wait) state.retryAt = Date.now() + wait;
+      if (wait) state.retryAt = answeredAt + wait;
       const stalled = answers.every(answer => answer.status === 'failed' || answer.status === 'pending');
       refused = stalled && answers.every(answer => !answer.retryable);
       if (stalled || wait) {
@@ -334,18 +339,25 @@ export async function classifyDataset({ registry, dataset, fields, question, lab
 
   try {
     onProgress?.({ done: state.observed, total: source.count });
-    let waited = false;
+    let retried = false;
     while (true) {
-      if (state.retryAt > Date.now()) {
-        if (waited || state.retryAt >= stopAt) {
+      if (state.retryAt != null) {
+        if (retried || state.retryAt >= stopAt) {
           halt ||= 'retry_after';
           break;
         }
-        await waitUntil(state.retryAt, signal || decisionSignal);
-        waited = true;
+        try { await waitUntil(state.retryAt, decisionSignal); }
+        catch (error) {
+          if (signal?.aborted || !localLimit.aborted) throw error;
+          halt = 'deadline';
+          break;
+        }
+        state.retryAt = null;
+        retried = true;
       }
       halt = await advance();
-      if (!halt || !(state.retryAt > Date.now())) break;
+      // A pause may take us past the due time. Consume the scheduled retry even then.
+      if (!halt || state.retryAt == null) break;
     }
     signal?.throwIfAborted();
     if (!sourceIsCurrent(registry, source, version)) return { code: 'CLASSIFY_SOURCE_CHANGED' };
