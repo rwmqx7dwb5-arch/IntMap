@@ -2257,7 +2257,7 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 
 `tests/historical-boundary-evidence-checks.test.mjs` は、狭い地域を挟む二国境の一方のタイルだけが着いた場合と、左右が逆のタイルを検査する。実データではマース川の前日・発効日の線、両国の輪郭、地点の移管日、Atlas の横断地点と精度を照合する。
 
-`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
+`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。1500 年は合成史料を遮断し、代替地図でも札幌にその日の裁定が出て、京都に元の地図が残ることを測る。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
 
 ## The day-exact border record below CShapes — `npm run check:histborders` (`scripts/build-hist-borders.mjs --check`, #R518, widened #R690)
 
