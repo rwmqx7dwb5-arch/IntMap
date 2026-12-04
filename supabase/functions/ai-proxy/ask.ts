@@ -164,6 +164,8 @@ export async function ask(req: Request): Promise<Response> {
      a run whose isolate stopped beating, nothing registered — falls through to the ordinary path
      below, which claims the key and runs (claim_ai_answer counts the attempt). */
   const replayHdr = String(req.headers.get("x-intmap-replay") || "").slice(0, MAX_TURN_KEY);
+  const replayConfiguration = parentTurn ? [delegation.mode, isDev ? "developer" : "reader",
+    ...["AI_PROVIDER", "AI_MODEL", "ATLAS_DELEGATION_MODEL"].map(name => Deno.env.get(name) || "")] : [];
   const readPayload = async () => {
     const raw = await readCapped(req, MAX_BODY_BYTES);
     try {
@@ -182,10 +184,10 @@ export async function ask(req: Request): Promise<Response> {
         }
         earlyPayload = {};
       }
-      if (earlyPayload.task === "atlas_delegate") {
+      if (String(earlyPayload.task || "").toLowerCase() === "atlas_delegate") {
         const key = replayKeyFor({ protocol2Turn: false, delegate: true, turnId, bodyKey: earlyPayload.replayKey,
           headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
-        boundReplay = await bindWorkerReplayKey(key, parentTurn, workerKey, earlyPayload);
+        boundReplay = await bindWorkerReplayKey(key, parentTurn, workerKey, earlyPayload, replayConfiguration);
       }
     }
     const lookup = parentTurn ? boundReplay : replayHdr;
@@ -900,7 +902,7 @@ export async function ask(req: Request): Promise<Response> {
      (replay.ts replayKeyFor says why). */
   const selectedReplay = replayKeyFor({ protocol2Turn: !!turnReq, delegate: !!spec.delegate, turnId, bodyKey: payload.replayKey, headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
   const replayKey = spec.delegate ? boundReplay || await bindWorkerReplayKey(selectedReplay, parentTurn, workerKey,
-    payload as Record<string, unknown>) : selectedReplay;
+    payload as Record<string, unknown>, replayConfiguration) : selectedReplay;
   const keyedAnswer = async (sink: StreamSink | null): Promise<{ status: number; body: Record<string, unknown> }> => {
     if (!replayKey) return answer(sink);
     for (;;) {

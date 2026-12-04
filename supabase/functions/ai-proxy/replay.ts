@@ -81,12 +81,15 @@ export function replayKeyFor(o: {
 }
 
 /** Transport controls can change on retry. All worker inputs must agree before a held answer is read. */
-export async function bindWorkerReplayKey(key: string, parent: string, child: string, payload: Record<string, unknown>): Promise<string> {
+export async function bindWorkerReplayKey(key: string, parent: string, child: string, payload: Record<string, unknown>, configuration: string[]): Promise<string> {
   if (!key) return "";
   const inputs = Object.fromEntries(Object.entries(payload)
-    .filter(([name]) => name !== "stream" && name !== "replayKey")
-    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
-  const bytes = new TextEncoder().encode(JSON.stringify([key, parent, child, inputs]));
+    .filter(([name]) => name !== "stream" && name !== "replayKey"));
+  const canonical = JSON.stringify([key, parent, child, configuration, inputs], (_field, value) =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(name => [name, value[name]]))
+      : value);
+  const bytes = new TextEncoder().encode(canonical);
   const hash = await crypto.subtle.digest("SHA-256", bytes);
   return "worker-" + Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
 }

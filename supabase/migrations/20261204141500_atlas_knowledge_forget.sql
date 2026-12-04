@@ -24,6 +24,7 @@ end;
 $$;
 revoke all on function public.atlas_knowledge_guard_deletion() from public, anon, authenticated;
 
+drop trigger if exists atlas_knowledge_a_guard_deletion on public.atlas_knowledge_claims;
 create trigger atlas_knowledge_a_guard_deletion
 before insert or update on public.atlas_knowledge_claims
 for each row execute function public.atlas_knowledge_guard_deletion();
@@ -49,3 +50,8 @@ end;
 $$;
 revoke all on function public.atlas_knowledge_forget_all(timestamptz) from public, anon;
 grant execute on function public.atlas_knowledge_forget_all(timestamptz) to authenticated;
+
+update public.account_data_catalog
+  set retention_en = 'Claims stay until you forget them, delete the account copy, or delete your account. Forgetting removes the content and keeps a deletion record so another device cannot restore it.',
+      retention_jp = '主張を削除するか、アカウント上のコピーまたはアカウントを削除するまで保持します。主張を削除したときは本文と出典を除き、別の端末から復元されないよう削除記録を残します。'
+  where tbl = 'atlas_knowledge_claims';

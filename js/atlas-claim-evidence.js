@@ -301,9 +301,11 @@ function passageContext(blocks, location) {
 }
 
 const scopeKey = (text) => textOf(text).toLowerCase();
-const measurementGrammar = new Set([
+const measurementGrammarEn = new Set([
   'a', 'an', 'the', 'of', 'at', 'for', 'is', 'are', 'was', 'were', 'has', 'had', 'stood', 'amounted',
   'to', 'measured', 'recorded', 'reported', 'registered',
+]);
+const measurementGrammarJp = new Set([
   'の', 'は', 'が', 'で', 'に', 'と', 'なり', 'なった', 'なる', 'となり', 'ま', 'した', 'ます', 'ました', 'だ', 'ある', 'あり',
 ]);
 const wordSegments = new Intl.Segmenter(undefined, { granularity: 'word' });
@@ -321,7 +323,8 @@ function measuredLabel(label, subjects, concepts) {
       || (/[\p{Script=Latin}\d]$/u.test(value) && /^[\p{Script=Latin}\d]/u.test(sentence.slice(start + value.length))))) continue;
     const [first, second] = spans;
     const remainder = [sentence.slice(0, first[0]), sentence.slice(first[0] + first[1].length, second[0]), sentence.slice(second[0] + second[1].length)].join(' ');
-    if ([...wordSegments.segment(remainder)].every(({ segment, isWordLike }) => !isWordLike || measurementGrammar.has(segment))) return true;
+    if ([...wordSegments.segment(remainder)].every(({ segment, isWordLike }) =>
+      !isWordLike || measurementGrammarEn.has(segment) || measurementGrammarJp.has(segment))) return true;
   }
   return false;
 }

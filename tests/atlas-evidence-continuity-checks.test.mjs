@@ -5,6 +5,7 @@ import { observeDocumentExcerpt } from '../js/atlas-evidence.js';
 import { compareDocumentClaim, compareObservedClaim } from '../js/atlas-claim-evidence.js';
 import { makeWorkerExecutor, makeDelegation, makeDelegationStore } from '../js/atlas-delegate.js';
 import { memoryBackend } from '../js/atlas-notebook-store.js';
+import { black, white } from './helpers/atlas-image-pair.mjs';
 
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
@@ -84,10 +85,9 @@ test('reordered measurements keep support, while changed values and periods do n
 });
 
 test('a worker replay key changes when only the beginning of the offered image changes', async () => {
-  const left = 'data:image/png;base64,AAAA' + 'Q'.repeat(76);
-  const right = 'data:image/png;base64,BBBB' + 'Q'.repeat(76);
-  assert.equal(left.slice(-48), right.slice(-48));
-  let input = left;
+  assert.equal(black.length, white.length);
+  assert.equal(black.slice(-48), white.slice(-48));
+  let input = black;
   const calls = [];
   const ex = makeWorkerExecutor({ parentTurn: 'parent', images: { frames: () => [input] },
     ask: async (_prompt, _system, images, opts) => {
@@ -98,10 +98,10 @@ test('a worker replay key changes when only the beginning of the offered image c
     signal: new AbortController().signal, emit: () => ({ id: 1 }),
   });
   await run();
-  input = right;
+  input = white;
   await run();
   await run();
-  assert.deepEqual(calls.map(row => row.images), [[left], [right], [right]]);
+  assert.deepEqual(calls.map(row => row.images), [[black], [white], [white]]);
   assert.notEqual(calls[0].key, calls[1].key);
   assert.equal(calls[1].key, calls[2].key);
 });
