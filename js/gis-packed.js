@@ -458,7 +458,7 @@ export function makeChunkStore() {
      ⚠ SPILLING NEVER CHANGES AN ANSWER: the bytes written are the bytes read (a Float64Array round trip is exact),
      and every consumer reads chunks in the same order. If a new write is refused, the remaining chunks stay in memory
      and the refusal is named in `spillError`. Already spilled chunks remain readable and can still be removed. */
-  async function spill() {
+  async function spill(final) {
     const L = limits();
     const setSpillError = cause => {
       spillError = Object.assign(new Error('chunk-spill-failed', { cause }), {
@@ -479,8 +479,9 @@ export function makeChunkStore() {
         }));
     } catch (error) { setSpillError(error); }
     if (!be) setSpillError();
-    /* the newest chunk stays: the next op reads front to back, and the one just written is not read first */
-    while (!disposing && resident > L.residentBytes && cursor < chunks.length - 1) {
+    // Keep the newest chunk while input is arriving. A restored store can
+    // enforce its resident limit after the last part, even with one chunk.
+    while (!disposing && resident > L.residentBytes && cursor < chunks.length - Number(!final)) {
       const c = chunks[cursor];
       if (!c.packed.xy) { cursor++; continue; }
       const key = owner + '-' + cursor;
@@ -545,10 +546,11 @@ export function makeChunkStore() {
     return decodeBody(body, page);
   }
 
-  function settle() {
+  function settle({ final = false } = {}) {
     if (spillError) return Promise.reject(spillError);
-    if (!disposing && resident > limits().residentBytes && cursor < chunks.length - 1) {
-      settling ||= spill().finally(() => { settling = null; });
+    if (!disposing && resident > limits().residentBytes && cursor < chunks.length - Number(!final)) {
+      if (settling) return final ? settling.then(() => settle({ final })) : settling;
+      settling = spill(final).finally(() => { settling = null; });
       return settling;
     }
   }
@@ -825,6 +827,28 @@ export function makeChunkStore() {
   function* attributeChunks() {
     for (const c of chunks) yield shellsOf(c);
   }
+  function changeAttributes(visit, indices) {
+    const selected = indices ? Array.from(new Set(indices)).sort((a, b) => a - b) : null;
+    let next = 0;
+    for (const c of chunks) {
+      const end = c.firstRow + c.nShells;
+      if (selected && (next >= selected.length || selected[next] >= end)) continue;
+      const rows = c.cshells ? shellsOf(c) : c.shells.slice();
+      const change = row => {
+        const original = rows[row];
+        if (!original || typeof original !== 'object') return;
+        const copy = { ...original, properties: { ...original.properties } };
+        visit(copy, c.firstRow + row);
+        rows[row] = copy;
+      };
+      if (selected) while (next < selected.length && selected[next] < end) change(selected[next++] - c.firstRow);
+      else for (let row = 0; row < rows.length; row++) change(row);
+      const columns = compactShells(rows);
+      shellsCompacted += Number(!!columns) - Number(!!c.cshells);
+      c.cshells = columns;
+      c.shells = columns ? null : rows;
+    }
+  }
   function* positionCounts() {
     for (const c of chunks) {
       if (c.rowIndex) yield* c.rowIndex.positions;
@@ -854,7 +878,7 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, resume, dispose, attributeRows, attributeChunks, positionCounts, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, resume, dispose, attributeRows, attributeChunks, changeAttributes, positionCounts, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
     get largestChunk() { return largestChunk; },

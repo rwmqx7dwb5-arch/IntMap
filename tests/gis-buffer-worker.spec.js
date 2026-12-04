@@ -211,8 +211,10 @@ test('a saved packed input can be reopened and read after its saved project is d
       if (!removed.ok) throw new Error(JSON.stringify(removed));
       projectId = null;
       const record = gis.data.get(outputId);
+      const attributes = record.attributeRows(99, 3).map(f => f.properties.sequence);
+      const edited = gis.data.editValues(record.id, [{ index: 100, field: 'sequence', value: '00100' }]);
       return { listed: listing.some(item => item.id === saved.id), spilled: record.spilled(),
-        count: record.count, attributes: record.attributeRows(99, 3).map(f => f.properties.sequence),
+        count: record.count, attributes, edited: edited.ok && record.attributeRows(100, 1)[0].properties.sequence,
         geometry: JSON.stringify(await record.geometryAt(100)) === JSON.stringify(expected) };
     } finally {
       if (projectId) await gis.project.remove(projectId);
@@ -221,7 +223,7 @@ test('a saved packed input can be reopened and read after its saved project is d
       globalThis.IntMapGisScale = previous;
     }
   });
-  expect(result).toMatchObject({ listed: true, count: 1700, attributes: [99, 100, 101], geometry: true });
+  expect(result).toMatchObject({ listed: true, count: 1700, attributes: [99, 100, 101], edited: '00100', geometry: true });
   expect(result.spilled).toBeGreaterThan(0);
 });
 

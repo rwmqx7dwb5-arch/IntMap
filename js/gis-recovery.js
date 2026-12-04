@@ -186,6 +186,8 @@ export async function restorePacked(parts, { get = read, local = false, signal }
       if (local) await store.settle();
     }
     signal?.throwIfAborted();
+    if (local) await store.settle({ final: true });
+    signal?.throwIfAborted();
     return store;
   } catch (error) {
     await store.dispose();
@@ -247,6 +249,9 @@ export async function restoreVectorStore(parts, { get, signal }) {
       store.addFeatures(rows);
       await store.settle();
     }
+    signal?.throwIfAborted();
+    await store.settle({ final: true });
+    signal?.throwIfAborted();
     return store;
   } catch (error) {
     await store.dispose();

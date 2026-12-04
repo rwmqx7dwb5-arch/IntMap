@@ -802,3 +802,69 @@ test('a packed track validates time and elevation arrays without opening spilled
     delete globalThis.IntMapGisScale;
   }
 });
+
+
+test('attribute editing and undo work on a restored packed record without loading geometry', async () => {
+  const data = makeGisDatasets(), store = makeChunkStore(), backend = memoryBackend();
+  const get = backend.get;
+  let reads = 0;
+  backend.get = key => { reads++; return get(key); };
+  globalThis.IntMapGisScale = { residentBytes: 1, backend };
+  const rows = [1, 2, 3].map(n => ({ ...feature(n), id: 'source-' + n }));
+  try {
+    for (const row of rows) { store.addFeatures([row]); await store.settle(); }
+    const record = data.add({ chunked: store, provenance: { kind: 'import' } });
+    assert.equal(record.spilled(), 2);
+    const before = record.operationFootprint().attributes;
+    const edited = data.editValues(record.id, [
+      { index: 0, field: 'x', value: 'intermediate' },
+      { index: 2, field: 'x', value: 'third' },
+      { index: 0, field: 'x', value: 'long value '.repeat(100) },
+    ]);
+    assert.equal(edited.ok, true);
+    assert.equal(record.attributeRows(0, 3)[0].properties.x.length, 1100);
+    assert.ok(record.operationFootprint().attributes > before);
+    assert.equal(data.undo(record.id).ok, true);
+    assert.deepEqual(record.attributeRows(0, 3).map(row => row.properties.x), [1, 2, 3]);
+    assert.equal(record.operationFootprint().attributes, before);
+    assert.equal(data.redo(record.id).ok, true);
+    assert.equal(data.addField(record.id, 'new', 7).ok, true);
+    assert.equal(data.renameField(record.id, 'new', 'updated').ok, true);
+    assert.equal(data.removeField(record.id, 'updated').ok, true);
+    assert.equal(data.undo(record.id).ok, true);
+    const attributes = record.attributeRows(0, 3);
+    assert.deepEqual(attributes.map(row => row.properties.updated), [7, 7, 7]);
+    assert.deepEqual(attributes.map(row => row.id), rows.map(row => row.id));
+    assert.equal(reads, 0);
+    assert.deepEqual(await record.geometryAt(0), rows[0].geometry);
+  } finally {
+    data.clear();
+    await store.dispose();
+    delete globalThis.IntMapGisScale;
+  }
+});
+
+
+test('a local packed restore spills its only geometry chunk when it exceeds the resident budget', async () => {
+  const source = makeChunkStore(), data = makeGisDatasets();
+  const input = [feature(10), feature(20), feature(30)];
+  source.addFeatures(input);
+  const rec = data.add({ chunked: source });
+  const blobs = [];
+  const parts = await packedParts(rec, async blob => ({ id: blobs.push(blob) - 1 }));
+  const backend = memoryBackend();
+  globalThis.IntMapGisScale = { residentBytes: 1, backend };
+  let restored;
+  try {
+    restored = await restorePacked(parts, { get: async ref => blobs[ref.id], local: true });
+    assert.equal(restored.spilledCount, 1);
+    assert.equal(backend.size(), 1);
+    blobs.length = 0;
+    assert.deepEqual(await restored.chunkAsync(0), input);
+  } finally {
+    await restored?.dispose();
+    await source.dispose();
+    data.clear();
+    delete globalThis.IntMapGisScale;
+  }
+});

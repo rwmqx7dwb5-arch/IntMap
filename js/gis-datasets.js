@@ -93,6 +93,7 @@ export function makeGisDatasets() {
 
     /* id → record. Insertion order is the order the reader sees; Map keeps it. */
     const DS = new Map();
+    const INVENTORY = new WeakMap();
     let seq = 0;
     const subs = [];
 
@@ -320,9 +321,7 @@ export function makeGisDatasets() {
         total++;
         const properties = row?.properties || {};
         if (footprint) {
-          const weight = valueBytes(properties) + valueBytes(row?.id) + 48;
-          footprint.attributes += weight;
-          footprint.maxRowBytes = Math.max(footprint.maxRowBytes, weight);
+          footprint.attributes += valueBytes(properties) + valueBytes(row?.id) + 48;
           if (!footprint.packed) footprint.positions += positionCount(row?.geometry);
         }
         for (const key of Object.keys(properties)) {
@@ -650,7 +649,7 @@ export function makeGisDatasets() {
         for (const rows of chunked.attributeChunks()) yield* rows;
       } } : features;
       const summary = chunked?.geometrySummary();
-      const footprint = { attributes: 0, maxRowBytes: 0, packed: !!chunked, positions: 0 };
+      const footprint = { attributes: 0, packed: !!chunked, positions: 0 };
       const id = claimId((spec && spec.id) || null);
       const time = spec?.time || null;
       const declared = declareTime(time, attributes, time?.kind === 'track' ? chunked?.positionCounts?.() : null);
@@ -685,12 +684,17 @@ export function makeGisDatasets() {
         geometryAt: chunked ? (index) => chunked.geometryAt(index) : (index) => features[index]?.geometry || null,
         /* the chunk door: one bounded array at a time, so a consumer never holds the whole result */
       };
+      INVENTORY.set(rec, footprint);
       Object.defineProperty(rec, 'operationFootprint', { value: () => chunked
         ? { ...footprint, positions: chunked.positions, largestChunk: chunked.largestChunk, index: chunked.indexBytes }
-        : footprint });
+        : { ...footprint } });
       if (chunked) {
         Object.defineProperty(rec, 'actualGeometryTypes', { value: summary.types });
-        Object.defineProperty(rec, 'attributeChunks', { value: () => chunked.attributeChunks() });
+        Object.defineProperties(rec, {
+          attributeChunks: { value: () => chunked.attributeChunks() },
+          changeAttributes: { value: (visit, rows) => chunked.changeAttributes(visit, rows) },
+          trackPositions: { value: () => chunked.positionCounts() },
+        });
         Object.defineProperty(rec, 'filterRows', { value: (keep, tick, continuation) => chunked.filterRows(keep, tick, continuation) });
         rec.chunks = () => { let k = 0; return { next: () => (k < chunked.chunkCount ? { done: false, value: chunked.chunk(k++) } : { done: true, value: undefined }), [Symbol.iterator]() { return this; } }; };
         rec.chunkedCount = chunked.chunkCount;
@@ -1100,8 +1104,12 @@ export function makeGisDatasets() {
       return { ok: true, rec };
     }
 
+    const attributeChunks = rec => rec.attributeChunks?.() || [rec.features()];
+    function* attributesOf(rec) {
+      for (const rows of attributeChunks(rec)) yield* rows;
+    }
     function* columnValues(rec, name) {
-      for (const rows of rec.attributeChunks?.() || [rec.features()]) {
+      for (const rows of attributeChunks(rec)) {
         for (const row of rows) yield row?.properties?.[name];
       }
     }
@@ -1168,18 +1176,24 @@ export function makeGisDatasets() {
     function reverifyTime(rec) {
       const t = rec.time;
       if (!t || t.kind === 'constant') return;
-      const again = declareTime(t, rec.features());
+      const rows = { [Symbol.iterator]: () => attributesOf(rec) };
+      const again = declareTime(t, rows, t.kind === 'track' ? rec.trackPositions?.() : null);
       rec.time = again.time;
       rec.timeRefused = again.refused;
     }
 
     /* Everything the record states about its own contents, measured again. */
     function remeasure(rec) {
-      const features = rec.features();
-      rec.count = features.length;
-      rec.withGeometry = countWithGeometry(features);
-      rec.geometryType = geometryKind(features);
-      rec.fields = describeFields(features);
+      const measurement = INVENTORY.get(rec);
+      if (measurement) { measurement.attributes = 0; measurement.positions = 0; }
+      if (rec.attributeChunks) rec.fields = describeFields(attributesOf(rec), measurement);
+      else {
+        const features = rec.features();
+        rec.count = features.length;
+        rec.withGeometry = countWithGeometry(features);
+        rec.geometryType = geometryKind(features);
+        rec.fields = describeFields(features, measurement);
+      }
       applyDeclarations(rec);
       reverifyTime(rec);
     }
@@ -1214,58 +1228,65 @@ export function makeGisDatasets() {
       if (to) s.set(to, d);
     }
 
-    function renameOn(features, from, to) {
-      for (const f of features) {
-        const p = f && f.properties;
-        if (!p || !hasOwn(p, from)) continue;
-        p[to] = p[from];
-        delete p[from];
+    function changeRows(rec, visit, indices) {
+      if (rec.changeAttributes) { rec.changeAttributes(visit, indices); return; }
+      const features = rec.features();
+      if (indices) {
+        for (const index of indices) if (features[index]) visit(features[index], index);
+      } else {
+        for (let index = 0; index < features.length; index++) if (features[index]) visit(features[index], index);
       }
     }
 
-    /* ⚠ THE HISTORY IS OPERATIONS, NOT STATES. Applying a payload mutates the features and RETURNS
-       the payload that undoes what it just did — so undo and redo are the same code path, the stack
-       holds one entry per edit whatever the dataset's size, and nothing here ever copies a feature.
-       A cell that did not exist before is restored to not existing (`had`), because creating it with
-       `null` would add a column value nobody typed. */
+    function changeCells(rec, items, change) {
+      const byRow = new Map();
+      for (const item of items) {
+        if (!byRow.has(item.index)) byRow.set(item.index, []);
+        byRow.get(item.index).push(item);
+      }
+      changeRows(rec, (row, index) => {
+        row.properties ||= {};
+        for (const item of byRow.get(index)) change(row.properties, item);
+      }, [...byRow.keys()]);
+    }
+
+    /* Applying a change returns its inverse. Packed sources update their attribute
+       chunks directly, so neither editing nor undo opens spilled coordinates. */
     function applyPayload(rec, p) {
-      const features = rec.features();
       if (p.kind === 'values') {
         const back = [];
-        for (const it of p.items) {
-          const f = features[it.index];
-          if (!f) continue;
-          if (!f.properties) f.properties = {};
-          const had = hasOwn(f.properties, it.field);
-          back.push({ index: it.index, field: it.field, had, value: had ? f.properties[it.field] : null });
-          if (it.had) f.properties[it.field] = it.value; else delete f.properties[it.field];
-        }
-        return { kind: 'values', items: back };
+        changeCells(rec, p.items, (properties, item) => {
+          const { index, field } = item;
+          const had = hasOwn(properties, field);
+          back.push({ index, field, had, value: had ? properties[field] : null });
+          if (item.had) properties[field] = item.value; else delete properties[field];
+        });
+        return { kind: 'values', items: back.reverse() };
       }
       if (p.kind === 'column-remove') {
         const items = [];
-        for (let i = 0; i < features.length; i++) {
-          const pr = features[i] && features[i].properties;
-          if (!pr || !hasOwn(pr, p.name)) continue;
-          items.push({ index: i, value: pr[p.name] });
-          delete pr[p.name];
-        }
+        changeRows(rec, (row, index) => {
+          const properties = row.properties;
+          if (!properties || !hasOwn(properties, p.name)) return;
+          items.push({ index, value: properties[p.name] });
+          delete properties[p.name];
+        });
         const declaration = DECL.get(rec.id)?.get(p.name);
         moveDeclaration(rec.id, p.name, null);
         return { kind: 'column-restore', name: p.name, items, declaration };
       }
       if (p.kind === 'column-restore') {
-        for (const it of p.items) {
-          const f = features[it.index];
-          if (!f) continue;
-          if (!f.properties) f.properties = {};
-          f.properties[p.name] = it.value;
-        }
+        changeCells(rec, p.items, (properties, item) => { properties[p.name] = item.value; });
         if (p.declaration) declState(rec.id).set(p.name, p.declaration);
         return { kind: 'column-remove', name: p.name };
       }
       if (p.kind === 'column-rename') {
-        renameOn(features, p.from, p.to);
+        changeRows(rec, row => {
+          const properties = row.properties;
+          if (!properties || !hasOwn(properties, p.from)) return;
+          properties[p.to] = properties[p.from];
+          delete properties[p.from];
+        });
         moveDeclaration(rec.id, p.from, p.to);
         return { kind: 'column-rename', from: p.to, to: p.from };
       }
@@ -1482,7 +1503,7 @@ export function makeGisDatasets() {
     function editValues(id, edits) {
       const g = openFor(id);
       if (!g.ok) return g;
-      const rec = g.rec, features = rec.features();
+      const rec = g.rec;
       if (!Array.isArray(edits) || !edits.length) return no('no-edits');
 
       /* ⚠ EVERY EDIT IS CHECKED BEFORE ANY IS APPLIED. A batch that stops halfway leaves the record
@@ -1491,7 +1512,7 @@ export function makeGisDatasets() {
       for (const e of edits) {
         const idx = (e && typeof e.index === 'number' && Number.isInteger(e.index)) ? e.index : null;
         if (idx == null) return no('index-not-a-number', { index: (e && e.index) == null ? null : String(e.index) });
-        if (idx < 0 || idx >= features.length) return no('index-out-of-range', { index: idx, count: features.length });
+        if (idx < 0 || idx >= rec.count) return no('index-out-of-range', { index: idx, count: rec.count });
         const field = e.field;
         if (typeof field !== 'string' || field === '') return no('field-not-named');
         /* ⚠ AN UNKNOWN COLUMN IS NOT CREATED HERE. addField is how a column comes into existence,
@@ -1499,18 +1520,11 @@ export function makeGisDatasets() {
            exists for one feature and is empty for the rest, without the reader asking for it. */
         if (!hasField(rec, field)) return no('unknown-field', { field, fields: fieldNames(rec) });
         if (typeof e.value === 'undefined') return no('value-undefined', { index: idx, field });
-        plan.push({ index: idx, field, value: e.value });
+        plan.push({ index: idx, field, had: true, value: e.value });
       }
 
-      const back = [];
-      for (const p of plan) {
-        const f = features[p.index];
-        if (!f.properties) f.properties = {};
-        const had = hasOwn(f.properties, p.field);
-        back.push({ index: p.index, field: p.field, had, value: had ? f.properties[p.field] : null });
-        f.properties[p.field] = p.value;
-      }
-      commitEdit(rec, 'values', plan.length, { kind: 'values', items: back });
+      const inverse = applyPayload(rec, { kind: 'values', items: plan });
+      commitEdit(rec, 'values', plan.length, inverse);
       return { ok: true, changed: plan.length, fields: copy(rec.fields) };
     }
 
@@ -1521,13 +1535,11 @@ export function makeGisDatasets() {
       if (typeof name !== 'string' || name === '') return no('field-not-named');
       if (hasField(rec, name)) return no('field-exists', { field: name });
       if (typeof value === 'undefined') value = null;
-      const features = rec.features();
-      for (const f of features) {
-        if (!f) continue;
-        if (!f.properties) f.properties = {};
-        f.properties[name] = value;
-      }
-      commitEdit(rec, 'add-field', features.length, { kind: 'column-remove', name });
+      changeRows(rec, row => {
+        row.properties ||= {};
+        row.properties[name] = value;
+      });
+      commitEdit(rec, 'add-field', rec.count, { kind: 'column-remove', name });
       return { ok: true, field: copy(rec.fields.find((f) => f.name === name)) };
     }
 
