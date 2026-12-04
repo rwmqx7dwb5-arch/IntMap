@@ -90,13 +90,15 @@ export function refineNationalFrontiers(strokes, sharedWays) {
  * national course is then also drawn by the original administrative feature. */
 export function alignedSubdivisionInk(features, evidence, corroborated = [], guideToleranceKm = GUIDE_TOLERANCE_KM) {
   if (!features.length || !evidence?.strokes?.length || !corroborated.length) return features;
-  const identified = samePlace(features, corroborated, {
+  const { selected, rest } = partition(features, f => !f.properties?._frontierOrigin);
+  if (!selected.length) return features;
+  const identified = samePlace(selected, corroborated, {
     epsKm: guideToleranceKm, anchorKm: guideToleranceKm / 8,
     captureEra: true, exclusive: true, preserveUnmatched: true,
   });
   if (!identified.matchedKm) return features;
   const result = alignWithNational(identified.eraMatched, evidence.strokes);
-  return result === identified.eraMatched ? features : identified.era.concat(result);
+  return result === identified.eraMatched ? features : rest.concat(identified.era, result);
 }
 
 function alignWithNational(features, strokes) {
@@ -122,7 +124,7 @@ export function alignedTileInk(features, evidence, corroborated, toleranceKm) {
   const candidates = new Map(), remainder = [];
   for (const feature of features) {
     const id = feature.properties?.osm_id;
-    if (!byWay.has(id)) { remainder.push(feature); continue; }
+    if (!byWay.has(id) || feature.properties?._frontierOrigin) { remainder.push(feature); continue; }
     if (!candidates.has(id)) candidates.set(id, []);
     candidates.get(id).push(feature);
   }
@@ -147,7 +149,11 @@ export function partitionNativeFrontiers(features, evidence, corroborated, guide
   const retained = new Set(aligned);
   const ids = new Set(pieces.filter(f => !retained.has(f)).map(f => f.properties.osm_id).filter(id => id != null));
   const remainder = aligned.filter(f => ids.has(f.properties.osm_id))
-    .map(f => ({ ...f, properties: features[f.properties._frontierPiece].properties }));
+    .map(f => {
+      const original = features[f.properties._frontierPiece].properties;
+      const origin = f.properties._frontierOrigin;
+      return { ...f, properties: origin ? { ...original, _frontierOrigin: origin } : original };
+    });
   return { ids, remainder };
 }
 
@@ -249,7 +255,8 @@ function withoutReviewedFrontierInk(features, day, evidence, table, reviews, mat
     const national = evidence.strokes.filter(f => f.properties?._rec === review.record
       && review.sides.includes(ownerOf(f)));
     if (!national.length) continue;
-    const { selected, rest } = matchesRecord ? partition(result, f => matchesRecord(f, review)) : { selected: result, rest: [] };
+    const { selected, rest } = partition(result, f => (!align || !f.properties?._frontierOrigin) &&
+      (!matchesRecord || matchesRecord(f, review)));
     if (!selected.length) continue;
     const identified = identifiedExterior(selected, guide);
     if (!identified.eraMatched?.length) continue;

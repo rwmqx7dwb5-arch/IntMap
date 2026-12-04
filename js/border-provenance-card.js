@@ -22,7 +22,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
 import { distM } from './routing-ops.js';
-import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource } from './border-provenance.js';
+import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource, frontierSourcePoint } from './border-provenance.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export const BorderProvenanceCard = (function () {
@@ -417,7 +417,7 @@ export const BorderProvenanceCard = (function () {
       const id = h.reader.id;
       const read = (kind, fn) => observeBoundarySource(sources, { id, kind, reader: id }, Promise.resolve().then(fn), () => true);
       const [sides, line] = await Promise.all([
-        read('shapes', () => h.reader.sidesAt(lngLat, r)).catch(() => null),
+        read('shapes', () => h.reader.sidesAt(frontierSourcePoint(lngLat, h.features), r)).catch(() => null),
         h.reader.lineFacts ? read('line', () => h.reader.lineFacts(h.features, lngLat)).catch(() => null) : null,
       ]);
       if (!date && h.reader.date) date = h.reader.date();

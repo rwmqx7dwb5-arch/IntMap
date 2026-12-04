@@ -251,16 +251,21 @@ function keepLongGroups(pieces, on, min, anchors) {
 /* runs of pieces back into features: the source feature's properties, the line cut where `keep` changes */
 function rebuild(features, pieces, keep, passThrough, changed, alignedProperties) {
   const out = [];
-  let run = null, at = null;
+  let run = null, at = null, origin = null;
   const flush = () => {
-    if (run && run.length > 1) out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: run }, properties: Object.assign({}, alignedProperties ? alignedProperties(at) : features[at.f].properties || {}) });
-    run = null;
+    if (run && run.length > 1) {
+      const properties = { ...(alignedProperties ? alignedProperties(at) : features[at.f].properties) };
+      if (origin) properties._frontierOrigin = JSON.stringify(origin);
+      out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: run }, properties });
+    }
+    run = origin = null;
   };
   pieces.forEach((p, i) => {
     if (!keep[i] || (run && (at.f !== p.f || at.l !== p.l || p.first || run.at(-1) !== p.a))) flush();
     if (!keep[i] || (changed && !changed.has(p.f))) return;
-    if (!run) { run = [p.a]; at = p; }
+    if (!run) { run = [p.a]; at = p; origin = p.origin ? [p.origin[0]] : null; }
     run.push(p.b);
+    if (origin) origin.push(p.origin[1]);
   });
   flush();
   if (passThrough) for (const { f, line } of pieces.skipped || []) if (!changed || changed.has(f)) out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: line }, properties: Object.assign({}, features[f].properties || {}) });
@@ -301,7 +306,11 @@ function projectAlignment(era, pieces, index, target, sourceOf, eps) {
   const locations = new Map(pieces.map((p, i) => [p, i]));
   const cumulative = new Float64Array(pieces.length + 1);
   pieces.forEach((p, i) => { cumulative[i + 1] = cumulative[i] + p.len; });
-  const intervals = [], used = new Set();
+  const intervals = [], used = new Map();
+  const coordinatesAt = ({ p, t }) => [
+    p.a[0] + (p.b[0] - p.a[0]) * t,
+    p.a[1] + (p.b[1] - p.a[1]) * t,
+  ];
   for (const p of target) {
     const owner = sourceOf.get(p);
     const accepts = q => q.f === owner.f && q.l === owner.l;
@@ -311,7 +320,7 @@ function projectAlignment(era, pieces, index, target, sourceOf, eps) {
     const span = Math.abs(cumulative[h] + head.t * head.p.len - cumulative[t] - tail.t * tail.p.len);
     if (span > p.len + 2 * eps) continue;
     const a = h + head.t, b = t + tail.t;
-    used.add(p);
+    used.set(p, [coordinatesAt(head), coordinatesAt(tail)]);
     if (a === b) continue;
     intervals.push({ a: Math.min(a, b), b: Math.max(a, b), f: owner.f, l: owner.l,
       head: a < b ? p.a : p.b, tail: a < b ? p.b : p.a });
@@ -423,7 +432,7 @@ export function samePlace(era, modern, opts) {
     // Keep the target course with the original source feature's attributes.
     const assigned = kept.filter(p => projected.used.has(p)).map(p => {
       const source = sourceOf.get(p);
-      return { ...p, f: source.f, l: p.f + ':' + p.l + ':' + source.l, target: p.f };
+      return { ...p, f: source.f, l: p.f + ':' + p.l + ':' + source.l, target: p.f, origin: projected.used.get(p) };
     });
     const restyle = opts.alignProperties && (p => opts.alignProperties(eraFeats[p.f], modFeats[p.target]));
     return {

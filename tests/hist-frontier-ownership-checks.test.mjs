@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { alignedSubdivisionInk, corroboratedFrontiers, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
+import { frontierSourcePoint } from '../js/border-provenance.js';
 
 const ink = (coordinates, properties = {}) => ({
   type: 'Feature', geometry: { type: 'LineString', coordinates }, properties,
@@ -47,7 +48,7 @@ test('affected native ways retain their attribution, original remainder, and ali
   assert.deepEqual([...result.ids], [10]);
   assert.ok(result.remainder.some(f => f.geometry === extension.geometry));
   assert.ok(result.remainder.some(f => f.geometry.coordinates.some(([x, y]) => x === 24.08 && y === 50)));
-  assert.ok(result.remainder.every(f => f.properties === way));
+  assert.ok(result.remainder.every(f => f.properties.osm_id === way.osm_id && f.properties.start_date === way.start_date));
 });
 
 test('a shared dated OHM way supplies its detailed coordinates to the country without changing either attribution', () => {
@@ -82,4 +83,15 @@ test('a detailed confirmed course replaces the old chords along its proven exten
   const remainingCoarse = strokes.filter(f => f.properties.frontierWay == null);
   assert.ok(!remainingCoarse.some(f => f.geometry.coordinates.some(([x,y]) => x === 24.08 && y > 49.16 && y < 50.84)),
     'the old course must not continue beside the matching bends');
+});
+
+test('the provenance click on the shared line reads the archived outline it represents', () => {
+  const detailed = meridian(24, { osm_id: 10 });
+  const { strokes } = refineNationalFrontiers([olderOutline], [detailed]);
+  const click = { lng: 24, lat: 50 };
+  const reference = frontierSourcePoint(click, strokes);
+  assert.equal(reference.lng, 24.08);
+  assert.equal(reference.lat, 50);
+  const closerIndependent = meridian(24);
+  assert.strictEqual(frontierSourcePoint(click, [closerIndependent, ...strokes]), click);
 });
