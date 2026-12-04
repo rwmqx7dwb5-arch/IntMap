@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { alignedSubdivisionInk, corroboratedFrontiers, partitionNativeFrontiers, refineNationalFrontiers } from '../js/hist-admin-frontiers.js';
+import { alignedSubdivisionInk, corroboratedFrontiers, partitionNativeFrontiers, refineNationalFrontiers, frontierWayInForce } from '../js/hist-admin-frontiers.js';
 
 const ink = (coordinates, properties = {}) => ({
   type: 'Feature', geometry: { type: 'LineString', coordinates }, properties,
@@ -63,4 +63,12 @@ test('a shared dated OHM way supplies its detailed coordinates to the country wi
   for (const vertex of path.geometry.coordinates.slice(1,-1))
     assert.ok(detailed.some(f => f.geometry.coordinates.includes(vertex)));
   assert.equal(path.properties.osm_id, 10, 'the administrative way retains its own ID');
+});
+
+test('a dated way can corroborate a match only during its ordered effective span', () => {
+  const way = properties => meridian(10, properties);
+  assert.ok(frontierWayInForce(way({ start_decdate: 1700.5, end_decdate: 1701.5 }), 1700.5));
+  assert.ok(!frontierWayInForce(way({ start_decdate: 1700.5, end_decdate: 1701.5 }), 1701.5));
+  assert.ok(!frontierWayInForce(way({ start_decdate: 1700, end_date: 'unknown' }), 1701));
+  assert.ok(!frontierWayInForce(way({ start_date: '1700' }), 1701));
 });

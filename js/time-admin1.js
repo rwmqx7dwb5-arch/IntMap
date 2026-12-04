@@ -814,7 +814,8 @@ export function timeAdmin1(HOST) {
         }
         const at = _dec(...aimDate), C = GE().coords;
         const f = _vtFilter(1, 2, at);
-        const ways = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })));
+        const dated = f => frontierPolicy.frontierWayInForce(f, at);
+        const ways = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })).filter(dated));
         const key = shapeKey(ways), previous = guideContext, cached = latestFrontierGuides;
         if (cached?.day !== day || cached.reference !== evidence.reference || cached.key !== key) {
           const reference = evidence.reference || evidence.strokes;
@@ -828,7 +829,7 @@ export function timeAdmin1(HOST) {
         if (cfg.gaps && !resolved.promoted && evidence.reference && resolved.lines.length) {
           const IDs = [...new Set(resolved.lines.map(f => f.properties?.osm_id).filter(id => id != null))];
           const query = ['all', _vtFilter(3, 7, at), ['in', ['get','osm_id'], ['literal', IDs]]];
-          const subdivisions = shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: query }));
+          const subdivisions = shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: query })).filter(dated);
           const shared = new Set(subdivisions.map(f => f.properties.osm_id));
           if (shared.size) {
             const confirmed = resolved.lines.filter(f => shared.has(f.properties?.osm_id));
@@ -1726,9 +1727,8 @@ export function timeAdmin1(HOST) {
        units is the right owner of the rule that decides whether they or the live ones are shown.
        app-body keeps one call and one hand-back.
        ⚠ ONE FEATURE, ONE SWITCH, IN BOTH DIRECTIONS — #R94g's principle without #R94l's carve-out.
-       The country border keeps its exception (travelling must never leave the map border-less); a
-       reader who switched province borders OFF has said what they want, and honouring that costs
-       the map nothing here, because the country borders and coastlines are still drawn.
+       The country and subdivision switches are independent in both periods.
+       The chosen course is available to either layer even if the other is hidden.
        ⚠ The NAMES follow `cb-names`, not `cb-admin1` — that is the split the present-day pair
        already has (#R198: a prefecture name is a place name). Travelling must not re-cut a switch. */
     window._applyAdmin1 = function () {

@@ -1,6 +1,7 @@
 /* Ownership of a shared frontier is decided from both active historical sources.
  * An exterior guide identifies the same boundary; it supplies no historical ink. */
 import { samePlace, partitionCorroboratedOverlap, withoutCorroboratedOverlap } from './border-same-place.js';
+import { RECORD_PRECISION } from './hist-courses.js';
 
 const NSW_COUNTIES = { set: 'histadmrecon_sasia_oceania', source: 'recon:AUS-nsw-counties-1829' };
 const VICTORIA_COUNTIES = { ...NSW_COUNTIES, source: 'recon:AUS-vic-counties-1849' };
@@ -27,33 +28,59 @@ const GUIDE_TOLERANCE_KM = 0.65;
  * 25 km positional-error band, after the exterior has been identified. */
 const HISTORICAL_TOLERANCE_KM = 25;
 
-/* An active OHM level 1–2 stroke is evidence that the outline is a national
- * frontier. The wide inter-source error band applies only after that identity
- * has been established. A provincial line is never a witness for itself. */
-export function corroboratedFrontiers(evidence, nationalWays) {
-  if (!evidence?.strokes?.length || !nationalWays.length) return [];
-  const eligible = evidence.strokes.filter(f => f.properties?._rec === 'cshapes' && !f.properties?.course);
-  if (!eligible.length) return [];
-  return samePlace(eligible, nationalWays, {
-    epsKm: HISTORICAL_TOLERANCE_KM,
-    corroboratingToleranceKm: GUIDE_TOLERANCE_KM,
-    preserveUnmatched: true,
-  }).modern;
+/* The display accepts date strings it cannot order, but the stronger claim
+ * that two sources describe the same dated frontier requires an ordered span. */
+export function frontierWayInForce(feature, day) {
+  const p = feature?.properties;
+  return !!p && Number.isFinite(p.start_decdate) && p.start_decdate <= day &&
+    (p.end_decdate == null ? !p.end_date : Number.isFinite(p.end_decdate) && day < p.end_decdate);
 }
 
-/* A dated national relation which uses the same OHM way as a subdivision
- * can contribute the detailed course to the national layer. Reviewed local
+const approximateError = new Map(Object.values(RECORD_PRECISION).map(r => [r.rec, Math.max(...r.seamP90Km)]));
+function byPositionalError(strokes) {
+  const groups = new Map(), other = [];
+  for (const feature of strokes) {
+    const p = feature.properties;
+    const error = p?.course || p?.disputed ? 0
+      : p?._rec === 'cshapes' ? HISTORICAL_TOLERANCE_KM
+      : p?._rec === 'ohm' ? GUIDE_TOLERANCE_KM : approximateError.get(p?._rec);
+    if (!error) { other.push(feature); continue; }
+    if (!groups.has(error)) groups.set(error, []);
+    groups.get(error).push(feature);
+  }
+  return { groups, other };
+}
+
+/* An active OHM level 1–2 stroke independently identifies a national
+ * frontier. Apply the measured position error of the original record. */
+export function corroboratedFrontiers(evidence, nationalWays) {
+  if (!evidence?.strokes?.length || !nationalWays.length) return [];
+  const { groups } = byPositionalError(evidence.strokes);
+  const accepted = [];
+  for (const [epsKm, strokes] of groups) {
+    const match = samePlace(strokes, nationalWays, { epsKm,
+      corroboratingToleranceKm: GUIDE_TOLERANCE_KM, preserveUnmatched: true });
+    accepted.push(...match.modern);
+  }
+  return accepted;
+}
+
+/* A national relation which uses the same dated OHM way as a subdivision
+ * can contribute the detailed course to both layers. Reviewed local
  * courses already cite stronger evidence and take precedence. */
 export function refineNationalFrontiers(strokes, sharedWays) {
   if (!strokes.length || !sharedWays.length) return strokes;
-  const { selected, rest } = partition(strokes, f => f.properties?._rec === 'cshapes' && !f.properties?.course);
-  if (!selected.length) return strokes;
-  const matched = samePlace(selected, sharedWays, {
-    epsKm: HISTORICAL_TOLERANCE_KM, corroboratingToleranceKm: GUIDE_TOLERANCE_KM,
-    align: true, preserveUnmatched: true,
-    alignProperties: (source, target) => ({ ...source.properties, frontierWay: target.properties?.osm_id }),
-  });
-  return matched.matchedKm ? rest.concat(matched.era, matched.aligned) : strokes;
+  const { groups, other } = byPositionalError(strokes);
+  let moved = false;
+  for (const [epsKm, selected] of groups) {
+    const matched = samePlace(selected, sharedWays, {
+      epsKm, corroboratingToleranceKm: GUIDE_TOLERANCE_KM, align: true, preserveUnmatched: true,
+      alignProperties: (source, target) => ({ ...source.properties, frontierWay: target.properties?.osm_id }),
+    });
+    if (matched.matchedKm) { other.push(...matched.era, ...matched.aligned); moved = true; }
+    else other.push(...selected);
+  }
+  return moved ? other : strokes;
 }
 
 /* The witness establishes which subdivision pieces are the actual frontier.
@@ -62,7 +89,8 @@ export function refineNationalFrontiers(strokes, sharedWays) {
 export function alignedSubdivisionInk(features, evidence, corroborated = [], guideToleranceKm = GUIDE_TOLERANCE_KM) {
   if (!features.length || !evidence?.strokes?.length || !corroborated.length) return features;
   const identified = samePlace(features, corroborated, {
-    epsKm: guideToleranceKm, captureEra: true, exclusive: true, preserveUnmatched: true,
+    epsKm: guideToleranceKm, anchorKm: guideToleranceKm / 8,
+    captureEra: true, exclusive: true, preserveUnmatched: true,
   });
   if (!identified.matchedKm) return features;
   const result = alignWithNational(identified.eraMatched, evidence.strokes);

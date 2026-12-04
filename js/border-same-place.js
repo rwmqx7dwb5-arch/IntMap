@@ -165,7 +165,7 @@ function pieceIndex(pieces, eps) {
     return best;
   }
   function nearest(x, y) { const c = closest(x, y, eps); return c && c.p; }
-  function any(x, y) { let hit = false; visit(x, y, () => (hit = true), eps); return hit; }
+  function any(x, y, radius = eps) { let hit = false; visit(x, y, () => (hit = true), radius); return hit; }
   function project(x, y, filter) {
     const c = closest(x, y, 2 * eps, filter); if (!c) return null;
     const { p, t } = c;
@@ -224,7 +224,7 @@ function along(win, ix, filter) {
    a group shorter than `min` is dropped. Fragments of one border (a shared edge struck once is cut where the
    neighbour drew it) are one group; a stretch that touches the matched border only at a junction is not
    `on`, because it does not run along it. */
-function keepLongGroups(pieces, on, min) {
+function keepLongGroups(pieces, on, min, anchors) {
   const parent = pieces.map((_, i) => i);
   const find = (i) => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
   const ends = new Map();
@@ -233,9 +233,18 @@ function keepLongGroups(pieces, on, min) {
     if (!on[i]) return;
     for (const q of [p.a, p.b]) { const k = key(q), j = ends.get(k); if (j == null) ends.set(k, i); else { const r = find(i), t = find(j); if (r !== t) parent[r] = t; } }
   });
-  const total = new Map();
-  pieces.forEach((p, i) => { if (on[i]) { const r = find(i); total.set(r, (total.get(r) || 0) + p.len); } });
-  return pieces.map((_, i) => on[i] && total.get(find(i)) >= min);
+  const total = new Map(), anchored = new Map();
+  pieces.forEach((p, i) => {
+    if (!on[i]) return;
+    const r = find(i);
+    total.set(r, (total.get(r) || 0) + p.len);
+    if (anchors?.[i]) anchored.set(r, (anchored.get(r) || 0) + 1);
+  });
+  return pieces.map((_, i) => {
+    if (!on[i]) return false;
+    const root = find(i);
+    return total.get(root) >= min && (!anchors || anchored.get(root) >= 2);
+  });
 }
 
 /* runs of pieces back into features: the source feature's properties, the line cut where `keep` changes */
@@ -295,6 +304,7 @@ export function partitionCorroboratedOverlap(features, visible, epsKm) {
  *              (`unresolved: true`). That is a property of the screen, not of the border.
  *   excluded(x,y) — true where a dated change the geometry cannot see is stated (never handed over)
  *   eligible(feature) — false for a line whose record cannot state its position to that tolerance
+ *   anchorKm — require near-coincident points along a run before treating a source without a shared way ID as a copy.
  *   align — build a replacement from the target coordinates with the source properties.
  *   exclusive — each witness point can identify only its closest candidate path.
  *   preserveUnmatched — reuse whole features that lost no ink, including their original vertices.
@@ -334,7 +344,8 @@ export function samePlace(era, modern, opts) {
     if (!close[i] || !along(eWin[i], mIx)) return false;
     const [x, y] = mid(p); return !excluded(x, y);
   });
-  const eRun = keepLongGroups(E, eNear, min);
+  const anchors = opts.anchorKm > 0 ? E.map((p, i) => eNear[i] && mIx.any(...mid(p), opts.anchorKm)) : null;
+  const eRun = keepLongGroups(E, eNear, min, anchors);
   const accepted = new Set(); E.forEach((p, i) => { if (eRun[i]) accepted.add(p); });
   /* 2. today's pieces whose nearest record piece is one of those, running along them */
   const sourceOf = opts.align ? new Map() : null;
