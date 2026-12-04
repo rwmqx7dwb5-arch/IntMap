@@ -38,15 +38,17 @@ test('the archival regions and districts are reproducible and routed through sep
   }
 });
 
-test('the 1937 regions keep the documented island affiliations and retain the unverified area', () => {
+test('the 1937 regions cover the documented Tamatave mainland and island affiliations and retain the unverified area', () => {
   const data = bundle(regionsFile);
   assert.equal(data.feats.length, 6);
   assert.deepEqual(at(data, 48.277, -13.315), ['Diégo-Suarez Region']);
   assert.deepEqual(at(data, 49.86, -17.003), ['Tamatave Region']);
+  assert.deepEqual(at(data, 49.402, -18.149), ['Tamatave Region']);
+  assert.deepEqual(at(data, 45.883725, -19.629556), []);
   assert.deepEqual(at(data, 45.4, -19.5), []);
   assert.deepEqual(at(data, 43.25, -11.73), []);
   const km2 = data.feats.reduce((sum, row) => sum + area(geometry(data, row)) / 1e6, 0);
-  assert.ok(km2 > 385000 && km2 < 395000, 'geometry should carry the reviewed land area');
+  assert.ok(km2 > 432000 && km2 < 442000, 'geometry should carry the reviewed land area');
 });
 
 test('the reviewed district names follow the gazette and keep modern labels out of 1937', () => {
