@@ -204,7 +204,7 @@ export const GOVERNANCE = {
         "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
         "attribution": true,
         "creditRequired": true,
-        "paidBy": "Kotus / Paituli — Finnish parish boundaries, 1938 (CC BY 4.0)"
+        "paidBy": "Kotus / Paituli — Finnish province boundaries, 1938 and 1950 (CC BY 4.0)"
       },
       {
         "publisher": "Pihkala, processed from Statistics Finland and the National Land Survey of Finland",

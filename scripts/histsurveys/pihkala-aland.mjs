@@ -59,16 +59,17 @@ export async function harvest() {
   const map = proj4('+proj=utm +zone=35 +ellps=GRS80 +units=m +no_defs', 'EPSG:4326');
   const polys = rows.map(([, , , g]) => g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
   const coords = polygonClipping.union(...polys).map(p => p.map(ring => ring.map(point => map.forward(point))));
-  return {
-    units: [{
-      id: 'aland-1938', name: 'Ahvenanmaan maakunta', names: { fi: 'Ahvenanmaan maakunta', sv: 'Landskapet Åland', en: 'Åland' },
-      sovereign: 'FIN', coords, start: '1938-01-01', startRaw: '1922', startPrecision: 'year',
-      startDerived: true, startBasis: 'Åland was already administered as one province in 1922. The 1937–1939 statistical volumes show the same municipality roster as serving Åland; this row is part of the verified 1938 system.',
-      end: '1939-01-01', endRaw: null, endPrecision: null, endDerived: true,
-      endBasis: 'End of the reviewed set for 1938.',
-    }],
-    dropped: [],
-  };
+  const surveys = [
+    [1938, 'The 1937–1939 statistics show the same sixteen municipalities serving Åland.'],
+    [1950, 'The 1950 population census roster confirms the same sixteen municipalities serving Åland.'],
+  ];
+  return { units: surveys.map(([year, basis]) => ({
+    id: 'aland-' + year, name: 'Ahvenanmaan maakunta', names: { fi: 'Ahvenanmaan maakunta', sv: 'Landskapet Åland', en: 'Åland' },
+    sovereign: 'FIN', coords, start: year + '-01-01', startRaw: '1922', startPrecision: 'year',
+    startDerived: true, startBasis: 'Åland was already administered as one province in 1922. ' + basis,
+    end: (year + 1) + '-01-01', endRaw: null, endPrecision: null, endDerived: true,
+    endBasis: 'End of the reviewed set for ' + year + '.',
+  })), dropped: [] };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv.includes('--fetch')) {

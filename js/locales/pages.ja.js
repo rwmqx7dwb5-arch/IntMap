@@ -763,7 +763,7 @@ window.IntMapPageI18N.define('ja', {
     "Central Statistics Office and Tailte Éireann — Ireland’s 1926 census boundaries (CC BY 4.0)": "アイルランド自由国の1926年国勢調査に基づく行政県と特別市の境界です。国勢調査報告書と境界変更令で有効期間を確認しています。",
     "Birch and Matthews / Civgraph — Irish electoral divisions and wards (CC BY 4.0)": "移管後のダブリン県・特別市とウィックロー県の境界です。Civgraphに収録された都市区と地区を合成しています。",
     "Charles University UrRlab — Czechoslovakia’s 1950 census boundaries (CC BY 4.0)": "1950年の国勢調査と行政地図に基づく、チェコスロヴァキアのチェコ側の13州と独立した首都プラハの境界です。",
-    "Kotus / Paituli — Finnish parish boundaries, 1938 (CC BY 4.0)": "フィンランド言語研究所の自治体図と当時の統計年鑑から合成した、1938年のフィンランド本土の9県です。",
+    "Kotus / Paituli — Finnish province boundaries, 1938 and 1950 (CC BY 4.0)": "歴史地図、公式の自治体・県移管記録、測量局の資料を照合して復元した、1938年と1950年のフィンランド本土の県です。",
     "Pihkala — Åland’s historical municipalities (CC BY-SA 4.0)": "歴史統計地図にある16自治体を合成したオーランドの行政境界です。",
     "Swiss Federal Statistical Office — historical cantons (OPEN-BY)": "スイス連邦統計局の歴史時系列に基づく、1850〜1959年の州境です。",
     "Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)": "1896 年のオスマン帝国のエルサレムとレバノン山の自治県、および 1926 年のフランス委任統治下の諸国。その年に限り、OpenHistoricalMap に記録が無い土地で描く。",

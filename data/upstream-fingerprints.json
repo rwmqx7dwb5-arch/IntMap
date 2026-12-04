@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T16:42:42.582Z",
+ "generatedAt": "2026-12-04T17:23:41.571Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -767,6 +767,15 @@
     "data/cshapes-continuity.json"
    ]
   },
+  "https://kunnat.pihkala.info/lahteet": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T17:23:41.571Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://laws.e-gov.go.jp/": {
    "state": "observed",
    "etag": "\"513f981a1611414483ae026e1a6dec7f\"",
@@ -875,6 +884,18 @@
     "data/hist-admin1.js",
     "data/hist-admin2.js",
     "data/hist-admin3.js"
+   ]
+  },
+  "https://paituli.csc.fi/download?data_id=kotus_pitajat_1milj_1938_shape_euref": {
+   "state": "observed",
+   "etag": "\"6aba6920-298\"",
+   "lastModified": "Mon, 28 Sep 2026 13:18:24 GMT",
+   "contentLength": 664,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T17:23:41.571Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://planetarynames.wr.usgs.gov/": {
