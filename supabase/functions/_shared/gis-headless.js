@@ -50,10 +50,8 @@ export function makeHeadlessGis(deps) {
   const gis = () => (gisP || (gisP = Promise.resolve().then(deps.loadGis).catch((e) => { gisP = null; throw e; })));
 
   function catalogue(g) {
-    const cat = g.flow.find();
-    /* declared as working from inline vectors (no raster output, no degree-grid-only surface) — the GIS's own predicate, the one the
-       page's planner asks too (js/gis-core.js flow.runsWithoutScreen), so «what the server can run» is not written twice */
-    return arr(cat.ops).filter((o) => g.flow.runsWithoutScreen(o));
+    // The declaration list does not need to enumerate datasets or compute their bounds.
+    return arr(g.ops.ops()).filter((o) => g.flow.runsWithoutScreen(o));
   }
 
   async function execute(g, a, fixed) {
@@ -62,7 +60,8 @@ export function makeHeadlessGis(deps) {
     if (!op) throw new HeadlessError("unknown_op", "see the operation list");
     const sets = arr(a.inputs);
     if (sets.length !== op.inputs) throw new HeadlessError("wrong_input_count", op.id + " takes " + op.inputs + " input(s)");
-    if (fixed && (!a.partition || sets.length !== 2 || (fixed.features && fixed.features !== sets[1]))) {
+    if (fixed && (!a.partition || sets.length !== 2 ||
+      (fixed.features && (fixed.features !== sets[1] || fixed.op !== a.op || fixed.params !== a.params)))) {
       throw new HeadlessError("fixed_input_changed", "The partition's right input changed within its lease.");
     }
     try {
@@ -88,14 +87,14 @@ export function makeHeadlessGis(deps) {
           const existing = new Set(added.fields.map((f) => f.name));
           for (const name of a.inputColumns) if (!existing.has(name)) added.fields.push({ name });
         }
-        if (fixed && i === 1) fixed.features = features;
+        if (fixed && i === 1) Object.assign(fixed, { features, op: a.op, params: a.params });
         return id;
       });
       const step = { op: op.id, inputs: ids, params: isObj(a.params) ? a.params : {}, strict: a.strict === true };
       if (step.strict && typeof g.semantics?.check !== 'function') throw new HeadlessError("semantic_check_unavailable", "Strict semantic validation could not be performed.");
       await g.geometry.ready();
       checkSignal(a.signal);
-      const r = await g.flow.run({ ...step, signal: a.signal });
+      const r = await g.flow.run({ ...step, signal: a.signal }, fixed && { carry: fixed.carry });
       checkSignal(a.signal);
       if (r?.why === "semantic-mismatch") {
         throw new HeadlessError(r.why, arr(r.detail?.warnings).map((w) => w.message?.en || w.code).join(' ') || r.why);
@@ -135,9 +134,10 @@ export function makeHeadlessGis(deps) {
        the provenance the GIS keeps for that input, so the manifest names the real source (it said `headless-input` for every file, measured
        2026-11-27). An input with no name is said to be unnamed, not given a made-up one. */
     run: (a) => inRegistry(a.signal, (g) => execute(g, a)),
-    withFixedRight: (signal, run) => inRegistry(signal, (g) => {
-      const fixed = {};
-      return run((a) => execute(g, a, fixed));
+    withFixedRight: (signal, run) => inRegistry(signal, async (g) => {
+      const fixed = { carry: {} };
+      try { return await run((a) => execute(g, a, fixed)); }
+      finally { fixed.carry.pool?.close(); }
     }),
   };
 }

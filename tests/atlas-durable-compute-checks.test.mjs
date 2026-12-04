@@ -120,8 +120,16 @@ test('spatial joins and zonal vector aggregation resume against the same right-s
   const db = fakeDb(plan.tasks);
   const runtime = await loadGis();
   const rightRegistrations = [];
+  const rightReads = [];
   const unsubscribe = runtime.data.subscribe((event, dataset) => {
-    if (event === 'add' && dataset.id === 'in2') rightRegistrations.push(dataset.count);
+    if (event !== 'add' || dataset.id !== 'in2') return;
+    rightRegistrations.push(dataset.count);
+    const index = rightReads.push(0) - 1;
+    const original = dataset.features;
+    dataset.features = function () {
+      rightReads[index]++;
+      return original.call(this);
+    };
   });
   const gis = makeHeadlessGis({ loadGis, now: () => 0 });
   const lane = makeServerCaps({ gis, fetchGeoJson: async () => ({ ok: true, json: fc(zones) }) });
@@ -151,6 +159,7 @@ test('spatial joins and zonal vector aggregation resume against the same right-s
   assert.equal(row.result.data.output.partVersions[0], first);
   unsubscribe();
   assert.deepEqual(rightRegistrations, [3, 3, 3], 'one registration per active lease and binary operation');
+  assert.deepEqual(rightReads, [1, 1, 1], 'one traversal to prepare each right index');
   assert.deepEqual(runtime.data.ids(), [], 'no job state crosses the serial GIS registry boundary');
   for (const [task, spec] of [['join', join], ['count', count]]) {
     const got = db.st.tasks.get(task);
