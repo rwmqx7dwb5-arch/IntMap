@@ -44,11 +44,31 @@ import type { ImgPart, FilePart, DocPart, WebCitation } from "./media.ts";
 import { ProviderError, webOutcome, transientRetry } from "./provider-call.ts";
 import type { Meter, StreamSink } from "./provider-call.ts";
 import { callOpenAI } from "./providers/openai.ts";
-import { callLiquidDecisions } from "./providers/liquid-decisions.ts";
+import { callLiquidDecisions, decisionJobMicros } from "./providers/liquid-decisions.ts";
+import type { DecisionBudget } from "./providers/liquid-decisions.ts";
 import { callGemini, callGeminiRetry, callGeminiTurn, geminiRetry } from "./providers/gemini.ts";
 import { callAnthropic, callAnthropicTurn } from "./providers/anthropic.ts";
 import { listModels } from "./models.ts";
-import { awaitAnswer, bindWorkerReplayKey, claimAnswer, beatAnswer, finishAnswer, replayed, replayKeyFor } from "./replay.ts";
+import { awaitAnswer, bindDecisionReplayKey, bindWorkerReplayKey, isDecisionStorageKey, replayed, replayKeyFor, runHeldAnswer } from "./replay.ts";
+
+type AskPayload = {
+  prompt?: string; system?: string; images?: (string | { name?: string; dataUrl?: string })[]; lang?: string;
+  /* (#R540) the two attachment channels — extracted text, and documents the provider parses */
+  files?: { name?: string; text?: string; truncated?: boolean; window?: { offset: number; length: number; total: number; prefix: number } }[];
+  docs?: { name?: string; mime?: string; b64?: string }[];
+  docRefs?: unknown;   /* (atlas-mainloop-reliability) references to documents an earlier call of the turn uploaded — doc-refs.ts */
+  web?: boolean; webMode?: string; task?: string; requestedCount?: number; schema?: unknown; imageDetail?: string;
+  effortHint?: string; turnId?: string;
+  decisionMode?: unknown;
+  /* (atlas-unbounded-turns) the output budget Atlas chose for THIS request — honoured on a task whose file says outputHint */
+  maxOutputHint?: number;
+  /* (#R722) developer-only, ignored for everyone else - see the block after the parse. */
+  op?: string; provider?: string; model?: string;
+  /* (atlas-native-tools) protocol 2 — see normalizeTurn */
+  protocol?: number; input?: unknown[]; tools?: unknown[]; toolChoice?: string;
+  /* (atlas-stream-replay) the key this request's answer is held under — see ANSWER_LEASE_S */
+  replayKey?: string;
+};
 
 /* (speed-overhaul) the subject a bearer token CLAIMS — unverified, read only to start the plan lookup early
    (see its use in ask()). Never an identity: getUser() is what decides who the caller is. */
@@ -83,8 +103,9 @@ export async function ask(req: Request): Promise<Response> {
   const env = (k: string) => Deno.env.get(k) || "";
   const early = claimed ? accountFor(db, claimed, env).catch(() => null) : null;
   const { data: userData } = await userClient.auth.getUser();
-  const user = userData?.user;
-  if (!user) return json({ error: "auth", message: "Login required." }, 401);
+  const sessionUser = userData?.user;
+  if (!sessionUser) return json({ error: "auth", message: "Login required." }, 401);
+  const user = sessionUser;
 
   // 2) Plan → limit. (ai-one-ledger) Resolved by _shared/ai-ledger.js accountFor — profiles.plan, then
   //    the developer override below — so any other caller of the ledger resolves the SAME account the same way.
@@ -167,38 +188,44 @@ export async function ask(req: Request): Promise<Response> {
   const replayHdr = String(req.headers.get("x-intmap-replay") || "").slice(0, MAX_TURN_KEY);
   const replayConfiguration = parentTurn ? [delegation.mode, isDev ? "developer" : "reader",
     ...["AI_PROVIDER", "AI_MODEL", "ATLAS_DELEGATION_MODEL"].map(name => Deno.env.get(name) || "")] : [];
-  const readPayload = async () => {
+  const readPayload = async (): Promise<AskPayload> => {
     const raw = await readCapped(req, MAX_BODY_BYTES);
     try {
       const parsed = raw ? JSON.parse(new TextDecoder("utf-8").decode(raw)) : {};
       return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
     } catch (_) { return {}; }
   };
-  let earlyPayload;
+  let earlyPayload: AskPayload | undefined;
   let boundReplay = "";
-  if (replayHdr && REPLAY_KEY_OK.test(replayHdr) && turnId && !isGloss) {
-    if (parentTurn) {
-      // An authenticated, keyed worker retry still has to send the complete capped request.
-      try { earlyPayload = await readPayload(); } catch (error) {
-        if (error instanceof RelayError && error.code === "upstream_too_large") {
-          return await bail({ error: "too_large", message: "Request body is too large." }, 413);
-        }
-        earlyPayload = {};
+  let decisionReplay = "";
+  if (replayHdr && REPLAY_KEY_OK.test(replayHdr) && !isDecisionStorageKey(replayHdr) && turnId && !isGloss) {
+    // A decision receipt can only be looked up with the authenticated caller's full capped input.
+    try { earlyPayload = await readPayload(); } catch (error) {
+      if (error instanceof RelayError && error.code === "upstream_too_large") {
+        return await bail({ error: "too_large", message: "Request body is too large." }, 413);
       }
-      if (String(earlyPayload.task || "").toLowerCase() === "atlas_delegate") {
+      earlyPayload = {};
+    }
+    const incomingTask = String(earlyPayload.task || "").toLowerCase();
+    if (earlyPayload.op !== "models" && TASKS.get(incomingTask)?.decision?.replay) {
+      decisionReplay = await bindDecisionReplayKey(replayHdr, earlyPayload,
+        [LIQUID_DECISION_MODEL, workerKey, rootTurn, requestKey, delegation.mode, lane]);
+    } else {
+      if (parentTurn && incomingTask === "atlas_delegate") {
         const key = replayKeyFor({ protocol2Turn: false, delegate: true, turnId, bodyKey: earlyPayload.replayKey,
           headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
         boundReplay = await bindWorkerReplayKey(key, parentTurn, workerKey, earlyPayload, replayConfiguration);
       }
-    }
-    const lookup = parentTurn ? boundReplay : replayHdr;
-    const held = lookup ? await awaitAnswer(db, user.id, turnId, lookup) : null;
-    if (held && held.state === "done" && held.body) {
-      const a = replayed(held.status, held.body, held.attempts);
-      return json(a.body, a.status);
+      const lookup = parentTurn ? boundReplay : replayHdr;
+      const held = lookup ? await awaitAnswer(db, user.id, turnId, lookup) : null;
+      if (held && held.state === "done" && held.body) {
+        const a = replayed(held.status, held.body, held.attempts);
+        return json(a.body, a.status);
+      }
     }
   }
 
+  async function run(): Promise<Response> {
   // 3) Consume one use for TODAY, once per TURN (the developer is exempt — no consumption).
   let used = 0;
   let charged = false;
@@ -340,24 +367,7 @@ export async function ask(req: Request): Promise<Response> {
   // Parse the request body.
   // (#R113) `task` + `webMode` let the proxy configure output budget, JSON mode and
   // web policy per feature — instead of one MAX_TOKENS / one boolean for everything.
-  let payload: {
-    prompt?: string; system?: string; images?: (string | { name?: string; dataUrl?: string })[]; lang?: string;
-    /* (#R540) the two attachment channels — extracted text, and documents the provider parses */
-    files?: { name?: string; text?: string; truncated?: boolean; window?: { offset: number; length: number; total: number; prefix: number } }[];
-    docs?: { name?: string; mime?: string; b64?: string }[];
-    docRefs?: unknown;   /* (atlas-mainloop-reliability) references to documents an earlier call of the turn uploaded — doc-refs.ts */
-    web?: boolean; webMode?: string; task?: string; requestedCount?: number; schema?: unknown; imageDetail?: string;
-    effortHint?: string; turnId?: string;
-    decisionMode?: unknown;
-    /* (atlas-unbounded-turns) the output budget Atlas chose for THIS request — honoured on a task whose file says outputHint */
-    maxOutputHint?: number;
-    /* (#R722) developer-only, ignored for everyone else - see the block after the parse. */
-    op?: string; provider?: string; model?: string;
-    /* (atlas-native-tools) protocol 2 — see normalizeTurn */
-    protocol?: number; input?: unknown[]; tools?: unknown[]; toolChoice?: string;
-    /* (atlas-stream-replay) the key this request's answer is held under — see ANSWER_LEASE_S */
-    replayKey?: string;
-  } = earlyPayload || {};
+  let payload = earlyPayload || {};
   /* ⚠ REFUSED BEFORE IT IS READ, when the caller declares a size — and CUT OFF WHILE IT IS READ when
      the caller does not. (#R801) This used to be `req.arrayBuffer()` followed by a length check,
      which is a check on what had already been buffered; readCapped cancels the stream at the ceiling. */
@@ -577,8 +587,8 @@ export async function ask(req: Request): Promise<Response> {
   if ((liquid && !decision) || (spec.decision?.required && !liquidKey)) {
     await refund();
     return !liquidKey
-      ? await bail({ error: "provider_unavailable", message: "Liquid decisions are unavailable." }, 503)
-      : await bail({ error: "bad_request", message: "Invalid input for a decision task." }, 400);
+      ? await bail({ error: "provider_auth", message: "Liquid decisions are unavailable.", retryable: false }, 503)
+      : await bail({ error: "bad_request", message: "Invalid input for a decision task.", retryable: false }, 400);
   }
   const provider = (graderProvider || (decision && "liquid") || devPick?.provider || Deno.env.get("AI_PROVIDER") || "anthropic").toLowerCase();
   /* (atlas-mainloop-reliability) the documents an earlier call of this turn already put at the provider — named, not re-sent */
@@ -657,25 +667,29 @@ export async function ask(req: Request): Promise<Response> {
      turn. The miss is logged and said in meta.spend, and the request runs without a reservation. */
   let spendState = "";
   let requestCostCapMicros: number | undefined;
+  let decisionBudget: DecisionBudget | undefined;
   if (!isDev && !isGloss && rootTurn) {
     const chars = prompt.length + system.length + files.reduce((n, f) => n + f.text.length, 0)
       + (turnReq ? JSON.stringify(turnReq.items).length + JSON.stringify(turnReq.tools).length : 0);
-    const estimatedInput = decision
-      ? decision.jobs.reduce((n, job) => n + new TextEncoder().encode(JSON.stringify(job)).byteLength + 128, 0)
-      : chars + imgs.length * 1600;
+    const estimatedInput = chars + imgs.length * 1600;
     const pr = priceOf(model, estimatedInput);
     const mayWriteCache = provider === "anthropic" || (provider === "openai" && usesOpenAICacheWrites(model));
     const inputMicros = estimatedInput * pr.input * (mayWriteCache ? 1.25 : 1)
       + (web && (provider === "openai" || provider === "anthropic") ? HOSTED_SEARCH_MICROS : 0);
-    let estimate = Math.ceil(inputMicros + 2 * maxTokens * pr.output);
+    const jobEstimates = decision?.jobs.map(decisionJobMicros);
+    let estimate = jobEstimates?.reduce((sum, amount) => sum + amount, 0)
+      ?? Math.ceil(inputMicros + 2 * maxTokens * pr.output);
     const capMicros = turnCostCapMicros((k: string) => Deno.env.get(k) || "");
     requestCostCapMicros = capMicros;
     /* (atlas-unbounded-turns) …and the account's day, in the same reservation (config.ts dayCostCapMicros) */
     const dayCapMicros = dayCostCapMicros((k: string) => Deno.env.get(k) || "", plan);
     let held: { allowed: boolean; reserved: number; spent: number; scope: string; dayReserved: number; daySpent: number } | null = null;
     const hold = spendRequest ? 'atlas-hold-' + crypto.randomUUID() : rootTurn;
-    const reserve = (micros: number) => reserveSpend(db, account, { root: rootTurn, request: spendRequest, hold,
-      provisional: task === "atlas_effort" && !parentTurn, micros, capMicros, dayCapMicros, ttlSeconds: TURN_TTL_S });
+    const reserve = async (micros: number) => {
+      const reservation = await reserveSpend(db, account, { root: rootTurn, request: spendRequest, hold,
+        provisional: task === "atlas_effort" && !parentTurn, micros, capMicros, dayCapMicros, ttlSeconds: TURN_TTL_S });
+      return { ...reservation, scope: reservation.scope ?? "", dayReserved: reservation.dayReserved ?? 0, daySpent: reservation.daySpent ?? 0 };
+    };
     try { held = await reserve(estimate); }
     catch (_) { held = null; spendState = "unavailable"; try { console.error("ai-proxy spend reserve_unavailable"); } catch (_e) { /* ignore */ } }
     if (!held && spendRequest) {
@@ -711,6 +725,21 @@ export async function ask(req: Request): Promise<Response> {
         }
       }
     }
+    // A refused batch can still deliver the rows that fit the two existing spend fences.
+    if (held && !held.allowed && decision?.partial && jobEstimates) {
+      const deniedBy = held.scope === "day" ? "day_cost" : held.scope === "request" ? "request_cost" : "turn_cost";
+      const room = Math.min(capMicros - held.reserved - held.spent, dayCapMicros - held.dayReserved - held.daySpent);
+      const fit = jobEstimates.reduce((sum, amount) => sum + amount <= room ? sum + amount : sum, 0);
+      if (fit > 0 && fit < estimate) {
+        try {
+          held = await reserve(fit);
+          estimate = fit;
+          if (held.allowed) decisionBudget = { micros: fit, reason: deniedBy };
+        } catch (_) {
+          if (spendRequest) await settleSpend(db, account, hold, fit, 0, spendRequest);
+        }
+      }
+    }
     if (held && !held.allowed && held.scope === "day") {
       await refund();
       return await bail({ error: "day_cost", message: "This account has reached the most it may spend with the AI provider today.",
@@ -721,7 +750,11 @@ export async function ask(req: Request): Promise<Response> {
       return await bail({ error: held.scope === "request" ? "request_cost" : "turn_cost", message: "This request has reached the most it may spend with the AI provider.",
         spend: { capUsd: capMicros / 1e6, spentUsd: held.spent / 1e6, reservedUsd: held.reserved / 1e6, estimateUsd: estimate / 1e6, priceKnown: pr.known } }, 409);
     }
-    if (held) { spendHold = { micros: estimate, key: hold }; spendState = "reserved"; }
+    if (held) {
+      spendHold = { micros: estimate, key: hold };
+      spendState = "reserved";
+      if (decision) decisionBudget ??= { micros: estimate };
+    }
   }
   /* the empty-answer retry's roof (#R115): HARD_MAX_OUTPUT for a budget inside it, the model's ceiling for one Atlas raised past it */
   const retryRoof = maxTokens > HARD_MAX_OUTPUT ? (outputCeilingOf(model) ?? HARD_MAX_OUTPUT) : HARD_MAX_OUTPUT;
@@ -737,9 +770,9 @@ export async function ask(req: Request): Promise<Response> {
   const observe = (outcome: string, extra: { incomplete?: string } = {}) =>
     recordHealth(db, { outcome, wallMs: Date.now() - startedAt, attempts, fallbackTo: fellBackTo, ...extra });
   try {
-    let out: { text: string; finishReason: string; incompleteReason?: string | null; webAttached?: boolean; webUsed?: boolean; webCount?: number; webSources?: number | null; webFailure?: string; citations?: WebCitation[]; schemaAttached?: boolean; served?: string; reasoningEffort?: string; inputTransformations?: Array<{ type: string; reason?: string; id?: string }>; output?: TurnItem[] };
+    let out: { text: string; finishReason: string; incompleteReason?: string | null; webAttached?: boolean; webUsed?: boolean; webCount?: number; webSources?: number | null; webFailure?: string; citations?: WebCitation[]; schemaAttached?: boolean; served?: string; decisionProgress?: { completed: number; total: number }; reasoningEffort?: string; inputTransformations?: Array<{ type: string; reason?: string; id?: string }>; output?: TurnItem[] };
     if (decision && liquidKey) {
-      out = await callLiquidDecisions(decision, liquidKey, meter);
+      out = await callLiquidDecisions(decision, liquidKey, meter, decisionBudget);
     } else if (provider === "openai") {
       const key = Deno.env.get("OPENAI_API_KEY");
       if (!key) throw new ProviderError("provider_unavailable", "OPENAI_API_KEY not set", 502, false, {});
@@ -812,8 +845,9 @@ export async function ask(req: Request): Promise<Response> {
     }
     const costComplete = priced && meter.total().unmetered === 0 && meter.total().calls >= attempts;
     // 5) Success. (#R801) Settled BEFORE the answer leaves, so the turn cannot be refunded after it.
+    if (out.decisionProgress?.completed === 0) await refund();
     await record();   // (ai-one-ledger) what it cost — off the answer's path where the platform allows (EdgeRuntime.waitUntil)
-    await observe("ok", { incomplete: out.incompleteReason || "" });   // (atlas-turn-observability)
+    await observe(out.decisionProgress?.completed === 0 ? "decision_unresolved" : "ok", { incomplete: out.incompleteReason || "" });   // (atlas-turn-observability)
     const response = { status: 200, body: {
       text: out.text,
       /* /!\ (#R491) A GLOSS RETURNS NO `used`/`limit`, ON PURPOSE. js/ai-core.js mirrors those two
@@ -843,6 +877,7 @@ export async function ask(req: Request): Promise<Response> {
         status: out.incompleteReason ? "incomplete" : "complete", incompleteReason: out.incompleteReason || null,
         /* (atlas-completion) what the hosted search did: not_run / failed / empty / ok, with its reason and counts (provider-call.ts webOutcome) */
         web: webOutcome(web, out),
+        ...(out.decisionProgress ? { decisionProgress: out.decisionProgress } : {}),
         /* (atlas-native-tools) which protocol answered (js/ai-core.js refuses an Atlas turn answered without 2), and what
            this function's own fence cut from the request — null when nothing was */
         protocol: turnReq ? 2 : 1, inputTrimmed: (turnReq ? turnReq.trim : legacyTrim) || undefined,
@@ -873,7 +908,7 @@ export async function ask(req: Request): Promise<Response> {
       citations: Array.isArray(out.citations) ? out.citations : [],
     } };
     await journal("ok", "", 200, { model: out.served || model, latencyMs: Date.now() - startedAt, total: meter.total(), costMicros: meteredCost, costComplete, web: !!out.webUsed, webSearches: out.webCount || 0 });
-    await settle();
+    if (out.decisionProgress?.completed !== 0) await settle();
     return response;
   } catch (e) {
     await refund();   // a failed provider call never costs the user a use (dev never consumed one)
@@ -919,34 +954,9 @@ export async function ask(req: Request): Promise<Response> {
   const selectedReplay = replayKeyFor({ protocol2Turn: !!turnReq, delegate: !!spec.delegate, turnId, bodyKey: payload.replayKey, headerKey: replayHdr, keyOk: REPLAY_KEY_OK, maxLen: MAX_TURN_KEY });
   const replayKey = spec.delegate ? boundReplay || await bindWorkerReplayKey(selectedReplay, parentTurn, workerKey,
     payload as Record<string, unknown>, replayConfiguration) : selectedReplay;
-  const keyedAnswer = async (sink: StreamSink | null): Promise<{ status: number; body: Record<string, unknown> }> => {
-    if (!replayKey) return answer(sink);
-    for (;;) {
-      const c = await claimAnswer(db, user.id, turnId, replayKey);
-      if (!c) {
-        /* the ledger did not answer: run as before this table existed, and say the answer is not held */
-        const a = await answer(sink);
-        a.body.meta = { ...((a.body.meta as Record<string, unknown>) || {}), replay: { kind: "unheld" } };
-        return a;
-      }
-      if (c.outcome === "done" && c.body) return replayed(c.status, c.body, c.attempts);
-      if (c.outcome === "running") {
-        const held = await awaitAnswer(db, user.id, turnId, replayKey);
-        if (held && held.state === "done" && held.body) return replayed(held.status, held.body, held.attempts);
-        continue;   /* failed / abandoned / expired: claim again — the claim, not this loop, decides who runs */
-      }
-      const beat = setInterval(() => { beatAnswer(db, user.id, turnId, replayKey, c.attempts); }, HEARTBEAT_MS);
-      let a: { status: number; body: Record<string, unknown> };
-      try { a = await answer(sink); } finally { clearInterval(beat); }
-      await finishAnswer(db, user.id, turnId, replayKey, c.attempts, a);
-      /* a first run says nothing; a run that is not the first says why it ran */
-      if (c.attempts > 1 || replayHdr) {
-        a.body.meta = { ...((a.body.meta as Record<string, unknown>) || {}),
-          replay: { kind: "rerun", after: c.after || "absent", attempt: c.attempts } };
-      }
-      return a;
-    }
-  };
+  const keyedAnswer = (sink: StreamSink | null) => replayKey
+    ? runHeldAnswer(db, user.id, turnId, replayKey, () => answer(sink), { markFirst: !!replayHdr })
+    : answer(sink);
 
   /* ══ (atlas-live-stream) WHO IS WATCHING ══════════════════════════════════════════════════════════
      Only an Atlas turn may ask (`stream: true` with protocol 2); every other task is answered exactly as
@@ -973,7 +983,7 @@ export async function ask(req: Request): Promise<Response> {
   if (streamWanted && !turnReq) meter.longWindow = true;
   if (!streamWanted) {
     const a = await keyedAnswer(null);   /* (atlas-stream-replay) */
-    return json(a.body, a.status);
+    return sendJson(a.body, a.status);
   }
   const enc = new TextEncoder();
   const KEEP_ALIVE = ": keep-alive\n\n";   /* an SSE comment: the page's reader skips it */
@@ -1005,4 +1015,27 @@ export async function ask(req: Request): Promise<Response> {
     cancel() { live = false; if (beat !== undefined) { try { clearInterval(beat); } catch (_) { /* gone */ } beat = undefined; } },
   });
   return new Response(stream, { status: 200, headers: { ...cors, "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" } });
+  }
+
+  if (!decisionReplay) return run();
+  // Claim before opening the turn or reserving spend, including when two first deliveries race.
+  const work = runHeldAnswer(db, user.id, turnId, decisionReplay, async () => {
+    const response = await run();
+    return { status: response.status, body: await response.json() };
+  }, { protectsSpend: true });
+  // Finish the decision and save its receipt even when the caller loses the connection.
+  const runtime = (globalThis as typeof globalThis & { EdgeRuntime?: { waitUntil(work: Promise<unknown>): void } }).EdgeRuntime;
+  try { runtime?.waitUntil(work); } catch (_) { /* the request still awaits the work */ }
+  const a = await work;
+  return sendJson(a.body, a.status);
+}
+
+function sendJson(body: Record<string, unknown>, status: number): Response {
+  const response = json(body, status);
+  const retryAfterMs = (body.meta as Record<string, unknown> | undefined)?.retryAfterMs;
+  if (typeof retryAfterMs === "number" && body.retryable === true) {
+    response.headers.set("Retry-After", String(Math.ceil(retryAfterMs / 1000)));
+    response.headers.set("Access-Control-Expose-Headers", "Retry-After");
+  }
+  return response;
 }

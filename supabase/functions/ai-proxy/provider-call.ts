@@ -60,6 +60,8 @@ export async function providerCall(url: string, init: RequestInit, ms: number | 
    ⚠ A retry that cannot fit is not made: when what is left of the reader request's window (providerBudgetMs)
    is shorter than the attempt that just failed took, the next one would run out of time too.
    Expires: when the journal's attempts column shows a retry that never recovered — then the cause is not transient. */
+export const TRANSIENT_BACKOFF_MS = 700;
+
 export function isTransient(e: unknown, attempt = 1): { transient: boolean; why: string; waitMs: number } {
   if (!(e instanceof ProviderError)) return { transient: false, why: "", waitMs: 0 };
   const m = (e.meta || {}) as Record<string, unknown>;
@@ -83,7 +85,7 @@ export async function transientRetry<T>(call: () => Promise<T>, meter?: Meter): 
       const t = isTransient(e, attempt);
       const took = Date.now() - t0;
       if (!t.transient || attempt >= MAX) throw e;
-      const wait = t.waitMs || 700 * attempt;
+      const wait = t.waitMs || TRANSIENT_BACKOFF_MS * attempt;
       if (providerBudgetMs(meter?.longWindow === true, meter?.startedAt, Date.now()) < took + wait) throw e;
       try { meter?.retry?.(t.why); } catch (_) { /* observation only */ }
       try { console.error("ai-proxy transient retry", JSON.stringify({ attempt, why: t.why, waitMs: wait })); } catch (_) { /* ignore */ }
@@ -95,6 +97,8 @@ export async function transientRetry<T>(call: () => Promise<T>, meter?: Meter): 
 // (#R113) Typed provider failure → mapped to an HTTP status that is NEVER 429
 // (429 means the IntMap daily quota) so the client can tell them apart.
 export type AIProxyErrorCode =
+  | "provider_auth"
+  | "provider_input"
   | "provider_rate_limit"
   | "provider_quota"
   | "provider_malformed"

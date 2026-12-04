@@ -5,6 +5,7 @@
 //  above ANSWER_LEASE_S. Who calls these and when: ask.ts.
 // ============================================================================
 
+import { HEARTBEAT_MS } from "../_shared/ai-stream.js";
 import { TURN_TTL_S, ANSWER_LEASE_S, ANSWER_POLL_MS } from "./config.ts";
 
 /* ══ (atlas-stream-replay) THE HELD ANSWER'S FOUR DOORS — see ANSWER_LEASE_S for what they are for ═══
@@ -40,8 +41,8 @@ export async function beatAnswer(db: Db, user: string, turn: string, key: string
 export async function finishAnswer(db: Db, user: string, turn: string, key: string, attempt: number, a: { status: number; body: Record<string, unknown> }): Promise<boolean> {
   try {
     const ok = a.status === 200;
-    const { error } = await db.rpc("finish_ai_answer", { p_user: user, p_turn: turn, p_key: key, p_attempt: attempt, p_ok: ok, p_status: a.status, p_body: ok ? a.body : null });
-    return !error;
+    const { data, error } = await db.rpc("finish_ai_answer", { p_user: user, p_turn: turn, p_key: key, p_attempt: attempt, p_ok: ok, p_status: a.status, p_body: ok ? a.body : null });
+    return !error && data !== false;
   } catch (_) { return false; }
 }
 /* A retry that found the first request still running waits for it — reading the row, never running
@@ -77,19 +78,75 @@ export function replayKeyFor(o: {
 }): string {
   if (!(o.protocol2Turn || o.delegate) || !o.turnId) return "";
   const k = String(o.bodyKey || o.headerKey || "").slice(0, o.maxLen);
-  return o.keyOk.test(k) ? k : "";
+  return o.keyOk.test(k) && !isDecisionStorageKey(k) ? k : "";
 }
 
 /** Transport controls can change on retry. All worker inputs must agree before a held answer is read. */
 export async function bindWorkerReplayKey(key: string, parent: string, child: string, payload: Record<string, unknown>, configuration: string[]): Promise<string> {
-  if (!key) return "";
+  return key ? "worker-" + await replayDigest([key, parent, child, configuration], payload) : "";
+}
+
+async function replayDigest(context: unknown[], payload: Record<string, unknown>): Promise<string> {
   const inputs = Object.fromEntries(Object.entries(payload)
     .filter(([name]) => name !== "stream" && name !== "replayKey"));
-  const canonical = JSON.stringify([key, parent, child, configuration, inputs], (_field, value) =>
+  const canonical = JSON.stringify([...context, inputs], (_field, value) =>
     value && typeof value === "object" && !Array.isArray(value)
       ? Object.fromEntries(Object.keys(value).sort().map(name => [name, value[name]]))
       : value);
   const bytes = new TextEncoder().encode(canonical);
   const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return "worker-" + Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+// Body-bound decision receipts are inaccessible through the legacy header-only lookup.
+export function isDecisionStorageKey(key: string): boolean {
+  return /^decision-[0-9a-f]{64}$/i.test(key);
+}
+
+export async function bindDecisionReplayKey(key: string, payload: Record<string, unknown>, context: string[]): Promise<string> {
+  return "decision-" + await replayDigest([key, ...context], payload);
+}
+
+type Answer = { status: number; body: Record<string, unknown> };
+type ReplayOptions = { protectsSpend?: boolean; markFirst?: boolean };
+
+export async function runHeldAnswer(
+  db: Db, user: string, turn: string, key: string, run: () => Promise<Answer>, options: ReplayOptions = {},
+): Promise<Answer> {
+  const mark = (a: Answer, replay: Record<string, unknown>) => ({
+    ...a, body: { ...a.body, meta: { ...((a.body.meta as Record<string, unknown>) || {}), replay } },
+  });
+  for (;;) {
+    const claim = await claimAnswer(db, user, turn, key);
+    if (!claim) {
+      const a = options.protectsSpend
+        ? { status: 503, body: { error: "provider_unavailable", message: "The decision receipt is unavailable.", retryable: true } }
+        : await run();
+      return mark(a, { kind: "unheld" });
+    }
+    if (claim.outcome === "done" && claim.body) return replayed(claim.status, claim.body, claim.attempts);
+    if (claim.outcome === "running") {
+      const held = await awaitAnswer(db, user, turn, key);
+      if (held && held.state === "done" && held.body) return replayed(held.status, held.body, held.attempts);
+      continue;
+    }
+    const beat = setInterval(() => { beatAnswer(db, user, turn, key, claim.attempts); }, HEARTBEAT_MS);
+    let a: Answer;
+    let stored: boolean;
+    try {
+      a = await run();
+      // An HTTP 200 is this transport attempt's receipt, even when its work will continue.
+      stored = await finishAnswer(db, user, turn, key, claim.attempts, a);
+    } catch (error) {
+      await finishAnswer(db, user, turn, key, claim.attempts, { status: 500, body: {} });
+      throw error;
+    } finally {
+      clearInterval(beat);
+    }
+    if (!stored && options.protectsSpend) return mark(a, { kind: "unheld" });
+    if (claim.attempts > 1 || options.markFirst) {
+      return mark(a, { kind: "rerun", after: claim.after || "absent", attempt: claim.attempts });
+    }
+    return a;
+  }
 }
