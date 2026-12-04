@@ -24,3 +24,19 @@ test('an artifact must describe the requested job, exact inputs and unchanged pa
   assert.equal(verifyReceipt(receipt, 'hist-recon', 'wrong-request', inputs, patch), false);
   assert.equal(verifyReceipt(receipt, 'hist-recon', 'request', inputs, Buffer.from('different')), false);
 });
+import { gzipSync } from 'node:zlib';
+import { checkedRows, readPinnedRows } from '../scripts/histrecon/source-cache.mjs';
+
+test('historical snapshots reject modified rows even when their claimed hash is unchanged', async () => {
+  const rows = [{ id: 'A', polys: [] }];
+  const sha256 = createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+  const snapshot = { sha256, rows };
+  assert.equal(checkedRows(snapshot, sha256), snapshot);
+  const fetcher = async url => {
+    assert.ok(url.endsWith(sha256 + '.json.gz'));
+    return new Response(gzipSync(JSON.stringify(snapshot)));
+  };
+  assert.deepEqual(await readPinnedRows(sha256, fetcher), snapshot);
+  assert.throws(() => checkedRows({ ...snapshot, rows: [] }, sha256), /does not match/);
+  assert.equal(await readPinnedRows(sha256, async () => new Response(null, { status: 404 })), null);
+});
