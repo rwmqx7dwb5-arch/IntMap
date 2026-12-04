@@ -1,0 +1,140 @@
+{
+ "country": "COL",
+ "atomSet": "gb-adm2@2026-10-06",
+ "atomIds": [
+  "COL-ADM2-7082276B10918286355",
+  "COL-ADM2-7082276B12666092596275",
+  "COL-ADM2-7082276B17617494286143",
+  "COL-ADM2-7082276B21026196123050",
+  "COL-ADM2-7082276B22050163903058",
+  "COL-ADM2-7082276B29582947964512",
+  "COL-ADM2-7082276B31327332190978",
+  "COL-ADM2-7082276B31723879079802",
+  "COL-ADM2-7082276B40300003971845",
+  "COL-ADM2-7082276B512677824118",
+  "COL-ADM2-7082276B53955243236004",
+  "COL-ADM2-7082276B55620946871412",
+  "COL-ADM2-7082276B60614758896668",
+  "COL-ADM2-7082276B60713931967074",
+  "COL-ADM2-7082276B63113141901274",
+  "COL-ADM2-7082276B65922719732159",
+  "COL-ADM2-7082276B6986127045268",
+  "COL-ADM2-7082276B71793235558462",
+  "COL-ADM2-7082276B74381710029853",
+  "COL-ADM2-7082276B74568314469162",
+  "COL-ADM2-7082276B7472768394533",
+  "COL-ADM2-7082276B76225783159695",
+  "COL-ADM2-7082276B78082705771395",
+  "COL-ADM2-7082276B79425124325602",
+  "COL-ADM2-7082276B81769369413646",
+  "COL-ADM2-7082276B82824229693572",
+  "COL-ADM2-7082276B84511387855625",
+  "COL-ADM2-7082276B8755035279913",
+  "COL-ADM2-7082276B91973001860083",
+  "COL-ADM2-7082276B93831290188836",
+  "COL-ADM2-7082276B97741553625130",
+  "COL-ADM2-7082276B98315935443"
+ ],
+ "scope": {
+  "from": "1905-06-15",
+  "to": "1907-12-31"
+ },
+ "polityNote": "Republic of Colombia. Huila as founded from Neiva and Sur in 1905. Cauca administered the La Plata strip until its transfer to Huila on 1 January 1908.",
+ "units": [
+  {
+   "id": "COL:Huila@1905",
+   "names": {
+    "en": "Huila Department",
+    "ja": "ウイラ県",
+    "local": "Departamento del Huila"
+   },
+   "wikidata": "Q234920",
+   "spans": [
+    {
+     "from": "1905-06-15",
+     "precision": "day",
+     "to": "1908-01-01",
+     "atoms": [
+      "COL-ADM2-7082276B10918286355",
+      "COL-ADM2-7082276B12666092596275",
+      "COL-ADM2-7082276B17617494286143",
+      "COL-ADM2-7082276B21026196123050",
+      "COL-ADM2-7082276B22050163903058",
+      "COL-ADM2-7082276B29582947964512",
+      "COL-ADM2-7082276B31327332190978",
+      "COL-ADM2-7082276B31723879079802",
+      "COL-ADM2-7082276B40300003971845",
+      "COL-ADM2-7082276B512677824118",
+      "COL-ADM2-7082276B53955243236004",
+      "COL-ADM2-7082276B55620946871412",
+      "COL-ADM2-7082276B60614758896668",
+      "COL-ADM2-7082276B60713931967074",
+      "COL-ADM2-7082276B63113141901274",
+      "COL-ADM2-7082276B65922719732159",
+      "COL-ADM2-7082276B6986127045268",
+      "COL-ADM2-7082276B71793235558462",
+      "COL-ADM2-7082276B74381710029853",
+      "COL-ADM2-7082276B74568314469162",
+      "COL-ADM2-7082276B7472768394533",
+      "COL-ADM2-7082276B76225783159695",
+      "COL-ADM2-7082276B78082705771395",
+      "COL-ADM2-7082276B79425124325602",
+      "COL-ADM2-7082276B81769369413646",
+      "COL-ADM2-7082276B82824229693572",
+      "COL-ADM2-7082276B84511387855625",
+      "COL-ADM2-7082276B8755035279913",
+      "COL-ADM2-7082276B91973001860083",
+      "COL-ADM2-7082276B93831290188836",
+      "COL-ADM2-7082276B97741553625130",
+      "COL-ADM2-7082276B98315935443"
+     ],
+     "sources": [
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201905/Ley%2046%20de%201905.pdf#page=1",
+       "title": "Diario Oficial — Ley 46 de 1905, art. 5",
+       "says": "The department of Huila is formed from the provinces of Neiva and Sur within their then boundaries, with Neiva as capital.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.journals.academiahuilensedehistoria.org/index.php/rahh/article/download/53/52#page=8",
+       "title": "Academia Huilense de Historia — Decreto 432 de 1905, art. 2 (transcription)",
+       "says": "The newly appointed governors take office on 15 June, the date the laws creating the departments take effect.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.huila.gov.co/publicaciones/171/historia-de-mi-departamento/",
+       "title": "Gobernación del Huila — Historia de mi departamento",
+       "says": "Huila began its administrative life on 15 June under its first governor, Rafael Puyo Perdomo.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=13666",
+       "title": "Ley 17 de 1905, art. 6 — Secretaría Jurídica Distrital de Bogotá",
+       "says": "Moves the strip including La Plata, Paicol, Carnicerías and Nátaga from Tolima to Cauca.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://repositoriocdim.esap.edu.co/server/api/core/bitstreams/9d8c8662-448e-4a04-9a7d-d47aa1f2bffd/content#page=6",
+       "title": "Municipio de La Argentina — Plan de Ordenamiento Territorial, reseña histórica",
+       "says": "La Argentina was formerly Plata Vieja, a corregimiento within La Plata; it was later incorporated as a separate municipality.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bibliotecadigitaldebogota.gov.co/resources/2095133/",
+       "title": "Diario Oficial 13.121 — Decreto 1355 de 1907, arts. 1 and 7 (reprinted in Boletín de las Nuevas Rentas 20)",
+       "says": "Article 1 transfers La Plata, Paicol, Carnicerías and Nátaga from Cauca to Huila; article 7 starts the new entities on 1 January 1908.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The union of present municipalities approximates the original Huila boundary. The four places in the Cauca strip and La Argentina, formerly part of La Plata, are excluded."
+     },
+     "dateNote": "The foundation took effect on 15 June 1905 under Decreto 432. The La Plata transfer changed the department on 1 January 1908."
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}
