@@ -587,6 +587,33 @@
    "wikidata": "Q2181",
    "spans": [
     {
+     "from": "1979-10-26",
+     "precision": "day",
+     "to": "1995-10-13",
+     "atoms": [
+      "CHL-2691"
+     ],
+     "sources": [
+      {
+       "url": "https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=7019",
+       "title": "Decreto Ley 2.867 «Delimita las regiones y provincias del país» (LeyChile, BCN)",
+       "says": "Modifies the territory of the regions (Tarapacá, Antofagasta, Atacama, Coquimbo, Valparaíso, Metropolitana and others); single version in force from 1979-10-26.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://legal.un.org/riaa/states/chile.shtml",
+       "title": "United Nations, Reports of International Arbitral Awards, vol. XXII — Laguna del Desierto",
+       "says": "The 21 October 1994 award resolved the frontier between boundary post 62 and Mount Fitz Roy; the court rejected Chile’s applications for revision and interpretation on 13 October 1995.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "DL 2.867 delimited Region XI from 26 October 1979. This span ends when the arbitral award on the disputed valley was confirmed.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Before the Laguna del Desierto award became final on 13 October 1995, Chile claimed the valley between hito 62 and Mount Fitz Roy, which Argentina had held since 1965. The outline is the post-award line, so the valley Chile claimed until 1995 lies outside it."
+     }
+    },
+    {
      "from": "1995-10-13",
      "precision": "day",
      "to": null,
@@ -595,19 +622,23 @@
      ],
      "sources": [
       {
-       "url": "https://es.wikipedia.org/w/index.php?title=Lago_del_Desierto&oldid=170090537",
-       "title": "Wikipedia (es) — Lago del Desierto (oldid 170090537)",
-       "says": "Chile–Argentina dispute over the zone between hito 62 and Mount Fitz Roy settled by arbitral award 1994-10-21; confirmed 1995-10-13 when Chile's reconsideration was rejected.",
-       "accessed": "2026-10-05"
-      },
-      {
        "url": "https://nuevo.leychile.cl/servicios/Navegar/get_norma_json?idNorma=7019",
        "title": "Decreto Ley 2.867 «Delimita las regiones y provincias del país» (LeyChile, BCN)",
        "says": "Modifies the territory of the regions (Tarapacá, Antofagasta, Atacama, Coquimbo, Valparaíso, Metropolitana and others); single version in force from 1979-10-26.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://legal.un.org/riaa/states/chile.shtml",
+       "title": "United Nations, Reports of International Arbitral Awards, vol. XXII — Laguna del Desierto",
+       "says": "The 21 October 1994 award resolved the frontier between boundary post 62 and Mount Fitz Roy; the court rejected Chile’s applications for revision and interpretation on 13 October 1995.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "From the date the 1994 Laguna del Desierto award became final. The Southern Patagonian Ice Field line (1998 agreement) is partly undemarcated; NE draws one line there."
+     "dateNote": "The arbitral court confirmed the award along the disputed valley on 13 October 1995. Aysén continued as a region.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The outline follows the Natural Earth region; part of the boundary along the Southern Patagonian Ice Field remains undemarcated."
+     }
     }
    ]
   },
@@ -672,10 +703,10 @@
    "what": "Laguna del Desierto award (1994-10-21) confirmed; the zone is Argentine",
    "sources": [
     {
-     "url": "https://es.wikipedia.org/w/index.php?title=Lago_del_Desierto&oldid=170090537",
-     "title": "Wikipedia (es) — Lago del Desierto (oldid 170090537)",
-     "says": "Chile–Argentina dispute over the zone between hito 62 and Mount Fitz Roy settled by arbitral award 1994-10-21; confirmed 1995-10-13 when Chile's reconsideration was rejected.",
-     "accessed": "2026-10-05"
+     "url": "https://legal.un.org/riaa/states/chile.shtml",
+     "title": "United Nations, Reports of International Arbitral Awards, vol. XXII — Laguna del Desierto",
+     "says": "The 21 October 1994 award resolved the frontier between boundary post 62 and Mount Fitz Roy; the court rejected Chile’s applications for revision and interpretation on 13 October 1995.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -764,35 +795,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Aysén region 1979-10-26 – 1995-10-13",
-   "unit": "CHL:Aysen@1979",
-   "atoms": [
-    "CHL-2691"
-   ],
-   "from": "1979-10-26",
-   "to": "1995-10-13",
-   "why": "Chile claimed (and until 1965 policed) the Laguna del Desierto valley, which the 1994 award gave almost wholly to Argentina; the NE atom follows the post-award line, so Aysén's outline under Chilean law before the award is not the atom.",
-   "checked": [
-    "es.wikipedia Lago del Desierto oldid 170090537",
-    "en.wikipedia Laguna del Desierto incident oldid 1375552167",
-    "DL 2.867 (LeyChile)"
-   ],
-   "needs": "an atom for the pre-1994 Chilean-claimed Laguna del Desierto zone (e.g. the arbitral tribunal's map of the disputed area)"
-  },
-  {
-   "what": "Regions 1976-01-01 – 1979-10-26 and the 25 provinces before 1976",
-   "from": "1976-01-01",
-   "to": "1979-10-26",
-   "why": "Before DL 2.867 the regional limits differed (e.g. San Pedro and Alhué in O'Higgins, Quillagua in Antofagasta, Taltal south of Punta Carrizalillo in Antofagasta); those lines run through NE region atoms. The pre-1976 provinces are not unions of NE regions either. Not claimed (outside scope).",
-   "checked": [
-    "DL 2.867 text (LeyChile idNorma 7019)",
-    "DL 2.868 (LeyChile idNorma 7020)",
-    "statoids ucl.html",
-    "es.wikipedia San Pedro (Chile) oldid 172188051"
-   ],
-   "needs": "commune-level atoms of 1979 (e.g. INE/IDE Chile comunas, or geoBoundaries CHL ADM3, licence to be checked)"
-  }
- ]
+ "unresolved": []
 }

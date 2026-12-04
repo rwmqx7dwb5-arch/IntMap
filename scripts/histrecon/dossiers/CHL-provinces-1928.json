@@ -1,0 +1,3890 @@
+{
+ "country": "CHL",
+ "atomSet": "gb-adm3@2026-10-06",
+ "scope": {
+  "from": "1928-02-01",
+  "to": "1979-10-25"
+ },
+ "polityNote": "Republic of Chile, from the 1928 provinces (DFL 8.582, in force 1 Feb 1928) to the day before DL 2.867 re-delimited the regions (26 Oct 1979), where CHL.json (Natural Earth atoms) begins. The map switches from provinces to regions in the affected areas as the new regional regime begins in August 1974 and January 1976. Atoms are today's comunas (geoBoundaries CHL ADM3), grouped by the 1970 province and department each one lay in; every outline is today's comuna lines carried back and is marked approximate. Tacna department, ceded to Peru in 1929, lies outside the atom set.",
+ "units": [
+  {
+   "id": "CHL:Aconcagua@1928",
+   "names": {
+    "en": "Aconcagua Province",
+    "ja": "アコンカグア県",
+    "local": "Provincia de Aconcagua"
+   },
+   "wikidata": "Q6088746",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1936-11-26",
+     "atoms": [
+      "CHL-ADM3-31580391B10324071759475",
+      "CHL-ADM3-31580391B14657055065495",
+      "CHL-ADM3-31580391B18435893577096",
+      "CHL-ADM3-31580391B33082267781919",
+      "CHL-ADM3-31580391B34010203023342",
+      "CHL-ADM3-31580391B40123475851102",
+      "CHL-ADM3-31580391B44468024924125",
+      "CHL-ADM3-31580391B46280405110139",
+      "CHL-ADM3-31580391B46295984980077",
+      "CHL-ADM3-31580391B46704720588942",
+      "CHL-ADM3-31580391B48319198918907",
+      "CHL-ADM3-31580391B50228689155273",
+      "CHL-ADM3-31580391B50856275233909",
+      "CHL-ADM3-31580391B57893863580370",
+      "CHL-ADM3-31580391B60367822428643",
+      "CHL-ADM3-31580391B62725680971713",
+      "CHL-ADM3-31580391B64836371657473",
+      "CHL-ADM3-31580391B71759814248940",
+      "CHL-ADM3-31580391B75062974785850",
+      "CHL-ADM3-31580391B7547393866391",
+      "CHL-ADM3-31580391B7751000529293",
+      "CHL-ADM3-31580391B78665228165708",
+      "CHL-ADM3-31580391B79739816325643",
+      "CHL-ADM3-31580391B81746292667458",
+      "CHL-ADM3-31580391B86476010007881",
+      "CHL-ADM3-31580391B87265727223140",
+      "CHL-ADM3-31580391B88517168272498",
+      "CHL-ADM3-31580391B89408228144236",
+      "CHL-ADM3-31580391B91013170391055",
+      "CHL-ADM3-31580391B91276990131630",
+      "CHL-ADM3-31580391B9464511553154",
+      "CHL-ADM3-31580391B94835311547115",
+      "CHL-ADM3-31580391B96717972041490",
+      "CHL-ADM3-31580391B99354826544853"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Zapallar (part in Valparaíso)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1936-11-26",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B14657055065495",
+      "CHL-ADM3-31580391B34010203023342",
+      "CHL-ADM3-31580391B40123475851102",
+      "CHL-ADM3-31580391B44468024924125",
+      "CHL-ADM3-31580391B46704720588942",
+      "CHL-ADM3-31580391B50856275233909",
+      "CHL-ADM3-31580391B62725680971713",
+      "CHL-ADM3-31580391B7547393866391",
+      "CHL-ADM3-31580391B7751000529293",
+      "CHL-ADM3-31580391B81746292667458",
+      "CHL-ADM3-31580391B86476010007881",
+      "CHL-ADM3-31580391B9464511553154",
+      "CHL-ADM3-31580391B94835311547115",
+      "CHL-ADM3-31580391B96717972041490"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Zapallar (part in Valparaíso)."
+     },
+     "dateNote": "Ley 5.951 restored Valparaíso with the departments of Valparaíso and Quillota, separating it from Aconcagua. The law took effect on its publication in the Diario Oficial on 1936-11-26."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Antofagasta@1928",
+   "names": {
+    "en": "Antofagasta Province",
+    "ja": "アントファガスタ県",
+    "local": "Provincia de Antofagasta"
+   },
+   "wikidata": "Q16530794",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B13583394574689",
+      "CHL-ADM3-31580391B23115834252062",
+      "CHL-ADM3-31580391B28886517546216",
+      "CHL-ADM3-31580391B33006615985282",
+      "CHL-ADM3-31580391B45677036257542",
+      "CHL-ADM3-31580391B47319089706859",
+      "CHL-ADM3-31580391B49278946238747",
+      "CHL-ADM3-31580391B51853434136338",
+      "CHL-ADM3-31580391B88428293585564"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Calama (part in Tarapacá), Taltal (part in Atacama)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Atacama@1928",
+   "names": {
+    "en": "Atacama Province",
+    "ja": "アタカマ県",
+    "local": "Provincia de Atacama"
+   },
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B35749130566987",
+      "CHL-ADM3-31580391B517801523389",
+      "CHL-ADM3-31580391B56581654768327",
+      "CHL-ADM3-31580391B68394503878013",
+      "CHL-ADM3-31580391B72689200796248",
+      "CHL-ADM3-31580391B80208036778055",
+      "CHL-ADM3-31580391B81614613738603",
+      "CHL-ADM3-31580391B9180394653649",
+      "CHL-ADM3-31580391B95482152650096"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Freirina (part in Coquimbo), Chañaral (part in Antofagasta)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Aysen@1928",
+   "names": {
+    "en": "Aysén Province (Territory until 1929)",
+    "ja": "アイセン県",
+    "local": "Provincia de Aysén"
+   },
+   "wikidata": "Q56318869",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1936-03-01",
+     "atoms": [
+      "CHL-ADM3-31580391B1368067434005",
+      "CHL-ADM3-31580391B21213947843857",
+      "CHL-ADM3-31580391B31116083585510",
+      "CHL-ADM3-31580391B36216303545368",
+      "CHL-ADM3-31580391B38314507677764",
+      "CHL-ADM3-31580391B39895407148935",
+      "CHL-ADM3-31580391B46058913461950",
+      "CHL-ADM3-31580391B47577742989715",
+      "CHL-ADM3-31580391B52503329212096",
+      "CHL-ADM3-31580391B57791198662521",
+      "CHL-ADM3-31580391B64264256248068",
+      "CHL-ADM3-31580391B96087672142878"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25210",
+       "title": "Ley 5.807 (1936) — text, arts. 2, 3 and 5",
+       "says": "Creates Quinchao department in Chiloé with the comuna of Yelcho, taken from the Aysén territory, in force from 1 March 1936.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Cisnes (part in Chiloé), Palena (part in Aysén)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1936-03-01",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B1368067434005",
+      "CHL-ADM3-31580391B21213947843857",
+      "CHL-ADM3-31580391B31116083585510",
+      "CHL-ADM3-31580391B36216303545368",
+      "CHL-ADM3-31580391B38314507677764",
+      "CHL-ADM3-31580391B39895407148935",
+      "CHL-ADM3-31580391B47577742989715",
+      "CHL-ADM3-31580391B52503329212096",
+      "CHL-ADM3-31580391B64264256248068"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25210",
+       "title": "Ley 5.807 (1936) — text, arts. 2, 3 and 5",
+       "says": "Creates Quinchao department in Chiloé with the comuna of Yelcho, taken from the Aysén territory, in force from 1 March 1936.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Cisnes (part in Chiloé), Palena (part in Aysén)."
+     },
+     "dateNote": "Ley 5.807, in force from 1 March 1936, moved the comuna of Yelcho from Aysén to the new Quinchao department of Chiloé."
+    }
+   ]
+  },
+  {
+   "id": "CHL:BioBio@1928",
+   "names": {
+    "en": "Bío-Bío Province",
+    "ja": "ビオビオ県",
+    "local": "Provincia de Bío-Bío"
+   },
+   "wikidata": "Q56318854",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1937-04-14",
+     "atoms": [
+      "CHL-ADM3-31580391B2424554827077",
+      "CHL-ADM3-31580391B34933890788388",
+      "CHL-ADM3-31580391B36643958078749",
+      "CHL-ADM3-31580391B36927982375926",
+      "CHL-ADM3-31580391B37553691538573",
+      "CHL-ADM3-31580391B43277162248051",
+      "CHL-ADM3-31580391B61786916071030",
+      "CHL-ADM3-31580391B65956713874388",
+      "CHL-ADM3-31580391B74499548648812",
+      "CHL-ADM3-31580391B76441458871791",
+      "CHL-ADM3-31580391B79044384128192",
+      "CHL-ADM3-31580391B8028692183436",
+      "CHL-ADM3-31580391B83997743137713",
+      "CHL-ADM3-31580391B85927419089970",
+      "CHL-ADM3-31580391B92195625665454",
+      "CHL-ADM3-31580391B9986622438893"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25259",
+       "title": "Ley 5.992 (1937) — text",
+       "says": "Creates Malleco province (Angol, Collipulli, Traiguén, Victoria) from Bío-Bío and Cautín, in force 60 days after publication on 13 Feb 1937.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Antuco (part in Ñuble), Alto Biobío (part in Malleco)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1937-04-14",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B2424554827077",
+      "CHL-ADM3-31580391B36643958078749",
+      "CHL-ADM3-31580391B36927982375926",
+      "CHL-ADM3-31580391B43277162248051",
+      "CHL-ADM3-31580391B61786916071030",
+      "CHL-ADM3-31580391B65956713874388",
+      "CHL-ADM3-31580391B74499548648812",
+      "CHL-ADM3-31580391B79044384128192",
+      "CHL-ADM3-31580391B83997743137713",
+      "CHL-ADM3-31580391B92195625665454"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25259",
+       "title": "Ley 5.992 (1937) — text",
+       "says": "Creates Malleco province (Angol, Collipulli, Traiguén, Victoria) from Bío-Bío and Cautín, in force 60 days after publication on 13 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Antuco (part in Ñuble), Alto Biobío (part in Malleco)."
+     },
+     "dateNote": "Ley 5.992 created Malleco; in force 60 days after publication on 13 February 1937 (computed)."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Cautin@1928",
+   "names": {
+    "en": "Cautín Province",
+    "ja": "カウティン県",
+    "local": "Provincia de Cautín"
+   },
+   "wikidata": "Q56318864",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1937-04-14",
+     "atoms": [
+      "CHL-ADM3-31580391B12207793585466",
+      "CHL-ADM3-31580391B12986260037653",
+      "CHL-ADM3-31580391B14651317920264",
+      "CHL-ADM3-31580391B16964266135421",
+      "CHL-ADM3-31580391B18043967606800",
+      "CHL-ADM3-31580391B24380590633185",
+      "CHL-ADM3-31580391B26084207259489",
+      "CHL-ADM3-31580391B26233725433929",
+      "CHL-ADM3-31580391B29861417885239",
+      "CHL-ADM3-31580391B41893823803004",
+      "CHL-ADM3-31580391B46161609447844",
+      "CHL-ADM3-31580391B49440676857061",
+      "CHL-ADM3-31580391B49920608464739",
+      "CHL-ADM3-31580391B50356741266789",
+      "CHL-ADM3-31580391B50358480496831",
+      "CHL-ADM3-31580391B51602407447427",
+      "CHL-ADM3-31580391B53556165552341",
+      "CHL-ADM3-31580391B56727185951168",
+      "CHL-ADM3-31580391B60150034187879",
+      "CHL-ADM3-31580391B66667746690857",
+      "CHL-ADM3-31580391B78102184130185",
+      "CHL-ADM3-31580391B79467775584299",
+      "CHL-ADM3-31580391B80531295211575",
+      "CHL-ADM3-31580391B85398807334146",
+      "CHL-ADM3-31580391B85497931091832",
+      "CHL-ADM3-31580391B99812591654957"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25259",
+       "title": "Ley 5.992 (1937) — text",
+       "says": "Creates Malleco province (Angol, Collipulli, Traiguén, Victoria) from Bío-Bío and Cautín, in force 60 days after publication on 13 Feb 1937.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Galvarino (part in Malleco), Perquenco (part in Malleco), Curacautín (part in Cautín), Lumaco (part in Cautín), Victoria (part in Cautín), Carahue (part in Malleco), Villarrica (part in Valdivia)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1937-04-14",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B12207793585466",
+      "CHL-ADM3-31580391B12986260037653",
+      "CHL-ADM3-31580391B16964266135421",
+      "CHL-ADM3-31580391B18043967606800",
+      "CHL-ADM3-31580391B24380590633185",
+      "CHL-ADM3-31580391B26233725433929",
+      "CHL-ADM3-31580391B29861417885239",
+      "CHL-ADM3-31580391B41893823803004",
+      "CHL-ADM3-31580391B46161609447844",
+      "CHL-ADM3-31580391B49920608464739",
+      "CHL-ADM3-31580391B50356741266789",
+      "CHL-ADM3-31580391B50358480496831",
+      "CHL-ADM3-31580391B51602407447427",
+      "CHL-ADM3-31580391B53556165552341",
+      "CHL-ADM3-31580391B60150034187879",
+      "CHL-ADM3-31580391B66667746690857",
+      "CHL-ADM3-31580391B78102184130185",
+      "CHL-ADM3-31580391B79467775584299",
+      "CHL-ADM3-31580391B85398807334146",
+      "CHL-ADM3-31580391B85497931091832",
+      "CHL-ADM3-31580391B99812591654957"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25259",
+       "title": "Ley 5.992 (1937) — text",
+       "says": "Creates Malleco province (Angol, Collipulli, Traiguén, Victoria) from Bío-Bío and Cautín, in force 60 days after publication on 13 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Galvarino (part in Malleco), Perquenco (part in Malleco), Curacautín (part in Cautín), Lumaco (part in Cautín), Victoria (part in Cautín), Carahue (part in Malleco), Villarrica (part in Valdivia)."
+     },
+     "dateNote": "Ley 5.992 created Malleco; in force 60 days after publication on 13 February 1937 (computed)."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Chiloe@1928",
+   "names": {
+    "en": "Chiloé Province",
+    "ja": "チロエ県",
+    "local": "Provincia de Chiloé"
+   },
+   "wikidata": "Q56318855",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1936-03-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10529430884395",
+      "CHL-ADM3-31580391B19608003332303",
+      "CHL-ADM3-31580391B21345235865978",
+      "CHL-ADM3-31580391B25445680924192",
+      "CHL-ADM3-31580391B26030551478673",
+      "CHL-ADM3-31580391B59120105101978",
+      "CHL-ADM3-31580391B626536000946",
+      "CHL-ADM3-31580391B74995401428721",
+      "CHL-ADM3-31580391B75419072749083",
+      "CHL-ADM3-31580391B75938243188929",
+      "CHL-ADM3-31580391B76960234207747",
+      "CHL-ADM3-31580391B79566277846707",
+      "CHL-ADM3-31580391B86648787376177",
+      "CHL-ADM3-31580391B86756900370534",
+      "CHL-ADM3-31580391B86809383773766",
+      "CHL-ADM3-31580391B87808276298486",
+      "CHL-ADM3-31580391B96800266009932",
+      "CHL-ADM3-31580391B96879426416605",
+      "CHL-ADM3-31580391B97524572804690",
+      "CHL-ADM3-31580391B97832823017356",
+      "CHL-ADM3-31580391B98082003034839"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25210",
+       "title": "Ley 5.807 (1936) — text, arts. 2, 3 and 5",
+       "says": "Creates Quinchao department in Chiloé with the comuna of Yelcho, taken from the Aysén territory, in force from 1 March 1936.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1936-03-01",
+     "precision": "day",
+     "to": "1937-03-18",
+     "atoms": [
+      "CHL-ADM3-31580391B10529430884395",
+      "CHL-ADM3-31580391B19608003332303",
+      "CHL-ADM3-31580391B21345235865978",
+      "CHL-ADM3-31580391B25445680924192",
+      "CHL-ADM3-31580391B26030551478673",
+      "CHL-ADM3-31580391B46058913461950",
+      "CHL-ADM3-31580391B57791198662521",
+      "CHL-ADM3-31580391B59120105101978",
+      "CHL-ADM3-31580391B626536000946",
+      "CHL-ADM3-31580391B74995401428721",
+      "CHL-ADM3-31580391B75419072749083",
+      "CHL-ADM3-31580391B75938243188929",
+      "CHL-ADM3-31580391B76960234207747",
+      "CHL-ADM3-31580391B79566277846707",
+      "CHL-ADM3-31580391B86648787376177",
+      "CHL-ADM3-31580391B86756900370534",
+      "CHL-ADM3-31580391B86809383773766",
+      "CHL-ADM3-31580391B87808276298486",
+      "CHL-ADM3-31580391B96087672142878",
+      "CHL-ADM3-31580391B96800266009932",
+      "CHL-ADM3-31580391B96879426416605",
+      "CHL-ADM3-31580391B97524572804690",
+      "CHL-ADM3-31580391B97832823017356",
+      "CHL-ADM3-31580391B98082003034839"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25210",
+       "title": "Ley 5.807 (1936) — text, arts. 2, 3 and 5",
+       "says": "Creates Quinchao department in Chiloé with the comuna of Yelcho, taken from the Aysén territory, in force from 1 March 1936.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1017499",
+       "title": "Ley 6.027 (1937) — text",
+       "says": "Divides Chiloé into Llanquihue (capital Puerto Montt) and Chiloé (capital Ancud), in force 30 days after publication on 16 Feb 1937.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén)."
+     },
+     "dateNote": "Ley 5.807, in force from 1 March 1936, moved the comuna of Yelcho from Aysén to the new Quinchao department of Chiloé."
+    },
+    {
+     "from": "1937-03-18",
+     "precision": "day",
+     "to": "1975-11-04",
+     "atoms": [
+      "CHL-ADM3-31580391B10529430884395",
+      "CHL-ADM3-31580391B19608003332303",
+      "CHL-ADM3-31580391B21345235865978",
+      "CHL-ADM3-31580391B25445680924192",
+      "CHL-ADM3-31580391B46058913461950",
+      "CHL-ADM3-31580391B57791198662521",
+      "CHL-ADM3-31580391B626536000946",
+      "CHL-ADM3-31580391B86648787376177",
+      "CHL-ADM3-31580391B86809383773766",
+      "CHL-ADM3-31580391B96087672142878",
+      "CHL-ADM3-31580391B96800266009932",
+      "CHL-ADM3-31580391B96879426416605",
+      "CHL-ADM3-31580391B97524572804690",
+      "CHL-ADM3-31580391B97832823017356"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1017499",
+       "title": "Ley 6.027 (1937) — text",
+       "says": "Divides Chiloé into Llanquihue (capital Puerto Montt) and Chiloé (capital Ancud), in force 30 days after publication on 16 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén)."
+     },
+     "dateNote": "Ley 6.027 split Chiloé; in force 30 days after publication on 16 February 1937 (computed)."
+    },
+    {
+     "from": "1975-11-04",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10529430884395",
+      "CHL-ADM3-31580391B19608003332303",
+      "CHL-ADM3-31580391B21345235865978",
+      "CHL-ADM3-31580391B46058913461950",
+      "CHL-ADM3-31580391B57791198662521",
+      "CHL-ADM3-31580391B626536000946",
+      "CHL-ADM3-31580391B86648787376177",
+      "CHL-ADM3-31580391B86809383773766",
+      "CHL-ADM3-31580391B96087672142878",
+      "CHL-ADM3-31580391B96800266009932",
+      "CHL-ADM3-31580391B96879426416605",
+      "CHL-ADM3-31580391B97524572804690",
+      "CHL-ADM3-31580391B97832823017356"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1017499",
+       "title": "Ley 6.027 (1937) — text",
+       "says": "Divides Chiloé into Llanquihue (capital Puerto Montt) and Chiloé (capital Ancud), in force 30 days after publication on 16 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén). The available Guaitecas commune covers the northern part of the transferred district; the southern islands and Corcovado drainage sectors cannot be isolated in these modern commune outlines."
+     },
+     "dateNote": "DL 1.230, published 4 November 1975, transferred the Guaitecas district to Region XI except Isla Guafo."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Colchagua@1928",
+   "names": {
+    "en": "Colchagua Province",
+    "ja": "コルチャグア県",
+    "local": "Provincia de Colchagua"
+   },
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1934-01-24",
+     "atoms": [
+      "CHL-ADM3-31580391B11526660603553",
+      "CHL-ADM3-31580391B14029178550585",
+      "CHL-ADM3-31580391B15037483469135",
+      "CHL-ADM3-31580391B15175682669894",
+      "CHL-ADM3-31580391B16287760329596",
+      "CHL-ADM3-31580391B19794981613671",
+      "CHL-ADM3-31580391B24538840197761",
+      "CHL-ADM3-31580391B25014857799049",
+      "CHL-ADM3-31580391B26974030864681",
+      "CHL-ADM3-31580391B27473438500733",
+      "CHL-ADM3-31580391B27551569767549",
+      "CHL-ADM3-31580391B31299701994508",
+      "CHL-ADM3-31580391B37313242648898",
+      "CHL-ADM3-31580391B39509026168252",
+      "CHL-ADM3-31580391B42553229017359",
+      "CHL-ADM3-31580391B42796056770485",
+      "CHL-ADM3-31580391B45394305822259",
+      "CHL-ADM3-31580391B4979702353558",
+      "CHL-ADM3-31580391B62213957520788",
+      "CHL-ADM3-31580391B63995213395764",
+      "CHL-ADM3-31580391B65159215363431",
+      "CHL-ADM3-31580391B75129966173474",
+      "CHL-ADM3-31580391B79874922065351",
+      "CHL-ADM3-31580391B80203778805151",
+      "CHL-ADM3-31580391B84239010606499",
+      "CHL-ADM3-31580391B85425352305151",
+      "CHL-ADM3-31580391B85533839701783",
+      "CHL-ADM3-31580391B86917433937838",
+      "CHL-ADM3-31580391B86931218507115",
+      "CHL-ADM3-31580391B8715492284201",
+      "CHL-ADM3-31580391B87314310357751",
+      "CHL-ADM3-31580391B92061396410742",
+      "CHL-ADM3-31580391B98477687116493"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25095",
+       "title": "Ley 5.376 (1934) — text",
+       "says": "Restores O'Higgins (Rancagua, Caupolicán, Cachapoal) and Colchagua (San Fernando, Santa Cruz) with the current department limits, in force on publication, 24 Jan 1934.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1934-01-24",
+     "precision": "day",
+     "to": "1942-12-31",
+     "atoms": [
+      "CHL-ADM3-31580391B11526660603553",
+      "CHL-ADM3-31580391B14029178550585",
+      "CHL-ADM3-31580391B15037483469135",
+      "CHL-ADM3-31580391B15175682669894",
+      "CHL-ADM3-31580391B19794981613671",
+      "CHL-ADM3-31580391B26974030864681",
+      "CHL-ADM3-31580391B27473438500733",
+      "CHL-ADM3-31580391B27551569767549",
+      "CHL-ADM3-31580391B31299701994508",
+      "CHL-ADM3-31580391B42553229017359",
+      "CHL-ADM3-31580391B42796056770485",
+      "CHL-ADM3-31580391B62213957520788",
+      "CHL-ADM3-31580391B65159215363431",
+      "CHL-ADM3-31580391B80203778805151",
+      "CHL-ADM3-31580391B85425352305151",
+      "CHL-ADM3-31580391B87314310357751"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25095",
+       "title": "Ley 5.376 (1934) — text",
+       "says": "Restores O'Higgins (Rancagua, Caupolicán, Cachapoal) and Colchagua (San Fernando, Santa Cruz) with the current department limits, in force on publication, 24 Jan 1934.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25537",
+       "title": "Ley 7.394 (1942) — text",
+       "says": "Places the comuna of Navidad in San Antonio department (Santiago province), in force on publication, 31 Dec 1942.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25236",
+       "title": "Ley 5.935 (1936) — text",
+       "says": "Creates the comuna of Navidad in Santa Cruz department (Colchagua), segregated from Rosario.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins)."
+     },
+     "dateNote": "Ley 5.376, in force on publication on 24 January 1934, restored O'Higgins and Colchagua."
+    },
+    {
+     "from": "1942-12-31",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B11526660603553",
+      "CHL-ADM3-31580391B14029178550585",
+      "CHL-ADM3-31580391B15175682669894",
+      "CHL-ADM3-31580391B19794981613671",
+      "CHL-ADM3-31580391B26974030864681",
+      "CHL-ADM3-31580391B27473438500733",
+      "CHL-ADM3-31580391B27551569767549",
+      "CHL-ADM3-31580391B31299701994508",
+      "CHL-ADM3-31580391B42553229017359",
+      "CHL-ADM3-31580391B42796056770485",
+      "CHL-ADM3-31580391B62213957520788",
+      "CHL-ADM3-31580391B65159215363431",
+      "CHL-ADM3-31580391B80203778805151",
+      "CHL-ADM3-31580391B85425352305151",
+      "CHL-ADM3-31580391B87314310357751"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25537",
+       "title": "Ley 7.394 (1942) — text",
+       "says": "Places the comuna of Navidad in San Antonio department (Santiago province), in force on publication, 31 Dec 1942.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25236",
+       "title": "Ley 5.935 (1936) — text",
+       "says": "Creates the comuna of Navidad in Santa Cruz department (Colchagua), segregated from Rosario.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins)."
+     },
+     "dateNote": "Ley 7.394 placed Navidad in San Antonio department (Santiago), in force on publication on 31 December 1942."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Concepcion@1928",
+   "names": {
+    "en": "Concepción Province",
+    "ja": "コンセプシオン県",
+    "local": "Provincia de Concepción"
+   },
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1934-05-14",
+     "atoms": [
+      "CHL-ADM3-31580391B10466850316841",
+      "CHL-ADM3-31580391B11669363973022",
+      "CHL-ADM3-31580391B13526988474308",
+      "CHL-ADM3-31580391B13536690151086",
+      "CHL-ADM3-31580391B19604062196873",
+      "CHL-ADM3-31580391B4653700532196",
+      "CHL-ADM3-31580391B46581821310744",
+      "CHL-ADM3-31580391B47956415575590",
+      "CHL-ADM3-31580391B50287550687647",
+      "CHL-ADM3-31580391B5440550087990",
+      "CHL-ADM3-31580391B54931874155628",
+      "CHL-ADM3-31580391B57242884177731",
+      "CHL-ADM3-31580391B59791151008758",
+      "CHL-ADM3-31580391B60212031517662",
+      "CHL-ADM3-31580391B60486476389484",
+      "CHL-ADM3-31580391B60745718179244",
+      "CHL-ADM3-31580391B66521613234335",
+      "CHL-ADM3-31580391B71117118367624",
+      "CHL-ADM3-31580391B7224910076786",
+      "CHL-ADM3-31580391B7978506419961",
+      "CHL-ADM3-31580391B8142187673440",
+      "CHL-ADM3-31580391B82368919646461",
+      "CHL-ADM3-31580391B91575995534423",
+      "CHL-ADM3-31580391B98254556469629"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25099",
+       "title": "Ley 5.401 (1934) — text",
+       "says": "Creates Arauco province (Arauco, Lebu, Cañete) from Concepción, in force 90 days after publication on 13 Feb 1934.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Curanilahue (part in Concepción), Santa Juana (part in Bío-Bío), Tirúa (part in Cautín), Arauco (part in Concepción)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1934-05-14",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10466850316841",
+      "CHL-ADM3-31580391B11669363973022",
+      "CHL-ADM3-31580391B13526988474308",
+      "CHL-ADM3-31580391B19604062196873",
+      "CHL-ADM3-31580391B46581821310744",
+      "CHL-ADM3-31580391B50287550687647",
+      "CHL-ADM3-31580391B5440550087990",
+      "CHL-ADM3-31580391B54931874155628",
+      "CHL-ADM3-31580391B60212031517662",
+      "CHL-ADM3-31580391B60486476389484",
+      "CHL-ADM3-31580391B60745718179244",
+      "CHL-ADM3-31580391B66521613234335",
+      "CHL-ADM3-31580391B7224910076786",
+      "CHL-ADM3-31580391B8142187673440",
+      "CHL-ADM3-31580391B82368919646461",
+      "CHL-ADM3-31580391B91575995534423",
+      "CHL-ADM3-31580391B98254556469629"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25099",
+       "title": "Ley 5.401 (1934) — text",
+       "says": "Creates Arauco province (Arauco, Lebu, Cañete) from Concepción, in force 90 days after publication on 13 Feb 1934.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Curanilahue (part in Concepción), Santa Juana (part in Bío-Bío), Tirúa (part in Cautín), Arauco (part in Concepción)."
+     },
+     "dateNote": "Ley 5.401 created Arauco province; in force 90 days after its publication on 13 February 1934 (computed)."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Coquimbo@1928",
+   "names": {
+    "en": "Coquimbo Province",
+    "ja": "コキンボ県",
+    "local": "Provincia de Coquimbo"
+   },
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10236591184674",
+      "CHL-ADM3-31580391B16886789696404",
+      "CHL-ADM3-31580391B17683396173637",
+      "CHL-ADM3-31580391B34726464425967",
+      "CHL-ADM3-31580391B3811800507492",
+      "CHL-ADM3-31580391B4491277693788",
+      "CHL-ADM3-31580391B52574363179322",
+      "CHL-ADM3-31580391B63967522186913",
+      "CHL-ADM3-31580391B74627516009678",
+      "CHL-ADM3-31580391B75172292816953",
+      "CHL-ADM3-31580391B7674701645834",
+      "CHL-ADM3-31580391B79728435947549",
+      "CHL-ADM3-31580391B88956171884587",
+      "CHL-ADM3-31580391B97631073982681",
+      "CHL-ADM3-31580391B98335746221663"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Vicuña (part in Atacama)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Magallanes@1928",
+   "names": {
+    "en": "Magallanes Province (Territory until 1929)",
+    "ja": "マガジャネス県",
+    "local": "Provincia de Magallanes"
+   },
+   "wikidata": "Q60852850",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B12903588172382",
+      "CHL-ADM3-31580391B24908365261115",
+      "CHL-ADM3-31580391B25021854607078",
+      "CHL-ADM3-31580391B31396080073247",
+      "CHL-ADM3-31580391B3449113779888",
+      "CHL-ADM3-31580391B37206008199329",
+      "CHL-ADM3-31580391B43226139928092",
+      "CHL-ADM3-31580391B47132724763017",
+      "CHL-ADM3-31580391B58608740571249",
+      "CHL-ADM3-31580391B81196991632"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Maule@1928",
+   "names": {
+    "en": "Maule Province",
+    "ja": "マウレ県",
+    "local": "Provincia de Maule"
+   },
+   "wikidata": "Q2114015",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1936-12-10",
+     "atoms": [
+      "CHL-ADM3-31580391B18574566883140",
+      "CHL-ADM3-31580391B30689600516350",
+      "CHL-ADM3-31580391B36749756539305",
+      "CHL-ADM3-31580391B48676011703222",
+      "CHL-ADM3-31580391B66213101463488",
+      "CHL-ADM3-31580391B75063856636968",
+      "CHL-ADM3-31580391B7585489875344",
+      "CHL-ADM3-31580391B79941279940772",
+      "CHL-ADM3-31580391B90572606076915",
+      "CHL-ADM3-31580391B90796227890901",
+      "CHL-ADM3-31580391B92175790876892",
+      "CHL-ADM3-31580391B97508172960524",
+      "CHL-ADM3-31580391B98431630658321"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: San Javier (part in Maule)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1936-12-10",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B18574566883140",
+      "CHL-ADM3-31580391B30689600516350",
+      "CHL-ADM3-31580391B66213101463488",
+      "CHL-ADM3-31580391B97508172960524",
+      "CHL-ADM3-31580391B98431630658321"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: San Javier (part in Maule)."
+     },
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Nuble@1928",
+   "names": {
+    "en": "Ñuble Province",
+    "ja": "ニュブレ県",
+    "local": "Provincia de Ñuble"
+   },
+   "wikidata": "Q56515141",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10357599683701",
+      "CHL-ADM3-31580391B16445347690273",
+      "CHL-ADM3-31580391B16992835619461",
+      "CHL-ADM3-31580391B18076423610591",
+      "CHL-ADM3-31580391B25805905563941",
+      "CHL-ADM3-31580391B28008394163289",
+      "CHL-ADM3-31580391B39166439121842",
+      "CHL-ADM3-31580391B50884012194685",
+      "CHL-ADM3-31580391B55888578542387",
+      "CHL-ADM3-31580391B56684381819369",
+      "CHL-ADM3-31580391B61593804571416",
+      "CHL-ADM3-31580391B62831871713806",
+      "CHL-ADM3-31580391B66532999212584",
+      "CHL-ADM3-31580391B70960660900210",
+      "CHL-ADM3-31580391B71174883000907",
+      "CHL-ADM3-31580391B80350812734031",
+      "CHL-ADM3-31580391B81077277473147",
+      "CHL-ADM3-31580391B81613370406322",
+      "CHL-ADM3-31580391B88225369065384",
+      "CHL-ADM3-31580391B99110030386836"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Yungay (part in Concepción)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Santiago@1928",
+   "names": {
+    "en": "Santiago Province",
+    "ja": "サンティアゴ県",
+    "local": "Provincia de Santiago"
+   },
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1942-12-31",
+     "atoms": [
+      "CHL-ADM3-31580391B11321924314773",
+      "CHL-ADM3-31580391B11498535404629",
+      "CHL-ADM3-31580391B16312294796125",
+      "CHL-ADM3-31580391B16776746231466",
+      "CHL-ADM3-31580391B1737108115017",
+      "CHL-ADM3-31580391B18247129618874",
+      "CHL-ADM3-31580391B20234968505516",
+      "CHL-ADM3-31580391B20253935546381",
+      "CHL-ADM3-31580391B21147601031988",
+      "CHL-ADM3-31580391B26249790717390",
+      "CHL-ADM3-31580391B26254927650389",
+      "CHL-ADM3-31580391B29877596026205",
+      "CHL-ADM3-31580391B30105740387181",
+      "CHL-ADM3-31580391B31290112069554",
+      "CHL-ADM3-31580391B31899948739001",
+      "CHL-ADM3-31580391B32014603083922",
+      "CHL-ADM3-31580391B36538579898586",
+      "CHL-ADM3-31580391B37440353370461",
+      "CHL-ADM3-31580391B39616453759581",
+      "CHL-ADM3-31580391B39902805409744",
+      "CHL-ADM3-31580391B42295611215123",
+      "CHL-ADM3-31580391B45879249461091",
+      "CHL-ADM3-31580391B5292255055119",
+      "CHL-ADM3-31580391B54255694075203",
+      "CHL-ADM3-31580391B54842462376014",
+      "CHL-ADM3-31580391B56395764341053",
+      "CHL-ADM3-31580391B56777636401083",
+      "CHL-ADM3-31580391B57152254375369",
+      "CHL-ADM3-31580391B58927276287382",
+      "CHL-ADM3-31580391B6088277903523",
+      "CHL-ADM3-31580391B61733069646330",
+      "CHL-ADM3-31580391B63125251966154",
+      "CHL-ADM3-31580391B67871198178279",
+      "CHL-ADM3-31580391B68594600356064",
+      "CHL-ADM3-31580391B69208313187276",
+      "CHL-ADM3-31580391B73601844049871",
+      "CHL-ADM3-31580391B74270597548549",
+      "CHL-ADM3-31580391B74302481356480",
+      "CHL-ADM3-31580391B74695454961778",
+      "CHL-ADM3-31580391B7497461884357",
+      "CHL-ADM3-31580391B75731196997799",
+      "CHL-ADM3-31580391B79402141795326",
+      "CHL-ADM3-31580391B79880685307186",
+      "CHL-ADM3-31580391B80757598530871",
+      "CHL-ADM3-31580391B83492364018828",
+      "CHL-ADM3-31580391B85643255257796",
+      "CHL-ADM3-31580391B86030802741485",
+      "CHL-ADM3-31580391B86167013469223",
+      "CHL-ADM3-31580391B87733461001789",
+      "CHL-ADM3-31580391B90194190340617",
+      "CHL-ADM3-31580391B91511130713675",
+      "CHL-ADM3-31580391B95143676071953",
+      "CHL-ADM3-31580391B95168081259880",
+      "CHL-ADM3-31580391B9676780849010",
+      "CHL-ADM3-31580391B97492234005028",
+      "CHL-ADM3-31580391B97834622040490"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25537",
+       "title": "Ley 7.394 (1942) — text",
+       "says": "Places the comuna of Navidad in San Antonio department (Santiago province), in force on publication, 31 Dec 1942.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25236",
+       "title": "Ley 5.935 (1936) — text",
+       "says": "Creates the comuna of Navidad in Santa Cruz department (Colchagua), segregated from Rosario.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1942-12-31",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B11321924314773",
+      "CHL-ADM3-31580391B11498535404629",
+      "CHL-ADM3-31580391B15037483469135",
+      "CHL-ADM3-31580391B16312294796125",
+      "CHL-ADM3-31580391B16776746231466",
+      "CHL-ADM3-31580391B1737108115017",
+      "CHL-ADM3-31580391B18247129618874",
+      "CHL-ADM3-31580391B20234968505516",
+      "CHL-ADM3-31580391B20253935546381",
+      "CHL-ADM3-31580391B21147601031988",
+      "CHL-ADM3-31580391B26249790717390",
+      "CHL-ADM3-31580391B26254927650389",
+      "CHL-ADM3-31580391B29877596026205",
+      "CHL-ADM3-31580391B30105740387181",
+      "CHL-ADM3-31580391B31290112069554",
+      "CHL-ADM3-31580391B31899948739001",
+      "CHL-ADM3-31580391B32014603083922",
+      "CHL-ADM3-31580391B36538579898586",
+      "CHL-ADM3-31580391B37440353370461",
+      "CHL-ADM3-31580391B39616453759581",
+      "CHL-ADM3-31580391B39902805409744",
+      "CHL-ADM3-31580391B42295611215123",
+      "CHL-ADM3-31580391B45879249461091",
+      "CHL-ADM3-31580391B5292255055119",
+      "CHL-ADM3-31580391B54255694075203",
+      "CHL-ADM3-31580391B54842462376014",
+      "CHL-ADM3-31580391B56395764341053",
+      "CHL-ADM3-31580391B56777636401083",
+      "CHL-ADM3-31580391B57152254375369",
+      "CHL-ADM3-31580391B58927276287382",
+      "CHL-ADM3-31580391B6088277903523",
+      "CHL-ADM3-31580391B61733069646330",
+      "CHL-ADM3-31580391B63125251966154",
+      "CHL-ADM3-31580391B67871198178279",
+      "CHL-ADM3-31580391B68594600356064",
+      "CHL-ADM3-31580391B69208313187276",
+      "CHL-ADM3-31580391B73601844049871",
+      "CHL-ADM3-31580391B74270597548549",
+      "CHL-ADM3-31580391B74302481356480",
+      "CHL-ADM3-31580391B74695454961778",
+      "CHL-ADM3-31580391B7497461884357",
+      "CHL-ADM3-31580391B75731196997799",
+      "CHL-ADM3-31580391B79402141795326",
+      "CHL-ADM3-31580391B79880685307186",
+      "CHL-ADM3-31580391B80757598530871",
+      "CHL-ADM3-31580391B83492364018828",
+      "CHL-ADM3-31580391B85643255257796",
+      "CHL-ADM3-31580391B86030802741485",
+      "CHL-ADM3-31580391B86167013469223",
+      "CHL-ADM3-31580391B87733461001789",
+      "CHL-ADM3-31580391B90194190340617",
+      "CHL-ADM3-31580391B91511130713675",
+      "CHL-ADM3-31580391B95143676071953",
+      "CHL-ADM3-31580391B95168081259880",
+      "CHL-ADM3-31580391B9676780849010",
+      "CHL-ADM3-31580391B97492234005028",
+      "CHL-ADM3-31580391B97834622040490"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25537",
+       "title": "Ley 7.394 (1942) — text",
+       "says": "Places the comuna of Navidad in San Antonio department (Santiago province), in force on publication, 31 Dec 1942.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25236",
+       "title": "Ley 5.935 (1936) — text",
+       "says": "Creates the comuna of Navidad in Santa Cruz department (Colchagua), segregated from Rosario.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "Ley 7.394 placed Navidad in San Antonio department (Santiago), in force on publication on 31 December 1942."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Tacna@1928",
+   "names": {
+    "en": "Tacna Province",
+    "ja": "タクナ県",
+    "local": "Provincia de Tacna"
+   },
+   "wikidata": "Q5489671",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1930-04-30",
+     "atoms": [
+      "CHL-ADM3-31580391B17516141931920",
+      "CHL-ADM3-31580391B29601674474460",
+      "CHL-ADM3-31580391B64686819718964",
+      "CHL-ADM3-31580391B95865474454532"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=171414751",
+       "title": "Wikipedia (es) — Provincia de Tarapacá (Chile) (oldid 171414751)",
+       "says": "After the Treaty of Lima, the Arica department passed to Tarapacá province by Decreto 760 of 30 April 1930.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176384165",
+       "title": "Wikipedia (es) — Provincia de Tacna (Chile) (oldid 176384165)",
+       "says": "Chilean Tacna province ended with the 1929 Treaty of Lima: Tacna department to Peru, Arica department kept by Chile.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Talca@1928",
+   "names": {
+    "en": "Talca Province",
+    "ja": "タルカ県",
+    "local": "Provincia de Talca"
+   },
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1936-12-10",
+     "atoms": [
+      "CHL-ADM3-31580391B1133378435836",
+      "CHL-ADM3-31580391B18384583028835",
+      "CHL-ADM3-31580391B31391095490524",
+      "CHL-ADM3-31580391B33079585894908",
+      "CHL-ADM3-31580391B34833124443400",
+      "CHL-ADM3-31580391B36249051400003",
+      "CHL-ADM3-31580391B45514047333049",
+      "CHL-ADM3-31580391B46996009360229",
+      "CHL-ADM3-31580391B49829534864461",
+      "CHL-ADM3-31580391B54754590920734",
+      "CHL-ADM3-31580391B59223831768872",
+      "CHL-ADM3-31580391B66704794128227",
+      "CHL-ADM3-31580391B68369537689096",
+      "CHL-ADM3-31580391B68716636661484",
+      "CHL-ADM3-31580391B69881351877903",
+      "CHL-ADM3-31580391B86044200776768",
+      "CHL-ADM3-31580391B88219899244877"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pencahue (part in Maule)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1936-12-10",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B18384583028835",
+      "CHL-ADM3-31580391B31391095490524",
+      "CHL-ADM3-31580391B33079585894908",
+      "CHL-ADM3-31580391B45514047333049",
+      "CHL-ADM3-31580391B46996009360229",
+      "CHL-ADM3-31580391B54754590920734",
+      "CHL-ADM3-31580391B59223831768872",
+      "CHL-ADM3-31580391B68369537689096",
+      "CHL-ADM3-31580391B68716636661484",
+      "CHL-ADM3-31580391B86044200776768"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pencahue (part in Maule)."
+     },
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Tarapaca@1928",
+   "names": {
+    "en": "Tarapacá Province",
+    "ja": "タラパカ県",
+    "local": "Provincia de Tarapacá"
+   },
+   "wikidata": "Q6088896",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1930-04-30",
+     "atoms": [
+      "CHL-ADM3-31580391B11476037248109",
+      "CHL-ADM3-31580391B1904763449838",
+      "CHL-ADM3-31580391B24417758362002",
+      "CHL-ADM3-31580391B51685391096737",
+      "CHL-ADM3-31580391B51872287301832",
+      "CHL-ADM3-31580391B53353244523422",
+      "CHL-ADM3-31580391B91621176177599"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=171414751",
+       "title": "Wikipedia (es) — Provincia de Tarapacá (Chile) (oldid 171414751)",
+       "says": "After the Treaty of Lima, the Arica department passed to Tarapacá province by Decreto 760 of 30 April 1930.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176384165",
+       "title": "Wikipedia (es) — Provincia de Tacna (Chile) (oldid 176384165)",
+       "says": "Chilean Tacna province ended with the 1929 Treaty of Lima: Tacna department to Peru, Arica department kept by Chile.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pica (part in Antofagasta), Pozo Almonte (part in Antofagasta)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1930-04-30",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B11476037248109",
+      "CHL-ADM3-31580391B17516141931920",
+      "CHL-ADM3-31580391B1904763449838",
+      "CHL-ADM3-31580391B24417758362002",
+      "CHL-ADM3-31580391B29601674474460",
+      "CHL-ADM3-31580391B51685391096737",
+      "CHL-ADM3-31580391B51872287301832",
+      "CHL-ADM3-31580391B53353244523422",
+      "CHL-ADM3-31580391B64686819718964",
+      "CHL-ADM3-31580391B91621176177599",
+      "CHL-ADM3-31580391B95865474454532"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=171414751",
+       "title": "Wikipedia (es) — Provincia de Tarapacá (Chile) (oldid 171414751)",
+       "says": "After the Treaty of Lima, the Arica department passed to Tarapacá province by Decreto 760 of 30 April 1930.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176384165",
+       "title": "Wikipedia (es) — Provincia de Tacna (Chile) (oldid 176384165)",
+       "says": "Chilean Tacna province ended with the 1929 Treaty of Lima: Tacna department to Peru, Arica department kept by Chile.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pica (part in Antofagasta), Pozo Almonte (part in Antofagasta)."
+     },
+     "dateNote": "Decreto 760 of 30 April 1930 placed the Arica department in Tarapacá after the Treaty of Lima."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Valdivia@1928",
+   "names": {
+    "en": "Valdivia Province",
+    "ja": "バルディビア県",
+    "local": "Provincia de Valdivia"
+   },
+   "wikidata": "Q5697199",
+   "spans": [
+    {
+     "from": "1928-02-01",
+     "precision": "day",
+     "to": "1940-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B23161891747404",
+      "CHL-ADM3-31580391B26603680019364",
+      "CHL-ADM3-31580391B26682446129827",
+      "CHL-ADM3-31580391B27424541974317",
+      "CHL-ADM3-31580391B32282799712782",
+      "CHL-ADM3-31580391B35608134604095",
+      "CHL-ADM3-31580391B35950065140274",
+      "CHL-ADM3-31580391B45462934251867",
+      "CHL-ADM3-31580391B46254298668209",
+      "CHL-ADM3-31580391B50711333358760",
+      "CHL-ADM3-31580391B51180961694982",
+      "CHL-ADM3-31580391B55966190254454",
+      "CHL-ADM3-31580391B68672208187210",
+      "CHL-ADM3-31580391B6992418782250",
+      "CHL-ADM3-31580391B71710685782349",
+      "CHL-ADM3-31580391B76641681476048",
+      "CHL-ADM3-31580391B87301119007681",
+      "CHL-ADM3-31580391B87887428491601",
+      "CHL-ADM3-31580391B88394411656952"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=5656",
+       "title": "DFL 8.582 (1927), in force 1 Feb 1928 — text",
+       "says": "Divides the country into 16 provinces and the territories of Aysén and Magallanes, and lists each one's departments.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=19463",
+       "title": "DFL 8.583 (1927) — comunas and subdelegaciones",
+       "says": "Fixes the comunas of every department under the 1928 division.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25361",
+       "title": "Ley 6.505 (1940) — text",
+       "says": "Creates Osorno province (Osorno and Río Negro departments) from Valdivia, from 1 January 1940.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Purranque (part in Llanquihue), Puyehue (part in Valdivia), Río Negro (part in Llanquihue)."
+     },
+     "dateNote": "From DFL 8.582, in force 1 February 1928."
+    },
+    {
+     "from": "1940-01-01",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B23161891747404",
+      "CHL-ADM3-31580391B26603680019364",
+      "CHL-ADM3-31580391B26682446129827",
+      "CHL-ADM3-31580391B27424541974317",
+      "CHL-ADM3-31580391B32282799712782",
+      "CHL-ADM3-31580391B35950065140274",
+      "CHL-ADM3-31580391B45462934251867",
+      "CHL-ADM3-31580391B51180961694982",
+      "CHL-ADM3-31580391B55966190254454",
+      "CHL-ADM3-31580391B6992418782250",
+      "CHL-ADM3-31580391B71710685782349",
+      "CHL-ADM3-31580391B87887428491601"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25361",
+       "title": "Ley 6.505 (1940) — text",
+       "says": "Creates Osorno province (Osorno and Río Negro departments) from Valdivia, from 1 January 1940.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Purranque (part in Llanquihue), Puyehue (part in Valdivia), Río Negro (part in Llanquihue)."
+     },
+     "dateNote": "Ley 6.505 created Osorno province from 1 January 1940."
+    }
+   ]
+  },
+  {
+   "id": "CHL:OHiggins@1928",
+   "names": {
+    "en": "O'Higgins Province",
+    "ja": "オイギンス県",
+    "local": "Provincia de O'Higgins"
+   },
+   "wikidata": "Q5482542",
+   "spans": [
+    {
+     "from": "1934-01-24",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B16287760329596",
+      "CHL-ADM3-31580391B24538840197761",
+      "CHL-ADM3-31580391B25014857799049",
+      "CHL-ADM3-31580391B37313242648898",
+      "CHL-ADM3-31580391B39509026168252",
+      "CHL-ADM3-31580391B45394305822259",
+      "CHL-ADM3-31580391B4979702353558",
+      "CHL-ADM3-31580391B63995213395764",
+      "CHL-ADM3-31580391B75129966173474",
+      "CHL-ADM3-31580391B79874922065351",
+      "CHL-ADM3-31580391B84239010606499",
+      "CHL-ADM3-31580391B85533839701783",
+      "CHL-ADM3-31580391B86917433937838",
+      "CHL-ADM3-31580391B86931218507115",
+      "CHL-ADM3-31580391B8715492284201",
+      "CHL-ADM3-31580391B92061396410742",
+      "CHL-ADM3-31580391B98477687116493"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25095",
+       "title": "Ley 5.376 (1934) — text",
+       "says": "Restores O'Higgins (Rancagua, Caupolicán, Cachapoal) and Colchagua (San Fernando, Santa Cruz) with the current department limits, in force on publication, 24 Jan 1934.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Las Cabras (part in Santiago)."
+     },
+     "dateNote": "Ley 5.376, in force on publication on 24 January 1934, restored O'Higgins and Colchagua."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Arauco@1928",
+   "names": {
+    "en": "Arauco Province",
+    "ja": "アラウコ県",
+    "local": "Provincia de Arauco"
+   },
+   "wikidata": "Q24255164",
+   "spans": [
+    {
+     "from": "1934-05-14",
+     "precision": "day",
+     "to": "1974-08-01",
+     "atoms": [
+      "CHL-ADM3-31580391B13536690151086",
+      "CHL-ADM3-31580391B4653700532196",
+      "CHL-ADM3-31580391B47956415575590",
+      "CHL-ADM3-31580391B57242884177731",
+      "CHL-ADM3-31580391B59791151008758",
+      "CHL-ADM3-31580391B71117118367624",
+      "CHL-ADM3-31580391B7978506419961"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25099",
+       "title": "Ley 5.401 (1934) — text",
+       "says": "Creates Arauco province (Arauco, Lebu, Cañete) from Concepción, in force 90 days after publication on 13 Feb 1934.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Curanilahue (part in Concepción), Tirúa (part in Cautín), Arauco (part in Concepción)."
+     },
+     "dateNote": "Ley 5.401 created Arauco province; in force 90 days after its publication on 13 February 1934 (computed)."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Linares@1928",
+   "names": {
+    "en": "Linares Province",
+    "ja": "リナレス県",
+    "local": "Provincia de Linares"
+   },
+   "wikidata": "Q56318749",
+   "spans": [
+    {
+     "from": "1936-12-10",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B36749756539305",
+      "CHL-ADM3-31580391B48676011703222",
+      "CHL-ADM3-31580391B75063856636968",
+      "CHL-ADM3-31580391B7585489875344",
+      "CHL-ADM3-31580391B79941279940772",
+      "CHL-ADM3-31580391B90572606076915",
+      "CHL-ADM3-31580391B90796227890901",
+      "CHL-ADM3-31580391B92175790876892"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: San Javier (part in Maule)."
+     },
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Valparaiso@1928",
+   "names": {
+    "en": "Valparaíso Province",
+    "ja": "バルパライソ県",
+    "local": "Provincia de Valparaíso"
+   },
+   "wikidata": "Q17621228",
+   "spans": [
+    {
+     "from": "1936-11-26",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B10324071759475",
+      "CHL-ADM3-31580391B18435893577096",
+      "CHL-ADM3-31580391B33082267781919",
+      "CHL-ADM3-31580391B46280405110139",
+      "CHL-ADM3-31580391B46295984980077",
+      "CHL-ADM3-31580391B48319198918907",
+      "CHL-ADM3-31580391B50228689155273",
+      "CHL-ADM3-31580391B57893863580370",
+      "CHL-ADM3-31580391B60367822428643",
+      "CHL-ADM3-31580391B64836371657473",
+      "CHL-ADM3-31580391B71759814248940",
+      "CHL-ADM3-31580391B75062974785850",
+      "CHL-ADM3-31580391B78665228165708",
+      "CHL-ADM3-31580391B79739816325643",
+      "CHL-ADM3-31580391B87265727223140",
+      "CHL-ADM3-31580391B88517168272498",
+      "CHL-ADM3-31580391B89408228144236",
+      "CHL-ADM3-31580391B91013170391055",
+      "CHL-ADM3-31580391B91276990131630",
+      "CHL-ADM3-31580391B99354826544853"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "Ley 5.951 restored Valparaíso with the departments of Valparaíso and Quillota, separating it from Aconcagua. The law took effect on its publication in the Diario Oficial on 1936-11-26."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Curico@1928",
+   "names": {
+    "en": "Curicó Province",
+    "ja": "クリコ県",
+    "local": "Provincia de Curicó"
+   },
+   "wikidata": "Q56318745",
+   "spans": [
+    {
+     "from": "1936-12-10",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B1133378435836",
+      "CHL-ADM3-31580391B34833124443400",
+      "CHL-ADM3-31580391B36249051400003",
+      "CHL-ADM3-31580391B49829534864461",
+      "CHL-ADM3-31580391B66704794128227",
+      "CHL-ADM3-31580391B69881351877903",
+      "CHL-ADM3-31580391B88219899244877"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://obtienearchivo.bcn.cl/obtienearchivo?id=recursoslegales%2F10221.3%2F82190%2F4%2FC19361109_01.pdf",
+       "title": "Cámara de Diputados — approved texts of Leyes 5.951 and 5.955 (BCN, pp. 43–44 and 47)",
+       "says": "Divides Aconcagua and Valparaíso and restores Curicó and Linares with their corresponding departments. The two laws take effect when published in the Diario Oficial.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.academia.edu/36172223/_2017_Estado_y_ordenamiento_territorial_en_Chile_1810_2016",
+       "title": "Andrés Estefane, Estado y ordenamiento territorial en Chile, 1810–2016, p. 120 n. 86",
+       "says": "Identifies the edition of the Diario Oficial, page 1, that published Ley 5.951 on 26 November and Ley 5.955 on 10 December 1936.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "Ley 5.955 reorganised Curicó, Talca, Maule and Linares. The law took effect on its publication in the Diario Oficial on 1936-12-10."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Llanquihue@1928",
+   "names": {
+    "en": "Llanquihue Province",
+    "ja": "ジャンキウエ県",
+    "local": "Provincia de Llanquihue"
+   },
+   "wikidata": "Q56318863",
+   "spans": [
+    {
+     "from": "1937-03-18",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B26030551478673",
+      "CHL-ADM3-31580391B59120105101978",
+      "CHL-ADM3-31580391B74995401428721",
+      "CHL-ADM3-31580391B75419072749083",
+      "CHL-ADM3-31580391B75938243188929",
+      "CHL-ADM3-31580391B76960234207747",
+      "CHL-ADM3-31580391B79566277846707",
+      "CHL-ADM3-31580391B86756900370534",
+      "CHL-ADM3-31580391B87808276298486",
+      "CHL-ADM3-31580391B98082003034839"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=1017499",
+       "title": "Ley 6.027 (1937) — text",
+       "says": "Divides Chiloé into Llanquihue (capital Puerto Montt) and Chiloé (capital Ancud), in force 30 days after publication on 16 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Puerto Varas (part in Osorno), Hualaihué (part in Chiloé)."
+     },
+     "dateNote": "Ley 6.027 split Chiloé; in force 30 days after publication on 16 February 1937 (computed)."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Malleco@1928",
+   "names": {
+    "en": "Malleco Province",
+    "ja": "マジェコ県",
+    "local": "Provincia de Malleco"
+   },
+   "spans": [
+    {
+     "from": "1937-04-14",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B14651317920264",
+      "CHL-ADM3-31580391B26084207259489",
+      "CHL-ADM3-31580391B34933890788388",
+      "CHL-ADM3-31580391B37553691538573",
+      "CHL-ADM3-31580391B49440676857061",
+      "CHL-ADM3-31580391B56727185951168",
+      "CHL-ADM3-31580391B76441458871791",
+      "CHL-ADM3-31580391B8028692183436",
+      "CHL-ADM3-31580391B80531295211575",
+      "CHL-ADM3-31580391B85927419089970",
+      "CHL-ADM3-31580391B9986622438893"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25259",
+       "title": "Ley 5.992 (1937) — text",
+       "says": "Creates Malleco province (Angol, Collipulli, Traiguén, Victoria) from Bío-Bío and Cautín, in force 60 days after publication on 13 Feb 1937.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Curacautín (part in Cautín), Lumaco (part in Cautín), Victoria (part in Cautín)."
+     },
+     "dateNote": "Ley 5.992 created Malleco; in force 60 days after publication on 13 February 1937 (computed)."
+    }
+   ]
+  },
+  {
+   "id": "CHL:Osorno@1928",
+   "names": {
+    "en": "Osorno Province",
+    "ja": "オソルノ県",
+    "local": "Provincia de Osorno"
+   },
+   "wikidata": "Q56318865",
+   "spans": [
+    {
+     "from": "1940-01-01",
+     "precision": "day",
+     "to": "1976-01-01",
+     "atoms": [
+      "CHL-ADM3-31580391B35608134604095",
+      "CHL-ADM3-31580391B46254298668209",
+      "CHL-ADM3-31580391B50711333358760",
+      "CHL-ADM3-31580391B68672208187210",
+      "CHL-ADM3-31580391B76641681476048",
+      "CHL-ADM3-31580391B87301119007681",
+      "CHL-ADM3-31580391B88394411656952"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=25361",
+       "title": "Ley 6.505 (1940) — text",
+       "says": "Creates Osorno province (Osorno and Río Negro departments) from Valdivia, from 1 January 1940.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Purranque (part in Llanquihue), Puyehue (part in Valdivia), Río Negro (part in Llanquihue)."
+     },
+     "dateNote": "Ley 6.505 created Osorno province from 1 January 1940."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionI@1974",
+   "names": {
+    "en": "Region I (Tarapacá)",
+    "ja": "第I州（タラパカ）",
+    "local": "Región I"
+   },
+   "wikidata": "Q2114",
+   "spans": [
+    {
+     "from": "1974-08-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B11476037248109",
+      "CHL-ADM3-31580391B17516141931920",
+      "CHL-ADM3-31580391B1904763449838",
+      "CHL-ADM3-31580391B24417758362002",
+      "CHL-ADM3-31580391B29601674474460",
+      "CHL-ADM3-31580391B51685391096737",
+      "CHL-ADM3-31580391B51872287301832",
+      "CHL-ADM3-31580391B53353244523422",
+      "CHL-ADM3-31580391B64686819718964",
+      "CHL-ADM3-31580391B91621176177599",
+      "CHL-ADM3-31580391B95865474454532"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pica (part in Antofagasta), Pozo Almonte (part in Antofagasta)."
+     },
+     "dateNote": "DL 575: regions I, II, VIII, XI and XII took the regional regime from 1 August 1974."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionII@1974",
+   "names": {
+    "en": "Region II (Antofagasta)",
+    "ja": "第II州（アントファガスタ）",
+    "local": "Región II"
+   },
+   "wikidata": "Q2118",
+   "spans": [
+    {
+     "from": "1974-08-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B13583394574689",
+      "CHL-ADM3-31580391B23115834252062",
+      "CHL-ADM3-31580391B28886517546216",
+      "CHL-ADM3-31580391B33006615985282",
+      "CHL-ADM3-31580391B45677036257542",
+      "CHL-ADM3-31580391B47319089706859",
+      "CHL-ADM3-31580391B49278946238747",
+      "CHL-ADM3-31580391B51853434136338",
+      "CHL-ADM3-31580391B88428293585564"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Calama (part in Tarapacá), Taltal (part in Atacama)."
+     },
+     "dateNote": "DL 575: regions I, II, VIII, XI and XII took the regional regime from 1 August 1974."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionVIII@1974",
+   "names": {
+    "en": "Region VIII (Bío-Bío)",
+    "ja": "第VIII州（ビオビオ）",
+    "local": "Región VIII"
+   },
+   "wikidata": "Q2170",
+   "spans": [
+    {
+     "from": "1974-08-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B10357599683701",
+      "CHL-ADM3-31580391B10466850316841",
+      "CHL-ADM3-31580391B11669363973022",
+      "CHL-ADM3-31580391B13526988474308",
+      "CHL-ADM3-31580391B13536690151086",
+      "CHL-ADM3-31580391B16445347690273",
+      "CHL-ADM3-31580391B16992835619461",
+      "CHL-ADM3-31580391B18076423610591",
+      "CHL-ADM3-31580391B19604062196873",
+      "CHL-ADM3-31580391B2424554827077",
+      "CHL-ADM3-31580391B25805905563941",
+      "CHL-ADM3-31580391B28008394163289",
+      "CHL-ADM3-31580391B36643958078749",
+      "CHL-ADM3-31580391B36927982375926",
+      "CHL-ADM3-31580391B39166439121842",
+      "CHL-ADM3-31580391B43277162248051",
+      "CHL-ADM3-31580391B4653700532196",
+      "CHL-ADM3-31580391B46581821310744",
+      "CHL-ADM3-31580391B47956415575590",
+      "CHL-ADM3-31580391B50287550687647",
+      "CHL-ADM3-31580391B50884012194685",
+      "CHL-ADM3-31580391B5440550087990",
+      "CHL-ADM3-31580391B54931874155628",
+      "CHL-ADM3-31580391B55888578542387",
+      "CHL-ADM3-31580391B56684381819369",
+      "CHL-ADM3-31580391B57242884177731",
+      "CHL-ADM3-31580391B59791151008758",
+      "CHL-ADM3-31580391B60212031517662",
+      "CHL-ADM3-31580391B60486476389484",
+      "CHL-ADM3-31580391B60745718179244",
+      "CHL-ADM3-31580391B61593804571416",
+      "CHL-ADM3-31580391B61786916071030",
+      "CHL-ADM3-31580391B62831871713806",
+      "CHL-ADM3-31580391B65956713874388",
+      "CHL-ADM3-31580391B66521613234335",
+      "CHL-ADM3-31580391B66532999212584",
+      "CHL-ADM3-31580391B70960660900210",
+      "CHL-ADM3-31580391B71117118367624",
+      "CHL-ADM3-31580391B71174883000907",
+      "CHL-ADM3-31580391B7224910076786",
+      "CHL-ADM3-31580391B74499548648812",
+      "CHL-ADM3-31580391B79044384128192",
+      "CHL-ADM3-31580391B7978506419961",
+      "CHL-ADM3-31580391B80350812734031",
+      "CHL-ADM3-31580391B81077277473147",
+      "CHL-ADM3-31580391B8142187673440",
+      "CHL-ADM3-31580391B81613370406322",
+      "CHL-ADM3-31580391B82368919646461",
+      "CHL-ADM3-31580391B83997743137713",
+      "CHL-ADM3-31580391B88225369065384",
+      "CHL-ADM3-31580391B91575995534423",
+      "CHL-ADM3-31580391B92195625665454",
+      "CHL-ADM3-31580391B98254556469629",
+      "CHL-ADM3-31580391B99110030386836"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Curanilahue (part in Concepción), Santa Juana (part in Bío-Bío), Yungay (part in Concepción), Antuco (part in Ñuble), Alto Biobío (part in Malleco), Tirúa (part in Cautín), Arauco (part in Concepción)."
+     },
+     "dateNote": "DL 575: regions I, II, VIII, XI and XII took the regional regime from 1 August 1974."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionXI@1974",
+   "names": {
+    "en": "Region XI (Aysén)",
+    "ja": "第XI州（アイセン）",
+    "local": "Región XI"
+   },
+   "wikidata": "Q2181",
+   "spans": [
+    {
+     "from": "1974-08-01",
+     "precision": "day",
+     "to": "1975-11-04",
+     "atoms": [
+      "CHL-ADM3-31580391B1368067434005",
+      "CHL-ADM3-31580391B21213947843857",
+      "CHL-ADM3-31580391B31116083585510",
+      "CHL-ADM3-31580391B36216303545368",
+      "CHL-ADM3-31580391B38314507677764",
+      "CHL-ADM3-31580391B39895407148935",
+      "CHL-ADM3-31580391B47577742989715",
+      "CHL-ADM3-31580391B52503329212096",
+      "CHL-ADM3-31580391B64264256248068"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Cisnes (part in Chiloé)."
+     },
+     "dateNote": "DL 575: regions I, II, VIII, XI and XII took the regional regime from 1 August 1974."
+    },
+    {
+     "from": "1975-11-04",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B1368067434005",
+      "CHL-ADM3-31580391B21213947843857",
+      "CHL-ADM3-31580391B25445680924192",
+      "CHL-ADM3-31580391B31116083585510",
+      "CHL-ADM3-31580391B36216303545368",
+      "CHL-ADM3-31580391B38314507677764",
+      "CHL-ADM3-31580391B39895407148935",
+      "CHL-ADM3-31580391B47577742989715",
+      "CHL-ADM3-31580391B52503329212096",
+      "CHL-ADM3-31580391B64264256248068"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Cisnes (part in Chiloé). The Guaitecas commune represents the northern part of the transferred territory. Southern islands and the Corcovado drainage sectors cut through the available commune outlines."
+     },
+     "dateNote": "DL 1.230, published 4 November 1975, transferred the Guaitecas district to Region XI except Isla Guafo."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionXII@1974",
+   "names": {
+    "en": "Region XII (Magallanes)",
+    "ja": "第XII州（マガジャネス）",
+    "local": "Región XII"
+   },
+   "wikidata": "Q2189",
+   "spans": [
+    {
+     "from": "1974-08-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B12903588172382",
+      "CHL-ADM3-31580391B24908365261115",
+      "CHL-ADM3-31580391B25021854607078",
+      "CHL-ADM3-31580391B31396080073247",
+      "CHL-ADM3-31580391B3449113779888",
+      "CHL-ADM3-31580391B37206008199329",
+      "CHL-ADM3-31580391B43226139928092",
+      "CHL-ADM3-31580391B47132724763017",
+      "CHL-ADM3-31580391B58608740571249",
+      "CHL-ADM3-31580391B81196991632"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "DL 575: regions I, II, VIII, XI and XII took the regional regime from 1 August 1974."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionAM@1974",
+   "names": {
+    "en": "Santiago Metropolitan Area (Region from 1976)",
+    "ja": "サンティアゴ首都圏",
+    "local": "Área Metropolitana / Región Metropolitana"
+   },
+   "wikidata": "Q2131",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1976-01-07",
+     "atoms": [
+      "CHL-ADM3-31580391B11498535404629",
+      "CHL-ADM3-31580391B16312294796125",
+      "CHL-ADM3-31580391B16776746231466",
+      "CHL-ADM3-31580391B1737108115017",
+      "CHL-ADM3-31580391B18247129618874",
+      "CHL-ADM3-31580391B20234968505516",
+      "CHL-ADM3-31580391B20253935546381",
+      "CHL-ADM3-31580391B21147601031988",
+      "CHL-ADM3-31580391B26249790717390",
+      "CHL-ADM3-31580391B26254927650389",
+      "CHL-ADM3-31580391B29877596026205",
+      "CHL-ADM3-31580391B30105740387181",
+      "CHL-ADM3-31580391B31290112069554",
+      "CHL-ADM3-31580391B31899948739001",
+      "CHL-ADM3-31580391B32014603083922",
+      "CHL-ADM3-31580391B36538579898586",
+      "CHL-ADM3-31580391B37440353370461",
+      "CHL-ADM3-31580391B39616453759581",
+      "CHL-ADM3-31580391B39902805409744",
+      "CHL-ADM3-31580391B42295611215123",
+      "CHL-ADM3-31580391B45879249461091",
+      "CHL-ADM3-31580391B5292255055119",
+      "CHL-ADM3-31580391B54255694075203",
+      "CHL-ADM3-31580391B54842462376014",
+      "CHL-ADM3-31580391B56777636401083",
+      "CHL-ADM3-31580391B57152254375369",
+      "CHL-ADM3-31580391B58927276287382",
+      "CHL-ADM3-31580391B6088277903523",
+      "CHL-ADM3-31580391B61733069646330",
+      "CHL-ADM3-31580391B63125251966154",
+      "CHL-ADM3-31580391B67871198178279",
+      "CHL-ADM3-31580391B68594600356064",
+      "CHL-ADM3-31580391B69208313187276",
+      "CHL-ADM3-31580391B73601844049871",
+      "CHL-ADM3-31580391B74270597548549",
+      "CHL-ADM3-31580391B74302481356480",
+      "CHL-ADM3-31580391B74695454961778",
+      "CHL-ADM3-31580391B7497461884357",
+      "CHL-ADM3-31580391B75731196997799",
+      "CHL-ADM3-31580391B79402141795326",
+      "CHL-ADM3-31580391B79880685307186",
+      "CHL-ADM3-31580391B80757598530871",
+      "CHL-ADM3-31580391B83492364018828",
+      "CHL-ADM3-31580391B86030802741485",
+      "CHL-ADM3-31580391B86167013469223",
+      "CHL-ADM3-31580391B87733461001789",
+      "CHL-ADM3-31580391B91511130713675",
+      "CHL-ADM3-31580391B95143676071953",
+      "CHL-ADM3-31580391B95168081259880",
+      "CHL-ADM3-31580391B9676780849010",
+      "CHL-ADM3-31580391B97492234005028",
+      "CHL-ADM3-31580391B97834622040490"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    },
+    {
+     "from": "1976-01-07",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B11498535404629",
+      "CHL-ADM3-31580391B16312294796125",
+      "CHL-ADM3-31580391B16776746231466",
+      "CHL-ADM3-31580391B1737108115017",
+      "CHL-ADM3-31580391B18247129618874",
+      "CHL-ADM3-31580391B20234968505516",
+      "CHL-ADM3-31580391B20253935546381",
+      "CHL-ADM3-31580391B21147601031988",
+      "CHL-ADM3-31580391B26254927650389",
+      "CHL-ADM3-31580391B29877596026205",
+      "CHL-ADM3-31580391B30105740387181",
+      "CHL-ADM3-31580391B31290112069554",
+      "CHL-ADM3-31580391B31899948739001",
+      "CHL-ADM3-31580391B32014603083922",
+      "CHL-ADM3-31580391B36538579898586",
+      "CHL-ADM3-31580391B37440353370461",
+      "CHL-ADM3-31580391B39616453759581",
+      "CHL-ADM3-31580391B39902805409744",
+      "CHL-ADM3-31580391B42295611215123",
+      "CHL-ADM3-31580391B45879249461091",
+      "CHL-ADM3-31580391B5292255055119",
+      "CHL-ADM3-31580391B54255694075203",
+      "CHL-ADM3-31580391B54842462376014",
+      "CHL-ADM3-31580391B56777636401083",
+      "CHL-ADM3-31580391B57152254375369",
+      "CHL-ADM3-31580391B58927276287382",
+      "CHL-ADM3-31580391B6088277903523",
+      "CHL-ADM3-31580391B61733069646330",
+      "CHL-ADM3-31580391B63125251966154",
+      "CHL-ADM3-31580391B67871198178279",
+      "CHL-ADM3-31580391B68594600356064",
+      "CHL-ADM3-31580391B69208313187276",
+      "CHL-ADM3-31580391B73601844049871",
+      "CHL-ADM3-31580391B74270597548549",
+      "CHL-ADM3-31580391B74302481356480",
+      "CHL-ADM3-31580391B74695454961778",
+      "CHL-ADM3-31580391B7497461884357",
+      "CHL-ADM3-31580391B75731196997799",
+      "CHL-ADM3-31580391B79402141795326",
+      "CHL-ADM3-31580391B79880685307186",
+      "CHL-ADM3-31580391B80757598530871",
+      "CHL-ADM3-31580391B83492364018828",
+      "CHL-ADM3-31580391B86030802741485",
+      "CHL-ADM3-31580391B86167013469223",
+      "CHL-ADM3-31580391B87733461001789",
+      "CHL-ADM3-31580391B91511130713675",
+      "CHL-ADM3-31580391B95143676071953",
+      "CHL-ADM3-31580391B95168081259880",
+      "CHL-ADM3-31580391B9676780849010",
+      "CHL-ADM3-31580391B97492234005028"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. The law transfers both contemporary communes. Present-day San Pedro and Alhué represent their approximate extents."
+     },
+     "dateNote": "DL 1.317, published 7 January 1976, transferred San Pedro and Alhué to Region VI."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionIII@1974",
+   "names": {
+    "en": "Region III (Atacama)",
+    "ja": "第III州（アタカマ）",
+    "local": "Región III"
+   },
+   "wikidata": "Q2120",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B35749130566987",
+      "CHL-ADM3-31580391B517801523389",
+      "CHL-ADM3-31580391B56581654768327",
+      "CHL-ADM3-31580391B68394503878013",
+      "CHL-ADM3-31580391B72689200796248",
+      "CHL-ADM3-31580391B80208036778055",
+      "CHL-ADM3-31580391B81614613738603",
+      "CHL-ADM3-31580391B9180394653649",
+      "CHL-ADM3-31580391B95482152650096"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Freirina (part in Coquimbo), Chañaral (part in Antofagasta)."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionIV@1974",
+   "names": {
+    "en": "Region IV (Coquimbo)",
+    "ja": "第IV州（コキンボ）",
+    "local": "Región IV"
+   },
+   "wikidata": "Q2121",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B10236591184674",
+      "CHL-ADM3-31580391B16886789696404",
+      "CHL-ADM3-31580391B17683396173637",
+      "CHL-ADM3-31580391B34726464425967",
+      "CHL-ADM3-31580391B3811800507492",
+      "CHL-ADM3-31580391B4491277693788",
+      "CHL-ADM3-31580391B52574363179322",
+      "CHL-ADM3-31580391B63967522186913",
+      "CHL-ADM3-31580391B74627516009678",
+      "CHL-ADM3-31580391B75172292816953",
+      "CHL-ADM3-31580391B7674701645834",
+      "CHL-ADM3-31580391B79728435947549",
+      "CHL-ADM3-31580391B88956171884587",
+      "CHL-ADM3-31580391B97631073982681",
+      "CHL-ADM3-31580391B98335746221663"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Vicuña (part in Atacama)."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionIX@1974",
+   "names": {
+    "en": "Region IX (Araucanía)",
+    "ja": "第IX州（アラウカニア）",
+    "local": "Región IX"
+   },
+   "wikidata": "Q2176",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B12207793585466",
+      "CHL-ADM3-31580391B12986260037653",
+      "CHL-ADM3-31580391B14651317920264",
+      "CHL-ADM3-31580391B16964266135421",
+      "CHL-ADM3-31580391B18043967606800",
+      "CHL-ADM3-31580391B24380590633185",
+      "CHL-ADM3-31580391B26084207259489",
+      "CHL-ADM3-31580391B26233725433929",
+      "CHL-ADM3-31580391B29861417885239",
+      "CHL-ADM3-31580391B34933890788388",
+      "CHL-ADM3-31580391B37553691538573",
+      "CHL-ADM3-31580391B41893823803004",
+      "CHL-ADM3-31580391B46161609447844",
+      "CHL-ADM3-31580391B49440676857061",
+      "CHL-ADM3-31580391B49920608464739",
+      "CHL-ADM3-31580391B50356741266789",
+      "CHL-ADM3-31580391B50358480496831",
+      "CHL-ADM3-31580391B51602407447427",
+      "CHL-ADM3-31580391B53556165552341",
+      "CHL-ADM3-31580391B56727185951168",
+      "CHL-ADM3-31580391B60150034187879",
+      "CHL-ADM3-31580391B66667746690857",
+      "CHL-ADM3-31580391B76441458871791",
+      "CHL-ADM3-31580391B78102184130185",
+      "CHL-ADM3-31580391B79467775584299",
+      "CHL-ADM3-31580391B8028692183436",
+      "CHL-ADM3-31580391B80531295211575",
+      "CHL-ADM3-31580391B85398807334146",
+      "CHL-ADM3-31580391B85497931091832",
+      "CHL-ADM3-31580391B85927419089970",
+      "CHL-ADM3-31580391B99812591654957",
+      "CHL-ADM3-31580391B9986622438893"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Galvarino (part in Malleco), Perquenco (part in Malleco), Curacautín (part in Cautín), Lumaco (part in Cautín), Victoria (part in Cautín), Carahue (part in Malleco), Villarrica (part in Valdivia)."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionV@1974",
+   "names": {
+    "en": "Region V (Valparaíso)",
+    "ja": "第V州（バルパライソ）",
+    "local": "Región V"
+   },
+   "wikidata": "Q219458",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1976-01-07",
+     "atoms": [
+      "CHL-ADM3-31580391B10324071759475",
+      "CHL-ADM3-31580391B11321924314773",
+      "CHL-ADM3-31580391B14657055065495",
+      "CHL-ADM3-31580391B15037483469135",
+      "CHL-ADM3-31580391B18435893577096",
+      "CHL-ADM3-31580391B33082267781919",
+      "CHL-ADM3-31580391B34010203023342",
+      "CHL-ADM3-31580391B40123475851102",
+      "CHL-ADM3-31580391B44468024924125",
+      "CHL-ADM3-31580391B46280405110139",
+      "CHL-ADM3-31580391B46295984980077",
+      "CHL-ADM3-31580391B46704720588942",
+      "CHL-ADM3-31580391B48319198918907",
+      "CHL-ADM3-31580391B50228689155273",
+      "CHL-ADM3-31580391B50856275233909",
+      "CHL-ADM3-31580391B56395764341053",
+      "CHL-ADM3-31580391B57893863580370",
+      "CHL-ADM3-31580391B60367822428643",
+      "CHL-ADM3-31580391B62725680971713",
+      "CHL-ADM3-31580391B64836371657473",
+      "CHL-ADM3-31580391B71759814248940",
+      "CHL-ADM3-31580391B75062974785850",
+      "CHL-ADM3-31580391B7547393866391",
+      "CHL-ADM3-31580391B7751000529293",
+      "CHL-ADM3-31580391B78665228165708",
+      "CHL-ADM3-31580391B79739816325643",
+      "CHL-ADM3-31580391B81746292667458",
+      "CHL-ADM3-31580391B85643255257796",
+      "CHL-ADM3-31580391B86476010007881",
+      "CHL-ADM3-31580391B87265727223140",
+      "CHL-ADM3-31580391B88517168272498",
+      "CHL-ADM3-31580391B89408228144236",
+      "CHL-ADM3-31580391B90194190340617",
+      "CHL-ADM3-31580391B91013170391055",
+      "CHL-ADM3-31580391B91276990131630",
+      "CHL-ADM3-31580391B9464511553154",
+      "CHL-ADM3-31580391B94835311547115",
+      "CHL-ADM3-31580391B96717972041490",
+      "CHL-ADM3-31580391B99354826544853"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6566",
+       "title": "DL 1.317 (1976) — text",
+       "says": "Creates provinces in regions III–VII, IX and X, renames the Área Metropolitana, and moves Navidad to Region VI, published 7 Jan 1976.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Zapallar (part in Valparaíso)."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    },
+    {
+     "from": "1976-01-07",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B10324071759475",
+      "CHL-ADM3-31580391B11321924314773",
+      "CHL-ADM3-31580391B14657055065495",
+      "CHL-ADM3-31580391B18435893577096",
+      "CHL-ADM3-31580391B33082267781919",
+      "CHL-ADM3-31580391B34010203023342",
+      "CHL-ADM3-31580391B40123475851102",
+      "CHL-ADM3-31580391B44468024924125",
+      "CHL-ADM3-31580391B46280405110139",
+      "CHL-ADM3-31580391B46295984980077",
+      "CHL-ADM3-31580391B46704720588942",
+      "CHL-ADM3-31580391B48319198918907",
+      "CHL-ADM3-31580391B50228689155273",
+      "CHL-ADM3-31580391B50856275233909",
+      "CHL-ADM3-31580391B56395764341053",
+      "CHL-ADM3-31580391B57893863580370",
+      "CHL-ADM3-31580391B60367822428643",
+      "CHL-ADM3-31580391B62725680971713",
+      "CHL-ADM3-31580391B64836371657473",
+      "CHL-ADM3-31580391B71759814248940",
+      "CHL-ADM3-31580391B75062974785850",
+      "CHL-ADM3-31580391B7547393866391",
+      "CHL-ADM3-31580391B7751000529293",
+      "CHL-ADM3-31580391B78665228165708",
+      "CHL-ADM3-31580391B79739816325643",
+      "CHL-ADM3-31580391B81746292667458",
+      "CHL-ADM3-31580391B85643255257796",
+      "CHL-ADM3-31580391B86476010007881",
+      "CHL-ADM3-31580391B87265727223140",
+      "CHL-ADM3-31580391B88517168272498",
+      "CHL-ADM3-31580391B89408228144236",
+      "CHL-ADM3-31580391B90194190340617",
+      "CHL-ADM3-31580391B91013170391055",
+      "CHL-ADM3-31580391B91276990131630",
+      "CHL-ADM3-31580391B9464511553154",
+      "CHL-ADM3-31580391B94835311547115",
+      "CHL-ADM3-31580391B96717972041490",
+      "CHL-ADM3-31580391B99354826544853"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6566",
+       "title": "DL 1.317 (1976) — text",
+       "says": "Creates provinces in regions III–VII, IX and X, renames the Área Metropolitana, and moves Navidad to Region VI, published 7 Jan 1976.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Zapallar (part in Valparaíso)."
+     },
+     "dateNote": "DL 1.317, published 7 January 1976, moved Navidad to Region VI."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionVI@1974",
+   "names": {
+    "en": "Region VI (O'Higgins)",
+    "ja": "第VI州（オイギンス）",
+    "local": "Región VI"
+   },
+   "wikidata": "Q2133",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1976-01-07",
+     "atoms": [
+      "CHL-ADM3-31580391B11526660603553",
+      "CHL-ADM3-31580391B14029178550585",
+      "CHL-ADM3-31580391B15175682669894",
+      "CHL-ADM3-31580391B16287760329596",
+      "CHL-ADM3-31580391B19794981613671",
+      "CHL-ADM3-31580391B24538840197761",
+      "CHL-ADM3-31580391B25014857799049",
+      "CHL-ADM3-31580391B26974030864681",
+      "CHL-ADM3-31580391B27473438500733",
+      "CHL-ADM3-31580391B27551569767549",
+      "CHL-ADM3-31580391B31299701994508",
+      "CHL-ADM3-31580391B37313242648898",
+      "CHL-ADM3-31580391B39509026168252",
+      "CHL-ADM3-31580391B42553229017359",
+      "CHL-ADM3-31580391B42796056770485",
+      "CHL-ADM3-31580391B45394305822259",
+      "CHL-ADM3-31580391B4979702353558",
+      "CHL-ADM3-31580391B62213957520788",
+      "CHL-ADM3-31580391B63995213395764",
+      "CHL-ADM3-31580391B65159215363431",
+      "CHL-ADM3-31580391B75129966173474",
+      "CHL-ADM3-31580391B79874922065351",
+      "CHL-ADM3-31580391B80203778805151",
+      "CHL-ADM3-31580391B84239010606499",
+      "CHL-ADM3-31580391B85425352305151",
+      "CHL-ADM3-31580391B85533839701783",
+      "CHL-ADM3-31580391B86917433937838",
+      "CHL-ADM3-31580391B86931218507115",
+      "CHL-ADM3-31580391B8715492284201",
+      "CHL-ADM3-31580391B87314310357751",
+      "CHL-ADM3-31580391B92061396410742",
+      "CHL-ADM3-31580391B98477687116493"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6566",
+       "title": "DL 1.317 (1976) — text",
+       "says": "Creates provinces in regions III–VII, IX and X, renames the Área Metropolitana, and moves Navidad to Region VI, published 7 Jan 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins)."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    },
+    {
+     "from": "1976-01-07",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B11526660603553",
+      "CHL-ADM3-31580391B14029178550585",
+      "CHL-ADM3-31580391B15037483469135",
+      "CHL-ADM3-31580391B15175682669894",
+      "CHL-ADM3-31580391B16287760329596",
+      "CHL-ADM3-31580391B19794981613671",
+      "CHL-ADM3-31580391B24538840197761",
+      "CHL-ADM3-31580391B25014857799049",
+      "CHL-ADM3-31580391B26249790717390",
+      "CHL-ADM3-31580391B26974030864681",
+      "CHL-ADM3-31580391B27473438500733",
+      "CHL-ADM3-31580391B27551569767549",
+      "CHL-ADM3-31580391B31299701994508",
+      "CHL-ADM3-31580391B37313242648898",
+      "CHL-ADM3-31580391B39509026168252",
+      "CHL-ADM3-31580391B42553229017359",
+      "CHL-ADM3-31580391B42796056770485",
+      "CHL-ADM3-31580391B45394305822259",
+      "CHL-ADM3-31580391B4979702353558",
+      "CHL-ADM3-31580391B62213957520788",
+      "CHL-ADM3-31580391B63995213395764",
+      "CHL-ADM3-31580391B65159215363431",
+      "CHL-ADM3-31580391B75129966173474",
+      "CHL-ADM3-31580391B79874922065351",
+      "CHL-ADM3-31580391B80203778805151",
+      "CHL-ADM3-31580391B84239010606499",
+      "CHL-ADM3-31580391B85425352305151",
+      "CHL-ADM3-31580391B85533839701783",
+      "CHL-ADM3-31580391B86917433937838",
+      "CHL-ADM3-31580391B86931218507115",
+      "CHL-ADM3-31580391B8715492284201",
+      "CHL-ADM3-31580391B87314310357751",
+      "CHL-ADM3-31580391B92061396410742",
+      "CHL-ADM3-31580391B97834622040490",
+      "CHL-ADM3-31580391B98477687116493"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=6566&idVersion=1976-01-07",
+       "title": "DL 1.317 (1976) — original text, art. 9",
+       "says": "Excludes San Pedro and Alhué from the Metropolitan Region and includes them in Region VI, which also gains Navidad and the Yali district.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pichidegua (part in Colchagua), Paredones (part in Curicó), Litueche (part in Santiago), Las Cabras (part in Santiago), Chimbarongo (part in Curicó), San Fernando (part in O'Higgins). The transferred San Pedro and Alhué communes use present-day outlines; the original districts cut across some of those outlines."
+     },
+     "dateNote": "DL 1.317, published 7 January 1976, moved Navidad, San Pedro and Alhué to Region VI."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionVII@1974",
+   "names": {
+    "en": "Region VII (Maule)",
+    "ja": "第VII州（マウレ）",
+    "local": "Región VII"
+   },
+   "wikidata": "Q2166",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B1133378435836",
+      "CHL-ADM3-31580391B18384583028835",
+      "CHL-ADM3-31580391B18574566883140",
+      "CHL-ADM3-31580391B30689600516350",
+      "CHL-ADM3-31580391B31391095490524",
+      "CHL-ADM3-31580391B33079585894908",
+      "CHL-ADM3-31580391B34833124443400",
+      "CHL-ADM3-31580391B36249051400003",
+      "CHL-ADM3-31580391B36749756539305",
+      "CHL-ADM3-31580391B45514047333049",
+      "CHL-ADM3-31580391B46996009360229",
+      "CHL-ADM3-31580391B48676011703222",
+      "CHL-ADM3-31580391B49829534864461",
+      "CHL-ADM3-31580391B54754590920734",
+      "CHL-ADM3-31580391B59223831768872",
+      "CHL-ADM3-31580391B66213101463488",
+      "CHL-ADM3-31580391B66704794128227",
+      "CHL-ADM3-31580391B68369537689096",
+      "CHL-ADM3-31580391B68716636661484",
+      "CHL-ADM3-31580391B69881351877903",
+      "CHL-ADM3-31580391B75063856636968",
+      "CHL-ADM3-31580391B7585489875344",
+      "CHL-ADM3-31580391B79941279940772",
+      "CHL-ADM3-31580391B86044200776768",
+      "CHL-ADM3-31580391B88219899244877",
+      "CHL-ADM3-31580391B90572606076915",
+      "CHL-ADM3-31580391B90796227890901",
+      "CHL-ADM3-31580391B92175790876892",
+      "CHL-ADM3-31580391B97508172960524",
+      "CHL-ADM3-31580391B98431630658321"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Pencahue (part in Maule), San Javier (part in Maule)."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    }
+   ]
+  },
+  {
+   "id": "CHL:RegionX@1974",
+   "names": {
+    "en": "Region X (Los Lagos)",
+    "ja": "第X州（ロス・ラゴス）",
+    "local": "Región X"
+   },
+   "wikidata": "Q2178",
+   "spans": [
+    {
+     "from": "1976-01-01",
+     "precision": "day",
+     "to": "1979-10-26",
+     "atoms": [
+      "CHL-ADM3-31580391B10529430884395",
+      "CHL-ADM3-31580391B19608003332303",
+      "CHL-ADM3-31580391B21345235865978",
+      "CHL-ADM3-31580391B23161891747404",
+      "CHL-ADM3-31580391B26030551478673",
+      "CHL-ADM3-31580391B26603680019364",
+      "CHL-ADM3-31580391B26682446129827",
+      "CHL-ADM3-31580391B27424541974317",
+      "CHL-ADM3-31580391B32282799712782",
+      "CHL-ADM3-31580391B35608134604095",
+      "CHL-ADM3-31580391B35950065140274",
+      "CHL-ADM3-31580391B45462934251867",
+      "CHL-ADM3-31580391B46058913461950",
+      "CHL-ADM3-31580391B46254298668209",
+      "CHL-ADM3-31580391B50711333358760",
+      "CHL-ADM3-31580391B51180961694982",
+      "CHL-ADM3-31580391B55966190254454",
+      "CHL-ADM3-31580391B57791198662521",
+      "CHL-ADM3-31580391B59120105101978",
+      "CHL-ADM3-31580391B626536000946",
+      "CHL-ADM3-31580391B68672208187210",
+      "CHL-ADM3-31580391B6992418782250",
+      "CHL-ADM3-31580391B71710685782349",
+      "CHL-ADM3-31580391B74995401428721",
+      "CHL-ADM3-31580391B75419072749083",
+      "CHL-ADM3-31580391B75938243188929",
+      "CHL-ADM3-31580391B76641681476048",
+      "CHL-ADM3-31580391B76960234207747",
+      "CHL-ADM3-31580391B79566277846707",
+      "CHL-ADM3-31580391B86648787376177",
+      "CHL-ADM3-31580391B86756900370534",
+      "CHL-ADM3-31580391B86809383773766",
+      "CHL-ADM3-31580391B87301119007681",
+      "CHL-ADM3-31580391B87808276298486",
+      "CHL-ADM3-31580391B87887428491601",
+      "CHL-ADM3-31580391B88394411656952",
+      "CHL-ADM3-31580391B96087672142878",
+      "CHL-ADM3-31580391B96800266009932",
+      "CHL-ADM3-31580391B96879426416605",
+      "CHL-ADM3-31580391B97524572804690",
+      "CHL-ADM3-31580391B97832823017356",
+      "CHL-ADM3-31580391B98082003034839"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?oldid=176204106",
+       "title": "Wikipedia (es) — Historia territorial de Chile (oldid 176204106)",
+       "says": "Lists the provinces and departments from the 1928 reform to the 25 provinces of 1974, and the 1974–76 regionalisation.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, art. 10",
+       "says": "The regions not yet incorporated take the regional regime from 1 January 1976.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6210",
+       "title": "DL 575 (1974) — Regionalización del país",
+       "says": "Divides the country into twelve regions and a metropolitan area, each made of whole present provinces. Regions I, II, VIII, XI and XII take the new regime from 1 August 1974.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+       "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+       "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+       "title": "DL 2.868 (1979) — original text, art. 40",
+       "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The unit and its dates are stated; its outline is the union of today's comunas carried back. The 1975–79 decrees moved distritos across the old limits and today's comunas follow the new lines, so the old limit is approximate. Comunas whose land then lay partly in another unit: Purranque (part in Llanquihue), Puyehue (part in Valdivia), Río Negro (part in Llanquihue), Puerto Varas (part in Osorno), Hualaihué (part in Chiloé), Palena (part in Aysén). DL 1.230 transferred the Guaitecas district to Region XI before Region X began to operate; some southern islands and Corcovado drainage areas are outside the Guaitecas commune used for that transfer."
+     },
+     "dateNote": "DL 1.230 art. 10: the remaining regions, the metropolitan area included, took the regional regime from 1 January 1976."
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1975-11-04",
+   "precision": "day",
+   "what": "DL 1.230 transfers Guaitecas to Region XI, except Isla Guafo",
+   "sources": [
+    {
+     "url": "https://www.bcn.cl/leychile/navegar?idNorma=6524",
+     "title": "DL 1.230 (1975) — text, arts. 4 and 6",
+     "says": "Transfers district 7 Guaitecas from Quellón in the Chiloé area to Region XI, except Isla Guafo, and adds sectors of Corcovado draining to Rada Palena.",
+     "accessed": "2026-12-04"
+    },
+    {
+     "url": "https://www.bcn.cl/leychile/Navegar?idNorma=7020&idParte=9036954&idVersion=1979-10-26",
+     "title": "DL 2.868 (1979) — original text, art. 40",
+     "says": "Defines the new Guaitecas commune as the northern portion of the former Quellón district 7, excluding Isla Guafo; the southern portion goes to Cisnes.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1930-11-27",
+   "n": 17,
+   "sources": [
+    {
+     "url": "https://www.ine.gob.cl/docs/default-source/ine-ciudadano/definiciones-estad%C3%ADsticas/censo/tabla-retratos-de-los-censos.pdf",
+     "title": "INE — Retratos de los censos (table of census divisions)",
+     "says": "Gives the number of provinces and territories at each census: 15 provinces and 2 territories in 1930, 25 provinces in 1940, 1952, 1960 and 1970.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "Census of 27 November 1930: 15 provinces and the territories of Aysén and Magallanes. Decreto 2.335 of 1929 already calls the two territories provinces; either way 17 first-level units."
+  },
+  {
+   "date": "1940-11-28",
+   "n": 25,
+   "sources": [
+    {
+     "url": "https://www.ine.gob.cl/docs/default-source/ine-ciudadano/definiciones-estad%C3%ADsticas/censo/tabla-retratos-de-los-censos.pdf",
+     "title": "INE — Retratos de los censos (table of census divisions)",
+     "says": "Gives the number of provinces and territories at each census: 15 provinces and 2 territories in 1930, 25 provinces in 1940, 1952, 1960 and 1970.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "Census of 28 November 1940: 25 provinces."
+  },
+  {
+   "date": "1952-04-24",
+   "n": 25,
+   "sources": [
+    {
+     "url": "https://www.ine.gob.cl/docs/default-source/ine-ciudadano/definiciones-estad%C3%ADsticas/censo/tabla-retratos-de-los-censos.pdf",
+     "title": "INE — Retratos de los censos (table of census divisions)",
+     "says": "Gives the number of provinces and territories at each census: 15 provinces and 2 territories in 1930, 25 provinces in 1940, 1952, 1960 and 1970.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "Census of 24 April 1952: 25 provinces."
+  },
+  {
+   "date": "1960-11-29",
+   "n": 25,
+   "sources": [
+    {
+     "url": "https://www.ine.gob.cl/docs/default-source/ine-ciudadano/definiciones-estad%C3%ADsticas/censo/tabla-retratos-de-los-censos.pdf",
+     "title": "INE — Retratos de los censos (table of census divisions)",
+     "says": "Gives the number of provinces and territories at each census: 15 provinces and 2 territories in 1930, 25 provinces in 1940, 1952, 1960 and 1970.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "Census of 29 November 1960: 25 provinces."
+  },
+  {
+   "date": "1970-04-22",
+   "n": 25,
+   "sources": [
+    {
+     "url": "https://www.ine.gob.cl/docs/default-source/ine-ciudadano/definiciones-estad%C3%ADsticas/censo/tabla-retratos-de-los-censos.pdf",
+     "title": "INE — Retratos de los censos (table of census divisions)",
+     "says": "Gives the number of provinces and territories at each census: 15 provinces and 2 territories in 1930, 25 provinces in 1940, 1952, 1960 and 1970.",
+     "accessed": "2026-12-03"
+    }
+   ],
+   "note": "Census of 22 April 1970: 25 provinces."
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}
