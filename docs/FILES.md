@@ -940,6 +940,8 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   種類別の件数（data/hist-claims.json）を返し、Atlas の `time.coverage` が読む
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
+hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界の区分線だけを既存の国境線に譲る。
+hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
 admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
                                   （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
@@ -2201,7 +2203,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは15・全 136,888 リング分／
+                                  **発見された**束すべて・いまは17・全 137,084 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは
@@ -2271,6 +2273,8 @@ data/hist-admin-surveys-nc.js     同じ形で、**CC BY-NC-SA 4.0** の条件�
                                   開いた記録から分け、ファイル自身が `licence` を述べる
 data/hist-admin-recon.js          **IntMap 自身が史実から復元した**第1級区分（`window.__HISTADMRECON`）。区分＝部品の和集合、
                                   所属＝出典つきの事実（調書 scripts/histrecon/dossiers/*.json と明治の府県 scripts/histrecon/meiji-*.json）。
+                                  地域ごとの調書（dossiers/<region>/）は data/hist-admin-recon-<region>.js（`window.__HISTADMRECON_<REGION>`、
+                                  js/border-coast.js の RECON_REGIONS。いまは east-asia と sasia-oceania）に分かれ、`--region <region>` で単独に組む（同 §5）。
                                   部品の集合が当時の土地を持たない所は scripts/histrecon/annex/<KEY>.json が別の集合から足す（scripts/histrecon/annex.mjs）。
                                   部品は Natural Earth admin-1（全精度）・RISTAT 1897 年の郡・国土数値情報 N03 1920 と e-Stat 2020 小地域。
                                   生成は scripts/build-hist-admin-recon.mjs、門は `npm run check:histrecon`（正本 docs/HIST-RECONSTRUCTION.md）
@@ -2318,7 +2322,7 @@ tle/                              衛星の軌道要素カタログ（定期生�
 ```
 supabase/
   config.toml                     ローカル/CI 用（本番非接続）。⚠ Edge Function は全28本をここに宣言する
-  migrations/*.sql                DB の唯一の設計図（101本）。本番変更は必ずここを通す
+  migrations/*.sql                DB の唯一の設計図（102本）。本番変更は必ずここを通す
   seed.sql                        100% 合成のシードデータ
   tests/*_test.sql                pgTAP（構造 ＋ RLS/権限マトリクス ＋ 関数 ＋ 攻撃ケース ＋ 権限昇格 ＋ News Events ＋ 公開プロフィール表 ＋ 中継のレート制限 ＋ 監査の是正 ＋ エラー記録 ＋ 能力ベクトル ＋ SECURITY DEFINER の呼び出し権限 ＋ 出自の固定 ＋ AI の費用台帳 ＋ 匿名の直接書き込みの全数 ＋ 再受信の答え ＋ 匿名の利用統計 ＋ AI の日次カウンタは負にならない ＋ 組織からの相談と支援者の一覧 ＋ Atlas の調査ノート（本人だけ） ＋ ニュースの読み口（脈・日報・企業・取り込みの健全性） ＋ アカウントのデータ（目録・書き出し・マイプレイス） ＋ 見守る場所 ＋ 保存した地図と公開コレクション ＋ 地図ドキュメント（ツアー・回答の段） ＋ みんなの地図 ＋ クラスのセット ＋ 読者の手元での速さ ＋ 名前の正規化と提出の組み直し ＋ ★の写しの列 ＋ 管理者の権限は二要素のセッションだけ。37本）
   functions/<name>/index.ts       Edge Functions（28本。一覧と各本の役割は Architecture.md §6.2。

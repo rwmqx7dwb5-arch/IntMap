@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "filter-observations-then-export",
+      "lang": "en",
+      "text": "Map the observations in the rectangle [12, 44, 13, 45] with a value of at least 10. Export just those observations as GeoJSON with the original station, value and date, and save the filtered dataset so I can open it later. The input columns are station, longitude, latitude, value, date: A,12.2,44.3,13,2026-11-20; B,12.4,44.5,8,2026-11-20; C,13.4,44.2,19,2026-11-21; D,12.8,44.7,11,2026-11-22.",
+      "deliverables": [
+        {
+          "kind": "file",
+          "extension": "geojson",
+          "why": "The requested export contains exactly observations A and D, with their positions and dates.",
+          "content": {
+            "minRows": 2,
+            "maxRows": 2,
+            "bbox": [12, 44, 13, 45],
+            "rowsMatching": [
+              [
+                { "path": "properties.station", "equals": "A" },
+                { "path": "properties.value", "equals": 13 },
+                { "path": "properties.date", "equals": "2026-11-20" },
+                { "path": "geometry.coordinates", "equals": [12.2, 44.3] }
+              ],
+              [
+                { "path": "properties.station", "equals": "D" },
+                { "path": "properties.value", "equals": 11 },
+                { "path": "properties.date", "equals": "2026-11-22" },
+                { "path": "geometry.coordinates", "equals": [12.8, 44.7] }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "station-summary-csv",
+      "lang": "jp",
+      "text": "次の観測のうち値が4以上の観測を地点ごとに集計してください。station（地点）、count（件数）、total（値の合計）の3列からなるCSVを書き出してください。観測は A=2、A=5、A=6、B=9、B=1、C=3 です。",
+      "deliverables": [
+        {
+          "kind": "file",
+          "extension": "csv",
+          "why": "A and B are the only stations with qualifying observations.",
+          "content": {
+            "minRows": 2,
+            "maxRows": 2,
+            "fields": [{ "path": "columns", "equals": ["station", "count", "total"] }],
+            "rowsMatching": [
+              [
+                { "path": "station", "equals": "A" },
+                { "path": "count", "min": 2, "max": 2 },
+                { "path": "total", "min": 11, "max": 11 }
+              ],
+              [
+                { "path": "station", "equals": "B" },
+                { "path": "count", "min": 1, "max": 1 },
+                { "path": "total", "min": 9, "max": 9 }
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

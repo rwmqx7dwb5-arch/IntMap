@@ -26,6 +26,21 @@ import { IntMapLang } from './lang-registry.js';
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
+function routeAreaKey(ring) {
+  const points = ring.map(p => JSON.stringify(p));
+  if (points[0] === points.at(-1)) points.pop();
+  const first = points.reduce((a, b) => b < a ? b : a);
+  let key = null;
+  for (const order of [points, points.slice().reverse()]) {
+    for (let i = 0; i < order.length; i++) {
+      if (order[i] !== first) continue;
+      const candidate = order.slice(i).concat(order.slice(0, i)).join(',');
+      if (key == null || candidate < key) key = candidate;
+    }
+  }
+  return key;
+}
+
 const stationTypes = /^(station|halt|stop_position|tram_stop|ferry_terminal|bus_station|platform)$/;
 const isStation = (place) => stationTypes.test(place?.sourceFeatureType || place?.kind || '');
 const text = (value) => typeof value === 'string' ? value.trim() : '';
@@ -375,25 +390,33 @@ export default [
           const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:implicitTransitMode?[implicitTransitMode]:[])
             .map((value) => text(value).toUpperCase()).filter(Boolean);
           const _mw=(a.maxWalkM!=null&&isFinite(+a.maxWalkM)&&+a.maxWalkM>=0)?Math.min(5000,+a.maxWalkM):null;
-          /* ⚠ (#R441) THE JOURNEY'S OWN IDENTITY, FROM WHAT WAS RESOLVED — not from how it was spelled. 「ここから」 and the
-             coordinates `my_location` just returned are the same starting point, so a turn that looks the reader up and then
-             routes must not draw the same five itineraries twice under two different `data-rset` nonces. Rounded to ~11 m,
-             which is finer than any geocoder disagrees by and coarser than float noise. js/atlas-turn-results.js reads it. */
+          /* Keep the route endpoint tolerance for geocoder jitter. The actual
+             boundaries sent to the provider keep their full coordinate precision. */
           const agencyName=isTr ? text(a.agencyName) : '';
           const timeZone=isTr ? text(a.timeZone) : '';
           const target={from:routeEndpoint(A,a.from),to:routeEndpoint(B,a.to||a.place||a.destination),via:via.map((stop,i)=>routeEndpoint(stop,required[i])),mode};
           const evidenceKey = [target.from, ...target.via, target.to].map(({stableId, stopRefs}) => [stableId || '',
             (stopRefs || []).map(({id, publicationId, archiveUrl}) => JSON.stringify([publicationId, archiveUrl, id])).sort()]);
-          const _jKey='routing.route|'+mode+'|'+[[A.lng,A.lat]].concat(via.map(v=>[v.lng,v.lat]),[[B.lng,B.lat]]).map(p=>(+p[0]).toFixed(4)+','+(+p[1]).toFixed(4)).join(';')+'|'+((_avoid||[]).join(',')||'-')+'|'+(_tmodes.join(',')||'-')+'|'+(_mw??'-')+'|'+(_areas.length||'-')+'|'+String(a.time||a.datetime||a.depart||a.arrive||'-')+'|'+((a.arriveBy||a.arrive)?'arrive':'depart')+(a.geometry==='published'?'|published':'')+(agencyName?'|agency:'+encodeURIComponent(agencyName):'')+(timeZone?'|zone:'+encodeURIComponent(timeZone):'')
-            +(isTr && evidenceKey.some(([stableId, refs]) => stableId || refs.length) ? '|station:'+JSON.stringify(evidenceKey) : '');
+          const time = a.time || a.datetime || a.depart || a.arrive;
+          const arriveBy = !!(a.arriveBy || a.arrive);
+          const coordinates = [A, ...via, B].map(({ lng, lat }) => (+lng).toFixed(4) + ',' + (+lat).toFixed(4)).join(';');
+          const areaKey = _areas.length ? JSON.stringify([...new Set(_areas.map(routeAreaKey))].sort()) : '-';
+          const _jKey = 'routing.route|' + mode + '|' + [
+            coordinates, [...new Set(_avoid || [])].sort().join(',') || '-',
+            hasTransitModes ? [...new Set(_tmodes)].sort().join(',') : '-', _mw ?? '-', areaKey, time || '-',
+            arriveBy ? 'arrive' : 'depart',
+          ].join('|') + (isTr && a.geometry ? '|' + a.geometry : '') +
+            (agencyName ? '|agency:' + encodeURIComponent(agencyName) : '') +
+            (timeZone ? '|zone:' + encodeURIComponent(timeZone) : '') +
+            (isTr && evidenceKey.some(([stableId, refs]) => stableId || refs.length) ? '|station:' + JSON.stringify(evidenceKey) : '');
           let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
-            Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),avoid:_avoid},
+            Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time,arriveBy,avoid:_avoid},
               agencyName?{agencyName}:{}, timeZone?{timeZone}:{}, _areas.length?{avoidAreas:_areas}:{},
               hasTransitModes?{transitModes:_tmodes}:{},
               _mw!=null?{maxWalkM:_mw}:{})); }catch(_){}
           const resultMeta={resultKey:_jKey,routeDrawing:r?.drawing,routeTarget:target,routeDiagnostics:r?.diagnostics};
-          const routeRequest={...target,...(agencyName && {agencyName}),...(timeZone && {timeZone}),time:a.time||a.datetime||a.depart||a.arrive,arriveBy:!!(a.arriveBy||a.arrive),
-            transitModes:hasTransitModes?_tmodes:undefined,geometry:a.geometry};
+          const routeRequest={...target,...(agencyName && {agencyName}),...(timeZone && {timeZone}),time,arriveBy,
+            transitModes:hasTransitModes?_tmodes:undefined,geometry:a.geometry,avoid:_avoid,avoidAreas:_areas,maxWalkM:_mw};
           const next=publishedShapeHandoff(routeRequest,r);
           const resultFacts={routeRequest,route:routeFacts(r),routeDiagnostics:r?.diagnostics,...(next&&{next})};
           if(r?.ok&&r.transit){

@@ -615,6 +615,7 @@ export function makeGisProject() {
         const failed = [];
         const declarationsRefused = [];
         const reused = [];
+        const restoredIds = [];
         let restored = 0;
 
         /* ⚠ ASKED OF EVERY SAVED STEP, BEFORE ANY OF THEM RUNS. The question is about the RECIPE — 「この
@@ -642,12 +643,12 @@ export function makeGisProject() {
           if (sig && sig.aborted) { cancelled = true; failed.push({ id: step.id, why: 'cancelled', detail: { step: i + 1, steps: steps } }); return; }
           if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: null, total: null }); } catch (_) { } }
           return restoreStep(reg, step, { signal: sig, onProgress: (inner) => { if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: inner.done, total: inner.total }); } catch (_) { } } } }).then((res) => {
-            if (res.ok) { restored++; if (res.fromCache) reused.push(step.id); }
+            if (res.ok) { restored++; restoredIds.push(step.id); if (res.fromCache) reused.push(step.id); }
             else failed.push({ id: step.id, why: res.why, detail: res.detail || null });
             for (const d of (res.declarationsRefused || [])) declarationsRefused.push(Object.assign({ id: step.id }, d));
           });
         }), Promise.resolve()).then(() => ({
-          ok: failed.length === 0, id: rec.id, restored, reused, failed, cancelled: cancelled,
+          ok: failed.length === 0, id: rec.id, restored, restoredIds, reused, failed, cancelled: cancelled,
           /* ⚠ THE PROJECT IS BACK AND IT MAY NO LONGER MEAN THE SAME THING. These three are not
              failures — every step above them restored — and they are not decoration either: they are
              the difference between 「開けた」 and 「開けたものが保存した日と同じ」. */

@@ -223,11 +223,20 @@ export function makeGisCog(deps) {
           if (xy[1] < y0) y0 = xy[1]; if (xy[1] > y1) y1 = xy[1];
         }
       }
-      const cLng = (b[0] + b[2]) / 2, cLat = (b[1] + b[3]) / 2;
-      const c0 = fwd(cLng, cLat), cE = fwd(cLng + pixelLng, cLat), cN = fwd(cLng, cLat + pixelLat);
-      if (!c0 || !cE || !cN) return bad('crs-transform-failed', { crs: String(g.crs) });
-      wantDx = Math.hypot(cE[0] - c0[0], cE[1] - c0[1]);
-      wantDy = Math.hypot(cN[0] - c0[0], cN[1] - c0[1]);
+      // Evaluate whole pixels inside the window at the edges and in the
+      // interior. Include the equatorial cell because scale can be smallest
+      // there even when the centre of a broad window lies elsewhere.
+      const pixelStarts = (lo, step, count) => Array.from(new Set(
+        Array.from({ length: 17 }, (_, i) => lo + Math.round(i * (count - 1) / 16) * step)));
+      const xs = pixelStarts(b[0], pixelLng, q.width), ys = pixelStarts(b[1], pixelLat, q.height);
+      if (b[1] < 0 && b[3] > 0) ys.push(Math.max(b[1], Math.min(b[3] - pixelLat, -pixelLat / 2)));
+      wantDx = Infinity; wantDy = Infinity;
+      for (const lng of xs) for (const lat of ys) {
+        const start = fwd(lng, lat), east = fwd(lng + pixelLng, lat), north = fwd(lng, lat + pixelLat);
+        if (!start || !east || !north) return bad('crs-transform-failed', { crs: String(g.crs), at: [lng, lat] });
+        wantDx = Math.min(wantDx, Math.hypot(east[0] - start[0], east[1] - start[1]));
+        wantDy = Math.min(wantDy, Math.hypot(north[0] - start[0], north[1] - start[1]));
+      }
       if (!(wantDx > 0) || !(wantDy > 0)) return bad('pixel-size-underivable', { crs: String(g.crs) });
       wantBox = [x0, y0, x1, y1];
       /* one file pixel of margin, so the pixels the warp reads at the window's edge exist */
@@ -325,7 +334,7 @@ export function makeGisCog(deps) {
       requested: [b[0], b[1], b[2], b[3]], served: served,
       count: out.report ? out.report.filled : null,
       asOf: null,
-      resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },
+      resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, requiredDx: wantDx, requiredDy: wantDy, evaluated: wgs ? 'constant-grid' : 'projected-window-sample', nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },
     };
     return {
       ok: true, raster: out.grid, rasters: many ? outs.map((o1) => o1.grid) : undefined, band: meta, coverage: coverage,
