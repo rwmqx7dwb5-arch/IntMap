@@ -121,7 +121,7 @@ run('hist-fidelity','--update');
 run('hist-continuity','--update');
 run('hist-region-cover','--update');
 run('hist-not-drawn','--tighten');
-run('hist-line-precision','--check');
+// The workflow uploads this candidate before running the final precision gate.
 run('data-governance','--update');
 run('data-governance','--check');
 

@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   plan:
-    if: inputs.job != 'hist-derived'
+    if: inputs.job != 'hist-derived' && inputs.job != 'hist-derived-checkpoint'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -128,7 +128,7 @@ jobs:
 
   derived:
     needs: slice-reconstruction
-    if: inputs.job == 'hist-derived'
+    if: ${{ !cancelled() && (inputs.job == 'hist-derived-checkpoint' || (inputs.job == 'hist-derived' && needs.slice-reconstruction.result == 'success')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 110
     permissions:
@@ -145,17 +145,28 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - name: Download the pinned scoped reconstruction checkpoint
+        if: inputs.job == 'hist-derived-checkpoint'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47367413807'
+          name: hist-recon-scoped
+          path: ${{ runner.temp }}/intmap-recon-source
+      - if: inputs.job == 'hist-derived'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}
           run-id: '47357859665'
           pattern: hist-recon-region-*
           path: ${{ runner.temp }}/intmap-prior-regions
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+      - if: inputs.job == 'hist-derived'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: hist-recon-slice-*
           path: ${{ runner.temp }}/intmap-slices
       - name: Verify the scoped results, preserve the other regions and assemble the withheld ground
+        if: inputs.job == 'hist-derived'
         env:
           REQUEST: ${{ inputs.request }}
           REVISION: ${{ inputs.revision }}
@@ -166,7 +177,8 @@ jobs:
           node scripts/histrecon/region-recon-slices.mjs assemble "$RUNNER_TEMP/intmap-recon-source" \
             "$RUNNER_TEMP/intmap-slices" "$RUNNER_TEMP/intmap-withheld-top.json" "$RUNNER_TEMP/intmap-prior-regions"
           git restore --worktree -- data/hist-admin-recon.js
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - if: inputs.job == 'hist-derived'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: hist-recon-scoped
           path: ${{ runner.temp }}/intmap-recon-source
@@ -183,10 +195,10 @@ jobs:
           curl --fail --location --silent --show-error --max-time 45 --retry 3 --retry-all-errors \
             'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_10m_admin_1_states_provinces.geojson' \
             --output "$RUNNER_TEMP/intmap-natural-earth-admin1.geojson"
-      - name: Generate and verify the final historical delivery data
+      - name: Generate the historical delivery data and record its checkpoint
         env:
-          REQUEST: ${{ inputs.request }}
-          REVISION: ${{ inputs.revision }}
+          SOURCE_REQUEST: ${{ inputs.job == 'hist-derived-checkpoint' && 'ca296e24fc3cbabf1ab13e5fd' || inputs.request }}
+          SOURCE_REVISION: ${{ inputs.job == 'hist-derived-checkpoint' && 'ca296e24fc3cbabf1ab13e5fdb27531dc4c0de19' || inputs.revision }}
           INTMAP_HISTFILL_CACHE: ${{ runner.temp }}/intmap-wikidata
           INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
           INTMAP_NE_ADMIN1: ${{ runner.temp }}/intmap-natural-earth-admin1.geojson
@@ -194,7 +206,37 @@ jobs:
         run: |
           node scripts/histrecon/region-derivatives.mjs \
             "$RUNNER_TEMP/intmap-recon-source" "$RUNNER_TEMP/intmap-derived" \
-            scripts/histrecon/region-derivative-reference.json "$REVISION" "$REQUEST"
+            scripts/histrecon/region-derivative-reference.json "$SOURCE_REVISION" "$SOURCE_REQUEST"
+      - name: Upload the checkpoint before the precision gate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: historical-derived-checkpoint
+          path: |
+            ${{ runner.temp }}/intmap-derived/result.patch
+            ${{ runner.temp }}/intmap-derived/receipt.json
+            ${{ runner.temp }}/intmap-derived/asset
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+      - name: Verify the precision of the historical delivery data
+        id: precision
+        env:
+          NODE_OPTIONS: --max-old-space-size=10000
+        run: node scripts/hist-line-precision.mjs --check
+      - name: Measure the changed frontier geometry after a failed precision gate
+        id: frontier-delta
+        if: failure() && steps.precision.outcome == 'failure'
+        env:
+          NODE_OPTIONS: --max-old-space-size=10000
+        run: node scripts/histrecon/region-frontier-delta.mjs 5702b8d6b41cd44835e3b5594965d8c46d6e44a6 "$RUNNER_TEMP/intmap-derived/frontier-delta.json"
+      - name: Upload the frontier diagnostics
+        if: failure() && steps.frontier-delta.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: historical-frontier-delta
+          path: ${{ runner.temp }}/intmap-derived/frontier-delta.json
+          if-no-files-found: error
+          retention-days: 3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: historical-derived-data
