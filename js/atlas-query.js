@@ -532,7 +532,7 @@ export function atlasQuery(HOST) {
       || [spec?.spatial, spec?.near || spec?.join].some((items) => [].concat(items || []).some(Boolean));
   }
 
-  function isCoordinateColumn(name) { return name === 'lat' || name === 'lng'; }
+  function isCoordinateColumn(name) { return typeof name === 'string' && ['lat', 'lng'].includes(name.trim()); }
 
   function queryGeometry(g) {
     const point = g?.type === 'Point';
@@ -604,6 +604,7 @@ export function atlasQuery(HOST) {
         rows: (_scope, signal, geometry = true) => userRows(ds, version, geometry, signal),
         geo: true, user: true, fields: ds.fields, geometryAt: ds.geometryAt,
         currentVersion: () => registry.versionOf?.(ds.id) ?? null,
+        currentStale: () => ds.stale || null,
         source: (ds.provenance && ds.provenance.kind === 'op') ? 'IntMap · ' + ds.provenance.op : String((ds.provenance && ds.provenance.file) || ds.title) };
     }
     for (const k in TABLES) if (TABLES[k].user && !live[k]) delete TABLES[k];
@@ -1222,7 +1223,8 @@ export function atlasQuery(HOST) {
         try { jr = await jt.rows(scope, signal); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'target-failed' }; }
         if (!jr || jr.unavailable || !jr.rows) { refuse(label, 'target-unavailable:' + ((jr && jr.unavailable) || '0')); continue; }
         /* the target table's own conditions, evaluated on its rows before any geometry is measured */
-        if (jr.partial) { partialTarget = true; bag.partialSources.push(jt.id); }
+        partialTarget = !!(jr.partial || jr.datasetSource?.stale);
+        if (jr.partial) bag.partialSources.push(jt.id);
         const tconds = TP.conds;
         if (jr.datasetSource) bag.datasetSources.push(jr.datasetSource);
         let trows = await joinedWhere(jr.rows, tconds);
@@ -1475,7 +1477,7 @@ export function atlasQuery(HOST) {
       const { rows: jrows, complete: joinedComplete } = await joinedWhere(jr.rows, jconds);
       if (jr.datasetSource) datasetSources.push(jr.datasetSource);
       const located = jrows.filter((row) => Number.isFinite(row.lng) && Number.isFinite(row.lat));
-      const complete = joinedComplete && located.length === jrows.length && !jr.partial && !jr.capped;
+      const complete = joinedComplete && located.length === jrows.length && !jr.partial && !jr.capped && !jr.datasetSource?.stale;
       if (!complete) conditionMissing = true;
       const label = String(jn.as || jt.id);
       const want = jn.require === false ? false : true;
@@ -1589,8 +1591,10 @@ export function atlasQuery(HOST) {
       .sort().map((k) => k + '=' + keyOf(spec[k])).join('&');
     const resultKey = 'data.query:' + [from, condKey.join('&'), rest, 'limit=' + lim].join('|');
 
-    if (base.datasetSource && base.datasetSource.version !== T.currentVersion()) {
-      base.datasetSource.stale ||= { why: 'query-input-version-changed' };
+    for (const source of datasetSources) {
+      const table = TABLES[source.id.toLowerCase()];
+      source.stale ||= table?.currentStale?.() || (source.version !== table?.currentVersion?.()
+        ? { why: 'query-input-version-changed' } : null);
     }
     const completeRows = processingComplete && matched <= lim && !partialSources.length
       && !datasetSources.some((source) => source.stale);

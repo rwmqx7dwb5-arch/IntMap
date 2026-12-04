@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { importModule } from './helpers/import-module.mjs';
 
-async function queryFor(ds) {
+async function queryFor(...datasets) {
   const pick = () => Object.assign((value) => value, { arr: (values) => values[0] });
   const { atlasQuery } = await importModule('js/atlas-query.js', {
-    globals: { window: { IntMapData: { list: () => [ds], versionOf: () => 'v1' } } },
+    globals: { window: { IntMapData: { list: () => datasets, versionOf: () => 'v1' } } },
     mocks: { 'js/lang-registry.js': { IntMapLang: { pick, pickArgs: () => ((...args) => args) } } },
   });
   return atlasQuery({ lang: 'en' });
@@ -26,6 +26,19 @@ test('Atlas query keeps acquisition coverage and stale state beside a completed 
   assert.equal(source.version, 'v1');
   assert.equal(source.coverage.available, 100000);
   assert.equal(source.stale.why, 'input-changed');
+});
+
+test('an old join source cannot prove that a nearby row is absent', async () => {
+  const point = (id, longitude, stale) => ({
+    id, title: id, count: 1, stale, fields: [], features: () => [
+      { type: 'Feature', geometry: { type: 'Point', coordinates: [longitude, 0] }, properties: { name: id } },
+    ],
+  });
+  const api = await queryFor(point('candidate', 10), point('target', 20, { why: 'input-changed' }));
+  const res = await api.run({ from: 'candidate', near: { of: 'target', withinKm: 5, require: false } });
+  assert.equal(res.matched, 0);
+  assert.equal(res.completeRows, false);
+  assert.equal(res.datasetSources.find((source) => source.id === 'target').stale.why, 'input-changed');
 });
 
 test('an explicit attribute query uses row slices without reading feature geometry', async () => {
