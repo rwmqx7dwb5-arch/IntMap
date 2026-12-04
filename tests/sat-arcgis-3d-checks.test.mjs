@@ -42,7 +42,8 @@ function bootWorker(esri = KEYLESS, reply = () => ({ ok: true, status: 200, head
   vm.createContext(ctx);
   const src = read('src/sat-worker.js');
   assert.match(src, IMPORT_RE, 'the worker takes its URLs from js/esri-imagery.js');
-  vm.runInContext(src.replace(IMPORT_RE, 'const {$1} = __esri;'), ctx);
+  /* (exempting-ledgers-fetch) the worker's default tile clock is js/proxy-fetch.js clockFor — lent here as the host's direct clock */
+  vm.runInContext(src.replace(IMPORT_RE, 'const {$1} = __esri;').replace(/^import \{ clockFor \} from '\.\.\/js\/proxy-fetch\.js';.*$/m, 'const clockFor = () => 6000;'), ctx);
   const send = (m) => ctx.self.onmessage({ data: m });
   const answer = (pred) => { const i = pending.findIndex((p) => pred(p.u)); assert.ok(i >= 0, 'a fetch to answer'); pending.splice(i, 1)[0].ok(); };
   return { calls, pending, posted, send, answer };

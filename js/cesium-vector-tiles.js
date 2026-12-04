@@ -27,6 +27,16 @@ window.IntMapVectorTiles=(function(){
   'use strict';
 
   let _VectorTile=null, _Pbf=null, _clip=null, _libP=null;
+  /* (fetch-deadline-layer) ONE READ OF A HOST THAT STOPPED ANSWERING MUST END. A tile holds one of MAX_INFLIGHT slots
+     until its fetch settles, so eight silent requests stopped a source for the session; the TileJSON likewise left
+     `ready` false for good. The deadline is the host's own (js/proxy-fetch.js `clockFor`), reached through
+     `window.IntMapFetchWithin` (js/app-body.js) because this file is evaluated as a plain script by
+     tests/engine-cesium-adapter-checks.test.mjs and tests/engine-cesium-rendering-checks.test.mjs, where an `import`
+     line cannot stand. A deadline that fires is a network failure to `failed()` below — the same transient retry. */
+  function deadline(u){
+    const FW=window.IntMapFetchWithin;
+    return (FW&&typeof FW.clockFor==='function'&&typeof AbortSignal!=='undefined'&&AbortSignal.timeout)?AbortSignal.timeout(FW.clockFor(u)):undefined;
+  }
   /* Loaded on first use, once. A MapLibre session never reaches this. */
   function lib(){
     if(_libP) return _libP;
@@ -175,7 +185,7 @@ window.IntMapVectorTiles=(function(){
     }
 
     /* TileJSON, when the source was given a `url` rather than a template list */
-    const tjP=state.ready?Promise.resolve(true):fetch(spec.url,{mode:'cors',credentials:'omit'})
+    const tjP=state.ready?Promise.resolve(true):fetch(spec.url,{mode:'cors',credentials:'omit',signal:deadline(spec.url)})
       .then(r=>r.ok?r.json():Promise.reject(new Error('tilejson '+r.status)))
       .then(tj=>{ state.tiles=tj.tiles||null;
         if(tj.minzoom!=null) state.minzoom=tj.minzoom;
@@ -215,7 +225,7 @@ window.IntMapVectorTiles=(function(){
         const ok=await lib(); if(!ok){ failed(job,false); return; }
         let buf;
         try{
-          const r=await fetch(url,{mode:'cors',credentials:'omit'});
+          const r=await fetch(url,{mode:'cors',credentials:'omit',signal:deadline(url)});
           if(r.status===404){ touch(k,{features:[]}); return; }
           if(!r.ok){ failed(job,r.status===408||r.status===429||r.status>=500); return; }
           buf=await r.arrayBuffer();

@@ -238,6 +238,7 @@ export interface GeoEngineAdapterCore {
   addProtocol(name?: any, fn?: any): any;
   demContourSource(o?: any): any;
   createView(o?: any): any;
+  initFailure?(): {stage: string; reason: string} | null;
   createSubView(o?: any): any;
   setImageConcurrency(n?: any): any;
   raw(): any;
@@ -477,6 +478,7 @@ export interface GeoEngineRender {
   canvas(): any;
   /** The view has a renderer whose WebGL context is present. Style readiness is separate. */
   available(): boolean;
+  diagnostics(): {state: 'ready' | 'style_pending' | 'context_lost' | 'unavailable' | 'initialization_failed' | 'not_initialized'; engine: string | null; failure?: {stage: string; reason: string}};
   /** Reports native canvas context loss and restoration for the active view. */
   onAvailability(fn: (available: boolean) => void): () => void;
   onNextFrame(ms?: any, fn?: any): any;

@@ -141,6 +141,9 @@ withoutWebGL('Atlas opens in the sidebar and recovers a cited answer and saved w
     historicalNames: typeof window.IntMapHistPlaces?.records === 'function',
   }))).toEqual({ hasWebGL: false, renderer: false, historicalNames: true });
   await expect(panel.locator('.atl-map-status')).toBeVisible();
+  expect(await page.evaluate(() => window.IntMapGeoEngine.render.diagnostics())).toMatchObject({
+    state: 'initialization_failed', failure: { stage: 'construction', reason: expect.any(String) },
+  });
   await expect(page.locator('#btn-account .acct-av')).toBeAttached({ timeout: 15_000 });
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.evaluate(() => window.IntMapConsole.runDirect('Explain the shoreline survey', [
@@ -241,7 +244,9 @@ test('text stays available during real context loss and the camera works again a
   await ask(panel, 'Which days does the ferry service operate?');
   await expect(panel.locator('.atl-r-head .atl-md').last()).toContainText(ANSWER, { timeout: 20_000 });
 
+  expect(await page.evaluate(() => window.IntMapGeoEngine.render.diagnostics())).toMatchObject({ state: 'context_lost' });
   await page.evaluate(() => window.__restoreMapContext());
+  await expect.poll(() => page.evaluate(() => window.IntMapGeoEngine.render.diagnostics().state)).toBe('ready');
   await page.waitForFunction(() => window.IntMapGeoEngine?.canDraw());
   await expect(status).toBeHidden();
   await expect.poll(() => page.evaluate(() => window.IntMapGeoEngine.render.ticking(1500))).toBe(true);
@@ -308,9 +313,15 @@ test('a saved Atlas dashboard uses the same controls and dataset version after r
   await expect(answer.locator('blockquote')).toContainText('only to the surveyed area');
   await expect(answer.locator('.katex .mfrac')).toHaveCount(1);
   await expect(code).toHaveText(codeText);
-  await answer.getByRole('button', { name: 'Wrap', exact: true }).click();
+  const wrap = answer.locator('.atl-codewrapbtn');
+  await expect(async () => {
+    await openAtlasTab(page);
+    await expect(wrap).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 15000 });
+  await wrap.click();
+  await expect(wrap).toHaveAttribute('aria-pressed', 'true');
   await expect(answer.locator('.atl-codeblock')).toHaveClass(/wrap/);
-  await expect(answer.getByRole('button', { name: 'Copy', exact: true })).toHaveCount(1);
+  await expect(answer.locator('.atl-codecopy')).toBeVisible();
   await expect(answer.getByRole('button', { name: 'Ask about this gauge' })).toBeEnabled();
   await expect(tabs).toHaveAttribute('data-ctl-id', widgetId);
   await expect(select).toHaveAttribute('aria-selected', 'true');

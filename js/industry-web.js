@@ -43,6 +43,8 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import * as bus from './bus.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the ECB rates' read ends, under the host's clock */
+import { clockFor } from './proxy-fetch.js';
 
 export function industryWeb(HOST) {
   const GE = () => IntMapGeoEngine;
@@ -193,8 +195,8 @@ LIMIT ${limit}`;
     function loadFx() {
       if (fx || fxState === 'loading') return Promise.resolve(fx);
       fxState = 'loading';
-      return fetch('https://api.frankfurter.dev/v1/latest?base=USD')
-        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      const fu = 'https://api.frankfurter.dev/v1/latest?base=USD';
+      return jsonWithin(fu, clockFor(fu))
         .then(j => { fx = { date: j.date, rates: Object.assign({ USD: 1 }, j.rates) }; fxState = 'ok'; return fx; })
         .catch(() => { fxState = 'error'; return null; });
     }
@@ -495,7 +497,7 @@ LIMIT ${limit}`;
        no map popup. Selecting a company rewrites the lower half of this one. */
     function paint() {
       if (!on) { panel.hide(); return; }
-      const body = panel.open(html());
+      const body = panel.open(window.IntMapSafe.trusted(html()));
       const sel$ = body.querySelector('.iw-pick');
       if (sel$) sel$.onchange = () => { qid = sel$.value; sel = null; load(); };
       const cl = body.querySelector('.iw-clear'); if (cl) cl.onclick = () => { sel = null; refresh(); };

@@ -92,26 +92,28 @@ import { layerOpacityChanged, registerLayerOpacityAccess } from './layer-opacity
       _optMemo={k:k,v:v};
       return v;
     }
-    function _timeUI(id,E,L){
+    function _timeUI(key,E,L){
+      /* the caller hands the id and its own translation picker; both are text, placed here as text */
+      const id=IntMapSafe.html(key), esc=IntMapSafe.html;
       if(!E) return '';
       const n=E.count(); if(!n) return '';
       const i=E.index(), playing=!!E.isPlaying(), times=E.times(), now=E.nowIndex();
       const nowTxt=' · '+L('now','現在','jetzt','сейчас','ahora');
       const lbl=_optLabels(E,times,n,now,nowTxt);
-      let o=''; for(let k=0;k<n;k++) o+='<option value="'+k+'"'+(k===i?' selected':'')+'>'+lbl[k]+'</option>';
+      let o=''; for(let k=0;k<n;k++) o+='<option value="'+k+'"'+(k===i?' selected':'')+'>'+esc(lbl[k])+'</option>';
       const pct=(n>1)?((i/(n-1))*100):0;
       return '<div class="ecl-player">'
-        +_b('first',L('First step','最初の時刻','Erster Schritt','Первый шаг','Primer paso'),IC.first)
-        +_b('prev',L('One step back','1つ前の時刻','Ein Schritt zurück','На шаг назад','Un paso atrás'),IC.prev)
-        +_b('play',(playing?L('Pause','一時停止','Pause','Пауза','Pausa'):L('Play','再生','Abspielen','Воспроизвести','Reproducir')),(playing?IC.pause:IC.play),'ecl-play')
-        +_b('next',L('One step forward','1つ次の時刻','Ein Schritt vor','На шаг вперёд','Un paso adelante'),IC.next)
-        +_b('now',L('Back to now','現在に戻る','Zurück zu jetzt','К текущему времени','Volver a ahora'),L('Now','現在','Jetzt','Сейчас','Ahora'),'ecl-now')
+        +_b('first',esc(L('First step','最初の時刻','Erster Schritt','Первый шаг','Primer paso')),IC.first)
+        +_b('prev',esc(L('One step back','1つ前の時刻','Ein Schritt zurück','На шаг назад','Un paso atrás')),IC.prev)
+        +_b('play',(playing?esc(L('Pause','一時停止','Pause','Пауза','Pausa')):esc(L('Play','再生','Abspielen','Воспроизвести','Reproducir'))),(playing?IC.pause:IC.play),'ecl-play')
+        +_b('next',esc(L('One step forward','1つ次の時刻','Ein Schritt vor','На шаг вперёд','Un paso adelante')),IC.next)
+        +_b('now',esc(L('Back to now','現在に戻る','Zurück zu jetzt','К текущему времени','Volver a ahora')),esc(L('Now','現在','Jetzt','Сейчас','Ahora')),'ecl-now')
         +'</div>'
-        +'<div class="kl-period" style="margin:6px 0 2px;"><label for="'+id+'">'+L('Time','時刻','Zeit','Время','Hora')+'</label>'
-        +'<select class="ecl-timesel" aria-label="'+L('Time','時刻','Zeit','Время','Hora')+'" id="'+id+'">'+o+'</select></div>'
-        +'<input type="range" class="ecl-timerange" id="'+id+'-r" min="0" max="'+Math.max(0,n-1)+'" step="1" value="'+i+'" '
-        +'aria-label="'+L('Time','時刻','Zeit','Время','Hora')+'" style="--ntl-fill:'+pct.toFixed(1)+'%;">'
-        +'<div class="ecl-timescale"><span>'+E.fmt(times[0])+'</span><span>'+E.fmt(times[n-1])+'</span></div>';
+        +'<div class="kl-period" style="margin:6px 0 2px;"><label for="'+id+'">'+esc(L('Time','時刻','Zeit','Время','Hora'))+'</label>'
+        +'<select class="ecl-timesel" aria-label="'+esc(L('Time','時刻','Zeit','Время','Hora'))+'" id="'+id+'">'+o+'</select></div>'
+        +'<input type="range" class="ecl-timerange" id="'+id+'-r" min="0" max="'+Math.max(0,n-1)+'" step="1" value="'+Number(i)+'" '
+        +'aria-label="'+esc(L('Time','時刻','Zeit','Время','Hora'))+'" style="--ntl-fill:'+pct.toFixed(1)+'%;">'
+        +'<div class="ecl-timescale"><span>'+esc(E.fmt(times[0]))+'</span><span>'+esc(E.fmt(times[n-1]))+'</span></div>';
     }
     /* the handlers for the block above — again once, for both legends */
     function _wireTimeUI(root,id,E){
@@ -924,8 +926,8 @@ export function wind(HOST){
         /* (#R297) the key reads to 30 m/s — see IntMapECMWF.legend. `capped` is true when the ramp
            continues past the last tick, and the 「+」 is what says so. */
         const ticks=[0,0.25,0.5,0.75,1].map(k=>({pos:k*100,txt:Math.round((lg.min+(lg.max-lg.min)*k)*f)+((k===1&&lg.capped)?'+':'')}));
-        bar='<div class="ecl-bar" style="background:'+lg.css+';"></div>'
-          +'<div class="ecl-ticks">'+ticks.map(k=>'<span style="left:'+k.pos.toFixed(1)+'%">'+k.txt+'</span>').join('')+'</div>';
+        bar='<div class="ecl-bar" style="background:'+IntMapSafe.html(lg.css)+';"></div>'
+          +'<div class="ecl-ticks">'+ticks.map(k=>'<span style="left:'+k.pos.toFixed(1)+'%">'+IntMapSafe.html(k.txt)+'</span>').join('')+'</div>';
       }
       /* ⚠ (#R313) the particle switch, in the legend — not in the Layers panel. #R16's rule is that
          a control that belongs to ONE layer lives in that layer's legend (see docs/MAP-LAYERS.md
@@ -936,14 +938,14 @@ export function wind(HOST){
         +'<input type="checkbox" id="wind-parts-sw"'+(partsOn?' checked':'')+' style="accent-color:var(--primary-color);margin:0;cursor:pointer;">'
         +'<span style="font-size:11px;color:var(--text-muted);">'+L('Particles','パーティクル','Partikel','Частицы','Partículas')+'</span></label>';
       const units='<div class="kl-period" style="margin:7px 0 2px;"><label for="wind-unit-sel">'+L('Units','単位','Einheiten','Единицы','Unidades')+'</label>'
-        +'<select id="wind-unit-sel">'+(window.WIND_UNITS||[]).map(u=>'<option value="'+u[0]+'"'+(u[0]===window.windUnit?' selected':'')+'>'+u[1]+'</option>').join('')+'</select></div>';
+        +'<select id="wind-unit-sel">'+(window.WIND_UNITS||[]).map(u=>'<option value="'+IntMapSafe.html(u[0])+'"'+(u[0]===window.windUnit?' selected':'')+'>'+IntMapSafe.html(u[1])+'</option>').join('')+'</select></div>';
       const vt=E?E.validTime():'', ref=E?E.referenceTime():'';
       /* (#R290) the layer's own discrete clock — window.IntMapWxPlayer.timeUI, the one declaration */
       const player=window.IntMapWxPlayer.timeUI('wind-time',E,L);
-      const model='<div class="ecl-model">'+(E?E.MODEL:'ECMWF IFS HRES')+' · '+(E?E.RESOLUTION_KM:9)+' km · '+ul
-        +(ref?(' · '+L('run','初期時刻','Lauf','прогон','pasada')+' '+E.fmt(ref,{hour:'2-digit',minute:'2-digit',month:'short',day:'numeric',timeZone:'UTC'})+' UTC'):'')+'</div>';
+      const model='<div class="ecl-model">'+(E?IntMapSafe.html(E.MODEL):'ECMWF IFS HRES')+' · '+(E?Number(E.RESOLUTION_KM):9)+' km · '+IntMapSafe.html(ul)
+        +(ref?(' · '+L('run','初期時刻','Lauf','прогон','pasada')+' '+IntMapSafe.html(E.fmt(ref,{hour:'2-digit',minute:'2-digit',month:'short',day:'numeric',timeZone:'UTC'}))+' UTC'):'')+'</div>';
       const valid='<div id="wind-validtime" class="dl-hint">'+(vt
-        ? (L('valid','有効時刻','gültig','действ.','válido')+' '+E.fmt(vt)+' · '+relTxt(vt))
+        ? (L('valid','有効時刻','gültig','действ.','válido')+' '+IntMapSafe.html(E.fmt(vt))+' · '+relTxt(vt))
         : (loading?L('Loading the wind model…','風モデルを読み込み中…','Windmodell wird geladen…','Загрузка модели ветра…','Cargando el modelo de viento…')
                   :L('Wind data unavailable','風データを取得できませんでした','Winddaten nicht verfügbar','Данные о ветре недоступны','Datos de viento no disponibles')))+'</div>';
       body.innerHTML=bar+units+parts+player+model+valid;
@@ -954,7 +956,16 @@ export function wind(HOST){
         try{ bus.emit('intmap-units'); }catch(_){}
         window._updateWindLegend(); try{ window.renderCoordReadout&&window.renderCoordReadout(); }catch(_){} };
       window.IntMapWxPlayer.wireTimeUI(body,'wind-time',E);
-      try{ window._tileLegends&&window._tileLegends(); }catch(_){}
+      /* ⚠ (mobile-smoothness-gate) NO `_tileLegends()` HERE ANY MORE. It re-placed the whole legend column
+         after every body rewrite, and this body is rewritten on every `load()` — each moveend whose view
+         leaves the held band, and every rung of the retry ladder above. A placement is an obstacle scan of
+         up to 600 elements (getComputedStyle + getBoundingClientRect each, js/popup-placement.js
+         collectObstacles). MEASURED (scripts/mobile-trace.mjs --attribute, phone profile, CPU ×4, wind
+         and warnings on): 1,200 getComputedStyle + 890 getBoundingClientRect in the 16-move city finger
+         pan, every one of them reached from here. The body's only effect on the column is its SIZE, and
+         a size change is re-placed by the ResizeObserver js/data-layers.js keeps on every discovered
+         legend («A LEGEND THAT CHANGES SIZE IS RE-PLACED, WHOEVER CHANGED IT»); showing the card is
+         re-placed by the toggle that shows it (`lgdWind.style.display='block'; tileLegends()`). */
     };
     bus.on('intmap-units',()=>{ try{ window._updateWindLegend&&window._updateWindLegend(); }catch(_){} });
     bus.on('intmap-lang',()=>{ try{ window._updateWindLegend&&window._updateWindLegend(); }catch(_){} });
@@ -1132,7 +1143,9 @@ export function weatherEC(HOST){
        label:LA('CAPE instability','CAPE 不安定度','CAPE-Instabilität','Неустойчивость CAPE','Inestabilidad CAPE'),
        desc:LA('Convective available potential energy: how much lift a thunderstorm could draw on.','対流有効位置エネルギー。積乱雲が使える浮力の量。','Konvektiv verfügbare potentielle Energie — das Gewitterpotential.','Доступная конвективная энергия — потенциал гроз.','Energía potencial convectiva disponible: el combustible de las tormentas.')}
     ];
-    const ecLbl=(l)=>L.arr(l.label);
+    /* the layer's name as TEXT (a row's textContent) and as markup (a legend title, a row label) */
+    const ecName=(l)=>L.arr(l.label);
+    const ecLbl=(l)=>IntMapSafe.html(ecName(l));
     const ecDesc=(l)=>L.arr(l.desc);
     /* ══ ⚠⚠⚠ (#R356) THREE STATES, BECAUSE A LEGEND MUST DESCRIBE THE PICTURE ══════════════════
        「新しいGFSを読み込んでいる最中に、地図はECMWFのままなのに凡例だけGFSと表示する状態を作っては
@@ -1746,15 +1759,15 @@ export function weatherEC(HOST){
     function barBody(cfg){
       const dark=(document.documentElement.getAttribute('data-theme')||'')!=='light';
       const lg=EC(cfg).legend(cfg.variable,dark);
-      if(!lg) return '<div class="ecl-desc">'+ecDesc(cfg)+'</div>';
+      if(!lg) return '<div class="ecl-desc">'+IntMapSafe.html(ecDesc(cfg))+'</div>';
       const u=unitOf(cfg.kind,lg.unit);
       /* (#R297) …and the same 「+」 rule as the wind box when the ramp runs past the last tick */
       const ticks=[0,0.25,0.5,0.75,1].map(f=>{ const v=lg.min+(lg.max-lg.min)*f;
         return { pos:f*100, txt:nice(convert(cfg.kind,v))+((f===1&&lg.capped)?'+':'') }; });
-      return '<div class="ecl-unitline">'+u+'</div>'
-        +'<div class="ecl-bar" style="background:'+lg.css+';"></div>'
-        +'<div class="ecl-ticks">'+ticks.map(k=>'<span style="left:'+k.pos.toFixed(1)+'%">'+k.txt+'</span>').join('')+'</div>'
-        +'<div class="ecl-desc">'+ecDesc(cfg)+'</div>';
+      return '<div class="ecl-unitline">'+IntMapSafe.html(u)+'</div>'
+        +'<div class="ecl-bar" style="background:'+IntMapSafe.html(lg.css)+';"></div>'
+        +'<div class="ecl-ticks">'+ticks.map(k=>'<span style="left:'+k.pos.toFixed(1)+'%">'+IntMapSafe.html(k.txt)+'</span>').join('')+'</div>'
+        +'<div class="ecl-desc">'+IntMapSafe.html(ecDesc(cfg))+'</div>';
     }
 
     const boxes={};            /* layer id → its own legend element */
@@ -1853,8 +1866,8 @@ export function weatherEC(HOST){
       if(!d) return sel+'<div class="ecl-model">'+L('loading…','読み込み中…','wird geladen…','загрузка…','cargando…')+'</div>';
       const busy=st.loading&&st.loading.modelId&&st.loading.modelId!==d.modelId;
       const swap=busy?(' · '+L('switching to','切替中',' wechselt zu','переключение на','cambiando a')+' '+esc(st.loading.modelName)+'…'):'';
-      return sel+'<div class="ecl-model">'+esc(d.modelName)+' · '+d.nativeResolutionKm+' km'
-        +(d.runTime?(' · '+L('run','初期時刻','Lauf','прогон','pasada')+' '+EC(cfg).fmt(d.runTime,{hour:'2-digit',minute:'2-digit',month:'short',day:'numeric',timeZone:'UTC'})+' UTC'):'')
+      return sel+'<div class="ecl-model">'+esc(d.modelName)+' · '+Number(d.nativeResolutionKm)+' km'
+        +(d.runTime?(' · '+L('run','初期時刻','Lauf','прогон','pasada')+' '+esc(EC(cfg).fmt(d.runTime,{hour:'2-digit',minute:'2-digit',month:'short',day:'numeric',timeZone:'UTC'}))+' UTC'):'')
         +swap+'</div>';
     }
     /* ══ ⚠⚠⚠ (#R290) THE OPACITY CONTROL WAS IN A PANEL THAT HIDES IT ═══════════════════════════
@@ -1870,7 +1883,7 @@ export function weatherEC(HOST){
     function opRow(cfg){
       const v=state[cfg.id].op;
       return '<div class="dl-op-row"><label style="display:contents;">'+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')
-        +'<input type="range" class="ec-oplg" data-for="'+cfg.id+'" min="0" max="1" step="any" value="'+v+'"></label>'
+        +'<input type="range" class="ec-oplg" data-for="'+esc(cfg.id)+'" min="0" max="1" step="any" value="'+Number(v)+'"></label>'
         +'<span class="dl-op-val">'+Math.round(v*100)+'%</span></div>';
     }
     /* ⚠ (#R337) the wind's streaks over THIS layer — the switch belongs in this legend by #R16's
@@ -1900,7 +1913,7 @@ export function weatherEC(HOST){
       return '<label class="kl-period wx-iso-row" style="margin:7px 0 2px;cursor:pointer;">'
         +'<input type="checkbox" class="ec-isobars-box"'+(isobarsOn()?' checked':'')+' style="accent-color:var(--primary-color);margin:0;cursor:pointer;">'
         +'<span style="font-size:11px;color:var(--text-muted);">'
-        +esc(ecLbl(iso))+' · '+EC(cfg).ISOBAR_STEP_HPA+' hPa'
+        +ecLbl(iso)+' · '+Number(EC(cfg).ISOBAR_STEP_HPA)+' hPa'
         +'</span></label>';
     }
     function renderOne(cfg){
@@ -1911,7 +1924,7 @@ export function weatherEC(HOST){
         +'<button class="layer-popup-x" title="'+t('close')+'">×</button>'
         +'<h4>'+ecLbl(cfg)+'</h4>'
         +'<div class="ecl-one">'+barBody(cfg)+opRow(cfg)+isobarRow(cfg)+windPartsRow(cfg)+modelLine(cfg)+clock
-        +'<div class="ecl-when" data-for="'+cfg.id+'">'+whenLine(cfg)+'</div>'
+        +'<div class="ecl-when" data-for="'+esc(cfg.id)+'">'+esc(whenLine(cfg))+'</div>'
         +'</div>';
       closeBtn(el);
       const op=el.querySelector('.ec-oplg');
@@ -1948,7 +1961,7 @@ export function weatherEC(HOST){
       if((n|0)<60) setTimeout(()=>wireClock((n|0)+1),200); })(0);
 
     /* ── the Layers-panel rows ───────────────────────────────────────────────────────────────── */
-    function relabelRows(){ LAYERS.forEach(l=>{ const s=document.querySelector('#lyrrow-'+l.id+' .ec-lbl'); if(s) s.textContent=ecLbl(l);
+    function relabelRows(){ LAYERS.forEach(l=>{ const s=document.querySelector('#lyrrow-'+l.id+' .ec-lbl'); if(s) s.textContent=ecName(l);
       const o=document.getElementById('ec-op-'+l.id); if(o) o.setAttribute('aria-label',L('Opacity','不透明度')); }); if(anyOn()) renderLegend(); }   /* the slider's own word follows the language with the row's name (its accessible name is the two together) */
     function mountRows(){
       const dd=document.getElementById('layer-dropdown'); if(!dd||rowsMounted) return;
@@ -1957,7 +1970,7 @@ export function weatherEC(HOST){
         if(l.sub) return;   /* (#R439) a sub-layer's switch lives in its parent's legend, not here */
         if(document.getElementById('lyrrow-'+l.id)) return;
         const w=document.createElement('div'); w.className='lyr-row'; w.id='lyrrow-'+l.id;
-        w.innerHTML='<label class="layer-option"><input type="checkbox" id="dl-'+l.id+'"> <span class="ec-lbl" id="lyrname-'+l.id+'">'+ecLbl(l)+'</span></label><input type="range" class="lyr-op ec-op" data-for="'+l.id+'" id="ec-op-'+l.id+'" aria-label="'+L('Opacity','不透明度')+'" aria-labelledby="ec-op-'+l.id+' lyrname-'+l.id+'" min="0" max="1" step="any" value="'+state[l.id].op+'">';
+        w.innerHTML='<label class="layer-option"><input type="checkbox" id="dl-'+l.id+'"> <span class="ec-lbl" id="lyrname-'+l.id+'">'+ecLbl(l)+'</span></label><input type="range" class="lyr-op ec-op" data-for="'+l.id+'" id="ec-op-'+l.id+'" aria-label="'+L('Opacity','不透明度')+'" aria-labelledby="ec-op-'+l.id+' lyrname-'+l.id+'" min="0" max="1" step="any" value="'+Number(state[l.id].op)+'">';
         dd.appendChild(w);
         const cb=w.querySelector('#dl-'+l.id), op=w.querySelector('.ec-op');
         cb.addEventListener('change',()=>{ w.classList.toggle('on',cb.checked); toggle(l.id,cb.checked); });
@@ -2118,7 +2131,7 @@ export function weatherPanel(HOST){
       85:{i:'cloud-snow',d:LA('Snow showers','にわか雪','Schneeschauer','Снежный ливень','Chubascos de nieve')},86:{i:'cloud-snow',d:LA('Snow showers','にわか雪','Schneeschauer','Снежный ливень','Chubascos de nieve')},
       95:{i:'cloud-bolt',d:LA('Thunderstorm','雷雨','Gewitter','Гроза','Tormenta')},96:{i:'cloud-bolt',d:LA('Thunderstorm, hail','雹を伴う雷雨','Gewitter, Hagel','Гроза с градом','Tormenta, granizo')},99:{i:'cloud-bolt',d:LA('Thunderstorm, hail','雹を伴う雷雨','Gewitter, Hagel','Гроза с градом','Tormenta, granizo')} };
       /* ⚠ (#R241) THE ICON IS NOT A TRANSLATION, so it is no longer element 0 of a language array. */
-      const e=M[code]; return e?{icon:icon(e.i),desc:L.arr(e.d)}:{icon:icon('thermo'),desc:'—'}; }   /* (icon-system) `i` names a js/icons.js glyph; `icon` is its markup */
+      const e=M[code]; return e?{glyph:e.i,desc:L.arr(e.d)}:{glyph:'thermo',desc:'—'}; }   /* (icon-system) `glyph` names a js/icons.js glyph; `icon(glyph)` makes its markup where it is drawn */
     /* (#R289) the sixteen points come from js/compass.js. 「日本語設定でも…NEと表示される」 was reported
        against the always-on readout; it was true of this popup too, and of four other panels. */
     const dir=(d)=>(d==null||isNaN(d))?'':window.IntMapCompass.point(d,HOST.lang,16);
@@ -2198,7 +2211,7 @@ export function weatherPanel(HOST){
     function modelName(j){
       if(!j) return '';
       const src=j._src||'Open-Meteo';
-      if(src!=='Open-Meteo') return src;
+      if(src!=='Open-Meteo') return window.IntMapSafe.html(src);
       /* ⚠ NOT A TRANSLATION. 「Best match」 is Open-Meteo's own name for the no-`models=` default —
          the setting is called that in their console and their docs — and a model name that changes
          with the reader's language is a model name nobody can look up. It is data, like the ECMWF
@@ -2224,7 +2237,7 @@ export function weatherPanel(HOST){
         let dh=''; for(let i=0;i<days.length;i++){ const d=new Date(days[i]+'T00:00'); const dw=wx(j.daily.weather_code[i]);
           const mx=j.daily.temperature_2m_max[i], mn=j.daily.temperature_2m_min[i];
           const ff=_both?('<div class="wp-dayf">'+fF(mx)+'/'+fF(mn)+'°F</div>'):'';
-          dh+=`<div class="wp-day"><div>${i===0?L('Today','今日','Heute','Сег.','Hoy'):dn[d.getDay()]}</div><div class="di">${dw.icon}</div><b>${dT(mx)}</b><div>${dT(mn)}</div>${ff}</div>`; }
+          dh+=`<div class="wp-day"><div>${i===0?L('Today','今日','Heute','Сег.','Hoy'):window.IntMapSafe.html(dn[d.getDay()])}</div><div class="di">${icon(dw.glyph)}</div><b>${dT(mx)}</b><div>${dT(mn)}</div>${ff}</div>`; }
         /* ⚠ 「「更新時刻」にはブラウザ時刻ではなくデータの有効時刻を表示する」 — `new Date()` said when
            the panel was drawn, which is never what the reader wants to know: an observation an hour
            old drawn a second ago printed the second. `current.time` is the instant the numbers are
@@ -2232,15 +2245,15 @@ export function weatherPanel(HOST){
         const upd=c.time?fmtInstant(c.time):'—';
         const mslp=(c.pressure_msl!=null)?c.pressure_msl:(c.surface_pressure!=null?c.surface_pressure:null);
         p.innerHTML=head
-          +`<div class="wp-cur"><span class="wp-ico">${w.icon}</span><span class="wp-temp">${fmtTemp(c.temperature_2m)}</span><span style="flex:1;font-size:12px;color:var(--text-muted);">${w.desc}</span></div>`
+          +`<div class="wp-cur"><span class="wp-ico">${icon(w.glyph)}</span><span class="wp-temp">${fmtTemp(c.temperature_2m)}</span><span style="flex:1;font-size:12px;color:var(--text-muted);">${window.IntMapSafe.html(w.desc)}</span></div>`
           +`<div class="wp-grid">`
           +`<span>${L('Feels like','体感','Gefühlt','Ощущается','Sensación')}<br><b>${fmtTemp(c.apparent_temperature)}</b></span>`
           +`<span>${L('Humidity','湿度','Luftf.','Влажность','Humedad')}<br><b>${c.relative_humidity_2m!=null?Math.round(c.relative_humidity_2m)+'%':'—'}</b></span>`
-          +`<span>${L('Wind','風','Wind','Ветер','Viento')}<br><b>${wind(c.wind_speed_10m)} ${dir(c.wind_direction_10m)}</b></span>`
-          +`<span>${L('Gusts','突風','Böen','Порывы','Rachas')}<br><b>${wind(c.wind_gusts_10m)}</b></span>`
+          +`<span>${L('Wind','風','Wind','Ветер','Viento')}<br><b>${window.IntMapSafe.html(wind(c.wind_speed_10m))} ${dir(c.wind_direction_10m)}</b></span>`
+          +`<span>${L('Gusts','突風','Böen','Порывы','Rachas')}<br><b>${window.IntMapSafe.html(wind(c.wind_gusts_10m))}</b></span>`
           +`<span>${L('Pressure (MSL)','海面気圧','Druck (NN)','Давление (у.м.)','Presión (NM)')}<br><b>${mslp!=null?Math.round(mslp)+' hPa':'—'}</b></span>`
           +`<span>${L('Precip.','降水','Niederschl.','Осадки','Precip.')}<br><b>${c.precipitation!=null?window.IntMapSafe.html(c.precipitation)+' mm':'—'}</b></span>`
-          +`<span style="grid-column:1/-1;">${L('Valid at','有効時刻','Gültig','Действительно на','Válido a las')}<br><b>${upd}</b></span>`
+          +`<span style="grid-column:1/-1;">${L('Valid at','有効時刻','Gültig','Действительно на','Válido a las')}<br><b>${window.IntMapSafe.html(upd)}</b></span>`
           +`</div><div class="wp-days">${dh}</div>`
           +`<div style="margin-top:9px;font-size:9.5px;color:var(--text-muted);">${modelName(j)} · ${L('drag to move','ドラッグで移動','zum Verschieben ziehen','перетащите','arrastra para mover')}</div>`;
         p.querySelector('.wp-x').onclick=close; { const rf=p.querySelector('.wp-rf'); if(rf) rf.onclick=()=>open(_lastLL||lngLat,{fresh:true}); } place();

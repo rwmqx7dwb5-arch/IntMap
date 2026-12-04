@@ -276,7 +276,7 @@ export function makeAtlasMarkdown(CTX) {
   function listHtml(n) {
     const tag = n.type === 'ol' ? 'ol' : 'ul';
     let h = '<' + tag + ' class="atl-' + tag + (n.loose ? ' atl-loose' : '') + '"';
-    if (tag === 'ol' && n.start && n.start !== 1) h += ' start="' + n.start + '"';
+    if (tag === 'ol' && n.start && n.start !== 1) h += ' start="' + Number(n.start) + '"';
     h += '>';
     for (let i = 0; i < n.items.length; i++) h += '<li class="atl-li">' + blocksHtml(n.items[i], !n.loose) + '</li>';
     return h + '</' + tag + '>';
@@ -286,7 +286,7 @@ export function makeAtlasMarkdown(CTX) {
     let h = '';
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
-      if (n.t === 'raw') { h += n.v; continue; }
+      if (n.t === 'raw') { h += esc(n.v); continue; }   /* a line of B placeholders only (RE_BLOCK_PH_LINE) — nothing in it is escaped */
       if (n.t === 'hr') { h += '<hr class="atl-hr">'; continue; }
       if (n.t === 'h') { h += headingHtml(n); continue; }
       if (n.t === 'quote') { h += '<blockquote class="atl-bq">' + blocksHtml(n.kids, false) + '</blockquote>'; continue; }

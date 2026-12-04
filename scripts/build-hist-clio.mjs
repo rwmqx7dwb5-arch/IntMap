@@ -83,12 +83,12 @@ import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import pc from 'polygon-clipping';
 import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coast.mjs';
-import { simplifyRing, ringArea } from './histborders/geom.mjs';
+import { pointInRing, simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE, clockFloor } from './histclio/coast-snap.mjs';
 import { sheetReach } from '../js/hist-sheet-pick.js';
-import { heavyEntry, peakOfThisProcessMB } from './heavy-lock.mjs';
-await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
+import { heavyEntry, peakOfThisProcessMB, reserveWorkerMemory, waitForWorkerMemory } from './heavy-lock.mjs';
+await heavyEntry(import.meta.url, { elastic: true });   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'hist-clio.js');
@@ -727,8 +727,35 @@ export const takesGround = (R, realms) => (r) => R.over.includes(r.name) || (!!(
      `s`, and reassigns exactly as above — the `over` rows keep everything outside that outline. The row says so
      (`he`, beside `hy`/`hs`/`ho`) and the card says so. The line is the same: did the `over` state govern that ground in
      those years? A force present by the sovereign's agreement is not a government of the ground. */
+/* A preceding row can document the very same land. Its reviewed point selects one source polygon,
+   rather than carrying the polity's entire former territory forward. The receiving authority,
+   the years of the correction and the outline's source year are independent facts. */
+const holdsPoint = (polygon, point) => pointInRing(point, polygon[0]) && !polygon.slice(1).some(ring => pointInRing(point, ring));
+function groundReference(R, rows) {
+  const { year, point } = R.reference;
+  const date = ymd(year, 7, 1);
+  const hits = [];
+  for (const r of rows) {
+    if (r.qid !== R.wd || r.s > date || r.e <= date) continue;
+    for (const polygon of r.polys) if (holdsPoint(polygon, point)) hits.push({ ...r, polys: [polygon] });
+  }
+  return hits.length === 1 ? hits[0] : null;
+}
+function validGroundReference(R) {
+  const { year, point } = R.reference;
+  return Number.isInteger(year) && year < R.s && Number.isInteger(R.e)
+    && Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)
+    && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90
+    && Array.isArray(R.sources) && R.sources.length > 0 && R.sources.every(url => /^https:\/\//.test(url));
+}
 function heldSpan(R, mine) {
   const S = ymd(R.s, 1, 1);
+  if (R.reference) {
+    if (!validGroundReference(R)) throw new Error(`ground «${R.name}»: an earlier reference needs a source, a year and a point`);
+    const row = groundReference(R, mine);
+    if (!row) throw new Error(`ground «${R.name}»: the point selects no unique reference polygon in ${R.reference.year}`);
+    return { S, T: ymd(R.reference.year, 7, 1), E: ymd(R.e + 1, 1, 1), firsts: [row] };
+  }
   if (R.e == null) { const T = Math.min(...mine.map((r) => r.s)); return { S, T, E: T, firsts: mine.filter((r) => r.s === T) }; }
   const E = ymd(R.e + 1, 1, 1), after = mine.filter((r) => r.s >= E);
   if (!after.length) return null;
@@ -768,7 +795,7 @@ function applyHeld(rows, G) {
        Denmark is judged twice, Greenland 1941–1945 and the Faroe Islands 1941–1944, and the second must take the outline
        of Cliopatria's own 1945 row, not the first judgement's derived one) */
     const mine = out.filter((r) => r.name === R.name && !(r.meta && r.meta.hy != null));
-    if (!mine.length) continue;
+    if (!mine.length && !R.reference) continue;
     const span = heldSpan(R, mine);
     if (!span) continue;
     const { S, T, E, firsts } = span;
@@ -777,6 +804,7 @@ function applyHeld(rows, G) {
     if (firsts.length > 1) { try { polys = cleanPolys(fromPC(pc.union(...firsts.map((r) => toPC(r.polys))))); } catch (e) { polys = firsts.flatMap((r) => r.polys); } }
     const meta = { ...firsts[0].meta, hy: unymd(T)[0], hs: R.s, ho: R.over.join(', ') };
     if (R.e != null) meta.he = R.e;
+    if (R.reference) meta.hp = R.reference.point;
     const next = [], realms = new Set(out.filter((r) => R.over.includes(r.name) && r.meta && r.meta.of).map((r) => r.meta.of)), takes = takesGround(R, realms);
     /* (coast-snap-gaps) the `over` rows first, polygon by polygon (`heldWhole`); what a polygon taken whole had outside the
        outline is also taken from the realms over the same years */
@@ -788,16 +816,17 @@ function applyHeld(rows, G) {
         const inside = cut('intersection', [p], polys);
         if (!inside) { keep.push(p); continue; }
         const outside = cut('difference', [p], polys);
-        if (heldWhole(inside, outside)) { held.push(p); if (outside) extra.push({ s: Math.max(r.s, S), e: Math.min(r.e, E), polys: outside }); }
+        if (R.reference ? !outside : heldWhole(inside, outside)) { held.push(p); if (outside) extra.push({ s: Math.max(r.s, S), e: Math.min(r.e, E), polys: outside }); }
         else { held.push(...inside); if (outside) keep.push(...outside); }
       }
-      split.set(r, { keep, held });
+      if (held.length || !R.reference) split.set(r, { keep, held });
     }
     if (extra.length) console.error(`ground: «${R.name}» over ${R.over.join(', ')} ${R.s}–${R.e ?? ''}: ${extra.length} polygon(s) of the over rows taken whole (only pieces narrower than the record's band lay outside the outline)`);
     for (const r of out) {
-      if (!takes(r) || r.e <= S || r.s >= E) { next.push(r); continue; }
+      const sp = split.get(r);
+      if (!takes(r) || r.e <= S || r.s >= E || (R.reference && !sp && (!r.meta?.r || !meets(r.bb, bboxOf(polys))))) { next.push(r); continue; }
       if (r.s < S) next.push({ ...r, e: S });
-      const s0 = Math.max(r.s, S), e0 = Math.min(r.e, E), sp = split.get(r);
+      const s0 = Math.max(r.s, S), e0 = Math.min(r.e, E);
       let g, h = null;
       if (sp) { g = sp.keep.length ? sp.keep : null; h = sp.held.length ? sp.held : null; }
       else {
@@ -872,7 +901,7 @@ async function wdFetch(url, accept) {
     await new Promise((res) => setTimeout(res, wait * 1000));
   }
 }
-async function fetchUpstream() {
+async function fetchShapeArchive() {
   mkdirSync(CACHE, { recursive: true });
   const zip = join(CACHE, UPSTREAM.file);
   if (!existsSync(zip) || sha(zip) !== UPSTREAM.sha256) {
@@ -885,6 +914,10 @@ async function fetchUpstream() {
   /* Windows' own bsdtar reads zip; a GNU tar first on PATH (Git Bash) reads «C:» as a remote host */
   if (!existsSync(join(CACHE, UPSTREAM.member))) execFileSync(process.platform === 'win32' ? join(process.env.SystemRoot || 'C:' + String.fromCharCode(92) + 'Windows', 'System32', 'tar.exe') : 'unzip', process.platform === 'win32' ? ['-xf', zip, '-C', CACHE] : ['-o', '-q', zip, '-d', CACHE]);
   console.error('cliopatria: ' + join(CACHE, UPSTREAM.member));
+}
+
+async function fetchUpstream() {
+  await fetchShapeArchive();
   const rows = readUpstream().map((f) => f.properties).filter((p) => p.Type === 'POLITY');
   /* the SECOND identity statement each row makes: the English Wikipedia article it names, resolved to the
      item that article belongs to (its enwiki sitelink — a fact about the article, not a spelling match) */
@@ -1069,6 +1102,7 @@ function northOfTreaty(polys) {
    3166-2 code, the outline from data/admin1-world.json.gz), cut from every sheet piece before its date like a record
    above. The page and the gate need nothing: the piece is gone from the bundle. */
 const STATELESS = join(ROOT, 'scripts', 'histclio', 'stateless.json');
+const SHEET_REVIEW = join(ROOT, 'scripts', 'histclio', 'sheet-review.json');
 const ADMIN1 = join(ROOT, 'data', 'admin1-world.json.gz');
 export function statelessRows() {
   const spec = JSON.parse(readFileSync(STATELESS, 'utf8')).land;
@@ -1084,6 +1118,8 @@ export function statelessRows() {
 const polysSha = (polys) => createHash('sha256').update(JSON.stringify(polys)).digest('hex').slice(0, 24);
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
+  const { reviewSheets, sheetClaims } = await import('./histclio/sheet-review.mjs');
+  const reviews = reviewSheets(er, JSON.parse(readFileSync(SHEET_REVIEW, 'utf8')), inRingXY);
   /* the clock's floor and CShapes' last year bound the reach of the first and the last sheet — the page's own values */
   const floor = clockFloor(), lastY = Math.floor(ohm.top / 10000) - (ohm.top % 10000 === 101 ? 1 : 0);
   const csLo = Math.min(...ohm.rows.filter((o) => o.cs).map((o) => Math.floor(o.s / 10000)));
@@ -1096,24 +1132,26 @@ async function restSheets(clio, ohm, clip) {
   const put = (r) => { const k = r.join(';'); let i = pool.get(k); if (i == null) { i = rings.length; rings.push(r); pool.set(k, i); } return i; };
   er.snaps.forEach((sn, si) => {
     const [a, b] = sheetReach(sn.y, sheets, csLo, Math.min(floor, sn.y), lastY);
+    if (b < a) { snaps.push({ sn, pieces: [] }); return; }
     const S = ymd(a, 1, 1), E = ymd(b + 1, 1, 1);
     const res = (ids) => cleanPolys(northOfTreaty(ids.map((p) => p.map((ri) => er.rings[ri]))));
-    const list = sn.feats.map((f) => res(f[2])).concat((sn.blank || []).map(res));
-    const near = b < a ? [] : clio.filter((c) => c.s < E && c.e > S);
-    list.forEach((polys, i) => {
-      if (b < a || !polys.length) return;
-      const bb = bboxOf(polys), cut = near.filter((c) => meets(c.bb, bb)).map((c) => ({ s: c.s, e: c.e, polys: c.polys, bb: c.bb, cells: c.cells, g: c.h, rec: '__HISTCLIO' }));
-      for (const x of none) if (x.e > S && meets(x.bb, bb)) cut.push({ s: S, e: Math.min(x.e, E), polys: x.polys, bb: x.bb, cells: x.cells, g: x.g, rec: x.rec });
-      jobs.push({ kind: 'sheetrow', row: { s: S, e: E, polys, bb, area: areaOf(polys), rec: SHEETS }, cut });
+    const claims = sheetClaims(sn, S, E, reviews);
+    const near = clio.filter((c) => c.s < E && c.e > S);
+    claims.forEach((claim, i) => {
+      const { start, end } = claim, polys = res(claim.polygons);
+      if (!polys.length) return;
+      const bb = bboxOf(polys), cut = near.filter((c) => c.s < end && c.e > start && meets(c.bb, bb)).map((c) => ({ s: c.s, e: c.e, polys: c.polys, bb: c.bb, cells: c.cells, g: c.h, rec: '__HISTCLIO' }));
+      for (const x of none) if (x.e > start && meets(x.bb, bb)) cut.push({ s: start, e: Math.min(x.e, end), polys: x.polys, bb: x.bb, cells: x.cells, g: x.g, rec: x.rec });
+      jobs.push({ kind: 'sheetrow', row: { s: start, e: end, polys, bb, area: areaOf(polys), rec: SHEETS }, cut });
       owner.push([si, i]);
     });
-    snaps.push({ sn, S, E, pieces: list.map(() => []) });
+    snaps.push({ sn, S, E, claims, pieces: claims.map(() => []) });
   });
   const done = await clip(jobs);
   done.forEach((pcs, j) => { const [si, i] = owner[j]; snaps[si].pieces[i] = pcs; });
   let whole = 0, split = 0, dropped = 0, pieces = 0;
-  const out = snaps.map(({ sn, S, E, pieces: P }) => {
-    const nf = sn.feats.length, feats = [], blank = [], blankPrecision = [], blankWhen = [], cuts = new Set();
+  const out = snaps.map(({ sn, S, E, claims, pieces: P }) => {
+    const feats = [], blank = [], blankPrecision = [], blankWhen = [], cuts = new Set();
     P.forEach((pcs, i) => {
       if (!pcs.length) { dropped++; return; }
       if (pcs.length === 1 && pcs[0].s === S && pcs[0].e === E) whole++; else split++;
@@ -1122,8 +1160,9 @@ async function restSheets(clio, ohm, clip) {
         const w = pc.s === S && pc.e === E ? null : [pc.s, pc.e];
         if (w) { if (pc.s !== S) cuts.add(pc.s); if (pc.e !== E) cuts.add(pc.e); }
         const ps = pc.polys.map((p) => p.map(put));
-        if (i < nf) feats.push([sn.feats[i][0], w ? { ...(sn.feats[i][1] || {}), [SHEET_W]: w } : sn.feats[i][1], ps]);
-        else { blank.push(ps); blankPrecision.push(sn.blankPrecision ? sn.blankPrecision[i - nf] : null); blankWhen.push(w); }
+        const claim = claims[i];
+        if (claim.name !== undefined) feats.push([claim.name, w ? { ...(claim.props || {}), [SHEET_W]: w } : claim.props, ps]);
+        else { blank.push(ps); blankPrecision.push(claim.precision ?? null); blankWhen.push(w); }
       }
     });
     const o = { key: sn.key, y: sn.y, feats };
@@ -1226,31 +1265,31 @@ function jobKey(job, ohmSha) {
    ⚠ WHAT A THREAD "HOLDS" IS ITS PRIVATE BYTES, NOT ITS V8 HEAP. A first version budgeted each thread at the heap it reported
    (`getHeapStatistics`) and reached 16 threads and 30.1 GB private while the process's working set read 1.7 GB — both readings
    were small, the commitment was not. So a thread is budgeted at THREAD_HEAP_MB, the ceiling the thread is started with, until
-   a build on this machine has measured the real figure: the process's peak private bytes divided by the threads that ran
-   (main thread included, so it errs high), kept in the cache directory for the next build (FOOTPRINT). */
+   a build on this machine has measured the process's peak private bytes divided by its peak concurrent worker count.
+   This empirical average includes the main thread but can miss variation between workers. It stays separate from the
+   V8 old-generation ceiling and is kept in the cache directory for the next build (FOOTPRINT). */
 const THREAD_HEAP_MB = 4096;
-/* (hist-polity-gaps) THE POOL'S COMMITMENT HAS A CEILING OF ITS OWN. `fits` reads os.freemem(), and on Windows that is free
-   PHYSICAL memory: trimmed working sets keep it high while the threads' private bytes grow. MEASURED 2026-12-03 00:06: the
-   pool reached 32,665 MB peak private bytes on a 32,255 MB host; scripts/heavy-lock.mjs learned that as the build's need, so
-   every later build waited for more memory than the machine has. The pool is now bounded to half the machine (COMMIT_SHARE)
-   at the per-thread budget — 4 threads of 4,096 MB on that host — so its peak is a number the queue can admit.
-   Lapses if the threads' budget is measured below THREAD_HEAP_MB (the bound then admits more threads, by the same rule). */
-const COMMIT_SHARE = 0.5;
 const FOOTPRINT = join(CACHE, 'thread-footprint.json');
 function pool(ohm) {
   const N = Math.max(1, Math.min(16, (os.availableParallelism ? os.availableParallelism() : os.cpus().length) - 2));
-  const MBy = 1024 * 1024;
   let learned = null; try { learned = JSON.parse(readFileSync(FOOTPRINT, 'utf8')).mb; } catch (_) { /* first cold build here */ }
-  const per = Math.min(THREAD_HEAP_MB, learned > 0 ? learned : THREAD_HEAP_MB) * MBy;
-  const CAP = Math.max(1, Math.min(N, Math.floor(COMMIT_SHARE * os.totalmem() / per)));
-  const workers = [];   /* { w, now } — `now` the heap the thread last reported (below its real use, so the budget errs high) */
-  let most = 0;   /* the most threads that ran at once */
-  const start = () => {
-    const r = { w: new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm }, resourceLimits: { maxOldGenerationSizeMb: THREAD_HEAP_MB } }), now: 0 };
-    workers.push(r); most = Math.max(most, workers.length); return r;
+  const per = Number.isFinite(learned) && learned > 0 ? learned : THREAD_HEAP_MB;
+  const workers = [];
+  let most = 0;
+  const start = (release) => {
+    let worker;
+    try {
+      worker = new Worker(fileURLToPath(import.meta.url), { workerData: { role: 'clip', ohm },
+        resourceLimits: { maxOldGenerationSizeMb: THREAD_HEAP_MB } });
+    } catch (error) {
+      void release();
+      throw error;
+    }
+    const row = { w: worker, release };
+    workers.push(row);
+    most = Math.max(most, workers.length);
+    return row;
   };
-  const measure = (r) => r.w.getHeapStatistics().then((h) => { r.now = h.total_heap_size + (h.external_memory || 0); }, () => {});
-  const fits = () => os.freemem() - workers.reduce((t, r) => t + Math.max(0, per - r.now), 0) >= per;
   mkdirSync(JOBS, { recursive: true });
   const LAND = ':land:' + LAND_W + ':' + LAND_SHARE + ':tiled2:shore:' + inlandKmFor('__HISTCLIO') + '/' + inlandKmFor(SHEETS) + '/' + inlandKmFor() + ':' + sha(join(ROOT, 'data', 'coastline.json.gz'));
   const ohmSha = sha(HB) + ':window-only' + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
@@ -1264,7 +1303,15 @@ function pool(ohm) {
     if (!left) return resolve(out);
     let next = 0;
     const feed = (r) => { if (next >= todo.length) return; const id = todo[next++]; r.w.postMessage({ id, job: jobs[id] }); };
-    const grow = () => { while (workers.length < CAP && next < todo.length && fits()) { const r = start(); attach(r); feed(r); } };
+    const grow = () => {
+      while (workers.length < N && next < todo.length) {
+        const release = reserveWorkerMemory(per);
+        if (!release) break;
+        const worker = start(release);
+        attach(worker);
+        feed(worker);
+      }
+    };
     const attach = (r) => {
       r.w.removeAllListeners('message'); r.w.removeAllListeners('error');
       r.w.on('message', (m) => {
@@ -1274,20 +1321,23 @@ function pool(ohm) {
         if (--left % 100 === 0) console.error(`  … ${jobs.length - left} / ${jobs.length} (${((Date.now() - t0) / 1000).toFixed(0)} s, ${workers.length} threads)`);
         if (!left) return resolve(out);
         feed(r);
-        measure(r).then(grow);
+        grow();
       });
       r.w.on('error', reject);
     };
-    if (!workers.length) start();
-    for (const r of workers) { attach(r); feed(r); }
+    const begin = async () => {
+      if (!workers.length) start(await waitForWorkerMemory(per));
+      for (const r of workers) { attach(r); feed(r); }
+    };
+    begin().catch(reject);
   });
   const close = () => {
     if (most) {
       const peak = peakOfThisProcessMB();
-      console.error(`subtraction threads: at most ${most} of ${CAP} ran at once (budgeted ${Math.round(per / MBy)} MB each); process peak ${Math.round(peak)} MB`);
+      console.error(`subtraction threads: at most ${most} of ${N} ran at once (budgeted ${Math.round(per)} MB each); process peak ${Math.round(peak)} MB`);
       try { writeFileSync(FOOTPRINT, JSON.stringify({ mb: Math.ceil(peak / most), threads: most, at: new Date().toISOString() })); } catch (_) { /* only the next build's first budget */ }
     }
-    return Promise.all(workers.map((r) => r.w.terminate()));
+    return Promise.all(workers.map(async r => { try { await r.w.terminate(); } finally { await r.release(); } }));
   };
   return { run, close, N };
 }
@@ -1533,7 +1583,11 @@ function checkGround(d, review, ok) {
   if (!G || !Array.isArray(G.rows) || !Array.isArray(G.refuted) || !Array.isArray(G.pending)) return;
   const k0 = (f) => ymd(f[2], f[3], f[4]), k1 = (f) => ymd(f[5], f[6], f[7]);
   const twice = [], once = new Set();
-  for (const R of [...G.rows, ...G.refuted]) for (const k of heldKeys(R)) { if (once.has(k)) twice.push(k); once.add(k); }
+  for (const R of [...G.rows, ...G.refuted]) for (const key of heldKeys(R)) {
+    const k = R.reference ? key + '|' + R.reference.point : key;
+    if (once.has(k)) twice.push(k);
+    once.add(k);
+  }
   ok(twice.length === 0, 'scripts/histclio/review.json judges ' + twice.length + ' ground finding(s) more than once: ' + twice.slice(0, 4).join(', '));
   const held = heldFindingsOf(d.feats, d.rings, readFacts(), d.ids || {}), raised = new Set(held.map((x) => x.name + '|' + x.over));
   const listed = groundJudged(G); for (const p of G.pending) listed.add(p.name + '|' + p.over);
@@ -1543,22 +1597,37 @@ function checkGround(d, review, ok) {
     ok(!!(R.why && R.note), 'ground: «' + R.name + '» ← ' + (R.over || []).join(', ') + ' is refuted without a reason (why) and a note');
     for (const k of heldKeys(R)) ok(raised.has(k), 'ground: ' + k + ' is refuted, but nothing raises it any more — remove the entry');
   }
-  const cellsF = (f) => cellsOf(f[8].map((p) => p.map((i) => d.rings[i])));
+  const polysF = (f) => f[8].map((p) => p.map((i) => d.rings[i]));
+  const cellsF = (f) => cellsOf(polysF(f));
+  const carries = (f, R) => f[0].en === R.name && f[9] && f[9].hy != null && f[9].hs === R.s
+    && (f[9].he ?? null) === (R.e ?? null) && String(f[9].hp || '') === String(R.reference?.point || '');
   for (const R of G.rows) {
     const tag = 'ground: «' + R.name + '»';
     ok(Number.isInteger(R.s) && Array.isArray(R.over) && R.over.length > 0, tag + ' must state the year history gives (s) and the rows the ground is taken from (over)');
     ok(R.e == null || (Number.isInteger(R.e) && R.e >= R.s), tag + ': e (the last year the ground is the polity\'s while `over` draws it) must be a whole year, not before s');
     ok(/^Q\d+$/.test(String(R.wd || '')), tag + ' must name the Wikidata item (wd) of the polity');
     ok(typeof R.history === 'string' && R.history.length > 20, tag + ' must say what history states');
+    if (R.reference) ok(validGroundReference(R), tag + ' needs a cited earlier shape year and a valid point selecting its polygon');
     if (!Number.isInteger(R.s) || !Array.isArray(R.over)) continue;
     /* (hist-findings-sweep) one polity may be judged more than once (Denmark: Greenland and the Faroes) — each judgement
        answers for the rows that say ITS years */
-    const carried = d.feats.filter((f) => f[0].en === R.name && f[9] && f[9].hy != null && f[9].hs === R.s && (f[9].he == null ? null : f[9].he) === (R.e == null ? null : R.e));
-    ok(carried.length > 0, tag + ' is not drawn back to ' + R.s + ' — the record changed; re-judge or remove the row');
+    const carried = d.feats.filter((f) => carries(f, R));
+    ok(carried.length > 0, tag + ' has no reviewed geometry for ' + R.s + ' — the record changed; re-judge or remove the row');
     if (!carried.length) continue;
     const hy = carried[0][9].hy, S = ymd(R.s, 1, 1), T = ymd(hy, 1, 1);
     const own = d.feats.filter((f) => f[0].en === R.name && !(f[9] && f[9].hy != null));
-    if (R.e == null) {
+    if (R.reference) {
+      const { year, point } = R.reference, E = ymd(R.e + 1, 1, 1);
+      const reference = groundReference(R, own.map(f => ({ qid: f[1], s: k0(f), e: k1(f), polys: polysF(f) })));
+      ok(reference && hy === year, tag + ' must name the single reference polygon that contains ' + point + ' in ' + year);
+      ok(carried.every(f => k0(f) >= S && k1(f) <= E && f[1] === R.wd && f[9].hy === year), tag + ' carries a different polity, date range or source year');
+      let through = S;
+      for (const f of carried.filter(f => polysF(f).some(p => holdsPoint(p, point))).sort((a, b) => k0(a) - k0(b))) {
+        if (k0(f) > through) break;
+        through = Math.max(through, k1(f));
+      }
+      ok(through === E, tag + ' does not cover the referenced point for the entire reviewed period');
+    } else if (R.e == null) {
       ok(carried.every((f) => k0(f) >= S && k1(f) <= T && f[9].hs === R.s && f[9].hy === hy && f[9].he == null), tag + ' must be drawn back only between 1 January ' + R.s + ' and its first outline (' + hy + '), and say so on every row');
       const early = own.filter((f) => k0(f) < T);
       ok(early.length === 0, tag + ' has a row of its own before ' + hy + ', the year review.json says its first outline is');
@@ -1588,7 +1657,7 @@ function checkGround(d, review, ok) {
       }
     }
   }
-  const stray = d.feats.filter((f) => f[9] && f[9].hy != null && !G.rows.some((R) => R.name === f[0].en && R.s === f[9].hs && (R.e == null ? null : R.e) === (f[9].he == null ? null : f[9].he)));
+  const stray = d.feats.filter((f) => f[9] && f[9].hy != null && !G.rows.some((R) => carries(f, R)));
   ok(stray.length === 0, stray.length + ' Cliopatria row(s) carry an outline back to a year no ground row states: ' + stray.slice(0, 3).map((f) => f[0].en + ' ' + f[9].hs).join(', '));
 }
 /* (hist-findings-sweep) review.json `places`: each entry stated whole, withholding something, and nothing named inside its
@@ -1651,6 +1720,7 @@ const arg = process.argv.slice(2);
 if (!isMainThread && workerData && workerData.role === 'clip') workerMain();
 else if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.url))) {
   if (arg.includes('--check')) check();
+  else if (arg.includes('--fetch-shapes')) await fetchShapeArchive();
   else if (arg.includes('--fetch')) await fetchUpstream();
   else if (arg.includes('--ohm-late')) await lateOnly();
   else if (arg.includes('--identities')) identities();

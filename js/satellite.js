@@ -197,26 +197,26 @@ export function satellite(HOST){
     const p=satProviderById(HOST.satState.providerId)||HOST.SAT_PROVIDERS[0];
     let opts='';
     HOST.SAT_PROVIDERS.forEach(pr=>{
-      const sel=pr.id===HOST.satState.providerId?' selected':'', nm=LS().arr(pr.name);
-      if(pr.tier==='free') opts+=`<option value="${pr.id}"${sel}>${nm}</option>`;
-      else { const has=satHasKey(pr); opts+=`<option value="${pr.id}"${sel}${has?'':' disabled'}>${has?'':''}${nm}${has?'':' — '+HOST.t('satLocked')}</option>`; }
+      const sel=pr.id===HOST.satState.providerId?' selected':'', nm=window.IntMapSafe.html(LS().arr(pr.name)), pid=window.IntMapSafe.html(pr.id);
+      if(pr.tier==='free') opts+=`<option value="${pid}"${sel}>${nm}</option>`;
+      else { const has=satHasKey(pr); opts+=`<option value="${pid}"${sel}${has?'':' disabled'}>${has?'':''}${nm}${has?'':' — '+HOST.t('satLocked')}</option>`; }
     });
     let dateCtrl;
     if(p.dated&&p.dateMode==='day'){
-      dateCtrl=`<div class="satc-row"><label for="satc-day">${HOST.t('satDate')}</label><div class="satc-date"><button class="satc-step" id="satc-prev" title="${HOST.t('satPrevDay')}">${icon('chevronL')}</button><input type="date" id="satc-day" value="${HOST.satState.day}" max="${satMaxDay()}"><button class="satc-step" id="satc-next" title="${HOST.t('satNextDay')}">${icon('chevronR')}</button></div></div>`;
+      dateCtrl=`<div class="satc-row"><label for="satc-day">${HOST.t('satDate')}</label><div class="satc-date"><button class="satc-step" id="satc-prev" title="${HOST.t('satPrevDay')}">${icon('chevronL')}</button><input type="date" id="satc-day" value="${window.IntMapSafe.html(HOST.satState.day)}" max="${satMaxDay()}"><button class="satc-step" id="satc-next" title="${HOST.t('satNextDay')}">${icon('chevronR')}</button></div></div>`;
     } else if(p.dated&&p.dateMode==='year'){
-      const yo=p.years.map(y=>`<option value="${y}"${y===HOST.satState.year?' selected':''}>${y}</option>`).join('');
+      const yo=p.years.map(y=>`<option value="${window.IntMapSafe.html(y)}"${y===HOST.satState.year?' selected':''}>${window.IntMapSafe.html(y)}</option>`).join('');
       dateCtrl=`<div class="satc-row"><label for="satc-year">${HOST.t('satDate')}</label><select id="satc-year">${yo}</select></div>`;
     } else {
-      dateCtrl=`<div class="satc-row"><label>${HOST.t('satDate')}</label><span class="satc-latest">${p.epoch?p.epoch[0]+'–'+p.epoch[1]:HOST.t('satLatest')}</span></div>`;
+      dateCtrl=`<div class="satc-row"><label>${HOST.t('satDate')}</label><span class="satc-latest">${p.epoch?window.IntMapSafe.html(p.epoch[0]+'–'+p.epoch[1]):HOST.t('satLatest')}</span></div>`;
     }
     panel.innerHTML=`<div class="satc-head">${icon('antenna')} <span>${HOST.t('satCtrlTitle')}</span><button id="satc-close" title="${IntMapLang.t(HOST.lang,'Close','閉じる','Schließen','Закрыть','Cerrar')}" aria-label="${IntMapLang.t(HOST.lang,'Close','閉じる','Schließen','Закрыть','Cerrar')}" style="margin-left:auto;background:transparent;border:none;color:var(--text-muted);width:26px;height:26px;font-size:22px;font-weight:300;line-height:1;cursor:pointer;">×</button></div>`+
       `<div class="satc-row"><label for="satc-provider">${HOST.t('satProvider')}</label><select id="satc-provider">${opts}</select></div>`+
       dateCtrl+
       '<div id="satc-extra"></div>'+
-      `<div class="satc-row"><label for="satc-op">${HOST.t('opacity')}</label><input type="range" id="satc-op" min="0.2" max="1" step="0.05" value="${HOST.satState.opacity}"></div>`+
+      `<div class="satc-row"><label for="satc-op">${HOST.t('opacity')}</label><input type="range" id="satc-op" min="0.2" max="1" step="0.05" value="${Number(HOST.satState.opacity)}"></div>`+
       aiSatChangeBlockHTML(p)+
-      `<div class="satc-attr"><span>${p.attribution||''}</span><span id="satc-terms"></span></div>`;
+      `<div class="satc-attr"><span>${window.IntMapSafe.html(p.attribution||'')}</span><span id="satc-terms"></span></div>`;
     { const ex=panel.querySelector('#satc-extra'); if(ex) ex.replaceWith(satBuildCapture(p)); const tm=panel.querySelector('#satc-terms'); if(tm) tm.append(satBuildLicence(p)); }
     satWireCapture(panel,p);
     const sp=panel.querySelector('#satc-provider'); if(sp) sp.onchange=ev=>satSelectProvider(ev.target.value);
@@ -237,10 +237,10 @@ export function satellite(HOST){
     if(!satRenderKeyInputs._lang){ satRenderKeyInputs._lang=1; try{ window.addEventListener('intmap-lang',satRelabelKeyInputs); }catch(_){} }
     wrap.innerHTML=HOST.SAT_PROVIDERS.filter(p=>p.tier==='pro').map(p=>{
       const v=HOST.satKeys[p.keyName]||'', on=!!String(v).trim();
-      const nm=(p.keyLabel&&LS().arr(p.keyLabel))||LS().arr(p.name);
+      const nm=window.IntMapSafe.html((p.keyLabel&&LS().arr(p.keyLabel))||LS().arr(p.name));
       return `<div class="sat-key-row"><div class="sat-key-top"><span class="sat-key-name">${nm}</span>`+
         `<span class="sat-key-status ${on?'on':''}">${on?'● '+HOST.t('satKeyConnected'):'○ '+HOST.t('satKeyNone')}</span></div>`+
-        `<input type="text" class="sat-key-input" data-keyname="${p.keyName}" value="${String(v).replace(/"/g,'&quot;')}" placeholder="${String(p.keyPh||'').replace(/"/g,'&quot;')}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`;
+        `<input type="text" class="sat-key-input" data-keyname="${window.IntMapSafe.html(p.keyName)}" value="${window.IntMapSafe.html(String(v))}" placeholder="${window.IntMapSafe.html(String(p.keyPh||''))}" autocomplete="off" autocapitalize="off" spellcheck="false"></div>`;
     }).join('');
   }
   /* ══ (#R466) THE LANGUAGE CAN CHANGE WHILE THIS LIST IS ON SCREEN ═════════════════════════════
@@ -288,11 +288,11 @@ export function satellite(HOST){
     if(!p||!p.dated) return '';
     const today=satMaxDay(); let inputs;
     if(p.dateMode==='year'){
-      const yo=v=>(p.years||[]).map(y=>`<option value="${y}"${y===v?' selected':''}>${y}</option>`).join('');
+      const yo=v=>(p.years||[]).map(y=>`<option value="${window.IntMapSafe.html(y)}"${y===v?' selected':''}>${window.IntMapSafe.html(y)}</option>`).join('');
       inputs=`<select id="aic-date-a" aria-label="${IntMapLang.t(HOST.lang,'From','開始','Von','С','Desde')}">${yo((p.years||[])[0])}</select><span>→</span><select id="aic-date-b" aria-label="${IntMapLang.t(HOST.lang,'To','終了','Bis','По','Hasta')}">${yo((p.years||[])[(p.years||[]).length-1])}</select>`;
     } else {
       const dA=new Date(Date.now()-33*864e5).toISOString().slice(0,10);
-      inputs=`<input type="date" id="aic-date-a" aria-label="${IntMapLang.t(HOST.lang,'From','開始','Von','С','Desde')}" value="${dA}" max="${today}"><span>→</span><input type="date" id="aic-date-b" aria-label="${IntMapLang.t(HOST.lang,'To','終了','Bis','По','Hasta')}" value="${HOST.satState.day}" max="${today}">`;
+      inputs=`<input type="date" id="aic-date-a" aria-label="${IntMapLang.t(HOST.lang,'From','開始','Von','С','Desde')}" value="${dA}" max="${today}"><span>→</span><input type="date" id="aic-date-b" aria-label="${IntMapLang.t(HOST.lang,'To','終了','Bis','По','Hasta')}" value="${window.IntMapSafe.html(HOST.satState.day)}" max="${today}">`;
     }
     return `<div class="aic-sec"><div class="aic-head">${icon('satellite')} ${HOST.t('aiVisHead')}</div><div class="aic-dates">${inputs}</div><button class="ai-action-btn" id="ai-satchange-btn">${icon('sparkle')} ${HOST.t('aiVisBtn')}</button></div>`;
   }

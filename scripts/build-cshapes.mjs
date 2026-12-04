@@ -77,12 +77,13 @@
  * ==========================================================================*/
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { LIC } from './histcities/lang.mjs';
 import { geometryOf, identityOf, repoolGeometry, previousPrecision, generatedPrecision } from './histborders/precision.mjs';
 import { changeDays, askedDays, effectiveQuery, candidatesOf, effectiveProblems, NEAR } from './cshapes/effective.mjs';
-import { cutPolygon, receive, roundMP, unionAll, bboxOf, mpArea, deriveRegion, regionProblems, DECIMALS as CUT_DECIMALS } from './cshapes/cuts.mjs';
+import { cutPolygon, overlapsRegion, receive, roundMP, unionAll, bboxOf, mpArea, deriveRegion, regionProblems, DECIMALS as CUT_DECIMALS } from './cshapes/cuts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'cshapes.js');
@@ -140,18 +141,23 @@ export const GOVERNANCE = (() => {
   const cshapes = { publisher: own.publisher, url: own.url, licence: own.licence, attribution: own.attribution, paidBy: own.paidBy, cite: own.cite };
   const ohm = { publisher: 'OpenHistoricalMap', url: 'https://www.openhistoricalmap.org/', licence: 'CC0 1.0',
     licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: false, contributes: 'outline' };
+  const nlsc = { publisher: 'National Land Surveying and Mapping Center, Ministry of the Interior',
+    url: 'https://data.gov.tw/en/datasets/7442', licence: 'Open Government Data License, version 1.0 (Taiwan)',
+    licenceUrl: 'https://data.gov.tw/en/license', attribution: true, retrievedAt: '2026-12-04',
+    paidBy: 'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',
+    contributes: 'the outlines of selected islands in Kinmen and Matsu (COUNTY_MOI_1090820)' };
   return {
-  'data/cshapes.js': { ...own, upstreams: [cshapes, ohm],
+  'data/cshapes.js': { ...own, upstreams: [cshapes, ohm, nlsc],
     /* (describes.*) what the publisher's page (icr.ethz.ch/data/cshapes, read 2026-11-20) states, and the span MEASURED on the
        committed bundle (first start 1886-01-01, last end 2019-12-31). The page gives no positional accuracy, scale or resolution, so none is declared. */
     period: { start: '1886-01-01', end: '2019-12-31', note: 'the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31' },
     asOf: '2019-12-31',
-    completeness: { records: 740, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
-    extent: 'the borders of independent states and dependent territories (publisher statement); 740 records in the committed bundle (measured)',
+    completeness: { records: 742, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
+    extent: 'the borders of independent states and dependent territories (publisher statement); 742 records in the committed bundle (measured)',
     method: 'border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher',
     /* which record's line stands where both speak: CShapes everywhere, except the regions a reviewed cut names */
-    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap'],
-      over: 'CShapes 2.0 draws every outline; OpenHistoricalMap draws only the lines of the regions scripts/cshapes/review.json cuts, for the spans those cuts state' } },
+    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'National Land Surveying and Mapping Center'],
+      over: 'CShapes 2.0 supplies the general outlines. Reviewed cuts in scripts/cshapes/review.json use OpenHistoricalMap lines or NLSC island outlines for the places and spans stated in the review.' } },
   };
 })();
 
@@ -571,10 +577,12 @@ export function applyReview(data, review, photo = (review.cuts || []).length ? r
        precision work retained), so handing each row's own piece over split Southern Sakhalin's record twice for no
        event. The verdict says the region was the recipient's from `s` to `e`: it receives the copy with the most
        vertices for all of it, and a day no source row draws the region is covered too. */
-    /* (hist-polity-gaps) LAND CSHAPES DRAWS IN NOBODY. A cut marked `absent` names a region no source row holds (Matsu:
-       CShapes 2.0 leaves out islands under its 10,000 km² floor); the verdict still says the region was the recipient's
-       from `s` to `e`, so the recipient receives the region itself. A source row that DOES draw it is still cut first. */
-    if (!copies.size && c.absent) copies.set(JSON.stringify(R), roundMP(R, MIN_AREA));
+    /* An independent outline supplies land missing from the source bundle. Its dated assignment
+       is stated in the ledger, and the gate checks that other rows do not overlap it. */
+    if (c.absent) {
+      if (froms.length) throw new Error(`review cut ${c.id}: absent land cannot name a donor`);
+      copies.set(JSON.stringify(R), R);
+    }
     if (copies.size) {
       const verts = (mp) => mp.reduce((n, p) => n + p.reduce((m, r) => m + r.length, 0), 0);
       const piece = [...copies.values()].reduce((a, p) => (!a || verts(p) > verts(a) ? p : a), null);
@@ -590,8 +598,14 @@ export function applyReview(data, review, photo = (review.cuts || []).length ? r
         cur = ymdA(dayShift(rowE(f), 1));
         const key = JSON.stringify(f[8]) + '|' + r.k;
         if (!rmemo.has(key)) {
-          const got = receive(f[8].map(coordsOf), r.piece, MIN_AREA);
-          rmemo.set(key, got && [...f[8].filter((_, i) => !got.hit.includes(i)), ...roundMP(got.merged, MIN_AREA).map(indexOf)]);
+          if (c.absent) {
+            const present = new Set(f[8].map((p) => JSON.stringify(coordsOf(p))));
+            const missing = r.piece.filter((p) => !present.has(JSON.stringify(p)));
+            rmemo.set(key, missing.length ? [...f[8], ...missing.map(indexOf)] : null);
+          } else {
+            const got = receive(f[8].map(coordsOf), r.piece, MIN_AREA);
+            rmemo.set(key, got && [...f[8].filter((_, i) => !got.hit.includes(i)), ...roundMP(got.merged, MIN_AREA).map(indexOf)]);
+          }
         }
         const nx = rmemo.get(key); if (nx) f[8] = nx.map((p) => p.slice());
       }
@@ -670,18 +684,33 @@ export function reviewProblems(d, review, photo = (review.cuts || []).length || 
     const reg = photo && photo.regions && photo.regions[c.region];
     if (!reg) continue;   /* said by regionProblems */
     const R = reg.geometry, rb = bboxOf(R), S = ymdA(c.s), E = ymdA(c.e), memo = new Map();
+    const coords = (p) => p.map((ri) => d.rings[ri]);
+    /* A squared coordinate cell is the overlap floor for explicitly sourced small islands. */
+    const overlapFloor = c.absent ? 10 ** (-2 * CUT_DECIMALS) : MIN_AREA;
     const inside = (p) => { const k = p.join(',');
-      if (!memo.has(k)) memo.set(k, !!cutPolygon(p.map((ri) => d.rings[ri]), R, rb, { lines: 'cshapes', minArea: MIN_AREA, label: c.id }));
+      if (!memo.has(k)) memo.set(k, overlapsRegion(coords(p), R, rb, overlapFloor));
       return memo.get(k); };
-    for (const gw of [].concat(c.from)) for (const f of rowsOf(gw)) {
+    const expected = c.absent ? new Set(R.map((p) => JSON.stringify(p))) : null;
+    const give = c.absent ? d.feats.filter((f) => f[1] !== c.to) : [].concat(c.from).flatMap(rowsOf);
+    for (const f of give) {
       if (ymdA(rowE(f)) < S || ymdA(rowS(f)) > E) continue;
       const hit = f[8].filter(inside);
-      if (hit.length) say(`review ${c.id}: «${f[0]}» ${rowS(f).join('-')} still draws ${hit.length} polygon(s) inside the region it gave up`);
+      if (hit.length) say(`review ${c.id}: «${f[0]}» ${rowS(f).join('-')} still draws ${hit.length} polygon(s) inside the region assigned to code ${c.to}`);
     }
     let cur = S;
     for (const f of rowsOf(c.to).filter((x) => !(ymdA(rowE(x)) < S || ymdA(rowS(x)) > E))) {
       if (ymdA(rowS(f)) > cur) break;
-      if (!f[8].some(inside)) say(`review ${c.id}: code ${c.to} ${rowS(f).join('-')} draws nothing inside the region it received`);
+      if (expected) {
+        const missing = new Set(expected);
+        for (const p of f[8]) {
+          if (!missing.delete(JSON.stringify(coords(p))) && inside(p)) {
+            say(`review ${c.id}: code ${c.to} ${rowS(f).join('-')} draws the island region twice`);
+          }
+        }
+        if (missing.size) say(`review ${c.id}: code ${c.to} ${rowS(f).join('-')} is missing ${missing.size} sourced island polygon(s)`);
+      } else if (!f[8].some(inside)) {
+        say(`review ${c.id}: code ${c.to} ${rowS(f).join('-')} draws nothing inside the region it received`);
+      }
       cur = Math.max(cur, ymdA(dayShift(rowE(f), 1)));
     }
     if (cur <= E) say(`review ${c.id}: code ${c.to} does not hold the region from ${unymd(cur).join('-')} to ${c.e.join('-')}`);
@@ -766,18 +795,33 @@ async function ohmRelation(id) {
     await new Promise((res) => setTimeout(res, 2000 * attempt));
   }
 }
-/* (hist-polity-gaps) Natural Earth 10m admin-1 — the file scripts/build-admin1.mjs reads, cached beside its cache */
-const NE_ADMIN1 = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson';
-async function naturalEarthAdmin1() {
-  const f = join(tmpdir(), 'intmap-ne-admin1', 'ne_10m_admin_1_states_provinces.geojson');
-  if (!existsSync(f)) { const r = await fetch(NE_ADMIN1); if (!r.ok) throw new Error('fetch failed: HTTP ' + r.status + ' ' + NE_ADMIN1);
-    mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
-  return JSON.parse(readFileSync(f, 'utf8'));
+/* NLSC's geographic TWD97 (EPSG:3824) county archive has degree coordinates. Use
+   it only for island geometry, and keep the exact source bytes identifiable in the photograph. */
+const NLSC_COUNTIES = {
+  publisher: 'National Land Surveying and Mapping Center, Ministry of the Interior',
+  url: 'https://data.gov.tw/en/datasets/7442',
+  download: 'https://maps.nlsc.gov.tw/download/縣市界線(TWD97經緯度).zip',
+  licence: 'Open Government Data License, version 1.0',
+  licenceUrl: 'https://data.gov.tw/en/license',
+  crs: 'EPSG:3824',
+};
+async function nlscCounties() {
+  const { zipEntries, shapefileToGeoJSON } = await import('./lib/elections-geo.mjs');
+  const res = await fetch(NLSC_COUNTIES.download);
+  if (!res.ok) throw new Error(`NLSC county download failed: HTTP ${res.status}`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const entries = zipEntries(bytes);
+  const shapes = [...entries.keys()].filter((name) => /\.shp$/i.test(name));
+  if (shapes.length !== 1) throw new Error(`NLSC county archive contains ${shapes.length} shapefiles, expected one`);
+  const version = shapes[0].slice(0, -4);
+  const { features } = shapefileToGeoJSON(entries, { stem: version, encoding: 'utf-8' });
+  return { features, sha256, version, retrievedAt: new Date().toISOString().slice(0, 10) };
 }
 async function regionsMode() {
   const review = readReview();
   const { ringsOf } = await import('./build-hist-borders.mjs');
-  let up = null;
+  let up = null, countyArchive;
   const upstream = () => { if (!up) { if (!existsSync(GEOJSON)) throw new Error('no cached upstream at ' + GEOJSON + ' — node scripts/build-cshapes.mjs --fetch'); up = JSON.parse(readFileSync(GEOJSON, 'utf8')); } return up; };
   const leaf = async (x) => {
     if (x.ohm != null) {
@@ -799,14 +843,17 @@ async function regionsMode() {
       return { mp, source: { cshapes: x.cshapes, name: p.cntry_name, s: [p.gwsyear, p.gwsmonth, p.gwsday], e: [p.gweyear, p.gwemonth, p.gweday] } };
     }
     if (x.line) return { mp: [[x.line]], source: null };
-    if (x.naturalEarth) {
-      const ne = await naturalEarthAdmin1();
-      const hit = ne.features.filter((g) => g.properties.iso_3166_2 === x.naturalEarth);
-      if (hit.length !== 1) throw new Error(`Natural Earth 10m admin-1 has ${hit.length} features with ISO 3166-2 ${x.naturalEarth}, not one`);
-      const g = hit[0].geometry;
-      return { mp: g.type === 'Polygon' ? [g.coordinates] : g.coordinates, source: { naturalEarth: x.naturalEarth, name: hit[0].properties.name, url: NE_ADMIN1 } };
+    if (x.nlscCounty) {
+      const { features, sha256, version, retrievedAt } = await (countyArchive ??= nlscCounties());
+      const matches = features.filter((f) => f.properties.COUNTYCODE === x.nlscCounty);
+      if (matches.length !== 1) throw new Error(`NLSC county code ${x.nlscCounty} matched ${matches.length} features, expected one`);
+      const { geometry, properties } = matches[0];
+      return {
+        mp: geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates,
+        source: { ...NLSC_COUNTIES, countyCode: x.nlscCounty, name: properties.COUNTYENG, sha256, version, retrievedAt },
+      };
     }
-    throw new Error('a region leaf is none of ohm / cshapes / line / naturalEarth: ' + JSON.stringify(x));
+    throw new Error('a region leaf is none of ohm / cshapes / line / nlscCounty: ' + JSON.stringify(x));
   };
   const regions = {};
   /* (hist-polity-gaps) a region whose expression the photograph already holds is kept as photographed — its sources are
@@ -822,7 +869,7 @@ async function regionsMode() {
     console.log(`${id}: ${regions[id].lines} lines, ${regions[id].geometry.length} polygon(s), ${regions[id].geometry.reduce((n, p) => n + p.reduce((m, r) => m + r.length, 0), 0)} vertices`);
   }
   /* compact geometry, one region a line pair — the file is read by a program and diffed by a person */
-  const head = { about: 'The regions scripts/cshapes/review.json cuts along (`regions`), derived from the records each names and photographed here so the ledger applies offline. Written by node scripts/build-cshapes.mjs --regions; read by --review and --check (scripts/cshapes/cuts.mjs). Coordinates at the bundle\'s precision; parts smaller than the bundle\'s ring floor are dropped.', derivedOn: new Date().toISOString().slice(0, 10) };
+  const head = { about: 'The regions scripts/cshapes/review.json cuts along (`regions`), derived from the records each names and photographed here so the ledger applies offline. Written by node scripts/build-cshapes.mjs --regions; read by --review and --check (scripts/cshapes/cuts.mjs). Coordinates at the bundle\'s precision. The cut ring floor applies to historical cut lines; independent source outlines keep small rings.', derivedOn: new Date().toISOString().slice(0, 10) };
   const body = Object.entries(regions).map(([id, r]) => ' ' + JSON.stringify(id) + ': ' + JSON.stringify(r)).join(',\n');
   writeFileSync(REGIONS, JSON.stringify(head, null, 1).replace(/\n}$/, ',\n "regions": {\n' + body + '\n }\n}\n'));
 }

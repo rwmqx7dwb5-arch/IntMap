@@ -1,6 +1,7 @@
 import { SWITCH, switchCallProblem, tableMarkdown, metricsHtml, placesHtml, sourceHtml } from './atlas-ui-spec.js';
 import { icon } from './icons.js';
 import { IntMapLang } from './lang-registry.js';
+import './safe-html.js';   /* publishes globalThis.IntMapSafe — controlRows hands its rows back as a markup object */
 
 export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
   const refs = new Map();
@@ -16,8 +17,12 @@ export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
 
 export function viewBlockHtml(b, K) {
   const { esc, L, mdMini } = K;
-  const nf = new Intl.NumberFormat(IntMapLang.locale(K.HOST?.lang, 'en-GB'));
-  const X = { esc, L, num: (v) => nf.format(v), icon: (n) => icon(n, { size: 14 }) };
+  const locale = IntMapLang.locale(K.HOST?.lang, 'en-GB');
+  const precision = { maximumSignificantDigits: 17 };
+  const decimal = new Intl.NumberFormat(locale, precision);
+  const scientific = new Intl.NumberFormat(locale, { ...precision, notation: 'scientific' });
+  const num = (v) => (v !== 0 && Math.abs(v) < 0.001 ? scientific : decimal).format(Object.is(v, -0) ? 0 : v);
+  const X = { esc, L, num, icon: (n) => icon(n, { size: 14 }) };
   let html = '';
   if (b.kind === 'text') html = '<div class="atl-md">' + mdMini(b.md) + '</div>';
   else if (b.kind === 'table') html = '<div class="atl-md">' + mdMini(tableMarkdown(b, X.num)) + '</div>' + (b.caption ? '<div class="atl-ui-cap">' + esc(b.caption) + '</div>' : '') + sourceHtml(b, X);
@@ -66,12 +71,12 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
       if (value == null && !old) return no('no_opacity', L('this layer has no opacity control', 'このレイヤーには不透明度の調整がありません'));
       const shown = value ?? old?.opacity;
       drew('opacity', { layer: rl.label }, { layerId: rl.cb.id, layerLabel: rl.label, opacity: shown });
-      h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + ' · ' + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '</span><input type="range" class="atl-ctl-op"' + (value == null ? ' disabled' : '') + ' data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label + ' · ') + L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad') + '" min="0" max="1" step="any" value="' + esc(shown ?? '') + '"></div>';
+      h += '<div class="atl-ctl-row"' + did + '><span class="atl-ctl-lbl">' + esc(rl.label) + ' · ' + esc(L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad')) + '</span><input type="range" class="atl-ctl-op"' + (value == null ? ' disabled' : '') + ' data-layer="' + esc(rl.label) + '" data-cb="' + esc(rl.cb.id || '') + '" aria-label="' + esc(rl.label + ' · ') + esc(L('opacity', '不透明度', 'Deckkraft', 'непрозрачность', 'opacidad')) + '" min="0" max="1" step="any" value="' + esc(shown ?? '') + '"></div>';
     } else if (kind === 'button') {
-      const lbl = String(it.label || '').slice(0, 40); const cmd = String(it.run || it.command || '').slice(0, 160);
+      const lbl = String(it.label || '').slice(0, 40); const cmd = String(it.run || it.command || '');
       if (!lbl || !cmd) return no('missing', L('a button needs "label" and "run"', 'ボタンには "label" と "run" が必要です'));
-      drew('button');
-      h += '<button class="atl-ctl-btn"' + did + ' data-run="' + esc(encodeURIComponent(cmd)) + '">' + esc(lbl) + '</button>';
+      drew('button', null, { command: cmd });
+      h += '<button type="button" class="atl-ctl-btn"' + did + '>' + esc(lbl) + '</button>';
     } else if (kind === 'tabs' || kind === 'steps') {
       /* (atlas-ui-parts) A SWITCH THE ANSWER INVENTS: a row of segments (tabs) or a slider over named stops (steps), each option bound to
          capability calls that run on the press with no model call. What an option does is the CAPABILITIES' vocabulary
@@ -88,7 +93,7 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
       });
       if (bad) return;
       const selected = old?.selected === null ? null : old?.selected ?? it.selected;
-      const sel = selected === null ? null : Number.isInteger(selected) && selected >= 0 && selected < seg.length ? selected : 0;
+      const sel = selected === null ? null : Number.isInteger(selected) && selected >= 0 && selected < seg.length ? Number(selected) : 0;
       const confirmed = ' data-confirmed="' + (sel ?? '') + '"';
       const title = String(it.label || '').slice(0, SWITCH.label);
       const enc = (j) => esc(encodeURIComponent(JSON.stringify(seg[j].calls)));
@@ -104,5 +109,6 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
       }
     } else no('unknown_control', L('is not a control kind (layerToggle, opacity, button)', 'はコントロールの種類ではありません（layerToggle, opacity, button）'));
   });
-  return { html: h ? '<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>' : '', problems, drawn };
+  /* a markup object (every value above went through esc), or '' when nothing was drawn */
+  return { html: h ? globalThis.IntMapSafe.trusted('<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>') : '', problems, drawn };
 }

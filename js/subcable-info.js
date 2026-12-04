@@ -41,6 +41,8 @@
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { highlight, clearHighlight } from './feature-highlight.js';
+import { readWithin, isUnobserved } from './fetch-deadline.js';   /* (fetch-deadline-layer) the cable registry's read ends — loadMeta */
+import { clockFor } from './proxy-fetch.js';
 window.IntMapSubcableInfo = function (HOST) {
   const GE = () => IntMapGeoEngine;
   /* ⚠ `window.IntMapLang.t(HOST.lang, …)` IN FULL AT EVERY CALL SITE, and not
@@ -65,9 +67,10 @@ window.IntMapSubcableInfo = function (HOST) {
   function loadMeta() {
     if (meta) return Promise.resolve(meta);
     if (metaP) return metaP;
-    metaP = fetch(metaUrl()).then(r => r.ok ? r.json() : null).then(j => {
+    const mu = metaUrl();
+    metaP = readWithin(mu, clockFor(mu), undefined, { idle: true }).then(r => r.ok ? JSON.parse(r.text) : null).then(j => {
       meta = (j && j.cables) ? j : null; return meta;
-    }).catch(() => null);
+    }).catch((e) => { if (isUnobserved(e)) metaP = null; return null; });   /* a read that ran out of time is asked again on the next click */
     return metaP;
   }
 

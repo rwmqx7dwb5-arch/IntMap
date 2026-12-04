@@ -368,7 +368,7 @@ export function compare(HOST){
       _eraBaseIds.forEach(id=>setVis(id,baseKind==='map'&&era)); }
     /* is this window's instant one an era record answers? — js/time-borders.js `modernAt`, the rule the main map uses */
     function eraAt(clock){ try{ return !window.IntMapTimeBorders.modernAt(clock.when(),clock.isLive()); }catch(_){ return false; } }
-    let _eraBaseIds=[], _eraLight=null;
+    let _eraBaseIds=[], _eraLight=null; const _eraAdded=new Set();   /* ids this window has been given — asked of OUR list, not of `layers.has()`, which does not see a layer the style has queued but not yet taken: asking it made every pass add again, and the passes chain without ever yielding (the page froze) */
     function ensureEraBase(light){ const HB=window.IntMapHistoricalBasemap; if(!HB||!HB.definitions) return;
       try{
         if(!cmap.layers.hasSource('cmp-ofm')) cmap.layers.addSource('cmp-ofm',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'© OpenFreeMap © OpenMapTiles © OSM'});
@@ -378,7 +378,18 @@ export function compare(HOST){
         defs.forEach(d=>{ const id='cmp-'+d.id;
           if(!cmap.layers.has(id)) cmap.layers.add(Object.assign({},d,{id,layout:Object.assign({},d.layout,{visibility:'none'})},d.source?{source:'cmp-ofm'}:{}),before);
           else if(_eraLight!==light) Object.entries(d.paint||{}).forEach(([k,v])=>{ try{ cmap.layers.setPaint(id,k,v); }catch(_){} }); });
-        _eraBaseIds=defs.map(d=>'cmp-'+d.id); _eraLight=light;
+        _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(_eraBaseIds.filter(x=>/^cmp-c[ld]-/.test(x))); _eraLight=light;   /* the CARTO layers already added stay in the list, so leaving the era hides them too */
+        /* the same picture as Now (roads, rails, buildings, parks), once the CARTO style has arrived: its layers over the flat colours */
+        if(HB.styleLayers) HB.styleLayers(light).then(st=>{ if(!st||!cmap||_eraLight!==light) return;
+          let added=0; const k=light?'l':'d', ids=[];
+          try{ if(!cmap.layers.hasSource('cmp-carto-v')) cmap.layers.addSource('cmp-carto-v',st.source); }catch(_){}
+          /* one layer at a time: a layer the style refuses must not take the rest with it */
+          st.layers.forEach(l=>{ const id='cmp-c'+k+'-'+l.id; ids.push(id);
+            try{ if(!_eraAdded.has(id)){ cmap.layers.add(Object.assign({},l,{id,layout:Object.assign({},l.layout,{visibility:'none'})},l.source?{source:'cmp-carto-v'}:{}),before); _eraAdded.add(id); added++; } }catch(_){} });
+          _eraBaseIds=defs.map(d=>'cmp-'+d.id).concat(ids);
+          /* applyBase() asks again (ensureEraBase), so it runs only when this pass put something on the map: the next pass adds nothing and the chain ends;
+             a layer that is missing again later (the window's style reloaded) is added by the next applyBase() */
+          if(added) applyBase(); });
       }catch(_){} }
     function setBase(kind){ baseKind=kind; const go=()=>{ try{ applyBase(); if(xrayOn()){ layoutXrayLens(); try{ cmap.render.resize(); }catch(_){} } }catch(_){} }; go(); setTimeout(go,180); setTimeout(go,600);   /* (#R32/#R32b) re-assert + re-fit the x-ray lens so Map/Sat always switches, incl. inside x-ray */
       /* (#R34) POLL until the wanted base actually shows — a click landing during the cmap style-load
@@ -596,7 +607,7 @@ export function compare(HOST){
       {k:'popgrid', lid:'dl-popgrid', drawnBy:{ownDate:'js/compare.js cmpx-popgrid (GPW 2020)'}, n:()=>IntMapLang.t(HOST.lang,"Population grid","人口密度グリッド","Bevölkerungsraster","Сетка населения","Malla de población"), ids:['cmpx-popgrid'], add(){ addR('popgrid',cmpGibsStatic('GPW_Population_Density_2020',7,'png'),7,0.8); }},
       {k:'ukr', lid:'beta-dl-ukrfront', drawnBy:{}, n:()=>IntMapLang.t(HOST.lang,"Ukraine frontline","ウクライナ前線","Frontlinie Ukraine","Линия фронта в Украине","Frente de Ucrania"), ids:['cmpx-ukr-f','cmpx-ukr-l'], add(done){
         if(cmap.layers.hasSource('cmpx-ukr')){ done&&done(); return; }
-        fetch('https://deepstatemap.live/api/history/last').then(r=>r.json()).then(j=>{ try{
+        cmpRead('https://deepstatemap.live/api/history/last').then(j=>{ try{
           let fc=(j&&j.map)?j.map:j; if(typeof fc==='string') fc=JSON.parse(fc);
           if(!fc||!Array.isArray(fc.features)) return;
           /* (#R31) SAME Ukraine-only filter as the main map ("compare viewでも同一のレイヤーを"): the raw
@@ -954,7 +965,7 @@ export function compare(HOST){
       /* (#R32b) The compare picker offers the SAME high-quality layers as the main map for FREE selection
          (the user's clarification: "同一条件・クオリティのものを選択できるように" — NOT auto-reflect the main
          map's current selection). No auto-mirror; pick any CMP_LAYER (each is the full-quality clone). */
-      function buildLayerDD(){ if(!sel) return; sel.innerHTML='<option value="">'+(IntMapLang.t(HOST.lang,"Select a layer…","レイヤーを選択…","Ebene auswählen…","Выберите слой…","Seleccione una capa…"))+'</option>'+CMP_LAYERS.map(L=>'<option value="'+L.k+'">'+L.n()+'</option>').join(''); try{ sel.value=curCmpLayer; }catch(_){} }
+      function buildLayerDD(){ if(!sel) return; sel.innerHTML='<option value="">'+(IntMapLang.t(HOST.lang,"Select a layer…","レイヤーを選択…","Ebene auswählen…","Выберите слой…","Seleccione una capa…"))+'</option>'+CMP_LAYERS.map(L=>'<option value="'+IntMapSafe.html(L.k)+'">'+IntMapSafe.html(L.n())+'</option>').join(''); try{ sel.value=curCmpLayer; }catch(_){} }
       buildLayerDD();
       if(sel) sel.onchange=()=>{
         const prev=CMP_LAYERS.find(x=>x.k===curCmpLayer); releaseSelection(prev);

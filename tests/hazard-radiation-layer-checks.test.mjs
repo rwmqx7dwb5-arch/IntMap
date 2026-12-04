@@ -298,8 +298,8 @@ test('#R585 ⑦ resolveSite answers from data/npp.json and refuses a name it doe
       hasRenderer: () => true, camera: { flyTo: noop, getZoom: () => 3 } },
     IntMapSafe: { html: (s) => String(s) },
     fetch: async (u) => (String(u).includes('npp.json')
-      ? { ok: true, json: async () => JSON.parse(registry) }
-      : { ok: false, json: async () => null }),
+      ? { ok: true, json: async () => JSON.parse(registry), text: async () => registry }   /* js/fetch-deadline.js reads the body as text */
+      : { ok: false, json: async () => null, text: async () => '' }),
   });
   assert.equal(typeof radiation, 'function', 'js/sims.js must export its factory radiation');
   radiation({ lang: 'en', canDraw: () => true });

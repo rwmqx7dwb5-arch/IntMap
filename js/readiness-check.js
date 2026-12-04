@@ -194,8 +194,21 @@ export function deviceReport(doc, win) {
   let storage = null;
   try { const k = 'intmap_readiness_probe'; w.localStorage.setItem(k, '1'); w.localStorage.removeItem(k); storage = true; } catch (_) { storage = false; }
   const nav = w.navigator || {};
+  let renderer = null;
+  try {
+    renderer = w.IntMapGeoEngine?.render?.diagnostics() ?? null;
+    const alternateFailure = w.IntMapEngineSelect?.failure();
+    if (renderer && alternateFailure) renderer = { ...renderer, alternateFailure };
+  } catch (_) { /* the standalone check can run without a map */ }
+  let entryFailure = null;
+  try {
+    const prior = JSON.parse(w.sessionStorage?.getItem('intmap_entry_failure') || 'null');
+    if (prior?.state === 'module_load_failed' && typeof prior.asset === 'string' && Number.isFinite(prior.at)) entryFailure = prior;
+  } catch (_) { /* storage unavailable */ }
   return {
     map: !!gl,
+    ...(entryFailure && { entryFailure }),
+    ...(renderer && { renderer }),
     context: MAP_CONTEXT,
     accelerated,
     maxTexture,
@@ -213,10 +226,12 @@ export function deviceReport(doc, win) {
       not-ready  the device cannot draw the map, or a host the first view needs was not reached from here
       offline    the device says it is offline: no host was asked, and none is listed (probeAll) */
 export function assess(device, results, lastNight) {
+  const rendererFailed = ['initialization_failed', 'context_lost', 'unavailable'].includes(device?.renderer?.state);
+  const canDraw = !!(device?.map && device.workers && !rendererFailed);
   if (device && device.online === false) {
     const tiers = {};
     for (const t of TIERS) tiers[t] = { total: 0, reached: 0, missing: [] };
-    return { overall: 'offline', canDraw: !!(device.map && device.workers), tiers, missing: [], allow: [], supplierDown: [], checked: 0, reached: 0 };
+    return { overall: 'offline', canDraw, tiers, missing: [], allow: [], supplierDown: [], checked: 0, reached: 0 };
   }
   const rows = (results || []).map((r) => {
     if (r.verdict === 'reached') return { ...r, supplier: null };
@@ -233,7 +248,6 @@ export function assess(device, results, lastNight) {
   /* the hosts IT can act on: not reached here, and not known to be down at the supplier */
   const allow = missing.filter((r) => r.supplier !== 'down');
   const supplierDown = missing.filter((r) => r.supplier === 'down');
-  const canDraw = !!(device && device.map && device.workers);
   const firstBlocked = tiers.first.missing.filter((r) => r.supplier !== 'down');
   const overall = !canDraw || firstBlocked.length ? 'not-ready' : missing.length ? 'partial' : 'ready';
   return { overall, canDraw, tiers, missing, allow, supplierDown, checked: rows.length, reached: rows.length - missing.length };

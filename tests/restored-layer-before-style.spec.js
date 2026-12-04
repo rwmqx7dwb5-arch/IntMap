@@ -353,7 +353,7 @@ test('share-embed-distribution: the share link in a frame shows only the map, re
   });
   expect([seen.w, seen.h]).toEqual([480, 320]);
   expect(seen.stray, 'nothing but the map, legends, credits and the embed bar is on screen').toEqual([]);
-  expect(seen.credit.text).toContain('©');
+  expect(seen.credit.text).toMatch(/\bPowered by Esri\b.*\bSources:\s*\S/);
   expect(seen.credit.top).toBeGreaterThanOrEqual(0);
   expect(seen.credit.bottom).toBeLessThanOrEqual(seen.h + 0.5);
   expect(seen.credit.right).toBeLessThanOrEqual(seen.w + 0.5);

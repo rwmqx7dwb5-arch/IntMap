@@ -42,7 +42,10 @@
      admin-1 is the coarsest outline the first tier ships, so its worst case bounds the seam.
    EXPIRES: if a coarser outline is spliced into a tier (a new HIST_ADMIN_GAPS record), or the fill is
      rebuilt from a finer source — re-measure with the same query and move the number either way.
-   OWNER: this file. js/time-admin1.js reads it from here; nothing else carries a copy. */
+   OWNER: this file; nothing else carries a copy. ⚠ (hist-admin-continuity, 2026-12-02) The SUBDIVISIONS no longer read
+     `makeRegion` or this number: a past date draws today's subdivisions where a tracking source covers the ground and no
+     record says it changed, and that rule and its own tolerance are js/admin-continuity.js. `makeRegion` and the seam
+     here serve the country border (js/time-borders.js). */
 export const PRESENT_EPS_KM = 7;
 
 const KM_LAT = 110.574;              /* km per degree of latitude (WGS84 mean) */

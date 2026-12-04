@@ -717,7 +717,7 @@ test('R242 ④ the site table fits: one elastic column, the unit in the header',
 
 test('R242 ④ the intensity legend paints the class number itself', () => {
   const c = code(read('js/seismic.js'));
-  assert.ok(/class="sq-lgc"[^]*?background:'\+k\.col/.test(c), 'the legend chip carries the class colour as its own background');
+  assert.ok(/class="sq-lgc"[^]*?background:'\+(?:HOST\.escapeHtml\()?k\.col\b/.test(c), 'the legend chip carries the class colour as its own background');
   assert.ok(/function _onCol\(/.test(c), 'and the ink is chosen from that colour, not fixed');
 });
 

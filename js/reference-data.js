@@ -699,6 +699,8 @@ export const IntMapRefData = (function(){
     {n:'MLIT Japan — National Land Numerical Information (N03), dated administrative boundaries',u:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html',lic:'国土数値情報ダウンロードサービスコンテンツ利用規約（旧国土情報利用約款準拠版・商用可）',licUrl:'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html',credit:true,
      cite:'国土交通省「国土数値情報（行政区域データ N03・2000年10月1日時点）」をIntMapが加工。原典の位置・時点に誤差があり、測量・証明には使用できません。'},
     {n:'Nakatsugawa City — Yamaguchi district history',u:'https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1152.html',cite:'The city dates the transfer of Yamaguchi from Nagano to Nakatsugawa in Gifu. Only the fact and its date are used.'},
+    {n:'ISO 3166-2 change history — iso3166-updates (MIT)',u:'https://github.com/amckenna41/iso3166-updates',lic:'MIT',licUrl:'https://github.com/amckenna41/iso3166-updates/blob/main/LICENSE',credit:true,
+     cite:'ISO 3166-2 changes as collected from the ISO Online Browsing Platform and newsletters by iso3166-updates (A. McKenna). IntMap reads only the date and wording of each change to decide from when each country’s present subdivisions are tracked (data/hist-admin-continuity.json).'},
     {n:'国土交通省 国土数値情報 行政区域データ（N03・1920 年 1 月 1 日時点）— 明治の府県の復元の部品',u:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html',lic:'国土数値情報ダウンロードサイトコンテンツ利用規約（旧国土情報利用約款準拠版）',licUrl:'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html',credit:true,
      cite:'出典：国土数値情報（行政区域データ N03, 1920年（大正9年）1月1日時点）（国土交通省）を加工して作成。'},
     {n:'Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces',u:'https://github.com/emreamasyali/ottoman-anatolia-schooling-hgis',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
@@ -728,6 +730,9 @@ export const IntMapRefData = (function(){
     {n:'CShapes 2.0 (Schvitz et al., ETH Zürich)',u:'https://icr.ethz.ch/data/cshapes/',
      lic:'CC BY-NC-SA 4.0',
      cite:'Schvitz, Guy, Seraina Rüegger, Luc Girardin, Lars-Erik Cederman, Nils Weidmann, and Kristian Skrede Gleditsch. 2022. "Mapping The International System, 1886-2017: The CShapes 2.0 Dataset." Journal of Conflict Resolution 66(1): 144–61.'},
+    {n:'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',u:'https://data.gov.tw/en/datasets/7442',
+     lic:'Open Government Data License, version 1.0 (Taiwan)',licUrl:'https://data.gov.tw/en/license',credit:true,
+     cite:'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. IntMap uses the outlines of selected islands in Kinmen and Matsu.'},
     /* ⚠ (#R409) THE MAP NAMED THIS SOURCE AND THIS PAGE DID NOT LIST IT. The two world-war layers
        credit «the documented record, compiled in scripts/wars/» in their MapLibre attribution and
        in their legend, and until this round a reader who followed that credit to the Sources page

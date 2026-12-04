@@ -16,6 +16,7 @@ import { pieceIn, sheetEpoch, pickSheet, sheetReach, nearestSheet } from '../js/
 import { politiesAt, polityLandAt, repoFetch } from '../scripts/hist-fidelity.mjs';
 import { grid, scan } from '../js/hist-knowledge.js';
 import { timeBorders } from '../scripts/histeras/time-borders.mjs';
+import { pointInRing } from '../scripts/histborders/geom.mjs';
 
 const bundle = (rel, g) => { const w = {}; new Function('window', fs.readFileSync(new URL('../' + rel, import.meta.url), 'utf8'))(w); return w[g]; };
 const ymd = (y, m, d) => y * 10000 + m * 100 + d;
@@ -115,4 +116,35 @@ test('⑦ the place timeline ends the Tierra del Fuego sheet piece on the day th
   assert.ok(pieces.some((p) => isSheet(p) && p.name === 'Argentina' && on(p, ymd(1881, 7, 22)) && p.e === handover && p.eEdge === 'cut'));
   assert.ok(!pieces.some((p) => isSheet(p) && on(p, handover)));
   assert.ok(pieces.some((p) => p.tier === 'ohm' && p.name === 'Chile' && p.s === handover));
+});
+
+test('⑧ Okinawa Island retains the Ryukyu polity across the false Maynila and Tokugawa assignments', () => {
+  const shuri = [127.719, 26.217], manila = [120.977, 14.592], amami = [129.42, 28.36];
+  const at = (y, point) => politiesAt(y).filter(p => p.polys.some(poly =>
+    pointInRing(point, poly[0]) && !poly.slice(1).some(ring => pointInRing(point, ring))));
+  for (const y of [1500, 1520, 1521, 1547, 1599, 1600, 1608, 1610, 1650, 1688]) {
+    const claims = at(y, shuri);
+    assert.ok(claims.some(p => p.nm === 'Ryukyu Kingdom'), `Shuri ${y}: ${claims.map(p => p.nm).join(', ')}`);
+    assert.ok(claims.every(p => p.nm !== 'Maynila' && p.nm !== 'Tokugawa Shogunate'), `Shuri ${y}: unrelated claim`);
+  }
+  assert.ok(at(1689, shuri).some(p => p.nm === 'Ryukyu Kingdom' && p.rec === 'ohm'), 'the next record still draws the Shuri kingdom');
+  const miyako = [125.314, 24.779];
+  for (const y of [1522, 1547, 1588, 1630, 1688]) {
+    const claims = at(y, miyako);
+    assert.ok(claims.some(p => p.nm === 'Ryukyu Kingdom'), `Miyako ${y}: ${claims.map(p => p.nm).join(', ')}`);
+    assert.ok(claims.every(p => p.nm !== 'Maynila' && p.nm !== 'Tokugawa Shogunate'), `Miyako ${y}: unrelated claim`);
+  }
+  assert.ok(at(1547, manila).some(p => p.nm === 'Maynila'), 'the real Maynila remains in the Philippines');
+  assert.ok(at(1650, amami).every(p => p.nm !== 'Ryukyu Kingdom'), 'the correction does not extend the kingdom to Amami');
+});
+
+test('⑨ contemporary sheets distinguish Ainu country from the Wajin forts in southern Ezo', () => {
+  const at = (y, point) => politiesAt(y).filter(p => p.polys.some(poly =>
+    pointInRing(point, poly[0]) && !poly.slice(1).some(ring => pointInRing(point, ring))));
+  const sapporo = [141.35, 43.06], oshima = [140.1, 41.6], tokyo = [139.69, 35.68];
+  for (const y of [1500, 1515, 1516, 1525, 1547]) {
+    assert.ok(at(y, sapporo).some(p => p.nm === 'Ainu'), `central Ezo ${y}`);
+    assert.ok(at(y, oshima).every(p => p.nm !== 'Warring States Japan'), `Oshima ${y}`);
+  }
+  assert.ok(at(1500, tokyo).some(p => /Japan/.test(p.nm)), 'the Hokkaido correction does not reassign Honshu');
 });

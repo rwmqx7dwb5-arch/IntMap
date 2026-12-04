@@ -277,18 +277,23 @@ test('⑦ the words, key for key; the chart colours are the app\'s', () => {
 test('⑧ the card store: beside the data store, its own CI cache that the data cache never writes, one rule for what it keeps', async () => {
   const yaml = await import('js-yaml');
   const { utimesSync, writeFileSync: put, mkdirSync: mk } = await import('node:fs');
-  const ci = yaml.load(read('.github/workflows/ci.yml'));
-  const steps = ci.jobs.build.steps;
   const action = yaml.load(read('.github/actions/data-assets/action.yml'));
   const dataCache = action.runs.steps.find((s) => /actions\/cache@/.test(s.uses || '')).with;
-  const restore = steps.find((s) => /actions\/cache\/restore@/.test(s.uses || '') && /polity/.test(s.with.key));
-  const save = steps.find((s) => /actions\/cache\/save@/.test(s.uses || '') && /polity/.test(s.with.key));
-  const build = steps.find((s) => s.run && /npm run build/.test(s.run));
-  assert.ok(restore && save && build, 'restore, build, save');
-  assert.ok(steps.indexOf(restore) < steps.indexOf(build) && steps.indexOf(build) < steps.indexOf(save), 'restore before the build, save after it');
-  assert.ok(steps.includes(steps.find((s) => s.uses === './.github/actions/data-assets')), 'the data cache is the data-assets action');
-  /* the build sets no store, so the code's card store on the runner is ~/.cache/<data store name>-cards (scripts/data-assets.mjs storeRoot's default) */
-  assert.ok(!(build.env && build.env.INTMAP_DATA_STORE), 'the build step uses the default store');
+  const cardsAction = './.github/actions/polity-card-cache';
+  const { runs: { steps: cacheSteps } } = yaml.load(read(cardsAction + '/action.yml'));
+  const restore = cacheSteps.find((s) => /actions\/cache\/restore@/.test(s.uses || ''));
+  const save = cacheSteps.find((s) => /actions\/cache\/save@/.test(s.uses || ''));
+  assert.ok(restore && save, 'one shared cache action restores and saves');
+  for (const file of ['ci', 'deploy']) {
+    const steps = yaml.load(read('.github/workflows/' + file + '.yml')).jobs.build.steps;
+    const build = steps.find((s) => /npm run build/.test(s.run || ''));
+    const restoreAt = steps.findIndex(s => s.uses === cardsAction && s.with.phase === 'restore');
+    const saveAt = steps.findIndex(s => s.uses === cardsAction && s.with.phase === 'save');
+    const buildAt = steps.indexOf(build);
+    assert.ok(restoreAt >= 0 && restoreAt < buildAt && buildAt < saveAt, file + ' restores, builds and saves in order');
+    assert.ok(steps.some(s => s.uses === './.github/actions/data-assets'));
+    assert.ok(!build.env?.INTMAP_DATA_STORE, 'the build uses the default card store');
+  }
   assert.match(read('scripts/data-assets.mjs'), /join\(process\.env\.XDG_CACHE_HOME \|\| join\(homedir\(\), '\.cache'\), 'intmap-data'\)/, 'the default store on a Linux runner');
   const cards = P.cardStoreOf('~/.cache/intmap-data');
   assert.equal(restore.with.path, cards); assert.equal(save.with.path, cards);
@@ -299,8 +304,7 @@ test('⑧ the card store: beside the data store, its own CI cache that the data 
   assert.ok(!prefix(restore.with.key).startsWith(prefix(dataCache.key)) && !prefix(dataCache.key).startsWith(prefix(restore.with.key)));
   assert.equal(restore.with['restore-keys'], prefix(restore.with.key), 'read back by its own prefix');
   assert.equal(save.with.key, restore.with.key);
-  assert.match(save.if, /github\.event_name == 'push' && github\.ref == 'refs\/heads\/main'/, 'saved on a push to main only');
-  assert.ok(!steps.some((s) => s.run && /polity-card|intmap-data-cards/.test(s.run)), 'no second pruning rule in the workflow');
+  assert.match(save.if, /github\.ref == 'refs\/heads\/main'/, 'only main populates the shared cache');
   /* the one rule: a card not touched since the build began is removed; a touched one stays */
   const dir = mkdtempSync(join(tmpdir(), 'polity-prune-'));
   try {

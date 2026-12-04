@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-16', sha256: '825b392532b07e81f1e1fc4f6f72b9d793f22a5bea5cc238fb99c7e5336bc619' },
+  'js/gis-ops.js': { version: 'ops-17', sha256: 'b6d1eb96d528b399b194d83d181fc1bfcb4ffcea0bb649f2492fa97661de90fc' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -262,7 +262,7 @@ export const KERNELS = {
   /* (#W4) units-2 -> units-3: an affine conversion is computed in exact integers (0 °C is 32 °F, not
      31.999999999999986) and ftUS / tsubo / mmHg / inHg are new spellings. */
   /* units-5 compares declared ratio populations and numerator identities. */
-  'js/gis-units.js': { version: 'units-5', sha256: 'f153d948a0cc4a2d878621ae2a7bb4628958ebda3b0e21391c19707111e69e39' },
+  'js/gis-units.js': { version: 'units-6', sha256: '9f28f38373afe083e17444b8ce6eb8a1de515bce58a27658fb0dd70e55fdad6c' },
   /* (#R756) Hash only, for the same reason: the output-pixel loop now yields through the same
      paced walk, and the per-row cancel that had been unreachable code since #R749 is reached. */
     /* (#R783) HASH ONLY: the inverse mapping and the areal footprint boxes may now be computed in the
@@ -275,7 +275,7 @@ export const KERNELS = {
      are reached only by a caller that states them; a recipe that states none takes the same
      path. ⚠ Measured against #R783 ① — six methods, on-thread and off — byte for byte. */
   /* (atlas-gis-coordinate-integrity) Wide inverse sampling no longer repeats source columns. Geographic warps handle the longitude seam before converting to pixels. */
-  'js/gis-warp.js': { version: 'warp-3', sha256: '9ff9fd33f91c60aa1c4ec178bb9724959ff89b23c718fd3f2433a4979152274b' },
+  'js/gis-warp.js': { version: 'warp-4', sha256: '39d54f4be04c69c34d35f7736aeb8c5058fe8fe1bf056fa4cd6a33daa5a9d58f' },
     /* (#R783) HASH ONLY: every function in FUNCS now declares what it does to a unit (keeps /
      dimensionless / no-unit / changes) so js/gis-units.js can ASK instead of guessing. The
      evaluator is untouched — the same expression over the same rows returns the same numbers. */

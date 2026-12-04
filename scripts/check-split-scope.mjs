@@ -155,6 +155,8 @@ function freeIdentifiers(src) {
     if (!n || typeof n !== 'object') return;
     if (Array.isArray(n)) { n.forEach(walk); return; }
     switch (n.type) {
+      case 'ImportDeclaration':
+        return; // The local bindings are already hoisted. The imported names belong to the source module.
       case 'Identifier':
         if (!known(n.name) && !GLOBALS.has(n.name) && !free.has(n.name)) free.set(n.name, n.loc ? n.loc.start.line : 0);
         return;

@@ -23,6 +23,8 @@
  *  deliver. `dataState` is what settled to what, and it travels with the run.
  * ==========================================================================*/
 import { policyActors } from './pandemic-model.js';
+import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the three shipped tables, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 
 /* ── geometry and naming, shared ────────────────────────────────────────────────────────────────
    These moved here from js/playground.js unchanged. They are not «pandemic» functions — World
@@ -143,21 +145,21 @@ export function buildPandemicWorld(deps){
      (see the bag above), so nesting costs nothing across calls. */
   function loadMobility(){
     if(window.__imPW.mobP) return window.__imPW.mobP;
-    window.__imPW.mobP=fetch('data/mobility.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    window.__imPW.mobP=jsonWithin('data/mobility.json',clockFor('data/mobility.json'),undefined,{idle:true})
       .then(j=>{ if(!j||!j.vol||!j.pairs) throw new Error('no vol/pairs in data/mobility.json'); window.__imPW.mobJ=j; return j.vol; })
       .catch(e=>{ window.__imPW.mobP=null; window.__imPW.mobJ=null; try{ console.error('[IntMap] travel volumes unavailable: '+((e&&e.message)||e)); }catch(_){} return null; });
     return window.__imPW.mobP;
   }
   function loadHealth(){
     if(window.__imPW.hlthP) return window.__imPW.hlthP;
-    window.__imPW.hlthP=fetch('data/health.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    window.__imPW.hlthP=jsonWithin('data/health.json',clockFor('data/health.json'),undefined,{idle:true})
       .then(j=>{ const c=j&&j.countries; if(!c||!Object.keys(c).length) throw new Error('no countries in data/health.json'); return c; })
       .catch(e=>{ window.__imPW.hlthP=null; try{ console.error('[IntMap] health capacity unavailable: '+((e&&e.message)||e)); }catch(_){} return null; });
     return window.__imPW.hlthP;
   }
   function loadAirports(){
     if(window.__imPW.airP) return window.__imPW.airP;
-    window.__imPW.airP=fetch('data/airports.json').then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    window.__imPW.airP=jsonWithin('data/airports.json',clockFor('data/airports.json'),undefined,{idle:true})
       .then(j=>{ const c=j&&j.countries; if(!c||!Object.keys(c).length) throw new Error('no countries in data/airports.json'); window.__imPW.airT=c; return c; })
       .catch(e=>{ window.__imPW.airP=null; try{ console.error('[IntMap] airport capacity unavailable: '+((e&&e.message)||e)); }catch(_){} return null; });
     return window.__imPW.airP;
