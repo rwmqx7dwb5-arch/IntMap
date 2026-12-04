@@ -1,4 +1,5 @@
-[
+/* Dated reviews used by both the residual sheet builder and the whole-sheet fallback. */
+export const sheetReviews = [
   {
     "id": "ezo-culture-1500",
     "reference": "1530",

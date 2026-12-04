@@ -21,7 +21,7 @@ import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-s
 import { clockFor } from './proxy-fetch.js';
 import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch } from './hist-sheet-pick.js';
 import { ptInPoly } from './routing-ops.js';
-import sheetReviews from '../scripts/histclio/sheet-review.json' with { type: 'json' };
+import { sheetReviews } from './hist-sheet-reviews.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
