@@ -21,23 +21,21 @@
  *       N03_005 date this municipality came into being   N03_006 date it ceased
  *       N03_007 code (NOT unique: 13000 for every 町村 under a 郡) - therefore never used as a key.
  *
- * The lock records SHA-256 for the publisher's 47 archives. fetchRaw() uses that snapshot and
- * blocks() derives everything from the verified files at run time.
+ * Nothing here is committed data: fetchRaw() caches the zips under os.tmpdir() and blocks() derives
+ * everything from them at run time.
  * ========================================================================== */
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pc from 'polygon-clipping';
 import area from '@turf/area';
 import { zipEntries, shapefileToGeoJSON, simplifyGeoJSON } from '../lib/elections-geo.mjs';
-import { readPinnedArchive } from './source-cache.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PAGE = 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html';
 const DATA = 'https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-1920/';
-const CACHE = join(process.env.INTMAP_HISTRECON_CACHE || join(tmpdir(), 'intmap-histrecon-cache'), 'n03-1920');
-const ARCHIVES = JSON.parse(readFileSync(join(HERE, 'n03-1920-lock.json'), 'utf8'));
+const CACHE = join(tmpdir(), 'intmap-histrecon-cache', 'n03-1920');
 
 /* The licence strings are quoted from the two pages below, as observed 2026-10-05. */
 export const SOURCE = {
@@ -59,21 +57,34 @@ export function kuniTolerance() {
   return Number(m[1]);
 }
 
-/** Read the last reviewed publisher manifest. Returns Map code -> verified ZIP bytes. */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The 47 file names are DISCOVERED from the data page, not listed here. Returns Map code -> Buffer. */
 export async function fetchRaw({ log = () => {} } = {}) {
   mkdirSync(CACHE, { recursive: true });
+  const listFile = join(CACHE, '_files.json');
+  let names;
+  if (existsSync(listFile)) names = JSON.parse(readFileSync(listFile, 'utf8'));
+  else {
+    const res = await fetch(PAGE);
+    if (!res.ok) throw new Error('N03 page HTTP ' + res.status);
+    const html = await res.text();
+    names = [...new Set([...html.matchAll(/N03-1920\/(N03-[0-9]+_[0-9]{2}_GML\.zip)/g)].map((m) => m[1]))].sort();
+    if (names.length < 47) throw new Error('expected 47 N03-1920 files on the page, found ' + names.length);
+    writeFileSync(listFile, JSON.stringify(names));
+  }
   const out = new Map();
-  for (const [name, sha256] of Object.entries(ARCHIVES)) {
+  for (const name of names) {
     const code = name.match(/_([0-9]{2})_GML/)[1];
-    const bytes = await readPinnedArchive(join(CACHE, name), DATA + name, sha256, {
-      fetchImpl: async (...args) => {
-        log('GET ' + name);
-        const response = await fetch(...args);
-        if (response.ok) await new Promise(resolve => setTimeout(resolve, 600));
-        return response;
-      },
-    });
-    out.set(code, bytes);
+    const f = join(CACHE, name);
+    if (!existsSync(f)) {
+      log('GET ' + name);
+      const res = await fetch(DATA + name);
+      if (!res.ok) throw new Error(name + ' HTTP ' + res.status);
+      writeFileSync(f, Buffer.from(await res.arrayBuffer()));
+      await sleep(600);
+    }
+    out.set(code, readFileSync(f));
   }
   return out;
 }
