@@ -10,3 +10,5 @@ newsjp: Chronos に2015年以降の北マケドニアの80自治体とスコピ�
 [不動産登記庁の固定版](https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00) の80自治体は登録番号 MaticenBro で区別する。番号を持たないオフリド湖とシュピリェ湖の独立した水面レコード2件は行政面に数えない。[国の測地変換](https://ica-abs.copernicus.org/articles/6/297/2023/ica-abs-6-297-2023.pdf#page=2) を適用すると、スコピエ中心部の Centar の座標が [市の GIS](https://gisportal.skopje.gov.mk/arcgis/rest/services/OUT/Hot_islandsSkopjeCel/MapServer/0) に対して約5.5 mに収まる。広域向け既定変換では約1.6 kmずれた。
 
 スコピエ市は10自治体とともに法定の地方自治を担う。[欧州評議会の地方自治調査](https://search.coe.int/cm?i=09125948802b0dbf) と市の GIS で所属を照合し、10自治体の地籍境界を結合して市の外周を作った。市の面積は元の地籍座標で571.52 km²。市の GIS との交差面積を和集合の面積で割ると99.87%。[Eurostat の2019年自治体地図](https://gisco-services.ec.europa.eu/distribution/v2/lau/lau-2019-files.html) との比較で80自治体すべてが一対一で対応し、重なり率は自治体別の中央値97.74%、面積の合計で98.90%。両地図は沿岸の湖面の割り当てに差があるため、地籍境界を出荷する。
+
+2019年のスコピエでは、現代タイルが地区や名称を欠いていても史料の境界と名前が取り除かれていた。現在も続く公刊測量図は、実際に現代タイルの線が重なる部分だけを現代の線に替える。名称は同名の現代ラベルが区分内にある場合に替える。市、地元自治体、出典欄を共通の歴史レイヤーで確認する。

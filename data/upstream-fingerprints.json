@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T18:04:43.344Z",
+ "generatedAt": "2026-12-04T23:14:50.357Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -154,6 +154,18 @@
     "data/ocean-currents.json"
    ]
   },
+  "https://commons.wikimedia.org/wiki/File:Poland_(1975%E2%80%931991)_location_map.svg": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Fri, 20 Nov 2026 23:14:29 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions": {
    "state": "observed",
    "etag": "W/\"6ab64aea-63f\"",
@@ -164,6 +176,15 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/sanctions.json"
+   ]
+  },
+  "https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://data.gov.tw/en/datasets/7442": {
@@ -182,6 +203,15 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/transit-lu.json"
+   ]
+  },
+  "https://data.sazp.sk/atlas-krajiny-slovenskej-republiky/ogc-open-web-services-w3s": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://datacatalog.worldbank.org/search/dataset/0041426": {
@@ -474,6 +504,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/geoid-egm2008.bin.gz"
+   ]
+  },
+  "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Mon, 09 Nov 2026 12:06:58 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://ghoapi.azureedge.net/api/": {
@@ -1267,6 +1309,18 @@
     "data/hist-admin-surveys.js"
    ]
   },
+  "https://www.arcgis.com/home/item.html?id=5ba58173a6e94832a204fd9559fdc013": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f": {
    "state": "observed",
    "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
@@ -1396,6 +1450,14 @@
    "observedAt": "2026-11-23T16:49:59.039Z",
    "subjects": [
     "data/transit-fr-rennes.json"
+   ]
+  },
+  "https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop#2024": {
+   "state": "unobserved",
+   "why": "no-answer",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://www.e-stat.go.jp/gis": {
