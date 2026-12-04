@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { grid, KNOW } from '../js/hist-knowledge.js';
+import { holes } from '../scripts/hist-fidelity.mjs';
 
 const run = () => execFileSync(process.execPath, ['scripts/hist-fidelity.mjs', '--gaps', '--from', '1800', '--top', '8'], { encoding: 'utf8', maxBuffer: 1 << 24 });
 
@@ -18,4 +20,16 @@ test('--gaps ranks uncovered land by area, with a reason the holes ledger knows'
   const sums = rows.map((m) => { assert.ok(m, 'a row is «ISO3 reason million-km²»'); assert.ok(reasons.includes(m[2]), 'unknown reason ' + m[2]); return +m[3]; });
   assert.deepEqual(sums, [...sums].sort((a, b) => b - a), 'sorted by area, largest first');
   assert.ok(sums[0] > 1, 'the largest gap is more than a million km²-years — a cell count would not be');
+});
+
+test('the holes ledger counts land inside a historical outline using the physical coast', () => {
+  const { NX, NY } = grid(KNOW.res);
+  const cid = new Int16Array(NX * NY).fill(-1);
+  const cov = new Uint8Array(cid.length);
+  const at = (lon, lat) => Math.floor((lat + 90) / KNOW.res) * NX + Math.floor((lon + 180) / KNOW.res);
+  cid[at(2.375, 48.875)] = 0; // Paris
+  cid[at(0.125, 0.125)] = 0; // Gulf of Guinea
+  cid[at(-40.125, 0.125)] = 1; // open Atlantic
+  const per = [{ ix: 0, nm: 'Coarse outline', cells: 2, pct: 0 }, { ix: 1, nm: 'Offshore outline', cells: 1, pct: 0 }];
+  assert.deepEqual(holes([], 1900, { cells: { cid, cov }, per }), [['Coarse outline', 0, 2, [['FRA', 100, 'withheld']]]]);
 });

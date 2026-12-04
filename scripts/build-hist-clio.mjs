@@ -77,14 +77,16 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import pc from 'polygon-clipping';
 import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coast.mjs';
-import { simplifyRing, ringArea } from './histborders/geom.mjs';
+import { pointInRing, simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
-import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE } from './histclio/coast-snap.mjs';
+import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE, clockFloor } from './histclio/coast-snap.mjs';
+import { sheetReach } from '../js/hist-sheet-pick.js';
 import { heavyEntry, peakOfThisProcessMB, reserveWorkerMemory, waitForWorkerMemory } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url, { elastic: true });   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -109,7 +111,7 @@ const ZIP_URL = `https://github.com/${UPSTREAM.repo}/raw/${UPSTREAM.commit}/${UP
 export const CREDIT_ROW = 'Cliopatria — Seshat Global History Databank (CC BY 4.0)';
 export const CITATION = 'Bennett, J. S. et al. Cliopatria — A geospatial database of world-wide political entities from 3400BCE to 2024CE. Scientific Data 12, 313 (2025). doi:10.1038/s41597-025-04516-9';
 export const SRC = `Cliopatria ${UPSTREAM.release} (Seshat Global History Databank, github.com/${UPSTREAM.repo}) · CC BY 4.0 · adapted by IntMap: simplified, BC years made astronomical, and the ground OpenHistoricalMap (1689–1885, and from 1886 where CShapes is silent) and CShapes (1886–2019) state removed on their own dates`;
-export const REST_SRC = 'aourednik/historical-basemaps (github.com/aourednik/historical-basemaps) · GPL-3.0 · adapted by IntMap: each sheet before 1886 less the ground OpenHistoricalMap and Cliopatria state at that sheet\'s year';
+export const REST_SRC = 'aourednik/historical-basemaps (github.com/aourednik/historical-basemaps) · GPL-3.0 · adapted by IntMap: each sheet, on every day it is drawn, less the ground OpenHistoricalMap, Cliopatria and (from 1886) CShapes state that day, and nothing south of 60° S';
 
 /* ⚠⚠ (sales-pro-audiences) EACH FILE NAMES EVERY RECORD ITS OUTLINES ARE MADE OF, WITH THAT RECORD'S LICENCE AS A VALUE.
    Measured 2026-10-08 (`node scripts/public-api.mjs --stats`): all three files were withheld from the open-data catalogue
@@ -156,13 +158,13 @@ export const GOVERNANCE = (() => {
   'data/hist-eras-rest.js': {
     publisher: SHEETS.publisher,
     url: SHEETS.url,
-    upstreams: [SHEETS, outline(OHM), outline(CLIO)],
-    priority: { rank: ['OpenHistoricalMap', 'Cliopatria', 'historical-basemaps'],
-      over: 'each sheet before 1886 keeps only the ground OpenHistoricalMap and Cliopatria leave at the year of that sheet' },
+    upstreams: [SHEETS, outline(OHM), outline(CLIO), outline(CSHAPES, '1886-01-01')],
+    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'Cliopatria', 'historical-basemaps'],
+      over: 'each sheet keeps only the ground CShapes (from 1886), OpenHistoricalMap and Cliopatria leave on every day it is drawn; a polygon is split where those records move' },
     ...AOUREDNIK_BASEMAPS,
     builtBy: 'scripts/build-hist-clio.mjs',
     /* (describes.*) the snapshot years MEASURED on the committed bundle (54 sheets); accuracy and method as the repository README (read 2026-11-20) states them. */
-    period: { start: '-122999', end: '1880', note: 'astronomical snapshot years of the 54 sheets this bundle keeps (measured); each sheet is one year, not a span' },
+    period: { start: '-122999', end: '2010', note: 'astronomical snapshot years of the 54 sheets this bundle keeps (measured); each sheet is one year, drawn over the years the pick rule gives it (js/hist-sheet-pick.js sheetReach)' },
     method: 'a collection of basemaps collected, adapted and converted from diverse sources (README)',
     accuracy: 'the README calls the project work in progress and asks that the maps be verified against other sources before academic use',
   },
@@ -725,8 +727,35 @@ export const takesGround = (R, realms) => (r) => R.over.includes(r.name) || (!!(
      `s`, and reassigns exactly as above — the `over` rows keep everything outside that outline. The row says so
      (`he`, beside `hy`/`hs`/`ho`) and the card says so. The line is the same: did the `over` state govern that ground in
      those years? A force present by the sovereign's agreement is not a government of the ground. */
+/* A preceding row can document the very same land. Its reviewed point selects one source polygon,
+   rather than carrying the polity's entire former territory forward. The receiving authority,
+   the years of the correction and the outline's source year are independent facts. */
+const holdsPoint = (polygon, point) => pointInRing(point, polygon[0]) && !polygon.slice(1).some(ring => pointInRing(point, ring));
+function groundReference(R, rows) {
+  const { year, point } = R.reference;
+  const date = ymd(year, 7, 1);
+  const hits = [];
+  for (const r of rows) {
+    if (r.qid !== R.wd || r.s > date || r.e <= date) continue;
+    for (const polygon of r.polys) if (holdsPoint(polygon, point)) hits.push({ ...r, polys: [polygon] });
+  }
+  return hits.length === 1 ? hits[0] : null;
+}
+function validGroundReference(R) {
+  const { year, point } = R.reference;
+  return Number.isInteger(year) && year < R.s && Number.isInteger(R.e)
+    && Array.isArray(point) && point.length === 2 && point.every(Number.isFinite)
+    && Math.abs(point[0]) <= 180 && Math.abs(point[1]) <= 90
+    && Array.isArray(R.sources) && R.sources.length > 0 && R.sources.every(url => /^https:\/\//.test(url));
+}
 function heldSpan(R, mine) {
   const S = ymd(R.s, 1, 1);
+  if (R.reference) {
+    if (!validGroundReference(R)) throw new Error(`ground «${R.name}»: an earlier reference needs a source, a year and a point`);
+    const row = groundReference(R, mine);
+    if (!row) throw new Error(`ground «${R.name}»: the point selects no unique reference polygon in ${R.reference.year}`);
+    return { S, T: ymd(R.reference.year, 7, 1), E: ymd(R.e + 1, 1, 1), firsts: [row] };
+  }
   if (R.e == null) { const T = Math.min(...mine.map((r) => r.s)); return { S, T, E: T, firsts: mine.filter((r) => r.s === T) }; }
   const E = ymd(R.e + 1, 1, 1), after = mine.filter((r) => r.s >= E);
   if (!after.length) return null;
@@ -766,7 +795,7 @@ function applyHeld(rows, G) {
        Denmark is judged twice, Greenland 1941–1945 and the Faroe Islands 1941–1944, and the second must take the outline
        of Cliopatria's own 1945 row, not the first judgement's derived one) */
     const mine = out.filter((r) => r.name === R.name && !(r.meta && r.meta.hy != null));
-    if (!mine.length) continue;
+    if (!mine.length && !R.reference) continue;
     const span = heldSpan(R, mine);
     if (!span) continue;
     const { S, T, E, firsts } = span;
@@ -775,6 +804,7 @@ function applyHeld(rows, G) {
     if (firsts.length > 1) { try { polys = cleanPolys(fromPC(pc.union(...firsts.map((r) => toPC(r.polys))))); } catch (e) { polys = firsts.flatMap((r) => r.polys); } }
     const meta = { ...firsts[0].meta, hy: unymd(T)[0], hs: R.s, ho: R.over.join(', ') };
     if (R.e != null) meta.he = R.e;
+    if (R.reference) meta.hp = R.reference.point;
     const next = [], realms = new Set(out.filter((r) => R.over.includes(r.name) && r.meta && r.meta.of).map((r) => r.meta.of)), takes = takesGround(R, realms);
     /* (coast-snap-gaps) the `over` rows first, polygon by polygon (`heldWhole`); what a polygon taken whole had outside the
        outline is also taken from the realms over the same years */
@@ -786,16 +816,17 @@ function applyHeld(rows, G) {
         const inside = cut('intersection', [p], polys);
         if (!inside) { keep.push(p); continue; }
         const outside = cut('difference', [p], polys);
-        if (heldWhole(inside, outside)) { held.push(p); if (outside) extra.push({ s: Math.max(r.s, S), e: Math.min(r.e, E), polys: outside }); }
+        if (R.reference ? !outside : heldWhole(inside, outside)) { held.push(p); if (outside) extra.push({ s: Math.max(r.s, S), e: Math.min(r.e, E), polys: outside }); }
         else { held.push(...inside); if (outside) keep.push(...outside); }
       }
-      split.set(r, { keep, held });
+      if (held.length || !R.reference) split.set(r, { keep, held });
     }
     if (extra.length) console.error(`ground: «${R.name}» over ${R.over.join(', ')} ${R.s}–${R.e ?? ''}: ${extra.length} polygon(s) of the over rows taken whole (only pieces narrower than the record's band lay outside the outline)`);
     for (const r of out) {
-      if (!takes(r) || r.e <= S || r.s >= E) { next.push(r); continue; }
+      const sp = split.get(r);
+      if (!takes(r) || r.e <= S || r.s >= E || (R.reference && !sp && (!r.meta?.r || !meets(r.bb, bboxOf(polys))))) { next.push(r); continue; }
       if (r.s < S) next.push({ ...r, e: S });
-      const s0 = Math.max(r.s, S), e0 = Math.min(r.e, E), sp = split.get(r);
+      const s0 = Math.max(r.s, S), e0 = Math.min(r.e, E);
       let g, h = null;
       if (sp) { g = sp.keep.length ? sp.keep : null; h = sp.held.length ? sp.held : null; }
       else {
@@ -828,13 +859,21 @@ function ohmRows() {
   const cs = c.feats.map((f) => { const polys = cleanPolys(f[8].map((p) => p.map((ri) => c.rings[ri]))); const e = dayAfter(f[5], f[6], f[7]); if (e > top) top = e;
     return { s: ymd(f[2], f[3], f[4]), e, polys, bb: bboxOf(polys), cells: cellsOf(polys), g: 'cs' + JSON.stringify(f[8]), cs: 1 }; });
   const d = evalBundle(HB, '__HISTB');
-  return { window: d.window, top, rows: cs.concat(d.feats.map((f) => {
+  /* ⚠⚠ (hist-polity-gaps) A RECORD CUTS ONLY ON THE DAYS IT IS DRAWN. A relation of data/hist-borders.js carries its own
+     dates, but the page draws the file only inside its `window` (1689–1885; js/time-borders.js HB_MIN/HB_MAX) — and 161
+     of its 1,411 relations start before 1689, 186 end after 1885 (measured 2026-12-03: «Andorra» to 3000, «Guernsey»
+     to 1987). Cut with their own dates, they took ground out of the records below on days nobody draws them: the sheets
+     lost the Kingdom of France's ground before 1689 (the land inside a polity fell from 66.4% to 55.0% in 1672 on the
+     first build of the dated sheets), and Cliopatria rows lost ground after 1885 that only OpenHistoricalMap-late and
+     CShapes answer for. So each relation is a cutter only over its dates ∩ the window. */
+  const W0 = ymd(d.window[0], 1, 1), W1 = ymd(d.window[1] + 1, 1, 1);
+  return { window: d.window, top, rows: cs.concat(d.feats.filter((f) => ymd(f[2], f[3], f[4]) < W1 && ymd(f[5], f[6], f[7]) > W0).map((f) => {
     /* the cutter at the composition's own scale: OHM is drawn at 0.004° and four decimals, and a
        subtraction at that detail would only add ribbons the sliver rule then throws away */
     const polys = cleanPolys(f[8].map((p) => p.map((ri) => d.rings[ri])));
     /* `g` is the record's own geometry identity — the ring indices it pools. A relation renamed or re-dated
        with the same outline is the same cutter, and the subtraction is not paid for twice */
-    return { s: ymd(f[2], f[3], f[4]), e: ymd(f[5], f[6], f[7]), polys, bb: bboxOf(polys), cells: cellsOf(polys), g: JSON.stringify(f[8]) };
+    return { s: Math.max(ymd(f[2], f[3], f[4]), W0), e: Math.min(ymd(f[5], f[6], f[7]), W1), polys, bb: bboxOf(polys), cells: cellsOf(polys), g: JSON.stringify(f[8]) };
   })).concat(lateCutters()) };
 }
 /* (hist-colonial-era-borders) and from 1886, OpenHistoricalMap on the ground CShapes leaves — data/hist-borders-late.js,
@@ -1001,9 +1040,18 @@ export function identityOf(features, lastY, facts, wikiQ, ground) {
   const drawn = (p) => p.Type === 'POLITY' && astro(p.FromYear) <= lastY;
   for (const ft of features) { const p = ft.properties; if (!drawn(p)) continue;
     const k = bare(p.Name), sp = spanOf.get(k) || [Infinity, -Infinity]; sp[0] = Math.min(sp[0], astro(p.FromYear)); sp[1] = Math.max(sp[1], Math.min(astro(p.ToYear), lastY)); spanOf.set(k, sp); }
-  /* (sudan-mahdist-1886) a judged `ground` row draws the polity from the year history gives — the span its QID is
-     decided on, and the one the gate re-decides on, starts there */
-  for (const R of (ground && ground.rows) || []) { const sp = spanOf.get(R.name); if (sp) sp[0] = Math.min(sp[0], R.s); }
+  /* The gate uses the same span as the identity decision. An earlier reference can also carry a polity
+     forward through the years the review documents, bounded by the release window. */
+  for (const review of ground?.rows || []) {
+    const span = spanOf.get(review.name);
+    if (!span) continue;
+    if (review.reference && validGroundReference(review)
+        && review.reference.year >= span[0] && review.reference.year <= span[1]
+        && verifiedQid(review.wd, review.name, [review.s, review.e], facts)) {
+      span[1] = Math.max(span[1], Math.min(review.e, lastY));
+    }
+    span[0] = Math.min(span[0], review.s);
+  }
   const verdict = new Map();
   /* the release's own QID first; when it is shown NOT to be the polity, the item of the Wikipedia article the
      same row names — measured 2026-10-04: «Han Dynasty» carries Q1068371 (Chauhan) and names the article
@@ -1020,46 +1068,122 @@ export function identityOf(features, lastY, facts, wikiQ, ground) {
 
 /* ── 2. the sheets, less what is above them at their own year ─────────────── */
 /* one sheet's polygons, each less the records above it — [{ polys, whole } | null] in the sheet's own order */
-function cutSheet(polysList, above) {
-  return polysList.map((polys) => {
-    if (!polys.length) return null;
-    const bb = bboxOf(polys), hitR = cuttersOf(cellsOf(polys), above.filter((a) => meets(a.bb, bb))), hit = hitR.map((a) => a.polys);
-    const g = subtract(polys, hit, areaOf(polys), finerShore(SHEETS, hitR) && inlandKmFor(SHEETS));
-    return g ? { polys: g, whole: g === polys } : null;
+/* ══ (hist-polity-gaps) A SHEET IS CUT AT EVERY INSTANT IT IS DRAWN, NOT ONLY AT ITS OWN YEAR ══════════════════════
+   A sheet is the source's picture of one year, and the page draws it for every year the pick rule gives it
+   (js/hist-sheet-pick.js `sheetReach` — up to three or four decades either side). It used to be cut ONCE, against the
+   records above it at its own year, and drawn that way over the whole reach — so wherever those records moved inside
+   the reach the map was wrong in both directions. MEASURED 2026-12-02 (scripts/hist-fidelity.mjs politiesAt, 0.25°,
+   cos-latitude): 1676–1688 drew the 1700 sheet less OpenHistoricalMap's 1700 relations, which the page draws only from
+   1689 — 51.7% of the world's land inside a polity in 1688, 73.3% in 1689 (New France, Portuguese America and the
+   Spanish Americas blank); and a sheet cut before a record arrived went on drawing under it (the 1930 sheet's Nejd
+   under CShapes' Saudi Arabia from 1932, its Greenland under Cliopatria's from 1936).
+   ⇒ Each polygon of a sheet is cut like a Cliopatria row (`splitRow`): split at every date inside its reach on which the
+   set of records above it that touch it changes, each piece the polygon less those records. A piece that is not the
+   whole reach carries its dates — a named polygon in its facts (`on: [start, end)`; its `w` is upstream's Wikipedia link, YYYYMMDD, end exclusive), an unnamed
+   one in the sheet's `blankWhen` — and the sheet lists every such date in `cuts`, so a reader keys an instant's pieces
+   by the count of cuts at or before it. js/hist-sheet-pick.js `pieceIn` is the one reading of `w`. */
+export const SHEET_W = 'on';
+/* ══ (hist-polity-gaps) NO SHEET DRAWS A HOLDER SOUTH OF 60° S ════════════════════════════════════════════════════
+   Three sheets draw the continent as a NAMED feature «Antarctica» — 800 and 900 (bp 1), 1815 (bp 3), measured
+   2026-12-02 in data/hist-eras-rest.js — and later sheets from 1945 do too: a place, not a polity, and in 800 and 900
+   a land nobody had seen (first sighted 1820). Drawn under the sheet lane, which the map and its gate read as «a
+   polity holds this ground», it stated the opposite: 8.2% of the world's land counted inside a polity in those
+   years. No state has held that ground: the claims (from 1908) were never generally recognised and the Antarctic
+   Treaty (signed 1959-12-01, in force 1961-06-23) freezes them over «the area south of 60° South Latitude, including
+   all ice-shelves» (Article VI). So the sheets are cut at the treaty's own line. expires: never — the line is the
+   treaty's; canon: here. */
+export const ANTARCTIC_LAT = -60;
+function northOfTreaty(polys) {
+  const box = [-180.001, ANTARCTIC_LAT, 180.001, 90.001], out = [];
+  for (const p of polys) {
+    let south = false; for (const r of p) for (const q of r) if (q[1] < ANTARCTIC_LAT) { south = true; break; }
+    if (!south) { out.push(p); continue; }
+    const sh = clipRing(p[0], box); if (!sh || Math.abs(ringArea(sh)) < MIN_AREA) continue;
+    const q = [sh]; for (const h of p.slice(1)) { const c = clipRing(h, box); if (c && Math.abs(ringArea(c)) >= MIN_AREA) q.push(c); } out.push(q);
+  }
+  return out;
+}
+/* ══ (hist-polity-gaps) LAND STATED TO BE NO STATE'S, BEFORE A DATE ══════════════════════════════════════════════
+   A sheet names a holder; a treaty or an act of annexation can say there was none. The 1880, 1900, 1914 and 1920 sheets
+   name Sweden–Norway / Norway on Svalbard, which the Spitsbergen Treaty left terra nullius until 1925-08-14 — measured
+   2026-12-03 (scripts/hist-fidelity.mjs --year 1900 --in 10,76,34,81). Drawing the sheet from 1886 carried that into
+   years where the map had left it blank. The land and its instrument are data (scripts/histclio/stateless.json, by ISO
+   3166-2 code, the outline from data/admin1-world.json.gz), cut from every sheet piece before its date like a record
+   above. The page and the gate need nothing: the piece is gone from the bundle. */
+const STATELESS = join(ROOT, 'scripts', 'histclio', 'stateless.json');
+const SHEET_REVIEW = join(ROOT, 'scripts', 'histclio', 'sheet-review.json');
+const ADMIN1 = join(ROOT, 'data', 'admin1-world.json.gz');
+export function statelessRows() {
+  const spec = JSON.parse(readFileSync(STATELESS, 'utf8')).land;
+  const areas = JSON.parse(gunzipSync(readFileSync(ADMIN1)).toString('utf8')).f;
+  return spec.map((x) => {
+    const hit = areas.filter((a) => String(a.n).split('|').includes(x.iso));
+    if (hit.length !== 1) throw new Error(`stateless.json: ${x.iso} names ${hit.length} areas of admin1-world, not one`);
+    const g = hit[0].g, polys = cleanPolys(g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+    const [Y, M, D] = x.until.split('-').map(Number);
+    return { iso: x.iso, e: ymd(Y, M, D), polys, bb: bboxOf(polys), cells: cellsOf(polys), g: 'sl' + x.iso + ':' + polysSha(polys), rec: 'stateless' };
   });
 }
+const polysSha = (polys) => createHash('sha256').update(JSON.stringify(polys)).digest('hex').slice(0, 24);
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
-  const [hbLo, hbHi] = ohm.window;
-  const snaps = [], rings = [], jobs = [], keep = [];
+  const { reviewSheets, sheetClaims } = await import('./histclio/sheet-review.mjs');
+  const reviews = reviewSheets(er, JSON.parse(readFileSync(SHEET_REVIEW, 'utf8')), inRingXY);
+  /* the clock's floor and CShapes' last year bound the reach of the first and the last sheet — the page's own values */
+  const floor = clockFloor(), lastY = Math.floor(ohm.top / 10000) - (ohm.top % 10000 === 101 ? 1 : 0);
+  const csLo = Math.min(...ohm.rows.filter((o) => o.cs).map((o) => Math.floor(o.s / 10000)));
+  const sheets = er.snaps.map((sn) => ({ y: sn.y }));
+  /* every Cliopatria row is a cutter with its own dates; its identity is its geometry (the split's memo key) */
+  for (const c of clio) { if (!c.cells) c.cells = cellsOf(c.polys); if (!c.h) c.h = 'cl' + polysSha(c.polys); }
+  const snaps = [], rings = [], jobs = [], owner = [];
+  const none = statelessRows();
   const pool = new Map();
   const put = (r) => { const k = r.join(';'); let i = pool.get(k); if (i == null) { i = rings.length; rings.push(r); pool.set(k, i); } return i; };
-  for (const sn of er.snaps) {
-    if (sn.y >= 1886) continue;
-    const t = ymd(sn.y, 6, 15);
-    const above = clio.filter((c) => c.s <= t && c.e > t).map((c) => ({ polys: c.polys, bb: c.bb, cells: c.cells || (c.cells = cellsOf(c.polys)), rec: '__HISTCLIO' }));
-    const res = (ids) => cleanPolys(ids.map((p) => p.map((ri) => er.rings[ri])));
-    const list = sn.feats.map((f) => res(f[2])).concat((sn.blank || []).map(res));
-    jobs.push({ kind: 'sheet', polysList: list, above, t, band: sn.y >= hbLo && sn.y <= hbHi });
-    keep.push(sn);
-  }
+  er.snaps.forEach((sn, si) => {
+    const [a, b] = sheetReach(sn.y, sheets, csLo, Math.min(floor, sn.y), lastY);
+    if (b < a) { snaps.push({ sn, pieces: [] }); return; }
+    const S = ymd(a, 1, 1), E = ymd(b + 1, 1, 1);
+    const res = (ids) => cleanPolys(northOfTreaty(ids.map((p) => p.map((ri) => er.rings[ri]))));
+    const claims = sheetClaims(sn, S, E, reviews);
+    const near = clio.filter((c) => c.s < E && c.e > S);
+    claims.forEach((claim, i) => {
+      const { start, end } = claim, polys = res(claim.polygons);
+      if (!polys.length) return;
+      const bb = bboxOf(polys), cut = near.filter((c) => c.s < end && c.e > start && meets(c.bb, bb)).map((c) => ({ s: c.s, e: c.e, polys: c.polys, bb: c.bb, cells: c.cells, g: c.h, rec: '__HISTCLIO' }));
+      for (const x of none) if (x.e > start && meets(x.bb, bb)) cut.push({ s: start, e: Math.min(x.e, end), polys: x.polys, bb: x.bb, cells: x.cells, g: x.g, rec: x.rec });
+      jobs.push({ kind: 'sheetrow', row: { s: start, e: end, polys, bb, area: areaOf(polys), rec: SHEETS }, cut });
+      owner.push([si, i]);
+    });
+    snaps.push({ sn, S, E, claims, pieces: claims.map(() => []) });
+  });
   const done = await clip(jobs);
-  let kept = 0, cut = 0, dropped = 0;
-  keep.forEach((sn, k) => {
-    const r = done[k], nf = sn.feats.length, feats = [], blank = [], blankPrecision = [];
-    r.forEach((x, i) => {
-      if (!x) { dropped++; return; }
-      if (x.whole) kept++; else cut++;
-      const ps = x.polys.map((p) => p.map(put));
-      if (i < nf) feats.push([sn.feats[i][0], sn.feats[i][1], ps]);
-      else { blank.push(ps); blankPrecision.push(sn.blankPrecision ? sn.blankPrecision[i - nf] : null); }
+  done.forEach((pcs, j) => { const [si, i] = owner[j]; snaps[si].pieces[i] = pcs; });
+  let whole = 0, split = 0, dropped = 0, pieces = 0;
+  const out = snaps.map(({ sn, S, E, claims, pieces: P }) => {
+    const feats = [], blank = [], blankPrecision = [], blankWhen = [], cuts = new Set();
+    P.forEach((pcs, i) => {
+      if (!pcs.length) { dropped++; return; }
+      if (pcs.length === 1 && pcs[0].s === S && pcs[0].e === E) whole++; else split++;
+      for (const pc of pcs) {
+        pieces++;
+        const w = pc.s === S && pc.e === E ? null : [pc.s, pc.e];
+        if (w) { if (pc.s !== S) cuts.add(pc.s); if (pc.e !== E) cuts.add(pc.e); }
+        const ps = pc.polys.map((p) => p.map(put));
+        const claim = claims[i];
+        if (claim.name !== undefined) feats.push([claim.name, w ? { ...(claim.props || {}), [SHEET_W]: w } : claim.props, ps]);
+        else { blank.push(ps); blankPrecision.push(claim.precision ?? null); blankWhen.push(w); }
+      }
     });
     const o = { key: sn.key, y: sn.y, feats };
-    if (blank.length) { o.blank = blank; if (blankPrecision.some((v) => v != null)) o.blankPrecision = blankPrecision; }
-    snaps.push(o);
+    if (cuts.size) o.cuts = [...cuts].sort((x, z) => x - z);
+    if (blank.length) {
+      o.blank = blank; if (blankPrecision.some((v) => v != null)) o.blankPrecision = blankPrecision;
+      if (blankWhen.some((v) => v != null)) o.blankWhen = blankWhen;
+    }
+    return o;
   });
-  console.error(`sheets before 1886: ${snaps.length} — polygons kept whole ${kept}, cut ${cut}, answered above and dropped ${dropped}`);
-  return { rings, snaps };
+  console.error(`sheets: ${out.length} — polygons drawn whole over their reach ${whole}, split at the records' dates ${split} (${pieces} pieces in all), answered above over the whole reach and dropped ${dropped}`);
+  return { rings, snaps: out };
 }
 
 /* ── 3. (hist-colonial-era-borders) OpenHistoricalMap on CShapes' days, less CShapes ──────────────────
@@ -1138,7 +1262,7 @@ const JOBS = join(CACHE, 'jobs');
 const GROUND_RULE = JSON.stringify({ sliver: SLIVER_W, landW: LAND_W, landShare: LAND_SHARE, cell: 'record-shore-band' });
 function jobKey(job, ohmSha) {
   const g = job.kind === 'row' || job.kind === 'late' ? { k: job.kind, s: job.row.s, e: job.row.e, area: job.row.area, polys: job.row.polys }
-    : { k: 'sheet', t: job.t, band: job.band, list: job.polysList, above: job.above.map((a) => a.polys) };
+    : { k: 'sheetrow', s: job.row.s, e: job.row.e, area: job.row.area, polys: job.row.polys, cut: job.cut.map((c) => [c.s, c.e, c.g]) };
   return createHash('sha256').update(ohmSha).update(GROUND_RULE).update(JSON.stringify(g)).digest('hex'); }
 /* ⚠ (heavy-build-guard) THE THREADS ARE STARTED WHEN THERE IS WORK, AND AS MANY AS MEMORY HOLDS — NOT ONE PER CORE UP FRONT.
    Each thread gets its own structured clone of every cutter (`ohm`, CShapes + OpenHistoricalMap). MEASURED 2026-12-03: the old
@@ -1177,7 +1301,7 @@ function pool(ohm) {
   };
   mkdirSync(JOBS, { recursive: true });
   const LAND = ':land:' + LAND_W + ':' + LAND_SHARE + ':tiled2:shore:' + inlandKmFor('__HISTCLIO') + '/' + inlandKmFor(SHEETS) + '/' + inlandKmFor() + ':' + sha(join(ROOT, 'data', 'coastline.json.gz'));
-  const ohmSha = sha(HB) + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
+  const ohmSha = sha(HB) + ':window-only' + ':' + sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS + (existsSync(HBL) ? ':late:' + sha(HBL) : '');
   /* (hist-colonial-era-borders) a 'late' job is cut against CShapes alone — its key must not hold the file it writes */
   const csSha = sha(CSF) + ':' + SLIVER_W + LAND + ':ground:' + DEC + ':' + CUT_CELLS;
   const run = (jobs) => new Promise((resolve, reject) => {
@@ -1233,11 +1357,9 @@ function workerMain() {
     let out;
     if (job.kind === 'row') out = splitRow(job.row, ohmRowsW);
     else if (job.kind === 'late') out = splitRow(job.row, csRowsW);
-    else {
-      const above = job.above.slice();
-      if (job.band) for (const o of ohmRowsW) if (o.s <= job.t && o.e > job.t) above.push(o);
-      out = cutSheet(job.polysList, above);
-    }
+    /* (hist-polity-gaps) a sheet polygon over its reach, against Cliopatria (the rows the job carries) and every record above
+       it (OpenHistoricalMap in its band, CShapes, OpenHistoricalMap-late — ohmRows holds all three, each with its own dates) */
+    else out = splitRow(job.row, job.cut.concat(ohmRowsW));
     parentPort.postMessage({ id, out, stats: { clipped: STATS.clipped, failed: STATS.failed, landKept: STATS.landKept, widths: STATS.widths, kept: CUTSTAT.kept, ignored: CUTSTAT.ignored } });
   });
 }
@@ -1388,7 +1510,11 @@ export function check() {
   ok(orphan === 0, `${orphan} hist-clio ring(s) are referenced by no row`);
   const rused = new Uint8Array(r.rings.length);
   for (const sn of r.snaps) {
-    ok(sn.y < 1886, `hist-eras-rest sheet ${sn.key} is a CShapes year`);
+    const cuts = new Set(sn.cuts || []);
+    for (const f of sn.feats) { const w = f[1] && f[1][SHEET_W]; if (w && !(w[0] < w[1] && [w[0], w[1]].some((x) => cuts.has(x)))) bad.push(`sheet ${sn.key} piece of ${f[0] && f[0].en} carries dates ${JSON.stringify(w)} that are not among the sheet's cuts`); }
+    for (const w of sn.blankWhen || []) if (w && !(w[0] < w[1] && [w[0], w[1]].some((x) => cuts.has(x)))) bad.push(`sheet ${sn.key} unnamed piece carries dates ${JSON.stringify(w)} that are not among the sheet's cuts`);
+    if (sn.blankWhen) ok(sn.blankWhen.length === (sn.blank || []).length, `sheet ${sn.key}: blankWhen does not run beside blank`);
+    for (const f of sn.feats) for (const p of f[2]) for (const ri of p) if (r.rings[ri] && r.rings[ri].some((q) => q[1] < ANTARCTIC_LAT - 1e-6)) bad.push(`sheet ${sn.key} draws ${f[0] && f[0].en} south of 60° S`);
     for (const f of sn.feats) for (const p of f[2]) for (const ri of p) { if (!(ri >= 0 && ri < r.rings.length)) bad.push(`sheet ${sn.key} points at ring ${ri}`); else rused[ri] = 1; }
     for (const ps of sn.blank || []) for (const p of ps) for (const ri of p) { if (!(ri >= 0 && ri < r.rings.length)) bad.push(`sheet ${sn.key} points at ring ${ri}`); else rused[ri] = 1; }
   }
@@ -1396,8 +1522,8 @@ export function check() {
   ok(rorph === 0, `${rorph} hist-eras-rest ring(s) are referenced by no sheet`);
   if (existsSync(ER)) {
     const er = evalBundle(ER, '__HISTERAS');
-    const want = er.snaps.filter((s) => s.y < 1886).map((s) => s.key).join(',');
-    ok(r.snaps.map((s) => s.key).join(',') === want, 'hist-eras-rest does not carry every sheet before 1886, in order');
+    const want = er.snaps.map((s) => s.key).join(',');
+    ok(r.snaps.map((s) => s.key).join(',') === want, 'hist-eras-rest does not carry every sheet, in order');
   }
   /* every QID the bundle ships is re-decided from the committed facts — an unverified identifier would be
      translated and linked as if it were the polity drawn */
@@ -1466,7 +1592,11 @@ function checkGround(d, review, ok) {
   if (!G || !Array.isArray(G.rows) || !Array.isArray(G.refuted) || !Array.isArray(G.pending)) return;
   const k0 = (f) => ymd(f[2], f[3], f[4]), k1 = (f) => ymd(f[5], f[6], f[7]);
   const twice = [], once = new Set();
-  for (const R of [...G.rows, ...G.refuted]) for (const k of heldKeys(R)) { if (once.has(k)) twice.push(k); once.add(k); }
+  for (const R of [...G.rows, ...G.refuted]) for (const key of heldKeys(R)) {
+    const k = R.reference ? key + '|' + R.reference.point : key;
+    if (once.has(k)) twice.push(k);
+    once.add(k);
+  }
   ok(twice.length === 0, 'scripts/histclio/review.json judges ' + twice.length + ' ground finding(s) more than once: ' + twice.slice(0, 4).join(', '));
   const held = heldFindingsOf(d.feats, d.rings, readFacts(), d.ids || {}), raised = new Set(held.map((x) => x.name + '|' + x.over));
   const listed = groundJudged(G); for (const p of G.pending) listed.add(p.name + '|' + p.over);
@@ -1476,22 +1606,37 @@ function checkGround(d, review, ok) {
     ok(!!(R.why && R.note), 'ground: «' + R.name + '» ← ' + (R.over || []).join(', ') + ' is refuted without a reason (why) and a note');
     for (const k of heldKeys(R)) ok(raised.has(k), 'ground: ' + k + ' is refuted, but nothing raises it any more — remove the entry');
   }
-  const cellsF = (f) => cellsOf(f[8].map((p) => p.map((i) => d.rings[i])));
+  const polysF = (f) => f[8].map((p) => p.map((i) => d.rings[i]));
+  const cellsF = (f) => cellsOf(polysF(f));
+  const carries = (f, R) => f[0].en === R.name && f[9] && f[9].hy != null && f[9].hs === R.s
+    && (f[9].he ?? null) === (R.e ?? null) && String(f[9].hp || '') === String(R.reference?.point || '');
   for (const R of G.rows) {
     const tag = 'ground: «' + R.name + '»';
     ok(Number.isInteger(R.s) && Array.isArray(R.over) && R.over.length > 0, tag + ' must state the year history gives (s) and the rows the ground is taken from (over)');
     ok(R.e == null || (Number.isInteger(R.e) && R.e >= R.s), tag + ': e (the last year the ground is the polity\'s while `over` draws it) must be a whole year, not before s');
     ok(/^Q\d+$/.test(String(R.wd || '')), tag + ' must name the Wikidata item (wd) of the polity');
     ok(typeof R.history === 'string' && R.history.length > 20, tag + ' must say what history states');
+    if (R.reference) ok(validGroundReference(R), tag + ' needs a cited earlier shape year and a valid point selecting its polygon');
     if (!Number.isInteger(R.s) || !Array.isArray(R.over)) continue;
     /* (hist-findings-sweep) one polity may be judged more than once (Denmark: Greenland and the Faroes) — each judgement
        answers for the rows that say ITS years */
-    const carried = d.feats.filter((f) => f[0].en === R.name && f[9] && f[9].hy != null && f[9].hs === R.s && (f[9].he == null ? null : f[9].he) === (R.e == null ? null : R.e));
-    ok(carried.length > 0, tag + ' is not drawn back to ' + R.s + ' — the record changed; re-judge or remove the row');
+    const carried = d.feats.filter((f) => carries(f, R));
+    ok(carried.length > 0, tag + ' has no reviewed geometry for ' + R.s + ' — the record changed; re-judge or remove the row');
     if (!carried.length) continue;
     const hy = carried[0][9].hy, S = ymd(R.s, 1, 1), T = ymd(hy, 1, 1);
     const own = d.feats.filter((f) => f[0].en === R.name && !(f[9] && f[9].hy != null));
-    if (R.e == null) {
+    if (R.reference) {
+      const { year, point } = R.reference, E = ymd(R.e + 1, 1, 1);
+      const reference = groundReference(R, own.map(f => ({ qid: f[1], s: k0(f), e: k1(f), polys: polysF(f) })));
+      ok(reference && hy === year, tag + ' must name the single reference polygon that contains ' + point + ' in ' + year);
+      ok(carried.every(f => k0(f) >= S && k1(f) <= E && f[1] === R.wd && f[9].hy === year), tag + ' carries a different polity, date range or source year');
+      let through = S;
+      for (const f of carried.filter(f => polysF(f).some(p => holdsPoint(p, point))).sort((a, b) => k0(a) - k0(b))) {
+        if (k0(f) > through) break;
+        through = Math.max(through, k1(f));
+      }
+      ok(through === E, tag + ' does not cover the referenced point for the entire reviewed period');
+    } else if (R.e == null) {
       ok(carried.every((f) => k0(f) >= S && k1(f) <= T && f[9].hs === R.s && f[9].hy === hy && f[9].he == null), tag + ' must be drawn back only between 1 January ' + R.s + ' and its first outline (' + hy + '), and say so on every row');
       const early = own.filter((f) => k0(f) < T);
       ok(early.length === 0, tag + ' has a row of its own before ' + hy + ', the year review.json says its first outline is');
@@ -1521,7 +1666,7 @@ function checkGround(d, review, ok) {
       }
     }
   }
-  const stray = d.feats.filter((f) => f[9] && f[9].hy != null && !G.rows.some((R) => R.name === f[0].en && R.s === f[9].hs && (R.e == null ? null : R.e) === (f[9].he == null ? null : f[9].he)));
+  const stray = d.feats.filter((f) => f[9] && f[9].hy != null && !G.rows.some((R) => carries(f, R)));
   ok(stray.length === 0, stray.length + ' Cliopatria row(s) carry an outline back to a year no ground row states: ' + stray.slice(0, 3).map((f) => f[0].en + ' ' + f[9].hs).join(', '));
 }
 /* (hist-findings-sweep) review.json `places`: each entry stated whole, withholding something, and nothing named inside its

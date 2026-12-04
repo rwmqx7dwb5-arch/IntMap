@@ -30,9 +30,11 @@ test('a record line that runs alongside today\'s line within the tolerance is ha
 });
 
 test('a line that only crosses today\'s, or leaves it at a tripoint, is not handed over', () => {
-  const cross = line([[0.5, -0.5], [0.5, 0.5]]);
+  const cross = line([[0.5, -0.5], [0.5, 0], [0.5, 0.5]]);
   const r = samePlace([cross], [along(0, 1, 0, {})], opts);
   assert.equal(r.modern.length, 0, 'today\'s line is not drawn where the record only crosses it');
+  assert.ok(r.candidateKm > 0, 'the crossing reaches the proximity tolerance');
+  assert.equal(r.comparableKm, 0, 'a crossing alone does not count as undrawn detail');
   assert.ok(Math.abs(length(r.era) - length([cross])) < 0.5, 'and the crossing line stays whole');
   /* a matched border with a third, changed border leaving it at a right angle */
   const third = line([[0.5, 0], [0.5, 0.6]]);
@@ -52,6 +54,7 @@ test('a stated change, a record that cannot state position, and a sub-pixel scre
   const r = samePlace([along(0, 1, 2)], [along(0, 1, 0, {})], { ...opts, excluded });
   assert.ok(r.era.some((f) => f.geometry.coordinates.some((p) => p[0] > 0.45 && p[0] < 0.55)), 'the stated stretch stays the record\'s');
   assert.ok(!r.modern.some((f) => f.geometry.coordinates.some((p) => p[0] > 0.45 && p[0] < 0.55)), 'and today\'s line is not drawn there');
+  assert.ok(r.comparableKm < r.candidateKm, 'the stated change does not count as undrawn detail');
   const sheet = samePlace([along(0, 1, 2, { _rec: 'sheet' })], [along(0, 1, 0, {})], { ...opts, eligible: (f) => SAME_PLACE_RECORDS.has(f.properties._rec) });
   assert.equal(sheet.modern.length, 0, 'historical-basemaps does not state its position (measured: no peak near today\'s lines)');
   /* the same stretch drawn on that date by a record that states position and one that does not (OpenHistoricalMap

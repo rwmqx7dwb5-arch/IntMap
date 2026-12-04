@@ -2,7 +2,7 @@
  *  IntMap · data/cshapes.js — its gate, its licence, and the allowances that must equal the bytes
  *  (consolidated from tests/r700-cshapes-checks and r716-hist-coverage ②③④; each test keeps its tag)
  * ----------------------------------------------------------------------------
- *  #R700 — data/cshapes.js is the 5.6 MB the time machine answers the whole of 1886–2019 with, and it
+ *  #R700 — data/cshapes.js already served the time machine for 1886–2019. It
  *  was the only one of the six historical bundles with no build script and no `--check`. Nothing said
  *  what shipping it costs: the upstream is CC BY-NC-SA 4.0, attribution is a CONDITION of
  *  redistribution, and the js/reference-data.js row that named the publisher carried no licence.

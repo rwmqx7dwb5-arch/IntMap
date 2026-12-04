@@ -449,20 +449,20 @@ test('#R700 ⑥ 出典ページは9言語とも、いま同梱されている記
   }
 });
 
-test('#R700 ⑦ docs/FILES.md と CI の説明が述べる数が、同梱のバイトと一致する', () => {
-  const FILES = read('docs/FILES.md'), CI = read('.github/workflows/ci.yml');
+test('#R700 ⑦ docs/FILES.md が述べる数が、同梱のバイトと一致する', () => {
+  const FILES = read('docs/FILES.md');
   for (const t of tiers()) {
     const d = bundle(t), bytes = lfBytes(t.file);   /* 改行設定に依存しない——上の ⑤ を参照 */
     assert.ok(has(FILES, d.feats.length), `docs/FILES.md: ${t.file} の件数が ${d.feats.length} ではない`);
     assert.ok(has(FILES, d.rings.length), `docs/FILES.md: ${t.file} の rings が ${d.rings.length} ではない`);
     assert.ok(FILES.includes((bytes / 1000000).toFixed(2) + ' MB'), `docs/FILES.md: ${t.file} の大きさが ${(bytes / 1000000).toFixed(2)} MB ではない`);
   }
-  /* CI が「全環を焼き直す」と言うときの環の数は、印の記録が自分で数えている数 */
+  /* 全環を再導出する CI の説明は docs/FILES.md にある数を参照する。 */
   const ctx = { window: {} }; vm.createContext(ctx);
   vm.runInContext(read('data/border-coast.js'), ctx, { filename: 'border-coast.js' });
   const sets = ctx.window.__IMBCOAST.sets;
   const rings = Object.keys(sets).reduce((a, k) => a + sets[k].rings, 0);
-  assert.ok(has(CI, rings), `.github/workflows/ci.yml: 再導出される環は ${rings} 本`);
+  assert.ok(has(FILES, rings), `docs/FILES.md: 再導出される環は ${rings} 本`);
 });
 
 /* ══ #R705 — the dates of a subdivision, from the record to the popup ═══════════════════════
