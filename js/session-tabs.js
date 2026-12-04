@@ -29,7 +29,6 @@ export function makeSessionTabs(HOST, CTX) {
   const atlas=()=>window.IntMapAtlas;
   const embedded=()=>window.IntMapDevice.embedded();
   let tabPressed=false;
-  const pressTab=(name,command)=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name},command); };
   /* ===== (#R122) SESSION STATE PERSISTENCE — a browser reload used to reset everything except the map coordinates
      (those ride the URL hash). Now the ACTIVE LAYERS, the open TAB, the time-machine YEAR, the base map (Map/Satellite)
      and 3-D terrain are saved to localStorage and restored on load. Map lat/lng/zoom/projection stay in the hash. ===== */
@@ -223,12 +222,12 @@ export function makeSessionTabs(HOST, CTX) {
   const _atlasTab=(ctx)=>{ if(ctx?.source==='restore'&&tabPressed) return; try{ if(document.body.classList.contains('ws-mode')){ if(atlas()) atlas().call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
   IntMapOS.register('tab.atlas', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});
   IntMapOS.register('tab.community', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});   /* legacy alias */
-  document.getElementById('btn-news').onclick=()=>pressTab('news','tab.news');
+  document.getElementById('btn-news').onclick=()=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name:'news'},'tab.news'); };
   /* Saved is now a sub-filter inside the News tab (keeps btn-news active) */
   document.getElementById('newsfilter-all').onclick=()=>{ if(HOST.mode!=='news') setMode('news','btn-news'); };
   document.getElementById('newsfilter-saved').onclick=()=>{ if(HOST.mode!=='saved') setMode('saved','btn-news'); };
-  document.getElementById('btn-info').onclick=()=>pressTab('info','tab.info');
-  document.getElementById('btn-stats').onclick=()=>pressTab('stats','tab.stats');
+  document.getElementById('btn-info').onclick=()=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name:'info'},'tab.info'); };
+  document.getElementById('btn-stats').onclick=()=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name:'stats'},'tab.stats'); };
   /* (#R98) Community feature removed — this sidebar button is the Atlas tab. (#R112) It now behaves like the other
      tabs (News/Info/Countries): a true kernel tab command that renders Atlas INSIDE the sidebar/bottom-sheet. */
   document.getElementById('btn-community').onclick=async()=>{
