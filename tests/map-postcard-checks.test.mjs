@@ -191,13 +191,13 @@ test('④ Atlas `postcard` hands back what it made, and says why when it could n
     assert.equal(r.postcard.file, made.name); assert.equal(r.postcard.width, 1080);
     assert.deepEqual(r.postcard.credits, made.credits);
     assert.equal(r.postcard.legendsOmitted, 1);
-    for (const s of [made.name, 'Sarajevo', '© CARTO', 'CShapes 2.0', '1 did not fit']) assert.ok(r.html.includes(kernel().esc(s)), 'the result says ' + s + ': ' + r.html);
+    for (const s of [made.name, 'Sarajevo', '© CARTO', 'CShapes 2.0', '1 did not fit']) assert.ok(String(r.html).includes(kernel().esc(s)), 'the result says ' + s + ': ' + r.html);
     /* a caption Atlas did not give (the reader opened someone's link) is stated as present, never quoted back to the model */
     const other = await POSTCARD.run({ type: 'postcard' }, {}, kernel());
     assert.equal(other.ok, true);
     assert.equal(other.postcard.captioned, true);
     assert.equal(other.postcard.title, undefined); assert.equal(other.postcard.note, undefined);
-    assert.ok(!other.html.includes('Sarajevo') && !other.html.includes('June 1914'), 'a third party\'s words reached the result: ' + other.html);
+    assert.ok(!String(other.html).includes('Sarajevo') && !String(other.html).includes('June 1914'), 'a third party\'s words reached the result: ' + other.html);
     for (const e of ['not-drawn', 'busy', 'encoder']) {
       window.IntMapShare.postcard = async () => ({ ok: false, error: e });
       const f = await POSTCARD.run({ type: 'postcard' }, {}, kernel());
@@ -221,7 +221,7 @@ test('④ Atlas `share` with a title hands it to the panel BEFORE the link is re
     const r = await SHARE.run({ type: 'share', title: 'Edo 1850' }, {}, kernel());
     assert.equal(r.ok, true);
     assert.deepEqual(opened.pop(), { tab: 'link', title: 'Edo 1850', note: undefined });
-    assert.ok(r.html.includes(kernel().esc('&title=Edo%201850')), 'the link handed over carries the title: ' + r.html);
+    assert.ok(String(r.html).includes(kernel().esc('&title=Edo%201850')), 'the link handed over carries the title: ' + r.html);
     assert.deepEqual(r.caption, { title: 'Edo 1850', note: '' });
     const plain = await SHARE.run({ type: 'share' }, {}, kernel());
     assert.deepEqual(opened.pop(), { tab: 'link' }, 'no caption asked: the panel is opened exactly as before');

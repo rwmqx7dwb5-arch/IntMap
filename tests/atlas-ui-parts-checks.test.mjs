@@ -56,16 +56,16 @@ test('inline opacity and the layer action read the same owner and represent zero
   const ctx = { ...owner, R: (ok, html) => ({ ok, html }), L, esc: String, note: String, warn: String };
   const reply = await cap.run({ name: layer.label, percent: 0 }, {}, ctx);
   assert.equal(reply.ok, true);
-  assert.match(reply.html, /Coverage 0%/);
+  assert.match(String(reply.html), /Coverage 0%/);
   const r = await inline([{ kind: 'opacity', layer: layer.label }, { kind: 'opacity', layer: unrelated.label }], owner);
-  assert.match(r.html, /data-cb="dl-coverage"[^>]*value="0"/);
-  assert.doesNotMatch(r.html, /data-cb="dl-reference"/);
+  assert.match(String(r.html), /data-cb="dl-coverage"[^>]*value="0"/);
+  assert.doesNotMatch(String(r.html), /data-cb="dl-reference"/);
   const delta = await cap.run({ name: layer.label, delta: 43 }, {}, ctx);
-  assert.match(delta.html, /Coverage 43%/);
+  assert.match(String(delta.html), /Coverage 43%/);
   const after = await inline([{ kind: 'opacity', layer: layer.label }], owner);
-  assert.match(after.html, /data-cb="dl-coverage"[^>]*value="0\.43"/);
+  assert.match(String(after.html), /data-cb="dl-coverage"[^>]*value="0\.43"/);
   const percent = await cap.run({ name: layer.label, percent: 1 }, {}, ctx);
-  assert.match(percent.html, /Coverage 1%/);
+  assert.match(String(percent.html), /Coverage 1%/);
   assert.equal(value, 0.01);
   unsubscribe();
   assert.deepEqual(changes, [[layer.cb.id, 0], [layer.cb.id, 0.43], [layer.cb.id, 0.01]]);
@@ -74,18 +74,18 @@ test('inline opacity and the layer action read the same owner and represent zero
 test('tabs and steps draw one control per option, the chosen one marked, calls carried for the press', async () => {
   const t = await inline([{ kind: 'tabs', label: 'Era', options: [opt('1910'), opt('2021')], selected: 1 }]);
   assert.equal(t.ok, true);
-  assert.equal((t.html.match(/class="atl-ctl-tab[ "]/g) || []).length, 2);
-  assert.match(t.html, /atl-ctl-tab on[^>]*data-i="1"/);
-  assert.match(t.html, /data-calls="/);
+  assert.equal((String(t.html).match(/class="atl-ctl-tab[ "]/g) || []).length, 2);
+  assert.match(String(t.html), /atl-ctl-tab on[^>]*data-i="1"/);
+  assert.match(String(t.html), /data-calls="/);
   const s = await inline([{ kind: 'steps', options: [opt('a'), opt('b'), opt('c')] }]);
-  assert.match(s.html, /type="range"[^>]*max="2"/);
-  assert.match(s.html, /data-c2="/);
+  assert.match(String(s.html), /type="range"[^>]*max="2"/);
+  assert.match(String(s.html), /data-c2="/);
 });
 
 test('an option that cannot be run is refused with its reason, not drawn and not dropped silently', async () => {
   const r = await inline([{ kind: 'tabs', options: [opt('a'), { label: 'b', calls: [{ type: 'theme' }] }] }]);
   assert.equal(r.ok, false);
-  assert.match(r.html, /options\[1\]\.calls\[0\]/);
+  assert.match(String(r.html), /options\[1\]\.calls\[0\]/);
   const one = await inline([{ kind: 'tabs', options: [opt('a')] }]);
   assert.equal(one.ok, false);
 });

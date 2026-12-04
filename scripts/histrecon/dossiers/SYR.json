@@ -431,6 +431,33 @@
       "wikidata": "Q2007044",
       "spans": [
         {
+          "from": "1974-06-26",
+          "precision": "day",
+          "to": "1987",
+          "atoms": [
+            "SYR-4843"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "City of Damascus separated in 1962 but its pre-1987 limits are not shown equal to today's of about 116 square kilometres."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usy.html",
+              "title": "Statoids — Provinces of Syria (change history)",
+              "says": "1987: Damascus city became a province; Dimashq province placed under Damascus jurisdiction as Rif Dimashq.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Governorates_of_Syria&oldid=1371192542",
+              "title": "Governorates of Syria (Wikipedia, oldid 1371192542)",
+              "says": "In 1987 the City of Damascus was formally designated an independent governorate.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "Damascus city administration, separate from Dimashq province since 1962; it became a governorate in 1987 (year precision)."
+        },
+        {
           "from": "1987",
           "precision": "year",
           "to": null,
@@ -464,6 +491,33 @@
       },
       "wikidata": "Q232399",
       "spans": [
+        {
+          "from": "1974-06-26",
+          "precision": "day",
+          "to": "1987",
+          "atoms": [
+            "SYR-144"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Dimashq province before 1987 surrounded the city of Damascus, whose pre-1987 limits are not shown equal to today's outline."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usy.html",
+              "title": "Statoids — Provinces of Syria (change history)",
+              "says": "1987: Damascus city became a province; Dimashq province placed under Damascus jurisdiction as Rif Dimashq.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?title=Governorates_of_Syria&oldid=1371192542",
+              "title": "Governorates of Syria (Wikipedia, oldid 1371192542)",
+              "says": "In 1987 the City of Damascus was formally designated an independent governorate.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "Called Dimashq province before 1987; placed under Damascus jurisdiction as Rif Dimashq in 1987 (year precision)."
+        },
         {
           "from": "1987",
           "precision": "year",
@@ -534,22 +588,6 @@
         "NE admin-1 SYR (UNDOF feature, no governorate)"
       ],
       "needs": "nahiya-level atoms (e.g. OCHA COD-AB Syria ADM3, licence to check)"
-    },
-    {
-      "what": "Damascus city and Dimashq/Rif Dimashq before 1987",
-      "unit": "SYR:Damascus_Governorate@1987",
-      "atoms": [
-        "SYR-4843",
-        "SYR-144"
-      ],
-      "from": "1974-06-26",
-      "to": "1987",
-      "why": "Damascus city was separated in 1962 but its status changed in 1987; whether its limits equalled the present 116 km² before 1987 was not established.",
-      "checked": [
-        "statoids.com/usy.html",
-        "Governorates of Syria (Wikipedia oldid 1371192542)"
-      ],
-      "needs": "the 1962/1987 decrees and Damascus city-limit history (no finer atoms needed if unchanged)"
     },
     {
       "what": "Earlier layouts 1946-1974 (Euphrates split ~1960, Idlib ~1960, Quneitra 1964-08-27, Tartus ~1972; Golan occupation 1967 and 1973-74 salient)",

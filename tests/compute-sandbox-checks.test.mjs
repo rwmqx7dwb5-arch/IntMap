@@ -269,8 +269,8 @@ test('computed tables carry their adopted presentation separately from the raw w
     assert.equal(r.ok, true);
     assert.equal(r.meta.working, true);
     assert.equal(r.meta.compute.datasets[0].count, sourceRows.length);
-    assert.match(r.html, /trace-only log/);
-    const html = r.meta.deliveryHtml;
+    assert.match(String(r.html), /trace-only log/);
+    const html = String(r.meta.deliveryHtml);
     assert.match(html, /<caption[^>]*><b>地域ごとの件数<\/b> · 25 行<\/caption>/);
     assert.match(html, /<th scope="col">Region<\/th><th scope="col">Count<\/th>/);
     assert.match(html, /&lt;Test &amp;&gt;/);
@@ -281,9 +281,9 @@ test('computed tables carry their adopted presentation separately from the raw w
 
     window.IntMapCompute = { run: async () => ({ ok: true, values: { result: { value: [{ Station: 'A' }, { Station: 'B', Delay: 3 }] } } }) };
     const direct = await compute.run({ code: 'result = rows()', title: '停車駅の遅れ' }, {}, K);
-    assert.match(direct.meta.deliveryHtml, /<caption[^>]*><b>停車駅の遅れ<\/b> · 2 行<\/caption>/);
-    assert.match(direct.meta.deliveryHtml, /<th scope="col">Station<\/th><th scope="col">Delay<\/th>/);
-    assert.doesNotMatch(direct.meta.deliveryHtml, /data-dataset/);
+    assert.match(String(direct.meta.deliveryHtml), /<caption[^>]*><b>停車駅の遅れ<\/b> · 2 行<\/caption>/);
+    assert.match(String(direct.meta.deliveryHtml), /<th scope="col">Station<\/th><th scope="col">Delay<\/th>/);
+    assert.doesNotMatch(String(direct.meta.deliveryHtml), /data-dataset/);
   } finally {
     window.IntMapCompute = previous.compute;
     window.IntMapLazy = previous.lazy;

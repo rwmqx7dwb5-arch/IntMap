@@ -342,8 +342,9 @@ describe('gis-foundation-refine · export — the Atlas door', () => {
     assert.equal(saved.length, 1);
     assert.equal(saved[0].name, 'places.kml');
     assert.equal(r.stated.rowsWithoutGeometry, 1);
-    const lostAt = Math.max(r.html.indexOf('rows with no shape: 1'), r.html.indexOf('図形を持たない行: 1'));
-    const keptAt = Math.max(r.html.indexOf('licence carried: ODbL'), r.html.indexOf('ライセンスを入れました: ODbL'));
+    const html = String(r.html);
+    const lostAt = Math.max(html.indexOf('rows with no shape: 1'), html.indexOf('図形を持たない行: 1'));
+    const keptAt = Math.max(html.indexOf('licence carried: ODbL'), html.indexOf('ライセンスを入れました: ODbL'));
     assert.ok(lostAt > 0 && keptAt > lostAt, 'the loss is stated, and before what was kept: ' + r.html);
   });
 
@@ -356,7 +357,7 @@ describe('gis-foundation-refine · export — the Atlas door', () => {
       assert.equal(r.ok, false);
       assert.ok(['export-format-not-named', 'export-format-unknown'].includes(r.why));
       assert.deepEqual(r.detail.formats, makeGisExport().formats().map((f) => f.id));
-      for (const id of declared) assert.ok(r.html.includes(id), id + ' is not in the refusal the planner reads');
+      for (const id of declared) assert.ok(String(r.html).includes(id), id + ' is not in the refusal the planner reads');
     }
     const g = await atlas.export({ dataset: ds.id, format: 'gpx' });
     assert.equal(g.why, 'export-geometry-not-representable');

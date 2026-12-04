@@ -93,7 +93,7 @@ test('奥の細道: the clock goes to 1689 from 「元禄二とせ」, the place
   assert.deepEqual(r.exec.unplaced, [{ name: '平泉', reason: 'not_in_text' }]);
   assert.ok(!asked.includes('平泉'), 'a name that is not in the text is not even looked up');
   assert.equal(eng.count(), 5); assert.equal(r.exec.status, 'partial');
-  assert.match(r.html, /地図の時点/); assert.match(r.html, /元禄二とせ/); assert.match(r.html, /文中に無いため配置せず/);
+  assert.match(String(r.html), /地図の時点/); assert.match(String(r.html), /元禄二とせ/); assert.match(String(r.html), /文中に無いため配置せず/);
 });
 
 test('Bellum Gallicum: Bibracte is placed by Pleiades, Genavam by Atlas\'s identification, the year is Atlas\'s reading of the consuls', async () => {
@@ -107,8 +107,8 @@ test('Bellum Gallicum: Bibracte is placed by Pleiades, Genavam by Atlas\'s ident
   assert.deepEqual([bib.provenance, bib.source], ['historical_record', 'pleiades']);
   assert.ok(!asked.some((q) => /bibracte/i.test(q)), 'the ancient record answered — today\'s gazetteer was not asked');
   assert.ok(asked.includes('Geneva'), 'the inflected form is looked up by the form Atlas gave');
-  assert.match(r.html, /Atlas が 58 BC と読みました/);
-  assert.match(r.html, /古代の地名・Pleiades/);
+  assert.match(String(r.html), /Atlas が 58 BC と読みました/);
+  assert.match(String(r.html), /古代の地名・Pleiades/);
 });
 
 test('no year in the passage: the clock is not moved, and a year known from outside is offered as an estimate, not applied', async () => {
@@ -119,9 +119,9 @@ test('no year in the passage: the clock is not moved, and a year known from outs
     when: undefined }, { turnId: 't3' }, K);
   assert.equal(r.exec.era.applied, false); assert.equal(r.exec.era.inferred.applied, false);
   assert.equal(IntMapTime.when().getUTCFullYear(), 1900, 'nothing the text does not state moves the clock');
-  assert.match(r.html, /推定 .*1689.*文中に記載なし/);
-  assert.match(r.html, /class="atl-era-yr inferred" data-era="/);
-  assert.match(r.html, /時計は動かしていません/);
+  assert.match(String(r.html), /推定 .*1689.*文中に記載なし/);
+  assert.match(String(r.html), /class="atl-era-yr inferred" data-era="/);
+  assert.match(String(r.html), /時計は動かしていません/);
 });
 
 test('two places under one historical name are not chosen between — the candidates go back to Atlas', async () => {

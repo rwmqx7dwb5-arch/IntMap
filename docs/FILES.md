@@ -1998,6 +1998,7 @@ safe-html.js                      **出力の無害化の唯一の正本** `wind
                                   markup（落ちる場所で escape するタグ）, trusted, isMarkup}。アプリ
                                   （src/main.js）・sources.html・admin.html・ES module（import）・Node の検査が同じ
                                   ファイルを読む。他の場所の独自エスケープは scripts/safe-output.mjs の台帳が数える
+safe-html-module.js               ES module 用の入口。同じ IntMapSafe オブジェクトを export する
 icons.js                          **アイコンの唯一の置き場** `window.IntMapIcons`＋ES export。24 グリッド・線幅 1.75・丸い端・
                                   currentColor の線画を名前で持つ（ICON_NAMES）。icon()＝markup（IntMapSafe.markup 製）、
                                   iconNode()＝<svg> 要素、withIcons()＝訳文の `{icon:名前}` を描く、iconImageData()＝地図の
@@ -2203,7 +2204,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは17・全 137,221 リング分／
+                                  **発見された**束すべて・いまは17・全 137,578 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは

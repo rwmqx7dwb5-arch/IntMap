@@ -154,7 +154,7 @@ test('⑥ research.object / research.related run: a registered ref resolves; a s
   const plant = worldObjects.register(worldObjects.fromFacility({ lng: 37.1, lat: 37.6, name: 'Test Dam', _k: 'dams' }))[0];
   const K = kernel(worldObjects, { HOST: { globalData: [{ title: 'Quake news', desc: '', link: 'https://example.com/a', pubDate: new Date(T0 + 1800000).toISOString(), analysis: { loc: [37.0, 37.45], mapped: true } }] } });
   const one = await entry('research.object').run({ ref: q.ref }, {}, K);
-  assert.equal(one.ok, true); assert.equal(one.exec.worldObjects.subject, q.ref); assert.match(one.html, /M6\.4/); assert.match(one.html, /USGS/);
+  assert.equal(one.ok, true); assert.equal(one.exec.worldObjects.subject, q.ref); assert.match(String(one.html), /M6\.4/); assert.match(String(one.html), /USGS/);
   const lost = await entry('research.object').run({ name: 'Atlantis' }, {}, K);
   assert.equal(lost.ok, false); assert.equal(lost.meta.code, 'NOT_FOUND');
   assert.equal((await entry('research.object').run({}, {}, K)).meta.code, 'NEEDS_INPUT');
@@ -165,7 +165,7 @@ test('⑥ research.object / research.related run: a registered ref resolves; a s
   assert.ok(rel.exec.worldObjects.related.every((x) => x.why.length), 'every result says why'); assert.equal(rel.exec.worldObjects.total, 2);
   usgsFeed(async () => { throw new Error('down'); });
   const broken = await entry('research.related').run({ ref: q.ref }, {}, kernel(worldObjects));
-  assert.equal(broken.exec.worldObjects.partial, true); assert.match(broken.html, /USGS feed could not be read/);
+  assert.equal(broken.exec.worldObjects.partial, true); assert.match(String(broken.html), /USGS feed could not be read/);
   usgsFeed({ features: [] });
   const quiet = await entry('research.related').run({ ref: q.ref }, {}, kernel(worldObjects));
   assert.equal(quiet.exec.worldObjects.partial, undefined, 'a feed that answered with nothing near is not a feed that failed');

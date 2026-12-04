@@ -185,5 +185,5 @@ test('⑨ through the Atlas door: describe, check-only, strict refusal, and warn
   const ran = await atlas.run({ op: 'join', inputs: [a.id, b.id], params: { leftField: 'k', rightField: 'k', duplicates: 'first' } });
   assert.equal(ran.ok, true, ran.why);
   assert.ok(ran.semantic.warnings.some((x) => x.code === 'time-periods-disjoint'));
-  assert.ok(ran.html.includes('atlas-gis-semantic'));
+  assert.ok(String(ran.html).includes('atlas-gis-semantic'));
 });

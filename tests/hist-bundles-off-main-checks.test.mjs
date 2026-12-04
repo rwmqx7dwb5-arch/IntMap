@@ -70,10 +70,10 @@ const serve = async (url) => {
    serving the repository's own files — the door reads every record's bytes through it */
 const FW = { clockFor: () => 60000, readWithin: async (u) => { const r = await serve(u); return { ok: r.ok, status: r.status, bytes: await r.arrayBuffer() }; } };
 /* one door, answering on this thread (no Worker in a vm context) or on a real second thread */
-function door({ spawn } = {}) {
+function door({ spawn, fetchWithin = FW } = {}) {
   const w = {};
-  vm.runInNewContext(rd('js/hist-bundles.js'), { window: w, Response, TextDecoder, console });
-  return w.IntMapHistBundles.make({ win: {}, spawn, fetchWithin: FW });
+  vm.runInNewContext(rd('js/hist-bundles.js'), { window: w, URL, Response, Blob, DecompressionStream, TextDecoder, console });
+  return w.IntMapHistBundles.make({ win: {}, spawn, fetchWithin });
 }
 function nodeSpawn(src, parts) {
   return () => {
@@ -91,15 +91,15 @@ function nodeSpawn(src, parts) {
     return it;
   };
 }
-/* the OLD splice of js/time-admin1.js (before this change), restated: gap rows appended with their
-   ring indices shifted, column 10 null, column 11 their own index, column 12 which gap record */
+/* Restate the splice: shift ring indices, reserve column 10 for OHM, and keep the gap index,
+   own row and optional source columns so the original record can still be addressed. */
 function oldSplice(base, gaps) {
   const d = Object.assign({}, base, { rings: base.rings.slice(), feats: base.feats.slice() });
   gaps.forEach((X, gi) => {
     const off = d.rings.length;
     for (const r of X.rings) d.rings.push(r);
     X.feats.forEach((f, k) => d.feats.push([f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7],
-      f[8].map((p) => p.map((ri) => ri + off)), f[9], null, k, gi]));
+      f[8].map((p) => p.map((ri) => ri + off)), f[9], null, k, gi].concat(typeof f[10] === 'string' ? [f.slice(10)] : [])));
     d.gapSrcs = (d.gapSrcs || []).concat(X.src ? [X.src] : []);
     d.gapSrc = d.gapSrcs.join(' · ') || null;
     /* (hist-coverage-depth) and each record's own dates, by its own row — a surveyed record states them */
@@ -213,6 +213,59 @@ test('hist-bundles-off-main ④: the gap records are spliced where the record is
   assert.ok(seen > 10, 'only ' + seen + ' gap rows were in force on the four dates — the check is not seeing the splice');
 });
 
+test('a county’s record provenance survives a tiled Worker and whole-file fallback', async () => {
+  const { loadDoor, tileRecord } = await import('../scripts/build-hist-tiles.mjs');
+  const packedBy = loadDoor();
+  const regional = bundle('hist-admin-recon-sasia-oceania.js');
+  const county = regional.feats[156];
+  assert.equal(county[0], 'County of Yancowinna');
+  const rings = [], polygons = county[8].map(p => p.map(i => rings.push(regional.rings[i]) - 1));
+  const authored = county.slice(); authored[8] = polygons;
+  const legacy = authored.slice(0, 10); legacy[0] = 'An older source without named columns';
+  const ohm = ['OHM subdivision', 4, 1890, 1, 1, 1910, 1, 1, [[0]], {}, 12345];
+  const ohmRing = [[149, -34], [150, -34], [150, -33], [149, -34]];
+  const gap = { file: 'data/fixture-gap.js', global: '__FIXTUREGAP', set: 'histadmrecon_sasia_oceania' };
+  const records = [
+    { file: 'fixture-ordinary.js', global: '__FIXTUREADM', data: { src: 'base', rings: [ohmRing], feats: [ohm] } },
+    { file: gap.file.slice(5), global: gap.global, data: { src: 'gap', rings, feats: [authored, legacy] } },
+  ];
+  const whole = new Map(), archived = new Map();
+  for (const { file, global, data } of records) {
+    const bytes = Buffer.from('window.' + global + '=' + JSON.stringify(data) + ';');
+    whole.set('data/' + file, bytes);
+    const { idxRel, archiveName, index, archive } = await tileRecord(packedBy, { file, global, bytes });
+    archived.set(idxRel, Buffer.from(JSON.stringify(index)));
+    archived.set(idxRel.replace(/[^/]+$/, archiveName), archive);
+  }
+  for (const mode of ['tiled', 'whole']) {
+    const reader = {
+      clockFor: () => 60000,
+      readWithin: async (url, _deadline, init, opts) => {
+        const relative = new URL(url, 'https://fixture.invalid/').pathname.slice(1);
+        let bytes = whole.get(relative) || (mode === 'tiled' && archived.get(relative));
+        if (!bytes) return { ok: false, status: 404 };
+        const range = /^bytes=(\d+)-(\d+)$/.exec(init?.headers?.Range || '');
+        if (range) bytes = bytes.subarray(+range[1], +range[2] + 1);
+        return opts?.bytes ? { ok: true, status: range ? 206 : 200, bytes: Uint8Array.from(bytes).buffer }
+          : { ok: true, status: range ? 206 : 200, text: bytes.toString('utf8') };
+      },
+    };
+    const page = door({ fetchWithin: reader, spawn: nodeSpawn(door().workerSource()) });
+    const handle = await page.open({ file: 'data/fixture-ordinary.js', global: '__FIXTUREADM',
+      gaps: [gap] });
+    assert.equal(page.mode('__FIXTUREADM'), mode);
+    const rows = await handle.at(19000615, 'exclusive');
+    assert.deepEqual([...rows], [0, 1, 2]);
+    const copy = handle.view(rows);
+    assert.equal(copy.feats[0][10], 12345);
+    assert.equal(copy.feats[1][10], null, 'the reconstruction source is not an OHM relation ID');
+    assert.deepEqual(plain(copy.gapPools[0].view.feats[0]), authored);
+    assert.deepEqual(plain(copy.gapPools[0].view.feats[1]), legacy, 'legacy gap aliases keep their original row shape');
+    assert.ok(page.counts().worker > 0 && !page.counts().page);
+    await assertCountyLineOwnership(page, handle, gap, ohmRing, rings[0]);
+  }
+});
+
 test('hist-bundles-off-main ⑤: an era sheet arrives whole, rings and all', async () => {
   const D = door(), E = bundle('hist-eras.js');
   const h = await D.open({ file: 'data/hist-eras.js', global: '__HISTERAS' });
@@ -253,7 +306,8 @@ test('hist-bundles-off-main ⑥: js/time-borders.js draws the same collections t
   assert.deepEqual(doorDates, wholeDates);
 });
 
-function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDraw = () => new Promise(() => {}) }) {
+function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('border-coast.js'),
+  canDraw = () => true, whenCanDraw = () => new Promise(() => {}) }) {
   const sources = new Map(), layers = new Map(), handlers = new Map(), instances = new Map(), clockListeners = [];
   const L = {
     hasSource: (id) => sources.has(id),
@@ -289,14 +343,14 @@ function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDra
   const bc = vm.createContext({ window: win, document: ctx.document, console });
   vm.runInContext(asClassicScript(rd('js/border-coast.js')), bc, { filename: 'js/border-coast.js' });
   win.IntMapBorderCoast = bc.IntMapBorderCoast;
-  win.__IMBCOAST = bundle('border-coast.js');
+  win.__IMBCOAST = coast;
   if (publish) {
     win.__HISTADM1 = oldSplice(bundle('hist-admin1.js'), GAPS.map((g) => bundle(g.file.slice(5))));
     for (const g of GAPS) win[g.global] = bundle(g.file.slice(5));
   }
   /* (hist-coverage-depth) js/time-admin1.js imports its gap list; as a classic script the import binds to
      what this page's window holds under the name — the same records the two pages splice */
-  win.HIST_ADMIN_GAPS = GAPS;
+  win.HIST_ADMIN_GAPS = gaps;
   vm.runInContext(asClassicScript(rd('js/time-admin1.js')), ctx, { filename: 'js/time-admin1.js' });
   const mod = ctx.timeAdmin1({ canDraw, lang: 'en', isMobile: () => true });   /* (module-graph) the exported factory */
   return { mod, sources, layers, handlers, instances, win, ctx, emitClock: (state) => clockListeners.forEach(fn => fn(state)) };
@@ -305,6 +359,50 @@ async function adminAt(H, y) {
   const before = H.mod.current();
   H.mod._go(vm.runInContext(`(() => { const d = new Date(2000, 5, 15, 12); d.setFullYear(${y}); return d; })()`, H.ctx));
   for (let i = 0; i < 600; i++) { await new Promise((r) => realSetTimeout(r, 25)); if (H.mod.current() != null && H.mod.current() !== before) break; }
+}
+
+async function assertCountyLineOwnership(page, handle, gap, ohmRing, countyRing) {
+  const H = adminHarness({ gaps: [gap], coast: null });
+  H.win.IntMapHistBundles = { open: async () => handle, ringOrigin: page.ringOrigin };
+  let marks, native = false;
+  H.ctx.document.head.appendChild = s => {
+    if (s.src !== 'data/border-coast.js') return;
+    queueMicrotask(() => {
+      if (!marks) { s.onerror(); return; }
+      H.win.__IMBCOAST = marks;
+      s.onload();
+    });
+  };
+  H.win.IntMapGeoEngine.coords.queryRenderedFeatures = (_point, opts) =>
+    native && opts?.layers?.includes('imta-vt-line') ? [{}] : [];
+  const idle = () => H.handlers.get('idle').forEach(fn => fn());
+  const lines = id => H.sources.get(id)?.features.flatMap(f => f.geometry.type === 'LineString'
+    ? [f.geometry.coordinates] : f.geometry.coordinates);
+
+  await adminAt(H, 1900);
+  const polygons = H.sources.get('imta-src');
+  assert.equal(polygons.features.length, 3);
+  assert.deepEqual(plain(lines('imta-ln-src')), [ohmRing], 'whole-ring fallback belongs only to OHM');
+  assert.deepEqual(plain(lines('imta-gap-src')), [countyRing], 'the county already has its own line before marks');
+
+  vm.runInContext('Date.now = (() => { const now = Date.now(); return () => now + 7000; })()', H.ctx);
+  idle();
+  assert.equal(H.layers.get('imta-line').layout.visibility, 'visible', 'the ordinary fallback is visible offline');
+  assert.equal(H.layers.get('imta-gap-line').layout.visibility, 'visible');
+  const run = countyRing.findIndex(p => p[0] === 141.0008 && p[1] === -31.5916);
+  assert.ok(run >= 0);
+  marks = { sets: { ha: { draw: [1] }, [gap.set]: { draw: [[[run, run + 1]]] } } };
+  await H.win.IntMapBorderCoast.load();
+  assert.deepEqual(plain(lines('imta-ln-src')), [ohmRing], 'marked offline fallback belongs only to OHM');
+  assert.deepEqual(plain(lines('imta-gap-src')), [countyRing.slice(run, run + 2)], 'late marks replace the whole county ring');
+  assert.equal(H.sources.get('imta-src'), polygons, 'the line refresh retains the drawn polygons and labels');
+
+  native = true;
+  idle();
+  assert.equal(H.layers.get('imta-line').layout.visibility, 'none', 'OHM tiles replace only the ordinary fallback');
+  assert.equal(H.layers.get('imta-gap-line').layout.visibility, 'visible');
+  assert.deepEqual(plain(lines('imta-gap-src')), [countyRing.slice(run, run + 2)]);
+  H.mod._clear();
 }
 
 test('hist-bundles-off-main ⑦: js/time-admin1.js writes the same polygons, border runs and gap line through the door', async () => {

@@ -148,7 +148,7 @@ test('③ the indicator browser counts and ranks countries only — never WLD / 
   assert.equal(meta.provenance[0].licence, 'CC BY 4.0');
   assert.deepEqual(meta.provenance[0].values.slice().sort(), [84.7, 84.1, 53.6, 52.5].sort());
   /* the reader's block names the quantity, not the series code */
-  const html = b.atlasHtml(f, (s) => s);
+  const html = String(b.atlasHtml(f));
   assert.ok(!html.includes(LIFE), 'no indicator code in the reader-visible block: ' + html);
   delete globalThis.document; delete globalThis.localStorage;
 });

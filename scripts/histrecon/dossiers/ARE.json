@@ -85,6 +85,39 @@
    "wikidata": "Q187712",
    "spans": [
     {
+     "from": "1971-12-02",
+     "precision": "day",
+     "to": "2002-06-22",
+     "atoms": [
+      "ARE-349"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Administrative unit drawn de jure with today's outline; Saudi line fixed by the 1974 Treaty of Jeddah, Oman line delimited only 1999 to 2002 (maps unpublished)."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375870416",
+       "title": "Oman–United Arab Emirates border — Wikipedia (oldid 1375870416)",
+       "says": "Oman-UAE border: Ras al-Khaimah section settled 1979; southern section agreed 1999; complete delimitation ratified in Abu Dhabi on 22 June 2002.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/uae.html",
+       "title": "Statoids — Emirates of the United Arab Emirates (Gwillim Law)",
+       "says": "No inter-emirate change listed after 1972; the emirate existed throughout.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1354814812",
+       "title": "Saudi Arabia–United Arab Emirates border — Wikipedia (oldid 1354814812)",
+       "says": "Jeddah Agreement signed 21 August 1974 gave Saudi Arabia a 25 km corridor east of Khor al-Adaid; before it no clear boundary existed; the UAE says the dispute remains unsettled and never ratified it.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The emirate existed from the federation; only its international edges were undelimited until 2002 (Saudi line 1974, applied de facto)."
+    },
+    {
      "from": "2002-06-22",
      "precision": "day",
      "to": null,
@@ -125,6 +158,33 @@
    "wikidata": "Q613",
    "spans": [
     {
+     "from": "1971-12-02",
+     "precision": "day",
+     "to": "2002-06-22",
+     "atoms": [
+      "ARE-350"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Administrative unit drawn de jure with today's outline; Dubai–Sharjah line fixed by the 1981 arbitral award and the Hatta line with Oman delimited only in 2002."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375870416",
+       "title": "Oman–United Arab Emirates border — Wikipedia (oldid 1375870416)",
+       "says": "Oman-UAE border: Ras al-Khaimah section settled 1979; southern section agreed 1999; complete delimitation ratified in Abu Dhabi on 22 June 2002.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/uae.html",
+       "title": "Statoids — Emirates of the United Arab Emirates (Gwillim Law)",
+       "says": "No inter-emirate change listed after 1972; the emirate existed throughout.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The emirate existed from the federation; only its edges were undelimited until 2002."
+    },
+    {
      "from": "2002-06-22",
      "precision": "day",
      "to": null,
@@ -158,6 +218,33 @@
    },
    "wikidata": "Q188810",
    "spans": [
+    {
+     "from": "1971-12-02",
+     "precision": "day",
+     "to": "2002-06-22",
+     "atoms": [
+      "ARE-348"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Administrative unit drawn de jure with today's outline; Dubai–Sharjah line fixed by the 1981 award; east-coast exclaves and Nahwa border Oman, delimited only in 2002."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375870416",
+       "title": "Oman–United Arab Emirates border — Wikipedia (oldid 1375870416)",
+       "says": "Oman-UAE border: Ras al-Khaimah section settled 1979; southern section agreed 1999; complete delimitation ratified in Abu Dhabi on 22 June 2002.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/uae.html",
+       "title": "Statoids — Emirates of the United Arab Emirates (Gwillim Law)",
+       "says": "No inter-emirate change listed after 1972; the emirate existed throughout.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The emirate existed from the federation; only its edges were undelimited until 2002."
+    },
     {
      "from": "2002-06-22",
      "precision": "day",
@@ -193,6 +280,33 @@
    "wikidata": "Q4091",
    "spans": [
     {
+     "from": "1971-12-02",
+     "precision": "day",
+     "to": "2002-06-22",
+     "atoms": [
+      "ARE-341"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Administrative unit drawn de jure with today's outline; the Musandam and Batinah line with Oman was delimited only in 2002."
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375870416",
+       "title": "Oman–United Arab Emirates border — Wikipedia (oldid 1375870416)",
+       "says": "Oman-UAE border: Ras al-Khaimah section settled 1979; southern section agreed 1999; complete delimitation ratified in Abu Dhabi on 22 June 2002.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/uae.html",
+       "title": "Statoids — Emirates of the United Arab Emirates (Gwillim Law)",
+       "says": "No inter-emirate change listed after 1972; the emirate existed throughout.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The emirate existed from the federation; only its Omani edge was undelimited until 2002."
+    },
+    {
      "from": "2002-06-22",
      "precision": "day",
      "to": null,
@@ -226,6 +340,45 @@
    },
    "wikidata": "Q170024",
    "spans": [
+    {
+     "from": "1972-02-10",
+     "precision": "day",
+     "to": "2002-06-22",
+     "atoms": [
+      "ARE-338"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Administrative unit drawn de jure with today's outline; the Musandam sector was settled in 1979 and the whole Oman line delimited only in 2002."
+     },
+     "sources": [
+      {
+       "url": "https://artsandculture.google.com/asset/instrument-announcing-the-accession-of-ras-al-khaimah-to-the-united-arab-emirates/9AHzxZUe-09WFQ",
+       "title": "Instrument announcing the accession of Ras al-Khaimah to the UAE (UAE National Library and Archives)",
+       "says": "Instrument of accession of Sheikh Saqr, dated 10 February 1972, brings Ras al-Khaimah into the federation.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Ras_al-Khaimah",
+       "title": "Ras al-Khaimah (en.wikipedia.org)",
+       "says": "Ras al-Khaimah joined the United Arab Emirates on 10 February 1972, the last of the Trucial States to join.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1375870416",
+       "title": "Oman–United Arab Emirates border — Wikipedia (oldid 1375870416)",
+       "says": "Oman-UAE border: Ras al-Khaimah section settled 1979; southern section agreed 1999; complete delimitation ratified in Abu Dhabi on 22 June 2002.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://statoids.com/uae.html",
+       "title": "Statoids — Emirates of the United Arab Emirates (Gwillim Law)",
+       "says": "No inter-emirate change listed after 1972; the emirate existed throughout.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Accession dated 10 February 1972 by the instrument of accession (other dates 10 January and 1 February appear in secondary sources)."
+    },
     {
      "from": "2002-06-22",
      "precision": "day",
@@ -329,8 +482,8 @@
   {
    "atom": "ARE-338",
    "from": "1971-12-02",
-   "to": "1972-01-10",
-   "why": "Ras al-Khaimah had not yet joined the federation (earliest stated accession date 10 January 1972)."
+   "to": "1972-02-10",
+   "why": "Ras al-Khaimah had not yet joined the federation (instrument of accession dated 10 February 1972)."
   }
  ],
  "unresolved": [
@@ -348,80 +501,6 @@
     "NE attributes"
    ],
    "needs": "a source on the creation of the inter-emirate joint areas; they will never be one emirate's territory"
-  },
-  {
-   "what": "Ras al-Khaimah between accession and the Oman–UAE delimitation",
-   "unit": "ARE:RasAlKhaimah@2002",
-   "atoms": [
-    "ARE-338"
-   ],
-   "from": "1972-01-10",
-   "to": "2002-06-22",
-   "why": "Accession date disputed (10 Jan / 1 Feb / 10 Feb 1972) and its line with Musandam was only settled in 1979 and delimited as a whole in 2002.",
-   "checked": [
-    "United Arab Emirates oldid 1377754123",
-    "statoids.com/uae.html",
-    "Oman–UAE border oldid 1375870416"
-   ],
-   "needs": "the 1979 and 2002 delimitation texts"
-  },
-  {
-   "what": "Abu Dhabi before the Oman–UAE delimitation (and before the 1974 Saudi treaty)",
-   "unit": "ARE:AbuDhabi@2002",
-   "atoms": [
-    "ARE-349"
-   ],
-   "from": "1971-12-02",
-   "to": "2002-06-22",
-   "why": "Saudi line moved by the 1974 Treaty of Jeddah (UAE lost the Khor al-Udaid corridor); Oman line delimited 1999/2002 with unpublished maps.",
-   "checked": [
-    "Saudi Arabia–UAE border oldid 1354814812",
-    "Oman–UAE border oldid 1375870416"
-   ],
-   "needs": "the 1999/2002 delimitation maps"
-  },
-  {
-   "what": "Dubai before the Oman–UAE delimitation",
-   "unit": "ARE:Dubai@2002",
-   "atoms": [
-    "ARE-350"
-   ],
-   "from": "1971-12-02",
-   "to": "2002-06-22",
-   "why": "Dubai–Sharjah boundary disputed until the 1981 arbitral award; Hatta–Oman line delimited 2002.",
-   "checked": [
-    "Oman–UAE border oldid 1375870416",
-    "Dubai/Sharjah Boundary Arbitration 1981 (secondary references only)"
-   ],
-   "needs": "the 2002 delimitation maps"
-  },
-  {
-   "what": "Sharjah before the Oman–UAE delimitation",
-   "unit": "ARE:Sharjah@2002",
-   "atoms": [
-    "ARE-348"
-   ],
-   "from": "1971-12-02",
-   "to": "2002-06-22",
-   "why": "Dubai–Sharjah line disputed until 1981; east-coast exclaves and Nahwa border Oman (2002).",
-   "checked": [
-    "Oman–UAE border oldid 1375870416"
-   ],
-   "needs": "the 2002 delimitation maps"
-  },
-  {
-   "what": "Fujairah before the Oman–UAE delimitation",
-   "unit": "ARE:Fujairah@2002",
-   "atoms": [
-    "ARE-341"
-   ],
-   "from": "1971-12-02",
-   "to": "2002-06-22",
-   "why": "Borders Musandam and Batinah North; line delimited 2002.",
-   "checked": [
-    "Oman–UAE border oldid 1375870416"
-   ],
-   "needs": "the 2002 delimitation maps"
   }
  ]
 }

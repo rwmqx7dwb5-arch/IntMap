@@ -142,3 +142,24 @@ test('the observed Broken Hill modern line yields at 32° S using the shipped gu
   assert.ok(remainder.every(f => f.geometry.coordinates.every((p) => p[1] < -32)),
     'the superseded stroke is gone at the reported latitude');
 });
+
+test('the observed Broken Hill county exterior yields while the shared county interior remains', () => {
+  const properties = { _frontierSet: 'histadmrecon_sasia_oceania', _frontierSource: 'recon:AUS-nsw-counties-1829' };
+  const period = { ...line(141, { _gw: 901, _rec: 'cshapes' }), geometry: { type: 'LineString', coordinates: [
+    [141.0146713256836, -29.079875945547677], [140.8879852294922, -32.54681317351514],
+  ] } };
+  const interior = { ...line(141, properties), geometry: { type: 'LineString', coordinates: [
+    [141.8510055542, -32.2694263368], [141.3054656982, -32.2668136399],
+  ] } };
+  const proof = { polities: new Set([901, 903]), strokes: [period] };
+  for (const coordinates of [
+    [[141.0008, -31.5916], [141.0011, -32.2183]], // Yancowinna reconstruction ring 193
+    [[141.00093841552734, -31.591696304608305], [141.00093841552734, -32.21831995377666]],
+  ]) {
+    const county = { ...line(141, properties), geometry: { type: 'LineString', coordinates } };
+    for (const input of [[county, interior], [interior, county]]) {
+      assert.equal(withoutSharedFrontierInk(input, 19000615, null, sharedFrontierGuides), input);
+      assert.deepEqual(withoutSharedFrontierInk(input, 19000615, proof, sharedFrontierGuides), [interior]);
+    }
+  }
+});

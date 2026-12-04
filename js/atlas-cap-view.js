@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, one, lat, lng, noArgs } from './atlas-caps.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* (#732) `placeRules.selfLocWords` — view.locate's `phrases` */
@@ -290,11 +291,11 @@ export default [
       const SI = await import('./share-inbox.js');
       const r = await SI.openShared(HOST, { text });
       const what = r.kind === 'point' ? L('Opened the point the link names', 'リンクが示す地点を開きました') + ' (' + r.lat.toFixed(4) + ', ' + r.lng.toFixed(4) + ')'
-        : r.kind === 'query' ? L('The link names no coordinates — searching for', 'リンクに座標が無いため検索しました:') + ' «' + esc(r.query) + '»'
+        : r.kind === 'query' ? L('The link names no coordinates — searching for', 'リンクに座標が無いため検索しました:') + ' «' + r.query + '»'
         : r.kind === 'intmap' ? L('Opening the IntMap link', 'IntMap のリンクを開きます')
-        : r.kind === 'unexpandable' ? L('This is a short link; a web page cannot read where it leads.', '短縮リンクのため、行き先をウェブページから読めません。') + (r.query ? ' ' + L('Searching for', '検索:') + ' «' + esc(r.query) + '»' : '')
+        : r.kind === 'unexpandable' ? L('This is a short link; a web page cannot read where it leads.', '短縮リンクのため、行き先をウェブページから読めません。') + (r.query ? ' ' + L('Searching for', '検索:') + ' «' + r.query + '»' : '')
         : L('Nothing in that text names a place.', 'その文には場所が含まれていません。');
-      return R(!!r.ok, r.ok ? note(what) : warn(what), { exec: { openShared: r } });
+      return R(!!r.ok, r.ok ? note(esc(what)) : warn(esc(what)), { exec: { openShared: r } });
     },
   },
   /* ⚠ (#R493) THE ONLY CAPABILITY WHOSE RESULT IS A PICTURE. Every other row hands Atlas facts
@@ -320,7 +321,7 @@ export default [
       const frame = a.frameId === undefined ? await VFRAMES.captureFrame(a, dctx?.signal)
         : await VFRAMES.recallFrame(a.frameId, dctx?.signal);
       // Only the observations belong to the text result. The frame ledger supplies the pixels.
-      if (frame.ok) return R(true, frame.html, { exec: frame.facts });
+      if (frame.ok) return R(true, IntMapSafe.html(frame.html), { exec: frame.facts });
       const code = frame.code || (frame.notRendering ? 'not_rendering' : null);
       return R(false, frame.message ? warn(esc(frame.message)) : '', {
         ...(code && { meta: { code } }), ...(frame.facts && { exec: frame.facts }),

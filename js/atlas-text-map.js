@@ -24,6 +24,9 @@
  *  Imported on first use by js/atlas-cap-time.js, so the Atlas chunk does not carry it (check:perf).
  * ==========================================================================*/
 import { ATTACH_LOG } from './atlas-attach-log.js';
+import { IntMapSafe } from './safe-html-module.js';
+
+const markup = IntMapSafe.markup;
 
 /* ── the text the reader gave: this message, the earlier messages, and every text attachment of the conversation ──
    `talk` is {said, hist, turn}, read off the kernel by the entry's run (js/atlas-cap-time.js), so the kernel state this
@@ -109,7 +112,7 @@ function wire(WW) {
  * talk         {said, hist, turn} — this message, the conversation's history, the current turn (see corpusOf)
  */
 export async function textMap(a, dctx, K, talk) {
-  const L = K.L, esc = K.esc;
+  const L = K.L;
   a = a || {};
   const WW = await import('./where-when.js');
   wire(WW);
@@ -145,15 +148,16 @@ export async function textMap(a, dctx, K, talk) {
   }
 
   /* the era block, above the legend */
-  const btn = (w, label, cls) => '<button class="atl-era-yr' + (cls ? ' ' + cls : '') + '" data-era="' + esc(encodeURIComponent(JSON.stringify({ y: w.y, m: w.m, d: w.d, precision: w.precision }))) + '">' + esc(label) + '</button>';
-  let eh = '<div class="atl-era">';
+  const btn = (w, label, cls) => markup`<button class="atl-era-yr${cls ? ' ' + cls : ''}" data-era="${encodeURIComponent(JSON.stringify({ y: w.y, m: w.m, d: w.d, precision: w.precision }))}">${label}</button>`;
+  const eraParts = [];
   if (applied) {
-    eh += '<div class="atl-era-h">' + esc(L('Map at ' + wt(main.when), '地図の時点: ' + wt(main.when))) + '</div>';
-    eh += '<div class="atl-era-q">' + esc(main.by === 'code'
+    const year = L('Map at ' + wt(main.when), '地図の時点: ' + wt(main.when));
+    const origin = main.by === 'code'
       ? L('from «' + main.quote + '» in the text', '文中の「' + main.quote + '」から')
-      : L('«' + main.quote + '» in the text, read by Atlas as ' + main.read, '文中の「' + main.quote + '」を Atlas が ' + main.read + ' と読みました')) + '</div>';
+      : L('«' + main.quote + '» in the text, read by Atlas as ' + main.read, '文中の「' + main.quote + '」を Atlas が ' + main.read + ' と読みました');
+    eraParts.push(markup`<div class="atl-era-h">${year}</div><div class="atl-era-q">${origin}</div>`);
   } else {
-    eh += '<div class="atl-era-h">' + esc(L('The text states no year this map could use — the clock was not moved.', '文中に地図の時点にできる年の記載が無いため、時計は動かしていません。')) + '</div>';
+    eraParts.push(markup`<div class="atl-era-h">${L('The text states no year this map could use — the clock was not moved.', '文中に地図の時点にできる年の記載が無いため、時計は動かしていません。')}</div>`);
     if (main && !main.ok) {
       const why = {
         no_quote: () => L('no words of the text were given for it', '文中のどの語句かが示されていません'),
@@ -163,17 +167,16 @@ export async function textMap(a, dctx, K, talk) {
         'before-floor': () => L('earlier than Chronos reaches', 'Chronos が遡れる範囲より前です'),
         future: () => L('in the future', '未来の日付です'),
       }[main.reason];
-      eh += '<div class="atl-era-q">' + esc('「' + main.quote + '」 — ' + (why ? why() : main.reason)) + '</div>';
+      eraParts.push(markup`<div class="atl-era-q">「${main.quote}」 — ${why ? why() : main.reason}</div>`);
     }
   }
   if (others.length || inferred) {
-    eh += '<div class="atl-era-row">';
-    others.forEach((o) => { eh += btn(o.when, wt(o.when) + ' 「' + o.quote.slice(0, 24) + '」'); });
-    if (inferred) eh += btn(inferred.when, L('Estimated ' + wt(inferred.when) + ' (not in the text)', '推定 ' + wt(inferred.when) + '（文中に記載なし）'), 'inferred');
-    eh += '</div>';
+    const buttons = others.map((o) => btn(o.when, wt(o.when) + ' 「' + o.quote.slice(0, 24) + '」'));
+    if (inferred) buttons.push(btn(inferred.when, L('Estimated ' + wt(inferred.when) + ' (not in the text)', '推定 ' + wt(inferred.when) + '（文中に記載なし）'), 'inferred'));
+    eraParts.push(markup`<div class="atl-era-row">${buttons}</div>`);
   }
-  eh += '</div>';
-  const nh = notInText.length ? '<div class="atl-cmp-un">' + esc(L('Not in the text, not placed', '文中に無いため配置せず')) + ': ' + esc(notInText.map((u) => u.name).join(', ')) + '</div>' : '';
+  const header = markup`<div class="atl-era">${eraParts}</div>`;
+  const missing = notInText.length ? markup`<div class="atl-cmp-un">${L('Not in the text, not placed', '文中に無いため配置せず')}: ${notInText.map((u) => u.name).join(', ')}</div>` : '';
 
   const era = { applied, clock: applied ? clock.iso : null, quote: main ? main.quote : null, read: main ? main.read : null, year: applied ? main.when.y : null,
     readBy: applied ? main.by : null, refused: main && !main.ok ? main.reason : (a.when ? null : 'no_instant_given'),
@@ -181,7 +184,7 @@ export async function textMap(a, dctx, K, talk) {
   const note = 'The clock ' + (applied ? 'was set to the instant the text states' : 'was NOT moved') + '. `unplaced` items are NOT on the map — say so by name; `not_in_text` means the name you sent is not in the reader\'s text (send names exactly as written), `ambiguous` lists the places that share a historical name (add "country" or "as" and call again with the whole list). Never state a year the text does not; an `inferred` year is offered to the reader as a button, not applied.';
 
   if (!res) {
-    return { ok: false, html: eh + nh, meta: { code: 'PLACE_NOT_FOUND', category: 'input', retryable: true, produced: [], message: 'None of the places is in the text.' },
+    return { ok: false, html: markup`${header}${missing}`, meta: { code: 'PLACE_NOT_FOUND', category: 'input', retryable: true, produced: [], message: 'None of the places is in the text.' },
       exec: { status: 'failed', era, unplaced: notInText, counts: { requested: asked.length, placed: 0, unplaced: notInText.length }, note } };
   }
   const ex = Object.assign({}, res.exec || {});
@@ -191,5 +194,5 @@ export async function textMap(a, dctx, K, talk) {
   ex.era = era; ex.note = [note, ex.note].filter(Boolean).join('\n');
   const meta = Object.assign({}, res.meta || {}, { counts: ex.counts, era, partial: (res.meta && res.meta.partial) || (res.ok && notInText.length > 0) || undefined,
     produced: res.ok ? ['map', 'explanation'] : (res.meta && res.meta.produced) || [] });
-  return { ok: res.ok, html: eh + (res.html || '') + nh, meta, exec: ex };
+  return { ok: res.ok, html: markup`${header}${res.html}${missing}`, meta, exec: ex };
 }
