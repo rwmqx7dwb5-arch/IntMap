@@ -694,6 +694,7 @@ hist-knowledge-hatch.js           表示対象ごとに当日の有効な行政�
 hist-sheet-pick.js                CShapes より前の年に**どの sheet を描くか**の規則（`nearestSheet`）の唯一の所有者。純関数。
                                   js/time-borders.js の `nearest` と scripts/hist-fidelity.mjs の `politiesAt` が同じ関数を呼ぶ
                                   ので、計器が測る sheet とページが描く sheet は食い違えない
+                                  史料で確認した政体・期間・輪郭の裁定表も残余シート生成と代替表示で共用する。
 hist-scale.js                     深い時間の**算術**だけを持つ純関数 window.IntMapHistScale。DOM も地図も時計も
                                   言語も触らないので検査が**評価**できる（#R570 の教訓）。①`decYear()`＝
                                   OpenHistoricalMap が書く10進年（実測 103,093 件に当てて決めた「その日の中点」）
@@ -942,6 +943,7 @@ hist-admin-changes.js             史料に基づく行政区変更を形状・�
 hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界の区分線だけを既存の国境線に譲る。
 hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
+admin-display-hierarchy.js        出典・管轄域・有効日に基づき、行政区分の境界線と歴史地名の表示階層を決める
 admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
                                   （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
 admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
