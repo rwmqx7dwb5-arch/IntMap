@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { artifactDirectory, jobMatrix, previousBuild, reusableNames, verifyReceipt } from '../scripts/heavy-job.mjs';
+import { artifactDirectory, jobMatrix, previousBuild, reusableNames, routedDossiers, verifyReceipt } from '../scripts/heavy-job.mjs';
 import { RECON_REGIONS } from '../js/border-coast.js';
 import { topCountryJob, topShards } from '../scripts/histrecon/top-shards.mjs';
 import { zip } from './helpers/zip.mjs';
@@ -21,6 +22,19 @@ test('the developer build requests each configured reconstruction region exactly
   assert.equal(new Set(jobs).size, jobs.length);
   assert.deepEqual(jobMatrix('hist-clio'), ['hist-clio']);
   assert.throws(() => jobMatrix('hist-recon-region-../../elsewhere'), /Available builds/);
+});
+
+test('a regional fingerprint includes dossiers delivered from outside its directory', async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'histrecon-routes-'));
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  const git = (args, input) => execFileSync('git', args, { cwd, input, encoding: 'utf8' }).trim();
+  git(['init', '--quiet']);
+  const routed = 'scripts/histrecon/dossiers/ABC.json';
+  const other = 'scripts/histrecon/dossiers/local/DEF.json';
+  const records = [[routed, '{"units":[{"spans":[{"\\u0064elivery":"north"}]}]}'], [other, '{"units":[{"spans":[]}]}']];
+  const tree = records.map(([file, json]) => '100644 blob ' + git(['hash-object', '-w', '--stdin'], json) + '\t' + file).join('\n');
+  assert.deepEqual([...routedDossiers('north', tree, cwd)], [routed]);
+  assert.deepEqual([...routedDossiers('south', tree, cwd)], []);
 });
 
 test('a targeted reconstruction is limited to the requested countries', () => {

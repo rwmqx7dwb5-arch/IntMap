@@ -132,7 +132,8 @@ export const BorderProvenanceCard = (function () {
       else bits.push(T('not stated', '述べられていない'));
       if (d.derived && d.basis) bits.push(T('basis: ', '根拠: ') + d.basis);
       if (d.corrected && d.corrected.at) bits.push(T('drawn from the reviewed date ' + d.corrected.at + (d.corrected.wareki ? ' (' + d.corrected.wareki + ')' : ''), '査読済みの日付 ' + d.corrected.at + (d.corrected.wareki ? '（' + d.corrected.wareki + '）' : '') + ' で描いている'));
-      return lab + ' ' + shown + ' — ' + bits.join(' · ');
+      const boundary = isEnd ? T(' (exclusive)', '（この日を含まない）') : '';
+      return lab + ' ' + shown + boundary + ' — ' + bits.join(' · ');
     }
     if (side.index && ixr && (ixr.missing || (ixr.row && ixr.row[1] == null))) return lab + ' ' + shown + ' — ' + T('who stated this day is not known: ', 'この日を誰が述べたかは分からない: ') + missingText(ixr, w, side);
     return lab + ' ' + shown;
@@ -213,6 +214,10 @@ export const BorderProvenanceCard = (function () {
     if (side.recordName && side.recordName !== side.name) row(T('Row name', '行の名前'), '«' + side.recordName + '»' + (side.name ? T(' — drawn as «' + side.name + '» at this date', ' — この日付では「' + side.name + '」と描いている') : ''));
     if (side.realm) row(T('Realm', '上位'), T('a realm Cliopatria draws over its members', 'Cliopatria がその構成国の上に重ねて描く上位の政体'));
     if (side.of) row(T('Part of', '所属'), side.of);
+    for (const authority of side.dates?.authorities || []) {
+      const role = authority.role === 'sovereignty' ? T('Sovereignty', '主権') : T('Administration', '統治');
+      row(role, html`${authority.state[HOST.lang] || authority.state.en} · ${link(authority.url, authority.source)}`);
+    }
     const ids = idsHtml(side, ixr, w); if (ids.length) row(T('Identifiers', '識別子'), br(ids));
     if (side.sheet != null) row(T('Dates', '日付'), T('none — this shape belongs to the sheet for ' + w.year(side.sheet) + '; the map shows the sheet nearest to the date', 'なし — この形は ' + w.year(side.sheet) + ' の年代図のもので、地図はその日付に最も近い年代図を示している'));
     else if (side.start) { row(T('From', 'から'), edgeText(side, 'start', ixr, w)); row(T('Until', 'まで'), edgeText(side, 'end', ixr, w)); }
@@ -234,7 +239,8 @@ export const BorderProvenanceCard = (function () {
     if (side.rec === 'gap') {
       if (ixr && ixr.row) {
         const r = ixr.row, srcs = (set && set.sources) || {}, s = r[1] != null ? srcs[r[1]] : null;
-        if (set && set.src) row(T('Licence', 'ライセンス'), set.src);
+        if (s?.licence) row(T('Licence', 'ライセンス'), s.licenceUrl ? link(s.licenceUrl, s.licence) : s.licence);
+        else if (set && set.src) row(T('Licence', 'ライセンス'), set.src);
         if (s) row(T('Source', '出典'), html`${s.url ? link(s.url, s.title || s.publisher || s.url) : (s.title || s.publisher || '')}${s.citation ? html`<br>${s.citation}` : ''}`);
         if (r[2] != null) row(T('Unit', '単位'), String(r[2]) + (r[3] ? ' · ' + String(r[3]) : ''));
         if (side.gap && side.gap.reconstructed && s && s.url) dossier = { url: s.url, unit: r[2] };

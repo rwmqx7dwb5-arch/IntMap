@@ -22,12 +22,37 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histadmrecon_siberia": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
   "histadmrecon": {
    "generationKm": 0,
    "sourceKm": 0,
    "doubledKm": 0
   },
   "histadmsurveync": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmsurveyohmrsfsr": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmsurveyristatrsfsr": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmsurveyrusmap": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmsurveytranscultural": {
    "generationKm": 0,
    "sourceKm": 0,
    "doubledKm": 0
