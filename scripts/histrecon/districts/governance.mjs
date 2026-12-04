@@ -91,7 +91,7 @@ const KIMBERLEY_COAST = {
   creditRequired: true,
   paidBy: 'Geoscience Australia — GEODATA COAST 100K 2004',
 };
-const KIMBERLEY_MAP = {
+const WA_ROAD_MAP_1898 = {
   publisher: 'Department of Lands and Surveys, held by the State Library of Western Australia',
   url: 'https://purl.slwa.wa.gov.au/slwa_b1785522_3',
 };
@@ -172,7 +172,28 @@ const KIMBERLEY = {
   resolution: 'Exterior land coordinates retain the source precision rounded to seven decimals. The mainland legal edges have matching vertices at quarter-degree intervals. Date ends are exclusive.',
   accuracy: 'The physical shore uses the mapped mean high water, and tidal inlets, mangroves and river mouths may have shifted. The 1900 districts cover 349,737 km² on the map sphere or approximately 347,811 km² on the WGS 84 ellipsoid.',
   cadenceBasis: { ...DISTRICT_CADENCE_BASIS, canon: 'scripts/histrecon/districts/western-australia-kimberley.json' },
-  upstreams: [KIMBERLEY_MAP, KIMBERLEY_COAST, ...KIMBERLEY_GAZETTES, AUSTRALIAN_FEDERATION, WA_BOUNDARY_REGISTER],
+  upstreams: [WA_ROAD_MAP_1898, KIMBERLEY_COAST, ...KIMBERLEY_GAZETTES, AUSTRALIAN_FEDERATION, WA_BOUNDARY_REGISTER],
+};
+const NULLAGINE = {
+  ...SHARED,
+  licence: 'IntMap reconstruction from historical cartographic facts',
+  licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/docs/HIST-RECONSTRUCTION.md',
+  creditRequired: true,
+  retrievedAt: '2026-12-04',
+  retrievalBasis: 'The 1898 road district map tiles and gazettes were checked against the fixed source digests on 2026-12-04 UTC.',
+  extent: 'Nullagine Road District from 8 July 1898 to the first boundary redescription on 18 March 1904.',
+  method: 'The northern and western boundaries are registered to the 1898 road district map. The eastern edge uses the legal 129° E meridian and the southern edge uses the 1898 mean astronomical Tropic as a geographic approximation.',
+  resolution: 'Archival map scale on the north and west. The dates are recorded to the day and the end day is exclusive.',
+  accuracy: 'Independent readings differ at the northern bends by up to 15.7 km. The printed red southern boundary and black Tropic differ by 1.1–3.4 km at sampled locations.',
+  cadenceBasis: { ...DISTRICT_CADENCE_BASIS, canon: 'scripts/histrecon/districts/western-australia-nullagine.json' },
+  upstreams: [
+    WA_ROAD_MAP_1898,
+    { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27' },
+    { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13' },
+    { publisher: 'National Archives of Australia', url: 'https://www.foundingdocs.gov.au/resources/transcripts/wa9_doc_1890.pdf#page=1' },
+    { publisher: 'United States Naval Observatory', url: 'https://aa.usno.navy.mil/downloads/Circular_179.pdf' },
+    AUSTRALIAN_FEDERATION,
+  ],
 };
 
 export const GOVERNANCE = {
@@ -233,5 +254,15 @@ export const GOVERNANCE = {
     ...KIMBERLEY,
     ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-kimberley-a2.js'],
     paidBy: 'IntMap — Kimberley road district data (state)',
+  },
+  'data/hist-admin-recon-western-australia-nullagine-a1.js': {
+    ...NULLAGINE,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-nullagine-a1.js'],
+    paidBy: 'IntMap — Nullagine road district data (colony)',
+  },
+  'data/hist-admin-recon-western-australia-nullagine-a2.js': {
+    ...NULLAGINE,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-nullagine-a2.js'],
+    paidBy: 'IntMap — Nullagine road district data (state)',
   },
 };

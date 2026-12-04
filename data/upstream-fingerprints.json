@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T20:54:05.946Z",
+ "generatedAt": "2026-12-04T22:53:07.645Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -14,6 +14,19 @@
    "subjects": [
     "data/stars.bin",
     "data/stars.json"
+   ]
+  },
+  "https://aa.usno.navy.mil/downloads/Circular_179.pdf": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Tue, 30 Dec 2025 15:56:13 GMT",
+   "contentLength": 1647125,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T22:53:07.645Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://api.github.com/repos/aourednik/historical-basemaps/contents/geojson": {
@@ -1021,7 +1034,9 @@
    "observedAt": "2026-12-04T20:54:05.946Z",
    "subjects": [
     "data/hist-admin-recon-western-australia-kimberley-a1.js",
-    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+    "data/hist-admin-recon-western-australia-kimberley-a2.js",
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://purl.slwa.wa.gov.au/slwa_b2158771_2": {
@@ -1443,6 +1458,19 @@
     "data/hist-admin-recon.js"
    ]
   },
+  "https://www.foundingdocs.gov.au/resources/transcripts/wa9_doc_1890.pdf#page=1": {
+   "state": "observed",
+   "etag": "\"527e95767ada7442725c8a9fe61ce3a5\"",
+   "lastModified": "Tue, 16 Feb 2021 09:50:51 GMT",
+   "contentLength": 14036,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T22:53:07.645Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
+   ]
+  },
   "https://www.geoboundaries.org/": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1516,7 +1544,9 @@
    "observedAt": "2026-12-04T20:54:05.946Z",
    "subjects": [
     "data/hist-admin-recon-western-australia-kimberley-a1.js",
-    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+    "data/hist-admin-recon-western-australia-kimberley-a2.js",
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2": {
@@ -1569,6 +1599,19 @@
    "subjects": [
     "data/hist-admin-recon-western-australia-kimberley-a1.js",
     "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1Q0RGRjMtOTkyMjMxRDhCOUQ4ODY5QzQ4MjU4NjFBMDAzMEFFRjY=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:54:27 GMT",
+   "contentLength": 5490321,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T22:53:07.645Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1899_016a.pdf/%24FILE/Gg1899_016a.pdf?OpenElement=#page=35": {
@@ -1647,6 +1690,19 @@
    "subjects": [
     "data/hist-admin-recon-western-australia-a1.js",
     "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1REMyMzQtRTU4RDk5QzkyNjlGMDhEQjQ4MjU4NjFBMDAzMUJERkI=\"",
+   "lastModified": "Sun, 08 Nov 2020 17:04:06 GMT",
+   "contentLength": 3770875,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T22:53:07.645Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1915_001.pdf/%24FILE/Gg1915_001.pdf?OpenElement=#page=1": {
