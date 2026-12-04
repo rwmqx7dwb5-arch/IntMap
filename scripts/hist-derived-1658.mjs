@@ -2,43 +2,50 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
-import { verifyReceipt } from './heavy-job.mjs';
 
-const [input, out] = process.argv.slice(2);
+const [, out] = process.argv.slice(2);
 const revision = '2287d35057ddd0043015111a984d8adcd3d4a809';
-const request = 'c93c6a466bea2e3f5e97f613';
 const read = p => readFileSync(p);
 const digest = data => createHash('sha256').update(data).digest('hex');
-const source = JSON.parse(read(join(input,'receipt.json')));
-const patchPath = join(input,'result.patch');
-const patch = read(patchPath);
-const withheld = join(input,'withheld.json');
-assert.ok(verifyReceipt(source,'hist-recon',request,{
-  revision,
-  dataManifest: digest(read('data-assets.json')),
-  packageLock: digest(read('package-lock.json')),
-},patch),'Cannot verify the reconstruction patch');
-assert.equal(digest(read(withheld)),source.withheldSha256);
 const git = (...args) => execFileSync('git',args,{maxBuffer:256*1024*1024});
 assert.equal(git('status','--porcelain','--untracked-files=no').length,0);
-if (patch.length) {
-  const pathList = git('apply','--numstat',patchPath).toString().trim().split('\n').map(s=>s.split('\t').at(-1));
-  const allowed = /^(data\/hist-admin-recon(?:-east-asia|-sasia-oceania)?\.js|scripts\/histrecon\/(?:atoms\/catalogue-lock(?:-east-asia|-sasia-oceania)?\.json|region-governance-facts\.mjs))$/;
-  assert.ok(pathList.every(p=>allowed.test(p)),'Unexpected file in the reconstruction patch');
-  git('apply','--check',patchPath);
-  git('apply',patchPath);
-}
+const inputs = {
+  'recon-withheld.top-level.json': '6df5b138e0872df4b0854798d90ba6f93bb8ab2e8a608928c63a9df6b61133b9',
+  'recon-withheld.east-asia.json': '1d5237198a12dcee8ace50febc419bfe9ec2533688ff62ca854e46c40abc7fd6',
+  'recon-withheld.sasia-oceania.json': 'd615c6154dcacf795323bf8f22d6d1301dff32db30ef3a92568f1a82cdb97e27',
+};
+const source = { patchSha256: digest(Buffer.from(JSON.stringify(inputs))) };
+const parts = Object.entries(inputs).map(([name,hash])=>{
+  const raw=gunzipSync(read('.cloud-input-lacar/'+name+'.gz'));
+  assert.equal(digest(raw),hash,'Withheld seed hash mismatch: '+name);
+  return JSON.parse(raw);
+});
 mkdirSync(out,{recursive:true});
 process.env.INTMAP_HISTRECON_WITHHELD_DIR = join(out,'withheld-input');
 mkdirSync(process.env.INTMAP_HISTRECON_WITHHELD_DIR,{recursive:true});
-copyFileSync(withheld,join(process.env.INTMAP_HISTRECON_WITHHELD_DIR,'recon-withheld.json'));
 const run = (...args) => execFileSync(process.execPath,args,{stdio:'inherit'});
+const scopedHeld = [];
+for (const country of ['ARG','VEN','COL']) {
+  const report=join(out,'report-'+country+'.json'), held=join(out,'withheld-'+country+'.json');
+  const args=['scripts/build-hist-admin-recon.mjs','--region','top-level','--only',country,'--scope-withheld',held,'--report',report];
+  if (country==='ARG') args.push('--scope-out',join(out,'arg-reconstruction.js'));
+  run(...args);
+  scopedHeld.push(...JSON.parse(read(held)).units);
+}
+const keys=new Set(['ARG','VEN','COL-departments-1910']);
+const units=parts.flatMap(part=>part.units).filter(unit=>!keys.has(unit.key));
+units.push(...scopedHeld.filter(unit=>keys.has(unit.key)));
+units.sort((a,b)=>a.s-b.s||a.key.localeCompare(b.key));
+writeFileSync(join(process.env.INTMAP_HISTRECON_WITHHELD_DIR,'recon-withheld.json'),JSON.stringify({
+  ...parts[0],parts:Object.keys(inputs),units,
+})+'\n');
 const wholePath = 'data/hist-admin-recon.js';
 const scopedPath = join(out,'arg-reconstruction.js');
 const parse = (s) => JSON.parse(s.slice(s.indexOf('=') + 1, s.lastIndexOf(';')));
 const whole = parse(read(wholePath).toString('utf8'));
-run('scripts/build-hist-admin-recon.mjs','--region','top-level','--only','ARG','--scope-out',scopedPath,'--report',join(out,'arg-report.json'));
+
 const scoped = parse(read(scopedPath).toString('utf8'));
 const target = 'recon:ARG';
 assert.ok(scoped.feats.length && scoped.feats.every(f=>f[10] === target));

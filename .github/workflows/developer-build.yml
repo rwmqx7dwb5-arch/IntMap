@@ -145,12 +145,6 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: developer-build
-          github-token: ${{ github.token }}
-          run-id: '47360674624'
-          path: ${{ runner.temp }}/intmap-recon-source
       - name: Regenerate dependent history data and verify it
         env:
           REQUEST: ${{ inputs.request }}
@@ -168,6 +162,6 @@ jobs:
             ${{ runner.temp }}/intmap-derived/fill-detail
             ${{ runner.temp }}/intmap-derived/arg-detail
             ${{ runner.temp }}/intmap-derived/arg-reconstruction.js
-            ${{ runner.temp }}/intmap-derived/arg-report.json
+            ${{ runner.temp }}/intmap-derived/report-ARG.json
           if-no-files-found: error
           retention-days: 3
