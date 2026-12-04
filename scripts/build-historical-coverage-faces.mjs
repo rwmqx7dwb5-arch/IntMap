@@ -3,7 +3,7 @@
    An outline is used only if the overview's own simplifier reproduces its exact
    coordinates and the source tags agree with the edition being refined. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -138,14 +138,35 @@ export function writeCoverageFaces(entries, refused, outDir, generatedAt, retrie
   return index;
 }
 
+function* extracts(paths, observedAt) {
+  for (const input of paths) {
+    if (!statSync(input).isDirectory()) {
+      const json = JSON.parse(readFileSync(input, 'utf8'));
+      if (json.type === 'relation' && !observedAt) throw new Error('Cached relations require --source-observed-at');
+      yield json.type === 'relation' ? { osm3s: { timestamp_osm_base: observedAt }, elements: [json] } : json;
+      continue;
+    }
+    if (!observedAt) throw new Error('A relation cache requires --source-observed-at');
+    const cache = existsSync(resolve(input, 'rel')) ? resolve(input, 'rel') : input;
+    // build-hist-admin1 and build-border-detail already use this cache.
+    for (const name of readdirSync(cache).sort()) {
+      if (!/^\d+\.json$/.test(name)) continue;
+      const relation = JSON.parse(readFileSync(resolve(cache, name), 'utf8'));
+      if (Number(name.slice(0, -5)) !== relation.id) throw new Error('Relation ID differs from cache path: ' + name);
+      yield { osm3s: { timestamp_osm_base: observedAt }, elements: [relation] };
+    }
+  }
+}
+
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     output: { type: 'string', default: 'data/historical-coverage-faces' },
     bundle: { type: 'string', default: 'data/hist-admin1.js' },
     'generated-at': { type: 'string' },
     'retrieved-at': { type: 'string' },
+    'source-observed-at': { type: 'string' },
   } });
-  if (!positionals.length) throw new Error('Supply fixed OHM relation extracts as Overpass JSON files');
+  if (!positionals.length) throw new Error('Supply fixed OHM relation extracts or the first-tier relation cache');
   const generatedAt = values['generated-at'], retrievedAt = values['retrieved-at'];
   for (const [flag, value] of [['generated-at', generatedAt], ['retrieved-at', retrievedAt]]) {
     if (!value || new Date(value).toJSON()?.replace('.000Z', 'Z') !== value)
@@ -153,8 +174,10 @@ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.m
   }
   const text = readFileSync(values.bundle, 'utf8');
   const bundle = JSON.parse(text.slice(text.indexOf('=') + 1, text.lastIndexOf(';')));
-  const original = positionals.map(file => JSON.parse(readFileSync(file, 'utf8')));
-  const result = compileCoverageFaces(bundle, original);
+  const sourceObservedAt = values['source-observed-at'];
+  if (sourceObservedAt && new Date(sourceObservedAt).toJSON()?.replace('.000Z', 'Z') !== sourceObservedAt)
+    throw new Error('Supply the cache source snapshot as --source-observed-at YYYY-MM-DDTHH:MM:SSZ');
+  const result = compileCoverageFaces(bundle, extracts(positionals, sourceObservedAt));
   if (!result.entries.length) throw new Error('No same-edition detailed face: ' + JSON.stringify(result.refused));
   const { version, entries, ...facts } = writeCoverageFaces(result.entries, result.refused, values.output, generatedAt, retrievedAt);
   if (resolve(values.output) === resolve('data/historical-coverage-faces'))
