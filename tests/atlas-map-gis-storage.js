@@ -57,6 +57,45 @@ export function registerGisRecoveryTests() {
       failure:{why:'chunk-spill-failed', reason:'QuotaExceededError', chunksWritten:1}});
   });
 
+  test('saved packed and array inputs reopen with the same field statements and time zone', async ({page}) => {
+    await openStorageFixture(page);
+    const result = await page.evaluate(async () => {
+      const {makeGisDatasets} = await import('/js/gis-datasets.js');
+      const {makeChunkStore} = await import('/js/gis-packed.js');
+      const {makeGisProject} = await import('/js/gis-project.js');
+      const {makeGisUnits} = await import('/js/gis-units.js');
+      makeGisUnits();
+      const data = makeGisDatasets(), project = makeGisProject(), store = makeChunkStore();
+      const rows = ['9007199254740992', '9007199254740993'].map((code, i) => ({ type: 'Feature',
+        id: code, geometry: { type: 'Point', coordinates: [139 + i, 35] },
+        properties: { code, stamp: '2026-03-01T09:30', elevation: 60 + i } }));
+      store.addFeatures(rows);
+      const semantics = {
+        time: { kind: 'instant', field: 'stamp', timeZone: 'Asia/Tokyo' },
+        fieldStatements: { elevation: { unit: 'm', unitStated: 'source', unitFrom: 'survey',
+          quantity: { kind: 'intensity' }, quantityStated: 'source', quantityFrom: 'survey' } },
+      };
+      data.add({ ...semantics, id: 'array-input', features: rows });
+      data.add({ ...semantics, id: 'packed-input', chunked: store });
+      const saved = await project.save('Input statements');
+      if (!saved.ok) throw new Error(JSON.stringify(saved));
+      data.clear();
+      try {
+        const opened = await project.load(saved.id);
+        if (!opened.ok) throw new Error(JSON.stringify(opened));
+        return ['array-input', 'packed-input'].map(id => {
+          const record = data.get(id), field = record.fields.find(f => f.name === 'elevation');
+          return { code: record.fields.find(f => f.name === 'code').type, zone: record.time.timeZone,
+            start: data.timeSpan(record, rows[0]).start, unit: field.unit, unitBy: field.unitStatedAt, unitFrom: field.unitFrom,
+            quantity: field.quantity, quantityBy: field.quantityStatedAt, quantityFrom: field.quantityFrom };
+        });
+      } finally { data.clear(); await project.remove(saved.id); }
+    });
+    const meaning = { code: 'text', zone: 'Asia/Tokyo', start: Date.parse('2026-03-01T00:30:00Z'),
+      unit: 'm', unitBy: 'source', unitFrom: 'survey', quantity: { kind: 'intensity' }, quantityBy: 'source', quantityFrom: 'survey' };
+    expect(result).toEqual([meaning, meaning]);
+  });
+
   test('a changed declaration is independently recoverable and survives edit, undo and another checkpoint', async ({page}) => {
     await openStorageFixture(page);
     const state = await page.evaluate(async () => {

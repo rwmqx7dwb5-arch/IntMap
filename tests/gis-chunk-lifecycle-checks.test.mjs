@@ -552,7 +552,8 @@ test('Atlas text ranges and membership use the same comparisons as array and pac
       { field: 'word', op: 'in', value: ['abc'], expected: rows[0] },
     ];
     for (const record of records) {
-      for (const field of ['code', 'text']) assert.equal(data.declareField(record.id, field, { type: 'text' }).ok, true);
+      assert.equal(record.fields.find(field => field.name === 'code').type, 'text');
+      assert.equal(data.declareField(record.id, 'text', { type: 'text' }).ok, true);
       for (const { field, op, value, expected } of cases) {
         const hit = await ops.run({ op: 'filter', inputs: [record.id], params: { where: [{ field, op, value }] } });
         assert.deepEqual(hit.dataset.features(), [expected]);

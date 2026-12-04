@@ -462,10 +462,6 @@ export function atlasQuery(HOST) {
      values and said which column is a number, a date or text; re-deciding that here would be the
      same judgement in two places, and the drift would show as a column that can be compared in the
      panel and not in a query. A user column is cost 0 / origin `raw` — it IS the source record. */
-  function userTables() {
-    const R = (typeof window !== 'undefined') && window.IntMapData;
-    return R ? R.list() : [];
-  }
   /* ⚠ (#R732) ONE WALK, TWO FACTS. The extent and the number of positions are read in the same pass
      because both are wanted about the same shape and at the same moment: the extent is what lets a
      spatial predicate REJECT a pair without measuring it, and the count is what the work budget is
@@ -513,27 +509,65 @@ export function atlasQuery(HOST) {
      extent that was computed anyway, and `_derivedPoint` is the row SAYING OF ITSELF that its
      coordinate was derived — the note below is one sentence about the whole result, and a reader
      looking at one row could not tell from it whether THAT row's point was stated or computed. */
-  function userRows(ds) {
-    const feats = ds.features();
-    const rows = []; let derived = 0;
-    for (let i = 0; i < feats.length; i++) {
-      const f = feats[i] || {}, g = f.geometry || null;
-      let lng = null, lat = null, bbox = null, vertices = 0, derivedPoint = false;
-      if (g && g.type === 'Point' && Array.isArray(g.coordinates)) {
-        lng = +g.coordinates[0]; lat = +g.coordinates[1];
-        if (isFinite(lng) && isFinite(lat)) { bbox = [lng, lat, lng, lat]; vertices = 1; } else { lng = lat = null; }
-      } else if (g) {
-        const m = geomMeasure(g);
-        if (m) { bbox = m.bbox; vertices = m.vertices; lng = (m.bbox[0] + m.bbox[2]) / 2; lat = (m.bbox[1] + m.bbox[3]) / 2; derivedPoint = true; derived++; }
+  const ATTRIBUTE_BATCH = 4096;
+  async function* queryChunks(ds, geometry, signal) {
+    if (!geometry && ds.attributeRows && Number.isInteger(ds.count)) {
+      for (let from = 0; from < ds.count; from += ATTRIBUTE_BATCH) {
+        signal?.throwIfAborted();
+        yield ds.attributeRows(from, ATTRIBUTE_BATCH);
       }
-      const p = f.properties || {};
-      /* (atlas-result-delivery) A ROW WITH NO `name` IS NAMED BY WHAT IT CARRIES, NOT BY ITS DATASET'S TITLE AND A COUNTER. A computed table of «rank, country, population» has no
-         `name` field, so every row used to be called «<title> 1», «<title> 2» … in the table the reader was shown. The first text value of the row is what names it
-         (the country); only a row with no text at all falls back to the title and its place in the list. */
-      const _txt = Object.keys(p).map((k) => p[k]).find((v) => typeof v === 'string' && v.trim());
-      rows.push({ id: ds.id + ':' + i, name: String(p.name != null ? p.name : (p.NAME != null ? p.NAME : (_txt != null ? _txt : ds.title + ' ' + (i + 1)))),
-        lng, lat, _fid: f.id != null ? f.id : null, _p: p, _g: g, _bbox: bbox, _gv: vertices, _derivedPoint: derivedPoint });
+    } else if (ds.chunksAsync) {
+      yield* ds.chunksAsync();
+    } else {
+      yield ds.features();
     }
+  }
+
+  function needsQueryGeometry(spec) {
+    const shown = [].concat(spec?.show || spec?.columns || []);
+    const conditions = [].concat(spec?.where || spec?.conditions || []).filter(Boolean);
+    const order = spec?.order || spec?.sort;
+    return !shown.length || shown.some(isCoordinateColumn) || conditions.some((c) => isCoordinateColumn(c.col || c.column || c.field))
+      || isCoordinateColumn(order?.col || order?.column || order?.by || order)
+      || [spec?.spatial, spec?.near || spec?.join].some((items) => [].concat(items || []).some(Boolean));
+  }
+
+  function isCoordinateColumn(name) { return typeof name === 'string' && ['lat', 'lng'].includes(name.trim()); }
+
+  function queryGeometry(g) {
+    const point = g?.type === 'Point';
+    const bounds = geomMeasure(g);
+    const box = bounds?.bbox;
+    return {
+      lng: box ? (box[0] + box[2]) / 2 : null,
+      lat: box ? (box[1] + box[3]) / 2 : null,
+      _g: g, _bbox: box || null, _gv: bounds?.vertices ?? 0, _derivedPoint: !!box && !point,
+    };
+  }
+
+  async function userRows(ds, version, geometry, signal) {
+    const rows = [];
+    let derived = 0, last = Date.now();
+    for await (const feats of queryChunks(ds, geometry, signal)) {
+      signal?.throwIfAborted();
+      for (const feature of feats) {
+        const i = rows.length;
+        const f = feature || {}, g = geometry ? (f.geometry || null) : null;
+        const p = f.properties || {};
+        /* (atlas-result-delivery) A ROW WITH NO `name` IS NAMED BY WHAT IT CARRIES, NOT BY ITS DATASET'S TITLE AND A COUNTER. A computed table of «rank, country, population» has no
+           `name` field, so every row used to be called «<title> 1», «<title> 2» … in the table the reader was shown. The first text value of the row is what names it
+           (the country); only a row with no text at all falls back to the title and its place in the list. */
+        const _txt = Object.keys(p).map((k) => p[k]).find((v) => typeof v === 'string' && v.trim());
+        rows.push({ id: ds.id + ':' + i, name: String(p.name != null ? p.name : (p.NAME != null ? p.NAME : (_txt != null ? _txt : ds.title + ' ' + (i + 1)))),
+          _index: i, _fid: f.id ?? null, _p: p, ...queryGeometry(g) });
+        if (rows.at(-1)._derivedPoint) derived++;
+      }
+      if (Date.now() - last >= 16) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        last = Date.now();
+      }
+    }
+    signal?.throwIfAborted();
     const prov = ds.provenance || {};
     const src = prov.kind === 'op'
       ? ('IntMap · ' + prov.op + '(' + (prov.inputs || []).join(', ') + ')')
@@ -542,7 +576,12 @@ export function atlasQuery(HOST) {
        full stop, which was the whole truth while the shape was discarded. Now the point is only what
        is PRINTED and PINNED, and every spatial test below is measured on the shape — so the note has
        to say both, or a reader would still believe a distance was measured from a box centre. */
-    return { rows, source: src,
+    const coverage = prov.coverage || null;
+    const partial = !!coverage && (coverage.continues === true || coverage.completeness === 'partial' ||
+      coverage.completeness === 'sample' || ['partial', 'capped', 'unavailable', 'unknown'].includes(coverage.status));
+    return { rows, source: src, partial,
+      datasetSource: { id: ds.id, version, coverage, stale: ds.stale || null, inputs: prov.inputVersions || prov.inputs || null },
+      universe: coverage ? { requested: coverage.requested ?? null, served: coverage.served ?? null, available: coverage.available ?? null } : null,
       note: derived ? L('Lines and areas keep their own shape here — every spatial test is measured on it. The single coordinate shown for such a row is the centre of its bounding box, and nothing is measured from that point.',
         '線・面は形状そのものを保持しており、空間的な判定はすべてその形状で測ります。表に出ている1点はその外接矩形の中心で、その点から何かを測ることはありません。',
         'Linien und Flächen behalten hier ihre eigene Geometrie — jede räumliche Prüfung wird an ihr gemessen. Die angezeigte Einzelkoordinate ist der Mittelpunkt ihres Begrenzungsrahmens, und von diesem Punkt aus wird nichts gemessen.',
@@ -555,11 +594,17 @@ export function atlasQuery(HOST) {
      itself in the method block. */
   function syncUserTables() {
     const live = Object.create(null);
-    for (const ds of userTables()) {
+    const registry = (typeof window !== 'undefined') && window.IntMapData;
+    for (const ds of registry ? registry.list() : []) {
+      if (ds.kind === 'raster') continue;
       const id = String(ds.id).toLowerCase();
       live[id] = true;
+      const version = registry.versionOf?.(ds.id) ?? null;
       TABLES[id] = { id, label: LA(ds.title, ds.title, ds.title, ds.title, ds.title),
-        rows: () => Promise.resolve(userRows(ds)), geo: true, user: true, fields: ds.fields,
+        rows: (_scope, signal, geometry = true) => userRows(ds, version, geometry, signal),
+        geo: true, user: true, fields: ds.fields, geometryAt: ds.geometryAt,
+        currentVersion: () => registry.versionOf?.(ds.id) ?? null,
+        currentStale: () => ds.stale || null,
         source: (ds.provenance && ds.provenance.kind === 'op') ? 'IntMap · ' + ds.provenance.op : String((ds.provenance && ds.provenance.file) || ds.title) };
     }
     for (const k in TABLES) if (TABLES[k].user && !live[k]) delete TABLES[k];
@@ -1214,8 +1259,10 @@ export function atlasQuery(HOST) {
         try { jr = await jt.rows(scope, signal); } catch (e) { jr = { rows: [], unavailable: (e && e.message) || 'target-failed' }; }
         if (!jr || jr.unavailable || !jr.rows) { refuse(label, 'target-unavailable:' + ((jr && jr.unavailable) || '0')); continue; }
         /* the target table's own conditions, evaluated on its rows before any geometry is measured */
-        if (jr.partial) { partialTarget = true; bag.partialSources.push(jt.id); }
+        partialTarget = !!(jr.partial || jr.datasetSource?.stale);
+        if (jr.partial) bag.partialSources.push(jt.id);
         const tconds = TP.conds;
+        if (jr.datasetSource) bag.datasetSources.push(jr.datasetSource);
         const { rows: matchedTargets, complete } = await joinedWhere(jr.rows, tconds);
         let trows = matchedTargets;
         if (!complete || jr.capped) { partialTarget = true; bag.geometryIncomplete = true; }
@@ -1305,7 +1352,7 @@ export function atlasQuery(HOST) {
     const output = spec?.output ?? 'rows';
     if (!['rows', 'count', 'exists'].includes(output)) return { ok: false, error: 'unknown-output' };
     let conditionMissing = false;
-    const earthquakeSearches = [], elevationFilters = [], partialSources = [];
+    const earthquakeSearches = [], elevationFilters = [], partialSources = [], datasetSources = [];
     const colSrc = Object.create(null);   /* (atlas-cited-answers) column id → the source its values came from — `provenanceOf` below */
     await ensureShipped();   /* the tables data/ files declare — imported once, on the first query */
     syncUserTables();   /* (#R729) read at the moment of the query — see the header above TABLES */
@@ -1316,7 +1363,14 @@ export function atlasQuery(HOST) {
     const oc = ord && columnFor(from, ord.col || ord.column || ord.by || ord);
 
     /* ① the base rows */
-    const base = await T.rows(spec && spec.scope ? spec.scope : spec, signal);
+    let base;
+    try {
+      base = await T.rows(spec?.scope || spec, signal, needsQueryGeometry(spec));
+    } catch (error) {
+      if (!T.user || (!signal?.aborted && !error?.why)) throw error;
+      return { ok: false, error: signal?.aborted ? 'aborted' : error.why, table: from };
+    }
+    if (base.datasetSource) datasetSources.push(base.datasetSource);
     if (base.coverage) earthquakeSearches.push({ label: from, window: base.window, candidates: 1,
       incomplete: base.coverage.status === 'complete' ? 0 : 1, coverage: [base.coverage] });
     if (base.unavailable) return { ok: false, error: base.unavailable, table: from, earthquakeSearches };
@@ -1410,7 +1464,7 @@ export function atlasQuery(HOST) {
        planner can only reach by accident and the audit cannot see at all. */
     const spatials = [].concat((spec && spec.spatial) || []).filter(Boolean);
     const joins = [].concat((spec && (spec.near || spec.join)) || []).filter(Boolean);
-    const bag = { notes, sources, caps, unapplied, partialSources, geometryIncomplete: false };
+    const bag = { notes, sources, caps, unapplied, partialSources, datasetSources, geometryIncomplete: false };
     const sres = await spatialStage(spatials, rows, bag, signal, output, !joins.length);
     conditionMissing ||= bag.geometryIncomplete;
     if (sres.reject) return sres.reject;   /* (#R740) a condition on the target that named no column */
@@ -1482,8 +1536,9 @@ export function atlasQuery(HOST) {
       /* the join table's own conditions (resolved above), evaluated on its rows before the distance test */
       const jconds = JP.conds;
       const { rows: jrows, complete: joinedComplete } = await joinedWhere(jr.rows, jconds);
+      if (jr.datasetSource) datasetSources.push(jr.datasetSource);
       const located = jrows.filter((row) => Number.isFinite(row.lng) && Number.isFinite(row.lat));
-      const complete = joinedComplete && located.length === jrows.length && !jr.partial && !jr.capped;
+      const complete = joinedComplete && located.length === jrows.length && !jr.partial && !jr.capped && !jr.datasetSource?.stale;
       if (!complete) conditionMissing = true;
       const label = String(jn.as || jt.id);
       const want = jn.require === false ? false : true;
@@ -1559,6 +1614,8 @@ export function atlasQuery(HOST) {
     }
     const matched = rows.length;
     const lim = output === 'rows' ? Math.max(1, Math.min(OUT_CAP, +(spec && spec.limit) || 50)) : 0;
+    const processingComplete = !conditionMissing && !unapplied.length && !caps.length
+      && !earthquakeSearches.some((search) => search.incomplete) && !signal?.aborted;
     if (output === 'rows') {
       if (rows.length > lim) { caps.push({ what: LA('Rows shown', '表示行数', 'Angezeigte Zeilen', 'Показано строк', 'Filas mostradas'), cap: lim, of: matched }); rows = rows.slice(0, lim); }
     }
@@ -1599,15 +1656,20 @@ export function atlasQuery(HOST) {
       .sort().map((k) => k + '=' + keyOf(spec[k])).join('&');
     const resultKey = 'data.query:' + [from, condKey.join('&'), rest, 'limit=' + lim].join('|');
 
-    const completeRows = !conditionMissing && !unapplied.length && !partialSources.length && !caps.length
-      && !earthquakeSearches.some((search) => search.incomplete) && !signal?.aborted;
-    const verified = !unapplied.length && !signal?.aborted;
+    for (const source of datasetSources) {
+      const table = TABLES[source.id.toLowerCase()];
+      source.stale ||= table?.currentStale?.() || (source.version !== table?.currentVersion?.()
+        ? { why: 'query-input-version-changed' } : null);
+    }
+    const currentSources = !datasetSources.some(source => source.stale);
+    const completeRows = processingComplete && (output !== 'rows' || matched <= lim) && !partialSources.length && currentSources;
+    const verified = !unapplied.length && !signal?.aborted && currentSources;
     const exists = verified && matched > 0 ? true : completeRows ? false : null;
     const summary = output === 'count' ? { output, count: verified ? matched : null, complete: completeRows }
       : output === 'exists' ? { output, exists, complete: exists != null } : null;
     return { ok: true, table: from, tableLabel: T.label, offered, scanned, matched,
       rows: summary ? [] : rows, columns: shown, completeRows, ...(summary && { summary }),
-      unapplied, ranking, elevationFilters, earthquakeSearches, partialSources,
+      unapplied, ranking, elevationFilters, earthquakeSearches, partialSources: [...new Set(partialSources)], processingComplete, datasetSources,
       universe: base.universe || null, resultKey, colSrc, baseSource: base.source || T.source,
       /* (#R732) a spatial condition reports in the same column a NEAR join does — see spatialStage */
       joins: joins.map((j) => String(j.as || j.of || '')).concat(sres.labels), spatialLabels: sres.labels, notes, sources, caps, spec };
@@ -1852,9 +1914,12 @@ export function atlasQuery(HOST) {
       ranking: res.ranking,
       elevationFilters: res.elevationFilters,
       earthquakeSearches: res.earthquakeSearches, partialSources: res.partialSources,
+      universe: res.universe, processingComplete: res.processingComplete, datasetSources: res.datasetSources,
       sources: (res.sources || []).map((s) => ({ what: (typeof s.what === 'string') ? s.what : L.arr(s.what), src: s.src || '' })),
     };
-    result.version = jobDataVersion(res.summary ? [res.summary] : [result.columns, result.rows]);
+    const content = res.summary ? [res.summary] : [result.columns, result.rows];
+    if (result.datasetSources?.length) content.push(result.datasetSources);
+    result.version = jobDataVersion(content);
     if (res.summary) return result;
     result.resultSets = [{ path: ['rows'], complete: res.completeRows === true, count: result.rows.length,
       scope: { query: result.spec, universe: res.universe, windows: res.earthquakeSearches?.map((search) => search.window) },
@@ -1945,6 +2010,27 @@ export function atlasQuery(HOST) {
           'La consulta nombra algo que IntMap no tiene. Las tablas disponibles son')
           + ': ' + (res.tables || Object.keys(TABLES)).join(', ') + ' (' + (res.error || '') + ')') + '</div>') };
     }
+    const table = TABLES[res.table];
+    const source = res.datasetSources.find((item) => item.id.toLowerCase() === res.table);
+    const wantPins = table.geo && U.pin !== false && IntMapGeoEngine?.render?.available?.() !== false;
+    const PIN_CAP = 40;   /* every pin costs js/app-body.js an elevation lookup — bounded, and said so */
+    if (source && wantPins && !needsQueryGeometry(a) && table.geometryAt && table.currentVersion() === source.version) {
+      let shapes;
+      try {
+        shapes = [];
+        for (const row of res.rows.slice(0, PIN_CAP)) {
+          U.signal?.throwIfAborted();
+          shapes.push(await table.geometryAt(row._index));
+        }
+      } catch (_) {
+        shapes = null;
+        res.notes.push(L('The matching attributes were read, but their map coordinates could not be loaded.',
+          '条件に合う属性を取得しましたが、地図上の座標は読み込めませんでした。'));
+      }
+      if (shapes && table.currentVersion() === source.version && !U.signal?.aborted) {
+        for (const [i, shape] of shapes.entries()) Object.assign(res.rows[i], queryGeometry(shape));
+      }
+    }
     const compact = compactResult(res);
     announce(compact);
     if (res.summary) {
@@ -1959,8 +2045,7 @@ export function atlasQuery(HOST) {
     }
     /* the rows go ON THE MAP — a query about places whose answer is only text is half an answer */
     const ids = [];
-    const PIN_CAP = 40;   /* every pin costs js/app-body.js an elevation lookup — bounded, and said so */
-    if (TABLES[res.table].geo && U.pin !== false && IntMapGeoEngine?.render?.available?.() !== false) {
+    if (wantPins) {
       if (res.rows.length > PIN_CAP) res.caps.push({ what: LA('Pins drawn', '地図に打つピン', 'Gesetzte Pins', 'Поставлено меток', 'Pines dibujados'), cap: PIN_CAP, of: res.rows.length });
       for (const r of res.rows.slice(0, PIN_CAP)) {
         if (r.lng == null) continue;
@@ -1990,7 +2075,9 @@ export function atlasQuery(HOST) {
         'Estas condiciones NO pudieron evaluarse y NO están reflejadas abajo')
         + ': ' + res.unapplied.join(', ')) + '</div>') : '';
     const partial = [];
-    if (res.partialSources?.length) partial.push(L('Facility coverage is partial. Counts include only observed records.', '施設は一部のみ取得できました。件数は取得できた記録の範囲です。'));
+    if (res.partialSources?.length) partial.push(L('Source coverage is partial. Counts include only observed records.', '一部のデータを取得できていません。件数は取得できた記録の範囲です。'));
+    if (res.datasetSources.some((source) => source.stale)) partial.push(L('Some results were computed from an earlier input version.',
+      '以前の入力版で計算された結果が含まれています。'));
     if (res.ranking && !res.ranking.complete) partial.push(L('The ranking is incomplete and covers only candidates with measured values.',
       '順位は実測値のある候補に限られ、全候補の順位は確定できません。'));
     if (res.elevationFilters.some((f) => f.measured < f.candidates)) partial.push(L('The elevation condition has unmeasured candidates.',

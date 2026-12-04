@@ -288,16 +288,16 @@ test('⑪ a result that declares itself working material goes to work history un
 });
 
 test('⑫ a row with no `name` is named by the first text it carries, not by «<title> 1», «<title> 2»', async () => {
-  const { readFileSync } = await import('node:fs');
-  const { codeOnly } = await import('../scripts/code-only.mjs');
-  const { liftFunction } = await import('./helpers/lift-function.mjs');
-  const src = codeOnly(readFileSync(new URL('../js/atlas-query.js', import.meta.url), 'utf8'));
-  /* the shipped function, evaluated; what it reads from the module (the geometry measure, the table registry) is stood in for */
-  const userRows = new Function('geomMeasure', 'TABLES', 'return (' + liftFunction(src, 'userRows') + ')')(() => null, {});
   const ds = { id: 'ds1', title: 'World Bank population · top40', provenance: {}, features: () => [
     { properties: { '順位': 1, '国名': 'インド', '人口（人）': 1463865525 } }, { properties: { '順位': 2, '国名': '中国', '人口（人）': 1406585000 } },
     { properties: { v: 3 } }, { properties: { name: 'Osaka', '国名': 'x' } }] };
-  const out = userRows(ds);
-  const rows = out.rows || out;
+  const pick = () => Object.assign((value) => value, { arr: (values) => values[0] });
+  const { atlasQuery } = await importModule('js/atlas-query.js', {
+    globals: { window: { IntMapData: { list: () => [ds] } } },
+    mocks: { 'js/lang-registry.js': { IntMapLang: { pick, pickArgs: () => ((...args) => args) } } },
+  });
+  const out = await atlasQuery({ lang: 'en' }).run({ from: ds.id, show: ['name'] });
+  assert.equal(out.ok, true);
+  const rows = out.rows;
   assert.deepEqual(rows.map((r) => r.name), ['インド', '中国', 'World Bank population · top40 3', 'Osaka']);
 });

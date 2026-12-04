@@ -193,6 +193,7 @@ export function makeGisDatasets() {
       if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s)) return null;
       if (leadingZero(s)) return null;
       const n = Number(s);
+      if (/^[+-]?\d+$/.test(s) && !Number.isSafeInteger(n)) return null;
       return isFinite(n) ? n : null;
     }
 
@@ -212,12 +213,45 @@ export function makeGisDatasets() {
        a local day, and rebuilding the instant in UTC would compare against the day next door — so the
        verdict would depend on the offset rather than on the calendar. The instant itself is still the
        one Date.parse read, zone and all. */
-    function asDate(v) {
+    const timeFormatters = new Map();
+    function timeFormatter(zone) {
+      if (timeFormatters.has(zone)) return timeFormatters.get(zone);
+      try {
+        const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: zone, calendar: 'iso8601', era: 'short', numberingSystem: 'latn', hourCycle: 'h23',
+          year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+        });
+        timeFormatters.set(zone, formatter);
+        return formatter;
+      } catch (_) { return null; }
+    }
+
+    function localInstant(wall, zone) {
+      const format = zone && timeFormatter(zone);
+      if (!format) return null;
+      const asWall = (instant) => {
+        const parts = Object.fromEntries(format.formatToParts(instant).map(({ type, value }) => [type, value]));
+        const date = new Date(0);
+        date.setUTCFullYear(parts.era === 'BC' ? 1 - +parts.year : +parts.year, +parts.month - 1, +parts.day);
+        date.setUTCHours(+parts.hour, +parts.minute, +parts.second, 0);
+        return +date;
+      };
+      const seconds = Math.floor(wall / 1000) * 1000;
+      // Check offsets around the transition and accept only a unique round trip.
+      const day = 86400000;
+      const offsets = new Set([seconds - day, seconds, seconds + day].map((probe) => asWall(probe) - probe));
+      const matches = [...offsets].map((offset) => seconds - offset).filter((instant) => asWall(instant) === seconds);
+      return matches.length === 1 ? matches[0] + wall - seconds : null;
+    }
+
+    function asDate(v, zone) {
       if (v instanceof Date) return isFinite(+v) ? +v : null;
       if (typeof v !== 'string') return null;
       const s = v.trim();
       const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?)?)?$/.exec(s);
       if (!m) return null;
+      const local = /[T ]/.test(s) && !/(?:Z|[+-]\d{2}:?\d{2})$/.test(s);
+      if (local && !zone) return null;
       const y = Number(m[1]), mo = m[2] == null ? 1 : Number(m[2]), da = m[3] == null ? 1 : Number(m[3]);
       /* ⚠ setUTCFullYear, NOT Date.UTC — the rule momentOf's utcYear() states and the reason #R602
          paid for: Date.UTC maps a year below 100 onto 1900+y, and `0005-03-01` is a year 5 date. */
@@ -226,8 +260,9 @@ export function makeGisDatasets() {
       probe.setUTCHours(0, 0, 0, 0);
       if (!isFinite(+probe)) return null;
       if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== da) return null;
-      const t = Date.parse(s.length === 4 ? s + '-01-01' : s.replace(' ', 'T'));
-      return isFinite(t) ? t : null;
+      const t = Date.parse(s.length === 4 ? s + '-01-01' : s.replace(' ', 'T') + (local ? 'Z' : ''));
+      if (!Number.isFinite(t)) return null;
+      return local ? localInstant(t, zone) : t;
     }
 
     /* Evidence for the verdict below: a cell made of digits that was refused as a number ONLY
@@ -284,7 +319,7 @@ export function makeGisDatasets() {
          verdict, and a second reader of it must ask this one rather than spell the notation again. */
       return {
         asNumber: asNumber, asDate: asDate, isEmpty: isEmpty,
-        typeColumn: typeColumn, paddedNumeral: paddedNumeral,
+        typeColumn: typeColumn, paddedNumeral: paddedNumeral, timeFormatter,
         columnEvidence, measureCell, describeColumn,
       };
     }
@@ -421,7 +456,7 @@ export function makeGisDatasets() {
       const t = +d;
       return isFinite(t) ? t : null;
     }
-    function momentOf(v) {
+    function momentOf(v, zone) {
       /* ⚠ THE YEAR RULE IS ASKED FIRST, and that order is the whole of it. asDate accepts `1889` as
          a date — it is a legal ISO year-prefix — and answers 1889-01-01T00:00:00Z, so a year put
          through asDate first becomes ONE MILLISECOND. A dataset of years would then overlap almost no
@@ -437,7 +472,7 @@ export function makeGisDatasets() {
         const s = utcYear(n, false), e = utcYear(n, true);
         if (s != null && e != null) return { start: s, end: e, year: n };
       }
-      const d = asDate(v);
+      const d = asDate(v, zone);
       if (d != null) return { start: d, end: d };
       return null;
     }
@@ -461,6 +496,9 @@ export function makeGisDatasets() {
       if (typeof decl !== 'object') return refuseTime('time-declaration-not-an-object');
       const kind = String(decl.kind || '');
       const no = refuseTime;
+      const zone = decl.timeZone == null ? null : String(decl.timeZone);
+      if (zone != null && !RULE.timeFormatter(zone)) return no('time-zone-invalid', { timeZone: zone });
+      const statedZone = zone == null ? {} : { timeZone: zone };
 
       if (kind === 'constant') {
         /* ⚠⚠⚠ (#R759) 正規化は冪等でなければならない。THIS BRANCH TURNS 「2020」 INTO A PAIR OF
@@ -476,8 +514,8 @@ export function makeGisDatasets() {
            in milliseconds is accepted AS IT STANDS rather than re-parsed — and a string is still read
            by momentOf, because a reader's 「2020」 is a year and must stay one. */
         const already = (v) => (typeof v === 'number' && isFinite(v) && (v < YEAR_MIN || v > YEAR_MAX)) ? { start: v, end: v } : null;
-        const s = decl.start == null ? null : (already(decl.start) || momentOf(decl.start));
-        const e = decl.end == null ? null : (already(decl.end) || momentOf(decl.end));
+        const s = decl.start == null ? null : (already(decl.start) || momentOf(decl.start, zone));
+        const e = decl.end == null ? null : (already(decl.end) || momentOf(decl.end, zone));
         if (decl.start != null && s == null) return no('time-unreadable', { end: 'start', value: String(decl.start) });
         if (decl.end != null && e == null) return no('time-unreadable', { end: 'end', value: String(decl.end) });
         if (s == null && e == null) return no('time-constant-empty');
@@ -491,7 +529,7 @@ export function makeGisDatasets() {
         if (from != null && to != null && from > to) {
           return no('time-constant-reversed', { start: String(decl.start), end: String(decl.end) });
         }
-        return { time: { kind: 'constant', start: from, end: to }, refused: null };
+        return { time: { kind: 'constant', start: from, end: to, ...statedZone }, refused: null };
       }
 
       if (kind === 'instant' || kind === 'interval') {
@@ -516,7 +554,7 @@ export function makeGisDatasets() {
             const v = p[nm];
             if (isEmpty(v)) continue;
             any = true;
-            if (momentOf(v) != null) ok = true;
+            if (momentOf(v, zone) != null) ok = true;
           }
           /* ⚠ A ROW WHOSE END PRECEDES ITS START IS NOT A ROW THAT READ (#R774). It is counted here
              rather than judged here, and that is deliberate: the branch already decided, for cells
@@ -527,14 +565,14 @@ export function makeGisDatasets() {
              no second threshold invented for it. `reversed` rides in the time object as the evidence
              next to the verdict, the way `readable`/`stated` already do. */
           if (any && kind === 'interval') {
-            const a = decl.startField ? momentOf(p[decl.startField]) : null;
-            const b = decl.endField ? momentOf(p[decl.endField]) : null;
+            const a = decl.startField ? momentOf(p[decl.startField], zone) : null;
+            const b = decl.endField ? momentOf(p[decl.endField], zone) : null;
             if (a && b && a.start > b.end) { reversed++; ok = false; }
           }
           if (any) { seen++; if (ok) read++; }
         }
         if (seen > 0 && read === 0) return no('time-unreadable', { checked: seen, reversed: reversed });
-        const t = { kind, readable: read, stated: seen };
+        const t = { kind, readable: read, stated: seen, ...statedZone };
         if (kind === 'instant') t.field = decl.field;
         else { t.startField = decl.startField || null; t.endField = decl.endField || null; t.reversed = reversed; }
         return { time: t, refused: null };
@@ -561,11 +599,11 @@ export function makeGisDatasets() {
             }
           }
           carried++;
-          for (const v of arr) if (!isEmpty(v) && momentOf(v) != null) { read++; break; }
+          for (const v of arr) if (!isEmpty(v) && momentOf(v, zone) != null) { read++; break; }
         }
         if (bad) return no(bad.why, bad.detail);
         if (!carried) return no('time-field-missing', { field: tf });
-        return { time: { kind: 'track', timesField: tf, elevationField: ef, features: carried, readable: read }, refused: null };
+        return { time: { kind: 'track', timesField: tf, elevationField: ef, features: carried, readable: read, ...statedZone }, refused: null };
       }
 
       return no('time-kind-unknown', { kind: kind || null });
@@ -579,11 +617,11 @@ export function makeGisDatasets() {
       if (!t) return null;
       if (t.kind === 'constant') return { start: t.start, end: t.end };
       const p = (feature && feature.properties) || {};
-      if (t.kind === 'instant') { const m = momentOf(p[t.field]); return m ? { start: m.start, end: m.end } : null; }
+      if (t.kind === 'instant') { const m = momentOf(p[t.field], t.timeZone); return m ? { start: m.start, end: m.end } : null; }
       if (t.kind === 'interval') {
-        const s = t.startField ? momentOf(p[t.startField]) : null;
-        const e = t.endField ? momentOf(p[t.endField]) : null;
-        if (!s && !e) return null;
+        const s = t.startField ? momentOf(p[t.startField], t.timeZone) : null;
+        const e = t.endField ? momentOf(p[t.endField], t.timeZone) : null;
+        if ((!s && !isEmpty(p[t.startField])) || (!e && !isEmpty(p[t.endField])) || (!s && !e)) return null;
         return { start: s ? s.start : null, end: e ? e.end : null };
       }
       if (t.kind === 'track') {
@@ -591,7 +629,7 @@ export function makeGisDatasets() {
         if (!Array.isArray(arr)) return null;
         let lo = null, hi = null;
         for (const v of arr) {
-          const m = momentOf(v);
+          const m = momentOf(v, t.timeZone);
           if (!m) continue;
           if (lo == null || m.start < lo) lo = m.start;
           if (hi == null || m.end > hi) hi = m.end;
@@ -680,7 +718,7 @@ export function makeGisDatasets() {
           const all = []; for (let k = 0; k < chunked.chunkCount; k++) { const c = chunked.chunk(k); for (let j = 0; j < c.length; j++) all.push(c[j]); } return all;
         }) : (() => features),
         attributeRows: chunked ? (from, n) => chunked.attributeRows(from, n)
-          : (from, n) => features.slice(from, from + n).map((f) => ({ properties: f?.properties || {} })),
+          : (from, n) => features.slice(from, from + n).map((f) => ({ id: f?.id, properties: f?.properties || {} })),
         geometryAt: chunked ? (index) => chunked.geometryAt(index) : (index) => features[index]?.geometry || null,
         /* the chunk door: one bounded array at a time, so a consumer never holds the whole result */
       };
@@ -1071,7 +1109,7 @@ export function makeGisDatasets() {
       'unit-not-a-string', 'no-edits', 'index-not-a-number', 'index-out-of-range', 'value-undefined',
       'field-exists', 'field-in-time-axis', 'field-has-dependents', 'nothing-to-undo', 'nothing-to-redo',
       'edit-not-reversible', 'time-field-not-named', 'time-field-missing', 'time-kind-unknown',
-      'time-unreadable', 'time-constant-empty', 'time-constant-reversed',
+      'time-zone-invalid', 'time-unreadable', 'time-constant-empty', 'time-constant-reversed',
       /* ⚠ (#R819) THE LAST FOUR DO NOT GO THROUGH no() — they are returned as `refused.why` beside a
          null axis, because the caller gets an axis-or-a-reason rather than a refusal. They are
          DECLARED HERE ANYWAY: the declaration is what the gate reads as this module's set, so a word

@@ -19,7 +19,8 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
-import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch } from './hist-sheet-pick.js';
+import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews } from './hist-sheet-pick.js';
+import { ptInPoly } from './routing-ops.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
@@ -1178,6 +1179,38 @@ export function timeBorders(HOST){
         const j=await jsonWithin(u,clockFor(u),undefined,{idle:true}); if(!j||!Array.isArray(j.features)) continue;
         await _union(); const cj=_correctEra(_asSheet(j),year); cache.set(year,cj); try{ window.IntMapCache&&window.IntMapCache.set('hb_'+year,cj); }catch(_){} return cj;
       }catch(_){} } return null; }
+    /* The whole fallback sheet must respect the same dated reviews as the generated residual.
+       Match the selected polygon against the pinned reference before adopting its label. */
+    const _sheetPolygons=g=>g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+    const _reviewPolygons=(fc,name,anchor)=>fc.features.flatMap(f=>f.properties?.NAME===name&&f.geometry
+      ?_sheetPolygons(f.geometry).filter(p=>ptInPoly(anchor,{type:'Polygon',coordinates:p})).map(p=>({f,p})):[]);
+    async function _reviewFallback(fc,d,t){
+      let result=fc; const applied=[];
+      for(const rule of sheetReviews){
+        if(t<rule.start||t>=rule.end) continue;
+        const hits=_reviewPolygons(result,rule.from,rule.anchor);
+        if(hits.length!==1) continue;
+        const {f,p}=hits[0], rest=_sheetPolygons(f.geometry).filter(r=>r!==p);
+        const ref=d?await erFC(d,Number(rule.reference)).catch(()=>null):null;
+        const candidates=ref?_reviewPolygons(ref,rule.name,rule.anchor):[];
+        const match=candidates.length===1&&JSON.stringify(candidates[0].p)===JSON.stringify(p)?candidates[0]:null;
+        const part=(polys,properties,row)=>{
+          const geometry=polys.length===1?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
+          if(row) _rowOf.set(geometry,{...row,polys});
+          return {...f,properties,geometry};
+        };
+        const parts=[];
+        if(rest.length) parts.push(part(rest,f.properties,_rowOf.get(f.geometry)));
+        if(match) {
+          const row=_rowOf.get(match.f.geometry);
+          parts.push(part([p],match.f.properties,row?{...row,review:rule}:null));
+        }
+        else parts.push(part([p],{NAME:'',_rec:'sheet',_sheetNameUnavailable:rule.from,BORDERPRECISION:f.properties.BORDERPRECISION},null));
+        result={...result,features:result.features.flatMap(x=>x===f?parts:[x])};
+        applied.push(rule.id+(match?'':'-unresolved'));
+      }
+      return {fc:result,key:applied.join(',')};
+    }
     /* ══ ⚠⚠⚠ (hist-coverage-expansion) BELOW 1886 THE WORLD IS A COMPOSITION, NOT A BAND ══════════════
        「歴史地図の coverage を徹底的に増強しろ。より広く、より正確に。」 Until this round one record answered
        each instant, chosen by the band the year fell in — OpenHistoricalMap 1689–1885, else the nearest
@@ -2764,7 +2797,10 @@ export function timeBorders(HOST){
       const fc=await fetchFC(ny);
       if(!_erd || !fc) o.sources?.push({id:'snapshot-fallback',kind:'shapes',status:fc?'read':'unavailable',...(!fc?{reason:'unreadable'}:{})});
       if(!fc) return null;
-      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot', ...(fallbackMissing?{missing:fallbackMissing}:{}) }; }
+      const reviewed=await _reviewFallback(fc,_erd,_ymd(year,mon,day));
+      const corr=_eraState(reviewed.fc,year);
+      return { key:ny, base:reviewed.fc, fc:_eraShow(reviewed.fc,year),
+        corr:reviewed.key?corr+'|'+reviewed.key:corr, tier:'snapshot', ...(fallbackMissing?{missing:fallbackMissing}:{}) }; }
     /* (#R421) `go` takes the INSTANT now, not the year. Callers that still hand it a number keep the old
        meaning (that year's July 1) so nothing that predates this round has to change.
        (time-compare-lapse) It draws what `collectionAt` answers; the choice of record is no longer here. */
@@ -3416,11 +3452,11 @@ export function timeBorders(HOST){
       if(!active||(typeof shownY!=='number'&&!comp)||!shownFC||!shownFC.features) return {active:false,era:false};
       const feats=comp?shownFC.features.filter(f=>(f.properties||{})._rec==='sheet'):shownFC.features;
       const sy=comp?shownSheet:shownY;
-      let named=0,blank=0; const ty=new Map(), wh=new Map();
+      let named=0,blank=0,unconfirmed=0; const ty=new Map(), wh=new Map();
       for(const f of feats){ const p=f.properties||{};
         /* (hist-era-span-fidelity) a name THIS map withheld is not a shape upstream left unnamed — the
            sentence below says «upstream leaves unnamed», so the two are counted apart */
-        if(p.NAME||p.name) named++; else if(p._wName){ if(!wh.has(p._wName)) wh.set(p._wName,Object.assign({name:String(p._wName),side:p._wSide,year:+p._wYear},p._wSide==='gap'?{year2:+p._wYear2}:{})); } else blank++;
+        if(p.NAME||p.name) named++; else if(p._sheetNameUnavailable) unconfirmed++; else if(p._wName){ if(!wh.has(p._wName)) wh.set(p._wName,Object.assign({name:String(p._wName),side:p._wSide,year:+p._wYear},p._wSide==='gap'?{year2:+p._wYear2}:{})); } else blank++;
         /* ⚠ upstream spells the same field both ways across its own files (48 `TYPE` / 93 `type`,
            measured in scripts/build-hist-eras.mjs). The bundle folds them to one; the remote
            fallback hands them over as upstream wrote them, so both are read here. */
@@ -3428,7 +3464,7 @@ export function timeBorders(HOST){
       const ys=(comp?rsYears(_rsD):erYears(_erD))||[], i=ys.indexOf(sy);
       return { active:true, era:sy!=null, year:sy, asked:shownYear, feats:feats.length,
                composite:comp?Object.assign({},_made.get(shownFC)||{}):null,
-               named, blank, withheld:[...wh.values()], types:[...ty.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),
+               named, blank, unconfirmed, withheld:[...wh.values()], types:[...ty.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),
                prev:(i>0)?ys[i-1]:null, next:(i>=0&&i<ys.length-1)?ys[i+1]:null };
     }catch(_){ return {active:false,era:false}; } }
     /* the reader's-language year, through the platform — js/hist-scale.js owns the era convention and
@@ -3444,7 +3480,10 @@ export function timeBorders(HOST){
       const Y=_yTxt(c.year), nb=[c.prev,c.next].filter(y=>y!=null).map(_yTxt).join(' / ');
       const n=String(c.feats), b=String(c.blank);
       const tn=c.types.reduce((s,e)=>s+e[1],0), t=String(tn), lst=c.types.map(e=>e[0]+' ×'+e[1]).join(' · ');
-      return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c); }
+      const reviewed=c.unconfirmed?' '+_LTB.arr(LA(
+        'A reviewed outline has no label because its match to the reference sheet could not be confirmed.',
+        '参照図との輪郭の一致を確認できないため、史料を照合した領域には名前を表示していない。')):'';
+      return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c)+reviewed; }
     /* (hist-coverage-expansion) what a composed world is made of, counted off the collection on the source.
        New text: en + jp (CONSTITUTION §7). */
     function _compNote(m){ const o=+m.ohm||0, c=+m.cs||0, k=String(+m.clio||0), sh=(m.sheet!=null)?_yTxt(m.sheet):null;
@@ -3547,6 +3586,12 @@ export function timeBorders(HOST){
        The nine-language tuples already in this file are frozen, not withdrawn, and `typeNote`'s
        nine reach this card unchanged. */
     function blankNote(f){ const p=(f&&f.properties)||{}, lines=[];
+      if(p._sheetNameUnavailable) return {
+        title:_LTB.arr(LA('Historical label unavailable','歴史上の名前を表示していない領域')),
+        lines:[_LTB.arr(LA(
+          'The fallback sheet uses the name «'+p._sheetNameUnavailable+'». The outline has no label because its match to the reference sheet could not be confirmed.',
+          '代替図では「'+p._sheetNameUnavailable+'」と記されている。参照図との輪郭の一致を確認できないため、この領域には名前を表示していない。'))]
+      };
       /* ══ (hist-era-span-fidelity) A SHAPE WHOSE NAME THE READER'S YEAR WITHHOLDS ══════════════════
          Upstream DID name it — so the card must not say «upstream draws this without a name», which
          would be false. It says which name upstream gave, which unit that name is bound to, and the
@@ -3644,7 +3689,11 @@ export function timeBorders(HOST){
       const d=row.d; side.src=(d&&d.src)||null; side.citation=(d&&d.citation)||null; side.upstream=(d&&d.upstream)||null;
       /* (sales-pro-audiences) the shipped file the row is in — the key the open-data catalogue states the file's terms under (js/border-extract.js) */
       side.bundle=row.file||row.bundle||null;
-      if(row.rec==='sheet'||row.rec==='sheet-rest'){ side.sheet=row.sheet; side.geometry=Object.assign(decimalsOf(row.polys),{tolerance:null}); return side; }
+      if(row.rec==='sheet'||row.rec==='sheet-rest'){
+        side.sheet=row.sheet; side.geometry=Object.assign(decimalsOf(row.polys),{tolerance:null});
+        if(row.review) side.notes.push(...row.review.sources.map(s=>s.publisher+' · '+s.url));
+        return side;
+      }
       const r=d&&d.feats&&d.feats[row.i]; if(!r){ side.unattributed=true; return side; }
       side.recordName=(typeof r[0]==='string')?r[0]:((r[0]&&r[0].en)||'');
       side.start=[r[2],r[3],r[4]]; side.end=[r[5],r[6],r[7]]; side.endInclusive=row.rec==='cshapes';
