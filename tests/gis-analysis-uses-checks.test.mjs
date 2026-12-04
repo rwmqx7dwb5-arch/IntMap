@@ -446,6 +446,27 @@ test('oversize resampling stores output strips independently of the optional cac
   } finally { globalThis.IntMapGisScale = prior; }
 });
 
+test('a spill failure releases the output strips and never registers a partial raster', async () => {
+  const { memoryBackend } = await import('../js/gis-packed.js');
+  const backend = memoryBackend(), put = backend.put, prior = globalThis.IntMapGisScale;
+  let writes = 0;
+  backend.put = async (key, bytes) => {
+    if (++writes === 2) throw new Error('injected storage quota');
+    return put(key, bytes);
+  };
+  globalThis.IntMapGisScale = { backend };
+  try {
+    const B = await boot({ warp: true, budgetBytes: 256 });
+    B.project.cache.setEnabled(false);
+    const { src, target } = warpFixture(B.data);
+    const result = await B.ops.run({ op: 'resample', inputs: [src.id, target.id], params: { method: 'nearest' } });
+    assert.equal(result.why, 'warp-sink-failed');
+    assert.equal(writes, 2);
+    assert.equal(backend.size(), 0);
+    assert.equal(B.data.list().length, 2);
+  } finally { globalThis.IntMapGisScale = prior; }
+});
+
 test('pointwise raster operations take bounded strips from a split input', async () => {
   const B = await boot({warp:true, budgetBytes:256});
   const calls = [];
