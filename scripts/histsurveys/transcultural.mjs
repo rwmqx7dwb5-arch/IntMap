@@ -32,9 +32,10 @@
  *    differs by well under 4-decimal rounding of the generalisation, so no shift is applied.
  *    harvest() throws if any coordinate leaves degree ranges (then the CRS has changed and must be redone).
  *
- *  WHAT UPSTREAM STATES (and what this module does not add)
+ *  UPSTREAM STATEMENTS AND THE REVIEWED USE OF THE OUTLINES
  *    · one census year, 1926 — no per-row date. SNAPSHOT: start 1926-01-01 (year), end 1927-01-01 (year,
  *      DERIVED — endDerived true, endBasis says why). Not a claim that borders began on 1 January.
+ *      A separate historical review attests the limited Orenburg periods reusing its outline.
  *    · kind = the publisher's own designator inside the English name: «SFSR», «SSR», «ASSR», «AR»
  *      (autonomous region), «AC» (autonomous city: Grozny, Vladikavkaz), «province» (guberniya),
  *      «region» (krai/oblast). Parsed from NameENG; a name with none of them gets kind «other».
@@ -220,6 +221,12 @@ export async function harvest() {
     'kirghiz-assr': ['1926-02-01', 'the VTsIK decree of 1 February 1926 transforming the autonomous oblast into an ASSR'],
     'siberian-region': ['1926-06-28', 'the VTsIK incorporation of the former Irkutsk Governorate on 28 June 1926'],
   };
+  // Lyubichankovsky, Geographical Studies of Mentality (2023), pp. 150–151,
+  // maps the two-county outline in 1919–1920 and explicitly equates it to 1925–1928.
+  const orenburgIntervals = [
+    ['1919-08-27', '1920-07-07', 'RUS', 'VTsIK creation of Chelyabinsk Governorate; joint temporary merger of Orenburg and Turgay'],
+    ['1925-07-06', '1928-05-14', 'SUN', 'VTsIK separation from the Kazakh ASSR; VTsIK creation of Middle Volga Oblast'],
+  ];
   const direct = [];
   for (const [key, unit] of bySlug) {
     // In the reviewed 1926 edition this polygon includes Tashkent city, already in the Uzbek SSR.
@@ -245,7 +252,13 @@ export async function harvest() {
         startBasis: 'Census outline begins no earlier than ' + basis });
     }
     unit.peerLevel = 4;
-    direct.push(unit);
+    if (key === 'orenburg-province') {
+      for (const [start, end, sovereign, basis] of orenburgIntervals) direct.push({
+        ...unit, id: unit.id + ':' + start, start, end, sovereign, snapshotAt: null,
+        startPrecision: 'day', endPrecision: 'day', startDerived: true, endDerived: true,
+        startBasis: 'the two-county outline matches Lyubichankovsky fig. 11; ' + basis, endBasis: basis,
+      });
+    } else direct.push(unit);
   }
   return { source: SOURCE, units: direct, dropped };
 }

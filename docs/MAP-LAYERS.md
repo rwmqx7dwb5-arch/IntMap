@@ -2098,7 +2098,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Virtual Shanghai（ENP-China・CC0） | 中華民国の省 | 1912–1949、出版元が区切る期間ごと |
   | RISTAT（CC0・帰属の依頼つき） | ロシア帝国の県（губерния）、RSFSR のクルスク県 | 1897 年。クルスクは行政記録で境界の連続を確認した期間にも使用 |
   | Rusmap（ODbL 1.0） | 欧露・シベリアの県の概略輪郭 | 地図と管轄の変更記録で確認した期間 |
-  | Transcultural Empire / heiDATA（CC BY 4.0） | RSFSR 直轄の県・州・地方・自治共和国など | 1926 年の調査。年内の成立・変更が分かる行は、その日以降 |
+  | Transcultural Empire / heiDATA（CC BY 4.0） | RSFSR 直轄の県・州・地方・自治共和国など | 1926 年の調査。年内の成立・変更が分かる行はその日以降。オレンブルクは別の史料でも確かめた二期間 |
   | OpenHistoricalMap（CC0） | 照合したウラル州とシベリア地方の二つの輪郭 | 1923–1934、各 relation の有効期間 |
   | TRF-GIS（Victor Gay・Harvard Dataverse・CC BY 4.0） | フランス本土の県と、1922 年に正式に県となったベルフォール領 | 1870–1940 の年次配置。ベルフォール領は 1871 年から県に相当する行政単位として掲載 |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |

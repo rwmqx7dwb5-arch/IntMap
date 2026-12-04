@@ -210,7 +210,7 @@ export const GOVERNANCE = {
     extent: 'Direct subdivisions of the RSFSR from the 1926 Soviet census GIS',
     method: 'Use census geometry, combining mapped subordinates with their parent as defined by contemporary decrees. The legal start limits the use of the census geometry where a unit formed or changed that year.',
     resolution: 'Coordinates at the harvester’s precision, with the antimeridian split and no overview simplification',
-    completeness: 'Census only. Union republics and subordinate districts are outside this first-level RSFSR set',
+    completeness: 'The 1926 census and two independently reviewed Orenburg intervals. Union republics and subordinate districts are outside this first-level RSFSR set',
     upstreams: [{
       publisher: 'Transcultural Empire project (Heidelberg University / Freie Universität Berlin), heiDATA',
       url: 'https://doi.org/10.11588/data/10064',
