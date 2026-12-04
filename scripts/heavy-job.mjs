@@ -46,13 +46,14 @@ const JOBS = Object.freeze({
     script: 'scripts/hist-fidelity.mjs',
     commands: [
       ['scripts/hist-fidelity.mjs', '--update'],
+      ['scripts/hist-continuity.mjs', '--update'],
       ['scripts/hist-region-cover.mjs', '--update'],
       ['scripts/build-border-coast.mjs'],
       ['scripts/build-hist-courses.mjs', '--rebasis'],
       ['scripts/build-border-provenance.mjs', '--gaps'],
     ],
     outputs: [
-      'data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json',
+      'data/hist-continuity.json', 'data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json',
       'scripts/hist-region-cover-ledger.json', 'data/border-coast.js',
       'data/hist-courses.js', 'data/border-provenance-gaps.json',
     ],
