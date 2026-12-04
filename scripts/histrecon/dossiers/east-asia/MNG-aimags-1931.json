@@ -1823,7 +1823,7 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Earliest firm attestation that Darkhan city stood outside Selenge (its Orkhon khoroo left Selenge in 1974); the year it became a city of national rank is not established (statoids: ~1966).",
+     "dateNote": "Decree No. 152 created Darkhan with national-city status on 17 August 1962. The January 1974 Orkhon transfer changes the mapped footprint; the earlier independent-city perimeter is unavailable.",
      "line": {
       "certainty": "approximate",
       "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. 1937–1956 composition follows the 1937 Bulgan list by count only; 1982–1994 it excludes the Khötöl area of Darkhan city now in Saikhan sum."
@@ -4041,7 +4041,7 @@
        "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Earliest firm attestation that Darkhan city stood outside Selenge (its Orkhon khoroo left Selenge in 1974); the year it became a city of national rank is not established (statoids: ~1966).",
+     "dateNote": "Decree No. 152 created Darkhan with national-city status on 17 August 1962. The January 1974 Orkhon transfer changes the mapped footprint; the earlier independent-city perimeter is unavailable.",
      "line": {
       "certainty": "approximate",
       "note": "Outline is the union of present-day sums (NSO 2021 boundaries); the sum lines of the time, the 1959 sum reorganisation and small bag transfers between neighbouring sums are not reconstructed. Darkhan city is drawn as its present sums; 1982–1994 it also held the Khötöl area now in Selenge's Saikhan sum, which is not drawn."
@@ -4931,15 +4931,29 @@
    ],
    "from": "1961-10-17",
    "to": "1974",
-   "why": "Darkhan was founded inside Selenge on 17 October 1961; when it became a city outside Selenge is dated only approximately (statoids ~1966; by 1974 it had its own khoroos).",
+   "why": "The town foundation was marked on 17 October 1961. The provincial council cites decree No. 152 of 17 August 1962 for city status, and the national study confirms national rank. The 1962 perimeter and the limits of changes before the January 1974 Orkhon transfer are not established from the sources.",
    "checked": [
-    "mn.wikipedia Дархан (хот) oldid 869055",
-    "en.wikipedia Darkhan-Uul Province oldid 1385447622",
-    "statoids.com/umn.html",
-    "web search (legalinfo.mn)"
+    "Darkhan-Uul provincial council history",
+    "Government historical study of the Darkhan administration, p. 53",
+    "Orkhon district council history"
    ],
-   "needs": "the decree giving Darkhan national-rank city status",
+   "needs": "the territorial schedule or dated perimeter of the city established under decree No. 152",
    "searched": [
+    {
+     "source": "Darkhan-Uul provincial council history",
+     "url": "https://darkhan-uul.khural.mn/n/14480",
+     "lacks": "the perimeter established by decree No. 152"
+    },
+    {
+     "source": "Government historical study of the Darkhan administration, p. 53",
+     "url": "https://sudalgaa.gov.mn/download/ear#page=53",
+     "lacks": "the 1962 municipal outline before later territorial transfers"
+    },
+    {
+     "source": "Orkhon district council history",
+     "url": "https://orkhon.darkhan-uul.khural.mn/n/12780",
+     "lacks": "the city limits before the January 1974 transfer"
+    },
     {
      "source": "mn.wikipedia Дархан (хот) oldid 869055",
      "url": "https://mn.wikipedia.org/w/index.php?oldid=869055",
