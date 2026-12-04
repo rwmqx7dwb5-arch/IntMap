@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 // Derive the published instruments from the pinned bundles in this checkout.
 const steps = [
+  ['build-hist-admin-recon.mjs', '--refresh-governance'],
   ['build-border-coast.mjs'],
   ['build-hist-courses.mjs', '--rebasis'],
   ['build-border-provenance.mjs', '--gaps'],
