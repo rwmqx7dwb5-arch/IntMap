@@ -2885,6 +2885,13 @@ export function makeAtlasCapabilities(HOST, OPTS) {
     var SEED_TIMEOUT_MS = 300000;
     API.searchFused = function (q, opts) {
       opts = opts || {};
+      const id = String(q || '').trim();
+      const exact = byId[id];
+      if (exact && !exact.withdrawn) {
+        const row = { id, category: exact.category, rank: 1, position: 1 };
+        return Promise.resolve({ ranked: [row], strong: [row], confident: true, lexicalMatches: 1,
+          basis: 'exact', semantic: { state: 'not_consulted', reason: 'exact_id' } });
+      }
       var lexical = API.search(q, opts);
       var t0 = Date.now();
       var lexicalOnly = function (reason) {

@@ -103,8 +103,8 @@ test('read_result restores exact archived text and nested values after reloading
   original.save();
   await Promise.resolve();
   assert.equal((await original.recallStored('t2.same')).ok, true);
-  // The second body fits in live memory. Its persistence-only write finishes independently.
-  for (let i = 0; i < 12 && versions.size < 2; i++) await Promise.resolve();
+  // Both archive transactions, and the publication of their references, have to settle.
+  await new Promise(resolve => setImmediate(resolve));
   original.save();
   assert.equal(versions.size, 2);
   assert.ok(original.stats().bodyChars <= options.limits.bodyChars);

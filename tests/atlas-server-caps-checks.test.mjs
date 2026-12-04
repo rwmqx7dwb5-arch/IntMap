@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
 import { loadGis } from '../supabase/functions/_shared/gis-loader.js';
 import { SERVER_CAPS, makeServerCaps } from '../supabase/functions/_shared/atlas-server-caps.js';
+import { runJob } from '../supabase/functions/_shared/atlas-job-runner.js';
+import { fakeDb } from './helpers/atlas-job-runner-db.mjs';
 
 const gis = makeHeadlessGis({ loadGis, now: () => Date.now() });
 const lane = makeServerCaps({ gis });
@@ -63,8 +65,17 @@ test('④ a worker task\'s maxOutput is carried by a runner that says so, and st
   assert.equal(planJob([{ goal: 'g', maxOutput: 8000 }], { maxOutput: true }).ok, true);
   assert.equal(planJob([{ goal: 'g', maxOutput: 8000 }], {}).error, 'output_size_unsupported_on_server');
   assert.equal(planJob([{ goal: 'g', images: ['image-1'] }], { maxOutput: true }).error, 'images_unsupported_on_server');
-  const { readFileSync } = await import('node:fs');
-  const run = readFileSync(new URL('../supabase/functions/_shared/atlas-job-runner.js', import.meta.url), 'utf8');
-  assert.equal((run.match(/maxOutput: contract\.maxOutput/g) || []).length, 2, 'both model requests of the runner carry the task\'s budget');
-  assert.equal((run.match(/estimate\([^)]*contract\.maxOutput[,)]/g) || []).length, 2, 'and both reservations are sized by it');
+  const taskId = 'W', reserved = [], requested = [];
+  const db = fakeDb([{ id: taskId, deps: [], contract: { goal: 'Summarize the report', maxOutput: 8000 } }]);
+  await runJob({
+    db, job: db.st.job, holder: db.st.job.lease_holder, now: () => 0, budgetMs: 5000, leaseSeconds: 150,
+    system: 'SYS', money: { estimate(_chars, _web, maxOutput) { reserved.push(maxOutput); return 100; }, actual: () => 10 },
+    async callModel(_system, _prompt, { maxOutput }) {
+      requested.push(maxOutput);
+      return { text: requested.length === 1 ? '{}' : '{"summary":"Read the report"}', usage: {} };
+    },
+  });
+  assert.deepEqual(requested, [8000, 8000]);
+  assert.deepEqual(reserved, requested);
+  assert.equal(db.st.tasks.get(taskId).status, 'done');
 });
