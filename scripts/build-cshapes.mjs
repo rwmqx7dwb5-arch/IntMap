@@ -6,7 +6,7 @@
  *  IntMap · data/cshapes.js — the day-exact borders of 1886–2019   (#R700)
  * ----------------------------------------------------------------------------
  *  ══ WHY THIS FILE EXISTS ═══════════════════════════════════════════════════════════════════════
- *  data/cshapes.js is 5.6 MB of committed bytes, it is the record the time machine answers with for
+ *  data/cshapes.js is the committed record the time machine answers with for
  *  the whole of 1886–2019, it is the outline the two world-war layers are cut from, and it is the
  *  yardstick scripts/build-hist-borders.mjs asks «is this a world?» of — and until this round it was
  *  THE ONLY ONE OF THE THREE BORDER RECORDS THAT COULD NOT SAY WHERE ITS BYTES CAME FROM. The other

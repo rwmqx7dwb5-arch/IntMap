@@ -35,7 +35,8 @@
  *
  *    node scripts/build-border-provenance.mjs            write the three indexes
  *    node scripts/build-border-provenance.mjs --gaps     write only the gap-record index (reads the committed bundles; no cache)
- *    node scripts/build-border-provenance.mjs --check    every index row still keys a shipped row (no cache needed)
+ *    node scripts/build-border-provenance.mjs --polities  update late OpenHistoricalMap and Cliopatria; keep the early index
+ *    node scripts/build-border-provenance.mjs --check     every index row still keys a shipped row (no cache needed)
  * ==========================================================================*/
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -124,7 +125,7 @@ export function ohmEdge(raw, shown, isEnd, parse) {
 }
 
 /* ── OpenHistoricalMap ───────────────────────────────────────────────────── */
-async function ohmIndex() {
+async function ohmIndex(previous = null) {
   const { parseDate, LANGS } = await import('./build-hist-borders.mjs');
   const idx = JSON.parse(readFileSync(join(HB_CACHE, 'index.json'), 'utf8'));
   const late = existsSync(join(HB_CACHE, 'late.json')) ? JSON.parse(readFileSync(join(HB_CACHE, 'late.json'), 'utf8')) : null;
@@ -162,8 +163,14 @@ async function ohmIndex() {
 
   /* data/hist-borders.js — a row's start is never moved by the build (clamping moves ends only) */
   const hb = evalBundle(HB);
+  const earlyFile = 'data/hist-borders.js', lateFile = 'data/hist-borders-late.js';
+  const savedEarly = previous?.sets?.[earlyFile];
+  if (previous && (!savedEarly || savedEarly.length !== hb.feats.length
+      || !hb.feats.every((f, i) => savedEarly[i][0] === rowKey(f)))) {
+    throw new Error('The early OHM index keys changed. Rebuild it with its source cache.');
+  }
   let unmatched = 0, ambiguous = 0;
-  const hbRows = hb.feats.map((f) => {
+  const hbRows = savedEarly || hb.feats.map((f) => {
     const sArr = [f[2], f[3], f[4]], eArr = [f[5], f[6], f[7]];
     let els = byKey.get(f[0].en + '\u0000' + (f[1] || '') + '\u0000' + sArr.join(',')) || [];
     /* duplicates share a start: keep those whose end the bundle could have drawn */
@@ -178,6 +185,7 @@ async function ohmIndex() {
 
   /* data/hist-borders-late.js — rows are pieces of late.json's relations, cut at 1886-01-01 and where CShapes changes */
   const L = existsSync(HBL) ? evalBundle(HBL) : null;
+  if (previous && L && !late) throw new Error('The late OHM index needs the late.json source cache from the build.');
   let lateRows = [], lateUnmatched = 0;
   if (L && late) {
     const T0 = ymd(L.window[0], 1, 1), T1 = ymd(L.window[1] + 1, 1, 1);
@@ -198,13 +206,17 @@ async function ohmIndex() {
       return row;
     });
   }
-  console.error(`ohm: hist-borders ${hbRows.length} rows (${unmatched} unmatched, ${ambiguous} with more than one relation) · hist-borders-late ${lateRows.length} rows (${lateUnmatched} unmatched)`);
+  const retrieved = statSync(join(HB_CACHE, 'index.json')).mtime.toISOString().slice(0, 10);
+  const earlyDate = previous?.retrievedAtBySet?.[earlyFile] || previous?.retrievedAt || retrieved;
+  const earlyStatus = savedEarly ? 'kept from the published index' : `${unmatched} unmatched, ${ambiguous} with more than one relation`;
+  console.error(`ohm: hist-borders ${hbRows.length} rows (${earlyStatus}) · hist-borders-late ${lateRows.length} rows (${lateUnmatched} unmatched)`);
   return { v: 1, ...headOf('data/border-provenance-ohm.json'), src: 'OpenHistoricalMap (openhistoricalmap.org) · CC0 1.0 · relation ids and tags read by IntMap from the build cache of scripts/build-hist-borders.mjs',
     /* the day the cache's relation index was written — the tags below are what OHM said THEN */
-    retrievedAt: statSync(join(HB_CACHE, 'index.json')).mtime.toISOString().slice(0, 10),
+    retrievedAt: earlyDate < retrieved ? earlyDate : retrieved,
+    ...(earlyDate === retrieved ? {} : { retrievedAtBySet: { [earlyFile]: earlyDate, [lateFile]: retrieved } }),
     built: new Date().toISOString().slice(0, 10),
     columns: ['key', 'relation', 'start_date', 'startBy', 'startBasis', 'end_date', 'endBy', 'endBasis', 'tags'],
-    sets: { 'data/hist-borders.js': hbRows, 'data/hist-borders-late.js': lateRows } };
+    sets: { [earlyFile]: hbRows, [lateFile]: lateRows } };
 }
 
 /* ── Cliopatria ──────────────────────────────────────────────────────────── */
@@ -222,16 +234,19 @@ async function clioIndex() {
     const s = ymd(f[2], f[3], f[4]), e = ymd(f[5], f[6], f[7]), m = f[9] || {};
     /* a name the review withholds is blank on the row and kept as `wn`; a realm row is Cliopatria's «(Name)» */
     const nm = f[0].en || m.wn || '';
+    const carriedForward = m.hs != null && m.hy < m.hs;
+    const outlineDate = carriedForward ? ymd(m.hy, 1, 1) : null;
     const cands = (by.get(nm + '\u0000' + (m.w || '')) || []).filter((p) => /^\(.*\)$/.test(p.Name) === !!m.r).filter((p) => {
       const s0 = ymd(astro(p.FromYear), 1, 1), e0 = ymd(astro(p.ToYear) + 1, 1, 1);
+      if (carriedForward) return s0 <= outlineDate && outlineDate < e0;
       /* a held row (review.json `ground`) is drawn back before its upstream start: its span is the review's */
-      return (s0 <= s || (f[9] && f[9].hs != null)) && e <= e0;
+      return (s0 <= s || m.hs != null) && e <= e0;
     });
     if (!cands.length) { unmatched++; return [rowKey(f), null]; }
     if (cands.length > 1) ambiguous++;
     const p = cands[0], s0 = ymd(astro(p.FromYear), 1, 1), e0 = ymd(astro(p.ToYear) + 1, 1, 1);
-    const sBy = s === s0 ? 'partial' : 'derived', sBasis = s === s0 ? null : ((f[9] && f[9].hs != null && s < s0) ? 'held' : 'cut-precise');
-    const eBy = e === e0 ? 'partial' : 'derived', eBasis = e === e0 ? null : (e === top ? 'window-end' : 'cut-precise');
+    const sBy = s === s0 ? 'partial' : 'derived', sBasis = s === s0 ? null : (carriedForward || (m.hs != null && s < s0) ? 'held' : 'cut-precise');
+    const eBy = e === e0 ? 'partial' : 'derived', eBasis = e === e0 ? null : (carriedForward ? 'held' : e === top ? 'window-end' : 'cut-precise');
     return [rowKey(f), cands.length === 1 ? 1 : cands.length, p.FromYear, p.ToYear, sBy, sBasis, eBy, eBasis, p.SeshatID || null, p.Wikidata || null, p.MemberOf || null, p.Components || null];
   });
   console.error(`clio: ${rows.length} rows (${unmatched} unmatched, ${ambiguous} matching more than one upstream row)`);
@@ -292,9 +307,11 @@ if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.
     const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n');
     console.error(OUT_GAPS + ' ' + readFileSync(OUT_GAPS).length + ' B');
   } else {
-    const ohm = await ohmIndex(); writeFileSync(OUT_OHM, JSON.stringify(ohm) + '\n');
+    const politiesOnly = arg.includes('--polities');
+    const previous = politiesOnly ? JSON.parse(readFileSync(OUT_OHM, 'utf8')) : null;
+    const ohm = await ohmIndex(previous); writeFileSync(OUT_OHM, JSON.stringify(ohm) + '\n');
     const clio = await clioIndex(); writeFileSync(OUT_CLIO, JSON.stringify(clio) + '\n');
-    const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n');
-    for (const k of Object.keys(OUTS)) console.error(OUTS[k] + ' ' + readFileSync(OUTS[k]).length + ' B');
+    if (!politiesOnly) { const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n'); }
+    for (const k of politiesOnly ? [OUT_OHM, OUT_CLIO] : Object.values(OUTS)) console.error(k + ' ' + readFileSync(k).length + ' B');
   }
 }

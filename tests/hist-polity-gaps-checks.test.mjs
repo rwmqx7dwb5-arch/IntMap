@@ -32,6 +32,15 @@ test('the identity span covers a cited continuation from an earlier outline', ()
   assert.deepEqual(ids([{ ...continuation, sources: [] }])[continuation.name], [1429, 1520]);
 });
 
+test('a carried outline still links to its earlier source dates', () => {
+  const file = 'data/hist-clio.js';
+  const clio = bundle(file, '__HISTCLIO');
+  const provenance = JSON.parse(fs.readFileSync(new URL('../data/border-provenance-clio.json', import.meta.url), 'utf8')).sets[file];
+  const carried = clio.feats.flatMap((f, i) => f[9]?.hy < f[9]?.hs ? [provenance[i]] : []);
+  assert.ok(carried.length > 0);
+  assert.ok(carried.every(row => row[1] > 0 && row[5] === 'held' && row[7] === 'held'));
+});
+
 test('① a piece is drawn on [start, end) of its own dates; a sheet\'s epoch counts its cuts', () => {
   assert.equal(pieceIn(null, 17000101), true);
   assert.equal(pieceIn([16760101, 16890101], 16880701), true);

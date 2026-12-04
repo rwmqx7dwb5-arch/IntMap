@@ -711,8 +711,7 @@ export const IntMapRefData = (function(){
      cite:'出典：政府統計の総合窓口(e-Stat)（https://www.e-stat.go.jp/）「国勢調査 2020年 小地域（町丁・字等別）境界データ」を加工して作成。'},
     /* ⚠⚠⚠ (#R700) THE LICENCE AND THE CITATION ARE VALUES ON THE ROW, NOT A SENTENCE SOMEBODY
        REMEMBERED TO WRITE. CShapes is CC BY-NC-SA 4.0 — attribution is a CONDITION of redistributing
-       it, and IntMap redistributes it as 5.6 MB of committed bytes (data/cshapes.js) rather than as
-       a live call. This row named the publisher and said nothing about what shipping their record
+       it, and IntMap redistributes it in the committed data/cshapes.js bundle. This row named the publisher and said nothing about what shipping their record
        costs, which is exactly the shape #R689 measured on Pleiades: the obligation was prose, and
        prose is addressed to whoever reads the file next, who is not a program.
        ⚠ The neighbouring rows carry the licence INSIDE `n` («Wikidata (CC0 1.0)»), and `n` cannot
