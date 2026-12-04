@@ -4,10 +4,23 @@ import { samePlace, withoutCorroboratedOverlap } from './border-same-place.js';
 
 const NSW_COUNTIES = { set: 'histadmrecon_sasia_oceania', source: 'recon:AUS-nsw-counties-1829' };
 const COLONIAL_PERIOD = { from: 18860101, until: 19010101, exhaustiveLandFrontiers: true };
-const REVIEWS = [
+const COLONIAL_EXTERIOR = { set: 'histadmrecon', exhaustiveLandFrontiers: true, record: 'cshapes' };
+const AUSTRALIAN_REVIEWS = [
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-south-australia', sides: [901, 903], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-queensland', sides: [901, 905], record: 'cshapes' },
+];
+
+const REVIEWS = [...AUSTRALIAN_REVIEWS,
+  // Each interval ends when the underlying set of proxy units or the border changes.
+  { ...COLONIAL_EXTERIOR, id: 'gold-coast-german-togoland', source: 'recon:GHA-territories-1874',
+    from: 18991114, until: 19010926, sides: [452, 460] },
+  { ...COLONIAL_EXTERIOR, id: 'east-africa-uganda', source: 'recon:KEN-provinces-1895',
+    from: 18950701, until: 19020401, sides: [500, 501] },
+  { ...COLONIAL_EXTERIOR, id: 'uganda-congo-free-state', source: 'recon:UGA-provinces-1894',
+    from: 19000310, until: 19100101, sides: [490, 500] },
+  { ...COLONIAL_EXTERIOR, id: 'northeastern-northwestern-rhodesia', source: 'recon:ZMB-colonial-1899',
+    from: 18991128, until: 19050530, sides: [5518, 5519] },
 ];
 
 /* Allow one original 0.004° overview step plus the independent guide's
@@ -49,26 +62,55 @@ function identifiedExterior(features, guide) {
   return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true });
 }
 
-/* The same drawn edge on both named colonies is their actual common stroke.
- * A coordinate on an unrelated side of either colony cannot identify it. */
+/* CShapes draws some common edges with extra vertices on one side. Compare
+ * collinear intervals at the record's coordinate precision so a vertex
+ * cannot break a continuous, jointly drawn frontier. */
 function commonStroke(features, [left, right]) {
-  const segments = new Map();
-  const common = new Map();
-  const collect = (feature, visit) => {
+  const scale = 1e5;
+  const grid = ([x, y]) => [Math.round(x * scale), Math.round(y * scale)];
+  const gcd = (a, b) => {
+    while (b) [a, b] = [b, a % b];
+    return a;
+  };
+  const axes = new Map();
+  for (const feature of features) {
+    const owner = feature.properties._gw;
+    const side = owner === left ? 0 : owner === right ? 1 : -1;
+    if (side < 0) continue;
     const { type, coordinates } = feature.geometry;
     const lines = type === 'LineString' ? [coordinates] : coordinates;
     for (const path of lines) for (let i = 1; i < path.length; i++) {
-      const a = path[i - 1], b = path[i], ap = a[0] + ',' + a[1], bp = b[0] + ',' + b[1];
-      visit(ap < bp ? ap + '|' + bp : bp + '|' + ap, [a, b]);
+      const a = grid(path[i - 1]), b = grid(path[i]);
+      let dx = b[0] - a[0], dy = b[1] - a[1];
+      const divisor = gcd(Math.abs(dx), Math.abs(dy));
+      if (!divisor) continue;
+      const direction = dx < 0 || (dx === 0 && dy < 0) ? -divisor : divisor;
+      dx /= direction;
+      dy /= direction;
+      const axis = [dx, dy, dx * a[1] - dy * a[0]].join(',');
+      if (!axes.has(axis)) axes.set(axis, [[], []]);
+      const order = ([x, y]) => dx * x + dy * y;
+      const ends = [{ t: order(a), p: path[i - 1] }, { t: order(b), p: path[i] }];
+      if (ends[0].t > ends[1].t) ends.reverse();
+      axes.get(axis)[side].push(ends);
     }
-  };
-  for (const f of features) if (f.properties._gw === left) collect(f, (key, segment) => segments.set(key, segment));
-  for (const f of features) if (f.properties._gw === right) collect(f, key => {
-    if (segments.has(key)) common.set(key, segments.get(key));
-  });
-  return common.size ? [{ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: [...common.values()] }, properties: {} }] : [];
+  }
+  const common = [];
+  const byStart = ([a], [b]) => a.t - b.t;
+  for (const [as, bs] of axes.values()) {
+    as.sort(byStart);
+    bs.sort(byStart);
+    let i = 0, j = 0;
+    while (i < as.length && j < bs.length) {
+      const [a0, a1] = as[i], [b0, b1] = bs[j];
+      const from = a0.t >= b0.t ? a0 : b0, until = a1.t <= b1.t ? a1 : b1;
+      if (from.t < until.t) common.push([from.p, until.p]);
+      if (a1.t <= b1.t) i++;
+      if (b1.t <= a1.t) j++;
+    }
+  }
+  return common.length ? [{ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: common }, properties: {} }] : [];
 }
-
 function comparisonGroups(day, evidence, table, reviews) {
   if (!table || !evidence) return [];
   const groups = new Map();
@@ -142,6 +184,6 @@ export function withoutSharedFrontierInk(features, day, evidence, table = guides
 
 /* The continuity layer already receives today's administrative boundaries. They need
  * the same independent exterior and historical stroke proof, without gap-row IDs. */
-export function withoutModernSharedFrontierInk(features, day, evidence, table = guides, reviews = REVIEWS) {
+export function withoutModernSharedFrontierInk(features, day, evidence, table = guides, reviews = AUSTRALIAN_REVIEWS) {
   return withoutReviewedFrontierInk(features, day, evidence, table, reviews);
 }
