@@ -46,6 +46,7 @@ mkdirSync(out,{recursive:true});
 process.env.INTMAP_HISTRECON_WITHHELD_DIR = join(out,'withheld-input');
 mkdirSync(process.env.INTMAP_HISTRECON_WITHHELD_DIR,{recursive:true});
 const run = (...args) => execFileSync(process.execPath,args,{stdio:'inherit'});
+try {
 const scopedHeld = [];
 for (const country of ['ARG','VEN','COL']) {
   const report=join(out,'report-'+country+'.json'), held=join(out,'withheld-'+country+'.json');
@@ -61,7 +62,6 @@ units.sort((a,b)=>a.s-b.s||a.key.localeCompare(b.key));
 writeFileSync(join(process.env.INTMAP_HISTRECON_WITHHELD_DIR,'recon-withheld.json'),JSON.stringify({
   ...parts[0],parts:Object.keys(inputs),units,
 })+'\n');
-try {
 const wholePath = 'data/hist-admin-recon.js';
 const scopedPath = join(out,'arg-reconstruction.js');
 const parse = (s) => JSON.parse(s.slice(s.indexOf('=') + 1, s.lastIndexOf(';')));
