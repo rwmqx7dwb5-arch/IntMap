@@ -1,0 +1,87 @@
+/* Measured from the regional reconstruction bundles by build-hist-admin-recon.mjs. */
+export const REGION_GOVERNANCE_FACTS = {
+  "data/hist-admin-recon-east-asia.js": {
+    "generatedAt": "2026-12-02",
+    "retrievedAt": "2026-10-06",
+    "retrievalBasis": {
+      "kind": "latest documented acquisition among the pinned inputs",
+      "acquisitions": [
+        {
+          "source": "geoBoundaries gbOpen release catalogue",
+          "date": "2026-10-06"
+        }
+      ]
+    },
+    "asOf": "2019-12-31",
+    "period": {
+      "start": "1958-03-21",
+      "end": "2019-12-31"
+    },
+    "extent": "First-level reconstruction in CHN, MNG, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
+    "quality": {
+      "rows": 129,
+      "missing": {
+        "name": 0,
+        "start": 0,
+        "end": 0,
+        "country": 0,
+        "source": 0,
+        "unit": 0,
+        "dateEvidence": 0,
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "outOfRange": {
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "duplicates": 0
+    }
+  },
+  "data/hist-admin-recon-sasia-oceania.js": {
+    "generatedAt": "2026-12-03",
+    "retrievedAt": "2026-12-03",
+    "retrievalBasis": {
+      "kind": "latest documented acquisition among the pinned inputs",
+      "acquisitions": [
+        {
+          "source": "NSW Spatial Services (State of New South Wales)",
+          "date": "2026-12-02"
+        },
+        {
+          "source": "the LIST (State of Tasmania)",
+          "date": "2026-12-03"
+        }
+      ]
+    },
+    "asOf": "1900-12-31",
+    "period": {
+      "start": "1829-10-17",
+      "end": "1900-12-31"
+    },
+    "extent": "First-level reconstruction in AUS from scripts/histrecon/dossiers/sasia-oceania/ and its assemblers.",
+    "quality": {
+      "rows": 159,
+      "missing": {
+        "name": 0,
+        "start": 0,
+        "end": 0,
+        "country": 0,
+        "source": 0,
+        "unit": 0,
+        "dateEvidence": 0,
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "outOfRange": {
+        "sourceMissing": 0,
+        "nonPositiveSpan": 0,
+        "invalidRingReferences": 0
+      },
+      "duplicates": 0
+    }
+  }
+};
