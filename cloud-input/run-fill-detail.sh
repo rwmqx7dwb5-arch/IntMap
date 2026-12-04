@@ -3,6 +3,7 @@ set -euo pipefail
 
 [[ "$REQUEST" =~ ^[0-9a-f]{24}$ ]]
 [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+node --input-type=module -e "await import('./scripts/histadmin/outline-parts.mjs')"
 input=$1
 result=$2
 scratch=$(mktemp -d "${RUNNER_TEMP}/fill-detail.XXXXXXXX")
