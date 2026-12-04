@@ -26,7 +26,7 @@
  *      node scripts/worktree.mjs status --brief # the same, three lines (used by the SessionStart hook)
  *      node scripts/worktree.mjs new <slug>    # branch feat/<slug> + worktree + node_modules + preview port
  *      node scripts/worktree.mjs done          # remove THIS worktree and its branch, after the merge
- *      node scripts/worktree.mjs verified      # record that origin/main was verified in production
+ *      node scripts/worktree.mjs verified --sha <observed-sha>  # record the verified production build
  *
  *  ⚠ NO ROUND NUMBERS (利用者承認済み: 「ラウンド番号を名前として使うのをやめる」). This used to pick
  *  «the next free round number» = max+1 over DEV-NOTES, branches, worktrees, launch.json and tests/,
@@ -654,11 +654,11 @@ async function status(brief) {
 
   const v = pw.verified;
   if (!v.known) console.log(`    本番検証        不明（${v.why || '受領証を読めなかった'}）`);
-  else if (v.none) console.log('    本番検証        記録が無い  → 検証したら node scripts/worktree.mjs verified');
+  else if (v.none) console.log('    本番検証        記録が無い  → 検証したら node scripts/worktree.mjs verified --sha <公開SHA>');
   else if (v.n === 0) console.log(`    本番検証        origin/main まで済み${v.pr ? ` (#${v.pr})` : (v.round ? ` (${v.round})` : '')}${v.at ? `・${String(v.at).slice(0, 10)}` : ''}`);
   else {
     console.log(`    本番検証        ⚠ ${v.n} commit 分が未検証${v.labels.length ? `: ${labelList(v.labels)}` : ''}`);
-    console.log(`                    最後の検証 ${String(v.sha).slice(0, 7)}${v.at ? `・${String(v.at).slice(0, 10)}` : ''}  → 本番を見てから node scripts/worktree.mjs verified`);
+    console.log(`                    最後の検証 ${String(v.sha).slice(0, 7)}${v.at ? `・${String(v.at).slice(0, 10)}` : ''}  → 本番を見てから node scripts/worktree.mjs verified --sha <公開SHA>`);
   }
 
   const rp = pw.red;
@@ -828,25 +828,30 @@ async function makeNew(slug) {
 }
 
 /* ── VERIFIED (#R771) ──────────────────────────────────────────────────────────────────
-   The receipt production verification leaves behind. It records origin/main — the state the public
-   is being served, not this session's branch, which nobody outside this machine can see.
-   ⚠ IT FETCHES FIRST. Everything else here reads whatever the checkout last had, because being a
-   little stale only UNDERSTATES the backlog; a receipt is the opposite — it SAYS a commit was
-   looked at, so writing down a stale sha would mark commits verified that nobody ever saw. If the
-   fetch cannot happen, the run says so rather than quietly recording the older ref.
+   The receipt production verification leaves behind. The operator supplies the SHA of the build
+   they verified. Fetch main and compare the public build stamp before touching the receipt. The
+   verified build can precede origin/main while a later revision waits to deploy.
    ⚠ IT MERGES INTO THE FILE. Other receipts may be added beside this one later; a writer that
    re-emits only its own key deletes them. And an UNREADABLE file is not overwritten — that is a
    thing to look at, not a thing to flatten. */
-function markVerified() {
+async function markVerified(sha) {
   const master = masterDir();
-  let fetched = true;
-  try { git(['fetch', 'origin', '--quiet']); } catch { fetched = false; }
+  if (!/^[0-9a-f]{40}$/.test(sha))
+    throw new Error('--sha には検証したビルドの40桁のSHAを指定する。');
+  git(['fetch', 'origin', '--quiet']);
+  const latest = git(['rev-parse', 'origin/main']);
+  git(['merge-base', '--is-ancestor', sha, latest]);
 
-  const sha = q(['rev-parse', 'origin/main']);
-  if (!sha) {
-    console.error('✖ origin/main が分からないので受領証を書けない（remote-tracking ref が無い）。');
-    process.exit(1);
-  }
+  const { siteUrl } = await import('../supabase/functions/_shared/site-origin.js');
+  const url = new URL(siteUrl('build-info.json'));
+  url.searchParams.set('verified', String(Date.now()));
+  const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error('公開ビルドの情報を取得できない（HTTP ' + response.status + '）。');
+  const live = await response.json();
+  if (live?.ref !== 'main' || !/^[0-9a-f]{40}$/.test(live.sha || ''))
+    throw new Error('公開ビルドに有効な main のSHAが無い。');
+  if (live.sha !== sha)
+    throw new Error(`公開版 ${live.sha.slice(0, 8)} と記録対象 ${sha.slice(0, 8)} が異なる。確認した公開版のSHAを --sha に指定する。`);
 
   /* The receipt is about ONE COMMIT, and the sha is that commit's identity. The PR number beside
      it is read off the commit's own squash subject («… (#726)») — a property of the commit, not of
@@ -864,8 +869,7 @@ function markVerified() {
   data.prodVerified = { sha, at: new Date().toISOString(), pr };
   mkdirSync(dirname(p), { recursive: true });
   writeFileSync(p, JSON.stringify(data, null, 2) + '\n');
-  console.log(`✓ 本番検証を記録: ${sha.slice(0, 7)}${pr ? ` (#${pr})` : ''}  → ${p}`
-    + (fetched ? '' : '\n  ⚠ fetch できなかった。この sha はこの checkout が最後に取った origin/main。'));
+  console.log(`✓ 本番検証を記録: ${sha.slice(0, 7)}${pr ? ` (#${pr})` : ''}  → ${p}`);
 }
 
 /* A fresh path needs its own Codex trust entry. Codex is optional for worktree creation. */
@@ -1020,14 +1024,19 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
          work was verified, and silently recording something else is the one thing that must not
          happen here. The commit's sha (and its PR) is what is recorded now. */
       if (argv.includes('--round')) {
-        console.error('✖ --round はもう無い。受領証は origin/main の commit（sha と、件名の (#PR)）を記録する。');
+        console.error('✖ --round は使えない。検証した公開ビルドは --sha <40桁> で指定する。');
         process.exit(1);
       }
-      markVerified();
-    } else { console.error(`unknown command: ${cmd}\nusage: node scripts/worktree.mjs [status [--brief] | new <slug> | done | verified]`); process.exit(1); }
+      if (argv.length !== 3 || argv[1] !== '--sha')
+        throw new Error('usage: node scripts/worktree.mjs verified --sha <observed-sha>');
+      await markVerified(argv[2]);
+    } else { console.error(`unknown command: ${cmd}\nusage: node scripts/worktree.mjs [status [--brief] | new <slug> | done | verified --sha <observed-sha>]`); process.exit(1); }
   } catch (e) {
     /* status is wired to a hook — it reports and leaves, it does not take the session down with it */
     if (cmd === 'status') { console.log('IntMap · 現在地を読めなかった: ' + e.message); process.exit(0); }
-    throw e;
+    if (cmd === 'verified') {
+      console.error('✖ ' + e.message);
+      process.exitCode = 1;
+    } else throw e;
   }
 }
