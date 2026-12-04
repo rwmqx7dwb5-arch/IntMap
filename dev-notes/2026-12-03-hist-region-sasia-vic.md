@@ -46,3 +46,5 @@ date: 2026-12-03
 両側の植民地境が表示される日には、Victoria 側の郡外周も同じ植民地境に譲る。西側の同定には Geoscience Australia の陸上境界 OBJECTID 11 を使い、Murray の州境候補は含めない。東・北側には NSW–Victoria の照合済みガイドを使う。表示に使う当時の線は1886年より前が OpenHistoricalMap、それ以降が CShapes。 [Geoscience Australia のレイヤー](https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2)
 
 南オーストラリアと Port Phillip の西境は、1849年3月2日の NSW 布告で海岸から南緯36度までの Wade 測量が採用された。1850年12月7日に White の測量が Murray に到達し、1851年7月1日の分離後は Victoria 側の境となった。1850年の検査で OHM の海側への延びと Normanby・Follett の西外周が近接した。照合は陸上ガイドの末端までとし、郡内の隣り合う線を保つ。 [枢密院判決に収録された布告と測量記録](https://www.hcourt.gov.au/sites/default/files/eresources/1914/UKPCHCA/1.pdf#page=16)
+
+同じ政体・0.25度格子で既出の束と比べた7月1日の新規被覆は、1850年が105セル（64,128 km²）、1886年と1900年が各365セル（225,629 km²）。後二年は Victoria 政体221,225 km²と、CShapes が NSW に割り当てる境界付近4,404 km²を含む。いずれも既存被覆の損失は0セル。
