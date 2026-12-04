@@ -220,6 +220,18 @@ describe('gis-overture · only the hosts Privacy §4 names are fetched (⑥)', (
 });
 
 describe('gis-overture · query(): the rows of a window (①)', () => {
+  test('an int64 range compares the original integers and retains the selected digits', async () => {
+    const rows = [
+      { ...place('large', 139.6, 35.6), version: 100_000_000_000_000_001n },
+      { ...place('less', 139.7, 35.7), version: 99_999_999_999_999_999n },
+      place('south', 130, 30), place('west', 123, 35),
+    ];
+    const { O } = mk({ f2rows: rows });
+    const result = await O.query({ theme: 'places', type: 'place', bbox: TOKYO, columns: ['version'],
+      where: [{ field: 'version', op: '>', value: '100000000000000000' }] });
+    assert.deepEqual(result.features.map(feature => [feature.id, feature.properties.version]), [['large', '100000000000000001']]);
+  });
+
   test('rejects a different Parquet byte range or representation before reading the body', async () => {
     for (const fault of ['position', 'etag', 'size']) {
       const size = 600_000;

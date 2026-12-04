@@ -381,7 +381,8 @@ export function makeGisOverture(deps) {
       return Number.isSafeInteger(number) ? number : String(v);
     };
     function holds(c, v) {
-      const x = plain(v);
+      // Keep Parquet integer comparisons on their original BigInt value; convert only when publishing a cell.
+      const x = v;
       if (x == null) return false;   /* a missing value satisfies no comparison — it is not a 0 and not an «other» */
       switch (c.op) {
         case '==': return x === c.value || String(x) === String(c.value);
