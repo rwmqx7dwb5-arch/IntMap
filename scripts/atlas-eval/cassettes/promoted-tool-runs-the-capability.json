@@ -100,8 +100,8 @@
               "tool": "time_changes"
             },
             {
-              "id": "geo.ml",
-              "tool": "geo_ml"
+              "id": "data.classify",
+              "tool": "data_classify"
             }
           ]
         }
