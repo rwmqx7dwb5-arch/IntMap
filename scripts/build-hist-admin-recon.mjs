@@ -37,6 +37,7 @@
  *           (a region's dossiers are scripts/histrecon/dossiers/<region>/*.json; its file data/hist-admin-recon-<region>.js)
  *         node scripts/build-hist-admin-recon.mjs --check      verify dossiers + every committed bundle, offline (atom ids from the catalogue locks)
  *         node scripts/build-hist-admin-recon.mjs --lock [--region <region>]   rewrite only the catalogue lock(s) (reads the atom sets)
+ *         node scripts/build-hist-admin-recon.mjs --refresh-governance [--region <region>]   restamp existing regional bundles without rebuilding shapes
  * ========================================================================== */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,13 +50,16 @@ import pc from 'polygon-clipping';
 import turfUnion from '@turf/union';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
+import { measureQuality } from '../js/data-governance.js';
+import { REGION_GOVERNANCE_FACTS } from './histrecon/region-governance-facts.mjs';
 import { checkDossier, norm, atomCountriesOf, catalogueView } from './histrecon/dossier-check.mjs';
-import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
+import { datasetOf, MANIFEST } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
 import { samplePointsFast as samplePoints } from './histrecon/sample-points.mjs';   /* the fill's samplePoints, by scanline — identical points (scripts/histrecon/sample-points.mjs) */
 import { heavyEntry } from './heavy-lock.mjs';
-await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
+// A metadata refresh only reads the small regional payloads and never builds geometry.
+if (!process.argv.includes('--refresh-governance')) await heavyEntry(import.meta.url);
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DOSSIERS = path.join(ROOT, 'scripts', 'histrecon', 'dossiers');
@@ -124,8 +128,8 @@ export const GB_ROW = 'geoBoundaries (William & Mary geoLab) — national bounda
    measured 2026-10-06), so these derivations are what tests/hist-recon-expand-checks.test.mjs compares that literal
    with: every credit row and every licence the dossiers actually use must be declared. */
 const ATOM_MODULES = await Promise.all(fs.readdirSync(ATOMS).filter((n) => n.endsWith('.mjs')).sort().map((n) => import(pathToFileURL(path.join(ATOMS, n)).href)));
-const DOSSIERS_READ = dossierFiles().map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
-const SETS_USED = new Set(DOSSIERS_READ.map((D) => D.atomSet));
+const DOSSIERS_BY_URL = new Map(dossierFiles().map((f) => [REPO + path.relative(ROOT, f).split(path.sep).join('/'), JSON.parse(fs.readFileSync(f, 'utf8'))]));
+const SETS_USED = new Set([...DOSSIERS_BY_URL.values()].map((D) => D.atomSet));
 /* (hist-region-sasia) a module whose layers come from several publishers declares one credit per publisher (`CREDITS`,
    each shaped like SOURCE); the others state the one credit of SOURCE */
 const creditsOf = (m) => (Array.isArray(m.CREDITS) ? m.CREDITS : m.SOURCE && m.SOURCE.creditRow ? [m.SOURCE] : []);
@@ -137,7 +141,7 @@ export function moduleUpstreams() {
 export function gbUpstreams() {
   const byLic = new Map();
   const add = (d) => { if (!d || !d.licence) return; if (!byLic.has(d.licence)) byLic.set(d.licence, new Set()); byLic.get(d.licence).add(d.iso + ' ' + d.level); };
-  for (const D of DOSSIERS_READ) for (const d of gbDatasetsOf(D)) add(d);
+  for (const D of DOSSIERS_BY_URL.values()) for (const d of gbDatasetsOf(D)) add(d);
   for (const m of OWN_CREDIT_MODULES) for (const p of m.GB_PARTS || []) add({ iso: p.iso, level: p.level, ...(datasetOf(p.iso, p.level) || {}) });
   return [...byLic].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([licence, ds]) => ({
     publisher: 'geoBoundaries (William & Mary geoLab) — gbOpen datasets under ' + licence, url: 'https://www.geoboundaries.org/',
@@ -179,10 +183,10 @@ export const GOVERNANCE = (() => {
         paidBy: '政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品' },
       { publisher: 'NSW Spatial Services (State of New South Wales)', url: 'https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/11', licence: 'CC BY 4.0',
         licenceUrl: 'https://www.spatial.nsw.gov.au/copyright', attribution: true, creditRequired: true,
-        paidBy: 'NSW Spatial Services — NSW Administrative Boundaries: County (© State of New South Wales, CC BY 4.0), parts of the reconstructed colonial counties' },
+        paidBy: 'NSW Spatial Services — NSW Administrative Boundaries: County, parts of the reconstructed colonial counties' },
       { publisher: 'the LIST (State of Tasmania)', url: 'https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22', licence: 'CC BY 3.0 AU',
         licenceUrl: 'https://creativecommons.org/licenses/by/3.0/au/', attribution: true, creditRequired: true,
-        paidBy: 'the LIST (State of Tasmania) — ASSIST Land Districts (© State of Tasmania, CC BY 3.0 AU), parts of the reconstructed colonial counties' },
+        paidBy: 'the LIST (State of Tasmania) — ASSIST Land Districts, parts of the reconstructed colonial counties' },
       { publisher: 'geoBoundaries (William & Mary geoLab)', url: 'https://www.geoboundaries.org/',
         licence: 'per dataset, as each publisher states (public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA, OGL …) — scripts/histrecon/atoms/geoboundaries-manifest.json; a record derived from a share-alike dataset is offered under that licence (LICENSE §5)',
         licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/geoboundaries-manifest.json', attribution: true, creditRequired: true,
@@ -198,8 +202,16 @@ export const GOVERNANCE = (() => {
     builtBy: 'scripts/build-hist-admin-recon.mjs',
   };
   const out = { 'data/hist-admin-recon.js': rec };
-  for (const r of RECON_REGIONS) out['data/hist-admin-recon-' + r + '.js'] = { ...rec,
-    extent: 'the first-level unit rows of the reconstruction dossiers in scripts/histrecon/dossiers/' + r + '/ — one region of the same record, whose rows and dates are those of the bundle' };
+  for (const r of RECON_REGIONS) {
+    const file = 'data/hist-admin-recon-' + r + '.js';
+    out[file] = {
+      ...rec,
+      schema: 'scripts/build-hist-admin-recon.mjs --check (source record, unit, and dated span)',
+      accuracy: 'The unit and its dates are checked against the cited dossier or assembler. Positional accuracy varies by source and has no independent survey estimate. Approximate outlines carry their line note on the row.',
+      paidBy: 'IntMap — reconstructed historical first-level divisions: dossiers of cited facts',
+      ...REGION_GOVERNANCE_FACTS[file],
+    };
+  }
   return out;
 })();
 
@@ -825,6 +837,87 @@ function overviewPolys(polys, tol, dec) {
 let OVERVIEW_MEMO = null;
 const OVERVIEW = { get tol() { return (OVERVIEW_MEMO ??= readTol()).tol; }, get dec() { return (OVERVIEW_MEMO ??= readTol()).dec; } };
 
+const REGION_FACTS_FILE = path.join(ROOT, 'scripts', 'histrecon', 'region-governance-facts.mjs');
+const REGION_FACTS_PREFIX = '/* Measured from the regional reconstruction bundles by build-hist-admin-recon.mjs. */\nexport const REGION_GOVERNANCE_FACTS = ';
+const REGION_FACTS = { ...REGION_GOVERNANCE_FACTS };
+
+/** Acquisition dates come from the declared atom snapshots and source catalogue entries. */
+function regionalAcquisitions(sources) {
+  const inputs = Object.values(sources);
+  const sets = new Set(inputs.map((s) => DOSSIERS_BY_URL.get(s.url)?.atomSet));
+  const read = ATOM_MODULES.filter((m) => sets.has(m.SET)).flatMap(creditsOf)
+    .filter((s) => s.retrievedAt).map((s) => ({ source: s.publisher, date: s.retrievedAt }));
+  if (inputs.some((s) => s.parts?.length)) read.push({ source: 'geoBoundaries gbOpen release catalogue', date: MANIFEST.read });
+  return read.sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** The dated rows, rather than the full span of the dossiers, say which ground this file describes. */
+function regionFacts(data, gap) {
+  const { built, dates, feats, rings, sources } = data;
+  const range = { min: 0, max: 0 };
+  const rows = feats.map((f, i) => {
+    const start = f[2] * 10000 + f[3] * 100 + f[4], end = f[5] * 10000 + f[6] * 100 + f[7];
+    return {
+      name: f[0], start, end, country: f[12], source: f[10], unit: f[11],
+      dateEvidence: dates[i]?.start && dates[i]?.end ? true : null,
+      sourceMissing: sources[f[10]] ? 0 : 1,
+      nonPositiveSpan: start < end ? 0 : 1,
+      invalidRingReferences: f[8].flat().filter((r) => !Number.isInteger(r) || r < 0 || r >= rings.length).length,
+    };
+  });
+  if (!rows.length) throw new Error(gap.file + ' has no dated rows from which to derive a period');
+  const start = isoOf(Math.min(...rows.map((r) => r.start)));
+  const stop = isoOf(Math.max(...rows.map((r) => r.end)));
+  const end = new Date(Date.parse(stop + 'T00:00:00Z') - 864e5).toISOString().slice(0, 10);
+  const countries = [...new Set(rows.map((r) => r.country))].sort().join(', ');
+  const quality = measureQuality(rows, {
+    fields: {
+      name: {}, start: {}, end: {}, country: {}, source: {}, unit: {}, dateEvidence: {},
+      sourceMissing: range, nonPositiveSpan: range, invalidRingReferences: range,
+    },
+    key: ['source', 'unit', 'start', 'end'],
+  });
+  const acquisitions = regionalAcquisitions(sources);
+  if (!acquisitions.length) throw new Error(gap.file + ' has no documented acquisition date for its pinned sources');
+  return {
+    generatedAt: built,
+    retrievedAt: acquisitions.at(-1).date,
+    retrievalBasis: { kind: 'latest documented acquisition among the pinned inputs', acquisitions },
+    asOf: end,
+    period: { start, end },
+    extent: 'First-level reconstruction in ' + countries + ' from scripts/histrecon/dossiers/' + gap.region + '/ and its assemblers.',
+    quality,
+  };
+}
+
+function stampRegion(data, gap, facts) {
+  const { gov, ...payload } = data;
+  const prior = REGION_GOVERNANCE_FACTS[gap.file] || {};
+  const shared = Object.fromEntries(Object.entries(GOVERNANCE[gap.file]).filter(([k]) => !Object.hasOwn(prior, k)));
+  // Keep the provenance near the front so readers of the file head do not need to read geometry.
+  return { gov: { ...shared, ...facts }, ...payload };
+}
+
+function writeRegionFacts() {
+  const sorted = Object.fromEntries(Object.keys(REGION_FACTS).sort().map((file) => [file, REGION_FACTS[file]]));
+  fs.writeFileSync(REGION_FACTS_FILE, REGION_FACTS_PREFIX + JSON.stringify(sorted, null, 2) + ';\n');
+}
+
+function refreshRegionGovernance() {
+  const gaps = RECON_GAPS.filter((g) => g.region && (!REGION_ARG || g.region === REGION_ARG));
+  if (!gaps.length) throw new Error('no reconstruction region named ' + REGION_ARG);
+  for (const gap of gaps) {
+    const file = path.join(ROOT, gap.file);
+    const w = {};
+    vm.runInNewContext(fs.readFileSync(file, 'utf8'), { window: w });
+    const data = w[gap.global];
+    const facts = regionFacts(data, gap);
+    REGION_FACTS[gap.file] = facts;
+    fs.writeFileSync(file, 'window.' + gap.global + '=' + JSON.stringify(stampRegion(data, gap, facts)) + ';\n');
+  }
+  writeRegionFacts();
+}
+
 function write(rows, file, tol, dec, gap = G) {
   rows = rows.slice().sort((p, q) => p.a - q.a || (p.country < q.country ? -1 : p.country > q.country ? 1 : p.unit.id < q.unit.id ? -1 : 1));
   const rings = [], ringKey = new Map(), feats = [], dates = {}, sources = {};
@@ -857,7 +950,9 @@ function write(rows, file, tol, dec, gap = G) {
   });
   const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
     built: new Date().toISOString().slice(0, 10), tolerance: tol, decimals: dec, levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
-  fs.writeFileSync(file, 'window.' + gap.global + '='+ JSON.stringify(data) + ';\n');
+  const stamp = gap.region ? regionFacts(data, gap) : null;
+  if (stamp) REGION_FACTS[gap.file] = stamp;
+  fs.writeFileSync(file, 'window.' + gap.global + '=' + JSON.stringify(stamp ? stampRegion(data, gap, stamp) : data) + ';\n');
   console.error('· wrote ' + path.relative(ROOT, file) + ' ' + (fs.statSync(file).size / 1e6).toFixed(2) + ' MB | rows ' + feats.length + ' | rings ' + rings.length);
   return data;
 }
@@ -885,6 +980,13 @@ async function check() {
     const w = {}; vm.runInNewContext(fs.readFileSync(file, 'utf8'), { window: w });
     const d = w[gap.global];
     if (!d) { F(gap.file + ' does not assign window.' + gap.global); continue; }
+    if (gap.region) {
+      const facts = regionFacts(d, gap);
+      if (JSON.stringify(facts) !== JSON.stringify(REGION_GOVERNANCE_FACTS[gap.file])
+          || JSON.stringify(d.gov) !== JSON.stringify(stampRegion(d, gap, facts).gov)) {
+        F(gap.file + ' governance is out of date — run node scripts/build-hist-admin-recon.mjs --refresh-governance --region ' + gap.region);
+      }
+    }
     /* a row names its record by its source key «recon:<record>» — a dossier's basename (one polity may have
        several: RUE-north, RUE-west…) or an assembler's KEY, which states its own units and their spans */
     const byKey = new Map(mine.map(({ file, D }) => [path.basename(file, '.json'), D]));
@@ -919,6 +1021,7 @@ async function check() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (!G) { console.error('HIST_ADMIN_GAPS has no `reconstructed` record (js/border-coast.js)'); process.exit(2); }
   if (args.includes('--check')) await check();
+  else if (args.includes('--refresh-governance')) refreshRegionGovernance();
   else if (args.includes('--lock')) {
     for (const r of REGION_ARG ? [REGION_ARG] : [TOP, ...regionDirs()]) {
       const { mods, bad } = await loadDossiers({ region: r });
@@ -938,7 +1041,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (!ONLY) write(rows, path.join(ROOT, gapOfRegion(r).file), tol, dec, gapOfRegion(r));
       if (!ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
     }
-    if (!ONLY) mergeWithheld();
+    if (!ONLY) {
+      if (regions.some((r) => r !== TOP)) writeRegionFacts();
+      mergeWithheld();
+    }
     const rep = argOf('--report', null);
     if (rep) fs.writeFileSync(rep, JSON.stringify(report, null, 1));
   }
