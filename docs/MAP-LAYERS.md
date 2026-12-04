@@ -1690,9 +1690,9 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
 
   ⚠⚠ **答えられない土地は斜線で描く**（`imta-know-fill`・パターン画像 `imta-know-hatch`・ラベル `imta-know-lbl`。
   可視性は線と同じ `cb-admin1` ＋旅行中）。今日の単位のうち、その日付に追跡資料が無いか、後から始まったと述べられている
-  もので、その日付の単位の記録が覆っていない土地（0.1° の矩形）に、単位ごとに斜線を引き、「この年代の地方区分の記録なし」
-  「地方区分の記録はこの土地の N% だけ」と書く。斜線は線の下・区分の線と同じ色で、被覆の計算は
-  `npm run check:histfidelity` と**同じ関数**（`js/hist-knowledge.js`）。レイヤー行の注記（`note()`）は、その日付の割合と、
+  もので、当日の有効な行政区分の形を差し引いた土地に斜線を引き、「この年代の地方区分の記録なし」
+  「地方区分の記録はこの土地の N% だけ」と書く。割合は表示対象全体に対する被覆面積率。斜線は線の下に描く。
+  世界集計は `js/hist-knowledge.js`、斜線の処理は `js/hist-knowledge-hatch.js` が持つ。レイヤー行の注記（`note()`）は、その日付の割合と、
   同じ土地を 2 つの単位が同時に主張している組を継ぎ目・重複・係争に分けた件数（`data/hist-claims.json`）も述べる。
 
   ⚠ **`-admin2` / `imta2-` は第2級（`admin_level` 5〜6）で、`minzoom` は 6。** 過去と現在で
@@ -2086,10 +2086,15 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | TRF-GIS（Victor Gay・Harvard Dataverse・CC BY 4.0） | フランス本土の県と、1922 年に正式に県となったベルフォール領 | 1870–1940 の年次配置。ベルフォール領は 1871 年から県に相当する行政単位として掲載 |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
+  | Ancient World Mapping Center（ODbL 1.0） | 共和政ローマの属州の概略境界。史料で広域の地名と行政単位の対応を確認したもの | 紀元前 60 年の図 |
+  | Oostindiër・Stapel（CC BY-SA 4.0） | ブラバント公領の6課税管区。公領の所属が単独で記録された地域を管区別に結合 | 1374 年の成人数調査 |
+  | Gay・Gobbi・Goñi（Harvard Dataverse・CC BY 4.0） | フランスの旧財務管区（généralités）と関連地域。地方裁判管区を図の財務管区別に結合 | 1789 年の全国三部会の召集時点 |
   | HGIS de las Indias（Graz・**CC BY-NC-SA 4.0**） | スペイン領アメリカの provincia mayor | 1701–1808 の年ごと |
   | Müller-Crepon（LSE・Harvard Dataverse・CC0。外枠の一部が CShapes 由来のため **CC BY-NC-SA 4.0** 側） | サハラ以南アフリカの植民地の州・セルクル・郡（英・仏・ベルギー・ポルトガル領。今日の 25 か国にあたる土地） | 1895–1962 の図の時点（年単位。再編の日付で期間が決まるものはその期間） |
 
   TRF-GIS の輪郭は 2011 年の IGN のコミューン境界を基に、当時の所属から組み立てたもの。コミューン境界の変遷や、元資料に形のない区域には幾何上の限界がある。[Victor Gay, *Mapping the Third Republic*, §2.2](https://doi.org/10.1080/01615440.2021.1937421)
+
+  紀元前 60 年、1374 年、1789 年の史料復元は、図の対象年に表示する。境界情報に対象年と出典を載せる。ローマの図形は概略で、ブラバントとフランスの図形には史料に記録された地元の区分から管轄を再構成したために境界の不確かさがある。加工データは [公開バンドル](../data/hist-admin-surveys.js) にあり、`awmc-roman-republic` の行は ODbL 1.0、`brabant-quarters` の行は CC BY-SA 4.0 で利用できる。
 
   ⚠ **非営利ライセンスの出版元は開いた記録に混ぜない**——CShapes を `data/cshapes.js` に分けているのと同じ理由で、
   HGIS de las Indias と Müller-Crepon が `-nc` の束に入り、束自身が `licence` を述べる。どちらに入るかは各出版元の

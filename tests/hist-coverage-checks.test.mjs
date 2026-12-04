@@ -26,6 +26,7 @@ import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const K = await import(pathToFileURL(path.join(ROOT, 'js', 'hist-knowledge.js')).href);
+const HATCH = await import('../js/hist-knowledge-hatch.js');
 const HF = await import('../scripts/hist-fidelity.mjs');
 const HS = (() => { const w = {}; vm.runInNewContext(rd('js/hist-scale.js'), { window: w, Date, Math }); return w.IntMapHistScale; })();
 
@@ -63,9 +64,10 @@ test('① the edge-bucketed scanline decides every cell exactly as the per-row w
 });
 
 test('① the gate\'s coverage IS the page\'s measure — one function, evaluated in both places', () => {
-  /* scripts/hist-fidelity.mjs imports js/hist-knowledge.js; the page imports it lazily */
+  /* scripts/hist-fidelity.mjs imports js/hist-knowledge.js; the page loads the hatch, which imports the same measure */
   const page = rd('js/time-admin1.js');
-  assert.match(page, /import\('\.\/hist-knowledge\.js'\)/, 'js/time-admin1.js does not load the shared measure');
+  assert.match(page, /import\('\.\/hist-knowledge-hatch\.js'\)/, 'js/time-admin1.js does not load the hatch');
+  assert.match(rd('js/hist-knowledge-hatch.js'), /measure[^\n]+from '\.\/hist-knowledge\.js'/);
   const bs = HF.bundles();
   const c = HF.coverage(bs, 1900);
   const obs = JSON.parse(rd('data/hist-fidelity.json')).years.find((r) => r.year === 1900);
@@ -90,7 +92,7 @@ test('② unknown ground: an unrecorded polity carries its own outline, a partia
   const whole = { nm: 'Whole', polys: [sq(40, 0, 4)] };
   const unit = { polys: [sq(0, 0, 5, 10)] };          /* the western half of «Half» */
   const unit2 = { polys: [sq(40, 0, 4)] };
-  const r = K.unknownGround([none, part, whole], [unit, unit2]);
+  const r = HATCH.unknownGround([none, part, whole], [unit, unit2]);
   const by = Object.fromEntries(r.areas.features.map((f) => [f.properties.nm, f]));
   assert.ok(!by.Whole, 'a polity recorded whole is hatched');
   assert.equal(by.Silent.properties.kind, 'none');
@@ -104,7 +106,7 @@ test('② unknown ground: an unrecorded polity carries its own outline, a partia
   assert.ok(lab.Half[0] > 5 && lab.Half[0] < 10 && lab.Half[1] > 0 && lab.Half[1] < 10);
   assert.ok(lab.Silent[0] > 20 && lab.Silent[0] < 26);
   /* the defect put back: with the unit dropped, the half that IS recorded would be hatched */
-  const bad = K.unknownGround([part], []);
+  const bad = HATCH.unknownGround([part], []);
   assert.equal(bad.areas.features[0].properties.kind, 'none');
 });
 
@@ -362,11 +364,11 @@ test('⑥ Atlas time.coverage carries the subdivision record\'s own answer for t
 });
 
 test('① the page reaches the shared measure through a memoising loader, and the dead-export gate sees that reader', async () => {
-  /* the page's `const load = () => mod || (mod = import('./hist-knowledge.js')…)` then `const M = await load();
+  /* the page's `const load = () => mod || (mod = import('./hist-knowledge-hatch.js')…)` then `const M = await load();
      M.polysOf(…)` was invisible to scripts/export-readers.mjs, which called polysOf dead (CI, PR #919) */
   const { reachedNames, deadExports } = await import('../scripts/export-readers.mjs');
   const got = reachedNames("const load = () => mod || (mod = import('./x.js').catch(() => null));\nasync function f() { const M = await load(); M.a(); M.b; }\n");
   assert.ok(got.has('a') && got.has('b'), 'a member of the module object a loader resolved to is a read');
   assert.ok(!reachedNames("const load = () => fetch('./x');\nconst M = await load(); M.c;\n").has('c'), 'a loader that is not an import() is not a module');
-  assert.deepEqual(deadExports(ROOT).dead.filter((d) => d.startsWith('js/hist-knowledge.js')), []);
+  assert.deepEqual(deadExports(ROOT).dead.filter((d) => d.startsWith('js/hist-knowledge')), []);
 });
