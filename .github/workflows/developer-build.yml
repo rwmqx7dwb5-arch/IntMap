@@ -30,12 +30,23 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
+        if: inputs.job != 'hist-chishima-districts'
       - name: Build and verify the versioned inputs
+        if: inputs.job != 'hist-chishima-districts'
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
           REQUEST: ${{ inputs.request }}
         run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST"
+      - name: Build and verify the pinned Chishima district sources
+        if: inputs.job == 'hist-chishima-districts' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
+        timeout-minutes: 15
+        env:
+          REQUEST: ${{ inputs.request }}
+        run: |
+          node scripts/build-hist-admin-districts.mjs --fetch "$RUNNER_TEMP/chishima-inputs"
+          node scripts/build-hist-admin-districts.mjs --check
+          node cloud-input/check-chishima-districts.mjs "$RUNNER_TEMP/intmap-dev-job"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build
