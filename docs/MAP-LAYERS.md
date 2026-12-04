@@ -2104,7 +2104,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
   | Ancient World Mapping Center（ODbL 1.0） | 共和政ローマの属州の概略境界。史料で広域の地名と行政単位の対応を確認したもの | 紀元前 60 年の図 |
-  | NOVA FCSH / Instituto de História Contemporânea（利用条件の明記なし） | [Atlas, Cartografia Histórica](http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en) の100 m/画素の原図からポルトガル本土17県を復元 | 1849年 |
+  | NOVA FCSH / Instituto de História Contemporânea（利用条件の明記なし） | [Atlas, Cartografia Histórica](http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en) の100 m/画素の原図からポルトガル本土17県を復元 | 1849年版。1850年末までの継続を官報集で照合 |
   | Oostindiër・Stapel（CC BY-SA 4.0） | ブラバント公領の6課税管区。公領の所属が単独で記録された地域を管区別に結合 | 1374 年の成人数調査 |
   | Gay・Gobbi・Goñi（Harvard Dataverse・CC BY 4.0） | フランスの旧財務管区（généralités）と関連地域。地方裁判管区を図の財務管区別に結合 | 1789 年の全国三部会の召集時点 |
   | HGIS de las Indias（Graz・**CC BY-NC-SA 4.0**） | スペイン領アメリカの provincia mayor | 1701–1808 の年ごと |
