@@ -24,11 +24,12 @@ const revisionPattern = /^[a-f0-9]{40}$/u;
 const requestPattern = /^(?:[a-f0-9]{22}|[a-f0-9]{24})$/u;
 const numberPattern = /^[1-9][0-9]*$/u;
 const main = {
-  commit: 'abb54597312d8a4ff0a8df0e0be4059712bebc99',
+  commit: '8da9b46ac94ec7e81eeddba7bee83ece253523d2',
   manifestSha256: '9dec44a342d8d3ab065034434e5fabf79dffcc8dfae322b853cb28c83f42bd1d',
   directory: { sha256: 'f94dc46d6dfd7bbc6869a00efd48f7577d653aa05b22ac6097111ccd6df7dfaf', files: 9795, bytes: 875849514 },
   release: { tag: 'data-border-detail-f94dc46d6dfd', asset: 'border-detail-f94dc46d6dfd.tar.gz',
     sha256: '11a3aac564ef79b40343aba0a156e7aa77e5322526cf98a1ae101b4f9c5ba3af', bytes: 230399827 },
+  indexSha256: 'b7790d836c5bfc170185c9dfd1e73eeb422b5bb550610df3d4bafba78a9acabf',
 };
 const donor = {
   publishedRun: '47380104883',
@@ -220,13 +221,19 @@ async function run(out) {
   assert.deepEqual(describe(baseFiles), main.directory);
   assert.deepEqual(describe(donorFiles), donor.directory);
   const base = auditedTree(baseDir, baseFiles, indexTools), incoming = auditedTree(donorDir, donorFiles, indexTools);
-  assert.equal(base.owned.get(scopeIndex).sha256, contract.donor.indexSha256);
-  assert.deepEqual(base.index.stats[global], contract.donor.stats);
+  const previousIndex = base.owned.get(scopeIndex);
+  assert.equal(previousIndex.sha256, main.indexSha256, 'Main Fill index differs from the pinned f94 release');
+  const previousStats = base.index.stats[global];
+  assert.ok(['records', 'refined', 'retained', 'vertices', 'bytes', 'chunks']
+    .every(key => Number.isSafeInteger(previousStats?.[key]) && previousStats[key] >= 0), 'Missing main Fill index statistics');
   for (const key of ['v', 'source', 'targetTolerance', 'decimals', 'inlandKm']) {
     assert.deepEqual(incoming.index[key], base.index[key], 'Archive format differs: ' + key);
   }
   const scope = auditDonor(donorDir, incoming, overview, contract.donor.publisher, { ...geometryTools, geometryKey });
   const { outside, prior, result: expectedFiles } = transplantPlan(baseFiles, incoming.owned);
+  const previousScope = { ...describe(prior), indexSha256: previousIndex.sha256, stats: previousStats };
+  assert.equal(previousScope.files, previousStats.chunks + 1, 'Main Fill fragment count disagrees with its index');
+  assert.equal(previousScope.bytes, previousStats.bytes + previousIndex.bytes, 'Main Fill fragment bytes disagree with its index');
   const expected = describe(expectedFiles);
   assert.notEqual(expected.sha256, main.directory.sha256, 'Main already carries this exact Fill payload');
   assert.notEqual(expected.sha256, donor.directory.sha256, 'Composite donor cannot be republished unchanged');
@@ -249,7 +256,7 @@ async function run(out) {
   const asset = `border-detail-${id}.tar.gz`;
   const packed = await packSet(staged, baseSet, path.join(out, asset));
   const receipt = { version: 1, scope: global, runId, runAttempt, revision, request,
-    base: main, donor, fill, previousScope: describe(prior), includedScope: { ...scope, directory: describe(incoming.owned) },
+    base: main, donor, fill, previousScope, includedScope: { ...scope, directory: describe(incoming.owned) },
     unchangedOutsideScope: describe(outside), rootIndexSha256: outside.get('index.json').sha256,
     result: expected, release: { tag: `data-border-detail-${id}`, asset, ...packed } };
   const encoded = JSON.stringify(receipt, null, 2) + '\n';
@@ -329,6 +336,8 @@ function readReview(input, checked) {
   assert.deepEqual(receipt.base, main);
   assert.deepEqual(receipt.donor, donor);
   assert.deepEqual(receipt.fill, fill);
+  assert.equal(receipt.previousScope.indexSha256, main.indexSha256);
+  assert.equal(receipt.previousScope.files, receipt.previousScope.stats.chunks + 1);
   assert.deepEqual(receipt.includedScope.stats, donor.stats);
   assert.equal(receipt.includedScope.indexSha256, donor.indexSha256);
   assert.equal(receipt.includedScope.emptyPartsRows, donor.emptyPartsRows);
