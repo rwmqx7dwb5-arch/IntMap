@@ -371,6 +371,7 @@ gis-crs.js                        **座標変換** `window.IntMapGisCrs`（#R732
                                   ② UTM の算術（326NN／327NN）③ 読者が `define()` で渡した WKT・proj
                                   文字列、の 3 つの規則だけ。それ以外は `crs-unknown` で拒む。
                                   `looksProjected()` は「度ではありえない座標」を**測る**
+gis-raster-windows.js             ラスター演算出力の窓保存。既存の端末退避を使い、窓・概要・帯の読取と解放を提供。
 gis-raster.js                     **数値ラスターのカーネル** `window.IntMapGisRaster`（#R735）—
                                   地点値（nearest / bilinear。⚠ **欠損を混ぜない**＝隅が欠けたら
                                   nearest に落ちて `partial` を添える）・**区域内集計**（平均は

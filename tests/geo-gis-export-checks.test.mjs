@@ -16,9 +16,106 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { GEO_IMPORT } from '../js/geo-import.js';
 import { makeGisDatasets } from '../js/gis-datasets.js';
+import { makeGisAtlas } from '../js/gis-atlas.js';
 import { makeGisExport } from '../js/gis-export.js';
 import { makeGisGeotiff } from '../js/gis-geotiff.js';
 import { ROOT, isolate, read } from './helpers/geo-shared.mjs';
+
+test('TIFF and COG export read bounded raster windows, preserving tiles, NoData, and selected bands', async () => {
+  const writer = makeGisExport(), reader = makeGisGeotiff();
+  const width = 1025, height = 5, nodata = 65535;
+  const sample = (band, col, row) => col < 2 && row < 2 ? NaN : (col + row + 100 * band) % 250;
+  const spec = { kind: 'raster', id: 'export-window-proof', title: '標高と観測',
+    width, height, grid: { west: 136, north: 36, pixelLng: 0.01, pixelLat: 0.01 },
+    bands: [{ name: '高さ', nodata }, { name: '品質', nodata }],
+    provenance: { source: 'データ目録', license: 'CC BY 4.0 — 国土地理院' } };
+  const whole = { ...spec, read: band => Float64Array.from({ length: width * height }, (_, i) =>
+    sample(band, i % width, Math.floor(i / width))) };
+  const requests = [];
+  const bounded = { ...spec, read: () => { throw Error('full raster read'); },
+    loadBand: () => { throw Error('full band load'); },
+    async readRegion({ band, x, y, width: w, height: h }) {
+      requests.push({ band, x, y, w, h });
+      return { ok: true, region: { x, y, width: w, height: h, values: Float64Array.from({ length: w * h },
+        (_, i) => sample(band, x + i % w, y + Math.floor(i / w))) } };
+    },
+  };
+  function omitDateTime(bytes) {
+    const clean = bytes.slice(), dv = new DataView(clean.buffer);
+    const ifd = dv.getUint32(4, true), count = dv.getUint16(ifd, true);
+    for (let i = 0; i < count; i++) {
+      const p = ifd + 2 + i * 12;
+      if (dv.getUint16(p, true) !== 306) continue;
+      const at = dv.getUint32(p + 8, true);
+      clean.fill(0, at, at + dv.getUint32(p + 4, true));
+    }
+    return clean;
+  }
+  for (const format of ['geotiff', 'cog']) {
+    requests.length = 0;
+    const opts = { format, dataType: 'uint16', bands: [1, 0, 1] };
+    const saved = await writer.writeAsync(bounded, opts);
+    assert.equal(saved.ok, true, JSON.stringify(saved.detail));
+    assert.ok(requests.length > new Set(opts.bands).size);
+    assert.ok(requests.every(w => w.w <= 512 && w.h <= 512 && w.x + w.w <= width && w.y + w.h <= height));
+    const resident = writer.write(whole, opts);
+    assert.deepEqual(saved.stated, resident.stated);
+    assert.deepEqual(omitDateTime(saved.bytes), omitDateTime(resident.bytes));
+    const opened = await reader.read(saved.bytes);
+    assert.equal(opened.ok, true);
+    const grid = opened.grid;
+    assert.deepEqual(grid.bands.map(b => b.name), ['品質', '高さ', '品質']);
+    assert.ok(Number.isNaN(grid.read(0)[0]));
+    assert.equal(grid.read(1)[width + 2], 3);
+    if (format === 'cog') {
+      const overview = await grid.levelAt(1);
+      assert.equal(overview.ok, true);
+      assert.deepEqual([overview.grid.width, overview.grid.height], [513, 3]);
+      assert.ok(Number.isNaN(overview.grid.read(0)[0]));
+      assert.equal(overview.grid.read(0)[1], 103);
+    }
+  }
+  requests.length = 0;
+  const run = new AbortController();
+  const stopped = await writer.writeAsync({ ...bounded, async readRegion(ask) {
+    const result = await bounded.readRegion(ask);
+    run.abort();
+    return result;
+  } }, { format: 'cog', dataType: 'uint16' }, run.signal);
+  assert.equal(stopped.ok, false);
+  assert.equal(stopped.detail.message, 'cancelled');
+  assert.equal(requests.length, 1);
+});
+
+test('Atlas saves a window-backed GeoTIFF and reports its byte count', async t => {
+  const isolated = isolate();
+  isolated.enter();
+  t.after(isolated.leave);
+  let link;
+  globalThis.window = { URL, document: {
+    body: { appendChild() {} },
+    createElement() { return { style: {}, click() { link = this; }, remove() {} }; },
+  } };
+  const data = makeGisDatasets(), atlas = makeGisAtlas({ data });
+  const got = data.add({
+    kind: 'raster', title: '窓の結果', width: 2, height: 2, bands: [{ name: 'height' }],
+    grid: { west: 130, north: 40, pixelLng: 0.01, pixelLat: 0.01 },
+    read() { throw new Error('full read'); },
+    async readRegion({ band, x, y, width, height, signal }) {
+      assert.equal(band, 0);
+      assert.equal(signal, controller.signal);
+      return { ok: true, region: { x, y, width, height, values: Float64Array.of(1, 2, 3, 4) } };
+    },
+  });
+  const controller = new AbortController();
+  const saved = await atlas.export({ dataset: got.id, format: 'geotiff', signal: controller.signal });
+  assert.equal(saved.ok, true, JSON.stringify(saved.detail));
+  assert.equal(saved.filename, link.download);
+  const bytes = new Uint8Array(await (await fetch(link.href)).arrayBuffer());
+  assert.equal(saved.bytes, bytes.byteLength);
+  const inspected = await makeGisGeotiff().read(bytes);
+  assert.deepEqual([...inspected.grid.read(0)], [1, 2, 3, 4]);
+});
 
 /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
    § #R756 · export round trips   (was tests/r756-gis-export-checks.test.mjs)

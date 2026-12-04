@@ -219,7 +219,7 @@ export default [
       await window.IntMapLazy.need('gisCore');
       const _G = (window.IntMapGis || {}).atlas;
       if (!_G || typeof _G.export !== 'function') return R(false, warn(K.L('The GIS engine could not be loaded.', 'GIS エンジンを読み込めませんでした。')));
-      const r = await _G.export(a);
+      const r = await _G.export({ ...a, signal: dctx?.signal });
       return r.ok ? R(true, markup`${r.html}`, { meta: { gisExport: { dataset: r.dataset && r.dataset.id, format: r.format, filename: r.filename, bytes: r.bytes, stated: r.stated }, datasetsRead: r.datasetsRead } }) : R(false, warn(markup`${r.html}`), r.datasetsRead?{meta:{datasetsRead:r.datasetsRead}}:undefined);
     },
   },

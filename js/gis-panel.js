@@ -1777,8 +1777,8 @@ export function makeGisPanel(HOST) {
         } else exportMsg.set(ds.id, exportedText(res));
         render();
         };
-        /* The async door reads chunked features or the selected bands of a recovered grid as needed. */
-        if ((ds.chunks || ds.loadBand) && typeof X.writeAsync === 'function') {
+        /* The async door reads chunked features and window-backed grids as needed. */
+        if ((ds.chunks || ds.loadBand || ds.readRegion) && typeof X.writeAsync === 'function') {
           Promise.resolve().then(() => X.writeAsync(ds.id, opts)).then(done, (e) => done({ ok: false, why: 'export-serialise-failed', detail: { message: e && e.message } }));
           return;
         }

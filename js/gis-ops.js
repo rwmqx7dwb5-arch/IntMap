@@ -4658,38 +4658,44 @@ export function makeGisOps() {
       const rows = Math.max(1, Math.floor(bytes / (width * (sources.length + 1) * 8)));
       const total = (ctx?.done?.() ?? 0) + width * height;
       const progress = ctx ? {...ctx, tick: units => ctx.tick(units, total)} : null;
-      let out;
-      try { out = new Float64Array(width * height); }
-      catch (_) { return fail('raster-too-large', {cells:width * height}); }
-      let result, count = 0, nodataCount = 0, failed = 0, failedError = null, kept = 0, dropped = 0;
-      for (let y = 0; y < height; y += rows) {
-        if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled', {done:ctx?.done?.(), total});
-        const h = Math.min(rows, height - y);
-        const grid = {...base.grid, north:base.grid.north - base.grid.pixelLat * y};
-        if (base.grid.latAxis?.edges) grid.latAxis = {...base.grid.latAxis, edges:base.grid.latAxis.edges.slice(y, y + h + 1)};
-        const inputsNow = [];
-        for (const {ds, band, values} of sources) {
-          let cells;
-          if (values) cells = values.subarray ? values.subarray(y * width, (y + h) * width) : values.slice(y * width, (y + h) * width);
-          else {
-            const block = await ds.readRegion({band, x:0, y, width, height:h, signal:ctx?.signal});
-            if (!block.ok) return block;
-            cells = block.region.values;
+      let output, committed = false;
+      try {
+        output = await warpOutput(base, 1, width * height * 8 > bytes);
+        let result, count = 0, nodataCount = 0, failed = 0, failedError = null, kept = 0, dropped = 0;
+        for (let y = 0; y < height; y += rows) {
+          if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled', {done:ctx?.done?.(), total});
+          const h = Math.min(rows, height - y);
+          const grid = {...base.grid, north:base.grid.north - base.grid.pixelLat * y};
+          if (base.grid.latAxis?.edges) grid.latAxis = {...base.grid.latAxis, edges:base.grid.latAxis.edges.slice(y, y + h + 1)};
+          const inputsNow = [];
+          for (const {ds, band, values} of sources) {
+            let cells;
+            if (values) cells = values.subarray ? values.subarray(y * width, (y + h) * width) : values.slice(y * width, (y + h) * width);
+            else {
+              const block = await ds.readRegion({band, x:0, y, width, height:h, signal:ctx?.signal});
+              if (!block.ok) return block;
+              cells = block.region.values;
+            }
+            inputsNow.push({width, height:h, grid, bands:[ds.bands[band]], read:() => cells});
           }
-          inputsNow.push({width, height:h, grid, bands:[ds.bands[band]], read:() => cells});
+          result = await operation(inputsNow, progress);
+          if (!result?.ok) return result;
+          await output.write({ row0: y, rows: h, bands: [result.raster.read(0)] });
+          count += result.count ?? 0;
+          nodataCount += result.nodataCount ?? 0;
+          failed += result.failed ?? 0;
+          failedError ??= result.failedError ?? null;
+          kept += result.kept ?? 0;
+          dropped += result.dropped ?? 0;
         }
-        result = await operation(inputsNow, progress);
-        if (!result?.ok) return result;
-        out.set(result.raster.read(0), y * width);
-        count += result.count ?? 0;
-        nodataCount += result.nodataCount ?? 0;
-        failed += result.failed ?? 0;
-        failedError ??= result.failedError ?? null;
-        kept += result.kept ?? 0;
-        dropped += result.dropped ?? 0;
+        const raster = await output.finish({ ...result.raster, width, height, grid: base.grid });
+        committed = true;
+        return {...result, count, nodataCount, failed, failedError, kept, dropped, raster};
+      } catch (error) {
+        return fail('raster-window-storage-failed', { error: String(error?.message || error) });
+      } finally {
+        if (output && !committed) { try { await output.release(); } catch (_) { } }
       }
-      return {...result, count, nodataCount, failed, failedError, kept, dropped,
-        raster:{...result.raster, width, height, grid:base.grid, read:(i = 0) => i === 0 ? out : null}};
     }
 
     async function runSample(ptDs, rasDs, params, R, ctx) {
@@ -4812,7 +4818,7 @@ export function makeGisOps() {
          for being an object. */
       if (hasField(polyDs, base)) return fail('output-column-in-use', { name: base });
 
-      const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
+      const unreadable = rasDs.readRegion ? null : await prepareRaster(ctx, [rasDs, [b.index]]);
       if (unreadable) return unreadable;
       const zones = polyDs.features();
       const out = [];
@@ -4821,7 +4827,7 @@ export function makeGisOps() {
         const g = f && f.geometry;
         if (!g || !polygonsOf(g).length) continue;
         const z = await RK.zonal(rasDs, b.index, g, {
-          classes: stat === 'classes', ctx: ctx, boundary: boundary,
+          classes: stat === 'classes', ctx: ctx, boundary: boundary, windowBytes: budgetBytesNow(),
           /* (#R783) 呼び手が述べた量と、述べた「合計」の読み方。Both are optional and the kernel
              answers exactly as before when neither is given.
              ⚠ (#R819) THE CALLER'S OWN DECLARATION, AND ONLY THAT. js/gis-raster.js decides the
@@ -4980,13 +4986,9 @@ export function makeGisOps() {
 
     // A completed plan proves that all rows were once computed for this
     // input and kernel version. A missing cache value is a repairable hole.
-    async function warpFromWindows(C, step, plan, target, bandCount) {
+    async function warpFromWindows(C, step, plan, target, bandCount, output) {
       if (!plan || plan.width !== target.width || plan.height !== target.height ||
           plan.bands !== bandCount || !plan.written || !Array.isArray(plan.windows)) return null;
-      const held = [];
-      for (let i = 0; i < bandCount; i++) {
-        try { held.push(new Float64Array(target.width * target.height)); } catch (_) { return null; }
-      }
       const missing = [];
       let nextRow = 0;
       for (const w of plan.windows) {
@@ -4997,12 +4999,39 @@ export function makeGisOps() {
           v.bands.some(src => !src || src.length !== w.rows * target.width)) {
           missing.push(w);
         } else {
-          v.bands.forEach((src, b) => held[b].set(src, w.row0 * target.width));
+          await output.write({ row0: w.row0, rows: w.rows, bands: v.bands });
         }
         nextRow += w.rows;
       }
       if (nextRow !== target.height) return null;
-      return { held, missing };
+      return { missing };
+    }
+
+    async function warpOutput(target, bandCount, useStorage = true) {
+      const { width, height } = target;
+      let backend = null;
+      if (useStorage) try {
+        const P = await import('./gis-packed.js');
+        backend = P.limits().backend || await P.pickBackend();
+      } catch (_) { }
+      if (backend) {
+        const { makeRasterWindows } = await import('./gis-raster-windows.js');
+        return makeRasterWindows(backend, width, height, bandCount);
+      }
+      let held = null;
+      return {
+        storage: 'resident',
+        clear() { held = null; },
+        release() { held = null; },
+        write({ row0, bands }) {
+          held ??= Array.from({ length: bandCount }, () => new Float64Array(width * height));
+          bands.forEach((src, i) => held[i].set(src, row0 * width));
+        },
+        finish(meta) {
+          const data = held;
+          return { ...meta, read: (i = 0) => data?.[i] ?? null };
+        },
+      };
     }
 
     /* ── resample: where `grid-mismatch` has been pointing since #R749 (#R752) ─────────────────── */
@@ -5060,120 +5089,127 @@ export function makeGisOps() {
       const windowing = { overBudget: overBudget, budgetBytes: budget, windowed: false, reused: false, stored: false, reason: null };
       let planKey = null;
       if (overBudget && !C) windowing.reason = 'cache-unavailable';
-      if (C) {
-        const pk = await C.keyFor(step || {}, { warp: 'plan' });
-        if (!pk || !pk.ok) windowing.reason = (pk && pk.reason) || 'no-key';
-        else {
-          planKey = pk.key;
-          /* ⚠ 同じ条件で同じ窓が既に在るなら、warp を走らせない——「もう済んでいる」と述べて
-             同じ答えを返すのが、この repository の反復の直し方である
-             （.agents/rules/one-pass-or-a-reason.md §1）。 */
-          const plan = C.getValue(planKey);
-          const saved = await warpFromWindows(C, step || {}, plan, target, bandCount);
-          if (saved && saved.missing.length < plan.windows.length) {
-            if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled');
-            windowing.windowed = true;
-            windowing.reused = true;
-            windowing.reusedWindows = plan.windows.length - saved.missing.length;
-            windowing.recomputedWindows = saved.missing.length;
-            if (saved.missing.length) {
-              const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
-              if (unreadable) return unreadable;
-              const byRow = new Map(saved.missing.map(w => [w.row0, w]));
-              windowing.stored = true;
-              const repair = await WK.resample(aDs, target, { method, ctx, signal: ctx?.signal, budgetBytes: budget,
-                outputRows: saved.missing, windowSource: !!aDs.readRegion, sink: {
-                  write: async w => {
-                    w.bands.forEach((src, b) => saved.held[b].set(src, w.row0 * w.width));
-                    const prior = byRow.get(w.row0);
-                    const key = await C.keyFor(step || {}, warpWindowPart(prior.attempt, w.row0, w.rows));
-                    if (!key?.ok || !C.putValue(key.key, w)) windowing.stored = false;
+      let output = null, committed = false;
+      try {
+        if (overBudget) {
+          output = await warpOutput(target, bandCount);
+          windowing.storage = output.storage;
+        }
+        if (C) {
+          const pk = await C.keyFor(step || {}, { warp: 'plan' });
+          if (!pk || !pk.ok) windowing.reason = (pk && pk.reason) || 'no-key';
+          else {
+            planKey = pk.key;
+            /* ⚠ 同じ条件で同じ窓が既に在るなら、warp を走らせない——「もう済んでいる」と述べて
+               同じ答えを返すのが、この repository の反復の直し方である
+               （.agents/rules/one-pass-or-a-reason.md §1）。 */
+            const plan = C.getValue(planKey);
+            const saved = await warpFromWindows(C, step || {}, plan, target, bandCount, output);
+            if (saved && saved.missing.length < plan.windows.length) {
+              if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled');
+              windowing.windowed = true;
+              windowing.reused = true;
+              windowing.reusedWindows = plan.windows.length - saved.missing.length;
+              windowing.recomputedWindows = saved.missing.length;
+              if (saved.missing.length) {
+                const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+                if (unreadable) return unreadable;
+                const byRow = new Map(saved.missing.map(w => [w.row0, w]));
+                windowing.stored = true;
+                const repair = await WK.resample(aDs, target, { method, ctx, signal: ctx?.signal, budgetBytes: budget,
+                  outputRows: saved.missing, windowSource: !!aDs.readRegion, sink: {
+                    write: async w => {
+                      await output.write(w);
+                      const prior = byRow.get(w.row0);
+                      const key = await C.keyFor(step || {}, warpWindowPart(prior.attempt, w.row0, w.rows));
+                      if (!key?.ok || !C.putValue(key.key, w)) windowing.stored = false;
+                    },
                   },
-                },
-              });
-              if (!repair?.ok) return repair || fail('resample-failed');
+                });
+                if (!repair?.ok) return repair || fail('resample-failed');
+              }
+              const rep = Object.assign({}, plan.report || {}, { windows: windowing });
+              const raster = await output.finish(plan.written);
+              committed = true;
+              return {
+                ok: true,
+                raster,
+                stats: rep, integrity: warpIntegrity(rep), shapeOnly: [1],
+              };
             }
-            const rep = Object.assign({}, plan.report || {}, { windows: windowing });
-            return {
-              ok: true,
-              raster: { ...plan.written, read: (i = 0) => saved.held[i] ?? null },
-              stats: rep, integrity: warpIntegrity(rep), shapeOnly: [1],
-            };
           }
         }
-      }
 
-      /* ══ 窓で書き出す ═══════════════════════════════════════════════════════════════════════
-         ⚠ 組み立てはここで起きる: 登録されるのは全画素を持つ raster で、窓は warp の峰と
-         「もう一度計算しない」ことのためにある（上の註）。 */
-      let held = null, planWindows = null, attemptNow = 1, allStored = true;
-      const sink = planKey ? {
-        begin: (d) => {
-          /* ⚠ attempt > 1 は「やり直し」である。前の試行のために取ったものは捨てる——鍵は
-             attempt を含むので、捨てた窓が次の答えに混ざる経路が無い。 */
-          attemptNow = d.attempt | 0;
-          planWindows = [];
-          allStored = true;
-          held = [];
-          for (let i = 0; i < (d.bands | 0); i++) {
-            try { held.push(new Float64Array((d.width | 0) * (d.height | 0))); }
-            catch (_) { held = null; return { ok: false, why: 'raster-too-large', detail: { cells: (d.width | 0) * (d.height | 0), bands: d.bands } }; }
-          }
-          return undefined;
-        },
-        write: async (w) => {
-          if (!held) return { ok: false, why: 'raster-too-large', detail: { row0: w.row0 } };
-          for (let b = 0; b < held.length && b < w.bands.length; b++) held[b].set(w.bands[b], w.row0 * w.width);
-          const k = await C.keyFor(step || {}, warpWindowPart(attemptNow, w.row0, w.rows));
-          if (!k || !k.ok) { allStored = false; return undefined; }
-          /* ⚠ 覚えられなかったことは失敗ではない（大きすぎる窓は置かれない）。答えは既に
-             組み立てられているので、次の run がもう一度計算するだけである。 */
-          if (!C.putValue(k.key, { row0: w.row0, rows: w.rows, width: w.width, bands: w.bands })) { allStored = false; return undefined; }
-          planWindows.push({ attempt: attemptNow, row0: w.row0, rows: w.rows });
-          return undefined;
-        },
-        end: () => undefined,
-      } : null;
+        let planWindows = null, attemptNow = 1, allStored = true;
+        const sink = output && (planKey || output.storage !== 'resident') ? {
+          begin: async (d) => {
+            /* ⚠ attempt > 1 は「やり直し」である。前の試行のために取ったものは捨てる——鍵は
+               attempt を含むので、捨てた窓が次の答えに混ざる経路が無い。 */
+            attemptNow = d.attempt | 0;
+            planWindows = [];
+            allStored = true;
+            await output.clear();
+            return undefined;
+          },
+          write: async (w) => {
+            await output.write(w);
+            if (!planKey) return undefined;
+            const k = await C.keyFor(step || {}, warpWindowPart(attemptNow, w.row0, w.rows));
+            if (!k || !k.ok) { allStored = false; return undefined; }
+            /* ⚠ 覚えられなかったことは失敗ではない（大きすぎる窓は置かれない）。答えは既に
+               組み立てられているので、次の run がもう一度計算するだけである。 */
+            if (!C.putValue(k.key, { row0: w.row0, rows: w.rows, width: w.width, bands: w.bands })) { allStored = false; return undefined; }
+            planWindows.push({ attempt: attemptNow, row0: w.row0, rows: w.rows });
+            return undefined;
+          },
+          end: () => undefined,
+        } : null;
 
-      const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
-      if (unreadable) return unreadable;
-      const r = await WK.resample(aDs, target, {
-        method: method,
-        ctx: ctx,
-        signal: (ctx && ctx.signal) || null,
-        onProgress: (ctx && ctx.onProgress) || null,
-        /* ⚠ 予算は**述べて**渡す。sink を出しておいて予算を述べないのは js/gis-warp.js が
-           `warp-budget-not-stated` で断る一件だが、渡す理由はそれだけではない: 予算を知らない
-           warp は `memory.overBudget` を null——「測れなかった」——としか言えず、
-           「超えていたが sink を持てなかった」という陳述そのものが消える。数は同じ正本
-           （js/gis-worker.js `budgetBytes()`）から来ていて、この runner が発明したものではない。
-           ⚠ 窓を使わない道で予算を述べても、計算は 1 ビットも変わらない——予算が決めるのは
-           「まだ選べたもの」（窓の高さ・別スレッドの塊）だけで、ここではそのどちらも無い。 */
-        budgetBytes: (budget == null) ? undefined : budget,
-        sink: sink || undefined,
-        windowSource: !!aDs.readRegion,
-      });
-      if (!r || !r.ok) return r || fail('resample-failed');
-      /* ⚠ (#R763) b LENT ITS LATTICE AND NOTHING ELSE. Said here because this is where it was decided
-         — `target` above is built out of b's grid, and every value in the answer came from a. Without
-         this the record claims to be about a span of time that no pixel in it is from. */
-      if (!sink) {
-        /* 既定の道。⚠ `overBudget` の陳述は warp のもので、ここで握り潰さない。 */
-        const rep = windowing.overBudget ? Object.assign({}, r.report, { windows: windowing }) : r.report;
-        return { ok: true, raster: r.grid, stats: rep, integrity: warpIntegrity(rep), shapeOnly: [1] };
-      }
-      /* 窓で走った。⚠ 一覧（plan）を置くのは**ここ**——end まで到達し、全部の窓が置けたとき
-         だけである。途中で止まった run はここに来ない。 */
-      if (!held || !r.written) return fail('resample-failed');
-      windowing.windowed = true;
-      if (allStored && planWindows && planWindows.length) {
-        windowing.stored = C.putValue(planKey, {
-          width: r.written.width, height: r.written.height, bands: held.length,
-          windows: planWindows, written: r.written, report: r.report,
+        const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+        if (unreadable) return unreadable;
+        const r = await WK.resample(aDs, target, {
+          method: method,
+          ctx: ctx,
+          signal: (ctx && ctx.signal) || null,
+          onProgress: (ctx && ctx.onProgress) || null,
+          /* ⚠ 予算は**述べて**渡す。sink を出しておいて予算を述べないのは js/gis-warp.js が
+             `warp-budget-not-stated` で断る一件だが、渡す理由はそれだけではない: 予算を知らない
+             warp は `memory.overBudget` を null——「測れなかった」——としか言えず、
+             「超えていたが sink を持てなかった」という陳述そのものが消える。数は同じ正本
+             （js/gis-worker.js `budgetBytes()`）から来ていて、この runner が発明したものではない。
+             ⚠ 窓を使わない道で予算を述べても、計算は 1 ビットも変わらない——予算が決めるのは
+             「まだ選べたもの」（窓の高さ・別スレッドの塊）だけで、ここではそのどちらも無い。 */
+          budgetBytes: (budget == null) ? undefined : budget,
+          sink: sink || undefined,
+          windowSource: !!aDs.readRegion,
         });
-      } else windowing.reason = windowing.reason || 'window-not-stored';
-      const grid = Object.assign({}, r.written, { read: (i) => { const k = (i == null) ? 0 : i; return (k >= 0 && k < held.length) ? held[k] : null; } });
-      return { ok: true, raster: grid, stats: Object.assign({}, r.report, { windows: windowing }), integrity: warpIntegrity(r.report), shapeOnly: [1] };
+        if (!r || !r.ok) return r || fail('resample-failed');
+        /* ⚠ (#R763) b LENT ITS LATTICE AND NOTHING ELSE. Said here because this is where it was decided
+           — `target` above is built out of b's grid, and every value in the answer came from a. Without
+           this the record claims to be about a span of time that no pixel in it is from. */
+        if (!sink) {
+          /* 既定の道。⚠ `overBudget` の陳述は warp のもので、ここで握り潰さない。 */
+          const rep = windowing.overBudget ? Object.assign({}, r.report, { windows: windowing }) : r.report;
+          return { ok: true, raster: r.grid, stats: rep, integrity: warpIntegrity(rep), shapeOnly: [1] };
+        }
+        /* 窓で走った。⚠ 一覧（plan）を置くのは**ここ**——end まで到達し、全部の窓が置けたとき
+           だけである。途中で止まった run はここに来ない。 */
+        if (!r.written) return fail('resample-failed');
+        windowing.windowed = true;
+        if (allStored && planWindows && planWindows.length) {
+          windowing.stored = C.putValue(planKey, {
+            width: r.written.width, height: r.written.height, bands: bandCount,
+            windows: planWindows, written: r.written, report: r.report,
+          });
+        } else windowing.reason = windowing.reason || 'window-not-stored';
+        const grid = await output.finish(r.written);
+        committed = true;
+        return { ok: true, raster: grid, stats: Object.assign({}, r.report, { windows: windowing }), integrity: warpIntegrity(r.report), shapeOnly: [1] };
+      } catch (error) {
+        return fail('raster-window-storage-failed', { error: String(error?.message || error) });
+      } finally {
+        if (output && !committed) { try { await output.release(); } catch (_) { } }
+      }
     }
 
     /* ══ (#R819) rasterCalc の式を、もう一方のスレッドで ═══════════════════════════════════════
@@ -5493,6 +5529,103 @@ export function makeGisOps() {
 
     /* ── mosaic: two sheets, one sheet, and the overlap rule has an author (#R752) ─────────────── */
 
+    async function mosaicWindows(RK, WK, datasets, index, target, opts) {
+      const { overlap, method, ctx } = opts;
+      const budget = budgetBytesNow();
+      const overBudget = budget != null && target.width * target.height * 8 > budget;
+      const sources = [], grids = [], placements = [], resampling = [], spill = [];
+      let resultOutput = null, registered = false;
+      try {
+        for (const ds of datasets) {
+          const declared = ds.bands[index];
+          if (!declared) return fail('band-unknown', { band: index });
+          const source = { ...ds.raster(), bands: [declared],
+            read: () => ds.read(index),
+            ...(ds.readRegion && { readRegion: window => ds.readRegion({ ...window, band: index }) }) };
+          if (!source.readRegion) {
+            const unreadable = await prepareRaster(ctx, [ds, [index]]);
+            if (unreadable) return unreadable;
+          }
+          sources.push(source);
+          const placement = WK.placement(source, target);
+          placements.push(placement);
+          if (placement) {
+            grids.push(source);
+            resampling.push({ path: 'copy' });
+            continue;
+          }
+          const store = overBudget ? await warpOutput(target, 1) : null;
+          if (store) spill.push(store);
+          const sink = store && store.storage !== 'resident' ? { begin: store.clear, write: store.write } : null;
+          const warped = await WK.resample(source, target, { ...opts, windowSource: !!source.readRegion,
+            ...(sink && { sink, budgetBytes: budget }) });
+          if (!warped.ok) return warped;
+          grids.push(sink ? await store.finish(warped.written) : warped.grid);
+          resampling.push({ path: 'resample', spatialIntegrity: warped.report.spatialIntegrity,
+            semanticIntegrity: warped.report.semanticIntegrity });
+        }
+        resultOutput = await warpOutput(target, 1, overBudget);
+        const width = target.width, height = target.height;
+        const bytes = Math.min(budget ?? 8 * 1024 * 1024, 8 * 1024 * 1024);
+        const rows = Math.max(1, Math.floor(bytes / (width * 4 * Float64Array.BYTES_PER_ELEMENT)));
+        const stats = { count: 0, nodataCount: 0, overlapCount: 0, onlyA: 0, onlyB: 0 };
+        const samples = RK.integritySampleIndexes(width * height);
+        let result, checked = 0, mismatches = 0, firstMismatch = null;
+        const progress = ctx && { ...ctx, tick: n => ctx.tick(n, width * height) };
+        for (let y = 0; y < height; y += rows) {
+          if (ctx?.signal?.aborted) return fail('cancelled');
+          const h = Math.min(rows, height - y), blockGrids = [], offsets = [];
+          const slice = { width, height: h, grid: { ...target, north: target.north - y * target.pixelLat } };
+          for (const [i, source] of grids.entries()) {
+            const offset = placements[i];
+            const first = Math.max(0, y - (offset?.row ?? 0));
+            const last = Math.min(source.height, y + h - (offset?.row ?? 0));
+            if (first >= last) {
+              const empty = new Float64Array(width * h).fill(NaN);
+              blockGrids.push({ ...slice, bands: source.bands, read: () => empty });
+              offsets.push(null);
+              continue;
+            }
+            let values;
+            if (source.readRegion) {
+              const read = await source.readRegion({ band: 0, x: 0, y: first, width: source.width, height: last - first, signal: ctx?.signal });
+              if (!read.ok) return read;
+              values = read.region.values;
+            } else {
+              const all = source.read(0);
+              if (!all) return fail('read-not-array', { band: index });
+              values = all.slice(first * source.width, last * source.width);
+            }
+            blockGrids.push({ width: source.width, height: last - first, bands: source.bands,
+              grid: { ...source.grid, north: source.grid.north - first * source.grid.pixelLat }, read: () => values });
+            offsets.push(offset ? { ...offset, row: offset.row + first - y } : null);
+          }
+          result = await RK.merge(blockGrids[0], blockGrids[1], 0, { overlap, ctx: progress, target: slice, placements: offsets });
+          if (!result.ok) return result;
+          for (const key of Object.keys(stats)) stats[key] += result[key];
+          const selected = samples.filter(i => i >= y * width && i < (y + h) * width).map(i => i - y * width);
+          if (selected.length) {
+            const audit = await mosaicIntegrity(RK, result.raster, sources, blockGrids, placements, method, overlap, selected, target, y, ctx?.signal);
+            if (audit.ok === false) return audit;
+            checked += audit.checkedSamples;
+            mismatches += audit.mismatches;
+            firstMismatch ??= audit.firstMismatch;
+          }
+          await resultOutput.write({ row0: y, rows: h, bands: [result.raster.read(0)] });
+        }
+        if (mismatches) return fail('raster-integrity-failed', RK.spatialIntegrity('windowed-source-coordinate-samples', checked, mismatches, firstMismatch));
+        const raster = await resultOutput.finish({ ...result.raster, width, height, grid: target });
+        registered = true;
+        return { ok: true, sources, resampling, result: { ...result, ...stats, raster },
+          spatial: RK.spatialIntegrity('windowed-source-coordinate-samples', checked, 0) };
+      } catch (error) {
+        return fail('raster-window-storage-failed', { error: String(error?.message || error) });
+      } finally {
+        if (resultOutput && !registered) { try { await resultOutput.release(); } catch (_) { } }
+        for (const stored of spill) { try { await stored.release(); } catch (_) { } }
+      }
+    }
+
     async function runMosaic(aDs, bDs, params, ctx) {
       const RK = rasterKernel(), WK = warpKernel();
       const overlap = (params.overlap == null) ? '' : String(params.overlap);
@@ -5511,31 +5644,44 @@ export function makeGisOps() {
       const { target } = layout;
       const targetRaster = { width: target.width, height: target.height, grid: target };
       const opts = { method, ctx, signal: ctx?.signal || null, onProgress: ctx?.onProgress || null };
+      const budget = budgetBytesNow();
+      const useWindows = aDs.readRegion || bDs.readRegion || (budget != null && target.width * target.height * 8 > budget);
+      let m, spatial;
       const grids = [], originals = [], placements = [], resampling = [];
-      for (const ds of [aDs, bDs]) {
-        const unreadable = await prepareRaster(ctx, [ds, [ba.index]]);
-        if (unreadable) return unreadable;
-        const original = RK.values(ds, ba.index);
-        if (!original.ok) return original;
-        const source = { ...ds.raster(), bands: [original.band], read: () => original.values };
-        originals.push(source);
-        const offset = WK.placement(source, target);
-        placements.push(offset);
-        if (offset) {
-          grids.push(source);
-          resampling.push({ path: 'copy' });
-          continue;
+      if (useWindows) {
+        const windows = await mosaicWindows(RK, WK, [aDs, bDs], ba.index, target, { ...opts, overlap });
+        if (!windows.ok) return windows;
+        m = windows.result;
+        spatial = windows.spatial;
+        originals.push(...windows.sources);
+        resampling.push(...windows.resampling);
+      } else {
+        for (const ds of [aDs, bDs]) {
+          const unreadable = await prepareRaster(ctx, [ds, [ba.index]]);
+          if (unreadable) return unreadable;
+          const original = RK.values(ds, ba.index);
+          if (!original.ok) return original;
+          const source = { ...ds.raster(), bands: [original.band], read: () => original.values };
+          originals.push(source);
+          const offset = WK.placement(source, target);
+          placements.push(offset);
+          if (offset) {
+            grids.push(source);
+            resampling.push({ path: 'copy' });
+            continue;
+          }
+          const warped = await WK.resample(source, target, opts);
+          if (!warped.ok) return warped;
+          grids.push(warped.grid);
+          resampling.push({ path: 'resample', spatialIntegrity: warped.report.spatialIntegrity,
+            semanticIntegrity: warped.report.semanticIntegrity });
         }
-        const warped = await WK.resample(source, target, opts);
-        if (!warped.ok) return warped;
-        grids.push(warped.grid);
-        resampling.push({ path: 'resample', spatialIntegrity: warped.report.spatialIntegrity,
-          semanticIntegrity: warped.report.semanticIntegrity });
-      }
 
-      const m = await RK.merge(grids[0], grids[1], 0, { overlap, ctx, target: targetRaster, placements });
-      if (!m || !m.ok) return m || fail('mosaic-failed');
-      const spatial = mosaicIntegrity(RK, m.raster, originals, grids, placements, method, overlap);
+        m = await RK.merge(grids[0], grids[1], 0, { overlap, ctx, target: targetRaster, placements });
+        if (!m || !m.ok) return m || fail('mosaic-failed');
+        spatial = await mosaicIntegrity(RK, m.raster, originals, grids, placements, method, overlap);
+        if (spatial.ok === false) return spatial;
+      }
       const band = m.raster.bands[0];
       const declared = originals.map((input) => input.bands[0]);
       const quantityPreserved = band.quantity != null;
@@ -5556,28 +5702,37 @@ export function makeGisOps() {
       };
     }
 
-    function mosaicIntegrity(R, output, sources, grids, placements, method, overlap) {
+    async function mosaicIntegrity(R, output, sources, grids, placements, method, overlap, indexes, target, row0 = 0, signal) {
       const originalChecks = placements.every(Boolean) || method === 'nearest';
       const U = unitKernel();
       const unitA = grids[0].bands[0].unit, unitB = grids[1].bands[0].unit;
       const conversion = U?.compare(unitA, unitB);
-      const at = (source, lng, lat) => {
+      const at = async (source, lng, lat) => {
         const g = source.grid;
         const offset = lng - g.west;
         const col = Math.floor((offset - 360 * Math.floor(offset / 360)) / g.pixelLng);
         const row = Math.floor((g.north - lat) / g.pixelLat);
         if (col < 0 || col >= source.width || row < 0 || row >= source.height) return NaN;
-        const value = source.read(0)[row * source.width + col];
+        let value;
+        if (source.readRegion) {
+          const part = await source.readRegion({ band: 0, x: col, y: row, width: 1, height: 1, signal });
+          if (!part.ok) throw Object.assign(new Error(part.why), part);
+          value = part.region.values[0];
+        } else value = source.read(0)[row * source.width + col];
         return R.missing(value, source.bands[0].nodata) ? NaN : value;
       };
-      const samples = R.integritySampleIndexes(output.width * output.height);
+      const samples = indexes ?? R.integritySampleIndexes(output.width * output.height);
       const values = output.read(0);
       let mismatches = 0, firstMismatch;
       for (const i of samples) {
-        const lng = R.colCentreLng(output, i % output.width);
-        const lat = R.rowCentreLat(output, Math.floor(i / output.width));
-        const a = at(placements[0] || method === 'nearest' ? sources[0] : grids[0], lng, lat);
-        let b = at(placements[1] || method === 'nearest' ? sources[1] : grids[1], lng, lat);
+        const lattice = target ? { grid: target, width: target.width, height: target.height } : output;
+        const lng = R.colCentreLng(lattice, i % output.width);
+        const lat = R.rowCentreLat(lattice, row0 + Math.floor(i / output.width));
+        let a, b;
+        try {
+          a = await at(placements[0] || method === 'nearest' ? sources[0] : grids[0], lng, lat);
+          b = await at(placements[1] || method === 'nearest' ? sources[1] : grids[1], lng, lat);
+        } catch (error) { return fail(error.why || 'read-failed', error.detail); }
         if (!Number.isNaN(b) && conversion?.verdict === 'convertible') b = U.convert(b, unitB, unitA);
         let expected;
         if (Number.isNaN(a)) expected = b;
@@ -7619,12 +7774,14 @@ export function makeGisOps() {
       if (!res || !res.ok) return res || fail('op-unknown', { op: decl.id });
       if (ctx.signal?.aborted) {
         if (res.chunked) await res.chunked.dispose();
+        if (res.raster?.release) { try { await res.raster.release(); } catch (_) { } }
         return fail('cancelled');
       }
       const changed = inputVersions.find(({ id, version }, i) => version != null &&
         (R.versionOf(id) !== version || originals[i].stale || R.get(id) !== originals[i]));
       if (changed) {
         if (res.chunked) await res.chunked.dispose();
+        if (res.raster?.release) { try { await res.raster.release(); } catch (_) { } }
         return fail('input-stale', { id: changed.id, why: 'input-version-changed', expected: changed.version, actual: R.versionOf(changed.id) });
       }
       if (usedEngine) res.stats = Object.assign({}, res.stats || {}, { engine: usedEngine });
@@ -7726,7 +7883,9 @@ export function makeGisOps() {
           rec = R.add({
             kind: 'raster', id: step.id, title: title,
             width: res.raster.width, height: res.raster.height, grid: res.raster.grid,
-            bands: res.raster.bands, read: res.raster.read,
+            bands: res.raster.bands, read: res.raster.read, readRegion: res.raster.readRegion,
+            readPreview: res.raster.readPreview, loadBand: res.raster.loadBand, release: res.raster.release,
+            recoveryFingerprint: res.raster.recoveryFingerprint,
             /* (#R759) 全部の格子の時点。See rasterOutTime: one grid keeps its own, two that agree keep
                it, two that differ become the span they bracket, and one that never said becomes null
                rather than the other one's date. */
@@ -7755,6 +7914,7 @@ export function makeGisOps() {
         }
       } catch (e) {
         if (res.chunked) await res.chunked.dispose();
+        if (res.raster?.release) { try { await res.raster.release(); } catch (_) { } }
         return fail('id-in-use', { id: step.id == null ? null : String(step.id) });
       }
       return res.stats ? { ok: true, dataset: rec, stats: res.stats } : { ok: true, dataset: rec };
@@ -7822,7 +7982,7 @@ export function makeGisOps() {
        the overlap / the bracket (or none, when unstated or disjoint). Geometry and columns are unchanged. */
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
-    const KERNEL_VERSION = 'ops-19';
+    const KERNEL_VERSION = 'ops-20';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,

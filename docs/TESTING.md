@@ -2963,6 +2963,9 @@ boot——本物の `js/geodesy.js` をブラウザと同じように評価し�
   ローカルファイル上限を超える Blob の範囲読取も照合する。
 - `tests/cog-url-connect-checks.test.mjs` は別の原点・セル幅を持つ同一 STAC Item の品質 TIFF を再取得し、版変更の反映と
   他の Item の品質ファイルの拒否を確かめる。垂直補正の窓では節点間の補間、正しい基準面、版の不一致を確かめる。
+- `tests/gis-analysis-uses-checks.test.mjs` は予算を超える再標本化・モザイクを窓ごとに保存し、全帯を展開せずに
+  地図概要を取得し、離れた区域の画素だけを集計する。`tests/geo-gis-export-checks.test.mjs` は全帯読取を拒む入力で
+  TIFF/COG の窓書き出しを確認する。
 
 
 ⚠ **付随して分かったこと（#R749）**——`tests/shell-i18n-locales-checks.test.mjs` (#R231) の zh / zh-hans の inline 被覆は

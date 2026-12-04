@@ -1246,7 +1246,8 @@ export function makeGisAtlas(core) {
       if (!X || typeof X.write !== 'function') return fail('map-unavailable', { needs: 'IntMapGisExport' });
       const opts = { format: a.format };
       for (const k of ['band', 'bands', 'dataType']) if (a[k] != null) opts[k] = a[k];
-      const res = data.get(r.id)?.loadBand ? await X.writeAsync(r.id, opts) : X.write(r.id, opts);
+      const record = data.get(r.id);
+      const res = record?.loadBand || record?.readRegion ? await X.writeAsync(r.id, opts, a.signal) : X.write(r.id, opts);
       if (!res || res.ok === false) return fail((res && res.why) || 'export-serialise-failed', Object.assign({ id: r.id }, (res && res.detail) || {}));
       if (!X.save(res)) return fail('export-not-saved', { id: r.id, filename: res.filename, reason: 'this environment has no way to save a file' });
       const st = res.stated || {};

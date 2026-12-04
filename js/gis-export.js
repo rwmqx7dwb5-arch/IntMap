@@ -691,74 +691,6 @@ export function makeGisExport() {
        as bytes-per-viewport rather than chosen. The COG specification names no size. */
     const COG_TILE = 512;
 
-    /* Chunky (PlanarConfiguration 1) samples for one level, halved from the level above by averaging
-       each 2×2 block. ⚠ MISSING SAMPLES ARE NOT AVERAGED IN. Averaging a nodata sentinel — a -9999
-       elevation, a 0 that means 「no observation」 — would manufacture a value that is neither the
-       data nor the gap (docs/GIS-CORE.md §1.4). A block with no valid sample stays missing; a block
-       with some yields the mean of those, which is what GDAL's AVERAGE resampling does. */
-    function halveChunky(src, sw, sh, spp, T, nodata) {
-      const bytesPer = T.bits >> 3;
-      const dw = Math.max(1, Math.ceil(sw / 2)), dh = Math.max(1, Math.ceil(sh / 2));
-      const sdv = new DataView(src.buffer, src.byteOffset, src.byteLength);
-      const out = new Uint8Array(dw * dh * spp * bytesPer);
-      const odv = new DataView(out.buffer);
-      const missing = (v) => (!isFinite(v) || (nodata != null && v === nodata));
-      const fill = (nodata != null ? nodata : (T.float ? NaN : 0));
-      for (let y = 0; y < dh; y++) {
-        for (let x = 0; x < dw; x++) {
-          for (let s = 0; s < spp; s++) {
-            let sum = 0, n = 0;
-            for (let dy = 0; dy < 2; dy++) {
-              const sy = y * 2 + dy; if (sy >= sh) continue;
-              for (let dx = 0; dx < 2; dx++) {
-                const sx = x * 2 + dx; if (sx >= sw) continue;
-                const v = getSample(sdv, ((sy * sw + sx) * spp + s) * bytesPer, T, true);
-                if (missing(v)) continue;
-                sum += v; n++;
-              }
-            }
-            /* ⚠ ROUNDED FOR AN INTEGER TYPE, NOT TRUNCATED: truncation biases every overview
-               downwards, and the bias compounds with each level. */
-            const v = n === 0 ? fill : (T.float ? (sum / n) : Math.round(sum / n));
-            putSample(odv, ((y * dw + x) * spp + s) * bytesPer, v, T, true);
-          }
-        }
-      }
-      return { bytes: out, width: dw, height: dh };
-    }
-
-    /* One level's chunky samples cut into row-major tiles (condition 5). Every tile is the full
-       COG_TILE² regardless of where the image edge falls — TIFF 6.0 requires it — and the part
-       outside the image is filled with the stated missing value, never with 0: an edge tile padded
-       with zeroes hands a reader sea level and a rainless day past the end of the data. */
-    function tilesOf(src, w, h, spp, T, nodata, tile) {
-      const bytesPer = T.bits >> 3;
-      const across = Math.ceil(w / tile), down = Math.ceil(h / tile);
-      const sdv = new DataView(src.buffer, src.byteOffset, src.byteLength);
-      const pad = (nodata != null ? nodata : (T.float ? NaN : 0));
-      const out = [];
-      for (let ty = 0; ty < down; ty++) {
-        for (let tx = 0; tx < across; tx++) {
-          const buf = new Uint8Array(tile * tile * spp * bytesPer);
-          const bdv = new DataView(buf.buffer);
-          for (let y = 0; y < tile; y++) {
-            const sy = ty * tile + y;
-            for (let x = 0; x < tile; x++) {
-              const sx = tx * tile + x;
-              const inside = (sy < h && sx < w);
-              for (let s = 0; s < spp; s++) {
-                const at = ((y * tile + x) * spp + s) * bytesPer;
-                if (inside) putSample(bdv, at, getSample(sdv, ((sy * w + sx) * spp + s) * bytesPer, T, true), T, true);
-                else putSample(bdv, at, pad, T, true);
-              }
-            }
-          }
-          out.push(buf);
-        }
-      }
-      return { tiles: out, across: across, down: down };
-    }
-
     /* ══ 7.2 · ONE ASSEMBLER FOR BOTH LAYOUTS ═════════════════════════════════════════════════
        A strip TIFF and a COG differ in HOW MANY IFDs there are, WHICH tag carries the chunk offsets,
        and IN WHAT ORDER the chunk data is placed. Everything else — sorting the entries, deciding
@@ -768,8 +700,8 @@ export function makeGisExport() {
        placement, but its SIZE is known from the start (the tile count does not change), so the
        layout is computed in full and only then serialised.
 
-       ifds: [{ entries, offsetTag, countTag, chunks }]  — entries may name offsetTag/countTag with
-       any placeholder values; they are overwritten.
+       ifds: [{ entries, offsetTag, countTag, chunkLengths }] — lengths are known for uncompressed
+       samples. The caller fills the planned offsets directly, and then completes the block trailers.
        dataOrder: indexes into ifds, in the order their chunk bytes go into the file.
        leaderTrailer: write the uint32 length before and the repeated last four bytes after each
        chunk (what the ghost area declares for a COG). */
@@ -811,13 +743,14 @@ export function makeGisExport() {
         const pl = plans[idx];
         if (p & 1) p++;
         pl.chunkAt = [];
-        for (const c of pl.ifd.chunks) {
+        for (const length of pl.ifd.chunkLengths) {
           if (lt) p += 4;
           pl.chunkAt.push(p);
-          p += c.length + (lt ? 4 : 0);
+          p += length + (lt ? 4 : 0);
         }
       }
 
+      if (!Number.isSafeInteger(p) || p > 0xffffffff) throw new Error('classic-tiff-offset-out-of-range');
       const out = new Uint8Array(p);
       const dv = new DataView(out.buffer);
       out[0] = 0x49; out[1] = 0x49;                      /* II — little-endian */
@@ -831,7 +764,7 @@ export function makeGisExport() {
         for (let k = 0; k < pl.entries.length; k++) {
           const e = pl.entries[k];
           if (e.tag === pl.ifd.offsetTag) e.values = pl.chunkAt.slice();
-          else if (e.tag === pl.ifd.countTag) e.values = pl.ifd.chunks.map((c) => c.length);
+          else if (e.tag === pl.ifd.countTag) e.values = pl.ifd.chunkLengths;
         }
         const n = pl.entries.length;
         dv.setUint16(pl.at, n, true);
@@ -856,17 +789,7 @@ export function makeGisExport() {
         dv.setUint32(pl.at + 2 + n * 12, i + 1 < plans.length ? plans[i + 1].at : 0, true);
       }
 
-      for (const pl of plans) {
-        for (let c = 0; c < pl.ifd.chunks.length; c++) {
-          const buf = pl.ifd.chunks[c], at = pl.chunkAt[c];
-          out.set(buf, at);
-          if (lt) {
-            dv.setUint32(at - 4, buf.length, true);
-            out.set(buf.subarray(buf.length - 4), at + buf.length);
-          }
-        }
-      }
-      return out;
+      return { out, dv, offsets: plans.map(pl => pl.chunkAt) };
     }
 
     /* The plain-text block GDAL reads back to recognise its own layout. Every line is a claim
@@ -894,10 +817,9 @@ export function makeGisExport() {
       return { ok: true, all, want };
     }
 
-    function writeGeoTiff(rec, opts) {
+    function planGeoTiff(rec, opts) {
       const o = opts || {};
       if (rec.crs && String(rec.crs) !== 'EPSG:4326') return bad('export-crs-unsupported', { crs: String(rec.crs) });
-      if (typeof rec.read !== 'function') return bad('export-band-unreadable', { reason: 'no-read-door' });
       const selected = tiffBands(rec, o);
       if (!selected.ok) return selected;
       const { all, want } = selected;
@@ -907,7 +829,7 @@ export function makeGisExport() {
       if (!T) return bad('export-datatype-unknown', { dataType: typeName, dataTypes: Object.keys(DTYPES) });
 
       const w = rec.width, h = rec.height, n = w * h;
-      if (!(n > 0)) return bad('export-empty', { width: w, height: h });
+      if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1) return bad('export-empty', { width: w, height: h });
 
       /* ⚠ ONE GDAL_NODATA TAG FOR THE FILE. Two bands stating different missing values cannot both
          be labelled, and labelling one of them would tell the reader that the other band's missing
@@ -925,37 +847,10 @@ export function makeGisExport() {
         }
       }
 
-      /* ── the samples ─────────────────────────────────────────────────────────────────────── */
-      const planes = [];
-      for (const b of want) {
-        let arr;
-        try { arr = rec.read(b); } catch (e) { return bad('export-band-unreadable', { band: b, message: String((e && e.message) || e) }); }
-        if (!arr || typeof arr.length !== 'number') return bad('export-band-unreadable', { band: b, reason: 'not-an-array' });
-        if (arr.length !== n) return bad('export-band-unreadable', { band: b, got: arr.length, expected: n });
-        planes.push(arr);
-      }
-
-      const spp = planes.length;
+      const spp = want.length;
       const bytesPer = T.bits >> 3;
-      const strip = new Uint8Array(n * spp * bytesPer);
-      const sdv = new DataView(strip.buffer);
-      for (let i = 0; i < n; i++) {
-        for (let s = 0; s < spp; s++) {
-          let v = Number(planes[s][i]);
-          if (!isFinite(v)) {
-            /* ⚠ docs/GIS-CORE.md §1.4: 「欠損を 0 で埋めない」. A float carries NaN itself; an
-               integer has no such value, so the band must have STATED one or the write stops and
-               says which pixel. */
-            if (T.float) v = (nodata == null ? NaN : nodata);
-            else if (nodata != null) v = nodata;
-            else return bad('export-missing-not-representable', { band: want[s], pixel: i, dataType: typeName });
-          } else if (!T.float) {
-            if (!Number.isInteger(v) || v < T.min || v > T.max) {
-              return bad('export-value-out-of-range', { band: want[s], pixel: i, value: v, dataType: typeName });
-            }
-          }
-          putSample(sdv, (i * spp + s) * bytesPer, v, T, true);
-        }
+      if (!Number.isSafeInteger(n * spp * bytesPer) || n * spp * bytesPer > 0xffffffff) {
+        return bad('export-serialise-failed', { message: 'classic-tiff-offset-out-of-range' });
       }
 
       /* ── the tags ────────────────────────────────────────────────────────────────────────── */
@@ -1051,27 +946,34 @@ export function makeGisExport() {
       if (prov.license != null) E(33432, TFIELD.ASCII, asciiValues(prov.license));
 
       /* ── the layout ──────────────────────────────────────────────────────────────────────── */
-      let out, levels = null;
+      let assembled, levels = null;
       if (o.layout === 'cog') {
         /* Condition 2: halve until the whole level fits in one tile. ⚠ THE LOOP IS BOUNDED BY THE
            GEOMETRY, not by a level count somebody picked: each step at least halves the larger side,
            so a 2^31-pixel grid terminates in 31 steps and a grid already inside one tile makes no
            overviews at all (and needs none — the COG specification asks for them only above the
            tile size). */
-        levels = [{ bytes: strip, width: w, height: h }];
+        levels = [{ width: w, height: h }];
         while (Math.max(levels[levels.length - 1].width, levels[levels.length - 1].height) > COG_TILE) {
           const prev = levels[levels.length - 1];
-          levels.push(halveChunky(prev.bytes, prev.width, prev.height, spp, T, nodata));
+          levels.push({ width: Math.ceil(prev.width / 2), height: Math.ceil(prev.height / 2) });
         }
+        const chunkLength = COG_TILE * COG_TILE * spp * bytesPer;
+        let chunkBytes = 0;
+        for (const lv of levels) {
+          lv.across = Math.ceil(lv.width / COG_TILE);
+          lv.chunks = lv.across * Math.ceil(lv.height / COG_TILE);
+          chunkBytes += lv.chunks * (chunkLength + 8);
+        }
+        if (chunkBytes > 0xffffffff) return bad('export-serialise-failed', { message: 'classic-tiff-offset-out-of-range' });
 
         const ifds = levels.map((lv, i) => {
-          const cut = tilesOf(lv.bytes, lv.width, lv.height, spp, T, nodata, COG_TILE);
           const es = imageEntries(lv.width, lv.height);
           es.push({ tag: 322, type: TFIELD.LONG, values: [COG_TILE] });
           es.push({ tag: 323, type: TFIELD.LONG, values: [COG_TILE] });
           /* placeholders — assembleTiff overwrites both once the file's shape is known */
-          es.push({ tag: 324, type: TFIELD.LONG, values: cut.tiles.map(() => 0) });
-          es.push({ tag: 325, type: TFIELD.LONG, values: cut.tiles.map(() => 0) });
+          es.push({ tag: 324, type: TFIELD.LONG, values: new Array(lv.chunks).fill(0) });
+          es.push({ tag: 325, type: TFIELD.LONG, values: new Array(lv.chunks).fill(0) });
           /* ⚠ NODATA ON EVERY LEVEL — BUT ONCE PER LEVEL. A reader that opens an overview directly,
              which is the whole reason the overview is there, must be told which of its samples are
              gaps; inheritance from IFD 0 is a convention, not a guarantee. IFD 0 already carries the
@@ -1094,25 +996,25 @@ export function makeGisExport() {
                this file」. Without it a reader sees a multi-page TIFF and may draw page 2 as data. */
             es.push({ tag: 254, type: TFIELD.LONG, values: [1] });
           }
-          return { entries: es, offsetTag: 324, countTag: 325, chunks: cut.tiles };
+          return { entries: es, offsetTag: 324, countTag: 325, chunkLengths: new Array(lv.chunks).fill(chunkLength) };
         });
 
         /* Condition 4: smallest overview first, full resolution last. */
         const dataOrder = ifds.map((_, i) => i).reverse();
-        out = assembleTiff({ ifds: ifds, dataOrder: dataOrder, ghost: cogGhost(), leaderTrailer: true });
+        assembled = assembleTiff({ ifds: ifds, dataOrder: dataOrder, ghost: cogGhost(), leaderTrailer: true });
       } else {
         const es = imageEntries(w, h);
         es.push({ tag: 273, type: TFIELD.LONG, values: [0] });   /* StripOffsets — patched */
         es.push({ tag: 278, type: TFIELD.LONG, values: [h] });   /* one strip: the whole image */
         es.push({ tag: 279, type: TFIELD.LONG, values: [0] });   /* StripByteCounts — patched */
         for (const e of entries) es.push(e);
-        out = assembleTiff({
-          ifds: [{ entries: es, offsetTag: 273, countTag: 279, chunks: [strip] }],
+        assembled = assembleTiff({
+          ifds: [{ entries: es, offsetTag: 273, countTag: 279, chunkLengths: [n * spp * bytesPer] }],
         });
       }
 
       return {
-        bytes: out,
+        ...assembled, w, h, want, T, spp, bytesPer, typeName, nodata, levels,
         stated: {
           width: w, height: h, bands: want.length, bandIndexes: want.slice(),
           dataType: typeName, compression: 'none',
@@ -1138,6 +1040,153 @@ export function makeGisExport() {
           provenanceCarried: prov.raw != null,
         },
       };
+    }
+
+    function tiffPixelAt(plan, level, col, row) {
+      const tile = plan.levels?.[level];
+      const pixelBytes = plan.spp * plan.bytesPer;
+      if (!tile) return plan.offsets[0][0] + (row * plan.w + col) * pixelBytes;
+      const index = Math.floor(row / COG_TILE) * tile.across + Math.floor(col / COG_TILE);
+      return plan.offsets[level][index] + ((row % COG_TILE) * COG_TILE + col % COG_TILE) * pixelBytes;
+    }
+
+    /* The source may be a full resident array or a requested window. Both paths validate
+       samples and write them into exactly the same chunky strip/tile positions. */
+    function writeTiffWindow(plan, band, slots, values, x, y, width, height) {
+      const { T, dv, spp, bytesPer, nodata, typeName, w } = plan;
+      if (!values || typeof values.length !== 'number') return bad('export-band-unreadable', { band, reason: 'not-an-array' });
+      if (values.length !== width * height) return bad('export-band-unreadable', { band, got: values.length, expected: width * height });
+      for (let row = 0; row < height; row++) {
+        for (let from = 0; from < width;) {
+          const col = x + from;
+          const end = plan.levels ? Math.min(width, from + COG_TILE - col % COG_TILE) : width;
+          let at = tiffPixelAt(plan, 0, col, y + row);
+          for (; from < end; from++, at += spp * bytesPer) {
+            let value = Number(values[row * width + from]);
+            if (!isFinite(value)) {
+              if (!T.float && nodata == null) return bad('export-missing-not-representable',
+                { band, pixel: (y + row) * w + x + from, dataType: typeName });
+              value = nodata ?? NaN;
+            } else if (!T.float && (!Number.isInteger(value) || value < T.min || value > T.max)) {
+              return bad('export-value-out-of-range', { band, pixel: (y + row) * w + x + from, value, dataType: typeName });
+            }
+            for (const slot of slots) putSample(dv, at + slot * bytesPer, value, T, true);
+          }
+        }
+      }
+      return null;
+    }
+
+    /* Overviews average already-encoded samples in the finer level. This retains its type
+       rounding, NoData, and the addition order across each 2×2 block. TIFF padding extends
+       each tile to its nominal dimensions. The leader and trailer are last. */
+    function* finishTiff(plan) {
+      const { T, dv, out, spp, bytesPer, nodata, levels, offsets } = plan;
+      if (!levels) return;
+      const fill = nodata ?? (T.float ? NaN : 0), tileBytes = COG_TILE * COG_TILE * spp * bytesPer;
+      for (let level = 0; level < levels.length; level++) {
+        const { width, height, across } = levels[level], prev = levels[level - 1];
+        const children = new Array(4);
+        for (let i = 0; i < offsets[level].length; i++) {
+          const at = offsets[level][i], x0 = (i % across) * COG_TILE, y0 = Math.floor(i / across) * COG_TILE;
+          const cols = Math.min(COG_TILE, width - x0), rows = Math.min(COG_TILE, height - y0);
+          for (let y = 0; y < COG_TILE; y++) {
+            for (let x = 0; x < COG_TILE; x++) {
+              const inside = x < cols && y < rows;
+              if (inside && !prev) continue;
+              const from = at + (y * COG_TILE + x) * spp * bytesPer;
+              const childX = 2 * (x0 + x), childY = 2 * (y0 + y);
+              let childCount = 0;
+              if (inside) {
+                for (let dy = 0; dy < 2 && childY + dy < prev.height; dy++) {
+                  for (let dx = 0; dx < 2 && childX + dx < prev.width; dx++) {
+                    children[childCount++] = tiffPixelAt(plan, level - 1, childX + dx, childY + dy);
+                  }
+                }
+              }
+              for (let band = 0; band < spp; band++) {
+                const byte = band * bytesPer;
+                let sum = 0, valid = 0;
+                for (let i = 0; i < childCount; i++) {
+                  const value = getSample(dv, children[i] + byte, T, true);
+                  if (!isFinite(value) || value === nodata) continue;
+                  sum += value;
+                  valid++;
+                }
+                const value = valid ? (T.float ? sum / valid : Math.round(sum / valid)) : fill;
+                putSample(dv, from + byte, value, T, true);
+              }
+            }
+          }
+          dv.setUint32(at - 4, tileBytes, true);
+          out.set(out.subarray(at + tileBytes - 4, at + tileBytes), at + tileBytes);
+          yield undefined;
+        }
+      }
+    }
+
+    function writeGeoTiff(rec, opts) {
+      if (typeof rec.read !== 'function') return bad('export-band-unreadable', { reason: 'no-read-door' });
+      try {
+        const plan = planGeoTiff(rec, opts);
+        if (plan.ok === false) return plan;
+        for (const [slot, band] of plan.want.entries()) {
+          let values;
+          try { values = rec.read(band); } catch (error) { return bad('export-band-unreadable', { band, message: String(error?.message || error) }); }
+          const invalid = writeTiffWindow(plan, band, [slot], values, 0, 0, plan.w, plan.h);
+          if (invalid) return invalid;
+        }
+        for (const _ of finishTiff(plan)) { /* synchronous caller */ }
+        return { bytes: plan.out, stated: plan.stated };
+      } catch (error) { return bad('export-serialise-failed', { message: String(error?.message || error) }); }
+    }
+
+    async function writeWindowedTiff(rec, opts, signal) {
+      try {
+        signal?.throwIfAborted();
+        const plan = planGeoTiff(rec, opts);
+        if (plan.ok === false) return plan;
+        const byBand = new Map();
+        plan.want.forEach((band, slot) => {
+          if (!byBand.has(band)) byBand.set(band, []);
+          byBand.get(band).push(slot);
+        });
+        let last = Date.now();
+        const yieldIfDue = async () => {
+          if (Date.now() - last >= 16) { await new Promise(resolve => setTimeout(resolve, 0)); last = Date.now(); }
+          signal?.throwIfAborted();
+        };
+        /* One decoded plane window at a time, with the same dimensions as a COG tile. TIFF
+           strips accept the same logical windows without changing their physical layout. */
+        for (let y = 0; y < plan.h; y += COG_TILE) {
+          const height = Math.min(COG_TILE, plan.h - y);
+          for (let x = 0; x < plan.w; x += COG_TILE) {
+            const width = Math.min(COG_TILE, plan.w - x);
+            for (const [band, slots] of byBand) {
+              signal?.throwIfAborted();
+              let result;
+              try { result = await rec.readRegion({ band, x, y, width, height, signal }); }
+              catch (error) {
+                if (signal?.aborted) throw error;
+                return bad('export-band-unreadable', { band, x, y, message: String(error?.message || error) });
+              }
+              signal?.throwIfAborted();
+              if (result?.ok !== true) return bad('export-band-unreadable', { band, x, y, reason: result?.why, detail: result?.detail });
+              const { region } = result;
+              if (region?.x !== x || region.y !== y || region.width !== width || region.height !== height) {
+                return bad('export-band-unreadable', { band, x, y, reason: 'unexpected-raster-window' });
+              }
+              const invalid = writeTiffWindow(plan, band, slots, region.values, x, y, width, height);
+              if (invalid) return invalid;
+              await yieldIfDue();
+            }
+          }
+        }
+        for (const _ of finishTiff(plan)) await yieldIfDue();
+        return { bytes: plan.out, stated: plan.stated };
+      } catch (error) {
+        return bad('export-serialise-failed', { message: signal?.aborted ? 'cancelled' : String(error?.message || error) });
+      }
     }
 
     /* ══ 7.3 · GEOPACKAGE (#R783) ═════════════════════════════════════════════════════════════
@@ -1669,7 +1718,14 @@ export function makeGisExport() {
       if (!got.ok) return got.res;
       const rec = got.rec, o = opts || {};
       const fmt = (o.format == null || String(o.format) === '') ? null : formatById(o.format);
-      if (rec.loadBand && (fmt?.id === 'geotiff' || fmt?.id === 'cog')) {
+      const rasterFormat = fmt?.id === 'geotiff' || fmt?.id === 'cog';
+      if (rasterFormat && rec.kind === 'raster' && typeof rec.readRegion === 'function') {
+        const made = await writeWindowedTiff(rec, { ...o, layout: fmt.id === 'cog' ? 'cog' : 'strip' }, signal);
+        if (made.ok === false) return made;
+        return { ok: true, format: fmt.id, mediaType: fmt.mediaType, filename: filenameFor(rec, fmt),
+          bytes: made.bytes, text: null, stated: made.stated };
+      }
+      if (rec.loadBand && rasterFormat) {
         const selected = tiffBands(rec, o);
         if (!selected.ok) return selected;
         for (const band of selected.want) {

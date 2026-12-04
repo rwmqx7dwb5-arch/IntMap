@@ -411,6 +411,41 @@ test('raster resampling repairs only the missing window in a completed plan', as
   assert.deepEqual(repaired.dataset.read(0), first.dataset.read(0));
 });
 
+test('oversize resampling stores output strips independently of the optional cache', async () => {
+  const { memoryBackend } = await import('../js/gis-packed.js');
+  const backend = memoryBackend(), sizes = [], reads = [];
+  const put = backend.put, get = backend.get;
+  backend.put = async (key, bytes) => { sizes.push(bytes.byteLength); return put(key, bytes); };
+  backend.get = async key => { reads.push(key); return get(key); };
+  const prior = globalThis.IntMapGisScale;
+  globalThis.IntMapGisScale = { backend };
+  try {
+    const B = await boot({ warp: true, budgetBytes: 256 });
+    B.project.cache.setEnabled(false);
+    const { src, target } = warpFixture(B.data);
+    const step = { op: 'resample', inputs: [src.id, target.id], params: { method: 'nearest' } };
+    const result = await B.ops.run(step);
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.stats.windows.windowed, true);
+    assert.equal(result.stats.windows.storage, 'memory'); // Injected backend represents browser storage.
+    assert.equal(result.stats.memory.outputHeld, 'window');
+    assert.equal(result.dataset.read(0), null);
+    assert.match(result.dataset.recoveryFingerprint.sha256, /^[0-9a-f]{64}$/);
+    assert.ok(sizes.length > 1 && Math.max(...sizes) < 8 * 8 * 8);
+    assert.equal(sizes.reduce((total, size) => total + size, 0), 8 * 8 * 8);
+    const part = await result.dataset.readRegion({ x: 2, y: 2, width: 2, height: 1 });
+    assert.deepEqual([...part.region.values], [5, 5]);
+    assert.equal(reads.length, 1);
+    assert.equal(result.dataset.read(0), null);
+    const preview = await result.dataset.readPreview(0, 2, 2);
+    assert.deepEqual([...preview.values], [5, 7, 13, 15]);
+    assert.deepEqual([preview.stats[0].min, preview.stats[0].max, preview.stats[0].count], [0, 15, 64]);
+    B.data.remove(result.dataset.id);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(backend.size(), 0);
+  } finally { globalThis.IntMapGisScale = prior; }
+});
+
 test('pointwise raster operations take bounded strips from a split input', async () => {
   const B = await boot({warp:true, budgetBytes:256});
   const calls = [];
@@ -428,6 +463,83 @@ test('pointwise raster operations take bounded strips from a split input', async
   assert.equal(out.ok, true, JSON.stringify(out));
   assert.deepEqual(Array.from(out.dataset.read(0)), Array(16).fill(5));
   assert.deepEqual(calls, [['a',0,0,4,2], ['b',0,0,4,2], ['a',0,2,4,2], ['b',0,2,4,2]]);
+});
+
+test('zonal reads only the disjoint polygon windows from a split raster', async () => {
+  const { data, ops } = await boot({ warp: true });
+  const calls = [];
+  const raster = data.add({ kind: 'raster', title: 'windowed values', width: 6, height: 4,
+    grid: { west: 0, north: 4, pixelLng: 1, pixelLat: 1 }, bands: [{ name: 'height', unit: 'm' }],
+    read() { throw new Error('zonal must not read the whole band'); },
+    loadBand() { throw new Error('zonal must not pre-load the whole band'); },
+    async readRegion({ x, y, width, height }) {
+      calls.push([x, y, width, height]);
+      return { ok: true, region: { values: Float64Array.from({ length: width * height },
+        (_, i) => x + i % width + 10 * (y + Math.floor(i / width))) } };
+    },
+  });
+  const zones = data.add({ title: 'zones', features: [feat({ type: 'MultiPolygon', coordinates: [
+    box(.11, 3.11, .89, 3.89).coordinates, box(5.11, .11, 5.89, .89).coordinates,
+  ] }, {})] });
+  const result = await ops.run({ op: 'zonal', inputs: [zones.id, raster.id], params: { stat: 'sum' } });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  const properties = result.dataset.features()[0].properties;
+  assert.equal(properties.sum_height, 35);
+  assert.equal(properties._pixels, 2);
+  assert.deepEqual(calls, [[0, 0, 1, 1], [5, 3, 1, 1]]);
+});
+
+test('mosaic keeps aligned window-backed inputs lazy and preserves overlap and missing values', async () => {
+  const { memoryBackend } = await import('../js/gis-packed.js');
+  const backend = memoryBackend(), prior = globalThis.IntMapGisScale;
+  globalThis.IntMapGisScale = { backend };
+  try {
+    const { data, ops } = await boot({ warp: true, budgetBytes: 160 });
+    const calls = [];
+    const sheet = (west, value) => data.add({ kind: 'raster', width: 4, height: 4,
+      grid: { west, north: 4, pixelLng: 1, pixelLat: 1 }, bands: [{ name: 'height', unit: 'm' }],
+      read() { throw new Error('mosaic must not read a whole input'); },
+      loadBand() { throw new Error('mosaic must not load a whole input'); },
+      async readRegion({ x, y, width, height }) {
+        calls.push([west, x, y, width, height]);
+        return { ok: true, region: { values: Float64Array.from({ length: width * height }, (_, i) => (
+          y === 0 && i < width && x + i === 3 ? NaN : value
+        )) } };
+      },
+    });
+    const a = sheet(0, 2), b = sheet(2, 4);
+    const result = await ops.run({ op: 'mosaic', inputs: [a.id, b.id], params: { overlap: 'mean', method: 'nearest' } });
+    assert.equal(result.ok, true, JSON.stringify(result));
+    assert.equal(result.dataset.read(0), null);
+    const part = await result.dataset.readRegion({ x: 0, y: 0, width: 6, height: 2 });
+    assert.deepEqual([...part.region.values], [2, 2, 3, 4, 4, NaN, 2, 2, 3, 3, 4, 4]);
+    assert.equal(result.stats.overlapPixels, 7);
+    assert.equal(result.stats.nodata, 1);
+    assert.equal(result.stats.integrity.spatialIntegrity.status, 'verified');
+    assert.ok(calls.every(([, , , , h]) => h < 4));
+  } finally { globalThis.IntMapGisScale = prior; }
+});
+
+test('mosaic of grids at different resolutions gives window-backed and resident inputs the same values', async () => {
+  async function run(windowed) {
+    const { data, ops } = await boot({ warp: true, budgetBytes: 64 * 1024 });
+    const create = (west, unit, pixel, value) => {
+      const spec = { kind: 'raster', width: 4, height: 4, grid: { west, north: 4, pixelLng: pixel, pixelLat: pixel },
+        bands: [{ name: 'height', unit }], read: () => new Float64Array(16).fill(value) };
+      if (windowed) {
+        spec.read = () => { throw new Error('mosaic must use windows'); };
+        spec.readRegion = async ({ width, height }) => ({ ok: true,
+          region: { values: new Float64Array(width * height).fill(value) } });
+      }
+      return data.add(spec);
+    };
+    const a = create(0, 'm', 1, 40), b = create(1.25, 'cm', .5, 2000);
+    const out = await ops.run({ op: 'mosaic', inputs: [a.id, b.id], params: { overlap: 'mean', method: 'bilinear', rule: 'first' } });
+    assert.equal(out.ok, true, JSON.stringify(out));
+    assert.equal(out.stats.integrity.spatialIntegrity.status, 'verified');
+    return [...out.dataset.read(0)];
+  }
+  assert.deepEqual(await run(true), await run(false));
 });
 
 test('R819 ⑥c キャッシュが無い構築では、予算超過の陳述がそのまま運ばれる', async () => {

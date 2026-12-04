@@ -1193,9 +1193,11 @@ export function makeGisRaster() {
       if (multi === null) return refuse('zone-wraps-world');
       if (!multi?.length) return refuse('zone-not-areal', { type: geometry.type == null ? null : String(geometry.type) });
       if (earthKm() == null) return refuse('geodesy-missing');
-      const V = values(raster, bandIndex);
+      const windowSource = typeof raster.readRegion === 'function';
+      const V = windowSource ? band(raster, bandIndex) : values(raster, bandIndex);
       if (!V.ok) return V;
       const wantClasses = !!(opts && (opts.classes === true || opts.histogram === true));
+      const nodata = isNum(V.band.nodata) ? V.band.nodata : null;
 
       /* ══ ⚠⚠⚠ (#R764) 境界の画素をどう数えるか — 判断であって、既定の変更ではない ═════════════
          The header above states centre-in-polygon as a JUDGEMENT and argues it well: a fractional
@@ -1269,9 +1271,11 @@ export function makeGisRaster() {
       let windowIndex = 0, rangeIndex = 0;
       let nextRow = bands[0]?.firstRow, nextCol = bands[0]?.ranges[0][0];
       let curRow = -1, lat = 0, cellKm2 = 0, base = 0;
+      let windowRows, windowFirst;
 
       const step = () => {
         const row = nextRow, col = nextCol;
+        const readRange = windowSource ? windowRows[rangeIndex] : null;
         const band = bands[windowIndex];
         if (nextCol++ === band.ranges[rangeIndex][1]) {
           rangeIndex++;
@@ -1307,8 +1311,8 @@ export function makeGisRaster() {
         }
         const cellW = cellKm2 * w;
         areaKm2 += cellW;
-        const val = V.values[base + col];
-        if (missing(val, V.nodata)) { nodataCount++; return; }
+        const val = readRange ? readRange.values[(row - windowFirst) * readRange.width + col - readRange.first] : V.values[base + col];
+        if (missing(val, nodata)) { nodataCount++; return; }
         count++;
         sum += val;
         sumWeighted += val * w;
@@ -1370,7 +1374,35 @@ export function makeGisRaster() {
         return out;
       };
 
-      return paced(total, step, useCtx(opts), finish);
+      const ctx = useCtx(opts);
+      if (!windowSource) return paced(total, step, ctx, finish);
+      return (async () => {
+        const cap = Math.min(opts?.windowBytes ?? 8 * 1024 * 1024, 8 * 1024 * 1024);
+        const signal = ctx?.signal ?? opts?.signal;
+        const progress = ctx && { tick: units => ctx.tick(units, total) };
+        let done = 0;
+        for (const { firstRow, lastRow, ranges } of bands) {
+          const columns = ranges.reduce((n, [first, last]) => n + last - first + 1, 0);
+          const rows = Math.max(1, Math.floor(cap / (columns * Float64Array.BYTES_PER_ELEMENT)));
+          for (let y = firstRow; y <= lastRow; y += rows) {
+            if (signal?.aborted) return cancelled(done, total);
+            const height = Math.min(rows, lastRow - y + 1);
+            windowFirst = y;
+            windowRows = [];
+            for (const [first, last] of ranges) {
+              const width = last - first + 1;
+              const read = await raster.readRegion({ band: V.index, x: first, y, width, height, signal });
+              if (!read.ok) return read;
+              if (read.region?.values?.length !== width * height) return refuse('read-length-mismatch', { bandIndex: V.index });
+              windowRows.push({ first, width, values: read.region.values });
+            }
+            const walked = await paced(columns * height, step, progress, () => ({ ok: true }));
+            if (!walked.ok) return walked.why === 'cancelled' ? cancelled(done + walked.done, total) : walked;
+            done += columns * height;
+          }
+        }
+        return signal?.aborted ? cancelled(done, total) : finish();
+      })();
     }
 
     /* ── mask ─────────────────────────────────────────────────────────────────────────────────── */
@@ -2444,7 +2476,7 @@ export function makeGisRaster() {
        answered as lat +90 always was. Nothing that answered before changes its number; a replayed
        step that was an `outside` refusal may now be a value (and a bilinear fraction at a wrapped
        longitude is taken in the wrapped frame). */
-    const KERNEL_VERSION = 'raster-10';
+    const KERNEL_VERSION = 'raster-11';
 
     const API = {
       /* see KERNEL_VERSION above — js/gis-project.js records which kernel answered */

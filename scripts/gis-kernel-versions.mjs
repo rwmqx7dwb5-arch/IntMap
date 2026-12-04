@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-19', sha256: 'bcc0855131e2b0db1c54cc2757b6cffbed0d5c045989519c91c2ef23d6331881' },
+  'js/gis-ops.js': { version: 'ops-20', sha256: 'da198e2231414144ca8319caec1b3065a38d2ef6acc1f9fb975a176a9f301e99' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -244,7 +244,7 @@ export const KERNELS = {
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
   /* Component windows let the same split zone answer with pixels where its raw envelope was refused. */
-  'js/gis-raster.js': { version: 'raster-10', sha256: '56cb88c1cffbc684a563dd55cab27be89d8aba5401a8d4abff1d55e76af606aa' },
+  'js/gis-raster.js': { version: 'raster-11', sha256: '4d56520537b87f5ec298ce6d0a9efc0f9b44c7549bc7124dfc7f9508314f5a7e' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */
@@ -327,6 +327,7 @@ export const KERNELS = {
    not — and an absence is what let four answer-bearing kernels sit outside the ledger for a whole
    round. ⚠ 「まだ版を付けていない」 is not a reason. If it can change an answer it declares a version. */
 export const NOT_A_KERNEL = {
+  'js/gis-raster-windows.js': 'stores and retrieves immutable strips of values already produced by the raster and warp kernels',
   'js/gis-pipeline.js': 'a ledger of what stage each discovered dataset reached, and inspectors that LOOK at what a reader measured; it computes no value a recipe replays and writes no dataset — a saved recipe never replays through it',
   'js/gis-catalog-search.js': 'ranks and filters records a catalogue stated; it reads nothing and produces no value a saved recipe replays',
   'js/gis-fetch.js': 'chooses WHICH road a request takes (direct, the data relay, a signed address) and keeps the bytes it was given; it reads no value, so it cannot change a number — the same bytes arrive by every road, and a saved recipe replays by its recorded provenance',
