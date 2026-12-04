@@ -1,6 +1,8 @@
 ---
 title: 南アジアと東南アジアの行政区分の出典と有効日を整理
 date: 2026-12-04
+newsen: Chronos adds the documented affiliations of Côn Đảo and restores two administrative records in 1940s Thailand.
+newsjp: Chronos にコンダオ島の所属と、1940年代のタイの行政区画2件を追加しました。
 ---
 
 コンダオ郡のバリア＝ブンタウ省への法定所属は1991年8月12日、仮の人民委員会設置は10月3日、県機関の正式稼働は11月1日。8月12日から11月1日の期間は、郡史で場所と所属を確認できた島のみを描く。6つの本土部品と島の実務移管日は引き続き保留した。 [国会決議](https://quochoi.vn/tulieuquochoi/anpham/Pages/anpham.aspx?AnPhamItemID=3009) [コンダオ郡史](https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/DC.1225-LSU_DBO_HUYEN_CON_DAO_11zon.pdf#page=192)
