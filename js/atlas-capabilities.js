@@ -1763,7 +1763,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
         return runtime.dispatch(a, { turnId: (opts && opts.turnId) || null, source: (opts && opts.source) || '',
           operationId: (opts && opts.operationId) || '', capabilityId: cap.id,
           turnKey: opts?.turnKey, requestKey: opts?.requestKey, signal: opts?.signal, deadlineAt: opts?.deadlineAt,
-          runWithoutWriteLock: opts?.runWithoutWriteLock,
+          runWithoutWriteLock: opts?.runWithoutWriteLock, externalContentSeen: opts?.externalContentSeen === true,
           /* (atlas-orchestration) the executor's progress(p) for THIS operation, so a case that runs for a while (research.delegate) can say what it is doing in the work trace */
           progress: (opts && typeof opts.progress === 'function') ? opts.progress : undefined });
       };

@@ -362,7 +362,7 @@ function makeAtlasExecutor(HOST, CTX) {
            find_capability, and the one message key for it ('atlas.code.needs_confirm', nine languages)
            had no issuer. This is the issuer, and the rule is about PROVENANCE, not about the request:
              'always'   — never on anyone's say-so without the reader's token (`opts.confirmed`);
-             'explicit' — on the model's say-so (source 'atlas') only while nothing from outside the
+             'explicit' — on an Atlas or program call only while nothing from outside the
                           conversation has been in front of it this turn (`opts.externalContent`,
                           js/atlas-agent.js `turn.externalContentSeen`). A UI button (source 'ui'),
                           a map click that resumes an operation ('atlas-resume') and a plain request
@@ -389,7 +389,7 @@ function makeAtlasExecutor(HOST, CTX) {
            'explicit' rule above — the model's say-so, after outside content, this turn. Nothing is refused and
            no capability is withdrawn: the reader answers, and the same call runs. ⚠ ASKED HERE, BEFORE step 5:
            a confirmation after the press is a report, not a question. */
-        var mayAsk = !opts.confirmed && op.source === 'atlas' && !!opts.externalContent;
+        var mayAsk = !opts.confirmed && (op.source === 'atlas' || op.source === 'program') && !!opts.externalContent;
         var eff = '';
         /* only asked when its answer can change the outcome — a button press from the UI, a plain turn and an
            'explicit' row (which asks anyway) never pay for resolving the target twice */
@@ -475,6 +475,7 @@ function makeAtlasExecutor(HOST, CTX) {
               /* (atlas-verify-metrics) the KEY the model calls of this run are made under: a delegated worker's own child key, else absent (the capability uses the reader's turn key) */
               turnKey: op.turnKey, requestKey,
               signal: signal, operationId: operationId, deadlineAt: opts.deadlineAt, runWithoutWriteLock,
+              externalContentSeen: opts.externalContent === true,
               progress: function (p) { op.progress = p; phase(op, 'progress', { progress: p }); }
             });
             if (raw && typeof raw.then === 'function') raw = await raw;

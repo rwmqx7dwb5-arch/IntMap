@@ -223,7 +223,7 @@ export function makeCapabilityBridge(deps) {
     const run = (async () => {
       let res = null;
       try {
-        const facts = Object.assign(Object.create(turn), { callSignal: signal, deadlineAt: deadline });
+        const facts = Object.assign(Object.create(turn), { callSignal: signal, deadlineAt: deadline, fromProgram: true });
         res = await execute({ name: 'run_capability', arguments: { id: cap.id, args } }, facts);
       }
       catch (e) { stats.unobserved++; return { v: PROTOCOL.version, seq: s, kind, ok: false, observed: false, why: 'execute-threw', detail: String((e && e.message) || e), capability: cap.id }; }

@@ -691,6 +691,7 @@ export function makeComputeSandbox(opts) {
           settled = true;
           if (timer) clearTimeout(timer);
           if (entry) disposeWorker(entry);
+          if (bridge?.bridge?.summary().inFlight) bridge.bridge.cancel('the interpreter ended');
           if (signal) { try { signal.removeEventListener('abort', onAbort); } catch (_) { } }
           res.phase = phase; res.elapsedMs = Date.now() - t0;
           res.host = { readyMs, runObservedMs, postMs, preinitialized: readyMs === 0, workerRoundTripMs: performance.now() - clockStart };

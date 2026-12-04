@@ -246,3 +246,22 @@ test('R447 ⑥: ai-proxy answers 429 in exactly two places, and both carry `used
   assert.match(read('supabase/migrations/20260718090000_baseline.sql'), /do update set count = u\.count \+ 1\s*\r?\n\s*where u\.count < p_limit/,
     'the daily 429 is only reachable with a row already at the limit');
 });
+
+test('a lost Liquid reply is received again with the same key while a continuation has a new key', async () => {
+  let responses = 0;
+  const h = await harness({ respond: async () => {
+    if (responses++ === 0) return res(200, '{"text":');
+    return res(200, JSON.stringify({ text: '{"rows":[]}', meta: { modelServed: 'd1.3-ultra' } }));
+  } });
+  const opts = { task: 'atlas_classify', turnId: 'classification-turn-test' };
+  const first = await h.IM.askAIJSONEnvelope('first batch', '', null, opts);
+  assert.deepEqual(first.data, { rows: [] });
+  const continuation = await h.IM.askAIJSONEnvelope('remaining rows', '', null, opts);
+  assert.deepEqual(continuation.data, { rows: [] });
+  const keys = h.calls.map(call => call.opts.headers['x-intmap-replay']);
+  assert.equal(keys.length, 3);
+  assert.ok(keys[0]);
+  assert.equal(keys[0], keys[1]);
+  assert.equal(h.calls[0].opts.body, h.calls[1].opts.body);
+  assert.notEqual(keys[0], keys[2]);
+});

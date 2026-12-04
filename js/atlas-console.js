@@ -1321,7 +1321,7 @@ export function atlasConsole(HOST){
        never run a capability outside a live question (the browser spec of the Python bridge failed on exactly that). A turn-only capability (research.delegate) still says so for itself. */
     async function _kernelRun(action,turn){ try{ const type=action&&action.type; const args=Object.assign({},action); delete args.type; for(const k of Object.keys(args)) if(k.slice(0,2)==='__') delete args[k];
       const OS=_OSK; if(!OS||typeof OS.execute!=='function') return { ok:false, error:'no_turn', message:'no turn is running' };
-      const r=await OS.execute(type,args,{ source:'program', signal:turn?.callSignal, deadlineAt:turn?.deadlineAt }); const st=r&&r.status; const ok=st==='completed'||st==='partial';
+      const r=await OS.execute(type,args,{ source:'program', signal:turn?.callSignal, deadlineAt:turn?.deadlineAt, externalContent:turn?.externalContentSeen===true }); const st=r&&r.status; const ok=st==='completed'||st==='partial';
       return { ok:ok, html:(r&&r.html)||'', meta:Object.assign({ status:st, code:r&&r.code, produced:(r&&r.produced)||[] },(r&&r.meta)||(r&&r.rawResult&&r.rawResult.meta)||{}) }; }
       catch(e){ return { ok:false, error:'execution_failed', message:String((e&&e.message)||e) }; } }
     /* ---- (#R43) CHOROPLETH — genuine "data + map" combined output ("データやレイヤー、地図を組み合わせた複合的な
@@ -3352,9 +3352,9 @@ export function atlasConsole(HOST){
         const beforeRemoval=removing?mapIds():null;
         const signal=_linkSignals(turnSignal,a.__callSignal);
         try{ const _cap=CAPS.resolve(a.type); const _args={}; Object.keys(a).forEach(k=>{ if(k!=='type'&&k.slice(0,2)!=='__') _args[k]=a[k]; });
-          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:'atlas', turnId, turnKey, externalContent:a.__externalContent===true, signal, deadlineAt:a.__deadlineAt});
+          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:a.__fromProgram?'program':'atlas', turnId, turnKey, externalContent:a.__externalContent===true, signal, deadlineAt:a.__deadlineAt});
           if(superseded()||signal?.aborted) return fails;
-          if(_ar?.status==='needs_input'&&_ar.code==='needs_confirm'){
+          if(!a.__fromProgram&&_ar?.status==='needs_input'&&_ar.code==='needs_confirm'){
             confirmation=_requestConfirmation(ai,_ar,signal);
             const decision=await (awaitInput?awaitInput(confirmation.decision):confirmation.decision);
             _mark0=_surfaceMark();
@@ -3371,7 +3371,7 @@ export function atlasConsole(HOST){
            model has been shown for the thing that was actually asked for. So it is rendered, it is
            REMEMBERED (askHere() resumes it when the map is clicked), and it stays out of `fails`. */
         if(_ar&&(confirmation||_ar.status==='needs_input'||_ar.status==='running')){ r.html=IntMapSafe.markup`${r.html}${RESULTS.render(_ar,{L,esc,atlas:true})}`; }
-        if(_ar?.status==='needs_input'&&_ar.inputRequest) _pendingInput={ result:_ar, bubble:ai, at:Date.now() };
+        if(!a.__fromProgram&&_ar?.status==='needs_input'&&_ar.inputRequest) _pendingInput={ result:_ar, bubble:ai, at:Date.now() };
         if(confirmation) r.meta=Object.assign({},r.meta,{confirmation:confirmation.choice});
         if(r.ok===false&&!(_ar&&(_ar.status==='needs_input'||_ar.status==='running'))) fails.push(a);
         const _drew=(!readOnly&&(r.ok!==false||_ar?.status==='partial'))?_drewSince(_mark0):[];
@@ -3733,7 +3733,7 @@ export function atlasConsole(HOST){
       const _ranActions=[];
       const readerLayerEdits=new Map();
       stopLayerWatch=watchReaderLayers(id=>readerLayerEdits.set(id,ASTATE.turn(turn)?.writeIntervals?.length||0));
-      const _runOne=async(action,turn)=>{ if(gen!==_runGen||_turnSignal?.aborted||turn?.callSignal?.aborted) return {ok:false,error:'aborted'}; const debug=_atlasDbg; action.__externalContent=!!(turn&&turn.externalContentSeen); action.__callSignal=(turn&&turn.callSignal)||undefined; action.__deadlineAt=turn?.deadlineAt; action.__deliveryId=turn?.callId; let _asked=null; try{ if(_atlasDbg) _asked=JSON.parse(JSON.stringify(action,(k,v)=>String(k).slice(0,2)==='__'?undefined:v)); }catch(_){}   /* (atlas-quality-lab) the action AS THE SURFACE BUILT IT, before the dispatch adds its own stamps — the key a replay answers it by */   /* (#R801) stamped UNCONDITIONALLY from the agent's turn record, so a `__externalContent` the model wrote into its arguments is overwritten rather than read; `__` keys never reach the executor's arguments (below) nor `callKey` */ const before=((ai.__atlResults||[]).length);
+      const _runOne=async(action,turn)=>{ if(gen!==_runGen||_turnSignal?.aborted||turn?.callSignal?.aborted) return {ok:false,error:'aborted'}; const debug=_atlasDbg; action.__externalContent=!!(turn&&turn.externalContentSeen); action.__callSignal=(turn&&turn.callSignal)||undefined; action.__deadlineAt=turn?.deadlineAt; action.__fromProgram=turn?.fromProgram===true; action.__deliveryId=turn?.callId; let _asked=null; try{ if(_atlasDbg) _asked=JSON.parse(JSON.stringify(action,(k,v)=>String(k).slice(0,2)==='__'?undefined:v)); }catch(_){}   /* (atlas-quality-lab) the action AS THE SURFACE BUILT IT, before the dispatch adds its own stamps — the key a replay answers it by */   /* (#R801) stamped UNCONDITIONALLY from the agent's turn record, so a `__externalContent` the model wrote into its arguments is overwritten rather than read; `__` keys never reach the executor's arguments (below) nor `callKey` */ const before=((ai.__atlResults||[]).length);
         /* Alternative answers for one declared deliverable share a card. Separate targets can share a plan step. */
         if(!action.__goalKey&&TRES.ANSWER_TYPES[action.type]&&turn?.planTarget) action.__goalKey='goal:'+_turnKey+':'+turn.planStep+':'+turn.planTarget;
         _ranActions.push(action);

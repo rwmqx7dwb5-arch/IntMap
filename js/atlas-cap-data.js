@@ -1009,7 +1009,7 @@ export default [
       const { classifyDataset } = await import('./atlas-data-classify.js');
       const D = await decisionRegistry();
       const result = await classifyDataset({ ...a, registry: D, signal, deadlineAt: dctx?.deadlineAt, onProgress: dctx?.progress,
-        ask: (prompt, request) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, ...request, task: 'atlas_classify', webMode: 'off' }) });
+        ask: (prompt, request) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, ...request, turnId: turn.turnId || dctx?.operationId, task: 'atlas_classify', webMode: 'off' }) });
       if (!result.record) {
         const message = {
           CLASSIFY_SOURCE: L('Choose a current, nonempty vector dataset.', '有効な行を持つベクターデータセットを選んでください。'),

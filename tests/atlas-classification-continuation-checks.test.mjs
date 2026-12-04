@@ -200,7 +200,7 @@ test('a provider wait leaves successful decisions held and a repeated call does 
   const registry = makeGisDatasets();
   const input = registry.add({ features: [row('open', 1), row('closed', 2)] });
   let posts = 0;
-  const args = { ...argsFor(input.id), registry, ask: async () => {
+  const args = { ...argsFor(input.id), registry, deadlineAt: Date.now() + 10000, ask: async () => {
     posts++;
     return reply([decision, { status: 'failed', code: 'provider_rate_limit', retryable: true, retryAfterMs: 20000 }]);
   } };
@@ -212,6 +212,22 @@ test('a provider wait leaves successful decisions held and a repeated call does 
   assert.equal(early.halt, 'retry_after');
   assert.equal(early.progressKey, partial.progressKey);
   assert.equal(posts, 1);
+});
+
+test('a provider retry inside the deadline sends the unresolved rows only', async () => {
+  const registry = makeGisDatasets();
+  const input = registry.add({ features: [row('open', 1), row('closed', 2)] });
+  const requests = [];
+  const answer = await classifyDataset({ ...argsFor(input.id), registry, ask: async payload => {
+    requests.push(JSON.parse(payload).rows);
+    if (requests.length === 1) {
+      return reply([decision, { status: 'failed', reason: 'provider_rate_limit', retryable: true, retryAfterMs: 10 }]);
+    }
+    return reply([{ status: 'classified', label: 'closed', probability: 0.85 }]);
+  } });
+  assert.deepEqual(requests, [['{"body":"open"}', '{"body":"closed"}'], ['{"body":"closed"}']]);
+  assert.equal(answer.complete, true);
+  assert.deepEqual(answer.labels, { open: 1, closed: 1 });
 });
 
 test('a state-granted program releases its GIS write lock while awaiting classification', async t => {

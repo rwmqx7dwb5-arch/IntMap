@@ -153,6 +153,21 @@ async function publish(registry, source, state, columns, provenance, signal) {
   }
 }
 
+function waitUntil(at, signal) {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', abort);
+      resolve();
+    }, Math.max(0, at - Date.now()));
+    function abort() {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}
+
 function sourceIsCurrent(registry, source, version) {
   return registry.get(source.id) === source && registry.versionOf(source.id) === version && !source.stale;
 }
@@ -284,31 +299,46 @@ export async function classifyDataset({ registry, dataset, fields, question, lab
     return flush();
   }
 
-  try {
-    onProgress?.({ done: state.observed, total: source.count });
+  async function advance() {
     const recoveryWindows = new Set();
     for (const [i, answer] of state.results) {
       if (i < state.cursor && answer.retryable && !(answer.retryAt > Date.now())) {
         recoveryWindows.add(Math.floor(i / ATTRIBUTE_ROWS) * ATTRIBUTE_ROWS);
       }
     }
-    if (state.retryAt > Date.now()) halt = 'retry_after';
     for (const from of recoveryWindows) {
-      if (halt) break;
-      halt = await scan(from, Math.min(source.count - from, ATTRIBUTE_ROWS), true);
+      const reason = await scan(from, Math.min(source.count - from, ATTRIBUTE_ROWS), true);
+      if (reason) return reason;
     }
-    while (!halt && state.cursor < source.count) {
+    while (state.cursor < source.count) {
       signal?.throwIfAborted();
-      if (Date.now() >= stopAt) { halt = 'deadline'; break; }
-      if (!sourceIsCurrent(registry, source, version)) { halt = 'source_changed'; break; }
+      if (Date.now() >= stopAt) return 'deadline';
+      if (!sourceIsCurrent(registry, source, version)) return 'source_changed';
       const length = Math.min(source.count - state.cursor, ATTRIBUTE_ROWS);
-      halt = await scan(state.cursor, length);
-      if (!halt) {
-        state.cursor += length;
-        onProgress?.({ done: state.observed, total: source.count });
-        // A span of cached or empty rows still gives cancellation and painting a turn.
-        if (state.cursor < source.count) await new Promise(resolve => setTimeout(resolve, 0));
+      const reason = await scan(state.cursor, length);
+      if (reason) return reason;
+      state.cursor += length;
+      onProgress?.({ done: state.observed, total: source.count });
+      // A span of cached or empty rows still gives cancellation and painting a turn.
+      if (state.cursor < source.count) await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    return null;
+  }
+
+  try {
+    onProgress?.({ done: state.observed, total: source.count });
+    let waited = false;
+    while (true) {
+      if (state.retryAt > Date.now()) {
+        if (waited || state.retryAt >= stopAt) {
+          halt ||= 'retry_after';
+          break;
+        }
+        await waitUntil(state.retryAt, signal || decisionSignal);
+        waited = true;
       }
+      halt = await advance();
+      if (!halt || !(state.retryAt > Date.now())) break;
     }
     signal?.throwIfAborted();
     if (!sourceIsCurrent(registry, source, version)) return { code: 'CLASSIFY_SOURCE_CHANGED' };
