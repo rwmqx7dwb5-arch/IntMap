@@ -359,10 +359,19 @@ test('⑤ a stated absence is a claim (stated-otherwise); an undated unit before
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histfud-'));
   try {
     fs.mkdirSync(path.join(tmp, 'data'));
-    fs.writeFileSync(path.join(tmp, 'data', 'hist-coverage-holes.json'), JSON.stringify({ years: [{ year: 1880, holes: [['Japan', 40, 9, [['JPN', 30, 'before-own-date', 18881203], ['JPN', 20, 'before-formation', 18930401]]]] }] }));
+    const years = [
+      { year: 1880, holes: [['Japan', 40, 9, [['JPN', 30, 'before-own-date', 18881203], ['JPN', 20, 'before-formation', 18930401]]]] },
+      { year: 1885, holes: [['Japan', 40, 9, [['JPN', 30, 'before-own-date', 18881203]]]] },
+    ];
+    fs.writeFileSync(path.join(tmp, 'data', 'hist-coverage-holes.json'), JSON.stringify({ years }));
     const got = collectBundles(tmp);
-    assert.equal(got.length, 2, 'one country, two reasons, two entries');
-    assert.deepEqual(got.find((x) => x.entry.code === 'before-own-date').lacks, []);
-    assert.match(got.find((x) => x.entry.code === 'before-formation').lacks[0], /upstream-undated/);
+    assert.equal(got.length, 2, 'one entry per country, polity and year');
+    const mixed = got.find((entry) => entry.pointer === '/years/1880/holes/0/JPN');
+    assert.match(mixed.entry.what, /30% before-own-date, 20% before-formation/);
+    assert.equal(mixed.lacks.length, 1);
+    assert.match(mixed.lacks[0], /upstream-undated/);
+    const stated = got.find((entry) => entry.pointer === '/years/1885/holes/0/JPN');
+    assert.match(stated.entry.what, /30% before-own-date/);
+    assert.deepEqual(stated.lacks, []);
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });

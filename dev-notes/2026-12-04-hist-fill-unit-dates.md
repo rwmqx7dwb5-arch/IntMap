@@ -1,6 +1,7 @@
 ---
 title: 現代の輪郭から描く歴史区分を単位ごとの期間に合わせる
 date: 2026-12-04
+perf-growth: dist.data
 newsen: Historical first-level divisions now use each unit’s own dated record where available. Amami and Tokara follow Kagoshima’s separate administrative histories.
 newsjp: 歴史上の第1級区分を、出典のある単位ごとの期間で描きます。奄美群島とトカラ列島は、それぞれの施政の経過に沿って鹿児島県の輪郭を表示します。
 ---
@@ -32,3 +33,5 @@ newsjp: 歴史上の第1級区分を、出典のある単位ごとの期間で�
 被覆の旧貸しと候補を、8d2432d70 の配信形状と同じ政体・格子・史料条件で照合した。28測定年で直接描く第一級区分のセルが減った箇所は0。旧検査が行政上の意味を確かめていない Wikidata の発足日を一律に扱っていたため、当時の未描画面積を同じ条件で測り直した。旧貸しを増額せず、日付未確定の土地も全体の面積を報告して、既刊版で実測した上限と同じ期限で検査する。
 
 現代の線を出す継続層も別に調べた。旧表示の2019年の南スーダン10州は、当時の32州と取り違えていた。10州制への復帰は2020年2月。コンゴ民主共和国の配信済み26州は維持し、2015年に分割された三つの旧広域州は同じコードを引き継ぐ新州と輪郭で区別した。1943年の旧ルクセンブルク区の差はベルギーの Messancy にある格子中心、ウルグアイの差は公的地図が一貫して Rocha 側に置く境界の格子中心。1975年のメキシコは4つの格子中心すべてが物理海岸の1.6 km以内にあり、その面積は格子全体の重みである。 [南スーダンの2017年政府書簡](https://documents.un.org/api/symbol/access?l=en&s=S%2F2017%2F398&t=pdf#page=4) [2015年コンゴ分割法](https://www.leganet.be/Legislation/JO/2015/Numeros/JOS.05.03.2015.pdf#page=4) [ウルグアイ軍地理院の歴史境界](https://srvgis.igm.gub.uy/arcgis/rest/services/Limites/Limites_departamentales_historicos_A/MapServer) [ルクセンブルク地籍局の歴史境界](https://data.public.lu/fr/datasets/limites-communales-historiques-1/)
+
+公開サイズの増分は、詳細線のアーカイブで6,558,262 B、時代タイルの索引・チャンク・位置参照で差引633,470 B。詳細線は対象範囲だけを入れ替え、対象外の9,518ファイルをバイト単位で保持した。時代タイルは選んだ年月、詳細線は対象を拡大したときに取得する。時代タイルの取得に失敗したときも、配信する元データから同じ区分を表示できる。
