@@ -56,3 +56,5 @@ newsjp: Chronos に中華人民共和国初期の省、明治の府県、日本�
 
 府県を丸ごと保留する区間は 834 件から 0 件になった。新潟市周辺は移管の相手側を特定できず、該当する部品が引き続き保留される。
 明治と 1891–1943 年の府県の組み立て結果は東アジアの束に入る。
+
+1897年協定で Namwan 三角地の清への帰属と英国による租借統治を確認し、政府行政報告で1898–99年度の現地標示と移管を確認した。当該図 F44-B・F54 は目録で確認できた。公開の Survey of India 図は1905年以降の境界訂正を含み、図郭にも租借地の全域が入らない。1900年の線を座標として確かめられる図は引き続き照合中。 [1897年協定](https://upload.wikimedia.org/wikipedia/commons/c/c5/Treaties_and_agreements_with_and_concerning_China%2C_1894-1919_%28IA_cu31924017545231%29.pdf#page=149) [英領ビルマ政府報告](https://myanmar-law-library.org/IMG/pdf/1898-99_report_on_the_administration_of_burma.pdf#page=23) [英図書館 F44-B](https://searcharchives.bl.uk/catalog/040-002226790) [英図書館 F54](https://searcharchives.bl.uk/catalog/040-002226800)
