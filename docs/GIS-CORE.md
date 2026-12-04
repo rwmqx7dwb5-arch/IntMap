@@ -458,8 +458,8 @@ map していて、**`DECL` に足して `ORDER` に足し忘れた op は run()
 | `join` | 2（対象・**表**） | 何でも／何でも | 対象と同じ | `leftField`・`rightField`（必須）・`fields`・`prefix`・`unmatched`・`duplicates`・`when`/`at`/`from`/`to`/`ends`（§1.5.2） |
 | `compute` | 1 | 何でも | 入力と同じ | `outName`・`expr`（必須）・`replace` |
 | `voronoi` | 2（地点・窓） | `Point`／`Polygon` | `Polygon` | 無し（§2.9） |
-| `network` | 1（線） | `LineString` | `Point`（ノード）／`LineString`（辺・経路） | `analysis`・`weightField`・`capacityField`・`snapKm`・`nodesAt`・`from`／`to`・`k`・`output`・`maxSources`（§2.11） |
-| `networkDisrupt` | 2（網・区域） | `LineString`／`Polygon` | `Point`／`LineString` | `weightField`・`capacityField`・`snapKm`・`from`／`to`・`output`・`maxSources`（§2.11） |
+| `network` | 1（線） | `LineString` | `Point`（ノード）／`LineString`（辺・経路） | `analysis`・`weightField`・`capacityField`・`snapKm`・`nodesAt`・`fromNodeField`／`toNodeField`・`snapGroupField`・`from`／`to`・`k`・`output`・`maxSources`（§2.11） |
+| `networkDisrupt` | 2（網・区域） | `LineString`／`Polygon` | `Point`／`LineString` | `weightField`・`capacityField`・`snapKm`・`fromNodeField`／`toNodeField`・`snapGroupField`・`from`／`to`・`output`・`maxSources`（§2.11） |
 | `centroid` | 1 | 何でも | `Point` | 無し（球面の重心。面積・長さで重み付け。§2.5.6） |
 | `pointOnSurface` | 1 | 何でも | `Point` | 無し（必ず面の内側・線の上に来る点。§2.5.6） |
 | `convexHull` | 1 | 何でも | `Polygon` | `by`（列名。省略＝全部で 1 群。§2.5.6） |
@@ -592,10 +592,10 @@ geometry で、格子はそれを持たない——この鍵が無ければ、**
     `unwrapRing`（この app の唯一の巻き直し）に通す。ちょうど 360° の辺は全幅の帯が意図して書いた
     閉じ辺なので触らない。⚠ これは**表現についての規則**であって事例ごとの特例ではない——この地図が
     読むどのデータにも半周より長い**辺**は無い（`SEAM_STEP` が同じことを述べている）。
-- **距離は測地線** — `distanceKm` は点と点は haversine、点と線分は**問い合わせ点を中心にした
-  局所の等距円筒面で「どの点が最も近いか」だけを選び、距離そのものは本物の測地線で測る**。
-  投影は返す数に現れない。180°をまたぐ辺は継ぎ目で分けた場合と同じ線分を測る。
-  `nearestJoin` と `nearer-than` も同じ距離を使う。
+- **距離は球面上の最短距離**。点対点には haversine、線にはバッファと同じ大円弧、面の境界には述語と同じ
+  経度をほどいた直線を使う。面境界上の最近点は球面距離そのものを最小にする位置であり、辺に中間頂点を
+  加えても形と距離が保たれる。距離索引は線の極値と継ぎ目も含めた外接範囲から候補を集める。
+  `nearestJoin` と `nearer-than` は同じ距離を使う。WGS 84 楕円体上の点対点距離の規則は §5.10 にある。
 
 #### 2.4.1 ⚠⚠⚠ (#R764) 球はどこまで信用してよいのか — 推測ではなく実測
 
@@ -826,7 +826,7 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
 | `centroid(g)` | **球面上**で、存在する最高次元で: 面は面積で重み付けた単位ベクトルの平均（カーネルの平面＝経緯度の直線の辺が囲む領域、dA = cos φ dλ dφ を Green の定理で辺ごとに閉じた形で積分。穴は引く）、線は大円の辺の長さで重み付け（弧 a→b の寄与は (a+b)·tan(θ/2)）、点は単位ベクトルの平均。球へ戻した点 | ベクトルが打ち消す（対蹠の 2 点・赤道に対称な帯）: `centroid-undefined`。空: `geometry-empty`。対蹠の辺: `edge-antipodal` |
 | `pointOnSurface(g)` | **必ず形の中にある点**。面は面積最大の部分を走査線で切り、内側の最も広い区間の中点——返す前に `pointInGeometry` で**確かめる**（C 字・穴・継ぎ目・極冠でも）。線は内側の頂点のうち重心に最も近いもの（2 点の線なら端点）。点は重心に最も近い member | `geometry-empty` |
 | `convexHull(g)` | **球面の凸包**（単位ベクトルの錐の凸包）。辺は大円で、経緯度の弦として書くときは弧から半弧長の 0.56 %（球と楕円体の差、§2.4.1・`js/gis-voronoi.js` の `SPHERE_REL_ERR`）以内になるまで刻む。極を囲めば極に沿って閉じる。1 点なら Point、1 本の大円の半周未満に並ぶなら両端の LineString | 開いた半球に収まらない（Gordan の定理により凸包が無い）: `hull-not-in-hemisphere` |
-| `simplify(g, toleranceKm)` | 線と環ごとの Douglas–Peucker で、許容は **km**（点と弦の距離は `pointToSegmentKm` の測地線）。位置は動かさず、元の位置を残す。環は少なくとも 4 位置。`{ geometry, toleranceKm, positionsBefore, positionsAfter, ringsBackedOff, topology: 'per-feature' }` | 入力が不正: `geometry-invalid`。許容が数でない・負: `bad-tolerance` |
+| `simplify(g, toleranceKm)` | 線と環ごとの Douglas–Peucker で、許容は **km**（球面距離を入力に対応する辺モデルで測る）。位置は動かさず、元の位置を残す。環は少なくとも 4 位置。`{ geometry, toleranceKm, positionsBefore, positionsAfter, ringsBackedOff, topology: 'per-feature' }` | 入力が不正: `geometry-invalid`。許容が数でない・負: `bad-tolerance` |
 
 - ⚠ **`simplify` の答えは必ず `validate()` を通る**（§5.9 の 3 段すべて）。自己交差・外環から出た穴・重なった
   パートは、その環（またはパート）だけを許容の半分でやり直し、必要なら元の位置まで戻す。戻した環の数が
@@ -1096,7 +1096,8 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
   `fromNodeField`／`toNodeField` で指定すると、同じ ID が接続を決める。値のない端点は座標で接続する。
   MultiLineString の接続 ID は有効な先頭・末尾パートの外側の端点に付く。`snapGroupField` を指定すると、
   座標による接続を同じ値の線に限るため、橋や立体交差の層を分けられる。
-  正の `snapKm` では同じグループ内の固定代表点に直接近い座標を統合し、短辺の両端と近接の連鎖を保護する。
+  正の `snapKm` では同じグループ内の固定代表点に直接近い座標を統合する。近接の連鎖で統合が広がることと、
+  辺の異なる両端が一つにつぶれることを防ぐ。
   `nodesAt:'vertices'` は共有する途中の頂点でも線を切る。
   `nameFromField`／`nameToField` は表示と経路指定に使うノード名。`from`／`to` は名前か
   `"lng,lat"` で、最寄りノードまでの距離は `fromSnapKm`／`toSnapKm` に出る。
@@ -2072,6 +2073,8 @@ min/max・単位とその著者・時刻・CRS・バンド・格子・被覆・�
 Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メンバー `intmap.dataset` に、列とその単位・数量の宣言、CRS、時点、演算の来歴、祖先の仕事と版を持つ。分割された成果物では FeatureCollection のヘッダーに同じ宣言を保存する。受け取った headless GIS はその宣言をレジストリに戻し、次の演算が単位や時点を読めるようにする。点バッファ、属性フィルター、空間述語、空間結合と区域別のベクトル集計は左入力を版付き部分から読み、全体の属性名を使って条件を検証する。空間結合と区域別集計は同じ版の右入力全体を使うため、区域をまたぐ相手も通し実行と同じ順序で評価する。時間軸を行から検証する処理や、両側の全体関係が必要な演算は通常の実行経路を使う。
 
 範囲の形が成果物に不要で、測る意味が地物同士の距離なら、`relate` や `spatialJoin` の `nearer-than` で直接候補を絞れる。
+距離条件は閾値を含む。バッファの内外を使う結果と比較するときは、距離の辺モデル、境界の包含、結合の件数規則を揃える。
+バッファの弦で生じる近似幅（§2.5）の範囲で図形の内外と直接距離の判定が分かれることがある。
 表示用の範囲や区域の面積を求める場合は形状が必要になる。計画時に GIS のデータセット情報から行数、保持されている座標数、
 範囲読み取りの可否、格子セル数と帯数を参照できる。
 

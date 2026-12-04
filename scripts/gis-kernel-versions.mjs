@@ -188,7 +188,8 @@ export const KERNELS = {
      quarter-turn of longitude. pointInGeometry is unchanged except at a pole. bbox / centroid / pointOnSurface /
      convexHull / simplify are new doors. Measured in tests/gis-foundation-refine-geometry-checks.test.mjs. */
   /* (gis-worker-columnar) geom-4 HASH ONLY: `relateBlock` asks a block of pairs through the predicates that already exist; no predicate, tolerance or refusal changed. */
-  'js/gis-geometry.js': { version: 'geom-5', sha256: 'b9875e80b62b8a1e53bfc4e66e6e91ca1f83578770b1d247a4266e3c60a76ac4' },
+  /* geom-6: consistent distance edges, scale-aware predicates, bounded dissolve and shared coverage topology. */
+  'js/gis-geometry.js': { version: 'geom-6', sha256: '3920cac18982861a195f3eee756661b2355cc6abdd0088419e9d7b928bad4115' },
   /* The five below are FIRST declarations, not bumps — they are the kernels #R749 built and never
      recorded, plus the two that were older than the record and outside it. There is nothing to
      compare them against in a project saved before today, which is why a load of such a project
@@ -315,7 +316,7 @@ export const KERNELS = {
   /* Explicit connector IDs or exact coordinates by default, bounded opt-in snapping, and feature-wide cost allocation. */
   'js/gis-network.js': { version: 'network-2', sha256: '623191322c266e191d0982abc62c25684aded14e88c77b9774a776b97526f823' },
   /* Karney inverse provides WGS 84 geodesic distances and azimuths for near-antipodes. */
-  'js/gis-crs.js': { version: 'crs-4', sha256: 'ad6787c193aac35cca4399b4d7685daf1d9b85eb1fca8b36429eadfccb1ca972' },
+  'js/gis-crs.js': { version: 'crs-4', sha256: 'e8047f4248c16a3e231bfbfd60555de589eff53b6bfef901d486733a378f9ecd' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
   'js/gis-map-source.js': { version: 'map-source-8', sha256: '5ec77378530585b964116c94874fb41970c32a80e9007e413c83db155a8fceab' },
   'js/gis-map-registration.js': { version: 'map-registration-7', sha256: '9eb99022dd535c77cd6d84409adcb98acde62510e1e1a1ba83a3a6e37d8581ab' },
