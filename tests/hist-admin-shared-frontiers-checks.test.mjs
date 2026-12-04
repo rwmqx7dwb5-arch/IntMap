@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
+import { withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
+import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 
 const line = (x, properties = {}) => ({
   type: 'Feature',
@@ -66,4 +67,56 @@ test('a border drawn by both owners covers bends in the verified exterior only',
   const reviewed = { ...evidence, strokes: [national(1), national(2)] };
   assert.deepEqual(withoutSharedFrontierInk([county, unreviewed], 19000701, reviewed, localGuide, reviews)
     .map(f => f.geometry.coordinates), [unreviewed.geometry.coordinates]);
+});
+
+test('the modern supply yields on the verified exterior and retains a nearby interior and a crossing', () => {
+  const frontier = line(141, { id: 'present exterior' });
+  const county = line(141.03, { id: 'county interior' });
+  const crossing = { ...line(141), geometry: { type: 'LineString', coordinates: [[140.9, -34], [141.1, -34]] } };
+  const a = line(140.93, { _gw: 1, _rec: 'cshapes' });
+  const b = line(140.93, { _gw: 2, _rec: 'cshapes' });
+  b.geometry.coordinates.reverse();
+  for (const national of [[a, b], [b, a], [a]]) {
+    for (const input of [[frontier, county, crossing], [crossing, county, frontier]]) {
+      const actual = withoutModernSharedFrontierInk(input, 19000615, { ...evidence, strokes: national }, guides, reviews);
+      assert.deepEqual(actual.map(f => f.geometry.coordinates), input.filter(f => f !== frontier).map(f => f.geometry.coordinates));
+      assert.deepEqual(actual.find(f => f.properties.id === 'county interior'), county, 'the interior tile properties also survive');
+    }
+  }
+});
+
+test('today’s supply is unchanged without visible evidence or on dates outside the review', () => {
+  const features = [line(141)];
+  for (const [day, proof, table] of [
+    [19000615, null, guides],
+    [19000615, { ...evidence, strokes: [] }, guides],
+    [19000615, { ...evidence, strokes: [line(141, { _gw: 1, _rec: 'ohm' })] }, guides],
+    [19000615, { ...evidence, polities: new Set([1]) }, guides],
+    [19000615, evidence, {}],
+    [18851231, evidence, guides],
+    [19010101, evidence, guides],
+  ]) {
+    assert.equal(withoutModernSharedFrontierInk(features, day, proof, table, reviews), features);
+  }
+});
+
+test('the observed Broken Hill modern line yields at 32° S using the shipped guide and period stroke', () => {
+  // Line segments recorded at 141° E, 32° S, z7.25 on 1900-06-15. The
+  // interior is a nearby control; it is not from the browser measurement.
+  const modern = { ...line(141, { supply: 'observed-modern' }), geometry: { type: 'LineString', coordinates: [
+    [141.00128173828125, -31.914867503276213], [141.00265502929688, -34.02250226543783],
+  ] } };
+  const period = { ...line(141, { _gw: 901, _rec: 'cshapes' }), geometry: { type: 'LineString', coordinates: [
+    [141.0146713256836, -29.079875945547677], [140.8879852294922, -32.54681317351514],
+  ] } };
+  const interior = line(141.025, { supply: 'interior-control' });
+  const result = withoutModernSharedFrontierInk([modern, interior], 19000615, {
+    polities: new Set([901, 903]), strokes: [period],
+  }, sharedFrontierGuides);
+  assert.ok(result.some(f => f.properties.supply === 'interior-control'));
+  const remainder = result.filter(f => f.properties.supply === 'observed-modern');
+  assert.ok(remainder.some(f => f.geometry.coordinates.some((p) => p[1] < -33)),
+    'the observed period segment does not corroborate the modern line indefinitely');
+  assert.ok(remainder.every(f => f.geometry.coordinates.every((p) => p[1] < -32)),
+    'the superseded stroke is gone at the reported latitude');
 });
