@@ -13,14 +13,9 @@
  *  on the layer row. A gap that is invisible is a claim (CONSTITUTION「偽物・ハリボテ禁止」).
  *  ⇒ The ground the record is silent about is drawn AS SILENCE: hatched, and named.
  *
- *  ══ ONE RULE, EVERY READER ════════════════════════════════════════════════════
- *  The measure that the gate records (npm run check:histfidelity) and the hatch the reader
- *  sees are the SAME function, here, evaluated in both places — the gate imports this file,
- *  js/time-admin1.js imports it. A second copy of «which ground is covered» would be a second
- *  answer, and #R730 measured what two implementations of one rule cost: both wrong by the
- *  same amount and a consistency check that stayed green.
- *  ⚠ NOTHING IN HERE TOUCHES THE DOM, THE MAP, THE CLOCK OR THE LANGUAGE — the property
- *  js/hist-scale.js keeps, for the same reason: what is not evaluable is not testable.
+ * The world measure counts overlapping land once. The drawable question is
+ * local: which part of this particular shape has no active subdivision record?
+ * A record under an overlapping shape answers that question for both shapes.
  *
  *  ══ THE MEASURE ═══════════════════════════════════════════════════════════════
  *  A 0.25° grid. The denominator is the land the map itself puts inside a polity that year
@@ -34,18 +29,13 @@
  *  outline (#R719 measured the same quantity at 20% for a single unit inside a country; a
  *  whole country has far fewer edge cells in proportion).
  *
- *  ══ THE DRAWING ═══════════════════════════════════════════════════════════════
- *  · NONE    — the polity's OWN outline, exactly as the era layer draws it. Nothing is
- *              rasterised, so the hatch meets the border the reader is looking at.
- *  · PARTIAL — the uncovered cells of a finer local grid (0.1°, ~11 km) over the polity,
- *              merged into rectangles. The edge against the covered units is therefore a
- *              staircase of that size, and the hatch is a statement about ground at that
- *              resolution — not a boundary, and never drawn as a line.
- *  · FULL    — nothing.
- *  ⚠ EXPIRES IF the grid stops being cheap enough to run on a date change in a browser:
- *  measured 2026-10-03 in node, 1900 (150 polities, 688 units) takes the coarse pass plus 29
- *  local grids; the caller runs it off the critical path and drops a stale result.
+ * The hatch subtracts the active polygons from each target shape and reports
+ * its covered surface area. Only the text anchor is placed on a local grid.
  * ========================================================================== */
+
+import area from '@turf/area';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import polygonClipping from 'polygon-clipping';
 
 export const KNOW = Object.freeze({ res: 0.25, fineRes: 0.1, nonePct: 1, fullPct: 95 });
 
@@ -124,8 +114,8 @@ function buffers(G) {
 
 /**
  * The measure. `polities` = [{ nm, polys }], `units` = [{ polys }] (polys = polygons of rings).
- * Returns the world share, per-polity rows in descending size, and the per-cell arrays the drawing
- * half reads (valid until the next call at the same resolution).
+ * Returns the world share, per-polity rows in descending size, and the per-cell arrays
+ * used by the audit (valid until the next call at the same resolution).
  */
 export function measure(polities, units, res = KNOW.res) {
   const G = grid(res), win = { x0: -180, y0: -90, res, NX: G.NX, NY: G.NY };
@@ -157,79 +147,60 @@ export function measure(polities, units, res = KNOW.res) {
     cells: { cid, cov, NX: G.NX, NY: G.NY } };
 }
 
-/* the uncovered cells of one polity on a local grid, merged into rectangles: a run of cells in a row
-   is one rectangle, and a run that repeats exactly on the next row extends it downward */
-function uncoveredRects(poly, units, res) {
-  const bb = bboxOf(poly.polys);
-  const x0 = Math.floor(bb[0] / res) * res, y0 = Math.floor(bb[1] / res) * res;
-  const NX = Math.max(1, Math.ceil((bb[2] - x0) / res)), NY = Math.max(1, Math.ceil((bb[3] - y0) / res));
-  const win = { x0, y0, res, NX, NY };
-  const inP = new Uint8Array(NX * NY);
-  for (const p of poly.polys) scan(win, p, (j, i0, i1) => { const base = j * NX; for (let i = i0; i <= i1; i++) inP[base + i] = 1; });
-  for (const u of units) {
-    const ub = u.bb || (u.bb = bboxOf(u.polys));
-    if (ub[2] < bb[0] || ub[0] > bb[2] || ub[3] < bb[1] || ub[1] > bb[3]) continue;
-    for (const p of u.polys) scan(win, p, (j, i0, i1) => { const base = j * NX; for (let i = i0; i <= i1; i++) inP[base + i] = 0; });
+const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+const multi = coordinates => ({ type: 'MultiPolygon', coordinates });
+
+/** Place a label strictly inside the actual missing surface. */
+function gapLabel(polygons, resolution) {
+  let longest = 0, label = null;
+  for (const polygon of polygons) {
+    const [x0, y0, east, north] = bboxOf([polygon]);
+    const width = east - x0, height = north - y0;
+    if (width <= longest || height <= 0) continue;
+    const res = Math.max(height / 128, Math.min(width / 8, height / 8, resolution));
+    const win = { x0, y0, res, NX: Math.ceil(width / res), NY: Math.ceil(height / res) };
+    const geometry = { type: 'Polygon', coordinates: polygon };
+    scan(win, polygon, (row, first, last) => {
+      const span = (last - first + 1) * res;
+      if (span <= longest) return;
+      const point = [x0 + (first + last + 1) * res / 2, y0 + (row + 0.5) * res];
+      if (booleanPointInPolygon(point, geometry, { ignoreBoundary: true })) {
+        longest = span;
+        label = point;
+      }
+    });
   }
-  const rects = [], open = new Map();
-  let sx = 0, sy = 0, n = 0;
-  for (let j = 0; j < NY; j++) {
-    const seen = new Set();
-    let i = 0;
-    while (i < NX) {
-      if (!inP[j * NX + i]) { i++; continue; }
-      let k = i; while (k + 1 < NX && inP[j * NX + k + 1]) k++;
-      const key = i + ',' + k;
-      for (let q = i; q <= k; q++) { sx += x0 + (q + 0.5) * res; sy += y0 + (j + 0.5) * res; n++; }
-      const r = open.get(key);
-      if (r && r.j1 === j - 1) r.j1 = j; else { if (r) rects.push(r); open.set(key, { i0: i, i1: k, j0: j, j1: j }); }
-      seen.add(key);
-      i = k + 1;
-    }
-    for (const [key, r] of open) if (!seen.has(key)) { rects.push(r); open.delete(key); }
-  }
-  for (const r of open.values()) rects.push(r);
-  const box = (r) => {
-    const a = x0 + r.i0 * res, b = y0 + r.j0 * res, c = x0 + (r.i1 + 1) * res, d = y0 + (r.j1 + 1) * res;
-    return [[[a, b], [c, b], [c, d], [a, d], [a, b]]];
-  };
-  /* the label goes on the uncovered cell nearest the centroid of the uncovered cells — never on a
-     covered one, where it would contradict the line beside it */
-  let label = null;
-  if (n) {
-    const cx = sx / n, cy = sy / n; let best = Infinity;
-    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) if (inP[j * NX + i]) {
-      const x = x0 + (i + 0.5) * res, y = y0 + (j + 0.5) * res, d = (x - cx) * (x - cx) + (y - cy) * (y - cy);
-      if (d < best) { best = d; label = [x, y]; }
-    }
-  }
-  return { polys: rects.map(box), cells: n, label };
+  return label;
 }
 
 /**
- * The ground the record is silent about, as GeoJSON: one area feature per polity that is not FULL,
- * and one label point for each. `polities` / `units` as in `measure`. Properties: `kind`
- * ('none' | 'partial'), `nm`, `pct` (cells, 0–100, one decimal).
+ * Exact missing ground for each displayed target. The percentage is the
+ * covered share of that target's area, even where multiple targets overlap.
+ * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  const res = opts.res || KNOW.res, fine = opts.fineRes || KNOW.fineRes;
-  const m = measure(polities, units, res);
+  const m = measure(polities, units, opts.res || KNOW.res);
+  const resolution = opts.fineRes || KNOW.fineRes;
+  const records = units.flatMap(unit => unit.polys.map(polygon => ({ polygon, box: bboxOf([polygon]) })));
   const areas = [], labels = [];
-  for (const p of m.per) {
-    const kind = status(p.pct);
-    if (kind === 'full') continue;
-    const pol = polities[p.ix], pct = Math.round(p.pct * 10) / 10;
-    const props = { kind, nm: pol.nm || '', pct };
-    if (kind === 'none') {
-      areas.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: pol.polys }, properties: props });
-      const lr = uncoveredRects(pol, [], Math.max(fine, res));   /* only for the label: a cell inside the polity */
-      if (lr.label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: lr.label }, properties: props });
-    } else {
-      const ur = uncoveredRects(pol, units, fine);
-      if (!ur.polys.length) continue;
-      areas.push({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: ur.polys }, properties: props });
-      if (ur.label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: ur.label }, properties: props });
+  for (const pol of polities) {
+    if (!pol.polys.length) continue;
+    const boxes = pol.polys.map(polygon => bboxOf([polygon]));
+    const covered = records.filter(record => boxes.some(box => overlaps(box, record.box)));
+    let missing = pol.polys, fraction = 0;
+    if (covered.length) {
+      const land = polygonClipping.union(pol.polys);
+      missing = polygonClipping.difference(land, ...covered.map(record => record.polygon));
+      if (!missing.length) continue;
+      const total = area(multi(land));
+      if (total > 0) fraction = Math.min(1, Math.max(0, 1 - area(multi(missing)) / total));
     }
+    const kind = fraction > Number.EPSILON ? 'partial' : 'none';
+    const pct = Math.round(fraction * 1000) / 10;
+    const properties = { kind, nm: pol.nm || '', pct };
+    areas.push({ type: 'Feature', geometry: multi(missing), properties });
+    const label = gapLabel(missing, resolution);
+    if (label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: label }, properties });
   }
   return { measure: m, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
 }
