@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import polygonClipping from 'polygon-clipping';
@@ -9,9 +10,17 @@ import { areaKm2 } from '../js/year-book.js';
 import { ringMarkerForBundle } from './build-border-coast.mjs';
 import { annexPolys } from './histrecon/annex.mjs';
 import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
+import { heavyEntry } from './heavy-lock.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const [option, input, target] = process.argv.slice(2);
+if (option !== '--check') await heavyEntry(import.meta.url);
+if (option === '--check' && !input) {
+  for (const name of readdirSync(resolve(root, 'scripts/histrecon/districts')).filter(file => file.endsWith('.json')).sort()) {
+    execFileSync(process.execPath, [fileURLToPath(import.meta.url), '--check', name.slice(0, -5)], { stdio: 'inherit' });
+  }
+  process.exit(0);
+}
 const region = (option === '--check' ? input : target) || 'east-asia';
 assert.match(region, /^[a-z]+(?:-[a-z]+)*$/u, 'Pass a historical district region slug');
 const factsFile = 'scripts/histrecon/districts/' + region + '.json';
