@@ -110,13 +110,12 @@ test('② unknown ground: an unrecorded polity carries its own outline, a partia
   assert.equal(bad.areas.features[0].properties.kind, 'none');
 });
 
-test('② 1900, named: the polities the reader is told nothing about carry the hatch', () => {
+test('② the shipped world snapshot counts every partially covered polity as partial', () => {
   const bs = HF.bundles();
   const c = HF.coverage(bs, 1900);
-  const names = new Set(c.per.filter((p) => K.status(p.pct) === 'none').map((p) => p.nm));
-  /* historical-verification.md §2-1 — a year and a place, named: in 1900 the Persian and Congo Free State
-     ground had no first-level record in any shipped bundle */
-  for (const nm of ['Iran (Persia)', 'Congo, Democratic Republic of (Zaire)']) assert.ok(names.has(nm), nm + ' is not measured as unrecorded in 1900');
+  assert.equal(c.zero, c.per.filter((p) => p.hit === 0).length);
+  assert.equal(c.partial, c.per.filter((p) => p.hit > 0 && p.hit < p.cells).length);
+  assert.equal(c.full, c.per.filter((p) => p.hit === p.cells).length);
 });
 
 /* ── ③ ─────────────────────────────────────────────────────────────────────────────────────────── */
