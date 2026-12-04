@@ -21,6 +21,11 @@ const JOBS = Object.freeze({
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
+  'premodern-surveys-candidate': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    outputs: ['data/hist-admin-surveys.js', 'data/hist-admin-surveys-nc.js'],
+    steps: [['--fetch', '--only', 'stanford-qing-1898,cnig-bourbon-spain']],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
