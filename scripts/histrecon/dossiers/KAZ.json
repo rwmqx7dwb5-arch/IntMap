@@ -413,6 +413,154 @@
      ]
     }
    ]
+  },
+  {
+   "id": "KAZ:Almaty",
+   "names": {
+    "en": "Almaty Region",
+    "ja": "アルマトイ州",
+    "local": "Алматы облысы"
+   },
+   "spans": [
+    {
+     "from": "1999-04-10",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "KAZ-3207"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The city–region line is that of Natural Earth, undated; it was moved by decrees in 2001, 2002 and 2014 (Nauryzbay), so the line drawn is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; the 1997–1999 mergers left 14 regions and the cities of Almaty and Astana (Akmola).",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Карасайский_район",
+       "title": "Карасайский район (ru.wikipedia.org)",
+       "says": "Almaty is a city of republican significance; land was transferred into its limits from surrounding districts on 29 April 1998, 2 April 2001, 21 December 2002 and 16 April 2014 (per the Karasay district article).",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Region drawn from the scope start; its inner line with Almaty city moved later."
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Almaty City",
+   "names": {
+    "en": "Almaty city",
+    "ja": "アルマトイ市",
+    "local": "Алматы қаласы"
+   },
+   "spans": [
+    {
+     "from": "1999-04-10",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "KAZ-4829"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The city–region line is that of Natural Earth, undated; it was moved by decrees in 2001, 2002 and 2014 (Nauryzbay), so the line drawn is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; the 1997–1999 mergers left 14 regions and the cities of Almaty and Astana (Akmola).",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Карасайский_район",
+       "title": "Карасайский район (ru.wikipedia.org)",
+       "says": "Almaty is a city of republican significance; land was transferred into its limits from surrounding districts on 29 April 1998, 2 April 2001, 21 December 2002 and 16 April 2014 (per the Karasay district article).",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "City of republican significance from the scope start; its limits grew later."
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Akmola",
+   "names": {
+    "en": "Akmola Region",
+    "ja": "アクモラ州",
+    "local": "Ақмола облысы"
+   },
+   "spans": [
+    {
+     "from": "1999-04-10",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "KAZ-3202"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Astana's limits were changed by decrees, the latest in scope on 2018-02-07, and the Natural Earth line is undated, so the inner line is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; the 1997–1999 mergers left 14 regions and the cities of Almaty and Astana (Akmola).",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Астана",
+       "title": "ru.Wikipedia — Астана",
+       "says": "Astana is capital since 10 December 1997 and a city of republican significance; on 7 February 2018 three further plots totalling 8,719 ha were transferred into its limits.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Region drawn from the scope start; its inner line with Astana changed later."
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Astana",
+   "names": {
+    "en": "Astana city",
+    "ja": "アスタナ市",
+    "local": "Астана қаласы"
+   },
+   "spans": [
+    {
+     "from": "1999-04-10",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "KAZ-4830"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Astana's limits were changed by decrees, the latest in scope on 2018-02-07, and the Natural Earth line is undated, so the city line is approximate."
+     },
+     "sources": [
+      {
+       "url": "https://www.statoids.com/ukz.html",
+       "title": "Statoids — Regions of Kazakhstan, change history",
+       "says": "At independence Kazakhstan had 19 regions plus Almaty city; the 1997–1999 mergers left 14 regions and the cities of Almaty and Astana (Akmola).",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Астана",
+       "title": "ru.Wikipedia — Астана",
+       "says": "Astana is capital since 10 December 1997 and a city of republican significance; on 7 February 2018 three further plots totalling 8,719 ha were transferred into its limits.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Capital city of republican significance from the scope start; its limits grew later."
+    }
+   ]
   }
  ],
  "events": [
@@ -472,40 +620,6 @@
  "counts": [],
  "atomsOutside": [],
  "unresolved": [
-  {
-   "what": "Almaty region and Almaty city 1999–2019",
-   "unit": "KAZ:Almaty",
-   "atoms": [
-    "KAZ-3207",
-    "KAZ-4829"
-   ],
-   "from": "1999-04-10",
-   "to": null,
-   "why": "Taldykorgan merged into Almaty region 1997-04-22 (two regions in one atom before); the Almaty city/region line moved several times by annexation of suburbs (dates not all established), so NE’s line cannot be dated.",
-   "checked": [
-    "statoids.com/ukz.html",
-    "Wikipedia Regions of Kazakhstan, Turkistan Region, Almaty; ru.wikipedia Астана, Алма-Ата",
-    "adilet.zan.kz (search not reachable)"
-   ],
-   "needs": "finer atoms: Kazakh raion (district) boundaries, e.g. geoBoundaries KAZ ADM2 (licence per source), with dated city-limit changes"
-  },
-  {
-   "what": "Akmola region and Astana city 1999–2019",
-   "unit": "KAZ:Akmola",
-   "atoms": [
-    "KAZ-3202",
-    "KAZ-4830"
-   ],
-   "from": "1999-04-10",
-   "to": null,
-   "why": "Akmola took parts of Torgay and Karaganda (1997) and raions of North Kazakhstan (1999); the Astana city limits were changed by decrees (latest in scope 7 Feb 2018), so NE’s city line cannot be dated.",
-   "checked": [
-    "statoids.com/ukz.html",
-    "Wikipedia Regions of Kazakhstan, Turkistan Region, Almaty; ru.wikipedia Астана, Алма-Ата",
-    "adilet.zan.kz (search not reachable)"
-   ],
-   "needs": "finer atoms: Kazakh raion (district) boundaries, e.g. geoBoundaries KAZ ADM2 (licence per source), with dated city-limit changes"
-  },
   {
    "what": "Turkistan Region and Shymkent city 2018–2019",
    "unit": "KAZ:Turkistan",

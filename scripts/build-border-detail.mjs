@@ -304,8 +304,11 @@ async function build(names = null) {
         if (!harvested.has(key)) {
           const byId = new Map();
           let units;
-          if (key.startsWith('recon:')) units = await (await import('./build-hist-admin-recon.mjs')).fineUnits(key.slice(6));
-          else { const h = harvesters.get(key); if (!h) throw new Error(file + ': no harvester in scripts/histsurveys/ declares SOURCE.key ' + key); units = (await h.harvest()).units; }
+          if (key.startsWith('recon:')) {
+            const { fineUnits, clearUnionMemo } = await import('./build-hist-admin-recon.mjs');
+            try { units = await fineUnits(key.slice(6)); }
+            finally { clearUnionMemo(); }
+          } else { const h = harvesters.get(key); if (!h) throw new Error(file + ': no harvester in scripts/histsurveys/ declares SOURCE.key ' + key); units = (await h.harvest()).units; }
           for (const u of units) { if (!byId.has(u.id)) byId.set(u.id, []); byId.get(u.id).push(u); }
           harvested.set(key, byId);
         }
@@ -332,20 +335,24 @@ async function build(names = null) {
           sources: { [NE_KEY]: { publisher: 'Natural Earth', licence: 'public domain' } },
           targetTolerance: 0, decimals, inlandKm: INLAND_KM };
       } else {
-      for (let i = 0; i < d.feats.length; i++) {
-        if (!wanted.has(rowKeys[i])) continue;
-        const f = d.feats[i], src = f[10], uid = f[11];
-        for (const u of ((await unitsOf(src)).get(uid) || [])) {
-          const fine = surveyPolys(u.coords), coarse = surveySimplify(fine, d.tolerance, d.decimals);
-          if (fp(coarse) !== rowKeys[i]) continue;
-          for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
-          accept([src, uid], coarse, fine);
-          break;
+        // Keep row order for geometry shared by two sources, releasing each harvest at its last possible use.
+        const lastRowBySource = new Map(d.feats.map((f, i) => [f[10], i]));
+        for (let i = 0; i < d.feats.length; i++) {
+          const f = d.feats[i], src = f[10], uid = f[11];
+          if (wanted.has(rowKeys[i])) {
+            for (const u of ((await unitsOf(src)).get(uid) || [])) {
+              const fine = surveyPolys(u.coords), coarse = surveySimplify(fine, d.tolerance, d.decimals);
+              if (fp(coarse) !== rowKeys[i]) continue;
+              for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
+              accept([src, uid], coarse, fine);
+              break;
+            }
+          }
+          if (lastRowBySource.get(src) === i) harvested.delete(src);
         }
-      }
-      index.publishers[global] = { file: 'data/' + file + '.js', licence,
-        sources: Object.fromEntries(Object.entries(d.sources || {}).map(([k, v]) => [k, { publisher: v.publisher, licence: v.licence }])),
-        targetTolerance: 0, decimals, inlandKm: INLAND_KM };
+        index.publishers[global] = { file: 'data/' + file + '.js', licence,
+          sources: Object.fromEntries(Object.entries(d.sources || {}).map(([k, v]) => [k, { publisher: v.publisher, licence: v.licence }])),
+          targetTolerance: 0, decimals, inlandKm: INLAND_KM };
       }
     } else if (file === 'hist-borders') {
       const ids = JSON.parse(readFileSync(join(cache, 'index.json'), 'utf8')).elements.map(el => el.id);
