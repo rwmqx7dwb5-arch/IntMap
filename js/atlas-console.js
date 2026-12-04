@@ -3379,7 +3379,7 @@ export function atlasConsole(HOST){
         const beforeRemoval=removing?mapIds():null;
         const signal=_linkSignals(turnSignal,a.__callSignal);
         try{ const _cap=CAPS.resolve(a.type); const _args={}; Object.keys(a).forEach(k=>{ if(k!=='type'&&k.slice(0,2)!=='__') _args[k]=a[k]; });
-          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:a.__fromProgram?'program':'atlas', turnId, turnKey:a.__programTurnKey||turnKey, externalContent:a.__externalContent===true, signal, deadlineAt:a.__deadlineAt});
+          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:a.__fromProgram?'program':'atlas', turnId, turnKey:a.__programTurnKey||turnKey, deadlineAt:a.__deadlineAt, externalContent:a.__externalContent===true, signal});
           if(superseded()||signal?.aborted) return fails;
           if(!a.__fromProgram&&_ar?.status==='needs_input'&&_ar.code==='needs_confirm'){
             confirmation=_requestConfirmation(ai,_ar,signal);

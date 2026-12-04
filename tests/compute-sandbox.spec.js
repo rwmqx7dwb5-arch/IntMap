@@ -211,20 +211,21 @@ test('Python sends classified rows through GIS filtering to a map layer', async 
       '    "params": {"where": [{"field": "status", "op": "==", "value": "open"}]}})',
       'gis = retained["result"]["details"]["gis"]',
       'painted = await cap_call("map.drawDataset", {"dataset": gis["dataset"]})',
-      'result = {"counts": c["counts"], "filtered": gis["dataset"], "painted": painted["result"]["details"]["gis"]}',
+      'result = {"counts": c["counts"], "filtered": gis["dataset"], "painted": painted}',
     ].join('\n');
     const run = await window.IntMapOS.execute('compute.run', { code, grants: ['read', 'state'], title: 'Road notices on a map' });
     const out = run.meta?.compute;
     const evidence = out?.values?.result?.value;
+    const drawn = evidence?.painted?.result?.details?.gis;
     return { classification: evidence?.counts, source: registry.get(evidence?.filtered)?.features().map(row => row.properties.source),
-      mapped: evidence?.painted?.drawn, surface: evidence?.painted?.sid, input: input.count,
+      mapped: drawn?.drawn, surface: drawn?.sid, drawFailure: drawn ? null : evidence?.painted, input: input.count,
       fail: out?.ok ? null : (out?.detail ?? run.meta?.code), steps: out?.bridge?.summary };
   });
   expect(result.fail, JSON.stringify(result)).toBeNull();
   expect(result.input).toBe(14);
   expect(result.classification).toEqual({ classified: 14, insufficient: 0, failed: 0, too_large: 0, pending: 0 });
   expect(result.source).toEqual(['notice-0', 'notice-2', 'notice-4', 'notice-6', 'notice-8', 'notice-10', 'notice-12']);
-  expect(result.mapped).toBe(true);
+  expect(result.mapped, JSON.stringify(result.drawFailure)).toBe(true);
   expect(result.surface).toBeTruthy();
   expect(result.steps.executed).toBe(4);
   expect(calls).toEqual(['atlas_decide', 'atlas_classify', 'atlas_classify', 'atlas_classify']);
