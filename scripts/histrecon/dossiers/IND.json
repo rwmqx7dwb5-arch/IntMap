@@ -1425,6 +1425,18 @@
      "title": "Statoids — States of India, change history",
      "says": "2014-06-02: Telangana state split from Andhra Pradesh.",
      "accessed": "2026-10-05"
+    },
+    {
+     "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_5_5_00058_201406_1517807327989&filename=a2014-6.pdf&type=actfile#page=7",
+     "title": "Andhra Pradesh Reorganisation Act 6 of 2014 and S.O. 655(E)",
+     "says": "The appointed day for the reorganisation was 2 June 2014.",
+     "accessed": "2026-12-04"
+    },
+    {
+     "url": "https://www.indiacode.nic.in/repealedfileopen?rfilename=A2014-19.pdf#page=1",
+     "title": "Andhra Pradesh Reorganisation (Amendment) Act 19 of 2014, §§1–2",
+     "says": "The amended Khammam allocation was deemed effective on 29 May 2014, before the appointed day for the two states.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -1828,7 +1840,7 @@
    "needs": "village atoms along the AP–TN and AP–Karnataka lines"
   },
   {
-   "what": "Andhra Pradesh and Telangana 2–17 June/July 2014",
+   "what": "Andhra Pradesh and Telangana at the 2 June 2014 partition",
    "unit": "IND:Andhra Pradesh",
    "atoms": [
     "IND-2441",
@@ -1836,14 +1848,32 @@
    ],
    "from": "2014-06-02",
    "to": "2014-07-17",
-   "why": "Seven Polavaram-area mandals moved from Telangana to AP by the amendment act gazetted 17 Jul 2014 (ordinance date and retroactivity not established).",
+   "why": "Act 19/2014 applies the Khammam allocation from 29 May 2014, before the 2 June split. The shared seam in Natural Earth and OpenHistoricalMap puts some ground on different sides; the distinct July assent date does not establish an intervening boundary.",
    "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
+    "Andhra Pradesh Reorganisation (Amendment) Act 19 of 2014, §§1–2",
+    "Andhra Pradesh Reorganisation Act 6 of 2014, §2 and notification S.O. 655(E)",
+    "OpenHistoricalMap Andhra Pradesh and Telangana rows 2921754 and 2921764 as bundled in IntMap",
+    "Polygon comparison in the Khammam seam at 80.6–82.4°E, 16.8–18.4°N: Jaccard 84.0% for Andhra Pradesh and 66.6% for Telangana"
    ],
-   "needs": "mandal atoms of Khammam district"
+   "needs": "The Khammam mandal and village outlines listed in section 2, including the exceptions in Bhurgampadu and Bhadrachalam",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Andhra Pradesh Reorganisation (Amendment) Act 19 of 2014, §§1–2",
+     "url": "https://www.indiacode.nic.in/repealedfileopen?rfilename=A2014-19.pdf#page=1",
+     "lacks": "Applies the amended Khammam allocation from 29 May 2014 and names the mandals and excluded revenue villages. It does not include a map of those village limits."
+    },
+    {
+     "source": "Andhra Pradesh Reorganisation Act 6 of 2014, §2 and notification S.O. 655(E)",
+     "url": "https://upload.indiacode.nic.in/showfile?actid=AC_CEN_5_5_00058_201406_1517807327989&filename=a2014-6.pdf&type=actfile#page=7",
+     "lacks": "Appoints 2 June 2014 for the reorganisation. The appointment does not delimit the village-level seam."
+    },
+    {
+     "source": "OpenHistoricalMap Andhra Pradesh and Telangana rows 2921754 and 2921764 as bundled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "Both rows start 2 June 2014. The depicted border assigns parts of the Khammam seam differently from the Natural Earth outlines and does not identify the exceptions in Act 19/2014 by village."
+    }
+   ]
   },
   {
    "what": "Madhya Pradesh, Madhya Bharat, Bhopal, Vindhya Pradesh, Ajmer, Rajasthan 1950–1959",

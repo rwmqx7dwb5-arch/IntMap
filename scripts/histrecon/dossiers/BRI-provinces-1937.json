@@ -6427,7 +6427,7 @@
    "needs": "the 1956 transfer schedule (Bihar and West Bengal (Transfer of Territories) Act 1956)"
   },
   {
-   "what": "Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar)",
+   "what": "Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar) — ground covered by the dated outline",
    "atoms": [
     "IND-ADM3-7132399B10141947280792",
     "IND-ADM3-7132399B10643169270357",
@@ -6445,10 +6445,7 @@
     "IND-ADM3-7132399B15663151802947",
     "IND-ADM3-7132399B15695222888446",
     "IND-ADM3-7132399B16930896438916",
-    "IND-ADM3-7132399B17222111543741",
-    "IND-ADM3-7132399B17260566251954",
     "IND-ADM3-7132399B17635188379810",
-    "IND-ADM3-7132399B18240146482088",
     "IND-ADM3-7132399B18481725700314",
     "IND-ADM3-7132399B18710367675278",
     "IND-ADM3-7132399B19241259705167",
@@ -6473,7 +6470,6 @@
     "IND-ADM3-7132399B26513078128314",
     "IND-ADM3-7132399B26909731937366",
     "IND-ADM3-7132399B27437861138631",
-    "IND-ADM3-7132399B27478161261959",
     "IND-ADM3-7132399B27601148242902",
     "IND-ADM3-7132399B27839167810793",
     "IND-ADM3-7132399B27882421917114",
@@ -6496,7 +6492,6 @@
     "IND-ADM3-7132399B32827555975836",
     "IND-ADM3-7132399B33252253521946",
     "IND-ADM3-7132399B33464367196124",
-    "IND-ADM3-7132399B33578886011161",
     "IND-ADM3-7132399B34074450848944",
     "IND-ADM3-7132399B34809003927171",
     "IND-ADM3-7132399B34833570132413",
@@ -6522,7 +6517,6 @@
     "IND-ADM3-7132399B47055937990702",
     "IND-ADM3-7132399B47175061653073",
     "IND-ADM3-7132399B47407865676679",
-    "IND-ADM3-7132399B4762075332386",
     "IND-ADM3-7132399B48516551699667",
     "IND-ADM3-7132399B48575611878587",
     "IND-ADM3-7132399B49030870468248",
@@ -6555,7 +6549,6 @@
     "IND-ADM3-7132399B60359653147706",
     "IND-ADM3-7132399B60642068446506",
     "IND-ADM3-7132399B60843861630569",
-    "IND-ADM3-7132399B62175314830559",
     "IND-ADM3-7132399B62214856843674",
     "IND-ADM3-7132399B62331817788306",
     "IND-ADM3-7132399B64542701392092",
@@ -6587,7 +6580,6 @@
     "IND-ADM3-7132399B76039888446862",
     "IND-ADM3-7132399B76650163582820",
     "IND-ADM3-7132399B76715713872684",
-    "IND-ADM3-7132399B77027273228273",
     "IND-ADM3-7132399B77201151452314",
     "IND-ADM3-7132399B77376328194346",
     "IND-ADM3-7132399B77483908440587",
@@ -6623,7 +6615,6 @@
     "IND-ADM3-7132399B94286512807654",
     "IND-ADM3-7132399B94302138360608",
     "IND-ADM3-7132399B95005963286914",
-    "IND-ADM3-7132399B95058495275029",
     "IND-ADM3-7132399B95219697400826",
     "IND-ADM3-7132399B95336928800989",
     "IND-ADM3-7132399B96013575304043",
@@ -6636,13 +6627,11 @@
     "IND-ADM3-7132399B99270399956752",
     "IND-ADM3-7132399B99663163041606",
     "IND-ADM3-7132399B99708069294165",
-    "PAK-ADM3-9618217B11035459557122",
     "PAK-ADM3-9618217B13486207754369",
     "PAK-ADM3-9618217B15093186041287",
     "PAK-ADM3-9618217B15965056410830",
     "PAK-ADM3-9618217B18607943062555",
     "PAK-ADM3-9618217B20972596228202",
-    "PAK-ADM3-9618217B24239170098361",
     "PAK-ADM3-9618217B25754962135590",
     "PAK-ADM3-9618217B26900800837648",
     "PAK-ADM3-9618217B37808039502792",
@@ -6672,18 +6661,57 @@
     "PAK-ADM3-9618217B88498185372954",
     "PAK-ADM3-9618217B90015961408219",
     "PAK-ADM3-9618217B93166287325125",
-    "PAK-ADM3-9618217B94086344698677",
     "PAK-ADM3-9618217B97675599580596"
    ],
    "from": "1937-04-01",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed.",
+   "why": "The named dated records show this group of parts. These are the parts that intersect the published ground over nearly all of their area.",
    "checked": [
-    "hist-fidelity 1890–1940"
+    "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js",
+    "Polygon intersections with the pinned geoBoundaries IND and PAK ADM3 parts, using both published Hunza outlines that occur in the dossier years. 88.0% of the combined coordinate area intersects the historical outlines. The mapped group has at least 95% overlap per part."
    ],
    "needs": "—",
    "reason": "drawn-elsewhere",
-   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar)"
+   "drawnBy": "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js"
+  },
+  {
+   "what": "Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar) — parts outside the published footprint",
+   "atoms": [
+    "IND-ADM3-7132399B17222111543741",
+    "IND-ADM3-7132399B17260566251954",
+    "IND-ADM3-7132399B18240146482088",
+    "IND-ADM3-7132399B27478161261959",
+    "IND-ADM3-7132399B33578886011161",
+    "IND-ADM3-7132399B4762075332386",
+    "IND-ADM3-7132399B62175314830559",
+    "IND-ADM3-7132399B77027273228273",
+    "IND-ADM3-7132399B95058495275029",
+    "PAK-ADM3-9618217B11035459557122",
+    "PAK-ADM3-9618217B24239170098361",
+    "PAK-ADM3-9618217B94086344698677"
+   ],
+   "from": "1937-04-01",
+   "to": null,
+   "why": "The published outlines omit ground in these parts during the claimed period. The GILGIT part and one modern New Jammu & Kashmir part each have less than two percent of their area within the combined historical outlines.",
+   "checked": [
+    "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js",
+    "Polygon intersections with the pinned geoBoundaries IND and PAK ADM3 parts, using both published Hunza outlines that occur in the dossier years. 88.0% of the combined coordinate area intersects the historical outlines. The mapped group has at least 95% overlap per part.",
+    "Census of India 1941, Jammu and Kashmir, Part III, territorial map and district tables"
+   ],
+   "needs": "Dated boundaries for the omitted localities and their historical assignment among Jammu and Kashmir, the Gilgit Agency, Hunza and Nagar",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "Each listed polygon has more than five percent of its area outside the dated outlines; those outlines do not say that the omitted ground belongs to another unit."
+    },
+    {
+     "source": "Census of India 1941, Jammu and Kashmir, Part III, territorial map and district tables",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/31017",
+     "lacks": "Identifies historical districts and the Gilgit Agency at the census date. Those district boundaries have not been matched to the areas outside the named historical outlines throughout both dossiers."
+    }
+   ]
   },
   {
    "what": "Khariar (today's Nuapada district)",
