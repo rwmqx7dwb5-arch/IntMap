@@ -12,12 +12,14 @@ const provenance = JSON.parse(read('data/border-provenance-gaps.json')).sets['da
 test('premodern reference years, historical geometry and publisher survive the production bundles', () => {
   const snapshots = [
     { key: 'awmc-roman-republic', year: -59, name: 'Macedonia', licence: 'ODbL 1.0' },
+    { key: 'brabant-quarters', year: 1374, name: 'Tienen', licence: 'CC BY-SA 4.0', count: 6 },
     { key: 'france-generalites', year: 1789, name: 'Paris', licence: 'CC BY 4.0' },
   ];
-  for (const { key, year, name, licence } of snapshots) {
+  for (const { key, year, name, licence, count } of snapshots) {
     const rows = surveys.feats.map((row, i) => ({ row, i })).filter(({ row }) => row[10] === key);
     assert.ok(rows.some(({ row }) => row[0] === name), `${key} has a rendered row at ${name}`);
     assert.equal(provenance.sources[key].licence, licence);
+    if (count) assert.equal(rows.length, count);
     for (const { row, i } of rows) {
       assert.equal(Array.from(row.slice(2, 8)).join(','), `${year},1,1,${year + 1},1,1`);
       assert.equal(surveys.dates[i].start.precision, 'year');

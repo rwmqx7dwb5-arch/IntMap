@@ -65,7 +65,7 @@ export const GOVERNANCE = {
     /* (describes.*) The method in this file's header, and the committed bundle measured (222 rows). The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
     period: { start: '-0059', end: '1950' },
-    extent: 'First-level units drawn from research and national atlases, including the Roman Republic in 60 BCE, France in 1789, and dated records through 1950',
+    extent: 'First-level units drawn from research and national atlases, including the Roman Republic in 60 BCE, Brabant in 1374, France in 1789, and dated records through 1950',
     method: 'Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
@@ -78,6 +78,15 @@ export const GOVERNANCE = {
         "attribution": true,
         "creditRequired": true,
         "paidBy": "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)"
+      },
+      {
+        "publisher": "Arend Elias Oostindiër and Rombert Stapel",
+        "url": "https://doi.org/10.34894/UWMSLX",
+        "licence": "CC BY-SA 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)"
       },
       {
         "publisher": "Victor Gay, Paula E. Gobbi and Marc Goñi",
