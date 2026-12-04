@@ -2309,7 +2309,8 @@ measures how contested an era was, not how much of the world a record holds.
 **The residuals, stated rather than implied**:
 
 1. A file that has drifted from the upstream source still passes. Only a rebuild can catch that, and
-   a rebuild needs the network. `tests/history-era-borders-checks.test.mjs` (#R518) narrows it from the other side — it
+   a rebuild needs the network. `tests/hist-polity-brabant-title-checks.test.mjs` は、Cliopatria の原文と時点を保った名称裁定が、描画・地物の選択・地点年代記・欠測集計で一致することを確かめる。
+   `tests/history-era-borders-checks.test.mjs` (#R518) narrows it from the other side — it
    names six polities that exist *only* inside #R518's window (the Confederate States, the Two
    Sicilies, the Papal States, Prussia, Hanover, Russian America), and
    `tests/history-era-borders-checks.test.mjs` (#R690) names seven more that only the widened band can

@@ -157,6 +157,7 @@ export const BorderProvenanceCard = (function () {
       out.push(r[8] ? 'Seshat ID ' + r[8] : T('Seshat ID: none stated by Cliopatria', 'Seshat ID: Cliopatria は述べていない'));
       if (r[1] > 1) out.push(T(r[1] + ' Cliopatria rows share this name and span; the first is shown', 'この名前と期間を持つ Cliopatria の行が ' + r[1] + ' 件あり、最初のものを示している'));
     }
+    for (const { url, names } of side.nameReview?.sources || []) out.push(link(url, T(names.en, names.jp)));
     if (side.wiki) out.push(link('https://en.wikipedia.org/wiki/' + encodeURIComponent(String(side.wiki).replace(/ /g, '_')), 'Wikipedia: ' + side.wiki));
     if (!(side.ids || []).some((x) => x.kind === 'wikidata' || x.kind === 'wikidata-withheld') && side.rec && side.rec !== 'cshapes' && side.rec.indexOf('sheet') < 0) out.push(T('Wikidata: none stated', 'Wikidata: 述べられていない'));
     return out;
