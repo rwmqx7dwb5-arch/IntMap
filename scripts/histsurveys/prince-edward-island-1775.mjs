@@ -1,10 +1,41 @@
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pointInPolygon from '@turf/boolean-point-in-polygon';
 import polygonClipping from 'polygon-clipping';
 import proj4 from 'proj4';
+
+export const GOVERNANCE = {
+  'data/hist-admin-pei-counties.js': {
+    period: { start: '1775', end: '1775' },
+    extent: 'Prince, Queens and Kings counties on the Island of Saint John (Prince Edward Island)',
+    method: 'Union the present surveyed township lot polygons by the historical assignments in Samuel Holland’s published county table, including the Georgetown royalty shown in Kings',
+    resolution: 'The provincial lot geometry has a 2 m simplification tolerance. The plan confirms membership and the approximate course of the shared boundaries. The accuracy of the historical coastline is unstated.',
+    completeness: 'Three counties and the 67 numbered townships in the historical table. Small land pieces without a lot assignment stay outside the reconstruction.',
+    upstreams: [
+      {
+        publisher: 'Samuel Holland, via Boston Public Library',
+        url: 'https://www.argomaps.org/maps/commonwealth:6t053n77m/',
+        licence: 'No known restrictions',
+        attribution: true,
+        creditRequired: false,
+        paidBy: 'Samuel Holland — Island of Saint John county and township plan (1775)',
+      },
+      {
+        publisher: 'Government of Prince Edward Island',
+        url: 'https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b',
+        licence: 'Open Government Licence – Prince Edward Island',
+        licenceUrl: 'https://www.princeedwardisland.ca/en/information/finance/open-government-licence-prince-edward-island',
+        attribution: true,
+        creditRequired: true,
+        paidBy: 'Government of Prince Edward Island — Lot Township Zones (Open Government Licence – Prince Edward Island)',
+      },
+    ],
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'the 1775 map and the reviewed SHA-256 of the provincial lot response', expires: 'when either source is replaced or the reconstruction is revised', canon: 'scripts/histsurveys/prince-edward-island-1775.mjs' },
+  },
+};
 
 export const SOURCE = Object.freeze({
   key: 'pei-counties-1775',
@@ -13,6 +44,14 @@ export const SOURCE = Object.freeze({
   url: 'https://www.argomaps.org/maps/commonwealth:6t053n77m/',
   download: 'https://gis.princeedwardisland.ca/server/rest/services/lot_township_zones/FeatureServer/0/query?where=1%3D1&outFields=OBJECTID%2CKEYWORD%2CUSERNUM&returnGeometry=true&outSR=2954&maxAllowableOffset=2&f=json',
   catalogue: 'https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b',
+  additionalSource: {
+    label: 'Government of Prince Edward Island — Lot Township Zones',
+    url: 'https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b',
+  },
+  basis: {
+    en: 'The 1775 plan supplies the county memberships. The provincial survey supplies present lot outlines and coastline.',
+    jp: '郡の所属は1775年の原図に基づきます。ロットの輪郭と海岸線は州の現行測量図を使用しています。',
+  },
   imageSha256: 'bd4f3304cc1a0bafe99a2e4ecf6d6536847252b36355ea634e0fa793bfa276c8',
   geometrySha256: 'e39daa9f7f6433817282d7d0174cdefb0cfb47cf8bb5d29a435d30a8d38577db',
   licence: 'Open Government Licence – Prince Edward Island (lot geometry); no known restrictions (1775 map)',
@@ -87,11 +126,31 @@ export function reconstructCounties(bytes) {
   });
 }
 
+export function countyBundle(rows) {
+  const rings = [], dates = {}, facts = {};
+  const feats = rows.map(({ geometry, ...row }, index) => {
+    const refs = geometry.coordinates.map(poly => poly.map(ring => {
+      rings.push(ring.map(point => point.map(value => Math.round(value * 1e6) / 1e6)));
+      return rings.length - 1;
+    }));
+    dates[index] = {
+      start: { raw: '1775', precision: 'year', basis: 'year of the surviving plan' },
+      end: { raw: '1775', precision: 'year', basis: 'same dated plan; only this snapshot is represented' },
+    };
+    facts[row.id] = row;
+    return [row.name, 6, 1775, 1, 1, 1776, 1, 1, refs, { en: row.name }, SOURCE.key, row.id];
+  });
+  return { v: 1, src: SOURCE.publisher + ' · ' + SOURCE.title, decimals: 6, levels: [6],
+    sources: { [SOURCE.key]: SOURCE }, rings, feats, dates, facts };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const path = process.argv[2];
   if (!path) throw new Error('Usage: node scripts/histsurveys/prince-edward-island-1775.mjs <reviewed provincial JSON>');
   const rows = reconstructCounties(await readFile(path));
-  if (process.argv.includes('--geojson')) {
+  if (process.argv[3] === '--bundle' && process.argv[4]) {
+    await writeFile(process.argv[4], 'window.__HISTPEICOUNTIES=' + JSON.stringify(countyBundle(rows)) + ';\n');
+  } else if (process.argv.includes('--geojson')) {
     console.log(JSON.stringify({ type: 'FeatureCollection', features: rows.map(({ geometry, ...properties }) => ({ type: 'Feature', properties, geometry })) }));
   } else {
     console.log(rows.map(({ name, areaKm2, membership }) => ({ name, areaKm2, lots: membership.length })));

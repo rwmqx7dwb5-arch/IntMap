@@ -2233,6 +2233,7 @@ data/hist-admin1.js               歴史的な第1級行政区分（OpenHistoric
                                   上流から原寸で取り直すために要る（名前ではなく id で訊く）
                                   ⚠ 被覆は部分的で、地図はそれを埋めずに言う（docs/MAP-LAYERS.md §7.7）
                                   門は `npm run check:histadmin`（残余は docs/TESTING.md）
+data/hist-admin-pei-counties.js   セント・ジョン島の1775年の3郡。ホランドの原図にある所属と州のロット図を結合（`window.__HISTPEICOUNTIES`）
 data/hist-admin2.js               歴史的な第2級行政区分（OpenHistoricalMap・CC0 1.0・`window.__HISTADM2`・
                                   22,691件／rings 23,416・40.66 MB・列 10 は同じく relation id）。同じ生成器の
                                   `--levels 5,6`。**z6 未満では取得もしない**——描かない縮尺で 10 MB 以上を

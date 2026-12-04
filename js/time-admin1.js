@@ -113,7 +113,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 /* (#R564) which edges are border; (hist-coverage-depth) and the records spliced in beside OpenHistoricalMap —
    ONE list, read by this file, scripts/hist-fidelity.mjs and the builders that yield to the records (see GAPS below) */
-import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
+import { IntMapBorderCoast, HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
 import { ADMIN1_COLOR, ADMIN_PAINT } from './border-style.js';
@@ -429,7 +429,7 @@ export function timeAdmin1(HOST) {
       // keeps the overlay and its polygon operations off the landing page.
       let changeLoad;
       function loadChanges() {
-        if (!cfg.gaps) return null;
+        if (cfg.displayLevel !== 1) return null;
         return changeLoad ||= import('./hist-admin-changes.js').then(m => m.loadAdminChanges()).then(value => changes = value)
           .catch(() => { changeLoad = null; return null; });
       }
@@ -566,7 +566,7 @@ export function timeAdmin1(HOST) {
            record's open row in force at the date, and a unit that began later cannot lie under such a row — asking for every
            unit in force today, with its rings, would cost the deep bundle's whole present (tens of thousands of rows) for
            nothing it could change. */
-        if (!cfg.gaps) return { newer: [], tracked: [], unknown: [] };
+        if (cfg.displayLevel !== 1) return { newer: [], tracked: [], unknown: [] };
         const ix = await _H.at(today, 'exclusive');
         const v = _H.view?.(ix) || d, out = [];
         for (const i of ix) {
@@ -1189,7 +1189,7 @@ export function timeAdmin1(HOST) {
       function keyFor(d, y, m, day) {
         let key;
         try { key = 'a' + epoch(d, y, m, day); } catch (_) { key = 'a' + y; }
-        return cfg.gaps && !changes ? key + '-unreviewed' : key;
+        return cfg.displayLevel === 1 && !changes ? key + '-unreviewed' : key;
       }
       async function queryCollection(y, m, day, sources) {
         const source = { id: cfg.key, file: cfg.file, kind: 'shapes' };
@@ -1385,6 +1385,7 @@ export function timeAdmin1(HOST) {
                           src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
     const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
+                          gaps: HIST_ADMIN_COUNTY_GAPS, gapSrc: 'imta2-gap-src', gapLine: 'imta2-gap-line',
                           src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
     const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,

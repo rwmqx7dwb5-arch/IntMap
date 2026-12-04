@@ -238,6 +238,8 @@ export const BorderProvenanceCard = (function () {
         if (s?.licence) row(T('Licence', 'ライセンス'), s.licenceUrl ? link(s.licenceUrl, s.licence) : s.licence);
         else if (set && set.src) row(T('Licence', 'ライセンス'), set.src);
         if (s) row(T('Source', '出典'), html`${s.url ? link(s.url, s.title || s.publisher || s.url) : (s.title || s.publisher || '')}${s.citation ? html`<br>${s.citation}` : ''}`);
+        if (s?.additionalSource?.url) row(T('Geometry source', '図形の出典'), link(s.additionalSource.url, s.additionalSource.label));
+        if (s?.basis?.en) row(T('Reconstruction basis', '復元の根拠'), T(s.basis.en, s.basis.jp || s.basis.en));
         if (r[2] != null) row(T('Unit', '単位'), String(r[2]) + (r[3] ? ' · ' + String(r[3]) : ''));
         if (side.gap && side.gap.reconstructed && s && s.url) dossier = { url: s.url, unit: r[2] };
       } else row(T('Source', '出典'), missingText(ixr, w, side));

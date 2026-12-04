@@ -378,11 +378,20 @@ function report() {
 }
 
 /* ── the file ─────────────────────────────────────────────────────────────────────────────────── */
-function build() {
+function build(global) {
   const W = water();
   const found = discoverBundles();
   console.log('bundles discovered in data/:', found.map((s) => s.file + ' → ' + s.key).join(', '));
-  const sets = markAll(W, null, found);
+  const selected = global ? found.filter(bundle => bundle.global === global) : found;
+  if (!selected.length) throw new Error('No discovered border record named ' + global);
+  const previous = {};
+  if (global) new Function('window', readFileSync(OUT, 'utf8'))(previous);
+  const updated = markAll(W, null, selected);
+  const sets = Object.fromEntries(found.map(bundle => {
+    const set = updated[bundle.key] ?? previous.__IMBCOAST?.sets?.[bundle.key];
+    if (!set) throw new Error('The existing coast marks omit ' + bundle.file + '; rebuild all coast marks');
+    return [bundle.key, set];
+  }));
   const doc = {
     v: 1,
     src: 'derived: ' + found.map((s2) => 'data/' + s2.file).join(' + ') + ' against data/coastline.json.gz',
@@ -467,5 +476,6 @@ if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.
   if (arg === '--report') report();
   else if (arg === '--sweep') sweep(process.argv[3], String(process.argv[4] || '').split(',').filter(Boolean).map(Number));
   else if (arg === '--check') check(sampleAt >= 0 ? process.argv[sampleAt + 1] : 1);
+  else if (arg === '--bundle' && process.argv[3]) build(process.argv[3]);
   else build();
 }

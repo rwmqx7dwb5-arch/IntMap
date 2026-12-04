@@ -2110,6 +2110,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
 
   紀元前 60 年、1374 年、1789 年の史料復元は、図の対象年に表示する。境界情報に対象年と出典を載せる。ローマの図形は概略で、ブラバントとフランスの図形には史料に記録された地元の区分から管轄を再構成したために境界の不確かさがある。加工データは [公開バンドル](../data/hist-admin-surveys.js) にあり、`awmc-roman-republic` の行は ODbL 1.0、`brabant-quarters` の行は CC BY-SA 4.0 で利用できる。
 
+  1775年のセント・ジョン島では、第2級でプリンス、クイーンズ、キングズの3郡を表示する。当時のサミュエル・ホランドの地図にある67ロットの所属を、州が公開する現行の測量図で結合した。原図がキングズ郡に記載するジョージタウン王領も含む。郡の所属は1775年の史料に基づき、ロットの輪郭と海岸線には現在の測量図を用いる。境界情報に両方の出典を載せる。[ホランドの原図](https://www.argomaps.org/maps/commonwealth:6t053n77m/) [プリンス・エドワード島州のロット図](https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b)
+
   ⚠ **非営利ライセンスの出版元は開いた記録に混ぜない**——CShapes を `data/cshapes.js` に分けているのと同じ理由で、
   HGIS de las Indias と Müller-Crepon が `-nc` の束に入り、束自身が `licence` を述べる。どちらに入るかは各出版元の
   `SOURCE.nonCommercial` が決める。Müller-Crepon は CC0 だが、95 時点中 13 時点の外枠が CShapes 2.0 と km² 単位で

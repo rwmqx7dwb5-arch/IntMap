@@ -83,6 +83,9 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', derived: true, reconstructed: true, region: 'east-asia' },
   { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', derived: true, reconstructed: true, region: 'sasia-oceania' },
 ];
+export const HIST_ADMIN_COUNTY_GAPS = [
+  { file: 'data/hist-admin-pei-counties.js', global: '__HISTPEICOUNTIES', set: 'histpeicounties', derived: false },
+];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
   const _arrived = [];

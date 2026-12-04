@@ -543,7 +543,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   その瞬間の分だけを取る。
 - **先読みしてよいかは `window.IntMapMemBudget.maySpeculate(旧テスト)`（`js/mem-budget.js`）が答える。** Data Saver・2G（`slow-2g` を含む）・
   携帯（`deviceIsPhone`）では意図のあとでも先読みせず、先読みも `requestIdleCallback`（上限つき）で空きを待つ。実際に年を変えたときの
-  読み込み（`IntMapTime.on` の購読者）は全端末で走る。第 2 層以下（`data/hist-admin2.js` ほか）は先読みしない。
+  読み込み（`IntMapTime.on` の購読者）は全端末で走る。第 2 層以下（`data/hist-admin2.js` ほか）は先読みしない。1775年のセント・ジョン島の郡は、第2層の同じ日付索引と境界情報を通し、国境・第1層と独立して描く。[資料と対象日](../MAP-LAYERS.md)
 - **歴史の束はメインスレッドで評価しない。** リングプールした記録（`data/cshapes.js`・`data/hist-borders.js`・`data/hist-eras.js`・
   `data/hist-admin1.js`〜`hist-admin3.js`・`HIST_ADMIN_GAPS` の記録）を読むのは **`js/hist-bundles.js`（`window.IntMapHistBundles`）だけ**で、
   束は Blob Worker が取得・`JSON.parse`（ファイルは `window.__X=` ＋厳密な JSON）・保持する。問いは向こうで答える——`at(t, end)`

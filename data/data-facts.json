@@ -2259,6 +2259,24 @@
     "accuracy"
    ]
   },
+  "data/hist-admin-pei-counties.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1775",
+     "end": "1775"
+    },
+    "extent": "Prince, Queens and Kings counties on the Island of Saint John (Prince Edward Island)",
+    "method": "Union the present surveyed township lot polygons by the historical assignments in Samuel Holland’s published county table, including the Georgetown royalty shown in Kings",
+    "resolution": "The provincial lot geometry has a 2 m simplification tolerance. The plan confirms membership and the approximate course of the shared boundaries. The accuracy of the historical coastline is unstated.",
+    "completeness": "Three counties and the 67 numbered townships in the historical table. Small land pieces without a lot assignment stay outside the reconstruction."
+   },
+   "unstated": [
+    "accuracy"
+   ]
+  },
   "data/language-aliases.json": {
    "cadence": "P6M",
    "cadenceBasis": "measured",
