@@ -206,8 +206,8 @@ export const GOVERNANCE = {
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
   'data/hist-admin-surveys-transcultural.js': {
-    period: { start: '1926', end: '1926' },
-    extent: 'Direct subdivisions of the RSFSR from the 1926 Soviet census GIS',
+    period: { start: '1919', end: '1928' },
+    extent: 'Direct subdivisions of the RSFSR from the 1926 Soviet census GIS, with independently reviewed spans for Orenburg',
     method: 'Use census geometry, combining mapped subordinates with their parent as defined by contemporary decrees. The legal start limits the use of the census geometry where a unit formed or changed that year.',
     resolution: 'Coordinates at the harvester’s precision, with the antimeridian split and no overview simplification',
     completeness: 'The 1926 census and two independently reviewed Orenburg intervals. Union republics and subordinate districts are outside this first-level RSFSR set',
