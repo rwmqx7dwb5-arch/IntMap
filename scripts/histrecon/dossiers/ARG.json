@@ -2992,6 +2992,123 @@
     {
      "from": "1884-10-16",
      "precision": "day",
+     "to": "1898-05-01",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2941568",
+       "title": "OpenHistoricalMap — Lago Lacar disputed area",
+       "says": "The dated disputed area is represented by relation 2941568 from 1 May 1898 until the award on 20 November 1902.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory, its dates and its limits under Ley 1532 are stated; the LINE is today's province outline carried back. Lake Nahuel Huapi and Isla Victoria (about 557 km² of water and island) were divided between Neuquén and Río Negro only by Ley 18.501 (1970); before it the line through the lake is not established — under 1% of either unit. Before the 1902 award (Laudo of 20 Nov 1902) the Andean limit with Chile was disputed and the atoms carry the award line, so ground then claimed and later awarded to Chile is not drawn."
+     },
+     "dateNote": "Ley 1532 began the territory on 16 October 1884. The separate mapped Lácar dispute begins on 1 May 1898."
+    },
+    {
+     "from": "1898-05-01",
+     "precision": "day",
+     "to": "1902-11-20",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2941568",
+       "title": "OpenHistoricalMap — Lago Lacar disputed area",
+       "says": "The dated disputed area is represented by relation 2941568 from 1 May 1898 until the award on 20 November 1902.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2",
+       "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
+       "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The remainder of the territory uses the current outline as an approximation, with the separately mapped Lácar disputed area set aside until the 1902 award. Lake Nahuel Huapi and Isla Victoria were divided by Ley 18.501 in 1970."
+     },
+     "dateNote": "The mapped Lácar dispute runs to the 20 November 1902 award. The rest of the Neuquén territory continues from Ley 1532.",
+     "yieldToRelations": [
+      2941568
+     ]
+    },
+    {
+     "from": "1902-11-20",
+     "precision": "day",
      "to": "1955-06-30",
      "atoms": [
       "ARG-ADM2-61730980B1496247249680",
@@ -3029,13 +3146,19 @@
        "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
        "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2",
+       "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
+       "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
+       "accessed": "2026-12-05"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The territory, its dates and its limits under Ley 1532 are stated; the LINE is today's province outline carried back. Lake Nahuel Huapi and Isla Victoria (about 557 km² of water and island) were divided between Neuquén and Río Negro only by Ley 18.501 (1970); before it the line through the lake is not established — under 1% of either unit. Before the 1902 award (Laudo of 20 Nov 1902) the Andean limit with Chile was disputed and the atoms carry the award line, so ground then claimed and later awarded to Chile is not drawn."
+      "note": "The post-award Andean line follows the outline resolved in 1902. The division of Lake Nahuel Huapi and Isla Victoria (about 557 km²) remained unsettled until Ley 18.501 (1970)."
      },
-     "dateNote": "From Ley 1532 (16 Oct 1884) to the provincialisation (Ley 14.408, B.O. 30 Jun 1955); the outline is approximate — see line."
+     "dateNote": "The 20 November 1902 award allocated the Lácar basin to Argentina. Ley 14.408 was published on 30 June 1955."
     }
    ]
   },
