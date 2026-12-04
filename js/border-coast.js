@@ -85,6 +85,7 @@ export const HIST_ADMIN_GAPS = [
 ];
 export const HIST_ADMIN_COUNTY_GAPS = [
   { file: 'data/hist-admin-pei-counties.js', global: '__HISTPEICOUNTIES', set: 'histpeicounties', derived: false },
+  { file: 'data/hist-admin-newberry-counties.js', global: '__HISTNEWBERRYCOUNTIES', set: 'histnewberrycounties', derived: false },
 ];
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;

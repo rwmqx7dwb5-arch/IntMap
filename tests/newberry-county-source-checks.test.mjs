@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import pointInPolygon from '@turf/boolean-point-in-polygon';
 import { classifyCountyRow, normalizeCountyRow } from '../scripts/histsurveys/newberry-counties.mjs';
 import { applyCountyEvidence, carryReviewedCountyEvidence } from '../scripts/apply-newberry-county-evidence.mjs';
 
@@ -80,4 +82,17 @@ test('the matched OHM import carries through its legal last day and retains its 
   carryReviewedCountyEvidence(revised, built);
   assert.equal(revised.newberry.linked, 0);
   assert.equal(revised.dates[100].newberry, undefined);
+});
+
+test('both reviewed Alaska snapshots map the incorporated borough with its dated evidence', () => {
+  const text = readFileSync(new URL('../data/hist-admin-newberry-counties.js', import.meta.url), 'utf8');
+  const data = JSON.parse(text.slice(text.indexOf('=') + 1).trimEnd().slice(0, -1));
+  assert.deepEqual(data.feats.map(row => row.slice(2, 8)), [[1990, 4, 1, 2000, 1, 1], [2000, 4, 1, 2001, 1, 1]]);
+  for (const [index, row] of data.feats.entries()) {
+    const polygon = { type: 'MultiPolygon', coordinates: row[8].map(poly => poly.map(ref => data.rings[ref])) };
+    assert.equal(pointInPolygon([-154.899, 59.758], polygon), true, 'Iliamna belongs to the borough');
+    assert.equal(pointInPolygon([-158.637, 56.949], polygon), true, 'Port Heiden belongs to the borough');
+    assert.equal(pointInPolygon([-157.009, 58.728], polygon), false, 'Naknek is in neighboring Bristol Bay Borough');
+    assert.equal(data.dates[index].newberry.form, 'borough');
+  }
 });

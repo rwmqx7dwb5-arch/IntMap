@@ -1808,7 +1808,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
 - 現代と歴史の行政境界は `js/border-style.js` の描画規則を共有する。国境は白灰の実線、第1階層は淡金の長い破線、第2階層は薄紫の短い破線、第3階層以下は青灰の細い点線。第2階層は z6、第3階層は z8 から表示する。区分名は境界と同じ色で、同じズームの国名の 80%・65%・55% の大きさ。ラベルの縁取りは暗色。
 - 描画の `displayLevel` は原典の `admin_level` と別に指定する。既存の区分束は原典の 3–4、5–6、7 に対応する。現代の OpenFreeMap 境界は 7 以上も青灰で表示する。現代の行政区画ラベルは原典が区画名として提供する第1階層を表示する。行政レベルの国・時代別の対応は原典に依存する。
 - ⚠⚠ **歴史区分のデータは `data/hist-admin1.js`（第1級・`window.__HISTADM1`）と
-  `data/hist-admin2.js`（第2級・`window.__HISTADM2`・40.66 MB・**z6 未満では取得もしない**）と
+  `data/hist-admin2.js`（第2級・`window.__HISTADM2`・45.91 MB・**z6 未満では取得もしない**）と
   `data/hist-admin3.js`（第3階層・admin_level 7・`window.__HISTADM3`・1.17 MB・**z8 未満では取得もしない**）で、
   どれも OpenHistoricalMap・CC0 1.0で、被覆は部分的である。地図はそれを埋めずに<b>言う</b>。**
   ⚠⚠⚠ **(#R719) その「部分的」を測った値がこれである**——0.25° の陸地格子で、ある日付に在force の
@@ -2113,6 +2113,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   1775年のセント・ジョン島では、第2級でプリンス、クイーンズ、キングズの3郡を表示する。当時のサミュエル・ホランドの地図にある67ロットの所属を、州が公開する現行の測量図で結合した。原図がキングズ郡に記載するジョージタウン王領も含む。郡の所属は1775年の史料に基づき、ロットの輪郭と海岸線には現在の測量図を用いる。境界情報に両方の出典を載せる。[ホランドの原図](https://www.argomaps.org/maps/commonwealth:6t053n77m/) [プリンス・エドワード島州のロット図](https://data-princeedwardisland-peigov.hub.arcgis.com/datasets/02e7785701f6450680c22a6c0dcd152b)
 
   米国では、Newberryの原本と版・管轄・開始日を照合できたOpenHistoricalMap由来の第2級区分に、法令等の引用、変更理由、原本の区分種別を表示する。郡・同格区分、非郡領域、その他の区分、係争、提案を原本に従って区別する。郡の終了日を両資料で確認できた場合は当日まで有効とし、翌日から次の版に切り替わる。全国版の収録末日で途切れる記録は、原本で最後に確認できる日として示す。[Newberry全国版](https://publications.newberry.org/ahcb/pages/United_States.html)
+
+  アラスカ州レイクアンドペニンシュラ自治郡は既存図形に欠けており、1990年と2000年の国勢調査に対応するNewberry原形を第2級に加える。1989年4月24日の設立は州の証明書で確認できる。1990年版は連邦の境界訂正前まで、2000年版はNewberryがその図形を記録した2000年4月1日から表示する。[州の設立証明書](https://www.commerce.alaska.gov/web/Portals/4/pub/LBC/Municipal_Certificates/Boroughs/Lake_and_Peninsula.pdf) [国勢調査局の境界訂正記録](https://www2.census.gov/geo/pdfs/reference/bndrychange/alaska.pdf#page=16)
 
   ⚠ **非営利ライセンスの出版元は開いた記録に混ぜない**——CShapes を `data/cshapes.js` に分けているのと同じ理由で、
   HGIS de las Indias と Müller-Crepon が `-nc` の束に入り、束自身が `licence` を述べる。どちらに入るかは各出版元の

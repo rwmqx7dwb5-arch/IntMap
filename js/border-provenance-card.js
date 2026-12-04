@@ -248,7 +248,7 @@ export const BorderProvenanceCard = (function () {
       const n = side.newberry;
       const category = {
         'county-equivalent': n.form === 'census-area' ? T('Statistical census area', '統計上の国勢調査地域')
-          : n.form === 'borough' ? T('Borough', '自治郡（borough）') : n.type,
+          : n.form === 'borough' ? T('Incorporated borough', '自治郡（borough）') : n.type,
         'non-county-area': T('Non-county area', '郡に編入されていない地域'),
         'proposal': T('Proposed jurisdiction', '提案段階の管轄'),
         'disputed-area': T('Disputed area', '係争地域'),
