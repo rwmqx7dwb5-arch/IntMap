@@ -5,7 +5,7 @@
     "from": "1956-04-07",
     "to": "2019-12-31"
   },
-  "polityNote": "Kingdom of Morocco: the provinces and prefectures of 1956–1971 (first-level units until the regions; approximate lines, statoids' year-only dates), the seven regions of 1971–1997, the 16 regions of 1997–2015 and the 12 of 2015, as unions of the 75 provinces and prefectures of 2017 (geoBoundaries gbOpen MAR ADM2, OpenStreetMap, ODbL; their 2015 region from the same source's ADM1, nesting ≥ 0.97). The atoms cover Western Sahara too (union 680,620 km²; Natural Earth's MAR outline is covered to within 2,278 km²). The Western Sahara regions are drawn as Morocco claims them, to the territory's international borders, with the dispute (non-self-governing territory; Polisario Front east of the berm) stated on each span and the line marked approximate; Spanish Sahara (to 1976) and Mauritania's Tiris al-Gharbiyya (1976–79) are outside, as are the Tangier zone (to 1956-10-29), the Spanish southern zone (to 1958-04-01) and Ifni (to 1969-06-30). New record 2026-10-06; Western Sahara, the 2009 provinces and the 1971 regions added 2026-12-04, the provinces of 1956–71 the same day.",
+  "polityNote": "Kingdom of Morocco: the southern regions, northern transitional districts and city prefectures of 1956 followed by the provinces and prefectures defined in the 1956, 1959 and later gazettes. Modern outlines approximate these earlier units. The seven economic planning regions of 1971–1997, the 16 regions of 1997–2015 and the 12 of 2015, as unions of the 75 provinces and prefectures of 2017 (geoBoundaries gbOpen MAR ADM2, OpenStreetMap, ODbL; their 2015 region from the same source's ADM1, nesting ≥ 0.97). The atoms cover Western Sahara too (union 680,620 km²; Natural Earth's MAR outline is covered to within 2,278 km²). The Western Sahara regions are drawn as Morocco claims them, to the territory's international borders, with the dispute (non-self-governing territory; Polisario Front east of the berm) stated on each span and the line marked approximate; Spanish Sahara (to 1976) and Mauritania's Tiris al-Gharbiyya (1976–79) are outside, as are the Tangier zone (to 1956-10-29), the Spanish southern zone (transferred on 1958-04-10) and Ifni (to 1969-06-30). New record 2026-10-06; Western Sahara, the 2009 provinces and the 1971 regions added 2026-12-04, the provinces of 1956–71 the same day.",
   "units": [
     {
       "id": "MAR:Tangier@1956",
@@ -18,14 +18,13 @@
         {
           "from": "1956-10-29",
           "precision": "day",
-          "to": "1971-06-23",
+          "to": "1959-12-04",
           "atoms": [
-            "MAR-ADM2-96644757B99361415702964",
-            "MAR-ADM2-96644757B56432502406176"
+            "MAR-ADM2-96644757B99361415702964"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tangier–Assilah and Fahs-Anjra atoms also hold Asilah and Anjra, Spanish zone until 7 April 1956."
+            "note": "The modern Tanger-Assilah atom includes Asilah, which lay outside the International Zone. The neighbouring Fahs-Anjra atom is represented with the former Spanish district of Yebala and then Tétouan."
           },
           "sources": [
             {
@@ -35,19 +34,40 @@
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Tangier joined Morocco by the protocol of 29 October 1956 (before that the atoms are outside, as the international zone)."
+          "dateNote": "Tangier returned to Moroccan sovereignty pursuant to the protocol of 29 October. The October dahir had listed Tangier as a province."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B99361415702964"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The modern Tanger-Assilah atom has Asilah, which the 1959 annex places in the cercle of Larache in Tétouan. The Tangier part of the atom supports the rendered province and the approximation includes Asilah."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=14",
+              "title": "Bulletin officiel 2458, pp. 2050–2051 — Tétouan annex",
+              "says": "Tétouan province contains the Larache and El-Ksar circles and lists Souk-Khemis-des-Anjra and Melloussa. Asilah is in the cercle of Larache.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Tangier remains a province in the 1959 division."
         }
       ]
     },
@@ -60,69 +80,64 @@
       },
       "spans": [
         {
-          "from": "1956-04-07",
+          "from": "1956-10-26",
           "precision": "day",
-          "to": "1967",
+          "to": "1959-12-04",
           "atoms": [
             "MAR-ADM2-96644757B84561517472973",
-            "MAR-ADM2-96644757B89687162507810"
+            "MAR-ADM2-96644757B89687162507810",
+            "MAR-ADM2-96644757B56432502406176"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
-              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
-              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "The changes before 1997 are «only an approximation»; 1960: the decrees of 1959 and 1960 made the provinces and prefectures the primary divisions.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. Ends with the merger of ~1967."
+          "dateNote": "The province is listed in the October dahir. The map uses the publication date for the statutory arrangement."
         },
         {
-          "from": "1967",
-          "precision": "year",
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B84561517472973",
             "MAR-ADM2-96644757B89687162507810",
+            "MAR-ADM2-96644757B56432502406176",
             "MAR-ADM2-96644757B54306876372793",
-            "MAR-ADM2-96644757B93440982531475",
             "MAR-ADM2-96644757B18768670389586"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Ouezzane atom (2009) is drawn whole, though part of it was Sidi Kacem's, i.e. Kenitra province's."
+            "note": "Today’s Chefchaouen, Larache and Fahs-Anjra are used with the Tétouan districts. In 1959 the Ouezzane circle lay mainly on the Rabat side of the modern mixed Ouezzane atom. The Asilah part of Tanger-Assilah is represented with Tangier."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=14",
+              "title": "Bulletin officiel 2458, pp. 2050–2051 — Tétouan annex",
+              "says": "Tétouan province contains the Larache and El-Ksar circles and lists Souk-Khemis-des-Anjra and Melloussa. Asilah is in the cercle of Larache.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1966/ma-bulletin-officiel-dated-1966-12-07-no-2823.pdf#page=21",
+              "title": "Bulletin officiel 2823, p. 1943 — Provincial administrative appointments",
+              "says": "The appointments record the city of Chaouën within the province of Tétouan.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. Chauen, Larache and Tetuan merged into Tétouan."
+          "dateNote": "Tétouan remains a province in the 1959 division. The annex places Larache, El-Ksar and settlements of Fahs-Anjra within it. The 1965 official usage also places Chaouën in Tétouan."
         }
       ]
     },
@@ -135,38 +150,26 @@
       },
       "spans": [
         {
-          "from": "1956-04-07",
+          "from": "1956-10-26",
           "precision": "day",
-          "to": "1967",
+          "to": "1959-12-04",
           "atoms": [
             "MAR-ADM2-96644757B54306876372793",
             "MAR-ADM2-96644757B93440982531475"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Ouezzane atom (2009) is drawn whole here, though part of it was in Rabat province (later Kenitra, Sidi Kacem)."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
-              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
-              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Merged into Tétouan."
+          "dateNote": "The province is listed in the October dahir. The map uses the publication date for the statutory arrangement."
         }
       ]
     },
@@ -179,37 +182,25 @@
       },
       "spans": [
         {
-          "from": "1956-04-07",
+          "from": "1956-10-26",
           "precision": "day",
-          "to": "1967",
+          "to": "1959-12-04",
           "atoms": [
             "MAR-ADM2-96644757B18768670389586"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
-              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
-              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Merged into Tétouan."
+          "dateNote": "The province is listed in the October dahir. The map uses the publication date for the statutory arrangement."
         }
       ]
     },
@@ -222,7 +213,35 @@
       },
       "spans": [
         {
-          "from": "1956-04-07",
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B25654465299878",
+            "MAR-ADM2-96644757B88930410593624"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-08-21-no-2443.pdf#page=14",
+              "title": "Bulletin officiel 2443 — Seniority notice for Ibnou Zahir",
+              "says": "The notice credits the governor of Nador with seniority from 1 August 1956. It gives no formal date of establishment for the province.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The October dahir first lists Nador in the new statutory provincial scheme. A later official notice establishes earlier gubernatorial seniority from August without dating the province’s establishment."
+        },
+        {
+          "from": "1959-12-04",
           "precision": "day",
           "to": "1971-06-23",
           "atoms": [
@@ -231,29 +250,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
-              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
-              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "Nador is retained as a province in the 1959 division."
         }
       ]
     },
@@ -266,42 +273,30 @@
       },
       "spans": [
         {
-          "from": "1956-04-07",
+          "from": "1956-10-26",
           "precision": "day",
-          "to": "1967",
+          "to": "1959-12-04",
           "atoms": [
             "MAR-ADM2-96644757B99920267922653"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
-              "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
-              "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Renamed Al Hoceïma."
+          "dateNote": "The province is listed in the October dahir. The map uses the publication date for the statutory arrangement."
         }
       ]
     },
     {
-      "id": "MAR:AlHoceima@1967",
+      "id": "MAR:AlHoceima@1959",
       "names": {
         "en": "Al Hoceïma",
         "ja": "アル・ホセイマ州",
@@ -309,31 +304,31 @@
       },
       "spans": [
         {
-          "from": "1967",
-          "precision": "year",
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B99920267922653"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. The former Rif province renamed."
+          "dateNote": "Al Hoceïma is listed instead of Rif in the 1959 law."
         }
       ]
     },
@@ -348,6 +343,56 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B85287588144355",
+            "MAR-ADM2-96644757B63064605054668"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed among the regions under the 1955 arrangement."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B85287588144355",
+            "MAR-ADM2-96644757B63064605054668"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed as a province in the 1956 dahir."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B85287588144355",
@@ -355,29 +400,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Part of the Boulemane atom was Taza's until ~1978 and is drawn in Fès."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "The division remains a province in the 1959 dahir."
         }
       ]
     },
@@ -392,6 +425,61 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B2759448404756",
+            "MAR-ADM2-96644757B42104761334354",
+            "MAR-ADM2-96644757B1478822582790",
+            "MAR-ADM2-96644757B36967765471663",
+            "MAR-ADM2-96644757B81090244987905"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Fès is one of the regions before the October decree."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B42104761334354",
+            "MAR-ADM2-96644757B1478822582790",
+            "MAR-ADM2-96644757B36967765471663",
+            "MAR-ADM2-96644757B81090244987905"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Fès province formally excludes the independent city prefecture."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B2759448404756",
@@ -402,29 +490,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Boulemane atom (~1978, from Fès and Taza) is drawn whole here; Taounate (~1978) split from Fès."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "Fès remains a province under the 1959 law, which retains only Rabat and Casablanca as independent city prefectures."
         }
       ]
     },
@@ -439,6 +515,59 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B60043813814440",
+            "MAR-ADM2-96644757B90056368806308",
+            "MAR-ADM2-96644757B64717664824106",
+            "MAR-ADM2-96644757B52871738396395"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Meknès is one of the regions before the October decree."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B90056368806308",
+            "MAR-ADM2-96644757B64717664824106",
+            "MAR-ADM2-96644757B52871738396395"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Meknès province formally excludes the independent city prefecture."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B60043813814440",
@@ -448,29 +577,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Khénifra atom (1973, from Ksar es Souk and Meknès) is drawn whole here."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "Meknès remains a province under the 1959 law, which retains only Rabat and Casablanca as independent city prefectures."
         }
       ]
     },
@@ -485,41 +602,63 @@
         {
           "from": "1956-04-07",
           "precision": "day",
-          "to": "1967",
+          "to": "1956-10-26",
           "atoms": [
             "MAR-ADM2-96644757B35891480133263",
             "MAR-ADM2-96644757B71822601453569"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Parts of the Khénifra, Figuig and Tinghir atoms were Tafilalet's and are drawn in Meknès, Oujda and Ouarzazate; the Midelt atom is drawn here."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Renamed Ksar es Souk."
+          "dateNote": "Tafilalt is one of the thirteen regions under the 1955 division."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B35891480133263",
+            "MAR-ADM2-96644757B71822601453569"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Tafilalt is listed as a province in October 1956. Ksar es Souk appears in its place in the published 1959 law."
         }
       ]
     },
     {
-      "id": "MAR:KsarEsSouk@1967",
+      "id": "MAR:KsarEsSouk@1959",
       "names": {
         "en": "Ksar es Souk",
         "ja": "クサル・エス・スーク州",
@@ -527,8 +666,8 @@
       },
       "spans": [
         {
-          "from": "1967",
-          "precision": "year",
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B35891480133263",
@@ -536,29 +675,23 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Parts of the Khénifra, Figuig and Tinghir atoms were Ksar es Souk's and are drawn in Meknès, Oujda and Ouarzazate; the Midelt atom is drawn here."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. The former Tafilalet province renamed (Errachidia from ~1982)."
+          "dateNote": "Ksar es Souk is listed instead of Tafilalt in the 1959 law."
         }
       ]
     },
@@ -573,6 +706,62 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B53695376753874",
+            "MAR-ADM2-96644757B69343874835814",
+            "MAR-ADM2-96644757B21390270390615",
+            "MAR-ADM2-96644757B4563753155162",
+            "MAR-ADM2-96644757B25874170222857"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed among the regions under the 1955 arrangement."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B53695376753874",
+            "MAR-ADM2-96644757B69343874835814",
+            "MAR-ADM2-96644757B21390270390615",
+            "MAR-ADM2-96644757B4563753155162",
+            "MAR-ADM2-96644757B25874170222857"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed as a province in the 1956 dahir."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B53695376753874",
@@ -583,29 +772,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Figuig atom (1974, from Ksar es Souk and Oujda) is drawn whole here."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "The division remains a province in the 1959 dahir."
         }
       ]
     },
@@ -620,9 +797,8 @@
         {
           "from": "1956-04-07",
           "precision": "day",
-          "to": "1965-01",
+          "to": "1959-12-04",
           "atoms": [
-            "MAR-ADM2-96644757B91545835536411",
             "MAR-ADM2-96644757B6720908192283",
             "MAR-ADM2-96644757B91342156363380",
             "MAR-ADM2-96644757B24539393832458",
@@ -632,93 +808,126 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Sidi Kacem part of the Ouezzane atom is drawn in Chauen."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1965-01: Rabat province split into Rabat prefecture and Kenitra province.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. Kenitra split off in January 1965 (month known, day not)."
+          "dateNote": "Before and after October 1956 the city of Rabat was separate from the surrounding division."
         },
         {
-          "from": "1965-01",
-          "precision": "month",
-          "to": "1970",
+          "from": "1959-12-04",
+          "precision": "day",
+          "to": "1963-09-13",
           "atoms": [
-            "MAR-ADM2-96644757B91545835536411",
             "MAR-ADM2-96644757B6720908192283",
             "MAR-ADM2-96644757B91342156363380",
-            "MAR-ADM2-96644757B24539393832458"
+            "MAR-ADM2-96644757B24539393832458",
+            "MAR-ADM2-96644757B12662883146655",
+            "MAR-ADM2-96644757B9718685225615",
+            "MAR-ADM2-96644757B64432809888793",
+            "MAR-ADM2-96644757B93440982531475"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Khémisset (1973, from Rabat) is drawn here."
+            "note": "The 1959 Ouezzane circle was listed in Rabat province. The modern Ouezzane atom includes land from the historical Tétouan or Chaouën side and approximates these bounds."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1965-01: Rabat province split into Rabat prefecture and Kenitra province.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=8",
+              "title": "Bulletin officiel 2458, pp. 2043–2045 — Rabat annex",
+              "says": "Salé and the cercle of Ouezzane are listed in Rabat province, separately from the prefecture of Rabat.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Rabat province remains in the 1959 division and includes Salé and Ouezzane."
+        },
+        {
+          "from": "1963-09-13",
+          "precision": "day",
+          "to": "1965-01",
+          "atoms": [
+            "MAR-ADM2-96644757B24539393832458",
+            "MAR-ADM2-96644757B12662883146655",
+            "MAR-ADM2-96644757B9718685225615",
+            "MAR-ADM2-96644757B64432809888793",
+            "MAR-ADM2-96644757B93440982531475"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 1959 Ouezzane circle was listed in Rabat province. The modern Ouezzane atom includes land from the historical Tétouan or Chaouën side and approximates these bounds. The modern Skhirate-Témara atom goes with the prefecture because the latter officially took Témara. It also contains Skhirate, which remained in the province."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+              "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+              "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
               "accessed": "2026-12-04"
             },
             {
               "url": "https://www.statoids.com/uma.html",
               "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "says": "The chronology places the appearance of Kénitra province in January 1965 and warns that early prefecture changes are incompletely documented.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Rabat prefecture after the split of January 1965; The date 1970 is statoids' «~1970», year-only, set to 1 January. Renamed Rabat-Salé."
+          "dateNote": "The 1963 law moves Salé and Témara to the city prefecture while retaining Rabat province. Kénitra succeeds the province in the 1965 transition."
         }
       ]
     },
     {
-      "id": "MAR:RabatSale@1970",
+      "id": "MAR:RabatSalePrefecture@1963",
       "names": {
-        "en": "Rabat-Salé",
-        "ja": "ラバト＝サレ州",
-        "local": "Rabat-Salé"
+        "en": "Rabat-Salé prefecture",
+        "ja": "ラバト＝サレ県",
+        "local": "Préfecture de Rabat-Salé"
       },
       "spans": [
         {
-          "from": "1970",
-          "precision": "year",
+          "from": "1963-09-13",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B91545835536411",
             "MAR-ADM2-96644757B6720908192283",
-            "MAR-ADM2-96644757B91342156363380",
-            "MAR-ADM2-96644757B24539393832458"
+            "MAR-ADM2-96644757B91342156363380"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Khémisset (1973, from Rabat) is drawn here."
+            "note": "Modern Rabat and Salé represent the core of the prefecture. The modern Skhirate-Témara atom represents the transferred Témara area and also includes Skhirate, which was still provincial."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+              "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+              "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. The former Rabat prefecture renamed; a prefecture in the 1971 list."
+          "dateNote": "The 1963 dahir and annex define Rabat-Salé as the expanded prefecture, separately from Rabat province."
         }
       ]
     },
@@ -735,46 +944,59 @@
           "precision": "month",
           "to": "1971-06-23",
           "atoms": [
+            "MAR-ADM2-96644757B24539393832458",
             "MAR-ADM2-96644757B12662883146655",
             "MAR-ADM2-96644757B9718685225615",
-            "MAR-ADM2-96644757B64432809888793"
+            "MAR-ADM2-96644757B64432809888793",
+            "MAR-ADM2-96644757B93440982531475"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Sidi Kacem (~1986) and Sidi Slimane (2009) split from it later."
+            "note": "The 1959 Ouezzane circle was listed in Rabat province. The modern Ouezzane atom includes land from the historical Tétouan or Chaouën side and approximates these bounds. The modern Skhirate-Témara atom goes with the prefecture because the latter officially took Témara. It also contains Skhirate, which remained in the province."
           },
           "sources": [
             {
               "url": "https://www.statoids.com/uma.html",
               "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1965-01: Rabat province split into Rabat prefecture and Kenitra province.",
+              "says": "The chronology places the appearance of Kénitra province in January 1965 and warns that early prefecture changes are incompletely documented.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1966/ma-bulletin-officiel-dated-1966-03-30-no-2787.pdf#page=6",
+              "title": "Bulletin officiel 2787 — Provincial order of 30 November 1965",
+              "says": "An order signed on 30 November 1965 already calls the authority the governor of Kénitra province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+              "title": "Bulletin officiel 2882, p. 52 — Royal decree 151-65",
+              "says": "The decree dated 11 December 1965 names Kénitra in place of Rabat province. Its Arabic publication appeared in Bulletin officiel 2797 on 8 June 1966 and the French text appeared in Bulletin officiel 2882 on 24 January 1968.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+              "title": "Moroccan Ministry of Justice — publication of royal decree 151.65",
+              "says": "The Arabic amendment history records the original Arabic publication in Bulletin officiel 2797 on 8 June 1966, p. 1071.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Split from Rabat in January 1965 (month known, day not)."
+          "dateNote": "January 1965 is the month reported by the change history. A governor of Kénitra is documented by November 1965 and the December decree formally lists Kénitra in place of Rabat province. The prefecture of Rabat-Salé already existed."
         }
       ]
     },
     {
-      "id": "MAR:Casablanca@1956",
+      "id": "MAR:Chaouia@1956",
       "names": {
-        "en": "Casablanca",
-        "ja": "カサブランカ州",
-        "local": "Casablanca"
+        "en": "Chaouia",
+        "ja": "シャウイア州",
+        "local": "Chaouia"
       },
       "spans": [
         {
           "from": "1956-04-07",
           "precision": "day",
-          "to": "1967",
+          "to": "1956-10-26",
           "atoms": [
-            "MAR-ADM2-96644757B69656421663665",
             "MAR-ADM2-96644757B27397508075839",
             "MAR-ADM2-96644757B92138134403299",
             "MAR-ADM2-96644757B89345886069248",
@@ -785,90 +1007,56 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Settat and Khouribga drawn here until their split of ~1970."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "Chaouia is a region under the 1955 division. The city of Casablanca is an independent prefecture."
         },
         {
-          "from": "1967",
-          "precision": "year",
-          "to": "1970",
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
           "atoms": [
-            "MAR-ADM2-96644757B69656421663665",
             "MAR-ADM2-96644757B27397508075839",
             "MAR-ADM2-96644757B92138134403299",
             "MAR-ADM2-96644757B89345886069248",
             "MAR-ADM2-96644757B34372354169334",
             "MAR-ADM2-96644757B9799798831472",
             "MAR-ADM2-96644757B26045285741175",
-            "MAR-ADM2-96644757B15248572972708",
-            "MAR-ADM2-96644757B5863178934624",
-            "MAR-ADM2-96644757B30309850889145"
+            "MAR-ADM2-96644757B15248572972708"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1967 is statoids' «~1967», year-only, set to 1 January. Mazagan merged in. The date 1970 is statoids' «~1970», year-only, set to 1 January."
-        },
-        {
-          "from": "1970",
-          "precision": "year",
-          "to": "1971-06-23",
-          "atoms": [
-            "MAR-ADM2-96644757B69656421663665",
-            "MAR-ADM2-96644757B27397508075839",
-            "MAR-ADM2-96644757B92138134403299",
-            "MAR-ADM2-96644757B89345886069248",
-            "MAR-ADM2-96644757B34372354169334"
-          ],
-          "line": {
-            "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Ben Slimane (~1978) split from Casablanca later and is drawn here."
-          },
-          "sources": [
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            }
-          ],
-          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. El Jadida, Khouribga and Settat split off; a prefecture in the 1971 list."
+          "dateNote": "Chaouia is listed as a province excluding the city prefecture. The 1959 division replaces it and Mazagan with Casablanca province."
         }
       ]
     },
@@ -883,35 +1071,63 @@
         {
           "from": "1956-04-07",
           "precision": "day",
-          "to": "1967",
+          "to": "1956-10-26",
           "atoms": [
             "MAR-ADM2-96644757B5863178934624",
             "MAR-ADM2-96644757B30309850889145"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1967: Tafilalet renamed Ksar es Souk; Rif renamed Al Hoceïma; Chauen, Larache and Tetuan merged to form Tétouan; Mazagan merged with Casablanca.",
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. The date 1967 is statoids' «~1967», year-only, set to 1 January. Merged with Casablanca."
+          "dateNote": "Mazagan is one of the regions under the 1955 division."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Mazagan is listed as a province in 1956 and ceases by the 1959 division."
         }
       ]
     },
     {
-      "id": "MAR:ElJadida@1970",
+      "id": "MAR:ElJadida@1968",
       "names": {
         "en": "El Jadida",
         "ja": "アル・ジャディーダ州",
@@ -919,8 +1135,8 @@
       },
       "spans": [
         {
-          "from": "1970",
-          "precision": "year",
+          "from": "1968-01-24",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B5863178934624",
@@ -928,28 +1144,46 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+              "title": "Bulletin officiel 2882, p. 52 — Royal decree 701-66",
+              "says": "The act signed 10 July 1967 and published on 24 January 1968 lists El Jadida, Khouribga and Settat instead of Casablanca province. Article 3 directs official publication and gives no separate effective date.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1967/ma-bulletin-officiel-dated-1967-08-30-no-2861.pdf#page=20",
+              "title": "Bulletin officiel 2861 — Casablanca province in the 1967 transition",
+              "says": "The bulletin of 30 August 1967 publishes materials still using the former Casablanca province for districts around Benslimane, Settat and Khouribga.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1972/bo_3113_fr.pdf#page=29",
+              "title": "Bulletin officiel 3113, p. 945 — Casablanca province in September 1967",
+              "says": "A personnel entry dated 8 September 1967 identifies the cercle of Chaouia-Nord as belonging to Casablanca province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+              "title": "Moroccan Ministry of Justice — consolidated Arabic Dahir 1.59.351, amendment history",
+              "says": "The official consolidated history identifies the publication of royal decree 701.66 in Bulletin officiel 2882 on 24 January 1968, p. 143 of the Arabic publication.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1976/ma-bulletin-officiel-dated-1976-06-23-no-3321.pdf#page=22",
+              "title": "Bulletin officiel 3321 — Administrative appointments",
+              "says": "The personnel notice places the caïdat of Benslimane in Settat province on 23 November 1967.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. Split from Casablanca (the former Mazagan)."
+          "dateNote": "Named as a province in the division of the former Casablanca province. The map switches on the official publication date, 24 January 1968. The act was signed on 10 July 1967. A September record still names Casablanca province and a November appointment already uses Settat, so the administrative transition happened in stages or the names overlapped in use."
         }
       ]
     },
     {
-      "id": "MAR:Khouribga@1970",
+      "id": "MAR:Khouribga@1968",
       "names": {
         "en": "Khouribga",
         "ja": "フーリブガ州",
@@ -957,36 +1191,54 @@
       },
       "spans": [
         {
-          "from": "1970",
-          "precision": "year",
+          "from": "1968-01-24",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B15248572972708"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+              "title": "Bulletin officiel 2882, p. 52 — Royal decree 701-66",
+              "says": "The act signed 10 July 1967 and published on 24 January 1968 lists El Jadida, Khouribga and Settat instead of Casablanca province. Article 3 directs official publication and gives no separate effective date.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1967/ma-bulletin-officiel-dated-1967-08-30-no-2861.pdf#page=20",
+              "title": "Bulletin officiel 2861 — Casablanca province in the 1967 transition",
+              "says": "The bulletin of 30 August 1967 publishes materials still using the former Casablanca province for districts around Benslimane, Settat and Khouribga.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1972/bo_3113_fr.pdf#page=29",
+              "title": "Bulletin officiel 3113, p. 945 — Casablanca province in September 1967",
+              "says": "A personnel entry dated 8 September 1967 identifies the cercle of Chaouia-Nord as belonging to Casablanca province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+              "title": "Moroccan Ministry of Justice — consolidated Arabic Dahir 1.59.351, amendment history",
+              "says": "The official consolidated history identifies the publication of royal decree 701.66 in Bulletin officiel 2882 on 24 January 1968, p. 143 of the Arabic publication.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1976/ma-bulletin-officiel-dated-1976-06-23-no-3321.pdf#page=22",
+              "title": "Bulletin officiel 3321 — Administrative appointments",
+              "says": "The personnel notice places the caïdat of Benslimane in Settat province on 23 November 1967.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. Split from Casablanca."
+          "dateNote": "Named as a province in the division of the former Casablanca province. The map switches on the official publication date, 24 January 1968. The act was signed on 10 July 1967. A September record still names Casablanca province and a November appointment already uses Settat, so the administrative transition happened in stages or the names overlapped in use."
         }
       ]
     },
     {
-      "id": "MAR:Settat@1970",
+      "id": "MAR:Settat@1968",
       "names": {
         "en": "Settat",
         "ja": "セタット州",
@@ -994,32 +1246,51 @@
       },
       "spans": [
         {
-          "from": "1970",
-          "precision": "year",
+          "from": "1968-01-24",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B9799798831472",
-            "MAR-ADM2-96644757B26045285741175"
+            "MAR-ADM2-96644757B26045285741175",
+            "MAR-ADM2-96644757B34372354169334"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used."
+            "note": "The historical province contains the caïdat of Benslimane according to the 1967 appointment record. The modern Settat, Berrechid and Benslimane atoms approximate its extent."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1970: El Jadida (formerly Mazagan), Khouribga and Settat provinces split from Casablanca; Rabat province renamed Rabat-Salé.",
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+              "title": "Bulletin officiel 2882, p. 52 — Royal decree 701-66",
+              "says": "The act signed 10 July 1967 and published on 24 January 1968 lists El Jadida, Khouribga and Settat instead of Casablanca province. Article 3 directs official publication and gives no separate effective date.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1967/ma-bulletin-officiel-dated-1967-08-30-no-2861.pdf#page=20",
+              "title": "Bulletin officiel 2861 — Casablanca province in the 1967 transition",
+              "says": "The bulletin of 30 August 1967 publishes materials still using the former Casablanca province for districts around Benslimane, Settat and Khouribga.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1976/ma-bulletin-officiel-dated-1976-06-23-no-3321.pdf#page=22",
+              "title": "Bulletin officiel 3321 — Administrative appointments",
+              "says": "The personnel notice places the caïdat of Benslimane in Settat province on 23 November 1967.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1972/bo_3113_fr.pdf#page=29",
+              "title": "Bulletin officiel 3113, p. 945 — Casablanca province in September 1967",
+              "says": "A personnel entry dated 8 September 1967 identifies the cercle of Chaouia-Nord as belonging to Casablanca province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+              "title": "Moroccan Ministry of Justice — consolidated Arabic Dahir 1.59.351, amendment history",
+              "says": "The official consolidated history identifies the publication of royal decree 701.66 in Bulletin officiel 2882 on 24 January 1968, p. 143 of the Arabic publication.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The date 1970 is statoids' «~1970», year-only, set to 1 January. Split from Casablanca."
+          "dateNote": "Named as a province in the division of the former Casablanca province. The map switches on the official publication date, 24 January 1968. The act was signed on 10 July 1967. A September record still names Casablanca province and a November appointment already uses Settat, so the administrative transition happened in stages or the names overlapped in use."
         }
       ]
     },
@@ -1034,6 +1305,58 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B40957387644980",
+            "MAR-ADM2-96644757B50122508033550",
+            "MAR-ADM2-96644757B10773066300421"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed among the regions under the 1955 arrangement."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B40957387644980",
+            "MAR-ADM2-96644757B50122508033550",
+            "MAR-ADM2-96644757B10773066300421"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed as a province in the 1956 dahir."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B40957387644980",
@@ -1042,29 +1365,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Azilal atom (~1978, from Beni-Mellal and Marrakech) is drawn whole here."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "The division remains a province in the 1959 dahir."
         }
       ]
     },
@@ -1079,6 +1390,54 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B698999344864",
+            "MAR-ADM2-96644757B46616002618727",
+            "MAR-ADM2-96644757B21870556317795",
+            "MAR-ADM2-96644757B21316479060137"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The March 1956 amendment makes the city an independent prefecture. The surrounding Marrakech region is represented separately."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B698999344864",
+            "MAR-ADM2-96644757B46616002618727",
+            "MAR-ADM2-96644757B21870556317795",
+            "MAR-ADM2-96644757B21316479060137"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The October 1956 dahir lists the province of Marrakech separately from the independent city prefecture and province of Safi."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1965-06-15",
           "atoms": [
             "MAR-ADM2-96644757B80339347175881",
@@ -1092,23 +1451,23 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Marrakech part of the Azilal atom is drawn in Beni-Mellal."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1965-06-15: Safi province split from Marrakech.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=12",
+              "title": "Bulletin officiel 2458, pp. 2048–2049 — Marrakech annex",
+              "says": "The provincial annex lists Safi and Abda in Marrakech province.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. statoids also lists Safi among the provinces of ~1957 but dates its split from Marrakech 1965-06-15; the dated split is followed."
+          "dateNote": "Marrakech contains the city and Safi under the 1959 arrangement."
         },
         {
           "from": "1965-06-15",
@@ -1123,34 +1482,104 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Marrakech part of the Azilal atom is drawn in Beni-Mellal."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1965-06-15: Safi province split from Marrakech.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1966/ma-bulletin-officiel-dated-1966-12-07-no-2823.pdf#page=21",
+              "title": "Bulletin officiel 2823, p. 1943 — Safi governor appointment",
+              "says": "The appointment list gives 15 June 1965 as the date from which the governor of Safi served.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "After Safi split off on 1965-06-15."
+          "dateNote": "Safi is represented separately from 15 June 1965, when its governor is documented."
         }
       ]
     },
     {
-      "id": "MAR:Safi@1965",
+      "id": "MAR:Safi@1956",
       "names": {
         "en": "Safi",
         "ja": "サフィ州",
         "local": "Safi"
       },
       "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B23117375948520",
+            "MAR-ADM2-96644757B54259280648674",
+            "MAR-ADM2-96644757B53936679900609"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Modern Safi, Youssoufia and Essaouira atoms approximate the territory. The administrative notices identify Safi and some of the Mogador and Chiadma area."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1957/ma-bulletin-officiel-dated-1957-05-24-no-2326.pdf#page=16",
+              "title": "Bulletin officiel 2326 — Early Safi administrative usage",
+              "says": "The official notice places part of the Essaouira and Chiadma area within Safi province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1958/ma-bulletin-officiel-dated-1958-01-17-no-2360.pdf#page=39",
+              "title": "Bulletin officiel 2360 — Early Safi administrative usage",
+              "says": "The 1958 notice confirms the association of Chiadma-Nord in the Mogador area with Safi province.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Safi was one of the 13 regions. Administrative notices from the succeeding Safi province include parts of the present Essaouira area."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B23117375948520",
+            "MAR-ADM2-96644757B54259280648674",
+            "MAR-ADM2-96644757B53936679900609"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Modern Safi, Youssoufia and Essaouira atoms approximate the territory. The administrative notices identify Safi and some of the Mogador and Chiadma area."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1957/ma-bulletin-officiel-dated-1957-05-24-no-2326.pdf#page=16",
+              "title": "Bulletin officiel 2326 — Early Safi administrative usage",
+              "says": "The official notice places part of the Essaouira and Chiadma area within Safi province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1958/ma-bulletin-officiel-dated-1958-01-17-no-2360.pdf#page=39",
+              "title": "Bulletin officiel 2360 — Early Safi administrative usage",
+              "says": "The 1958 notice confirms the association of Chiadma-Nord in the Mogador area with Safi province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=12",
+              "title": "Bulletin officiel 2458, pp. 2048–2049 — Marrakech annex",
+              "says": "The provincial annex lists Safi and Abda in Marrakech province.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Safi is listed as a separate province in October 1956. In December 1959 the annex includes it in Marrakech."
+        },
         {
           "from": "1965-06-15",
           "precision": "day",
@@ -1162,29 +1591,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. Essaouira (~1978) split from Safi later and is drawn here."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1965-06-15: Safi province split from Marrakech.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://archive.gazettes.africa/archive/ma/1966/ma-bulletin-officiel-dated-1966-12-07-no-2823.pdf#page=21",
+              "title": "Bulletin officiel 2823, p. 1943 — Safi governor appointment",
+              "says": "The appointment list gives 15 June 1965 as the date from which the governor of Safi served.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Split from Marrakech on 1965-06-15. statoids also lists Safi among the provinces of ~1957 but dates its split from Marrakech 1965-06-15; the dated split is followed."
+          "dateNote": "The governor of the restored Safi province is documented from 15 June 1965."
         }
       ]
     },
@@ -1199,6 +1616,58 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B41522516415054",
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed among the regions under the 1955 arrangement."
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B41522516415054",
+            "MAR-ADM2-96644757B83322507681707",
+            "MAR-ADM2-96644757B39685617616684"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The division is listed as a province in the 1956 dahir."
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B41522516415054",
@@ -1207,29 +1676,17 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tinghir atom (2009) is drawn whole here, though part of it was Tafilalet's; part of the Tata atom was Ouarzazate's and is drawn in Agadir."
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
-              "accessed": "2026-12-04"
-            },
-            {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956."
+          "dateNote": "The division remains a province in the 1959 dahir."
         }
       ]
     },
@@ -1244,6 +1701,92 @@
         {
           "from": "1956-04-07",
           "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tata atom (~1978, from Agadir and Ouarzazate) is drawn whole here. The southern edge follows the treaty parallel of 27°40′ north."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://mjp.univ-perp.fr/constit/ma1904.htm",
+              "title": "Franco-Spanish Convention of 3 October 1904, Article 6, and Treaty of Madrid of 27 November 1912, Article 2",
+              "says": "The southern Spanish protectorate zone ends at latitude 27°40′ north; the Río de Oro territory south of that line is outside Morocco.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Agadir is one of the regions in the 1955 arrangement.",
+          "clipBounds": [
+            -180,
+            27.666666666666668,
+            180,
+            90
+          ]
+        },
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B63187791317705",
+            "MAR-ADM2-96644757B99662254658575",
+            "MAR-ADM2-96644757B99021473747258",
+            "MAR-ADM2-96644757B53703826618026",
+            "MAR-ADM2-96644757B52167870329218",
+            "MAR-ADM2-96644757B26550498921337",
+            "MAR-ADM2-96644757B36466177595872",
+            "MAR-ADM2-96644757B62254917052717"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tata atom (~1978, from Agadir and Ouarzazate) is drawn whole here. The southern edge follows the treaty parallel of 27°40′ north."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://mjp.univ-perp.fr/constit/ma1904.htm",
+              "title": "Franco-Spanish Convention of 3 October 1904, Article 6, and Treaty of Madrid of 27 November 1912, Article 2",
+              "says": "The southern Spanish protectorate zone ends at latitude 27°40′ north; the Río de Oro territory south of that line is outside Morocco.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Agadir is listed as a province in October 1956.",
+          "clipBounds": [
+            -180,
+            27.666666666666668,
+            180,
+            90
+          ]
+        },
+        {
+          "from": "1959-12-04",
+          "precision": "day",
           "to": "1969-06-30",
           "atoms": [
             "MAR-ADM2-96644757B63187791317705",
@@ -1257,29 +1800,41 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tata atom (~1978, from Agadir and Ouarzazate) is drawn whole here; about 18% of the Assa-Zag atom lies south of 27°40′N, in Spanish Sahara."
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Tata atom (~1978, from Agadir and Ouarzazate) is drawn whole here. The southern edge follows the treaty parallel of 27°40′ north."
           },
           "sources": [
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1367966242",
+              "title": "Ifni — en.wikipedia, oldid 1367966242",
+              "says": "On 30 June 1969 Spain formally ceded Ifni to Morocco under the Retrocession Treaty signed in Fez on 4 January 1969.",
               "accessed": "2026-12-04"
             },
             {
               "url": "https://www.statoids.com/uma.html",
               "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "says": "1969-06-30: Ifni restored to Morocco by Spain.",
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "Later splits: Khénifra (1973, from Ksar es Souk and Meknès), Figuig (1974, Ksar es Souk and Oujda), ~1978 Azilal (Beni-Mellal, Marrakech), Boulemane (Fès, Taza), Tata (Agadir, Ouarzazate); ~1980 Tarfaya into Guelmim, Tan-Tan, Laâyoune.",
+              "url": "https://mjp.univ-perp.fr/constit/ma1904.htm",
+              "title": "Franco-Spanish Convention of 3 October 1904, Article 6, and Treaty of Madrid of 27 November 1912, Article 2",
+              "says": "The southern Spanish protectorate zone ends at latitude 27°40′ north; the Río de Oro territory south of that line is outside Morocco.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Drawn from independence (7 April 1956): statoids dates the division into provinces only «~1957» (year-only) and the decrees fixing them 1959–60; the protectorate regions it lists for ~1946 are not drawn for 1956. Guelmim and Assa-Zag are drawn here; statoids has them in Tarfaya province by ~1980, at a date not found."
+          "dateNote": "Agadir remains a province in 1959. Ifni is Spanish until its retrocession on 30 June 1969.",
+          "clipBounds": [
+            -180,
+            27.666666666666668,
+            180,
+            90
+          ]
         },
         {
           "from": "1969-06-30",
@@ -1298,9 +1853,15 @@
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Sidi Ifni atom (2009) is larger than the Spanish enclave; its rest was Tiznit's, Agadir anyway; about 18% of the Assa-Zag atom lies in Spanish Sahara."
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The Sidi Ifni atom (2009) is larger than the Spanish enclave; its rest was Tiznit's, Agadir anyway; about 18% of the Assa-Zag atom lies in Spanish Sahara. The southern edge follows the treaty parallel of 27°40′ north."
           },
           "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
             {
               "url": "https://en.wikipedia.org/w/index.php?oldid=1367966242",
               "title": "Ifni — en.wikipedia, oldid 1367966242",
@@ -1314,13 +1875,19 @@
               "accessed": "2026-12-04"
             },
             {
-              "url": "https://www.statoids.com/uma.html",
-              "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-              "says": "1971: the seven regions combined the existing 19 provinces and two prefectures (Casablanca, Rabat-Salé); provinces listed region by region.",
+              "url": "https://mjp.univ-perp.fr/constit/ma1904.htm",
+              "title": "Franco-Spanish Convention of 3 October 1904, Article 6, and Treaty of Madrid of 27 November 1912, Article 2",
+              "says": "The southern Spanish protectorate zone ends at latitude 27°40′ north; the Río de Oro territory south of that line is outside Morocco.",
               "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Ifni joined on 30 June 1969 as part of Agadir province."
+          "dateNote": "Spain retrocedes Ifni on 30 June 1969 and it becomes part of Agadir province.",
+          "clipBounds": [
+            -180,
+            27.666666666666668,
+            180,
+            90
+          ]
         }
       ]
     },
@@ -1338,11 +1905,12 @@
           "to": "1971-06-23",
           "atoms": [
             "MAR-ADM2-96644757B75888110493475",
-            "MAR-ADM2-96644757B8060198419886"
+            "MAR-ADM2-96644757B8060198419886",
+            "MAR-ADM2-96644757B70524131405695"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. About 53% of the Tarfaya atom lies south of 27°40′N (Spanish Sahara until 1976) and is drawn here."
+            "note": "Province drawn as the union of today's provinces and prefectures that lie in it; the provincial lines of 1956–71 are not mapped in any source used. The southern edge follows the treaty parallel of 27°40′ north."
           },
           "sources": [
             {
@@ -1368,9 +1936,616 @@
               "title": "Treaty of Angra de Cintra (en.wikipedia)",
               "says": "Signed 1 April 1958; the transfer of the Cape Juby zone was scheduled for 10 April at Villa Bens (Tarfaya).",
               "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://mjp.univ-perp.fr/constit/ma1904.htm",
+              "title": "Franco-Spanish Convention of 3 October 1904, Article 6, and Treaty of Madrid of 27 November 1912, Article 2",
+              "says": "The southern Spanish protectorate zone ends at latitude 27°40′ north; the Río de Oro territory south of that line is outside Morocco.",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "The Spanish southern zone (Cape Juby) ceded by the treaty of 1 April 1958; statoids puts the province at «~1957» and names Tan Tan its capital. The treaty fixed the hand-over at Villa Bens (Tarfaya) for 10 April 1958, which is drawn as the day the province took the zone; no source read confirms the day on the ground."
+          "dateNote": "The treaty was signed on 1 April 1958 and scheduled the hand-over at Villa Bens for 10 April. The dossier uses that transfer date as the beginning of the Moroccan administration shown here. The exact creation date of the province is not established by the treaty, but the province is explicitly listed in the 1959 law.",
+          "clipBounds": [
+            -180,
+            27.666666666666668,
+            180,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "MAR:YebalaTransition@1956",
+      "names": {
+        "en": "Yebala transitional district",
+        "ja": "ジェバラ移管区",
+        "local": "Yebala"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B84561517472973",
+            "MAR-ADM2-96644757B89687162507810",
+            "MAR-ADM2-96644757B56432502406176"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The inherited district is approximated using its successor province and modern districts. The local transfer schedule and exact historical perimeter are not established."
+          },
+          "sources": [
+            {
+              "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/147383",
+              "title": "Archivo General de la Administración — Intervención Territorial del Protectorado Español en Marruecos",
+              "says": "The 1935 administrative scheme divided the former Spanish northern zone into Yebala, Gomara, Lucus, Rif and Kert.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.boe.es/diario_gazeta/comun/pdf.php?do=1&p=1957%2F03%2F04%2Fpdfs%2FBOE-1957-63.pdf#page=11",
+              "title": "Spanish–Moroccan Additional Protocol of 7 April 1956, §§1–2",
+              "says": "The protectorate ends and the transfer of administrative responsibilities is to proceed by joint agreement during the transition.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.cepc.gob.es/sites/default/files/2021-12/11156rpi029287.pdf#page=24",
+              "title": "Spanish–Moroccan Joint Commission proceedings of 28 July 1956, §1",
+              "says": "The regional Spanish officers are to transfer their local administrative powers to the corresponding Moroccan governors to maintain administrative continuity.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The former Spanish district geography is carried through the transition as an inference. The joint commission arranged for regional officers to hand administration to corresponding Moroccan governors. The successor province names are drawn from the published October dahir."
+        }
+      ]
+    },
+    {
+      "id": "MAR:GomaraTransition@1956",
+      "names": {
+        "en": "Gomara transitional district",
+        "ja": "ゴマラ移管区",
+        "local": "Gomara"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B54306876372793",
+            "MAR-ADM2-96644757B93440982531475"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The inherited district is approximated using its successor province and modern districts. The local transfer schedule and exact historical perimeter are not established."
+          },
+          "sources": [
+            {
+              "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/147383",
+              "title": "Archivo General de la Administración — Intervención Territorial del Protectorado Español en Marruecos",
+              "says": "The 1935 administrative scheme divided the former Spanish northern zone into Yebala, Gomara, Lucus, Rif and Kert.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.boe.es/diario_gazeta/comun/pdf.php?do=1&p=1957%2F03%2F04%2Fpdfs%2FBOE-1957-63.pdf#page=11",
+              "title": "Spanish–Moroccan Additional Protocol of 7 April 1956, §§1–2",
+              "says": "The protectorate ends and the transfer of administrative responsibilities is to proceed by joint agreement during the transition.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.cepc.gob.es/sites/default/files/2021-12/11156rpi029287.pdf#page=24",
+              "title": "Spanish–Moroccan Joint Commission proceedings of 28 July 1956, §1",
+              "says": "The regional Spanish officers are to transfer their local administrative powers to the corresponding Moroccan governors to maintain administrative continuity.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The former Spanish district geography is carried through the transition as an inference. The joint commission arranged for regional officers to hand administration to corresponding Moroccan governors. The successor province names are drawn from the published October dahir."
+        }
+      ]
+    },
+    {
+      "id": "MAR:LucusTransition@1956",
+      "names": {
+        "en": "Lucus transitional district",
+        "ja": "ルクス移管区",
+        "local": "Lucus"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B18768670389586"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The inherited district is approximated using its successor province and modern districts. The local transfer schedule and exact historical perimeter are not established."
+          },
+          "sources": [
+            {
+              "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/147383",
+              "title": "Archivo General de la Administración — Intervención Territorial del Protectorado Español en Marruecos",
+              "says": "The 1935 administrative scheme divided the former Spanish northern zone into Yebala, Gomara, Lucus, Rif and Kert.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.boe.es/diario_gazeta/comun/pdf.php?do=1&p=1957%2F03%2F04%2Fpdfs%2FBOE-1957-63.pdf#page=11",
+              "title": "Spanish–Moroccan Additional Protocol of 7 April 1956, §§1–2",
+              "says": "The protectorate ends and the transfer of administrative responsibilities is to proceed by joint agreement during the transition.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.cepc.gob.es/sites/default/files/2021-12/11156rpi029287.pdf#page=24",
+              "title": "Spanish–Moroccan Joint Commission proceedings of 28 July 1956, §1",
+              "says": "The regional Spanish officers are to transfer their local administrative powers to the corresponding Moroccan governors to maintain administrative continuity.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The former Spanish district geography is carried through the transition as an inference. The joint commission arranged for regional officers to hand administration to corresponding Moroccan governors. The successor province names are drawn from the published October dahir."
+        }
+      ]
+    },
+    {
+      "id": "MAR:KertTransition@1956",
+      "names": {
+        "en": "Kert transitional district",
+        "ja": "ケルト移管区",
+        "local": "Kert"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B25654465299878",
+            "MAR-ADM2-96644757B88930410593624"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The inherited district is approximated using its successor province and modern districts. The local transfer schedule and exact historical perimeter are not established."
+          },
+          "sources": [
+            {
+              "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/147383",
+              "title": "Archivo General de la Administración — Intervención Territorial del Protectorado Español en Marruecos",
+              "says": "The 1935 administrative scheme divided the former Spanish northern zone into Yebala, Gomara, Lucus, Rif and Kert.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.boe.es/diario_gazeta/comun/pdf.php?do=1&p=1957%2F03%2F04%2Fpdfs%2FBOE-1957-63.pdf#page=11",
+              "title": "Spanish–Moroccan Additional Protocol of 7 April 1956, §§1–2",
+              "says": "The protectorate ends and the transfer of administrative responsibilities is to proceed by joint agreement during the transition.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.cepc.gob.es/sites/default/files/2021-12/11156rpi029287.pdf#page=24",
+              "title": "Spanish–Moroccan Joint Commission proceedings of 28 July 1956, §1",
+              "says": "The regional Spanish officers are to transfer their local administrative powers to the corresponding Moroccan governors to maintain administrative continuity.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The former Spanish district geography is carried through the transition as an inference. The joint commission arranged for regional officers to hand administration to corresponding Moroccan governors. The successor province names are drawn from the published October dahir."
+        }
+      ]
+    },
+    {
+      "id": "MAR:RifTransition@1956",
+      "names": {
+        "en": "Rif transitional district",
+        "ja": "リーフ移管区",
+        "local": "Rif"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1956-10-26",
+          "atoms": [
+            "MAR-ADM2-96644757B99920267922653"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The inherited district is approximated using its successor province and modern districts. The local transfer schedule and exact historical perimeter are not established."
+          },
+          "sources": [
+            {
+              "url": "https://pares.cultura.gob.es/ParesBusquedas20/catalogo/autoridad/147383",
+              "title": "Archivo General de la Administración — Intervención Territorial del Protectorado Español en Marruecos",
+              "says": "The 1935 administrative scheme divided the former Spanish northern zone into Yebala, Gomara, Lucus, Rif and Kert.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.boe.es/diario_gazeta/comun/pdf.php?do=1&p=1957%2F03%2F04%2Fpdfs%2FBOE-1957-63.pdf#page=11",
+              "title": "Spanish–Moroccan Additional Protocol of 7 April 1956, §§1–2",
+              "says": "The protectorate ends and the transfer of administrative responsibilities is to proceed by joint agreement during the transition.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.cepc.gob.es/sites/default/files/2021-12/11156rpi029287.pdf#page=24",
+              "title": "Spanish–Moroccan Joint Commission proceedings of 28 July 1956, §1",
+              "says": "The regional Spanish officers are to transfer their local administrative powers to the corresponding Moroccan governors to maintain administrative continuity.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The former Spanish district geography is carried through the transition as an inference. The joint commission arranged for regional officers to hand administration to corresponding Moroccan governors. The successor province names are drawn from the published October dahir."
+        }
+      ]
+    },
+    {
+      "id": "MAR:FesPrefecture@1956",
+      "names": {
+        "en": "Fès prefecture",
+        "ja": "フェズ県",
+        "local": "Préfecture de Fès"
+      },
+      "spans": [
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B2759448404756"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The independent city is represented by its modern prefecture outline, which includes some newer suburbs outside the historical city boundary."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The 1956 dahir makes the city a prefecture outside the province. Only Rabat and Casablanca are retained as independent prefectures by the 1959 law."
+        }
+      ]
+    },
+    {
+      "id": "MAR:MeknesPrefecture@1956",
+      "names": {
+        "en": "Meknès prefecture",
+        "ja": "メクネス県",
+        "local": "Préfecture de Meknès"
+      },
+      "spans": [
+        {
+          "from": "1956-10-26",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B60043813814440"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The independent city is represented by its modern prefecture outline, which includes some newer suburbs outside the historical city boundary."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The 1956 dahir makes the city a prefecture outside the province. Only Rabat and Casablanca are retained as independent prefectures by the 1959 law."
+        }
+      ]
+    },
+    {
+      "id": "MAR:MarrakechPrefecture@1956",
+      "names": {
+        "en": "Marrakech prefecture",
+        "ja": "マラケシュ県",
+        "local": "Préfecture de Marrakech"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1959-12-04",
+          "atoms": [
+            "MAR-ADM2-96644757B80339347175881"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The independent city is represented by its modern prefecture outline, which includes some newer suburbs outside the historical city boundary."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-03-09-no-2263.pdf#page=2",
+              "title": "Bulletin officiel 2263, p. 240 — Dahir of 6 February 1956",
+              "says": "The 1955 division is amended to give the city of Marrakech a prefecture separate from its surrounding region.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The independent prefecture is already documented when the dossier begins. The 1959 law retains only Rabat and Casablanca as independent prefectures."
+        }
+      ]
+    },
+    {
+      "id": "MAR:RabatPrefecture@1956",
+      "names": {
+        "en": "Rabat prefecture",
+        "ja": "ラバト県",
+        "local": "Préfecture de Rabat"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1963-09-13",
+          "atoms": [
+            "MAR-ADM2-96644757B91545835536411"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The independent city is represented by its modern prefecture outline, which includes some newer suburbs outside the historical city boundary."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+              "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+              "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Rabat was a separate city prefecture when the dossier begins. Its enlargement and name change are documented by the gazette of 13 September 1963."
+        }
+      ]
+    },
+    {
+      "id": "MAR:CasablancaProvince@1959",
+      "names": {
+        "en": "Casablanca province",
+        "ja": "カサブランカ州",
+        "local": "Province de Casablanca"
+      },
+      "spans": [
+        {
+          "from": "1959-12-04",
+          "precision": "day",
+          "to": "1963-09-13",
+          "atoms": [
+            "MAR-ADM2-96644757B27397508075839",
+            "MAR-ADM2-96644757B92138134403299",
+            "MAR-ADM2-96644757B89345886069248",
+            "MAR-ADM2-96644757B34372354169334",
+            "MAR-ADM2-96644757B9799798831472",
+            "MAR-ADM2-96644757B26045285741175",
+            "MAR-ADM2-96644757B15248572972708",
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The old boundaries did not follow today's prefectures and provinces everywhere. The outline groups modern areas by the known historical centres and localities."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The 1959 division lists the province of Casablanca apart from the city prefecture. El Jadida and surrounding circles are within the province."
+        },
+        {
+          "from": "1963-09-13",
+          "precision": "day",
+          "to": "1968-01-24",
+          "atoms": [
+            "MAR-ADM2-96644757B34372354169334",
+            "MAR-ADM2-96644757B9799798831472",
+            "MAR-ADM2-96644757B26045285741175",
+            "MAR-ADM2-96644757B15248572972708",
+            "MAR-ADM2-96644757B5863178934624",
+            "MAR-ADM2-96644757B30309850889145"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The available modern footprints of Mohammedia, Médiouna and Nouaceur approximate the annexed suburbs. The 1963 law specifies individual communes, so the old outer edge does not match these prefecture and province outlines exactly."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+              "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+              "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+              "title": "Bulletin officiel 2882, p. 52 — Royal decree 701-66",
+              "says": "The act signed 10 July 1967 and published on 24 January 1968 lists El Jadida, Khouribga and Settat instead of Casablanca province. Article 3 directs official publication and gives no separate effective date.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1967/ma-bulletin-officiel-dated-1967-08-30-no-2861.pdf#page=20",
+              "title": "Bulletin officiel 2861 — Casablanca province in the 1967 transition",
+              "says": "The bulletin of 30 August 1967 publishes materials still using the former Casablanca province for districts around Benslimane, Settat and Khouribga.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1972/bo_3113_fr.pdf#page=29",
+              "title": "Bulletin officiel 3113, p. 945 — Casablanca province in September 1967",
+              "says": "A personnel entry dated 8 September 1967 identifies the cercle of Chaouia-Nord as belonging to Casablanca province.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1976/ma-bulletin-officiel-dated-1976-06-23-no-3321.pdf#page=22",
+              "title": "Bulletin officiel 3321 — Administrative appointments",
+              "says": "The personnel notice places the caïdat of Benslimane in Settat province on 23 November 1967.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+              "title": "Moroccan Ministry of Justice — consolidated Arabic Dahir 1.59.351, amendment history",
+              "says": "The official consolidated history identifies the publication of royal decree 701.66 in Bulletin officiel 2882 on 24 January 1968, p. 143 of the Arabic publication.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The 1963 suburban transfers enlarge the separate city prefecture. The 1967 act replaces Casablanca province with El Jadida, Khouribga and Settat. The map switches on the official publication date, 24 January 1968. The act was signed on 10 July 1967. A September record still names Casablanca province and a November appointment already uses Settat, so the administrative transition happened in stages or the names overlapped in use."
+        }
+      ]
+    },
+    {
+      "id": "MAR:CasablancaPrefecture@1956",
+      "names": {
+        "en": "Casablanca prefecture",
+        "ja": "カサブランカ県",
+        "local": "Préfecture de Casablanca"
+      },
+      "spans": [
+        {
+          "from": "1956-04-07",
+          "precision": "day",
+          "to": "1963-09-13",
+          "atoms": [
+            "MAR-ADM2-96644757B69656421663665"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The independent city is represented by its modern prefecture outline, which includes some newer suburbs outside the historical city boundary."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1955/ma-bulletin-officiel-dated-1955-12-23-no-2252.pdf#page=3",
+              "title": "Bulletin officiel 2252, p. 1871 — Dahir of 16 December 1955",
+              "says": "The former French zone has 13 regions and two independent city prefectures, Rabat and Casablanca.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+              "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+              "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+              "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+              "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+              "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+              "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The city is an independent prefecture when the dossier begins. It stays distinct from Casablanca province after the 1959 division."
+        },
+        {
+          "from": "1963-09-13",
+          "precision": "day",
+          "to": "1971-06-23",
+          "atoms": [
+            "MAR-ADM2-96644757B69656421663665",
+            "MAR-ADM2-96644757B27397508075839",
+            "MAR-ADM2-96644757B92138134403299",
+            "MAR-ADM2-96644757B89345886069248"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The available modern footprints of Mohammedia, Médiouna and Nouaceur approximate the annexed suburbs. The 1963 law specifies individual communes, so the old outer edge does not match these prefecture and province outlines exactly."
+          },
+          "sources": [
+            {
+              "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+              "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+              "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+              "title": "Bulletin officiel 2882, p. 52 — Royal decree 701-66",
+              "says": "The act signed 10 July 1967 and published on 24 January 1968 lists El Jadida, Khouribga and Settat instead of Casablanca province. Article 3 directs official publication and gives no separate effective date.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "The 1963 dahir expands the city prefecture to Mohammedia and surrounding communes. The 1967 division retains the prefecture."
         }
       ]
     },
@@ -1692,11 +2867,12 @@
             "MAR-ADM2-96644757B62254917052717",
             "MAR-ADM2-96644757B8060198419886",
             "MAR-ADM2-96644757B26550498921337",
-            "MAR-ADM2-96644757B75888110493475"
+            "MAR-ADM2-96644757B75888110493475",
+            "MAR-ADM2-96644757B70524131405695"
           ],
           "line": {
             "certainty": "approximate",
-            "note": "Tinghir province (2009) is drawn whole here although about 44% of it was Ksar es Souk's (South-Central); the Tarfaya atom (53%) and Assa-Zag atom (18%) reach south of 27°40′N, Spanish Sahara until 1976."
+            "note": "Tinghir province (2009) is drawn whole here although about 44% of it was Ksar es Souk's (South-Central). The southern edge follows the treaty parallel of 27°40′ north."
           },
           "sources": [
             {
@@ -1722,9 +2898,21 @@
               "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
               "says": "~1957: Southern Protectorate became Tarfaya province; ~1980: Tarfaya split into Guelmim, Tan-Tan and a part merged with Laâyoune province in Western Sahara.",
               "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://mjp.univ-perp.fr/constit/ma1904.htm",
+              "title": "Franco-Spanish Convention of 3 October 1904, Article 6, and Treaty of Madrid of 27 November 1912, Article 2",
+              "says": "The southern Spanish protectorate zone ends at latitude 27°40′ north; the Río de Oro territory south of that line is outside Morocco.",
+              "accessed": "2026-12-04"
             }
           ],
-          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here. Spanish Sahara lies outside until its partition."
+          "dateNote": "Seven regions from decree 1-71-71 (published 1971-06-23) until the sixteen of 1997 (known to the year). Provinces created later inside the region are drawn in it; the sources list the regions with their provinces of 1971 and their areas of 1994, which match the unions drawn here. Spanish Sahara lies outside until its partition.",
+          "clipBounds": [
+            -180,
+            27.666666666666668,
+            180,
+            90
+          ]
         },
         {
           "from": "1976-04-14",
@@ -3309,18 +4497,31 @@
     {
       "date": "1956-04-07",
       "precision": "day",
-      "what": "Independence; the northern Spanish zone joins (provinces drawn from here)",
+      "what": "Spain recognises Moroccan independence and a joint administrative transfer begins in the north",
       "sources": [
         {
-          "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
-          "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
-          "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+          "url": "https://www.boe.es/diario_gazeta/comun/pdf.php?do=1&p=1957%2F03%2F04%2Fpdfs%2FBOE-1957-63.pdf#page=11",
+          "title": "Spanish–Moroccan Additional Protocol of 7 April 1956, §§1–2",
+          "says": "The protectorate ends and the transfer of administrative responsibilities is to proceed by joint agreement during the transition.",
           "accessed": "2026-12-04"
         },
         {
-          "url": "https://www.statoids.com/uma.html",
-          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
-          "says": "~1957: Morocco divided into provinces: Agadir, Beni-Mellal, Casablanca, Fès, Marrakech, Mazagan, Meknès, Ouarzazate, Oujda, Rabat, Safi, Tafilalet, Taza (French zone); Chauen, Larache, Nador, Rif, Tangier, Tetuan (Spanish zone); Southern Protectorate became Tarfaya.",
+          "url": "https://www.cepc.gob.es/sites/default/files/2021-12/11156rpi029287.pdf#page=24",
+          "title": "Spanish–Moroccan Joint Commission proceedings of 28 July 1956, §1",
+          "says": "The regional Spanish officers are to transfer their local administrative powers to the corresponding Moroccan governors to maintain administrative continuity.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1956-10-26",
+      "precision": "day",
+      "what": "Publication of the provincial arrangement with 19 provinces and five independent city prefectures",
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+          "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+          "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
           "accessed": "2026-12-04"
         }
       ]
@@ -3353,6 +4554,113 @@
           "url": "https://en.wikipedia.org/wiki/Treaty_of_Angra_de_Cintra",
           "title": "Treaty of Angra de Cintra (en.wikipedia)",
           "says": "Signed 1 April 1958; the transfer of the Cape Juby zone was scheduled for 10 April at Villa Bens (Tarfaya).",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1959-12-04",
+      "precision": "day",
+      "what": "Sixteen provinces and the two city prefectures of Rabat and Casablanca replace the previous arrangement",
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+          "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+          "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1963-09-13",
+      "precision": "day",
+      "what": "The city prefectures of Rabat-Salé and Casablanca expand while Rabat province remains",
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+          "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+          "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1965-01",
+      "precision": "month",
+      "what": "Kénitra succeeds Rabat province in 1965",
+      "sources": [
+        {
+          "url": "https://www.statoids.com/uma.html",
+          "title": "Morocco Regions — Statoids (Gwillim Law, last updated 2015-10-28)",
+          "says": "The chronology places the appearance of Kénitra province in January 1965 and warns that early prefecture changes are incompletely documented.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1966/ma-bulletin-officiel-dated-1966-03-30-no-2787.pdf#page=6",
+          "title": "Bulletin officiel 2787 — Provincial order of 30 November 1965",
+          "says": "An order signed on 30 November 1965 already calls the authority the governor of Kénitra province.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+          "title": "Bulletin officiel 2882, p. 52 — Royal decree 151-65",
+          "says": "The decree dated 11 December 1965 names Kénitra in place of Rabat province. Its Arabic publication appeared in Bulletin officiel 2797 on 8 June 1966 and the French text appeared in Bulletin officiel 2882 on 24 January 1968.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+          "title": "Moroccan Ministry of Justice — publication of royal decree 151.65",
+          "says": "The Arabic amendment history records the original Arabic publication in Bulletin officiel 2797 on 8 June 1966, p. 1071.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1965-06-15",
+      "precision": "day",
+      "what": "The restored Safi province has a documented governor",
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1966/ma-bulletin-officiel-dated-1966-12-07-no-2823.pdf#page=21",
+          "title": "Bulletin officiel 2823, p. 1943 — Safi governor appointment",
+          "says": "The appointment list gives 15 June 1965 as the date from which the governor of Safi served.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1968-01-24",
+      "precision": "day",
+      "what": "Official publication of the decree replacing Casablanca province with El Jadida, Khouribga and Settat",
+      "sources": [
+        {
+          "url": "https://www.sgg.gov.ma/BO/bo_fr/1968/bo_2882_fr.pdf#page=2",
+          "title": "Bulletin officiel 2882, p. 52 — Royal decree 701-66",
+          "says": "The act signed 10 July 1967 and published on 24 January 1968 lists El Jadida, Khouribga and Settat instead of Casablanca province. Article 3 directs official publication and gives no separate effective date.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1967/ma-bulletin-officiel-dated-1967-08-30-no-2861.pdf#page=20",
+          "title": "Bulletin officiel 2861 — Casablanca province in the 1967 transition",
+          "says": "The bulletin of 30 August 1967 publishes materials still using the former Casablanca province for districts around Benslimane, Settat and Khouribga.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.sgg.gov.ma/BO/bo_fr/1972/bo_3113_fr.pdf#page=29",
+          "title": "Bulletin officiel 3113, p. 945 — Casablanca province in September 1967",
+          "says": "A personnel entry dated 8 September 1967 identifies the cercle of Chaouia-Nord as belonging to Casablanca province.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1976/ma-bulletin-officiel-dated-1976-06-23-no-3321.pdf#page=22",
+          "title": "Bulletin officiel 3321 — Administrative appointments",
+          "says": "The personnel notice places the caïdat of Benslimane in Settat province on 23 November 1967.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://adala.justice.gov.ma/api/uploads/2025/02/27/%D8%B8%D9%87%D9%8A%D8%B1%20%D8%B4%D8%B1%D9%8A%D9%81%20%D8%B1%D9%82%D9%85%201.59.351%20%D8%A8%D8%B4%D8%A3%D9%86%20%D8%A7%D9%84%D8%AA%D9%82%D8%B3%D9%8A%D9%85%20%D8%A7%D9%84%D8%A7%D8%AF%D8%A7%D8%B1%D9%8A%20%D9%84%D9%84%D9%85%D9%85%D9%84%D9%83%D8%A9%20%281%29-1740671647950.pdf#page=7",
+          "title": "Moroccan Ministry of Justice — consolidated Arabic Dahir 1.59.351, amendment history",
+          "says": "The official consolidated history identifies the publication of royal decree 701.66 in Bulletin officiel 2882 on 24 January 1968, p. 143 of the Arabic publication.",
           "accessed": "2026-12-04"
         }
       ]
@@ -3493,6 +4801,54 @@
   ],
   "counts": [
     {
+      "date": "1956-11-01",
+      "n": 24,
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1956/ma-bulletin-officiel-dated-1956-10-26-no-2296.pdf#page=8",
+          "title": "Bulletin officiel 2296, p. 1225 — Dahir 1-56-133",
+          "says": "Published 26 October 1956. Articles 1–3 enumerate 19 provinces and five separate city prefectures: Rabat, Casablanca, Marrakech, Fès and Meknès.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1378743423",
+          "title": "Tangier International Zone — en.wikipedia, oldid 1378743423",
+          "says": "A 382 km² international zone (1925–1956); the protocol signed on 29 October 1956 returned Tangier to full Moroccan sovereignty with immediate effect. The French protectorate ended 2 March 1956, the Spanish one 7 April 1956.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1959-12-04",
+      "n": 18,
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+          "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+          "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1964-01-01",
+      "n": 18,
+      "sources": [
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1959/ma-bulletin-officiel-dated-1959-12-04-no-2458.pdf#page=4",
+          "title": "Bulletin officiel 2458, p. 2040 — Dahir 1-59-351",
+          "says": "Published 4 December 1959. Sixteen provinces and two prefectoral cities, Rabat and Casablanca, replace the prior scheme. The older dahir and its amendments are repealed.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://archive.gazettes.africa/archive/ma/1963/ma-bulletin-officiel-dated-1963-09-13-no-2655.pdf#page=12",
+          "title": "Bulletin officiel 2655, pp. 1475–1476 — Dahir 1-63-256 and annex",
+          "says": "Rabat-Salé prefecture contains Rabat, Salé, Bouknadel, Témara and Touargas. The expanded Casablanca prefecture includes Mohammedia and a list of surrounding communes. Rabat province remains distinct.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
       "date": "1971-01-01",
       "n": 21,
       "sources": [
@@ -3552,13 +4908,7 @@
       "atom": "MAR-ADM2-96644757B99361415702964",
       "from": "1956-04-07",
       "to": "1956-10-29",
-      "why": "Tangier International Zone until the protocol of 29 October 1956. Approximate: the atom also holds Spanish-zone land (Asilah / Anjra), Moroccan from 7 April 1956."
-    },
-    {
-      "atom": "MAR-ADM2-96644757B56432502406176",
-      "from": "1956-04-07",
-      "to": "1956-10-29",
-      "why": "Tangier International Zone until the protocol of 29 October 1956. Approximate: the atom also holds Spanish-zone land (Asilah / Anjra), Moroccan from 7 April 1956."
+      "why": "Tangier was an international zone before 29 October 1956. This atom also includes Asilah in the former Spanish zone, so the approximation leaves that Moroccan portion outside until Tangier rejoins."
     },
     {
       "atom": "MAR-ADM2-96644757B75888110493475",
@@ -3593,8 +4943,8 @@
     {
       "atom": "MAR-ADM2-96644757B70524131405695",
       "from": "1956-04-07",
-      "to": "1976-04-14",
-      "why": "Spanish Sahara since before independence (a Spanish province until Spain's withdrawal on 26 February 1976, then administered jointly under the Madrid Accords until the Moroccan–Mauritanian partition of 14 April 1976); Morocco claimed it but no Moroccan region included it. About 3% of the Es-Semara atom, north of 27°40′N, was Moroccan (Tarfaya province) — approximate."
+      "to": "1958-04-10",
+      "why": "The part north of 27°40′N was in the Spanish southern protectorate zone until the 10 April 1958 hand-over. The part south was in Spanish Sahara and remains outside the clipped Moroccan reconstruction until the 1976 partition."
     },
     {
       "atom": "MAR-ADM2-96644757B78111329468616",

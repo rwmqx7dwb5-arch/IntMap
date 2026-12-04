@@ -5,7 +5,7 @@
     "from": "1948",
     "to": "2019-12-31"
   },
-  "polityNote": "Anglo-Egyptian Sudan (to 1955-12-31) and the Republic of the Sudan, on the land of the OCHA 2020 Sudan localities (geoBoundaries gbOpen SDN ADM2, 189, CC BY 3.0 IGO). The south (Equatoria, Bahr el Ghazal, Upper Nile; independent South Sudan from 2011-07-09) is the SDS record on the OCHA South Sudan counties. First level = provinces (mudiriyat) to 1991 — the regions of 1980–91 grouped provinces — then states (wilayat). Rewritten 2026-10-06 from Natural Earth atoms to localities: the localities carry the lines Natural Earth lacked (West Kordofan 1994–2005 and since 2013, West/South Darfur before 2012, Darfur and Kordofan before 1994). ① Independent check: CIA 1994 map overlaid (Khartoum/Butana lines differ, see unresolved); stated 1956 province areas vs locality unions (equal-area): Kordofan +0.4 %, Darfur −0.5 %; Northern +3.7 %, Kassala −3.3 %, Khartoum −24.8 %, Blue Nile +2.4 % (these four withheld).",
+  "polityNote": "Anglo-Egyptian Sudan (to 1955-12-31) and the Republic of the Sudan, on the land of the OCHA 2020 Sudan localities (geoBoundaries gbOpen SDN ADM2, 189, CC BY 3.0 IGO). The south (Equatoria, Bahr el Ghazal, Upper Nile; independent South Sudan from 2011-07-09) is the SDS record on the OCHA South Sudan counties. First level = provinces (mudiriyat) to 1991 — the regions of 1980–91 grouped provinces — then states (wilayat). The localities carry the lines Natural Earth lacked (West Kordofan 1994–2005 and since 2013, West/South Darfur before 2012, Darfur and Kordofan before 1994). Northern, Kassala, Khartoum and Blue Nile provinces are drawn with approximate lines. The locality unions differ from stated 1956 province areas by +3.7 %, −3.3 %, −24.8 % and +2.4 % respectively; the 1994 CIA map also shows a different Khartoum–Butana boundary. Kordofan and Darfur differ by +0.4 % and −0.5 % respectively.",
   "units": [
     {
       "id": "SDN:Kordofan@1948",
@@ -170,10 +170,10 @@
               "accessed": "2026-10-06"
             },
             {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1377801384",
-              "title": "Kafia Kingi — en.wikipedia, oldid 1377801384 (citing E. Thomas, The Kafia Kingi Enclave, Rift Valley Institute 2010)",
+              "url": "https://riftvalley.net/wp-content/uploads/2018/06/RVI-Contested-Borderlands-The-Kafia-Kingi-Enclave.pdf#page=79",
+              "title": "Edward Thomas, The Kafia Kingi Enclave (Rift Valley Institute, 2010), p. 77",
               "says": "Kafia Kingi lay south of the north–south line until 1960, when it was transferred north of that line and added to Darfur.",
-              "accessed": "2026-10-06"
+              "accessed": "2026-12-04"
             }
           ],
           "dateNote": "Al Radoum locality (25,147 km²) contains the Kafia Kingi enclave (≈12,500 km², Bahr el Ghazal until 1960) and Darfur land north of it; it is withheld until 1960 (see unresolved). This record begins with the 1948 layout; Darfur itself was annexed in 1916."
@@ -250,10 +250,10 @@
           ],
           "sources": [
             {
-              "url": "https://en.wikipedia.org/w/index.php?oldid=1377801384",
-              "title": "Kafia Kingi — en.wikipedia, oldid 1377801384 (citing E. Thomas, The Kafia Kingi Enclave, Rift Valley Institute 2010)",
+              "url": "https://riftvalley.net/wp-content/uploads/2018/06/RVI-Contested-Borderlands-The-Kafia-Kingi-Enclave.pdf#page=79",
+              "title": "Edward Thomas, The Kafia Kingi Enclave (Rift Valley Institute, 2010), p. 77",
               "says": "Kafia Kingi was added to Darfur in 1960.",
-              "accessed": "2026-10-06"
+              "accessed": "2026-12-04"
             },
             {
               "url": "https://www.worldstatesmen.org/Sudan_prov.html",
@@ -2743,10 +2743,10 @@
       "what": "Kafia Kingi transferred from Bahr el Ghazal to Darfur",
       "sources": [
         {
-          "url": "https://en.wikipedia.org/w/index.php?oldid=1377801384",
-          "title": "Kafia Kingi — en.wikipedia, oldid 1377801384 (citing E. Thomas, The Kafia Kingi Enclave, Rift Valley Institute 2010)",
+          "url": "https://riftvalley.net/wp-content/uploads/2018/06/RVI-Contested-Borderlands-The-Kafia-Kingi-Enclave.pdf#page=79",
+          "title": "Edward Thomas, The Kafia Kingi Enclave (Rift Valley Institute, 2010), p. 77",
           "says": "1960 transfer north of the line, added to Darfur.",
-          "accessed": "2026-10-06"
+          "accessed": "2026-12-04"
         }
       ]
     },
@@ -2918,7 +2918,8 @@
       "why": "The 1948–60 north–south line (Bahr el Ghazal / Darfur) runs inside the locality: Kafia Kingi (≈12,500 km²) lay south of it until 1960.",
       "checked": [
         "statoids usd (change history 1919–2015)",
-        "en.wikipedia Kafia Kingi oldid 1377801384 (1951 Sudan Survey sheets 64L, 65I show the pre-1960 line)"
+      "Sudan Survey 1951 sheet 65I (https://commons.wikimedia.org/wiki/File:Sudan_SSudan_W_end_1951_250_SSD_65I_Hofrat_En_Nahas.pdf): printed boundary, not a georeferenced polygon",
+      "UK Permanent Committee on Geographical Names, South Sudan toponymic factfile (https://assets.publishing.service.gov.uk/media/671267b5b40d67191077b398/South_Sudan_Toponymic_Factfile.pdf): describes the 1956 alignment and gives its endpoints, not the intervening line"
       ],
       "needs": "the pre-1960 line as an atom boundary (Sudan Survey 1:250,000 sheets 64L Birka Khadra and 65I Hofrat en Nahas)"
     },

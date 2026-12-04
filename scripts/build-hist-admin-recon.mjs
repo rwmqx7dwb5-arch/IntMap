@@ -48,7 +48,7 @@ import pc from 'polygon-clipping';
 import turfUnion from '@turf/union';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { checkDossier, norm, atomCountriesOf, catalogueView } from './histrecon/dossier-check.mjs';
+import { checkDossier, norm, atomCountriesOf, catalogueView, clipBoundsProblem } from './histrecon/dossier-check.mjs';
 import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
@@ -369,6 +369,8 @@ function bboxOf(polys) {
   return [a, b, c, d];
 }
 
+const withUsableRings = (polys) => polys.map((p) => p.filter((r) => r.length >= 4)).filter((p) => p.length);
+
 /* ══ THE NATIONAL EDGE, DERIVED (`clipTo` + span `edge`) ════════════════════════════════════════════════════════
    (hist-colonial-units) A precise atom set can carry interior lines exactly and still be wrong on the national
    border: geoBoundaries' Chinese counties (OpenStreetMap, 2017) draw the PRC's CLAIM — Cona, Mêdog, Zayü and Lhünzê
@@ -484,9 +486,21 @@ export function edgePolys(own, s, ctx) {
     }
   }
   const out = taken.length ? robustUnion([cut, ...taken.map((q) => [q])], 'edge of ' + label) : cut;
-  const res = out.map((p) => p.filter((r) => r.length >= 4)).filter((p) => p.length);
+  const res = withUsableRings(out);
   ctx.memo.set(key, res);
   return res;
+}
+
+/** Keep the part of a span inside the limits stated by its sources, after any edge derivation. */
+export function clipSpanBounds(polys, bounds, label) {
+  if (bounds === undefined) return polys;
+  const problem = clipBoundsProblem(bounds);
+  if (problem) throw new Error(label + ': ' + problem);
+  const [west, south, east, north] = bounds;
+  const mask = [[[[west, south], [east, south], [east, north], [west, north], [west, south]]]];
+  const clipped = pcSafe('intersection', withUsableRings(polys), [mask], label + ' clipBounds');
+  if (!clipped.length) throw new Error(label + ': clipBounds leaves no polygon area');
+  return clipped;
 }
 
 async function build() {
@@ -514,10 +528,13 @@ async function build() {
     const scopeEnd = addDay(norm(D.scope.to));
     const list = [];
     let ectx = null;
-    const own = (s) => unionOf(D.atomSet, s.atoms).map((p) => p.filter((r) => r.length >= 4)).filter((p) => p.length);
     for (const u of D.units) for (const [k, s] of u.spans.entries()) {
       list.push({ unit: u, span: s, k, from: ymd(norm(s.from)), to: ymd(s.to != null ? norm(s.to) : scopeEnd),
-        polys: () => (s.edge ? edgePolys(own(s), s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : own(s)) });
+        polys: () => {
+          const own = withUsableRings(unionOf(D.atomSet, s.atoms));
+          const outline = s.edge ? edgePolys(own, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : own;
+          return clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k);
+        } });
     }
     groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
   }
@@ -694,9 +711,10 @@ export async function fineUnits(recordKey) {
       const cats = new Map([[D.atomSet, await am.catalogue(atomCountriesOf(D))], [D.clipTo.atomSet, await em.catalogue([D.clipTo.country])]]);
       ectx = edgeContext(D, geomOf, (set) => cats.get(set));
     }
-    for (const u of D.units) for (const s of u.spans) {
+    for (const u of D.units) for (const [k, s] of u.spans.entries()) {
       const own = cachedUnion(D.atomSet, s.atoms, geom);
-      out.push({ id: u.id, coords: s.edge && ectx ? edgePolys(own.map((p) => p.filter((r) => r.length >= 4)).filter((p) => p.length), s, ectx) : own });
+      const outline = s.edge && ectx ? edgePolys(withUsableRings(own), s, ectx) : own;
+      out.push({ id: u.id, coords: clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k) });
     }
   }
   for (const m of await assemblers()) {
