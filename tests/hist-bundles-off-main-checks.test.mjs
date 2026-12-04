@@ -254,7 +254,7 @@ test('hist-bundles-off-main ⑥: js/time-borders.js draws the same collections t
 });
 
 function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDraw = () => new Promise(() => {}) }) {
-  const sources = new Map(), layers = new Map(), handlers = new Map(), instances = new Map();
+  const sources = new Map(), layers = new Map(), handlers = new Map(), instances = new Map(), clockListeners = [];
   const L = {
     hasSource: (id) => sources.has(id),
     addSource: (id, s) => { sources.set(id, s.data); instances.set(id, { tiles: [] }); },
@@ -270,7 +270,7 @@ function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDra
     camera: { getZoom: () => 3, getBounds: () => null },
     coords: { queryRenderedFeatures: () => [] } };
   const win = { IntMapGeoEngine: GE, clipLines, ownPieces, rowIsToday, addEventListener: () => {},
-    IntMapTime: clockStub({ on: () => {}, onIntent: () => {}, min: 1, drawn }),
+    IntMapTime: clockStub({ on: (fn) => clockListeners.push(fn), onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
     IntMapMemBudget: { maySpeculate: () => false }, IntMapLabelScale: { halo: size => size } };
   win.window = win;
@@ -299,7 +299,7 @@ function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDra
   win.HIST_ADMIN_GAPS = GAPS;
   vm.runInContext(asClassicScript(rd('js/time-admin1.js')), ctx, { filename: 'js/time-admin1.js' });
   const mod = ctx.timeAdmin1({ canDraw, lang: 'en', isMobile: () => true });   /* (module-graph) the exported factory */
-  return { mod, sources, layers, handlers, instances, win, ctx };
+  return { mod, sources, layers, handlers, instances, win, ctx, emitClock: (state) => clockListeners.forEach(fn => fn(state)) };
 }
 async function adminAt(H, y) {
   const before = H.mod.current();
@@ -474,9 +474,11 @@ test('Chronos past-to-past switches retire old label tiles before new tiles pain
   const H = adminFirstDraw();
   const src = 'imta-src', lbl = 'imta-lbl', lines = 'imta-ln-src', gap = 'imta-gap-src';
   const L = H.win.IntMapGeoEngine.layers;
-  // The main-thread payload can change long before an existing source replaces its tiles.
+  // A stale symbol bucket can still be returned after its layout is hidden, until
+  // the renderer drops the old layer or replaces its tiles.
   const loadTiles = () => { H.instances.get(src).tiles = H.sources.get(src).features.map(f => f.properties.NAME); };
-  const painted = () => H.layers.get(lbl)?.layout.visibility === 'visible' ? H.instances.get(src).tiles : [];
+  const painted = () => H.layers.has(lbl) ? H.instances.get(src).tiles : [];
+  const move = (year) => H.emitClock({ year, when: vm.runInContext('new Date(' + year + ',6,1)', H.ctx) });
   H.mod._go(1957);
   await H.flush();
   loadTiles();
@@ -487,11 +489,21 @@ test('Chronos past-to-past switches retire old label tiles before new tiles pain
   let release;
   const waiting = new Promise(resolve => { release = resolve; });
   H.record.at = async t => { if (t === 19580701) await waiting; return at(t); };
-  H.mod._go(1958);
-  assert.deepEqual(painted(), [], 'hide old names at the clock change while the new rows are still pending');
-  await H.flush();
+  move(1958);
+  assert.equal(H.layers.has(lbl), false, 'remove the obsolete layer synchronously at the clock notification');
+  assert.deepEqual(painted(), []);
+  assert.deepEqual(H.reads, [19570701], 'the new date has not started its debounced read');
+  await H.fire(45);
+  assert.equal(H.layers.has(lbl), false, 'aiming the new date cannot recreate the obsolete symbol layer');
   assert.equal(H.instances.get(src), old);
   assert.deepEqual(Array.from(old.tiles), ['Early']);
+
+  move(1957);
+  await H.fire(45);
+  assert.equal(H.instances.get(src), old, 'returning within the rendered epoch restores its original source');
+  assert.deepEqual(Array.from(painted()), ['Early']);
+  move(1958);
+  await H.fire(45);
 
   const removeSource = L.removeSource;
   let replaced = 0;
@@ -515,8 +527,9 @@ test('Chronos past-to-past switches retire old label tiles before new tiles pain
   assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1958]);
   loadTiles();
   assert.deepEqual(Array.from(painted()), ['Late']);
-  H.mod._go(1958);
-  await H.flush();
+  move(1958);
+  assert.equal(H.layers.has(lbl), true, 'a same-epoch clock notification keeps the layer');
+  await H.fire(45);
   assert.equal(replaced, 1, 'a same-epoch request reuses the source and its tiles');
   assert.deepEqual(Array.from(painted()), ['Late']);
 
@@ -525,9 +538,17 @@ test('Chronos past-to-past switches retire old label tiles before new tiles pain
     if (id !== src) { retire(id); return; }
     L.removeSource = retire;
   };
-  H.mod._go(1957);
-  await H.flush();
-  assert.deepEqual(painted(), [], 'a failed retirement does not reveal the stale names');
+  const removeLayer = L.remove;
+  L.remove = id => {
+    if (id !== lbl) { removeLayer(id); return; }
+    L.remove = removeLayer;
+  };
+  move(1957);
+  assert.equal(L.getLayout(lbl, 'visibility'), 'none', 'hide the layer while a failed removal is retried');
+  for (const notify of H.handlers.get('styledata')) notify({ dataType: 'style' });
+  assert.equal(H.layers.has(lbl), false, 'the next style event retires the old layer before the read');
+  await H.fire(45);
+  assert.deepEqual(painted(), [], 'a failed source retirement does not reveal the stale names');
   assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1958]);
   await H.fire(160);
   assert.equal(replaced, 2, 'the style retry retires the blocked source once');

@@ -381,11 +381,11 @@ export function timeAdmin1(HOST) {
       let drawnDay = null, frontierGeometry = null, frontierReady = false, frontierWatch = null;
       const current = my => active && my === seq && wantedWhen === lastWhen;
       /* The JSON hand-off owns these sources. Native tiles and modern continuity are additional supplies. */
-      const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line, cfg.lbl];
+      const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line];
       if (cfg.gaps) { sources.push(cfg.gapSrc); layers.push(cfg.gapLine); }
-      function hasStyle() {
+      function hasStyle(requireLabel = true) {
         const L = GE().layers;
-        return sources.every(id => L.hasSource(id)) && layers.every(id => L.has(id));
+        return sources.every(id => L.hasSource(id)) && layers.every(id => L.has(id)) && (!requireLabel || L.has(cfg.lbl));
       }
       const hasTileStyle = () => GE().layers.hasSource(VT_SRC) && GE().layers.has(cfg.vtLine);
       function writeSource(id, fc) {
@@ -957,7 +957,7 @@ export function timeAdmin1(HOST) {
       function ensure(labelData, key = null) {
         try {
           if (!_imCanDraw()) return false;
-          if (sentFC && !hasStyle()) sentFC = null;   /* any replacement source starts empty */
+          if (sentFC && !hasStyle(false)) sentFC = null;   /* any replacement source starts empty */
           const BS = (window.IntMapBorderStyle || {});
           const COL = BS.admin1 || '#cba6f7';
           const W = BS.admin1Width || ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.75, 8, 1.15, 12, 1.6];
@@ -1016,7 +1016,8 @@ export function timeAdmin1(HOST) {
              exists for (js/time-borders.js `_ERAFONT`, #R309). */
           const FONT = readerFont();
           const SIZE = (function () { try { return window.IntMapLabelScale.place('admin1'); } catch (_) { return ['interpolate', ['linear'], ['zoom'], 4, 9.5, 7, 11.5]; } })();
-          if (!GE().layers.has(cfg.lbl)) {
+          const useLabels = !labelsOutdated();
+          if (useLabels && !GE().layers.has(cfg.lbl)) {
             GE().layers.add({
               id: cfg.lbl, type: 'symbol', source: cfg.src, minzoom: cfg.minZ ? cfg.minZ + 1 : 4,
               layout: {
@@ -1043,21 +1044,30 @@ export function timeAdmin1(HOST) {
              ラベルと違う挙動にするな！」, and a second owner in this file would be the same defect
              wearing a different name. Both era label layers join that list instead, so travelling
              does not turn a working label into a dead one for the years it is on screen. */
-          return hasStyle();
+          return hasStyle(useLabels);
         } catch (_) { return false; }
       }
 
       function labelsOutdated() {
         return labelSourceKey != null && lastWhen != null && keyFor(_D, ...partsOfDay(lastWhen)) !== labelSourceKey;
       }
+      function retireLabelLayer() {
+        const L = GE().layers;
+        // Existing symbol tiles may still be queryable after a visibility write.
+        // Retiring the layer immediately also withdraws its old hit targets.
+        try { if (L.has(cfg.lbl)) L.remove(cfg.lbl); } catch (_) {}
+        if (!L.has(cfg.lbl)) return true;
+        try { if (L.getLayout?.(cfg.lbl, 'visibility') !== 'none') L.setLayout(cfg.lbl, 'visibility', 'none'); } catch (_) {}
+        return false;
+      }
       function handoffLabels(my, data, key) {
         if (labelSourceKey != null && key !== labelSourceKey) {
           // A same-source GeoJSON update keeps the previous symbol tiles until replacements
           // arrive. A fresh source has no tiles for the previous epoch, even mid-load.
           const L = GE().layers;
-          L.remove(cfg.lbl);
+          if (!retireLabelLayer() || !current(my)) return false;
           L.removeSource(cfg.src);
-          if (L.hasSource(cfg.src) || L.has(cfg.lbl)) return false;
+          if (L.hasSource(cfg.src)) return false;
           return current(my) && ensure(data, key);
         }
         writeSource(cfg.src, data);
@@ -1130,6 +1140,7 @@ export function timeAdmin1(HOST) {
         clearTimeout(drawRetry); drawRetry = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
+        if (labelSourceKey != null) retireLabelLayer();
         if (cfg.now) { _nowKey = _vtoKey = null; }
         if (cfg.now) for (const s of [cfg.now.nowSrc, cfg.now.vtoSrc]) { try { if (GE().layers.hasSource(s)) GE().layers.setSourceData(s, EMPTY()); } catch (_) {} }
         if (cfg.now) for (const id of [cfg.now.nowLine, cfg.now.vtoLine]) { try { if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', 'none'); } catch (_) {} }
@@ -1234,7 +1245,7 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, load, go, clear, refreshLines, relocalize, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
-        queryCollection, labelsOutdated, frontierStrokeChanged,
+        queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged,
         schedulePresent, presentNames: () => labelsOutdated() ? [] : presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
@@ -1595,11 +1606,16 @@ export function timeAdmin1(HOST) {
       } catch (_) { return false; }
     };
     function _applyNow(cfg) { try { return window._applyAdmin1(cfg); } catch (_) { return false; } }
+    let retiringNames = false;
     function hideOutdatedNames() {
       const L = GE().layers;
-      const hide = id => { if (L.has(id) && L.getLayout?.(id, 'visibility') !== 'none') L.setLayout(id, 'visibility', 'none'); };
+      retiringNames = false;
       for (const t of TIERS) if (t.labelsOutdated()) {
-        try { hide(t.cfg.lbl); if (t === T1) hide('ofm-admin1'); } catch (_) {}
+        if (!t.retireLabelLayer()) retiringNames = true;
+        try {
+          if (t === T1 && L.has('ofm-admin1') && L.getLayout?.('ofm-admin1', 'visibility') !== 'none')
+            L.setLayout('ofm-admin1', 'visibility', 'none');
+        } catch (_) {}
       }
     }
     let _a1Filter;   /* `ofm-admin1`'s own filter, read once from the layer (js/place-labels.js owns it) */
@@ -1650,7 +1666,7 @@ export function timeAdmin1(HOST) {
          Drawing nothing for a moment is correct; drawing the wrong thing is not. So travel is declared
          here, synchronously, and the era units arrive when they arrive. */
       if (!active) { active = true; for (const t of TIERS) t.setActive(true); _applyNow(); }
-      else hideOutdatedNames();
+      hideOutdatedNames();
       _tick = setTimeout(() => { try { T1.go(w); _deep(); } catch (_) {} }, 45);
     });
 
@@ -1663,7 +1679,9 @@ export function timeAdmin1(HOST) {
        also emit styledata, so coalesce and recheck before writing anything. */
     let styleRetry = 0;
     GE().events.on('styledata', e => {
-      if (e?.dataType === 'source' || !active || styleRetry || !_imCanDraw() || !TIERS.some(t => t.needsStyle())) return;
+      if (e?.dataType === 'source' || !active || !_imCanDraw()) return;
+      if (retiringNames) hideOutdatedNames();
+      if (styleRetry || !TIERS.some(t => t.needsStyle())) return;
       styleRetry = setTimeout(() => {
         styleRetry = 0;
         if (!active || !TIERS.some(t => t.needsStyle())) return;
