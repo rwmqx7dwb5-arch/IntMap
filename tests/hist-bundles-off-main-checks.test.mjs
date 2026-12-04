@@ -252,25 +252,28 @@ test('hist-bundles-off-main ⑥: js/time-borders.js draws the same collections t
   assert.deepEqual(doorDates, wholeDates);
 });
 
-function adminHarness({ publish }) {
-  const sources = new Map(), layers = new Map();
+function adminHarness({ publish, timers, drawn, canDraw = () => true, whenCanDraw = () => new Promise(() => {}) }) {
+  const sources = new Map(), layers = new Map(), handlers = new Map();
   const L = {
     hasSource: (id) => sources.has(id), addSource: (id, s) => sources.set(id, s.data),
     setSourceData: (id, d) => { if (sources.has(id)) sources.set(id, d); },
-    has: (id) => layers.has(id), add: (spec) => layers.set(spec.id, spec), setLayout: () => {}, setFilter: () => {},
+    has: (id) => layers.has(id), add: (spec) => layers.set(spec.id, spec),
+    getLayout: (id, prop) => layers.get(id)?.layout[prop],
+    setLayout: (id, prop, value) => { if (layers.has(id)) layers.get(id).layout[prop] = value; }, setFilter: () => {},
   };
-  const GE = { hasRenderer: () => true, ready: () => true, whenCanDraw: () => new Promise(() => {}), layers: L,
-    events: { on: () => {}, once: () => {}, off: () => {} }, camera: { getZoom: () => 3, getBounds: () => null },
+  const GE = { hasRenderer: () => true, ready: canDraw, whenCanDraw, layers: L,
+    events: { on: (type, fn) => { if (!handlers.has(type)) handlers.set(type, []); handlers.get(type).push(fn); }, once: () => {}, off: () => {} },
+    camera: { getZoom: () => 3, getBounds: () => null },
     coords: { queryRenderedFeatures: () => [] } };
   const win = { IntMapGeoEngine: GE, addEventListener: () => {},
-    IntMapTime: clockStub({ on: () => {}, onIntent: () => {}, min: 1 }),
+    IntMapTime: clockStub({ on: () => {}, onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
-    IntMapMemBudget: { maySpeculate: () => false } };
+    IntMapMemBudget: { maySpeculate: () => false }, IntMapLabelScale: { halo: size => size } };
   win.window = win;
   win.IntMapFetchWithin = FW;
   const ctx = vm.createContext({ window: win, console, navigator: {}, fetch: serve, Response, TextDecoder,
     document: { getElementById: () => ({ checked: true, closest: () => null }), createElement: () => ({ style: {} }), head: { appendChild: () => {} } },
-    setTimeout: (f, ms) => { const t = realSetTimeout(f, ms); if (t.unref) t.unref(); return t; }, clearTimeout: realClearTimeout });
+    setTimeout: timers?.set || ((f, ms) => { const t = realSetTimeout(f, ms); if (t.unref) t.unref(); return t; }), clearTimeout: timers?.clear || realClearTimeout });
   /* (module-graph) ⚠ STILL A vm CONTEXT, ON PURPOSE: this check runs TWO pages side by side (the whole
      bundles and the door) whose async work interleaves, and each page needs its own `window`. An ES
      module reads the one process global, so two imported instances would read each other's records.
@@ -291,8 +294,8 @@ function adminHarness({ publish }) {
      what this page's window holds under the name — the same records the two pages splice */
   win.HIST_ADMIN_GAPS = GAPS;
   vm.runInContext(asClassicScript(rd('js/time-admin1.js')), ctx, { filename: 'js/time-admin1.js' });
-  const mod = ctx.timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });   /* (module-graph) the exported factory */
-  return { mod, sources, win, ctx };
+  const mod = ctx.timeAdmin1({ canDraw, lang: 'en', isMobile: () => true });   /* (module-graph) the exported factory */
+  return { mod, sources, layers, handlers, win, ctx };
 }
 async function adminAt(H, y) {
   const before = H.mod.current();
@@ -313,6 +316,208 @@ test('hist-bundles-off-main ⑦: js/time-admin1.js writes the same polygons, bor
     }
     assert.equal(viaDoor.mod.coverage().units, whole.mod.coverage().units);
   }
+});
+
+function adminFirstDraw(engine) {
+  let next = 0;
+  const pending = new Map(), receipts = [], reads = [];
+  const timers = {
+    set: (fn, ms) => { const id = ++next; pending.set(id, { fn, ms }); return id; },
+    clear: id => pending.delete(id),
+  };
+  const H = adminHarness({ ...engine, timers, drawn: (tier, when) => receipts.push([tier, when.getFullYear()]) });
+  const data = { since: 1900, rings: [[[1, 1], [2, 1], [2, 2], [1, 2], [1, 1]]],
+    feats: [['Early', 3, 1957, 1, 1, 1958, 1, 1, [[0]], { en: 'Early' }],
+      ['Late', 3, 1958, 1, 1, 1959, 1, 1, [[0]], { en: 'Late' }]] };
+  const record = { data, edges: async () => [19570101, 19580101, 19590101], warm: () => {},
+    at: async t => { reads.push(t); return t < 19580101 ? [0] : t < 19590101 ? [1] : []; } };
+  H.win.IntMapHistBundles = { open: async () => record };
+  const flush = () => new Promise(r => realSetTimeout(r, 0));
+  const fire = async ms => {
+    for (const [id, item] of [...pending]) if (item.ms === ms && pending.delete(id)) item.fn();
+    await flush();
+  };
+  return { ...H, record, reads, receipts, pending, flush, fire };
+}
+
+test('Chronos first draw retries a timed-out epoch read on the selected date, including an empty answer', async () => {
+  const H = adminFirstDraw();
+  const at = H.record.at;
+  let attempts = 0;
+  H.record.at = t => ++attempts === 1 ? Promise.reject(Object.assign(new Error('read deadline'), { reason: 'timeout' })) : at(t);
+  H.mod._go(1957);
+  await H.flush();
+  assert.equal(H.mod.currentFC(), null);
+  assert.deepEqual(H.receipts, []);
+  await H.fire(4000);
+  assert.deepEqual(H.reads, [19570701]);
+  assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Early');
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1957]]);
+
+  H.mod._go(1959);
+  await H.flush();
+  assert.equal(H.sources.get('imta-src').features.length, 0);
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
+  assert.ok(![...H.pending.values()].some(t => t.ms === 4000));
+});
+
+test('Chronos first draw holds the collection through two rejected renderer writes and repairs partial styles', async () => {
+  const H = adminFirstDraw();
+  const layers = H.win.IntMapGeoEngine.layers, set = layers.setSourceData;
+  let failures = 0;
+  layers.setSourceData = (id, fc) => { if (id === 'imta-gap-src' && failures++ < 2) throw new Error('style is loading'); set(id, fc); };
+  H.mod._go(1957);
+  await H.flush();
+  const fc = H.mod.currentFC();
+  assert.ok(fc?.features.length);
+  assert.deepEqual(H.receipts, []);
+  await H.fire(160);
+  assert.deepEqual(H.receipts, []);
+  await H.fire(160);
+  assert.equal(H.mod.currentFC(), fc);
+  assert.deepEqual(H.reads, [19570701]);
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1957]]);
+  assert.equal(H.layers.get('imta-lbl').layout.visibility, 'visible');
+
+  H.layers.delete('imta-lbl');
+  H.sources.delete('imta-gap-src');
+  H.handlers.get('styledata').forEach(fn => fn());
+  await H.fire(160);
+  assert.ok(H.sources.get('imta-gap-src')?.features);
+  assert.equal(H.layers.get('imta-lbl').layout.visibility, 'visible');
+  assert.deepEqual(H.reads, [19570701]);
+  const labelData = H.sources.get('imta-src');
+  const gapData = H.sources.get('imta-gap-src');
+  H.ctx.document.getElementById = id => ({ checked: id === 'cb-names', closest: () => null });
+  H.mod._go(1957);
+  await H.flush();
+  assert.equal(H.sources.get('imta-src'), labelData, 'a successful same epoch reuses its label hand-off');
+  assert.equal(H.sources.get('imta-gap-src'), gapData, 'a successful same epoch reuses its gap hand-off');
+  assert.equal(H.layers.get('imta-lbl').layout.visibility, 'visible');
+  assert.equal(H.layers.get('imta-gap-line').layout.visibility, 'none');
+  assert.deepEqual(H.reads, [19570701]);
+});
+
+test('Chronos first-draw retries are superseded by a newer date and cancelled at Now', async () => {
+  const H = adminFirstDraw();
+  const at = H.record.at;
+  let failed = 0;
+  H.record.at = t => t < 19580101 ? (failed++, Promise.reject(Object.assign(new Error('read deadline'), { reason: 'timeout' }))) : at(t);
+  H.mod._go(1957);
+  await H.flush();
+  const layers = H.win.IntMapGeoEngine.layers, set = layers.setSourceData;
+  layers.setSourceData = (id, fc) => { if (id === 'imta-src' && fc.features.length) throw new Error('style is loading'); set(id, fc); };
+  H.mod._go(1958);
+  await H.flush();
+  await H.fire(4000);
+  assert.equal(failed, 1);
+  assert.equal(H.mod.currentFC().features[0].properties.NAME, 'Late');
+  assert.deepEqual(H.receipts, []);
+  H.mod._clear();
+  layers.setSourceData = set;
+  await H.fire(160);
+  assert.equal(H.mod.currentFC(), null);
+  assert.equal(H.sources.get('imta-src').features.length, 0);
+  assert.deepEqual(H.receipts, []);
+
+  const { setLayout } = layers;
+  layers.setLayout = (id, prop, value) => {
+    setLayout(id, prop, value);
+    if (id === 'imta-lbl' && value === 'visible') {
+      layers.setLayout = setLayout;
+      H.mod._go(1958);
+    }
+  };
+  const first = H.record.at;
+  H.record.at = t => t < 19580101 ? at(t) : first(t);
+  H.mod._go(1957);
+  await H.flush();
+  assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Late');
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1958]], 'a date chosen during layout writes supersedes their receipt');
+});
+
+test('Chronos first draw waits for the style and submits only the latest requested date', async () => {
+  let ready = false, resume;
+  let style = new Promise(r => { resume = r; });
+  const H = adminFirstDraw({ canDraw: () => ready, whenCanDraw: () => style });
+  H.mod._go(1957);
+  await H.flush();
+  assert.equal(H.mod.currentFC().features[0].properties.NAME, 'Early');
+  assert.deepEqual(H.receipts, []);
+  H.mod._go(1958);
+  await H.flush();
+  ready = true;
+  resume();
+  await H.flush();
+  assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Late');
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1958]]);
+  assert.deepEqual(H.reads, [19570701, 19580701]);
+
+  ready = false;
+  style = new Promise(r => { resume = r; });
+  H.mod._go(1957);
+  await H.flush();
+  assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Late', 'old IDs still exist until the style is replaced');
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1958]]);
+  ready = true;
+  resume();
+  await H.flush();
+  assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Early');
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1957]);
+});
+
+test('Chronos first draw repairs on an independent style event after the delayed attempts expire', async () => {
+  const H = adminFirstDraw();
+  const L = H.win.IntMapGeoEngine.layers, set = L.setSourceData;
+  const styleEvent = dataType => H.handlers.get('styledata').forEach(fn => fn({ dataType }));
+  let ready = false, attempts = 0;
+  L.setSourceData = (id, data) => {
+    if (id === 'imta-gap-src') {
+      attempts++;
+      styleEvent('style');
+      if (!ready) throw new Error('style is loading');
+    }
+    set(id, data);
+  };
+  H.mod._go(1957);
+  await H.flush();
+  await H.fire(160);
+  await H.fire(160);
+  await H.fire(160);
+  assert.equal(attempts, 3, 'events inside a failing hand-off must not keep it trying');
+  assert.deepEqual(H.receipts, []);
+  ready = true;
+  styleEvent('source');
+  await H.fire(160);
+  assert.equal(attempts, 3, 'a source notice alone does not restart the hand-off');
+  styleEvent('style');
+  styleEvent('style');
+  await H.fire(160);
+  assert.equal(attempts, 4);
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1957]]);
+  assert.deepEqual(H.reads, [19570701]);
+});
+
+test('Chronos first draw keeps bundled layers working without native and continuity layers', async () => {
+  const H = adminFirstDraw();
+  const L = H.win.IntMapGeoEngine.layers, { add, setLayout, setSourceData } = L;
+  H.layers.set('ref-admin2', { layout: { visibility: 'visible' } });
+  L.add = spec => { if (/-(vt|now|vto)-line$/.test(spec.id)) throw new Error('layer unsupported'); add(spec); };
+  L.setLayout = (id, prop, value) => { if (id === 'ref-admin2') throw new Error('unrelated tier failure'); setLayout(id, prop, value); };
+  let loseLineSource = true;
+  L.setSourceData = (id, data) => {
+    setSourceData(id, data);
+    if (id === 'imta-src' && loseLineSource) { loseLineSource = false; H.sources.delete('imta-ln-src'); }
+  };
+  H.mod._go(1957);
+  await H.flush();
+  assert.deepEqual(H.receipts, [], 'the adapter silently lost a required source');
+  await H.fire(160);
+  assert.equal(H.sources.get('imta-src').features[0].properties.NAME, 'Early');
+  assert.ok(H.sources.get('imta-ln-src')?.features);
+  assert.equal(H.layers.get('imta-line').layout.visibility, 'visible');
+  assert.equal(H.layers.get('imta-lbl').layout.visibility, 'visible');
+  assert.deepEqual(H.receipts, [['subdivisions:a1', 1957]]);
 });
 
 /* ═══ ⑧ the rule, as a fact about the tree ══════════════════════════════════════════════════════ */
