@@ -1337,6 +1337,12 @@ The enumeration for one instant is `node scripts/world-at-time.mjs --year 1914`.
 Atlas delivery regression checks cover changes to the final text, mixed text and map requests, and operation states seen by the independent verifier.
 Browser checks use real MapLibre pixels for overlapping features with expression-driven sizes and real Cesium pixels for points away from rectangle-pick samples.
 
+### Atlas delivery verification comparison
+
+`node --test tests/atlas-decision-verified-adoption-checks.test.mjs` drives the normal turn loop with scripted provider envelopes. It counts full and targeted calls, checks the source offsets in a Japanese answer with a supplementary Unicode character, and exercises disagreement, unavailable passages, and requirements that depend on tool output. The MapReport probe drives the existing capability with a published article as captured evidence.
+
+From a signed-in developer session, run `await IntMapConsole.run(question, [], undefined, { goalRecheck: 'compare' })` and read `IntMapAtlasDebug.lastPlan().goalRechecks`. Entries appear when the verifier first identifies exactly one explicit missing text requirement and Atlas revises the answer without changing operation results. Each entry includes both outcomes, wall time and any metered usage and cost supplied by the proxy. Liquid evidence offsets refer to the revised reply in Unicode code points. The baseline also records how many other requirements were missing or unconfirmed.
+
 ## Atlas compute container
 
 The Atlas compute container workflow builds the deployed program image and sends authenticated requests through the HTTP worker. It runs Python, reads and aggregates CSV through DuckDB, checks file output and verifies that successive executions use fresh work directories with only a loopback interface. To repeat the same test against the image you built, run `node scripts/atlas-isolated-program-smoke.mjs IMAGE`.
