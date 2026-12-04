@@ -35,9 +35,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
-        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads'
+        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts'
       - name: Build and verify the versioned inputs
-        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && !startsWith(inputs.job, 'hist-district-')
+        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && !startsWith(inputs.job, 'hist-district-')
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
@@ -70,6 +70,15 @@ jobs:
           node scripts/build-hist-admin-districts.mjs --source "$RUNNER_TEMP/wa-source" western-australia
           node scripts/build-hist-admin-districts.mjs --check western-australia
           node cloud-input/check-wa-roads.mjs "$RUNNER_TEMP/intmap-dev-job"
+      - name: Generate and verify the Kimberley district outlines
+        if: inputs.job == 'hist-kimberley-districts' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
+        timeout-minutes: 15
+        env:
+          REQUEST: ${{ inputs.request }}
+        run: |
+          node scripts/build-hist-admin-districts.mjs --source "$RUNNER_TEMP/wa-source" western-australia-kimberley
+          node scripts/build-hist-admin-districts.mjs --check western-australia-kimberley
+          node cloud-input/check-kimberley-districts.mjs "$RUNNER_TEMP/intmap-dev-job"
       - name: Derive and verify the exact integrated district data
         if: inputs.job == 'hist-district-derivatives' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
         timeout-minutes: 60

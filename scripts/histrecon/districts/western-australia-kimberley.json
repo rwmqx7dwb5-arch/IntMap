@@ -1,0 +1,765 @@
+{
+  "geometry": {
+    "wa-kimberley-goldfield": {
+      "path": "scripts/histrecon/districts/wa-kimberley-goldfield.geojson",
+      "sha256": "e2cd6bae8705d767dbe70a4bba6168573e2537f7f47a61dfa462a675d0fc9ac9",
+      "inputSha256": "3cc6dd95524213f6a644d47ec9e01cb34d9282068597e1b3b95f7f67b2ebc204",
+      "attribution": {
+        "title": "Gazetted boundary of the Kimberley Goldfield road district",
+        "titleJp": "官報で定められたキンバリー金鉱地道路区の境界",
+        "publisher": "IntMap, from Western Australian government records",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6",
+        "licence": "Public domain — historical Western Australian Government gazette",
+        "citation": "IntMap expressed the legal parallels and meridians from the Western Australian Government Gazette in geographic coordinates. The confirming road district map is held by the State Library of Western Australia.",
+        "citationJp": "西オーストラリア官報が指定した緯線・経線をIntMapが地理座標で表しました。照合した道路区図の所蔵は西オーストラリア州立図書館です。",
+        "parts": [
+          {
+            "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+            "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+          },
+          {
+            "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+            "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+          }
+        ]
+      }
+    },
+    "wa-west-kimberley": {
+      "path": "scripts/histrecon/districts/wa-west-kimberley.geojson",
+      "sha256": "312998539df249ec0bf65b4c303535461151d7cff6c705c6bf164ccbab47f8a0",
+      "inputSha256": "bd7ac750ffccff446ae95e64391b1909cc605b50af272e5b9883ba3e17f7f5fa",
+      "attribution": {
+        "title": "West Kimberley gazetted road district and coastal proxy",
+        "titleJp": "西キンバリー道路区の官報境界と海岸資料",
+        "publisher": "IntMap, from Western Australian Government records and Geoscience Australia",
+        "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "citation": "The Western Australian Government gazette defines the legal parallels and meridians. The confirming map is held by the State Library of Western Australia. Coast and islands adapt Geoscience Australia GEODATA COAST 100K 2004 (CC BY 4.0) as a geographic proxy.",
+        "citationJp": "法定緯線・経線は西オーストラリア官報、照合図は西オーストラリア州立図書館所蔵。海岸と付属島は Geoscience Australia GEODATA COAST 100K 2004（CC BY 4.0）を地形の代替として使用。",
+        "parts": [
+          {
+            "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+            "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+          },
+          {
+            "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+            "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+          },
+          {
+            "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+            "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+            "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+            "licence": "CC BY 4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      "jurisdiction": {
+        "legalExtent": "Colony includes adjacent islands within 112°52′ E–129° E and from 13°30′ S in the north.",
+        "legalExtentJp": "植民地の北限は南緯13度30分で、東経112度52分〜129度内の隣接島を含みます。",
+        "evidence": [
+          {
+            "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+            "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2",
+            "downloadSha256": "22c90c72334e7abaaa08af0f7671e34554ef9e0b0c79e3b21224620ad16a3fcf"
+          },
+          {
+            "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+            "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1",
+            "downloadSha256": "2385727c8829750a6080875b9d9c374879f30c6b89f46528491cca946766ad48"
+          },
+          {
+            "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+            "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5",
+            "downloadSha256": "8043fc820cea217dfd342310d1921ca93c9fa82f57706982d1e996f8010157b0"
+          }
+        ],
+        "dateBasis": "The 1878 publication puts the same quoted northern/eastern limits in evidence before the district was designated in 1887. The 1890 and 1901 instruments preserve the limits.",
+        "dateBasisJp": "1887年の道路区指定以前の1878年官報に同じ北限・東限が示されています。1890年と1901年の勅許状でもこの範囲が維持されました。"
+      }
+    },
+    "wa-wyndham": {
+      "path": "scripts/histrecon/districts/wa-wyndham.geojson",
+      "sha256": "57bd52de3aace49cb269694ebae305c670037eb554da53e40c726dea4ca63059",
+      "inputSha256": "bd7ac750ffccff446ae95e64391b1909cc605b50af272e5b9883ba3e17f7f5fa",
+      "attribution": {
+        "title": "East Kimberley and Wyndham gazetted road district and coastal proxy",
+        "titleJp": "東キンバリー・ウィンダム道路区の官報境界と海岸資料",
+        "publisher": "IntMap, from Western Australian Government records and Geoscience Australia",
+        "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "citation": "The Western Australian Government gazette defines the legal parallels and meridians. The confirming map is held by the State Library of Western Australia. Coast and islands adapt Geoscience Australia GEODATA COAST 100K 2004 (CC BY 4.0) as a geographic proxy.",
+        "citationJp": "法定緯線・経線は西オーストラリア官報、照合図は西オーストラリア州立図書館所蔵。海岸と付属島は Geoscience Australia GEODATA COAST 100K 2004（CC BY 4.0）を地形の代替として使用。",
+        "parts": [
+          {
+            "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+            "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+          },
+          {
+            "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+            "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+            "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+          },
+          {
+            "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+            "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+            "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+            "licence": "CC BY 4.0",
+            "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+          }
+        ]
+      },
+      "jurisdiction": {
+        "legalExtent": "Colony includes adjacent islands within 112°52′ E–129° E and from 13°30′ S in the north.",
+        "legalExtentJp": "植民地の北限は南緯13度30分で、東経112度52分〜129度内の隣接島を含みます。",
+        "evidence": [
+          {
+            "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+            "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2",
+            "downloadSha256": "22c90c72334e7abaaa08af0f7671e34554ef9e0b0c79e3b21224620ad16a3fcf"
+          },
+          {
+            "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+            "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1",
+            "downloadSha256": "2385727c8829750a6080875b9d9c374879f30c6b89f46528491cca946766ad48"
+          },
+          {
+            "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+            "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+            "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5",
+            "downloadSha256": "8043fc820cea217dfd342310d1921ca93c9fa82f57706982d1e996f8010157b0"
+          }
+        ],
+        "dateBasis": "The 1878 publication puts the same quoted northern/eastern limits in evidence before the district was designated in 1887. The 1890 and 1901 instruments preserve the limits.",
+        "dateBasisJp": "1887年の道路区指定以前の1878年官報に同じ北限・東限が示されています。1890年と1901年の勅許状でもこの範囲が維持されました。"
+      }
+    }
+  },
+  "districts": [
+    {
+      "id": "AUS:WA:kimberley-goldfield:road-district",
+      "names": {
+        "en": "Kimberley Goldfields Road District",
+        "ja": "キンバリー金鉱地道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-kimberley-goldfield",
+      "geometry": "wa-kimberley-goldfield",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              52
+            ]
+          ]
+        }
+      ],
+      "note": "The gazette defines all four sides by parallels or meridians and prints the original name in the singular (Kimberley Goldfield Roads Board District). Later gazette notices use Goldfields for the board. The land-division and mining-field lines are separate map features.",
+      "noteJp": "四辺は官報が指定した緯線・経線です。制定官報では Goldfield が単数形で、後の官報の委員会告示では Goldfields が使われます。土地配分区と鉱区の境界は別の地物です。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1899, Kimberley Goldfields Roads Board notice",
+          "titleJp": "西オーストラリア官報 1899年、キンバリー金鉱地道路委員会の告示",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1899_016a.pdf/%24FILE/Gg1899_016a.pdf?OpenElement=#page=35"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, pp. 61 and 69",
+          "titleJp": "自治体境界変更台帳61・69頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=69"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 8 January 1915, p. 1, Hall’s Creek Road District name order",
+          "titleJp": "西オーストラリア官報 1915年1月8日1頁、ホールズ・クリーク道路区への改称命令",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1915_001.pdf/%24FILE/Gg1915_001.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Western Australia Government Gazette, 19 July 1918, p. 997, district redescriptions",
+          "titleJp": "西オーストラリア官報 1918年7月19日997頁、道路区の境界再記述",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=27"
+        }
+      ],
+      "level": 4,
+      "from": "1887-02-10",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same district continued under the State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:kimberley-goldfield:road-district",
+      "names": {
+        "en": "Kimberley Goldfields Road District",
+        "ja": "キンバリー金鉱地道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-kimberley-goldfield",
+      "geometry": "wa-kimberley-goldfield",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              52
+            ]
+          ]
+        }
+      ],
+      "note": "The gazette defines all four sides by parallels or meridians and prints the original name in the singular (Kimberley Goldfield Roads Board District). Later gazette notices use Goldfields for the board. The land-division and mining-field lines are separate map features.",
+      "noteJp": "四辺は官報が指定した緯線・経線です。制定官報では Goldfield が単数形で、後の官報の委員会告示では Goldfields が使われます。土地配分区と鉱区の境界は別の地物です。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1899, Kimberley Goldfields Roads Board notice",
+          "titleJp": "西オーストラリア官報 1899年、キンバリー金鉱地道路委員会の告示",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1899_016a.pdf/%24FILE/Gg1899_016a.pdf?OpenElement=#page=35"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, pp. 61 and 69",
+          "titleJp": "自治体境界変更台帳61・69頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=69"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 8 January 1915, p. 1, Hall’s Creek Road District name order",
+          "titleJp": "西オーストラリア官報 1915年1月8日1頁、ホールズ・クリーク道路区への改称命令",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1915_001.pdf/%24FILE/Gg1915_001.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Western Australia Government Gazette, 19 July 1918, p. 997, district redescriptions",
+          "titleJp": "西オーストラリア官報 1918年7月19日997頁、道路区の境界再記述",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=27"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1915-01-08",
+      "startBasis": "Western Australia became a state at federation.",
+      "startBasisJp": "連邦発足により西オーストラリアは州になりました。",
+      "endBasis": "On publication the name changed to Hall’s Creek Road District.",
+      "endBasisJp": "改称命令の公布によりホールズ・クリーク道路区となりました。"
+    },
+    {
+      "id": "AUS:WA:kimberley-goldfield:road-district",
+      "names": {
+        "en": "Hall’s Creek Road District",
+        "ja": "ホールズ・クリーク道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-kimberley-goldfield",
+      "geometry": "wa-kimberley-goldfield",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              52
+            ]
+          ]
+        }
+      ],
+      "note": "The 1915 order changed the name alone. The 1887 legal coordinates remain in use for this dated record up to the next published boundary redescription.",
+      "noteJp": "1915年の命令は名称のみの変更です。次の境界再記述が公布されるまでは1887年官報の座標で表示します。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1899, Kimberley Goldfields Roads Board notice",
+          "titleJp": "西オーストラリア官報 1899年、キンバリー金鉱地道路委員会の告示",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1899_016a.pdf/%24FILE/Gg1899_016a.pdf?OpenElement=#page=35"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, pp. 61 and 69",
+          "titleJp": "自治体境界変更台帳61・69頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=69"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 8 January 1915, p. 1, Hall’s Creek Road District name order",
+          "titleJp": "西オーストラリア官報 1915年1月8日1頁、ホールズ・クリーク道路区への改称命令",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1915_001.pdf/%24FILE/Gg1915_001.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Western Australia Government Gazette, 19 July 1918, p. 997, district redescriptions",
+          "titleJp": "西オーストラリア官報 1918年7月19日997頁、道路区の境界再記述",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=27"
+        }
+      ],
+      "level": 6,
+      "from": "1915-01-08",
+      "to": "1918-07-19",
+      "startBasis": "The published name order continued the same district under the name Hall’s Creek.",
+      "startBasisJp": "官報の改称命令により同じ区域がホールズ・クリークの名で続きました。",
+      "endBasis": "The boundary was redescribed on this day, ending the documented span of the earlier outline.",
+      "endBasisJp": "この日の境界再記述をもって、この外周を確認できる期間が終わります。"
+    },
+    {
+      "id": "AUS:WA:west-kimberley:road-district",
+      "names": {
+        "en": "West Kimberley Road District",
+        "ja": "西キンバリー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-west-kimberley",
+      "geometry": "wa-west-kimberley",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              1,
+              41
+            ]
+          ]
+        }
+      ],
+      "note": "The 1887 road district runs from 16° S to 19°30′ S west of 126° E, including the coast and adjacent islands. The 2004 shore is a geographic proxy for the period outline. The 1901 Broome change ends this record; the earlier coast remains visible on the pre-change record.",
+      "noteJp": "1887年の道路区は南緯16度〜19度30分、東経126度以西の陸地・海岸・隣接島。2004年の海岸は当時の外形の代替です。1901年のブルーム分離までを表示します。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+          "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 15 November 1901, p. 4579, West Kimberley and Broome",
+          "titleJp": "西オーストラリア官報 1901年11月15日4579頁、西キンバリーおよびブルーム",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_074a.pdf/%24FILE/Gg1901_074a.pdf?OpenElement=#page=39"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, p. 124",
+          "titleJp": "自治体境界変更台帳124頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=124"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+          "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        }
+      ],
+      "level": 4,
+      "from": "1887-02-10",
+      "to": "1901-01-01",
+      "endBasis": "At federation the same district continued under the State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:west-kimberley:road-district",
+      "names": {
+        "en": "West Kimberley Road District",
+        "ja": "西キンバリー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-west-kimberley",
+      "geometry": "wa-west-kimberley",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              1,
+              41
+            ]
+          ]
+        }
+      ],
+      "note": "The 1887 road district runs from 16° S to 19°30′ S west of 126° E, including the coast and adjacent islands. The 2004 shore is a geographic proxy for the period outline. The 1901 Broome change ends this record; the earlier coast remains visible on the pre-change record.",
+      "noteJp": "1887年の道路区は南緯16度〜19度30分、東経126度以西の陸地・海岸・隣接島。2004年の海岸は当時の外形の代替です。1901年のブルーム分離までを表示します。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+          "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 15 November 1901, p. 4579, West Kimberley and Broome",
+          "titleJp": "西オーストラリア官報 1901年11月15日4579頁、西キンバリーおよびブルーム",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_074a.pdf/%24FILE/Gg1901_074a.pdf?OpenElement=#page=39"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, p. 124",
+          "titleJp": "自治体境界変更台帳124頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=124"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+          "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1901-11-15",
+      "startBasis": "Western Australia became a state at federation.",
+      "startBasisJp": "連邦発足により西オーストラリアは州になりました。",
+      "endBasis": "The new West Kimberley description and the Broome district were published together.",
+      "endBasisJp": "西キンバリー道路区の新たな境界とブルーム道路区の新設が同じ官報に掲載されました。"
+    },
+    {
+      "id": "AUS:WA:wyndham:road-district",
+      "names": {
+        "en": "East Kimberley Road District",
+        "ja": "東キンバリー道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-wyndham",
+      "geometry": "wa-wyndham",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              19710,
+              19733
+            ]
+          ]
+        }
+      ],
+      "note": "The 1887 Gazette assigned the portion of the colony north of 16° S to East Kimberley. The 1878 Letters Patent already define the same outer limits as the 1890 and 1901 instruments. The 1896 order changed the name to Wyndham. The 2004 coast is a geographic proxy. The legal 129° E line and Browse Island follow the published limits and period map. The small modern island tip of GA feature AE00050580 north of 16° S has no confirmed historical assignment and is omitted.",
+      "noteJp": "1887年官報は植民地の南緯16度以北を東キンバリーと定義しました。1878年の勅許状は1890年・1901年と同じ外周を示します。1896年にウィンダムへ改称しました。海岸には2004年の代替資料を使用。法定の東経129度境とブラウズ島は公布資料と当時の道路区図で確認しました。海岸資料の無名島 AE00050580 の北端は南緯16度をわずかに越え、歴史上の所属が確認できないため省いています。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, Wyndham naming notice",
+          "titleJp": "西オーストラリア官報 1896年9月4日、ウィンダム改称告示",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=7"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+          "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 19 July 1918, p. 1027, Wyndham district redescription",
+          "titleJp": "西オーストラリア官報 1918年7月19日1027頁、ウィンダム道路区の境界再記述",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=57"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, p. 127",
+          "titleJp": "自治体境界変更台帳127頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=127"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+          "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        }
+      ],
+      "level": 4,
+      "from": "1887-02-10",
+      "to": "1896-09-04",
+      "endBasis": "The published order renamed the existing East Kimberley district Wyndham.",
+      "endBasisJp": "公布された命令により、既存の東キンバリー道路区はウィンダムに改称されました。"
+    },
+    {
+      "id": "AUS:WA:wyndham:road-district",
+      "names": {
+        "en": "Wyndham Road District",
+        "ja": "ウィンダム道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-wyndham",
+      "geometry": "wa-wyndham",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              19710,
+              19733
+            ]
+          ]
+        }
+      ],
+      "note": "The 1887 Gazette assigned the portion of the colony north of 16° S to East Kimberley. The 1878 Letters Patent already define the same outer limits as the 1890 and 1901 instruments. The 1896 order changed the name to Wyndham. The 2004 coast is a geographic proxy. The legal 129° E line and Browse Island follow the published limits and period map. The small modern island tip of GA feature AE00050580 north of 16° S has no confirmed historical assignment and is omitted.",
+      "noteJp": "1887年官報は植民地の南緯16度以北を東キンバリーと定義しました。1878年の勅許状は1890年・1901年と同じ外周を示します。1896年にウィンダムへ改称しました。海岸には2004年の代替資料を使用。法定の東経129度境とブラウズ島は公布資料と当時の道路区図で確認しました。海岸資料の無名島 AE00050580 の北端は南緯16度をわずかに越え、歴史上の所属が確認できないため省いています。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, Wyndham naming notice",
+          "titleJp": "西オーストラリア官報 1896年9月4日、ウィンダム改称告示",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=7"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+          "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 19 July 1918, p. 1027, Wyndham district redescription",
+          "titleJp": "西オーストラリア官報 1918年7月19日1027頁、ウィンダム道路区の境界再記述",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=57"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, p. 127",
+          "titleJp": "自治体境界変更台帳127頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=127"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+          "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        }
+      ],
+      "level": 4,
+      "from": "1896-09-04",
+      "to": "1901-01-01",
+      "startBasis": "The same district continued under the name Wyndham.",
+      "startBasisJp": "同じ区域がウィンダムの名で続きました。",
+      "endBasis": "At federation the same district continued under the State of Western Australia.",
+      "endBasisJp": "連邦発足後は西オーストラリア州の下で同じ道路区が続きます。"
+    },
+    {
+      "id": "AUS:WA:wyndham:road-district",
+      "names": {
+        "en": "Wyndham Road District",
+        "ja": "ウィンダム道路区"
+      },
+      "country": "AUS",
+      "source": "district:AUS-wa-wyndham",
+      "geometry": "wa-wyndham",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              19710,
+              19733
+            ]
+          ]
+        }
+      ],
+      "note": "The 1887 Gazette assigned the portion of the colony north of 16° S to East Kimberley. The 1878 Letters Patent already define the same outer limits as the 1890 and 1901 instruments. The 1896 order changed the name to Wyndham. The 2004 coast is a geographic proxy. The legal 129° E line and Browse Island follow the published limits and period map. The small modern island tip of GA feature AE00050580 north of 16° S has no confirmed historical assignment and is omitted.",
+      "noteJp": "1887年官報は植民地の南緯16度以北を東キンバリーと定義しました。1878年の勅許状は1890年・1901年と同じ外周を示します。1896年にウィンダムへ改称しました。海岸には2004年の代替資料を使用。法定の東経129度境とブラウズ島は公布資料と当時の道路区図で確認しました。海岸資料の無名島 AE00050580 の北端は南緯16度をわずかに越え、歴史上の所属が確認できないため省いています。",
+      "evidence": [
+        {
+          "title": "Western Australia Government Gazette, 10 February 1887, p. 80, definition of the Kimberley road districts",
+          "titleJp": "西オーストラリア官報 1887年2月10日80頁、キンバリー各道路区の定義",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6"
+        },
+        {
+          "title": "Western Australia Government Gazette, 4 September 1896, Wyndham naming notice",
+          "titleJp": "西オーストラリア官報 1896年9月4日、ウィンダム改称告示",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=7"
+        },
+        {
+          "title": "Department of Lands and Surveys, road board district map, 1898 (State Library of Western Australia)",
+          "titleJp": "西オーストラリア土地測量局、道路区図1898年版（西オーストラリア州立図書館）",
+          "url": "https://purl.slwa.wa.gov.au/slwa_b1785522_3"
+        },
+        {
+          "title": "Western Australian Letters Patent, 1890, section II, extent of the colony",
+          "titleJp": "西オーストラリアの1890年勅許状第2条、植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1"
+        },
+        {
+          "title": "Geoscience Australia, GEODATA COAST 100K 2004, Western Australia coastline",
+          "titleJp": "Geoscience Australia、GEODATA COAST 100K 2004、西オーストラリア海岸",
+          "url": "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6",
+          "licence": "CC BY 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        {
+          "title": "Commonwealth of Australia Constitution Act, section 3, and proclamation of commencement",
+          "titleJp": "オーストラリア連邦憲法法第3条および連邦発足の宣言",
+          "url": "https://www.legislation.gov.au/C2004Q00685/latest/text"
+        },
+        {
+          "title": "Western Australia Government Gazette, 19 July 1918, p. 1027, Wyndham district redescription",
+          "titleJp": "西オーストラリア官報 1918年7月19日1027頁、ウィンダム道路区の境界再記述",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=57"
+        },
+        {
+          "title": "Municipality Boundary Amendments Register, p. 127",
+          "titleJp": "自治体境界変更台帳127頁",
+          "url": "https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf#page=127"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1878, p. 26, Letters Patent and colonial limits",
+          "titleJp": "西オーストラリア官報1878年26頁、勅許状と植民地の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2"
+        },
+        {
+          "title": "Western Australia Government Gazette, 1 January 1901, p. 5, state Letters Patent and limits",
+          "titleJp": "西オーストラリア官報1901年1月1日5頁、州勅許状と管轄の範囲",
+          "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5"
+        }
+      ],
+      "level": 6,
+      "from": "1901-01-01",
+      "to": "1918-07-19",
+      "startBasis": "Western Australia became a state at federation.",
+      "startBasisJp": "連邦発足により西オーストラリアは州になりました。",
+      "endBasis": "The published 1918 redescription ends the documented span of this district outline.",
+      "endBasisJp": "1918年の官報による境界再記述をもって、この外周を確認できる期間が終わります。"
+    }
+  ]
+}
