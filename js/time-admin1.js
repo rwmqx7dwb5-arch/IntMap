@@ -359,11 +359,24 @@ export function timeAdmin1(HOST) {
        fine for one bundle and silently wrong for two, because index 12 means a different province
        in each. Everything a bundle knows about itself now lives in its own closure, and the module
        holds only what the two tiers must agree on: the clock, and the switchboard. */
+    const frontierDay = when => when ? _ymd(when.getFullYear(), when.getMonth() + 1, when.getDate()) : null;
+    let frontierPolicy = null, frontierPolicyPending = false;
+    function prepareFrontierPolicy() {
+      if (frontierPolicy || frontierPolicyPending) return;
+      frontierPolicyPending = true;
+      import('./hist-admin-frontiers.js').then(policy => {
+        frontierPolicy = policy;
+        eraBorders()?.onFrontierStrokes?.(policy.isSharedFrontierDay, T1.frontierStrokeChanged);
+        T1.frontierStrokeChanged();
+      }).catch(() => {});
+    }
+
     const STYLE_RETRY_MS = 160;  /* the styledata re-assert delay: let the adapter finish replacing its style */
     function makeTier(cfg) {
       let active = false, shownKey = null, shownFC = null, shownWhen = null, seq = 0;
       let wantedWhen, shownSeq = 0, declaredSeq = 0, sentFC = null, readRetry = 0, drawRetry = 0, waitingForStyle = false;
       let handingOff = false;
+      let drawnDay = null, frontierGeometry = null, frontierReady = false, frontierWatch = null;
       const current = my => active && my === seq && wantedWhen === lastWhen;
       /* The JSON hand-off owns these sources. Native tiles and modern continuity are additional supplies. */
       const sources = [cfg.src, cfg.lnSrc], layers = [cfg.line, cfg.lbl];
@@ -568,7 +581,32 @@ export function timeAdmin1(HOST) {
          their own, from the same rings, drawn whenever the layer is on. The rule is not «Japan» and
          not a list of names — it is _gap, which is «this row has no relation id», which is «the
          tiles cannot be carrying it». */
-      function gapLinesFor(fc) {
+      function frontierEvidence(fc, day, my) {
+        if (!frontierPolicy?.isSharedFrontierDay(day)) return null;
+        const evidence = eraBorders()?.frontierStrokesAt?.(day);
+        if (!evidence) return null;
+        if (frontierReady) return evidence;
+        if (frontierWatch?.seq !== my || frontierWatch.fc !== fc) {
+          frontierWatch = { seq: my, fc };
+          frontierGeometry ||= frontierPolicy.loadSharedFrontierGeometry();
+          frontierGeometry.then(() => {
+            frontierReady = true;
+            refreshGap(fc, day, my);
+          }).catch(() => {});
+        }
+        return null;
+      }
+      function refreshGap(fc, day, my) {
+        if (!fc || handingOff || !current(my) || declaredSeq !== my || sentFC !== fc ||
+          shownFC !== fc || drawnDay !== day) return;
+        try { _setGap(fc, day, my); } catch (_) {}
+      }
+      function frontierStrokeChanged(day, previous) {
+        if (frontierPolicy?.isSharedFrontierDay(drawnDay) &&
+          (day === undefined || day === drawnDay || previous === drawnDay)) refreshGap(shownFC, drawnDay, shownSeq);
+      }
+      function gapLinesFor(fc, day, my) {
+        const evidence = frontierEvidence(fc, day, my);
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
            of the coastline in the same violet dashes as a real provincial border — the claim #R531
            took off the country line and #R564 took off the provinces, and Japan is almost all coast.
@@ -595,12 +633,16 @@ export function timeAdmin1(HOST) {
             const polys = (g.type === 'Polygon') ? [g.coordinates] : (g.coordinates || []);
             for (const poly of polys) for (const ring of poly) mine.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: {} });
           }
-          for (const x of eraPart(f, mine)) feats.push(x);
+          const source = evidence ? K?.feats?.[f.properties._gapIx]?.[10] : null;
+          for (const x of eraPart(f, mine)) feats.push(source == null ? x :
+            { ...x, properties: { ...x.properties, _frontierSet: cfg.gaps[gi].set, _frontierSource: source } });
         }
-        return onceEach({ type: 'FeatureCollection', features: changes ? changes.lines(feats, fc, true) : feats });
+        let lines = changes ? changes.lines(feats, fc, true) : feats;
+        if (evidence) lines = frontierPolicy.withoutSharedFrontierInk(lines, day, evidence);
+        return onceEach({ type: 'FeatureCollection', features: lines });
       }
-      function _setGap(fc) {
-        if (cfg.gaps) writeSource(cfg.gapSrc, gapLinesFor(fc));
+      function _setGap(fc, day, my) {
+        if (cfg.gaps) writeSource(cfg.gapSrc, gapLinesFor(fc, day, my));
       }
 
       /* ══ (hist-fidelity-sweep) ONE NAME PER UNIT — #R520'S RULE, ONE LAYER DOWN ══════════════════════
@@ -1001,13 +1043,17 @@ export function timeAdmin1(HOST) {
             if (!hasTileStyle()) vtState = 'absent';
             else if (vtAt == null && aimDate) vtAim(...aimDate);
             const fc = shownFC, sent = sentFC === fc;
+            const day = cfg.gaps ? frontierDay(shownWhen) : null;
             if (!sent) {
               writeSource(cfg.src, labelsFor(fc));
               writeSource(cfg.lnSrc, linesFor(fc));
-              _setGap(fc);
             }
+            // A reused epoch can enter or leave a review, including a return to the
+            // same rendered day after another request superseded its pending evidence.
+            if (!sent || (declaredSeq !== my &&
+              (frontierPolicy?.isSharedFrontierDay(day) || frontierPolicy?.isSharedFrontierDay(drawnDay)))) _setGap(fc, day, my);
             if (current(my) && hasStyle() && _applyNow(cfg) && current(my) && hasStyle()) {
-              sentFC = fc;
+              sentFC = fc; drawnDay = day;
               clearTimeout(drawRetry); drawRetry = 0;
               if (declaredSeq !== my) { declaredSeq = my; _declare(); }
               if (!sent) { schedulePresent(); try { cfg.onApply?.(fc); } catch (_) {} }
@@ -1039,11 +1085,12 @@ export function timeAdmin1(HOST) {
       /* the marks landed after a collection had already been drawn whole: re-derive the lines from
          the collection on screen. The identities did not change, so the polygons are left alone. */
       function refreshLines() {
-        try { if (shownFC && GE().layers.hasSource(cfg.lnSrc)) { GE().layers.setSourceData(cfg.lnSrc, linesFor(shownFC)); _setGap(shownFC); } } catch (_) {}
+        try { if (shownFC && GE().layers.hasSource(cfg.lnSrc)) GE().layers.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
+        if (cfg.gaps) refreshGap(shownFC, drawnDay, shownSeq);
       }
 
       function clear() {
-        active = false; seq++; shownKey = null; shownFC = null; sentFC = null; shownWhen = null; vtSince = 0; vtAt = null; aimDate = null; presentStyle = false;
+        active = false; seq++; shownKey = null; shownFC = null; sentFC = null; shownWhen = null; drawnDay = null; vtSince = 0; vtAt = null; aimDate = null; presentStyle = false;
         clearTimeout(readRetry); readRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
         clearTimeout(_pollT); _pollT = 0;
@@ -1092,6 +1139,7 @@ export function timeAdmin1(HOST) {
         const y = isD ? when.getFullYear() : Math.round(+when);
         const m = isD ? (when.getMonth() + 1) : 7, dd = isD ? when.getDate() : 1;
         const stamp = isD ? when : new Date(y, 6, 1, 12, 0, 0);
+        if (cfg.gaps) prepareFrontierPolicy();
         /* ══ (#R604) THE TILE LINE IS AIMED BEFORE THE BUNDLE IS EVEN ASKED FOR ══════════════════
            The date the reader chose is known synchronously; the 10 MB bundle is not, and on a cold
            page it is seconds away (the window #R530 measured as modern provinces painted over 1900).
@@ -1153,7 +1201,7 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, load, go, clear, refreshLines, relocalize, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
-        queryCollection,
+        queryCollection, frontierStrokeChanged,
         schedulePresent, presentNames: () => presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),

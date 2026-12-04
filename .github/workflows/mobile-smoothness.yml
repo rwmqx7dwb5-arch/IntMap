@@ -25,6 +25,25 @@
 name: Mobile smoothness
 
 on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - '.nvmrc'
+      - 'js/**'
+      - 'css/**'
+      - 'src/**'
+      - 'assets/**'
+      - 'data/**'
+      - 'data-assets.json'
+      - 'public/**'
+      - 'package*.json'
+      - 'vite.config.js'
+      - 'scripts/mobile-trace.mjs'
+      - 'scripts/smoothness-check.mjs'
+      - 'scripts/trace-probe.js'
+      - '.github/workflows/mobile-smoothness.yml'
   workflow_dispatch:
     inputs:
       reps:
@@ -38,7 +57,7 @@ permissions:
 # One measurement per ref at a time: two on one VM would measure each other.
 concurrency:
   group: mobile-smoothness-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   measure:
@@ -65,12 +84,13 @@ jobs:
       - name: Measure (replayed bytes) — the judged pass
         id: measure
         env:
-          REPS: ${{ inputs.reps }}   # handed through the environment, never spliced into the script
+          REPS: ${{ inputs.reps || '5' }}   # handed through the environment, never spliced into the script
         run: |
           set -o pipefail
           case "$REPS" in ''|*[!0-9]*) echo "reps must be a whole number, got: $REPS"; exit 1;; esac
           node scripts/mobile-trace.mjs --cpu 4 --engine chromium --reps "$REPS" --ledger \
             --phase-timeout 600000 --json mobile-smoothness.json --summary mobile-smoothness.md 2>&1 | tee mobile-smoothness.log
+          node scripts/smoothness-check.mjs --require-current
       - name: The verdict, in the job summary
         if: ${{ !cancelled() }}
         run: |

@@ -72,10 +72,18 @@ test('strokedOnce on the shipped CShapes borders of 1950: every segment once, no
 
 test('both time modules hand their bundle line sources through strokedOnce', () => {
   const tb = codeOnly(rd('js/time-borders.js'));
-  const writes = tb.match(/setSourceData\('imtb-ln-src',[^)]*\)/g) || [];
-  assert.ok(writes.length >= 3, 'the era border line writes were not found');
-  for (const w of writes) assert.ok(!/_linesFor\(/.test(w), `imtb-ln-src written without strokedOnce: ${w}`);
+  const writes = [...tb.matchAll(/setSourceData\('imtb-ln-src',([^)]*)\)/g)].map(m => m[1]);
+  assert.deepEqual(writes, ['stroke', "{type:'FeatureCollection',features:[]}"],
+    'only the common painter and the empty Now hand-off may write the era outline directly');
+  assert.match(tb, /function setEraStroke\(fc,stroke=_strokeFor\(fc\)\)/);
+  const calls = tb.match(/(?<!function )\bsetEraStroke\(/g) || [];
+  const deduplicated = tb.match(/\bsetEraStroke\((?:shownFC|fc(?:,_ln\(\))?)\)/g) || [];
+  assert.ok(calls.length >= 6, 'initial, late-data and style-rebuild outline hand-offs must be covered');
+  assert.equal(deduplicated.length, calls.length, 'an outline hand-off bypasses the deduplicated stroke');
   assert.match(tb, /const _ln=\(\)=>\{ try\{ return _strokeFor\(fc\)/);
+  const fromRecord = tb.slice(tb.indexOf('const _strokeFor0='),tb.indexOf('let _pr='));
+  assert.match(fromRecord, /_BC\(\)\.strokedOnce\(v,nodes\)/);
+  assert.match(tb, /:_strokeFor0\(fc,t\)/, 'the rendered stroke must use the deduplicated outline as its base');
   const ta = codeOnly(rd('js/time-admin1.js'));
   for (const fn of ['linesFor', 'gapLinesFor']) {
     const at = ta.indexOf('function ' + fn + '('); assert.ok(at >= 0, fn);

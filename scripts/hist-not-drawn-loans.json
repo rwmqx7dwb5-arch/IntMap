@@ -160,7 +160,7 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/CHN-provinces-1958.json",
+  "file": "scripts/histrecon/dossiers/east-asia/CHN-provinces-1958.json",
   "field": "unresolved",
   "count": 35,
   "measured": "2026-12-03",
@@ -168,7 +168,7 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/CHN-provinces-2008.json",
+  "file": "scripts/histrecon/dossiers/east-asia/CHN-provinces-2008.json",
   "field": "unresolved",
   "count": 2,
   "measured": "2026-12-03",
@@ -176,7 +176,7 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/CHN.json",
+  "file": "scripts/histrecon/dossiers/east-asia/CHN.json",
   "field": "unresolved",
   "count": 5,
   "measured": "2026-12-03",
@@ -408,7 +408,7 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/MNG.json",
+  "file": "scripts/histrecon/dossiers/east-asia/MNG.json",
   "field": "unresolved",
   "count": 5,
   "measured": "2026-12-03",
@@ -488,7 +488,7 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/PRK.json",
+  "file": "scripts/histrecon/dossiers/east-asia/PRK.json",
   "field": "unresolved",
   "count": 8,
   "measured": "2026-12-03",

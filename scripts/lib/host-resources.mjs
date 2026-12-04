@@ -42,19 +42,34 @@ function windowsSample() {
   }).filter(row => row.pid > 0) };
 }
 
+export function linuxMemory(meminfo, free, total, constrained, availableInContainer) {
+  const match = /^MemAvailable:\s+(\d+)\s+kB$/mu.exec(meminfo);
+  const available = match ? Number(match[1]) * 1024 : free;
+  if (constrained > 0 && constrained < total) {
+    return { available: Math.min(available, availableInContainer, constrained) / MB, total: constrained / MB };
+  }
+  return { available: available / MB, total: total / MB };
+}
+
 function unixSample() {
-  let available = os.freemem() / MB;
+  let memory = { available: os.freemem() / MB, total: os.totalmem() / MB };
   if (process.platform === 'linux') {
+    let meminfo = '';
+    try { meminfo = readFileSync('/proc/meminfo', 'utf8'); } catch { /* Fall back to free memory. */ }
+    memory = linuxMemory(meminfo, os.freemem(), os.totalmem(), process.constrainedMemory(), process.availableMemory());
+  } else if (process.platform === 'darwin') {
     try {
-      const m = /^MemAvailable:\s+(\d+)\s+kB$/mu.exec(readFileSync('/proc/meminfo', 'utf8'));
-      if (m) available = Number(m[1]) / 1024;
-    } catch { /* Keep the OS free-memory observation. */ }
+      const [pressure, usage] = run('sysctl', ['-n', 'kern.memorystatus_vm_pressure_level', 'vm.swapusage']).trim().split('\n');
+      memory.memoryPressure = Number(pressure);
+      const swap = /\bused\s*=\s*([\d.]+)([KMG])/u.exec(usage || '');
+      if (swap) memory.swapUsedMB = Number(swap[1]) * { K: 1 / 1024, M: 1, G: 1024 }[swap[2]];
+    } catch { /* Keep the available-memory observation on hosts without the pressure counters. */ }
   }
   const rows = run('ps', ['-axo', 'pid=,ppid=,rss=']).trim().split('\n').map(line => {
     const [pid, parent, rss] = line.trim().split(/\s+/u).map(Number);
     return { pid, parent, rss: rss / 1024 };
   });
-  return { available, rows };
+  return { ...memory, rows };
 }
 
 export function hostSample() {
@@ -63,7 +78,7 @@ export function hostSample() {
     total: sum.total + Object.values(cpu.times).reduce((a, b) => a + b, 0),
   }), { idle: 0, total: 0 });
   try {
-    return { ...(process.platform === 'win32' ? windowsSample() : unixSample()), at: Date.now(), total: os.totalmem() / MB, counters };
+    return { total: os.totalmem() / MB, ...(process.platform === 'win32' ? windowsSample() : unixSample()), at: Date.now(), counters };
   } catch { return null; }
 }
 

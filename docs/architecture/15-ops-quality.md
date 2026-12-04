@@ -89,7 +89,7 @@ npm run serve      # http://127.0.0.1:4173/（Pagesと同じ配信）
 
 - **問題集は 2 つ**: 記録された問い（`questions.json`）と、検証済みの答えと出典を持つ問い（`scripts/atlas-eval/answer-key.json`。距離・所要時間・人口・日付・面積・標高・長さ・数・名前、日英。
   答えは出典の URL で確かめた値で許容誤差か範囲を持ち、動く答えは問いの側で年を固定する）。
-- **採点は 2 段**: ① 決定的な採点（`grade.mjs` `gradeAnswer`——返答が述べた量・日付・名前を読み、正しい／誤り／述べていないを分ける）、② 独立採点（`--rubric`。ai-proxy `atlas_grade`——
+- **採点は 2 段**: ① 決定的な採点（`grade.mjs` `gradeAnswer`——返答が述べた量・日付・名前を読み、正しい／誤り／述べていない／解釈未確定を分ける）、② 独立採点（`--rubric`。ai-proxy `atlas_grade`——
   別の provider が正しさ・言い切り・根拠・言語を 0〜2 で採点する）。返答の言語は全ターンで判定する。
 - **答えの誤りは「欠陥の再発」ではない**（一度も正しく答えたことのない問いは品質の穴として報告し、夜を赤くするのは正しかった問いが誤りに転じたとき——`judge.mjs` `GRADED`）。
   - **地図に残った経路**は描画元の `routeGeometry` から明示的に読む。同一地物の有向端点と出典を照合する条件は [Atlas の地図採点](../TESTING.md#the-quality-lab--is-the-answer-right-and-can-a-pr-break-a-turn-unseen) に置く。
