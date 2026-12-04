@@ -2086,10 +2086,13 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Natural Resources Canada（Open Government Licence – Canada） | カナダの州・準州 | 1867–2003 の年ごとの図 |
   | Virtual Shanghai（ENP-China・CC0） | 中華民国の省 | 1912–1949、出版元が区切る期間ごと |
   | RISTAT（CC0・帰属の依頼つき） | ロシア帝国の県（губерния） | 1897 年だけ |
+  | TRF-GIS（Victor Gay・Harvard Dataverse・CC BY 4.0） | フランス本土の県と、1922 年に正式に県となったベルフォール領 | 1870–1940 の年次配置。ベルフォール領は 1871 年から県に相当する行政単位として掲載 |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
   | HGIS de las Indias（Graz・**CC BY-NC-SA 4.0**） | スペイン領アメリカの provincia mayor | 1701–1808 の年ごと |
   | Müller-Crepon（LSE・Harvard Dataverse・CC0。外枠の一部が CShapes 由来のため **CC BY-NC-SA 4.0** 側） | サハラ以南アフリカの植民地の州・セルクル・郡（英・仏・ベルギー・ポルトガル領。今日の 25 か国にあたる土地） | 1895–1962 の図の時点（年単位。再編の日付で期間が決まるものはその期間） |
+
+  TRF-GIS の輪郭は 2011 年の IGN のコミューン境界を基に、当時の所属から組み立てたもの。コミューン境界の変遷や、元資料に形のない区域には幾何上の限界がある。[Victor Gay, *Mapping the Third Republic*, §2.2](https://doi.org/10.1080/01615440.2021.1937421)
 
   ⚠ **非営利ライセンスの出版元は開いた記録に混ぜない**——CShapes を `data/cshapes.js` に分けているのと同じ理由で、
   HGIS de las Indias と Müller-Crepon が `-nc` の束に入り、束自身が `licence` を述べる。どちらに入るかは各出版元の
