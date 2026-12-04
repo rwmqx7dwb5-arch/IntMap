@@ -275,10 +275,10 @@ test('⑱ the output budget Atlas chooses: raised only on the Atlas tasks, never
   assert.match(oa, /const outputRoof = maxTokens > HARD_MAX_OUTPUT && ceiling \? ceiling : 12_000;/);
   assert.match(oa, /max_output_tokens: Math\.min\(outputRoof, maxTokens \+/);
   const ask = readFileSync(new URL('../supabase/functions/ai-proxy/ask.ts', import.meta.url), 'utf8');
-  assert.match(ask, /let maxTokens = hintedMaxOutput\(spec, baseTokens, payload\.maxOutputHint, outputCeilingOf\(model\)\);/);
+  assert.match(ask, /let maxTokens = decision \? 0 : hintedMaxOutput\(spec, baseTokens, payload\.maxOutputHint, outputCeilingOf\(model\)\);/);
   assert.match(ask, /const baseTokens = maxOutputFor\(spec, requestedCount\);/);
   assert.match(ask, /maxOutput: maxTokens,/);
-  assert.ok(ask.indexOf('let maxTokens = hintedMaxOutput') > ask.indexOf('const model = tier.model'), 'the budget is decided after the model is known');
+  assert.ok(ask.indexOf('let maxTokens = decision ? 0') > ask.indexOf('const model = decision ?'), 'the budget is decided after the model is known');
   const core = readFileSync(new URL('../js/ai-core.js', import.meta.url), 'utf8');
   assert.match(core, /if\(typeof opts\.maxOutputHint==='number'&&isFinite\(opts\.maxOutputHint\)&&opts\.maxOutputHint>0\) body\.maxOutputHint=Math\.floor\(opts\.maxOutputHint\);/);
 });

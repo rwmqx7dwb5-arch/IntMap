@@ -222,4 +222,5 @@ Atlas は URL を既存の `web.fetchFile` や GIS の取得口に渡せる。
 - atlas-embed: `GEMINI_API_KEY` と `OPENAI_API_KEY`（どちらか一方でよい。両方あれば各提供元のモデル一覧に訊き、埋め込みモデルが届く方を使う）, `ATLAS_EMBED_MODEL`（任意・一覧に在れば優先）, `ATLAS_EMBED_GLOBAL_PER_DAY`（任意）
 - reader-reports: `READER_REPORTS_GLOBAL_PER_DAY`（任意。既定 500）
 - usage-count: `USAGE_COUNT_GLOBAL_PER_DAY`（任意。既定 100,000）
+- Atlas の判断タスク: `LIQUID_API_KEY`。推論強度と会話継続の判定は `ATLAS_LIQUID_EFFORT=off` で生成モデル経路に戻せる。タスク構成は [AI API](05-ai.md#タスクモデル提供元)。
 - Gemini 経路のみ: `GEMINI_SEARCH_ENABLED`（既定 OFF）

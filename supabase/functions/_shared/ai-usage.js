@@ -74,6 +74,11 @@ export function normalizeUsage(provider, answer) {
     return { input: whole - cached - writes, cached_read: cached, cache_write: writes, output,
       ...(longWrites ? { cache_write_12h: longWrites } : {}), ...(searches ? { web_search_calls: searches } : {}) };
   }
+  if (p === "liquid") {
+    const input = answer.usage?.input_tokens;
+    if (!Number.isSafeInteger(input) || input < 0) return null;
+    return { input, cached_read: 0, cache_write: 0, output: 0 };
+  }
   if (p === "gemini") {
     const m = answer.usageMetadata;
     if (!m || typeof m !== "object") return null;
