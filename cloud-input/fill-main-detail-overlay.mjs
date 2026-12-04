@@ -1,0 +1,251 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import {
+  createWriteStream, linkSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { fileURLToPath } from 'node:url';
+import { assetUrl, filesUnder, packSet, storeEntry, storeFromArchive } from '../scripts/data-assets.mjs';
+import { detailAssets, loadIndex } from '../scripts/build-border-detail.mjs';
+import { geometryOf } from '../scripts/histborders/precision.mjs';
+import { requireModule } from '../scripts/lib/import-module.mjs';
+import { filterFragment } from './reindex-fill-detail.mjs';
+
+const repo = 'rwmqx7dwb5-arch/IntMap';
+const global = '__HISTADMFILL';
+const scopeIndex = 'index-hist-admin-fill.json';
+const fragment = /^hist-admin-fill-[a-f0-9]{16}\.json$/u;
+const basename = /^[a-z0-9][a-z0-9._-]*$/u;
+const main = {
+  commit: 'abb54597312d8a4ff0a8df0e0be4059712bebc99',
+  manifestSha256: '9dec44a342d8d3ab065034434e5fabf79dffcc8dfae322b853cb28c83f42bd1d',
+  directory: { sha256: 'f94dc46d6dfd7bbc6869a00efd48f7577d653aa05b22ac6097111ccd6df7dfaf', files: 9795, bytes: 875849514 },
+  release: { tag: 'data-border-detail-f94dc46d6dfd', asset: 'border-detail-f94dc46d6dfd.tar.gz',
+    sha256: '11a3aac564ef79b40343aba0a156e7aa77e5322526cf98a1ae101b4f9c5ba3af', bytes: 230399827 },
+};
+const donor = {
+  publishedRun: '47380104883',
+  directory: { sha256: '5a9c16a4daf4564b0a74044a565436c25a4d0dbb3d4097c407cb8ce3bc687717', files: 10365, bytes: 903972654 },
+  release: { tag: 'data-border-detail-5a9c16a4daf4', asset: 'border-detail-5a9c16a4daf4.tar.gz',
+    sha256: '1ef6eac8eee7bfee1789f135d86eee4e1e4774655134799719410062876b7329', bytes: 236602529 },
+  indexSha256: 'c5b5aeadf8373c3fc62029d3dedd50a1a29def5f2e5348f936e41d9f46e5eef0',
+  stats: { records: 3230, refined: 3230, retained: 0, vertices: 505622, bytes: 11463192, chunks: 714 },
+  emptyPartsRows: 296,
+};
+const fill = {
+  commit: 'ba205a4ef2c2a0fef2433c22274af9f6dda3756f',
+  gitBlob: '68a29e870a72ac1e979465b67e41288811a4ddda',
+  sha256: '3a0f4d35cabe6e65e6d0f83ab66dbfa1096559180d7048e02fc53d81e3d653f4',
+  dateSha256: 'aa0f797bf68c695f9313b4ecaac312fac7fafc54ba5c9b2c9496d8207c019804',
+  ringSha256: 'aaf2890c19dd26c6291736734991bdfcc5af101b18ed294b18ab241ac37ad9ce',
+  rings: 4474,
+  rows: 3230,
+};
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const fileSpec = bytes => ({ sha256: sha(bytes), bytes: bytes.length });
+const own = name => name === scopeIndex || fragment.test(name);
+const byName = ([a], [b]) => a < b ? -1 : a > b ? 1 : 0;
+
+export function describe(files) {
+  const hash = createHash('sha256');
+  let bytes = 0;
+  for (const [name, spec] of [...files].sort(byName)) {
+    bytes += spec.bytes;
+    hash.update(name + '\0' + spec.sha256 + '\n');
+  }
+  return { sha256: hash.digest('hex'), files: files.size, bytes };
+}
+
+export function transplantPlan(base, incoming) {
+  assert.ok(base.has(scopeIndex) && incoming.has(scopeIndex), 'Missing Fill scope index');
+  const outside = new Map([...base].filter(([name]) => !own(name)));
+  const prior = new Map([...base].filter(([name]) => own(name)));
+  for (const [name, spec] of incoming) {
+    assert.ok(own(name), 'Donor attempted a non-Fill path: ' + name);
+    if (name !== scopeIndex && prior.has(name)) {
+      assert.deepEqual(spec, prior.get(name), 'Same content address has different bytes: ' + name);
+    }
+  }
+  const result = new Map([...outside, ...incoming]);
+  return { outside, prior, result };
+}
+
+function inventory(dir) {
+  return new Map(filesUnder(dir).map(name => {
+    assert.match(name, basename, 'Border-detail archive must contain flat, safe filenames');
+    return [name, fileSpec(readFileSync(path.join(dir, name)))];
+  }));
+}
+
+function auditedTree(dir, files) {
+  const root = JSON.parse(readFileSync(path.join(dir, 'index.json')));
+  assert.equal(root.external?.[global], scopeIndex);
+  const index = loadIndex(dir);
+  const scope = index.sets[global];
+  assert.ok(scope && Object.keys(scope).length);
+  const other = Object.fromEntries(Object.entries(index.sets).filter(([name]) => name !== global));
+  assert.ok([...detailAssets({ sets: other })].every(name => !own(name)), 'A non-Fill set references a Fill asset');
+  const parts = detailAssets({ sets: { [global]: scope } });
+  assert.ok([...parts].every(name => fragment.test(name)), 'Fill references assets outside its own namespace');
+  assert.deepEqual(new Set(['index.json', ...Object.values(root.external), ...detailAssets(index)]), new Set(files.keys()),
+    'Missing or orphaned asset');
+  const owned = new Map([...files].filter(([name]) => own(name)));
+  assert.deepEqual(new Set(owned.keys()), new Set([scopeIndex, ...parts]), 'Unexpected Fill assets exist');
+  return { index, owned };
+}
+
+function auditDonor(dir, approved, overview, expectedPublisher) {
+  const { index, owned } = approved;
+  assert.equal(owned.get(scopeIndex).sha256, donor.indexSha256, 'Unreviewed Fill scope index');
+  assert.deepEqual(index.stats[global], donor.stats);
+  assert.deepEqual(index.publishers[global], expectedPublisher);
+  const entries = index.sets[global];
+  assert.equal(Object.keys(entries).length, fill.rows);
+  const { geometryKey } = requireModule('js/border-coast.js').IntMapBorderCoast;
+  const claimsByPart = new Map();
+  let emptyPartsRows = 0;
+  for (const [i, row] of overview.feats.entries()) {
+    const [key, parts] = entries[i];
+    assert.match(row[10], /^[A-Z]{2}-[A-Z0-9]+~?$/u);
+    assert.equal(key, geometryKey(geometryOf(overview, row)), 'Wrong donor geometry at Fill row ' + i);
+    assert.ok(Array.isArray(parts));
+    if (!parts.length) emptyPartsRows++;
+    const seen = new Set();
+    for (const [name, bounds] of parts) {
+      assert.match(name, fragment);
+      assert.ok(!seen.has(name), 'Duplicate reference to one Fill fragment');
+      seen.add(name);
+      assert.ok(bounds.length === 4 && bounds.every(Number.isFinite) && bounds[0] <= bounds[2] && bounds[1] <= bounds[3]);
+      if (!claimsByPart.has(name)) claimsByPart.set(name, new Map());
+      const byGeometry = claimsByPart.get(name);
+      if (!byGeometry.has(key)) byGeometry.set(key, { isos: new Set(), bounds: [] });
+      const claim = byGeometry.get(key);
+      claim.isos.add(row[10]);
+      if (!claim.bounds.some(prior => prior.every((value, n) => value === bounds[n]))) claim.bounds.push(bounds);
+    }
+  }
+  assert.equal(emptyPartsRows, donor.emptyPartsRows);
+  assert.equal(claimsByPart.size, donor.stats.chunks);
+  let vertices = 0, bytes = 0;
+  for (const [name, claims] of claimsByPart) {
+    const original = readFileSync(path.join(dir, name));
+    assert.deepEqual(fileSpec(original), owned.get(name));
+    const checked = filterFragment(name, original, claims, claims, expectedPublisher.licence);
+    assert.ok(!checked.rewritten && checked.name === name && checked.body === original);
+    vertices += checked.vertices;
+    bytes += original.length;
+  }
+  assert.equal(vertices, donor.stats.vertices);
+  assert.equal(bytes, donor.stats.bytes);
+  return { stats: donor.stats, emptyPartsRows, indexSha256: donor.indexSha256 };
+}
+
+async function fetchArchive(set, scratch) {
+  const file = path.join(scratch, set.release.asset);
+  const response = await fetch(assetUrl({ repo }, set), { signal: AbortSignal.timeout(300_000) });
+  assert.ok(response.ok && response.body, 'Pinned release asset returned HTTP ' + response.status);
+  const hash = createHash('sha256');
+  let bytes = 0;
+  const audit = new Transform({ transform(chunk, _, callback) {
+    bytes += chunk.byteLength;
+    if (bytes > set.release.bytes) return callback(new Error('Pinned archive exceeds the approved byte count'));
+    hash.update(chunk);
+    callback(null, chunk);
+  } });
+  await pipeline(Readable.fromWeb(response.body), audit, createWriteStream(file, { flags: 'wx' }));
+  assert.deepEqual({ sha256: hash.digest('hex'), bytes }, { sha256: set.release.sha256, bytes: set.release.bytes });
+  await storeFromArchive('border-detail', set, file);
+  return storeEntry('border-detail', set.sha256);
+}
+
+async function run(out) {
+  assert.ok(out && process.env.RUNNER_TEMP, 'Specify a fresh runner artifact directory');
+  const { GITHUB_RUN_ID: runId, GITHUB_RUN_ATTEMPT: runAttempt, GITHUB_SHA: revision, REQUEST: request } = process.env;
+  assert.match(runId, /^[1-9][0-9]*$/u);
+  assert.match(runAttempt, /^[1-9][0-9]*$/u);
+  assert.match(revision, /^[a-f0-9]{40}$/u);
+  assert.match(request, /^(?:[a-f0-9]{22}|[a-f0-9]{24})$/u);
+  assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), revision);
+  const scratch = mkdtempSync(path.join(process.env.RUNNER_TEMP, 'fill-main-detail.'));
+  process.env.INTMAP_DATA_STORE = path.join(scratch, 'assets');
+  mkdirSync(out);
+
+  const raw = await fetch(`https://raw.githubusercontent.com/${repo}/${main.commit}/data-assets.json`,
+    { signal: AbortSignal.timeout(30_000) });
+  assert.ok(raw.ok, 'Pinned main manifest returned HTTP ' + raw.status);
+  const bytes = Buffer.from(await raw.arrayBuffer());
+  assert.equal(sha(bytes), main.manifestSha256, 'Pinned main manifest changed');
+  const manifest = JSON.parse(bytes);
+  assert.equal(manifest.repo, repo);
+  const baseSet = manifest.sets['border-detail'];
+  assert.equal(baseSet.path, 'data/border-detail');
+  assert.equal(baseSet.kind, 'dir');
+  assert.equal(baseSet.builder, 'scripts/build-border-detail.mjs');
+  const { sha256, files, bytes: directoryBytes } = baseSet;
+  assert.deepEqual({ sha256, files, bytes: directoryBytes }, main.directory);
+  assert.deepEqual(baseSet.release, main.release);
+  const donorSet = { ...donor.directory, path: baseSet.path, kind: baseSet.kind, release: donor.release };
+
+  const overviewBytes = readFileSync(new URL('./fill-reviewed.js', import.meta.url));
+  assert.equal(sha(overviewBytes), fill.sha256, 'Wrong product Fill overview');
+  assert.equal(createHash('sha1').update(`blob ${overviewBytes.length}\0`).update(overviewBytes).digest('hex'), fill.gitBlob);
+  const text = overviewBytes.toString('utf8').trim();
+  const wrapper = `window.${global}=`;
+  assert.ok(text.startsWith(wrapper) && text.endsWith(';'));
+  const overview = JSON.parse(text.slice(wrapper.length, -1));
+  assert.equal(overview.feats.length, fill.rows);
+  assert.equal(overview.rings.length, fill.rings);
+  assert.equal(sha(JSON.stringify(overview.feats.map(row => row.slice(2, 8)))), fill.dateSha256);
+  assert.equal(sha(JSON.stringify(overview.rings)), fill.ringSha256);
+  const inputContract = new URL('./input-contract.json', import.meta.url);
+  const contractBytes = readFileSync(inputContract);
+  assert.equal(sha(contractBytes), 'a43d803d9bddbe69d10bc3f55997f2120c500b9576d0612a9301d7eba34ff869');
+  const contract = JSON.parse(contractBytes);
+  assert.equal(contract.newOverview.sha256, fill.sha256);
+
+  const [baseDir, donorDir] = await Promise.all([fetchArchive(baseSet, scratch), fetchArchive(donorSet, scratch)]);
+  const baseFiles = inventory(baseDir), donorFiles = inventory(donorDir);
+  assert.deepEqual(describe(baseFiles), main.directory);
+  assert.deepEqual(describe(donorFiles), donor.directory);
+  const base = auditedTree(baseDir, baseFiles), incoming = auditedTree(donorDir, donorFiles);
+  assert.equal(base.owned.get(scopeIndex).sha256, contract.donor.indexSha256);
+  assert.deepEqual(base.index.stats[global], contract.donor.stats);
+  for (const key of ['v', 'source', 'targetTolerance', 'decimals', 'inlandKm']) {
+    assert.deepEqual(incoming.index[key], base.index[key], 'Archive format differs: ' + key);
+  }
+  const scope = auditDonor(donorDir, incoming, overview, contract.donor.publisher);
+  const { outside, prior, result: expectedFiles } = transplantPlan(baseFiles, incoming.owned);
+  const expected = describe(expectedFiles);
+  assert.notEqual(expected.sha256, main.directory.sha256, 'Main already carries this exact Fill payload');
+  assert.notEqual(expected.sha256, donor.directory.sha256, 'Composite donor cannot be republished unchanged');
+
+  const staged = path.join(scratch, 'border-detail');
+  mkdirSync(staged);
+  for (const name of expectedFiles.keys()) {
+    linkSync(path.join(own(name) ? donorDir : baseDir, name), path.join(staged, name));
+  }
+  const observed = inventory(staged);
+  assert.deepEqual(observed, expectedFiles);
+  assert.deepEqual(new Map([...observed].filter(([name]) => !own(name))), outside);
+  const final = auditedTree(staged, observed).index;
+  const joined = { ...base.index };
+  for (const key of ['sets', 'stats', 'publishers']) {
+    joined[key] = { ...base.index[key], [global]: incoming.index[key][global] };
+  }
+  assert.deepEqual(final, joined, 'Another set was modified');
+  const id = expected.sha256.slice(0, 12);
+  const asset = `border-detail-${id}.tar.gz`;
+  const packed = await packSet(staged, baseSet, path.join(out, asset));
+  const receipt = { version: 1, scope: global, runId, runAttempt, revision, request,
+    base: main, donor, fill, previousScope: describe(prior), includedScope: { ...scope, directory: describe(incoming.owned) },
+    unchangedOutsideScope: describe(outside), rootIndexSha256: outside.get('index.json').sha256,
+    result: expected, release: { tag: `data-border-detail-${id}`, asset, ...packed } };
+  writeFileSync(path.join(out, 'receipt.json'), JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx' });
+  console.log(JSON.stringify({ scope: global, unchangedOutsideScope: receipt.unchangedOutsideScope,
+    result: expected, release: receipt.release, runId, revision, request }));
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await run(process.argv[2]);
