@@ -1,0 +1,116 @@
+{
+ "country": "COL",
+ "atomSet": "gb-adm2@2026-10-06",
+ "atomIds": [
+  "COL-ADM2-7082276B14596703895103",
+  "COL-ADM2-7082276B16795204487945",
+  "COL-ADM2-7082276B21965352685989",
+  "COL-ADM2-7082276B26662960638408",
+  "COL-ADM2-7082276B28023975209321",
+  "COL-ADM2-7082276B33268622823443",
+  "COL-ADM2-7082276B3816592638323",
+  "COL-ADM2-7082276B39650690530717",
+  "COL-ADM2-7082276B40558284352114",
+  "COL-ADM2-7082276B4213676035156",
+  "COL-ADM2-7082276B48285719364233",
+  "COL-ADM2-7082276B48939635057029",
+  "COL-ADM2-7082276B53254947845178",
+  "COL-ADM2-7082276B53697702098906",
+  "COL-ADM2-7082276B56269884010814",
+  "COL-ADM2-7082276B62382925413250",
+  "COL-ADM2-7082276B65299122871620",
+  "COL-ADM2-7082276B66723119854889",
+  "COL-ADM2-7082276B86748293561123",
+  "COL-ADM2-7082276B89878493029367",
+  "COL-ADM2-7082276B89966786375861",
+  "COL-ADM2-7082276B98170860675351",
+  "COL-ADM2-7082276B99103444770776"
+ ],
+ "scope": {
+  "from": "1905-06-15",
+  "to": "1908-09-30"
+ },
+ "polityNote": "Republic of Colombia. This dossier covers Atlántico as founded from the provinces of Barranquilla and Sabanalarga in 1905, up to its renaming in 1908.",
+ "units": [
+  {
+   "id": "COL:Atlantico@1905",
+   "names": {
+    "en": "Atlántico Department",
+    "ja": "アトランティコ県",
+    "local": "Departamento del Atlántico"
+   },
+   "wikidata": "Q230882",
+   "spans": [
+    {
+     "from": "1905-06-15",
+     "precision": "day",
+     "to": "1908-10-01",
+     "atoms": [
+      "COL-ADM2-7082276B14596703895103",
+      "COL-ADM2-7082276B16795204487945",
+      "COL-ADM2-7082276B21965352685989",
+      "COL-ADM2-7082276B26662960638408",
+      "COL-ADM2-7082276B28023975209321",
+      "COL-ADM2-7082276B33268622823443",
+      "COL-ADM2-7082276B3816592638323",
+      "COL-ADM2-7082276B39650690530717",
+      "COL-ADM2-7082276B40558284352114",
+      "COL-ADM2-7082276B4213676035156",
+      "COL-ADM2-7082276B48285719364233",
+      "COL-ADM2-7082276B48939635057029",
+      "COL-ADM2-7082276B53254947845178",
+      "COL-ADM2-7082276B53697702098906",
+      "COL-ADM2-7082276B56269884010814",
+      "COL-ADM2-7082276B62382925413250",
+      "COL-ADM2-7082276B65299122871620",
+      "COL-ADM2-7082276B66723119854889",
+      "COL-ADM2-7082276B86748293561123",
+      "COL-ADM2-7082276B89878493029367",
+      "COL-ADM2-7082276B89966786375861",
+      "COL-ADM2-7082276B98170860675351",
+      "COL-ADM2-7082276B99103444770776"
+     ],
+     "sources": [
+      {
+       "url": "https://www.alcaldiabogota.gov.co/sisjur/normas/Norma1.jsp?i=13666",
+       "title": "Ley 17 de 1905, art. 8 — Secretaría Jurídica Distrital de Bogotá",
+       "says": "Creates Atlántico out of Barranquilla and Sabanalarga within their then boundaries, with Barranquilla as capital.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.journals.academiahuilensedehistoria.org/index.php/rahh/article/download/53/52#page=8",
+       "title": "Academia Huilense de Historia — Decreto 432 de 1905, art. 2 (transcription)",
+       "says": "The newly appointed governors take office on 15 June, the date the laws creating the departments take effect.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.atlantico.gov.co/index.php?Itemid=134&id=325&option=com_content&view=article",
+       "title": "Gobernación del Atlántico — Historia",
+       "says": "The executive decree fixed the inauguration of the department for 15 June 1905.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.atlantico.gov.co/images/stories/archivo/Introduccion_Tablas_Retencion_Documental.pdf#page=20",
+       "title": "Gobernación del Atlántico — Introducción a las tablas de retención documental, pp. 19–20",
+       "says": "The 1910 re-establishment restored the original western-bank territory of the two provinces, an arrangement that persists today.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=9",
+       "title": "Diario Oficial — Decreto 916 de 1908, arts. 22 and 27",
+       "says": "Atlántico keeps its territory under the name Barranquilla, effective 1 October 1908.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The outline is the union of present-day Atlántico municipalities and Barranquilla, approximating the 1905 boundary and the contemporary course of the Magdalena."
+     },
+     "dateNote": "The executive decree set the inauguration for 15 June 1905. The renaming took effect on 1 October 1908 under Decreto 916."
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

@@ -1,0 +1,138 @@
+{
+ "country": "COL",
+ "atomSet": "gb-adm2@2026-10-06",
+ "atomIds": [
+  "COL-ADM2-7082276B10918286355",
+  "COL-ADM2-7082276B12666092596275",
+  "COL-ADM2-7082276B17617494286143",
+  "COL-ADM2-7082276B2042357516453",
+  "COL-ADM2-7082276B21026196123050",
+  "COL-ADM2-7082276B22050163903058",
+  "COL-ADM2-7082276B27593936754080",
+  "COL-ADM2-7082276B29582947964512",
+  "COL-ADM2-7082276B31327332190978",
+  "COL-ADM2-7082276B31723879079802",
+  "COL-ADM2-7082276B40300003971845",
+  "COL-ADM2-7082276B50002192579952",
+  "COL-ADM2-7082276B512677824118",
+  "COL-ADM2-7082276B53955243236004",
+  "COL-ADM2-7082276B55620946871412",
+  "COL-ADM2-7082276B59987699383018",
+  "COL-ADM2-7082276B60614758896668",
+  "COL-ADM2-7082276B60713931967074",
+  "COL-ADM2-7082276B61077651934720",
+  "COL-ADM2-7082276B63113141901274",
+  "COL-ADM2-7082276B65922719732159",
+  "COL-ADM2-7082276B6986127045268",
+  "COL-ADM2-7082276B71793235558462",
+  "COL-ADM2-7082276B74381710029853",
+  "COL-ADM2-7082276B74568314469162",
+  "COL-ADM2-7082276B7472768394533",
+  "COL-ADM2-7082276B76225783159695",
+  "COL-ADM2-7082276B78082705771395",
+  "COL-ADM2-7082276B79425124325602",
+  "COL-ADM2-7082276B81769369413646",
+  "COL-ADM2-7082276B82824229693572",
+  "COL-ADM2-7082276B84511387855625",
+  "COL-ADM2-7082276B8755035279913",
+  "COL-ADM2-7082276B91973001860083",
+  "COL-ADM2-7082276B93831290188836",
+  "COL-ADM2-7082276B97741553625130",
+  "COL-ADM2-7082276B98315935443"
+ ],
+ "scope": {
+  "from": "1908-01-01",
+  "to": "1908-09-30"
+ },
+ "polityNote": "Republic of Colombia. Huila after the transfer of the La Plata strip from Cauca and before the decree changing the department’s name to Neiva.",
+ "units": [
+  {
+   "id": "COL:Huila@1905",
+   "names": {
+    "en": "Huila Department",
+    "ja": "ウイラ県",
+    "local": "Departamento del Huila"
+   },
+   "wikidata": "Q234920",
+   "spans": [
+    {
+     "from": "1908-01-01",
+     "precision": "day",
+     "to": "1908-10-01",
+     "atoms": [
+      "COL-ADM2-7082276B10918286355",
+      "COL-ADM2-7082276B12666092596275",
+      "COL-ADM2-7082276B17617494286143",
+      "COL-ADM2-7082276B2042357516453",
+      "COL-ADM2-7082276B21026196123050",
+      "COL-ADM2-7082276B22050163903058",
+      "COL-ADM2-7082276B27593936754080",
+      "COL-ADM2-7082276B29582947964512",
+      "COL-ADM2-7082276B31327332190978",
+      "COL-ADM2-7082276B31723879079802",
+      "COL-ADM2-7082276B40300003971845",
+      "COL-ADM2-7082276B50002192579952",
+      "COL-ADM2-7082276B512677824118",
+      "COL-ADM2-7082276B53955243236004",
+      "COL-ADM2-7082276B55620946871412",
+      "COL-ADM2-7082276B59987699383018",
+      "COL-ADM2-7082276B60614758896668",
+      "COL-ADM2-7082276B60713931967074",
+      "COL-ADM2-7082276B61077651934720",
+      "COL-ADM2-7082276B63113141901274",
+      "COL-ADM2-7082276B65922719732159",
+      "COL-ADM2-7082276B6986127045268",
+      "COL-ADM2-7082276B71793235558462",
+      "COL-ADM2-7082276B74381710029853",
+      "COL-ADM2-7082276B74568314469162",
+      "COL-ADM2-7082276B7472768394533",
+      "COL-ADM2-7082276B76225783159695",
+      "COL-ADM2-7082276B78082705771395",
+      "COL-ADM2-7082276B79425124325602",
+      "COL-ADM2-7082276B81769369413646",
+      "COL-ADM2-7082276B82824229693572",
+      "COL-ADM2-7082276B84511387855625",
+      "COL-ADM2-7082276B8755035279913",
+      "COL-ADM2-7082276B91973001860083",
+      "COL-ADM2-7082276B93831290188836",
+      "COL-ADM2-7082276B97741553625130",
+      "COL-ADM2-7082276B98315935443"
+     ],
+     "sources": [
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%201905/Ley%2046%20de%201905.pdf#page=1",
+       "title": "Diario Oficial — Ley 46 de 1905, art. 5",
+       "says": "The department of Huila is formed from the provinces of Neiva and Sur within their then boundaries, with Neiva as capital.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.bibliotecadigitaldebogota.gov.co/resources/2095133/",
+       "title": "Diario Oficial 13.121 — Decreto 1355 de 1907, arts. 1 and 7 (reprinted in Boletín de las Nuevas Rentas 20)",
+       "says": "Article 1 transfers La Plata, Paicol, Carnicerías and Nátaga from Cauca to Huila; article 7 starts the new entities on 1 January 1908.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://repositoriocdim.esap.edu.co/server/api/core/bitstreams/9d8c8662-448e-4a04-9a7d-d47aa1f2bffd/content#page=6",
+       "title": "Municipio de La Argentina — Plan de Ordenamiento Territorial, reseña histórica",
+       "says": "La Argentina was formerly Plata Vieja, a corregimiento within La Plata; it was later incorporated as a separate municipality.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=9",
+       "title": "Diario Oficial — Decreto 916 de 1908, arts. 22 and 27",
+       "says": "Huila keeps its territory under the name Neiva, effective 1 October 1908.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The union of present municipalities approximates the department after the La Plata transfer. It includes La Argentina, which was then part of La Plata."
+     },
+     "dateNote": "The transfer took effect on 1 January 1908 under Decreto 1355. The renaming took effect on 1 October 1908 under Decreto 916."
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}
