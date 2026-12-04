@@ -403,8 +403,8 @@ test('⑨ simplify: Douglas–Peucker in km, positions kept not moved, always va
 
 /* ══ the door ═════════════════════════════════════════════════════════════════════════════════ */
 
-test('the current kernel version and transport requirements include the antimeridian distance correction', () => {
-  assert.equal(G.version(), 'geom-5');
+test('the edge-model correction advances the kernel version and preserves transport requirements', () => {
+  assert.equal(G.version(), 'geom-6');
   const travels = G.worker.ops();
   for (const op of ['bbox', 'centroid', 'pointOnSurface', 'convexHull']) assert.ok(travels.includes(op), op + ' does not travel');
   assert.ok(!travels.includes('simplify'));

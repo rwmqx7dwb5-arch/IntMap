@@ -385,6 +385,7 @@ describe('§ #R783 · the ground reference and the error envelope', () => {
     /* An exact antipode is half a meridian, independent of the inverse solver. */
     const reference = refMeridian(-90, 90);
     const ant = crs.geodesic(0, 0, 180, 0);
+    assert.equal(crs.surfaces().find(surface => surface.isGround).how.length, 'karney-inverse');
     assert.ok(Math.abs(ant.m - reference) < 1e-5);
     const anti = crs.lengthOnGround(line([0, 0], [180, 0]));
     assert.equal(anti.ok, true);

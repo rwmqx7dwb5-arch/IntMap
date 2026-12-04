@@ -1464,6 +1464,7 @@ export function makeGisCrs() {
     /* WGS 84 inverse geodesic from Karney (J. Geodesy 87, 2013).
        The distance is defined for antipodes too, even where the shortest path is not unique.
        GeographicLib returns one of those paths' azimuths, measured clockwise from north. */
+    const GEODESIC_METHOD = 'karney-inverse';
     function geodesicM(lng1, lat1, lng2, lat2) {
       if (!finite(lng1) || !finite(lat1) || !finite(lng2) || !finite(lat2)) return null;
       if (Math.abs(lat1) > LAT_MAX || Math.abs(lat2) > LAT_MAX) return null;
@@ -1947,7 +1948,7 @@ export function makeGisCrs() {
         /* WHICH GROUND these ratios are against, by name and by the constants that define it */
         reference: {
           datum: 'WGS84', a: ELL_A, invFlattening: 1 / ELL_F,
-          area: 'authalic-closed-form', length: 'vincenty-inverse', accuracy: GROUND_ACCURACY,
+          area: 'authalic-closed-form', length: GEODESIC_METHOD, accuracy: GROUND_ACCURACY,
         },
         /* the datum the surface itself is drawn on, and whether that datum IS the ground */
         datum: {
@@ -2011,7 +2012,7 @@ export function makeGisCrs() {
         /* ⚠ `certifiable: false` for the ground is not a gap: it is the reference, and certifying it
            against itself is the co-designed reader this whole section exists to avoid. What stands
            in for it is `accuracy`, which tests/geo-gis-measure-checks.test.mjs (#R783) measures from outside. */
-        { name: SURFACE.ground, edge: EDGE_RULE.ellipsoid, datum: 'WGS84', isGround: true, certifiable: false, measures: ['area', 'length'], how: { area: 'authalic-integral', length: 'vincenty-inverse' }, accuracy: GROUND_ACCURACY, call: { area: 'areaOnGround', length: 'lengthOnGround' } },
+        { name: SURFACE.ground, edge: EDGE_RULE.ellipsoid, datum: 'WGS84', isGround: true, certifiable: false, measures: ['area', 'length'], how: { area: 'authalic-integral', length: GEODESIC_METHOD }, accuracy: GROUND_ACCURACY, call: { area: 'areaOnGround', length: 'lengthOnGround' } },
         { name: SURFACE.sphere, edge: EDGE_RULE.sphere, datum: 'sphere', isGround: false, certifiable: true, measures: ['area', 'length'], how: { area: 'spherical-excess', length: 'great-circle' }, accuracy: null, call: { area: 'ops.measure', length: 'ops.measure' } },
         { name: SURFACE.plane, edge: EDGE_RULE[SURFACE.plane], datum: 'per-plane', isGround: false, certifiable: true, measures: ['area', 'length'], how: { area: 'shoelace', length: 'straight-line' }, accuracy: null, call: { area: 'areaOn', length: 'lengthOn' } },
       ];
