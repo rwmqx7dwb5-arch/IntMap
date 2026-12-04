@@ -17,9 +17,9 @@ export const REGION_GOVERNANCE_FACTS = {
       "start": "1429-01-01",
       "end": "2019-12-31"
     },
-    "extent": "First-level reconstruction in CHN, JPN, KRP, MNG, PRK, QNG, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
+    "extent": "First-level reconstruction in CHN, JPN, KRP, MNG, PRK, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
     "quality": {
-      "rows": 929,
+      "rows": 814,
       "missing": {
         "name": 0,
         "start": 0,

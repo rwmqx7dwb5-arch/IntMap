@@ -396,16 +396,15 @@ function frontierRings(R, day, owners) {
   return rings;
 }
 
-function adminFrontierInk(R, day, policy, evidence) {
+function adminFrontierInk(R, day) {
   const bySource = new Map();
   for (const row of datedRows(R.b, day)) {
     const source = typeof row[10] === 'string' ? row[10] : undefined;
     if (!bySource.has(source)) bySource.set(source, []);
     for (const polygon of row[8] || []) bySource.get(source).push(polygon);
   }
-  const features = Array.from(bySource, ([source, polygons]) => strokeFeature(R, polygons,
+  return Array.from(bySource, ([source, polygons]) => strokeFeature(R, polygons,
     { _frontierSet: R.key, _frontierSource: source }));
-  return policy.withoutSharedFrontierInk(features, day, evidence);
 }
 
 function* featureSegments(features, limitToExtent = false) {
@@ -440,11 +439,20 @@ export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', share
     const lv = R.b.levels;
     if (Array.isArray(lv)) {
       if (lv.some((l) => l <= 4)) {
-        if (evidence) {
-          const ink = adminFrontierInk(R, t, sharedFrontiers, evidence);
-          for (const g of featureSegments(ink)) adm.push(g);
-          if (owners.size) {
-            const { ordinary, verifiedExterior } = sharedFrontiers.partitionSharedFrontierComparisonInk(ink, t, evidence);
+        const trimsLater = sheetRoute !== 'raw' && sharedFrontiers?.isAnachronisticFrontierDay?.(t, R.key);
+        if (evidence || trimsLater) {
+          let ink = adminFrontierInk(R, t);
+          if (evidence) ink = sharedFrontiers.withoutSharedFrontierInk(ink, t, evidence);
+          const { retained, clipped } = trimsLater ? sharedFrontiers.withoutAnachronisticFrontierInk(ink, t)
+            : { retained: ink, clipped: [] };
+          for (const g of featureSegments(retained)) adm.push(g);
+          // A cut stroke cannot match national ink across the resulting break.
+          for (const g of featureSegments(clipped, true)) {
+            adm.push(g);
+            if (owners?.size) reviewedAdmin.push(g);
+          }
+          if (owners?.size) {
+            const { ordinary, verifiedExterior } = sharedFrontiers.partitionSharedFrontierComparisonInk(retained, t, evidence);
             for (const g of featureSegments(ordinary)) reviewedAdmin.push(g);
             /* A surviving exterior fragment does not double national ink past
                its ends. Interior vertices still belong to its drawn extent. */
@@ -490,7 +498,7 @@ async function main() {
   if (arg.includes('--border-admin')) {
     const recs = records(), present = presentLines(recs);
     const sheetRoute = opt('--sheet-route') ?? 'normal';
-    if (sheetRoute === 'normal') await frontierPolicy.loadSharedFrontierGeometry();
+    if (sheetRoute !== 'raw') await frontierPolicy.loadSharedFrontierGeometry();
     console.log('Sheet route: ' + { normal: 'normal composition (nearest residual sheet)', fallback: 'full-sheet fallback (nearest edition)', raw: 'raw sources (last edition at or before year)' }[sheetRoute]);
     console.log('year  record            sheet  drawn km  today km   one line km   doubled km   gap med/p90/max km');
     for (const y of years) for (const r of borderAdminSeam(recs, present, y, { sheetRoute, sharedFrontiers: frontierPolicy })) console.log(String(r.year).padStart(5) + '  ' + r.key.padEnd(16)

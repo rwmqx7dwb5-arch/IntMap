@@ -584,20 +584,23 @@ export function timeAdmin1(HOST) {
          their own, from the same rings, drawn whenever the layer is on. The rule is not «Japan» and
          not a list of names — it is _gap, which is «this row has no relation id», which is «the
          tiles cannot be carrying it». */
-      function frontierEvidence(fc, day, my) {
-        if (!frontierPolicy?.isSharedFrontierDay(day)) return null;
-        const evidence = eraBorders()?.frontierStrokesAt?.(day);
-        if (!evidence) return null;
-        if (frontierReady) return evidence;
+      function frontierGuidesReady(fc, day, my) {
+        if (frontierReady) return true;
         if (frontierWatch?.seq !== my || frontierWatch.fc !== fc) {
           frontierWatch = { seq: my, fc };
           frontierGeometry ||= frontierPolicy.loadSharedFrontierGeometry();
           frontierGeometry.then(() => {
             frontierReady = true;
-            refreshFrontier(fc, day, my);
+            if (frontierPolicy.isSharedFrontierDay(day)) refreshFrontier(fc, day, my);
+            else refreshGap(fc, day, my);
           }).catch(() => { frontierGeometry = null; frontierWatch = null; });
         }
-        return null;
+        return false;
+      }
+      function frontierEvidence(fc, day, my) {
+        if (!frontierPolicy?.isSharedFrontierDay(day)) return null;
+        const evidence = eraBorders()?.frontierStrokesAt?.(day);
+        return evidence && frontierGuidesReady(fc, day, my) ? evidence : null;
       }
       const isDrawn = (fc, day, my) => fc && !handingOff && current(my) && declaredSeq === my &&
         sentFC === fc && shownFC === fc && drawnDay === day;
@@ -613,9 +616,11 @@ export function timeAdmin1(HOST) {
       function frontierStrokeChanged(day, previous) {
         if (frontierPolicy?.isSharedFrontierDay(drawnDay) &&
           (day === undefined || day === drawnDay || previous === drawnDay)) refreshFrontier(shownFC, drawnDay, shownSeq);
+        else if (day === undefined && frontierPolicy?.isAnachronisticFrontierDay(drawnDay)) refreshGap(shownFC, drawnDay, shownSeq);
       }
       function gapLinesFor(fc, day, my) {
         const evidence = frontierEvidence(fc, day, my);
+        const trimLater = frontierPolicy?.isAnachronisticFrontierDay(day) && frontierGuidesReady(fc, day, my);
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
            of the coastline in the same violet dashes as a real provincial border — the claim #R531
            took off the country line and #R564 took off the provinces, and Japan is almost all coast.
@@ -642,12 +647,18 @@ export function timeAdmin1(HOST) {
             const polys = (g.type === 'Polygon') ? [g.coordinates] : (g.coordinates || []);
             for (const poly of polys) for (const ring of poly) mine.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: {} });
           }
-          const source = evidence ? K?.feats?.[f.properties._gapIx]?.[10] : null;
+          const set = cfg.gaps[gi]?.set;
+          const source = evidence || (trimLater && set && frontierPolicy.isAnachronisticFrontierDay(day, set))
+            ? K?.feats?.[f.properties._gapIx]?.[10] : null;
           for (const x of eraPart(f, mine)) feats.push(source == null ? x :
-            { ...x, properties: { ...x.properties, _frontierSet: cfg.gaps[gi].set, _frontierSource: source } });
+            { ...x, properties: { ...x.properties, _frontierSet: set, _frontierSource: source } });
         }
         let lines = changes ? changes.lines(feats, fc, true) : feats;
         if (evidence) lines = frontierPolicy.withoutSharedFrontierInk(lines, day, evidence);
+        if (trimLater) {
+          const { retained, clipped } = frontierPolicy.withoutAnachronisticFrontierInk(lines, day);
+          lines = clipped.length ? retained.concat(clipped) : retained;
+        }
         return onceEach({ type: 'FeatureCollection', features: lines });
       }
       function _setGap(fc, day, my) {
@@ -1122,7 +1133,10 @@ export function timeAdmin1(HOST) {
             // same rendered day after another request superseded its pending evidence.
             const revisitsFrontier = declaredSeq !== my &&
               (frontierPolicy?.isSharedFrontierDay(day) || frontierPolicy?.isSharedFrontierDay(drawnDay));
-            if (!sent || revisitsFrontier) _setGap(fc, day, my);
+            const trimsLater = frontierPolicy?.isAnachronisticFrontierDay(day);
+            const revisitsLater = declaredSeq !== my && (trimsLater !== frontierPolicy?.isAnachronisticFrontierDay(drawnDay)
+              || (trimsLater && !frontierReady));
+            if (!sent || revisitsFrontier || revisitsLater) _setGap(fc, day, my);
             if (current(my) && hasStyle() && _applyNow(cfg) && current(my) && hasStyle()) {
               if (day !== drawnDay) frontierDirty = false;
               if (sent && revisitsFrontier) frontierDirty = true;
