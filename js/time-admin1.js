@@ -123,6 +123,7 @@ import { clockFor } from './proxy-fetch.js';
 import { registerReader, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) the line pieces and «is this row still today's» */
 import { clipLines, ownPieces, rowIsToday } from './admin-present.js';
+import { startHistoricalCoverage } from '../src/hist-knowledge-worker-client.js';
 /* (hist-admin-continuity) a past date's subdivisions are today's where a tracking source covers the ground and no record
    says it changed — js/admin-continuity.js */
 /* ⚠ LOADED ON TRAVEL, NOT AT BOOT: the rule is needed only once the clock leaves Now, and a static import put it in the
@@ -1418,14 +1419,14 @@ export function timeAdmin1(HOST) {
        when both are drawn, so the count at the reader's date is the pairs whose two rows are on the map. */
     const _know = (function () {
       const SRC = 'imta-know-src', LSRC = 'imta-know-lbl-src', FILL = 'imta-know-fill', LBL = 'imta-know-lbl', IMG = 'imta-know-hatch';
-      let mod = null, seq = 0, timer = 0, sig = null, last = null, published = null, ledger = null, ledgerP = null, img = false;
+      let mod = null, seq = 0, timer = 0, sig = null, last = null, published = null, ledger = null, ledgerP = null, img = false, pending = null;
       function currentCollection() {
         const fc = T1.sent();
         // The dated rows arrive before continuity evidence. Computing with its lists still
         // undefined turns that intermediate frame into an apparently completed 0% result.
         return active && fc?.newer ? fc : null;
       }
-      const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang;
+      const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang && sig[3] === fc.unknown;
       const ready = () => published === lastWhen && measured(currentCollection());
       function declare() {
         published = lastWhen;
@@ -1493,54 +1494,69 @@ export function timeAdmin1(HOST) {
           ? _LT.arr(LA('No subdivision record for this date', 'この年代の地方区分の記録なし'))
           : _LT.arr(LA('Subdivisions recorded for ' + p.pct + '% of this land', '地方区分の記録はこの土地の ' + p.pct + '% だけ'));
       }
+      function cancelPending() {
+        pending?.cancel?.();
+        pending = null;
+      }
       async function compute() {
-        const my = ++seq;
         const fc = currentCollection();
-        if (!fc || ready()) return;
+        if (!fc) { cancelPending(); return; }
+        if (ready()) return;
         if (measured(fc)) { declare(); return; }
-        const lang = HOST.lang;
-        const current = () => my === seq && currentCollection() === fc && HOST.lang === lang;
-        const M = await load(); if (!M || !current()) return;
-        /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
-           tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
-           the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
-           in force at the date says what was there — measured per present-day country (the ledger's units carry `iso3`),
-           a record's own row apart, by the same function the gate records. */
-        const byC = new Map(), pol = [];
-        for (const f of (fc.unknown || []).concat(fc.newer || [])) {
-          const p = f.properties || {}, polys = M.polysOf(f.geometry); if (!polys.length) continue;
-          if (!p.iso3) { pol.push({ nm: p.NAME || p.name || '', polys }); continue; }
-          let g = byC.get(p.iso3); if (!g) { byC.set(p.iso3, g = { nm: p.iso3, polys: [] }); pol.push(g); }
-          g.polys.push(...polys);
-        }
-        const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
-        const r = M.unknownGround(pol, units);
-        const by = await claims(); if (!current()) return;
-        const k = { seam: 0, duplicate: 0, contested: 0 };
-        if (by) {
-          const live = new Map(); for (const f of fc.features) { const ck = f.properties && f.properties._ck; if (ck) live.set(ck, f); }
-          for (const [ck, f] of live) for (const [kind, other] of (by.get(ck) || [])) {
-            const g = live.get(other); if (!g) continue;
-            k[kind] = (k[kind] || 0) + 1;
-            f.properties._claim = kind; g.properties._claim = kind;   /* for the click and for Atlas */
+        const { newer, unknown } = fc, lang = HOST.lang;
+        if (pending?.fc === fc && pending.newer === newer && pending.unknown === unknown && pending.lang === lang) return;
+        cancelPending();
+        const my = ++seq;
+        const ticket = pending = { fc, newer, unknown, lang };
+        const current = () => my === seq && currentCollection() === fc &&
+          fc.newer === newer && fc.unknown === unknown && HOST.lang === lang;
+        try {
+          const M = await load(); if (!M || !current()) return;
+          /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
+             tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
+             the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
+             in force at the date says what was there — measured per present-day country (the ledger's units carry `iso3`),
+             a record's own row apart, by the same function the gate records. */
+          const byC = new Map(), pol = [];
+          for (const f of (fc.unknown || []).concat(fc.newer || [])) {
+            const p = f.properties || {}, polys = M.polysOf(f.geometry); if (!polys.length) continue;
+            if (!p.iso3) { pol.push({ nm: p.NAME || p.name || '', polys }); continue; }
+            let g = byC.get(p.iso3); if (!g) { byC.set(p.iso3, g = { nm: p.iso3, polys: [] }); pol.push(g); }
+            g.polys.push(...polys);
           }
+          const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
+          const request = startHistoricalCoverage(pol, units, M.unknownGround);
+          ticket.cancel = request.cancel;
+          const [r, by] = await Promise.all([request.promise, claims()]);
+          if (!r || !current()) return;
+          const k = { seam: 0, duplicate: 0, contested: 0 };
+          if (by) {
+            const live = new Map(); for (const f of fc.features) { const ck = f.properties && f.properties._ck; if (ck) live.set(ck, f); }
+            for (const [ck, f] of live) for (const [kind, other] of (by.get(ck) || [])) {
+              const g = live.get(other); if (!g) continue;
+              k[kind] = (k[kind] || 0) + 1;
+              f.properties._claim = kind; g.properties._claim = kind;   /* for the click and for Atlas */
+            }
+          }
+          for (const lf of r.labels.features) { lf.properties.txt = text(lf.properties); lf.properties.rank = -lf.properties.pct; }
+          if (!ensure()) return;
+          const L = GE().layers;
+          L.setSourceData(SRC, r.areas);
+          L.setSourceData(LSRC, r.labels);
+          if (!current() || !L.has(FILL) || !L.has(LBL)) return;
+          last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
+          sig = [fc, newer, lang, unknown];
+          declare();
+        } finally {
+          if (pending === ticket) pending = null;
         }
-        for (const lf of r.labels.features) { lf.properties.txt = text(lf.properties); lf.properties.rank = -lf.properties.pct; }
-        if (!ensure()) return;
-        const L = GE().layers;
-        L.setSourceData(SRC, r.areas);
-        L.setSourceData(LSRC, r.labels);
-        if (!current() || !L.has(FILL) || !L.has(LBL)) return;
-        last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
-        sig = [fc, fc.newer, lang];
-        declare();
       }
       return {
         schedule() { clearTimeout(timer); timer = setTimeout(() => { compute().catch(() => {}); }, 120); },
         /* asked again whenever the map settles, and a no-op when the collection has not moved */
         settle() { if (currentCollection() && !ready()) this.schedule(); },
         relabel() { sig = null; this.schedule(); },
-        clear() { seq++; clearTimeout(timer); sig = null; last = null; published = null;
+        clear() { seq++; clearTimeout(timer); cancelPending(); sig = null; last = null; published = null;
           try { if (GE().layers.hasSource(SRC)) GE().layers.setSourceData(SRC, { type: 'FeatureCollection', features: [] }); } catch (_) {}
           try { if (GE().layers.hasSource(LSRC)) GE().layers.setSourceData(LSRC, { type: 'FeatureCollection', features: [] }); } catch (_) {} },
         reassert() { img = false; sig = null; if (active) this.schedule(); },

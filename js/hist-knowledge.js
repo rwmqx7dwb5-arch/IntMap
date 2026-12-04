@@ -35,6 +35,8 @@
 
 import area from '@turf/area';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import { difference as preciseDifference } from '@turf/turf';
+import preciseUnion from '@turf/union';
 import polygonClipping from 'polygon-clipping';
 
 export const KNOW = Object.freeze({ res: 0.25, fineRes: 0.1, nonePct: 1, fullPct: 95 });
@@ -150,22 +152,48 @@ export function measure(polities, units, res = KNOW.res) {
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 const multi = coordinates => ({ type: 'MultiPolygon', coordinates });
 
+function subtractKnown(polys, records) {
+  const cuts = records.map(record => record.polygon);
+  try {
+    const land = polygonClipping.union(polys);
+    let missing;
+    try { missing = polygonClipping.difference(land, ...cuts); }
+    catch (_) { missing = polygonClipping.difference(land, polygonClipping.union(...cuts)); }
+    return { land, missing };
+  } catch (_) {
+    // Coincident and nearly collinear historic edges can defeat the floating
+    // point sweep. Repeat the same operation with Turf's decimal clipper.
+    const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
+    const collection = features => ({ type: 'FeatureCollection', features });
+    const subject = feature(multi(polys));
+    const land = preciseUnion(collection([subject, subject]));
+    if (!land) return { land: [], missing: [] };
+    const cut = preciseDifference(collection([land, ...records.map(record =>
+      feature({ type: 'Polygon', coordinates: record.polygon }))]));
+    return { land: polysOf(land.geometry), missing: polysOf(cut?.geometry) };
+  }
+}
+
+
 /** Place a label strictly inside the actual missing surface. */
 function gapLabel(polygons, resolution) {
-  let longest = 0, label = null;
+  let longest = 0, bestOffset = Infinity, label = null;
   for (const polygon of polygons) {
     const [x0, y0, east, north] = bboxOf([polygon]);
     const width = east - x0, height = north - y0;
-    if (width <= longest || height <= 0) continue;
+    if (width < longest || height <= 0) continue;
     const res = Math.max(height / 128, Math.min(width / 8, height / 8, resolution));
     const win = { x0, y0, res, NX: Math.ceil(width / res), NY: Math.ceil(height / res) };
     const geometry = { type: 'Polygon', coordinates: polygon };
     scan(win, polygon, (row, first, last) => {
       const span = (last - first + 1) * res;
-      if (span <= longest) return;
-      const point = [x0 + (first + last + 1) * res / 2, y0 + (row + 0.5) * res];
+      const y = y0 + (row + 0.5) * res;
+      const offset = Math.abs(y - (y0 + north) / 2) / height;
+      if (span < longest || (span === longest && offset >= bestOffset)) return;
+      const point = [x0 + (first + last + 1) * res / 2, y];
       if (booleanPointInPolygon(point, geometry, { ignoreBoundary: true })) {
         longest = span;
+        bestOffset = offset;
         label = point;
       }
     });
@@ -189,14 +217,17 @@ export function unknownGround(polities, units, opts = {}) {
     const covered = records.filter(record => boxes.some(box => overlaps(box, record.box)));
     let missing = pol.polys, fraction = 0;
     if (covered.length) {
-      const land = polygonClipping.union(pol.polys);
-      missing = polygonClipping.difference(land, ...covered.map(record => record.polygon));
+      const result = subtractKnown(pol.polys, covered);
+      missing = result.missing;
       if (!missing.length) continue;
-      const total = area(multi(land));
+      const total = area(multi(result.land));
       if (total > 0) fraction = Math.min(1, Math.max(0, 1 - area(multi(missing)) / total));
     }
     const kind = fraction > Number.EPSILON ? 'partial' : 'none';
-    const pct = Math.round(fraction * 1000) / 10;
+    const percent = fraction * 100;
+    const edge = Math.min(percent, 100 - percent);
+    const decimals = edge > 0 && edge < 0.05 ? 1 - Math.floor(Math.log10(edge)) : 1;
+    const pct = Number(percent.toFixed(decimals));
     const properties = { kind, nm: pol.nm || '', pct };
     areas.push({ type: 'Feature', geometry: multi(missing), properties });
     const label = gapLabel(missing, resolution);
