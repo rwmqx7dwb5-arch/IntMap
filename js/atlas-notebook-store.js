@@ -289,8 +289,9 @@ export function memoryBackend() {
     },
     put: async (e) => { m.set(e.id, JSON.parse(JSON.stringify(e))); },
     mutateAll: async (change) => {
-      const { rows, result } = change(Array.from(m.values(), (row) => structuredClone(row)));
+      const { rows, remove = [], result } = change(Array.from(m.values(), (row) => structuredClone(row)));
       const copies = rows.map((row) => structuredClone(row));
+      for (const id of remove) m.delete(id);
       for (const row of copies) m.set(row.id, row);
       return result;
     },
@@ -367,6 +368,7 @@ export function idbBackend(idb, name, { expires = false } = {}) {
         try {
           const update = change(read.result);
           result = update.result;
+          for (const id of update.remove || []) entries.delete(id);
           for (const row of update.rows) entries.put(row);
         } catch (error) {
           failure = error;
