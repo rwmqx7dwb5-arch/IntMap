@@ -27,6 +27,9 @@
  * ==========================================================================*/
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
+/* (fetch-deadline-layer) the zoomed outlines are read under the host's clock */
+import { jsonWithin } from './fetch-deadline.js';
+import { clockFor } from './proxy-fetch.js';
 
 /* ══ (hist-coverage-depth) THE RECORDS THE FIRST SUBDIVISION TIER SPLICES IN BESIDE OPENHISTORICALMAP ══
    ⚠ ONE LIST, READ BY EVERY READER. js/time-admin1.js draws these rows, scripts/hist-fidelity.mjs
@@ -397,10 +400,11 @@ export const IntMapBorderCoast = (function () {
     }
   }
   function detailJSON(path) {
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
-    const timeout = controller ? setTimeout(() => controller.abort(), 20000) : null;
-    return Promise.resolve().then(() => fetch('data/border-detail/' + path, controller ? { signal: controller.signal } : undefined))
-      .then(r => r.ok ? r.json() : null).finally(() => { if (timeout !== null) clearTimeout(timeout); });
+    /* (fetch-deadline-layer) the host's clock with the idle rule: it bounds the longest SILENCE, so the 5 MB index on a
+       slow line is not cut off by a deadline on its whole length (the hand-written 20 s this replaces was one). A
+       refusal throws, which every caller's `.catch` already reads as «no detail», as it read the old null. */
+    const u = 'data/border-detail/' + path;
+    return Promise.resolve().then(() => jsonWithin(u, clockFor(u), undefined, { idle: true }));
   }
   /* the bundle's name: a mirror handed out by js/hist-bundles.js says it through the door, a bundle a
      harness published on `window` by being that property */

@@ -578,7 +578,7 @@ export function workspace(HOST){
         +'<button class="ws-dot ws-d-close" title="'+T('Hide (reopen from the dock)','隠す（下のドックから再表示）','Ausblenden (Dock unten)','Скрыть (док внизу)','Ocultar (dock abajo)')+'"></button>'
         +'<button class="ws-dot ws-d-min" title="'+T('Collapse to title bar','タイトルバーに折りたたむ','Auf Titelleiste einklappen','Свернуть в заголовок','Plegar a la barra')+'"></button>'
         +'<button class="ws-dot ws-d-max" title="'+T('Maximize / restore','最大化 / 元に戻す','Maximieren / wiederherstellen','Развернуть / восстановить','Maximizar / restaurar')+'"></button></span>'
-        +'<span class="ws-title">'+def.t()+'</span>';
+        +'<span class="ws-title">'+IntMapSafe.html(def.t())+'</span>';
       const body=document.createElement('div'); body.className='ws-body';
       const phs=[]; els.forEach(el=>{ const ph=document.createComment('ws-ph-'+def.id); el.parentNode.insertBefore(ph,el); phs.push([el,ph]); body.appendChild(el); });
       holders[def.id]=phs;
@@ -619,7 +619,7 @@ export function workspace(HOST){
         const dd=document.createElement('div'); dd.className='ws-dd'; mm.appendChild(dd);
         const rows=[];
         items.forEach(it=>{ if(it==='sep'){ const s=document.createElement('div'); s.className='ws-dd-sep'; dd.appendChild(s); return; }
-          const b=document.createElement('button'); b.innerHTML='<span class="ws-ck"></span><span>'+it.label+'</span>';
+          const b=document.createElement('button'); b.innerHTML='<span class="ws-ck"></span><span>'+IntMapSafe.html(it.label)+'</span>';
           b.onclick=()=>{ try{ it.run(); }catch(_){} if(it.stay){ refresh(); } else { mm.classList.remove('open'); } };
           if(it.win) b.dataset.win=it.win; dd.appendChild(b); rows.push({it,ck:b.querySelector('.ws-ck')}); });
         function refresh(){ rows.forEach(r=>{ if(r.it.check) r.ck.textContent=r.it.check()?'✓':''; }); }

@@ -100,8 +100,18 @@ test('Tasmania: all 18 counties are drawn — the 1836 eleven from the proclamat
 test('Victoria: the 37 counties, one county polygon each, checked against the independent parish reading', () => {
   const V = read('scripts/histrecon/dossiers/sasia-oceania/AUS-vic-counties-1849.json');
   const M = read('scripts/histrecon/sasia-oceania/vic-parish-county.json');
+  const cat = { AUS: LOCK.sets[SET].AUS.map(([id, group]) => ({ id, group })) };
+  assert.equal(cat.AUS.filter((a) => a.group === 'VIC').length, 37, 'the regional lock pins each Victorian county');
+  assert.deepEqual(checkDossier(V, cat).err, [], 'Victoria spans and counties agree with the regional lock');
+  const layer = LAYERS.find((x) => x.group === 'VIC');
+  assert.ok(layer, 'the county source is registered');
+  assert.equal(layer.licence, 'unknown');
+  assert.match(layer.sha256, /^[0-9a-f]{64}$/);
   assert.equal(V.units.length, 37);
-  const drawn = V.units.flatMap((u) => u.spans.flatMap((s) => s.atoms));
+  const spans = V.units.flatMap((u) => u.spans);
+  assert.equal(spans.length, 52);
+  assert.ok(spans.every((s) => s.sources.some((x) => x.url === layer.url)), 'each span cites its county geometry');
+  const drawn = spans.flatMap((s) => s.atoms);
   assert.equal(new Set(drawn).size, 37, 'one polygon per county, none shared');
   for (const u of V.units) {
     assert.ok(u.spans[0].from >= '1849-01-10', u.id);

@@ -19,6 +19,7 @@
 import { str, bool, num, int, lng, lat, list, loose, one } from './atlas-caps.js';
 import { IntMapTime } from './chronos.js';
 import { changesPeriod, diffPolities, diffEconomy, diffLayers, rankChanges, historicalRegion } from './atlas-reasoning.js';   /* (atlas-reasoning) time.changes: what is decided is in that module, as values */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const loadTimeDependency = (name) => window.IntMapLazy.need(name);
 
@@ -89,7 +90,7 @@ export default [
        (js/layer-time-decl.js through js/layer-time-kernel.js), without switching anything on or moving
        the clock. `on` limits it to the ticked layers. No instant → the clock's. */
     doc: [
-      { in: 'time.coverage', text: 'WHAT A MAP AT ONE INSTANT CAN DRAW: {"type":"timeCoverage","year"?:int (astronomical: 0 is 1 BC),"date"?:"YYYY-MM-DD","on"?:bool,"compare"?:[layerId,layerId,…]} = for EVERY layer (or only the ticked ones with on:true), whether its source states that instant — DRAWN (the source states it), DRAWN FROM ANOTHER DATE (a series past its last year, a dated snapshot on a later day — the layer names the date it shows), or NOT DRAWN (nothing states it: a live feed in the past, a modern snapshot before its date, a record outside its years) — with the reason in words. Nothing is switched on and the clock does not move. No year/date = the instant on the clock. WHEN COMPARING OR JOINING TWO LAYERS pass compare:[idA,idB,…] (2 to 6 ids) — the answer then judges EVERY PAIR, which a year match cannot: ALIGNED (same instant, same resolution), COARSENED (the sources speak at different resolutions — the pair only says what the coarser says), SKEWED (a side shows another date than the clock’s), BASIS-MISMATCH (one drawn on today’s or a fixed year’s borders, the other as of the date — a shared country code is not a shared territory), BASIS-UNVERIFIED (one side does not say how its units were drawn), or NOT COMPARABLE (a side states nothing for that date). Report the pair’s reason; never present the pair as one simultaneous measurement when it is not ALIGNED. Use for 「1914年の地図に何が描ける？」 / 「which layers work in 1600」 / before turning layers on for a past date. When the clock is in the past, a layer that states nothing about it is NOT drawn even with its box ticked, and its row says why — {"type":"timeTravel"} reports those ticked layers in its own result. For the instant ON THE CLOCK it also reports how much of the land inside a polity carries a recorded first-level subdivision (the rest is hatched on the map as «no record», not drawn as if it had none) and the ground two subdivisions claim at once, by kind: seam (a year-precision handover), duplicate (one unit held twice upstream), contested (two different units claim it; not judged).' },
+      { in: 'time.coverage', text: 'WHAT A MAP AT ONE INSTANT CAN DRAW: {"type":"timeCoverage","year"?:int (astronomical: 0 is 1 BC),"date"?:"YYYY-MM-DD","on"?:bool,"compare"?:[layerId,layerId,…]} = for EVERY layer (or only the ticked ones with on:true), whether its source states that instant — DRAWN (the source states it), DRAWN FROM ANOTHER DATE (a series past its last year, a dated snapshot on a later day — the layer names the date it shows), or NOT DRAWN (nothing states it: a live feed in the past, a modern snapshot before its date, a record outside its years) — with the reason in words. Nothing is switched on and the clock does not move. No year/date = the instant on the clock. WHEN COMPARING OR JOINING TWO LAYERS pass compare:[idA,idB,…] (2 to 6 ids) — the answer then judges EVERY PAIR, which a year match cannot: ALIGNED (same instant, same resolution), COARSENED (the sources speak at different resolutions — the pair only says what the coarser says), SKEWED (a side shows another date than the clock’s), BASIS-MISMATCH (one drawn on today’s or a fixed year’s borders, the other as of the date — a shared country code is not a shared territory), BASIS-UNVERIFIED (one side does not say how its units were drawn), or NOT COMPARABLE (a side states nothing for that date). Report the pair’s reason; never present the pair as one simultaneous measurement when it is not ALIGNED. Use for 「1914年の地図に何が描ける？」 / 「which layers work in 1600」 / before turning layers on for a past date. When the clock is in the past, a layer that states nothing about it is NOT drawn even with its box ticked, and its row says why — {"type":"timeTravel"} reports those ticked layers in its own result. For the instant ON THE CLOCK it also reports the ground the subdivisions cannot be answered for (the map draws today’s subdivisions where a source tracking changes covers the ground and records none, the record of the time elsewhere; ground no source covers at that instant, and today’s units stated to have begun later, where no unit of the time covers them, is hatched as «no record» — counted per present-day country: unrecorded, partial, whole, and the share covered) and the ground two subdivisions claim at once, by kind: seam (a year-precision handover), duplicate (one unit held twice upstream), contested (two different units claim it; not judged).' },
     ],
     schema: () => ({ type: 'object', properties: { year: int(), date: str(), on: bool(), compare: list(str(), 2, 6) } }),
     async run(a, dctx, K) { return coverage(a, K); },
@@ -253,7 +254,7 @@ export default [
     ],
     phrases: () => ['昔どこの国', 'ここを治めていた', '支配の変遷', 'この場所の歴史', '何という国だった'].concat(['who ruled here', 'place through time', 'what country was this', 'sovereignty history']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { place: str(), lng: num(), lat: num(), year: int(), date: str() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }] }),
-    async run(a, dctx, K) { const R = K.R, esc = K.esc, L = K.L, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L, HOST = K.HOST;
       const got = await pointOf(a, K); if (got.fail) return got.fail;
       const pt = got.pt;
       /* the record and its drawing live in js/place-history.js, fetched on first use (the card fetches the same module) */
@@ -270,7 +271,7 @@ export default [
         when.setHours(12, 0, 0, 0);
         when.setFullYear(y, m - 1, d);
         if (when.getFullYear() !== y || when.getMonth() !== m - 1 || when.getDate() !== d)
-          return R(false, K.warn(L('Enter a valid calendar day (YYYY-MM-DD).', '日付を YYYY-MM-DD 形式で指定してください。')));
+          return R(false, warn(L('Enter a valid calendar day (YYYY-MM-DD).', '日付を YYYY-MM-DD 形式で指定してください。')));
         day = y * 10000 + m * 100 + d;
       }
       const rec = await PH.placeHistory(pt, when);
@@ -377,7 +378,7 @@ export default [
     ],
     phrases: () => ['地震の記録', '過去の地震', '過去最大', '観測史上', '以来の規模', 'ぶりの規模', 'この地震は珍しい'].concat(['earthquake history', 'past earthquakes', 'largest earthquake ever', 'earthquake record', 'since records began', 'biggest quake since']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { place: str(), lng: num(), lat: num(), eventId: str(), radiusKm: num(50, 1000), minMagnitude: num(0, 10), select: str(), moment: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, geocode = K.geocode;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L, geocode = K.geocode;
       let pt = null, name = '';
       if (a.lng != null && a.lat != null && isFinite(+a.lng) && isFinite(+a.lat)) { pt = { lng: +a.lng, lat: +a.lat }; name = String(a.place || ''); }
       else if (a.place && /^(here|there)$/i.test(String(a.place).trim()) && K._herePoint) { pt = { lng: +K._herePoint.lng, lat: +K._herePoint.lat }; name = K._herePoint.name || ''; }
@@ -411,7 +412,7 @@ export default [
    coordinates; "here" (the point Atlas last touched); a name, geocoded; and, where the caller allows it, "center" — the
    map centre, said by the reader (⚠ #R302: a call naming no point is answered with a question, never given the centre). */
 async function pointOf(a, K, opts) {
-  const R = K.R, warn = K.warn, esc = K.esc, L = K.L, geocode = K.geocode;
+  const esc = K.esc, L = K.L, geocode = K.geocode;
   const place = a.place != null ? String(a.place) : '';
   if (a.lng != null && a.lat != null && isFinite(+a.lng) && isFinite(+a.lat)) return { pt: { lng: +a.lng, lat: +a.lat, name: place } };
   if (place && place.toLowerCase() === 'here' && K._herePoint) return { pt: { lng: +K._herePoint.lng, lat: +K._herePoint.lat, name: K._herePoint.name || '' } };
@@ -431,7 +432,7 @@ async function pointOf(a, K, opts) {
 
 /* (mobile-product) time.stepHere — the record of the point, its change instants, one step from the clock (or `from`) */
 async function stepHere(a, K) {
-  const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L, HOST = K.HOST;
+  const esc = K.esc, L = K.L, HOST = K.HOST;
   const got = await pointOf(a, K, { center: true }); if (got.fail) return got.fail;
   const pt = got.pt;
   const dir = /^(prev|previous|back|before|earlier|-1)$/i.test(String(a.dir || '').trim()) ? -1 : 1;
@@ -477,7 +478,7 @@ const cmpController = () => /** @type {any} */ (window).IntMapCompare;
    then side draws, and when no THEN could be taken (no instant given, the main map on the present, the window following
    it) that the window's year field is waiting — no year is chosen for the reader. */
 async function thenNowAt(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, esc = K.esc;
+  const L = K.L, esc = K.esc;
   const C = cmpController();
   if (!C || typeof C.thenNow !== 'function') return R(false, warn('' + L('The comparison window is not available', '比較ウィンドウが使えません')));
   const val = (v) => (v == null || v === '' ? undefined : String(v).trim());
@@ -492,7 +493,7 @@ async function thenNowAt(a, K) {
   return R(true, note('✓ ') + h, { want, compare: st, needsThen: !!(r && r.needsThen) });
 }
 async function compareAt(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, esc = K.esc;
+  const L = K.L, esc = K.esc;
   /* ⚠ READ OFF THE WINDOW'S PUBLISHED CONTROLLER, NOT IMPORTED FROM js/compare.js: this module is in Atlas's lazy chunk,
      and a lazy chunk importing js/compare.js (eager, and itself importing modules other lazy chunks share) split three
      shared modules out of the boot chunk — eager.requests 9 → 12, measured with scripts/perf-budget.mjs. */
@@ -522,7 +523,7 @@ async function compareAt(a, K) {
   return R(true, note('✓ ') + h, { want, compare: st });
 }
 async function lapse(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, esc = K.esc;
+  const L = K.L, esc = K.esc;
   const TL = await import('./time-lapse.js');
   if (a.play === false) { const s = TL.stopLapse('stopped'); return R(true, note('✓ ' + L('Time-lapse stopped at ', 'タイムラプスを停止: ') + esc(s.at || L('now', '現在'))), { want: { lapse: { playing: false } }, lapse: s }); }
   const from = a.from != null && a.from !== '' ? a.from : (a.year != null ? Math.round(+a.year) : null);
@@ -538,7 +539,7 @@ async function lapse(a, K) {
 /* (timelapse-video-export) THE LAPSE WRITTEN TO A VIDEO — the recorder sits in the Chronos panel's export row (js/time-lapse.js
    `openRecorder`), which is where the reader watches the progress and saves the file, so the panel is opened first. */
 async function record(a, from, to, TL, K) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, esc = K.esc;
+  const L = K.L, esc = K.esc;
   if (from == null) return R(false, warn('' + L('Give the lapse a start (a year or a date)', 'タイムラプスの開始（年か日付）を指定してください')));
   try { const tl = document.getElementById('news-timeline'), tg = document.getElementById('ntl-toggle'); if (tl && tg && tl.classList.contains('collapsed')) tg.click(); } catch (_) { /* no panel: openRecorder says so */ }
   const M = await TL.openRecorder();
@@ -559,7 +560,7 @@ async function record(a, from, to, TL, K) {
   { want: { lapse: { playing: true } }, lapse: l, recording: s });
 }
 
-async function travel(a, dctx, K) { const L = K.L, R = K.R, note = K.note, warn = K.warn, ymdISO = K.ymdISO;
+async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO;
       { try{ const T=IntMapTime;
           const synced=L('the whole map (news, countries, borders, climate era) moves with it','地図全体（ニュース・国データ・国境・気候区分）が同期します','die ganze Karte bewegt sich mit','вся карта движется вместе','todo el mapa se mueve con él');
           const nowMsg=()=>R(true, note('✓ '+L('Back to now','現在に戻しました','Zurück zu jetzt','Вернулись в настоящее','Volvimos al presente')));
@@ -584,8 +585,9 @@ async function travel(a, dctx, K) { const L = K.L, R = K.R, note = K.note, warn 
    instant and any layer; `time.travel` appends, for the instant it just moved to, the TICKED layers that
    are not drawn and the ones showing another date — so Atlas learns it in the same result that moved the
    clock, not by asking again (.agents/rules/one-pass-or-a-reason.md §2 ②). */
-/* (hist-coverage) the subdivision record's own answer for the instant the map is on: how much of the land
-   inside a polity it covers, how many polities it is silent or partial about (the hatched ground), and the
+/* (hist-coverage) the subdivision record's own answer for the instant the map is on: over the ground no tracking source
+   answers for at that instant (hist-admin-continuity), how much the record of the time covers, how many present-day
+   countries it is silent or partial about (the hatched ground), and the
    double claims by kind — js/time-admin1.js `coverage().known`, the same numbers the map is drawn from.
    Only for the instant on the clock: the measure runs on the collection the map is showing. */
 function subdivisionsAt(c) {
@@ -617,7 +619,7 @@ function coverageHtml(c, K, all) {
   return h;
 }
 async function coverage(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, esc = K.esc;
+  const L = K.L, esc = K.esc;
   const LT = window.IntMapLayerTime;
   if (!LT) return R(false, warn('' + L('The layer time table is not available', 'レイヤーの時間表が使えません')));
   let when = null;
@@ -655,7 +657,7 @@ async function withCoverage(res, K) {
    The same reader the page uses (js/year-book.js `readYear` over `pageDeps`), so what Atlas says about 1920 is what the
    reader would read on the page — and the answer names the record each fact comes from. */
 async function yearbook(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, esc = K.esc, note = K.note, HOST = K.HOST;
+  const L = K.L, esc = K.esc, HOST = K.HOST;
   const T = IntMapTime;
   let when = null;
   if (a.date) { const d = new Date(String(a.date)); if (!isNaN(d.getTime())) when = d; }
@@ -673,7 +675,7 @@ async function yearbook(a, K) {
    The same reader the search card and the sheet use (js/on-this-day.js), so what Atlas says about 3 October is what the
    reader would read in the sheet, worded the same way, and an event Atlas opens is opened by the card's own opener. */
 async function onThisDay(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, esc = K.esc, note = K.note, HOST = K.HOST;
+  const L = K.L, esc = K.esc, HOST = K.HOST;
   const OTD = await import('./on-this-day.js');
   const lang = (HOST && HOST.lang) || 'en';
   const md = a.date != null && String(a.date).trim() !== '' ? OTD.mdOf(a.date) : OTD.mdOf(new Date());
@@ -704,7 +706,7 @@ async function onThisDay(a, K) {
    The same reader the generated pages use (js/weekly-earth.js), so what Atlas says about a week is what its page says,
    worded the same way, and an item Atlas opens is opened by the same link the page writes. */
 async function weeklyEarth(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, esc = K.esc, note = K.note, HOST = K.HOST;
+  const L = K.L, esc = K.esc, HOST = K.HOST;
   const WE = await import('./weekly-earth.js');
   const lang = (HOST && HOST.lang) || 'en';
   let idx;
@@ -750,7 +752,7 @@ async function weeklyEarth(a, K) {
    days inside the period. What is decided — the period, the diff of the polities, the statistics and the layers, the order
    of the events — is in js/atlas-reasoning.js as pure functions of values; this gathers them and writes the answer. */
 async function changes(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, esc = K.esc, note = K.note, HOST = K.HOST;
+  const L = K.L, esc = K.esc, HOST = K.HOST;
   const T = IntMapTime;
   const P = changesPeriod(a, T.min, Date.now());
   if (!P.ok) {

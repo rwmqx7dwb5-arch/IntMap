@@ -96,7 +96,7 @@ async function run(o) {
   });
   let html = '';
   try {
-    html = await pin(o.places || placesOf(), { text: '', citations: [], contentClass: 'geographic' });
+    html = String(await pin(o.places || placesOf(), { text: '', citations: [], contentClass: 'geographic' }));   /* the note is a markup object (js/safe-html.js) */
   } finally { globalThis.fetch = realFetch; }
   return { html, seen };
 }
@@ -228,7 +228,7 @@ async function runR545(o) {
     ledger: ('ledger' in o) ? o.ledger : null,
   });
   let html = '';
-  try { html = await pin(o.places || [], { text: '', citations: [], contentClass: 'geographic' }); }
+  try { html = String(await pin(o.places || [], { text: '', citations: [], contentClass: 'geographic' })); }   /* the note is a markup object */
   finally { globalThis.fetch = realFetch; }
   return { html, seen };
 }
@@ -338,7 +338,7 @@ test('R545 ②c: a lookup that never answered is reported as the lookup, not as 
 });
 
 test('R545 ②d: a verdict built the old way still prints the line it always printed', () => {
-  const html = V._atlMappingNoteHtml({ mapped: [], unplaced: ['Ube Port'], ambiguous: [] }, null, {});
+  const html = String(V._atlMappingNoteHtml({ mapped: [], unplaced: ['Ube Port'], ambiguous: [] }, null, {}));   /* a markup object (output-taint) */
   assert.deepEqual(listAfterR545(html, LINE.not_found), ['Ube Port'],
     'a caller that predates `unplacedBy` now prints nothing at all — the fallback is missing');
 });
@@ -495,9 +495,9 @@ test('R150 #10 source-concentration audit is real (normalized domains + official
   const spread = V._atlAuditSources(['https://www.mhlw.go.jp/x', 'https://www.reuters.com/y', 'https://apnews.com/z']);
   assert.equal(spread.concentrated, false, 'three independent sources are not a concentration');
   assert.deepEqual(spread.official, ['mhlw.go.jp'], 'official/primary detection by institutional TLD (no per-site hardcoding)');
-  const note = V._atlMappingNoteHtml({ mapped: ['A'], unplaced: [], ambiguous: [] }, one, {});
+  const note = String(V._atlMappingNoteHtml({ mapped: ['A'], unplaced: [], ambiguous: [] }, one, {}));
   assert.match(note, /Sources here concentrate on one site/, 'honest one-domain caveat');
-  assert.doesNotMatch(V._atlMappingNoteHtml({ mapped: ['A'], unplaced: [], ambiguous: [] }, spread, {}), /concentrate on one site/,
+  assert.doesNotMatch(String(V._atlMappingNoteHtml({ mapped: ['A'], unplaced: [], ambiguous: [] }, spread, {})), /concentrate on one site/,
     'and no caveat where there is nothing to warn about');
 });
 

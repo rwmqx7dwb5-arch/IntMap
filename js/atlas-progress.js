@@ -68,6 +68,7 @@
  *  ⚠ NO BACK-TICKS ANYWHERE IN THIS FILE — CONSTITUTION §2. The CSS is built from quoted strings
  *  and `+`, for the same reason js/atlas-styles.js is.
  * ==========================================================================*/
+import './safe-html.js';   /* publishes globalThis.IntMapSafe — stageHtml leaves as a markup object */
 import { everyTick } from './runtime.js';   /* (#R408) the one timer wheel — the elapsed clock is not a private setInterval */
 
 
@@ -150,8 +151,7 @@ export function makeAtlasProgress(HOST, deps) {
      ⚠ It carries the phase it was opened for as data rather than as text: a marker that says
      nothing is still the answer to 「is this reply finished?」, and `:empty` takes it off the page. */
   function stageHtml(kind) {
-    return '<span class="atl-stage" role="status" aria-live="polite" data-phase="'
-      + esc(String(kind || 'think')) + '"></span>';
+    return globalThis.IntMapSafe.markup`<span class="atl-stage" role="status" aria-live="polite" data-phase="${String(kind || 'think')}"></span>`;
   }
   function setStage(el, kind) {
     try {

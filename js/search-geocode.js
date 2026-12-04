@@ -12,6 +12,8 @@ import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { MAP_ANSWER_EVENT } from './mobile-sheet.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (fetch-deadline-layer) the postcode outline's read ends, under the host's clock */
+import { clockFor } from './proxy-fetch.js';
 
 /* ══ THE EMPTY FIELD SHOWS NOTHING (2026-11-18, the reader: 「上部の地名検索バーに入力しようとしたら色々出てくるあれ
    うざいから削除して」) ═══════════════════════════════════════════════════════════════════════════════════════════
@@ -577,8 +579,8 @@ export function searchGeocode(HOST){
         +'&polygon_threshold=0.0003&bounded=1&viewbox='+(lng-d)+','+(lat+d)+','+(lng+d)+','+(lat-d)
         +'&postalcode='+encodeURIComponent(code);
       const _g=window.IntMapNominatimGate; if(_g) await _g.nominatimSlot();   /* (#R489) the one Nominatim floor — js/nominatim-gate.js */
-      const r=await fetch(u,{headers:{Accept:'application/json'}}); if(!r.ok) return;
-      const j=await r.json(); if(!Array.isArray(j)||!j.length) return;
+      const r=await readWithin(u,clockFor(u),{headers:{Accept:'application/json'}},{idle:true}); if(!r.ok) return;
+      const j=JSON.parse(r.text); if(!Array.isArray(j)||!j.length) return;
       const polys=j.filter(o=>o&&o.geojson&&/Polygon/.test(o.geojson.type||''));
       if(!polys.length) return;   /* ⚠ no real boundary → draw NOTHING, exactly like a place label (#R59) */
       /* nearest to where the search actually landed, so a code shared across countries cannot win */
@@ -628,7 +630,7 @@ export function searchGeocode(HOST){
       <div class="src-card">
         <h4>${icon('pin')} ${IntMapSafe.html(primary)}</h4>
         <div class="src-sub">${IntMapSafe.html(restAdmin||country||'')}</div>
-        <div class="src-row"><span>${HOST.t('coords')}</span><b>${HOST.fmtLL(lng,lat)}</b></div>
+        <div class="src-row"><span>${HOST.t('coords')}</span><b>${IntMapSafe.html(HOST.fmtLL(lng,lat))}</b></div>
         ${type?`<div class="src-row"><span>${IntMapLang.t(HOST.lang,'Type','種別','Typ','Тип','Tipo')}</span><b>${IntMapSafe.html(type)}</b></div>`:''}
         <div class="src-row"><span>${HOST.t('elev')}</span><b id="src-elev">${IntMapLang.t(HOST.lang,'Loading...','取得中...','Lädt…','Загрузка…','Cargando…')}</b></div>
         <div class="src-actions">

@@ -140,8 +140,8 @@ export function makeGisUnits({ publish = true } = {}) {
          setting is written in). */
       mmHg: { f: 133.322387415, d: dim(-1, 1, -2) }, inHg: { f: 3386.389, d: dim(-1, 1, -2) },
       /* energy and power (J = kg·m²·s⁻², W = J/s) */
-      J: { f: 1, d: dim(2, 1, -2) }, kJ: { f: 1e3, d: dim(2, 1, -2) },
-      W: { f: 1, d: dim(2, 1, -3) }, kW: { f: 1e3, d: dim(2, 1, -3) }, MW: { f: 1e6, d: dim(2, 1, -3) },
+      J: { f: 1, d: dim(2, 1, -2) }, Wh: { f: 3600, d: dim(2, 1, -2) },
+      W: { f: 1, d: dim(2, 1, -3) },
       /* angle */
       rad: { f: 1, d: dim(0, 0, 0, 0, 1) }, '°': { f: Math.PI / 180, d: dim(0, 0, 0, 0, 1) },
       deg: { f: Math.PI / 180, d: dim(0, 0, 0, 0, 1) },
@@ -153,6 +153,16 @@ export function makeGisUnits({ publish = true } = {}) {
 
     /* Superscript digits and the two ASCII spellings of an exponent, so m², m^2 and m2 are one. */
     const SUP = { '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁰': 0 };
+    // BIPM SI prefixes are case-sensitive. Wh is the conventional product W·h.
+    const PREFIX = { q: -30, r: -27, y: -24, z: -21, a: -18, f: -15, p: -12, n: -9, μ: -6, µ: -6,
+      m: -3, c: -2, d: -1, da: 1, h: 2, k: 3, M: 6, G: 9, T: 12, P: 15, E: 18, Z: 21, Y: 24, R: 27, Q: 30 };
+    function unitAtom(name) {
+      if (Object.hasOwn(ATOMS, name)) return ATOMS[name];
+      const parts = /^(da|\p{L})(Wh|W|J)$/u.exec(name);
+      if (!parts || !Object.hasOwn(PREFIX, parts[1])) return null;
+      const base = ATOMS[parts[2]];
+      return { f: base.f * 10 ** PREFIX[parts[1]], d: base.d };
+    }
 
     const isNum = (v) => typeof v === 'number' && isFinite(v);
     /* 「述べた」 — an absent, empty or whitespace-only unit is silence, not a unit. */
@@ -182,13 +192,13 @@ export function makeGisUnits({ publish = true } = {}) {
       else {
         const hat = /\^(-?\d+)$/.exec(t);
         if (hat) { exp = Number(hat[1]); t = t.slice(0, hat.index); }
-        else if (!Object.prototype.hasOwnProperty.call(ATOMS, t)) {
+        else if (!unitAtom(t)) {
           const tail = /^(.*?)(\d)$/.exec(t);
-          if (tail && Object.prototype.hasOwnProperty.call(ATOMS, tail[1])) { exp = Number(tail[2]); t = tail[1]; }
+          if (tail && unitAtom(tail[1])) { exp = Number(tail[2]); t = tail[1]; }
         }
       }
-      if (!Object.prototype.hasOwnProperty.call(ATOMS, t)) return null;
-      return { atom: ATOMS[t], exp: exp, name: t };
+      const atom = unitAtom(t);
+      return atom ? { atom, exp, name: t } : null;
     }
 
     /* `unit` → { f, d, off, affine } or null when any factor is unknown. ⚠ NULL IS 「わからない」,
@@ -253,6 +263,23 @@ export function makeGisUnits({ publish = true } = {}) {
       return ((v * pa.f + pa.off) - pb.off) / pb.f;
     }
 
+    function temperatureOf(band) {
+      const unit = parse(band?.unit);
+      if (!unit || !dimEq(unit.d, ATOMS.K.d)) return null;
+      return band.temperature === 'difference' || band.temperature === 'anomaly' ? band.temperature : 'absolute';
+    }
+
+    function temperatureArithmetic(a, b, op) {
+      if (!a || !b) return { ok: true };
+      const left = a === 'absolute', right = b === 'absolute';
+      let temperature;
+      if (op === '-') temperature = left === right ? 'difference' : left ? 'absolute' : null;
+      else if (op === '+') temperature = left && right ? null : left || right ? 'absolute' : 'difference';
+      else if (left === right) temperature = a === b ? a : 'difference';
+      return temperature ? { ok: true, temperature }
+        : { ok: false, why: 'unit-mismatch', detail: { op, a, b, verdict: 'temperature-semantics' } };
+    }
+
     function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a; }
     /* v·(fa/fb) + (oa − ob)/fb with every ratio an integer pair, then ONE division — the order that
        keeps a decimal relationship (0 °C = 32 °F, 100 °C = 212 °F) exact for representable inputs.
@@ -312,7 +339,15 @@ export function makeGisUnits({ publish = true } = {}) {
           return { ok: false, why: 'unit-mismatch', detail: { op: opName, a: c.a, b: c.b, verdict: c.verdict } };
         }
       }
-      if (named.length) return res(named[0].unit, named[0].unit === '1' ? 'dimensionless' : 'stated');
+      if (named.length) {
+        let temperature = named[0].temperature;
+        for (const part of named.slice(1)) {
+          const pair = temperatureArithmetic(temperature, part.temperature, opName);
+          if (!pair.ok) return pair;
+          temperature = pair.temperature;
+        }
+        return res(named[0].unit, named[0].unit === '1' ? 'dimensionless' : 'stated', { temperature });
+      }
       return res(null, weakest(parts.map((p) => p.state)));
     }
 
@@ -352,7 +387,12 @@ export function makeGisUnits({ publish = true } = {}) {
       const rules = funcRules();
       function walk(n) {
         if (!n || typeof n !== 'object') return res(null, 'undetermined', { why: 'unit-node-unreadable', detail: { node: String(n) } });
-        if (n.t === 'field') { const u = stated(of(n.name)); return u == null ? res(null, 'unstated', { detail: { field: String(n.name) } }) : res(u, u === '1' ? 'dimensionless' : 'stated'); }
+        if (n.t === 'field') {
+          const spec = of(n.name), band = spec && typeof spec === 'object' ? spec : { unit: spec };
+          const u = stated(band.unit);
+          return u == null ? res(null, 'unstated', { detail: { field: String(n.name) } })
+            : res(u, u === '1' ? 'dimensionless' : 'stated', { temperature: temperatureOf(band) });
+        }
         if (n.t === 'num') return res(null, 'neutral');
         if (n.t === 'null') return res(null, 'neutral');
         if (n.t === 'str' || n.t === 'bool') return res(null, 'non-quantity');
@@ -387,9 +427,9 @@ export function makeGisUnits({ publish = true } = {}) {
           /* One side carries no unit. × lets the other through; ÷ does too when the DIVISOR is the
              bare one, and answers 「決まらない」 when the divisor is the one with the unit, because
              `1 / km` is a spelling nobody wrote (see the header). */
-          if (n.op === '*') { const u = a.unit || b.unit; return u ? res(u, u === '1' ? 'dimensionless' : 'stated') : res(null, weakest([a.state, b.state])); }
+          if (n.op === '*') return a.unit ? a : b.unit ? b : res(null, weakest([a.state, b.state]));
           if (b.unit) return res(null, 'undetermined', { why: 'unit-not-derived', detail: { op: n.op, a: a.unit, b: b.unit } });
-          return a.unit ? res(a.unit, a.unit === '1' ? 'dimensionless' : 'stated') : res(null, weakest([a.state, b.state]));
+          return a.unit ? a : res(null, weakest([a.state, b.state]));
         }
         if (n.t === 'call') {
           const args = Array.isArray(n.args) ? n.args : [];
@@ -670,7 +710,7 @@ export function makeGisUnits({ publish = true } = {}) {
        now computed in exact integers (0 °C → 31.999999999999986 °F became 32), so a replayed
        temperature step can land one unit in the last place from where it did. `ftUS`, `tsubo` (坪),
        `mmHg` and `inHg` turn refusals into answers and move no existing one. */
-    const KERNEL_VERSION = 'units-5';
+    const KERNEL_VERSION = 'units-7';
     /* ⚠ ONLY THE CODES THAT LEAVE HERE AS `ok:false`. The `quantity-*` and `summing-*` codes below
        are VERDICTS a caller reads and reports in its own words — they are not this kernel refusing an
        op, and declaring them here would tell tests/geo-gis-datasets-checks.test.mjs #R729 ④ to look for a sentence in js/gis-panel.js
@@ -678,7 +718,7 @@ export function makeGisUnits({ publish = true } = {}) {
     const REFUSALS = ['unit-mismatch'];
 
     const API = {
-      parse, compare, convert, unitOfExpr, stated,
+      parse, compare, convert, unitOfExpr, stated, temperatureOf, temperatureArithmetic,
       atoms: () => Object.keys(ATOMS).slice(),
       dimensionless: (u) => { const p = parse(u); return p ? dimZero(p.d) : false; },
       /* ② 量の意味 — the vocabulary is published so that a supplier declaring a quantity, and a panel

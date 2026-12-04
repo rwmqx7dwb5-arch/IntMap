@@ -33,7 +33,7 @@ export function analysisEdu(HOST){
     /* (#R21) Renamed to QUIZ MODE; flags render via flagcdn images (Windows shows emoji flags as
        bare letters like "DE"); 4 new quiz types: country→capital, population duel, area duel,
        country silhouette. */
-    const flagH=(s,h)=>window.imFlagHTML?window.imFlagHTML(s&&s.flag,h||20):((s&&s.flag)||'');
+    const flagH=(s,h)=>window.imFlagHTML?window.imFlagHTML(s&&s.flag,h||20):window.IntMapSafe.flag(s&&s.flag);   /* (output-taint) a former state's flag is an image, an emoji is text — IntMapSafe.flag tells them apart */
     function header(){ return '<div class="tp-header" style="cursor:move;"><span class="tp-title">'+icon('graduation')+' '+(IntMapLang.t(HOST.lang,"Quiz mode","クイズモード","Quizmodus","Режим викторины","Modo cuestionario"))+'</span><button class="tp-close" title="'+t('close')+'">×</button></div>'+
       '<div style="font-size:11px;color:var(--text-muted);margin:0 0 8px;">'+(IntMapLang.t(HOST.lang,"Score ","スコア ","Punkte ","Счёт ","Puntuación "))+score+'/'+total+' · '+(IntMapLang.t(HOST.lang,"streak ","連続正解 ","Serie ","серия ","racha "))+streak+'</div>'; }
     function wire(){ panel.querySelector('.tp-close').onclick=closeP; try{ makeDraggable(panel,panel.querySelector('.tp-header')); }catch(_){} }
@@ -80,7 +80,7 @@ export function analysisEdu(HOST){
     function card(s,ok,extra){ const f=(v)=>{ if(v==null) return '—'; if(v>=1e9) return (v/1e9).toFixed(2)+'B'; if(v>=1e6) return (v/1e6).toFixed(1)+'M'; return Number(Math.round(v)).toLocaleString(); };
       return '<div style="border:1px solid '+(ok?'rgba(52,199,89,0.5)':'rgba(255,69,58,0.5)')+';border-radius:12px;padding:10px 12px;margin-top:8px;background:'+(ok?'rgba(52,199,89,0.08)':'rgba(255,69,58,0.07)')+';font-size:12px;line-height:1.6;">'+
         '<div style="font-weight:700;font-size:14px;">'+(ok?icon('check-circle'):icon('close'))+' '+flagH(s,18)+' '+esc(cname(s))+'</div>'+(extra||'')+
-        '<div style="color:var(--text-muted);margin-top:3px;">'+(IntMapLang.t(HOST.lang,"Capital","首都","Hauptstadt","Столица","Capital"))+': '+esc(s.capital||'—')+' · '+(IntMapLang.t(HOST.lang,"Pop","人口","Bev.","Нас.","Pobl."))+': '+f(s.pop)+(s.gdp!=null?' · GDP: '+(typeof fmtMoney==='function'?fmtMoney(s.gdp):'$'+s.gdp+'B'):'')+(s.area!=null?' · '+f(s.area)+' km²':'')+'</div></div>'; }
+        '<div style="color:var(--text-muted);margin-top:3px;">'+(IntMapLang.t(HOST.lang,"Capital","首都","Hauptstadt","Столица","Capital"))+': '+esc(s.capital||'—')+' · '+(IntMapLang.t(HOST.lang,"Pop","人口","Bev.","Нас.","Pobl."))+': '+f(s.pop)+(s.gdp!=null?' · GDP: '+(typeof fmtMoney==='function'?fmtMoney(s.gdp):'$'+Number(s.gdp)+'B'):'')+(s.area!=null?' · '+f(s.area)+' km²':'')+'</div></div>'; }
     function next(){ const p=ensure(); const all=pool();
       if(all.length<8){ p.innerHTML=header()+'<div style="font-size:12px;color:var(--text-muted);">'+(IntMapLang.t(HOST.lang,"Country data is still loading — try again in a moment.","国データを読み込み中です。少し待ってから開いてください。","Länderdaten werden noch geladen — bitte gleich erneut versuchen.","Данные по странам ещё загружаются — попробуйте через мгновение.","Los datos de países aún se están cargando; inténtelo en un momento."))+'</div>'; wire(); return; }
       let answer=pick(all);

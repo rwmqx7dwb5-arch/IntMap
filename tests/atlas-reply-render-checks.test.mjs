@@ -71,9 +71,11 @@ globalThis.document = globalThis.document || {
   createElement() { return { style: {}, appendChild() {}, remove() {} }; },
 };
 
-const R = makeAtlasReply({}, {
+const R0 = makeAtlasReply({}, {
   L: (en) => en, esc, fitTo: (x) => x, fmtVal: (x) => x, highlight: (x) => x, note: () => {}, warn: () => {},
 });
+/* mdMini hands its reader a MARKUP OBJECT (js/safe-html.js); what these tests read is the markup it carries */
+const R = { ...R0, mdMini: (s) => String(R0.mdMini(s)) };
 const CSS = atlasPanelCSS();
 /* a leading "## " keeps _atlStanza's reflow out of the way, so each test asserts about the PARSER */
 const md = (src) => R.mdMini('## _\n\n' + src);
@@ -435,13 +437,14 @@ test('R156 #1 KaTeX is loaded (pinned, self-hosted) + math renderer with gracefu
     assert.match(raw, /atl-math-raw" data-tex="x&lt;y" data-display="1"><code>x&lt;y<\/code>/,
       'KaTeX-unavailable/broken → escaped raw LaTeX fallback (data-tex carried for late upgrade)');
     let seen = null;
-    globalThis.window.katex = { renderToString: (tex, o) => { seen = { tex, o }; return '<span class="k">' + tex + '</span>'; } };
+    /* KaTeX builds the formula into an element (katex.render) and the markup is read back off it */
+    globalThis.window.katex = { render: (tex, el, o) => { seen = { tex, o }; el.innerHTML = '<span class="k">' + tex + '</span>'; } };
     const typeset = md('Display $$x^2$$ end.');
     assert.ok(seen, 'feature-detects KaTeX before using it — and uses it when it is there');
     assert.equal(seen.o.displayMode, true, 'display math is typeset as display');
     assert.equal(seen.o.throwOnError, false, 'throwOnError:false — one bad formula never breaks the reply');
     assert.match(typeset, /<span class="k">x\^2<\/span>/);
-    globalThis.window.katex = { renderToString: () => { throw new Error('bad formula'); } };
+    globalThis.window.katex = { render: () => { throw new Error('bad formula'); } };
     assert.match(md('Display $$\\bad{$$ end.'), /atl-math-raw/, 'a formula KaTeX throws on falls back to the raw text, not to nothing');
   } finally { if (had === undefined) delete globalThis.window.katex; else globalThis.window.katex = had; }
   /* the late-load upgrade walks the DOM — a spelling */
@@ -539,3 +542,13 @@ test('R151 #11 Atlas source cards drop SNS / UGC / shorteners / video hosts', ()
   assert.match(html, /badSourceHost:function\(h\)\{/, 'exposed on IntMapAtlasDebug');
 });
 
+
+/* (output-taint) the renderer's result crosses into other files (the briefing, the notebook, the live draft) and is
+   written into markup there through a template — which takes a MARKUP OBJECT as it is and escapes anything else.
+   So mdMini must hand on a markup object: a plain string would reach those readers as escaped text. */
+test('mdMini returns a markup object that a template takes as it is, with the author text still escaped', () => {
+  const out = R0.mdMini('a <b>bold</b> **word**');
+  const placed = String(globalThis.IntMapSafe.markup`${out}`);
+  assert.equal(placed, String(out), 'a template places the rendered reply unescaped — it is markup the renderer vouches for');
+  assert.ok(placed.includes('&lt;b&gt;bold&lt;/b&gt;'), 'and the author text inside it was escaped by the renderer');
+});

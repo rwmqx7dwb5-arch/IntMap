@@ -31,7 +31,7 @@
  *  ⚠ CRS: the default of the standard is CRS84 (lon/lat), which is what the dataset is registered as.
  * ==========================================================================*/
 
-import { explainFetchFailure, describeResponse, stacNextRequest, stacRequestInit, stacRasterBands, stacContinuation, readStacContinuation } from './gis-http.js';
+import { explainFetchFailure, describeResponse, stacNextRequest, stacRequestInit, stacRasterBands, stacAssetTime, stacContinuation, readStacContinuation } from './gis-http.js';
 import { reachingFetch } from './gis-fetch.js';
 import { asBox, boundsOf, hasArea, splitBox } from './gis-catalog-search.js';
 
@@ -258,8 +258,10 @@ export function makeGisOgcApi() {
           for (const [key, asset] of Object.entries(f.assets || {})) {
             if (typeof asset?.href !== 'string' || !asset.href) continue;
             try { pr['asset:' + key] = new URL(asset.href, base).href; } catch (_) { continue; }
-            const bands = stacRasterBands(asset);
+            const bands = stacRasterBands(asset, f.properties);
             if (bands) pr['asset-bands:' + key] = JSON.stringify(bands);
+            const observation = stacAssetTime(asset, f.properties);
+            if (observation.datetime) pr['asset-time:' + key] = JSON.stringify(observation);
           }
           if (typeof pr.datetime === 'string') {
             sawInstant = true;

@@ -529,7 +529,6 @@
     "tests/pages-listing-pipe-checks.test.mjs": 0,
     "tests/pan-smoothness-checks.test.mjs": 0,
     "tests/panel-rows-checks.test.mjs": 0.3,
-    "tests/perf-baseline-auto-tighten-checks.test.mjs": 0.1,
     "tests/perf-measure-parity-checks.test.mjs": 1.3,
     "tests/perf-startup-and-cache-checks.test.mjs": 0.5,
     "tests/photo-geo-checks.test.mjs": 9.5,

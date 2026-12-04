@@ -89,14 +89,14 @@ export function makeI18nLate(HOST, CTX) {
     if(!on){ host.innerHTML=''; return; }
     const cf=TK.getConfig(); const L=(k)=>{ try{ return (i18n[HOST.lang]&&i18n[HOST.lang][k])||i18n.en[k]||k; }catch(_){ return k; } };
     const groups=[['fx',L('tkgFx')],['idx',L('tkgIdx')],['com',L('tkgCom')],['crypto',L('tkgCrypto')]];
-    let html='<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">'+L('tkItems')+'</div>';
+    let html='<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">'+IntMapSafe.html(L('tkItems'))+'</div>';
     html+='<div style="display:flex;flex-wrap:wrap;gap:6px 12px;">';
     groups.forEach(([g,gl])=>{ const items=cf.list.filter(s=>s.g===g); if(!items.length) return;
-      html+='<div style="flex:1 1 44%;min-width:130px;"><div style="font-size:10.5px;font-weight:700;color:var(--text-muted);letter-spacing:.03em;margin:2px 0 3px;">'+gl+'</div>';
-      items.forEach(s=>{ html+='<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 0;cursor:pointer;"><input type="checkbox" data-tks="'+s.k+'"'+(cf.syms.has(s.k)?' checked':'')+'> '+s.l+'</label>'; });
+      html+='<div style="flex:1 1 44%;min-width:130px;"><div style="font-size:10.5px;font-weight:700;color:var(--text-muted);letter-spacing:.03em;margin:2px 0 3px;">'+IntMapSafe.html(gl)+'</div>';
+      items.forEach(s=>{ html+='<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;padding:2px 0;cursor:pointer;"><input type="checkbox" data-tks="'+IntMapSafe.html(s.k)+'"'+(cf.syms.has(s.k)?' checked':'')+'> '+IntMapSafe.html(s.l)+'</label>'; });
       html+='</div>'; });
     html+='</div>';
-    html+='<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 0 0;margin-top:6px;border-top:1px solid var(--glass-border,rgba(128,128,128,0.18));cursor:pointer;"><input type="checkbox" data-tknews="1"'+(cf.news?' checked':'')+'> '+L('tkNews')+'</label>';
+    html+='<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 0 0;margin-top:6px;border-top:1px solid var(--glass-border,rgba(128,128,128,0.18));cursor:pointer;"><input type="checkbox" data-tknews="1"'+(cf.news?' checked':'')+'> '+IntMapSafe.html(L('tkNews'))+'</label>';
     host.innerHTML=html;
     const commit=()=>{ const syms=Array.from(host.querySelectorAll('input[data-tks]:checked')).map(c=>c.getAttribute('data-tks'));
       const news=!!host.querySelector('input[data-tknews]:checked'); try{ TK.setConfig({syms,news}); }catch(_){} };

@@ -66,8 +66,21 @@ export function newId(now) {
   return 'kn-' + t + '-' + r;
 }
 
-/** Fold display variants while preserving punctuation within the statement, such as a decimal point. */
-function statementKey(s) { return String(s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.!?。！？]+$/, ''); }
+/** The verified text version preserves distinctions such as SI prefix case and scientific symbols. */
+function statementKey(s) { return String(s ?? '').normalize('NFC'); }
+
+function statementIdentity(statement) {
+  const text = statementKey(statement).replace(/\s+/gu, ' ').trim().replace(/[.!?。！？]+$/u, '');
+  // Preserve the full scientific wording. In other prose, title-case words may begin a sentence.
+  return /\p{N}/u.test(text) ? text : text.replace(/(?<!\p{L})\p{Lu}\p{Ll}{2,}(?!\p{L})/gu, (word) => word.toLowerCase());
+}
+
+function sameStatement(a, b) {
+  if (statementIdentity(a.statement) === statementIdentity(b.statement)) return true;
+  const supports = (x, y) => x.quantities?.length && x.quantities.every((fact) =>
+    compareObservedClaim(y.statement, fact, { geography: y.place?.name }).status === 'supported');
+  return supports(a, b) && supports(b, a);
+}
 
 function calendarDate(year, month = 1, day = 1) {
   const date = new Date(0);
@@ -122,7 +135,7 @@ function provedSource(e, context, statement, geography) {
   const proof = { ...observed.proof };
   if (observed.heldDocument && statement) {
     const match = compareDocumentClaim(statement, observed.heldDocument, { excerpt: e.excerpt, geography });
-    if (match.status === 'supported') proof.support = { ...match, claim: statementKey(statement) };
+    if (match.status === 'supported') proof.support = { ...match, claimVersion: statementKey(statement) };
     else proof.supportCheck = { status: match.status, reason: match.reason };
   }
   if (statement && !observed.heldDocument) {
@@ -153,7 +166,7 @@ function webSupports(source, statement, geography) {
   return source.origin === 'web' && sourceWasRead(source) && support?.status === 'supported'
     && !!support.location?.paragraph && !!support.text && support.version === source.proof.version
     && arr(support.context).length > 0
-    && support.version === source.evidenceId && support.claim === statementKey(statement)
+    && support.version === source.evidenceId && support.claimVersion === statementKey(statement)
     && namesScope(support.geography || support.text, geography);
 }
 
@@ -528,14 +541,18 @@ export function makeKnowledgeStore(backend) {
       const { m, n, twin, marked } = await B.mutateAll((persisted) => {
         const m = new Map(persisted.map(normalize).filter(Boolean).map((row) => [row.id, row]));
         if (claim.supersedes.concat(claim.contradicts).some((id) => !m.has(id))) throw new Error('unknown_claim');
-        const key = statementKey(claim.statement);
         const twin = Array.from(m.values()).find((c) => c.kind !== 'stale' && !c.verificationUnobserved
           && !claim.supersedes.includes(c.id) && !claim.contradicts.includes(c.id)
-          && statementKey(c.statement) === key && sameClaimScope(c, claim));
+          && sameClaimScope(c, claim) && sameStatement(c, claim));
         const marked = [], rows = [];
         let n;
         if (twin) {
-          const sources = mergeSources(twin.sources, claim.sources);
+          const sources = mergeSources(twin.sources, claim.sources.map((source) => {
+            const support = source.proof?.support;
+            if (support?.claimVersion !== statementKey(claim.statement) ||
+                statementIdentity(twin.statement) !== statementIdentity(claim.statement)) return source;
+            return { ...source, proof: { ...source.proof, support: { ...support, claimVersion: statementKey(twin.statement) } } };
+          }));
           const kind = twin.kind === 'contested' ? twin.kind : (claim.kind === 'verified' ? 'verified' : twin.kind);
           const refs = Array.from(new Set(twin.refs.concat(claim.refs)));
           const place = hasCoordinates(claim.place) && !hasCoordinates(twin.place) ? claim.place : twin.place || claim.place;
@@ -572,14 +589,16 @@ export function makeKnowledgeStore(backend) {
     }),
     /** the account copy's way in: a claim exactly as it is (its id, times and marks already decided); the newer of two is kept */
     adopt: (e) => write(async () => { const n = normalize(e); if (!n) return false; const m = await load(); const cur = m.get(n.id); if (cur && cur.updatedAt >= n.updatedAt) return false; await B.put(n); m.set(n.id, n); emit(); return true; }),
-    adoptMany: (claims) => write(async () => {
+    adoptMany: (claims, account) => write(async () => {
       if (!claims.length) return 0;
       const { m, count } = await B.mutateAll((persisted) => {
         const m = new Map(persisted.map(normalize).filter(Boolean).map((row) => [row.id, row]));
+        const forgotten = new Set(persisted.filter(row => row.deletedAt).map(row => row.id));
+        const cutoff = persisted.find(row => row.id === '@forget-all:' + account)?.deletedAt || 0;
         const rows = [];
         for (const record of claims) {
           const n = normalize(record), current = n && m.get(n.id);
-          if (!n || (current && current.updatedAt >= n.updatedAt)) continue;
+          if (!n || forgotten.has(n.id) || (cutoff && n.at <= cutoff) || (current && current.updatedAt >= n.updatedAt)) continue;
           rows.push(n);
           m.set(n.id, n);
         }
@@ -593,7 +612,34 @@ export function makeKnowledgeStore(backend) {
     /** note (or clear, with 0) which claims the account copy holds, WITHOUT touching updatedAt and without telling listeners (a sync mark is not a change of knowledge) */
     markSynced: (ids, at) => write(async () => { const m = await load(); for (const id of ids) { const cur = m.get(String(id)); if (!cur) continue; const n = Object.assign({}, cur, { syncedAt: +at || undefined }); await B.put(n); m.set(n.id, n); } }),
     forget: (id) => write(async () => { const m = await load(); if (!m.has(String(id))) return false; await B.del(String(id)); m.delete(String(id)); emit(); return true; }),
-    clear: () => write(async () => { await load(); await B.clear(); cache = new Map(); emit(); }),
+    clear: () => write(async () => {
+      const removed = await B.mutateAll((persisted) => {
+        const remove = persisted.filter(row => !row.deletedAt).map(row => row.id);
+        return { rows: [], remove, result: remove.length };
+      });
+      if (loading) await loading.catch(() => {});
+      cache = new Map(); emit();
+      return removed;
+    }),
+    deletionLog: async (account) => (await B.all()).filter(row => row.deletedAt && row.account === account),
+    recordDeletion: ({ id, account, deletedAt, all, pending }) => write(async () => {
+      const markerId = all ? '@forget-all:' + account : String(id);
+      const { m, removed } = await B.mutateAll((persisted) => {
+        const existing = persisted.find(row => row.id === markerId && row.deletedAt);
+        const marker = existing?.deletedAt > deletedAt ? existing : { id: markerId, account, deletedAt, all, pending };
+        const m = new Map(persisted.map(normalize).filter(Boolean).map(row => [row.id, row]));
+        const remove = [...m.values()].filter(row => all ? (pending || row.at <= marker.deletedAt) : row.id === markerId)
+          .map(row => row.id);
+        for (const key of remove) m.delete(key);
+        return { rows: [marker], remove, result: { m, removed: remove.length } };
+      });
+      if (loading) await loading.catch(() => {});
+      cache = m;
+      if (removed) emit();
+      return removed;
+    }),
+    acknowledgeDeletion: (entry) => write(() => B.mutate(entry.id, current =>
+      current?.account === entry.account && current.deletedAt === entry.deletedAt ? { ...current, pending: false } : current)),
     on(fn) { if (typeof fn === 'function') subs.push(fn); return () => { const i = subs.indexOf(fn); if (i >= 0) subs.splice(i, 1); }; },
   };
   return API;

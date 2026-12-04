@@ -3269,5 +3269,35 @@
     }
    ]
   }
+ ],
+ "spans": [
+  {
+   "id": 2889972,
+   "name": "Bolshoy Ussuriysky Island dispute",
+   "level": 4,
+   "edge": "start",
+   "raw": "1858-05-28",
+   "at": "1929-12-22",
+   "history": "The Treaty of Aigun (1858) and the Convention of Peking (1860) put the boundary on the Amur and the Ussuri without settling which channel bounds the island at their confluence, and the island stayed in Chinese hands. Soviet troops occupied it in the Sino-Soviet conflict of 1929; the Khabarovsk Protocol of 22 December 1929 restored the status quo ante everywhere else but left the island Soviet-held, and from then China claimed it as its own territory under occupation. That claim, not the 1858 treaty, is the dispute; it ended with the Complementary Agreement on the Eastern Section of the China-Russia Boundary, signed 14 October 2004 (the western part was handed over on 14 October 2008).",
+   "sources": [
+    {
+     "cite": "Khabarovsk Protocol between the USSR and China, 22 December 1929 (Soviet occupation of Heixiazi / Bolshoy Ussuriysky Island maintained after it)",
+     "url": "https://en.wikipedia.org/wiki/Bolshoy_Ussuriysky_Island"
+    },
+    {
+     "cite": "Complementary Agreement between the People's Republic of China and the Russian Federation on the Eastern Section of the China-Russia Boundary, Beijing, 14 October 2004"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2889972 (start_date 1858-05-28, start_event Treaty of Aigun; read 2026-12-04)",
+     "url": "https://www.openhistoricalmap.org/relation/2889972"
+    }
+   ],
+   "ways": [
+    198642878,
+    199970475,
+    200875323
+   ],
+   "tiles": "Measured 2026-12-04 on the OpenHistoricalMap vector tile 9/447/177 (land_ohm_lines): ways 198642878, 199970475 and 200875323 carry an admin_level 4 line dated 1858-05-28 to 2004-10-14, the relation's own dates, and no other admin_level 4 line with that start string; its other member ways 198641946 and 199970474 carry only an open-ended admin_level 4 line from 1858-05-28 (another relation, left as it is, so they are not listed), and 198641947 carries no admin_level 4 line."
+  }
  ]
 }

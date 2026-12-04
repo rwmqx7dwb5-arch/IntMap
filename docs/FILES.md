@@ -940,10 +940,15 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   種類別の件数（data/hist-claims.json）を返し、Atlas の `time.coverage` が読む
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             日付の分かる行政区変更を、対象範囲の形状・線・地点履歴に適用する。
+hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界の区分線だけを既存の国境線に譲る。
+hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
-admin-present.js                  過去の日付の地方区分が**今と同じ所**を決める純関数（`makeRegion`・`clipLines`・
-                                  `ownPieces`・`rowIsToday`・`PRESENT_EPS_KM`）。time-admin1.js（区分）と time-borders.js（国境）がそこを現在の線（と名前）で描き、
-                                  記録の線をその外へ切る（docs/MAP-LAYERS.md §7.7）
+admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
+                                  （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
+admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
+                                  （`trackedGround`・台帳 data/hist-admin-continuity.json）、変わったという記録が無い所（`evidenceOf`・
+                                  `makeContinuity`・`nearLines`・`CONTINUITY_TOL_KM`）。time-admin1.js と scripts/hist-continuity.mjs
+                                  （npm run check:histcontinuity）が同じ関数を評価する（docs/MAP-LAYERS.md §7.7）
 border-same-place.js              過去の日付の国境が**今の国境と同じ位置**にある区間を、記録の位置誤差の内で今の線と照合する純関数
                                   （`samePlace`・`statedOtherwise`・`SAME_PLACE_RECORDS`）。time-borders.js が画面のタイルの線で（連続性の台帳と
                                   一緒に起動後に読み込む）、scripts/hist-border-continuity.mjs（`check:bordersame`）が全世界で同じ関数を呼ぶ（docs/MAP-LAYERS.md §7.13）
@@ -1385,6 +1390,7 @@ atlas-ui-spec.js                  **Atlas が宣言するビュー**（declarati
 atlas-executor.js                 IntMapOS.execute() の中身（#R318）— 解決・可用性・引数検証・入力要求・
                                   前後の観測・完了待ち・事後条件・構造化結果・ライフサイクル・競合の直列化
 atlas-results.js                  全操作が返す1つの形（#R318）。`ok` は `status==='completed'` からの導出で書けない
+atlas-legacy-result.js            能力の `run` が返す `R(ok, html, extra)` と、その中の文 `note` / `warn`（`proseMark` の印）。K で手渡さず import する（呼び出しを 1 つの関数へ辿れるように）
 atlas-table.js                    **調べた値の行 → データセット**（`data.table`）。位置の列を読み、単位は呼び出し側が述べたものだけを運び、位置の無い行は行のまま数える（純関数）。
 atlas-run-ledger.js              Atlas — 1 つの仕事（1 ターン）の費用・時間・使ったモデルとツールを 1 件に集計する（観測するだけで、制限はしない）
 atlas-turn-metrics.js           Atlas — 回答 1 件ごとの所要時間・費用・繰り返し・根拠付き主張の割合を数と時間だけで記録する（判定も制限もしない）
@@ -2038,7 +2044,7 @@ device-storage-ledger.json        **この端末に保存されているもの�
 offline-sources.json              **どの供給元のファイルを回線なしで使えるよう保存してよいか**——`scripts/outbound-hosts.json` の各ホスト行の
                                   `offline`（allowed・kind・pathPrefix・規約の URL・理由）から導出。述べられていないホストは入らない。
                                   生成は scripts/offline-sources.mjs（`--write` / `--check`）。`check:datagov`（規則 offline-declared）が突き合わせる
-hist-places.json                  Pleiades の独立地名（6698 地点・12646 件の年代付き名称記録）。CC BY 3.0。
+hist-places.json                  Pleiades の独立地名（10287 地点・18276 件の年代付き名称記録）。CC BY 3.0。
                                   出典の代表点・原綴り・転写・言語コード・期間を保持し、Chronos 旅行時に遅延取得。
                                   名称の期間は創建・廃絶の年代を意味しない。生成は scripts/build-hist-places.mjs
 hist-urban.json                   歴史上の都市人口（Reba・Reitsma・Seto 2016＝Chandler と Modelski の表に座標を付けたもの。CC BY 4.0）。
@@ -2197,7 +2203,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは15・全 136,884 リング分／
+                                  **発見された**束すべて・いまは17・全 137,084 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは
@@ -2268,6 +2274,7 @@ data/hist-admin-surveys-nc.js     同じ形で、**CC BY-NC-SA 4.0** の条件�
 data/hist-admin-recon.js          **IntMap 自身が史実から復元した**第1級区分（`window.__HISTADMRECON`）。区分＝部品の和集合、
                                   所属＝出典つきの事実（調書 scripts/histrecon/dossiers/*.json と明治の府県 scripts/histrecon/meiji-*.json）。
                                   地域ごとの調書（dossiers/<region>/）は data/hist-admin-recon-<region>.js（`window.__HISTADMRECON_<REGION>`、
+                                  js/border-coast.js の RECON_REGIONS。いまは east-asia と sasia-oceania）に分かれ、`--region <region>` で単独に組む（同 §5）。
                                   js/border-coast.js の RECON_REGIONS。いまは east-asia）に分かれ、`--region <region>` で単独に組む（同 §5）。
                                   部品の集合が当時の土地を持たない所は scripts/histrecon/annex/<KEY>.json が別の集合から足す（scripts/histrecon/annex.mjs）。
                                   部品は Natural Earth admin-1（全精度）・RISTAT 1897 年の郡・国土数値情報 N03 1920 と e-Stat 2020 小地域。
@@ -2316,7 +2323,7 @@ tle/                              衛星の軌道要素カタログ（定期生�
 ```
 supabase/
   config.toml                     ローカル/CI 用（本番非接続）。⚠ Edge Function は全28本をここに宣言する
-  migrations/*.sql                DB の唯一の設計図（101本）。本番変更は必ずここを通す
+  migrations/*.sql                DB の唯一の設計図（102本）。本番変更は必ずここを通す
   seed.sql                        100% 合成のシードデータ
   tests/*_test.sql                pgTAP（構造 ＋ RLS/権限マトリクス ＋ 関数 ＋ 攻撃ケース ＋ 権限昇格 ＋ News Events ＋ 公開プロフィール表 ＋ 中継のレート制限 ＋ 監査の是正 ＋ エラー記録 ＋ 能力ベクトル ＋ SECURITY DEFINER の呼び出し権限 ＋ 出自の固定 ＋ AI の費用台帳 ＋ 匿名の直接書き込みの全数 ＋ 再受信の答え ＋ 匿名の利用統計 ＋ AI の日次カウンタは負にならない ＋ 組織からの相談と支援者の一覧 ＋ Atlas の調査ノート（本人だけ） ＋ ニュースの読み口（脈・日報・企業・取り込みの健全性） ＋ アカウントのデータ（目録・書き出し・マイプレイス） ＋ 見守る場所 ＋ 保存した地図と公開コレクション ＋ 地図ドキュメント（ツアー・回答の段） ＋ みんなの地図 ＋ クラスのセット ＋ 読者の手元での速さ ＋ 名前の正規化と提出の組み直し ＋ ★の写しの列 ＋ 管理者の権限は二要素のセッションだけ。37本）
   functions/<name>/index.ts       Edge Functions（28本。一覧と各本の役割は Architecture.md §6.2。
@@ -2325,7 +2332,7 @@ supabase/
                                   tasks/<task>.ts＝タスク 1 つ・tasks/all.ts＝登録の 1 行ずつ・config / turn /
                                   schema / media / provider-call / providers/* / models / replay）。
                                   構成の正本は docs/architecture/06-supabase.md §6.2
-  functions/_shared/              関数ではないライブラリ（ai-provider.js / embedding-provider.js / atlas-persona.js / atlas-job-core.js / atlas-claim-evidence.js / atlas-evidence.js / atlas-job-runner.js / ai-quota-class.js / atlas-server-caps.js / atlas-cap-classes.js / aviation-codec.js /
+  functions/_shared/              関数ではないライブラリ（ai-provider.js / embedding-provider.js / atlas-persona.js / atlas-job-core.js / atlas-claim-evidence.js / atlas-evidence.js / atlas-job-runner.js / ai-quota-class.js / atlas-server-caps.js / atlas-compute-client.js / atlas-cap-classes.js / aviation-codec.js /
                                   aviation-model.js / news-cluster.js / news-entities.js / news-history.js / news-backfill.js / news-geo-prompt.js /
                                   news-ingest.js / newsgeo.js / radiation-sources.js /
                                   rate-limit.js / relay-guard.js / volcano-parse.js / web-browse.js / web-render.js / web-render-network.js / web-session.js / who-don-extract.js /
@@ -2715,16 +2722,23 @@ scripts/
                                   全部を 11 にするとビルドが 40 秒延びる（Cesium だけで 4.8 MB）。
   perf-budget.mjs                 **起動予算のゲート**（`npm run check:perf`・CI の静的 job）。
                                   eager・async（合計と chunk ごと）・dist の合計が各自の天井を持つ。
-                                  PR が落ちるのは天井＋幅を**超えて増えた**ときだけ（`--update` は
-                                  超えた行だけを上げる）。下げるのは main の CI（`--tighten`、
-                                  `perf-ceiling.yml`。上げない）。
+                                  基準は**天井のファイルではなく、その build が乗った `main` の実測**（CI が `main` の push ごとに
+                                  artifact へ残す `--report`。`gh` で引く）。落ちるのは基準＋幅を**超えて増えた**ときだけで、
+                                  増やす判断は dev-notes の `perf-growth:`、deploy 行は変更が git に足した配布バイトの分だけ許す。
                                   ⚠ `requests` と `modules` は**バイトではなく個数**なので幅 0。
                                   起動時の locale は英語（フォールバック）だけ——他が eager に入ったら赤。
                                   **携帯の起動の段**: 起動グラフのモジュールが名指す `data/…` を全部発見し、
                                   `js/boot-stage.js` に行の無いもの・何も指さない行を赤にする。boot 行の合計が
                                   `phone.bytes`／`phone.requests` の天井。実行時の数（操作可能時刻・long task・
-                                  16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の**記録**として印字だけする（門ではない）。
-                                  基準は `tests/perf-baseline.json`（追跡対象）。
+                                  16.7 ms 超の割合）は `tests/perf-phone-ledger.json` の記録として印字する。**指の 3 相の判定は
+                                  `check:smoothness`（`smoothness-check.mjs`）**。
+  smoothness-check.mjs            **`npm run check:smoothness`**。携帯の指の 3 相（pan-touch / pinch-touch /
+                                  pan-alerts-city）を閾値 `SMOOTHNESS`（ここが正本）で判定する。判定する量は
+                                  **1 move あたりの主スレッドの仕事**（アプリの JS＋スタイル計算＋レイアウト、描画器の仕事を
+                                  除く `mainMsPerMove` ≤ 10 ms・1 move の JS の p95 ≤ 16.7 ms）。fps・vsync 落ち・最悪
+                                  フレームは描画器に依るので記録だけ。判定するのは
+                                  `tests/perf-phone-ledger.json` の runner の記録（`interactionRunner`）。超えたら赤、記録が無い・
+                                  別条件・runner でない・別 commit はそう述べる。CI の必須の門
   build-ne-countries.mjs          Natural Earth admin-0 の 3 縮尺を**固定コミット**から読み、`data/ne-countries/` に
                                   可逆形式で書く（`js/ne-countries.js` が符号化も復号も持つ）。`--check` はオフラインで
                                   全ファイルの復号・再符号化の一致・固定コミットを確かめ、`--cache <dir>` に上流があれば
@@ -2732,10 +2746,9 @@ scripts/
   typecheck.mjs                   **型検査のゲート**（`npm run check:types`）。同梱の typescript で
                                   `tsc --noEmit -p tsconfig.json` を走らせ、その終了コードを返す。typescript が
                                   入っていなければ「`npm install` が要る」と言って落ちる（退行と区別するため）
-  fetch-deadlines.mjs             **期限の無い `fetch()` の台帳**（`npm run check:static` の `fetch-deadline` 規則）。
-                                  `js/`・`src/` の大域 `fetch(` で options に `signal` の無いものをファイルごとに
-                                  構文木から数え、`tests/fetch-deadline-baseline.json` と両方向に照合する。
-                                  `--update` で台帳を書き直す。除外は理由の文つきの `EXEMPT` だけ
+  fetch-deadlines.mjs             **期限の無い `fetch()` の門**（`npm run check:static` の `fetch-deadline` 規則）。
+                                  `js/`・`src/` の大域 `fetch(` で options に `signal` の無いものを構文木から探し、
+                                  1 件でもあれば行番号つきで赤にする（台帳は無い）。除外は理由の文つきの `EXEMPT` だけ
   control-names.mjs               **名前の無い操作要素の門**（`npm run check:static` の `control-names` 規則）。
                                   記号・アイコンだけで aria-label / title の無い button と、ラベルの無い
                                   input / select / textarea を、`js/`・ルートの `*.html` のマークアップと構文木から
@@ -2798,7 +2811,9 @@ scripts/
   export-readers.mjs              **export に読み手が居るか**の導出（`tests/layer-boot-graph-checks.test.mjs` #R175 ③ が読む）。読み手は
                                   `js/`・`src/`・`scripts/`・`tests/` の名前付き import・namespace・
                                   dynamic import の 3 形。
-  mobile-trace.mjs                **2つのエンジンで1本のトレースを取る計器**（ゲートではない）。
+  mobile-trace.mjs                **2つのエンジンで1本のトレースを取る計器**。指の 3 相は携帯の条件
+                                  （`--cpu 4 --engine chromium`）で `smoothness-check.mjs` の `SMOOTHNESS` に照らし、
+                                  reps の中央値が超えたら **exit 1**（`npm test` には入らない——GPU と `.frame-cache/` が要る）。
                                   起動→最初のpan→最初のzoom→暖機→気象ON→警報ON を 1 本で走らせ、
                                   Chromium と **WebKit**（＝iOS Safari と同じ JavaScriptCore＋WebCore）
                                   を同じ機械・同じ再生バイトで並べる。⚠ **CPU スロットルは CDP のみ**
@@ -2816,7 +2831,10 @@ scripts/
                                   各相は 16.7 ms を超えたフレームの割合（`over16_7Pct`）と vsync を落とした割合
                                   （25 ms 超・`missedVsyncPct`）も出す。`--ledger` は Chromium の指の 3 相を
                                   `tests/perf-phone-ledger.json` の `interaction` に書く（`frame-profile.mjs --boot --ledger`
-                                  が `boot` を書く。`check:perf` が印字する記録で、門ではない）。
+                                  が `boot` を書く。GitHub の runner（`.github/workflows/mobile-smoothness.yml`）で測った分は
+                                  `interactionRunner` に書き、`check:smoothness` が判定する。手元の分は `interaction`＝帰属用で判定しない）。
+                                  描画器（runner は SwiftShader）を記録に書く。
+                                  携帯の条件でない run は書かない。`--no-ping` は計器自身の ping ループを外して測る。
   layer-sweep.mjs                 **全レイヤーを 1 つずつ同じ指で測る計器**（ゲートではない）。
                                   `#layer-dropdown` の checkbox 全部（＝レイヤーの唯一のレジストリ）を
                                   1 行ずつ ON → 待機 → 指パン＋ピンチ → OFF → 待機と回し、基準値との
@@ -3032,18 +3050,20 @@ tests/
   admin-site.yml                  運営コンソールを**別の origin** に公開する再利用 workflow（intmap-admin の Pages が 30 分ごとに呼ぶ。
                                   アプリの本番が出している commit から scripts/admin-site.mjs で組む。docs/RELEASE.md）
   atlas-eval.yml                  本番の有料自動評価（開発者判断で凍結中）。稼働時は記録した問いを送り、回答を独立採点する。
+  atlas-compute-container.yml     Atlas の計算イメージをビルドし、実際の隔離環境と HTTP 経路を検査する。
+  developer-build.yml             指定した版から開発用ビルドを実行し、検査済みの成果物と版・ダイジェストを返す。
   atlas-offline.yml               セッション無しで保存応答の再生と語彙検索を測り、コミット・入力版・未計測理由を記録する。
   tle-refresh.yml                 衛星軌道要素スナップショットの定期更新（PR → 検査 → merge のあと deploy.yml を起動する——GITHUB_TOKEN の push は他の workflow を起こさない）。同じ PR に、期限の来た他の束も載せる（`scripts/data-refresh.mjs`・宣言 `autoRefresh`）
   merge-train.yml                 main への push の commit に `Merge-Train-Includes:` があれば、列車が運んだ PR のうち head が同じものを閉じる（`scripts/merge-train.mjs --close`）
-  perf-ceiling.yml                main の CI が完了するたびに、その build の実測で起動予算の天井を下げる（`perf-budget.mjs --tighten`。上げない）。bot の PR を `land-bot-pr` で、測った main の上にまだ乗っているときだけ着地させる
   upstream-liveness.yml           毎晩、ブラウザが要求する上流ホストと選挙のビルドが読む上流の代表 probe を訊く（`scripts/upstream-liveness.mjs`）。赤は up→2 晩続けて down の晩だけ。結果は artifact と job summary
+  mobile-smoothness.yml           手動起動（workflow_dispatch）。build → 第三者の応答を live で記録 → 再生して携帯の指の 3 相を測る（mobile-trace --cpu 4・既定 5 rep）。GPU 無し＝SwiftShader と記録に書く。中央値・min/max・判定を job summary、台帳（interactionRunner）を artifact に。リポジトリには書かない
   aviation-sweep.yml              世界の航空機スナップショット（Supabase Storage）を定期的に進める。リポジトリには書かない
   companies-refresh.yml           毎週、企業アトラスを 1 バッチ組み直す（osmPending が先・次に古いプロフィール。`scripts/companies/refresh-plan.mjs`）。bot の PR を `land-bot-pr` で着地
   elections-refresh.yml           毎週、国政選挙の記録が世界に遅れていないか訊き（`build-elections.mjs --watch`）、取り込めるパックだけ組み直す。bot の PR を `land-bot-pr` で着地
   nightly-bisect.yml              連続で赤のテスト 1 本を、範囲の各 commit で単独に走らせて壊した merge を測る（手動 or nightly の `deep-alarm` が起動・`scripts/nightly-bisect.mjs`）。その commit 自身の木・build・データで測る
 .github/actions/
   browser-tier/                   ブラウザ試験の 1 台分（依存・Playwright・計画・build 成果物の受け取り・実行・報告）。ci.yml の browser／browser-deep が使う
-  land-bot-pr/                    github-actions[bot] の PR を着地させる（自分が起こした run の承認・検査の待機・取消と赤の区別・merge・deploy.yml の起動）。tle-refresh.yml・perf-ceiling.yml・companies-refresh.yml・elections-refresh.yml が使う
+  land-bot-pr/                    github-actions[bot] の PR を着地させる（自分が起こした run の承認・検査の待機・取消と赤の区別・merge・deploy.yml の起動）。tle-refresh.yml・companies-refresh.yml・elections-refresh.yml が使う
   data-assets/                    git の外にあるデータ集合を置く（`data-assets.json` の hash を key にしたキャッシュ ＋
                                   `scripts/data-assets.mjs pull`）。データを読むジョブがビルドと検査の前に使う
 ```

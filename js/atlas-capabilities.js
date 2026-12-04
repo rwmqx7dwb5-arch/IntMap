@@ -2760,11 +2760,12 @@ export function makeAtlasCapabilities(HOST, OPTS) {
       }
       var zStar = upperQuantile(SEMANTIC_ALPHA / (skillIds ? n + candidates.length : n));
       if (!(scale > 0)) return { rows: [], threshold: zStar, n: n };   /* nothing stands out from anything */
-      var rows = candidates.map(function (id) { var s = +sims[id]; return { id: id, similarity: s, z: (s - med) / scale }; })
-        .filter(function (r) { return r.z >= zStar; })
+      var ranked = candidates.map(function (id) { var s = +sims[id]; return { id: id, similarity: s, z: (s - med) / scale }; })
         .sort(function (a, b) { return b.similarity - a.similarity; });
+      var rows = ranked.filter(function (r) { return r.z >= zStar; });
       declareTies(rows, function (a, b) { return b.similarity - a.similarity; });
-      return { rows: rows, threshold: zStar, n: n };
+      return { rows: rows, threshold: zStar, n: n,
+        belowThreshold: ranked.filter(function (r) { return r.z > 0 && r.z < zStar; }) };
     };
 
     /* ── THE FUSION. Reciprocal Rank Fusion (Cormack, Clarke & Büttcher, SIGIR 2009):
@@ -2884,10 +2885,18 @@ export function makeAtlasCapabilities(HOST, OPTS) {
     var SEED_TIMEOUT_MS = 300000;
     API.searchFused = function (q, opts) {
       opts = opts || {};
+      const id = String(q || '').trim();
+      const exact = byId[id];
+      if (exact && !exact.withdrawn) {
+        const row = { id, category: exact.category, rank: 1, position: 1 };
+        return Promise.resolve({ ranked: [row], strong: [row], confident: true, lexicalMatches: 1,
+          basis: 'exact', semantic: { state: 'not_consulted', reason: 'exact_id' } });
+      }
       var lexical = API.search(q, opts);
       var t0 = Date.now();
       var lexicalOnly = function (reason) {
-        return Object.assign({}, lexical, { basis: 'lexical', semantic: { state: 'unavailable', reason: reason, ms: Date.now() - t0 } });
+        return Object.assign({}, lexical, { basis: 'lexical', lexicalMatches: lexical.ranked.length,
+          semantic: { state: reason === 'empty_query' ? 'not_consulted' : 'unavailable', reason: reason, ms: Date.now() - t0 } });
       };
       if (!norm(q)) return Promise.resolve(lexicalOnly('empty_query'));
       var transport = runtime.semantic || httpTransport;
@@ -2906,7 +2915,7 @@ export function makeAtlasCapabilities(HOST, OPTS) {
             var skillMatches = API.semanticCandidates(ans.sims, cat.skillIds).rows;
             var fused = API.fuse(lexical, sem, opts);
             return Object.assign(fused, { basis: 'lexical+semantic',
-              skillMatches: skillMatches,
+              skillMatches: skillMatches, lexicalMatches: lexical.ranked.length, belowThreshold: sem.belowThreshold,
               semantic: { state: 'ok', model: ans.model || null, threshold: sem.threshold, compared: sem.n, candidates: sem.rows.length, ms: Date.now() - t0 } });
           }, function () { clearTimeout(timer); return lexicalOnly('unreachable'); });
       }, function () { return lexicalOnly('no_digest'); });

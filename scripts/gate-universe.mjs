@@ -88,6 +88,17 @@ export function needsBuild(gate, { root = ROOT } = {}) {
  * the shell can say what that string means; the gate still runs, it just costs an npm start-up.
  * @returns {[string, string[]]}
  */
+/* (mobile-smoothness-gate) DECLARED GATES WHOSE RED IS REPORTED BUT DOES NOT YET STOP A RUN — each with the
+   sentence that says why and the condition that removes it. Both runners (ci-gates.mjs, test-parallel.mjs) run
+   every entry, print its verdict, and list it at the end as «not yet required»; neither turns its red into
+   the run's red. ⚠ A TABLE OF REASONS, NOT A PLACE TO PARK GATES: an entry must name a declared gate and carry
+   a removal condition (tests/mobile-smoothness-gate-checks.test.mjs). An entry is removed in the same change
+   that brings the gate's subject inside its limits. */
+export const NOT_YET_REQUIRED = Object.freeze({
+  /* empty: check:smoothness left on 2026-12-04, when the runner measured every finger phase inside its limits */
+});
+/** Whether a declared gate's red stops a run (false only for NOT_YET_REQUIRED entries). */
+export const isRequired = (gate) => !Object.prototype.hasOwnProperty.call(NOT_YET_REQUIRED, gate);
 export function gateCommand(gate, { root = ROOT } = {}) {
   /* word by word, not one pattern over the whole string: a repeated group with overlapping
      alternatives backtracks exponentially on a long non-matching script (CodeQL js/redos) */

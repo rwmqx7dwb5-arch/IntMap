@@ -307,11 +307,10 @@ export function makeAtlasAnswerPipeline() {
        side). Atlas still receives this — the executor carries the case's own meta through. */
     return { auditFindings: codes,
       visibleEvidenceFindings: findings.filter((e) => e.code.startsWith('evidence.visible_claim_')),
-      auditNote: 'The answer is rendered in full, as written. IntMap\'s answer audit noticed these things '
-        + 'about it: ' + codes.join(', ') + '. Judge them yourself — `evidence.*` usually means IntMap held no '
-        + 'record to link a sentence to, which is not a claim that the sentence is wrong; `contradiction.*`, '
-        + '`series.*` and `metric.*` mean the answer disagrees with itself or with a figure IntMap holds, which '
-        + 'is worth telling the reader. Do not rewrite the rendered answer; frame it.' };
+      auditNote: 'The answer is rendered in full. The audit reported ' + codes.join(', ') + '. '
+        + (codes.includes('evidence.visible_claim_unbound') ? 'The cited material is already held; the audit could not establish which visible words it supports. Examine the held observation and wording before acquiring another source. ' : '')
+        + (codes.includes('evidence.visible_claim_contradicted') ? 'Part of the visible wording conflicts with a held observation. ' : '')
+        + 'Read each finding with its details when explaining the evidence to the reader.' };
   }
 
     const API = { runStructuredAnswer, auditMeta };

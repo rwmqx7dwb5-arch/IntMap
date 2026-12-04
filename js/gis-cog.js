@@ -61,9 +61,11 @@ export function makeGisCog(deps) {
     return derivedFrom ? { ok: true, url: u.href, derivedFrom: derivedFrom } : { ok: true, url: u.href };
   }
 
+  let tiff;
   async function geotiff() {
     if (D.geotiff) return D.geotiff;
-    return (await import('./gis-geotiff.js')).makeGisGeotiff();
+    const { makeGisGeotiff } = await import('./gis-geotiff.js');
+    return tiff ??= makeGisGeotiff();
   }
   /* the owners hand these over (js/gis-core.js builds them); this file reads no global of its own */
   const warp = () => D.warp || null;
@@ -94,6 +96,8 @@ export function makeGisCog(deps) {
     if (!checked.ok) return checked;
     const opened = await openUrl(checked.url, q);
     if (!opened.ok) return opened;
+    const reused = reuseOpened(opened, q);
+    if (reused) return reused;
     const reads = [];
     for (const part of parts) {
       const result = await readFlat(url, { ...q, bounds: part.bounds, width: part.width }, opened);
@@ -147,16 +151,26 @@ export function makeGisCog(deps) {
         }),
         pixelsWestOfSeam: cut, pixelsEastOfSeam: q.width - cut,
       },
-      resolution: { ...rc.resolution, pixelLng: dx, width: q.width, height: q.height },
+      resolution: { ...rc.resolution, pixelLng: dx, width: q.width, height: q.height,
+        meets: present.every(p => p.result.coverage.resolution?.meets === true) },
     };
     const source = { ...ref.source, requests: opened.grid.source?.requests(),
       halves: reads.map(p => p.result.ok ? p.result.source.url : null) };
     return { ok: true, raster, rasters, band: ref.band, source, coverage };
   }
 
-  async function openUrl(url, { signal, fetch, assetVersion }) {
+  async function openUrl(url, { signal, fetch, assetVersion, reuseRanges }) {
     const T = await geotiff();
-    return T.readUrl(url, { signal, fetch, assetVersion });
+    return T.readUrl(url, { signal, fetch, assetVersion, reuseRanges });
+  }
+
+  function reuseOpened(opened, options) {
+    const etag = opened.grid.source?.etag;
+    if (etag && !options.signal?.aborted) {
+      const id = options.findHeld?.(etag);
+      if (id) return { ok: true, reused: id };
+    }
+    return null;
   }
 
   async function readFlat(url, o, open) {
@@ -174,6 +188,10 @@ export function makeGisCog(deps) {
     const opened = open || await openUrl(u.url, q);
     if (!opened.ok) return opened;
     if (q.signal?.aborted) return bad('cancelled');
+    if (!open) {
+      const reused = reuseOpened(opened, q);
+      if (reused) return reused;
+    }
     const g = opened.grid;
 
     if (g.crs == null || String(g.crs).trim() === '') return bad('crs-not-stated', { url: u.url });
@@ -205,11 +223,20 @@ export function makeGisCog(deps) {
           if (xy[1] < y0) y0 = xy[1]; if (xy[1] > y1) y1 = xy[1];
         }
       }
-      const cLng = (b[0] + b[2]) / 2, cLat = (b[1] + b[3]) / 2;
-      const c0 = fwd(cLng, cLat), cE = fwd(cLng + pixelLng, cLat), cN = fwd(cLng, cLat + pixelLat);
-      if (!c0 || !cE || !cN) return bad('crs-transform-failed', { crs: String(g.crs) });
-      wantDx = Math.hypot(cE[0] - c0[0], cE[1] - c0[1]);
-      wantDy = Math.hypot(cN[0] - c0[0], cN[1] - c0[1]);
+      // Evaluate whole pixels inside the window at the edges and in the
+      // interior. Include the equatorial cell because scale can be smallest
+      // there even when the centre of a broad window lies elsewhere.
+      const pixelStarts = (lo, step, count) => Array.from(new Set(
+        Array.from({ length: 17 }, (_, i) => lo + Math.round(i * (count - 1) / 16) * step)));
+      const xs = pixelStarts(b[0], pixelLng, q.width), ys = pixelStarts(b[1], pixelLat, q.height);
+      if (b[1] < 0 && b[3] > 0) ys.push(Math.max(b[1], Math.min(b[3] - pixelLat, -pixelLat / 2)));
+      wantDx = Infinity; wantDy = Infinity;
+      for (const lng of xs) for (const lat of ys) {
+        const start = fwd(lng, lat), east = fwd(lng + pixelLng, lat), north = fwd(lng, lat + pixelLat);
+        if (!start || !east || !north) return bad('crs-transform-failed', { crs: String(g.crs), at: [lng, lat] });
+        wantDx = Math.min(wantDx, Math.hypot(east[0] - start[0], east[1] - start[1]));
+        wantDy = Math.min(wantDy, Math.hypot(north[0] - start[0], north[1] - start[1]));
+      }
       if (!(wantDx > 0) || !(wantDy > 0)) return bad('pixel-size-underivable', { crs: String(g.crs) });
       wantBox = [x0, y0, x1, y1];
       /* one file pixel of margin, so the pixels the warp reads at the window's edge exist */
@@ -230,6 +257,7 @@ export function makeGisCog(deps) {
     const many = Array.isArray(q.bands) && q.bands.length ? q.bands.filter((v) => Number.isInteger(v) && v >= 0) : null;
     if (Array.isArray(q.bands) && (!many || many.length !== q.bands.length)) return bad('bad-param', { param: 'bands', value: q.bands });
     const catalogueBands = q.measurementBands;
+    const noBandArray = catalogueBands?.[0]?.defaultsOnly === true;
     const part = await lv.grid.readRegion({ bbox: readBox, ...(many ? { bands: many } : { band: bandIndex }),
       signal: q.signal, rawNodata: q.rawNodata, rawSamples: q.rawSamples || !!catalogueBands });
     if (!part.ok) return part;
@@ -237,8 +265,8 @@ export function makeGisCog(deps) {
     const bandOf = i => {
       const band = lv.grid.bands?.[i] || {};
       if (q.rawSamples) return { ...band, scaleApplied: false, nodata: band.scaleApplied ? band.rawNodata : band.nodata };
-      if (!catalogueBands) return band;
-      const stated = catalogueBands[i] || {};
+      if (!catalogueBands) return { ...band };
+      const stated = catalogueBands[noBandArray ? 0 : i] || {};
       const rawNodata = (band.rawNodata ?? band.nodata) ?? stated.nodata ?? null;
       const scale = band.scaleApplied ? band.scale : stated.scale;
       const offset = band.scaleApplied ? band.offset : stated.offset;
@@ -247,7 +275,9 @@ export function makeGisCog(deps) {
         scale: scale ?? 1, offset: offset ?? 0, scaleApplied: scale != null || offset != null,
         measurementSource: { transform: band.scaleApplied ? 'geotiff' : scale != null || offset != null ? 'stac' : null,
           unit: band.unit != null ? 'geotiff' : stated.unit != null ? 'stac' : null,
-          nodata: (band.rawNodata ?? band.nodata) != null ? 'geotiff' : stated.nodata != null ? 'stac' : null } };
+          nodata: (band.rawNodata ?? band.nodata) != null ? 'geotiff' : stated.nodata != null ? 'stac' : null,
+          ...(stated.sources ? { stac: stated.sources } : {}) },
+        ...(stated.spatial_resolution != null ? { statedResolutionM: stated.spatial_resolution } : {}) };
     };
     const meta = bandOf(bandIndex);
 
@@ -258,6 +288,7 @@ export function makeGisCog(deps) {
       if (q.signal?.aborted) return bad('cancelled');
       const vals = sets[si];
       const bm = bandOf(many ? many[si] : bandIndex);
+      if (!many && q.band?.quantity != null) bm.quantity = q.band.quantity;
       if (catalogueBands && !q.rawSamples) {
         const { rawNodata, scale, offset } = bm;
         // The decoder has already masked TIFF's own sentinel. The catalogue
@@ -267,20 +298,17 @@ export function makeGisCog(deps) {
           vals[i] = !Number.isFinite(raw) || raw === rawNodata ? NaN : raw * scale + offset;
         }
       }
-      let src = {
+      const src = {
         crs: wgs ? 'EPSG:4326' : String(g.crs), width: r.width, height: r.height,
         affine: { x0: r.affine.x0, y0: r.affine.y0, dx: r.affine.dx, dy: r.affine.dy, rotated: false },
         bands: [{ ...bm, name: bm.name ?? null, unit: bm.unit ?? null, nodata: bm.nodata ?? null }],
         read: () => vals,
       };
-      if (!wgs) {
-        const deg = await W.to4326(src, { method: 'nearest', signal: q.signal });
-        if (!deg.ok) return deg;
-        if (!regionDeg) regionDeg = [deg.grid.grid.west, deg.grid.grid.north - deg.grid.grid.pixelLat * deg.grid.height, deg.grid.grid.west + deg.grid.grid.pixelLng * deg.grid.width, deg.grid.grid.north];
-        src = Object.assign({}, deg.grid, { crs: 'EPSG:4326' });
-      }
-      const o1 = await W.resample(src, { west: b[0], north: b[3], pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height }, { method: 'nearest', signal: q.signal });
+      const target = { west: b[0], north: b[3], pixelLng, pixelLat, width: q.width, height: q.height };
+      const warpOpts = { method: q.method ?? 'nearest', footprint: q.footprint, footprintTolerance: q.footprintTolerance, signal: q.signal };
+      const o1 = wgs ? await W.resample(src, target, warpOpts) : await W.to4326(src, { ...warpOpts, target });
       if (!o1.ok) return o1;
+      regionDeg ??= o1.sourceBounds;
       outs.push(o1); if (!out) out = o1;
     }
     if (q.signal?.aborted) return bad('cancelled');
@@ -306,11 +334,11 @@ export function makeGisCog(deps) {
       requested: [b[0], b[1], b[2], b[3]], served: served,
       count: out.report ? out.report.filled : null,
       asOf: null,
-      resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },
+      resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, requiredDx: wantDx, requiredDy: wantDy, evaluated: wgs ? 'constant-grid' : 'projected-window-sample', nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },
     };
     return {
       ok: true, raster: out.grid, rasters: many ? outs.map((o1) => o1.grid) : undefined, band: meta, coverage: coverage,
-      source: { url: u.url, derivedFrom: u.derivedFrom || null, level: pick.level, requests: g.source && typeof g.source.requests === 'function' ? g.source.requests() : null, fileWidth: g.width, fileHeight: g.height, fileBounds: fileBox, fileBoundsCrs: String(g.crs), crs: String(g.crs) },
+      source: { url: u.url, derivedFrom: u.derivedFrom || null, level: pick.level, etag: g.source?.etag ?? null, requests: g.source && typeof g.source.requests === 'function' ? g.source.requests() : null, fileWidth: g.width, fileHeight: g.height, fileBounds: fileBox, fileBoundsCrs: String(g.crs), crs: String(g.crs) },
     };
   }
 

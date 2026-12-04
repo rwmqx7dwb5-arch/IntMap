@@ -64,7 +64,7 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacContinuation, readStacContinuation } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacContinuation, readStacContinuation } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
@@ -374,17 +374,17 @@ export function makeGisRemote(deps) {
     /* ── inspect() ────────────────────────────────────────────────────────────────────────────── */
 
     const isCogType = (t) => /tiff/i.test(String(t || ''));
-    function assetRow(key, a, base) {
+    function assetRow(key, a, base, item = null) {
       const r = resolveHref(a && a.href, base);
       const type = a && a.type ? String(a.type) : null;
-      const bands = stacRasterBands(a);
+      const bands = stacRasterBands(a, item);
       return {
         key: key, type: type, roles: Array.isArray(a && a.roles) ? a.roles.slice() : [], title: a && a.title ? String(a.title) : null,
         href: r.href, hrefDerivedFrom: r.derivedFrom,
         /* ⚠ `cog` IS WHAT THE MEDIA TYPE SAYS, and the reader confirms it by opening the file; a TIFF
            that is not tiled with overviews still opens, and says so in the answer to cog() */
         cog: isCogType(type) && /cloud-optimized|cog/i.test(type),
-        tiff: isCogType(type), bands: bands, gsd: isNum(a?.gsd) && a.gsd > 0 ? a.gsd : null,
+        tiff: isCogType(type), bands, ...stacAssetTime(a, item), ...stacAssetResolution(a, item),
         /* a SAS-signed or token-protected asset cannot be fetched anonymously; the collection says so
            by an `msft:` / `auth:` member and the address is not usable as it stands */
         needsSigning: !!(a && Object.keys(a).some((k) => /^(auth|storage):/.test(k) && /schemes|requires/.test(k) && a[k]) ) || /\bsig=|X-Amz-Signature=/i.test(String(a && a.href)),
@@ -423,7 +423,7 @@ export function makeGisRemote(deps) {
             const props = f.properties || {};
             sample = {
               id: f.id, datetime: props.datetime || null, epsg: props['proj:epsg'] === undefined ? null : props['proj:epsg'], gsd: props.gsd === undefined ? null : props.gsd,
-              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url))),
+              assets: Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, r.url), props)),
               propertyNames: Object.keys(props),
             };
           }
@@ -639,7 +639,7 @@ export function makeGisRemote(deps) {
       let rows = feats.map((f) => {
         const pr = f.properties || {};
         const bbox = asBox(f.bbox);
-        const assets = Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, raw.url)));
+        const assets = Object.keys(f.assets || {}).map((k) => assetRow(k, f.assets[k], itemBase(f, raw.url), pr));
         return {
           id: f.id, hasGeometry: f.geometry === null ? false : undefined, datetime: pr.datetime || (pr.start_datetime ? pr.start_datetime + '/' + (pr.end_datetime || '..') : null),
           gsd: pr.gsd === undefined ? null : pr.gsd, cloud: itemCloud(pr['eo:cloud_cover']),
@@ -965,11 +965,11 @@ export function makeGisRemote(deps) {
         const url = asset.href, uk = 'url:' + url;
         const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
         const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
-        const observation = { collection: key, item: item.id, asset: asset.key, datetime: item.datetime, cloud: item.cloud, gsd: matches.gsd };
+        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, gsdSource: matches.gsdSource };
         const selection = { bounds: boundsOf(window), width, height, band: o.band, observation };
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
-        Object.assign(part, { item: item.id, asset: asset.key, ref: uk, datetime: item.datetime, cloud: item.cloud, gsd: matches.gsd, sceneGsd: item.gsd, matches: { cloud: matches.cloud, resolution: matches.resolution, temporal: matches.temporal } });
+        Object.assign(part, { item: item.id, asset: asset.key, ref: uk, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, sceneGsd: item.gsd, matches: { cloud: matches.cloud, resolution: matches.resolution, temporal: matches.temporal } });
         /* may an anonymous reader take it? asked of the file itself, in the host's words */
         const pr = await probeAsset(url, { signal: o.signal || null });
         if (!pr.ok) {
@@ -985,7 +985,7 @@ export function makeGisRemote(deps) {
            fetch needs its served bounds to locate the gap. A file read with no usable values covers no analysis area. */
         const usable = r?.ok && r.id && state.analysis !== 'not-ready';
         const served = usable && (file ? intersectBox(window, file) : state.stages.fetched.status === 'ok' ? window : null);
-        if (usable) { part.id = r.id; part.version = r.version; }
+        if (usable) { part.id = r.id; part.version = r.version; if (r.reused) part.reused = true; }
         part.servedBounds = served && hasArea(served) ? boundsOf(served) : null;
         part.coverageFraction = part.servedBounds ? boxArea(served) / area : 0;
         part.validPixelFraction = state.stages.inspected.facts?.finiteFraction ?? null;
@@ -994,7 +994,7 @@ export function makeGisRemote(deps) {
       };
       const readWindow = async ({ label, box: window }) => {
         let gaps = [window];
-        let pixelGaps = [];
+        let pixelGaps = [], resolutionGaps = [];
         const parts = [];
         const first = itemRequest(p, { ...o, bbox: window, limit: 5 });
         let stop = null, droppedByCloud = 0, pages = 0, intersecting = 0, candidates = 0;
@@ -1006,40 +1006,49 @@ export function makeGisRemote(deps) {
           const footprints = tile ? extentIntersections([tile], window).map(asBox).filter(hasArea) : [window];
           if (!footprints.length) return [];
           intersecting++;
-          const assets = o.asset ? item.assets.filter((a) => a.key === o.asset) : item.assets.filter((a) => a.cog && /^https:/.test(a.href));
+          const assets = o.asset ? item.assets.filter((a) => a.key === o.asset) : item.assets.filter((a) => a.tiff && /^https:/.test(a.href));
           if (!assets.length) { rejected.assets++; return []; }
-          const statedTime = item.datetime?.split('/') || [];
-          const interval = statedTime.length === 1 ? [statedTime[0], statedTime[0]] : statedTime;
-          const temporal = temporalRelation([interval], o.time);
-          if (temporal === 'outside' || (temporal === 'unstated' && o.strict)) { rejected.time++; return []; }
           const cloud = cloudMatch(item.cloud, o.maxCloud);
           return assets.flatMap((asset) => {
-            const bandGsd = asset.bands?.[o.band?.index ?? 0]?.spatial_resolution;
+            const statedTime = asset.datetime?.split('/') || [];
+            const interval = statedTime.length === 1 ? [statedTime[0], statedTime[0]] : statedTime;
+            const temporal = temporalRelation([interval], o.time);
+            if (asset.datetimeSource === 'asset' && temporal === 'unstated') { rejected.time++; return []; }
+            if (temporal === 'outside' || (temporal === 'unstated' && o.strict)) { rejected.time++; return []; }
+            const band = asset.bands?.[asset.bands[0]?.defaultsOnly ? 0 : (o.band?.index ?? 0)];
+            const bandGsd = band?.spatial_resolution;
             const rawGsd = bandGsd ?? asset.gsd;
             const gsd = isNum(rawGsd) && rawGsd > 0 ? rawGsd : null;
             const resolution = resolutionRelation(gsd == null ? null : { min: gsd, max: gsd }, o);
             if (resolution === 'misses' || (resolution === 'unstated' && o.strict)) { rejected.resolution++; return []; }
-            return footprints.map((footprint) => ({ item, asset, footprint, matches: { cloud, resolution, temporal, gsd } }));
+            const gsdSource = gsd == null ? null : bandGsd != null ? band.sources?.spatial_resolution : asset.gsdSource;
+            return footprints.map((footprint) => ({ item, asset, footprint, matches: { cloud, resolution, temporal, gsd, gsdSource } }));
           });
         };
         const readCandidate = async (c) => {
           const intersects = bounds => { const hit = intersectBox(bounds, c.footprint); return hit && hasArea(hit); };
-          if (o.signal?.aborted || (!gaps.some(intersects) && !pixelGaps.some(p =>
-            p.datetime != null && p.datetime === c.item.datetime && p.asset === c.asset.key && intersects(asBox(p.servedBounds))))) return;
+          const sameObservation = p => p.datetime != null && p.datetime === c.asset.datetime && p.asset === c.asset.key;
+          const improvePixels = pixelGaps.some(p => sameObservation(p) && intersects(asBox(p.servedBounds)));
+          if (signal?.aborted || (!gaps.some(intersects) && !resolutionGaps.some(intersects) && !improvePixels)) return;
           const part = await readPart(label, c.footprint, c.item, c.asset, c.matches);
           parts.push(part);
           if (!part.servedBounds) return;
           const served = asBox(part.servedBounds);
           gaps = gaps.flatMap(g => subtractBox(g, served));
-          if (part.validPixelFraction < 1) {
-            if (part.validPixelFraction != null) pixelGaps.push(part);
-          } else if (part.readResolution?.meets !== false) {
+          if (part.validPixelFraction != null && part.validPixelFraction < 1) pixelGaps.push(part);
+          if (part.readResolution?.meets === false) {
+            const finerCoverage = parts.filter(p => p.servedBounds && p.readResolution?.meets === true && p.validPixelFraction === 1);
+            let coarseOnly = [served];
+            for (const fine of finerCoverage) coarseOnly = coarseOnly.flatMap(g => subtractBox(g, asBox(fine.servedBounds)));
+            resolutionGaps.push(...coarseOnly);
+          }
+          if (part.readResolution?.meets !== false && !(part.validPixelFraction < 1 && part.validPixelFraction != null)) {
             pixelGaps = pixelGaps.filter(p => {
-              const sameObservation = p.datetime != null && p.datetime === part.datetime && p.asset === part.asset;
-              const covered = sameObservation && !subtractBox(asBox(p.servedBounds), served).length;
+              const covered = (sameObservation(p) || p.readResolution?.meets === false) && !subtractBox(asBox(p.servedBounds), served).length;
               if (covered) p.supersededBy = part.id;
               return !covered;
             });
+            resolutionGaps = resolutionGaps.flatMap(g => subtractBox(g, served));
           }
         };
         /* Prefer observations that verify the requested limits; an unknown value is an explicit fallback. */
@@ -1049,15 +1058,16 @@ export function makeGisRemote(deps) {
           if (!page.ok) { stop = page; break; }
           pages++;
           droppedByCloud += page.droppedByCloud;
-          for (const c of page.items.flatMap(toCandidates)) {
-            const partKey = JSON.stringify([c.item.id, c.asset.href, boundsOf(c.footprint)]);
+          const ranked = page.items.flatMap(toCandidates).sort((a, b) => unknowns(a) - unknowns(b) || (a.matches.gsd ?? Infinity) - (b.matches.gsd ?? Infinity));
+          for (const c of ranked) {
+            const partKey = JSON.stringify([c.item.id, c.asset.key, c.asset.href, boundsOf(c.footprint)]);
             if (triedParts.has(partKey)) continue;
             triedParts.add(partKey);
             candidates++;
             if (unknowns(c)) fallback.push(c);
             else await readCandidate(c);
           }
-          if (!gaps.length && !pixelGaps.length) break;
+          if (!gaps.length && !pixelGaps.length && !resolutionGaps.length) break;
         }
         fallback.sort((a, b) => unknowns(a) - unknowns(b));
         for (const c of fallback) await readCandidate(c);
@@ -1076,19 +1086,37 @@ export function makeGisRemote(deps) {
             parts.push(part);
           }
         }
-        return { parts, gaps, pixelGaps };
+        // Select the coarse fallback only where complete fine reads did not collectively replace it.
+        const fine = parts.filter(p => p.servedBounds && p.readResolution?.meets === true && p.validPixelFraction === 1);
+        for (const coarse of parts.filter(p => p.servedBounds && p.readResolution?.meets === false)) {
+          let remainder = [asBox(coarse.servedBounds)];
+          for (const replacement of fine) remainder = remainder.flatMap(g => subtractBox(g, asBox(replacement.servedBounds)));
+          if (!remainder.length) {
+            const replacements = fine.filter(p => {
+              const hit = intersectBox(asBox(p.servedBounds), asBox(coarse.servedBounds));
+              return hit && hasArea(hit);
+            }).map(p => p.id);
+            if (replacements.length === 1) coarse.supersededBy = replacements[0];
+            else if (replacements.length) coarse.supersededBy = replacements;
+          }
+        }
+        return { parts, gaps, pixelGaps: pixelGaps.filter(p => !p.supersededBy), resolutionGaps,
+          stopped: stop ? { bounds: boundsOf(window), why: stop.why, detail: stop.detail ?? null } : null };
       };
       const results = await Promise.all(windows.filter(({ box: w }) => hasArea(w)).map(readWindow));
       const parts = results.flatMap((r) => r.parts).map(({ ledgerKey, ...p }) => ({ ...p, state: P.verdict(ledgerKey) }));
       const missing = results.flatMap((r) => r.gaps);
       const pixelGaps = results.flatMap((r) => r.pixelGaps);
+      const resolutionGaps = results.flatMap(r => r.resolutionGaps);
       const selected = parts.filter(p => p.id && !p.supersededBy);
       const datasets = selected.map(p => p.id);
       const counted = datasets.length ? parts.filter((p) => !p.supersededBy && (p.id || p.ref === p.state.ref)) : parts;
       const coverage = {
-        completeness: missing.length || pixelGaps.length ? (datasets.length ? 'partial' : 'none') : 'all',
+        completeness: missing.length || pixelGaps.length || resolutionGaps.length ? (datasets.length ? 'partial' : 'none') : 'all',
         fraction: Math.max(0, Math.min(1, 1 - missing.reduce((sum, b) => sum + boxArea(b), 0) / area)),
         areaBasis: 'spherical', servedBounds: parts.flatMap((p) => p.servedBounds ? [p.servedBounds] : []), missingBounds: missing.map(boundsOf),
+        coarseBounds: resolutionGaps.map(boundsOf),
+        interruptedSearches: results.flatMap(r => r.stopped ? [r.stopped] : []),
         incompleteObservations: pixelGaps.map(p => ({ id: p.id, datetime: p.datetime, asset: p.asset, validPixelFraction: p.validPixelFraction })),
       };
       P.combine(scope, counted.map((p) => ({ key: p.state.ref, label: p.label })));
@@ -1097,7 +1125,7 @@ export function makeGisRemote(deps) {
         const state = P.verdict(scope);
         P.record(scope, 'dataset', { ...state.stages.dataset, status: 'partial', say: 'some observations do not state a requested acquisition condition' });
       }
-      const datasetsCreated = parts.filter((p) => p.id && p.version != null).map(({ id, version }) => ({ id, version }));
+      const datasetsCreated = parts.filter((p) => p.id && !p.reused && p.version != null).map(({ id, version }) => ({ id, version }));
       return { ok: true, ref: key, state: P.verdict(scope), datasets, datasetsCreated, parts, coverage, acrossAntimeridian: !!sides };
     }
 

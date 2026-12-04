@@ -224,6 +224,7 @@ function mount(scope, HOST, CONTEXT) {
      itself — that list is what the Object List and the layer rows already read, and a second way to
      put a FeatureCollection on the map would be a second thing to keep in step. */
   function draw(id, opts) {
+    if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
     const ds = data.get(id);
     if (!ds) return { ok: false, why: 'input-missing' };
     /* From the scope this assembly was mounted on, at CALL time — the same rule every kernel above
@@ -426,9 +427,11 @@ function mount(scope, HOST, CONTEXT) {
     const bands = Array.isArray(ds.bands) ? ds.bands.length : 0;
     if (!(band < bands)) return { ok: false, why: 'band-out-of-range', detail: { bandIndex: band, bands: bands } };
     if (ds.loadBand && !ds.read(band)) return ds.loadBand(band).then(() => {
+      if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
       if (data.get(ds.id) !== ds || ds.stale) return { ok: false, why: 'input-missing' };
       return paintRaster(ds, GU, opts, band);
-    }, error => ({ ok: false, why: 'read-failed', detail: { bandIndex: band, error: String(error.message || error) } }));
+    }, error => opts?.signal?.aborted ? { ok: false, why: 'cancelled' }
+      : { ok: false, why: 'read-failed', detail: { bandIndex: band, error: String(error.message || error) } });
     return paintRaster(ds, GU, opts, band);
   }
 
@@ -436,6 +439,7 @@ function mount(scope, HOST, CONTEXT) {
     const sourceImage = ds.provenance?.kind === 'map-source-overlay';
     const stats = sourceImage ? null : raster.describeBands(ds, band);
     if (stats && !stats.ok) return stats;
+    if (opts?.signal?.aborted) return { ok: false, why: 'cancelled' };
     let put = null;
     try {
       put = GU.addRaster(ds, ds.title, { datasetId: ds.id, band, stats: stats?.bands, spec: opts?.spec || null, fit: opts?.fit, sourceImage });
@@ -453,7 +457,7 @@ function mount(scope, HOST, CONTEXT) {
      a list of ops written on the Atlas side — is the defect #R732 measured in the panel, where
      `ORDER` had four entries and DECL had nine. It needs no lazy door of its own: the whole of this
      file is behind `gisCore`, and asking Atlas to run an op is asking for this file. */
-  const atlas = makeGisAtlas({ data: data, ops: ops, layers: layers, raster, geometry, warp: warp, crs: crs, semantics: semantics, draw: (id, o) => draw(id, o) });
+  const atlas = makeGisAtlas({ data: data, ops: ops, layers: layers, raster, geometry, warp: warp, crs: crs, semantics: semantics, project, draw: (id, o) => draw(id, o) });
 
   /* ⚠ (#R783) THE FIVE STAGES, AS THE FUNCTIONS THAT ACTUALLY DO THEM. The outside review drew the
      flow 「データを探す → 内容・時期・単位・取得可能範囲を確認する → 必要な条件で取得する → 共通 GIS

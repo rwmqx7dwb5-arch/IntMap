@@ -38,13 +38,16 @@ const numberValue = (raw) => Number(raw.replace(/,/gu, ''));
 
 /* Read periods before reading quantities. Unqualified four-digit numbers remain values. */
 const yearOrDate = /\d{4}(?:-\d{2}(?:-\d{2})?)?/u.source;
-const periodPattern = new RegExp(/(?:\b(?:in|on|during|for|as of|since|until|from|between)\s+)(DATE)(?:\s*(?:[–—]|-(?=\d{4})|to\b|through\b|and\b)\s*(DATE))?(?![\p{L}\p{N}]|[.,]\d)|(?<!\d)(DATE)年(?:\s*(?:から|〜|~|–|—)\s*(DATE)年)?(?:に|の|、)?|^(DATE)(?=\s*[,：:])/u.source.replaceAll('DATE', yearOrDate), 'giu');
+const periodPattern = new RegExp(/(?:\b(?:in|on|during|for|as of|since|until|from|between)\s+)(DATE)(?:\s*(?:[–—]|-(?=\d{4})|to\b|through\b|and\b)\s*(DATE))?(?![\p{L}\p{N}]|[.,]\d)|(?<!\d)(DATE)年(?:\s*(?:から|〜|~|–|—)\s*(DATE)年)?(?:における|時点(?:の|で)?|に|の|、)?|^(DATE)(?=\s*[,：:])|\(\s*(DATE)(?:\s*[/–—]\s*(DATE))?\s*\)/u.source.replaceAll('DATE', yearOrDate), 'giu');
 function periodsIn(text) {
   return [...text.matchAll(periodPattern)].map((m) => {
-    const [, start, end, jpStart, jpEnd, bare] = m;
+    const [, start, end, jpStart, jpEnd, bare, bracketStart, bracketEnd] = m;
+    const finish = end || jpEnd || bracketEnd;
     const relation = /^(?:as of|since|until|from)\b/iu.exec(m[0])?.[0].toLowerCase();
-    return { index: m.index, end: m.index + m[0].length,
-      period: [end ? '' : relation, start || jpStart || bare, end || jpEnd].filter(Boolean).join('/') };
+    const opens = text[m.index - 1] === '(' && /^\s*\)/u.test(text.slice(m.index + m[0].length));
+    return { index: opens ? m.index - 1 : m.index,
+      end: m.index + m[0].length + (opens ? /^\s*\)/u.exec(text.slice(m.index + m[0].length))[0].length : 0),
+      period: [finish ? '' : relation, start || jpStart || bare || bracketStart, finish].filter(Boolean).join('/') };
   });
 }
 
@@ -145,7 +148,8 @@ function frame(statement) {
   })
     .replace(/<change>\s+by\s+(?=<value>)/giu, '<change> ')
     .replace(/\s*(?:でした|です|であった)(?=[。！？.!?]*$)/u, '')
-    .replace(/^[,\s]+|[,.\s!?。！？]+$/gu, '').toLowerCase().replace(/\s+/gu, ' ');
+    .replace(/^[,\s]+|[,.\s!?。！？]+$/gu, '').toLowerCase().replace(/’/gu, "'").replace(/\s+/gu, ' ')
+    .replace(/(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]) (?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])/gu, '');
   return { label, periods: periods.map((p) => p.period).join('|'), directions, readings: quantities,
     question: /[?？]\s*$/u.test(text) };
 }
@@ -175,6 +179,34 @@ function assess(claim, actual) {
 }
 
 const sentences = /[^。!?！？\r\n]*?(?:[。!?！？]+|\.(?=\s+\p{Lu})|$)/gu;
+
+/** Return original display offsets, including clauses with independently named subjects. */
+export function visibleClaimSpans(body) {
+  const spans = [];
+  const add = (text, offset) => {
+    const trimmed = text.trim();
+    if (trimmed) spans.push({ text: trimmed, start: offset + text.indexOf(trimmed), end: offset + text.indexOf(trimmed) + trimmed.length });
+  };
+  for (const sentence of body.matchAll(sentences)) {
+    const value = sentence[0];
+    add(value, sentence.index);
+    const first = claimReadings(value).readings.find((reading) => reading.unit);
+    const context = first ? value.slice(0, first.index) : value;
+    if (claimQualification(context) || /\b(?:unless|if|whether|not the case that|not true that)\b/iu.test(context)) continue;
+    const boundaries = [...value.matchAll(/\s*[,;、；]\s*(?:(?:and|but|while|whereas)\s+|一方[、 ]*)?|\s+(?:and|but|while|whereas)\s+/giu)];
+    // Only an independently measurable statement on each side makes a clause boundary.
+    const breaks = boundaries.filter((m) => {
+      const left = claimReadings(value.slice(0, m.index)).readings.some((q) => q.unit);
+      const right = claimReadings(value.slice(m.index + m[0].length)).readings.some((q) => q.unit);
+      return left && right && !(/\d[,、]\d/u.test(value.slice(m.index - 1, m.index + 2)));
+    });
+    let start = 0;
+    for (const m of breaks) { add(value.slice(start, m.index), sentence.index + start); start = m.index + m[0].length; }
+    if (start) add(value.slice(start), sentence.index + start);
+  }
+  if (!spans.some((span) => span.text === body.trim())) add(body, 0);
+  return spans;
+}
 function* statements(block) {
   for (const m of block.text.matchAll(sentences)) {
     const text = m[0].trim();
@@ -272,6 +304,34 @@ function passageContext(blocks, location) {
 }
 
 const scopeKey = (text) => textOf(text).toLowerCase();
+const measurementGrammarEn = new Set([
+  'a', 'an', 'the', 'of', 'at', 'for', 'is', 'are', 'was', 'were', 'has', 'had', 'stood', 'amounted',
+  'to', 'measured', 'recorded', 'reported', 'registered',
+]);
+const measurementGrammarJp = new Set([
+  'の', 'は', 'が', 'で', 'に', 'と', 'なり', 'なった', 'なる', 'となり', 'ま', 'した', 'ます', 'ました', 'だ', 'ある', 'あり',
+]);
+const wordSegments = new Intl.Segmenter(undefined, { granularity: 'word' });
+
+/** The explicit subject and metric remain intact when a single measurement is reordered. */
+function measuredLabel(label, subjects, concepts) {
+  for (const subject of subjects) for (const concept of concepts) {
+    if (!subject || !concept) continue;
+    const sentence = label.replace('<value>', ' ');
+    const from = sentence.indexOf(subject), term = sentence.indexOf(concept);
+    if (from < 0 || term < 0 || (from < term ? from + subject.length > term : term + concept.length > from)) continue;
+    const spans = [[from, subject], [term, concept]].sort(([a], [b]) => a - b);
+    // Do not treat a subject or indicator embedded in a Latin word as a match.
+    if (spans.some(([start, value]) => (/^[\p{Script=Latin}\d]/u.test(value) && /[\p{Script=Latin}\d]$/u.test(sentence.slice(0, start)))
+      || (/[\p{Script=Latin}\d]$/u.test(value) && /^[\p{Script=Latin}\d]/u.test(sentence.slice(start + value.length))))) continue;
+    const [first, second] = spans;
+    const remainder = [sentence.slice(0, first[0]), sentence.slice(first[0] + first[1].length, second[0]), sentence.slice(second[0] + second[1].length)].join(' ');
+    if ([...wordSegments.segment(remainder)].every(({ segment, isWordLike }) =>
+      !isWordLike || measurementGrammarEn.has(segment) || measurementGrammarJp.has(segment))) return true;
+  }
+  return false;
+}
+
 export function namesScope(text, geography) {
   const source = scopeKey(text), name = scopeKey(geography);
   if (!name) return true;
@@ -317,7 +377,9 @@ export function compareDocumentClaim(statement, held, { excerpt, geography, peri
       quantities: actual.readings.map(({ value, unit, operator }) => ({ value, unit, operator })),
       ...context, ...(range && { range }) };
     if (result.status === 'contradicted') return receipt;
-    if (result.status === 'supported' && (!observation.paragraph || observation.paragraph === location.paragraph)) supported ??= receipt;
+    const inExcerpt = !observation.paragraph || (observation.paragraph === location.paragraph
+      && (observation.start == null || (observation.start < location.end && observation.end > location.start)));
+    if (result.status === 'supported' && inExcerpt) supported ??= receipt;
     if (result.status === 'insufficient') insufficient ??= receipt;
   }
   return supported || insufficient || { status: 'insufficient',
@@ -372,20 +434,23 @@ export function compareObservedClaim(statement, fact, { geography, period: claim
   const definition = scopeKey(fact?.definition), scope = scopeKey(fact?.scope);
   const concept = [scope, definition, metric].filter(Boolean).join(' ');
   if (!subject || !concept || !fact?.seriesId) return { status: 'insufficient', reason: 'subject-or-metric' };
-  if (geography && subject !== scopeKey(geography)) return { status: 'insufficient', reason: 'subject' };
+  if (geography && ![subject, ...(fact.geographyLabels || []).map(scopeKey)].includes(scopeKey(geography))) return { status: 'insufficient', reason: 'subject' };
   const claim = frame(statement);
   if (claim.question || claimQualification(statement) || (fact.modality && fact.modality !== 'observed')) return { status: 'insufficient', reason: 'qualification' };
   let period = textOf(fact.period);
   // Dataset receipts express full calendar days as exact UTC endpoints.
   const days = /^(\d{4}-\d{2}-\d{2})T00:00:00Z\/(\d{4}-\d{2}-\d{2})T23:59:59\.999Z$/u.exec(period);
   if (days) period = days[1] === days[2] ? days[1] : days[1] + '/' + days[2];
-  if (claim.periods !== period || (claimedPeriod && textOf(claimedPeriod) !== period)) return { status: 'insufficient', reason: 'period' };
-  const subjects = fact.datasetScope ? ['dataset ' + subject, 'dataset "' + subject + '"', 'データセット「' + subject + '」'] : [subject];
-  const labels = subjects.flatMap((name) => [
-    name + ' ' + concept, name + "'s " + concept, name + 'の' + concept,
-    ...['of', 'at', 'for'].flatMap((relation) => [concept + ' ' + relation + ' ' + name, 'the ' + concept + ' ' + relation + ' ' + name]),
-  ]);
+  if (claimedPeriod && textOf(claimedPeriod) !== period) return { status: 'insufficient', reason: 'period' };
+  const names = [subject, ...(fact.geographyLabels || []).map(scopeKey)];
+  const subjects = fact.datasetScope ? names.flatMap((name) => ['dataset ' + name, 'dataset "' + name + '"', 'データセット「' + name + '」']) : names;
+  const concepts = [metric, ...(fact.conceptLabels || []).map(scopeKey)].map((label) => [scope, definition, label].filter(Boolean).join(' '));
+  const labels = subjects.flatMap((name) => concepts.flatMap((term) => [
+    name + ' ' + term, name + "'s " + term, name + 'の' + term,
+    ...['of', 'at', 'for'].flatMap((relation) => [term + ' ' + relation + ' ' + name, 'the ' + term + ' ' + relation + ' ' + name]),
+  ]));
   if (!actual) {
+    if (claim.periods !== period) return { status: 'insufficient', reason: 'period' };
     if (typeof fact.value !== 'string' && typeof fact.value !== 'boolean') return { status: 'insufficient', reason: 'value' };
     if (fact.relation && subjects.some((name) => [name + ' ' + concept, name + ' is ' + concept, name + ' was ' + concept]
       .some((base) => claim.label === base + ' ' + scopeKey(fact.value)))) {
@@ -405,12 +470,19 @@ export function compareObservedClaim(statement, fact, { geography, period: claim
   // Explicit, source-specific units such as "rows" need no conversion.
   const reading = claim.readings[0];
   const unitSuffix = '<value> ' + scopeKey(actual.unit);
-  if (!reading.unit && (claim.label.endsWith(unitSuffix) || actual.unit === '1')) {
+  const literal = textOf(actual.unit);
+  const tail = textOf(statement).slice(reading.end).trimStart();
+  const exactUnit = tail.startsWith(literal) && !/^[\p{L}\p{N}]/u.test(tail.slice(literal.length));
+  if (!reading.unit && (claim.label.endsWith(unitSuffix) && exactUnit || actual.unit === '1')) {
     reading.unit = actual.unit;
     if (claim.label.endsWith(unitSuffix)) claim.label = claim.label.slice(0, -unitSuffix.length) + '<value>';
   }
-  const label = claim.label.replace(/(?:\s+(?:is|are|was|were)|は)\s*<value>$/u, '').replace(/\s*<value>$/u, '').trim();
-  if (!labels.includes(label)) return { status: 'insufficient', reason: 'subject-or-metric' };
+  const statementLabel = claim.label.replace(/,\s*(?=<value>|$)/gu, ' ').replace(/\s+/gu, ' ').trim();
+  const label = statementLabel.replace(/(?:\s+(?:is|are|was|were|stood at|amounted to|measured|was measured at|was recorded at)|は|が)\s*<value>$/u, '')
+    .replace(/\s*<value>$/u, '').trim();
+  if (!labels.includes(label) && !measuredLabel(statementLabel, subjects, concepts)) return { status: 'insufficient', reason: 'subject-or-metric' };
+  // A measurement from one period supplies no reading for another period.
+  if (claim.periods !== period) return { status: 'insufficient', reason: 'period' };
   return { ...assess(claim, { label: claim.label, periods: period, directions: [], readings: [actual] }), period,
     scope: claim.label, quantities: [actual] };
 }

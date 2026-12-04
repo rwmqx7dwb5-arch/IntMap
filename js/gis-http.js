@@ -124,23 +124,57 @@ export function stacRequestInit(request) {
     ...(request.method === 'POST' ? { body: JSON.stringify(request.body) } : {}) };
 }
 
-/* STAC 1.0 Raster uses raster:bands with plain keys. STAC 1.1 bands
-   use Common Metadata and namespaced raster-specific fields. */
-export function stacRasterBands(asset) {
-  const bands = Array.isArray(asset?.bands) ? asset.bands : asset?.['raster:bands'];
-  if (!Array.isArray(bands)) return null;
-  return bands.map(b => {
-    const scale = b?.['raster:scale'] ?? b?.scale;
-    const offset = b?.['raster:offset'] ?? b?.offset;
-    const nodata = b?.nodata;
-    return {
-      name: b?.name ?? null, data_type: b?.data_type ?? null, unit: b?.unit ?? null,
-      nodata: Number.isFinite(nodata) || ['nan', 'inf', '-inf'].includes(nodata) ? nodata : null,
-      scale: Number.isFinite(scale) ? scale : null,
-      offset: Number.isFinite(offset) ? offset : null,
-      spatial_resolution: b?.gsd ?? b?.['raster:spatial_resolution'] ?? b?.spatial_resolution ?? null,
-    };
+/* The band array belongs to the asset's file order. An asset array overrides
+   the item array as a whole. Scalar defaults still apply to each band. */
+export function stacRasterBands(asset, item) {
+  const assetBands = asset?.bands ?? asset?.['raster:bands'];
+  const bands = assetBands ?? item?.bands ?? item?.['raster:bands'];
+  const fields = {
+    data_type: ['data_type'], unit: ['unit'], nodata: ['nodata'],
+    scale: ['raster:scale', 'scale'], offset: ['raster:offset', 'offset'],
+    spatial_resolution: ['raster:spatial_resolution', 'spatial_resolution', 'gsd'],
+  };
+  const pick = (object, keys, field) => {
+    for (const key of keys) {
+      const v = object?.[key];
+      if (field === 'nodata' ? Number.isFinite(v) || ['nan', 'inf', '-inf'].includes(v)
+        : field === 'spatial_resolution' ? Number.isFinite(v) && v > 0
+        : field === 'scale' || field === 'offset' ? Number.isFinite(v)
+        : typeof v === 'string' && v.trim() !== '') return v;
+    }
+    return null;
+  };
+  const defaults = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(asset, keys, field)]));
+  const inherited = Object.fromEntries(Object.entries(fields).map(([field, keys]) => [field, pick(item, keys, field)]));
+  if ((!Array.isArray(bands) || !bands.length) &&
+      Object.values(defaults).every(v => v === null) && Object.values(inherited).every(v => v === null)) return null;
+  return (Array.isArray(bands) && bands.length ? bands : [null]).map(band => {
+    const resolved = { name: band?.name ?? null }, sources = {};
+    for (const [field, keys] of Object.entries(fields)) {
+      const own = pick(band, keys, field);
+      const bandOverride = assetBands != null ? own : null;
+      resolved[field] = bandOverride ?? defaults[field] ?? own ?? inherited[field];
+      if (resolved[field] != null) sources[field] = bandOverride != null ? 'band' : defaults[field] != null ? 'asset' : own != null ? 'item-band' : 'item';
+    }
+    return { ...resolved, sources, ...(!Array.isArray(bands) || !bands.length ? { defaultsOnly: true } : {}) };
   });
+}
+
+export function stacAssetResolution(asset, item) {
+  const gsd = (value) => Number.isFinite(value?.gsd) && value.gsd > 0 ? value.gsd : null;
+  const own = gsd(asset), value = own ?? gsd(item);
+  return { gsd: value, gsdSource: own != null ? 'asset' : value != null ? 'item' : null };
+}
+
+export function stacAssetTime(asset, properties) {
+  const read = value => {
+    if (typeof value?.datetime === 'string' && value.datetime) return value.datetime;
+    if (value?.start_datetime || value?.end_datetime) return (value.start_datetime || '..') + '/' + (value.end_datetime || '..');
+    return null;
+  };
+  const own = read(asset);
+  const datetime = own ?? read(properties);
+  return { datetime, datetimeSource: own ? 'asset' : datetime ? 'item' : null };
 }
 
 export function stacContinuation(endpoint, first, next, query) {

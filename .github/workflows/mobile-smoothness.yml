@@ -1,0 +1,111 @@
+# (mobile-smoothness-gate) THE PHONE'S FINGER PHASES, MEASURED WHERE THE MEASUREMENT IS NOT THE MACHINE.
+#
+# scripts/mobile-trace.mjs drives pan-touch / pinch-touch / pan-alerts-city with a real (CDP) finger on the phone
+# profile (390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4) and holds the median of the reps to SMOOTHNESS
+# (scripts/smoothness-check.mjs). MEASURED 2026-12-03 on the development machine, which other sessions' builds
+# share: the same code's pan-touch median moved between 7.1 % and 47.7 % frames repeating a refresh from one run to
+# the next. A verdict from there is a verdict about the machine, so the verdict is taken here, on one VM per job.
+#
+# ⚠ WHAT THIS RUNNER IS, STATED IN EVERY RECORD IT WRITES:
+#   · NO GPU. WebGL is SwiftShader (software); mobile-trace.mjs asks the page for its WebGL renderer and writes it
+#     into the ledger (profile.renderer / profile.software). MEASURED here 2026-12-03 (run 47146411395): every finger
+#     phase at 2.7–4.7 fps with busy ≈ wall — the frame numbers measure the software rasteriser. So what is JUDGED is
+#     the app's main-thread work per finger move (mainMsPerMove, appMsP95PerMove: JS + style + layout, renderer
+#     work excluded — scripts/smoothness-check.mjs says how and where the 10 ms comes from); fps, missed vsync,
+#     worst frame and touch→frame latency are recorded and printed, never judged.
+#   · NO .frame-cache/. The third-party bytes (tiles, styles, feeds) are RECORDED LIVE in a first pass of this job
+#     (--record) and REPLAYED in the measured pass, so every measured rep reads the same bytes and none waits on the
+#     network. A request that failed during recording is replayed as the same failure — the cache says which.
+#
+# Run it: gh workflow run mobile-smoothness.yml --ref <branch>   (optional: -f reps=5)
+# What it leaves: the job summary (per-rep values, median, min / max, verdict), and the artifact
+# «mobile-smoothness-<run id>» with the trace JSON, the log and tests/perf-phone-ledger.json carrying the
+# `interactionRunner` record — copy that file into the branch to put the measurement in front of check:smoothness.
+# ⚠ NOT a required gate, and nothing here writes to the repository.
+name: Mobile smoothness
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - '.nvmrc'
+      - 'js/**'
+      - 'css/**'
+      - 'src/**'
+      - 'assets/**'
+      - 'data/**'
+      - 'data-assets.json'
+      - 'public/**'
+      - 'package*.json'
+      - 'vite.config.js'
+      - 'scripts/mobile-trace.mjs'
+      - 'scripts/smoothness-check.mjs'
+      - 'scripts/trace-probe.js'
+      - '.github/workflows/mobile-smoothness.yml'
+  workflow_dispatch:
+    inputs:
+      reps:
+        description: 'Reps of the measured pass (the median is judged)'
+        required: false
+        default: '5'
+
+permissions:
+  contents: read
+
+# One measurement per ref at a time: two on one VM would measure each other.
+concurrency:
+  group: mobile-smoothness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    name: Phone smoothness (runner, software rendering)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90   # ci-job-timeouts: unmeasured on a runner yet — a recording pass plus 5 reps of a ~4-minute trace under SwiftShader, with room; tighten once a run is measured
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets    # (data-outside-git) vite copies data/ into dist/
+      - run: npx playwright install --with-deps chromium
+      - name: Build the site (Vite)
+        run: npm run build
+      - name: Record the third-party bytes (one rep, live network — not judged)
+        # the recording pass is a measurement too, and a slow one: its verdict is not the one this job reports
+        continue-on-error: true
+        run: node scripts/mobile-trace.mjs --cpu 4 --engine chromium --reps 1 --record --phase-timeout 600000 2>&1 | tee mobile-smoothness-record.log
+      - name: Measure (replayed bytes) — the judged pass
+        id: measure
+        env:
+          REPS: ${{ inputs.reps || '5' }}   # handed through the environment, never spliced into the script
+        run: |
+          set -o pipefail
+          case "$REPS" in ''|*[!0-9]*) echo "reps must be a whole number, got: $REPS"; exit 1;; esac
+          node scripts/mobile-trace.mjs --cpu 4 --engine chromium --reps "$REPS" --ledger \
+            --phase-timeout 600000 --json mobile-smoothness.json --summary mobile-smoothness.md 2>&1 | tee mobile-smoothness.log
+          node scripts/smoothness-check.mjs --require-current
+      - name: The verdict, in the job summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f mobile-smoothness.md ]; then cat mobile-smoothness.md >> "$GITHUB_STEP_SUMMARY"; else echo "## Phone smoothness — no verdict (the measured pass wrote no summary; see the log artifact)" >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Measured on ${GITHUB_SHA} (${GITHUB_REF_NAME}). Copy tests/perf-phone-ledger.json from the artifact into the branch for check:smoothness to judge it." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: mobile-smoothness-${{ github.run_id }}
+          path: |
+            mobile-smoothness.json
+            mobile-smoothness.md
+            mobile-smoothness.log
+            mobile-smoothness-record.log
+            tests/perf-phone-ledger.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -8,6 +8,33 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
 
+/* WHICH DATES A PLACE'S NAME MAY LABEL THE MAP.
+ * A Pleiades name period says when a text used the name, not when there was a place. Two statements from
+ * the source decide it (https://pleiades.stoa.org/help/editorial-guidelines, vocabulary
+ * https://pleiades.stoa.org/vocabularies/time-periods, read 2026-12-03), and neither is a list of places:
+ *  - THE SITE'S OWN PERIOD (`p.u`, the years the editors give its locations): a name labels the map only in
+ *    years the site was in use. A ruin abandoned in 300 is not on the map of 1900 or 2023 under the name a
+ *    modern text gave it ("Pont-Ambroix (Ambrussum)" 1700-2100, "Romischer Gutshof Seeb" 2000-2099).
+ *  - A site whose period reaches the 21st century (`u[1] >= 2000`: the period includes years of today) is a
+ *    place the base map already names, which Chronos draws unchanged for every date (what is the same as
+ *    today is drawn as today). It labels this layer only before MODERN_START (the vocabulary's "Modern",
+ *    AD 1700), the era the source's periods were written for; never a second label over today's.
+ * A place with no dated location is judged by its names alone, and nothing is inferred from the missing
+ * date: a name ending before NAME_PRESENT_FROM keeps its own period; one ending in the last year of the
+ * 20th century or later is taken as in use, which is an APPROXIMATION (measured on the bundle 2026-12-02:
+ * name ends 1950 -> 15, 1999 -> 952, 2000 -> 513, 2099 -> 594, 2100 -> 1246, nothing from 1951 to 1998;
+ * a few 1900-1999 names are real past names, e.g. Didymoteikhon).
+ * Expires if: Pleiades redefines Modern, or the bundle carries a location period for every place. */
+const MODERN_START = 1700, SITE_PRESENT_FROM = 2000, NAME_PRESENT_FROM = 1999;
+function nameShownAt(p, n, year, toYear = raw => raw) {
+  if (!(toYear(n.s) <= year && toYear(n.e) >= year)) return false;
+  if (p.u) {
+    if (!(toYear(p.u[0]) <= year && toYear(p.u[1]) >= year)) return false;
+    return p.u[1] < SITE_PRESENT_FROM || year < MODERN_START;
+  }
+  return n.e < NAME_PRESENT_FROM || year < MODERN_START;
+}
+
 export function histPlaces(HOST) {
   const GE = () => IntMapGeoEngine;
   const HS = () => window.IntMapHistScale;
@@ -21,7 +48,7 @@ export function histPlaces(HOST) {
   /* Pleiades explicitly documents [-1000,-1] as 1000–1 BCE, not JS years:
      https://pleiades.stoa.org/vocabularies/time-periods/1st-millennium-bce */
   const astro = raw => HS().fromEra(Math.abs(raw), raw < 0);
-  const namesAt = (p, year) => p.names.filter(n => astro(n.s) <= year && astro(n.e) >= year);
+  const namesAt = (p, year) => p.names.filter(n => nameShownAt(p, n, year, astro));
   function when() {
     if (disposed) return null;
     const clock = IntMapTime;
@@ -64,7 +91,7 @@ export function histPlaces(HOST) {
       return '<div style="margin-top:6px">' + forms + '<div style="color:var(--text-muted)">'
         + escape(period(n)) + '</div></div>';
     }).join('');
-    const url = 'https://pleiades.stoa.org/places/' + p.id.slice(3);
+    const url = 'https://pleiades.stoa.org/places/' + encodeURIComponent(p.id.slice(3));
     return '<div style="min-width:180px;padding-right:20px"><strong>' + escape(p.title) + '</strong>'
       + '<div style="max-height:40vh;overflow:auto">' + rows + '</div>'
       + '<p style="font-size:11px;color:var(--text-muted)">' + escape(text(
@@ -194,7 +221,7 @@ export function histPlaces(HOST) {
   }
   refresh();
   /* (where-when-search) the loaded places, READ-ONLY — js/where-when.js looks a place up by its attested names */
-  return { ensure, refresh, dispose, open, state, lookup: id => byId.get(id) || null, records: () => (data ? data.places : []),
+  return { ensure, refresh, dispose, open, state, nameShownAt: (p, n, year) => nameShownAt(p, n, year, astro), lookup: id => byId.get(id) || null, records: () => (data ? data.places : []),
     currentFC: () => when() ? fc : empty(),
     coverage: () => ({ active: !!when(), places: when() ? fc.features.length : 0,
       source: data ? data.source.publisher : null, asOf: data ? data.asOf : null,

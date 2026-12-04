@@ -80,8 +80,22 @@ export function makeHeadlessGis(deps) {
             const name = arr(a.names)[i] ? String(arr(a.names)[i]).slice(0, 500) : "";
             const input = arr(a.lineage)[i] || {};
             const provenance = { ...(isObj(input.provenance) ? input.provenance : {}), kind: "import", file: input.sources?.[0] || name || "(unnamed input " + (i + 1) + ")", format: "geojson", readAt: deps.now(), upstream: { task: input.from, version: input.version, sources: input.sources } };
-            const added = g.data.add({ id, title: name || id, features, provenance });
+            const metadata = input.metadata || {};
+            // This registration is a materialized input. A predecessor's recipe still belongs to
+            // that predecessor, which the output identifies by version.
+            const fieldStatements = metadata.fieldStatements || Object.fromEntries(arr(metadata.fields).filter((f) => f?.name).map((f) => [f.name, {
+              ...f, unitStated: f.unitStatedAt ?? f.unitStated ?? (f.unit != null ? "source" : null),
+              quantityStated: f.quantityStatedAt ?? f.quantityStated ?? (f.quantity != null ? "source" : null),
+            }]));
+            const added = g.data.add({ id, title: name || id, features, provenance,
+              time: metadata.time, sourceCrs: metadata.sourceCrs, fieldStatements });
             if (added && added.ok === false) throw new HeadlessError("bad_input", String(added.why || "input refused"));
+            // A left partition retains schema checks, including columns with
+            // no values in that part and collisions with generated output names.
+            if (i === 0 && Array.isArray(a.inputColumns)) {
+              const existing = new Set(added.fields.map((f) => f.name));
+              for (const name of a.inputColumns) if (!existing.has(name)) added.fields.push({ name });
+            }
             return id;
           });
           const step = { op: op.id, inputs: ids, params: isObj(a.params) ? a.params : {}, strict: a.strict === true };
@@ -96,9 +110,10 @@ export function makeHeadlessGis(deps) {
           if (!r || !r.ok) throw new HeadlessError("op_refused", String((r && r.why) || "refused"));
           const ds = g.data.get(r.dataset.id);
           const features = arr(ds && (typeof ds.features === "function" ? ds.features() : ds.features)); /* js/gis-project.js reads the body the same way: rec.features() */
-          const manifest = await g.flow.account(r.dataset.id);
+          const manifest = a.partition ? null : await g.flow.account(r.dataset.id);
           checkSignal(a.signal);
-          return { op: op.id, features, manifest };
+          const { fields, provenance, sourceCrs, crs, time } = g.data.describe(r.dataset.id);
+          return { op: op.id, features, manifest, metadata: { fields, provenance, sourceCrs, crs, time } };
         } finally { g.data.clear(); }
       });
     },

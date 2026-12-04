@@ -90,7 +90,8 @@ function world(over) {
   };
   const readLog = [], openLog = [];
   const parquet = {
-    async open(url, io) {
+    async open(url, io, version) {
+      assert.equal(version, '2026-11-18.0', 'file ranges must be read under the selected release');
       openLog.push(url);
       const f = files[url];
       if (!f) throw new Error('no such file ' + url);
@@ -267,6 +268,19 @@ describe('gis-overture · query(): the rows of a window (①)', () => {
     const r = await O.query({ theme: 'places', type: 'place', bbox: [100, -90, 180, 90], limit: 2 });
     assert.equal(r.count, 2); assert.equal(r.available, 5); assert.equal(r.truncated, true);
   });
+  test('a first-page query publishes a batch and skips the remaining files', async () => {
+    const { O } = mk();
+    const batches = [];
+    const args = { theme: 'places', type: 'place', bbox: [100, -90, 180, 90], limit: 1 };
+    const exact = await O.query(args);
+    const first = await O.query({ ...args, first: true, onBatch: batch => batches.push(batch) });
+    assert.deepEqual(first.features, exact.features);
+    assert.equal(first.available, null);
+    assert.equal(first.truncated, true);
+    assert.equal(first.read.complete, false);
+    assert.ok(first.read.rowGroups.read < exact.read.rowGroups.read);
+    assert.deepEqual(batches.flatMap(batch => batch.features), first.features);
+  });
   test('a reader that fails is read-failed, not an empty answer', async () => {
     const w = world();
     const O = makeGisOverture({ fetch: w.fetch, dataHosts: ['bucket.example'], parquet: { open: w.parquet.open, read: async () => { throw new Error('range 416'); } } });
@@ -328,13 +342,33 @@ describe('gis-overture · a result is a dataset of the registry (⑦)', () => {
     const ds = data.get(r.id);
     assert.equal(ds.count, 2); assert.equal(ds.title, 'Tokyo places'); assert.equal(ds.crs, 'EPSG:4326');
     assert.equal(ds.provenance.publisher, 'Overture Maps Foundation'); assert.equal(ds.provenance.release, '2026-11-18.0');
-    assert.deepEqual(ds.provenance.recipe, { door: 'overture', theme: 'places', type: 'place', release: '2026-11-18.0', bbox: TOKYO, where: null });
+    assert.deepEqual(ds.provenance.recipe, { door: 'overture', theme: 'places', type: 'place', release: '2026-11-18.0', bbox: TOKYO, where: null, columns: null, limit: null, title: 'Tokyo places' });
     assert.equal(ds.provenance.coverage.completeness, 'all'); assert.equal(ds.provenance.worldCompleteness, 'unproven');
     assert.ok(ds.fields.some((f) => f.name === 'name'));
     const lim = await O.acquire({ theme: 'places', type: 'place', bbox: [100, -90, 180, 90], limit: 2 });
     assert.equal(data.get(lim.id).provenance.coverage.completeness, 'sample');
     assert.equal(data.get(lim.id).provenance.coverage.reason, 'limit-truncated');
   });
+  test('a held release and column selection can be reused without rereading rows', async () => {
+    const { data } = await bootData();
+    const { O, readLog } = mk({}, { data, sources: makeGisSources() });
+    const region = { theme: 'places', type: 'place', bbox: TOKYO };
+    const conditions = { ...region, columns: ['names'], where: [{ field: 'version', op: '>=', value: 1 }] };
+    const first = await O.acquire(conditions);
+    assert.equal(first.ok, true, first.why);
+    assert.deepEqual(first.result.licences, ['CDLA-Permissive-2.0']);
+    assert.ok(readLog.some(part => part.cols.includes('version') && !part.cols.includes('names')));
+    assert.ok(readLog.every(part => !part.cols.includes('websites')));
+    const count = readLog.length;
+    const again = await O.acquire(conditions);
+    assert.equal(again.id, first.id);
+    assert.equal(again.reused, true);
+    assert.equal(readLog.length, count);
+    const changed = await O.acquire({ ...conditions, columns: ['names', 'confidence'] });
+    assert.notEqual(changed.id, first.id);
+    assert.ok(readLog.length > count);
+  });
+
   test('without a registry it is refused by name, not thrown', async () => {
     const { O } = mk({}, { data: null });
     const r = await O.acquire({ theme: 'places', type: 'place', bbox: TOKYO });

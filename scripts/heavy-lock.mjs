@@ -16,7 +16,8 @@
  *   1. queues a ticket in LOCK_DIR (one JSON file per process, FIFO by ticket name),
  *   2. is admitted when the memory it is expected to need fits in what is free NOW, minus what every
  *      running holder may still grow into (its expected peak − its working set now), minus what every
- *      earlier waiter needs (so a small job may pass a big one only when that does not delay the big one),
+ *      earlier waiter that fits needs; an earlier waiter that does not fit lets it pass (backfill) until that
+ *      waiter has waited HEAD_PRIORITY_MS, after which it claims its need and nothing new passes it,
  *   3. reserves host RAM and commit headroom for the leading ticket as well as every other ticket,
  *   4. learns from samples of the process tree and the process's own peak after it ran.
  *  There is NO fixed concurrency number: the expectation is an observation of this machine, and the free
@@ -43,11 +44,36 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { hostSample, pressureSince, processTrees } from './lib/host-resources.mjs';
+import { sharedRoot } from './lib/shared-root.mjs';
 
-export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR
-  || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'intmap-locks', 'heavy');
+/* ⚠ NOT %LOCALAPPDATA% (2026-12-03): each agent product is a packaged app whose AppData writes land in its own
+   package, so the one queue per machine was one queue per product (scripts/lib/shared-root.mjs). */
+export const LOCK_DIR = process.env.INTMAP_HEAVY_LOCK_DIR || path.join(sharedRoot(), 'locks', 'heavy');
+/* ⚠ THE MOVE ITSELF MUST NOT SPLIT THE QUEUE. Until every session has taken in the move, sessions on older branches
+   still queue in the old directory (as their own product sees it). So, while that directory exists, a ticket is
+   MIRRORED there — the old code reads it as one more process ahead and leaves room for it — and the old directory's
+   tickets are READ here, so this side leaves room for theirs. Expires: when no branch older than the move is left
+   (no ticket has appeared in the old directory for a while); then this list and the mirroring can go.
+   A test that pins INTMAP_HEAVY_LOCK_DIR sees only its own directory. */
+export const LEGACY_LOCK_DIRS = process.env.INTMAP_HEAVY_LOCK_DIR ? [] : [
+  path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'intmap-locks', 'heavy'),
+].filter((d) => path.resolve(d).toLowerCase() !== path.resolve(LOCK_DIR).toLowerCase() && fs.existsSync(d));
 const MB = 1024 * 1024;
 const POLL_MS = Number(process.env.INTMAP_HEAVY_POLL_MS) || 2000;
+/* ⚠ WAITING IS NOT FAILING (one-pass-or-a-reason.md §5). Admission had a 20-minute deadline that threw. MEASURED
+   2026-12-03/04: a 1 GB rebuild and a 4.7 GB check:static both reached it behind two ~8.4 GB jobs, and the sessions
+   re-queued them by hand — the same operation twice, for a condition that was never a failure (the memory is busy,
+   it will be free). So a heavy entry waits until it is admitted, and says who it waits for. A caller that has
+   somewhere else to go (heavy-job.mjs falls back to a remote build) still passes its own `maxWaitMs`. */
+const MAX_WAIT_MS = Infinity;
+/* ⚠ BACKFILL, BOUNDED. A waiter that does not fit used to keep its whole claim, so nothing behind it could start
+   even when it fit in what was free (the same measurement). Now a waiter that does not fit lets smaller jobs behind
+   it start, until it has waited HEAD_PRIORITY_MS; from then on it claims its full need again, nothing new passes it,
+   and as the running jobs end (they all do) the memory comes back to it. Its wait is therefore at most this plus the
+   longest remaining run of what was admitted before. The value is an estimate, not a measurement: long enough for
+   the jobs that queue behind a big build to pass (check:static runs minutes; `vite build` was measured at 1000 s),
+   short against the hour a starved build would otherwise lose. Expires if jobs here start running for hours. */
+const HEAD_PRIORITY_MS = Number(process.env.INTMAP_HEAVY_PRIORITY_MS) || 10 * 60_000;
 const SAMPLE_MS = 5000;
 const CPU_PRESSURE_MS = 60_000;
 const PEAK_HISTORY = 5;   /* the expectation is the max of the last few observed peaks (inputs grow) */
@@ -71,6 +97,8 @@ function sharedHostSample() {
     const sample = hostSample();
     if (!sample) return null;
     sample.cpuPressureSince = pressureSince(previous, sample, previous?.cpuPressureSince);
+    sample.swapGrew = sample.swapUsedMB > previous?.swapUsedMB && sample.at - previous.at <= 30_000;
+    sample.swapGrowing = sample.swapGrew && previous.swapGrew;
     fs.writeFileSync(temp, JSON.stringify(sample));
     fs.renameSync(temp, cache);
     return sample;
@@ -83,7 +111,14 @@ function sharedHostSample() {
 /* ── the command's identity: script + its flags (a `--check` and a full build are different jobs) ── */
 export function commandKey(argv = process.argv) {
   const script = argv[1] ? path.basename(argv[1]) : 'node';
-  const flags = argv.slice(2).filter(a => a.startsWith('--')).map(a => a.split('=')[0]);
+  const args = argv.slice(2);
+  const flags = args.flatMap((arg, i) => {
+    if (!arg.startsWith('--')) return [];
+    const [name, inline] = arg.split('=', 2);
+    const value = inline ?? args[i + 1];
+    const amount = /^\d+$/u.test(value ?? '') ? Number(value) : NaN;
+    return [Number.isSafeInteger(amount) ? name + '≤' + (amount > 0 ? 2 ** Math.ceil(Math.log2(amount)) : 0) : name];
+  });
   return [script, ...flags].join(' ');
 }
 const keyFile = key => path.join(LOCK_DIR, 'peaks', createHash('sha1').update(key).digest('hex').slice(0, 16) + '.json');
@@ -105,50 +140,182 @@ function recordPeak(key, peakMB) {
 
 /* ── a mutex held for milliseconds, around read-decide-write of the queue ── */
 const MUTEX = () => path.join(LOCK_DIR, 'mutex');
-function tryMutex() {
-  try { fs.mkdirSync(MUTEX()); fs.writeFileSync(path.join(MUTEX(), 'owner'), String(process.pid)); return true; }
+/* ⚠ "NOT FREE YET" HAS MORE THAN ONE SPELLING. On Windows a directory another process is removing stays in a
+   delete-pending state until its last handle closes, and mkdir on it answers EPERM (sometimes EACCES or EBUSY),
+   in place of EEXIST. On 2026-12-03 the Americas and South Asia history builds both failed with EPERM from
+   mkdir on this mutex. Retry these possible hand-over errors through the queue's existing wait deadline. */
+const PENDING_DELETE = new Set(['EPERM', 'EACCES', 'EBUSY']);
+export function tryMutex({ mkdir = fs.mkdirSync, writeFile = fs.writeFileSync } = {}) {
+  try { mkdir(MUTEX()); }
   catch (e) {
+    if (PENDING_DELETE.has(e.code)) return false;
     if (e.code !== 'EEXIST') throw e;
     let owner = NaN; let age = 0;
     try { owner = Number(fs.readFileSync(path.join(MUTEX(), 'owner'), 'utf8')); } catch { /* being written */ }
     try { age = Date.now() - fs.statSync(MUTEX()).mtimeMs; } catch { return false; }
-    const dead = Number.isFinite(owner) ? !pidAlive(owner) : age > 10 * POLL_MS;
+    /* ⚠ A LIVE OWNER IS NOT PROOF OF A LIVE HOLD. The section this mutex guards is synchronous file I/O plus
+       `decide` over one host sample — milliseconds — and every exit from it releases in `finally`. On 2026-12-03
+       the mutex stayed from 18:04 to past 19:13 with its owner (PID 46184, build-hist-admin-surveys.mjs) alive the
+       whole time, and every queued build on the machine waited behind it. A recycled PID reads as alive too. So
+       a mutex older than STALE_MUTEX_MS is stale whoever it names; the worst a wrong call costs is one extra
+       admission, where keeping it cost the whole queue. */
+    const dead = age > STALE_MUTEX_MS || (Number.isSafeInteger(owner) && owner > 0 && !pidAlive(owner));
     if (dead) { try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* raced */ } }
     return false;
   }
+  /* A stale owner-less directory can be reaped while this process is paused. Publish exclusively so a
+     successor's owner record survives, and leave ambiguous directories to the existing stale-lock check. */
+  try {
+    writeFile(path.join(MUTEX(), 'owner'), String(process.pid), { flag: 'wx' });
+    return true;
+  } catch (e) {
+    if (PENDING_DELETE.has(e.code) || e.code === 'ENOENT' || e.code === 'EEXIST') return false;
+    throw e;
+  }
 }
-function releaseMutex() { try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* gone */ } }
+/* ten polls (estimate, not a measurement of the section): far beyond the millisecond section above, short enough that a stuck hold costs the machine seconds, not the hour it cost on 2026-12-03 */
+const STALE_MUTEX_MS = 10 * POLL_MS;
+/* release only what is still ours: past STALE_MUTEX_MS a waiter may have reaped this mutex and taken a new one */
+export function releaseMutex() {
+  try { if (Number(fs.readFileSync(path.join(MUTEX(), 'owner'), 'utf8')) !== process.pid) return; } catch { return; }
+  try { fs.rmSync(MUTEX(), { recursive: true, force: true }); } catch { /* gone */ }
+}
 function pidAlive(pid) { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } }
 
+/* one queue over the current directory and the old one(s): by ticket name (time, then pid), each ticket once */
 function readTickets() {
-  let names = [];
-  try { names = fs.readdirSync(LOCK_DIR).filter(n => n.startsWith('t-') && n.endsWith('.json')).sort(); } catch { return []; }
-  const out = [];
-  for (const n of names) {
-    try { out.push({ file: path.join(LOCK_DIR, n), ...JSON.parse(fs.readFileSync(path.join(LOCK_DIR, n), 'utf8')) }); }
-    catch { /* being written or removed */ }
+  const seen = new Map();
+  for (const dir of [LOCK_DIR, ...LEGACY_LOCK_DIRS]) {
+    let names = [];
+    try { names = fs.readdirSync(dir).filter(n => n.startsWith('t-') && n.endsWith('.json')); } catch { continue; }
+    for (const n of names) {
+      if (seen.has(n)) continue;   /* our own mirror, or a ticket already read from the current directory */
+      try { seen.set(n, { file: path.join(dir, n), ...JSON.parse(fs.readFileSync(path.join(dir, n), 'utf8')) }); }
+      catch { /* being written or removed */ }
+    }
   }
-  return out;
+  return [...seen.keys()].sort().map((n) => seen.get(n));
 }
-const writeTicket = t => { const { file, ...body } = t; fs.writeFileSync(file, JSON.stringify(body)); };
+const mirrorsOf = (file) => LEGACY_LOCK_DIRS.map((d) => path.join(d, path.basename(file)));
+const writeTicket = t => {
+  const { file, ...body } = t;
+  fs.writeFileSync(file, JSON.stringify(body));
+  for (const m of mirrorsOf(file)) { try { fs.writeFileSync(m, JSON.stringify(body)); } catch { /* old directory gone */ } }
+};
+const removeTicket = (file) => { for (const p of [file, ...mirrorsOf(file)]) { try { fs.rmSync(p, { force: true }); } catch { /* gone */ } } };
+
+function queueInput(tickets, sample) {
+  const owners = tickets.map(t => t.pid).filter(pidAlive);
+  const live = processTrees(sample.rows, owners, 'rss');
+  for (const pid of owners) if (!live.has(pid)) live.set(pid, 0);
+  return {
+    tickets, live, privateUsage: processTrees(sample.rows, owners, 'privateMB'),
+    freeMB: memoryHeadroom(sample),
+    commitFreeMB: sample.commit == null ? Infinity : sample.commit - 0.15 * sample.commitLimit,
+    cpuSaturated: sample.cpuPressureSince != null && sample.at - sample.cpuPressureSince >= CPU_PRESSURE_MS,
+  };
+}
+
+function memoryHeadroom(sample) {
+  if (sample.memoryPressure >= 2 || sample.swapGrowing) return 0;
+  const available = process.platform === 'win32' ? Math.min(sample.available, os.freemem() / MB) : sample.available;
+  return available - 0.15 * sample.total;
+}
+
+function remainingMemory(running, physicalByPid, privateByPid, freeMB, commitFreeMB) {
+  const remaining = (usage, t) => Math.max(0, t.expectMB - (usage.get(t.pid) || 0));
+  const physical = freeMB - running.reduce((sum, ticket) => sum + remaining(physicalByPid, ticket), 0);
+  const commit = commitFreeMB - running.reduce((sum, ticket) => sum + remaining(privateByPid, ticket), 0);
+  return { physical, commit };
+}
+
+/** How much extra expected private and resident memory this running process can reserve. */
+export function workerAllowance({ id, tickets, live, privateUsage = live, freeMB, commitFreeMB = Infinity, cpuSaturated = false }) {
+  const alive = tickets.filter(t => live.has(t.pid));
+  const own = alive.find(t => t.id === id && t.state === 'running');
+  if (!own || cpuSaturated) return 0;
+  const others = alive.filter(t => t.id !== id);
+  // Give running and queued peers their reservations before spending more on parallelism.
+  const { physical, commit } = remainingMemory(others, live, privateUsage, freeMB, commitFreeMB);
+  const extra = Math.min((live.get(own.pid) || 0) + physical, (privateUsage.get(own.pid) || 0) + commit) - own.expectMB;
+  return Math.max(0, extra);
+}
+
+let localWorkerMB = 0;
+
+/** A worker pool grows the running process's ticket before spawning a worker. */
+export function reserveWorkerMemory(mb, { required = false } = {}) {
+  const id = process.env.INTMAP_HEAVY_SLOT;
+  const amount = Math.ceil(mb);
+  if (!Number.isFinite(amount) || amount <= 0) throw new Error('heavy-lock: invalid worker reservation');
+  if (!id || process.env.CI) {
+    const sample = hostSample();
+    if (!sample || memoryHeadroom(sample) < localWorkerMB + amount) return null;
+    localWorkerMB += amount;
+    let released = false;
+    return () => { if (!released) { localWorkerMB -= amount; released = true; } };
+  }
+  const sample = sharedHostSample();
+  if (!sample || !tryMutex()) return null;
+  try {
+    const tickets = readTickets();
+    const own = tickets.find(t => t.id === id && t.state === 'running');
+    if (!own) return null;
+    const input = queueInput(tickets, sample);
+    // Optional growth yields to queued jobs. Essential work already admitted may consume the host surplus.
+    if (required) input.tickets = input.tickets.filter(t => t.state === 'running');
+    if (workerAllowance({ id, ...input }) < amount) return null;
+    own.expectMB += amount;
+    writeTicket(own);
+  } finally { releaseMutex(); }
+  let released = false;
+  return async () => {
+    if (released) return;
+    released = true;
+    while (!tryMutex()) await new Promise(done => setTimeout(done, POLL_MS));
+    try {
+      const own = readTickets().find(t => t.id === id && t.state === 'running');
+      if (own) { own.expectMB -= amount; writeTicket(own); }
+    } finally { releaseMutex(); }
+  };
+}
+
+/** Wait only for the worker required to make progress. Extra parallelism never queues separately. */
+export async function waitForWorkerMemory(mb, maxWaitMs = MAX_WAIT_MS) {
+  const deadline = Date.now() + maxWaitMs;
+  for (;;) {
+    const release = reserveWorkerMemory(mb, { required: true });
+    if (release) return release;
+    if (Date.now() >= deadline) throw new Error('heavy-lock: the worker needs about ' + Math.ceil(mb) + ' MiB of additional memory');
+    await new Promise(done => setTimeout(done, POLL_MS));
+  }
+}
 
 /* ── the decision, pure so it can be tested: who of the waiters may start now ── */
-export function decide({ tickets, live, freeMB, privateUsage = live, commitFreeMB = Infinity, cpuSaturated = false }) {
+export function decide({ tickets, live, freeMB, privateUsage = live, commitFreeMB = Infinity, cpuSaturated = false,
+  now = Date.now(), priorityAfterMs = HEAD_PRIORITY_MS }) {
   const alive = tickets.filter(t => live.has(t.pid));
   const dead = tickets.filter(t => !live.has(t.pid));
   const running = alive.filter(t => t.state === 'running');
   const waiting = alive.filter(t => t.state === 'waiting');
   const stillNeeded = (usage, t) => Math.max(0, t.expectMB - (usage.get(t.pid) || 0));
-  let physical = freeMB - running.reduce((s, t) => s + stillNeeded(live, t), 0);
-  let commit = commitFreeMB - running.reduce((s, t) => s + stillNeeded(privateUsage, t), 0);
-  const admit = [];
+  /* Legacy tickets without a timestamp are eligible for the same priority as old tickets. */
+  const hasPriority = (t) => { const since = Date.parse(t.since); return !Number.isFinite(since) || now - since >= priorityAfterMs; };
+  let { physical, commit } = remainingMemory(running, live, privateUsage, freeMB, commitFreeMB);
+  const physicalAfterRunning = freeMB + running.reduce((sum, t) => sum + (live.get(t.pid) || 0), 0);
+  const commitAfterRunning = commitFreeMB + running.reduce((sum, t) => sum + (privateUsage.get(t.pid) || 0), 0);
+  const admit = [], reserving = [], fitsAfterRelease = (rss, allocation) =>
+    physicalAfterRunning >= rss && commitAfterRunning >= allocation;
   for (const w of waiting) {
     const rss = stillNeeded(live, w), allocation = stillNeeded(privateUsage, w);
-    if (!cpuSaturated && physical >= rss && commit >= allocation) admit.push(w);
+    const fits = !cpuSaturated && physical >= rss && commit >= allocation;
+    if (fits) admit.push(w);
+    else if (hasPriority(w) && fitsAfterRelease(rss, allocation)) reserving.push(w);
+    else continue;
     physical -= rss;
     commit -= allocation;
   }
-  return { admit, dead, running, waiting };
+  return { admit, dead, running, waiting, reserving };
 }
 
 export function sizedCommandKey(key, bytes) {
@@ -186,17 +353,18 @@ let held = null;
 
 /** Wait for a slot sized to this command's observed peak. Resolves once admitted; idempotent. */
 export async function heavySlot({ key: command = commandKey(), inputBytes = argumentInputBytes(), estimateMB = 0,
-  maxWaitMs = 20 * 60_000, log = m => process.stderr.write(`heavy-lock: ${m}\n`) } = {}) {
+  elastic = false, maxWaitMs = MAX_WAIT_MS, log = m => process.stderr.write(`heavy-lock: ${m}\n`) } = {}) {
   const key = sizedCommandKey(command, inputBytes);
   if (held) return held;
   if (process.env.CI) return (held = { key, skipped: 'CI' });
   if (process.env.INTMAP_HEAVY_SLOT) return (held = { key, inherited: process.env.INTMAP_HEAVY_SLOT });
   fs.mkdirSync(LOCK_DIR, { recursive: true });
-  const learned = learnedPeak(key);
+  // Elastic pools reserve workers separately, so a previous whole-process peak is not a minimum.
+  const learned = elastic ? null : learnedPeak(key);
   const expectMB = Math.ceil(Math.max(estimateMB, learned ?? (estimateMB || v8.getHeapStatistics().heap_size_limit / MB)));
-  const ceiling = Math.floor(0.85 * os.totalmem() / MB);
-  if (expectMB > ceiling) throw new Error('heavy-lock: ' + key + ' needs ~' + expectMB + ' MB, above this host’s ' + ceiling
-    + ' MB RAM budget. Use a smaller chunk size or a larger runner.');
+  const ceiling = Math.floor(0.85 * Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity) / MB);
+  if (expectMB > ceiling) throw Object.assign(new Error('heavy-lock: ' + key + ' needs ~' + expectMB + ' MB, above this host’s ' + ceiling
+    + ' MB RAM budget. Use a smaller chunk size or a larger runner.'), { code: 'HEAVY_ADMISSION' });
   const id = `t-${Date.now().toString().padStart(15, '0')}-${String(process.pid).padStart(7, '0')}`;
   const ticket = { file: path.join(LOCK_DIR, id + '.json'), id, pid: process.pid, key, cwd: process.cwd(),
     expectMB, inputBytes, learned: learned != null, state: 'waiting', since: new Date().toISOString() };
@@ -207,7 +375,7 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
     if (ticket.state === 'running') {
       try { recordPeak(key, Math.max(sampledPeak, peakOfThisProcessMB())); } catch { /* lock dir gone */ }
     }
-    try { fs.rmSync(ticket.file, { force: true }); } catch { /* gone */ }
+    removeTicket(ticket.file);
   };
   process.on('exit', cleanup);
   const queuedAt = Date.now();
@@ -216,8 +384,8 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
     if (Date.now() - queuedAt >= maxWaitMs) {
       cleanup();
       process.off('exit', cleanup);
-      throw new Error('heavy-lock: ' + key + ' could not fit within ' + Math.ceil(maxWaitMs / 1000)
-        + ' s. Run node scripts/heavy-lock.mjs status to see the host and queue.');
+      throw Object.assign(new Error('heavy-lock: ' + key + ' could not fit within ' + Math.ceil(maxWaitMs / 1000)
+        + ' s. Run node scripts/heavy-lock.mjs status to see the host and queue.'), { code: 'HEAVY_ADMISSION' });
     }
     if (Date.now() - sampledAt >= SAMPLE_MS) {
       sample = sharedHostSample();
@@ -228,15 +396,8 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
       try {
         if (sample) {
           const tickets = readTickets();
-          const owners = tickets.map(t => t.pid);
-          const live = processTrees(sample.rows, owners.filter(pidAlive), 'rss');
-          // Tickets can arrive after the sample. Hold their full reservation until the next sample.
-          for (const pid of owners) if (!live.has(pid) && pidAlive(pid)) live.set(pid, 0);
-          const privateUsage = processTrees(sample.rows, owners, 'privateMB');
-          view = decide({ tickets, live, privateUsage, freeMB: sample.available - 0.15 * sample.total,
-            commitFreeMB: sample.commit == null ? Infinity : sample.commit - 0.15 * sample.commitLimit,
-            cpuSaturated: sample.cpuPressureSince != null && sample.at - sample.cpuPressureSince >= CPU_PRESSURE_MS });
-          for (const d of view.dead) { try { fs.rmSync(d.file, { force: true }); } catch { /* raced */ } }
+          view = decide(queueInput(tickets, sample));
+          for (const d of view.dead) removeTicket(d.file);
           if (view.admit.some(t => t.id === id)) {
             ticket.state = 'running'; ticket.started = new Date().toISOString(); writeTicket(ticket); admitted = true;
           }
@@ -255,8 +416,10 @@ export async function heavySlot({ key: command = commandKey(), inputBytes = argu
       }
       if (view && Date.now() - lastSay > 60000) {
         lastSay = Date.now();
-        const ahead = [...view.running, ...view.waiting.filter(t => t.id < id)];
-        log(`waiting: ${key} needs ~${expectMB} MB, ${Math.round(os.freemem() / MB)} MB free; ahead: ` +
+        /* what actually holds this ticket back: the running jobs and the earlier waiters that now claim their need */
+        const ahead = [...view.running, ...view.reserving.filter(t => t.id < id)];
+        const own = view.reserving.some(t => t.id === id) ? ' (waited long enough: nothing new passes it now)' : '';
+        log(`waiting${own}: ${key} needs ~${expectMB} MB, ${Math.round(memoryHeadroom(sample))} MB admissible; held back by: ` +
           ahead.map(t => `${t.key} [pid ${t.pid}, ${t.state}, ~${t.expectMB} MB, ${t.cwd}]`).join('; '));
       }
     }

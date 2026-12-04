@@ -19,7 +19,8 @@ import { judgeTurn, metricsOf } from './judge.mjs';
 import { replayCassette, validateCassette, canon } from './replay.mjs';
 import { eraReference } from './map-state.mjs';
 import { validateOpenQuestions } from './initiative.mjs';
-import { deliverablesOfTurn } from './deliverables.mjs';
+import { deliverablesOfTurn, validDeliverable } from './deliverables.mjs';
+import { artifactWithBytes } from './artifact-content.mjs';
 
 /** Open questions and published user cases share one namespace in live runs and replay. */
 export function loadOpenCases(root) {
@@ -36,15 +37,15 @@ export function loadUserCases(path) {
   const bad = validateOpenQuestions({ questions: questions.map(({ deliverables, ...q }) => q) });
   for (const q of questions) {
     if (!/^[a-z0-9][a-z0-9-]*$/u.test(q.id)) bad.push('invalid private case id');
-    if (q.deliverables && (!Array.isArray(q.deliverables) || q.deliverables.some(d => !d || !(
-      (d.kind === 'map' && d.mapState && Object.keys(d.mapState).length) ||
-      (d.kind === 'result' && typeof d.capability === 'string' && d.capability) ||
-      (d.kind === 'file' && /^[a-z0-9]+$/u.test(d.extension) && typeof d.extension === 'string')
-    )))) bad.push(q.id + ': invalid deliverables');
+    if (q.deliverables && (!Array.isArray(q.deliverables) || !q.deliverables.every(validDeliverable))) bad.push(q.id + ': invalid deliverables');
     if (q.earlier && (!Array.isArray(q.earlier) || q.earlier.some(row => !row?.text?.trim()))) bad.push(q.id + ': invalid earlier turn');
   }
   if (bad.length) throw new Error(bad.join('; '));
   return questions;
+}
+
+export function loadDeliveryCases(root) {
+  return loadUserCases(join(root, 'scripts/atlas-eval/delivery-cases.json'));
 }
 
 export function loadSets(root, privateCases) {
@@ -52,6 +53,7 @@ export function loadSets(root, privateCases) {
     records: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/questions.json'), 'utf8')),
     answers: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/answer-key.json'), 'utf8')),
     open: { questions: loadOpenCases(root) },
+    delivery: { questions: loadDeliveryCases(root) },
     user: { questions: loadUserCases(privateCases) },
   };
 }
@@ -74,7 +76,8 @@ function recordedArtifacts(cas, root) {
     try {
       const bytes = readFileSync(join(dir, row.file));
       const sha256 = createHash('sha256').update(bytes).digest('hex');
-      return { ...row, bytes: bytes.length, ...(sha256 !== row.sha256 && { unavailable: 'artifact_digest_mismatch' }) };
+      if (sha256 !== row.sha256) return { ...row, bytes: bytes.length, unavailable: 'artifact_digest_mismatch' };
+      return artifactWithBytes({ ...row, bytes: bytes.length }, bytes);
     } catch { return { ...row, unavailable: 'artifact_read_failed' }; }
   });
 }
@@ -148,7 +151,7 @@ export async function evaluateCassettes(cassettes, { P, sets, root }) {
     const r = await replayCassette(cas, P);
     const judged = judgeTurn(q, r.obs, rules);
     const artifacts = recordedArtifacts(cas, root);
-    const delivery = deliverablesOfTurn(q, { ...r.obs, artifacts }, rules);
+    const delivery = deliverablesOfTurn(q, { ...r.obs, artifacts, artifactLinks: cas.artifactLinks }, rules);
     const restored = cas.origin?.kind === 'recorded' && cas.recovery?.snapshot
       ? deliverablesOfTurn(q, { snapshot: cas.recovery.snapshot }, rules)?.rows.filter(row => row.kind === 'map')
       : null;

@@ -21,6 +21,7 @@ import { EMBED_SIZES, EMBED_PX } from './embed-mode.js';   /* (share-embed-distr
 import { SHOWCASE, showcaseById, showcaseLink } from './showcase.js';   /* (landing-showcase) the example maps — pure data */
 import { openSupport, operatingFacts } from './supporter.js';   /* (supporter-funnel) `operatingCosts` */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* (map-postcard) the share panel's published face (js/map-ui.js `share`) — `share` and `postcard` both act through it */
 export const shareApi = () => window.IntMapShare;   /* (atlas-cited-answers) also js/atlas-console.js — an answer's Cite takes the same link */
@@ -35,7 +36,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, _featTogHtml = K._featTogHtml, clickId = K.clickId;
+    async run(a, dctx, K) { const L = K.L, _featTogHtml = K._featTogHtml, clickId = K.clickId;
       { try{ if(a.on===false){ const x=document.querySelector('#compare-window .cmp-close'); if(x){ x.click(); return R(true, note('✓ '+L('Compare off','比較オフ','Vergleich aus','Сравнение выкл','Comparar: off'))+_featTogHtml('compare')); } } else if(window.IntMapCompare&&window.IntMapCompare.open){ window.IntMapCompare.open(); return R(true, note('✓ '+L('Compare','比較','Vergleich','Сравнение','Comparar'))+_featTogHtml('compare')); } }catch(_){} return R(clickId('btn-compare'), note('✓ '+L('Compare','比較','Vergleich','Сравнение','Comparar'))+_featTogHtml('compare')); }   /* (#R151) offer the Compare on/off switch */
     },
   },
@@ -48,7 +49,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { name: str() }, required: ['name'] }),
-    async run(a, dctx, K) { const kexec = K.kexec, R = K.R, note = K.note, esc = K.esc, warn = K.warn, doControl = K.doControl;
+    async run(a, dctx, K) { const kexec = K.kexec, esc = K.esc, doControl = K.doControl;
       { const cmd={news:'tab.news',information:'tab.info',info:'tab.info',companies:'tab.info',company:'tab.info','企業':'tab.info',stats:'tab.stats',statistics:'tab.stats',data:'tab.stats',countries:'tab.stats',nations:'tab.stats',atlas:'tab.atlas',community:'tab.atlas'}[String(a.name||'').toLowerCase()];   /* (#R139) 'companies' → the repurposed info tab */
           const bid={'tab.news':'btn-news','tab.info':'btn-info','tab.stats':'btn-stats','tab.atlas':'btn-community','tab.community':'btn-community'}[cmd];
           if(cmd){ const ok=kexec(cmd,bid); return R(ok, ok?note('✓ '+esc(a.name||'')):warn('')); } return doControl({target:a.name}); }
@@ -63,7 +64,7 @@ export default [
     ],
     chips: 'streetview',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), lng: lng(), lat: lat(), mode: str(), coverage: bool(), on: bool() }, anyOf: [{ required: ['place'] }, { required: ['lat', 'lng'] }, { required: ['mode'] }, { required: ['coverage'] }, { required: ['on'] }] }), /* `streetview` */
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn, geocode = K.geocode, whereMiss = K.whereMiss, GE = K.GE, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, _featTogHtml = K._featTogHtml, geocode = K.geocode, whereMiss = K.whereMiss, GE = K.GE, esc = K.esc;
       {
           /* (#R84) coverage mode: with no place, or when explicitly asked, tint roads blue + make the map clickable */
           if(a.on===false||/^(off|hide|stop)$/i.test(String(a.mode||''))){ try{ window.IntMapStreetView&&window.IntMapStreetView.coverage&&window.IntMapStreetView.coverage(false); }catch(_){} try{ window.IntMapStreetView&&window.IntMapStreetView.close&&window.IntMapStreetView.close(); }catch(_){} return R(true, note('✓ '+L('Street View off','ストリートビューをオフ','Street View aus','Просмотр улиц выкл','Street View apagado'))+_featTogHtml('streetview')); }   /* (#R150) offer the toggle to flip it back on */
@@ -85,7 +86,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('edu')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { let ok=false; try{ if(window.IntMapEdu&&window.IntMapEdu.open){ window.IntMapEdu.open(); ok=true; } }catch(_){} if(!ok) ok=clickId('btn-edu'); return R(ok, ok?note(icon('graduation')+' '+L('Learn','学ぶ','Lernen','Обучение','Aprender')):warn('')); }
     },
   },
@@ -97,7 +98,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('ecmwf')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L;
       { let ok=false; try{ if(window.IntMapWeatherEC&&window.IntMapWeatherEC.open){ window.IntMapWeatherEC.open(); ok=true; } }catch(_){} return R(ok, ok?note(icon('cloud-rain')+' '+L('Weather layers','気象レイヤー','Wetterebenen','Погодные слои','Capas meteorológicas')):warn('')); }
     },
   },
@@ -109,7 +110,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('widgets')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { let ok=false; try{ const W=window.IntMapWidgets; if(W&&W.toggle){ if(!W.isOpen()) W.toggle(); ok=W.isOpen(); } }catch(_){} /* ok is what the board's sheet reports, not that a function was called */ return R(ok, ok?note('✓ '+L('Widgets','ウィジェット','Widgets','Виджеты','Widgets')):warn('')); }
     },
   },
@@ -121,7 +122,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('screenshot')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { const ok=clickId('btn-screenshot'); return R(ok, ok?note('✓ '+L('Screenshot','スクショ','Screenshot','Снимок','Captura')):warn('')); }
     },
   },
@@ -138,7 +139,7 @@ export default [
       { in: 'tools-panels', at: 170, text: '{"type":"share","embed"?:bool,"size"?:"small"|"medium"|"large"|"responsive","width"?:num,"height"?:num,"interactive"?:bool,"title"?:str,"note"?:str} = SHARE THE CURRENT MAP: opens the share panel and the RESULT carries the link itself — one address that reproduces the whole view (position, projection, base map, every active layer, the clock, compare and the simulators\' inputs), so give it to the user verbatim. With "embed":true it returns instead the <iframe> CODE that puts this same view on another website, read-only (the map, its legends, the date on the clock and every data credit, plus a link that opens it in IntMap); "size" picks one of the share panel\'s frame presets (medium is the default; responsive fills the width of the page it is put on) and the result states the size it used, "width"/"height" set pixels instead, and "interactive":false makes it a still picture with no pan or zoom. Use for "共有リンクを作って", "このビューのURLをちょうだい", "share this view", "send me a link to this map", "ブログに埋め込むコードをちょうだい" (embed:true), "embed this map on my website" (embed:true), "動かせない埋め込みにして" (embed:true, interactive:false). "title" and "note" give the link a caption — a title (≤ 100 characters) and a sentence from the sender (≤ 280) that whoever opens the link sees over the map, in the page title, in an embed and on the map postcard; they travel in the link itself. Use for 「題を付けて共有して」「『1914年のヨーロッパ』という題でリンクを作って」「一言添えて共有」, "share this with the title …", "add a note to the link" (title / note; "" removes it); ' },
     ],
     schema: () => ({ type: 'object', properties: { embed: bool(), size: one.apply(null, Object.keys(EMBED_SIZES)), width: num(EMBED_PX.min, EMBED_PX.max), height: num(EMBED_PX.min, EMBED_PX.max), interactive: bool(), title: str(), note: str() } }),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn, esc = K.esc;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L, esc = K.esc;
       { const S=shareApi(), wantEmbed=(a.embed===true);
         if(!(S&&S.open)){ const ok=clickId('btn-share'); return R(ok, ok?note('✓ '+L('Share panel','共有パネル','Teilen','Поделиться','Compartir')):warn('')); }
         /* (map-postcard) a caption asked for is set by the panel before the link is read, so the link carries it */
@@ -170,7 +171,7 @@ export default [
       { in: 'tools-panels', at: 172, text: '{"type":"postcard","size"?:"card"|"square"|"portrait","title"?:str,"note"?:str} = MAKE A MAP POSTCARD (地図の絵葉書) — the current map as ONE PNG image to post on social media: the map as it is now, the date it shows, the title and note (the same caption the share link carries — given here, they are set on the link too), the legends on the map, every data credit (always burned in), the IntMap name and the share link. "size": "card" 1200×630 (the link-preview card of X / Facebook — the default), "square" 1080×1080, "portrait" 1080×1350 (Instagram 4:5). It opens the share panel on its Image tab with the picture, where the user presses Save or Share (Atlas cannot press Share for them); the result states the file, its size and what is in it. While the comparison window shows its SWIPE (thenNow), the picture is the THEN-AND-NOW CARD instead: the two instants side by side over the same view, the name of the place, the title, every credit of both maps (the result says paired:true and both instants). Frame the map first (camera, date, layers), then make it. Use for 「この地図を画像にして」「SNS用の画像を作って」「絵葉書にして」「インスタ用に正方形で」「縦長の画像で」「『関ヶ原 1600』という題で画像に」, "make an image of this map to post", "save this map as a picture", "a square image for Instagram"; ' },
     ],
     schema: () => ({ type: 'object', properties: { size: str(), title: str(), note: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, warn = K.warn, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const S=shareApi();
         if(!(S&&S.postcard)) return R(false, warn(L('The share panel is not available','共有パネルが使えません')));
         let r=null; try{ r=await S.postcard({ size:a.size, title:a.title, note:a.note }); }catch(_){ r=null; }
@@ -209,7 +210,7 @@ export default [
       { in: 'tools-panels', at: 173, text: '{"type":"cite","format"?:"apa"|"chicago"|"sist02"|"bibtex"|"ris"} = CITE THIS MAP (この地図を引用する) — opens the share panel on its Cite tab and the RESULT carries the credit line to put under a figure (the map, the date it shows, its link and every drawn source\'s credit — give it verbatim), the reference in the asked style (APA 7 by default; SIST 02 is the Japanese standard; BibTeX and RIS for reference managers) and, while the historical borders are drawn, what the borders of that date as GeoJSON would hold (shapes with their outline, shapes with their record only, shapes left out because their terms are non-commercial, and by whom) with the citation each record asks for; the reader presses Save for the file. Frame the map first (place, date, layers). Use for 「この地図の出典の書き方を教えて」「論文に引用したい」「参考文献の形で」「BibTeX で」「記事の図のクレジットは？」「1850 年の国境をデータで欲しい」「この国境を GeoJSON で」, "how do I cite this map", "give me a citation for this view", "credit line for this map", "export these borders as GeoJSON"; ' },
     ],
     schema: () => ({ type: 'object', properties: { format: one('apa', 'chicago', 'sist02', 'bibtex', 'ris') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, warn = K.warn, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const S=shareApi();
         if(!(S&&S.cite)) return R(false, warn(L('The share panel is not available','共有パネルが使えません')));
         let r=null; try{ r=await S.cite(); }catch(_){ r=null; }
@@ -242,7 +243,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { query: str(), place: str() }, anyOf: [{ required: ['query'] }, { required: ['place'] }] }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, esc = K.esc, WORLD_RE = K.WORLD_RE, GE = K.GE, L = K.L, placeExtent = K.placeExtent, _setLast = K._setLast, flyToBox = K.flyToBox, _ambigNote = K._ambigNote, geocode = K.geocode, _bboxOK = K._bboxOK, warn = K.warn;
+    async run(a, dctx, K) { const esc = K.esc, WORLD_RE = K.WORLD_RE, GE = K.GE, L = K.L, placeExtent = K.placeExtent, _setLast = K._setLast, flyToBox = K.flyToBox, _ambigNote = K._ambigNote, geocode = K.geocode, _bboxOK = K._bboxOK;
       { const q=a.query||a.place||''; const inp=document.getElementById('ms-input')||document.getElementById('search-input'); if(inp&&q){ inp.focus(); inp.value=q; inp.dispatchEvent(new Event('input',{bubbles:true})); const btn=document.getElementById('ms-btn'); if(btn) btn.click(); else inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true})); return R(true, note(icon('search')+' '+esc(q))); } if(WORLD_RE.test(String(q).trim())){ try{ GE().camera.flyTo({center:[GE().camera.getCenter().lng,20],zoom:1.4,duration:1000}); }catch(_){} return R(true, note(icon('world')+' '+L('Whole world','全世界','Ganze Welt','Весь мир','El mundo entero'))); } const ext=await placeExtent(q); if(ext){ try{ _setLast(ext); }catch(_){} if(!(ext.box&&flyToBox(ext.box))) GE().camera.flyTo({center:[ext.lng,ext.lat],zoom:Math.max(GE().camera.getZoom(),10),duration:1000}); return R(true, note(icon('search')+' '+esc(ext.name||q))+_ambigNote(q,ext.lng,ext.lat)); } const ll=await geocode(q); if(ll){ try{ if(ll.bbox&&_bboxOK(ll.bbox)) flyToBox(ll.bbox); else GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),10),duration:1000}); }catch(_){} return R(true, note(icon('search')+' '+esc(ll.name||q))+_ambigNote(q,ll.lng,ll.lat)); } return R(false, warn(esc(q))); }
     },
   },
@@ -259,7 +260,7 @@ export default [
       { in: 'tools-panels', at: 140, text: '{"type":"correlate","x"?:METRIC_ID_OR_NAME,"y"?:METRIC_ID_OR_NAME} (the CORRELATION / SCATTER tool 相関・散布図: opens it, on two metrics when named, and answers with the report the panel draws — n of the countries that could supply it, how many values are missing, Pearson r and Spearman ρ with 95% intervals, the outliers, and four fields 確認できたこと / 考えられる説明 / 反証 / 限界. A strength or direction word is only given where the sample supports it: at small n it says nothing was confirmed, and the explanations are labelled untested. Use for 「GDPと寿命に関係はある？」「is there a link between X and Y」; to FIND what relates to one indicator use explore); ' },
     ],
     schema: () => ({ type: 'object', properties: { x: str(), y: str() } }),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn, esc = K.esc;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L, esc = K.esc;
       const C = window.IntMapCorrelate;
       if (!C || !C.open) { const ok = !!clickId('btn-correlate'); return R(ok, ok ? note(L('Correlation tool', '相関ツール', 'Korrelationswerkzeug', 'Корреляция', 'Correlación')) : warn('')); }
       const asked = (a.x || a.y) ? { x: a.x, y: a.y } : undefined;
@@ -291,7 +292,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('settings')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { const ok=clickId('btn-open-settings'); return R(ok, ok?note('✓ '+L('Settings','設定','Einstellungen','Настройки','Ajustes')):warn('')); }
     },
   },
@@ -304,7 +305,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str(), action: str(), state: str() } }),
       /* (#R85) workspace (floating-window) mode via Atlas ("ワークスペースモードの切り替えがAtlasでできない") */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L;
+    async run(a, dctx, K) { const L = K.L;
       {
           if(!window.IntMapWorkspace) return R(false, warn(''));
           const active=!!(window.IntMapWorkspace.active&&window.IntMapWorkspace.active());
@@ -327,7 +328,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('shortcuts')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L;
       { let ok=false; try{ if(window.IntMapKbdHelp){ window.IntMapKbdHelp(); ok=true; } }catch(_){} return R(ok, ok?note(L('Keyboard shortcuts','キーボードショートカット','Tastaturkürzel','Горячие клавиши','Atajos de teclado')):warn('')); }
     },
   },
@@ -339,7 +340,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { mode: str(), name: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, esc = K.esc, warn = K.warn, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       { const m=String(a.mode||a.name||'').toLowerCase(); let ok=false, lbl='Playground';
           try{ await window.IntMapLazy.need('playground'); if(/world|explorer|geo|satellite|drop|guess|どこ|地理/.test(m)&&window._pgWorldExplorer){ window._pgWorldExplorer(); ok=true; lbl='World Explorer'; }   /* ⚠⚠ (#R666) THE MODULE IS FETCHED BEFORE THE MODE IS CHOSEN, NOT INSTEAD OF IT. The two named-mode arms below test `window._pgWorldExplorer` / `window._pgPandemic`, and js/playground.js's factory — which since #R209 runs only when the module is ASKED FOR — is what installs them. So on a page where nobody had opened the Playground yet, both arms were false and 「パンデミック・シミュレーターを開いて」 fell through to the `else`, which fetched the module and opened THE HUB: Atlas answered a request for one simulator with a menu of four. */
             else if(/pandemic|virus|outbreak|epidemic|disease|感染|パンデミック|эпидеми|pandemia/.test(m)&&window._pgPandemic){ window._pgPandemic(); ok=true; lbl='Pandemic Simulator'; }
@@ -356,7 +357,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { mode: str(), name: str() } }),
-    async run(a, dctx, K) { const L = K.L, clickId = K.clickId, R = K.R, note = K.note, esc = K.esc, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, clickId = K.clickId, esc = K.esc;
       { const m=String(a.mode||a.name||'').toLowerCase(); let id=null,lbl='';
           /* (#R416) `pinmode-pub` / `pinmode-loc` are gone — the pin is where the story happened. */
           if(/saved|favorit|bookmark|保存|ブックマーク|сохран|guardad/.test(m)){ id='newsfilter-saved'; lbl=L('Saved','保存','Gespeichert','Сохранённые','Guardados'); }
@@ -374,7 +375,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('account')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { const ok=clickId('btn-account'); return R(ok, ok?note(icon('person')+' '+L('Account','アカウント','Konto','Аккаунт','Cuenta')):warn('')); }
     },
   },
@@ -386,7 +387,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('donate')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { const ok=clickId('btn-blueberry'); return R(ok, ok?note(icon('heart')+' '+L('Donate','寄付','Spenden','Поддержать','Donar')):warn('')); }
     },
   },
@@ -401,7 +402,7 @@ export default [
       { in: 'about-and-showcase', at: 10, text: '{"type":"about","page"?:"teachers"} = a link to the page that says what IntMap is (or, with page "teachers", how to teach with it), in the reader’s language — an overview of the product for a new visitor, or a lesson plan and classroom guide — for 「IntMap について」「IntMap とは何か」「先生向けの授業での使い方」, "about IntMap", "for teachers". ' },
     ],
     schema: () => ({ type: 'object', properties: { page: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const teach=/^(teach|teacher|teachers|class|classroom|lesson|school|edu)/i.test(String(a.page||''));
           const href=new URL('./'+(teach?'teachers':'about')+'.html', location.href).href;
           const label=teach?L('Teaching with IntMap','授業での IntMap'):L('About IntMap','IntMap について');
@@ -422,7 +423,7 @@ export default [
       { in: 'about-and-showcase', at: 20, text: (c) => '{"type":"showcase","id":ID} = put the map into one of IntMap’s ready-made example maps — the camera, the date and the layers exactly as the example declares them — and report it opened only once the clock and the layers say so; with no id it lists them in the chat (to put the examples IN FRONT OF THE READER as pictures, use gallery). The examples (ID — title): ' + c.showcaseList() + ' — for 「見本の地図を開いて」「授業で使える地図の例」, "open an example map", "a map for my class", or a request that matches one of the titles (「1914年のヨーロッパ」 → europe-1914).' },
     ],
     schema: () => ({ type: 'object', properties: { id: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const want=String(a.id||a.example||a.name||'').trim();
           const s=want?showcaseById(want):null;
           const abs=(rel)=>IntMapSafe.url(new URL(rel, location.href).href);
@@ -453,7 +454,7 @@ export default [
       { in: 'about-and-showcase', at: 15, text: '{"type":"gallery","section"?:"tours"} = put IntMap’s gallery of example maps and classroom tours (作例とツアー) on the reader’s screen — a picture, a title and a line for each (the examples listed under showcase and the tours under tour), grouped by subject; the reader opens one with a tap. With section "tours" it opens at the tours. Use for 「作例を見せて」「見本の地図を一覧で」「どんなツアーがある？」, "show me the example maps", "what tours are there", "browse the gallery". To open ONE example yourself use showcase with its id; to start a tour, tour with its id. ' },
     ],
     schema: () => ({ type: 'object', properties: { section: one('examples', 'tours') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const G = await import('./showcase-gallery.js');
           const r = G.openGallery({ section: a.section === 'tours' ? 'tours' : null });
           if (!r || !r.ok) return R(false, warn(esc(L('The gallery could not be opened', '作例の一覧を開けませんでした'))));
@@ -471,7 +472,7 @@ export default [
       { in: 'about-and-showcase', at: 16, text: '{"type":"palette","query"?:str} = open IntMap’s command palette (コマンドパレット, Ctrl/⌘+K) on the reader’s screen — one search field over every action, layer, place, company, example map and classroom tour — with "query" already typed, so the reader sees and picks from everything that matches. Use for 「何ができるか一覧で」「〇〇に関係する機能を全部見せて」「コマンドパレットを開いて」, "show me everything about rail", "what can I do here", "open the command palette". To switch a layer or open one thing yourself, use that capability directly. ' },
     ],
     schema: () => ({ type: 'object', properties: { query: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const OS = window.IntMapOS;
           const r = (OS && OS.has && OS.has('ui.palette')) ? await OS.exec('ui.palette', { source: 'atlas', params: { query: String(a.query || '') } }) : null;
           if (!r || !r.ok) return R(false, warn(esc(L('The command palette could not be opened', 'コマンドパレットを開けませんでした'))));
@@ -500,7 +501,7 @@ export default [
       { in: 'panel.tour', text: (c) => 'CLASSROOM TOURS — A LESSON AS A SEQUENCE OF MAPS, FULL SCREEN FOR A PROJECTOR (授業ツアー): {"type":"tour","action"?:"list"|"start"|"next"|"prev"|"go"|"exit"|"addStep"|"clear","id"?:ID,"step"?:int,"title"?:str,"say"?:str,"ask"?:str,"tourTitle"?:str}. start opens a tour in the classroom mode (everything but the map, its legends and credits put away; large type; the reader moves with Next / Previous, the arrow keys or Space) at `step` (from 1) and reports it opened only once the clock and the layers say so; next / prev / go move through the tour that is playing; exit leaves. The tours (ID — title): ' + c.tourList() + '. To BUILD A TOUR FROM THIS CONVERSATION: set the map up for one step with the other capabilities (camera, date, layers), then {"type":"tour","action":"addStep","title":…,"say":…,"ask":…} records the map exactly as it is now (its own share link) with the words to read out and a question for the class; repeat for each step, then {"type":"tour","action":"start","id":"atlas"}. Write `say` and `ask` only about what the map shows. For 「授業ツアーを始めて」「明治の日本のツアー」「次へ」「前のステップ」「この流れをツアーにして」, "start a classroom tour", "next step", "make this into a lesson tour".' },
     ],
     schema: () => ({ type: 'object', properties: { action: one('list', 'start', 'next', 'prev', 'go', 'exit', 'addStep', 'clear'), id: str(), step: num(1), title: str(), say: str(), ask: str(), tourTitle: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const P = await import('./tour-player.js');
           const act = String(a.action || (a.id ? 'start' : 'list')).trim();
           const shown = (r, head) => {
@@ -557,7 +558,7 @@ export default [
       { in: 'panel.tour', at: 10, text: ' TOUR BUILDER — A TOUR THE READER WRITES AND SHARES AS A LINK (ツアー作成): {"type":"tourBuilder","action"?:"open"|"addStep"|"replace"|"edit"|"move"|"remove"|"title"|"list"|"link"|"play"|"clear","step"?:int,"to"?:int,"title"?:str,"say"?:str,"ask"?:str,"tourTitle"?:str}. The builder keeps a draft in this browser that the reader can edit in its panel (reorder, replace, delete, write the words) and share as ONE link carrying the whole tour (no account, no server). addStep records the map exactly as it is now — set it up first with the other capabilities (camera, date, layers, compare) — with the step title, what to say and a question for the class; link returns the share link and how much of the address it uses (a tour too long for the hosted site is refused, not shortened); play previews it in the classroom mode. Prefer this over panel.tour addStep when the reader wants to KEEP, EDIT or SHARE the tour; panel.tour addStep is the tab-only tour. For 「ツアーを作る」「この地図をツアーのステップに追加」「ツアーを共有するリンク」「作ったツアーを再生」, "make a tour", "add this map to my tour", "share my tour", "play my tour".' },
     ],
     schema: () => ({ type: 'object', properties: { action: one('open', 'addStep', 'replace', 'edit', 'move', 'remove', 'title', 'list', 'link', 'play', 'clear'), step: num(1), to: num(1), title: str(), say: str(), ask: str(), tourTitle: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const B = await import('./tour-builder.js');
           const act = String(a.action || 'open').trim();
           const why = (r) => ({ 'no-map': L('the map has not finished loading', '地図の読み込みが終わっていません'), 'no-link': L('this map cannot be written as a link', 'この地図はリンクにできません'),
@@ -605,7 +606,7 @@ export default [
       { in: 'panel.tour', at: 20, text: ' CLASSROOM WORKSHEET — THE TOUR ON PAPER (印刷用ワークシート): {"type":"tourWorksheet","id"?:ID,"teacher"?:bool}. Pictures every step of the tour that is playing (or starts the tour `id` names — a declared tour, "atlas" or the one playing) with its legends and data credits, returns the map to the step it was on, and opens a print preview: the student sheet (the tour title, its curriculum unit, a line for class / number / name, and per step the map, the date it shows, the question for the class and lines to answer on) or with "teacher":true the teacher sheet (also what to read out and the short address that opens each step). The reader presses Print (paper or Save as PDF) — Atlas cannot. The result states how many maps were pictured and names any step that could not be. For 「ワークシートを作って」「授業プリントにして」「印刷用にして」「教員用のプリント」, "make a worksheet from this tour", "print this tour for my class", "a teacher handout".' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), teacher: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const P = await import('./tour-player.js');
           const id = String(a.id || '').trim().toLowerCase();
           const cur = P.status();
@@ -640,7 +641,7 @@ export default [
       { in: 'more-features', at: 50, text: '{"type":"operatingCosts"} (WHERE SUPPORT GOES — opens the support panel at its costs section AND returns the facts it shows: the daily Atlas allowance from the plan table and the project-wide AI requests and tokens recorded this month; use for 「運営費を見る」「IntMapの維持費は？」「支援は何に使われる？」, "what does IntMap cost to run", "where does my support go"; quote only the figures it returns — it has no figure in money); ' },
     ],
     schema: () => (noArgs('operatingCosts')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, esc = K.esc, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       { const opened=openSupport({ section:'costs' }); let f=null; try{ f=await operatingFacts(); }catch(_){ f=null; }
           if(!opened&&!f) return R(false, warn(''));
           const al=f&&f.allowance;
@@ -658,7 +659,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('feedback')),
-    async run(a, dctx, K) { const clickId = K.clickId, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const clickId = K.clickId, L = K.L;
       { let ok=false; try{ if(window._openFeedback){ window._openFeedback(); ok=true; } }catch(_){} if(!ok) ok=clickId('btn-feedback-hdr'); return R(ok, ok?note('✓ '+L('Feedback','フィードバック','Feedback','Отзыв','Comentarios')):warn('')); }
     },
   },
@@ -670,7 +671,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => (noArgs('bugReport')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L;
       { let ok=false; try{ if(window._openBugReport){ window._openBugReport(); ok=true; } }catch(_){} return R(ok, ok?note(icon('bug')+' '+L('Bug report','バグ報告','Fehlerbericht','Сообщить об ошибке','Reportar error')):warn('')); }
     },
   },
@@ -683,7 +684,7 @@ export default [
     ],
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str() } }),
-    async run(a, dctx, K) { const kexec = K.kexec, saveSettings = K.saveSettings, R = K.R, note = K.note, L = K.L, _featTogHtml = K._featTogHtml, warn = K.warn;
+    async run(a, dctx, K) { const kexec = K.kexec, saveSettings = K.saveSettings, L = K.L, _featTogHtml = K._featTogHtml;
       { const onT=!(a.on===false||/^(off|hide)$/i.test(String(a.mode||''))); let okT=false;
           try{ if(window.IntMapTicker){ kexec(onT?'ticker.on':'ticker.off'); okT=true; try{ if(typeof saveSettings==='function') saveSettings(); }catch(_){} } }catch(_){}
           return R(okT, okT?note('✓ '+L('Bottom ticker','下部ティッカー','Ticker','Бегущая строка','Cinta inferior')+': '+(onT?'on':'off'))+_featTogHtml('ticker'):warn('')); }   /* (#R149) offer the ticker on/off toggle */

@@ -620,8 +620,8 @@ export function makeGisAtlas(core) {
       const version = data.versionOf?.(row.id);
       return version == null ? [] : [{ id: row.id, version }];
     }
-    function noteAcquired(cache, row) {
-      if (cache && cache.acquired) cache.acquired.push({ row, receipts: createdReceipt(row) });
+    function noteAcquired(cache, row, reused = false) {
+      if (cache && cache.acquired) cache.acquired.push({ row, receipts: reused ? [] : createdReceipt(row) });
     }
     function withCreated(out, cache) {
       const receipts = cache.acquired.flatMap((r) => r.receipts);
@@ -794,6 +794,8 @@ export function makeGisAtlas(core) {
       if (!layers) return fail('map-unavailable', { needs: 'IntMapGisLayers' });
       const a = acquireOpts(action, wantsRaster);
       if (!a.ok) return a;
+      if (action?.signal) a.opts.signal = action.signal;
+      if (action?.onProgress) a.opts.onProgress = action.onProgress;
       const note = (r) => {
         if (!r.ok) return fail(r.why, r.detail || { id: id });
         /* ⚠ (#R759) WHAT WAS ACQUIRED IS PART OF THE ANSWER, AND SO IS THE CURSOR. js/gis-layers.js
@@ -844,16 +846,20 @@ export function makeGisAtlas(core) {
     /* A COG at a URL becomes a registered raster dataset over the window the planner stated. What
        js/gis-cog.js read, at which level, with how many requests, and what it could not answer
        (`coverage`) travel in the record's provenance — the next op and the planner read them there. */
+    let cogReader;
     async function fromUrl(url, action, cache, readContext) {
       const signal = readContext?.signal || action?.signal;
       if (signal?.aborted) return fail('cancelled');
-      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource']);
+      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource', 'method', 'footprint', 'footprintTolerance']);
       if (!a.ok) return a;
       if (a.opts.bounds == null || a.opts.width == null || a.opts.height == null) {
         return fail('raster-sample-needs-window', { url: url, needs: ['acquire.bounds', 'acquire.width', 'acquire.height'], accepts: layers && layers.acquireFields ? layers.acquireFields('raster') : null });
       }
       let C = null;
-      try { C = (await import('./gis-cog.js')).makeGisCog({ warp: core.warp, crs: core.crs }); } catch (_) { C = null; }
+      try {
+        const { makeGisCog } = await import('./gis-cog.js');
+        C = cogReader ??= makeGisCog({ warp: core.warp, crs: core.crs });
+      } catch (_) { C = null; }
       if (!C) return fail('map-unavailable', { needs: 'IntMapGisCog' });
       const P = await pipeline(), ref = 'url:' + url;
       const { ledgerKey } = readContext || {};
@@ -868,19 +874,44 @@ export function makeGisAtlas(core) {
           return fail('stac-asset-source-unresolved', { assetSource: source, url, matches: matches.length });
         }
         const props = matches[0], bands = props['asset-bands:' + source.key];
-        try { measurementBands = typeof bands === 'string' ? JSON.parse(bands) : null; }
-        catch (_) { return fail('stac-asset-source-unresolved', { assetSource: source, url }); }
-        observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key,
-          datetime: props.datetime || (props.stac_start ? props.stac_start + '/' + (props.stac_end || '..') : null),
+        let assetTime;
+        try {
+          measurementBands = typeof bands === 'string' ? JSON.parse(bands) : null;
+          const rawTime = props['asset-time:' + source.key];
+          assetTime = typeof rawTime === 'string' ? JSON.parse(rawTime) : {
+            datetime: props.datetime || (props.stac_start ? props.stac_start + '/' + (props.stac_end || '..') : null),
+            datetimeSource: 'item',
+          };
+        } catch (_) { return fail('stac-asset-source-unresolved', { assetSource: source, url }); }
+        observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key, ...assetTime,
           catalogue: { dataset: source.dataset, version, url: catalogue.provenance?.url } };
       }
       const key = ledgerKey || P?.begin(ref, a.opts);
       if (P) P.record(key, 'discovered', { status: 'ok', say: 'named by the caller' });
-      const r = await C.readWindow(url, { bounds: a.opts.bounds, width: a.opts.width, height: a.opts.height, band: a.opts.band, signal, measurementBands });
+      const requested = structuredClone({ bounds: a.opts.bounds, width: a.opts.width, height: a.opts.height,
+        band: a.opts.band ?? null, unit: a.opts.unit ?? null, method: a.opts.method ?? 'nearest',
+        footprint: a.opts.footprint ?? null, footprintTolerance: a.opts.footprintTolerance ?? null,
+        measurementBands: measurementBands ?? null, observation: observation ?? null, title: action?.title || null });
+      const findHeld = etag => data.list().find(ds => {
+        const p = ds.provenance;
+        return !ds.stale && p?.kind === 'url-raster' && p.url === url && p.source?.etag === etag &&
+          !p.edits && !p.semanticRevision && data.sameMeaning?.(p.acquisitionRequest, requested);
+      })?.id;
+      const r = await C.readWindow(url, { ...requested, signal, findHeld, reuseRanges: true });
       if (signal?.aborted || !r.ok) {
         const why = signal?.aborted ? 'cancelled' : r.why;
         if (P) readFailed(P, key, why, r.detail);
         return fail(why, r.detail || { url: url });
+      }
+      if (r.reused) {
+        const ds = data.get(r.reused);
+        const { coverage, inspection } = ds.provenance;
+        const version = data.versionOf?.(ds.id);
+        if (P) readSucceeded(P, key, coverage, inspection, ds.id, version);
+        const row = { ...datasetRow(ds), acquiredFrom: ref, coverage, reused: true };
+        if (P) row.acquisition = stateOf(P, key);
+        noteAcquired(cache, row, true);
+        return { ok: true, id: ds.id, version, reused: true };
       }
       const ras = r.raster;
       const bn = (a.opts.band && typeof a.opts.band === 'object') ? a.opts.band : {};
@@ -890,18 +921,19 @@ export function makeGisAtlas(core) {
       });
       const cells = ras.read(0);
       const inspection = P?.inspectRaster(cells, { nodata: band.nodata });
-      const epochs = typeof observation?.datetime === 'string' ? observation.datetime.split('/').map(Date.parse) : [];
-      const time = Number.isFinite(epochs[0]) && (epochs.length === 1 || Number.isFinite(epochs[1]))
-        ? { kind: 'constant', start: new Date(epochs[0]).toISOString(), end: epochs.length === 2 ? new Date(epochs[1]).toISOString() : undefined }
+      const [start, end = start] = (typeof observation?.datetime === 'string' ? observation.datetime : '').split('/');
+      // An open end is recorded verbatim in provenance; the constant axis treats a lone start as an instant.
+      const time = start && end && end !== '..'
+        ? { kind: 'constant', start: start === '..' ? null : start, end }
         : null;
       let ds;
       try {
         ds = data.add({
           kind: 'raster', title: (action && action.title) ? String(action.title) : (url.split('/').pop() || url),
-          sourceCrs: 'EPSG:4326', width: ras.width, height: ras.height,
+          sourceCrs: r.source.crs || null, width: ras.width, height: ras.height,
           grid: { west: ras.grid.west, north: ras.grid.north, pixelLng: ras.grid.pixelLng, pixelLat: ras.grid.pixelLat },
           bands: [band], read: () => cells, time,
-          provenance: { kind: 'url-raster', url: url, bounds: a.opts.bounds, width: ras.width, height: ras.height, at: Date.now(), source: r.source, coverage: r.coverage, resampled: 'nearest',
+          provenance: { kind: 'url-raster', url: url, bounds: a.opts.bounds, width: ras.width, height: ras.height, at: Date.now(), source: r.source, coverage: r.coverage, resampled: requested.method, acquisitionRequest: requested,
             ...(key ? { acquisition: { attemptId: key } } : {}),
             ...(observation ? { observation } : {}), ...(inspection ? { inspection: { ...inspection, ok: inspection.status === 'ok' } } : {}) },
         });
@@ -965,6 +997,7 @@ export function makeGisAtlas(core) {
           title: (action && action.title) ? String(action.title) : (url.replace(/\/+$/, '').split('/').pop() || url),
           features: r.features, sourceCrs: 'EPSG:4326', time: r.time,
           provenance: { kind: search ? 'stac-search' : 'url-features', url: url, bounds: r.coverage.requested, at: Date.now(), coverage: r.coverage,
+            acquisitionRequest: structuredClone(options),
             ...(key ? { acquisition: { attemptId: key } } : {}) },
         });
       } catch (e) {
@@ -1066,7 +1099,7 @@ export function makeGisAtlas(core) {
       return out;
     }
     async function run(action, context) {
-      const a = { ...action, signal: context?.signal || action?.signal }, cache = makeCache();
+      const a = { ...action, signal: context?.signal || action?.signal, onProgress: context?.onProgress || action?.onProgress }, cache = makeCache();
       if (a.signal?.aborted) return fail('cancelled');
       return withCreated(withReads(await runAction(a, cache), cache, (a.op == null) ? '' : String(a.op)), cache);
     }
@@ -1115,7 +1148,8 @@ export function makeGisAtlas(core) {
       }
       if (a.strict === true && sem && sem.ok && sem.caution > 0) return fail('semantic-mismatch', { op: op, warnings: semWarn.filter((w) => w.severity === 'caution') });
       if (a.title != null && String(a.title).trim() !== '') step.title = String(a.title);
-      const res = await ops.run(step, { signal: a.signal || null, onProgress: a.onProgress || null, engine: a.engine });
+      const runStep = a.engine == null && core.project?.runStep ? core.project.runStep : ops.run;
+      const res = await runStep(step, { signal: a.signal || null, onProgress: a.onProgress || null, engine: a.engine });
       /* ⚠ THE DECLARATION RIDES ON A REFUSED STEP. Every refusal js/gis-ops.js makes about a
          parameter names the parameter; what it cannot know is that its caller is a planner who has
          never seen the op's shape. Handing the shape back is what turns one wrong call into one
@@ -1127,6 +1161,7 @@ export function makeGisAtlas(core) {
 
       const row = datasetRow(res.dataset);
       const out = { ok: true, op: op, inputs: ids, dataset: row, stats: res.stats || null, datasetsRead: res.datasetsRead, datasetsCreated: createdReceipt(row) };
+      if (res.fromCache) out.fromCache = true;
       if (semWarn.length) out.semantic = { warnings: semWarn, caution: sem.caution };
       /* (#R759) 何をどこから取ったか、そしてまだ続きがあるか。See fromLayer. */
       if (cache.acquired && cache.acquired.length) out.acquired = cache.acquired.map(({ row }) => row);
@@ -1151,9 +1186,10 @@ export function makeGisAtlas(core) {
        dataset and 「地図に描く」 are two buttons, not one. */
     async function draw(action, context) {
       const a = action || {};
+      const signal = context?.signal;
       const cache = makeCache();
       const said = (out) => withCreated(withReads(out, cache, 'draw', true), cache);   /* (atlas-completion-verdict) see withReads */
-      const r = await resolveRef(a.dataset, 0, {}, cache, a);
+      const r = await resolveRef(a.dataset, 0, {}, cache, { ...a, signal });
       if (!r.ok) return said(r);
       const ds = data.get(r.id);
       /* ⚠ (#R752) THIS CALL USED TO BE `core.draw(r.id)` — NO SECOND ARGUMENT AT ALL. js/gis-core.js
@@ -1166,7 +1202,7 @@ export function makeGisAtlas(core) {
          a field this reader takes that the schema does not declare is unreachable, and a field the
          schema declares that this reader drops is silently ignored — [[intmap-two-readers-one-field-list]]
          measured both halves of that in production. tests/atlas-gis-checks.test.mjs (#R752) measures the pair. */
-      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal: context?.signal });
+      const d = await core.draw(r.id, { band: a.band, spec: a.spec || null, signal });
       if (!d.ok) return said(fail(d.why, Object.assign({ id: r.id }, d.detail || {})));
       const view = d.viewport;
       const description = view ? L('Map layer follows the current view', '表示範囲に合わせて地図レイヤーを更新します')
@@ -1408,17 +1444,23 @@ export function makeGisAtlas(core) {
        the module's refusals travel back by name, and the three claims a count cannot tell apart (this release
        was read for the window / a row's box meets the window / this is everything that exists) stay separate
        in the answer — the third is always "unproven". A licence is the verbatim set the rows state. */
+    let overtureReader;
     async function overture(action) {
       const a = action || {};
       let M = null;
-      try { M = (await import('./gis-overture.js')).makeGisOverture({ data: data, sources: SOURCES() }); } catch (_) { M = null; }
+      try {
+        overtureReader ??= Promise.all([import('./gis-overture.js'), import('../src/overture-reader-client.js')])
+          .then(([service, worker]) => service.makeGisOverture({ data, sources: SOURCES(), readPlan: worker.makeOvertureReaderClient() }));
+        M = await overtureReader;
+      } catch (_) { overtureReader = null; }
       if (!M) return fail('map-unavailable', { needs: 'IntMapGisOverture' });
       const act = (a.action == null || a.action === '') ? 'plan' : String(a.action);
       const ACTS = M.actions();
       if (ACTS.indexOf(act) < 0) return fail('bad-param', { param: 'action', actions: ACTS });
       const win = (a.bounds != null) ? a.bounds : a.bbox;
       const give = (r) => (r && r.ok === false) ? fail(r.why, r.detail || null) : r;
-      const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit, version: a.release, signal: a.signal || null };
+      const ask = { theme: a.theme, type: a.type, bbox: win, where: a.where, columns: a.columns, limit: a.limit,
+        first: a.first, version: a.release, signal: a.signal || null, onBatch: a.onBatch };
       if (act === 'release') {
         const r = give(await M.release({ version: a.release, signal: a.signal || null }));
         return r.ok === false ? r : Object.assign({}, r, { html: '<div class="atlas-gis-result"><b>Overture Maps</b> · ' + esc(r.version) + ' (' + esc(r.asOf) + ')<div class="atlas-gis-detail">'
@@ -1436,12 +1478,16 @@ export function makeGisAtlas(core) {
       }
       const r0 = (act === 'acquire') ? give(await M.acquire(Object.assign({}, ask, { title: a.title }))) : give(await M.query(ask));
       if (r0.ok === false) return r0;
-      const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences };
+      const rd = (act === 'acquire') ? r0.result : { count: r0.count, read: r0.read, release: r0.release.version, licences: r0.licences,
+        available: r0.available, truncated: r0.truncated, complete: r0.read.complete };
       const head = '<div class="atlas-gis-result"><b>Overture ' + esc(rd.release) + '</b> — ' + rd.count + ' ' + esc(L('rows', '行'));
-      const tail = '<div class="atlas-gis-detail">' + esc(L('read: ', '読み取り: ')) + esc(rd.read.rowGroups.read + '/' + rd.read.rowGroups.total + ' row groups · ' + Math.round(rd.read.bytes / 1e6) + ' MB · ' + Math.round(rd.read.ms / 100) / 10 + ' s')
+      const tail = '<div class="atlas-gis-detail">' + (r0.reused ? esc(L('Reused the held release and window', '保持済みの版と範囲を再利用しました'))
+        : esc(L('read: ', '読み取り: ')) + esc(rd.read.rowGroups.read + '/' + rd.read.rowGroups.total + ' row groups · ' + Math.round(rd.read.bytes / 1e6) + ' MB · ' + Math.round(rd.read.ms / 100) / 10 + ' s'))
+        + (rd.complete === false ? '<br>' + esc(L('Preview. The total matching row count is unknown.', 'プレビューです。条件に合う全件数は未確認です。')) : '')
         + '<br>' + esc(L('licence stated by the rows: ', '行が述べているライセンス: ')) + esc(rd.licences.length ? rd.licences.join('; ') : L('none stated', '記載なし')) + '</div></div>';
-      if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset ? createdReceipt(r0.dataset) : [], id: r0.id, coverage: r0.coverage, result: rd, html: head + ' → <code>' + esc(r0.id) + '</code>' + tail };
-      return { ok: true, count: r0.count, read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
+      if (act === 'acquire') return { ok: true, dataset: r0.dataset ? datasetRow(r0.dataset) : { id: r0.id }, datasetsCreated: r0.dataset && !r0.reused ? createdReceipt(r0.dataset) : [], reused: r0.reused === true, id: r0.id, coverage: r0.coverage, result: rd, html: head + ' → <code>' + esc(r0.id) + '</code>' + tail };
+      return { ok: true, count: r0.count, available: rd.available, truncated: rd.truncated, complete: rd.complete,
+        read: r0.read, licences: r0.licences, worldCompleteness: r0.worldCompleteness, windowTest: r0.windowTest,
         sample: r0.features.slice(0, 10).map((f) => f.properties), html: head + tail };
     }
 

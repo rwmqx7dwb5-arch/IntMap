@@ -142,7 +142,8 @@ test('#R295 ⑪ scripts/worktree.mjs derives the master and builds outside it', 
 
     const systemp = join(tmp, 'systemp');
     const localdata = join(tmp, 'localdata');
-    const env = { ...process.env, TEMP: systemp, TMP: systemp, TMPDIR: systemp, LOCALAPPDATA: localdata, XDG_DATA_HOME: localdata, CODEX_HOME: join(tmp, 'codex') };
+    const shared = join(tmp, 'shared');   /* (agent-handoff) work places derive from the shared root (scripts/lib/shared-root.mjs), not AppData */
+    const env = { ...process.env, TEMP: systemp, TMP: systemp, TMPDIR: systemp, LOCALAPPDATA: localdata, XDG_DATA_HOME: localdata, INTMAP_SHARED_ROOT: shared, CODEX_HOME: join(tmp, 'codex') };
     delete env.INTMAP_WORKTREE_BASE;
     const r = spawnSync(process.execPath, [join(linked, 'scripts/worktree.mjs'), 'new', 'outside-check'],
       { cwd: linked, env, encoding: 'utf8' });
@@ -150,8 +151,8 @@ test('#R295 ⑪ scripts/worktree.mjs derives the master and builds outside it', 
 
     assert.match(g(['branch', '--list', 'feat/outside-check'], origin), /feat\/outside-check/,
       'the branch was not created in the repository the script sits in — the master is not derived from it');
-    const made = join(localdata, 'intmap-worktrees', 'wt-outside-check');
-    assert.ok(existsSync(made), `the worktree is not under the local data directory (${made}) — it was built somewhere the master decides`);
+    const made = join(shared, 'worktrees', 'wt-outside-check');
+    assert.ok(existsSync(made), `the worktree is not under the shared root (${made}) — it was built somewhere the master decides`);
     assert.ok(!existsSync(join(systemp, 'intmap-worktrees')), 'a work place was built under the system temp directory, which Windows may empty (2026-12-02)');
     const inside = (a, b) => { const x = resolve(a).toLowerCase() + sep, y = resolve(b).toLowerCase() + sep; return x.startsWith(y); };
     assert.ok(!inside(made, origin), 'the worktree was built inside the master');

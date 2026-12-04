@@ -30,8 +30,8 @@ export const mergeFacts = factMerge.mergeFacts, normalizeFacts = factMerge.norma
 import * as verify from './atlas-claim-check.js';   /* (atlas-claim-check) what a program decides about a claim, and the id a claim is checked under */
 import { delegationDatasetInputs } from './atlas-delegate.js';
 import { numericMentions, observeDocumentExcerpt } from './atlas-evidence.js';
-import { claimDirections, compareDocumentClaim, compareCapabilityClaim } from './atlas-claim-evidence.js';
-import { taskResultAdoption, findingBasis } from './atlas-job-core.js';   /* (atlas-completion-verdict) THE ONE judgement of whether a finding carries evidence — a checker's verdict is held to it too */
+import { claimDirections, compareDocumentClaim, compareCapabilityClaim, observedValueInUnit } from './atlas-claim-evidence.js';
+import { taskResultAdoption, findingBasis, stable } from './atlas-job-core.js';
 const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const RETURNED = (st) => st === 'done' || st === 'partial';
 
@@ -73,7 +73,7 @@ function observedFinding(finding, heldText, reader) {
   if (finding.imageObservation) return { stage: 'image_observed', observation: finding.imageObservation };
   if (!cited) return { stage: 'uncited' };
   const held = finding.support ? null : heldText?.(source, finding.sourceVersion, reader);
-  const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt);
+  const retrieval = finding.documentObservation || observeDocumentExcerpt(held, finding.excerpt, finding.excerptContext);
   if (!retrieval) return { stage: 'cited' };
   const support = finding.support || (retrieval.paragraph ? compareDocumentClaim(finding.claim, held,
     { excerpt: finding.excerpt, geography: finding.place, period: finding.date, observation: retrieval }) : undefined);
@@ -81,6 +81,44 @@ function observedFinding(finding, heldText, reader) {
 }
 
 const sameSet = (a, b) => a.size === b.size && Array.from(a).every((x) => b.has(x));
+
+function compareMeasurements(findings) {
+  const series = new Map();
+  for (const group of findings) for (const item of group.observations) {
+    const fact = item.observation;
+    if (!fact?.seriesId || !fact.geography || typeof fact.value !== 'number') continue;
+    const key = stable([fact.seriesId, fact.subjectId || fact.geography]);
+    if (!series.has(key)) series.set(key, []);
+    series.get(key).push({ item, fact });
+  }
+  const out = [];
+  for (const entries of series.values()) {
+    if (entries.length < 2) continue;
+    const [example] = entries;
+    const conditions = ['period', 'definition', 'scope', 'basis', 'adjustment', 'modality', 'comparisonSet'];
+    const partitions = [];
+    const unresolved = [];
+    for (const { item, fact } of entries) {
+      const reference = { task: item.task, findingIndex: item.findingIndex, version: fact.version,
+        sources: [...new Set([...(fact.sources || []), item.source].map((source) => canonicalUrl(source?.url || source)).filter(Boolean))] };
+      if (!fact.period || !fact.unit || !fact.version || item.support?.status !== 'supported') {
+        unresolved.push(reference);
+        continue;
+      }
+      const scope = Object.fromEntries(conditions.map((name) => [name, fact[name] ?? null]));
+      const match = partitions.find((part) => stable(part.scope) === stable(scope) && observedValueInUnit(fact.value, fact.unit, part.unit) !== undefined);
+      if (match) match.observations.push({ ...reference, value: observedValueInUnit(fact.value, fact.unit, match.unit) });
+      else partitions.push({ scope, unit: fact.unit, observations: [{ ...reference, value: fact.value }] });
+    }
+    for (const part of partitions) {
+      part.originalSources = [...new Set(part.observations.flatMap((row) => row.sources))];
+      part.independence = part.originalSources.length === 1 && part.observations.every((row) => row.sources.length)
+        ? 'shared_source' : 'unestablished';
+    }
+    out.push({ seriesId: example.fact.seriesId, geography: example.fact.geography, partitions, unresolved });
+  }
+  return out;
+}
 
 /* integrate(results) — results are makeDelegation().run() output (any order, any states) */
 export function integrate(results, { heldText } = {}) {
@@ -158,7 +196,7 @@ export function integrate(results, { heldText } = {}) {
   return {
     sourceStages: Object.fromEntries(Object.entries(sourceStages).map(([stage, values]) => [stage, values.size])),
     coverage: { tasks: rs.length, usable: adoption.filter((r) => r.usable).length, byState },
-    findings, sources, placeOverlaps, gaps, unreturned,
+    findings, sources, placeOverlaps, gaps, unreturned, measurements: compareMeasurements(findings),
     unmet: adoption.filter((r) => !r.complete).map(({ task, usable, reasons }) => ({ task, usable, reasons })),
     cost: {
       usd: rs.filter((r) => !r.reused).reduce((m, r) => m + (Number(r.costUsd) || 0), 0),   /* a reused result is another task's result again, not another spend */
@@ -242,13 +280,14 @@ export function verifyOutcome(pairs, opts) {
         } else if (ev.evidenced && typeof hit.excerpt === 'string' && fold(hit.excerpt)) {
           const recorded = c.claim === hit.claim && c.finding.place === hit.place && c.finding.date === hit.date ? hit.support : null;
           const held = recorded ? null : heldText?.(ev.source, hit.sourceVersion, by.id);
-          const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt);
+          const doc = hit.documentObservation || observeDocumentExcerpt(held, hit.excerpt, hit.excerptContext);
           sourceVersion = doc?.version;
           context = doc?.context;
           excerpt = !doc ? 'not_looked_up' : doc.paragraph ? 'in_source' : doc.matched ? 'partial_context'
             : doc.range?.complete === false ? 'not_in_observed_range' : 'not_in_source';
           if (doc?.paragraph) {
-            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version, paragraph: doc.paragraph, range: doc.range };
+            observation = { kind: 'document', source: doc.source || ev.source, version: doc.version,
+              paragraph: doc.paragraph, start: doc.start, end: doc.end, range: doc.range };
             support = recorded || compareDocumentClaim(c.claim, held, { excerpt: hit.excerpt, geography: c.finding.place, period: c.finding.date, observation: doc });
           }
         }

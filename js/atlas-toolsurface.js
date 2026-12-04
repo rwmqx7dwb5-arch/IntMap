@@ -191,15 +191,15 @@ export function makeAtlasToolSurface(deps) {
 
       t.find_capability = {
         name: 'find_capability',
-        description: 'Search everything IntMap can do and get matching argument schemas. '
-          + 'Read a matching skill with query "skill:<id>".',
+        description: 'Find IntMap capabilities and their argument schemas, or read a skill with "skill:<id>".',
         parameters: {
           type: 'object', required: ['query'],
           properties: { query: { type: 'string', minLength: 2 }, section: { type: 'string' }, language: { type: 'string', enum: ['en', 'jp'] },
             /* (atlas-child-loop-reuse) what decides which weak matches are spelled out — see VOCAB below; the values are the registry's own words */
             want: { type: 'array', items: { type: 'string' }, description: 'Outputs you need: ' + VOCAB().want.join('|') }, 
             have: { type: 'array', items: { type: 'string' }, description: 'Inputs you hold: ' + VOCAB().have.join('|') },
-            objectId: { type: 'string', description: 'Known id of the existing map object you want to modify. Use the id from the map state or an earlier result.' } },
+            category: { type: 'string', description: 'Browse by a category from recovery.categories.' },
+            objectId: { type: 'string', description: 'Use the existing map object ID from map state or an earlier result.' } },
         },
       };
 
@@ -249,9 +249,9 @@ export function makeAtlasToolSurface(deps) {
     var _vocab = null;
     function VOCAB() {
       if (_vocab) return _vocab;
-      var have = Object.create(null), want = Object.create(null);
-      try { CAPS.all().forEach(function (c) { if (!c || c.withdrawn) return; if (c.targetPolicy && c.targetPolicy.kind) have[c.targetPolicy.kind] = 1; (c.produces || []).forEach(function (p) { if (p) want[p] = 1; }); }); } catch (_) { /* an unreadable registry offers no vocabulary */ }
-      _vocab = { have: Object.keys(have).sort(), want: Object.keys(want).sort() };
+      var have = Object.create(null), want = Object.create(null), categories = new Set();
+      try { CAPS.all().forEach(function (c) { if (!c || c.withdrawn) return; if (c.category) categories.add(c.category); if (c.targetPolicy && c.targetPolicy.kind) have[c.targetPolicy.kind] = 1; (c.produces || []).forEach(function (p) { if (p) want[p] = 1; }); }); } catch (_) { /* An unreadable registry offers no vocabulary. */ }
+      _vocab = { have: Object.keys(have).sort(), want: Object.keys(want).sort(), categories: [...categories].sort() };
       return _vocab;
     }
     function listOf(v) { return (Array.isArray(v) ? v : (v == null || v === '' ? [] : [v])).map(function (x) { return String(x).trim(); }).filter(Boolean); }
@@ -333,11 +333,14 @@ export function makeAtlasToolSurface(deps) {
         if (!cap) continue;
         let readiness = null;
         try { readiness = cap.availability?.() ?? null; } catch { /* no readiness observation */ }
-        const twin = server?.SERVER_CAPS[row.id];
+        const declaration = server?.serverCapabilityDeclaration(row.id);
+        const twin = declaration?.capability;
         row.execution = {
           browser: { place: 'browser', registry: readiness, headless: cap.facets?.headless ?? null,
             lazyModules: cap.lazyModules || [], contractVersion: cap.version ?? null, outputKinds: cap.produces || [] },
-          durableJob: twin ? { place: 'supabase_edge', supported: true, available: null,
+          durableJob: twin ? { place: declaration.conditional ? 'compute_worker' : 'supabase_edge', supported: true, available: null,
+            ...(declaration.conditional && { configurationRequired: true, placement: twin.placement,
+              checkWith: { capability: 'jobs.status', args: { capabilities: true } } }),
             requires: ['intmap_session', 'network', ...(twin.needs || [])], inputContract: twin.args,
             parts: twin.parts ?? null, datasetSlots: twin.datasetArgs ?? [], savedResultFormat: 'json' }
             : { supported: server ? false : null, parkedForBrowser: classes ? classes.capClass(row.id) === 'parkable' : null },
@@ -359,6 +362,27 @@ export function makeAtlasToolSurface(deps) {
       var rankedIds = ranked.map(function (x) { return x.id; });
       var res = describe(query, ranked, r?.basis || 'lexical', r?.semantic || { state: 'unavailable', reason: 'search_unobserved' },
         detailFor(rankedIds, strongIds, hints), strongIds);
+      res.search = { ...res.search, lexicalMatches: r?.lexicalMatches ?? (r?.basis === 'lexical' ? rankedIds.length : null),
+        semanticMatches: r?.semantic?.candidates ?? null };
+      if (!res.matches.length) {
+        // These are leads to inspect. They carry no schema and are never promoted as tools.
+        const near = (r?.belowThreshold || []).filter((row) => CAPS.resolve(row.id))
+          .slice(0, FIND_OPTS.want).map((row) => {
+            const cap = CAPS.resolve(row.id);
+            return { id: cap.id, category: cap.category, summary: summaryOf(cap), z: row.z };
+          });
+        if (near.length) res.exploration = near;
+        res.recovery = VOCAB();
+      }
+      if (hints?.category || hintsGiven(hints) && !strongIds.length) {
+        const matches = new Set(res.matches.map((item) => item.id));
+        const provided = listOf(hints.have);
+        res.browse = CAPS.all().filter((cap) => cap && !cap.withdrawn && !matches.has(cap.id) && fits(cap, hints)
+          && (!hints.category || cap.category === hints.category)
+          && (!provided.length || provided.includes(cap.targetPolicy?.kind)))
+          .map((cap) => ({ id: cap.id, category: cap.category, summary: summaryOf(cap) }));
+        if (res.browse.length) res.note = (res.note || '') + ' The browse list matches declared category or input/output filters. Open a likely id for its arguments and check that it solves this request.';
+      }
       await describeExecution(res.matches);
       if (objectContext) res.objectContext = objectContext;
       if (!strongIds.length && rankedIds.length && !hintsGiven(hints)) {
@@ -374,7 +398,7 @@ export function makeAtlasToolSurface(deps) {
       /* (mcp-client) the reader's registered MCP servers are searched with the same words, and their tools come back beside the registry's
          under their own key, with their real inputSchema and the capability that runs them (mcp.call | mcp.act). Every string in them was written
          by a server's operator: the entries say so (untrusted), and the tool's description is data. A server that could not be asked says why. */
-      if (EXTERNAL && EXTERNAL.has && EXTERNAL.has()) {
+      if (r?.basis !== 'exact' && EXTERNAL && EXTERNAL.has && EXTERNAL.has()) {
         try {
           var ex = await EXTERNAL.search(q);
           if (ex && ex.matches && ex.matches.length) {
@@ -396,13 +420,17 @@ export function makeAtlasToolSurface(deps) {
     function describe(query, rankedRows, basis, semantic, detailIds, docIds) {
       var ranked = (rankedRows || []).map(function (row) { return typeof row === 'string' ? { id: row } : row; });
       var r = { basis: basis, semantic: semantic };
-      var lexicalOnly = !r || r.basis !== 'lexical+semantic';
       if (!ranked.length) {
+        const exactId = /^[a-z][\w-]*(?:\.[a-z][\w-]*)+$/iu.test(String(query).trim()) ? String(query).trim() : '';
+        const status = exactId && !CAPS.resolve(exactId) ? 'unknown_id' : semantic?.state === 'ok'
+          ? 'below_threshold' : semantic?.reason === 'empty_query' ? 'empty_query' : 'semantic_unavailable';
         return { ok: true, query: query, matches: [], basis: (r && r.basis) || 'lexical',
-          semantic: (r && r.semantic) || undefined,
-          note: lexicalOnly
-            ? 'Nothing matched this wording, and this search compared WORDS ONLY — the meaning search could not be consulted (' + String((r && r.semantic && (r.semantic.reason || r.semantic.state)) || 'unavailable') + '). Every capability id is in your system prompt: if one of those ids fits the request, call run_capability with it directly (find_capability with the bare id returns its schema). A search worded with the capability\'s own English terms may still reach it.'
-            : 'Nothing matched this wording by words or by meaning. The registry is complete and every capability id is in your system prompt: if one of those ids fits the request, call run_capability with it directly (find_capability with the bare id returns its schema). If none fits, IntMap has no such control — say so plainly, answer from what you know and can see, or search the web. Rephrasing this search will not find more.' };
+          semantic: (r && r.semantic) || undefined, search: { status },
+          note: (status === 'unknown_id' ? 'The registry has no capability with this exact id. '
+            : status === 'below_threshold' ? 'No candidate met the search criteria for this wording. '
+            : status === 'empty_query' ? 'Give a search phrase or a capability id. '
+            : 'No lexical match; semantic search could not be consulted (' + (semantic?.reason || 'unavailable') + '). ')
+            + 'Try different wording, a category, or the inputs and result you need. Pass a known capability id as the query to inspect its schema. Inspect exploration candidates before executing them.' };
       }
       var out = [], ids = [];
       for (var i = 0; i < ranked.length; i++) {
@@ -449,7 +477,7 @@ export function makeAtlasToolSurface(deps) {
       try { if (typeof CAPS.catalogSiblings === 'function') sib = ids.length ? (CAPS.catalogSiblings(ids) || []) : []; } catch (_) { sib = []; }
       return { ok: true, query: query, matches: out, documentation: doc || undefined,
         documentedWith: sib.length ? sib : undefined, documentedIds: Array.isArray(docIds) ? ids : undefined,
-        basis: basis || 'lexical', semantic,
+        basis: basis || 'lexical', semantic, search: { status: 'matched' },
         note: out.length ? 'Call run_capability with one of these ids and arguments matching its schema.'
           + (out.some(function (m) { return m.schema === undefined; }) ? ' Matches marked "one line only" carry no schema or documentation yet: call find_capability with that id to read them.' : '') : undefined };
     }

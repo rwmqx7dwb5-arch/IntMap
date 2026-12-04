@@ -690,8 +690,9 @@ export function newsUi(HOST){
      route to Atlas belong to every reading surface and come from the builder. */
   function readerBar(item,mode){
     const back=IntMapLang.t(HOST.lang,'Back','戻る','Zurück','Назад','Atrás');
-    const other=mode==='reader'?((icon('world')+' '+IntMapLang.t(HOST.lang,'Web','ページ表示','Web','Веб','Web'))):((icon('book')+' '+IntMapLang.t(HOST.lang,'Reader','リーダー','Leseansicht','Читалка','Lector')));
-    const extra=`<button class="nrp-mode" id="nrp-mode-btn">${other}</button>${mode==='reader'?`<button class="nrp-mode" id="nrp-translate-btn">${icon('sparkle')} ${HOST.t('aiTranslate')}</button>`:''}`;
+    const html=window.IntMapSafe.markup;   /* the bar takes `extra` as a markup object (js/article-reader.js readerBar) */
+    const other=mode==='reader'?html`${icon('world')} ${IntMapLang.t(HOST.lang,'Web','ページ表示','Web','Веб','Web')}`:html`${icon('book')} ${IntMapLang.t(HOST.lang,'Reader','リーダー','Leseansicht','Читалка','Lector')}`;
+    const extra=html`<button class="nrp-mode" id="nrp-mode-btn">${other}</button>${mode==='reader'?html`<button class="nrp-mode" id="nrp-translate-btn">${icon('sparkle')} ${HOST.t('aiTranslate')}</button>`:''}`;
     return HOST.readerBar({back,extra,publisher:item.publisher});
   }
 
@@ -700,6 +701,8 @@ export function newsUi(HOST){
      link in the web-mode iframe (sandbox allow-same-origin allow-scripts) would run in IntMap's origin.
      Every URL attribute here goes through IntMapSafe.url (http(s) only) first, like the card's own
      open button at the top of this file already did. */
+  function readerBody(res){ return (res.blocks&&res.blocks.length) ? res.blocks.map(b=> b.t==='h' ? `<h3>${HOST.escForReader(b.v)}</h3>` : `<p>${HOST.escForReader(b.v)}</p>`).join('') : `<p>${withIcons(IntMapLang.t(HOST.lang,'Could not extract text — use “{icon:world} Web” above to open the page.','本文を自動取得できませんでした。上の「{icon:world} ページ表示」で元ページを開けます。','Text konnte nicht extrahiert werden — öffne die Seite über „{icon:world} Web“ oben.','Не удалось извлечь текст — откройте страницу через «{icon:world} Веб» выше.','No se pudo extraer el texto — abre la página con «{icon:world} Web» arriba.'))}</p>`; }   /* the article body as extracted; the translate toggle rebuilds it rather than keeping a serialised copy */
+  function translatedBody(paras){ return paras.map(p=>`<p>${HOST.escForReader(p)}</p>`).join(''); }
   function renderReaderMode(item,res,mode){
     const pane=document.getElementById('news-reader-pane'); if(!pane) return;
     const metaRow=`<div class="nrp-meta"><span>${HOST.escForReader(item.publisher)}</span><span class="nrp-dot"></span><span>${HOST.escForReader(formatCustomDate(item.pubDate))}</span></div>`;
@@ -713,9 +716,7 @@ export function newsUi(HOST){
         setTimeout(()=>{ if(note&&note.style.display!=='none') note.innerHTML=withIcons(IntMapLang.t(HOST.lang,'This site blocks embedding. Try “{icon:book} Reader” or open it in a new tab.','このサイトは埋め込み表示を許可していません。「{icon:book} リーダー」か「新しいタブで開く」をお使いください。','Diese Seite erlaubt kein Einbetten. Nutze „{icon:book} Reader“ oder öffne sie in einem neuen Tab.','Сайт запрещает встраивание. Используйте «{icon:book} Читалка» или откройте в новой вкладке.','Este sitio bloquea la inserción. Prueba «{icon:book} Lector» o ábrelo en una pestaña nueva.')); }, 5000); }
     } else {
       const locName=(item.analysis&&item.analysis.name)?item.analysis.name:'';
-      const bodyHtml=(res.blocks&&res.blocks.length)
-        ? res.blocks.map(b=> b.t==='h' ? `<h3>${HOST.escForReader(b.v)}</h3>` : `<p>${HOST.escForReader(b.v)}</p>`).join('')
-        : `<p>${withIcons(IntMapLang.t(HOST.lang,'Could not extract text — use “{icon:world} Web” above to open the page.','本文を自動取得できませんでした。上の「{icon:world} ページ表示」で元ページを開けます。','Text konnte nicht extrahiert werden — öffne die Seite über „{icon:world} Web“ oben.','Не удалось извлечь текст — откройте страницу через «{icon:world} Веб» выше.','No se pudo extraer el texto — abre la página con «{icon:world} Web» arriba.'))}</p>`;
+      const bodyHtml=readerBody(res);
       const heroHtml=res.hero?`<img class="nrp-hero" alt="" src="${HOST.escForReader(IntMapSafe.url(res.hero))}" data-im-error="hideSelf">`:'';
       const locHtml=locName?`<span class="nrp-loc" id="nrp-loc" role="button" tabindex="0">${HOST.escForReader(locName)}</span>`:'';
       pane.innerHTML=`${readerBar(item,'reader')}
@@ -736,20 +737,20 @@ export function newsUi(HOST){
   async function aiTranslateReader(item,res,btn){
     if(!HOST.aiGate()) return;
     const bodyEl=document.querySelector('#news-reader-pane .nrp-body'); if(!bodyEl||!btn) return;
-    const setLbl=on=>{ btn.innerHTML = on ? '↩ '+HOST.aiEsc(HOST.t('aiShowOriginal')) : icon('sparkle')+' '+HOST.aiEsc(HOST.t('aiTranslate')); };
-    if(bodyEl.dataset.translated==='1'){ if(res._origHTML!=null) bodyEl.innerHTML=res._origHTML; bodyEl.dataset.translated='0'; setLbl(false); return; }
-    if(res._translatedHTML){ if(res._origHTML==null) res._origHTML=bodyEl.innerHTML; bodyEl.innerHTML=res._translatedHTML; bodyEl.dataset.translated='1'; setLbl(true); return; }
+    const setLbl=on=>{ btn.innerHTML = on ? '↩ '+IntMapSafe.html(HOST.t('aiShowOriginal')) : icon('sparkle')+' '+IntMapSafe.html(HOST.t('aiTranslate')); };
+    if(bodyEl.dataset.translated==='1'){ bodyEl.innerHTML=readerBody(res); bodyEl.dataset.translated='0'; setLbl(false); return; }
+    if(res._translatedParas){ bodyEl.innerHTML=translatedBody(res._translatedParas); bodyEl.dataset.translated='1'; setLbl(true); return; }
     const src=((res.blocks||[]).map(b=>b&&b.v).filter(Boolean).join('\n\n')||'').trim();
     if(!src){ HOST.aiToast(HOST.t('aiTransNoText')); return; }
-    res._origHTML=bodyEl.innerHTML; btn.disabled=true; btn.innerHTML='<span class="ai-spin"></span>';
+    btn.disabled=true; btn.innerHTML='<span class="ai-spin"></span>';
     try{
       /* (#R39) Translate into the UI language, not always Japanese (DE/RU/EN users got Japanese). */
       const _tgt=HOST._aiLangName();
       const sys=personaPrompt("translating a news article for IntMap",{mode:"internal"})/* (#R285) a translation carries the register of its SOURCE, never one of its own */+"Translate the article into natural, fluent "+_tgt+". Keep paragraph breaks. Do not add notes, labels, or the original text — output only the "+_tgt+" translation.";
       const out=await HOST.askAI('Title: '+item.title+'\n\n'+src, sys);
       const paras=String(out||'').split(/\n{2,}/).map(s=>s.trim()).filter(Boolean);
-      res._translatedHTML=(paras.length?paras:[String(out||'')]).map(p=>`<p>${HOST.escForReader(p)}</p>`).join('');
-      bodyEl.innerHTML=res._translatedHTML; bodyEl.dataset.translated='1';
+      res._translatedParas=paras.length?paras:[String(out||'')];
+      bodyEl.innerHTML=translatedBody(res._translatedParas); bodyEl.dataset.translated='1';
     }catch(e){ HOST.aiToast((e&&e.message)||HOST.t('aiError')); }
     finally{ btn.disabled=false; setLbl(bodyEl.dataset.translated==='1'); }
   }

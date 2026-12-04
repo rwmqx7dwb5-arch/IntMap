@@ -50,7 +50,9 @@ const read = file => { const w = {}; new Function('window', readFileSync(file, '
 const BC = requireModule('js/border-coast.js').IntMapBorderCoast;
 const TOL = 0.0005, DEC = 5;
 const fp = polys => BC.geometryKey(polys);
-const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-admin1', '__HISTADM1', 'ohm-adm34-cache'], ['hist-admin2', '__HISTADM2', 'ohm-adm56-cache'] ];
+/* (hist-line-precision) …and the third tier (level 7), which shipped at the overview cut alone: measured 2026-12-03 by
+   check:histlineprecision, 113,173 km of its drawn line had no detail tier. Same builder, same cache convention. */
+const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-admin1', '__HISTADM1', 'ohm-adm34-cache'], ['hist-admin2', '__HISTADM2', 'ohm-adm56-cache'], ['hist-admin3', '__HISTADM3', 'ohm-adm7-cache'] ];
 /* ══ (hist-coverage-depth) THE SURVEYED GAP RECORDS, DISCOVERED FROM THE ONE LIST ════════════════════
    HIST_ADMIN_GAPS (js/border-coast.js) marks as `derived: false` the records a publisher surveyed and dated
    (scripts/build-hist-admin-surveys.mjs). Their shipped rings are simplified to the first tier's

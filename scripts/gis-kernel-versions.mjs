@@ -153,7 +153,7 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-16', sha256: '825b392532b07e81f1e1fc4f6f72b9d793f22a5bea5cc238fb99c7e5336bc619' },
+  'js/gis-ops.js': { version: 'ops-18', sha256: 'dae61d9e20e9e458e585f9ec775c9ed9af17ec1f8b2c5dd13e611cda0dccee4a' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -244,7 +244,7 @@ export const KERNELS = {
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
   /* Component windows let the same split zone answer with pixels where its raw envelope was refused. */
-  'js/gis-raster.js': { version: 'raster-7', sha256: '6bceb13b04db44e1cf0a3a296a7ba4daec30951d6cac21d7ded5cd3ab6af1521' },
+  'js/gis-raster.js': { version: 'raster-8', sha256: 'b08d33058f78452e02fd522d30306ff36ce2eb8dca629508ddcac6fb964cde6f' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */
@@ -262,7 +262,7 @@ export const KERNELS = {
   /* (#W4) units-2 -> units-3: an affine conversion is computed in exact integers (0 °C is 32 °F, not
      31.999999999999986) and ftUS / tsubo / mmHg / inHg are new spellings. */
   /* units-5 compares declared ratio populations and numerator identities. */
-  'js/gis-units.js': { version: 'units-5', sha256: 'f153d948a0cc4a2d878621ae2a7bb4628958ebda3b0e21391c19707111e69e39' },
+  'js/gis-units.js': { version: 'units-7', sha256: 'b7fb81dca756282d1230a82fad5c759aca5168fca24450f79f15daae170febd3' },
   /* (#R756) Hash only, for the same reason: the output-pixel loop now yields through the same
      paced walk, and the per-row cancel that had been unreachable code since #R749 is reached. */
     /* (#R783) HASH ONLY: the inverse mapping and the areal footprint boxes may now be computed in the
@@ -275,7 +275,7 @@ export const KERNELS = {
      are reached only by a caller that states them; a recipe that states none takes the same
      path. ⚠ Measured against #R783 ① — six methods, on-thread and off — byte for byte. */
   /* (atlas-gis-coordinate-integrity) Wide inverse sampling no longer repeats source columns. Geographic warps handle the longitude seam before converting to pixels. */
-  'js/gis-warp.js': { version: 'warp-3', sha256: '9ff9fd33f91c60aa1c4ec178bb9724959ff89b23c718fd3f2433a4979152274b' },
+  'js/gis-warp.js': { version: 'warp-4', sha256: '39d54f4be04c69c34d35f7736aeb8c5058fe8fe1bf056fa4cd6a33daa5a9d58f' },
     /* (#R783) HASH ONLY: every function in FUNCS now declares what it does to a unit (keeps /
      dimensionless / no-unit / changes) so js/gis-units.js can ASK instead of guessing. The
      evaluator is untouched — the same expression over the same rows returns the same numbers. */
@@ -315,7 +315,7 @@ export const KERNELS = {
   'js/gis-network.js': { version: 'network-1', sha256: '116dc959977eaca475dbeb31652d5429a9b6d99b9d298dc7154c1327d167946d' },
   'js/gis-crs.js': { version: 'crs-3', sha256: 'f3a8a70462b3eba1449be8f86dc27278fb835af2861593c6bda58dbc87c715cc' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
-  'js/gis-map-source.js': { version: 'map-source-8', sha256: '0938a72acfe54387dbe04afeddc201800c8f86c476e33db724e4d10e45cd6804' },
+  'js/gis-map-source.js': { version: 'map-source-8', sha256: '71d0d865438e901a43f1de81aa27bd4d343aee7a59f6f8e3c48de4de85040caf' },
   'js/gis-map-registration.js': { version: 'map-registration-7', sha256: '9eb99022dd535c77cd6d84409adcb98acde62510e1e1a1ba83a3a6e37d8581ab' },
   'js/gis-map-overlay.js': { version: 'map-overlay-1', sha256: 'cce8c07e548225d7b83da23015be4022254751184ac2234dc1266e45116eccd5' },
   'js/gis-map-raster-linework.js': { version: 'map-raster-linework-1', sha256: '30c9b5a3c496bad7116609a53348ae971116f87176eebef8d2f121db3ccee1bd' },

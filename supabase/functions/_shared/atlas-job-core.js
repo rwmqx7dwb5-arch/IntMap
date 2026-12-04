@@ -16,6 +16,7 @@
  * ==========================================================================*/
 
 export const s = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+export const FIND_CAPABILITY = 'find_capability';
 
 /* A GeoJSON result can also hold rows with null geometry. Describe the geometry that is actually present. */
 export function jobGeometryTypes(features) {
@@ -34,6 +35,28 @@ export function stable(v) {
   return JSON.stringify(v === undefined ? null : v);
 }
 
+const readWorkerCall = (call) => {
+  if (!call || typeof call !== 'object' || Array.isArray(call) || typeof call.capability !== 'string' || !call.capability.trim()) return null;
+  const args = call.args && typeof call.args === 'object' && !Array.isArray(call.args) ? call.args : {};
+  return { capability: s(call.capability, 80), args };
+};
+export const toolCallOf = (data) => readWorkerCall(data?.call);
+
+/** Each lane keeps the position of a malformed item so it can answer it explicitly. */
+export function toolCallsOf(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const list = (Array.isArray(data.calls) ? data.calls : []).concat(data.call != null ? [data.call] : []);
+  const out = list.map(call => readWorkerCall(call) || { capability: '', args: {} });
+  return out.some(call => call.capability) ? out : null;
+}
+
+/** Preserve the source's discovery receipt while assigning the caller's local execution grant. */
+export function workerDiscovery(query, receipt, grant) {
+  const { search, semantic, basis, documentation, exploration, browse, recovery, note, mcpErrors } = receipt || {};
+  const matches = (receipt?.matches || []).map(match => ({ ...match, grant: grant(match.id) }));
+  return { query, search, semantic, basis, documentation, matches, exploration, browse, recovery, note, mcpErrors };
+}
+
 /* ══ (atlas-child-loop-reuse) DOES AN EARLIER ANSWER TO THE SAME CALL STILL ANSWER IT? ═══════════════════════════════════════════════════════════
    A worker's loop answers a repeat of a call (the same capability, the same arguments) from the first answer instead of running it again
    (one-pass-or-a-reason §1 — «もう済んでいる»). It did so for EVERY first answer, a refusal included, so a worker that asked in ONE request to
@@ -48,9 +71,9 @@ export function stable(v) {
    ONE rule for the page's worker (js/atlas-delegate.js) and the server's (supabase/functions/_shared/atlas-job-runner.js). */
 export function priorStands(prior, grantHasIt) {
   if (!prior) return false;
+  if (prior.why === 'transient') return false;
   if (prior.ok) return true;
   if (prior.why === 'grant') return !grantHasIt;
-  if (prior.why === 'transient') return false;
   return true;
 }
 /* failureWhy(out) → 'transient' | '' — what a capability's FAILED answer says of itself: a result that declares its failure to be of the moment
@@ -248,8 +271,8 @@ export function workerSystem(persona) {
   'When you may call IntMap capabilities, put every call that does not need another call\'s answer in the SAME request: they are run together and all their answers come back in your next request. When a dependency can be named by reference, you may include both calls in the same request. Wait for a later request when you need to inspect an answer before writing the next call.',
   'You return EVIDENCE, not a conclusion: Atlas weighs what you found against what the other workers found and decides; a verdict of yours would decide for it. Quote rather than paraphrase, and report what you looked for and did not find as plainly as what you found.',
   'An observed absence belongs in findings with the relevant source passage or results; an unavailable source belongs in gaps. When you can open a search result with a capability, use it and cite the held document version so Atlas can check your excerpt. To cite a visible read_step range, use source "read_step" and dataRef "@<step number>:data" with the exact value or complete line from that range.',
-  'For a capability cell, put its raw value and dimensions in finding.fact with {geography, seriesId, value, unit?, period?, definition?, scope?, modality?}; also give the exact dataRef, the capability id as source, and its sourceVersion when known. Keep the original dimension labels and unit case. The typed fact and the written claim are checked independently. For a completed query that returned zero rows, put dataRef in notFound alongside looked and where. Refer to the empty array or feature collection itself; only an observed complete result can establish absence.',
-  'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "dataRef"?: string (for a capability, the exact path to the raw value in a successful call, e.g. "@1:data.rows.0.count"), "sourceVersion"?: string (the held document id when known), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string (the source’s display label), "metricId"?: string (the source’s stable series or indicator id, qualified by its publisher or registry so local ids do not collide; never invent or translate one), "column"?: {"dataset": string, "field": string} (an exact IntMap dataset and field when measured there), "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "primarySource"?: string (the URL of the original document when explicitly identified by the source), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "radiusKm"?: number (when scope is radius), "numerator"?: string, "denominator"?: string, "boundaryVersion"?: string, "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by subject, source metric id, period and measurement scope, so carry the original identifiers and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
+  'For a capability cell, put its raw value and dimensions in finding.fact with {geography, seriesId, value, unit?, period?, definition?, scope?, modality?}; also give the exact dataRef, the capability id as source, and its sourceVersion when known. Keep the original dimension labels and unit case. The typed fact and the written claim are checked independently. For a completed query that returned zero rows, put dataRef in notFound alongside looked and where. Refer to the declared complete result set, not an array of its metadata.',
+  'Return ONE JSON object and nothing else: {"summary": string (what you did — what you looked for, where, and what came back; NOT an answer to the question), "findings": [{"claim": string (what the source states, as it states it), "source": string (the URL; the outlet or publication when there is no URL; or the id of the IntMap capability you called), "excerpt": string (the source\'s own words, verbatim, or the raw values the capability returned — the part the claim rests on), "excerptContext"?: string (if the phrase occurs more than once, quote the surrounding passage as well), "dataRef"?: string (for a capability, the exact path to the raw value in a successful call, e.g. "@1:data.rows.0.count"), "sourceVersion"?: string (the held document id when known), "date"?: string (the date the source gives), "place"?: string, "lat"?: number, "lon"?: number, "verdict"?: "supported"|"unsupported"|"contradicted" (ONLY when you were asked to check a claim another worker made: repeat that claim verbatim in "claim")}], "notFound": [{"looked": string (what you looked for), "where": string (the searches, sites or capabilities you looked in)}] (what you looked for and did not find), "gaps": [string] (what you could not establish, and why), "status"?: "partial" (include this when some required work remains unfinished), "facts"?: [{"subject": {"name"?: string (in the language of your source), "ids"?: {"wikidata"?: "Q…", "osm"?: "node/…"} (ONLY ids you read from a source), "ref"?: string}, "attribute": string (the source’s display label), "metricId"?: string (the source’s stable series or indicator id, qualified by its publisher or registry so local ids do not collide; never invent or translate one), "column"?: {"dataset": string, "field": string} (an exact IntMap dataset and field when measured there), "value": number|string|boolean, "unit"?: string, "at"?: string (the date the value is ABOUT), "year"?: number (when the source reports a year), "source"?: string (URL), "primarySource"?: string (the URL of the original document when explicitly identified by the source), "sourceVersion"?: string (the edition or release the source states), "retrievedAt"?: string, "scope"?: "admin-area"|"metro-area"|"radius"|"grid-cell"|"point"|"facility"|"company"|"global" (what the figure is a measurement OF), "radiusKm"?: number (when scope is radius), "numerator"?: string, "denominator"?: string, "boundaryVersion"?: string, "basis"?: "present-day"|"as-of-time" (the borders it was counted in), "period"?: {"from": string, "to": string} (the span a total covers), "aggregation"?: "sum"|"mean"|"median"|"min"|"max"}] (the same claims as data, one per figure or stated attribute: Atlas matches them across workers by subject, source metric id, period and measurement scope, so carry the original identifiers and give the unit exactly as the source does; state scope, basis, period and aggregation ONLY when the source says them: two figures that differ are only a disagreement if they measure the same thing, and a field you leave out is reported as not stated, not as equal)}. A finding without both "source" and "excerpt" is your own statement, and Atlas is told it carries no evidence.',
 ].join('\n');
 }
 
@@ -368,14 +391,28 @@ export function observedAbsence(selected, origin = selected?.source?.origin) {
   if (!Array.isArray(rows) || rows.length !== 0) return undefined;
   const lineage = [source.data];
   for (const key of path) lineage.push(lineage.at(-1)?.[key]);
-  const metadata = lineage.filter((item) => item && typeof item === 'object' && !Array.isArray(item));
-  if (!metadata.some((item) => item.complete === true || item.coverage?.status === 'complete')) return undefined;
+  const parent = lineage.at(-2);
+  // Older query envelopes declare completeness alongside their rows or GeoJSON collection.
+  const collection = value?.type === 'FeatureCollection' ? value
+    : parent?.type === 'FeatureCollection' && parent.features === value ? parent : null;
+  const declared = lineage.map((owner, i) => Array.isArray(owner?.resultSets)
+    ? owner.resultSets.find((set) => Array.isArray(set?.path) && (stable(set.path) === stable(path.slice(i))
+      || collection === parent && i < path.length && stable(set.path) === stable(path.slice(i, -1))))
+    : undefined).findLast(Boolean);
+  const legacy = collection ? (collection === value ? collection : parent)
+    : path.at(-1) === 'rows' && parent?.rows === value ? parent : null;
+  const coverage = declared || legacy;
+  if (!(coverage?.complete === true || coverage?.coverage?.status === 'complete')) return undefined;
+  if (lineage.some((item) => item?.ok === false)) return undefined;
+  const metadata = [...(declared ? [collection] : lineage), coverage, coverage.coverage]
+    .filter((item) => item && typeof item === 'object' && !Array.isArray(item));
   if (metadata.some((item) => item.ok === false || item.complete === false || item.truncated === true || item.partial === true ||
       item.hasMore === true || !!item.nextCursor || !!item.nextPage || !!item.next ||
       (item.coverage?.status && item.coverage.status !== 'complete') ||
-      [item.count, item.total].some((count) => Number.isFinite(count) && count !== 0))) return undefined;
+      [item.count, item.total, item.returned].some((count) => Number.isFinite(count) && count !== 0))) return undefined;
   return { capability: origin.capability, runId: origin.runId, args: origin.args, sources: origin.sources,
-    path, version: origin.version ?? jobDataVersion(source.data), complete: true, count: 0 };
+    path, version: coverage.version ?? origin.version ?? jobDataVersion(source.data),
+    scope: coverage.scope ?? coverage.coverage?.scope ?? origin.args, complete: true, count: 0 };
 }
 
 /* A worker can publish the exact value at any data path of a successful local call. */
@@ -420,7 +457,41 @@ export function verifiedJobCollection(value, output) {
   return digestOf(output.ref ? stable(value) : JSON.stringify(value)) === output.version;
 }
 
+// A segmented result is committed by the ordered part hashes and the collection metadata.
+export async function digestJobPart(value) {
+  const bytes = new TextEncoder().encode(stable(value));
+  const hash = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const segmentedVersion = (output) => digestJobPart([output.header, output.count, output.columns, output.geometryTypes, output.partVersions]);
+export { segmentedVersion };
+
+export async function readJobFeaturePart(db, table, jobId, taskId, output, index) {
+  if (!Number.isSafeInteger(index) || index < 0 || index >= output.parts) return null;
+  const first = Number(output.first) || 0;
+  const q = await db.from(table).select('part,body').eq('job_id', jobId).eq('task_id', taskId)
+    .eq('part', first + index).maybeSingle();
+  const body = q.data?.body;
+  if (q.error || !Array.isArray(body?.features)) return null;
+  const version = output.partVersions ? output.partVersions[index] : output.version;
+  if ((output.partVersions || output.first != null) && body.version !== version) return null;
+  if (output.partVersions && await digestJobPart(body.features) !== version) return null;
+  return body.features;
+}
+
 export async function readJobArtifactFeatures(db, table, jobId, taskId, output) {
+  if (output.partVersions) {
+    const unavailable = { ok: false, code: 'output_incomplete', have: 0, parts: output.parts };
+    if (!Array.isArray(output.partVersions) || output.partVersions.length !== output.parts || output.version !== await segmentedVersion(output)) return unavailable;
+    const features = [];
+    for (let i = 0; i < output.parts; i++) {
+      const rows = await readJobFeaturePart(db, table, jobId, taskId, output, i);
+      if (!rows) return { ...unavailable, have: i };
+      for (const row of rows) features.push(row);
+    }
+    return features.length === output.count ? { ok: true, features } : unavailable;
+  }
   const { data, unavailable } = await artifactParts(db, table, jobId, taskId, output);
   if (!data || data.some(({ body }) => !Array.isArray(body.features))) return unavailable;
   const features = data.flatMap(({ body }) => body.features);
@@ -508,7 +579,7 @@ export function shapeOf(data, normalizeFacts) {
     return { id: f.id ? s(f.id, 80) : undefined, claim: s(f.claim, 800), verdict, place: f.place ? s(f.place, 200) : undefined, lat: ll ? lat : undefined, lon: ll ? lon : undefined, date: f.date ? s(f.date, 40) : undefined, source: f.source ? s(f.source, 500) : undefined, sourceVersion: f.sourceVersion ? s(f.sourceVersion, 120) : undefined, ...(f.fact && typeof f.fact === 'object' && !Array.isArray(f.fact) ? { fact: {
         geography: f.fact.geography, concept: f.fact.concept, seriesId: f.fact.seriesId, value: f.fact.value, period: f.fact.period, unit: f.fact.unit,
         definition: f.fact.definition, scope: f.fact.scope, modality: f.fact.modality,
-      } } : {}), dataRef: typeof f.dataRef === 'string' ? f.dataRef : undefined, excerpt: excerptOf(f.excerpt) };
+      } } : {}), dataRef: typeof f.dataRef === 'string' ? f.dataRef : undefined, excerpt: excerptOf(f.excerpt), ...(typeof f.excerptContext === 'string' && { excerptContext: excerptOf(f.excerptContext) }) };
   });
   /* (atlas-parallel-truth) EVIDENCE IS COUNTED, NOT ASSUMED. A finding is evidence when it names a source AND carries the excerpt
      (or raw values) it rests on; anything else is the worker's own statement. A reply with none — a prose verdict, however well
@@ -639,7 +710,7 @@ export function planJob(contracts, o) {
     if (!kinds.includes(nc.contract.kind)) return { ok: false, error: 'kind_unsupported', at: i };
     if (nc.contract.kind === 'capability' && !runnable(nc.contract.capability) && !parkable(nc.contract.capability)) return { ok: false, error: 'capability_unsupported_on_server', at: i };
     /* a worker's granted tools are run by the same lane: one the runner has no twin of is refused by name here, not found missing in the middle of a model loop */
-    if (nc.contract.kind === 'worker' && (nc.contract.tools || []).some((t) => !runnable(t))) return { ok: false, error: 'capability_unsupported_on_server', at: i };
+    if (nc.contract.kind === 'worker' && (nc.contract.tools || []).some((t) => t !== FIND_CAPABILITY && !runnable(t))) return { ok: false, error: 'capability_unsupported_on_server', at: i };
     /* (worker-reach) what a runner does not carry to its model is refused by name, not dropped: the page's attachments and map frames
        are not on a server, and a runner hands `maxOutput` on only when it says so (`o.images` / `o.maxOutput`) */
     if (nc.contract.kind === 'worker' && nc.contract.images && !(o && o.images === true)) return { ok: false, error: 'images_unsupported_on_server', at: i };

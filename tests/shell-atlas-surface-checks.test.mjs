@@ -63,7 +63,7 @@ test('R231 Monitors: the tab and all four routes to it are closed', () => {
 /* spelling kept: stylesheet rule (js/atlas-styles.js) — Node has no cascade or layout to evaluate it in. */
 test('R231 Atlas: the image row is its own element, the text keeps the bubble', () => {
   const src = (read('js/atlas-console.js') + '\n' + capsSource());
-  assert.match(src, /if\(imgs\.length\) bubble\('u','<div class="atl-imgrow-in">/, 'images get their own row');
+  assert.match(src, /if\(imgs\.length\) bubble\('u',IntMapSafe\.markup`<div class="atl-imgrow-in">/, 'images get their own row');
   assert.match(src, /classList\.add\('atl-imgrow'\)/, 'marked so the bubble styling comes off');
   assert.match(src, /if\(q\|\|files\.length\) bubble\('u',/, 'and no empty bubble when there is no text');
   /* ⚠ (#R313) THE RULES LIVE IN js/atlas-styles.js NOW — the kernel's line ceiling is never raised,
@@ -162,8 +162,8 @@ test('R296 ⑪ a reader’s own message can be copied, by the same button', () =
   assert.match(cp[1], /<\/svg>$/, '…and CLOSES as one');
   assert.equal((cp[1].match(/</g) || []).length, (cp[1].match(/>/g) || []).length,
     'every tag in the icon is terminated — an unterminated one eats whatever follows it');
-  assert.match(m, /b\.innerHTML=cpSvg\+'<span>'\+L\('Copy'/, 'the label follows the icon…');
-  assert.match(m, /'Copiar'\)\+'<\/span>'/, '…and the span is closed');
+  assert.match(m, /b\.innerHTML=cpSvg\+'<span>'\+(?:IntMapSafe\.html\()?L\('Copy'/, 'the label follows the icon…');
+  assert.match(m, /'Copiar'\)\)?\+'<\/span>'/, '…and the span is closed');
   /* ⚠ and the auto-scroll that assumed the reply's previous sibling IS the user message still works */
   assert.match(m, /while\(ub&&ub\.classList&&ub\.classList\.contains\('atl-msgt'\)\) ub=ub\.previousElementSibling;/,
     'the scroll walk skips the copy bar it now has to step over');

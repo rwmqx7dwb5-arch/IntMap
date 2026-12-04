@@ -18,6 +18,56 @@ const start = (db, capabilities, callModel, now = () => 0) => runJob({
 const worker = tools => fakeDb([{ id: 'W', deps: [], key: 'contract', contract: { goal: 'Read the tool results', tools } }]);
 const payload = out => String(out.text || '') + (out.data === undefined ? '' : '\nDATA: ' + JSON.stringify(out.data));
 
+test('an amendment carries the previous read and source into the next lease', async () => {
+  const id = 'test.read';
+  const source = 'https://example.org/observations';
+  let now = 0, reads = 0;
+  const lane = { has: () => true, catalogue: () => [{ id }], run: async () => {
+    reads++;
+    now = 31;
+    return { ok: true, text: 'Original survey', data: { band: 'northern' }, sources: [{ url: source }] };
+  } };
+  const db = worker([id]);
+  assert.deepEqual(await start(db, lane, async () => reply({ call: call(id, { site: 'north' }) }), () => now), { outcome: 'more' });
+  db.st.job.lease_holder = 'h2';
+  db.st.job.amends.push('Include the southern register in the final comparison.');
+  const prompts = [];
+  await start(db, lane, async (_system, prompt) => {
+    prompts.push(prompt);
+    return prompts.length === 1 ? reply({ calls: [call(id, { site: 'north' }), read('tool:1', 0, 100)] })
+      : reply({ summary: 'Compared both records' });
+  });
+  assert.match(prompts[0], /southern register/);
+  assert.match(prompts[0], /Original survey/);
+  assert.match(prompts[0], /request revision 0/);
+  assert.equal(reads, 1);
+  const task = db.st.tasks.get('W');
+  assert.equal(task.result.conditionsVersion, 1);
+  assert.deepEqual(task.result.sources.map(row => row.url), [source]);
+});
+
+test('a granted server worker sees catalogue recovery and can call an exact read match', async () => {
+  const id = 'data.gis';
+  const db = worker(['find_capability']);
+  let readCount = 0;
+  const lane = { has: name => name === id, catalogue: () => [{ id, args: '{"op":"describe"}' }], run: async () => {
+    readCount++;
+    return { ok: true, text: 'Available dataset' };
+  } };
+  const prompts = [];
+  await start(db, lane, async (_system, prompt) => {
+    prompts.push(prompt);
+    if (prompts.length === 1) return reply({ call: call('find_capability', { query: 'missing.reader' }) });
+    if (prompts.length === 2) return reply({ call: call('find_capability', { query: id }) });
+    if (prompts.length === 3) return reply({ call: call(id, { op: 'describe' }) });
+    return reply({ summary: 'Found and described the dataset' });
+  });
+  assert.match(prompts[1], /unknown_id.*server_catalogue.*"browse":\[\{"id":"data.gis"/);
+  assert.match(prompts[2], /exact_id.*"grant":"read"/);
+  assert.match(prompts[3], /Available dataset/);
+  assert.equal(readCount, 1);
+});
+
 test('51 GIS rows are recallable from a new lease without running filter again', async t => {
   const id = 'data.gis';
   const url = 'https://data.example.org/points.geojson';
@@ -32,12 +82,11 @@ test('51 GIS rows are recallable from a new lease without running filter again',
     fetches++;
     return { ok: true, json: { type: 'FeatureCollection', features } };
   } });
-  const lane = { ...caps, run: async (...args) => { original = await caps.run(...args); return original; } };
+  const lane = { ...caps, run: async (...args) => { original = await caps.run(...args); now = 31; return original; } };
   const args = { op: 'filter', inputs: [url], params: { where: [{ field: 'row', op: '>=', value: 0 }] } };
   const db = worker([id]);
   let now = 0;
   assert.deepEqual(await start(db, lane, async () => {
-    now = 31;
     return reply({ calls: [call(id, args)] });
   }, () => now), { outcome: 'more' });
   const task = db.st.tasks.get('W');

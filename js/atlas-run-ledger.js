@@ -23,9 +23,23 @@ import { bindRequestObserver, requestObserverOf } from './fetch-deadline.js';
 const num = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : 0; };
 const str = (v, n) => String(v == null ? '' : v).slice(0, n || 80);
 
-export function proxyUsage(meta) {
-  return meta ? { model: meta.modelServed || meta.model, costUsd: typeof meta.costUsd === 'number' ? meta.costUsd : undefined,
-    priceKnown: meta.priceKnown } : undefined;
+export function proxyUsage(meta, callId) {
+  if (!meta) return undefined;
+  const replayed = meta.replay?.kind === 'replayed';
+  const elsewhere = replayed && callId && meta.meteringId && meta.meteringId !== callId;
+  const model = meta.modelServed || meta.model;
+  return {
+    ...(model && { model }),
+    ...(elsewhere ? { costUsd: 0 } : typeof meta.costUsd === 'number' && { costUsd: meta.costUsd }),
+    ...(meta.reasoningEffort && { effort: meta.reasoningEffort }),
+    ...(meta.usage && { usage: meta.usage }),
+    ...(replayed && { replayed }),
+    ...(meta.meteringId && { meteringId: meta.meteringId }),
+    ...(elsewhere ? { costComplete: true, priceKnown: true } : {
+      ...(typeof meta.costComplete === 'boolean' && { costComplete: meta.costComplete }),
+      ...(typeof meta.priceKnown === 'boolean' && { priceKnown: meta.priceKnown }),
+    }),
+  };
 }
 
 /* peakConcurrency(spans) — the most intervals [start,end) alive at one instant. Sweep over the ends: a span that ends where another begins does not overlap it. */
@@ -91,7 +105,9 @@ export function bindAtlasResourceSignal(turnKey, signal) {
 
 export function observeAtlasProviderCall(options, callId, call) {
   const ledger = turnLedgers.get(options?.turnId)?.ledger;
-  return ledger ? ledger.ask(() => call(true), options.task, callId) : call(false);
+  if (ledger) return ledger.ask(() => call(true), options.task, callId);
+  const parent = turnLedgers.get(options?.parentTurnId)?.ledger;
+  return parent ? parent.ask(() => call(true), options.task, callId, 'worker') : call(false);
 }
 
 export function makeRunLedger(opt) {
@@ -150,11 +166,13 @@ export function makeRunLedger(opt) {
     },
     /* Wrap the request itself so an error, a repair and a review each leave one observation.
        Still-pending requests at cancellation have unknown cost until the server journal arrives. */
-    async ask(call, task, callId) {
+    async ask(call, task, callId, lane = 'parent') {
       const began = now();
       let meta;
-      if (callId) providerCallIds.add(callId);
-      modelPending++;
+      if (lane === 'parent') {
+        if (callId) providerCallIds.add(callId);
+        modelPending++;
+      }
       try {
         const reply = await call();
         meta = reply?.meta;
@@ -163,18 +181,25 @@ export function makeRunLedger(opt) {
         meta = e?.meta;
         throw e;
       } finally {
-        modelPending--;
-        this.model({ task, model: meta?.modelServed || meta?.model || task, served: meta?.modelServed, effort: meta?.reasoningEffort, costUsd: meta?.costUsd,
-          costComplete: meta?.costComplete, priceKnown: meta?.priceKnown, ms: now() - began, web: meta?.webUsed, spendPolicy: meta?.spendPolicy });
+        if (lane === 'parent') modelPending--;
+        this.model({ task, lane, callId, ...proxyUsage(meta, callId), served: meta?.modelServed, model: meta?.modelServed || meta?.model || task,
+          ms: now() - began, web: meta?.webUsed, spendPolicy: meta?.spendPolicy });
       }
     },
     /* one provider request or loop observation; costUsd is a floor if usage was only partially reported */
     model(c) {
       c = c || {};
-      modelCalls++;
       const id = str(c.model, 80) || 'unknown';
-      if (c.task) stages.push({ task: str(c.task, 80), model: str(c.served, 80) || null, effort: str(c.effort, 20) || null,
+      if (c.task || c.model || c.usage) stages.push({ task: str(c.task, 80), lane: c.lane || 'parent', ...(c.callId && { callId: c.callId }),
+        ...(c.replayed && { replayed: true, meteringId: c.meteringId }),
+        model: str(c.served, 80) || null, effort: str(c.effort, 20) || null, ms: num(c.ms),
+        costUsd: Number.isFinite(c.costUsd) ? c.costUsd : null,
+        costKnown: Number.isFinite(c.costUsd) && c.costComplete !== false && c.priceKnown !== false,
+        ...(c.usage && { cache: { read: num(c.usage.cached_read), write: num(c.usage.cache_write),
+          uncachedInput: num(c.usage.input), unmeteredCalls: num(c.usage.unmetered) } }),
         ...(c.spendPolicy && { spendPolicy: c.spendPolicy }) });
+      if (c.lane === 'worker') return; // The delegation reports the charged cost, including work finishing after the reply.
+      modelCalls++;
       const m = models[id] || (models[id] = { calls: 0, costUsd: 0, ms: 0 });
       m.calls++; m.ms += num(c.ms); modelMs += num(c.ms);
       if (typeof c.costUsd !== 'number' || !Number.isFinite(c.costUsd) || c.costComplete === false) costUnknownCalls++;

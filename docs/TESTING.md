@@ -100,7 +100,7 @@ place field offering places only).
 
 **The tiers, measured** (`node scripts/test-budget.mjs`, 2026-10-04): the **core** tier that
 gates a push is **0.3 min** (its file count is derived: `node scripts/tiers.mjs --sizes`) against a ceiling of 0.3 min — that is the FIXED gate; a PR
-also runs, in core, **every spec it added or edited** (read from the diff, `scripts/tiers.mjs`
+also runs, in core, **every spec it added or edited and each browser journey affected by a product change** (read from the diff, `scripts/tiers.mjs`
 `changedSpecs()`), which has no ceiling of its own on purpose (`scripts/test-budget.mjs`, `BUDGET_S`); the **whole** suite is
 **87.9 min** (5,271 s) of serial browser time over the measured specs (their count is derived, not written: `node scripts/tiers.mjs --sizes`) against a ceiling of 87.5 min (the 68 s made
 by re-measuring two deep entries that stood high — the ledger row `2026-10-08 atlas-product` in `scripts/test-budget.mjs` —
@@ -229,12 +229,16 @@ comment (2026-10-11: none does).
 CI shard turning an online gate red. ⚠ `npm run check:<x>` typed by hand is not guarded; to reproduce a runner,
 `node --import ./scripts/no-network.mjs scripts/<gate>.mjs --check`.
 
+The main deployment reads the regression matrix's conclusion directly. A skipped matrix is accepted
+only with a green receipt for the same tree. The required check name on pull requests still uses
+the aggregation job. In run 47209224122, that job queued for 7m 14s and ran for 3s.
+
 ### Every job has a timeout — a hang costs its own length, not six hours (ci-job-timeouts)
 
 ⚠ MEASURED 2026-10-13: `Regression 3/3` of a pull request hung after its last reported test and ran until GitHub's
 own 360-minute limit, because no job in any workflow declared `timeout-minutes` (26 jobs). Every job now does, at
 about three times the longest run measured on 2026-11-16 (the last 10 PR runs, 8 pushes to main and 8 nights of
-`ci.yml`, 12 runs of every other workflow; the jobs that had not run — `rollback.yml`, `perf-ceiling.yml` — were
+`ci.yml`, 12 runs of every other workflow; the job that had not run — `rollback.yml` — was
 given their `deploy.yml` counterparts'), and never under 15 minutes. Longest measured: Deep rest 34 min,
 Deep cesium 21, TLE refresh 21 (it waits for its pull request's CI), Regression 17, Browser rest 11, Gates 8.
 Raise a limit when a real run approaches it, never to pass a hang.
@@ -556,11 +560,10 @@ which asserts exactly as much as printing nothing.
 
 ```bash
 npm run build            # writes .perf/build-report.json as a side effect of building
-npm run check:perf       # judge it against tests/perf-baseline.json
+npm run check:perf       # judge it against the measurement of main (asks GitHub through gh)
 npm run perf:report      # the same measurement, printed, without judging
-node scripts/perf-budget.mjs --update    # RAISE the rows that are over, to the measurement — no other row
-node scripts/perf-budget.mjs --tighten   # LOWER every row the build fell below (what main's CI runs)
-node scripts/perf-budget.mjs --raise-own data/companies   # RAISE the deploy rows by the shipped bytes the working tree adds there (a refresh bot)
+node scripts/perf-budget.mjs --base ref.json   # …against a `--report` JSON you name (no network)
+node scripts/perf-budget.mjs --report          # print the measurement (what CI keeps from every push to main)
 ```
 
 **It weighs the two halves of the bundle separately, and that is the whole point.** The largest
@@ -575,42 +578,34 @@ today, and it is fetched and compiled before the first tile) — and judges EAGE
 per chunk, so one feature cannot double while another that shrank hides it) and the `dist/` totals
 each against its own ceiling.
 
-**Who moves a ceiling, and which way** (perf-baseline-auto-tighten, 2026-10-01):
+**What a build is held to: the measurement of the main it was made on** (perf-reference-by-main,
+2026-12-02). There is **no ceiling file**. Until then `tests/perf-baseline.json` held ceilings and a bot
+(`perf-ceiling.yml`) opened a pull request after a push to `main` to lower them: 29 such pull requests in
+November 2026, each a full CI lap, colliding with people who raised the same file. Nobody decided those
+numbers — they followed the tree — so they were upkeep, not protection.
 
-* **A pull request fails only when a row GROWS past ceiling + band.** The band is churn —
-  `max(ceiling × 0.5 %, 2 kB)` — and one number serves both directions below. Shrinking, or moving
-  inside the band, is **green with `tests/perf-baseline.json` untouched**. Raising a ceiling is the
-  one decision a pull request states: `--update` raises **only the rows that are over** (it used to
-  rewrite every row from the build, so two pull requests that each accepted one row collided on all
-  of them) — say why in the round's `dev-notes/` entry.
-* **Main's CI lowers.** After each push to `main`, the `build` job uploads that build's measurement
-  (`perf-measured-<attempt>`), and `.github/workflows/perf-ceiling.yml`, woken when the run completes,
-  runs `--tighten` on it: every row becomes `min(ceiling, measured)`, a new async chunk gets its own
-  ceiling, a gone one loses its row — **it never raises**. It proposes only when something is *due*
-  (a row more than its band below, a count below at all, a chunk new or gone), so churn does not open
-  a pull request per push; once it proposes, it lowers every row. The pull request is landed by
-  `.github/actions/land-bot-pr` (the lander `tle-refresh.yml` uses) with `require-current`: it merges
-  only while the pull request still sits on the `main` it measured, and otherwise stops for the next
-  run to propose again. The merge dispatches `deploy.yml`, as every bot landing does.
-* **The slack is bounded and printed.** Once the bot has landed, no ceiling sits more than one band
-  above `main`'s tree, so a later pull request can grow a row by at most two bands undecided. Every
-  `check:perf` run prints how many ceilings sit above the build, how many by more than their band,
-  and the loosest row (in bands) with the growth it would let through. ⚠ The bound is one
-  push-to-`main` cycle: a commit merged with `GITHUB_TOKEN` (this bot's, or the catalogue's) starts no
-  CI run, so when the newest commit on `main` is a bot's, the next human push closes the gap.
-* **A scheduled refresh states its own growth** (companies-perf-own-bytes, 2026-11-16). Because a pull
-  request inside the band raises nothing, `main` sits up to one band above a ceiling, and a bot's next
-  byte fails — measured on the weekly company batch, which added 1.3 MB while `dist.total` was
-  7.0 MB over. A bot cannot say why with `--update`, and `--update` from a build would ratify main's
-  undecided growth too. So the job runs `--raise-own <the paths it rewrites>` before it commits: the
-  deploy rows (`DIST_ROWS`: `dist.total`/`data`/`assets`) go up by exactly the bytes those paths add
-  to what `vite.config.js` copies (`STATIC_ASSETS` less `STATIC_EXCLUDE`), counted from git, no build;
-  a shrink raises nothing. The raise is committed with the data and tabled in the commit and the pull
-  request. The pull request's own `check:perf` still judges the real build, so growth the paths do not
-  explain, and any start-up row, fails as before. `.github/workflows/companies-refresh.yml` is the user
-  (`OWNED`); `tests/companies-perf-own-bytes-checks.test.mjs` holds it. ⚠ If `perf-ceiling.yml` lowers
-  the same row while the batch waits, the branch update conflicts and the lander reports `lost`; the
-  next week's run starts again from `main`.
+* **The reference is measured, not stored.** Every CI build on `main` uploads its `--report`
+  (`perf-measured-<attempt>`, kept 30 days). `check:perf` asks GitHub (`gh`) for the first-parent commit of
+  the tree it builds — in CI the commit API names the parent of the pull request's merge commit, locally it is
+  `origin/main` — and downloads the measurement of the nearest `main` commit that has one. If newer commits
+  had none (a bot merge made with `GITHUB_TOKEN` starts no CI run), the gate says so: what they added is the
+  build's to explain.
+* **A row fails when it grows past that measurement + the band** — `max(0.5 %, 2 kB)`, a count's band is 0.
+  Shrinking, or moving inside the band, is green and writes nothing anywhere. Raising nothing, lowering
+  nothing: nothing follows the measurement because the measurement *is* the reference.
+* **A decision to grow is stated in the change**, without editing a shared file: `perf-growth: eager.raw,
+  async.chunks.atlas-console` in the front matter of a `dev-notes/` entry the change adds (rows named as the
+  failure prints them; the body says why). The deploy rows (`dist.total`/`data`/`assets`) are also allowed
+  **exactly the bytes of shipped files the change adds to git** (`ownGrowth`: `vite.config.js`'s copy rule,
+  `STATIC_ASSETS` less `STATIC_EXCLUDE`, counted from git and no build), so a data refresh — the weekly company
+  batch, +1.3 MB — needs no statement and no bot edit; bytes git does not show still fail.
+* **When there is no reference** (no `gh`, no network, no kept measurement within the last 100 `main`
+  commits) the growth rows are **not judged and the gate says so** (`::warning` in CI); the rules that need no
+  reference — the eager-locale rule and the declared boot plan — still fail. This is the first run after the
+  change and a long outage of `main`'s CI; `--base <file>` judges against a measurement you name.
+* `tests/perf-ceiling-no-bot-prs-checks.test.mjs` drives `judge()` with synthetic reports (growth in every kind
+  of row and at the band's exact edge fails, a shrink or a declared row does not, a missing reference is said)
+  and reads the CI wiring.
 
 ⚠ **A local measurement is of the tree CI measures — or it says it is not** (perf-measure-parity,
 2026-10-02). A `pull_request` run builds `refs/pull/N/merge` («Merge <head> into <main as it is now>»,
@@ -628,21 +623,11 @@ did reach `dist/` through the verbatim copies (121,742 bytes, 85,104 in `data/`)
 machine (see «Determinism»). `tests/perf-measure-parity-checks.test.mjs` builds one commit from a
 `core.autocrlf=true` clone and an LF clone through the real build-report plugin and asserts the same
 `measureFrom()` and the same `dist/` — and that without the declaration they differ.
-⚠ **The ledger merges its counts as counts.** `tests/perf-baseline.json` is declared to the merge
-driver with `intmap-clash-by=scripts/perf-budget.mjs`: `mergeClash()` there says `requests`/`modules`
-are `sum` (two PRs that each raised `eager.modules` 299 → 300 merge to 301 — measured: #886 + #887,
-main red at 301 > 300), every byte row takes main's value and asks for a rebuild. ⚠ GitHub's own
-squash does not run the driver: two identical `299 → 300` edits merge there as one, so only a branch
-rebased on the other gets 301.
-
 ⚠ **`requests` and `modules` are counts, not bytes: their band is zero.** A byte-sized slack
 swallows them whole — `6 > 6 + 2048` is false for every value a count can take — so both rows would
 have sat in the table looking gated while being incapable of failing. One more fails the pull
-request; one fewer is green and due on `main` at once.
-`tests/perf-startup-and-cache-checks.test.mjs` (#R311) and `tests/perf-baseline-auto-tighten-checks.test.mjs`
-drive `judge()` / `tighten()` / `raise()` with a synthetic build report: an error from growth in every
-kind of row and at the band's exact edge, none from a shrink, and a tighten that never raises and
-leaves no ceiling above the tree it measured.
+request; one fewer is green.
+`tests/perf-startup-and-cache-checks.test.mjs` (#R311) drives `judge()` with a synthetic build report.
 
 ⚠ **The byte gate says THAT the entry shrank, not WHICH module left it.** A module that
 `js/lazy-modules.js` fetches on demand stays out of the entry chunk only as long as nothing in the
@@ -659,7 +644,8 @@ people to re-run it rather than read it. Bytes are deterministic — the same tr
 numbers — so bytes stand in front of every push and the runtime numbers are measured with the
 instrument below. ⚠ That instrument needs `.frame-cache/`, which is gitignored and holds recorded
 third-party tiles, so it is a LOCAL measurement: a CI runner with an empty cache would block every
-external request and measure a map that never drew.
+external request and measure a map that never drew. ⚠ **Not measuring in CI is not the same as not
+judging:** the committed record of the finger phases IS judged here — see «the phone's smoothness» below.
 
 ### Gating: what a PHONE reads before it can be touched — the boot plan (mobile-performance)
 
@@ -682,8 +668,64 @@ lists, under PLAN, each undeclared `data/` read and each row read earlier than i
 The runtime numbers (interactive time, long tasks, the share of frames over 16.7 ms while a finger
 moves the map) are written by `frame-profile.mjs --boot --ledger` and `mobile-trace.mjs --ledger` into
 `tests/perf-phone-ledger.json` with the commit and profile they were taken on; `check:perf` prints
-them beside the gated rows and says when they were measured on another tree. They are a RECORD: they
-need a GPU and `.frame-cache/`, which CI does not have.
+them beside the gated rows and says when they were measured on another tree.
+
+### Gating: the phone's smoothness under a finger — `npm run check:smoothness` (mobile-smoothness-gate)
+
+Until 2026-12-03 the finger phases were printed by `check:perf` and judged by nobody — a finger pan recorded at
+44.6 fps, 19.9 % of frames repeating a refresh and an 83 ms worst frame obliged nobody to act. Now
+`pan-touch`, `pinch-touch` and `pan-alerts-city` are held to ONE set of limits, `SMOOTHNESS` in
+`scripts/smoothness-check.mjs` (each limit carries its observation, when it lapses and that it is the canonical
+copy), in two places:
+
+* `node scripts/mobile-trace.mjs --cpu 4 --engine chromium` judges the **median of the reps** it just measured
+  (every rep is printed beside it, with the frame intervals binned by refresh and the min / max over the reps)
+  and **exits 1** when a phase is over;
+* `npm run check:smoothness` judges the committed RUNNER record (`interactionRunner` in
+  `tests/perf-phone-ledger.json`) and is **red** when a phase is over. A record that is missing, not of the phone
+  profile (390×844 · DPR 3 · iPhone UA · Chromium · CPU ×4), not taken on the runner, or of another commit is SAID
+  to be so — «not measured here», which is neither a pass nor a failure. `check:perf` prints the ledger and does
+  not judge it.
+
+**Where the verdict is measured.** MEASURED 2026-12-03 on the development machine (shared with other sessions'
+builds): the same code's `pan-touch` median moved between 7.1 % and 47.7 % frames repeating a refresh from one
+run to the next, so a local run is used for ATTRIBUTION (which function costs what — `--attribute`,
+`--verify`, `--no-ping`) and written to the `interaction` section, which is never judged. The verdict is
+taken on GitHub's runner by `.github/workflows/mobile-smoothness.yml`
+(`gh workflow run mobile-smoothness.yml --ref <branch>`, `-f reps=N`, default 5): build → one `--record`
+pass that fetches the third-party bytes live → the judged pass replaying them → the per-rep values, median,
+min / max and verdict in the job summary, and the trace JSON, the logs and the ledger with its
+`interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
+so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
+
+Runtime changes in a pull request trigger this measurement automatically. The receipt binds the measured
+inputs to a Git tree fingerprint. The measurement job runs `node scripts/smoothness-check.mjs --require-current`
+so an old receipt cannot supply its verdict. Changes confined to documentation do not trigger another measurement.
+
+**A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
+and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
+a removal condition) until the runner measured every finger phase inside its limits (run 47174113237, 5 reps).
+
+**What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
+finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
+55 fps there. So the frame numbers (`fps`, `missedVsyncPct`, `worstFrameMs`, `latP95`, `over16_7Pct`) are recorded
+and printed and judged nowhere, and the limits are on what the renderer cannot move:
+
+* `mainMsPerMove` **≤ 10 ms** — per move: the app's JavaScript (every `touch*` listener, MapLibre's input handlers
+  included; the map's camera / render event listeners; `IntMapRuntime.frame` tasks — timed once however nested, by
+  `scripts/trace-probe.js` `S.app`), minus the forced style / layout inside it, plus ALL the style recalculation
+  and layout of the gesture's window from Chromium's own counters (`RecalcStyleDuration` + `LayoutDuration` over
+  CDP). The window closes two frames after the finger lifts. 10 ms is RAIL's share of a 60 Hz frame for the page
+  (the browser keeps about 6 ms).
+* `appMsP95PerMove` **≤ 16.7 ms** — the app JS charged to one move, 95th percentile: no single move may take a whole
+  frame by itself.
+
+Painter work, texture uploads and the GPU are outside both by construction. The forced-layout counts
+(`rectPerMove`, `stylePerMove`) and times are recorded beside them for attribution. `--ledger` refuses to write a
+run that is not the phone profile.
+`tests/mobile-smoothness-gate-checks.test.mjs` holds the judgement (over → red, missing / other profile /
+other host / other tree → said), the runner record's section, the workflow's shape and the NOT_YET_REQUIRED
+table, without a browser.
 
 ### Gating: the other half of the deploy — `npm run check:assets` (#R322)
 
@@ -831,7 +873,8 @@ node scripts/mobile-trace.mjs --engine webkit --reps 1
 node scripts/mobile-trace.mjs --cpu 4 --engine chromium   # the historical throttled profile
 node scripts/mobile-trace.mjs --verify             # + the CDP sampler cross-check
 node scripts/mobile-trace.mjs --attribute --reps 1 # + WHO asked for each layout read
-node scripts/mobile-trace.mjs --cpu 4 --engine chromium --ledger   # (mobile-performance) finger phases → tests/perf-phone-ledger.json
+node scripts/mobile-trace.mjs --cpu 4 --engine chromium --ledger   # (mobile-performance) finger phases → tests/perf-phone-ledger.json (exit 1 when over SMOOTHNESS)
+node scripts/mobile-trace.mjs --cpu 4 --engine chromium --no-ping # (mobile-smoothness-gate) without the probe's ping loop: busy/blocking unmeasured
 ```
 
 One continuous trace per rep — **boot → settle → pan-first → zoom-first → warm-up → pan-warm →
@@ -1107,6 +1150,8 @@ The request spend regression reserves foreground, child and background work agai
 
 `tests/atlas-gis-handoff-integrity-checks.test.mjs` follows whole GIS data through browser delegation, durable worker selection, dependent tasks and browser readback. It also covers temporary storage errors and server strict validation. `tests/atlas-gis-execution-location-checks.test.mjs` exercises the planner against the GIS location contract.
 
+The durable compute regression starts a separate HTTP worker, interrupts it during a point buffer, resumes the job and feeds the versioned parts to a filter. It also checks a tool plan wider than the execution window. Set `INTMAP_ATLAS_FULL_COMPUTE=1` to run the same job at 20,000 points with the GIS default of 64 steps and report the worker's CPU time and peak RSS.
+
 A worker’s GIS checkpoint can be read through the job client as soon as it is published. The intermediate-output regression stops the worker after it has obtained 51 features, reads the features and sources from the client, and resumes the same contract while counting fresh acquisitions.
 
 For a controlled production comparison, pass `--search-policy parallel` or `--search-policy first_source` with the chosen `--effort-policy` to `scripts/atlas-eval.mjs`. Compare the saved reports locally with `--compare-effort baseline.json candidate.json`. The reports distinguish completion from a stopped attempt and confirmed cost from a floor.
@@ -1150,7 +1195,7 @@ request, turn, call and stage independently.
 
 `npm test` runs the **core** tier — the gate a push waits for. Everything else is the **deep**
 tier: `npm run test:deep`, a count `node scripts/tiers.mjs --sizes` derives (no document restates it) against core's fixed part (plus, on a PR, whatever that PR added or
-edited — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
+edited or affects through a browser journey declared in the impact file — `scripts/tiers.mjs` `changedSpecs()`, read from the diff; those stay in the nightly too), because #R204/#R207 turned the split
 from a hand-kept list into a **price** (`scripts/tiers.mjs`, `CORE_MAX_S = 1`): a spec may stand in
 front of a push only if it costs at most one second, so nearly every per-round regression file is
 deep. Nothing is deleted by being deep — every assertion still runs.
@@ -1290,9 +1335,25 @@ The enumeration for one instant is `node scripts/world-at-time.mjs --year 1914`.
 Atlas delivery regression checks cover changes to the final text, mixed text and map requests, and operation states seen by the independent verifier.
 Browser checks use real MapLibre pixels for overlapping features with expression-driven sizes and real Cesium pixels for points away from rectangle-pick samples.
 
+## Atlas compute container
+
+The Atlas compute container workflow builds the deployed program image and sends authenticated requests through the HTTP worker. It runs Python, reads and aggregates CSV through DuckDB, checks file output and verifies that successive executions use fresh work directories with only a loopback interface. To repeat the same test against the image you built, run `node scripts/atlas-isolated-program-smoke.mjs IMAGE`.
+
+## Moving a heavy developer build to a GitHub runner
+
+From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
-The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank, search basis and semantic availability, selection, and execution. For a requested map, the report separates first useful display from active work time through the first observed correct map.
+Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
+The evaluator opens the GeoJSON and CSV downloads and checks row count, required rows and the fields that
+must occur together on each row. The offline tests exercise the same file evaluator with correct and altered downloads.
+
+The offline grader separates asserted names from rejected alternatives. Discovery records the query text, candidate rank and position, search basis, lexical and semantic match counts, and the separate inspection leads. A recorded turn connects promotion and execution to the returned search results and records the model, effective effort, cache usage, the request’s accounted cost and the delivery state when observed. For a requested map, the report separates first useful display from active work time through the first observed correct map.
+
+An unresolved deterministic interpretation is reported without adding an answer failure. The independent grader receives the complete answer inline or in ordered text attachments. The client checks the accepted attachment ranges and records an unmeasured verdict if it cannot establish that the complete reply arrived.
+
+For a file deliverable, manual capture and replay read the downloaded GeoJSON, JSON, CSV or TSV independently. Declare optional `content` checks on a file or result via `rowsAt`, `minRows`, `maxRows`, `bbox`, `fields` for document values and `each` for each row. Field checks identify the value by `path` and can constrain `equals`, required array items via `includes`, a numeric range via `min` / `max`, or a time range via `from` / `through`. An observed missing link differs from an offered download that could not be read. Replay checks the saved file digest before it interprets the contents.
 
 The browser observer also records the completed answer surface, including the visible switches, sources, uncertainty and continuation controls. `tests/atlas-cited-answers.spec.js` shares one browser boot and opens the shipped composer to compare direct and recovered route answers, a requested layer comparison and a partial result. The upstream model responses are scripted, so the spec uses no paid calls. Set `INTMAP_VERIFY_ANSWER_URL` to run the same browser interactions on a published build.
 
@@ -1317,7 +1378,7 @@ coming back. This section is the 正本 for the instrument.
 | `.github/workflows/atlas-offline.yml` | **Offline checks** (05:27 UTC or dispatch). Publishes a versioned JSON and Markdown receipt. |
 | `tests/atlas-eval-harness-checks.test.mjs` | feeds the judge records shaped like the ones the manual rounds read off the page and requires each recorded defect to be **detected**. |
 | `scripts/atlas-eval/answer-key.json` | **the answer key** — questions with an objective answer (distance, duration, population, date, area, elevation, length, count, name; jp and en), each with the value, its tolerance or range, and the source URL it was **verified at**. A drifting answer is pinned by the question (the census year, the survey edition). |
-| `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
+| `scripts/atlas-eval/grade.mjs` | **is the answer right** (pure). `gradeAnswer` reads the quantities, dates and names the reply actually states and grades `correct` / `incorrect` / `absent` / `unresolved`; `rubricRequest` / `readRubric` are the independent grader's request and its strict reading-back. |
 | `scripts/atlas-eval/map-state.mjs` | **is the map right** (grading is pure) — a question's `mapState` against the final map's snapshot: `match` / `mismatch` / `unobserved`, a separate axis from the answer (below). Its vocabulary (layer ids, snapshot sections, drawing fields, object kinds, historical units) is discovered from the product. |
 | `scripts/atlas-eval/replay.mjs`, `lab.mjs`, `cassettes/`, `scripted-cassettes.mjs` | **the replay** — a recorded turn run again with no model and no browser (below). |
 | `tests/atlas-research-evidence-checks.test.mjs` | signed and bounded claims in both worker orders, source observation stages, version-sensitive reuse, complete GIS statistics, calculation receipts, rejected names and Japanese discovery of capabilities. |
@@ -1714,12 +1775,10 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   discovered (root pages, `js/`, `src/`, `vite.config.js`'s `STATIC_ASSETS`). Regression and
   mutation cases: `tests/vendored-runtime-scripts-checks.test.mjs`.
 - **Requests with no end** (`fetch-deadline`, fetch-deadline-layer) — `scripts/fetch-deadlines.mjs`
-  counts, per file and from the parser, every global `fetch(` in `js/` and `src/` whose options
-  carry no `signal`, and holds the counts to `tests/fetch-deadline-baseline.json` **in both
-  directions**: a file with more than its ledger fails (read it through `js/fetch-deadline.js`
-  `readWithin`/`jsonWithin` under `js/proxy-fetch.js` `clockFor`, or give it a signal), and a file
-  with fewer fails until the ledger is lowered with `node scripts/fetch-deadlines.mjs --update`.
-  Per file, because a total lets a new unbounded read hide behind one that was fixed. The only other
+  finds, from the parser, every global `fetch(` in `js/` and `src/` whose options carry no
+  `signal`, and **any one fails** (zero, not a ledger — there was a per-file ledger that let 111
+  stand «as before»; it is gone): read it through `js/fetch-deadline.js` `readWithin`/`jsonWithin`
+  under `js/proxy-fetch.js` `clockFor`, or give it a signal. The only other
   way out is a row in its `EXEMPT` table, and every row must carry a reason. It lives here rather
   than as a `check:*` of its own because it is static analysis and the gate list has no room.
   Regression: `tests/fetch-deadline-layer-checks.test.mjs` ⑤ (a bare fetch put back into
@@ -1822,8 +1881,9 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
   reads every `innerHTML` / `outerHTML` assignment, `insertAdjacentHTML` and `setHTML` in `js/`,
   splits the value into the leaves written at the sink and judges each from the parse tree (literal,
   number, `IntMapSafe.*`, a same-file builder whose returns are safe — per parameter —, a local
-  helper's parameter judged at its callers, a factory dependency every offered definition of which is
-  safe, a `TRUSTED` translation). The unjudged leaves are held per file to
+  helper's parameter judged at its callers — also when it is pushed or stored on the way —, a factory
+  dependency every offered definition of which is safe, judged by the arguments its output depends on,
+  a `.replace` whose replacer returns only parts of a safe receiver, a `TRUSTED` translation). The unjudged leaves are held per file to
   `tests/output-taint-baseline.json` in both directions (`--update` lowers it; `--why` follows a leaf
   to the read that decides it). The `TRUSTED` rows are checked like claims: the function must exist
   where the row says, something must call it, and the row must give its reason in a sentence.
@@ -1896,7 +1956,7 @@ Fast, dependency-light gate that catches cheap-to-detect breakage before the bro
 
 - **No regex literal has lost its backslash** (`regex-escape`; `scripts/regex-escapes.mjs`) — a
   pattern that BEGINS with a bare `s`/`d`/`w` (or `S`/`D`/`W`) under a quantifier (`/s+/g`,
-  `/^d{4}$/`) is a lost `\`. Measured 2026-11-27: five such literals were written months apart, and
+  `/^d{4}$/`) is a lost ``. Measured 2026-11-27: five such literals were written months apart, and
   one handed Atlas's independent verifier English with every «s» erased, so it found finished
   turns unmet. The rule reads acorn's token, not the call site, so it covers code not yet written.
 
@@ -2196,6 +2256,8 @@ OHM と Cliopatria の土地を引いたもの）を測る。⚠ **再導出は�
 
 `tests/historical-boundary-evidence-checks.test.mjs` は、狭い地域を挟む二国境の一方のタイルだけが着いた場合と、左右が逆のタイルを検査する。実データではマース川の前日・発効日の線、両国の輪郭、地点の移管日、Atlas の横断地点と精度を照合する。
 
+`tests/hist-border-partial-records-checks.test.mjs` は、1750 年と 1900 年に記録の一部が取得できなくても、取得済みの典拠から国境を組み立てられるかを確かめる。小さな記録で索引取得後の失敗を再現し、海岸補完の再取得で描画が更新されるか、次の時点の取得が遅れたときに前の描画が退くかも確認する。
+
 ## The day-exact border record below CShapes — `npm run check:histborders` (`scripts/build-hist-borders.mjs --check`, #R518, widened #R690)
 
 Registered in `scripts/test-parallel.mjs` (so `npm test` runs it) **and** in `.github/workflows/ci.yml`.
@@ -2285,9 +2347,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（いまは6つ——`cshapes` / `hist-borders` / `hist-admin1` / `hist-admin2` / `hist-eras` / `hist-kuni`）と
-`data/coastline.json.gz` だけなので、**全 136,884 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 137,084 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 136,884 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 137,084 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2559,7 +2621,7 @@ script、読者向けの出典行。
 
 ### `npm run check:histplaces` — 選択規則を測ることと、出荷したバイトを測ることは別 (#R716)
 
-`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**6,698 地点・12,646 件の
+`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**10,287 地点・18,276 件の
 年代付き名称記録**。Pleiades・CC BY 3.0。**現代名を持たない**歴史地名）を、同梱の
 `scripts/histplaces/pleiades-record.json` から**再コンパイルして byte 単位で照合**する。
 
@@ -3128,6 +3190,8 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
 台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
 増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+もう 1 つの欠陥 **doubled** は、国境の線が同じ境界を描く第 1 級区分の線と 1 本にならず、横に並ぶ km（1750・1850・1900・1925・1936 年。
+国境を 1 km ごとに標本化し、区分の線から 0.11 km を超え 25 km 以内なら 2 本。今と同じ区間は除く・`borderAdminSeam`）。同じ台帳で下げる方向だけ・目標 0。
 継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
@@ -3150,11 +3214,14 @@ span が順序どおりで、どの世紀にも在force の単位がある——
   0.25° の陸地格子で測る。政体の母集合は `data/cshapes.js` / `data/hist-borders.js` /
   `data/hist-eras.js` で、**どの記録がどの帯を答えるかはその記録自身から導く**（`js/time-borders.js`
   の定数を写さない）。観測の正本は `data/hist-fidelity.json`（紀元前 500 年から 2019 年まで 18 年ぶん・
-  `measured` にその測定日）で、前回の観測より 0.5 ポイント下がったら落第。`--update` が記録し直す。
-  実測: 1500 年 4.9%・1800 年 25.4%・1900 年 47.5%・2000 年 62.3%・2019 年 66.9%。1900 年に第1級の
-  区分が 1% 未満の政体は 82、**一部だけ**が 29、丸ごと（95% 以上）が 39。測る関数は `js/hist-knowledge.js`
+  `measured` にその測定日）。**被覆は目標**（利用者の指示 2026-12-02）: 目標は史実が分かっている土地の 100% で、記録した数は
+  そこまでの床——年の被覆・政体ごとの被覆（名前と土地で同定）・陸地の 2 つの割合のどれかが 1 か所でも記録より下がれば落第。
+  被覆には、区分の記録の単位に加えて、追跡資料が変わっていないと言える今日の単位の土地（`js/admin-continuity.js` の «T»）を数える。
+  出力の先頭に年代ごとの現在値と 100% との差を出す。`--update` が床を記録し直す。
+  実測（2026-12-02）: 1500 年 5.1%・1800 年 27.4%・1900 年 66.0%・2000 年 95.6%・2019 年 99.1%。1900 年に第1級の
+  区分が 1% 未満の政体は 132、**一部だけ**が 45、丸ごと（95% 以上）が 76。測る関数は `js/hist-knowledge.js`
   （地図の斜線と同じ）。
-- **holes / claims ledger** — `data/hist-coverage-holes.json`（穴ごとに、下にある現代の国と空いている理由）と
+- **holes / claims ledger** — `data/hist-coverage-holes.json`（**埋めるべき一覧**: 穴ごとに、下にある現代の国と空いている理由）と
   `data/hist-claims.json` は観測の写真で、出荷済みの束から測り直したものと**一致しなければ落第**。
   `--update` が撮り直す。
   ⚠ **被覆だけを見て上げてはならない**——最も安い上げ方が「誰も置いていない年に単位を描く」ことで、
@@ -3197,6 +3264,18 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 
 `scripts/hist-region-cover.mjs --check`（オフライン・約 20 秒）は `.agents/rules/history-coverage.md` §2 の 6（**消しすぎ・劣化も赤**）の計器。CShapes の窓 1886–2019 を 5 年おきに掃引し、0.25° の格子で、その年に描かれる政体が Now と同じ名の政体で・現代の第一級区分（`data/admin1-world.json.gz`）の下にあり・その年に第一級区分が描かれていない地面を**消去**として km² で数える（その区分自身の `P571` がその年より後なら記録された変更として除く。日付が無いことは除く理由にならない——連続が既定）。名前は、その年に描かれる第一級区分が**どの言語でも**名を持つこと（0 件でなければ赤。地図の読み手 `js/time-admin1.js` `nameOf` は読者の言語→英語→出典が書いた名の順に出す）。国境は `check:bordersame`、基図は `tests/hist-basemap-continuity-checks.test.mjs` が測り、この門はその 2 つが在ることを確かめる。1886 年より前は政体の名の語彙が違い「Now と同じ政体か」を名で訊けないので測らず、そう述べる。既に消えている km² は基準ではなく**貸し**（`scripts/hist-region-cover-ledger.json`・年ごと・期限付き）で、年が貸しを超える・貸しの無い年に消去がある・期限を過ぎて残る、のどれでも赤。`--update` は貸しを**下げる方向にだけ**書き直す。検査は `tests/hist-region-cover-checks.test.mjs`。
 
+### `npm run check:histcontinuity` — 過去の日付の地方区分が今と同じ線か、追跡されていない土地を今の線で埋めていないか (hist-admin-continuity)
+`scripts/hist-continuity.mjs --check`（オフライン・約 2〜4 分）は、ページが使う `js/admin-continuity.js` の関数を、出荷した束と追跡の台帳
+（`data/hist-admin-continuity.json`）と世界の今日の第1級区分の輪郭（`data/admin1-world.json.gz`）に対して評価する。年も場所も選ばない——
+日付は記録の届く範囲から掃引する（記録の最初の世紀から 1800 年まで世紀ごと、1800 年から 20 年ごと、記録が述べる最新の開始年）。
+各日付で、⑴ 追跡されていて変わっていない土地に面する今の線が描かれない長さ（`lostToday`）が 0 km、⑵ そこに記録の粗い写しが描かれる
+長さ（`doubled`）が 0 km、⑶ 「後から始まった」を変更の証拠に使う行はどれも記録が開始日を**述べている**、⑷ **目標であって観測ではない**:
+資料が無くて描けない長さ（`lostUnknown`・国別の作業一覧、目標 0）は増えてはならず、描く長さ（`kept`）は減ってはならない
+（`data/hist-continuity.json`、出荷物の測定と一致しなければ落ちる。`--update` で取り直す）、⑸ 追跡の台帳が入力
+（`scripts/histadmin/iso3166-changes.json`・`scripts/histadmin/systems.json`・`data/hist-admin-fill.js` の `inception`）から再導出できる
+（`node scripts/build-hist-admin-continuity.mjs --check`。調査した制度の成立日の後に ISO の構成変更か Wikidata の設立がある項目は拒む）。
+出力の先頭に日付ごとの描く割合と残りの km。`--date YYYY-MM-DD [--in w,s,e,n]` はその日付・その場所で今と違って描かれる単位と根拠を列挙する。
+⚠ 門は束と関数を測り、ブラウザの今の線（OpenFreeMap のタイル）は測らない——そこは `tests/r530.spec.js` と本番の検証が見る。
 ### `tests/history-fidelity-checks.test.mjs` (#R730)
 
 7 本。**どれも直した姿ではなく、元の欠陥に対して書いてある**——各本が古い挙動を置き直し、門が
@@ -5352,8 +5431,7 @@ PR では `GITHUB_BASE_REF`、手元では `main`。CI のチェックアウト�
 
 9 本。**人が書かないものの衝突は、merge driver（`scripts/merge-driver.mjs`）が解く**こと——どれも一時リポジトリで
 2 本の branch を本当に `git merge`／`git rebase` して、git が残したバイトで確かめる（このリポジトリの config には
-触れない）。① `--install` が冪等で、clone の worktree からも同じ driver が見える。② `tests/perf-baseline.json`・
-`tests/global-surface-baseline.json`・`tests/durations.json`・ratchet の件数を両側から動かして、merge でも rebase
+触れない）。① `--install` が冪等で、clone の worktree からも同じ driver が見える。② `tests/global-surface-baseline.json`・`tests/durations.json`・ratchet の件数を両側から動かして、merge でも rebase
 （main が %A になる側）でも衝突が残らない——両側が動かした測定値は main の値、件数は両方の移動の和、名前の集合は
 和集合で並びを保つ、perf は「build して `--update`」の印が残る。③ `TOTAL_BUDGET_S` と `HISTORY`、`plan(N)` と表の
 一覧、文書の件数が解け、結果が構文として通る。両側が変えた**日付**は衝突のまま人に返る。④ 2 本が能力を 1 つずつ
@@ -5593,6 +5671,8 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 `tests/atlas-execution-continuity-checks.test.mjs` は人工の提供元応答を実アダプターへ渡し、assistant の段階、原因を特定した 400 復旧、既送結果の再送、救済回答の検証と未完からの再開を確認する。子の入力の末尾、全文契約・入力順、永続ジョブの別名・実行枠、長文章の通信失敗も同じ検査で扱う。
 
 `tests/atlas-execution-contracts-checks.test.mjs` は計画・目標検証のID、ページ付き索引、検索記録の再読、子の完全な能力スキーマ、版付きセルと完備したゼロ件、停止直前の利用量、再表示と続行を実行経路で検証する。
+`tests/atlas-resumable-evidence-checks.test.mjs` は前景の停止と子の二度の停止、完備性の対象、表示文の範囲と数量、復元した表・数値カード・操作指示、Responses に送る道具と推論設定の追記を検査する。有料提供元の応答は通信を置き換えて検証する。
+`tests/atlas-evidence-continuity-checks.test.mjs` は保存の遅延・失敗、未完事項の再読込、短い引用の位置と言い換え、画像差し替え時の再送、回答の再利用期間後の続行を検査する。
 `supabase/tests/60_atlas_job_final_commit_test.sql` は最終確定の直前に停止・条件変更・リース失効が起きたときのDBの決定と完了済み成果の保持を検証する。
 
 `atlas-child-loop-reuse-checks` は 42 手と 75 手の送信を実際の正規化処理に通し、最初の資料を呼び出し ID で再読する。`atlas-agent-repeat-checks` は同じ範囲の空振りと異なる範囲への探索を対照にして費用を照合する。`atlas-read-first-arrival-checks` は代替の読み取りが中止されても済んだ費用は残り、必須の比較は両方の結果を待つことを確かめる。`atlas-reach-checks` は登録されていない表現と異なる意味の対照で候補の順位を測る。オフライン報告は到達数と上位 5 位までの到達数を持ち、実行記録には原文と書き換え後の候補、使った能力、地図の観測、依頼全体の費用を記録する。`59_atlas_request_spend_test.sql` は中断された精算の再開と同一予約の多重精算防止を検証する。
@@ -5601,3 +5681,18 @@ Atlas の実行整合性は、計算入力と欠損画素、地図入力に依�
 ### 公共交通の運行種別・時刻・到達停留所
 
 `tests/transit-service-continuity-checks.test.mjs` は、夏時間切替をまたぐ複数時計の時刻表で、期限指定の経路と到達圏を公表停留所 ID で照合する。公開 ZIP の24時超の時刻、乗降時の徒歩距離、具体種別や運行事業者の条件も試す。`tests/transit-station-handoff-checks.test.mjs` は、Atlas が駅の別名・代表点・配布版に対応する公表 ID を経路から公開 ZIP に渡すことを検査する。
+
+### `npm run check:presentchanges` — 2020 年以後の変更が一件残らず判定されているか
+
+2020 年以後、地図は今の線で描く（js/time-borders.js `modernAt`）。これが正しいのは、2019 年より後の変更を全部捕まえて判定している間だけである。
+
+- 検出: `scripts/build-present-changes.mjs`（ネットワークを使う）。次の 3 つを読み、国と日付でまとめて `data/present-changes.json` の `found` に書く。
+  - ISO 3166/MA の OBP の変更行（Wikipedia の「ISO 3166-2:XX」の表から）
+  - Wikidata の P571/P576（国、承認の限られた国家、第一級区画）
+  - OpenHistoricalMap の admin_level 2〜4 の start/end
+- 判定: `reviewed`。種類は boundary / claim / control / rename / maritime / subdivision で、それぞれに history と出典を付ける。
+- 門: `scripts/present-changes.mjs --check`（オフライン）。次のどれかがあると赤になる。
+  - 判定されていない群
+  - 消えた群を判定した項目
+  - 線が動いた（boundary）のに、前の線を描く localCourses を名指さず、描いていない理由（`pending`）も書いていない
+- 検査: `tests/present-changes-2020-checks.test.mjs`。2022 年の併合宣言を claim、2020 年のナゴルノ＝カラバフを control、Hans Island を boundary として捕まえていることを確かめる。

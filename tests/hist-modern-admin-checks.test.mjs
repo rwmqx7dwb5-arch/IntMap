@@ -1,5 +1,8 @@
-/* hist-modern-admin — a past date's subdivisions that are still today's are drawn by today's supply
-   (js/admin-present.js), and the clock no longer opens a card on the map.
+/* hist-modern-admin — `makeRegion` (js/admin-present.js): where every unit in force is still in force today, today's
+   supply stands in. ⚠ (hist-admin-continuity, 2026-12-02) The SUBDIVISIONS now follow their own rule — today's line where
+   a tracking source covers the ground and no record says it changed (js/admin-continuity.js,
+   tests/hist-admin-continuity-checks.test.mjs); `makeRegion` serves the country border (js/time-borders.js), and these
+   checks hold it for that reader. And the clock no longer opens a card on the map.
    The predicate is EVALUATED, not read (#R505): the defect was a behaviour, not a spelling. */
 import test from 'node:test';
 import assert from 'node:assert/strict';

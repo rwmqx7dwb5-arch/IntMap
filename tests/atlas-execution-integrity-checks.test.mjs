@@ -19,8 +19,8 @@ import { capOfCall, verdictOf } from '../scripts/atlas-eval/judge.mjs';
 test('a map input changes delegation identity; incomplete capability data is delivered and can be refreshed', async () => {
   const tasks = [{ id: 'measure', kind: 'capability', capability: 'data.populationIn', args: { target: 'drawn' } }];
   const first = { points: [[1, 1], [2, 1], [1, 2]], time: '2024' };
-  assert.notEqual(delegationKey(tasks, null, first), delegationKey(tasks, null, { ...first, points: [[3, 3], [4, 3], [3, 4]] }));
-  assert.notEqual(delegationKey(tasks, null, first), delegationKey(tasks, null, { ...first, time: '2026' }));
+  assert.notEqual(await delegationKey(tasks, null, first), await delegationKey(tasks, null, { ...first, points: [[3, 3], [4, 3], [3, 4]] }));
+  assert.notEqual(await delegationKey(tasks, null, first), await delegationKey(tasks, null, { ...first, time: '2026' }));
   let tilesOk = 2, calls = 0;
   const executor = makeCapabilityExecutor({ classify: () => 'read', run: async () => {
     calls++;
@@ -150,7 +150,9 @@ test('worker cost and late updates preserve the observed amount, unknown calls a
   assert.equal(history.all()[0].costUsd, 0.25);
   assert.equal(history.all()[0].costUnknownCalls, 1);
   assert.equal(history.all()[0].wallMs, 50);
-  assert.deepEqual(history.all()[0].stages, [{ task: 'vision_read', model: 'reader', effort: 'high' }]);
+  assert.deepEqual(history.all()[0].stages, [
+    { task: 'vision_read', lane: 'parent', model: 'reader', effort: 'high', ms: 0, costUsd: 0.05, costKnown: true },
+  ]);
 });
 
 test('evaluation keeps capability search, selection and execution distinct', () => {

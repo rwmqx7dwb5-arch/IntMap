@@ -21,6 +21,8 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the OWID table, under a clock of silence (`idle`) */
+import { clockFor } from './proxy-fetch.js';   /* …whose length is the host's, stated once beside the relay table */
 
 export function worldPacks(HOST){
   const GE=()=>IntMapGeoEngine;
@@ -79,9 +81,10 @@ export function worldPacks(HOST){
     async function owid(slug){
       if(_csvCache[slug]) return _csvCache[slug];
       _csvCache[slug]=(async()=>{
-        const r=await fetch('https://ourworldindata.org/grapher/'+slug+'.csv?csvType=full&useColumnShortNames=true');
+        const u='https://ourworldindata.org/grapher/'+slug+'.csv?csvType=full&useColumnShortNames=true';
+        const r=await readWithin(u,clockFor(u),undefined,{idle:true});
         if(!r.ok) throw new Error('owid '+slug+' '+r.status);      /* (#R183) no r.ok test = a silent 「—」 */
-        const rows=parseCSV(await r.text());
+        const rows=parseCSV(r.text);
         const head=rows.shift()||[];
         const iC=head.indexOf('code'), iY=head.indexOf('year');
         /* ISO3 → year → {column: value}. Aggregates (no `code`) are dropped: they are not countries. */
@@ -299,8 +302,19 @@ export function worldPacks(HOST){
          were **6,090 of the 6,224 `getBoundingClientRect` calls** in one eight-second finger pan.
          The loop that produced them is fixed where it lives (the ⚠ box by RETRY_MS); this is the
          second half of the same answer — the guard #R311 put on the map tooltip's markup, here.
-         ⚠ THE KEY NAMES EVERY INPUT THOSE TWO CALLS USE: the body, the layer ids (they arrive late
-         for raster families) and the localized names (a language change must re-register).
+         ⚠ THE KEY NAMES EVERY INPUT THOSE TWO CALLS USE: the layer ids (they arrive late for raster
+         families) and the localized names (a language change must re-register).
+         ⚠⚠ (mobile-smoothness-gate) AND NOT THE BODY, WHICH IT NAMED UNTIL 2026-12-03. The body is an
+         input to neither call: `_registerLayerOpacity` takes the ids and the names, and the placer reads
+         the cards' SIZES — and a size change is already answered where the fact lives, by the one
+         ResizeObserver js/data-layers.js keeps on every legend («A LEGEND THAT CHANGES SIZE IS
+         RE-PLACED, WHOEVER CHANGED IT»: late content is the same case as the fold button). With the
+         body in the key, every body whose TEXT changed re-placed the column, and the warnings panel's
+         text changes on every publish («Updated 10:08:59 PM · … 7 unavailable» → «8 unavailable»):
+         MEASURED (mobile-trace --attribute, phone profile, CPU ×4) 25 rewrites in 8 s, 8 of them
+         distinct, and in the 16-move city pan 1,200 getComputedStyle + 888 getBoundingClientRect
+         calls came from the obstacle scan (collectObstacles, js/popup-placement.js) those re-placements
+         ran — 2,088 of the phase's 2,449 forced-layout questions, for a column that had not moved.
          ⚠⚠ AND THE BODY IS STILL REWRITTEN, WHICH IS THE HALF THAT ALMOST GOT WRITTEN WRONG.
          Returning early from an identical open() looks strictly better and is not: `wireControls`
          attaches its handlers with `addEventListener`, and the only reason that has never leaked is
@@ -316,7 +330,7 @@ export function worldPacks(HOST){
           _want=true;
           try{
             const cur=legend();
-            key=String(bodyHTML)+' '+layers().join(',')+' '+names().join('');
+            key=layers().join(',')+' '+names().join('');
             same=!!(cur&&cur===_openEl&&key===_openKey&&cur.style.display==='block'&&cur.querySelector('.wp-body'));
           }catch(_){ same=false; key=null; }
           if(!same){ try{ el=window._registerLayerOpacity&&window._registerLayerOpacity(LID,names(),layers(),cbId); }catch(_){} }
@@ -328,7 +342,7 @@ export function worldPacks(HOST){
           if(!b){ b=document.createElement('div'); b.className='wp-body';
             const h=el.querySelector('h4');
             if(h&&h.parentNode===el) el.insertBefore(b,h.nextSibling); else el.appendChild(b); }
-          b.innerHTML=bodyHTML;
+          b.innerHTML=window.IntMapSafe.markup`${bodyHTML}`;   /* bodyHTML: a markup object (every caller vouches for its body with IntMapSafe.trusted or builds it with the tag); a string is text */
           if(el.classList.contains('legend-collapsed')) b.style.display='none';
           try{ window._ensureLegendMinimize&&window._ensureLegendMinimize(el); }catch(_){}
           if(!same){ try{ window._tileLegends&&window._tileLegends(); }catch(_){} }
@@ -363,14 +377,14 @@ export function worldPacks(HOST){
        ⚠ (#R212) 「凡例あるくせに、一切記載がないから何の色で国々を塗っているのかわからない。」 — the
        stops here are the SAME array the paint expression is built from, never a second copy. */
     function rampLegend(stops,unit,note){
-      const grad=stops.map((s,i)=>s[1]+' '+(i/(stops.length-1)*100).toFixed(1)+'%').join(',');
+      const grad=stops.map((s,i)=>esc(s[1])+' '+(i/(stops.length-1)*100).toFixed(1)+'%').join(',');
       return '<div style="margin-top:2px;">'
         +'<div style="height:11px;border-radius:4px;border:1px solid var(--glass-border,rgba(128,128,128,0.28));background:linear-gradient(90deg,'+grad+');"></div>'
         +'<div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--text-muted);margin-top:2px;">'
         +stops.map(s=>'<span>'+esc(s[0])+'</span>').join('')+'</div>'
         +'<div style="font-size:9.5px;color:var(--text-muted);margin-top:1px;">'+esc(unit||'')
         +'<span style="display:inline-flex;align-items:center;gap:4px;margin-left:8px;"><span style="width:9px;height:9px;border-radius:2px;background:#9aa0a6;opacity:.5;"></span>'
-        +L('no data','データなし','keine Daten','нет данных','sin datos')+'</span></div>'
+        +esc(L('no data','データなし','keine Daten','нет данных','sin datos'))+'</span></div>'
         +(note?('<div style="font-size:9.5px;color:var(--text-muted);margin-top:1px;">'+esc(note)+'</div>'):'')+'</div>'; }
 
     /* ══ (#R258) A LONG NOTE IS FOLDED, NOT DELETED ═══════════════════════════════════════════════
@@ -392,7 +406,7 @@ export function worldPacks(HOST){
       return dd; }
     function row(dd,id,label,sw){ if(document.getElementById(id)) return document.getElementById(id);
       const w=document.createElement('div'); w.className='lyr-row';
-      w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+id+'"> <span class="lyr-sw" style="background:'+sw+'"></span> <span id="'+id+'-lbl">'+label+'</span></label>';
+      w.innerHTML='<label class="layer-option"><input type="checkbox" id="'+esc(id)+'"> <span class="lyr-sw" style="background:'+esc(sw)+'"></span> <span id="'+esc(id)+'-lbl">'+esc(label)+'</span></label>';
       dd.appendChild(w); return w.querySelector('input'); }
     const setVis=(ids,on)=>ids.forEach(l=>{ try{ if(GE().layers.has(l)) GE().layers.setLayout(l,'visibility',on?'visible':'none'); }catch(_){} });
     /* ⚠ ADDING A LAYER CAN BE REFUSED, AND A REFUSAL THAT IS NOT RETRIED IS A FEATURE THAT SILENTLY

@@ -65,6 +65,18 @@ export function makeJobsClient(o) {
       if (!r.ok || !j || !j.jobId) return { ok: false, code: (j && (j.code || j.error)) || ('http_' + r.status), at: j?.at, from: j?.from, task: j?.task, capability: j?.capability, httpStatus: r.status, available: j && Array.isArray(j.available) ? j.available : undefined };
       return { ok: true, jobId: j.jobId, created: j.created === true, status: j.status };
     },
+    async catalogue({ signal } = {}) {
+      if (!fetchFn || !endpoint) return { ok: false, code: 'not_configured' };
+      try {
+        const headers = typeof authHeaders === 'function' ? await authHeaders() : { 'Content-Type': 'application/json' };
+        const response = await fetchFn(endpoint, { method: 'POST', headers, signal, body: JSON.stringify({ op: 'catalogue' }) });
+        const body = await response.json();
+        if (!response.ok || !body?.ok || !Array.isArray(body.capabilities)) {
+          return { ok: false, code: body?.error || 'catalogue_unavailable' };
+        }
+        return { ok: true, capabilities: body.capabilities, compute: body.compute };
+      } catch { return { ok: false, code: 'catalogue_unavailable' }; }
+    },
     async list(limit) {
       const { data, error } = await need().from('atlas_jobs').select('id,title,status,stop_reason,tasks_total,tasks_done,spent_micros,cost_cap_micros,amend_count,created_at,ended_at').order('created_at', { ascending: false }).limit(Math.min(Math.max(Number(limit) || 10, 1), 30));
       if (error) throw new Error('jobs_read:' + s(error.message, 120));
@@ -73,6 +85,25 @@ export function makeJobsClient(o) {
     get(id) {
       if (!reads.has(id)) reads.set(id, readJob(id).finally(() => reads.delete(id)));
       return reads.get(id);
+    },
+    async providerReceipts(facts) {
+      const db = need();
+      const stages = [];
+      const pageSize = 250;
+      for (let start = 0; ; start += pageSize) {
+        const { data, error } = await db.from('atlas_job_events').select('id,at,data').eq('job_id', facts.id)
+          .eq('kind', 'task.provider').order('id').range(start, start + pageSize - 1);
+        if (error) return { state: 'unavailable', stages };
+        const rows = data || [];
+        stages.push(...rows.map((row) => ({ eventId: row.id, at: row.at, ...row.data })));
+        if (rows.length < pageSize) break;
+      }
+      return { state: stages.length ? 'observed' : 'no_receipts',
+        jobId: facts.id, requestKey: facts.requestKey, spentUsd: facts.spentUsd, unknownCostCalls: facts.unknownCostCalls, stages,
+        outputs: facts.tasks.filter((task) => task.output || task.research).map((task) => ({
+          task: task.id, conditionsVersion: task.conditionsVersion, requestVersion: task.requestVersion, endedAt: task.endedAt,
+          id: (task.output || task.research).id, version: (task.output || task.research).version,
+        })) };
     },
     async cancel(id) { const r = await need().rpc('atlas_job_cancel', { p_job: id }); if (r.error) return { ok: false, code: s(r.error.message, 80) }; return { ok: true, state: r.data }; },
     /* resume(id, only?) — put back in the queue what did not finish (failed, refused, cancelled); done pieces are never run again (RPC atlas_job_resume) → { ok, state } where state is the RPC's word: queued | running | nothing_to_resume | disabled | not_found */
@@ -152,7 +183,7 @@ export function jobFacts(job, tasks, tasksError = '') {
       /* (gis-result-handoff) what the piece MADE (its output's id, version, count, columns, sources, where it is kept) and which outputs it READ —
          the structured result, not only its summary; the features themselves are read with client.output when they are wanted */
       output: outputOf(r), intermediate: r.intermediate === true,
-      reads: Array.isArray(r.reads) ? r.reads.map((x) => ({ id: s(x && x.id, 120), version: s(x && x.version, 40), count: Number(x && x.count) || 0, ok: !!(x && x.ok) })) : [],
+      reads: Array.isArray(r.reads) ? r.reads.map((x) => ({ id: s(x && x.id, 120), version: String(x?.version ?? ''), count: Number(x && x.count) || 0, ok: !!(x && x.ok) })) : [],
       requestVersion: Number(r.requestVersion) || 0, conditionsVersion: r.conditionsVersion == null ? Number(r.requestVersion) || 0 : Number(r.conditionsVersion) || 0,
     };
   });
@@ -186,7 +217,7 @@ function outputOf(r) {
   if (!o || typeof o !== 'object') return null;
   const geometryTypes = Array.isArray(o.geometryTypes) ? o.geometryTypes :
     Array.isArray(data.result?.features) ? jobGeometryTypes(data.result.features) : null;
-  return { id: s(o.id, 120), version: s(o.version, 40), count: Number(o.count) || 0, columns: Array.isArray(o.columns) ? o.columns.slice(0, 60).map((c) => s(c, 80)) : [],
+  return { id: s(o.id, 120), version: String(o.version ?? ''), count: Number(o.count) || 0, columns: Array.isArray(o.columns) ? o.columns.slice(0, 60).map((c) => s(c, 80)) : [],
     kind: o.kind, ref: o.ref, path: o.path, origin: o.origin, provenance: o.provenance, format: o.format,
     geometryTypes, sources: Array.isArray(o.sources) ? o.sources.filter((u) => typeof u === 'string') : [], bytes: Number(o.bytes) || 0, stored: o.stored === 'artifact' ? 'artifact' : 'inline', parts: Number(o.parts) || 0 };
 }

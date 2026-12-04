@@ -19,6 +19,7 @@ import { NominatimGate } from './nominatim-gate.js';   /* (#R489) …and behind 
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* for its `featureNames` — the ONE rule for a Nominatim feature's names */
 import { nominatimIdentity, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { IntMapLang } from './lang-registry.js';
+import './safe-html.js';   /* publishes globalThis.IntMapSafe — the mapping note leaves as a markup object */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 
 export function makeAtlasVerify(HOST, CTX) {
@@ -244,32 +245,32 @@ export function makeAtlasVerify(HOST, CTX) {
       else if(s.verdict==='unplaced'){ if(s.src==='structured' || s.reason==='not_drawn' || (/\s/.test(s.name)&&_atlPlaceNameLike(s.name))){ unplaced.push(s.name);   /* a place that was LOCATED is a place, whatever its shape — the «lone token» doubt is about names that resolved to nothing */
         by[_ATL_UNPLACED_REASONS.indexOf(s.reason)>=0?s.reason:'not_found'].push(s.name); } } });   /* text-source: only multi-word failures are surfaced (a lone capitalized word is likely not a place — don't cry wolf) */
       return { mapped, unplaced, ambiguous, unplacedBy: by }; }
-    function _atlMappingNoteHtml(v, src, meta){ meta=meta||{}; let h='';
+    function _atlMappingNoteHtml(v, src, meta){ meta=meta||{}; const H=globalThis.IntMapSafe.markup, h=[];   /* a markup object: every value below is placed by the tag, the icons are its markup objects */
       const n=v.mapped.length;
-      if(n) h+='<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">'+icon('pin')+' '+L(
+      if(n) h.push(H`<div style="font-size:11px;color:var(--text-muted);margin-top:8px;">${icon('pin')} ${L(
         n+' place'+(n===1?'':'s')+' from this answer mapped — tap a pin for details',
         '本文の主要スポット '+n+' 件を地図にマッピングしました（ピンをタップで詳細）',
         n+' Ort'+(n===1?'':'e')+' aus dieser Antwort auf der Karte — Pin antippen',
         'На карте '+n+' объект(ов) из этого ответа — нажмите метку',
-        n+' lugar'+(n===1?'':'es')+' de esta respuesta en el mapa — toca un pin')+'</div>';
-      if(v.ambiguous.length) h+='<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;opacity:.85;">'+L('Ambiguous (several places share this name — not placed): ','曖昧（同名地が複数あり未配置）: ','Mehrdeutig (nicht verortet): ','Неоднозначно (не размещены): ','Ambiguo (sin ubicar): ')+esc(v.ambiguous.slice(0,6).join(', '))+(v.ambiguous.length>6?'…':'')+'</div>';
+        n+' lugar'+(n===1?'':'es')+' de esta respuesta en el mapa — toca un pin')}</div>`);
+      if(v.ambiguous.length) h.push(H`<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;opacity:.85;">${L('Ambiguous (several places share this name — not placed): ','曖昧（同名地が複数あり未配置）: ','Mehrdeutig (nicht verortet): ','Неоднозначно (не размещены): ','Ambiguo (sin ubicar): ')}${v.ambiguous.slice(0,6).join(', ')}${v.ambiguous.length>6?'…':''}</div>`);
       /* (#R545) ONE LINE PER CAUSE. `unplacedBy` is absent only for a verdict built by an older
          caller — then everything falls back into the cause the note used to name for all four. */
       const _by=(v&&v.unplacedBy)||{not_found:v.unplaced.slice()};
       const _uline=(names,label)=>{ if(!names||!names.length) return '';
-        return '<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;opacity:.85;">'+label+esc(names.slice(0,6).join(', '))+(names.length>6?'…':'')+'</div>'; };
-      h+=_uline(_by.not_found,L('Named in the answer but not placed (couldn’t locate precisely): ','本文に登場したが未配置（正確に特定できませんでした）: ','Genannt, aber nicht verortet: ','Упомянуты, но не размещены: ','Mencionados pero sin ubicar: '));
-      h+=_uline(_by.budget,L('Named in the answer but not placed (this answer reached its lookup limit — not a judgement about the place): ','本文に登場したが未配置（今回の照会上限に達したためで、その地点を特定できないという意味ではありません）: ','Genannt, aber nicht verortet (Abfragelimit dieser Antwort erreicht): ','Упомянуты, но не размещены (достигнут лимит запросов для этого ответа): ','Mencionados pero sin ubicar (esta respuesta alcanzó su límite de búsquedas): '));
-      h+=_uline(_by.not_drawn,L('Located but not drawn on the map: ','位置は特定しましたが地図に描画できませんでした: '));
-      h+=_uline(_by.infra,L('Named in the answer but not placed (the map lookup did not answer — not a judgement about the place): ','本文に登場したが未配置（地図検索が応答しなかったためで、その地点を特定できないという意味ではありません）: ','Genannt, aber nicht verortet (Kartensuche antwortete nicht): ','Упомянуты, но не размещены (поиск по карте не ответил): ','Mencionados pero sin ubicar (la búsqueda en el mapa no respondió): '));
-      if(meta.infraFail && !n) h+='<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;opacity:.85;">'+L('Map lookup was unavailable — places could not be verified on the map right now.','地図検索が利用できず、地点を地図上で検証できませんでした。','Kartensuche nicht verfügbar.','Поиск по карте недоступен.','La búsqueda en el mapa no está disponible.')+'</div>';
-      if(src && src.concentrated && !src.official.length) h+='<div style="font-size:10.5px;color:var(--warn-color,#c98a00);margin-top:4px;opacity:.95;">'+icon('warning')+' '+L(
-        'Sources here concentrate on one site ('+esc(src.dominant)+') — treat with caution and seek an independent or official source.',
-        '出典が1サイト（'+esc(src.dominant)+'）に集中しています。独立した情報源や公的情報での裏取りを推奨します。',
-        'Quellen konzentrieren sich auf eine Seite ('+esc(src.dominant)+') — mit Vorsicht behandeln.',
-        'Источники сосредоточены на одном сайте ('+esc(src.dominant)+') — проверьте по независимому источнику.',
-        'Las fuentes se concentran en un sitio ('+esc(src.dominant)+') — verifica con una fuente independiente.')+'</div>';
-      return h; }
+        return H`<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;opacity:.85;">${label}${names.slice(0,6).join(', ')}${names.length>6?'…':''}</div>`; };
+      h.push(_uline(_by.not_found,L('Named in the answer but not placed (couldn’t locate precisely): ','本文に登場したが未配置（正確に特定できませんでした）: ','Genannt, aber nicht verortet: ','Упомянуты, но не размещены: ','Mencionados pero sin ubicar: ')));
+      h.push(_uline(_by.budget,L('Named in the answer but not placed (this answer reached its lookup limit — not a judgement about the place): ','本文に登場したが未配置（今回の照会上限に達したためで、その地点を特定できないという意味ではありません）: ','Genannt, aber nicht verortet (Abfragelimit dieser Antwort erreicht): ','Упомянуты, но не размещены (достигнут лимит запросов для этого ответа): ','Mencionados pero sin ubicar (esta respuesta alcanzó su límite de búsquedas): ')));
+      h.push(_uline(_by.not_drawn,L('Located but not drawn on the map: ','位置は特定しましたが地図に描画できませんでした: ')));
+      h.push(_uline(_by.infra,L('Named in the answer but not placed (the map lookup did not answer — not a judgement about the place): ','本文に登場したが未配置（地図検索が応答しなかったためで、その地点を特定できないという意味ではありません）: ','Genannt, aber nicht verortet (Kartensuche antwortete nicht): ','Упомянуты, но не размещены (поиск по карте не ответил): ','Mencionados pero sin ubicar (la búsqueda en el mapa no respondió): ')));
+      if(meta.infraFail && !n) h.push(H`<div style="font-size:10.5px;color:var(--text-muted);margin-top:2px;opacity:.85;">${L('Map lookup was unavailable — places could not be verified on the map right now.','地図検索が利用できず、地点を地図上で検証できませんでした。','Kartensuche nicht verfügbar.','Поиск по карте недоступен.','La búsqueda en el mapa no está disponible.')}</div>`);
+      if(src && src.concentrated && !src.official.length) h.push(H`<div style="font-size:10.5px;color:var(--warn-color,#c98a00);margin-top:4px;opacity:.95;">${icon('warning')} ${L(
+        'Sources here concentrate on one site ('+src.dominant+') — treat with caution and seek an independent or official source.',
+        '出典が1サイト（'+src.dominant+'）に集中しています。独立した情報源や公的情報での裏取りを推奨します。',
+        'Quellen konzentrieren sich auf eine Seite ('+src.dominant+') — mit Vorsicht behandeln.',
+        'Источники сосредоточены на одном сайте ('+src.dominant+') — проверьте по независимому источнику.',
+        'Las fuentes se concentran en un sitio ('+src.dominant+') — verifica con una fuente independiente.')}</div>`);
+      return H`${h}`; }
     /* Strict geocode with ambiguity detection (limit=5). Returns {ok,lng,lat,name} | {ok:false,reason,ambiguous?}.
        Only place-type, name-matching results count; ≥2 distinct locations with no country hint = ambiguous (not placed). */
     async function _atlGeocodeStrict(name, country, request){ request = request || {country}; name=String(name||'').trim(); if(name.length<2) return {ok:false,reason:'empty'};
@@ -485,9 +486,9 @@ export function makeAtlasVerify(HOST, CTX) {
         spots.forEach(s=>{ if(s.verdict!=='mapped'||!s.at) return;
           const drawn=onMap?onMap.has(cellOf(s.at)):!(s.fresh&&painted===false);
           if(!drawn){ s.verdict='unplaced'; s.reason='not_drawn'; } });
-        return _atlMappingNoteHtml(_atlMappingVerdict(spots), _atlAuditSources(ctx.citations||[]), {infraFail, hadNew:newPins.length>0});
+        return _atlMappingNoteHtml(_atlMappingVerdict(spots), _atlAuditSources(ctx.citations||[]), {infraFail, hadNew:newPins.length>0});   /* a markup object — the note is built by the tag (_atlMappingNoteHtml above) */
       }catch(e){ try{ console.warn('reply-mapping audit failed',e); }catch(_){}   /* (#R150) NEVER an empty catch — record the cause + surface an honest note */
-        return '<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;opacity:.85;">'+L('Could not run the map self-check for this answer.','この回答の地図セルフチェックを実行できませんでした。','Karten-Selbstprüfung nicht möglich.','Не удалось выполнить самопроверку карты.','No se pudo verificar el mapa.')+'</div>'; } };
+        return globalThis.IntMapSafe.markup`<div style="font-size:10.5px;color:var(--text-muted);margin-top:6px;opacity:.85;">${L('Could not run the map self-check for this answer.','この回答の地図セルフチェックを実行できませんでした。','Karten-Selbstprüfung nicht möglich.','Не удалось выполнить самопроверку карты.','No se pudo verificar el mapa.')}</div>`; } };
     }
 
   return { _atlAuditSources, _atlChecksNoteHtml, _atlContentClass, _atlExtractPlaces, _atlGeocodeStrict, _atlMappingNoteHtml, _atlMappingVerdict, _atlNameOk, _atlNorm, _atlParseRat, _atlRegDomain, _atlShouldMap, _atlVerifyChecks, makePinReplyPlaces };
