@@ -2259,6 +2259,24 @@
     "accuracy"
    ]
   },
+  "data/hist-admin-newberry-counties.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1990",
+     "end": "2000"
+    },
+    "extent": "Lake and Peninsula Borough, Alaska, in the 1990 and 2000 source versions",
+    "method": "Include county-equivalent versions reviewed against the Newberry original and a dated public record where the existing second-tier geometry has no matching boundary.",
+    "resolution": "The selected Newberry release coordinates, without simplification. The original positional uncertainty is unstated.",
+    "completeness": "Only individually reviewed legal county-equivalent gaps; borough boundaries outside the supported dates are unknown here."
+   },
+   "unstated": [
+    "accuracy"
+   ]
+  },
   "data/hist-admin-pei-counties.js": {
    "cadence": "static",
    "cadenceBasis": "measured",
