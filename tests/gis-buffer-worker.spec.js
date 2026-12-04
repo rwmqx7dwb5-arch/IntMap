@@ -224,3 +224,124 @@ test('a saved packed input can be reopened and read after its saved project is d
   expect(result).toMatchObject({ listed: true, count: 1700, attributes: [99, 100, 101], geometry: true });
   expect(result.spilled).toBeGreaterThan(0);
 });
+
+test('a saved raster window stays readable without a full-band load', async ({ app }) => {
+  const result = await app.page.evaluate(async () => {
+    await window.IntMapLazy.need('gisCore');
+    const { data, project } = window.IntMapGis;
+    let fullBandReads = 0;
+    const source = data.add({
+      kind: 'raster', width: 9, height: 7, grid: { west: 0, north: 7, pixelLng: 1, pixelLat: 1 },
+      bands: [{ name: 'height', unit: 'm' }], read: () => null,
+      loadBand: async () => { fullBandReads++; throw new Error('Window source opened a full band'); },
+      async readRegion({ x, y, width, height }) {
+        const values = Float64Array.from({ length: width * height }, (_, i) => 100 * (y + Math.floor(i / width)) + x + i % width);
+        return { ok: true, region: { values } };
+      },
+    });
+    let projectId;
+    try {
+      const saved = await project.save('Raster by window');
+      if (!saved.ok) throw new Error(JSON.stringify(saved));
+      projectId = saved.id;
+      data.remove(source.id);
+      const opened = await project.load(projectId);
+      if (!opened.ok) throw new Error(JSON.stringify(opened));
+      const record = data.get(source.id);
+      const manifest = await project.manifest(record.id);
+      const removed = await project.remove(projectId);
+      if (!removed.ok) throw new Error(JSON.stringify(removed));
+      projectId = null;
+      const sample = await record.readRegion({ band: 0, x: 3, y: 2, width: 2, height: 2 });
+      return { fullBandReads, hasFullBand: record.read(0) != null, fingerprint: manifest.answer.fingerprintOf,
+        values: Array.from(sample.region.values) };
+    } finally {
+      if (projectId) await project.remove(projectId);
+      data.remove(source.id);
+    }
+  });
+  expect(result).toEqual({ fullBandReads: 0, hasFullBand: false, fingerprint: 'sha256/raster-parts-v1', values: [203, 204, 303, 304] });
+});
+
+test('imported text identifiers agree in the GIS panel, Atlas query and the displayed point', async ({ app }) => {
+  const page = app.page;
+  const ids = ['9007199254740992', '9007199254740993'];
+  const filename = 'gis-identifier-check.geojson';
+  await page.evaluate(() => window.IntMapLazy.need('gisCore'));
+  const before = await page.evaluate(() => window.IntMapData.ids());
+  await page.locator('input[type="file"][data-i18n-aria="importGeoFile"]').setInputFiles({
+    name: filename,
+    mimeType: 'application/geo+json',
+    buffer: Buffer.from(JSON.stringify({
+      type: 'FeatureCollection',
+      features: ids.map((code, i) => ({
+        type: 'Feature', id: 'row-' + i, properties: { code, labelCode: ['11', '11.0'][i] },
+        geometry: { type: 'Point', coordinates: [139.7 + i / 20, 35.7] },
+      })),
+    })),
+  });
+  const source = await page.waitForFunction(idsBefore =>
+    window.IntMapData.list().find(d => !idsBefore.includes(d.id) && d.fields.some(field => field.name === 'labelCode'))?.id,
+  before).then(handle => handle.jsonValue());
+  try {
+    await page.evaluate(id => window.IntMapGisPanel.open(id), source);
+    const card = page.locator('#gis-panel [data-ds="' + source + '"]');
+    await expect(card.locator('.gis-fields thead th').filter({ hasText: /^code/ })).toContainText('text');
+    await card.locator('.gis-col-pick').selectOption('labelCode');
+    await card.locator('.gis-col-type').selectOption('text');
+    await card.locator('.gis-col-declare').click();
+    await expect(card.locator('.gis-fields thead th').filter({ hasText: /^labelCode/ })).toContainText('text');
+    const operations = page.locator('#gis-panel .gis-sect-ops');
+    await operations.locator('.gis-op-select').selectOption('filter');
+    const cases = [
+      { field: 'labelCode', op: 'in', value: '11.0', expected: ids[1] },
+      { field: 'code', op: 'between', value: ids[0], expected: ids[0] },
+    ];
+    const results = [];
+    for (const spec of cases) {
+      await operations.locator('.gis-in-select[data-slot="0"]').selectOption(source);
+      const where = operations.locator('[data-param="where"]');
+      if (await where.locator('.gis-cond-field').count() === 0) await where.locator('.gis-cond-add').click();
+      await where.locator('.gis-cond-field').selectOption(spec.field);
+      await where.locator('.gis-cond-op').selectOption(spec.op);
+      await where.locator('.gis-cond-val').fill(spec.value);
+      if (spec.op === 'between') await where.locator('.gis-cond-val2').fill(spec.value);
+      const existing = await page.evaluate(() => window.IntMapData.ids());
+      await operations.locator('.gis-run').click();
+      const output = await page.waitForFunction(previous =>
+        window.IntMapData.list().find(d => !previous.includes(d.id) && d.provenance.op === 'filter')?.id,
+      existing).then(handle => handle.jsonValue());
+      results.push(output);
+      const observed = await page.evaluate(async ({ dataset, input, spec }) => {
+        await window.IntMapLazy.need('atlasQuery');
+        const where = spec.op === 'in' ? { col: spec.field, op: spec.op, values: [spec.value] }
+          : { col: spec.field, op: spec.op, min: spec.value, max: spec.value };
+        const query = await window.IntMapQuery.run({ from: input, show: ['code'], where: [where] });
+        return {
+          panel: window.IntMapData.get(dataset).features().map(f => f.properties.code),
+          atlas: query.rows.map(row => row.v.code), matched: query.matched,
+        };
+      }, { dataset: output, input: source, spec });
+      expect(observed).toEqual({ panel: [spec.expected], atlas: [spec.expected], matched: 1 });
+    }
+    const final = results.at(-1);
+    await page.locator('#gis-panel [data-ds="' + final + '"] .gis-draw').click();
+    await page.locator('#gis-panel .gis-close').click();
+    await expect.poll(() => page.evaluate(id => {
+      const layer = window.GeoJSONUpload.find(id);
+      if (!layer) return [];
+      const features = window.IntMapGeoEngine.coords.queryRenderedFeatures(undefined, { layers: [layer.sid + '-pt'] });
+      return [...new Set(features.map(f => f.properties.code))];
+    }, final), { timeout: 12000 }).toEqual([ids[0]]);
+  } finally {
+    await page.evaluate(idsBefore => {
+      for (const id of window.IntMapData.ids()) {
+        if (idsBefore.includes(id)) continue;
+        const layer = window.GeoJSONUpload.find(id);
+        if (layer) window.GeoJSONUpload.remove(layer.n);
+        window.IntMapData.remove(id);
+      }
+      window.IntMapGisPanel.close();
+    }, before);
+  }
+});

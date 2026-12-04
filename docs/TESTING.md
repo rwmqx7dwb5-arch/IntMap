@@ -1185,6 +1185,9 @@ antimeridian distance join against the local kernel on real threads.
 `tests/gis-buffer-worker.spec.js` compares a packed GIS result with the same rows supplied to the array
 renderer, then pans the real map, recolours the result, and clears the drawing through its surface claim.
 It also opens a saved packed input from real IndexedDB and reads it after deleting the project.
+The raster project case retains a region reader across restore and deletion while keeping its full band unloaded.
+The import case opens the GIS panel, applies typed filters to integer identifiers and decimal-looking text,
+checks the same result through Atlas query and locates the selected feature in the rendered map.
 `tests/gis-chunk-lifecycle-checks.test.mjs` exercises active OPFS owners, selective packed reads,
 spill failure and cancellation, cache admission, and chunked statistics against the whole-array run.
 
