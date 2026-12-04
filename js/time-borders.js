@@ -219,7 +219,7 @@ export function timeBorders(HOST){
         !L.hasSource('imtb-ln-src')||!L.has('imtb-line')||L.isVisible?.('imtb-line')===false) return null;
       const modern=rendered.modern&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line')&&
         L.isVisible?.('imtb-now-line')!==false;
-      return {polities:new Set(rendered.fc.features.map(f=>f.properties?._gw).filter(Number.isInteger)),
+      return {polities:new Set(rendered.fc.features.map(f=>f.properties?._gw??f.properties?._qid).filter(id=>id!=null)),
         strokes:modern?rendered.era.concat(rendered.modern):rendered.era,revision:frontierRevision};
     }
     function onFrontierStrokes(applies,listener){
@@ -696,7 +696,8 @@ export function timeBorders(HOST){
       if(active&&shownFC){ try{ if(GE().layers.hasSource('imtb-ln-src')) setEraStroke(shownFC); }catch(_){} }
     }); }catch(_){}
     /* `_rec`: the record that drew the line — js/border-same-place.js compares only a record whose position it measured */
-    const _lineFeat=(g,gw,rec)=>({type:'Feature',geometry:g,properties:Object.assign(gw==null?{}:{_gw:gw},rec?{_rec:rec}:{})});
+    const _lineFeat=(g,gw,rec,qid)=>({type:'Feature',geometry:g,properties:Object.assign(
+      gw==null?{}:{_gw:gw},qid?{_qid:qid}:{},rec?{_rec:rec}:{})});
     /* ⚠ THE OUTLINE HANGS OFF THE COLLECTION, NOT ON IT. A `fc._lines` property would ride inside
        every `setSourceData('imtb-src', fc)` — structured-cloned to the worker with the polygons it
        duplicates, and walked by js/geo-command-log.js's deep-equal (#R520). A WeakMap keyed by the
@@ -714,7 +715,7 @@ export function timeBorders(HOST){
         /* (coast-snap-gaps) never stroked: every edge of a snap piece is the sea or its parent's own line */
         if(f.properties&&f.properties._coastSnap) continue;
         const rec=f.geometry&&_lineRecordOf.get(f.geometry);
-        if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw,rec[2]==='cs'?'cshapes':'ohm')); }
+        if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw,rec[2]==='cs'?'cshapes':'ohm',f.properties?._qid)); }
         else other.push(f);
       }
       if(other.length) feats.push(..._wholeLines({type:'FeatureCollection',features:other},t).features);
@@ -814,8 +815,8 @@ export function timeBorders(HOST){
         const NAME=f[0].en;
         /* (#R695) the record's QID fills the languages OHM did not write. ⚠ `f[0]` goes in LAST
            in `hnFor`, so what the upstream itself wrote always wins. */
-        feats.push({type:'Feature',geometry:_hbGeomOf(d,i),properties:{NAME:NAME,name:NAME,_i18n:hnFor('histBorders',NAME,f[1],f[0])||f[0]}});
-        const lg=_hbLineOf(d,i); if(lg) lines.push(_lineFeat(lg,null,'ohm')); }
+        feats.push({type:'Feature',geometry:_hbGeomOf(d,i),properties:{NAME:NAME,name:NAME,_i18n:hnFor('histBorders',NAME,f[1],f[0])||f[0],...(f[1]?{_qid:f[1]}:{})}});
+        const lg=_hbLineOf(d,i); if(lg) lines.push(_lineFeat(lg,null,'ohm',f[1])); }
       const fc={type:'FeatureCollection',features:feats};
       _lnOf.set(fc,new Map([['*',{type:'FeatureCollection',features:lines}]]));   /* (#R531) what `imtb-line` strokes — the same at every date ('*'): CShapes and OHM are never redrawn */
       return fc; }

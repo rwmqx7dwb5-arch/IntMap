@@ -3,12 +3,21 @@
 import { samePlace, withoutCorroboratedOverlap } from './border-same-place.js';
 
 const NSW_COUNTIES = { set: 'histadmrecon_sasia_oceania', source: 'recon:AUS-nsw-counties-1829' };
+const VICTORIA_COUNTIES = { ...NSW_COUNTIES, source: 'recon:AUS-vic-counties-1849' };
 const COLONIAL_PERIOD = { from: 18860101, until: 19010101, exhaustiveLandFrontiers: true };
+const PORT_PHILLIP = { ...VICTORIA_COUNTIES, record: 'ohm', exhaustiveLandFrontiers: true };
 const COLONIAL_EXTERIOR = { set: 'histadmrecon', exhaustiveLandFrontiers: true, record: 'cshapes' };
 const AUSTRALIAN_REVIEWS = [
+  // The 1849 proclamation covered the survey from the coast to 36°S. The extension reached the Murray on 7 Dec 1850.
+  { ...PORT_PHILLIP, from: 18490302, until: 18501207, id: 'wade-survey', sides: ['Q18348382', 'Q35715'] },
+  { ...PORT_PHILLIP, from: 18501207, until: 18510701, id: 'victoria-south-australia', sides: ['Q18348382', 'Q35715'] },
+  { ...PORT_PHILLIP, from: 18510701, until: 18860101, id: 'victoria-south-australia', sides: ['Q56850459', 'Q35715'] },
+  { ...PORT_PHILLIP, from: 18510701, until: 18860101, id: 'nsw-victoria', sides: ['Q18348382', 'Q56850459'] },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-south-australia', sides: [901, 903], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-queensland', sides: [901, 905], record: 'cshapes' },
+  { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
+  { ...VICTORIA_COUNTIES, ...COLONIAL_PERIOD, id: 'victoria-south-australia', sides: [904, 903], record: 'cshapes' },
 ];
 
 const REVIEWS = [...AUSTRALIAN_REVIEWS,
@@ -45,6 +54,7 @@ export function loadSharedFrontierGeometry() {
 }
 
 const line = coordinates => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} });
+const ownerOf = feature => feature.properties?._gw ?? feature.properties?._qid;
 
 function partition(features, test) {
   const selected = [];
@@ -55,11 +65,29 @@ function partition(features, test) {
 
 function observesBothSides(review, evidence) {
   return !!evidence?.polities && review.sides.every(id => evidence.polities.has(id))
-    && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(f.properties?._gw));
+    && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(ownerOf(f)));
 }
 
 function identifiedExterior(features, guide) {
   return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true });
+}
+
+function exactCommonStroke(features, [left, right]) {
+  const segments = new Map();
+  const common = new Map();
+  const collect = (feature, visit) => {
+    const { type, coordinates } = feature.geometry;
+    const lines = type === 'LineString' ? [coordinates] : coordinates;
+    for (const path of lines) for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i], ap = a[0] + ',' + a[1], bp = b[0] + ',' + b[1];
+      visit(ap < bp ? ap + '|' + bp : bp + '|' + ap, [a, b]);
+    }
+  };
+  for (const f of features) if (ownerOf(f) === left) collect(f, (key, segment) => segments.set(key, segment));
+  for (const f of features) if (ownerOf(f) === right) collect(f, key => {
+    if (segments.has(key)) common.set(key, segments.get(key));
+  });
+  return common.size ? [{ type: 'Feature', geometry: { type: 'MultiLineString', coordinates: [...common.values()] }, properties: {} }] : [];
 }
 
 /* CShapes draws some common edges with extra vertices on one side. Compare
@@ -74,7 +102,7 @@ function commonStroke(features, [left, right]) {
   };
   const axes = new Map();
   for (const feature of features) {
-    const owner = feature.properties._gw;
+    const owner = ownerOf(feature);
     const side = owner === left ? 0 : owner === right ? 1 : -1;
     if (side < 0) continue;
     const { type, coordinates } = feature.geometry;
@@ -155,13 +183,13 @@ function withoutReviewedFrontierInk(features, day, evidence, table, reviews, mat
     const guide = table[review.id];
     if (!guide?.length) continue;
     const national = evidence.strokes.filter(f => f.properties?._rec === review.record
-      && review.sides.includes(f.properties?._gw));
+      && review.sides.includes(ownerOf(f)));
     if (!national.length) continue;
     const { selected, rest } = matchesRecord ? partition(result, f => matchesRecord(f, review)) : { selected: result, rest: [] };
     if (!selected.length) continue;
     const identified = identifiedExterior(selected, guide);
     if (!identified.eraMatched?.length) continue;
-    const shared = commonStroke(national, review.sides);
+    const shared = (review.record === 'ohm' ? exactCommonStroke : commonStroke)(national, review.sides);
     if (shared.length) {
       const remaining = withoutCorroboratedOverlap(identified.eraMatched, shared, HISTORICAL_TOLERANCE_KM);
       if (remaining !== identified.eraMatched) result = rest.concat(identified.era, remaining);
