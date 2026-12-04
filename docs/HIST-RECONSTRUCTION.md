@@ -21,7 +21,7 @@
 | `ne-admin1@ca96624` | Natural Earth 10m admin-1（全精度・commit 固定） | パブリックドメイン | 現代の区分の「この形はいつからか」と、分割前の親区分（＝今の区分の和集合） |
 | `ristat-1897-uyezd@v3` | ロシア帝国 1897 年の郡 824（RISTAT） | CC0（出典表示の依頼） | 県 = 郡の和集合。1897 年から前後へ、外周の変化まで |
 | `gb-adm1@2026-10-06`・`gb-adm2@…`・`gb-adm3@…` | geoBoundaries gbOpen の各国 ADM1／ADM2／ADM3（データセットごとに commit 固定・`scripts/histrecon/atoms/geoboundaries-manifest.json`） | データセットごと（PD・CC0・CC BY・CC BY IGO・ODbL・CC BY-SA）。継承条項つきの部品から組んだ記録はその条件で提供（LICENSE §5、記録ごとの `sources[].offeredUnder`） | 今日の郡・市町村の和集合として、それより前の州・県。郡境がその期間に引き直されていないことを変更一覧で示せる所だけ |
-| `au-cadastre@2026-12-02` | オーストラリア各州の測量局が今日公開する植民地期からの地籍区分（いまは NSW Spatial Services の郡 141 と、Tasmania の the LIST の land district 20（郡 18 と同じ名前・同じ境界、ほかに Flinders・King）。州ごとに `group`。ArcGIS の配信は commit を持たないので、読んだ集合の SHA-256 を `scripts/histrecon/atoms/au-cadastre.mjs` に固定し、違う答えは拒む） | 州ごと（NSW: CC BY 4.0、Tasmania: CC BY 3.0 AU） | 1901 年より前の植民地の第 1 層。時代地図は植民地そのものを政体として描くので、植民地の区分は郡（植民地期の国勢調査の集計単位）。郡は設置年から連邦成立（1901-01-01）まで、今日の線で（§0b・境界の変更の記録が無い）。設置前の土地は牧畜区（線を運ぶ部品が無い）として `unresolved` |
+| `au-cadastre@2026-12-02` | 植民地期からの地籍区分を州別の `group` で扱う。NSW Spatial Services の郡 141 と、Tasmania の the LIST の land district 20（郡 18 と同じ名前・同じ境界、ほかに Flinders・King）。Victoria はメルボルン大学に関連する ArcGIS Online アカウント `athomas3_UOM` が公開した郡 37 で、測量年月・方法の記載はない。郡の記事と 1876 年の郡の地図で所属を独立に確認できる 1,787 parish のうち 1,777 が公開形状と一致した（`scripts/histrecon/sasia-oceania/vic-parish-county.json` の `check`）。ArcGIS の配信には commit がないため、読んだ集合の SHA-256 を `scripts/histrecon/atoms/au-cadastre.mjs` に固定する | NSW は CC BY 4.0、Tasmania は CC BY 3.0 AU、Victoria は記載なし（`unknown`） | 1901 年より前の植民地の第 1 層は、植民地期の国勢調査の集計単位である郡。NSW・Tasmania は設置から連邦成立（1901-01-01）まで、今と同じ所を公開地籍の線で描く（§0b）。Victoria は官報にある 1853 年の正式画定と 1870・1871・1873・1881・1894 年の境界変更で該当期間を分け、当時の線を確認できていない期間は後世の形状を `approximate` とし、官報と根拠を記録する。郡の存在を確認できる以前は、先行する牧畜区などの線を運ぶ部品がなく `unresolved` とする |
 | 明治（`scripts/histrecon/assembled/meiji.mjs`） | 国土数値情報 N03 1920 年の郡・町村（CC BY 4.0 相当）と e-Stat 2020 小地域の大字（政府標準利用規約 2.0・CC BY 4.0 互換） | 同左 | 府県 1871-12 → 1890-12（試作として承認済み） |
 
 ### 現代の区分を部品にするときの 2 つの形
@@ -190,3 +190,4 @@ ADM2 の県ごとの和集合とも互いに合わない——2026-11-17 実測�
   ファイルに併せる。ある地域の分がこのマシンに無ければ併せずに止まる（その地域を一度 `--region` で組む）。
 - いまの地域: `east-asia`（中国・朝鮮・モンゴル・台湾。日本の明治の府県は既存の検査が最上位のファイルの行を
   読んでいるので、まだ最上位）、`sasia-oceania`（植民地期ニューサウスウェールズ・タスマニアの郡）。
+  読んでいるので、まだ最上位）。
