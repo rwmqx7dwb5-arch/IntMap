@@ -14,12 +14,11 @@
  *                     (the CShapes end year) — sovereignty unchanged, so the present units are the default;
  *                   · a present-day first-level unit (data/admin1-world.json.gz, the outline set the fill
  *                     is built from) lies there;
- *                   · no first-level unit is drawn over it at y (scripts/hist-fidelity.mjs firstLevelAt —
- *                     the same reader the coverage measure uses);
+ *                   · no first-level unit is drawn over it at y, including tracked present-day outlines
+ *                     that the map draws at this location;
  *                   · the evidence used by the coverage ledger does not say today's unit or this part was absent.
  *                 A Wikidata date whose administrative meaning has not been confirmed never proves absence.
- *                 These cells remain in the total and have their own measured backlog, because the previous
- *                 version of this gate omitted them. Both backlogs are checked for increases.
+ *                 These cells remain in the total and have their own measured backlog, alongside other undrawn ground. Both backlogs are checked for increases.
  *                 Reported in km² per year, by present-day country.
  *    names      — measured HERE: every first-level unit drawn at y carries a label in some language
  *                 (a drawn unit without one is the «地方名が消えた» shape). Must be 0.
@@ -85,6 +84,7 @@ export function cellErased({ same, unit, drawn, reason }) {
 
 export async function measureAll(years, root = ROOT) {
   const HF = await import(pathToFileURL(path.join(root, 'scripts', 'hist-fidelity.mjs')).href);
+  const { continuityAt } = await import(pathToFileURL(path.join(root, 'scripts', 'hist-continuity.mjs')).href);
   const K = await import(pathToFileURL(path.join(root, 'js', 'hist-knowledge.js')).href);
   const bs = HF.bundles();
   const fill = bs.find(({ file }) => /admin-fill/.test(file))?.b;
@@ -98,6 +98,7 @@ export async function measureAll(years, root = ROOT) {
   for (const y of years) {
     const P = HF.politiesAt(y), units = HF.firstLevelAt(bs, y), m = K.measure(P, units, RES);
     const why = HF.holeWhy(bs, y), day = y * 10000 + 701;
+    const { r } = continuityAt(bs, day);
     let erased = 0, unverifiedDates = 0, same = 0;
     const byIso = {};
     for (let j = 0; j < G.NY; j++) {
@@ -109,6 +110,7 @@ export async function measureAll(years, root = ROOT) {
         if (u < 0 || P[c].nm !== nowName[k]) continue;
         same += w;
         if (m.cells.cov[k] || !cellErased({ same: true, unit: true, drawn: false, reason: why(u)[0] })) continue;
+        if (r.todayAt(G.lonC(i), G.latC(j))) continue;
         const { code, iso3 } = outlines[u];
         if (code && entityDates[code] > day) unverifiedDates += w;
         else erased += w;

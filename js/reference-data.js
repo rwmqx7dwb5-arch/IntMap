@@ -719,8 +719,7 @@ export const IntMapRefData = (function(){
      cite:'出典：政府統計の総合窓口(e-Stat)（https://www.e-stat.go.jp/）「国勢調査 2020年 小地域（町丁・字等別）境界データ」を加工して作成。'},
     /* ⚠⚠⚠ (#R700) THE LICENCE AND THE CITATION ARE VALUES ON THE ROW, NOT A SENTENCE SOMEBODY
        REMEMBERED TO WRITE. CShapes is CC BY-NC-SA 4.0 — attribution is a CONDITION of redistributing
-       it, and IntMap redistributes it as 5.6 MB of committed bytes (data/cshapes.js) rather than as
-       a live call. This row named the publisher and said nothing about what shipping their record
+       it, and IntMap redistributes it in the committed data/cshapes.js bundle. This row named the publisher and said nothing about what shipping their record
        costs, which is exactly the shape #R689 measured on Pleiades: the obligation was prose, and
        prose is addressed to whoever reads the file next, who is not a program.
        ⚠ The neighbouring rows carry the licence INSIDE `n` («Wikidata (CC0 1.0)»), and `n` cannot
@@ -738,6 +737,9 @@ export const IntMapRefData = (function(){
     {n:'CShapes 2.0 (Schvitz et al., ETH Zürich)',u:'https://icr.ethz.ch/data/cshapes/',
      lic:'CC BY-NC-SA 4.0',
      cite:'Schvitz, Guy, Seraina Rüegger, Luc Girardin, Lars-Erik Cederman, Nils Weidmann, and Kristian Skrede Gleditsch. 2022. "Mapping The International System, 1886-2017: The CShapes 2.0 Dataset." Journal of Conflict Resolution 66(1): 144–61.'},
+    {n:'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',u:'https://data.gov.tw/en/datasets/7442',
+     lic:'Open Government Data License, version 1.0 (Taiwan)',licUrl:'https://data.gov.tw/en/license',credit:true,
+     cite:'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. IntMap uses the outlines of selected islands in Kinmen and Matsu.'},
     /* ⚠ (#R409) THE MAP NAMED THIS SOURCE AND THIS PAGE DID NOT LIST IT. The two world-war layers
        credit «the documented record, compiled in scripts/wars/» in their MapLibre attribution and
        in their legend, and until this round a reader who followed that credit to the Sources page

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cellErased, hasLabel, judge, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
+import { cellErased, hasLabel, judge, measureAll, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
 import { holes, neGrid } from '../scripts/hist-fidelity.mjs';
 import { collectBundles, evaluate, BUILDER_REASONS, REFUSED_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
@@ -89,7 +89,13 @@ test('the shipped ledger lends a date, a reason, and every swept year', () => {
   for (const y of sweepYears()) assert.ok(Number.isFinite(l.years[y]), String(y));
 });
 
-test('bundle readers: refused and holes in a data/hist* bundle are read as not-drawn entries; a source-stated absence lacks nothing', () => {
+test('the 1951 sweep counts tracked present divisions the map already draws', async () => {
+  const [row] = await measureAll([1951]);
+  const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));
+  assert.deepEqual(judge([row], ledger, ledger.measured), []);
+});
+
+test('bundle readers distinguish recorded absence from undrawn ground', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'histnd-'));
   try {
     fs.mkdirSync(path.join(tmp, 'data'));
@@ -116,7 +122,7 @@ test('absence reasons below the share threshold survive when their country quali
   const { ucell, units } = neGrid();
   const cid = new Int32Array(ucell.length).fill(-1);
   const cov = new Uint8Array(ucell.length);
-  for (const [code, n] of [[null, 92], ['JP-20', 4], ['JP-21', 4]]) {
+  for (const [code, n] of [['US-CA', 92], ['JP-20', 4], ['JP-21', 4]]) {
     let left = n;
     for (let k = 0; k < ucell.length && left; k++) {
       if ((units[ucell[k]]?.code ?? null) !== code) continue;

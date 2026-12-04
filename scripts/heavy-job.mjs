@@ -11,10 +11,17 @@ const JOBS = Object.freeze({
   'hist-clio': {
     script: 'scripts/build-hist-clio.mjs',
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json'],
-    prepare: ['--fetch-shapes'],
+    steps: [['--fetch-shapes'], []],
     verify: ['--check'],
   },
-  'static-checks': { script: 'scripts/static-checks.mjs', outputs: [] },
+  'hist-polity': {
+    script: 'scripts/build-hist-clio.mjs',
+    outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json', 'data/hist-coast-snap.js'],
+    // Use the reviewed late OHM bundle in the checkout. Refreshing OHM is a separate source update.
+    steps: [['--fetch-shapes'], [], ['--coast-snap']],
+    verify: ['--check'],
+  },
+  'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -55,8 +62,7 @@ function checkOutputs(job, changed) {
 }
 
 function build(job) {
-  if (job.prepare) node([job.script, ...job.prepare]);
-  node([job.script]);
+  for (const args of job.steps) node([job.script, ...args]);
   if (job.verify) node([job.script, ...job.verify]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
 }
