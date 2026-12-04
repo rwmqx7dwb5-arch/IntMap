@@ -30,6 +30,8 @@ newsjp: 選んだ日に有効な史料で歴史地図を合わせ、琉球・蝦
 
 線精度の検査は地図と同じ日付の年別地図片を読み、共有辺を一度数える。海岸補完は塗りつぶしだけに使うので線の計測から外す。日付が異なる輪郭を合算する従来の単位を、各版で同時に見える粗線の最大延長の合計に置き換えた。従来の公開データも同じ計器で測り直し、その値を比較の基準にした。
 
+地域別の消去検査も、現代の行政区分を引き継いで描く地点を実描画と同じ関数で照合する。27年すべてで従来の上限を下回った。1951年に政体の表示が加わったクウェートの Al Ahmadi 周辺では、区分を描くための史料が未確認の約680 km²を引き続き数える。現代の輪郭を同定できた区分の描画を含め、最新の main と比較した18年分で第一級区分の陸地セルに増減はなかった。
+
 ## 出典
 
 - [米陸軍戦史の朝鮮戦争第4期](https://history.army.mil/portals/143/Images/Publications/catalog/19-4.pdf)、[1951-11-27 の休戦交渉記録](https://history.state.gov/historicaldocuments/frus1951v07p1/d746)、[朝鮮休戦協定](https://www.archives.gov/milestone-documents/armistice-agreement-restoration-south-korean-state)

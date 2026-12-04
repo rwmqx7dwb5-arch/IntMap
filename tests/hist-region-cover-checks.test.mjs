@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cellErased, hasLabel, judge, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
+import { cellErased, hasLabel, judge, measureAll, sweepYears, SWEEP_FROM, SWEEP_TO, OTHER_INSTRUMENTS, LEDGER } from '../scripts/hist-region-cover.mjs';
 import { collectBundles, evaluate, BUILDER_REASONS, REFUSED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,6 +82,12 @@ test('the shipped ledger lends a date, a reason, and every swept year', () => {
   assert.match(l.expires, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(l.why.length > 20);
   for (const y of sweepYears()) assert.ok(Number.isFinite(l.years[y]), String(y));
+});
+
+test('the 1951 sweep counts tracked present divisions the map already draws', async () => {
+  const [row] = await measureAll([1951]);
+  const ledger = JSON.parse(fs.readFileSync(LEDGER, 'utf8'));
+  assert.deepEqual(judge([row], ledger, ledger.measured), []);
 });
 
 test('bundle readers: refused, holes and unplaced in a data/hist* bundle are read as not-drawn entries', () => {
