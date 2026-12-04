@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { jobMatrix, previousBuild, reusableNames, verifyReceipt } from '../scripts/heavy-job.mjs';
+import { artifactDirectory, jobMatrix, previousBuild, reusableNames, verifyReceipt } from '../scripts/heavy-job.mjs';
 import { RECON_REGIONS } from '../js/border-coast.js';
 import { topCountryJob, topShards } from '../scripts/histrecon/top-shards.mjs';
 import { zip } from './helpers/zip.mjs';
@@ -108,4 +108,14 @@ test('earlier outputs are reused only outside declared changed source scopes', (
   const assets = ['scripts/histrecon/estat-koaza.mjs', '.github/workflows/developer-build.yml'];
   assert.deepEqual([...reusableNames(assets, shards, ['regional'])], ['india', 'hist-recon-region-regional']);
   assert.deepEqual([...reusableNames([...assets, 'data-assets.json'], shards, ['regional'])], []);
+});
+
+test('a single flat artifact and artifacts grouped by job both resolve', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'histrecon-parts-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  assert.equal(artifactDirectory(root, 'job'), root);
+  const nested = join(root, 'job');
+  await mkdir(nested);
+  await writeFile(join(nested, 'receipt.json'), '{}');
+  assert.equal(artifactDirectory(root, 'job'), nested);
 });

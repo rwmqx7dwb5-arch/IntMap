@@ -243,19 +243,33 @@ async function produce(name, out, request, revision) {
   return writeArtifact(name, out, request, job.outputs);
 }
 
+export function artifactDirectory(root, name) {
+  const nested = join(root, name);
+  return existsSync(join(nested, 'receipt.json')) ? nested : root;
+}
+
 async function assemble(out, request, revision, partsRoot) {
   requireCleanRequest(request, revision);
   const expected = input();
-  const { INTMAP_RECON_REUSE_REVISION: prior, INTMAP_RECON_REUSE_REQUEST: priorRequest,
-    INTMAP_RECON_REUSE_DIR: priorDir } = process.env;
-  const reuse = prior ? reusableJobs(prior) : new Set();
-  if (prior && (!/^[0-9a-f]{24}$/u.test(priorRequest ?? '') || !priorDir)) {
-    throw new Error('Missing previous reconstruction request or artifact directory.');
+  const { INTMAP_RECON_REUSE_SOURCES: planned, INTMAP_RECON_REUSE_DIR: priorDir } = process.env;
+  const earlier = planned ? JSON.parse(planned) : [];
+  const reuse = new Map();
+  for (const run of earlier) {
+    const allowed = reusableJobs(run.revision);
+    if (!priorDir || !/^[1-9][0-9]*$/u.test(run.id) || !/^[0-9a-f]{24}$/u.test(run.request) ||
+        run.jobs.some(name => !allowed.has(name) || reuse.has(name))) {
+      throw new Error('Invalid ownership in previous reconstruction artifacts.');
+    }
+    for (const name of run.jobs) reuse.set(name, run);
   }
-  const source = (name) => reuse.has(name) ? {
-    dir: join(priorDir, name), request: priorRequest, input: { ...expected, revision: prior },
-    key: reconstructionCacheKey(name, prior),
-  } : { dir: join(partsRoot, name), request, input: expected };
+  const source = (name) => {
+    const run = reuse.get(name);
+    if (!run) return { dir: artifactDirectory(partsRoot, name), request, input: expected };
+    return {
+      dir: artifactDirectory(join(priorDir, run.id), name), request: run.request,
+      input: { ...expected, revision: run.revision }, key: reconstructionCacheKey(name, run.revision),
+    };
+  };
   const accepted = (result, name, src, patchSha256) =>
     matchesReceipt(result, name, src.request, src.input, patchSha256) && (!src.key || result.cacheKey === src.key);
   const parts = [];
@@ -308,9 +322,41 @@ async function assemble(out, request, revision, partsRoot) {
   console.log('Regional duration (ms): ' + JSON.stringify(regionMilliseconds) + '; country shards (ms): ' + JSON.stringify(shardMilliseconds) + '; serial assembly: ' + (Date.now() - started));
   await writeArtifact(RECON, out, request, RECON_OUTPUTS, {
     withheldSha256: await digestFile(withheld), tileSha256, regionMilliseconds, shardMilliseconds,
-    ...(prior && { reused: { revision: prior, request: priorRequest, jobs: [...reuse].sort() } }),
+    ...(earlier.length && { reused: earlier }),
     assemblyMilliseconds: Date.now() - started,
   });
+}
+
+const RUN_IDS = /^[1-9][0-9]*(?:,[1-9][0-9]*){0,3}$/u;
+
+function reusePlan(ids) {
+  if (!RUN_IDS.test(ids ?? '')) throw new Error('Select one to four previous reconstruction run IDs.');
+  const repo = process.env.GITHUB_REPOSITORY;
+  const unused = new Set(jobMatrix(RECON));
+  const sources = [];
+  for (const id of new Set(ids.split(','))) {
+    const url = 'repos/' + repo + '/actions/runs/' + id;
+    const run = JSON.parse(gh('api', url));
+    const request = previousBuild(run, run.head_sha);
+    git('fetch', '--no-tags', 'origin', run.head_sha);
+    const allowed = reusableJobs(run.head_sha);
+    const available = JSON.parse(gh('api', url + '/artifacts?per_page=100',
+      '--jq', '[.artifacts[] | select(.expired == false) | .name]'));
+    const jobs = available.filter(name => allowed.has(name) && unused.delete(name)).sort();
+    if (jobs.length) sources.push({ id, request, revision: run.head_sha, jobs });
+  }
+  if (!sources.length) throw new Error('The previous runs have no reusable group under the current tracked inputs.');
+  return { builds: [...unused], sources };
+}
+
+function downloadReuse(directory, sources) {
+  for (const { id, revision, jobs } of JSON.parse(sources)) {
+    if (!/^[1-9][0-9]*$/u.test(id) || !/^[0-9a-f]{40}$/u.test(revision)) throw new Error('Invalid previous run metadata.');
+    git('fetch', '--no-tags', 'origin', revision);
+    const allowed = reusableJobs(revision);
+    if (jobs.some(name => !allowed.has(name))) throw new Error('Invalid previous group metadata.');
+    gh('run', 'download', id, '--dir', join(directory, id), ...jobs.flatMap(name => ['--name', name]));
+  }
 }
 
 async function remoteBuild(name, job, reuseRun) {
@@ -391,6 +437,11 @@ async function main([name, option, out, request, revision]) {
     console.log(JSON.stringify(jobMatrix(option, out)));
     return;
   }
+  if (name === 'reuse-plan') {
+    console.log(JSON.stringify(reusePlan(option)));
+    return;
+  }
+  if (name === 'download-reuse') return downloadReuse(option, out);
   if (name === 'cache-key') {
     const shard = topCountryJob(option);
     console.log('key=' + reconstructionCacheKey(option));
@@ -412,8 +463,8 @@ async function main([name, option, out, request, revision]) {
     return collectRemoteBuild(name, job, out, requestId, expected, run.status, run.conclusion);
   }
   if (option === '--reuse') {
-    if (name !== RECON || !/^[1-9][0-9]*$/u.test(out ?? '') || request) {
-      throw new Error('--reuse needs one previous whole reconstruction run ID.');
+    if (name !== RECON || !RUN_IDS.test(out ?? '') || request) {
+      throw new Error('--reuse needs one to four previous reconstruction run IDs.');
     }
     return remoteBuild(name, job, out);
   }
