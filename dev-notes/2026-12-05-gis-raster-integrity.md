@@ -2,7 +2,7 @@
 title: GeoTIFF の有効画素と COG の総量を保ち、ラスターを窓で読み直す
 date: 2026-12-05
 pr: 1693
-perf-growth: async.chunks.gis-core, async.chunks.gis-cog, async.chunks.gis-geotiff
+perf-growth: async.chunks.gis-core, async.chunks.gis-cog, async.chunks.gis-geotiff, async.chunks.gis-recovery
 newsen: GeoTIFF internal masks now exclude invalid pixels from analysis. COG totals use original samples, and zooming into a large drawn raster shows its source detail.
 newsjp: GeoTIFF の内部マスクを解析に適用し、COG の総量は元画素から計算します。大きなラスターは地図を拡大すると元の詳細を表示します。
 ---
@@ -38,3 +38,10 @@ GIS を開いた後に読む経路に、投影と算術の窓処理、取得時�
 数量・垂直基準・由来の読取をそれぞれ追加した。
 [基準ビルド](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47390566633/job/145278498278)
 [変更後ビルド](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47419761446/job/145346333907)
+
+衛星の品質・垂直基準を追加した候補 37a40ea5f の同じ指標では、`gis-core` が 716,022 → 724,541 bytes、
+`gis-cog` が 9,857 → 13,841 bytes、`gis-geotiff` が 29,734 → 32,659 bytes、
+`gis-recovery` が 5,796 → 9,004 bytes。復元側の増加は、ラスター断片の SHA-256、全帯を開かない窓読取、
+表示用概要、通常のプロジェクト保存でも共有できる格子断片の読み戻しを担う。
+起動と遅延読込の raw/gzip 集計はいずれも許容帯内だった。
+[37a40ea5f の計測元](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47428789745/job/145387986536)
