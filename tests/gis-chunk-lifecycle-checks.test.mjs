@@ -10,6 +10,7 @@ import { makeGisRuntime } from '../js/gis-core.js';
 import { makeRenderWitness } from '../js/render-witness.js';
 import { packedParts, restorePacked } from '../js/gis-recovery.js';
 import { fakeIDB } from './helpers/geo-shared.mjs';
+import { importModule } from './helpers/import-module.mjs';
 import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
 import { readFileSync } from 'node:fs';
 
@@ -467,5 +468,57 @@ test('packed project parts preserve XY, XYZ, XYM, XYZM and mixed coordinate dime
   } finally {
     data.clear();
     await restored.dispose();
+  }
+});
+
+test('Atlas text ranges and membership use the same comparisons as array and packed GIS filters', async () => {
+  const { data, ops } = await boot();
+  const pick = () => Object.assign(value => value, { arr: values => values[0] });
+  const { atlasQuery } = await importModule('js/atlas-query.js', {
+    globals: { window: globalThis.window },
+    mocks: { 'js/lang-registry.js': { IntMapLang: { pick, pickArgs: () => (...args) => args } } },
+  });
+  try {
+    const rows = [
+      feature(0, { code: '9007199254740992', text: '11', word: 'abc' }),
+      feature(1, { code: '9007199254740993', text: '11.0', word: 'ABC' }),
+    ];
+    const chunks = makeChunkStore();
+    for (const row of rows) chunks.addFeatures([row]);
+    const records = [data.add({ features: rows }), data.add({ chunked: chunks })];
+    const atlas = atlasQuery({ lang: 'en' });
+    const cases = [
+      { field: 'code', op: 'between', value: [rows[1].properties.code, rows[1].properties.code], expected: rows[1] },
+      { field: 'text', op: 'between', value: ['11', '11'], expected: rows[0] },
+      { field: 'text', op: 'in', value: ['11'], expected: rows[0] },
+      { field: 'word', op: 'in', value: ['abc'], expected: rows[0] },
+    ];
+    for (const record of records) {
+      for (const field of ['code', 'text']) assert.equal(data.declareField(record.id, field, { type: 'text' }).ok, true);
+      for (const { field, op, value, expected } of cases) {
+        const hit = await ops.run({ op: 'filter', inputs: [record.id], params: { where: [{ field, op, value }] } });
+        assert.deepEqual(hit.dataset.features(), [expected]);
+        const condition = op === 'between'
+          ? { col: field, op, min: value[0], max: value[1] }
+          : { col: field, op, values: value };
+        const queried = await atlas.run({ from: record.id, show: ['code'], where: [condition] });
+        assert.equal(queried.matched, 1, field + ' ' + op);
+        assert.equal(queried.rows[0].v.code, expected.properties.code);
+      }
+    }
+    window.IntMapGazetteer = { warm: async () => [
+      [null, null, 1, 2, 'Alpha', '', 1200],
+      [null, null, 1, 3, 'Alpha', '', 2500],
+      [null, null, 1, 4, 'Omega', '', 1500],
+    ] };
+    const builtIn = await atlas.run({ from: 'cities', show: ['name', 'pop'], where: [
+      { col: 'pop', op: 'between', min: '1k', max: '2k' },
+      { col: 'name', op: 'in', values: ['ALPHA'] },
+    ] });
+    assert.equal(builtIn.matched, 1);
+    assert.equal(builtIn.rows[0].v.pop, 1200);
+  } finally {
+    data.clear();
+    delete globalThis.window;
   }
 });

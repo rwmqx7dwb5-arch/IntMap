@@ -788,10 +788,13 @@ export function atlasQuery(HOST) {
       }
       /* ⚠ The dataset said `number`; the row still holds the string the file held, so the read
          converts. Doing it here rather than at import keeps the reader's own bytes intact. */
+      const kind = (fld.typeStated || fld.type) === 'number' ? 'number' : 'text';
       const asNum = (typeof window !== 'undefined' && window.IntMapData) ? window.IntMapData.asNumber : (v) => (isFinite(+v) ? +v : null);
-      return col(key, [table], LA(key, key, key, key, key), '', 0,
-        intrinsic(key, (r) => (fld.type === 'number' ? asNum((r._p || {})[key]) : ((r._p || {})[key] == null ? null : String((r._p || {})[key])))),
-        UT.source, fld.type === 'number' ? 'number' : 'text', 'raw');
+      const column = col(key, [table], LA(key, key, key, key, key), fld.unit || '', 0,
+        intrinsic(key, (r) => (kind === 'number' ? asNum((r._p || {})[key]) : ((r._p || {})[key] == null ? null : String((r._p || {})[key])))),
+        UT.source, kind, 'raw');
+      column.gisType = fld.typeStated || fld.type;
+      return column;
     }
     const fixed = COLUMNS.find((c) => c.id === key && c.tables.indexOf(table) >= 0);
     if (fixed) return fixed;
@@ -920,6 +923,13 @@ export function atlasQuery(HOST) {
   function passes(cond, v, colKind) {
     if (v == null) return false;
     const op = cond._op;
+    const gisType = cond._col?.gisType;
+    if (gisType === 'text' && (op === 'between' || op === 'in')) {
+      const want = op === 'between'
+        ? (Array.isArray(cond.value) ? cond.value : [cond.min ?? cond.from, cond.max ?? cond.to])
+        : (cond.values ?? cond.value ?? []);
+      return typeof window !== 'undefined' && window.IntMapGisOps?.matchesCondition?.(v, op, want, gisType) === true;
+    }
     /* ⚠ (#R740) A MOMENT IS COMPARED AS A MOMENT. An ISO timestamp does sort as text, so `>=` on
        the raw strings looks right — until the other side is 「2026-08-16」, which is what a reader
        and a planner actually write, and which is SHORTER than the row's own

@@ -436,7 +436,8 @@ export function makeGisOps() {
        asNumber, so 「12 km」 stays text here exactly as it stays text in the column typing. Two
        parsers would drift and the drift would show up as a row the panel says matches and the filter
        drops. */
-    function cmpPair(R, raw, want) {
+    function cmpPair(R, raw, want, type) {
+      if (type === 'text') return { a: String(raw), b: String(want) };
       const a = R.asNumber(raw), b = R.asNumber(want);
       if (a != null && b != null) return { num: true, a: a, b: b };
       return { num: false, a: String(raw), b: String(want) };
@@ -445,33 +446,33 @@ export function makeGisOps() {
     /* An empty cell (null / undefined / all spaces) satisfies NOTHING except `!=`: it is not that
        value, but it is not greater than it either, and treating '' as 0 or as '' < 'x' would quietly
        pull every blank row into 「500未満」. */
-    function evalCondition(R, value, op, want) {
+    function evalCondition(R, value, op, want, type) {
       const empty = R.isEmpty(value);
       switch (op) {
         case '>=': case '>': case '<=': case '<': {
           if (empty) return false;
-          const c = cmpPair(R, value, want);
+          const c = cmpPair(R, value, want, type);
           if (op === '>=') return c.a >= c.b;
           if (op === '>') return c.a > c.b;
           if (op === '<=') return c.a <= c.b;
           return c.a < c.b;
         }
-        case '==': { if (empty) return R.isEmpty(want); const c = cmpPair(R, value, want); return c.a === c.b; }
-        case '!=': { if (empty) return !R.isEmpty(want); const c = cmpPair(R, value, want); return c.a !== c.b; }
+        case '==': { if (empty) return R.isEmpty(want); const c = cmpPair(R, value, want, type); return c.a === c.b; }
+        case '!=': { if (empty) return !R.isEmpty(want); const c = cmpPair(R, value, want, type); return c.a !== c.b; }
         /* text containment, case-insensitive: a reader typing a filter is choosing a word, not a
            capitalisation, and 「Tokyo」 must find 「tokyo」. */
         case 'contains': { if (empty) return false; return String(value).toLowerCase().indexOf(String(want == null ? '' : want).toLowerCase()) >= 0; }
         case 'in': {
           if (empty) return false;
           const list = Array.isArray(want) ? want : [want];
-          for (const w of list) { const c = cmpPair(R, value, w); if (c.a === c.b) return true; }
+          for (const w of list) { const c = cmpPair(R, value, w, type); if (c.a === c.b) return true; }
           return false;
         }
         case 'between': {
           if (empty) return false;
           const pair = Array.isArray(want) ? want : [];
           if (pair.length !== 2) return false;
-          const lo = cmpPair(R, value, pair[0]), hi = cmpPair(R, value, pair[1]);
+          const lo = cmpPair(R, value, pair[0], type), hi = cmpPair(R, value, pair[1], type);
           return lo.a >= lo.b && hi.a <= hi.b;                   /* both ends included */
         }
         default: return false;
@@ -3174,9 +3175,10 @@ export function makeGisOps() {
            treated as false. Both of those would ship a row count the reader cannot question. */
         if (!hasField(ds, c.field)) return fail('unknown-field', { field: c.field == null ? null : String(c.field) });
       }
+      const fieldTypes = new Map(ds.fields.map(({ name, type, typeStated }) => [name, typeStated || type]));
       const keep = row => {
         const p = props(row);
-        return where.every(c => evalCondition(R, p[c.field], c.op, c.value));
+        return where.every(c => evalCondition(R, p[c.field], c.op, c.value, fieldTypes.get(c.field)));
       };
       if (ds.filterRows) {
         const chunked = await ds.filterRows(keep, () => ctx.tick(1, ds.count));
@@ -7762,6 +7764,10 @@ export function makeGisOps() {
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
     const KERNEL_VERSION = 'ops-19';
     const API = {
+      matchesCondition(value, op, want, type) {
+        const data = registry();
+        return !!data && evalCondition(data, value, op, want, type);
+      },
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,
       /* ⚠ (#R752) THE CLONE IS RESOLVED ON THE WAY OUT. A `valuesOf` parameter carries no `values`
