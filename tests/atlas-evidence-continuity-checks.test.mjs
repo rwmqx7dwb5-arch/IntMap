@@ -70,6 +70,10 @@ test('a short quote retains the edition, paragraph and original offsets, and nee
   assert.equal(compareDocumentClaim(excerpt, held, { excerpt }).status, 'supported');
   assert.equal(compareDocumentClaim(excerpt, held, { excerpt: 'The station was renovated.' }).status, 'insufficient');
   assert.equal(observeDocumentExcerpt(held.text + '\n' + statement, excerpt).ambiguous, true);
+  const repeated = { ...held, text: held.text + '\n' + statement + ' Annual register.' };
+  const selected = observeDocumentExcerpt(repeated, excerpt, excerpt + ' Annual register.');
+  assert.equal(selected.paragraph, 3);
+  assert.equal(repeated.text.slice(selected.start, selected.end), statement);
 });
 
 test('reordered measurements keep support, while changed values and periods do not', () => {

@@ -89,20 +89,27 @@ export function* documentBlocks(held) {
 }
 
 /** This receipt locates a quotation in the retrieved edition. It says nothing about claim support. */
-export function observeDocumentExcerpt(held, excerpt) {
+export function observeDocumentExcerpt(held, excerpt, surrounding) {
   const body = typeof held === 'string' ? held : held?.text;
   if (typeof body !== 'string' || !body.trim()) return null;
   const range = held?.range;
   const receipt = { source: held?.url, version: held?.sourceVersion, ...(range && { range }) };
-  const words = typeof excerpt === 'string' ? excerpt.normalize('NFC').trim().split(/\s+/u).filter(Boolean) : [];
+  const wordsOf = (text) => typeof text === 'string' ? text.normalize('NFC').trim().split(/\s+/u).filter(Boolean) : [];
+  const words = wordsOf(excerpt);
   if (!words.length) return { ...receipt, matched: false };
   const escape = (word) => word.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-  const pattern = new RegExp(words.map(escape).join('\\s+'), 'gu');
+  const matching = (terms) => new RegExp('(?=(' + terms.map(escape).join('\\s+') + '))', 'gu');
+  const pattern = matching(words);
+  const contextWords = wordsOf(surrounding);
+  const contextPattern = contextWords.join(' ') !== words.join(' ') && contextWords.length ? matching(contextWords) : null;
   let location;
   for (const block of documentBlocks(held)) {
     const content = block.text.normalize('NFC');
+    const contexts = contextPattern ? [...content.matchAll(contextPattern)] : [];
     let offsets;
     for (const match of content.matchAll(pattern)) {
+      const from = match.index, to = from + match[1].length;
+      if (contextPattern && !contexts.some(context => context.index <= from && context.index + context[1].length >= to)) continue;
       if (location) return { ...receipt, matched: true, ambiguous: true };
       // Decomposed and composed glyphs can occupy different numbers of code units.
       if (content !== block.text) {
@@ -113,7 +120,6 @@ export function observeDocumentExcerpt(held, excerpt) {
           offsets.push({ normalized, start: index, end: index + segment.length });
         }
       }
-      const from = match.index, to = from + match[0].length;
       location = { paragraph: block.paragraph,
         start: block.start + (offsets ? offsets.find(row => row.normalized > from).start : from),
         end: block.start + (offsets ? offsets.find(row => row.normalized >= to).end : to),

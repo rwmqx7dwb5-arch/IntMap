@@ -524,7 +524,7 @@ export function makePageWorkerExecutor(o) {
           }
           if (finding.source && typeof opt.heldDocument === 'function') {
             const doc = opt.heldDocument(finding.source, parentTurn, finding.sourceVersion, childKey);
-            const observation = observeDocumentExcerpt(doc, finding.excerpt);
+            const observation = observeDocumentExcerpt(doc, finding.excerpt, finding.excerptContext);
             if (observation) finding.documentObservation = observation;
             if (observation?.paragraph) finding.support = compareDocumentClaim(finding.claim, doc,
               { excerpt: finding.excerpt, geography: finding.place, period: finding.date, observation });
