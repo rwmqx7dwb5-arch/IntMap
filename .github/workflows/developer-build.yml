@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   plan:
-    if: inputs.job != 'hist-derived' && inputs.job != 'hist-derived-checkpoint'
+    if: inputs.job != 'hist-derived' && inputs.job != 'hist-derived-checkpoint' && inputs.job != 'hist-derived-verify'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -247,6 +247,40 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           compression-level: 0
+
+  verify-derived:
+    if: inputs.job == 'hist-derived-verify'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 6
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Download the pinned historical delivery checkpoint
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: '47378262057'
+          name: historical-derived-checkpoint
+          path: ${{ runner.temp }}/intmap-verify-checkpoint
+      - name: Verify and restore the checkpoint into the checkout
+        env:
+          REVISION: ${{ inputs.revision }}
+          INTMAP_DATA_STORE: ${{ runner.temp }}/intmap-data
+        run: node scripts/histrecon/region-derivative-checkpoint.mjs "$RUNNER_TEMP/intmap-verify-checkpoint" "$REVISION"
+      - name: Verify the precision of the restored historical delivery data
+        env:
+          NODE_OPTIONS: --max-old-space-size=10000
+        run: node scripts/hist-line-precision.mjs --check
 
   slice-reconstruction:
     if: inputs.job == 'hist-derived'

@@ -58,7 +58,7 @@ export function configureAudit(read, record, target) {
   recordSample = record;
   withinTarget = target;
 }
-export { records, presentLines, MATCH_KM, ON_LINE_KM };
+export { records, presentLines, MATCH_KM, ON_LINE_KM, nationalFrontierEvidence, adminFrontierInk, featureSegments, segKm };
 `;
 const meter = await loadText(sourceImports(metric, 'scripts'));
 const cached = new Map();
@@ -85,6 +85,29 @@ const localArea = process.env.INTMAP_AUDIT_SCOPE;
 const focus = localArea ? point => areaOf(point) === localArea
   : candidateMarks ? point => Boolean(areaOf(point)) : () => true;
 const isDouble = distance => distance > meter.ON_LINE_KM && distance <= meter.MATCH_KM;
+if (process.env.INTMAP_AUDIT_OWNER_POINT) {
+  meter.configureAudit(rel => rel === path && localCoast ? localCoast : read(rel), () => {}, () => true);
+  const point = process.env.INTMAP_AUDIT_OWNER_POINT.split(',').map(Number);
+  const records = meter.records(), day = 19000701;
+  const evidence = meter.nationalFrontierEvidence(records, day);
+  const nearest = (features, reach) => features.flatMap(feature => {
+    const segs = Array.from(meter.featureSegments([feature]));
+    let distance = Infinity, geometry;
+    for (const [a, b] of segs) {
+      if (Math.min(a[0], b[0]) > point[0] + 0.4 || Math.max(a[0], b[0]) < point[0] - 0.4
+        || Math.min(a[1], b[1]) > point[1] + 0.4 || Math.max(a[1], b[1]) < point[1] - 0.4) continue;
+      const near = meter.segKm(point, a, b);
+      if (near < distance) { distance = near; geometry = [a, b]; }
+    }
+    return distance <= reach ? [{ ...feature.properties, distance, geometry }] : [];
+  }).sort((a,b) => a.distance-b.distance);
+  const recordsOfInk = records.filter(R => R.b.levels?.some(level => level <= 4));
+  const { ordinary, verifiedExterior } = currentPolicy.partitionSharedFrontierComparisonInk(recordsOfInk
+    .flatMap(R => meter.adminFrontierInk(R, day, currentPolicy, evidence)), day, evidence);
+  console.log(JSON.stringify({ point, national: nearest(evidence.strokes, 30),
+    ordinary: nearest(ordinary, 30).slice(0, 12), verifiedExterior: nearest(verifiedExterior, 30).slice(0, 12) }, null, 2));
+  process.exit(0);
+}
 const run = (before, policy, years, present) => {
   let samples;
   meter.configureAudit(rel => {
@@ -93,7 +116,8 @@ const run = (before, policy, years, present) => {
     if (!cached.has(rel)) cached.set(rel, fromGit(baseline, rel));
     return cached.get(rel);
   }, (s, distance, exterior) => {
-    const key = JSON.stringify([s.a, s.b, s.p]);
+    const endpoints = [s.a, s.b].map(point => point.join(',')).sort();
+    const key = JSON.stringify([endpoints, s.p.map(coordinate => Math.round(coordinate * 1e11))]);
     if (!samples.has(key)) samples.set(key, []);
     samples.get(key).push({ p: s.p, w: s.w, distance: Number.isFinite(distance) ? distance : null, exterior });
   }, focus);
@@ -108,23 +132,26 @@ const run = (before, policy, years, present) => {
     }),
   };
 };
-const years = localArea === 'Australia' ? [1900] : [1900, 1925, 1936];
+const years = localArea === 'Australia' || process.env.INTMAP_AUDIT_1900 ? [1900] : [1900, 1925, 1936];
 // The only altered runtime reviews and areas are the assigned additions and the inherited Australian reviews.
 const previous = run(true, previousPolicy, years);
 const current = run(false, currentPolicy, years, previous.present);
 const australian = run(false, priorAustralianPolicy, [1900], previous.present);
 const compare = (before, after) => before.map((old, i) => {
   const next = after[i], regions = new Map(), sampleChanges = [];
-  for (const [key, oldSamples] of old.samples) {
+  const sampleKeys = new Set([...old.samples.keys(), ...next.samples.keys()]);
+  for (const key of sampleKeys) {
+    const oldSamples = old.samples.get(key) || [];
     const nextSamples = next.samples.get(key) || [];
     const weight = samples => samples.reduce((km, sample) => km + (isDouble(sample.distance) ? sample.w : 0), 0);
     const change = weight(nextSamples) - weight(oldSamples);
     if (Math.abs(change) < 1e-6) continue;
-    const area = areaOf(oldSamples[0].p) || 'Other';
+    const point = (oldSamples[0] || nextSamples[0]).p;
+    const area = areaOf(point) || 'Other';
     const group = regions.get(area) || { added: 0, removed: 0 };
     group[change > 0 ? 'added' : 'removed'] += Math.abs(change);
     regions.set(area, group);
-    sampleChanges.push({ area, coordinate: oldSamples[0].p, change, oldSamples, nextSamples });
+    sampleChanges.push({ area, coordinate: point, segment: JSON.parse(key)[0], change, oldSamples, nextSamples });
   }
   return {
     year: old.year, before: old.doubledKm, after: next.doubledKm,
