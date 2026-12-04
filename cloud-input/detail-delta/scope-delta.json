@@ -1,0 +1,62 @@
+{
+  "base": {
+    "sha256": "013bf24466684662d52ab6a6e3eee083b7a2e3f7f88cdc2983780cd7422544b2",
+    "files": 9712
+  },
+  "result": {
+    "sha256": "ec07e2d7e4e3bae25b888a95671229267219e054390d62914edf862cff97eab9",
+    "files": 9719,
+    "bytes": 860550458
+  },
+  "operations": [
+    {
+      "name": "index-hist-admin-recon.json",
+      "from": "bedb01b6456508f7a36372f9849395403d7dc65c72591d30d371041602d772e3",
+      "to": "2d241077df8da71e69975dfb74841839fc5f40608f6b0e6331c17a6c6b65cbde",
+      "bytes": 898847
+    },
+    {
+      "name": "hist-admin-recon-27ce19d1535ccf62.json",
+      "from": null,
+      "to": "c100f2eee15b2f9c7c78a13802ecd3302b16a1c67248dcaa46127cd1e6f48a47",
+      "bytes": 194911
+    },
+    {
+      "name": "hist-admin-recon-2b4efe3ba7925a51.json",
+      "from": null,
+      "to": "a32d4e9073bd73001e1749997458f675add155dda23fe3c9078e9a31ce2ab909",
+      "bytes": 164108
+    },
+    {
+      "name": "hist-admin-recon-43ae8ebe3c142d75.json",
+      "from": null,
+      "to": "3f2efa6f543c5c7d2eb99de3b204958d1720d5f77bb8e1ba54af9401885ff3d2",
+      "bytes": 194000
+    },
+    {
+      "name": "hist-admin-recon-4e033bfc903c4c3f.json",
+      "from": null,
+      "to": "883d9736a7425d2a6a5727d2330059ce29a00824f56c521b13a652b6fbe3f3d1",
+      "bytes": 194897
+    },
+    {
+      "name": "hist-admin-recon-5d43f25d1c5af2b2.json",
+      "from": null,
+      "to": "694a18b5280e06c176a5b7b35fe066028d3b4b1128b4007b0bcc4cbe687e8e3d",
+      "bytes": 194895
+    },
+    {
+      "name": "hist-admin-recon-a7cb2b4386e473ae.json",
+      "from": null,
+      "to": "ec3a5d4be774b7967c13a6003f168659d4c2db66cfc78444028a7662ab2e6242",
+      "bytes": 194852
+    },
+    {
+      "name": "hist-admin-recon-b09e1ea30f6ef6c5.json",
+      "from": null,
+      "to": "2ca38a0bc5f46597ce989717b04c773be8ab1e7ae2c958aa06c908c05aecbbfa",
+      "bytes": 194851
+    }
+  ],
+  "removed": []
+}

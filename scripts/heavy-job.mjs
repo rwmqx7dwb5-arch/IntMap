@@ -119,6 +119,12 @@ async function remoteBuild(name, job) {
 
 async function main([name, option, out, request]) {
   const producing = name === 'produce';
+  if (producing && option === 'hist-detail-archive') {
+    if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
+    process.env.REQUEST = request;
+    return node(['cloud-input/pack-detail-delta.mjs', '.', 'cloud-input/detail-delta', out,
+      'be2c615d2262d455c23ae3255df808a5afe0e55d58ca63e961704b2d928789fc']);
+  }
   const jobName = producing ? option : name;
   const job = Object.hasOwn(JOBS, jobName) ? JOBS[jobName] : null;
   if (!job) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
