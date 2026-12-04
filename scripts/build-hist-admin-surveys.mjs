@@ -39,6 +39,7 @@
  *  Usage:  node scripts/build-hist-admin-surveys.mjs --fetch    # each harvester downloads into its cache
  *          node scripts/build-hist-admin-surveys.mjs            # build from the caches
  *          node scripts/build-hist-admin-surveys.mjs --extend <keys> --fetch  # add publishers on new ground
+ *          node scripts/build-hist-admin-surveys.mjs --extend-new --fetch  # discover publishers absent from the shipped bundles
  *          node scripts/build-hist-admin-surveys.mjs --check    # verify the COMMITTED bundle, offline
  * ==========================================================================*/
 import fs from 'node:fs';
@@ -51,7 +52,8 @@ import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const LEVEL = 4;
-const EXTEND = args.includes('--extend') ? (args[args.indexOf('--extend') + 1] || '').split(',') : null;
+const explicitExtension = args.includes('--extend') ? (args[args.indexOf('--extend') + 1] || '').split(',') : null;
+const extendNew = args.includes('--extend-new');
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。
@@ -65,8 +67,8 @@ const EXTEND = args.includes('--extend') ? (args[args.indexOf('--extend') + 1] |
 export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
     /* Each survey or reconstruction carries its own source, measurement and limits. */
-    period: { start: '-0059', end: '1974' },
-    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland and Romania',
+    period: { start: '-0059', end: '1979' },
+    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland and Czechoslovakia',
     method: 'Published outlines or documented reconstructions of first-level units, with dating evidence and precision beside each row; identical consecutive snapshot rows are collapsed into one span and every row yields to OpenHistoricalMap where its in-force geometry already covers a quarter of its ground',
     resolution: 'Unit outlines simplified to a 0.004 degree tolerance with four decimals, with exclusive end dates',
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
@@ -171,6 +173,33 @@ export const GOVERNANCE = {
         "paidBy": "Swiss Federal Statistical Office — historical cantons (OPEN-BY)"
       },
       {
+        "publisher": "Central Statistics Office, Tailte Éireann and OpenStreetMap contributors",
+        "url": "https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Central Statistics Office and Tailte Éireann — Ireland’s 1926 census boundaries (CC BY 4.0)"
+      },
+      {
+        "publisher": "Phelim Birch and Paddy Matthews, via Civgraph",
+        "url": "https://civgraph.net/api/v1/catalogue?slug=eds-roi-1936",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Birch and Matthews / Civgraph — Irish electoral divisions and wards (CC BY 4.0)"
+      },
+      {
+        "publisher": "Charles University, Urban and Regional Laboratory (UrRlab)",
+        "url": "https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Charles University UrRlab — Czechoslovakia’s 1950 census boundaries (CC BY 4.0)"
+      },
+      {
         "publisher": "Virtual Shanghai (ENP-China Project)",
         "url": "https://www.virtualshanghai.net/Maps/Base?ID=2210",
         "licence": "CC0 1.0",
@@ -270,12 +299,7 @@ async function harvesters() {
     if (!mod.SOURCE || typeof mod.harvest !== 'function') continue;
     out.push({ file: 'scripts/histsurveys/' + f, mod });
   }
-  /* --only newberry,nrcan — a trial build of some publishers (never committed: --check names every one) */
-  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : EXTEND;
-  if (EXTEND && (args.includes('--only') || EXTEND.some(key => !out.some(h => h.mod.SOURCE.key === key)))) {
-    throw new Error('--extend requires known publishers and cannot be combined with --only');
-  }
-  return only ? out.filter((h) => only.includes(h.mod.SOURCE.key)) : out;
+  return out;
 }
 
 /* ⚠ A SNAPSHOT RECORD STATES THE SAME UNIT AGAIN AT EVERY SNAPSHOT. NRCan's territorial evolution is
@@ -331,15 +355,32 @@ function retainedRows(bundles) {
 }
 
 async function main() {
-  const hs = await harvesters();
-  if (args.includes('--fetch')) { for (const h of hs) { console.error('· fetch ' + h.mod.SOURCE.key); await h.mod.fetchRaw(); } }
-
+  const available = await harvesters();
+  /* --only builds a trial bundle. An extension keeps every already published source. */
+  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+  if ((only && (extendNew || explicitExtension)) || (extendNew && explicitExtension)) {
+    throw new Error('Select just one of --only, --extend and --extend-new');
+  }
+  const gaps = HIST_ADMIN_GAPS.filter(g => g.derived === false);
+  const existing = extendNew || explicitExtension ? gaps.map(gap => ({ gap, data: loadBundle(gap.file) })) : [];
+  const sources = Object.assign({}, ...existing.map(({ data }) => data.sources));
+  const extension = extendNew ? available.map(h => h.mod.SOURCE.key).filter(key => !Object.hasOwn(sources, key)) : explicitExtension;
+  if (extension?.some(key => !available.some(h => h.mod.SOURCE.key === key))) throw new Error('--extend requires known publishers');
+  if (extension?.some(key => Object.hasOwn(sources, key))) throw new Error('--extend only adds publishers; use a full rebuild to revise a published source');
+  if (extension?.length === 0) {
+    console.log('No new historical survey publishers to add.');
+    return;
+  }
+  const selected = extension || only;
+  const hs = selected ? available.filter(h => selected.includes(h.mod.SOURCE.key)) : available;
+  if (args.includes('--fetch')) {
+    for (const h of hs) {
+      console.error('· fetch ' + h.mod.SOURCE.key);
+      await h.mod.fetchRaw();
+    }
+  }
   const rec = recordUnits();
   const TOL = rec.tolerance, DEC = Number.isFinite(rec.decimals) ? rec.decimals : 4;
-  const gaps = HIST_ADMIN_GAPS.filter(g => g.derived === false);
-  const existing = EXTEND ? gaps.map(gap => ({ gap, data: loadBundle(gap.file) })) : [];
-  const sources = Object.assign({}, ...existing.map(({ data }) => data.sources));
-  if (EXTEND?.some(key => Object.hasOwn(sources, key))) throw new Error('--extend only adds publishers; use a full rebuild to revise a published source');
   if (existing.some(({ data }) => data.tolerance !== TOL || data.decimals !== DEC)) throw new Error('Published surveys use different geometry precision; re-run the full build');
   const retained = retainedRows(existing);
   const rows = [...retained], dropped = {};
@@ -382,7 +423,7 @@ async function main() {
       const polys = multi(u.coords).map((poly) => poly.filter((r) => r && r.length >= 4)).filter((p) => p.length);
       if (!polys.length) continue;
       const pts = samplePoints(polys), bb = bboxOf(polys);
-      if (EXTEND) {
+      if (extension) {
         const neighbors = retained.filter(r => mayAnswerSurveyUnit(u.sovereign, r.sov) && r.s < e && r.e > s && meets(r.bb, bb));
         const candidate = { polys, bb, s, e, who: S.publisher };
         if (answeredSpans(pts, bb, neighbors, s, e).spans.length ||
@@ -444,7 +485,7 @@ async function main() {
      `nonCommercial` matches its own — the separation data/cshapes.js keeps for CShapes. */
   for (const G of gaps) {
     const mine = rows.filter((r) => r.nc === !!G.nonCommercial);
-    if (EXTEND && !mine.some(r => EXTEND.includes(r.src))) continue;
+    if (extension && !mine.some(r => extension.includes(r.src))) continue;
     const S = Object.fromEntries(Object.entries(sources).filter(([, v]) => !!v.nonCommercial === !!G.nonCommercial));
     write(G, mine, S, TOL, DEC);
   }

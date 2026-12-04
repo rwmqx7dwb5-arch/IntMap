@@ -29,7 +29,8 @@ const JOBS = Object.freeze({
   'hist-surveys-central': {
     script: 'scripts/build-hist-admin-surveys.mjs',
     outputs: ['data/hist-admin-surveys.js'],
-    steps: [['--extend', 'riksarkivet,swiss-fso,rohgis', '--fetch']],
+    steps: [['--extend-new', '--fetch']],
+    verify: ['--check'],
   },
   'hist-surveys-detail': {
     script: 'scripts/build-border-detail.mjs',
