@@ -308,7 +308,8 @@ test('⑪ the list\'s records are exactly the files the survey builder governs, 
   assert.deepEqual(SURVEYS.map((g) => g.file).sort(), Object.keys(GOVERNANCE).sort(),
     'HIST_ADMIN_GAPS (js/border-coast.js) marks as records (derived:false) exactly the files scripts/build-hist-admin-surveys.mjs builds');
   for (const G of SURVEYS) {
-    const licence = G.licence || (G.nonCommercial ? 'CC BY-NC-SA 4.0' : undefined);
+    const source = G.surveyPublisher ? (await import('../scripts/histsurveys/' + G.surveyPublisher + '.mjs')).SOURCE : null;
+    const licence = G.licence || (G.nonCommercial ? 'CC BY-NC-SA 4.0' : source?.licence);
     assert.equal(GOVERNANCE[G.file].licence, licence, G.file + ': its governance licence and bundle declaration disagree');
     const d = shipped(G.file);
     if (!d) { t.diagnostic(G.file + ' not built in this tree — its file licence is not checked'); continue; }
@@ -349,8 +350,11 @@ test('⑫ every surveyed row with detail is drawn from finer publisher geometry;
       if (SOURCE.sourceCoordinates) {
         assert.equal(d.precision?.sourceCoordinates, true, G.file + ': untouched source coordinates must be declared');
         const { units } = await harvest();
-        const rings = new Set(units.flatMap(u => u.coords.type === 'Polygon' ? u.coords.coordinates : u.coords.coordinates.flat())
-          .map(r => JSON.stringify(r)));
+        const rings = new Set();
+        for (const { coords } of units) {
+          const polygons = Array.isArray(coords) ? coords : coords.type === 'Polygon' ? [coords.coordinates] : coords.coordinates;
+          for (const polygon of polygons) for (const ring of polygon) rings.add(JSON.stringify(ring));
+        }
         assert.ok(d.rings.every(r => rings.has(JSON.stringify(r))), G.file + ': each shipped ring must preserve the publisher coordinates');
       }
       continue;
