@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
@@ -19,6 +19,13 @@ const JOBS = Object.freeze({
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json', 'data/hist-coast-snap.js'],
     // Use the reviewed late OHM bundle in the checkout. Refreshing OHM is a separate source update.
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
+    verify: ['--check'],
+  },
+  'hist-siberia-reconstruction': {
+    script: 'scripts/build-hist-admin-recon.mjs',
+    outputs: ['data/hist-admin-recon-siberia.js', 'scripts/histrecon/atoms/catalogue-lock-siberia.json',
+      'scripts/histrecon/region-governance-facts.mjs'],
+    steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
@@ -62,8 +69,15 @@ function checkOutputs(job, changed) {
 }
 
 function build(job) {
-  for (const args of job.steps) node([job.script, ...args]);
-  if (job.verify) node([job.script, ...job.verify]);
+  const newOutputs = new Set(job.outputs.filter(path => !existsSync(path)));
+  const step = args => {
+    node(args);
+    const ready = [...newOutputs].filter(path => existsSync(path));
+    if (ready.length) git('add', '--intent-to-add', '--', ...ready);
+    for (const path of ready) newOutputs.delete(path);
+  };
+  for (const args of job.steps) step([job.script, ...args]);
+  if (job.verify) step([job.script, ...job.verify]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
 }
 
