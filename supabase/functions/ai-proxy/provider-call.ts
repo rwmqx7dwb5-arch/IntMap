@@ -23,9 +23,8 @@ import { CEILING } from "./config.ts";
 export async function providerCall(url: string, init: RequestInit, ms: number | undefined, meter?: Meter, onChunk?: (b: Uint8Array) => void): Promise<Response> {
   try { meter?.attempt?.(); } catch (_) { /* (atlas-turn-observability) counting a request must never stop it */ }
   try {
-    /* ⚠ NO NUMBER OF OURS. `ms` is undefined for every call of this function: the request may take what the
-       platform leaves it (providerBudgetMs — the reasoning is there), shared across the rungs of one reader
-       request via meter.startedAt. A caller that really needs shorter passes it; none does. */
+    /* Without a shorter task deadline, a call takes the platform window left for the request.
+       Liquid shares its shorter deadline across the decisions and retries within one request. */
     const budget = (ms && ms > 0) ? ms : providerBudgetMs(typeof onChunk === "function" || meter?.longWindow === true, meter?.startedAt, Date.now());
     return await providerFetch(url, init, { ceiling: meter?.ceiling || CEILING, timeoutMs: budget, onChunk });
   } catch (e) {
