@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
+import { sharedFrontierComparisonOwners, withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 
 const line = (x, properties = {}) => ({
@@ -162,4 +162,36 @@ test('the observed Broken Hill county exterior yields while the shared county in
       assert.deepEqual(withoutSharedFrontierInk(input, 19000615, proof, sharedFrontierGuides), [interior]);
     }
   }
+});
+
+test('the early East Africa exterior is reviewed only for its recorded source and interval', () => {
+  const day = 19000701, transfer = 19020401;
+  const eastAfrica = 'east-africa-uganda';
+  const coordinates = sharedFrontierGuides[eastAfrica][0];
+  const historic = { type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} };
+  const admin = { ...historic, properties: { _frontierSet: 'histadmrecon', _frontierSource: 'recon:KEN-provinces-1895' } };
+  const current = { ...historic, properties: { supply: 'modern' } };
+  const other = { ...admin, properties: { ...admin.properties, _frontierSource: 'recon:other' } };
+  const polities = new Set([500, 501]);
+  const strokes = Array.from(polities, _gw => ({ ...historic, properties: { _gw, _rec: 'cshapes' } }));
+  const proof = { polities, strokes };
+  assert.deepEqual(sharedFrontierComparisonOwners(day, proof, sharedFrontierGuides), polities);
+  assert.deepEqual(withoutSharedFrontierInk([admin, other], day, proof, sharedFrontierGuides), [other]);
+  assert.deepEqual(withoutSharedFrontierInk([admin], transfer, proof, sharedFrontierGuides), [admin]);
+  assert.deepEqual(withoutModernSharedFrontierInk([current], day, proof, sharedFrontierGuides), [current]);
+});
+
+test('the East Africa frontier remains common when only one drawing has an intermediate vertex', () => {
+  const south = [36.55534, 0.32337], vertex = [36.55534, 0.45163];
+  const north = [36.55534, 0.54141], bend = [36.6323, 0.70815];
+  const a = [[36.33984, 0.39439], [36.34086, 0.46266]];
+  const dated = [south, vertex, north, bend];
+  const feature = (coordinates, properties) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates } });
+  const use = { _frontierSet: 'dated', _frontierSource: 'county-survey' };
+  const localGuide = { 'surveyed-frontier': [a] };
+  const proof = {
+    polities: new Set([1, 2]),
+    strokes: [feature(dated, { _gw: 1, _rec: 'cshapes' }), feature([bend, north, south], { _gw: 2, _rec: 'cshapes' })],
+  };
+  assert.deepEqual(withoutSharedFrontierInk([feature(a, use)], 19000701, proof, localGuide, reviews), []);
 });

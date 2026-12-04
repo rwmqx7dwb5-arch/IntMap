@@ -168,6 +168,62 @@
       "wikidata": "Q856261",
       "spans": [
         {
+          "from": "1960-08-20",
+          "precision": "day",
+          "to": "1976-06-26",
+          "atoms": [
+            "SEN-ADM3-17353745B52364224296584",
+            "SEN-ADM3-17353745B14844559097253",
+            "SEN-ADM3-17353745B28562035946025",
+            "SEN-ADM3-17353745B45248512616976",
+            "SEN-ADM3-17353745B20761632903833",
+            "SEN-ADM3-17353745B42847939799370",
+            "SEN-ADM3-17353745B23700841685935",
+            "SEN-ADM3-17353745B58495307394792",
+            "SEN-ADM3-17353745B66679209043161",
+            "SEN-ADM3-17353745B8797503795115",
+            "SEN-ADM3-17353745B69018750987166",
+            "SEN-ADM3-17353745B6426206047341",
+            "SEN-ADM3-17353745B29564298921632",
+            "SEN-ADM3-17353745B89877814249787",
+            "SEN-ADM3-17353745B5412811013081",
+            "SEN-ADM3-17353745B8842256002446",
+            "SEN-ADM3-17353745B49239476446363",
+            "SEN-ADM3-17353745B71169638064530"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids)",
+              "says": "Seven regions at independence (Cap Vert, Casamance, Diourbel, Fleuve, Sénégal Oriental, Sine-Saloum, Thiès); 1976-06-26 Louga split from Diourbel; 1984-03-24 Casamance and Sine-Saloum split, three renamings; 2002-02-21 Matam; 2008-09-10 Kaffrine, Kédougou, Sédhiou.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/ysn.html",
+              "title": "Departments of Senegal (Statoids)",
+              "says": "1972-1980 circles replaced by departments region by region; 1976-06-26 Diourbel region split into Diourbel and Louga, three departments each; 2002-02-21 Matam department formed partly from Linguère; Guédiawaye, Saint-Louis departments created.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?title=Subdivisions_du_S%C3%A9n%C3%A9gal&oldid=238633417",
+              "title": "Subdivisions du Sénégal, Wikipédia",
+              "says": "From 1960 to 1964 the administrative map had 7 regions: Cap-Vert, Casamance, Sine-Saloum, Fleuve, Sénégal oriental, Thiès, Diourbel; in 1964 circles became departments.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids), area tables",
+              "says": "Region areas: Cap Vert 212 sq mi, Thiès 2,548, Casamance 10,943, Sine-Saloum 9,243, Sénégal Oriental 23,006, Diourbel 1,681, Louga 11,268, Fleuve 17,033 (1960s-1976); the 2002 table repeats them for the split regions.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Diourbel including the later Louga region until the split of 1976-06-26.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Lougré-Thiolly, a Linguère (Louga, earlier Diourbel) rural community until 2002, lies inside the Ranérou-Ferlo (Vélingara) atom, which is drawn whole in Fleuve/Saint-Louis because its other communes (Ranérou, Oudalaye, Vélingara) were Fleuve ground"
+          }
+        },
+        {
           "from": "1976-06-26",
           "precision": "day",
           "to": "2002-02-21",
@@ -255,6 +311,49 @@
       "wikidata": "Q738061",
       "spans": [
         {
+          "from": "1976-06-26",
+          "precision": "day",
+          "to": "2002-02-21",
+          "atoms": [
+            "SEN-ADM3-17353745B58495307394792",
+            "SEN-ADM3-17353745B66679209043161",
+            "SEN-ADM3-17353745B8797503795115",
+            "SEN-ADM3-17353745B69018750987166",
+            "SEN-ADM3-17353745B6426206047341",
+            "SEN-ADM3-17353745B29564298921632",
+            "SEN-ADM3-17353745B89877814249787",
+            "SEN-ADM3-17353745B5412811013081",
+            "SEN-ADM3-17353745B8842256002446",
+            "SEN-ADM3-17353745B49239476446363",
+            "SEN-ADM3-17353745B71169638064530"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids)",
+              "says": "Seven regions at independence (Cap Vert, Casamance, Diourbel, Fleuve, Sénégal Oriental, Sine-Saloum, Thiès); 1976-06-26 Louga split from Diourbel; 1984-03-24 Casamance and Sine-Saloum split, three renamings; 2002-02-21 Matam; 2008-09-10 Kaffrine, Kédougou, Sédhiou.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/ysn.html",
+              "title": "Departments of Senegal (Statoids)",
+              "says": "1972-1980 circles replaced by departments region by region; 1976-06-26 Diourbel region split into Diourbel and Louga, three departments each; 2002-02-21 Matam department formed partly from Linguère; Guédiawaye, Saint-Louis departments created.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://au-senegal.com/IMG/pdf/decret-territoire.pdf",
+              "title": "Décret n° 2002-166 fixant le ressort territorial et le chef-lieu des régions et des départements",
+              "says": "Table of every region, department, arrondissement and rural community from 2002: arrondissement of Taïf (Sadio, Taïf) in Mbacké; Mbadakhoune arrondissement and Ourour in Gossas; Mboss in Birkelane arrondissement of Kaffrine; Lougré-Thiolly in Ranérou-Ferlo.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Split from Diourbel 1976-06-26 with three departments (Louga, Kébémer, Linguère); Linguère gave Lougré-Thiolly to the new Matam region in 2002.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Lougré-Thiolly, a Linguère (Louga, earlier Diourbel) rural community until 2002, lies inside the Ranérou-Ferlo (Vélingara) atom, which is drawn whole in Fleuve/Saint-Louis because its other communes (Ranérou, Oudalaye, Vélingara) were Fleuve ground"
+          }
+        },
+        {
           "from": "2002-02-21",
           "precision": "day",
           "to": null,
@@ -303,6 +402,50 @@
       },
       "wikidata": "Q178872",
       "spans": [
+        {
+          "from": "1984-03-24",
+          "precision": "day",
+          "to": "2002-02-21",
+          "atoms": [
+            "SEN-ADM3-17353745B78969435246093",
+            "SEN-ADM3-17353745B77863490178236",
+            "SEN-ADM3-17353745B12836911444099",
+            "SEN-ADM3-17353745B2709885201870",
+            "SEN-ADM3-17353745B41543060760172",
+            "SEN-ADM3-17353745B5816949476394",
+            "SEN-ADM3-17353745B94115130730188",
+            "SEN-ADM3-17353745B19972038880190",
+            "SEN-ADM3-17353745B63182157623890",
+            "SEN-ADM3-17353745B97099392758374",
+            "SEN-ADM3-17353745B29778314348353",
+            "SEN-ADM3-17353745B34306626760019"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids)",
+              "says": "Seven regions at independence (Cap Vert, Casamance, Diourbel, Fleuve, Sénégal Oriental, Sine-Saloum, Thiès); 1976-06-26 Louga split from Diourbel; 1984-03-24 Casamance and Sine-Saloum split, three renamings; 2002-02-21 Matam; 2008-09-10 Kaffrine, Kédougou, Sédhiou.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=239441583",
+              "title": "Matam (région), Wikipédia",
+              "says": "Created by law 2002-02 of 15 February 2002 from the former Fleuve (Saint-Louis) region; departments per decree of 21 February 2002.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://au-senegal.com/IMG/pdf/decret-territoire.pdf",
+              "title": "Décret n° 2002-166 fixant le ressort territorial et le chef-lieu des régions et des départements",
+              "says": "Table of every region, department, arrondissement and rural community from 2002: arrondissement of Taïf (Sadio, Taïf) in Mbacké; Mbadakhoune arrondissement and Ourour in Gossas; Mboss in Birkelane arrondissement of Kaffrine; Lougré-Thiolly in Ranérou-Ferlo.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Fleuve renamed Saint-Louis in the reform of 1984-03-24; Matam split off 2002-02-21.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Lougré-Thiolly, a Linguère (Louga, earlier Diourbel) rural community until 2002, lies inside the Ranérou-Ferlo (Vélingara) atom, which is drawn whole in Fleuve/Saint-Louis because its other communes (Ranérou, Oudalaye, Vélingara) were Fleuve ground"
+          }
+        },
         {
           "from": "2002-02-21",
           "precision": "day",
@@ -739,6 +882,111 @@
       "wikidata": "Q856282",
       "spans": [
         {
+          "from": "1984-03-24",
+          "precision": "day",
+          "to": "2002-02-21",
+          "atoms": [
+            "SEN-ADM3-17353745B1461574814641",
+            "SEN-ADM3-17353745B24747469122773",
+            "SEN-ADM3-17353745B4064400570779",
+            "SEN-ADM3-17353745B93447942778121",
+            "SEN-ADM3-17353745B51504424699987",
+            "SEN-ADM3-17353745B97767403215933",
+            "SEN-ADM3-17353745B40606855554962",
+            "SEN-ADM3-17353745B63260165221740",
+            "SEN-ADM3-17353745B69507673230302",
+            "SEN-ADM3-17353745B42114356004937",
+            "SEN-ADM3-17353745B30419632447704",
+            "SEN-ADM3-17353745B53473154194369"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=239740016",
+              "title": "Kaolack (région), Wikipédia",
+              "says": "Region created by the reform of 24 March 1984; in 2008 Kaffrine became a region and Guinguinéo was transferred to Kaolack from Fatick region.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids)",
+              "says": "Seven regions at independence (Cap Vert, Casamance, Diourbel, Fleuve, Sénégal Oriental, Sine-Saloum, Thiès); 1976-06-26 Louga split from Diourbel; 1984-03-24 Casamance and Sine-Saloum split, three renamings; 2002-02-21 Matam; 2008-09-10 Kaffrine, Kédougou, Sédhiou.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://au-senegal.com/IMG/pdf/decret-territoire.pdf",
+              "title": "Décret n° 2002-166 fixant le ressort territorial et le chef-lieu des régions et des départements",
+              "says": "Table of every region, department, arrondissement and rural community from 2002: arrondissement of Taïf (Sadio, Taïf) in Mbacké; Mbadakhoune arrondissement and Ourour in Gossas; Mboss in Birkelane arrondissement of Kaffrine; Lougré-Thiolly in Ranérou-Ferlo.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?title=Communaut%C3%A9_rurale_de_Mboss&oldid=178578326",
+              "title": "Communauté rurale de Mboss, Wikipédia",
+              "says": "Mboss was in Nguélou arrondissement, Guinguinéo department, Kaolack region; split in 2011 into Mboss commune and Dara Mboss rural community.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=179283505",
+              "title": "Arrondissement de Nguélou — Wikipédia",
+              "says": "Rural communities of Nguélou arrondissement: Gagnick, Nguélou, Ourour, Dara Mboss (2011, from Mboss) and Panal Wolof (2011).",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Fatick from the split of Sine-Saloum 1984-03-24, with the Taïf arrondissement of Gossas department until 2002.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Mboss rural community (Kaffrine department, Kaolack) lies inside the Nguélou atom, which is drawn whole in Fatick because its other rural communities were in Gossas department (Fatick) before 2008"
+          }
+        },
+        {
+          "from": "2002-02-21",
+          "precision": "day",
+          "to": "2008-09-10",
+          "atoms": [
+            "SEN-ADM3-17353745B1461574814641",
+            "SEN-ADM3-17353745B24747469122773",
+            "SEN-ADM3-17353745B4064400570779",
+            "SEN-ADM3-17353745B93447942778121",
+            "SEN-ADM3-17353745B51504424699987",
+            "SEN-ADM3-17353745B97767403215933",
+            "SEN-ADM3-17353745B40606855554962",
+            "SEN-ADM3-17353745B63260165221740",
+            "SEN-ADM3-17353745B69507673230302",
+            "SEN-ADM3-17353745B42114356004937",
+            "SEN-ADM3-17353745B30419632447704"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=239740016",
+              "title": "Kaolack (région), Wikipédia",
+              "says": "Region created by the reform of 24 March 1984; in 2008 Kaffrine became a region and Guinguinéo was transferred to Kaolack from Fatick region.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://au-senegal.com/IMG/pdf/decret-territoire.pdf",
+              "title": "Décret n° 2002-166 fixant le ressort territorial et le chef-lieu des régions et des départements",
+              "says": "Table of every region, department, arrondissement and rural community from 2002: arrondissement of Taïf (Sadio, Taïf) in Mbacké; Mbadakhoune arrondissement and Ourour in Gossas; Mboss in Birkelane arrondissement of Kaffrine; Lougré-Thiolly in Ranérou-Ferlo.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?title=Communaut%C3%A9_rurale_de_Mboss&oldid=178578326",
+              "title": "Communauté rurale de Mboss, Wikipédia",
+              "says": "Mboss was in Nguélou arrondissement, Guinguinéo department, Kaolack region; split in 2011 into Mboss commune and Dara Mboss rural community.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=179283505",
+              "title": "Arrondissement de Nguélou — Wikipédia",
+              "says": "Rural communities of Nguélou arrondissement: Gagnick, Nguélou, Ourour, Dara Mboss (2011, from Mboss) and Panal Wolof (2011).",
+              "accessed": "2026-12-03"
+            }
+          ],
+          "dateNote": "Fatick without the Taïf arrondissement (moved to Diourbel 2002-02-21), until Guinguinéo department passed to Kaolack in 2008.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Mboss rural community (Kaffrine department, Kaolack) lies inside the Nguélou atom, which is drawn whole in Fatick because its other rural communities were in Gossas department (Fatick) before 2008"
+          }
+        },
+        {
           "from": "2008-09-10",
           "precision": "day",
           "to": null,
@@ -791,6 +1039,65 @@
       },
       "wikidata": "Q847671",
       "spans": [
+        {
+          "from": "1984-03-24",
+          "precision": "day",
+          "to": "2008-09-10",
+          "atoms": [
+            "SEN-ADM3-17353745B6866960176856",
+            "SEN-ADM3-17353745B35663242356870",
+            "SEN-ADM3-17353745B2607085025620",
+            "SEN-ADM3-17353745B51920338932095",
+            "SEN-ADM3-17353745B71531036954809",
+            "SEN-ADM3-17353745B23744671985762",
+            "SEN-ADM3-17353745B96071339637534",
+            "SEN-ADM3-17353745B5903408680354",
+            "SEN-ADM3-17353745B88301947372917",
+            "SEN-ADM3-17353745B66581107282226",
+            "SEN-ADM3-17353745B11544494187081",
+            "SEN-ADM3-17353745B30529349981822",
+            "SEN-ADM3-17353745B68421989899985",
+            "SEN-ADM3-17353745B44596860010902",
+            "SEN-ADM3-17353745B7357343901668"
+          ],
+          "sources": [
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?oldid=239740016",
+              "title": "Kaolack (région), Wikipédia",
+              "says": "Region created by the reform of 24 March 1984; in 2008 Kaffrine became a region and Guinguinéo was transferred to Kaolack from Fatick region.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids)",
+              "says": "Seven regions at independence (Cap Vert, Casamance, Diourbel, Fleuve, Sénégal Oriental, Sine-Saloum, Thiès); 1976-06-26 Louga split from Diourbel; 1984-03-24 Casamance and Sine-Saloum split, three renamings; 2002-02-21 Matam; 2008-09-10 Kaffrine, Kédougou, Sédhiou.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://au-senegal.com/IMG/pdf/decret-territoire.pdf",
+              "title": "Décret n° 2002-166 fixant le ressort territorial et le chef-lieu des régions et des départements",
+              "says": "Table of every region, department, arrondissement and rural community from 2002: arrondissement of Taïf (Sadio, Taïf) in Mbacké; Mbadakhoune arrondissement and Ourour in Gossas; Mboss in Birkelane arrondissement of Kaffrine; Lougré-Thiolly in Ranérou-Ferlo.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?title=Communaut%C3%A9_rurale_de_Mboss&oldid=178578326",
+              "title": "Communauté rurale de Mboss, Wikipédia",
+              "says": "Mboss was in Nguélou arrondissement, Guinguinéo department, Kaolack region; split in 2011 into Mboss commune and Dara Mboss rural community.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?title=D%C3%A9partement_de_Guinguin%C3%A9o&oldid=212787133",
+              "title": "Département de Guinguinéo, Wikipédia",
+              "says": "Created by decree 2008-747 of 10 July 2008; arrondissements Mbadakhoune and Nguélou (created 2008); part of Kaolack region.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "Kaolack from the split of Sine-Saloum 1984-03-24 (Kaolack, Nioro and Kaffrine departments, with Mboss) until Kaffrine became a region 2008-09-10.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Mboss rural community (Kaffrine department, Kaolack) lies inside the Nguélou atom, which is drawn whole in Fatick because its other rural communities were in Gossas department (Fatick) before 2008"
+          }
+        },
         {
           "from": "2008-09-10",
           "precision": "day",
@@ -1076,6 +1383,66 @@
           ]
         }
       ]
+    },
+    {
+      "id": "SEN:Fleuve@1960",
+      "names": {
+        "en": "Fleuve Region",
+        "ja": "フルーヴ州",
+        "local": "Région du Fleuve"
+      },
+      "spans": [
+        {
+          "from": "1960-08-20",
+          "precision": "day",
+          "to": "1984-03-24",
+          "atoms": [
+            "SEN-ADM3-17353745B78969435246093",
+            "SEN-ADM3-17353745B77863490178236",
+            "SEN-ADM3-17353745B12836911444099",
+            "SEN-ADM3-17353745B2709885201870",
+            "SEN-ADM3-17353745B41543060760172",
+            "SEN-ADM3-17353745B5816949476394",
+            "SEN-ADM3-17353745B94115130730188",
+            "SEN-ADM3-17353745B19972038880190",
+            "SEN-ADM3-17353745B63182157623890",
+            "SEN-ADM3-17353745B97099392758374",
+            "SEN-ADM3-17353745B29778314348353",
+            "SEN-ADM3-17353745B34306626760019"
+          ],
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids)",
+              "says": "Seven regions at independence (Cap Vert, Casamance, Diourbel, Fleuve, Sénégal Oriental, Sine-Saloum, Thiès); 1976-06-26 Louga split from Diourbel; 1984-03-24 Casamance and Sine-Saloum split, three renamings; 2002-02-21 Matam; 2008-09-10 Kaffrine, Kédougou, Sédhiou.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://fr.wikipedia.org/w/index.php?title=Subdivisions_du_S%C3%A9n%C3%A9gal&oldid=238633417",
+              "title": "Subdivisions du Sénégal, Wikipédia",
+              "says": "From 1960 to 1964 the administrative map had 7 regions: Cap-Vert, Casamance, Sine-Saloum, Fleuve, Sénégal oriental, Thiès, Diourbel; in 1964 circles became departments.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://www.statoids.com/usn.html",
+              "title": "Regions of Senegal (Statoids), area tables",
+              "says": "Region areas: Cap Vert 212 sq mi, Thiès 2,548, Casamance 10,943, Sine-Saloum 9,243, Sénégal Oriental 23,006, Diourbel 1,681, Louga 11,268, Fleuve 17,033 (1960s-1976); the 2002 table repeats them for the split regions.",
+              "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://au-senegal.com/IMG/pdf/decret-territoire.pdf",
+              "title": "Décret n° 2002-166 fixant le ressort territorial et le chef-lieu des régions et des départements",
+              "says": "Table of every region, department, arrondissement and rural community from 2002: arrondissement of Taïf (Sadio, Taïf) in Mbacké; Mbadakhoune arrondissement and Ourour in Gossas; Mboss in Birkelane arrondissement of Kaffrine; Lougré-Thiolly in Ranérou-Ferlo.",
+              "accessed": "2026-10-06"
+            }
+          ],
+          "dateNote": "One of the seven regions of independence; renamed Saint-Louis on 1984-03-24.",
+          "line": {
+            "certainty": "approximate",
+            "note": "Lougré-Thiolly, a Linguère (Louga, earlier Diourbel) rural community until 2002, lies inside the Ranérou-Ferlo (Vélingara) atom, which is drawn whole in Fleuve/Saint-Louis because its other communes (Ranérou, Oudalaye, Vélingara) were Fleuve ground"
+          }
+        }
+      ]
     }
   ],
   "events": [
@@ -1293,193 +1660,5 @@
     }
   ],
   "atomsOutside": [],
-  "unresolved": [
-    {
-      "what": "Diourbel region 1960-08-20 → 1976-06-26 (with the later Louga region)",
-      "unit": "SEN:Diourbel@1960",
-      "atoms": [
-        "SEN-ADM3-17353745B52364224296584",
-        "SEN-ADM3-17353745B14844559097253",
-        "SEN-ADM3-17353745B28562035946025",
-        "SEN-ADM3-17353745B45248512616976",
-        "SEN-ADM3-17353745B20761632903833",
-        "SEN-ADM3-17353745B42847939799370",
-        "SEN-ADM3-17353745B23700841685935",
-        "SEN-ADM3-17353745B58495307394792",
-        "SEN-ADM3-17353745B66679209043161",
-        "SEN-ADM3-17353745B8797503795115",
-        "SEN-ADM3-17353745B69018750987166",
-        "SEN-ADM3-17353745B6426206047341",
-        "SEN-ADM3-17353745B29564298921632",
-        "SEN-ADM3-17353745B89877814249787",
-        "SEN-ADM3-17353745B5412811013081",
-        "SEN-ADM3-17353745B8842256002446",
-        "SEN-ADM3-17353745B49239476446363",
-        "SEN-ADM3-17353745B71169638064530"
-      ],
-      "from": "1960-08-20",
-      "to": "1976-06-26",
-      "why": "Diourbel then included the later Louga region, whose eastern line with Fleuve ran inside the Ranérou atom until 2002. Lougré-Thiolly, a rural community of Linguère department (Louga) before 2002, was moved with Ranérou into Matam region (Statoids ysn, decree 2002-166); it lies inside the single geoBoundaries arrondissement of Ranérou-Ferlo (Vélingara), so the pre-2002 Louga/Fleuve line runs inside that atom. Atoms withheld for both regions to keep the partition; neither shape is claimed.",
-      "checked": [
-        "statoids.com/usn.html",
-        "statoids.com/ysn.html",
-        "decree 2002-166 (au-senegal.com)",
-        "geoBoundaries SEN ADM3 (Ranérou has one arrondissement)"
-      ],
-      "needs": "rural-community (commune) atoms for Ranérou-Ferlo, or the pre-2002 limit of Linguère department"
-    },
-    {
-      "what": "Fleuve region 1960-08-20 → 1984-03-24",
-      "unit": "SEN:Fleuve@1960",
-      "atoms": [
-        "SEN-ADM3-17353745B78969435246093",
-        "SEN-ADM3-17353745B77863490178236",
-        "SEN-ADM3-17353745B12836911444099",
-        "SEN-ADM3-17353745B2709885201870",
-        "SEN-ADM3-17353745B41543060760172",
-        "SEN-ADM3-17353745B5816949476394",
-        "SEN-ADM3-17353745B94115130730188",
-        "SEN-ADM3-17353745B19972038880190",
-        "SEN-ADM3-17353745B63182157623890",
-        "SEN-ADM3-17353745B97099392758374",
-        "SEN-ADM3-17353745B29778314348353",
-        "SEN-ADM3-17353745B34306626760019"
-      ],
-      "from": "1960-08-20",
-      "to": "1984-03-24",
-      "why": "Lougré-Thiolly, a rural community of Linguère department (Louga) before 2002, was moved with Ranérou into Matam region (Statoids ysn, decree 2002-166); it lies inside the single geoBoundaries arrondissement of Ranérou-Ferlo (Vélingara), so the pre-2002 Louga/Fleuve line runs inside that atom.",
-      "checked": [
-        "statoids.com/usn.html",
-        "statoids.com/ysn.html",
-        "decree 2002-166"
-      ],
-      "needs": "commune atoms for Ranérou-Ferlo (Lougré-Thiolly)"
-    },
-    {
-      "what": "Louga region 1976-06-26 → 2002-02-21",
-      "unit": "SEN:Louga@1976",
-      "atoms": [
-        "SEN-ADM3-17353745B58495307394792",
-        "SEN-ADM3-17353745B66679209043161",
-        "SEN-ADM3-17353745B8797503795115",
-        "SEN-ADM3-17353745B69018750987166",
-        "SEN-ADM3-17353745B6426206047341",
-        "SEN-ADM3-17353745B29564298921632",
-        "SEN-ADM3-17353745B89877814249787",
-        "SEN-ADM3-17353745B5412811013081",
-        "SEN-ADM3-17353745B8842256002446",
-        "SEN-ADM3-17353745B49239476446363",
-        "SEN-ADM3-17353745B71169638064530"
-      ],
-      "from": "1976-06-26",
-      "to": "2002-02-21",
-      "why": "Lougré-Thiolly, a rural community of Linguère department (Louga) before 2002, was moved with Ranérou into Matam region (Statoids ysn, decree 2002-166); it lies inside the single geoBoundaries arrondissement of Ranérou-Ferlo (Vélingara), so the pre-2002 Louga/Fleuve line runs inside that atom.",
-      "checked": [
-        "statoids.com/ysn.html",
-        "decree 2002-166",
-        "fr.wikipedia Département de Ranérou-Ferlo oldid 239766894"
-      ],
-      "needs": "commune atoms for Ranérou-Ferlo (Lougré-Thiolly)"
-    },
-    {
-      "what": "Saint-Louis region 1984-03-24 → 2002-02-21",
-      "unit": "SEN:Saint-Louis@1984",
-      "atoms": [
-        "SEN-ADM3-17353745B78969435246093",
-        "SEN-ADM3-17353745B77863490178236",
-        "SEN-ADM3-17353745B12836911444099",
-        "SEN-ADM3-17353745B2709885201870",
-        "SEN-ADM3-17353745B41543060760172",
-        "SEN-ADM3-17353745B5816949476394",
-        "SEN-ADM3-17353745B94115130730188",
-        "SEN-ADM3-17353745B19972038880190",
-        "SEN-ADM3-17353745B63182157623890",
-        "SEN-ADM3-17353745B97099392758374",
-        "SEN-ADM3-17353745B29778314348353",
-        "SEN-ADM3-17353745B34306626760019"
-      ],
-      "from": "1984-03-24",
-      "to": "2002-02-21",
-      "why": "Lougré-Thiolly, a rural community of Linguère department (Louga) before 2002, was moved with Ranérou into Matam region (Statoids ysn, decree 2002-166); it lies inside the single geoBoundaries arrondissement of Ranérou-Ferlo (Vélingara), so the pre-2002 Louga/Fleuve line runs inside that atom.",
-      "checked": [
-        "statoids.com/usn.html",
-        "decree 2002-166",
-        "fr.wikipedia Matam (région) oldid 239441583"
-      ],
-      "needs": "commune atoms for Ranérou-Ferlo (Lougré-Thiolly)"
-    },
-    {
-      "what": "Fatick region 1984-03-24 → 2008-09-10",
-      "unit": "SEN:Fatick@1984",
-      "atoms": [
-        "SEN-ADM3-17353745B1461574814641",
-        "SEN-ADM3-17353745B24747469122773",
-        "SEN-ADM3-17353745B4064400570779",
-        "SEN-ADM3-17353745B93447942778121",
-        "SEN-ADM3-17353745B51504424699987",
-        "SEN-ADM3-17353745B97767403215933",
-        "SEN-ADM3-17353745B40606855554962",
-        "SEN-ADM3-17353745B63260165221740",
-        "SEN-ADM3-17353745B69507673230302",
-        "SEN-ADM3-17353745B42114356004937",
-        "SEN-ADM3-17353745B30419632447704"
-      ],
-      "from": "1984-03-24",
-      "to": "2008-09-10",
-      "why": "Guinguinéo department (2008) joined Mbadakhoune arrondissement and Ourour (Gossas department, Fatick region) with the Mboss rural community (Birkelane arrondissement of Kaffrine department, Kaolack region) inside one arrondissement, Nguélou; the pre-2008 Fatick/Kaolack line runs inside the geoBoundaries Nguélou atom. Pre-2008 Fatick = Fatick + Foundiougne + Gossas + Mbadakhoune + the non-Mboss part of Nguélou (+ Taïf until 2002); pre-2008 Kaolack = Kaolack + Nioro + the four Kaffrine departments + Mboss.",
-      "checked": [
-        "decree 2002-166 (Gossas and Kaffrine arrondissements)",
-        "fr.wikipedia Communauté rurale de Mboss oldid 178578326",
-        "fr.wikipedia Communauté rurale de Dara Mboss oldid 236411815",
-        "fr.wikipedia Département de Guinguinéo oldid 212787133",
-        "fr.wikipedia Arrondissement de Nguélou oldid 179283505"
-      ],
-      "needs": "commune atoms (Mboss + Dara Mboss) inside Nguélou arrondissement"
-    },
-    {
-      "what": "Fatick region 1984-03-24 → 2002-02-21, arrondissement of Taïf",
-      "unit": "SEN:Fatick@1984",
-      "atoms": [
-        "SEN-ADM3-17353745B53473154194369"
-      ],
-      "from": "1984-03-24",
-      "to": "2002-02-21",
-      "why": "Taïf belonged to Fatick (Gossas) in this window, but Fatick itself is withheld (Mboss line, above).",
-      "checked": [
-        "fr.wikipedia Sadio (communauté rurale) oldid 235889558",
-        "decree 2002-166"
-      ],
-      "needs": "as for Fatick 1984-2008"
-    },
-    {
-      "what": "Kaolack region 1984-03-24 → 2008-09-10",
-      "unit": "SEN:Kaolack@1984",
-      "atoms": [
-        "SEN-ADM3-17353745B6866960176856",
-        "SEN-ADM3-17353745B35663242356870",
-        "SEN-ADM3-17353745B2607085025620",
-        "SEN-ADM3-17353745B51920338932095",
-        "SEN-ADM3-17353745B71531036954809",
-        "SEN-ADM3-17353745B23744671985762",
-        "SEN-ADM3-17353745B96071339637534",
-        "SEN-ADM3-17353745B5903408680354",
-        "SEN-ADM3-17353745B88301947372917",
-        "SEN-ADM3-17353745B66581107282226",
-        "SEN-ADM3-17353745B11544494187081",
-        "SEN-ADM3-17353745B30529349981822",
-        "SEN-ADM3-17353745B68421989899985",
-        "SEN-ADM3-17353745B44596860010902",
-        "SEN-ADM3-17353745B7357343901668"
-      ],
-      "from": "1984-03-24",
-      "to": "2008-09-10",
-      "why": "Guinguinéo department (2008) joined Mbadakhoune arrondissement and Ourour (Gossas department, Fatick region) with the Mboss rural community (Birkelane arrondissement of Kaffrine department, Kaolack region) inside one arrondissement, Nguélou; the pre-2008 Fatick/Kaolack line runs inside the geoBoundaries Nguélou atom.",
-      "checked": [
-        "decree 2002-166",
-        "fr.wikipedia Communauté rurale de Mboss oldid 178578326",
-        "fr.wikipedia Kaolack (région) oldid 239740016"
-      ],
-      "needs": "commune atoms (Mboss + Dara Mboss) inside Nguélou arrondissement"
-    }
-  ]
+  "unresolved": []
 }

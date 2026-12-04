@@ -1,0 +1,12 @@
+[
+  {
+    "country": "KAZ",
+    "parent": "KAZ-3251",
+    "id": "KAZ-OSM-3389772",
+    "name": "Shymkent",
+    "file": "shymkent-2018.geojson",
+    "sha256": "cc865aeeaf315fcfa80a5d2c44c6f4f797a61f8316a20def44a6ae2b4ed2e8d4",
+    "snapshot": "2018-06-20",
+    "sourceUrl": "https://www.openstreetmap.org/relation/3389772/history"
+  }
+]

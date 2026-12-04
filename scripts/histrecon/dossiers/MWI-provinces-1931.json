@@ -1,0 +1,576 @@
+{
+ "country": "MWI",
+ "atomSet": "ne-admin1@ca96624",
+ "scope": {
+  "from": "1931-01-01",
+  "to": "1964-07-05"
+ },
+ "polityNote": "British Central Africa Protectorate (1891-05-14) and Nyasaland (1907) to the day before independence (MWI.json continues). First level: the districts 1893–1904 (twelve, drawn on the Müller-Crepon 1903 polygons whose names match Johnston 1897 and the 1899 War Office Précis); 1904–1921 the districts again (Murray's Handbook of Nyasaland 1922 and the 1919 Blue Book), drawn approximately on the Natural Earth districts; the provinces from June 1921 (Murray 1922) and Proclamation No. 3 of 1922 (: Northern, Central, Southern; Zomba Province 1925; two provinces 1931; three again by 1946-01-03). 1922–1931 on the Müller-Crepon 1925 polygons (the Natural Earth districts cannot carry those lines); 1931–1964 on the Natural Earth districts, which match the 1925 and 1963 colonial polygons within about 1%. Lake Malawi water is given to the lakeshore districts by both atom sets. Drawn on the Natural Earth districts.",
+ "units": [
+  {
+   "id": "MWI:NorthernProvince@1921",
+   "names": {
+    "en": "Northern Province",
+    "local": "Northern Province",
+    "ja": "北部州"
+   },
+   "spans": [
+    {
+     "from": "1931",
+     "precision": "year",
+     "to": "1945",
+     "atoms": [
+      "MWI-1194",
+      "MWI-1873",
+      "MWI-1903",
+      "MWI-1901",
+      "MWI-5509",
+      "MWI-1900",
+      "MWI-1899",
+      "MWI-1911",
+      "MWI-1902",
+      "MWI-1914",
+      "MWI-1907",
+      "MWI-1909",
+      "MWI-1912",
+      "MWI-1908",
+      "MWI-1913"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1930/469188_1930_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1930 (Univ. of Illinois digitisation)",
+       "says": "Four provinces in 1930: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu; 6,880 sq mi), Zomba (Zomba, Upper Shire, South Nyasa; 5,416), Central (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa; 8,882), Northern (Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 16,418). Redivision into two provinces arranged for 1931: Zomba+Southern -> Southern (HQ Blantyre); Central+Northern -> Northern (HQ Lilongwe).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1931/469188_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1931 (Univ. of Illinois digitisation)",
+       "says": "Two provinces: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu, Zomba, Upper Shire, South Nyasa; 12,296 sq mi land) and Northern (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa, Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 25,300 sq mi; HQ Lilongwe).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1933/469188_1933_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1933 (Univ. of Illinois digitisation)",
+       "says": "Two provinces (Southern 12,296 sq mi, Northern 25,800 sq mi); Government Notice No. 62 of 1933 corrects and amends the boundaries of certain districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1936/469188_1936_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1936 (Univ. of Illinois digitisation)",
+       "says": "Two provinces: Southern (same 10 districts; 12,114 sq mi) and Northern (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa, Kota Kota, Kasungu, Mzimba, West Nyasa, North Nyasa; 25,260 sq mi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409350",
+       "title": "Colonial Reports - Annual No. 1902: Nyasaland 1938",
+       "says": "Protectorate divided into two provinces, each under a Provincial Commissioner.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/nyasaland-gazette-1944v51",
+       "title": "The Nyasaland Government Gazette 1944, vol. 51 (General Notice No. 168, Zomba, 24 July 1944)",
+       "says": "Secretary of State approved an African Provincial Council in each of the two Provinces of Nyasaland.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/C:/Users/gyuuk/AppData/Local/Temp/claude/8051b0eb14425f3c/4d397183-6ea3-4c9e-b175-8da190e0f3ea/scratchpad/mwiwork/overlap.txt",
+       "title": "Own measurement: MC MWI polygons sampled on a 0.01 deg grid against NE admin-1 MWI atoms (ne_10m_admin1@ca96624)",
+       "says": "Overlap of every MC polygon with NE atoms; decides which lines NE atoms can carry.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/umw.html",
+       "title": "Statoids: Districts of Malawi (G. Law)",
+       "says": "23 districts at independence incl. Chitipa, Salima, Ntchisi; dates pre-independence splits only as '~1958'; region land areas Central 35,592, Northern 26,931, Southern 31,753 km2.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Central Province's creation date is unknown (between 24 July 1944 and 3 January 1946); switch drawn at the start of 1945."
+     },
+     "dateNote": "Central and Northern provinces amalgamated as the Northern Province (HQ Lilongwe) in 1931 (arranged 1930; day not found). Stated land 25,300 sq mi (1931) = 65,527 km2 vs today's land of the same ground (statoids Central+Northern 62,523) +4.8%; 25,260 sq mi in 1936 (+4.6%). Atom union includes Lake Malawi water. Its only internal line (with the Southern Province) is carried by NE atoms within ~1% (MC 1925 Southern polygons vs NE: ~220 km2 each way). Two provinces last attested 24 July 1944 (GN 168), three first attested 3 Jan 1946; the 1946 report says Provincial Councils were set up in 1944 and 1945 in the three provinces, which favours a change by 1945, so the switch is drawn at 1945. · stated area 65527 km², union of the atoms 84579 km²"
+    }
+   ]
+  },
+  {
+   "id": "MWI:NorthernProvince@1945",
+   "names": {
+    "en": "Northern Province",
+    "local": "Northern Province",
+    "ja": "北部州"
+   },
+   "spans": [
+    {
+     "from": "1945",
+     "precision": "year",
+     "to": "1964-07-06",
+     "atoms": [
+      "MWI-1194",
+      "MWI-1873",
+      "MWI-1903",
+      "MWI-1901",
+      "MWI-5509",
+      "MWI-1900"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/nyasaland-gazette-1946v53",
+       "title": "The Nyasaland Government Gazette 1946, vol. 53",
+       "says": "Notice of 3 Jan 1946: African Protectorate Council drawn from the Southern, Central and Northern Province Provincial Councils; member list (11 Jan 1946): Northern = Karonga, Mzimba, Chinteche; Central = Kasungu, Ncheu, Lilongwe, Dedza, Dowa. Index lists 'Proclamation - Abolition of districts' (April) and 'Proclamation - Provinces and Districts' (supplement p. 243; text not in the OCR).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409441",
+       "title": "Annual Report on Nyasaland for the year 1946 (HMSO)",
+       "says": "Three provinces, Northern, Central and Southern; African Provincial Councils set up in 1944 and 1945 in the three provinces.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1345121525",
+       "title": "Wikipedia: William H. J. Rangeley, rev. 1345121525",
+       "says": "Rangeley (in Nyasaland from 1934) was DC of Nkhotakota District in the Central Province, then of Mzimba District in the Northern Province; PC Southern Province 1952-58.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409581",
+       "title": "Report on Nyasaland for the year 1960 (HMSO)",
+       "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3140960x",
+       "title": "Report on Nyasaland for the year 1962 (HMSO, 1964)",
+       "says": "Tax table 1958-1962 by province: Southern (Fort Johnston, Kasupe, Zomba, Chiradzulu, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi) - no Salima, Ntchisi or Chitipa district yet; Fort Hill is a sub-district headquarters.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/C:/Users/gyuuk/AppData/Local/Temp/claude/8051b0eb14425f3c/4d397183-6ea3-4c9e-b175-8da190e0f3ea/scratchpad/mwiwork/overlap.txt",
+       "title": "Own measurement: MC MWI polygons sampled on a 0.01 deg grid against NE admin-1 MWI atoms (ne_10m_admin1@ca96624)",
+       "says": "Overlap of every MC polygon with NE atoms; decides which lines NE atoms can carry.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/umw.html",
+       "title": "Statoids: Districts of Malawi (G. Law)",
+       "says": "23 districts at independence incl. Chitipa, Salima, Ntchisi; dates pre-independence splits only as '~1958'; region land areas Central 35,592, Northern 26,931, Southern 31,753 km2.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Start year 1945 is inferred: created between 24 July 1944 and 3 January 1946. Lines are NE lines, matching MC 1963 within about 1%."
+     },
+     "dateNote": "Three-province layout first attested 3 Jan 1946; drawn from 1945 (created between 24 Jul 1944 and 3 Jan 1946). Districts: North Nyasa/Karonga (incl. Fort Hill sub-district = later Chitipa), Mzimba, West Nyasa (Chinteche) = Nkata Bay, Rumpi (a district by 1957). No stated province area found; statoids land of these districts today 26,931 km2. MC 1963 union (Mzimba, Karonga, Rumpi, Nkata Bay) matches the NE Northern atoms within ~1% (about 400 km2 of NE Central inside, 260 km2 of NE Northern outside: digitising noise)."
+    }
+   ]
+  },
+  {
+   "id": "MWI:CentralProvince@1945",
+   "names": {
+    "en": "Central Province",
+    "local": "Central Province",
+    "ja": "中央州"
+   },
+   "spans": [
+    {
+     "from": "1945",
+     "precision": "year",
+     "to": "1964-07-06",
+     "atoms": [
+      "MWI-1899",
+      "MWI-1911",
+      "MWI-1902",
+      "MWI-1914",
+      "MWI-1907",
+      "MWI-1909",
+      "MWI-1912",
+      "MWI-1908",
+      "MWI-1913"
+     ],
+     "sources": [
+      {
+       "url": "https://archive.org/details/nyasaland-gazette-1946v53",
+       "title": "The Nyasaland Government Gazette 1946, vol. 53",
+       "says": "Notice of 3 Jan 1946: African Protectorate Council drawn from the Southern, Central and Northern Province Provincial Councils; member list (11 Jan 1946): Northern = Karonga, Mzimba, Chinteche; Central = Kasungu, Ncheu, Lilongwe, Dedza, Dowa. Index lists 'Proclamation - Abolition of districts' (April) and 'Proclamation - Provinces and Districts' (supplement p. 243; text not in the OCR).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409477",
+       "title": "Annual Report on Nyasaland for the year 1949 (HMSO)",
+       "says": "Mentions the Kasungu District of the Central Province.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1345121525",
+       "title": "Wikipedia: William H. J. Rangeley, rev. 1345121525",
+       "says": "Rangeley (in Nyasaland from 1934) was DC of Nkhotakota District in the Central Province, then of Mzimba District in the Northern Province; PC Southern Province 1952-58.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409581",
+       "title": "Report on Nyasaland for the year 1960 (HMSO)",
+       "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3140960x",
+       "title": "Report on Nyasaland for the year 1962 (HMSO, 1964)",
+       "says": "Tax table 1958-1962 by province: Southern (Fort Johnston, Kasupe, Zomba, Chiradzulu, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi) - no Salima, Ntchisi or Chitipa district yet; Fort Hill is a sub-district headquarters.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/C:/Users/gyuuk/AppData/Local/Temp/claude/8051b0eb14425f3c/4d397183-6ea3-4c9e-b175-8da190e0f3ea/scratchpad/mwiwork/overlap.txt",
+       "title": "Own measurement: MC MWI polygons sampled on a 0.01 deg grid against NE admin-1 MWI atoms (ne_10m_admin1@ca96624)",
+       "says": "Overlap of every MC polygon with NE atoms; decides which lines NE atoms can carry.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/umw.html",
+       "title": "Statoids: Districts of Malawi (G. Law)",
+       "says": "23 districts at independence incl. Chitipa, Salima, Ntchisi; dates pre-independence splits only as '~1958'; region land areas Central 35,592, Northern 26,931, Southern 31,753 km2.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Start year 1945 is inferred: created between 24 July 1944 and 3 January 1946. Lines are NE lines, matching MC 1963 within about 1%."
+     },
+     "dateNote": "Districts: Ncheu, Dedza, Lilongwe, Fort Manning, Dowa (incl. the later Ntchisi and Salima), Kota Kota, Kasungu (Kasungu Central: gazette Jan 1946, 1949 report; Kota Kota Central: Rangeley, 1957-62 tax tables). No stated province area found; statoids land today 35,592 km2. MC 1963 Central union matches NE Central atoms within ~1%. Drawn from 1945; first attested 3 Jan 1946."
+    }
+   ]
+  },
+  {
+   "id": "MWI:SouthernProvince@1921",
+   "names": {
+    "en": "Southern Province",
+    "local": "Southern Province",
+    "ja": "南部州"
+   },
+   "spans": [
+    {
+     "from": "1931",
+     "precision": "year",
+     "to": "1964-07-06",
+     "atoms": [
+      "MWI-1910",
+      "MWI-1904",
+      "MWI-1915",
+      "MWI-1919",
+      "MWI-1916",
+      "MWI-1922",
+      "MWI-5510",
+      "MWI-1920",
+      "MWI-1924",
+      "MWI-1923",
+      "MWI-1918",
+      "MWI-1917",
+      "MWI-1921"
+     ],
+     "sources": [
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1930/469188_1930_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1930 (Univ. of Illinois digitisation)",
+       "says": "Four provinces in 1930: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu; 6,880 sq mi), Zomba (Zomba, Upper Shire, South Nyasa; 5,416), Central (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa; 8,882), Northern (Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 16,418). Redivision into two provinces arranged for 1931: Zomba+Southern -> Southern (HQ Blantyre); Central+Northern -> Northern (HQ Lilongwe).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1931/469188_1931_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1931 (Univ. of Illinois digitisation)",
+       "says": "Two provinces: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu, Zomba, Upper Shire, South Nyasa; 12,296 sq mi land) and Northern (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa, Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 25,300 sq mi; HQ Lilongwe).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1933/469188_1933_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1933 (Univ. of Illinois digitisation)",
+       "says": "Two provinces (Southern 12,296 sq mi, Northern 25,800 sq mi); Government Notice No. 62 of 1933 corrects and amends the boundaries of certain districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1936/469188_1936_opt.pdf",
+       "title": "Colonial Reports - Annual: Nyasaland 1936 (Univ. of Illinois digitisation)",
+       "says": "Two provinces: Southern (same 10 districts; 12,114 sq mi) and Northern (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa, Kota Kota, Kasungu, Mzimba, West Nyasa, North Nyasa; 25,260 sq mi).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/nyasaland-gazette-1946v53",
+       "title": "The Nyasaland Government Gazette 1946, vol. 53",
+       "says": "Notice of 3 Jan 1946: African Protectorate Council drawn from the Southern, Central and Northern Province Provincial Councils; member list (11 Jan 1946): Northern = Karonga, Mzimba, Chinteche; Central = Kasungu, Ncheu, Lilongwe, Dedza, Dowa. Index lists 'Proclamation - Abolition of districts' (April) and 'Proclamation - Provinces and Districts' (supplement p. 243; text not in the OCR).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409581",
+       "title": "Report on Nyasaland for the year 1960 (HMSO)",
+       "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31409593",
+       "title": "Report on Nyasaland for the year 1961 (HMSO)",
+       "says": "Chiradzulu Sub-District separated from Blantyre (Rural) District as a new district with effect from 1 July 1961.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3140960x",
+       "title": "Report on Nyasaland for the year 1962 (HMSO, 1964)",
+       "says": "Tax table 1958-1962 by province: Southern (Fort Johnston, Kasupe, Zomba, Chiradzulu, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi) - no Salima, Ntchisi or Chitipa district yet; Fort Hill is a sub-district headquarters.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://doi.org/10.7910/DVN/9JI06R",
+       "title": "Muller-Crepon, Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa (Harvard Dataverse, CC0 1.0), col_units_full.geojson",
+       "says": "Digitised Nyasaland district polygons: snapshots 1903 (12), 1924/1925 (20, with province attribute), 1936 (21), 1963 (21).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/C:/Users/gyuuk/AppData/Local/Temp/claude/8051b0eb14425f3c/4d397183-6ea3-4c9e-b175-8da190e0f3ea/scratchpad/mwiwork/overlap.txt",
+       "title": "Own measurement: MC MWI polygons sampled on a 0.01 deg grid against NE admin-1 MWI atoms (ne_10m_admin1@ca96624)",
+       "says": "Overlap of every MC polygon with NE atoms; decides which lines NE atoms can carry.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/umw.html",
+       "title": "Statoids: Districts of Malawi (G. Law)",
+       "says": "23 districts at independence incl. Chitipa, Salima, Ntchisi; dates pre-independence splits only as '~1958'; region land areas Central 35,592, Northern 26,931, Southern 31,753 km2.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Southern Province drawn with today's district atoms; MC 1925 and 1963 polygons differ from them by roughly 220-300 km2 each way."
+     },
+     "dateNote": "Zomba and Southern provinces amalgamated 1931 (day not found); the same ground stayed Southern to independence (district changes inside it: Liwonde merged into Zomba between 1946 and 1957, Neno/Central Shire and Chiradzulu into Blantyre, Kasupe 1960-07-01, Blantyre Urban 1960-07-01, Chiradzulu again 1961-07-01). Stated land 12,296 sq mi (1931/1933) = 31,846 km2 vs statoids land of the same atoms 31,753 (+0.3%); 12,114 sq mi in 1936 (-1.2%). Union 35,268 km2 includes the south arm of Lake Malawi and Lake Chilwa. NE vs MC Southern polygons: 1925 ~220 km2 each way, 1963 ~300 km2 each way. · stated area 31846 km², union of the atoms 35268 km²"
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1931",
+   "what": "Two provinces (Southern; Northern with HQ Lilongwe)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1930/469188_1930_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1930 (Univ. of Illinois digitisation)",
+     "says": "Four provinces in 1930: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu; 6,880 sq mi), Zomba (Zomba, Upper Shire, South Nyasa; 5,416), Central (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa; 8,882), Northern (Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 16,418). Redivision into two provinces arranged for 1931: Zomba+Southern -> Southern (HQ Blantyre); Central+Northern -> Northern (HQ Lilongwe).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1931/469188_1931_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1931 (Univ. of Illinois digitisation)",
+     "says": "Two provinces: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu, Zomba, Upper Shire, South Nyasa; 12,296 sq mi land) and Northern (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa, Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 25,300 sq mi; HQ Lilongwe).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1933",
+   "what": "Government Notice No. 62 of 1933 amends boundaries of certain districts (which not stated)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1933/469188_1933_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1933 (Univ. of Illinois digitisation)",
+     "says": "Two provinces (Southern 12,296 sq mi, Northern 25,800 sq mi); Government Notice No. 62 of 1933 corrects and amends the boundaries of certain districts.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1935",
+   "what": "Land moved from Dowa to Kasungu district (inside the Northern Province)",
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1935/469188_1935_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1935 (Univ. of Illinois digitisation)",
+     "says": "Reports a boundary adjustment transferring land from Dowa district to Kasungu district.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1946-01-03",
+   "what": "First attestation of three provinces; created between 1944-07-24 and this date",
+   "sources": [
+    {
+     "url": "https://archive.org/details/nyasaland-gazette-1946v53",
+     "title": "The Nyasaland Government Gazette 1946, vol. 53",
+     "says": "Notice of 3 Jan 1946: African Protectorate Council drawn from the Southern, Central and Northern Province Provincial Councils; member list (11 Jan 1946): Northern = Karonga, Mzimba, Chinteche; Central = Kasungu, Ncheu, Lilongwe, Dedza, Dowa. Index lists 'Proclamation - Abolition of districts' (April) and 'Proclamation - Provinces and Districts' (supplement p. 243; text not in the OCR).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/nyasaland-gazette-1944v51",
+     "title": "The Nyasaland Government Gazette 1944, vol. 51 (General Notice No. 168, Zomba, 24 July 1944)",
+     "says": "Secretary of State approved an African Provincial Council in each of the two Provinces of Nyasaland.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/b31409441",
+     "title": "Annual Report on Nyasaland for the year 1946 (HMSO)",
+     "says": "Three provinces, Northern, Central and Southern; African Provincial Councils set up in 1944 and 1945 in the three provinces.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1946-04",
+   "what": "'Proclamation - Abolition of districts' (gazette index; text not seen)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/nyasaland-gazette-1946v53",
+     "title": "The Nyasaland Government Gazette 1946, vol. 53",
+     "says": "Notice of 3 Jan 1946: African Protectorate Council drawn from the Southern, Central and Northern Province Provincial Councils; member list (11 Jan 1946): Northern = Karonga, Mzimba, Chinteche; Central = Kasungu, Ncheu, Lilongwe, Dedza, Dowa. Index lists 'Proclamation - Abolition of districts' (April) and 'Proclamation - Provinces and Districts' (supplement p. 243; text not in the OCR).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1954-11-18",
+   "what": "Nyasaland-Mozambique frontier agreement signed (in force 1955-10-26): lake boundary to the median line in the Portuguese section; reported water area falls from 12,298 to 9,266 sq mi",
+   "sources": [
+    {
+     "url": "https://api.parliament.uk/uk-treaties/treaties/6800",
+     "title": "UK Treaties Online: Nyasaland-Mozambique frontier agreement, Lisbon 18 Nov 1954",
+     "says": "Agreement with exchange of notes signed 18 November 1954, in force 26 October 1955; lake boundary in the Portuguese section moved to the median line.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/b31409520",
+     "title": "Report on the Nyasaland Protectorate for the year 1954 (HMSO)",
+     "says": "Land area 36,879 sq mi, water area 12,298 sq mi.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/b31409581",
+     "title": "Report on Nyasaland for the year 1960 (HMSO)",
+     "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1960-07-01",
+   "what": "Kasupe District (from Zomba and Fort Johnston) and Blantyre (Urban) District created",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31409581",
+     "title": "Report on Nyasaland for the year 1960 (HMSO)",
+     "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1961-07-01",
+   "what": "Chiradzulu District separated from Blantyre (Rural)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31409593",
+     "title": "Report on Nyasaland for the year 1961 (HMSO)",
+     "says": "Chiradzulu Sub-District separated from Blantyre (Rural) District as a new district with effect from 1 July 1961.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1963",
+   "what": "Salima, Ntchisi and Chitipa districts created after the 1962 report and before independence (exact dates not found)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b3140960x",
+     "title": "Report on Nyasaland for the year 1962 (HMSO, 1964)",
+     "says": "Tax table 1958-1962 by province: Southern (Fort Johnston, Kasupe, Zomba, Chiradzulu, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi) - no Salima, Ntchisi or Chitipa district yet; Fort Hill is a sub-district headquarters.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://www.statoids.com/umw.html",
+     "title": "Statoids: Districts of Malawi (G. Law)",
+     "says": "23 districts at independence incl. Chitipa, Salima, Ntchisi; dates pre-independence splits only as '~1958'; region land areas Central 35,592, Northern 26,931, Southern 31,753 km2.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1957",
+   "what": "The sources state 18 first-level units on this date for the polity as a whole; this dossier draws 3 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31409581",
+     "title": "Report on Nyasaland for the year 1960 (HMSO)",
+     "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1960-07-01",
+   "what": "The sources state 20 first-level units on this date for the polity as a whole; this dossier draws 3 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31409581",
+     "title": "Report on Nyasaland for the year 1960 (HMSO)",
+     "says": "Kasupe District created 1 July 1960 from parts of Zomba and Fort Johnston; Blantyre (Urban) District created the same day; tax table 1957-1960: Southern (Fort Johnston, Kasupe, Zomba, Blantyre, Cholo, Mlanje, Chikwawa, Port Herald), Central (Ncheu, Dedza, Lilongwe, Fort Manning, Dowa, Kota Kota, Kasungu), Northern (Mzimba, Nkata Bay, Karonga, Rumpi). Land 36,481 sq mi, water 9,266 sq mi.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1961-07-01",
+   "what": "The sources state 21 first-level units on this date for the polity as a whole; this dossier draws 3 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31409593",
+     "title": "Report on Nyasaland for the year 1961 (HMSO)",
+     "says": "Chiradzulu Sub-District separated from Blantyre (Rural) District as a new district with effect from 1 July 1961.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [
+  {
+   "date": "1931",
+   "n": 2,
+   "sources": [
+    {
+     "url": "https://libsysdigi.library.illinois.edu/ilharvest/Africana/Books2011-05/469188/469188_1931/469188_1931_opt.pdf",
+     "title": "Colonial Reports - Annual: Nyasaland 1931 (Univ. of Illinois digitisation)",
+     "says": "Two provinces: Southern (Lower Shire, Chikwawa, Central Shire, Cholo, Mlanje, Blantyre, Chiradzulu, Zomba, Upper Shire, South Nyasa; 12,296 sq mi land) and Northern (Ncheu, Dedza, Fort Manning, Lilongwe, Dowa, Kota Kota, Kasungu, Mombera, West Nyasa, North Nyasa; 25,300 sq mi; HQ Lilongwe).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1946-01-03",
+   "n": 3,
+   "sources": [
+    {
+     "url": "https://archive.org/details/nyasaland-gazette-1946v53",
+     "title": "The Nyasaland Government Gazette 1946, vol. 53",
+     "says": "Notice of 3 Jan 1946: African Protectorate Council drawn from the Southern, Central and Northern Province Provincial Councils; member list (11 Jan 1946): Northern = Karonga, Mzimba, Chinteche; Central = Kasungu, Ncheu, Lilongwe, Dedza, Dowa. Index lists 'Proclamation - Abolition of districts' (April) and 'Proclamation - Provinces and Districts' (supplement p. 243; text not in the OCR).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/b31409441",
+     "title": "Annual Report on Nyasaland for the year 1946 (HMSO)",
+     "says": "Three provinces, Northern, Central and Southern; African Provincial Councils set up in 1944 and 1945 in the three provinces.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": []
+}

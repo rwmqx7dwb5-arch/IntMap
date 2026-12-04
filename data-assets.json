@@ -6,15 +6,15 @@
     "border-detail": {
       "path": "data/border-detail",
       "kind": "dir",
-      "sha256": "f94dc46d6dfd7bbc6869a00efd48f7577d653aa05b22ac6097111ccd6df7dfaf",
+      "sha256": "125f3b84fafde4afc3823b3d4c746d24f427dba25c5f78204ef6190269c59e11",
       "builder": "scripts/build-border-detail.mjs",
-      "files": 9795,
-      "bytes": 875849514,
+      "files": 9963,
+      "bytes": 915160638,
       "release": {
-        "tag": "data-border-detail-f94dc46d6dfd",
-        "asset": "border-detail-f94dc46d6dfd.tar.gz",
-        "sha256": "11a3aac564ef79b40343aba0a156e7aa77e5322526cf98a1ae101b4f9c5ba3af",
-        "bytes": 230399827
+        "tag": "data-border-detail-125f3b84fafd",
+        "asset": "border-detail-125f3b84fafd.tar.gz",
+        "sha256": "17b45560e5b5b7d22ae2fc45c3726a5f5a2036c96266497fe420bb7d1590d6e5",
+        "bytes": 242324712
       }
     },
     "hist-eras": {

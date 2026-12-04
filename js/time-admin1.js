@@ -112,7 +112,7 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 /* (#R564) which edges are border; (hist-coverage-depth) and the records spliced in beside OpenHistoricalMap —
-   ONE list, read by this file, scripts/hist-fidelity.mjs and the builders that yield to the records (see GAPS below) */
+   ONE list, read by this file, scripts/hist-fidelity.mjs and the builders that yield to the records (see gapsFor below) */
 import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
@@ -375,6 +375,7 @@ export function timeAdmin1(HOST) {
     const partsOfDay = when => when instanceof Date && !isNaN(when.getTime())
       ? [when.getFullYear(), when.getMonth() + 1, when.getDate()] : [Math.round(+when), 7, 1];
     function makeTier(cfg) {
+      const firstLevel = cfg.displayLevel === 1;
       let active = false, shownKey = null, shownFC = null, shownWhen = null, seq = 0;
       let wantedWhen, shownSeq = 0, declaredSeq = 0, sentFC = null, readRetry = 0, drawRetry = 0, waitingForStyle = false;
       let handingOff = false, labelSourceKey = null;
@@ -429,7 +430,7 @@ export function timeAdmin1(HOST) {
       // keeps the overlay and its polygon operations off the landing page.
       let changeLoad;
       function loadChanges() {
-        if (!cfg.gaps) return null;
+        if (!firstLevel) return null;
         return changeLoad ||= import('./hist-admin-changes.js').then(m => m.loadAdminChanges()).then(value => changes = value)
           .catch(() => { changeLoad = null; return null; });
       }
@@ -566,7 +567,7 @@ export function timeAdmin1(HOST) {
            record's open row in force at the date, and a unit that began later cannot lie under such a row — asking for every
            unit in force today, with its rings, would cost the deep bundle's whole present (tens of thousands of rows) for
            nothing it could change. */
-        if (!cfg.gaps) return { newer: [], tracked: [], unknown: [] };
+        if (!firstLevel) return { newer: [], tracked: [], unknown: [] };
         const ix = await _H.at(today, 'exclusive');
         const v = _H.view?.(ix) || d, out = [];
         for (const i of ix) {
@@ -627,7 +628,7 @@ export function timeAdmin1(HOST) {
           (day === undefined || day === drawnDay || previous === drawnDay)) refreshFrontier(shownFC, drawnDay, shownSeq);
       }
       function gapLinesFor(fc, day, my) {
-        const evidence = frontierEvidence(fc, day, my);
+        const evidence = firstLevel ? frontierEvidence(fc, day, my) : null;
         /* ⚠ AND IT IS NOT THE POLYGON EITHER. Stroking these rings whole draws the record's own copy
            of the coastline in the same violet dashes as a real provincial border — the claim #R531
            took off the country line and #R564 took off the provinces, and Japan is almost all coast.
@@ -844,7 +845,7 @@ export function timeAdmin1(HOST) {
             if (changes) ways = changes.upstreamLines(ways, shownFC);
             now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
             if (changes) now = changes.lines(now, shownFC, false, true);
-            if (cfg.gaps) now = modernFrontierLines(now, fc, day, my);
+            if (firstLevel) now = modernFrontierLines(now, fc, day, my);
             const lines = AC.linesOf(now);
             nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
@@ -932,7 +933,7 @@ export function timeAdmin1(HOST) {
              1900-07-01 — so the tile line drew 1900's boundaries under a 1950 clock until the reader moved the
              clock. `ensure()` now makes the layer with the aim held here. */
           if (vtAt !== t || !vtF) { vtF = _vtFilter(cfg.lo, cfg.hi, t, vtRev); }
-          if (!ensure()) {
+          if (!ensure() && (!_imCanDraw() || !hasTileStyle())) {
             /* one wait per aim — if the layer still cannot be made once the style can draw, the next clock move asks again */
             if (!_aimWait && !_imCanDraw()) { _aimWait = true; whenStyleReady().then(() => { _aimWait = false; if (current(seq) && aimDate && _imCanDraw()) { vtAt = null; vtAim(...aimDate); } }, () => { _aimWait = false; }); }
             return;
@@ -993,7 +994,9 @@ export function timeAdmin1(HOST) {
             labelSourceKey = key;
           }
           if (!GE().layers.hasSource(cfg.lnSrc)) GE().layers.addSource(cfg.lnSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'OpenHistoricalMap (CC0)' });
-          if (cfg.gaps && !GE().layers.hasSource(cfg.gapSrc)) GE().layers.addSource(cfg.gapSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: gapAttrFor(cfg.gaps, _D) });
+          /* The supplemental source must be created with the bundle's credits. The native tile
+             layer can already draw while that bundle is still loading. */
+          if (cfg.gaps && _D && !GE().layers.hasSource(cfg.gapSrc)) GE().layers.addSource(cfg.gapSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: gapAttrFor(cfg.gaps, _D) });
           /* below the labels, and below the era COUNTRY line, so a national border always
              reads on top of a provincial one — the order `ref-admin1`/`borders-only-line`
              already have at Now. */
@@ -1017,7 +1020,7 @@ export function timeAdmin1(HOST) {
           }, cfg.minZ ? { minzoom: cfg.minZ } : {}), before); } catch (_) {}
           /* (#R669) …and the same paint again for the units upstream does not hold, so that WHICH
              record answered is never visible as a change of style (#R212 applied to the supply). */
-          if (cfg.gaps && !GE().layers.has(cfg.gapLine)) GE().layers.add(Object.assign({
+          if (cfg.gaps && GE().layers.hasSource(cfg.gapSrc) && !GE().layers.has(cfg.gapLine)) GE().layers.add(Object.assign({
             id: cfg.gapLine, type: 'line', source: cfg.gapSrc,
             layout: { visibility: 'none', 'line-join': 'round' },
             paint: PAINT
@@ -1114,7 +1117,7 @@ export function timeAdmin1(HOST) {
             if (!hasTileStyle()) vtState = 'absent';
             else if (vtAt == null && aimDate) vtAim(...aimDate);
             const fc = shownFC, sent = sentFC === fc;
-            const day = cfg.gaps ? frontierDay(shownWhen) : null;
+            const day = firstLevel ? frontierDay(shownWhen) : null;
             if (!sent) {
               if (cfg.now) presentNames = readPresentNames(readPresentTiles());
               if (!handoffLabels(my, labelsFor(fc), shownKey) || !current(my)) throw new Error('historical subdivision labels could not be handed off');
@@ -1122,7 +1125,7 @@ export function timeAdmin1(HOST) {
             }
             // A reused epoch can enter or leave a review, including a return to the
             // same rendered day after another request superseded its pending evidence.
-            const revisitsFrontier = declaredSeq !== my &&
+            const revisitsFrontier = firstLevel && declaredSeq !== my &&
               (frontierPolicy?.isSharedFrontierDay(day) || frontierPolicy?.isSharedFrontierDay(drawnDay));
             if (!sent || revisitsFrontier) _setGap(fc, day, my);
             if (current(my) && hasStyle() && _applyNow(cfg) && current(my) && hasStyle()) {
@@ -1189,7 +1192,7 @@ export function timeAdmin1(HOST) {
       function keyFor(d, y, m, day) {
         let key;
         try { key = 'a' + epoch(d, y, m, day); } catch (_) { key = 'a' + y; }
-        return cfg.gaps && !changes ? key + '-unreviewed' : key;
+        return firstLevel && !changes ? key + '-unreviewed' : key;
       }
       async function queryCollection(y, m, day, sources) {
         const source = { id: cfg.key, file: cfg.file, kind: 'shapes' };
@@ -1220,7 +1223,7 @@ export function timeAdmin1(HOST) {
         clearTimeout(drawRetry); drawRetry = 0;
         const [y, m, dd] = partsOfDay(when);
         const stamp = when instanceof Date && !isNaN(when.getTime()) ? when : new Date(y, 6, 1, 12, 0, 0);
-        if (cfg.gaps) prepareFrontierPolicy();
+        if (firstLevel) prepareFrontierPolicy();
         /* ══ (#R604) THE TILE LINE IS AIMED BEFORE THE BUNDLE IS EVEN ASKED FOR ══════════════════
            The date the reader chose is known synchronously; the 10 MB bundle is not, and on a cold
            page it is seconds away (the window #R530 measured as modern provinces painted over 1900).
@@ -1376,15 +1379,16 @@ export function timeAdmin1(HOST) {
        which rows IntMap assembled and which a publisher surveyed. Nothing here may assume how many
        there are or which ordinal is which: a row says its record by column 12, and the record says
        what it is by its entry. */
-    const GAPS = HIST_ADMIN_GAPS;
+    const gapsFor = tier => HIST_ADMIN_GAPS.filter(gap => (gap.tier ?? 1) === tier);
     /* (hist-modern-admin) `now` — the tier has a present-day counterpart drawn at Now (`ref-admin1` at levels 3-4,
        `ref-admin2` at 5-6), so where its units are today's, today's line and (first tier) today's names stand in.
        The third tier has no continuity hand-off: a present-day tile alone supplies no historical evidence. */
     const T1 = makeTier({ key: 'a1', file: 'data/hist-admin1.js', global: '__HISTADM1', set: 'ha', lo: 3, hi: 4,
-                          gaps: GAPS, gapSrc: 'imta-gap-src', gapLine: 'imta-gap-line', onApply: () => _know.schedule(),
+                          gaps: gapsFor(1), gapSrc: 'imta-gap-src', gapLine: 'imta-gap-line', onApply: () => _know.schedule(),
                           src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
     const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
+                          gaps: gapsFor(2), gapSrc: 'imta2-gap-src', gapLine: 'imta2-gap-line',
                           src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
     const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,
@@ -1830,7 +1834,7 @@ export function timeAdmin1(HOST) {
       let g = 0, sv = 0;
       try { const fc = T1.fc(); if (fc) for (const f of fc.features) {
         if (!f.properties || !f.properties._gap) continue;
-        const e = (f.properties._gapSet >= 0) ? GAPS[f.properties._gapSet] : null;
+        const e = (f.properties._gapSet >= 0) ? T1.cfg.gaps[f.properties._gapSet] : null;
         if (e && e.derived === false) sv++; else if (e && e.derived === true) g++;
       } } catch (_) { g = 0; sv = 0; }
       const gs = String(g), svs = String(sv);
