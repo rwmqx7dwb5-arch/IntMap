@@ -14,11 +14,12 @@
  *  ══ WHAT IS JUDGED, AND WHERE IT LIVES ═════════════════════════════════════════════════════════════
  *  The machine cannot tell when a dispute began (.agents/rules/historical-verification.md §2-2), so
  *  each correction is a reviewed entry of data/hist-admin-edges.json `spans`:
- *    { id, name, level, edge: 'start'|'end', raw, at, history, sources, ways, tiles }
+ *    { id, name, level, edge: 'start'|'end', raw, tileRaw?, at, history, sources, ways, tiles }
  *  — the relation, the edge moved, upstream's own string (`raw`, kept beside the correction in the row's
  *  `dates`), the reviewed day, the `history` sentence that names its year, the cited `sources`, and the
  *  member `ways` the tiles draw the relation with at `level`, with upstream's `raw` on them (`tiles` says
- *  what was measured there). Both readers are corrected (§2b): the shipped row by `applySpans`, the
+ *  what was measured there). When the tile service expands a year-only string to 1 January,
+ *  `tileRaw` records the observed expansion. Both readers are corrected (§2b): the shipped row by `applySpans`, the
  *  tile line by the tier's `lines` (scripts/histadmin/calendar.mjs `tierLines` → js/hist-scale.js
  *  `revisedClause`, which revises a feature only where its way AND its string match).
  *  ⚠ A way listed here must carry the relation's own dates in the tiles and no other relation's at the
@@ -33,7 +34,7 @@ const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] ||
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
   return (ledger.spans || []).filter((r) => levels.includes(r.level))
-    .map((r) => ({ id: r.id, edge: r.edge, raw: r.raw, at: r.at, ways: r.ways }));
+    .map((r) => ({ id: r.id, edge: r.edge, raw: r.tileRaw ?? r.raw, at: r.at, ways: r.ways }));
 }
 
 /**
@@ -69,6 +70,9 @@ export function spanProblems(bundles, ledger, historyNames) {
   for (const r of ledger.spans || []) {
     const tag = 'r' + r.id + ' «' + r.name + '» ' + r.edge + ' at ' + r.at;
     if (!(Number.isInteger(r.id) && r.name && (r.edge === 'start' || r.edge === 'end') && DAY.test(String(r.at)) && r.raw)) { out.push(['span-malformed', tag + ': needs id, name, edge (start|end), at (a day) and upstream\'s raw string']); continue; }
+    if (r.tileRaw !== undefined && (!/^-?\d{1,6}$/.test(r.raw) || r.tileRaw !== r.raw + '-01-01')) {
+      out.push(['span-tile-calendar', tag + ': tileRaw must expand the upstream year to 1 January']);
+    }
     if (!(r.history && historyNames(r.history, dayOf(r.at)[0]))) out.push(['span-unreviewed', tag + ': the `history` sentence does not name the year']);
     if (!(Array.isArray(r.sources) && r.sources.length && r.sources.every((s) => s && s.cite))) out.push(['span-unsourced', tag + ': cite the sources that date it']);
     if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { sameLandClaims } from '../scripts/build-hist-admin-recon.mjs';
+import { applySpans, spanLines, spanProblems } from '../scripts/histadmin/spans.mjs';
 import { checkDossier } from '../scripts/histrecon/dossier-check.mjs';
 
 const scope = { from: '1905-06-15', to: '1908-09-30' };
@@ -56,4 +57,26 @@ test('the historical Huila boundary admits the former Cauca strip on 1 January 1
   assert.equal(after.units[0].spans[0].from, '1908-01-01');
   assert.equal(after.units[0].spans[0].to, '1908-10-01');
   assert.ok(before.atomIds.every((id) => after.atomIds.includes(id)));
+  const neiva = after.units[1];
+  assert.equal(neiva.names.en, 'Neiva Department');
+  assert.equal(neiva.spans[0].from, '1908-10-01');
+  assert.equal(neiva.spans[0].to, '1910-05-01');
+  assert.deepEqual(neiva.spans[0].atoms, after.units[0].spans[0].atoms);
+});
+
+test('the restored Huila outline starts in May 1910 in both the area and the observed tile calendar', () => {
+  const path = new URL('../data/hist-admin-edges.json', import.meta.url);
+  const spans = JSON.parse(readFileSync(path, 'utf8')).spans.filter(review => review.id === 2898350);
+  assert.equal(spans.length, 1);
+  const ledger = { spans };
+  const b = { feats:[['Huila', 4, 1905, 1, 1, 9999, 12, 31, [[0]], {}, 2898350]],
+    dates:{ 2898350:{ start:{ raw:'1905' } } } };
+  applySpans([{ file:'data/hist-admin1.js', data:b }], ledger);
+  assert.deepEqual(b.feats[0].slice(2, 5), [1910, 5, 1]);
+  assert.equal(b.dates[2898350].start.raw, '1905');
+  assert.equal(b.dates[2898350].start.corrected.at, '1910-05-01');
+  assert.deepEqual(spanProblems([{ file:'data/hist-admin1.js', b }], ledger, (text, year) => text.includes(String(year))), []);
+  assert.deepEqual(spanLines([4], ledger), [{
+    id:2898350, edge:'start', raw:'1905-01-01', at:'1910-05-01', ways:spans[0].ways,
+  }]);
 });
