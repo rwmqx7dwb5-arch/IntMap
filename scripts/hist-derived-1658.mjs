@@ -5,12 +5,25 @@ import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
 
-const [, out] = process.argv.slice(2);
+const [checkpoint, out] = process.argv.slice(2);
 const revision = '2287d35057ddd0043015111a984d8adcd3d4a809';
 const read = p => readFileSync(p);
 const digest = data => createHash('sha256').update(data).digest('hex');
 const git = (...args) => execFileSync('git',args,{maxBuffer:256*1024*1024});
 assert.equal(git('status','--porcelain','--untracked-files=no').length,0);
+const parent = '59050cc5b891e89148fe75ce2abcc5f1fd2ed3cd';
+const checkpointHash = 'bc976e72bfc07f1552038020f78a1721ee81f2208a4ba552da1191bbcb75b3bc';
+const patch = join(checkpoint,'partial.patch');
+const receipt = JSON.parse(read(join(checkpoint,'partial-receipt.json')));
+assert.equal(receipt.revision,parent);
+assert.equal(receipt.patchSha256,checkpointHash);
+assert.equal(digest(read(patch)),checkpointHash);
+const naturalEarthPath = join(process.env.RUNNER_TEMP,'intmap-derived-ne.geojson');
+const naturalEarthSha256 = '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5';
+assert.equal(digest(read(naturalEarthPath)),naturalEarthSha256);
+process.env.INTMAP_NE_ADMIN1 = naturalEarthPath;
+git('apply','--check',patch);
+git('apply',patch);
 const inputs = {
   'recon-withheld.top-level.json': '6df5b138e0872df4b0854798d90ba6f93bb8ab2e8a608928c63a9df6b61133b9',
   'recon-withheld.east-asia.json': '1d5237198a12dcee8ace50febc419bfe9ec2533688ff62ca854e46c40abc7fd6',
@@ -82,8 +95,12 @@ run('scripts/build-border-coast.mjs');
 run('scripts/build-hist-courses.mjs','--rebasis');
 run('scripts/build-hist-courses.mjs','--check');
 run('scripts/build-border-provenance.mjs','--gaps');
-run('scripts/build-hist-admin-continuity.mjs');
-run('scripts/build-hist-admin-continuity.mjs','--check');
+try {
+  run('scripts/build-hist-admin-continuity.mjs','--check');
+} catch {
+  run('scripts/build-hist-admin-continuity.mjs');
+  run('scripts/build-hist-admin-continuity.mjs','--check');
+}
 run('scripts/hist-fidelity.mjs','--update');
 const claims=JSON.parse(read('data/hist-fidelity.json')).claims;
 for (const [kind,count] of Object.entries(baselineClaims)) {
@@ -119,6 +136,8 @@ writeFileSync(join(out,'result.patch'),result);
 writeFileSync(join(out,'receipt.json'),JSON.stringify({
   sourceRevision: revision,
   sourcePatchSha256: source.patchSha256,
+  checkpointSha256: checkpointHash,
+  naturalEarthSha256,
   revision: git('rev-parse','HEAD').toString().trim(),
   patchSha256: digest(result),
   fillFiles, argFiles,

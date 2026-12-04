@@ -151,14 +151,14 @@ jobs:
           run-id: 47376286163
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/intmap-derived-checkpoint
-      - name: Resume the verified border detail stage
+      - name: Regenerate the corrected outline and its dependent assets
         env:
           REVISION: ${{ inputs.revision }}
           NODE_OPTIONS: --max-old-space-size=8000
         run: |
           test "$GITHUB_SHA" = "$REVISION"
-          node scripts/build-admin1.mjs --fetch-raw
-          node scripts/hist-derived-detail-1658.mjs "$RUNNER_TEMP/intmap-derived-checkpoint" "$RUNNER_TEMP/intmap-derived"
+          INTMAP_NE_ADMIN1="$RUNNER_TEMP/intmap-derived-ne.geojson" node scripts/build-admin1.mjs --fetch-raw
+          node scripts/hist-derived-1658.mjs "$RUNNER_TEMP/intmap-derived-checkpoint" "$RUNNER_TEMP/intmap-derived"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: historical-derived-1658
@@ -170,4 +170,15 @@ jobs:
             ${{ runner.temp }}/intmap-derived/arg-reconstruction.js
             ${{ runner.temp }}/intmap-derived/report-ARG.json
           if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: historical-derived-checkpoint
+          path: |
+            ${{ runner.temp }}/intmap-derived/partial.patch
+            ${{ runner.temp }}/intmap-derived/partial-receipt.json
+            ${{ runner.temp }}/intmap-derived/arg-reconstruction.js
+            ${{ runner.temp }}/intmap-derived/report-*.json
+          if-no-files-found: warn
           retention-days: 3
