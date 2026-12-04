@@ -522,10 +522,6 @@ export function timeAdmin1(HOST) {
             _ck: claimKeyOf(f) } });
         }
         const fc = changes ? changes.shapes(feats, t, cfg.gaps) : { type: 'FeatureCollection', features: feats };
-        /* (hist-admin-continuity) today's units whose record STATES a start after this date, and which of today's units a
-           tracking source covers — asked AFTER the date's own units are handed over: until the answer is in, today's line
-           is not drawn (regionOf) */
-        readContinuity(fc, t, d);
         // A reviewed transfer can replace its source geometry. Let the final collection
         // own the rows and rings it may still need for clicks and source detail.
         collectionViews.set(fc, {data:d, rows:ix});
@@ -533,8 +529,10 @@ export function timeAdmin1(HOST) {
       }
 
       const continuityReads = new WeakSet();
+      let continuityRetry = 0;
       function readContinuity(fc, t, d) {
         if (!cfg.now || fc.newer || continuityReads.has(fc)) return;
+        clearTimeout(continuityRetry); continuityRetry = 0;
         continuityReads.add(fc);
         newerAt(t, d).then(g => {
           continuityReads.delete(fc);
@@ -547,7 +545,8 @@ export function timeAdmin1(HOST) {
         }, () => {
           continuityReads.delete(fc);
           const my = shownSeq;
-          if (shownFC === fc && current(my)) setTimeout(() => {
+          if (shownFC === fc && current(my)) continuityRetry = setTimeout(() => {
+            continuityRetry = 0;
             if (shownFC === fc && current(my)) readContinuity(fc, t, d);
           }, 4000);
         });
@@ -1133,7 +1132,7 @@ export function timeAdmin1(HOST) {
               const newDate = declaredSeq !== my;
               if (newDate) { declaredSeq = my; _declare(); }
               if (!sent || revisitsFrontier) schedulePresent();
-              if (!sent || newDate) { try { cfg.onApply?.(); } catch (_) {} }
+              if (!sent || newDate) { try { cfg.onApply?.(fc); } catch (_) {} }
               return;
             }
           }
@@ -1171,6 +1170,7 @@ export function timeAdmin1(HOST) {
       function clear() {
         active = false; seq++; shownKey = null; shownFC = null; sentFC = null; shownWhen = null; drawnDay = null; vtSince = 0; vtAt = null; aimDate = null; presentStyle = false;
         clearTimeout(readRetry); readRetry = 0;
+        clearTimeout(continuityRetry); continuityRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
@@ -1215,6 +1215,7 @@ export function timeAdmin1(HOST) {
       async function go(when) {
         active = true; wantedWhen = when; const my = ++seq;
         clearTimeout(readRetry); readRetry = 0;
+        clearTimeout(continuityRetry); continuityRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
         const [y, m, dd] = partsOfDay(when);
         const stamp = when instanceof Date && !isNaN(when.getTime()) ? when : new Date(y, 6, 1, 12, 0, 0);
@@ -1264,8 +1265,9 @@ export function timeAdmin1(HOST) {
           if (!current(my)) return;
         }
         shownKey = key; shownSeq = my; shownWhen = stamp;
-        readContinuity(fc, _ymd(y, m, dd), d);
         apply(fc);
+        // The existing boundary collection can draw while the continuity evidence is read.
+        readContinuity(fc, _ymd(y, m, dd), d);
       }
 
       async function relocalize() {
@@ -1275,6 +1277,7 @@ export function timeAdmin1(HOST) {
           const fc = await fcAt(_D, w.getFullYear(), w.getMonth() + 1, w.getDate());
           if (!current(my) || shownKey !== key) return;   /* the reader moved on while it was asked */
           cache.set(key, fc); apply(fc);
+          readContinuity(fc, _ymd(...partsOfDay(w)), _D);
         } catch (_) {}
       }
 
@@ -1288,7 +1291,7 @@ export function timeAdmin1(HOST) {
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
-        fc: () => shownFC, sent: () => sentFC, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
+        fc: () => shownFC, sent: () => current(declaredSeq) ? sentFC : null, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
         geom: ix => { try { return _D ? geomOf(dataFor(shownFC), ix) : null; } catch (_) { return null; } },
         contains
       };
@@ -1419,14 +1422,14 @@ export function timeAdmin1(HOST) {
         const fc = T1.sent();
         // The dated rows arrive before continuity evidence. Computing with its lists still
         // undefined turns that intermediate frame into an apparently completed 0% result.
-        return active && lastWhen && T1.when()?.getTime() === lastWhen.getTime() && fc?.newer ? fc : null;
+        return active && fc?.newer ? fc : null;
       }
       const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang;
       const ready = () => published === lastWhen && measured(currentCollection());
       function declare() {
         published = lastWhen;
         _applyNow();
-        IntMapTime.drawn?.('subdivisions:coverage', published);
+        IntMapTime.drawn?.('subdivisions:coverage', T1.when());
       }
       const load = () => mod || (mod = import('./hist-knowledge.js').catch(() => { mod = null; return null; }));
       function claims() {
