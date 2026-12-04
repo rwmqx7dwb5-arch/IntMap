@@ -38,6 +38,15 @@ export function norm(d) {
 export function precisionOf(d) { const s = String(d); return s.length === 4 ? 'year' : s.length === 7 ? 'month' : 'day'; }
 const addDay = (iso) => new Date(Date.parse(iso + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10);
 
+export function clipBoundsProblem(bounds) {
+  if (bounds === undefined) return null;
+  if (Array.isArray(bounds) && bounds.length === 4 && bounds.every(Number.isFinite)) {
+    const [west, south, east, north] = bounds;
+    if (west >= -180 && west < east && east <= 180 && south >= -90 && south < north && north <= 90) return null;
+  }
+  return 'clipBounds must be [west, south, east, north] with finite, ordered longitude and latitude limits';
+}
+
 /** the windows [from, to) a dossier entry (span / unresolved / atomsOutside) occupies inside the scope */
 function windowOf(e, scope) {
   const a = e.from != null ? norm(e.from) : scope.from;
@@ -121,6 +130,8 @@ export function checkDossier(D, atomsByCountryIn) {
         if (s.line.certainty !== 'approximate') E(tag + ': line.certainty must be «approximate»');
         if (!s.line.note || s.line.note.split(/\s+/).length < 8) E(tag + ': line.note must say what about the line is not established');
       }
+      const clipProblem = clipBoundsProblem(s.clipBounds);
+      if (clipProblem) E(tag + ': ' + clipProblem);
       const src = s.sources || [];
       if (!src.length) E(tag + ': no source');
       for (const x of src) {

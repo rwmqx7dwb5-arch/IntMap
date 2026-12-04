@@ -1,0 +1,3495 @@
+{
+  "country": "DZA",
+  "atomSet": "gb-adm3@2026-10-06",
+  "scope": {
+    "from": "2019-12-18",
+    "to": "2019-12-31"
+  },
+  "polityNote": "People's Democratic Republic of Algeria after Loi 19-12 (2019-12-18): 58 wilayas made of whole communes. Atoms are the OpenStreetMap communes of geoBoundaries DZA ADM3 (2021); DZA.json carries 1984-2019 on Natural Earth.",
+  "units": [
+    {
+      "id": "DZA:Timimoun@2019",
+      "names": {
+        "en": "Timimoun Province",
+        "ja": "ティミムン県",
+        "local": "ولاية تيميمون"
+      },
+      "wikidata": "Q21606903",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1618487338113",
+            "DZA-ADM3-69997007B36398651708472",
+            "DZA-ADM3-69997007B44705907225672",
+            "DZA-ADM3-69997007B47641002462114",
+            "DZA-ADM3-69997007B55465090329759",
+            "DZA-ADM3-69997007B64488985943708",
+            "DZA-ADM3-69997007B67841871227642",
+            "DZA-ADM3-69997007B92660925657201",
+            "DZA-ADM3-69997007B943751345395",
+            "DZA-ADM3-69997007B98048102278021"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis to Loi 84-09: the 10 communes Timimoun, Ouled Said, Aougrout, Deldoul, Metarfa, Tinerkouk, Ksar Kaddour, Charouine, Talmine, Ouled Aissa (detached from wilaya n° 01) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Bordj_Badji_Mokhtar@2019",
+      "names": {
+        "en": "Bordj Badji Mokhtar Province",
+        "ja": "ボルジュ・バジ・モフタール県",
+        "local": "ولاية برج باجي مختار"
+      },
+      "wikidata": "Q76592938",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B2833403000909",
+            "DZA-ADM3-69997007B52702091832825"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 1 to Loi 84-09: the 2 communes Bordj Badji Mokhtar, Timiaouine (detached from wilaya n° 01) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Ouled_Djellal@2019",
+      "names": {
+        "en": "Ouled Djellal Province",
+        "ja": "ウレド・ジェラル県",
+        "local": "ولاية أولاد جلال"
+      },
+      "wikidata": "Q77105251",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B19174246708589",
+            "DZA-ADM3-69997007B1998813454145",
+            "DZA-ADM3-69997007B39927651381563",
+            "DZA-ADM3-69997007B4125012081748",
+            "DZA-ADM3-69997007B42835684257766",
+            "DZA-ADM3-69997007B86290554880717"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 2 to Loi 84-09: the 6 communes Ouled Djellal, Sidi Khaled, Ras El Miaad, Besbes, Ech Chaïba, Doucen (detached from wilaya n° 07) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Béni_Abbès@2019",
+      "names": {
+        "en": "Béni Abbès Province",
+        "ja": "ベニ・アッベス県",
+        "local": "ولاية بني عباس"
+      },
+      "wikidata": "Q21606902",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B26691354337982",
+            "DZA-ADM3-69997007B3424865366230",
+            "DZA-ADM3-69997007B42104693849509",
+            "DZA-ADM3-69997007B43828724935260",
+            "DZA-ADM3-69997007B46648006967996",
+            "DZA-ADM3-69997007B70350619372408",
+            "DZA-ADM3-69997007B7482939634172",
+            "DZA-ADM3-69997007B78417208232911",
+            "DZA-ADM3-69997007B78706388716112",
+            "DZA-ADM3-69997007B9156390585879"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 3 to Loi 84-09: the 10 communes Bani Abbas, Tamtert, Kerzaz, Timmoudi, Beni Ikhlef, Al Wata, Tabelbala, Ouled Khoudir, Ksabi, Igli (detached from wilaya n° 08) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:In_Salah@2019",
+      "names": {
+        "en": "In Salah Province",
+        "ja": "イン・サラー県",
+        "local": "ولاية عين صالح"
+      },
+      "wikidata": "Q76593022",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B51708383645434",
+            "DZA-ADM3-69997007B55190603306595",
+            "DZA-ADM3-69997007B74887550484701"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 4 to Loi 84-09: the 3 communes In Salah, Foggaret Ezzaouia, In Ghar (detached from wilaya n° 11) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:In_Guezzam@2019",
+      "names": {
+        "en": "In Guezzam Province",
+        "ja": "イン・ゲザム県",
+        "local": "ولاية عين قزام"
+      },
+      "wikidata": "Q77102475",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B2886936316879",
+            "DZA-ADM3-69997007B50091782663399"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 5 to Loi 84-09: the 2 communes In Guezzam, Tinzaouten (detached from wilaya n° 11) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Touggourt@2019",
+      "names": {
+        "en": "Touggourt Province",
+        "ja": "トゥーグルト県",
+        "local": "ولاية تقرت"
+      },
+      "wikidata": "Q77103880",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B14352792191564",
+            "DZA-ADM3-69997007B29147912253499",
+            "DZA-ADM3-69997007B29748016461196",
+            "DZA-ADM3-69997007B35407296015803",
+            "DZA-ADM3-69997007B41976844748061",
+            "DZA-ADM3-69997007B49341623012015",
+            "DZA-ADM3-69997007B70987873702916",
+            "DZA-ADM3-69997007B71963409795241",
+            "DZA-ADM3-69997007B77680502183767",
+            "DZA-ADM3-69997007B82128426521982",
+            "DZA-ADM3-69997007B8599091162094",
+            "DZA-ADM3-69997007B87275270807472",
+            "DZA-ADM3-69997007B92059959251780",
+            "DZA-ADM3-69997007B96467991294799"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 6 to Loi 84-09: the 14 communes Touggourt, Nezla, Tebesbest, Zaouia El Abidia, Tamacine, Blidet Amor, Magarine, M'Naguer and 6 others (detached from wilaya n° 30) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Djanet@2019",
+      "names": {
+        "en": "Djanet Province",
+        "ja": "ジャーネット県",
+        "local": "ولاية جانت"
+      },
+      "wikidata": "Q77101547",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B3255124316189",
+            "DZA-ADM3-69997007B40538029781392"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 7 to Loi 84-09: the 2 communes Djanet, Bordj El Haouas (detached from wilaya n° 33) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:El_M_Ghair@2019",
+      "names": {
+        "en": "El M'Ghair Province",
+        "ja": "エル・ムガイエル県",
+        "local": "ولاية المغير"
+      },
+      "wikidata": "Q77103173",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B37255204977570",
+            "DZA-ADM3-69997007B47425983407620",
+            "DZA-ADM3-69997007B49125811595623",
+            "DZA-ADM3-69997007B52999108739546",
+            "DZA-ADM3-69997007B6152344988044",
+            "DZA-ADM3-69997007B70453312731361",
+            "DZA-ADM3-69997007B74787246616011",
+            "DZA-ADM3-69997007B76778289806163"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 8 to Loi 84-09: the 8 communes El M'Ghair, Oum Touyour, Still, Sidi Khellil, Djamaa, Sidi Amrane, Tendla, M'Rara (detached from wilaya n° 39) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:El_Meniaa@2019",
+      "names": {
+        "en": "El Meniaa Province",
+        "ja": "エル・メニア県",
+        "local": "ولاية المنيعة"
+      },
+      "wikidata": "Q76520264",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B12735587163339",
+            "DZA-ADM3-69997007B2075549809887",
+            "DZA-ADM3-69997007B93411200815932"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 3 adds art. 52 bis 9 to Loi 84-09: the 3 communes El Menia, Hassi Gara, Hassi Fehal (detached from wilaya n° 47) constitute a wilaya.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "New art. 3 of Loi 84-09: the territorial organisation comprises 58 wilayas and 1,541 communes.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Adrar@2019",
+      "names": {
+        "en": "Adrar Province",
+        "ja": "アドラール県",
+        "local": "ولاية أدرار"
+      },
+      "wikidata": "Q188166",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B12788006582670",
+            "DZA-ADM3-69997007B23091796670599",
+            "DZA-ADM3-69997007B34522819475188",
+            "DZA-ADM3-69997007B35661754136836",
+            "DZA-ADM3-69997007B38550902992861",
+            "DZA-ADM3-69997007B38855431129233",
+            "DZA-ADM3-69997007B42136579094735",
+            "DZA-ADM3-69997007B43245017023623",
+            "DZA-ADM3-69997007B52829890333510",
+            "DZA-ADM3-69997007B60340181410303",
+            "DZA-ADM3-69997007B63464540989555",
+            "DZA-ADM3-69997007B72402490724066",
+            "DZA-ADM3-69997007B73709040112371",
+            "DZA-ADM3-69997007B79156719106148",
+            "DZA-ADM3-69997007B85021609759708",
+            "DZA-ADM3-69997007B97181588147390"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 5 of Loi 84-09: wilaya n° 01 (Adrar) now consists of 16 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 5 lists the communes of wilaya n° 01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tamanghasset@2019",
+      "names": {
+        "en": "Tamanrasset Province",
+        "ja": "タマンラセット県",
+        "local": "ولاية تمنراست"
+      },
+      "wikidata": "Q229467",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B20807325580058",
+            "DZA-ADM3-69997007B21399388408645",
+            "DZA-ADM3-69997007B40259774240173",
+            "DZA-ADM3-69997007B52981194854682",
+            "DZA-ADM3-69997007B64645673016706"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 15 of Loi 84-09: wilaya n° 11 (Tamenghasset) now consists of 5 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 15 lists the communes of wilaya n° 11.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tindouf@1984",
+      "names": {
+        "en": "Tindouf Province",
+        "ja": "ティンドゥフ県",
+        "local": "ولاية تندوف"
+      },
+      "wikidata": "Q231151",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B78990694572125",
+            "DZA-ADM3-69997007B96584080999857"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 41 lists the communes constituting wilaya n° 37 (Tindouf).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 41 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Béchar@2019",
+      "names": {
+        "en": "Béchar Province",
+        "ja": "ベシャール県",
+        "local": "ولاية بشار"
+      },
+      "wikidata": "Q215467",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B26974496766274",
+            "DZA-ADM3-69997007B28556121391961",
+            "DZA-ADM3-69997007B51112453261007",
+            "DZA-ADM3-69997007B6307685350594",
+            "DZA-ADM3-69997007B70171591889748",
+            "DZA-ADM3-69997007B71117631273605",
+            "DZA-ADM3-69997007B71430038432738",
+            "DZA-ADM3-69997007B80544721890570",
+            "DZA-ADM3-69997007B83840898811524",
+            "DZA-ADM3-69997007B91143177344065",
+            "DZA-ADM3-69997007B95266021727825"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 12 of Loi 84-09: wilaya n° 08 (Béchar) now consists of 11 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 12 lists the communes of wilaya n° 08.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:El_Tarf@1984",
+      "names": {
+        "en": "El Tarf Province",
+        "ja": "エル・タルフ県",
+        "local": "ولاية الطارف"
+      },
+      "wikidata": "Q236788",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1356312861740",
+            "DZA-ADM3-69997007B16191098899283",
+            "DZA-ADM3-69997007B16612011678572",
+            "DZA-ADM3-69997007B19617511150482",
+            "DZA-ADM3-69997007B22180518714801",
+            "DZA-ADM3-69997007B2921831654596",
+            "DZA-ADM3-69997007B2945994978880",
+            "DZA-ADM3-69997007B34066133663477",
+            "DZA-ADM3-69997007B36077667584050",
+            "DZA-ADM3-69997007B42271870813091",
+            "DZA-ADM3-69997007B45949680561780",
+            "DZA-ADM3-69997007B47381503597177",
+            "DZA-ADM3-69997007B56559923837186",
+            "DZA-ADM3-69997007B56789850291111",
+            "DZA-ADM3-69997007B64340479604542",
+            "DZA-ADM3-69997007B65823035722202",
+            "DZA-ADM3-69997007B6749638254692",
+            "DZA-ADM3-69997007B68088086823109",
+            "DZA-ADM3-69997007B69438648828946",
+            "DZA-ADM3-69997007B72894485648947",
+            "DZA-ADM3-69997007B86459667457980",
+            "DZA-ADM3-69997007B910851053830",
+            "DZA-ADM3-69997007B99015518478911",
+            "DZA-ADM3-69997007B99698876685471"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 40 lists the communes constituting wilaya n° 36 (El Tarf).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 40 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:El_Oued@2019",
+      "names": {
+        "en": "El Oued Province",
+        "ja": "エル・ウェッド県",
+        "local": "ولاية الوادي"
+      },
+      "wikidata": "Q233651",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10065918777384",
+            "DZA-ADM3-69997007B32711239364625",
+            "DZA-ADM3-69997007B37874754355045",
+            "DZA-ADM3-69997007B41208385458306",
+            "DZA-ADM3-69997007B42518732826180",
+            "DZA-ADM3-69997007B46659397352609",
+            "DZA-ADM3-69997007B47508044262515",
+            "DZA-ADM3-69997007B48321750907892",
+            "DZA-ADM3-69997007B48937664544542",
+            "DZA-ADM3-69997007B5044537794983",
+            "DZA-ADM3-69997007B51127660306132",
+            "DZA-ADM3-69997007B5858097072203",
+            "DZA-ADM3-69997007B59649917728311",
+            "DZA-ADM3-69997007B6643806297913",
+            "DZA-ADM3-69997007B70871241403644",
+            "DZA-ADM3-69997007B79791092668839",
+            "DZA-ADM3-69997007B88998377194930",
+            "DZA-ADM3-69997007B92181454684504",
+            "DZA-ADM3-69997007B9566496461610",
+            "DZA-ADM3-69997007B95678931199910",
+            "DZA-ADM3-69997007B98092318700496",
+            "DZA-ADM3-69997007B99814902794733"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 43 of Loi 84-09: wilaya n° 39 (El Oued) now consists of 22 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 43 lists the communes of wilaya n° 39.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tébessa@1984",
+      "names": {
+        "en": "Tébessa Province",
+        "ja": "テベッサ県",
+        "local": "ولاية تبسة"
+      },
+      "wikidata": "Q267224",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B12579235650992",
+            "DZA-ADM3-69997007B13655540716766",
+            "DZA-ADM3-69997007B14359981275586",
+            "DZA-ADM3-69997007B17453525662990",
+            "DZA-ADM3-69997007B17556607187652",
+            "DZA-ADM3-69997007B23238506335256",
+            "DZA-ADM3-69997007B25095654251790",
+            "DZA-ADM3-69997007B26142965995635",
+            "DZA-ADM3-69997007B29178163627295",
+            "DZA-ADM3-69997007B38019084505584",
+            "DZA-ADM3-69997007B38106568216404",
+            "DZA-ADM3-69997007B41137716520999",
+            "DZA-ADM3-69997007B5114581421937",
+            "DZA-ADM3-69997007B56733927793843",
+            "DZA-ADM3-69997007B61135794405334",
+            "DZA-ADM3-69997007B65249480683153",
+            "DZA-ADM3-69997007B67524124359776",
+            "DZA-ADM3-69997007B68199039901832",
+            "DZA-ADM3-69997007B68701602810618",
+            "DZA-ADM3-69997007B69456989784143",
+            "DZA-ADM3-69997007B723763240904",
+            "DZA-ADM3-69997007B75269393993113",
+            "DZA-ADM3-69997007B77612296917228",
+            "DZA-ADM3-69997007B81313621070906",
+            "DZA-ADM3-69997007B88076568928686",
+            "DZA-ADM3-69997007B90167839386762",
+            "DZA-ADM3-69997007B90426169964528",
+            "DZA-ADM3-69997007B99691377300345"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 16 lists the communes constituting wilaya n° 12 (Tébessa).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 16 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Souk_Ahras@1984",
+      "names": {
+        "en": "Souk Ahras Province",
+        "ja": "スーク・アフラース県",
+        "local": "ولاية سوق أهراس"
+      },
+      "wikidata": "Q236772",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B25668300667234",
+            "DZA-ADM3-69997007B26173307123065",
+            "DZA-ADM3-69997007B29898292347560",
+            "DZA-ADM3-69997007B34451978478025",
+            "DZA-ADM3-69997007B38125421593112",
+            "DZA-ADM3-69997007B42765697252711",
+            "DZA-ADM3-69997007B47824611708971",
+            "DZA-ADM3-69997007B48698579713324",
+            "DZA-ADM3-69997007B5351280671096",
+            "DZA-ADM3-69997007B55631129685375",
+            "DZA-ADM3-69997007B5651533302052",
+            "DZA-ADM3-69997007B60431263870137",
+            "DZA-ADM3-69997007B6215685254079",
+            "DZA-ADM3-69997007B6278160862701",
+            "DZA-ADM3-69997007B64135524200179",
+            "DZA-ADM3-69997007B65423314690440",
+            "DZA-ADM3-69997007B68231646039082",
+            "DZA-ADM3-69997007B71379821055349",
+            "DZA-ADM3-69997007B77205767251427",
+            "DZA-ADM3-69997007B78745841150337",
+            "DZA-ADM3-69997007B8711882188160",
+            "DZA-ADM3-69997007B87609721573221",
+            "DZA-ADM3-69997007B88225359638021",
+            "DZA-ADM3-69997007B90083905945310",
+            "DZA-ADM3-69997007B90546928687419",
+            "DZA-ADM3-69997007B94412003166868"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 45 lists the communes constituting wilaya n° 41 (Souk Ahras).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 45 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Ouargla@2019",
+      "names": {
+        "en": "Ouargla Province",
+        "ja": "ワルグラ県",
+        "local": "ولاية ورقلة"
+      },
+      "wikidata": "Q235709",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B6540631069045",
+            "DZA-ADM3-69997007B73830210166826",
+            "DZA-ADM3-69997007B77813704453052",
+            "DZA-ADM3-69997007B79118045004841",
+            "DZA-ADM3-69997007B8250779131685",
+            "DZA-ADM3-69997007B90849712132675",
+            "DZA-ADM3-69997007B91487818974734"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 34 of Loi 84-09: wilaya n° 30 (Ouargla) now consists of 7 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 34 lists the communes of wilaya n° 30.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Illizi@2019",
+      "names": {
+        "en": "Illizi Province",
+        "ja": "イリジ県",
+        "local": "ولاية إليزي"
+      },
+      "wikidata": "Q233659",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B25912865096323",
+            "DZA-ADM3-69997007B37809718134973",
+            "DZA-ADM3-69997007B57964393873744",
+            "DZA-ADM3-69997007B82869358406447"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 37 of Loi 84-09: wilaya n° 33 (Illizi) now consists of 4 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 37 lists the communes of wilaya n° 33.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Naama@1984",
+      "names": {
+        "en": "Naama Province",
+        "ja": "ナーマ県",
+        "local": "ولاية النعامة"
+      },
+      "wikidata": "Q233675",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1139859804722",
+            "DZA-ADM3-69997007B12725466149197",
+            "DZA-ADM3-69997007B18095827874383",
+            "DZA-ADM3-69997007B30537933707502",
+            "DZA-ADM3-69997007B40310665938615",
+            "DZA-ADM3-69997007B45072787867443",
+            "DZA-ADM3-69997007B48653025286982",
+            "DZA-ADM3-69997007B80436259035716",
+            "DZA-ADM3-69997007B81621802056400",
+            "DZA-ADM3-69997007B92928806337057",
+            "DZA-ADM3-69997007B95961292984957",
+            "DZA-ADM3-69997007B99855375817400"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 49 lists the communes constituting wilaya n° 45 (Naama).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 49 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tlemcen@1984",
+      "names": {
+        "en": "Tlemcen Province",
+        "ja": "トレムセン県",
+        "local": "ولاية تلمسان"
+      },
+      "wikidata": "Q233632",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10630011148394",
+            "DZA-ADM3-69997007B11155428818712",
+            "DZA-ADM3-69997007B12086571696057",
+            "DZA-ADM3-69997007B15670054102129",
+            "DZA-ADM3-69997007B20971619616459",
+            "DZA-ADM3-69997007B20987864104869",
+            "DZA-ADM3-69997007B2141758693489",
+            "DZA-ADM3-69997007B24173929412010",
+            "DZA-ADM3-69997007B24542650406383",
+            "DZA-ADM3-69997007B26085327993763",
+            "DZA-ADM3-69997007B27587254857434",
+            "DZA-ADM3-69997007B27636425390272",
+            "DZA-ADM3-69997007B3101662219217",
+            "DZA-ADM3-69997007B31379421424693",
+            "DZA-ADM3-69997007B33147271849291",
+            "DZA-ADM3-69997007B34701017309233",
+            "DZA-ADM3-69997007B3629058933735",
+            "DZA-ADM3-69997007B36991359353887",
+            "DZA-ADM3-69997007B38940549908256",
+            "DZA-ADM3-69997007B43492828933538",
+            "DZA-ADM3-69997007B44294147562293",
+            "DZA-ADM3-69997007B44509106136696",
+            "DZA-ADM3-69997007B47181851728814",
+            "DZA-ADM3-69997007B482160014763",
+            "DZA-ADM3-69997007B48361974972690",
+            "DZA-ADM3-69997007B48516575758622",
+            "DZA-ADM3-69997007B48735212329169",
+            "DZA-ADM3-69997007B48774378168134",
+            "DZA-ADM3-69997007B50744743602372",
+            "DZA-ADM3-69997007B52542927981693",
+            "DZA-ADM3-69997007B54169149227160",
+            "DZA-ADM3-69997007B54454681126843",
+            "DZA-ADM3-69997007B55183590878336",
+            "DZA-ADM3-69997007B56176614366979",
+            "DZA-ADM3-69997007B58252367118739",
+            "DZA-ADM3-69997007B5970581155793",
+            "DZA-ADM3-69997007B62252865249640",
+            "DZA-ADM3-69997007B62813788911659",
+            "DZA-ADM3-69997007B64261480536387",
+            "DZA-ADM3-69997007B65253660085135",
+            "DZA-ADM3-69997007B65559123206586",
+            "DZA-ADM3-69997007B66542215011826",
+            "DZA-ADM3-69997007B70657558393095",
+            "DZA-ADM3-69997007B746262728220",
+            "DZA-ADM3-69997007B77170241050508",
+            "DZA-ADM3-69997007B79362967593730",
+            "DZA-ADM3-69997007B8219468121818",
+            "DZA-ADM3-69997007B82784491718447",
+            "DZA-ADM3-69997007B87683901601984",
+            "DZA-ADM3-69997007B9266639615887",
+            "DZA-ADM3-69997007B93771147617010",
+            "DZA-ADM3-69997007B95159229820927",
+            "DZA-ADM3-69997007B98435277592923"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 17 lists the communes constituting wilaya n° 13 (Tlemcen).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 17 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Annaba@1984",
+      "names": {
+        "en": "Annaba Province",
+        "ja": "アンナバ県",
+        "local": "ولاية عنابة"
+      },
+      "wikidata": "Q213944",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B19990433108496",
+            "DZA-ADM3-69997007B20170158587303",
+            "DZA-ADM3-69997007B21071084263653",
+            "DZA-ADM3-69997007B21833852220524",
+            "DZA-ADM3-69997007B28449530959392",
+            "DZA-ADM3-69997007B28885030446826",
+            "DZA-ADM3-69997007B37887709425809",
+            "DZA-ADM3-69997007B45839425152527",
+            "DZA-ADM3-69997007B59382510025743",
+            "DZA-ADM3-69997007B63506981049362",
+            "DZA-ADM3-69997007B74300477900485",
+            "DZA-ADM3-69997007B90031140751501"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 27 lists the communes constituting wilaya n° 23 (Annaba).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 27 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Skikda@1984",
+      "names": {
+        "en": "Skikda Province",
+        "ja": "スキクダ県",
+        "local": "ولاية سكيكدة"
+      },
+      "wikidata": "Q234227",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B13226210594363",
+            "DZA-ADM3-69997007B15791884951045",
+            "DZA-ADM3-69997007B15892439077073",
+            "DZA-ADM3-69997007B24146182821612",
+            "DZA-ADM3-69997007B25453847769188",
+            "DZA-ADM3-69997007B26700744726537",
+            "DZA-ADM3-69997007B27667287935834",
+            "DZA-ADM3-69997007B29706271467050",
+            "DZA-ADM3-69997007B33238030031414",
+            "DZA-ADM3-69997007B33552460161295",
+            "DZA-ADM3-69997007B37331891670512",
+            "DZA-ADM3-69997007B38911029476322",
+            "DZA-ADM3-69997007B44298946669704",
+            "DZA-ADM3-69997007B45055779476010",
+            "DZA-ADM3-69997007B45578997191869",
+            "DZA-ADM3-69997007B45919643562836",
+            "DZA-ADM3-69997007B46740497153779",
+            "DZA-ADM3-69997007B46865152940076",
+            "DZA-ADM3-69997007B48855257353773",
+            "DZA-ADM3-69997007B53357237312276",
+            "DZA-ADM3-69997007B57177294417754",
+            "DZA-ADM3-69997007B61732136257804",
+            "DZA-ADM3-69997007B63550140363830",
+            "DZA-ADM3-69997007B66835136870773",
+            "DZA-ADM3-69997007B68968752366969",
+            "DZA-ADM3-69997007B70541045009265",
+            "DZA-ADM3-69997007B70770109172316",
+            "DZA-ADM3-69997007B73515675216572",
+            "DZA-ADM3-69997007B73736374805240",
+            "DZA-ADM3-69997007B75549774083713",
+            "DZA-ADM3-69997007B79288428993392",
+            "DZA-ADM3-69997007B82640612142691",
+            "DZA-ADM3-69997007B83237003751737",
+            "DZA-ADM3-69997007B84348967971445",
+            "DZA-ADM3-69997007B8818045139362",
+            "DZA-ADM3-69997007B90677813930328",
+            "DZA-ADM3-69997007B92861416982963",
+            "DZA-ADM3-69997007B95144467312996"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 25 lists the communes constituting wilaya n° 21 (Skikda).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 25 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Jijel@1984",
+      "names": {
+        "en": "Jijel Province",
+        "ja": "ジジェル県",
+        "local": "ولاية جيجل"
+      },
+      "wikidata": "Q235718",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11700469262935",
+            "DZA-ADM3-69997007B12273783373700",
+            "DZA-ADM3-69997007B17113022194206",
+            "DZA-ADM3-69997007B20157646851130",
+            "DZA-ADM3-69997007B28110410285092",
+            "DZA-ADM3-69997007B28614647450096",
+            "DZA-ADM3-69997007B28806152673601",
+            "DZA-ADM3-69997007B29769719240759",
+            "DZA-ADM3-69997007B30350397982156",
+            "DZA-ADM3-69997007B34787426256664",
+            "DZA-ADM3-69997007B35953546335039",
+            "DZA-ADM3-69997007B51791653826128",
+            "DZA-ADM3-69997007B54093459627903",
+            "DZA-ADM3-69997007B54135298233278",
+            "DZA-ADM3-69997007B5456672233866",
+            "DZA-ADM3-69997007B63346381201451",
+            "DZA-ADM3-69997007B68042928150263",
+            "DZA-ADM3-69997007B73245571693366",
+            "DZA-ADM3-69997007B83291123344002",
+            "DZA-ADM3-69997007B86900432379168",
+            "DZA-ADM3-69997007B86916241042584",
+            "DZA-ADM3-69997007B87665270108450",
+            "DZA-ADM3-69997007B89873963958261",
+            "DZA-ADM3-69997007B90156905931380",
+            "DZA-ADM3-69997007B9076619555698",
+            "DZA-ADM3-69997007B91560766795138",
+            "DZA-ADM3-69997007B98102636422766",
+            "DZA-ADM3-69997007B98700997169897"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 22 lists the communes constituting wilaya n° 18 (Jijel).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 22 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Béjaïa@1984",
+      "names": {
+        "en": "Béjaïa Province",
+        "ja": "ベジャイア県",
+        "local": "ولاية بجاية"
+      },
+      "wikidata": "Q233665",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1138984479494",
+            "DZA-ADM3-69997007B14027156141510",
+            "DZA-ADM3-69997007B19946723528181",
+            "DZA-ADM3-69997007B20366314805774",
+            "DZA-ADM3-69997007B21372104420301",
+            "DZA-ADM3-69997007B23264358333136",
+            "DZA-ADM3-69997007B2396185954892",
+            "DZA-ADM3-69997007B2531129204922",
+            "DZA-ADM3-69997007B27700115972279",
+            "DZA-ADM3-69997007B29447316271158",
+            "DZA-ADM3-69997007B33093966315429",
+            "DZA-ADM3-69997007B33741002625142",
+            "DZA-ADM3-69997007B34812471081424",
+            "DZA-ADM3-69997007B35047544753908",
+            "DZA-ADM3-69997007B36297873690623",
+            "DZA-ADM3-69997007B36306443759858",
+            "DZA-ADM3-69997007B36337080879002",
+            "DZA-ADM3-69997007B41791716583567",
+            "DZA-ADM3-69997007B41797349109734",
+            "DZA-ADM3-69997007B4685587183874",
+            "DZA-ADM3-69997007B49958101895938",
+            "DZA-ADM3-69997007B50291004309428",
+            "DZA-ADM3-69997007B50354829879716",
+            "DZA-ADM3-69997007B50572768583395",
+            "DZA-ADM3-69997007B51241378603670",
+            "DZA-ADM3-69997007B51374323060719",
+            "DZA-ADM3-69997007B51849533153422",
+            "DZA-ADM3-69997007B52681427512319",
+            "DZA-ADM3-69997007B55040950325442",
+            "DZA-ADM3-69997007B55291696757590",
+            "DZA-ADM3-69997007B59634427156890",
+            "DZA-ADM3-69997007B59789904752465",
+            "DZA-ADM3-69997007B62779602331235",
+            "DZA-ADM3-69997007B6340333698087",
+            "DZA-ADM3-69997007B66046212083869",
+            "DZA-ADM3-69997007B66183472184222",
+            "DZA-ADM3-69997007B72520907213586",
+            "DZA-ADM3-69997007B74619633067195",
+            "DZA-ADM3-69997007B75370508598144",
+            "DZA-ADM3-69997007B77232574695207",
+            "DZA-ADM3-69997007B77934516058076",
+            "DZA-ADM3-69997007B78052384317537",
+            "DZA-ADM3-69997007B79594775105973",
+            "DZA-ADM3-69997007B80661440007609",
+            "DZA-ADM3-69997007B81234116847569",
+            "DZA-ADM3-69997007B81952428196178",
+            "DZA-ADM3-69997007B82048587917590",
+            "DZA-ADM3-69997007B82100092276003",
+            "DZA-ADM3-69997007B83235738644310",
+            "DZA-ADM3-69997007B85888732543438",
+            "DZA-ADM3-69997007B91374767509969",
+            "DZA-ADM3-69997007B94643819694045"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 10 lists the communes constituting wilaya n° 06 (Béjaïa).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 10 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tizi_Ouzou@1984",
+      "names": {
+        "en": "Tizi Ouzou Province",
+        "ja": "ティジ・ウズー県",
+        "local": "ولاية تيزي وزو"
+      },
+      "wikidata": "Q233645",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10937586175850",
+            "DZA-ADM3-69997007B11885343671784",
+            "DZA-ADM3-69997007B1194288207198",
+            "DZA-ADM3-69997007B12712190361766",
+            "DZA-ADM3-69997007B1278273264632",
+            "DZA-ADM3-69997007B16245297342471",
+            "DZA-ADM3-69997007B16528924445280",
+            "DZA-ADM3-69997007B19137727031370",
+            "DZA-ADM3-69997007B19870117653166",
+            "DZA-ADM3-69997007B23980751052222",
+            "DZA-ADM3-69997007B30520832293380",
+            "DZA-ADM3-69997007B30779967497663",
+            "DZA-ADM3-69997007B32276608241264",
+            "DZA-ADM3-69997007B32856950766807",
+            "DZA-ADM3-69997007B37721470152135",
+            "DZA-ADM3-69997007B39864372636597",
+            "DZA-ADM3-69997007B40292658592997",
+            "DZA-ADM3-69997007B4236626600104",
+            "DZA-ADM3-69997007B46283649824260",
+            "DZA-ADM3-69997007B47472234686635",
+            "DZA-ADM3-69997007B47478073517489",
+            "DZA-ADM3-69997007B48669037748777",
+            "DZA-ADM3-69997007B49036455037183",
+            "DZA-ADM3-69997007B50299477904966",
+            "DZA-ADM3-69997007B51582182090629",
+            "DZA-ADM3-69997007B54029191175982",
+            "DZA-ADM3-69997007B55693361368032",
+            "DZA-ADM3-69997007B56218309628245",
+            "DZA-ADM3-69997007B56549330659212",
+            "DZA-ADM3-69997007B56660232885195",
+            "DZA-ADM3-69997007B57631765301290",
+            "DZA-ADM3-69997007B58552928908884",
+            "DZA-ADM3-69997007B58741152111119",
+            "DZA-ADM3-69997007B61770469318200",
+            "DZA-ADM3-69997007B62467127804606",
+            "DZA-ADM3-69997007B62475467367612",
+            "DZA-ADM3-69997007B62626290675125",
+            "DZA-ADM3-69997007B63609167883998",
+            "DZA-ADM3-69997007B66810611193309",
+            "DZA-ADM3-69997007B67914617941016",
+            "DZA-ADM3-69997007B6805180628639",
+            "DZA-ADM3-69997007B7269902879716",
+            "DZA-ADM3-69997007B73049019920390",
+            "DZA-ADM3-69997007B73693131902140",
+            "DZA-ADM3-69997007B81644541153965",
+            "DZA-ADM3-69997007B82188548157644",
+            "DZA-ADM3-69997007B84405334509587",
+            "DZA-ADM3-69997007B84518264844051",
+            "DZA-ADM3-69997007B85167946739834",
+            "DZA-ADM3-69997007B85524547954013",
+            "DZA-ADM3-69997007B86964682489296",
+            "DZA-ADM3-69997007B86990859141566",
+            "DZA-ADM3-69997007B87959384848809",
+            "DZA-ADM3-69997007B89149543233642",
+            "DZA-ADM3-69997007B89320436714345",
+            "DZA-ADM3-69997007B89844512455367",
+            "DZA-ADM3-69997007B89960977967853",
+            "DZA-ADM3-69997007B91762918765566",
+            "DZA-ADM3-69997007B91801898986290",
+            "DZA-ADM3-69997007B92091323781463",
+            "DZA-ADM3-69997007B93722381248708",
+            "DZA-ADM3-69997007B93751435906631",
+            "DZA-ADM3-69997007B953365377243",
+            "DZA-ADM3-69997007B9761369653025",
+            "DZA-ADM3-69997007B982313294459",
+            "DZA-ADM3-69997007B98928102566013",
+            "DZA-ADM3-69997007B99252628759100"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 19 lists the communes constituting wilaya n° 15 (Tizi Ouzou).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 19 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Boumerdès@1984",
+      "names": {
+        "en": "Boumerdès Province",
+        "ja": "ブメルデス県",
+        "local": "ولاية بومرداس"
+      },
+      "wikidata": "Q236752",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B12196728354729",
+            "DZA-ADM3-69997007B17081772677896",
+            "DZA-ADM3-69997007B17944004287081",
+            "DZA-ADM3-69997007B20516242358619",
+            "DZA-ADM3-69997007B21770003812860",
+            "DZA-ADM3-69997007B26335460889681",
+            "DZA-ADM3-69997007B31675958747421",
+            "DZA-ADM3-69997007B31996840019273",
+            "DZA-ADM3-69997007B35131849681778",
+            "DZA-ADM3-69997007B3635452634225",
+            "DZA-ADM3-69997007B39232439730792",
+            "DZA-ADM3-69997007B50974781171875",
+            "DZA-ADM3-69997007B52150880435257",
+            "DZA-ADM3-69997007B523601334117",
+            "DZA-ADM3-69997007B54644455320027",
+            "DZA-ADM3-69997007B54766409783361",
+            "DZA-ADM3-69997007B59217333365690",
+            "DZA-ADM3-69997007B63731212977472",
+            "DZA-ADM3-69997007B64132304022126",
+            "DZA-ADM3-69997007B65530632504522",
+            "DZA-ADM3-69997007B67344872782692",
+            "DZA-ADM3-69997007B69450276567108",
+            "DZA-ADM3-69997007B72176601264758",
+            "DZA-ADM3-69997007B74297166325643",
+            "DZA-ADM3-69997007B74459897475462",
+            "DZA-ADM3-69997007B76448979635753",
+            "DZA-ADM3-69997007B7974566463954",
+            "DZA-ADM3-69997007B80179655551065",
+            "DZA-ADM3-69997007B83414980326675",
+            "DZA-ADM3-69997007B84631936386414",
+            "DZA-ADM3-69997007B87006900561860",
+            "DZA-ADM3-69997007B98532761108945"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 39 lists the communes constituting wilaya n° 35 (Boumerdès).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 39 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Algiers@1984",
+      "names": {
+        "en": "Algiers Province",
+        "ja": "アルジェ県",
+        "local": "ولاية الجزائر"
+      },
+      "wikidata": "Q141026",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B17362014657226",
+            "DZA-ADM3-69997007B19596059744439",
+            "DZA-ADM3-69997007B2209271433007",
+            "DZA-ADM3-69997007B27679740432899",
+            "DZA-ADM3-69997007B27707744480561",
+            "DZA-ADM3-69997007B28573765464697",
+            "DZA-ADM3-69997007B28728861314754",
+            "DZA-ADM3-69997007B29052391843471",
+            "DZA-ADM3-69997007B29692621768062",
+            "DZA-ADM3-69997007B30861673379456",
+            "DZA-ADM3-69997007B32062353828557",
+            "DZA-ADM3-69997007B33772907282861",
+            "DZA-ADM3-69997007B36241357640363",
+            "DZA-ADM3-69997007B36573707066717",
+            "DZA-ADM3-69997007B37129235376464",
+            "DZA-ADM3-69997007B37479353695932",
+            "DZA-ADM3-69997007B40280385040207",
+            "DZA-ADM3-69997007B46460913311668",
+            "DZA-ADM3-69997007B47230330530255",
+            "DZA-ADM3-69997007B47506643058826",
+            "DZA-ADM3-69997007B48222429430755",
+            "DZA-ADM3-69997007B48439614965906",
+            "DZA-ADM3-69997007B48889798970285",
+            "DZA-ADM3-69997007B50154154662182",
+            "DZA-ADM3-69997007B57386782289534",
+            "DZA-ADM3-69997007B58610865858146",
+            "DZA-ADM3-69997007B58621291018371",
+            "DZA-ADM3-69997007B62474048331433",
+            "DZA-ADM3-69997007B62994698350257",
+            "DZA-ADM3-69997007B64010244974532",
+            "DZA-ADM3-69997007B64886251667089",
+            "DZA-ADM3-69997007B65298121480554",
+            "DZA-ADM3-69997007B65977499167255",
+            "DZA-ADM3-69997007B664554819564",
+            "DZA-ADM3-69997007B67318072071865",
+            "DZA-ADM3-69997007B73995519779665",
+            "DZA-ADM3-69997007B74931112318064",
+            "DZA-ADM3-69997007B76909998326297",
+            "DZA-ADM3-69997007B77066477392682",
+            "DZA-ADM3-69997007B77264464663795",
+            "DZA-ADM3-69997007B77746594381970",
+            "DZA-ADM3-69997007B78323011023149",
+            "DZA-ADM3-69997007B79378900019884",
+            "DZA-ADM3-69997007B7991899216811",
+            "DZA-ADM3-69997007B8185412082659",
+            "DZA-ADM3-69997007B82157471183445",
+            "DZA-ADM3-69997007B82392790140156",
+            "DZA-ADM3-69997007B89432370935609",
+            "DZA-ADM3-69997007B9098098138505",
+            "DZA-ADM3-69997007B91387065092873",
+            "DZA-ADM3-69997007B9146075191055",
+            "DZA-ADM3-69997007B9291424875945",
+            "DZA-ADM3-69997007B94453714677914",
+            "DZA-ADM3-69997007B95855597175605",
+            "DZA-ADM3-69997007B96563569376896",
+            "DZA-ADM3-69997007B96766570187701",
+            "DZA-ADM3-69997007B96912587275298"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 20 lists the communes constituting wilaya n° 16 (Algiers).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 20 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tipasa@1984",
+      "names": {
+        "en": "Tipasa Province",
+        "ja": "ティパザ県",
+        "local": "ولاية تيبازة"
+      },
+      "wikidata": "Q235814",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1108414869059",
+            "DZA-ADM3-69997007B12412318992793",
+            "DZA-ADM3-69997007B12511678475466",
+            "DZA-ADM3-69997007B1603898385515",
+            "DZA-ADM3-69997007B22907933700384",
+            "DZA-ADM3-69997007B32827003007225",
+            "DZA-ADM3-69997007B34121643874865",
+            "DZA-ADM3-69997007B34455659724514",
+            "DZA-ADM3-69997007B3521873887603",
+            "DZA-ADM3-69997007B35919497405714",
+            "DZA-ADM3-69997007B41744584665908",
+            "DZA-ADM3-69997007B42660059381931",
+            "DZA-ADM3-69997007B43755622912659",
+            "DZA-ADM3-69997007B44381473799877",
+            "DZA-ADM3-69997007B48666920662481",
+            "DZA-ADM3-69997007B48869772009759",
+            "DZA-ADM3-69997007B53413518853103",
+            "DZA-ADM3-69997007B54505673689630",
+            "DZA-ADM3-69997007B66650599874180",
+            "DZA-ADM3-69997007B71828821128281",
+            "DZA-ADM3-69997007B76941152266619",
+            "DZA-ADM3-69997007B78295990530374",
+            "DZA-ADM3-69997007B80383601696669",
+            "DZA-ADM3-69997007B8256430849347",
+            "DZA-ADM3-69997007B8363971984812",
+            "DZA-ADM3-69997007B84538709360876",
+            "DZA-ADM3-69997007B8600034582221",
+            "DZA-ADM3-69997007B9804786468357"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 46 lists the communes constituting wilaya n° 42 (Tipasa).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 46 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Chlef@1984",
+      "names": {
+        "en": "Chlef Province",
+        "ja": "シュレフ県",
+        "local": "ولاية الشلف"
+      },
+      "wikidata": "Q231752",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B13196818126626",
+            "DZA-ADM3-69997007B14222773890538",
+            "DZA-ADM3-69997007B14747710182881",
+            "DZA-ADM3-69997007B16993377829471",
+            "DZA-ADM3-69997007B17171191684629",
+            "DZA-ADM3-69997007B17413878658000",
+            "DZA-ADM3-69997007B2047737882876",
+            "DZA-ADM3-69997007B20753570114476",
+            "DZA-ADM3-69997007B24169747397525",
+            "DZA-ADM3-69997007B2475741033906",
+            "DZA-ADM3-69997007B28703733654927",
+            "DZA-ADM3-69997007B30508284945048",
+            "DZA-ADM3-69997007B41734545373192",
+            "DZA-ADM3-69997007B48322982330083",
+            "DZA-ADM3-69997007B49511648409200",
+            "DZA-ADM3-69997007B51189514476081",
+            "DZA-ADM3-69997007B51871369593741",
+            "DZA-ADM3-69997007B63119382200824",
+            "DZA-ADM3-69997007B64311286697826",
+            "DZA-ADM3-69997007B74125574264484",
+            "DZA-ADM3-69997007B74272028332427",
+            "DZA-ADM3-69997007B74944501753130",
+            "DZA-ADM3-69997007B75441951492771",
+            "DZA-ADM3-69997007B80837651125350",
+            "DZA-ADM3-69997007B81300221725359",
+            "DZA-ADM3-69997007B8742538696779",
+            "DZA-ADM3-69997007B88243949504929",
+            "DZA-ADM3-69997007B90263529741601",
+            "DZA-ADM3-69997007B91243848130042",
+            "DZA-ADM3-69997007B91316417368542",
+            "DZA-ADM3-69997007B92895018943953",
+            "DZA-ADM3-69997007B945813292442",
+            "DZA-ADM3-69997007B95664121936556",
+            "DZA-ADM3-69997007B97058751038196",
+            "DZA-ADM3-69997007B97562755655641"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 6 lists the communes constituting wilaya n° 02 (Chlef).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 6 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Mostaganem@1984",
+      "names": {
+        "en": "Mostaganem Province",
+        "ja": "モスタガネム県",
+        "local": "ولاية مستغانم"
+      },
+      "wikidata": "Q221445",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10939093308678",
+            "DZA-ADM3-69997007B11291773731293",
+            "DZA-ADM3-69997007B12785713216184",
+            "DZA-ADM3-69997007B15323052028832",
+            "DZA-ADM3-69997007B1566855253137",
+            "DZA-ADM3-69997007B17364831166560",
+            "DZA-ADM3-69997007B20323822028554",
+            "DZA-ADM3-69997007B22256292155989",
+            "DZA-ADM3-69997007B24110552533423",
+            "DZA-ADM3-69997007B27437894898067",
+            "DZA-ADM3-69997007B32606059525683",
+            "DZA-ADM3-69997007B43562426288407",
+            "DZA-ADM3-69997007B44687321924571",
+            "DZA-ADM3-69997007B45041116398111",
+            "DZA-ADM3-69997007B45204417870808",
+            "DZA-ADM3-69997007B46400297579536",
+            "DZA-ADM3-69997007B6085104566997",
+            "DZA-ADM3-69997007B62477708359661",
+            "DZA-ADM3-69997007B63940274424878",
+            "DZA-ADM3-69997007B64537642042557",
+            "DZA-ADM3-69997007B65604126834822",
+            "DZA-ADM3-69997007B67326483855328",
+            "DZA-ADM3-69997007B72416991749231",
+            "DZA-ADM3-69997007B79967901529912",
+            "DZA-ADM3-69997007B83527927115580",
+            "DZA-ADM3-69997007B84791790867669",
+            "DZA-ADM3-69997007B86957987307174",
+            "DZA-ADM3-69997007B88001282760981",
+            "DZA-ADM3-69997007B9045677185326",
+            "DZA-ADM3-69997007B9208039822749",
+            "DZA-ADM3-69997007B93585990689519",
+            "DZA-ADM3-69997007B98893115612279"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 31 lists the communes constituting wilaya n° 27 (Mostaganem).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 31 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Oran@1984",
+      "names": {
+        "en": "Oran Province",
+        "ja": "オラン県",
+        "local": "ولاية وهران"
+      },
+      "wikidata": "Q231331",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10650948397647",
+            "DZA-ADM3-69997007B13403364188032",
+            "DZA-ADM3-69997007B18384565931375",
+            "DZA-ADM3-69997007B24020075305310",
+            "DZA-ADM3-69997007B28045174269067",
+            "DZA-ADM3-69997007B31001508448020",
+            "DZA-ADM3-69997007B36809119953440",
+            "DZA-ADM3-69997007B39365343501518",
+            "DZA-ADM3-69997007B41118980158216",
+            "DZA-ADM3-69997007B60626884959405",
+            "DZA-ADM3-69997007B61092690395447",
+            "DZA-ADM3-69997007B63838615163018",
+            "DZA-ADM3-69997007B6636539585298",
+            "DZA-ADM3-69997007B7966745012138",
+            "DZA-ADM3-69997007B79868871090030",
+            "DZA-ADM3-69997007B82188689392022",
+            "DZA-ADM3-69997007B82474733375249",
+            "DZA-ADM3-69997007B86585595991426",
+            "DZA-ADM3-69997007B86770137915654",
+            "DZA-ADM3-69997007B87768663269997",
+            "DZA-ADM3-69997007B92171192826116",
+            "DZA-ADM3-69997007B92941794952382",
+            "DZA-ADM3-69997007B96484900252032",
+            "DZA-ADM3-69997007B97312317678757",
+            "DZA-ADM3-69997007B98661019725964",
+            "DZA-ADM3-69997007B991221076628"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 35 lists the communes constituting wilaya n° 31 (Oran).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 35 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Aïn_Témouchent@1984",
+      "names": {
+        "en": "Aïn Témouchent Province",
+        "ja": "アイン・ティムシェント県",
+        "local": "ولاية عين تموشنت"
+      },
+      "wikidata": "Q233670",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1270577062609",
+            "DZA-ADM3-69997007B1542827367399",
+            "DZA-ADM3-69997007B17032023638631",
+            "DZA-ADM3-69997007B20465355359600",
+            "DZA-ADM3-69997007B2110059948503",
+            "DZA-ADM3-69997007B23637049223457",
+            "DZA-ADM3-69997007B24668506487692",
+            "DZA-ADM3-69997007B28349018038750",
+            "DZA-ADM3-69997007B35656426684208",
+            "DZA-ADM3-69997007B47565087640125",
+            "DZA-ADM3-69997007B50289214525298",
+            "DZA-ADM3-69997007B53229392268966",
+            "DZA-ADM3-69997007B53449150822437",
+            "DZA-ADM3-69997007B54080863230121",
+            "DZA-ADM3-69997007B55325008153344",
+            "DZA-ADM3-69997007B56931816913294",
+            "DZA-ADM3-69997007B57138932964338",
+            "DZA-ADM3-69997007B58174808699741",
+            "DZA-ADM3-69997007B60203566898528",
+            "DZA-ADM3-69997007B63031759435778",
+            "DZA-ADM3-69997007B70511391912638",
+            "DZA-ADM3-69997007B75006567223635",
+            "DZA-ADM3-69997007B79614716638638",
+            "DZA-ADM3-69997007B8168156086484",
+            "DZA-ADM3-69997007B87984032719447",
+            "DZA-ADM3-69997007B94310079533756",
+            "DZA-ADM3-69997007B97304874469835",
+            "DZA-ADM3-69997007B99217406073734"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 50 lists the communes constituting wilaya n° 46 (Aïn Témouchent).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 50 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Sétif@1984",
+      "names": {
+        "en": "Sétif Province",
+        "ja": "セティフ県",
+        "local": "ولاية سطيف"
+      },
+      "wikidata": "Q237164",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11989526146867",
+            "DZA-ADM3-69997007B13409348490587",
+            "DZA-ADM3-69997007B13819503845795",
+            "DZA-ADM3-69997007B15463177909636",
+            "DZA-ADM3-69997007B17858892820933",
+            "DZA-ADM3-69997007B19356102789852",
+            "DZA-ADM3-69997007B21370159006430",
+            "DZA-ADM3-69997007B22933028450783",
+            "DZA-ADM3-69997007B26570385529303",
+            "DZA-ADM3-69997007B26868234973221",
+            "DZA-ADM3-69997007B27064614960916",
+            "DZA-ADM3-69997007B27271335534468",
+            "DZA-ADM3-69997007B2752892996624",
+            "DZA-ADM3-69997007B27851736149736",
+            "DZA-ADM3-69997007B29212254856972",
+            "DZA-ADM3-69997007B31869489383987",
+            "DZA-ADM3-69997007B32320348363932",
+            "DZA-ADM3-69997007B33725940424891",
+            "DZA-ADM3-69997007B35151131525604",
+            "DZA-ADM3-69997007B36161571401198",
+            "DZA-ADM3-69997007B36197044684978",
+            "DZA-ADM3-69997007B36357449758254",
+            "DZA-ADM3-69997007B37409382476562",
+            "DZA-ADM3-69997007B38265290561010",
+            "DZA-ADM3-69997007B39313427355214",
+            "DZA-ADM3-69997007B4487870019764",
+            "DZA-ADM3-69997007B4733082822050",
+            "DZA-ADM3-69997007B47528823673103",
+            "DZA-ADM3-69997007B49262850739676",
+            "DZA-ADM3-69997007B51498822893382",
+            "DZA-ADM3-69997007B52332432486590",
+            "DZA-ADM3-69997007B5303504413000",
+            "DZA-ADM3-69997007B53575069941814",
+            "DZA-ADM3-69997007B5564698951231",
+            "DZA-ADM3-69997007B55836343107565",
+            "DZA-ADM3-69997007B56008029636906",
+            "DZA-ADM3-69997007B57119513710014",
+            "DZA-ADM3-69997007B59150462242615",
+            "DZA-ADM3-69997007B59878845953499",
+            "DZA-ADM3-69997007B64710116530446",
+            "DZA-ADM3-69997007B68045421491547",
+            "DZA-ADM3-69997007B68723244668132",
+            "DZA-ADM3-69997007B69766560565162",
+            "DZA-ADM3-69997007B71667373051894",
+            "DZA-ADM3-69997007B74392458834415",
+            "DZA-ADM3-69997007B7869088535445",
+            "DZA-ADM3-69997007B80285695889654",
+            "DZA-ADM3-69997007B81290327138649",
+            "DZA-ADM3-69997007B85676143267621",
+            "DZA-ADM3-69997007B86208321507674",
+            "DZA-ADM3-69997007B86922905859601",
+            "DZA-ADM3-69997007B87155218871091",
+            "DZA-ADM3-69997007B90050585285639",
+            "DZA-ADM3-69997007B92179552543725",
+            "DZA-ADM3-69997007B94838286723044",
+            "DZA-ADM3-69997007B95283977410300",
+            "DZA-ADM3-69997007B96417132541340",
+            "DZA-ADM3-69997007B97368952066689",
+            "DZA-ADM3-69997007B98348295304498",
+            "DZA-ADM3-69997007B98591118015892"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 23 lists the communes constituting wilaya n° 19 (Sétif).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 23 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Bordj_Bou_Arréridj@1984",
+      "names": {
+        "en": "Bordj Bou Arréridj Province",
+        "ja": "ボルジ・ブ・アレリジ県",
+        "local": "ولاية برج بوعريريج"
+      },
+      "wikidata": "Q266411",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11309250339649",
+            "DZA-ADM3-69997007B12435882906498",
+            "DZA-ADM3-69997007B13113721323887",
+            "DZA-ADM3-69997007B13872385566074",
+            "DZA-ADM3-69997007B15280187549191",
+            "DZA-ADM3-69997007B15392976715301",
+            "DZA-ADM3-69997007B20172136483499",
+            "DZA-ADM3-69997007B20273552921246",
+            "DZA-ADM3-69997007B27142603799358",
+            "DZA-ADM3-69997007B28686122451788",
+            "DZA-ADM3-69997007B29358260470984",
+            "DZA-ADM3-69997007B35308433112521",
+            "DZA-ADM3-69997007B35563855157847",
+            "DZA-ADM3-69997007B36993013396792",
+            "DZA-ADM3-69997007B37761507047118",
+            "DZA-ADM3-69997007B44240408143979",
+            "DZA-ADM3-69997007B44977264098450",
+            "DZA-ADM3-69997007B46269485027434",
+            "DZA-ADM3-69997007B48402229170152",
+            "DZA-ADM3-69997007B48564296253498",
+            "DZA-ADM3-69997007B51610859423030",
+            "DZA-ADM3-69997007B56007366224355",
+            "DZA-ADM3-69997007B62223992817658",
+            "DZA-ADM3-69997007B64488340290265",
+            "DZA-ADM3-69997007B67857484659747",
+            "DZA-ADM3-69997007B70844892467568",
+            "DZA-ADM3-69997007B72339787913285",
+            "DZA-ADM3-69997007B73498917053099",
+            "DZA-ADM3-69997007B75359418287163",
+            "DZA-ADM3-69997007B83212768129691",
+            "DZA-ADM3-69997007B84341724078877",
+            "DZA-ADM3-69997007B93568703966700",
+            "DZA-ADM3-69997007B98197967374186",
+            "DZA-ADM3-69997007B99925526715241"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 38 lists the communes constituting wilaya n° 34 (Bordj Bou Arréridj).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 38 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Bouïra@1984",
+      "names": {
+        "en": "Bouira Province",
+        "ja": "ブイラ県",
+        "local": "ولاية البويرة"
+      },
+      "wikidata": "Q233655",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10201360787269",
+            "DZA-ADM3-69997007B10757975694619",
+            "DZA-ADM3-69997007B1122181317359",
+            "DZA-ADM3-69997007B11655268983385",
+            "DZA-ADM3-69997007B12036469967637",
+            "DZA-ADM3-69997007B12769645668938",
+            "DZA-ADM3-69997007B17092421139997",
+            "DZA-ADM3-69997007B19921011396462",
+            "DZA-ADM3-69997007B20241228500535",
+            "DZA-ADM3-69997007B20493557249269",
+            "DZA-ADM3-69997007B23952009285758",
+            "DZA-ADM3-69997007B3060308163193",
+            "DZA-ADM3-69997007B31200347273388",
+            "DZA-ADM3-69997007B32173897776445",
+            "DZA-ADM3-69997007B32213608774334",
+            "DZA-ADM3-69997007B32866794214540",
+            "DZA-ADM3-69997007B37266259191634",
+            "DZA-ADM3-69997007B37642571141504",
+            "DZA-ADM3-69997007B39402005720439",
+            "DZA-ADM3-69997007B39618015503625",
+            "DZA-ADM3-69997007B40927753022617",
+            "DZA-ADM3-69997007B42192951456336",
+            "DZA-ADM3-69997007B44037878706404",
+            "DZA-ADM3-69997007B46385582723088",
+            "DZA-ADM3-69997007B48052308115301",
+            "DZA-ADM3-69997007B56602180625280",
+            "DZA-ADM3-69997007B57858266752421",
+            "DZA-ADM3-69997007B63035062685392",
+            "DZA-ADM3-69997007B63864092851692",
+            "DZA-ADM3-69997007B64784150150228",
+            "DZA-ADM3-69997007B66211052725130",
+            "DZA-ADM3-69997007B66386315366707",
+            "DZA-ADM3-69997007B68825359869743",
+            "DZA-ADM3-69997007B72876770818025",
+            "DZA-ADM3-69997007B73346396304437",
+            "DZA-ADM3-69997007B73572060375895",
+            "DZA-ADM3-69997007B73786978200889",
+            "DZA-ADM3-69997007B73950126261930",
+            "DZA-ADM3-69997007B78757296988380",
+            "DZA-ADM3-69997007B81223123261451",
+            "DZA-ADM3-69997007B85714789575341",
+            "DZA-ADM3-69997007B92617985715269",
+            "DZA-ADM3-69997007B94343889629546",
+            "DZA-ADM3-69997007B96419743988247",
+            "DZA-ADM3-69997007B97997817960707"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 14 lists the communes constituting wilaya n° 10 (Bouira).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 14 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Blida@1984",
+      "names": {
+        "en": "Blida Province",
+        "ja": "ブリダ県",
+        "local": "ولاية البليدة"
+      },
+      "wikidata": "Q233637",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11498155112558",
+            "DZA-ADM3-69997007B13976976171977",
+            "DZA-ADM3-69997007B14827116061722",
+            "DZA-ADM3-69997007B19492278192366",
+            "DZA-ADM3-69997007B22502305932842",
+            "DZA-ADM3-69997007B2559714664916",
+            "DZA-ADM3-69997007B28163005624335",
+            "DZA-ADM3-69997007B29804148898169",
+            "DZA-ADM3-69997007B32558188428687",
+            "DZA-ADM3-69997007B36538287057144",
+            "DZA-ADM3-69997007B373128142071",
+            "DZA-ADM3-69997007B39093214176565",
+            "DZA-ADM3-69997007B49051011229505",
+            "DZA-ADM3-69997007B53648074528783",
+            "DZA-ADM3-69997007B53913738018437",
+            "DZA-ADM3-69997007B56059125831984",
+            "DZA-ADM3-69997007B61056210588589",
+            "DZA-ADM3-69997007B69915436999519",
+            "DZA-ADM3-69997007B73653811832408",
+            "DZA-ADM3-69997007B82332796403085",
+            "DZA-ADM3-69997007B82837074774545",
+            "DZA-ADM3-69997007B87648316224835",
+            "DZA-ADM3-69997007B88566565217776",
+            "DZA-ADM3-69997007B98351839521636",
+            "DZA-ADM3-69997007B98437061951836"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 13 lists the communes constituting wilaya n° 09 (Blida).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 13 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tissemsilt@1984",
+      "names": {
+        "en": "Tissemsilt Province",
+        "ja": "ティセムシルト県",
+        "local": "ولاية تيسمسيلت"
+      },
+      "wikidata": "Q235805",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B17509199858165",
+            "DZA-ADM3-69997007B17983334189072",
+            "DZA-ADM3-69997007B19929873935797",
+            "DZA-ADM3-69997007B20922850933857",
+            "DZA-ADM3-69997007B30390706736874",
+            "DZA-ADM3-69997007B37304453886787",
+            "DZA-ADM3-69997007B38815808171844",
+            "DZA-ADM3-69997007B3882109670213",
+            "DZA-ADM3-69997007B42709868458767",
+            "DZA-ADM3-69997007B432121381403",
+            "DZA-ADM3-69997007B44069919592138",
+            "DZA-ADM3-69997007B5070113218420",
+            "DZA-ADM3-69997007B53951692664066",
+            "DZA-ADM3-69997007B61115811915883",
+            "DZA-ADM3-69997007B70013824896158",
+            "DZA-ADM3-69997007B70064453723666",
+            "DZA-ADM3-69997007B7223529530908",
+            "DZA-ADM3-69997007B72637428527496",
+            "DZA-ADM3-69997007B84628261695079",
+            "DZA-ADM3-69997007B92509632987109",
+            "DZA-ADM3-69997007B93666223102084",
+            "DZA-ADM3-69997007B99335565223323"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 42 lists the communes constituting wilaya n° 38 (Tissemsilt).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 42 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Aïn_Defla@1984",
+      "names": {
+        "en": "Aïn Defla Province",
+        "ja": "アインデフラ県",
+        "local": "ولاية عين الدفلى"
+      },
+      "wikidata": "Q168953",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B15830362053344",
+            "DZA-ADM3-69997007B21341352841387",
+            "DZA-ADM3-69997007B22237587992282",
+            "DZA-ADM3-69997007B22671302476097",
+            "DZA-ADM3-69997007B23326683679439",
+            "DZA-ADM3-69997007B25837110759750",
+            "DZA-ADM3-69997007B28447597273946",
+            "DZA-ADM3-69997007B33239223920656",
+            "DZA-ADM3-69997007B34993318394396",
+            "DZA-ADM3-69997007B36299677799207",
+            "DZA-ADM3-69997007B4030682044510",
+            "DZA-ADM3-69997007B44488929535236",
+            "DZA-ADM3-69997007B45755730619809",
+            "DZA-ADM3-69997007B46267477332413",
+            "DZA-ADM3-69997007B46582871512249",
+            "DZA-ADM3-69997007B46698537286934",
+            "DZA-ADM3-69997007B5171156687158",
+            "DZA-ADM3-69997007B61269923926110",
+            "DZA-ADM3-69997007B6146783749663",
+            "DZA-ADM3-69997007B68468665683018",
+            "DZA-ADM3-69997007B72087905509313",
+            "DZA-ADM3-69997007B73138160057225",
+            "DZA-ADM3-69997007B7315893456419",
+            "DZA-ADM3-69997007B74826930467727",
+            "DZA-ADM3-69997007B78420906446805",
+            "DZA-ADM3-69997007B79275165772075",
+            "DZA-ADM3-69997007B82485098936112",
+            "DZA-ADM3-69997007B85920869584969",
+            "DZA-ADM3-69997007B90818584137986",
+            "DZA-ADM3-69997007B91698559002728",
+            "DZA-ADM3-69997007B92411684153141",
+            "DZA-ADM3-69997007B93898301305480",
+            "DZA-ADM3-69997007B94237125410855",
+            "DZA-ADM3-69997007B94572372005569",
+            "DZA-ADM3-69997007B95173533050016",
+            "DZA-ADM3-69997007B95993655622194"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 48 lists the communes constituting wilaya n° 44 (Aïn Defla).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 48 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Relizane@1984",
+      "names": {
+        "en": "Relizane Province",
+        "ja": "ルリザンヌ県",
+        "local": "ولاية غليزان"
+      },
+      "wikidata": "Q236758",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B25251985057326",
+            "DZA-ADM3-69997007B25318763140731",
+            "DZA-ADM3-69997007B26077193346963",
+            "DZA-ADM3-69997007B28337126292387",
+            "DZA-ADM3-69997007B28835525380811",
+            "DZA-ADM3-69997007B30084081589560",
+            "DZA-ADM3-69997007B30190122685586",
+            "DZA-ADM3-69997007B32219923231933",
+            "DZA-ADM3-69997007B32367496691247",
+            "DZA-ADM3-69997007B33844475831100",
+            "DZA-ADM3-69997007B35933004081716",
+            "DZA-ADM3-69997007B38274815143436",
+            "DZA-ADM3-69997007B38833934732826",
+            "DZA-ADM3-69997007B39089404178392",
+            "DZA-ADM3-69997007B39137233951528",
+            "DZA-ADM3-69997007B44697308054282",
+            "DZA-ADM3-69997007B44949644934719",
+            "DZA-ADM3-69997007B45252075736242",
+            "DZA-ADM3-69997007B45301250912718",
+            "DZA-ADM3-69997007B47199541044446",
+            "DZA-ADM3-69997007B48742515292237",
+            "DZA-ADM3-69997007B49617267990450",
+            "DZA-ADM3-69997007B52778319664292",
+            "DZA-ADM3-69997007B53001909163096",
+            "DZA-ADM3-69997007B573128436686",
+            "DZA-ADM3-69997007B65407132177265",
+            "DZA-ADM3-69997007B72741929723440",
+            "DZA-ADM3-69997007B73274107069869",
+            "DZA-ADM3-69997007B77179695499732",
+            "DZA-ADM3-69997007B79704629690328",
+            "DZA-ADM3-69997007B83213521804116",
+            "DZA-ADM3-69997007B86719362352039",
+            "DZA-ADM3-69997007B87258660533216",
+            "DZA-ADM3-69997007B91347233129272",
+            "DZA-ADM3-69997007B92363102717107",
+            "DZA-ADM3-69997007B92496323817883",
+            "DZA-ADM3-69997007B93393405998411",
+            "DZA-ADM3-69997007B99380652371709"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 52 lists the communes constituting wilaya n° 48 (Relizane).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 52 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:El_Bayadh@1984",
+      "names": {
+        "en": "El Bayadh Province",
+        "ja": "エル・バヤード県",
+        "local": "ولاية البيض"
+      },
+      "wikidata": "Q235703",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B19689702191631",
+            "DZA-ADM3-69997007B20645437539598",
+            "DZA-ADM3-69997007B22715809361491",
+            "DZA-ADM3-69997007B26098200504751",
+            "DZA-ADM3-69997007B2634863711338",
+            "DZA-ADM3-69997007B27896232739953",
+            "DZA-ADM3-69997007B34578794429759",
+            "DZA-ADM3-69997007B3634275947708",
+            "DZA-ADM3-69997007B37014367155611",
+            "DZA-ADM3-69997007B41468371822721",
+            "DZA-ADM3-69997007B43925474360109",
+            "DZA-ADM3-69997007B47957804879578",
+            "DZA-ADM3-69997007B48706432003136",
+            "DZA-ADM3-69997007B52941808425900",
+            "DZA-ADM3-69997007B62749197490912",
+            "DZA-ADM3-69997007B64016797865794",
+            "DZA-ADM3-69997007B66041384966679",
+            "DZA-ADM3-69997007B66874673690941",
+            "DZA-ADM3-69997007B69316066637662",
+            "DZA-ADM3-69997007B7129043260670",
+            "DZA-ADM3-69997007B75424798556443",
+            "DZA-ADM3-69997007B81308895051153"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 36 lists the communes constituting wilaya n° 32 (El Bayadh).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 36 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Saïda@1984",
+      "names": {
+        "en": "Saïda Province",
+        "ja": "サイダ県",
+        "local": "ولاية سعيدة"
+      },
+      "wikidata": "Q233640",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10697382789270",
+            "DZA-ADM3-69997007B12395233379875",
+            "DZA-ADM3-69997007B13856711708014",
+            "DZA-ADM3-69997007B15346659396496",
+            "DZA-ADM3-69997007B16750924710667",
+            "DZA-ADM3-69997007B38306110887136",
+            "DZA-ADM3-69997007B39927634783320",
+            "DZA-ADM3-69997007B4132473744627",
+            "DZA-ADM3-69997007B45819866343952",
+            "DZA-ADM3-69997007B48314534376730",
+            "DZA-ADM3-69997007B5705998558195",
+            "DZA-ADM3-69997007B5826726106547",
+            "DZA-ADM3-69997007B73046510425035",
+            "DZA-ADM3-69997007B73681813811055",
+            "DZA-ADM3-69997007B90630692124671",
+            "DZA-ADM3-69997007B94540924914673"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 24 lists the communes constituting wilaya n° 20 (Saïda).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 24 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Sidi_Bel_Abbès@1984",
+      "names": {
+        "en": "Sidi Bel Abbès Province",
+        "ja": "シディ・ベル・アッベス県",
+        "local": "ولاية سيدي بلعباس"
+      },
+      "wikidata": "Q235714",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11278069018928",
+            "DZA-ADM3-69997007B11956767007723",
+            "DZA-ADM3-69997007B13476577083538",
+            "DZA-ADM3-69997007B16565367096788",
+            "DZA-ADM3-69997007B16819140883900",
+            "DZA-ADM3-69997007B17303213728639",
+            "DZA-ADM3-69997007B18970383077620",
+            "DZA-ADM3-69997007B23942277065384",
+            "DZA-ADM3-69997007B24555700064957",
+            "DZA-ADM3-69997007B25214172174081",
+            "DZA-ADM3-69997007B25826468533670",
+            "DZA-ADM3-69997007B27427573637493",
+            "DZA-ADM3-69997007B29174586168623",
+            "DZA-ADM3-69997007B29905313428979",
+            "DZA-ADM3-69997007B36564677132979",
+            "DZA-ADM3-69997007B37877001084048",
+            "DZA-ADM3-69997007B39858099390070",
+            "DZA-ADM3-69997007B41935839685343",
+            "DZA-ADM3-69997007B42039196433514",
+            "DZA-ADM3-69997007B42356881249746",
+            "DZA-ADM3-69997007B47734427335700",
+            "DZA-ADM3-69997007B48023701873436",
+            "DZA-ADM3-69997007B48748155730357",
+            "DZA-ADM3-69997007B49434208568638",
+            "DZA-ADM3-69997007B50377036993674",
+            "DZA-ADM3-69997007B51693056280963",
+            "DZA-ADM3-69997007B51835584687578",
+            "DZA-ADM3-69997007B60440591116705",
+            "DZA-ADM3-69997007B64288243238991",
+            "DZA-ADM3-69997007B64535735289193",
+            "DZA-ADM3-69997007B65789945845825",
+            "DZA-ADM3-69997007B74251954195581",
+            "DZA-ADM3-69997007B75275025368317",
+            "DZA-ADM3-69997007B77955740736639",
+            "DZA-ADM3-69997007B78487037429302",
+            "DZA-ADM3-69997007B79893215494611",
+            "DZA-ADM3-69997007B82924886737554",
+            "DZA-ADM3-69997007B83184509501377",
+            "DZA-ADM3-69997007B85393680204337",
+            "DZA-ADM3-69997007B88513216028692",
+            "DZA-ADM3-69997007B89072202384899",
+            "DZA-ADM3-69997007B89339792879742",
+            "DZA-ADM3-69997007B91481434226312",
+            "DZA-ADM3-69997007B94272822383063",
+            "DZA-ADM3-69997007B94301831959653",
+            "DZA-ADM3-69997007B95302456113593",
+            "DZA-ADM3-69997007B95544282299006",
+            "DZA-ADM3-69997007B95763006269971",
+            "DZA-ADM3-69997007B96037426225638",
+            "DZA-ADM3-69997007B98043900498319",
+            "DZA-ADM3-69997007B98457729986406",
+            "DZA-ADM3-69997007B99662786633506"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 26 lists the communes constituting wilaya n° 22 (Sidi Bel Abbès).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 26 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Mascara@1984",
+      "names": {
+        "en": "Mascara Province",
+        "ja": "マスカラ県",
+        "local": "ولاية معسكر"
+      },
+      "wikidata": "Q236776",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10349780357986",
+            "DZA-ADM3-69997007B12378714214001",
+            "DZA-ADM3-69997007B12854327925210",
+            "DZA-ADM3-69997007B1353437177251",
+            "DZA-ADM3-69997007B16178117557236",
+            "DZA-ADM3-69997007B18131326757336",
+            "DZA-ADM3-69997007B20331923920680",
+            "DZA-ADM3-69997007B20705071978535",
+            "DZA-ADM3-69997007B23229879291986",
+            "DZA-ADM3-69997007B23783269180878",
+            "DZA-ADM3-69997007B29228906432326",
+            "DZA-ADM3-69997007B2975424606977",
+            "DZA-ADM3-69997007B30049265039072",
+            "DZA-ADM3-69997007B34824149056323",
+            "DZA-ADM3-69997007B3513905006574",
+            "DZA-ADM3-69997007B39624608760627",
+            "DZA-ADM3-69997007B43795581481744",
+            "DZA-ADM3-69997007B45288501574838",
+            "DZA-ADM3-69997007B45878615854430",
+            "DZA-ADM3-69997007B54089507970727",
+            "DZA-ADM3-69997007B55075111895162",
+            "DZA-ADM3-69997007B55667425195988",
+            "DZA-ADM3-69997007B56269762004340",
+            "DZA-ADM3-69997007B58434733238216",
+            "DZA-ADM3-69997007B58441468932845",
+            "DZA-ADM3-69997007B58618913230273",
+            "DZA-ADM3-69997007B61730001444223",
+            "DZA-ADM3-69997007B63131697864325",
+            "DZA-ADM3-69997007B63940420156998",
+            "DZA-ADM3-69997007B65222343364737",
+            "DZA-ADM3-69997007B65574149746822",
+            "DZA-ADM3-69997007B74460388359491",
+            "DZA-ADM3-69997007B7575961038875",
+            "DZA-ADM3-69997007B78102731815008",
+            "DZA-ADM3-69997007B78911254032524",
+            "DZA-ADM3-69997007B78982885797135",
+            "DZA-ADM3-69997007B79242850251949",
+            "DZA-ADM3-69997007B80208002605484",
+            "DZA-ADM3-69997007B81988737986547",
+            "DZA-ADM3-69997007B82023317484012",
+            "DZA-ADM3-69997007B84042282625823",
+            "DZA-ADM3-69997007B8470397699847",
+            "DZA-ADM3-69997007B8539215031365",
+            "DZA-ADM3-69997007B91094698217626",
+            "DZA-ADM3-69997007B91430846805099",
+            "DZA-ADM3-69997007B94663711765137",
+            "DZA-ADM3-69997007B96413578846386"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 33 lists the communes constituting wilaya n° 29 (Mascara).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 33 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Ghardaïa@2019",
+      "names": {
+        "en": "Ghardaïa Province",
+        "ja": "ガルダイア県",
+        "local": "ولاية غرداية"
+      },
+      "wikidata": "Q17601",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B23758928270036",
+            "DZA-ADM3-69997007B27153343274808",
+            "DZA-ADM3-69997007B303994486074",
+            "DZA-ADM3-69997007B48655360875013",
+            "DZA-ADM3-69997007B72281884785032",
+            "DZA-ADM3-69997007B73180247917154",
+            "DZA-ADM3-69997007B75061053000612",
+            "DZA-ADM3-69997007B7927091958077",
+            "DZA-ADM3-69997007B79451705269099",
+            "DZA-ADM3-69997007B8997407148100"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 51 of Loi 84-09: wilaya n° 47 (Ghardaïa) now consists of 10 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 51 lists the communes of wilaya n° 47.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Laghouat@1984",
+      "names": {
+        "en": "Laghouat Province",
+        "ja": "ラグアット県",
+        "local": "ولاية الأغواط"
+      },
+      "wikidata": "Q231748",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B12365302594945",
+            "DZA-ADM3-69997007B13951826609955",
+            "DZA-ADM3-69997007B19637417411304",
+            "DZA-ADM3-69997007B32967776337097",
+            "DZA-ADM3-69997007B4395672332394",
+            "DZA-ADM3-69997007B47676215526116",
+            "DZA-ADM3-69997007B49738543998102",
+            "DZA-ADM3-69997007B51795232238634",
+            "DZA-ADM3-69997007B53277802832420",
+            "DZA-ADM3-69997007B53764107373410",
+            "DZA-ADM3-69997007B53890408119514",
+            "DZA-ADM3-69997007B54711029173999",
+            "DZA-ADM3-69997007B57962129851796",
+            "DZA-ADM3-69997007B60697581087566",
+            "DZA-ADM3-69997007B65120943564123",
+            "DZA-ADM3-69997007B75208975236158",
+            "DZA-ADM3-69997007B7589172792389",
+            "DZA-ADM3-69997007B77565439611119",
+            "DZA-ADM3-69997007B81813353820980",
+            "DZA-ADM3-69997007B82831915553205",
+            "DZA-ADM3-69997007B93076235378158",
+            "DZA-ADM3-69997007B95267474119522",
+            "DZA-ADM3-69997007B95597244773019",
+            "DZA-ADM3-69997007B97714778658"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 7 lists the communes constituting wilaya n° 03 (Laghouat).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 7 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Médéa@1984",
+      "names": {
+        "en": "Médéa Province",
+        "ja": "メデア県",
+        "local": "ولاية المدية"
+      },
+      "wikidata": "Q235810",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11459305074337",
+            "DZA-ADM3-69997007B16213140596546",
+            "DZA-ADM3-69997007B16855526772079",
+            "DZA-ADM3-69997007B18414910931388",
+            "DZA-ADM3-69997007B20502642757191",
+            "DZA-ADM3-69997007B21916115947033",
+            "DZA-ADM3-69997007B22778436625988",
+            "DZA-ADM3-69997007B2283046116084",
+            "DZA-ADM3-69997007B25380420448601",
+            "DZA-ADM3-69997007B25773264895913",
+            "DZA-ADM3-69997007B26650916288917",
+            "DZA-ADM3-69997007B27305525099541",
+            "DZA-ADM3-69997007B29579375207447",
+            "DZA-ADM3-69997007B31071829657161",
+            "DZA-ADM3-69997007B33348206565859",
+            "DZA-ADM3-69997007B34681013297507",
+            "DZA-ADM3-69997007B35727325880980",
+            "DZA-ADM3-69997007B38348548965572",
+            "DZA-ADM3-69997007B38894179949547",
+            "DZA-ADM3-69997007B41800085279930",
+            "DZA-ADM3-69997007B42641523278390",
+            "DZA-ADM3-69997007B43383182485323",
+            "DZA-ADM3-69997007B44296828265289",
+            "DZA-ADM3-69997007B44343599543151",
+            "DZA-ADM3-69997007B45546249545692",
+            "DZA-ADM3-69997007B46692502977363",
+            "DZA-ADM3-69997007B47484764626280",
+            "DZA-ADM3-69997007B47901808982759",
+            "DZA-ADM3-69997007B47949809345875",
+            "DZA-ADM3-69997007B48094340625826",
+            "DZA-ADM3-69997007B49691160700537",
+            "DZA-ADM3-69997007B50605128335986",
+            "DZA-ADM3-69997007B51300694455063",
+            "DZA-ADM3-69997007B53381814659422",
+            "DZA-ADM3-69997007B53719311029861",
+            "DZA-ADM3-69997007B54685233582286",
+            "DZA-ADM3-69997007B55590874928050",
+            "DZA-ADM3-69997007B57223827306493",
+            "DZA-ADM3-69997007B62500312085230",
+            "DZA-ADM3-69997007B63604773169027",
+            "DZA-ADM3-69997007B6580332176783",
+            "DZA-ADM3-69997007B67731353944232",
+            "DZA-ADM3-69997007B69269235633024",
+            "DZA-ADM3-69997007B71613662454174",
+            "DZA-ADM3-69997007B72355865885675",
+            "DZA-ADM3-69997007B74924187062847",
+            "DZA-ADM3-69997007B75589044868424",
+            "DZA-ADM3-69997007B75937167241355",
+            "DZA-ADM3-69997007B80530128760141",
+            "DZA-ADM3-69997007B81023882781986",
+            "DZA-ADM3-69997007B81927846071100",
+            "DZA-ADM3-69997007B82440344169106",
+            "DZA-ADM3-69997007B8307456304852",
+            "DZA-ADM3-69997007B83783057788049",
+            "DZA-ADM3-69997007B85260248961814",
+            "DZA-ADM3-69997007B85616278091121",
+            "DZA-ADM3-69997007B87559393805768",
+            "DZA-ADM3-69997007B89039939684709",
+            "DZA-ADM3-69997007B89519606524737",
+            "DZA-ADM3-69997007B91519138963399",
+            "DZA-ADM3-69997007B93831537483296",
+            "DZA-ADM3-69997007B96565000759381",
+            "DZA-ADM3-69997007B98685467969639",
+            "DZA-ADM3-69997007B99633198140350"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 30 lists the communes constituting wilaya n° 26 (Médéa).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 30 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Tiaret@1984",
+      "names": {
+        "en": "Tiaret Province",
+        "ja": "ティアレット県",
+        "local": "ولاية تيارت"
+      },
+      "wikidata": "Q233258",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10471757454444",
+            "DZA-ADM3-69997007B14667607203451",
+            "DZA-ADM3-69997007B15971881944206",
+            "DZA-ADM3-69997007B17941553027064",
+            "DZA-ADM3-69997007B22959481909061",
+            "DZA-ADM3-69997007B24093205003873",
+            "DZA-ADM3-69997007B24661300920743",
+            "DZA-ADM3-69997007B24777799365702",
+            "DZA-ADM3-69997007B24927154749728",
+            "DZA-ADM3-69997007B25816616815581",
+            "DZA-ADM3-69997007B2663155204161",
+            "DZA-ADM3-69997007B32329500663642",
+            "DZA-ADM3-69997007B32353969248854",
+            "DZA-ADM3-69997007B37535688129099",
+            "DZA-ADM3-69997007B39015766203347",
+            "DZA-ADM3-69997007B40678669952564",
+            "DZA-ADM3-69997007B4216155759941",
+            "DZA-ADM3-69997007B44696345569836",
+            "DZA-ADM3-69997007B44882338549031",
+            "DZA-ADM3-69997007B45092038552588",
+            "DZA-ADM3-69997007B45630991190942",
+            "DZA-ADM3-69997007B47390461486275",
+            "DZA-ADM3-69997007B54603597870884",
+            "DZA-ADM3-69997007B5469639246833",
+            "DZA-ADM3-69997007B55377909697837",
+            "DZA-ADM3-69997007B57555806143954",
+            "DZA-ADM3-69997007B58561290501556",
+            "DZA-ADM3-69997007B59555975062995",
+            "DZA-ADM3-69997007B66643644217086",
+            "DZA-ADM3-69997007B70739043799607",
+            "DZA-ADM3-69997007B78808209307239",
+            "DZA-ADM3-69997007B7882483925684",
+            "DZA-ADM3-69997007B79416059008715",
+            "DZA-ADM3-69997007B81313688381474",
+            "DZA-ADM3-69997007B81929307620747",
+            "DZA-ADM3-69997007B81964992824163",
+            "DZA-ADM3-69997007B82233878880103",
+            "DZA-ADM3-69997007B89175129308524",
+            "DZA-ADM3-69997007B89951801040312",
+            "DZA-ADM3-69997007B92441680682575",
+            "DZA-ADM3-69997007B936151631131",
+            "DZA-ADM3-69997007B9371949836280"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 18 lists the communes constituting wilaya n° 14 (Tiaret).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 18 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:M'Sila@1984",
+      "names": {
+        "en": "M'Sila Province",
+        "ja": "ムシラ県",
+        "local": "ولاية المسيلة"
+      },
+      "wikidata": "Q240870",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10067019000549",
+            "DZA-ADM3-69997007B10183974520898",
+            "DZA-ADM3-69997007B12215316637580",
+            "DZA-ADM3-69997007B12215382703689",
+            "DZA-ADM3-69997007B17444583804744",
+            "DZA-ADM3-69997007B23459067473619",
+            "DZA-ADM3-69997007B2581808261820",
+            "DZA-ADM3-69997007B35566213847197",
+            "DZA-ADM3-69997007B46993318163219",
+            "DZA-ADM3-69997007B48054783265814",
+            "DZA-ADM3-69997007B48782488967275",
+            "DZA-ADM3-69997007B48830547244426",
+            "DZA-ADM3-69997007B49792874614547",
+            "DZA-ADM3-69997007B52502697794783",
+            "DZA-ADM3-69997007B52836679694664",
+            "DZA-ADM3-69997007B53222511371321",
+            "DZA-ADM3-69997007B54246073540474",
+            "DZA-ADM3-69997007B54931367129634",
+            "DZA-ADM3-69997007B55858757325187",
+            "DZA-ADM3-69997007B57182388211785",
+            "DZA-ADM3-69997007B57518233529719",
+            "DZA-ADM3-69997007B57861853430226",
+            "DZA-ADM3-69997007B59132486694071",
+            "DZA-ADM3-69997007B63387599385675",
+            "DZA-ADM3-69997007B6452209931359",
+            "DZA-ADM3-69997007B69390278448232",
+            "DZA-ADM3-69997007B71657218849344",
+            "DZA-ADM3-69997007B72977426857608",
+            "DZA-ADM3-69997007B74385242653961",
+            "DZA-ADM3-69997007B75297750546742",
+            "DZA-ADM3-69997007B76080062936746",
+            "DZA-ADM3-69997007B78389798209766",
+            "DZA-ADM3-69997007B8019217260627",
+            "DZA-ADM3-69997007B80745936517401",
+            "DZA-ADM3-69997007B82508757627855",
+            "DZA-ADM3-69997007B82633712534849",
+            "DZA-ADM3-69997007B85247853432299",
+            "DZA-ADM3-69997007B88924050172538",
+            "DZA-ADM3-69997007B90978239192617",
+            "DZA-ADM3-69997007B91209017939790",
+            "DZA-ADM3-69997007B9304896507899",
+            "DZA-ADM3-69997007B9513387570375",
+            "DZA-ADM3-69997007B96312023206317",
+            "DZA-ADM3-69997007B96450759296552",
+            "DZA-ADM3-69997007B96737986297903",
+            "DZA-ADM3-69997007B97671683238418",
+            "DZA-ADM3-69997007B98946265096952"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 32 lists the communes constituting wilaya n° 28 (M'Sila).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 32 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Batna@1984",
+      "names": {
+        "en": "Batna Province",
+        "ja": "バトナ県",
+        "local": "ولاية باتنة"
+      },
+      "wikidata": "Q215452",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10537134861680",
+            "DZA-ADM3-69997007B13087216381719",
+            "DZA-ADM3-69997007B14259013371996",
+            "DZA-ADM3-69997007B14539189887706",
+            "DZA-ADM3-69997007B18996998446359",
+            "DZA-ADM3-69997007B19115524040757",
+            "DZA-ADM3-69997007B19449974929793",
+            "DZA-ADM3-69997007B1972895746874",
+            "DZA-ADM3-69997007B23358075685104",
+            "DZA-ADM3-69997007B23868030960710",
+            "DZA-ADM3-69997007B24392553390195",
+            "DZA-ADM3-69997007B26440849866819",
+            "DZA-ADM3-69997007B27306945198281",
+            "DZA-ADM3-69997007B31094990659752",
+            "DZA-ADM3-69997007B31645588654320",
+            "DZA-ADM3-69997007B34380538785245",
+            "DZA-ADM3-69997007B36199982152714",
+            "DZA-ADM3-69997007B36845437140067",
+            "DZA-ADM3-69997007B38772695469513",
+            "DZA-ADM3-69997007B38964377367106",
+            "DZA-ADM3-69997007B4004800253897",
+            "DZA-ADM3-69997007B44156963828984",
+            "DZA-ADM3-69997007B45521538787774",
+            "DZA-ADM3-69997007B4671785490438",
+            "DZA-ADM3-69997007B47265752563256",
+            "DZA-ADM3-69997007B47373736413283",
+            "DZA-ADM3-69997007B49319809787913",
+            "DZA-ADM3-69997007B52494303323224",
+            "DZA-ADM3-69997007B58010378964077",
+            "DZA-ADM3-69997007B5931917558223",
+            "DZA-ADM3-69997007B60041206785469",
+            "DZA-ADM3-69997007B64932465260525",
+            "DZA-ADM3-69997007B66873577843296",
+            "DZA-ADM3-69997007B6725152270723",
+            "DZA-ADM3-69997007B67588177886289",
+            "DZA-ADM3-69997007B69273747607329",
+            "DZA-ADM3-69997007B74132851368285",
+            "DZA-ADM3-69997007B74438117247253",
+            "DZA-ADM3-69997007B77072167041930",
+            "DZA-ADM3-69997007B792439363024",
+            "DZA-ADM3-69997007B79915047536496",
+            "DZA-ADM3-69997007B80124443005184",
+            "DZA-ADM3-69997007B81234057112425",
+            "DZA-ADM3-69997007B81763507684410",
+            "DZA-ADM3-69997007B82630143656897",
+            "DZA-ADM3-69997007B88614681523153",
+            "DZA-ADM3-69997007B90406204004258",
+            "DZA-ADM3-69997007B91726921461966",
+            "DZA-ADM3-69997007B92116089167659",
+            "DZA-ADM3-69997007B92598427444734",
+            "DZA-ADM3-69997007B93567444630596",
+            "DZA-ADM3-69997007B93673416918326",
+            "DZA-ADM3-69997007B9432290791017",
+            "DZA-ADM3-69997007B94378526260357",
+            "DZA-ADM3-69997007B94495023531712",
+            "DZA-ADM3-69997007B95382949367562",
+            "DZA-ADM3-69997007B9575286849201",
+            "DZA-ADM3-69997007B9610221440329",
+            "DZA-ADM3-69997007B98193538334853",
+            "DZA-ADM3-69997007B99411040437149"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 9 lists the communes constituting wilaya n° 05 (Batna).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 9 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017). Loi 84-09 lists 61 communes; the source data merges one of them into a neighbour, so 60 atoms carry them."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Khenchela@1984",
+      "names": {
+        "en": "Khenchela Province",
+        "ja": "ヘンシュラ県",
+        "local": "ولاية خنشلة"
+      },
+      "wikidata": "Q213950",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11883201969119",
+            "DZA-ADM3-69997007B12040463007204",
+            "DZA-ADM3-69997007B13243852449426",
+            "DZA-ADM3-69997007B22019663990308",
+            "DZA-ADM3-69997007B36403662259164",
+            "DZA-ADM3-69997007B38098890257823",
+            "DZA-ADM3-69997007B38684184586561",
+            "DZA-ADM3-69997007B40271683896262",
+            "DZA-ADM3-69997007B43233390884784",
+            "DZA-ADM3-69997007B48127613952457",
+            "DZA-ADM3-69997007B48963282296203",
+            "DZA-ADM3-69997007B53706137793160",
+            "DZA-ADM3-69997007B5506777602432",
+            "DZA-ADM3-69997007B63891697799148",
+            "DZA-ADM3-69997007B70603759983326",
+            "DZA-ADM3-69997007B72445763449503",
+            "DZA-ADM3-69997007B79643336388851",
+            "DZA-ADM3-69997007B83885216736951",
+            "DZA-ADM3-69997007B87114033685010",
+            "DZA-ADM3-69997007B95319888429301",
+            "DZA-ADM3-69997007B9560861066706"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 44 lists the communes constituting wilaya n° 40 (Khenchela).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 44 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Guelma@1984",
+      "names": {
+        "en": "Guelma Province",
+        "ja": "ゲルマ県",
+        "local": "ولاية قالمة"
+      },
+      "wikidata": "Q235727",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B10582734637732",
+            "DZA-ADM3-69997007B20288393091060",
+            "DZA-ADM3-69997007B21978920948132",
+            "DZA-ADM3-69997007B25940900841446",
+            "DZA-ADM3-69997007B26329123346158",
+            "DZA-ADM3-69997007B26612201217483",
+            "DZA-ADM3-69997007B28368007347562",
+            "DZA-ADM3-69997007B30445861306798",
+            "DZA-ADM3-69997007B30983899092539",
+            "DZA-ADM3-69997007B32772817181449",
+            "DZA-ADM3-69997007B35936356057462",
+            "DZA-ADM3-69997007B35963855005841",
+            "DZA-ADM3-69997007B44752434736264",
+            "DZA-ADM3-69997007B45139652389291",
+            "DZA-ADM3-69997007B4835798876495",
+            "DZA-ADM3-69997007B49137171304168",
+            "DZA-ADM3-69997007B54213310109416",
+            "DZA-ADM3-69997007B63561626091289",
+            "DZA-ADM3-69997007B64515117370437",
+            "DZA-ADM3-69997007B68697822832966",
+            "DZA-ADM3-69997007B69508965873304",
+            "DZA-ADM3-69997007B73893142611542",
+            "DZA-ADM3-69997007B76395677961514",
+            "DZA-ADM3-69997007B78598251733906",
+            "DZA-ADM3-69997007B78748807963147",
+            "DZA-ADM3-69997007B79788815970518",
+            "DZA-ADM3-69997007B80368778544702",
+            "DZA-ADM3-69997007B8347744067666",
+            "DZA-ADM3-69997007B85606549938539",
+            "DZA-ADM3-69997007B88758569290552",
+            "DZA-ADM3-69997007B92341326040326",
+            "DZA-ADM3-69997007B92527219817033",
+            "DZA-ADM3-69997007B95702980551488",
+            "DZA-ADM3-69997007B97602855194121"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 28 lists the communes constituting wilaya n° 24 (Guelma).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 28 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Constantine@1984",
+      "names": {
+        "en": "Constantine Province",
+        "ja": "コンスタンティーヌ県",
+        "local": "ولاية قسنطينة"
+      },
+      "wikidata": "Q232043",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B22683681582049",
+            "DZA-ADM3-69997007B44314100208797",
+            "DZA-ADM3-69997007B53238042263713",
+            "DZA-ADM3-69997007B71578799837460",
+            "DZA-ADM3-69997007B77579782447845",
+            "DZA-ADM3-69997007B81981233074355",
+            "DZA-ADM3-69997007B87329546083012",
+            "DZA-ADM3-69997007B88107158547643",
+            "DZA-ADM3-69997007B91824292662042",
+            "DZA-ADM3-69997007B96608557092875",
+            "DZA-ADM3-69997007B98150906846660",
+            "DZA-ADM3-69997007B99979998471828"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 29 lists the communes constituting wilaya n° 25 (Constantine).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 29 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Mila@1984",
+      "names": {
+        "en": "Mila Province",
+        "ja": "ミラ県",
+        "local": "ولاية ميلة"
+      },
+      "wikidata": "Q235723",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B13766732847606",
+            "DZA-ADM3-69997007B13820785119247",
+            "DZA-ADM3-69997007B26994357440196",
+            "DZA-ADM3-69997007B27416908255844",
+            "DZA-ADM3-69997007B29647374693624",
+            "DZA-ADM3-69997007B32395265204784",
+            "DZA-ADM3-69997007B33623271180506",
+            "DZA-ADM3-69997007B39045043265593",
+            "DZA-ADM3-69997007B45258762330442",
+            "DZA-ADM3-69997007B464604335190",
+            "DZA-ADM3-69997007B49772817641072",
+            "DZA-ADM3-69997007B5338946190573",
+            "DZA-ADM3-69997007B5524134737913",
+            "DZA-ADM3-69997007B63163714389415",
+            "DZA-ADM3-69997007B63951264712010",
+            "DZA-ADM3-69997007B70527344160624",
+            "DZA-ADM3-69997007B70717675305911",
+            "DZA-ADM3-69997007B7117487278598",
+            "DZA-ADM3-69997007B72200361131719",
+            "DZA-ADM3-69997007B756097636351",
+            "DZA-ADM3-69997007B75675120098354",
+            "DZA-ADM3-69997007B77689815598609",
+            "DZA-ADM3-69997007B77755853831700",
+            "DZA-ADM3-69997007B78116168451140",
+            "DZA-ADM3-69997007B82949400265242",
+            "DZA-ADM3-69997007B86260887010569",
+            "DZA-ADM3-69997007B90798057457043",
+            "DZA-ADM3-69997007B91849008727059",
+            "DZA-ADM3-69997007B95179233038444",
+            "DZA-ADM3-69997007B96153844746864",
+            "DZA-ADM3-69997007B98028861778681",
+            "DZA-ADM3-69997007B99508000440723"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 47 lists the communes constituting wilaya n° 43 (Mila).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 47 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Oum_El_Bouaghi@1984",
+      "names": {
+        "en": "Oum El Bouaghi Province",
+        "ja": "ウメル・ブアーギ県",
+        "local": "ولاية أم البواقي"
+      },
+      "wikidata": "Q235705",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B12479487258390",
+            "DZA-ADM3-69997007B13560578119561",
+            "DZA-ADM3-69997007B21964602088846",
+            "DZA-ADM3-69997007B23016542161745",
+            "DZA-ADM3-69997007B25754319494267",
+            "DZA-ADM3-69997007B32146724006424",
+            "DZA-ADM3-69997007B32709475192479",
+            "DZA-ADM3-69997007B50109761951002",
+            "DZA-ADM3-69997007B54448783880709",
+            "DZA-ADM3-69997007B62997572114501",
+            "DZA-ADM3-69997007B63035167094247",
+            "DZA-ADM3-69997007B65664843968642",
+            "DZA-ADM3-69997007B65914036363397",
+            "DZA-ADM3-69997007B67365764927202",
+            "DZA-ADM3-69997007B71460130768507",
+            "DZA-ADM3-69997007B72477391746719",
+            "DZA-ADM3-69997007B75677339596228",
+            "DZA-ADM3-69997007B75987556667142",
+            "DZA-ADM3-69997007B77469113651085",
+            "DZA-ADM3-69997007B78303714292903",
+            "DZA-ADM3-69997007B80348120660174",
+            "DZA-ADM3-69997007B81775887313752",
+            "DZA-ADM3-69997007B82476925014463",
+            "DZA-ADM3-69997007B88856444813456",
+            "DZA-ADM3-69997007B89211045759229",
+            "DZA-ADM3-69997007B91302574577679",
+            "DZA-ADM3-69997007B93375150873303",
+            "DZA-ADM3-69997007B93718204023625",
+            "DZA-ADM3-69997007B95716567057950"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 8 lists the communes constituting wilaya n° 04 (Oum El Bouaghi).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 8 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Biskra@2019",
+      "names": {
+        "en": "Biskra Province",
+        "ja": "ビスクラ県",
+        "local": "ولاية بسكرة"
+      },
+      "wikidata": "Q458402",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B1471483972700",
+            "DZA-ADM3-69997007B20071259402528",
+            "DZA-ADM3-69997007B21530905595696",
+            "DZA-ADM3-69997007B22230300406109",
+            "DZA-ADM3-69997007B27959550016716",
+            "DZA-ADM3-69997007B28434191986537",
+            "DZA-ADM3-69997007B28514232830524",
+            "DZA-ADM3-69997007B29849271508664",
+            "DZA-ADM3-69997007B42091152681477",
+            "DZA-ADM3-69997007B52931665563282",
+            "DZA-ADM3-69997007B53018266624932",
+            "DZA-ADM3-69997007B53575526264782",
+            "DZA-ADM3-69997007B57287134598182",
+            "DZA-ADM3-69997007B60701041500117",
+            "DZA-ADM3-69997007B61337436875181",
+            "DZA-ADM3-69997007B66518849500247",
+            "DZA-ADM3-69997007B67737592838086",
+            "DZA-ADM3-69997007B694898316900",
+            "DZA-ADM3-69997007B75565761148675",
+            "DZA-ADM3-69997007B76136206527759",
+            "DZA-ADM3-69997007B784683672857",
+            "DZA-ADM3-69997007B81047782709973",
+            "DZA-ADM3-69997007B87483604934063",
+            "DZA-ADM3-69997007B87824801446810",
+            "DZA-ADM3-69997007B92405424664215",
+            "DZA-ADM3-69997007B92867235886619",
+            "DZA-ADM3-69997007B93353101930709"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Art. 2 rewrites art. 11 of Loi 84-09: wilaya n° 07 (Biskra) now consists of 27 communes; the others form new wilayas under arts 52 bis to 52 bis 9.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 11 lists the communes of wilaya n° 07.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Loi 19-12 is dated 2019-12-11 and was published in JORADP n° 78 of 2019-12-18; it states no commencement date, so publication is used. Art. 54 lets the old wilaya authorities run the new wilayas until their installation (at the latest 2020-12-31), but the territory is redefined by the law itself. Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    },
+    {
+      "id": "DZA:Djelfa@1984",
+      "names": {
+        "en": "Djelfa Province",
+        "ja": "ジェルファ県",
+        "local": "ولاية الجلفة"
+      },
+      "wikidata": "Q233233",
+      "spans": [
+        {
+          "from": "2019-12-18",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "DZA-ADM3-69997007B11267520724521",
+            "DZA-ADM3-69997007B19569810377044",
+            "DZA-ADM3-69997007B21431405487339",
+            "DZA-ADM3-69997007B25270435414945",
+            "DZA-ADM3-69997007B26443914756402",
+            "DZA-ADM3-69997007B28836442405596",
+            "DZA-ADM3-69997007B28843573931304",
+            "DZA-ADM3-69997007B32347897434294",
+            "DZA-ADM3-69997007B32460960571918",
+            "DZA-ADM3-69997007B32513358357852",
+            "DZA-ADM3-69997007B34212174457636",
+            "DZA-ADM3-69997007B3541364703596",
+            "DZA-ADM3-69997007B36223380419292",
+            "DZA-ADM3-69997007B37679970712470",
+            "DZA-ADM3-69997007B41802536471347",
+            "DZA-ADM3-69997007B42211510123425",
+            "DZA-ADM3-69997007B42629881399874",
+            "DZA-ADM3-69997007B44443368115129",
+            "DZA-ADM3-69997007B47811490765973",
+            "DZA-ADM3-69997007B54949983583098",
+            "DZA-ADM3-69997007B58442028465791",
+            "DZA-ADM3-69997007B62503254014563",
+            "DZA-ADM3-69997007B6659913226680",
+            "DZA-ADM3-69997007B69161444533164",
+            "DZA-ADM3-69997007B75843653534947",
+            "DZA-ADM3-69997007B769712225058",
+            "DZA-ADM3-69997007B82092190603329",
+            "DZA-ADM3-69997007B82134665934622",
+            "DZA-ADM3-69997007B83476098103890",
+            "DZA-ADM3-69997007B83814407660048",
+            "DZA-ADM3-69997007B858516453913",
+            "DZA-ADM3-69997007B87946727948480",
+            "DZA-ADM3-69997007B92672191106456",
+            "DZA-ADM3-69997007B95535163276852",
+            "DZA-ADM3-69997007B9573328818278",
+            "DZA-ADM3-69997007B96551747866841"
+          ],
+          "sources": [
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/1984/F1984006.pdf",
+              "title": "Loi n° 84-09 du 4 février 1984 relative à l'organisation territoriale du pays (JORADP n° 6, 7 février 1984)",
+              "says": "Art. 21 lists the communes constituting wilaya n° 17 (Djelfa).",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+              "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+              "says": "Amends only arts 3, 5, 11, 12, 15, 34, 37, 43 and 51 of Loi 84-09; art. 21 is untouched.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Unchanged by Loi 19-12; drawn here on communes because the reduced and new wilayas of 2019 need them (one atom set per date). Atoms: the OpenStreetMap communes (geoBoundaries DZA ADM3, 2021) whose interior lies in the wilaya's OpenStreetMap outline (geoBoundaries ADM1, 2017)."
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "date": "2019-12-18",
+      "precision": "day",
+      "what": "Loi 19-12: 10 new wilayas formed from communes of Adrar, Biskra, Béchar, Tamanrasset, Ouargla, Illizi, El Oued, Ghardaïa (58 wilayas)",
+      "sources": [
+        {
+          "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+          "title": "Loi n° 19-12 (JORADP n°78, 2019-12-18)",
+          "says": "Art. 3 of 84-09 rewritten: 58 wilayas and 1541 communes; arts 52 bis–52 bis 9 list the new wilayas.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "date": "2019-12-18",
+      "n": 58,
+      "sources": [
+        {
+          "url": "https://www.joradp.dz/FTP/jo-francais/2019/F2019078.pdf",
+          "title": "Loi n° 19-12 du 11 décembre 2019 modifiant et complétant la loi 84-09 (JORADP n° 78, 18 décembre 2019)",
+          "says": "New art. 3 of Loi 84-09: 58 wilayas and 1,541 communes.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    }
+  ],
+  "atomsOutside": []
+}

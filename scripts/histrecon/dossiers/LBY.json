@@ -613,6 +613,34 @@
       "wikidata": "Q26417",
       "spans": [
         {
+          "from": "2006-03-26",
+          "precision": "day",
+          "to": "2006-08-03",
+          "atoms": [
+            "LBY-2985",
+            "LBY-2964"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Date of the amendment that split Jufra out of Sirte is not found; the split is drawn at its first certain day."
+          },
+          "sources": [
+            {
+              "url": "https://security-legislation.ly/ar/latest-laws/%d9%82%d8%b1%d8%a7%d8%b1-%d8%b1%d9%82%d9%85-43-%d9%84%d8%b3%d9%86%d8%a9-2006-%d8%a8%d8%b4%d8%a3%d9%86-%d8%a5%d8%b9%d8%a7%d8%af%d8%a9-%d8%a8%d9%86%d8%a7%d8%a1-%d8%a7%d9%84%d9%85%d8%a4%d8%aa%d9%85/",
+              "title": "GPC Secretariat Resolution 43 of 1374 FDR (2006) on rebuilding the people's congresses of the shabiyat",
+              "says": "Consolidated paragraph 8: Sirte with 12 congresses; Hun, Waddan, Sokna, Zilla, Fuqaha moved to a new paragraph 21 (Jufra).",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://security-legislation.ly/ar/latest-laws/%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D9%82%D9%85-130-%D9%84%D8%B3%D9%86%D8%A9-2006-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%82%D8%B1%D8%A7%D8%B1-%D8%A3%D9%85%D8%A7%D9%86%D8%A9-%D9%85/",
+              "title": "GPC Secretariat Resolution 130 of 1374 FDR (2006) amending Resolution 43",
+              "says": "Art. 2 adds a new paragraph numbered 22, implying paragraph 21 already existed on 2006-08-03.",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "In the original Resolution 43 the Jufra congresses (Hun, Waddan, Sokna, Zilla, Fuqaha) were in Sirte; the amendment adding paragraph 21 (Jufra) is undated but precedes Resolution 130 of 2006-08-03."
+        },
+        {
           "from": "2006-08-03",
           "precision": "day",
           "to": null,
@@ -681,6 +709,33 @@
       "wikidata": "Q26124",
       "spans": [
         {
+          "from": "2006-03-26",
+          "precision": "day",
+          "to": "2007-09-28",
+          "atoms": [
+            "LBY-2986"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Paragraphs 2 to 4 of Resolution 43 are missing from the available copy; the lines are those first attested on 2007-09-28."
+          },
+          "sources": [
+            {
+              "url": "https://security-legislation.ly/ar/latest-laws/%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D9%82%D9%85-130-%D9%84%D8%B3%D9%86%D8%A9-2006-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%82%D8%B1%D8%A7%D8%B1-%D8%A3%D9%85%D8%A7%D9%86%D8%A9-%D9%85/",
+              "title": "GPC Secretariat Resolution 130 of 1374 FDR (2006) amending Resolution 43",
+              "says": "Art. 2 adds a new paragraph numbered 22, implying paragraph 21 already existed on 2006-08-03.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://web.archive.org/web/20070928180734/http://gpco.gov.ly/online/shabyat.php",
+              "title": "General People's Committee — «Shabiyat of the Great Jamahiriya» (archived)",
+              "says": "Paragraph listing the Derna shabiya with its seat and basic congresses (first attestation found: 2007-09-28).",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "Unit inferred to exist from 2006-03-26: Resolution 130 adds paragraph 22, so the original had 20 paragraphs and Derna, Jabal al-Akhdar and Marj were three separate shabiyat."
+        },
+        {
           "from": "2007-09-28",
           "precision": "day",
           "to": null,
@@ -715,6 +770,33 @@
       "wikidata": "Q32841",
       "spans": [
         {
+          "from": "2006-03-26",
+          "precision": "day",
+          "to": "2007-09-28",
+          "atoms": [
+            "LBY-2982"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Paragraphs 2 to 4 of Resolution 43 are missing from the available copy; the lines are those first attested on 2007-09-28."
+          },
+          "sources": [
+            {
+              "url": "https://security-legislation.ly/ar/latest-laws/%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D9%82%D9%85-130-%D9%84%D8%B3%D9%86%D8%A9-2006-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%82%D8%B1%D8%A7%D8%B1-%D8%A3%D9%85%D8%A7%D9%86%D8%A9-%D9%85/",
+              "title": "GPC Secretariat Resolution 130 of 1374 FDR (2006) amending Resolution 43",
+              "says": "Art. 2 adds a new paragraph numbered 22, implying paragraph 21 already existed on 2006-08-03.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://web.archive.org/web/20070928180734/http://gpco.gov.ly/online/shabyat.php",
+              "title": "General People's Committee — «Shabiyat of the Great Jamahiriya» (archived)",
+              "says": "Paragraph listing the Derna shabiya with its seat and basic congresses (first attestation found: 2007-09-28).",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "Unit inferred to exist from 2006-03-26: Resolution 130 adds paragraph 22, so the original had 20 paragraphs and Derna, Jabal al-Akhdar and Marj were three separate shabiyat."
+        },
+        {
           "from": "2007-09-28",
           "precision": "day",
           "to": null,
@@ -748,6 +830,33 @@
       },
       "wikidata": "Q26023",
       "spans": [
+        {
+          "from": "2006-03-26",
+          "precision": "day",
+          "to": "2007-09-28",
+          "atoms": [
+            "LBY-2981"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Paragraphs 2 to 4 of Resolution 43 are missing from the available copy; the lines are those first attested on 2007-09-28."
+          },
+          "sources": [
+            {
+              "url": "https://security-legislation.ly/ar/latest-laws/%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D9%82%D9%85-130-%D9%84%D8%B3%D9%86%D8%A9-2006-%D8%A8%D8%B4%D8%A3%D9%86-%D8%AA%D8%B9%D8%AF%D9%8A%D9%84-%D9%82%D8%B1%D8%A7%D8%B1-%D8%A3%D9%85%D8%A7%D9%86%D8%A9-%D9%85/",
+              "title": "GPC Secretariat Resolution 130 of 1374 FDR (2006) amending Resolution 43",
+              "says": "Art. 2 adds a new paragraph numbered 22, implying paragraph 21 already existed on 2006-08-03.",
+              "accessed": "2026-10-05"
+            },
+            {
+              "url": "https://web.archive.org/web/20070928180734/http://gpco.gov.ly/online/shabyat.php",
+              "title": "General People's Committee — «Shabiyat of the Great Jamahiriya» (archived)",
+              "says": "Paragraph listing the Derna shabiya with its seat and basic congresses (first attestation found: 2007-09-28).",
+              "accessed": "2026-10-05"
+            }
+          ],
+          "dateNote": "Unit inferred to exist from 2006-03-26: Resolution 130 adds paragraph 22, so the original had 20 paragraphs and Derna, Jabal al-Akhdar and Marj were three separate shabiyat."
+        },
         {
           "from": "2007-09-28",
           "precision": "day",
@@ -849,68 +958,6 @@
   ],
   "atomsOutside": [],
   "unresolved": [
-    {
-      "what": "Sirte shabiya 2006-03-26 → (Jufra split, unknown date ≤ 2006-08-03)",
-      "unit": "LBY:Sirte@2006",
-      "atoms": [
-        "LBY-2985",
-        "LBY-2964"
-      ],
-      "from": "2006-03-26",
-      "to": "2006-08-03",
-      "why": "Original Resolution 43 put the Jufra congresses (Hun, Waddan, Sokna, Zilla, Fuqaha) inside Sirte; the amendment adding paragraph 21 (Jufra) was not found, so the split date inside this window is unknown. Union = Surt+Jufra atoms throughout; the split instant is not.",
-      "checked": [
-        "DCAF copy of Resolution 43 (original and consolidated text)",
-        "Resolution 130 (2006-08-03)",
-        "GPCO archived list 2007-09-28"
-      ],
-      "needs": "the text/date of the Resolution 43 amendment creating Jufra shabiya (no finer atoms needed)"
-    },
-    {
-      "what": "Derna shabiya 2006-03-26 → 2007-09-28",
-      "unit": "LBY:Darnah@2006",
-      "atoms": [
-        "LBY-2986"
-      ],
-      "from": "2006-03-26",
-      "to": "2007-09-28",
-      "why": "Paragraphs 2-4 (Derna, Jabal al Akhdar, Marj) are missing from the DCAF copy of Resolution 43; neighbours Butnan, Benghazi and Wahat are unchanged, so only the union of the three is certain before the first attestation.",
-      "checked": [
-        "DCAF copy of Resolution 43 (numbering jumps from congress 20 to 107)",
-        "GPCO archived lists 2007-09-28, 2008-12-20"
-      ],
-      "needs": "full original text of Resolution 43 paragraphs 2-4 (no finer atoms needed if unchanged)"
-    },
-    {
-      "what": "Jabal al Akhdar shabiya 2006-03-26 → 2007-09-28",
-      "unit": "LBY:JabalAkhdar@2006",
-      "atoms": [
-        "LBY-2982"
-      ],
-      "from": "2006-03-26",
-      "to": "2007-09-28",
-      "why": "As for Derna (paragraph missing from the available copy).",
-      "checked": [
-        "DCAF copy of Resolution 43",
-        "GPCO archived lists"
-      ],
-      "needs": "full original text of Resolution 43 paragraphs 2-4"
-    },
-    {
-      "what": "Marj shabiya 2006-03-26 → 2007-09-28",
-      "unit": "LBY:Marj@2006",
-      "atoms": [
-        "LBY-2981"
-      ],
-      "from": "2006-03-26",
-      "to": "2007-09-28",
-      "why": "As for Derna (paragraph missing from the available copy).",
-      "checked": [
-        "DCAF copy of Resolution 43",
-        "GPCO archived lists"
-      ],
-      "needs": "full original text of Resolution 43 paragraphs 2-4"
-    },
     {
       "what": "32 shabiyat + 3 administrative regions (2001/2002 → 2006-03-26)",
       "from": "2001",

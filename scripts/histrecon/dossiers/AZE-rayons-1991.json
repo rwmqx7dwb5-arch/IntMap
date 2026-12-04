@@ -5,7 +5,7 @@
   "from": "1991-12-26",
   "to": "2004-03-18"
  },
- "polityNote": "Azerbaijan from the dissolution of the USSR (26 Dec 1991) to the eve of Kangarli rayon (19 Mar 2004), from which the present-day record carries the rayons back. First-level units as the CIA World Factbook (US BGN) lists them 1995-2003: 59 rayons, 11 cities of republican subordination and the Nakhchivan Autonomous Republic as ONE unit (its rayons are subordinate to it, so the 2004 split of Babek and Sharur does not move a first-level line). Atoms: geoBoundaries AZE ADM2 (2020, traced from Wikipedia, CC BY-SA 3.0; 79 polygons, 11,130 vertices — 2.5 times Natural Earth's 4,516). A rayon is drawn as its 2020 atom because no rayon line outside the war zone moved 1991-2020 except Samukh (organised 18 Feb 1992 from Khanlar; withheld before) and Kangarli (inside the AR). Under the rule 'drawn only where Azerbaijan administered it': Khankendi and, after the ceasefire of 12 May 1994, the wholly occupied Lachin, Kalbajar, Qubadli, Zangilan, Khojaly, Khojavend and Shusha rayons and Shusha city are atomsOutside; the partly occupied Agdam, Tartar, Fuzuli, Jabrayil and Goranboy, and every war-zone rayon while the front moved (1991-1994), are unresolved because the line of contact is not an atom line. The era map (CShapes) places all of this ground in Azerbaijan; the split follows administration, not the map. Small exclaves held by the other side (Karki in the Sadarak atom, the Qazakh exclaves) cannot be separated from their atoms and are drawn with them. Check 1 (2026-10-06): the AR's union vs OpenHistoricalMap's Naxçıvan MR IoU 0.953 and vs geoBoundaries' OpenStreetMap ADM1 0.942 (Natural Earth 0.881); rayon by rayon the atoms agree with Natural Earth only at median IoU 0.73 (pooled 0.757), and the city atoms are undersized against published areas (Ganja 38.5 km2 vs 110, Mingachevir 44 vs 130), so lines between rayons are only as good as the Wikipedia trace.",
+ "polityNote": "Azerbaijan from the dissolution of the USSR (26 Dec 1991) to the eve of Kangarli rayon (19 Mar 2004), from which the present-day record carries the rayons back. First-level units as the CIA World Factbook (US BGN) lists them 1995-2003: 59 rayons, 11 cities of republican subordination and the Nakhchivan Autonomous Republic as ONE unit (its rayons are subordinate to it, so the 2004 split of Babek and Sharur does not move a first-level line). Atoms: geoBoundaries AZE ADM2 (2020, traced from Wikipedia, CC BY-SA 3.0; 79 polygons, 11,130 vertices — 2.5 times Natural Earth's 4,516). A rayon is drawn as its 2020 atom because no rayon line outside the war zone moved 1991-2020 except Samukh (organised 18 Feb 1992 from Khanlar; withheld before) and Kangarli (inside the AR). Administrative divisions are de jure, so the rayons and cities held by Armenian forces after 1991 (Khankendi, Shusha, Lachin, Kalbajar, Qubadli, Zangilan, Khojaly, Khojavend, Jabrayil, Fuzuli, Agdam, Tartar, Goranboy) are drawn as the units of Azerbaijan for the whole of their span, with the occupation and its dates in dateNote. Only the pre-13-Oct-1992 lines of Agdara (Mardakert), Kalbajar, Tartar and Agdam stay unresolved. The era map (CShapes) places all of this ground in Azerbaijan, as this dossier now does. Small exclaves held by the other side (Karki in the Sadarak atom, the Qazakh exclaves) cannot be separated from their atoms and are drawn with them. Check 1 (2026-10-06): the AR's union vs OpenHistoricalMap's Naxçıvan MR IoU 0.953 and vs geoBoundaries' OpenStreetMap ADM1 0.942 (Natural Earth 0.881); rayon by rayon the atoms agree with Natural Earth only at median IoU 0.73 (pooled 0.757), and the city atoms are undersized against published areas (Ganja 38.5 km2 vs 110, Mingachevir 44 vs 130), so lines between rayons are only as good as the Wikipedia trace.",
  "units": [
   {
    "id": "AZE:Baku",
@@ -2236,6 +2236,46 @@
    "wikidata": "Q388087",
    "spans": [
     {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": "1992-02-18",
+     "atoms": [
+      "AZE-ADM2-54616110B13615645655589",
+      "AZE-ADM2-54616110B65018719015844"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Samukh was formed from Khanlar on 18 Feb 1992; that all its land came from Khanlar is assumed, not stated by the decision."
+     },
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://az.wikipedia.org/w/index.php?title=Samux_rayonu&oldid=8964265",
+       "title": "Vikipediya — Samux rayonu (oldid 8964265)",
+       "says": "Samux rayon was organised by decision No. 72 of 18 Feb 1992 on the territory of the former Safaraliyev rayon, which had belonged to Khanlar rayon since 1963.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Safaraliyev_Rayon",
+       "title": "Wikipedia — Safaraliyev Rayon",
+       "says": "Safaraliyev rayon was merged into Khanlar rayon in 1963 and re-formed as Samukh rayon; the dossier takes its land as wholly from Khanlar.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Khanlar is drawn as the union of today's Goygol (Khanlar) and Samukh atoms until Samukh rayon was organised on 18 Feb 1992 (ru.wikipedia dates the formation to 18 May 1990; the later date is taken)."
+    },
+    {
      "from": "1992-02-18",
      "precision": "day",
      "to": null,
@@ -2352,6 +2392,41 @@
       }
      ],
      "dateNote": "Captured on 9 May 1992 after fighting from 8 May."
+    },
+    {
+     "precision": "day",
+     "from": "1992-05-09",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B73470411147872"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://az.wikipedia.org/w/index.php?title=%C5%9Eu%C5%9Fa&oldid=9075276",
+       "title": "Vikipediya — Şuşa (oldid 9075276)",
+       "says": "Shusha town became a city of the NKAO on 7 Feb 1991 and a city of republican subordination on 26 Nov 1991.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Shusha&oldid=1376857993",
+       "title": "Wikipedia — Shusha (oldid 1376857993)",
+       "says": "On 9 May 1992 the town was captured by Armenian forces and its Azerbaijani population fled.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Held by Nagorno-Karabakh Armenian forces from 9 May 1992 until 2020. Drawn as the de jure city of republican subordination of Azerbaijan."
     }
    ]
   },
@@ -2396,6 +2471,47 @@
        "accessed": "2026-10-06"
       }
      ]
+    },
+    {
+     "precision": "day",
+     "from": "1992-05-18",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B46945931752574"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lachin_District&oldid=1376593210",
+       "title": "Wikipedia — Lachin District (oldid 1376593210)",
+       "says": "Lachin was captured by Armenian forces on 18 May 1992; the district was held by Artsakh until late 2020.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Under Armenian control from 18 May 1992 (wholly from the ceasefire of 12 May 1994) until 2020. Drawn as the de jure rayon of Azerbaijan, which still existed as such."
     }
    ]
   },
@@ -2442,6 +2558,41 @@
       }
      ],
      "dateNote": "Qubadli fell on 31 Aug 1993 (Azerbaijani record)."
+    },
+    {
+     "precision": "day",
+     "from": "1993-08-31",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B66639423042347"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Occupied from 31 Aug 1993 (wholly from the ceasefire of 12 May 1994) until 2020. Drawn as the de jure rayon of Azerbaijan, which still existed as such."
     }
    ]
   },
@@ -2487,6 +2638,41 @@
        "accessed": "2026-10-06"
       }
      ]
+    },
+    {
+     "precision": "day",
+     "from": "1993-10-29",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B64107713492867"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Occupied from 29 Oct 1993 (wholly from the ceasefire of 12 May 1994) until 2020. Drawn as the de jure rayon of Azerbaijan, which still existed as such."
     }
    ]
   },
@@ -2532,6 +2718,41 @@
        "accessed": "2026-10-06"
       }
      ]
+    },
+    {
+     "precision": "day",
+     "from": "1993-08-23",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B25171122868047"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Occupied from 23 Aug 1993 except Jojug Marjanly, recaptured on 6 Jan 1994; Armenian-held until 2020. Drawn as the de jure rayon of Azerbaijan, which still existed as such."
     }
    ]
   },
@@ -2577,6 +2798,449 @@
        "accessed": "2026-10-06"
       }
      ]
+    },
+    {
+     "precision": "day",
+     "from": "1993-08-23",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B29637726057754"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Fuzuli_District&oldid=1375883013",
+       "title": "Wikipedia — Fuzuli District (oldid 1375883013)",
+       "says": "The city of Fuzuli was occupied on 23 Aug 1993; Horadiz became the temporary district centre.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "About one third of the rayon was occupied from 23 Aug 1993 and held until 2020; the rest was administered from Horadiz. Drawn as the de jure rayon of Azerbaijan, which still existed as such."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Khankendi",
+   "names": {
+    "en": "Khankendi (city)",
+    "ja": "ハンケンディ市",
+    "local": "Xankəndi şəhəri"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B15657888815271"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=First_Nagorno-Karabakh_War&oldid=1370619559",
+       "title": "Wikipedia — First Nagorno-Karabakh War (oldid 1370619559)",
+       "says": "Armenian forces took the NKAO and the surrounding Azerbaijani rayons in 1992–1994; the ceasefire of 12 May 1994 froze the line of contact.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "De jure a city of republican subordination of Azerbaijan from 26 Nov 1991 (Stepanakert renamed Khankendi); it was the capital of the self-proclaimed Nagorno-Karabakh Republic and never under Azerbaijani administration in this scope."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Kalbajar",
+   "names": {
+    "en": "Kalbajar Rayon",
+    "ja": "カルバジャル県",
+    "local": "Kəlbəcər rayonu"
+   },
+   "spans": [
+    {
+     "from": "1992-10-13",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B37358032697149"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Takes in the western part of the former Agdara (Mardakert) rayon from the division of 13 Oct 1992. Fell to Armenian forces on 3 Apr 1993; wholly occupied from the ceasefire of 12 May 1994 until 2020. Drawn as the de jure rayon of Azerbaijan."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Tartar",
+   "names": {
+    "en": "Tartar Rayon",
+    "ja": "タルタル県",
+    "local": "Tərtər rayonu"
+   },
+   "spans": [
+    {
+     "from": "1992-10-13",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B79809370995070"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Bishkek_Protocol",
+       "title": "Wikipedia — Bishkek Protocol",
+       "says": "The 1994 protocol and ceasefire froze the line of contact in the Azerbaijani rayons around Nagorno-Karabakh, Tartar among them.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Takes in the north-eastern part of the former Agdara (Mardakert) rayon from the division of 13 Oct 1992. Its former-Agdara share was largely under Armenian control from 1993 until 2020. Drawn as the de jure rayon of Azerbaijan."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Agdam",
+   "names": {
+    "en": "Agdam Rayon",
+    "ja": "アグダム県",
+    "local": "Ağdam rayonu"
+   },
+   "spans": [
+    {
+     "from": "1992-10-13",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B71765796178707"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Aghdam_District",
+       "title": "Wikipedia — Aghdam District",
+       "says": "About three quarters of the rayon, including the city of Aghdam, was occupied from 23 July 1993 and held until 2020.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Armenian-occupied_territories_surrounding_Nagorno-Karabakh&oldid=1367031690",
+       "title": "Wikipedia — Armenian-occupied territories surrounding Nagorno-Karabakh (oldid 1367031690)",
+       "says": "Lists the rayons of Azerbaijan around Nagorno-Karabakh that came under Armenian control in 1992–1994, with the share occupied; the territories stayed Armenian-held until 2020.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Takes in the south-eastern part of the former Agdara (Mardakert) rayon from the division of 13 Oct 1992. About 77 percent of the rayon was occupied from 23 Jul 1993 until 2020. Drawn as the de jure rayon of Azerbaijan."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Goranboy",
+   "names": {
+    "en": "Goranboy Rayon",
+    "ja": "ゴランボイ県",
+    "local": "Goranboy rayonu"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B75141866412524"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Shahumyan_Province",
+       "title": "Wikipedia — Shahumyan Province",
+       "says": "The Shahumyan area, merged into Goranboy rayon in 1991, was held by Armenian forces in late 1991 and again partly occupied in 1993.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=First_Nagorno-Karabakh_War&oldid=1370619559",
+       "title": "Wikipedia — First Nagorno-Karabakh War (oldid 1370619559)",
+       "says": "Armenian forces took the NKAO and the surrounding Azerbaijani rayons in 1992–1994; the ceasefire of 12 May 1994 froze the line of contact.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Includes the former Shahumyan raion (merged into Goranboy in Feb 1991). Its Shahumyan villages were held by Armenian forces in late 1991, retaken in Jun 1992 and partly reoccupied in 1993. Drawn as the de jure rayon."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Khojaly",
+   "names": {
+    "en": "Khojaly Rayon",
+    "ja": "ホジャリ県",
+    "local": "Xocalı rayonu"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B87325868620163"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://az.wikipedia.org/w/index.php?title=Xocal%C4%B1_rayonu&oldid=9061851",
+       "title": "Vikipediya — Xocalı rayonu (oldid 9061851)",
+       "says": "Khojaly rayon was formed on 26 Nov 1991 on the base of Askeran raion (Law 279-XII); Khojaly town was occupied on 26 Feb 1992 and the villages near Agdam in 1993.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=First_Nagorno-Karabakh_War&oldid=1370619559",
+       "title": "Wikipedia — First Nagorno-Karabakh War (oldid 1370619559)",
+       "says": "Armenian forces took the NKAO and the surrounding Azerbaijani rayons in 1992–1994; the ceasefire of 12 May 1994 froze the line of contact.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The former Askeran raion, formed as Khojaly rayon on 26 Nov 1991. Khojaly town was occupied on 26 Feb 1992; Armenian and Azerbaijani villages were under different control until the ceasefire of 12 May 1994, after which the rayon was wholly under Nagorno-Karabakh forces until 2020. Drawn as the de jure rayon."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Khojavend",
+   "names": {
+    "en": "Khojavend Rayon",
+    "ja": "ホジャヴェンド県",
+    "local": "Xocavənd rayonu"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B38461317640181"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=First_Nagorno-Karabakh_War&oldid=1370619559",
+       "title": "Wikipedia — First Nagorno-Karabakh War (oldid 1370619559)",
+       "says": "Armenian forces took the NKAO and the surrounding Azerbaijani rayons in 1992–1994; the ceasefire of 12 May 1994 froze the line of contact.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The former Martuni and Hadrut raions, formed as Khojavend rayon on 26 Nov 1991. Armenian and Azerbaijani villages were under different control until the ceasefire of 12 May 1994; wholly under Nagorno-Karabakh forces from then until 2020. Drawn as the de jure rayon."
+    }
+   ]
+  },
+  {
+   "id": "AZE:Shusha",
+   "names": {
+    "en": "Shusha Rayon",
+    "ja": "シュシャ県",
+    "local": "Şuşa rayonu"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "AZE-ADM2-54616110B49912296290484"
+     ],
+     "sources": [
+      {
+       "url": "https://www.gutenberg.org/ebooks/571",
+       "title": "The 1995 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "59 rayons, 11 cities and 1 autonomous republic (Naxcivan), listed by name, incl. Samux, Xanlar, Davaci, Ali Bayramli city, Susa city and Xankandi city.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.gutenberg.org/ebooks/27558",
+       "title": "The 2003 CIA World Factbook (Project Gutenberg) — Azerbaijan, Administrative divisions",
+       "says": "Still 59 rayons, 11 cities and 1 autonomous republic, with the same names as in 1995.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/uaz.html",
+       "title": "Statoids — Rayons of Azerbaijan, change history",
+       "says": "After the abolition of the NKAO (1991-11-26) the next change listed is Kangarli rayon (2004) from parts of Babek and Sharur; later only renamings (Ali-Bayramli to Shirvan 2008, Khanlar to Goygol 2008, Davachi to Shabran 2010).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Shusha&oldid=1376857993",
+       "title": "Wikipedia — Shusha (oldid 1376857993)",
+       "says": "On 9 May 1992 the town was captured by Armenian forces and its Azerbaijani population fled.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=First_Nagorno-Karabakh_War&oldid=1370619559",
+       "title": "Wikipedia — First Nagorno-Karabakh War (oldid 1370619559)",
+       "says": "Armenian forces took the NKAO and the surrounding Azerbaijani rayons in 1992–1994; the ceasefire of 12 May 1994 froze the line of contact.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.mfa.gov.az/index.php/en/category/consequences-of-the-aggression-by-armenia-against-azerbaijan/occupation-of-the-territories-of-azerbaijan",
+       "title": "Ministry of Foreign Affairs of Azerbaijan — Occupation of the territories of Azerbaijan",
+       "says": "Azerbaijan states that the occupied rayons remain rayons of Azerbaijan and gives the dates on which each was occupied.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Armenian and Azerbaijani villages were under different control until the ceasefire of 12 May 1994; wholly under Nagorno-Karabakh forces from then until 2020. Drawn as the de jure rayon (the city of Shusha is a separate unit)."
     }
    ]
   }
@@ -2748,7 +3412,7 @@
   {
    "date": "1995",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/571",
@@ -2761,7 +3425,7 @@
   {
    "date": "1996",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/27675",
@@ -2774,7 +3438,7 @@
   {
    "date": "1997",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/1662",
@@ -2787,7 +3451,7 @@
   {
    "date": "1998",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/2016",
@@ -2800,7 +3464,7 @@
   {
    "date": "1999",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/27676",
@@ -2813,7 +3477,7 @@
   {
    "date": "2000",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/3672",
@@ -2826,7 +3490,7 @@
   {
    "date": "2001",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/27638",
@@ -2839,7 +3503,7 @@
   {
    "date": "2002",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/6344",
@@ -2852,7 +3516,7 @@
   {
    "date": "2003",
    "n": 71,
-   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic; the dossier draws those under Azerbaijani administration and names the rest outside (atomsOutside) or unresolved, so the drawn count is lower (57 drawn + 5 unresolved + 9 outside = 71 on each Factbook date).",
+   "note": "De jure 59 rayons, 11 cities and 1 autonomous republic, all drawn: the rayons and cities under Armenian occupation are drawn as de jure units with the occupation named in dateNote.",
    "sources": [
     {
      "url": "https://www.gutenberg.org/ebooks/27558",
@@ -2863,155 +3527,8 @@
    ]
   }
  ],
- "atomsOutside": [
-  {
-   "atom": "AZE-ADM2-54616110B15657888815271",
-   "from": "1991-12-26",
-   "to": null,
-   "why": "Khankendi (Stepanakert), a city of republican subordination of Azerbaijan from 26 Nov 1991, was the capital of the self-proclaimed Nagorno-Karabakh Republic and never under Azerbaijani administration in this scope."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B73470411147872",
-   "from": "1992-05-09",
-   "to": null,
-   "why": "Held by Nagorno-Karabakh Armenian forces from the capture of Shusha (9 May 1992) until 2020."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B46945931752574",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Wholly under the control of Nagorno-Karabakh Armenian forces from the ceasefire of 12 May 1994 until 2020 (occupied 100%)."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B66639423042347",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Occupied 100% from the ceasefire of 12 May 1994 until 2020."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B64107713492867",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Occupied 100% from the ceasefire of 12 May 1994 until 2020."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B37358032697149",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Occupied 100% from the ceasefire of 12 May 1994 until 2020."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B87325868620163",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Part of the former NKAO, wholly under the control of the self-proclaimed Nagorno-Karabakh Republic from the ceasefire of 12 May 1994 until 2020."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B38461317640181",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Part of the former NKAO, wholly under the control of the self-proclaimed Nagorno-Karabakh Republic from the ceasefire of 12 May 1994 until 2020."
-  },
-  {
-   "atom": "AZE-ADM2-54616110B49912296290484",
-   "from": "1994-05-12",
-   "to": null,
-   "why": "Part of the former NKAO, wholly under the control of the self-proclaimed Nagorno-Karabakh Republic from the ceasefire of 12 May 1994 until 2020."
-  }
- ],
+ "atomsOutside": [],
  "unresolved": [
-  {
-   "what": "Khanlar rayon before Samukh rayon was organised (26 Dec 1991 – 18 Feb 1992)",
-   "unit": "AZE:Khanlar",
-   "atoms": [
-    "AZE-ADM2-54616110B13615645655589",
-    "AZE-ADM2-54616110B65018719015844"
-   ],
-   "from": "1991-12-26",
-   "to": "1992-02-18",
-   "why": "Samukh was organised on 18 Feb 1992 on the former Safaraliyev rayon (part of Khanlar since 1963), but ru.wikipedia dates its formation to 18 May 1990, and whether every part of today’s Samukh came from Khanlar (none from Shamkir or Yevlakh) is not stated.",
-   "checked": [
-    "az.wikipedia Samux rayonu oldid 8964265 (decision No. 72 of 18 Feb 1992)",
-    "ru.wikipedia Административно-территориальное деление Азербайджанской ССР oldid 140665988 (Samukh among the rayons formed 18 May 1990)",
-    "statoids uaz.html (no entry)",
-    "CIA World Factbook 1995 (Samux rayonu listed)"
-   ],
-   "needs": "the text of decision No. 72 (e-qanun.az) naming the villages placed in Samukh"
-  },
-  {
-   "what": "Lachin rayon from the fall of Lachin to the ceasefire",
-   "unit": "AZE:Lachin",
-   "atoms": [
-    "AZE-ADM2-54616110B46945931752574"
-   ],
-   "from": "1992-05-18",
-   "to": "1994-05-12",
-   "why": "The district passed under Armenian control from 18 May 1992; that every part of it was held continuously until the ceasefire is not established.",
-   "checked": [
-    "en.wikipedia Lachin District oldid 1376593210",
-    "en.wikipedia Armenian-occupied territories oldid 1367031690 (100% before 2020)"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Qubadli rayon from its occupation to the ceasefire",
-   "unit": "AZE:Qubadli",
-   "atoms": [
-    "AZE-ADM2-54616110B66639423042347"
-   ],
-   "from": "1993-08-31",
-   "to": "1994-05-12",
-   "why": "Control of the district’s parts between Aug 1993 and May 1994 is not established day by day.",
-   "checked": [
-    "en.wikipedia Qubadli District oldid 1376580342",
-    "en.wikipedia Armenian-occupied territories oldid 1367031690"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Zangilan rayon from its occupation to the ceasefire",
-   "unit": "AZE:Zangilan",
-   "atoms": [
-    "AZE-ADM2-54616110B64107713492867"
-   ],
-   "from": "1993-10-29",
-   "to": "1994-05-12",
-   "why": "Control between Oct 1993 and May 1994 is not established day by day.",
-   "checked": [
-    "en.wikipedia Zangilan District oldid 1378491725"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Jabrayil rayon after 23 Aug 1993",
-   "unit": "AZE:Jabrayil",
-   "atoms": [
-    "AZE-ADM2-54616110B25171122868047"
-   ],
-   "from": "1993-08-23",
-   "to": null,
-   "why": "Occupied except the village of Jojug Marjanly (recaptured 6 Jan 1994); the line around it is not an atom line.",
-   "checked": [
-    "en.wikipedia Jabrayil District oldid 1376244559",
-    "en.wikipedia Armenian-occupied territories oldid 1367031690"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Fuzuli rayon after the fall of Fuzuli",
-   "unit": "AZE:Fuzuli",
-   "atoms": [
-    "AZE-ADM2-54616110B29637726057754"
-   ],
-   "from": "1993-08-23",
-   "to": null,
-   "why": "About a third of the district was occupied and the rest administered from Horadiz; the line of contact is not an atom line.",
-   "checked": [
-    "en.wikipedia Fuzuli District oldid 1375883013",
-    "en.wikipedia Armenian-occupied territories oldid 1367031690 (33%)"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
   {
    "what": "Agdara (Mardakert) rayon and its neighbours Kalbajar, Tartar and Agdam until Agdara was divided",
    "unit": "AZE:Agdara",
@@ -3065,112 +3582,6 @@
     "az.wikipedia Ağdərə rayonu oldid 8901604"
    ],
    "needs": "see the Agdara entry"
-  },
-  {
-   "what": "Kalbajar rayon from the division of Agdara to the ceasefire",
-   "unit": "AZE:Kalbajar",
-   "atoms": [
-    "AZE-ADM2-54616110B37358032697149"
-   ],
-   "from": "1992-10-13",
-   "to": "1994-05-12",
-   "why": "The former Mardakert villages added in Oct 1992 were contested and the rest of the district fell on 3 Apr 1993; control is not established as a line.",
-   "checked": [
-    "en.wikipedia Kalbajar District oldid 1376270961",
-    "az.wikipedia Ağdərə rayonu oldid 8901604"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Tartar rayon after receiving part of Agdara",
-   "unit": "AZE:Tartar",
-   "atoms": [
-    "AZE-ADM2-54616110B79809370995070"
-   ],
-   "from": "1992-10-13",
-   "to": null,
-   "why": "Its share of the former Mardakert raion was largely under Armenian control after 1993 while the rest was administered by Azerbaijan; the line of contact is not an atom line.",
-   "checked": [
-    "az.wikipedia Ağdərə rayonu oldid 8901604",
-    "en.wikipedia Bishkek Protocol oldid 1346763433"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Agdam rayon after receiving part of Agdara",
-   "unit": "AZE:Agdam",
-   "atoms": [
-    "AZE-ADM2-54616110B71765796178707"
-   ],
-   "from": "1992-10-13",
-   "to": null,
-   "why": "Agdam fell on 23 Jul 1993; about 77% of the district was then occupied and the rest administered by Azerbaijan; the line of contact is not an atom line.",
-   "checked": [
-    "en.wikipedia Agdam District oldid 1374573099",
-    "en.wikipedia Armenian-occupied territories oldid 1367031690 (77%)"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Goranboy rayon (with the former Shahumyan raion)",
-   "unit": "AZE:Goranboy",
-   "atoms": [
-    "AZE-ADM2-54616110B75141866412524"
-   ],
-   "from": "1991-12-26",
-   "to": null,
-   "why": "The former Shahumyan villages were held by Armenian forces in late 1991, taken by Azerbaijan in June 1992, and part of the district was occupied again in 1993; the line of contact is not an atom line.",
-   "checked": [
-    "ru.wikipedia Административное деление Азербайджана oldid 153474825 (Shahumyan and Kasum-Ismailov merged into Goranboy Feb 1991)",
-    "en.wikipedia First Nagorno-Karabakh War oldid 1370619559 (June 1992 Goranboy offensive)",
-    "en.wikipedia Bishkek Protocol oldid 1346763433"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Khojaly rayon (former Askeran raion) until the ceasefire",
-   "unit": "AZE:Khojaly",
-   "atoms": [
-    "AZE-ADM2-54616110B87325868620163"
-   ],
-   "from": "1991-12-26",
-   "to": "1994-05-12",
-   "why": "Its Armenian and Azerbaijani villages were under different control in 1991–1994 and changed hands; no line of control is an atom line.",
-   "checked": [
-    "Vikipediya — Xocalı rayonu (oldid 9061851)",
-    "en.wikipedia First Nagorno-Karabakh War oldid 1370619559"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Khojavend rayon (former Martuni and Hadrut raions) until the ceasefire",
-   "unit": "AZE:Khojavend",
-   "atoms": [
-    "AZE-ADM2-54616110B38461317640181"
-   ],
-   "from": "1991-12-26",
-   "to": "1994-05-12",
-   "why": "Its Armenian and Azerbaijani villages were under different control in 1991–1994 and changed hands; no line of control is an atom line.",
-   "checked": [
-    "Vikipediya — Xocavənd rayonu (oldid 9051306)",
-    "en.wikipedia First Nagorno-Karabakh War oldid 1370619559"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
-  },
-  {
-   "what": "Shusha rayon until the ceasefire",
-   "unit": "AZE:Shusha",
-   "atoms": [
-    "AZE-ADM2-54616110B49912296290484"
-   ],
-   "from": "1991-12-26",
-   "to": "1994-05-12",
-   "why": "Its Armenian and Azerbaijani villages were under different control in 1991–1994 and changed hands; no line of control is an atom line.",
-   "checked": [
-    "Wikipedia — Shusha (oldid 1376857993)",
-    "en.wikipedia First Nagorno-Karabakh War oldid 1370619559"
-   ],
-   "needs": "the line of control on each date as a line, or village-level atoms with dated control"
   }
  ]
 }

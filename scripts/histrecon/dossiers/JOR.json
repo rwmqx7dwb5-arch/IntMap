@@ -2,7 +2,7 @@
   "country": "JOR",
   "atomSet": "ne-admin1@ca96624",
   "scope": {
-    "from": "2001-01-01",
+    "from": "1996-01-01",
     "to": "2019-12-31"
   },
   "polityNote": "Hashemite Kingdom of Jordan, East Bank only (the West Bank, administered 1950-1967 and claimed until 1988-07-31, is not among the JOR atoms).",
@@ -16,6 +16,33 @@
       },
       "wikidata": "Q721441",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-854"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -37,7 +64,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -50,6 +77,33 @@
       },
       "wikidata": "Q750447",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-858"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -71,7 +125,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -84,6 +138,33 @@
       },
       "wikidata": "Q735245",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-859"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -105,7 +186,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -118,6 +199,33 @@
       },
       "wikidata": "Q750259",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-852"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -139,7 +247,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -152,6 +260,33 @@
       },
       "wikidata": "Q260796",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-849"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -173,7 +308,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -186,6 +321,33 @@
       },
       "wikidata": "Q721431",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-857"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -207,7 +369,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -220,6 +382,33 @@
       },
       "wikidata": "Q854871",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-850"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -241,7 +430,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -254,6 +443,33 @@
       },
       "wikidata": "Q606340",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-853"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -275,7 +491,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -288,6 +504,33 @@
       },
       "wikidata": "Q472788",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-851"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -309,7 +552,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -322,6 +565,33 @@
       },
       "wikidata": "Q721445",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-860"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -343,7 +613,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -356,6 +626,33 @@
       },
       "wikidata": "Q506658",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-855"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -377,7 +674,7 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     },
@@ -390,6 +687,33 @@
       },
       "wikidata": "Q750270",
       "spans": [
+        {
+          "from": "1996-01-01",
+          "precision": "day",
+          "to": "2001-01-01",
+          "atoms": [
+            "JOR-856"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "The 2000 regulation re-enumerated each governorate by liwa and parcel, so the 1995 lines (including the Amman to Zarqa strip) are not shown identical to the 2001 outline."
+          },
+          "sources": [
+            {
+              "url": "https://jordanianlaw.com/?p=3549",
+              "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+              "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://www.statoids.com/ujo.html",
+              "title": "Statoids — Provinces of Jordan",
+              "says": "Twelve provinces; last change listed 1996-01-01.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Regulation 31 of 1995 in force from 1996-01-01 (Wikipedia gives 1994, statoids 1996-01-01; the regulation text states 1996)."
+        },
         {
           "from": "2001-01-01",
           "precision": "day",
@@ -411,12 +735,31 @@
               "accessed": "2026-10-05"
             }
           ],
-          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found (see unresolved)."
+          "dateNote": "Start = commencement of the 2000 regulation (which repealed Regulation 31 of 1995); the consolidated text includes later amendments whose dates were not found. From 2001 the consolidated 2000 regulation also assigns some land basins and parcels across governorate lines (for example Ras al-Jundi, Abu Rukba and parts of Hasloun); this is below the 1:10m outline drawn here and the dates of those amendments are not found."
         }
       ]
     }
   ],
   "events": [
+    {
+      "date": "1996-01-01",
+      "precision": "day",
+      "what": "Administrative Divisions Regulation of 1995 in force (12 governorates: Ajloun, Jerash, Madaba and Aqaba created)",
+      "sources": [
+        {
+          "url": "https://jordanianlaw.com/?p=3549",
+          "title": "Administrative Divisions Regulation of 1995 (jordanianlaw.com)",
+          "says": "The 1995 administrative divisions regulation is in force from 1 January 1996 and names the Madaba, Jerash, Ajloun and Aqaba governorates among the twelve.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://www.statoids.com/ujo.html",
+          "title": "Statoids — Provinces of Jordan",
+          "says": "Twelve provinces; last change listed 1996-01-01.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
     {
       "date": "2001-01-01",
       "precision": "day",
@@ -448,31 +791,10 @@
   "atomsOutside": [],
   "unresolved": [
     {
-      "what": "Parcel-level amendments to governorate composition (2001-2019)",
-      "from": "2001-01-01",
-      "to": null,
-      "why": "The consolidated 2000 regulation assigns individual land basins/parcels across governorate lines (e.g. Amman's University liwa takes Ras al-Jundi, Abu Rukba and parts of Hasloun basins; Fuheis in Balqa «except» those parcels). Whether these are original or later amendments, and when, was not found; they are far below NE 1:10m resolution. No atoms withheld.",
-      "checked": [
-        "consolidated text (jordanianlaw.com archive 2023-11-19)"
-      ],
-      "needs": "dated amendment list of the 2000 regulation (Official Gazette) and basin/parcel geometry"
-    },
-    {
-      "what": "1995/1996 layout (Regulation 31 of 1995: Ajloun, Jerash from Irbid; Madaba from Amman; Aqaba from Ma'an; strip of Amman to Zarqa) up to 2001-01-01",
-      "from": "1994",
-      "to": "2001-01-01",
-      "why": "Same 12 names, but the 2000 regulation re-enumerated every governorate by liwa and parcel; not shown to be identical. Sources disagree on the year (Wikipedia 1994, statoids 1996-01-01).",
-      "checked": [
-        "Governorates of Jordan (Wikipedia oldid 1172243844)",
-        "statoids.com/ujo.html"
-      ],
-      "needs": "text of Regulation 31 of 1995 and its amendments"
-    },
-    {
       "what": "Layouts before 1994 (5 governorates + desert 1946; Asimah ~1955; 1965-12-16 reform; ~1985 Mafraq/Tafilah/Zarqa creation)",
       "from": "1946-05-25",
-      "to": "1994",
-      "why": "Mafraq (~1985) was formed from parts of Irbid and Asimah, and the 1996 strip moved from Amman to Zarqa runs inside NE atoms; dates are approximate (statoids ~1988, task brief 1985).",
+      "to": "1996-01-01",
+      "why": "Mafraq (~1985) was formed from parts of Irbid and Asimah, and the 1996 strip moved from Amman to Zarqa runs inside NE atoms; dates are approximate (statoids ~1988, task brief 1985). The 1995 regulation took effect on 1996-01-01, which is now the scope start.",
       "checked": [
         "statoids.com/ujo.html"
       ],
