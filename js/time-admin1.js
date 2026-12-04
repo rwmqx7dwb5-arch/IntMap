@@ -703,10 +703,20 @@ export function timeAdmin1(HOST) {
       let lineDisplay = cfg.displayLevel;
       let fallbackDisplay = cfg.displayLevel;
       const labelDisplay = ['number', ['get', '_displayLevel'], cfg.displayLevel];
+      function presentLabelInOriginalTier(point) {
+        if (!hierarchy || !displayRules.length) return true;
+        // The modern place point gives a class, with no historical administrative level.
+        for (let raw = cfg.lo; raw <= cfg.hi; raw++) {
+          if (hierarchy.displayLevelAt(displayRules, raw, point, booleanPointInPolygon) !== cfg.displayLevel) return false;
+        }
+        return true;
+      }
       function labelsFor(fc) {
         /* A source polygon can be split into independently labelled tiles. Create stable
            interior points once, before handing the labels to either renderer. */
-        if (presentOn()) fc = { type: 'FeatureCollection', features: (fc.features || []).filter(f => !(f.properties && f.properties._open)) };
+        const reusePresentLabels = presentOn() && cfg.now?.names;
+        if (reusePresentLabels && !hierarchy)
+          fc = { type: 'FeatureCollection', features: (fc.features || []).filter(f => !f.properties?._open) };
         try {
           const TB = eraBorders();
           if (TB && typeof TB.labelFC === 'function') {
@@ -714,7 +724,7 @@ export function timeAdmin1(HOST) {
             if (!hierarchy) return labels;
             labels.features = labels.features.flatMap(f => {
               const coordinates = hierarchy.administrativeAnchor(f.geometry.coordinates);
-              if (!coordinates) return [];
+              if (!coordinates || (reusePresentLabels && f.properties._open && presentLabelInOriginalTier(coordinates))) return [];
               const level = hierarchy.displayLevelAt(displayRules, f.properties._lvl, coordinates, booleanPointInPolygon);
               return [{ ...f, properties: { ...f.properties, _displayLevel: level },
                 geometry: { type: 'Point', coordinates } }];
@@ -864,7 +874,7 @@ export function timeAdmin1(HOST) {
           const filter = ['in', ['get', 'class'], ['literal', ['state', 'province']]];
           for (const p of (GE().coords.querySourceFeatures('ofm', { sourceLayer: 'place', filter }) || [])) {
             const c = p.geometry?.coordinates;
-            if (c && p.id != null && r.todayAt(c[0], c[1])) ids.add(p.id);
+            if (c && p.id != null && r.todayAt(c[0], c[1]) && presentLabelInOriginalTier(c)) ids.add(p.id);
           }
         } catch (_) {}
         return Array.from(ids).sort((a, b) => a - b);
@@ -1140,8 +1150,7 @@ export function timeAdmin1(HOST) {
               const spec = Object.assign({ id, type: 'line', source: src,
                 layout: { visibility: 'none', 'line-join': 'round' }, paint: PAINT
               }, cfg.minZ ? { minzoom: cfg.minZ } : {});
-              if (id === cfg.now.vtoLine) addRankedLine(spec, before, true);
-              else GE().layers.add(spec, before);
+              addRankedLine(spec, before, true);
             }
             const L = GE().layers;
             presentStyle = L.hasSource(cfg.now.nowSrc) && L.hasSource(cfg.now.vtoSrc) && L.has(cfg.now.nowLine) && L.has(cfg.now.vtoLine);

@@ -116,6 +116,28 @@ test('a late country frame reranks already drawn subdivisions only for its own d
   assert.deepEqual(drawn, [[day, region, second], region], 'only the latest same-date geometry is applied');
 });
 
+test('dated labels take over where a reused modern label has an ambiguous display tier', () => {
+  const dated = collection([[{ _lvl: 4, _open: 1, NAME: 'Changed tier' }, 0],
+    [{ _lvl: 4, _open: 1, NAME: 'Same tier' }, 10]]);
+  const features = [2, 12].map((x, id) => ({ id, geometry: { coordinates: [x, 2] } }));
+  const rules = administrativeDisplayRules('ohm', collection([[{ _gw: 365 }, 0]]), 19500615);
+  const context = vm.createContext({
+    cfg: { displayLevel: 1, lo: 3, hi: 4, now: { names: true } }, displayRules: rules,
+    hierarchy: { administrativeAnchor, displayLevelAt }, booleanPointInPolygon,
+    presentOn: () => true,
+    eraBorders: () => ({ labelFC: fc => structuredClone(fc) }),
+    GE: () => ({ coords: { querySourceFeatures: () => features } }),
+  });
+  const source = readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
+  vm.runInContext(['presentLabelInOriginalTier', 'labelsFor', 'readPresentNames']
+    .map(name => liftFunction(source, name)).join(String.fromCharCode(10)), context);
+  assert.deepEqual(Array.from(context.readPresentNames({ todayAt: () => true })), [1]);
+  assert.deepEqual(Array.from(context.labelsFor(dated).features, f => [f.properties.NAME, f.properties._displayLevel]),
+    [['Changed tier', 2]]);
+  context.cfg.now.names = false;
+  assert.equal(context.labelsFor(dated).features.length, 2, 'a tier without reused place labels keeps its own names');
+});
+
 test('a historical label point stays inside a concave polygon and outside its hole', () => {
   const geometry = { type: 'Polygon', coordinates: [
     [[0, 0], [8, 0], [8, 2], [5, 2], [5, 8], [0, 8], [0, 0]],
