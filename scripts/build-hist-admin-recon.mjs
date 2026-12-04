@@ -51,6 +51,7 @@ import pc from 'polygon-clipping';
 import turfUnion from '@turf/union';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
+import { surveyedOutline } from '../js/hist-country-courses.js';
 import { measureQuality } from '../js/data-governance.js';
 import { REGION_GOVERNANCE_FACTS } from './histrecon/region-governance-facts.mjs';
 import { checkDossier, norm, atomCountriesOf, catalogueView, clipBoundsProblem } from './histrecon/dossier-check.mjs';
@@ -68,6 +69,8 @@ const ATOMS = path.join(ROOT, 'scripts', 'histrecon', 'atoms');
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ONLY = argOf('--only', null);
+const SCOPE_OUT = argOf('--scope-out', null);
+const SCOPE_WITHHELD = argOf('--scope-withheld', null);
 const RECORDS_ONLY = args.includes('--records-only');
 /* ══ ONE FILE PER REGION (hist-recon-regions) ════════════════════════════════════════════════════════════════
    The dossiers of a region live in scripts/histrecon/dossiers/<region>/ and build data/hist-admin-recon-<region>.js
@@ -640,6 +643,21 @@ export function datedClaimOverview(outline, span, label) {
     ring.map(point => point.map(value => Math.round(value * 1e9) / 1e9))));
 }
 
+let reviewedCourses;
+function applySurveyedCourse(outline, span, label) {
+  if (!span.surveyedCourse) return outline;
+  reviewedCourses ??= JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/cshapes/review.json'), 'utf8'));
+  const review = reviewedCourses.localCourses.find(c => c.id === span.surveyedCourse);
+  const continuation = reviewedCourses.sharedCourses.find(c => c.id === review?.continuationOf);
+  if (!review?.stable || !continuation || !Number.isFinite(review.subdivisionJoinDegrees) ||
+      review.subdivisionJoinDegrees <= 0 || ymd(norm(span.from)) < continuation.effective) {
+    throw new Error(label + ': the reviewed boundary course is unavailable or later than this span');
+  }
+  const revised = surveyedOutline({type:'MultiPolygon',coordinates:outline}, review.bbox, review.stable, review.subdivisionJoinDegrees);
+  if (!revised) throw new Error(label + ': cannot join the surveyed course to the original outline');
+  return revised.coordinates;
+}
+
 export function spanOutline(span, union, label, applyEdge = polys => polys) {
   if (!span.clipAtoms) return clipSpanBounds(applyEdge(withUsableRings(union(span.atoms))), span.clipBounds, label);
   const selected = new Set(span.clipAtoms);
@@ -704,7 +722,7 @@ async function build(region = TOP) {
       const { unit: u, span: s, k, from, to } = c;
       const original = c.polys();
       const label = u.id + ' span ' + k;
-      const polys = yieldToDatedClaims(original, s, label);
+      const polys = applySurveyedCourse(yieldToDatedClaims(original, s, label), s, label);
       const pts = samplePoints(polys);
       const box = bboxOf(polys);
       /* test 3 — the era map must place this ground in one polity on the span */
@@ -798,7 +816,8 @@ async function build(region = TOP) {
         });
       }
       /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
-      const shown = alive.length ? (gap.fullGeometry ? polys : datedClaimOverview(original, s, label)) : null;
+      const shown = alive.length ? (gap.fullGeometry ? polys :
+        applySurveyedCourse(datedClaimOverview(original, s, label), s, label)) : null;
       for (const [p, q] of alive) {
         rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null });
         R.drawn++;
@@ -887,8 +906,10 @@ export async function fineUnits(recordKey, claimDetail) {
       const label = u.id + ' span ' + k;
       const original = spanOutline(s, ids => cachedUnion(D.atomSet, ids, geom), label,
         s.edge && ectx ? polys => edgePolys(polys, s, ectx) : undefined);
-      const coords = yieldToDatedClaims(original, s, label, claimDetail);
-      out.push({ id: u.id, coords, ...(s.yieldToRelations && { overview: datedClaimOverview(original, s, label) }) });
+      const coords = applySurveyedCourse(yieldToDatedClaims(original, s, label, claimDetail), s, label);
+      const overview = s.yieldToRelations || s.surveyedCourse
+        ? applySurveyedCourse(datedClaimOverview(original, s, label), s, label) : null;
+      out.push({ id: u.id, coords, ...(overview && { overview }) });
     }
   }
   for (const m of await assemblers()) {
@@ -1125,6 +1146,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else {
     /* every region, or the one named — each writes its own file, lock and withheld part */
     const regions = REGION_ARG ? [REGION_ARG] : [TOP, ...regionDirs()];
+    if ((SCOPE_OUT || SCOPE_WITHHELD) && (!ONLY || !REGION_ARG)) throw new Error('Scoped output requires --only and --region');
     for (const r of regions) if (r !== TOP && !gapOfRegion(r)) { console.error('✖ no file for region ' + r + ' — add it to RECON_REGIONS (js/border-coast.js)'); process.exit(2); }
     const { tol, dec } = readTol();
     const report = { built: new Date().toISOString().slice(0, 10), records: {} };
@@ -1132,7 +1154,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const { rows, report: rep1, withheld } = await build(r);
       Object.assign(report.records, rep1.records);
       if (!ONLY) write(rows, path.join(ROOT, gapOfRegion(r).file), tol, dec, gapOfRegion(r));
+      if (SCOPE_OUT) write(rows, SCOPE_OUT, tol, dec, gapOfRegion(r));
       if (!ONLY && !RECORDS_ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
+      if (SCOPE_WITHHELD) writeWithheld(withheld, SCOPE_WITHHELD, tol, dec);
     }
     if (!ONLY) {
       if (regions.some((r) => r !== TOP)) writeRegionFacts();

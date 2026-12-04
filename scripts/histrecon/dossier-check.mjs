@@ -132,6 +132,9 @@ export function checkDossier(D, atomsByCountryIn) {
       }
       const clipProblem = clipBoundsProblem(s.clipBounds);
       if (clipProblem) E(tag + ': ' + clipProblem);
+      if (s.surveyedCourse !== undefined && (typeof s.surveyedCourse !== 'string' || !/^[a-z0-9-]+$/.test(s.surveyedCourse))) {
+        E(tag + ': surveyedCourse must name a reviewed boundary course');
+      }
       const relations = s.yieldToRelations;
       if (relations !== undefined && (!Array.isArray(relations) || !relations.length ||
           new Set(relations).size !== relations.length || relations.some((id) => !Number.isSafeInteger(id) || id <= 0))) {
