@@ -38,3 +38,9 @@ date: 2026-12-03
 ## 4. 消したもの
 - Vicmap Admin の parish を部品にする版（郡を parish の和集合にし、線を `approximate` と注記し、217 parish を外していた）は、この層に置き換えた。
   parish の層と所属表は、層を検証する独立の読みとして残す（`vic-parish-county.json` の `check` と検査 `tests/hist-region-sasia-l1-checks.test.mjs`）。
+
+## 5. 地域束と植民地境の確認
+
+官報日と改定期間を反映した地域束は211行。Victoria は37郡・52期間で、1829年からの NSW と1836年からの Tasmania の159行は、座標、日付、出典の比較で公開済みの束と一致した。1849年1月10日に16郡、1871年2月24日に37郡となり、1901年1月1日には連邦成立に伴って郡を描く期間が終わる。
+
+1886年以降に両側の植民地境が表示される日には、Victoria 側の郡外周も同じ植民地境に譲る。西側の同定には Geoscience Australia の陸上境界 OBJECTID 11 を使い、Murray の州境候補は含めない。東・北側には NSW–Victoria の照合済みガイドを使い、実際に描く当時の線はその日の CShapes が供給する。 [Geoscience Australia のレイヤー](https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2)
