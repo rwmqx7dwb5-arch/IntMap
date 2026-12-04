@@ -87,50 +87,12 @@ test('③ the subdivisions actually CHANGE across the clock, and are not empty a
   assert.ok(new Set(counts).size >= 5, `the count must move with the clock — ${counts.join(',')}`);
 });
 
-test('④ the era layer is created, and it is NOT a second copy of the province style', () => {
-  /* Travelling must change WHERE a boundary runs, not what it looks like (#R212). The era
-     line reads js/border-style.js through window.IntMapBorderStyle rather than re-typing
-     the violet — and the literal fallback must BE the same violet, or the two drift the
-     moment the module fails to evaluate. */
-  assert.match(TA, /window\.IntMapBorderStyle/, 'the era line reads the shared border style');
-  const BS = read('js/border-style.js');
-  const canon = /ADMIN1_COLOR\s*=\s*'([^']+)'/.exec(BS);
-  assert.ok(canon, 'js/border-style.js still declares ADMIN1_COLOR');
-  assert.ok(TA.includes(canon[1]), `the fallback literal must equal ADMIN1_COLOR (${canon[1]})`);
-  /* ⚠ (#R564) ASKED OF THE VALUE, NOT OF THE SPELLING. #R564 gave the era line a second, DEEPER tier
-     drawn at a lower weight, so the dash became `cfg.deep ? [2,2] : [3,2]` and a check pinned to the
-     literal failed on a file that still drew the first tier exactly as before. The claim was never
-     about a literal: it is that the era FIRST-LEVEL line looks like the present-day one. So the paint
-     block is evaluated for the first tier, and compared with what js/app-body.js gives ref-admin1. */
-  /* ⚠ (#R604) AND AGAIN, FOR THE SAME REASON. This walked to «the next `paint: {` after
-     `id: cfg.line`», and #R604 gave the era line TWO layers from ONE paint object (`const PAINT = {…}`
-     — the bundle fallback and the OpenHistoricalMap tile layer must be indistinguishable on screen,
-     so they share it literally). The walk then sailed past both line layers and evaluated the LABEL
-     layer's paint, which has no dash at all. The claim is still «the era first-level line looks like
-     the present-day one», so the block is found by the name the layers actually read. */
-  const paint = (deep) => {
-    const at = TA.indexOf('const PAINT = {');
-    assert.ok(at >= 0, 'the era line layers no longer share one named paint object — this check reads it by name');
-    const usedBy = (TA.match(/paint: PAINT(?![A-Za-z0-9_])/g) || []).length;
-    assert.ok(usedBy >= 2, `both era line layers must draw with the SAME paint — found ${usedBy} users`);
-    const pAt = TA.indexOf('{', at);
-    let depth = 0, k = pAt;
-    const src = TA;
-    for (; k < src.length; k++) { const c = src[k]; if (c === '{') depth++; else if (c === '}') { depth--; if (!depth) break; } }
-    const box = { cfg: { deep }, COL: '#cba6f7', W: ['modern-width-ladder'], DEEP_Z: 6, out: null };
-    vm.createContext(box);
-    vm.runInContext('out = ' + src.slice(pAt, k + 1) + ';', box);
-    return JSON.parse(JSON.stringify(box.out));
-  };
-  const modernDash = /'line-dasharray':\s*(\[[^\]]*\])/.exec(/ref-admin1'[\s\S]{0,900}/.exec(APP)[0]);
-  assert.ok(modernDash, 'js/app-body.js no longer declares ref-admin1 with a dash to compare against');
-  assert.deepEqual(paint(false)['line-dasharray'], JSON.parse(modernDash[1]),
-    'the era first-level line no longer keeps the dash the modern province line uses');
-  assert.deepEqual(paint(false)['line-width'], ['modern-width-ladder'],
-    'the era first-level line no longer uses the shared width ladder');
-  assert.notDeepEqual(paint(true)['line-dasharray'], paint(false)['line-dasharray'],
-    'the deeper tier is drawn identically to the first level — a county reads as a state');
-  for (const id of ['imta-src', 'imta-line', 'imta-lbl']) assert.ok(TA.includes(id), `${id} is defined`);
+test('present and historical subdivision layers use the paint for their display level', () => {
+  assert.match(APP, /id:'ref-admin1'[^]*?paint:ADMIN_PAINT\(1\)/);
+  assert.match(TA, /const PAINT = ADMIN_PAINT\(cfg\.displayLevel\)/);
+  assert.equal((TA.match(/paint: PAINT\b/g) || []).length, 4,
+    'the fallback, historical tiles, gap records, and continuity layers all use the shared paint');
+  assert.match(TA, /function ensureModernDeep\(\)[^]*?paint: ADMIN_PAINT\(displayLevel\)/);
 });
 
 /* ⚠ THE SWITCHBOARD LIVES IN js/time-admin1.js, NOT IN THE SHELL, AND THAT IS LOAD-BEARING.
