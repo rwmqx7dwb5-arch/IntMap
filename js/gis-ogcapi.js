@@ -260,6 +260,7 @@ export function makeGisOgcApi() {
             try { pr['asset:' + key] = new URL(asset.href, base).href; } catch (_) { continue; }
             const bands = stacRasterBands(asset, f.properties);
             if (bands) pr['asset-bands:' + key] = JSON.stringify(bands);
+            if (typeof asset.version === 'string') pr['asset-version:' + key] = asset.version;
             const observation = stacAssetTime(asset, f.properties);
             if (observation.datetime) pr['asset-time:' + key] = JSON.stringify(observation);
           }

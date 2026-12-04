@@ -2961,6 +2961,8 @@ boot——本物の `js/geodesy.js` をブラウザと同じように評価し�
 - `tests/gis-raster-integrity-checks.test.mjs` は GDAL 3.12.2 が作った内部マスク付き TIFF を常駐・範囲・COG 経路で読み、
   記録された無効画素と NoData の除外を確かめる。COG への書き出しから取得への総量、出典、分類の品質条件、
   ローカルファイル上限を超える Blob の範囲読取も照合する。
+- `tests/cog-url-connect-checks.test.mjs` は別の原点・セル幅を持つ同一 STAC Item の品質 TIFF を再取得し、版変更の反映と
+  他の Item の品質ファイルの拒否を確かめる。垂直補正の窓では節点間の補間、正しい基準面、版の不一致を確かめる。
 
 
 ⚠ **付随して分かったこと（#R749）**——`tests/shell-i18n-locales-checks.test.mjs` (#R231) の zh / zh-hans の inline 被覆は

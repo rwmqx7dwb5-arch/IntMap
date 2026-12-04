@@ -385,6 +385,7 @@ export function makeGisRemote(deps) {
            that is not tiled with overviews still opens, and says so in the answer to cog() */
         cog: isCogType(type) && /cloud-optimized|cog/i.test(type),
         tiff: isCogType(type), bands, ...stacAssetTime(a, item), ...stacAssetResolution(a, item),
+        version: a?.version ?? item?.version ?? null,
         /* a SAS-signed or token-protected asset cannot be fetched anonymously; the collection says so
            by an `msft:` / `auth:` member and the address is not usable as it stands */
         needsSigning: !!(a && Object.keys(a).some((k) => /^(auth|storage):/.test(k) && /schemes|requires/.test(k) && a[k]) ) || /\bsig=|X-Amz-Signature=/i.test(String(a && a.href)),
@@ -970,13 +971,21 @@ export function makeGisRemote(deps) {
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
         Object.assign(part, { item: item.id, asset: asset.key, ref: uk, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, sceneGsd: item.gsd, matches: { cloud: matches.cloud, resolution: matches.resolution, temporal: matches.temporal } });
+        const qualityKey = o.quality?.assetKey;
+        const companion = qualityKey == null ? null : item.assets.find(a => a.key === qualityKey);
+        if (qualityKey != null && (!companion?.href || !companion.tiff || companion.needsSigning)) {
+          P.recordFailure(ledgerKey, 'access', 'quality-asset-unresolved', { item: item.id, asset: qualityKey });
+          return part;
+        }
+        const qualityAsset = companion && { href: companion.href, asset: companion.key, item: item.id,
+          collection: key, bands: companion.bands, productVersion: companion.version };
         /* may an anonymous reader take it? asked of the file itself, in the host's words */
         const pr = await probeAsset(url, { signal: o.signal || null });
         if (!pr.ok) {
           P.recordFailure(ledgerKey, 'access', pr.why, pr.detail);
           return part;
         }
-        const r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands });
+        const r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands, qualityAsset });
         if (!r?.ok && P.verdict(ledgerKey).stages.fetched.status === 'pending') P.readFailed(ledgerKey, r?.why || 'no-window-read', r?.detail);
         const state = P.verdict(ledgerKey);
         const coverage = r?.ok && r.id ? D.data?.get?.(r.id)?.provenance?.coverage : null;

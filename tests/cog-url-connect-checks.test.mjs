@@ -21,7 +21,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const W = 512, H = 512, TILE = 128, ORIGIN_LNG = 130, ORIGIN_LAT = 40, PX = 0.01;
 
 /* value = x + 1000*y, so a decoded value names the source pixel it came from */
-function buildCog(crsKeys, geo) {
+function buildCog(crsKeys, geo, metadata) {
   const G = geo || { x0: ORIGIN_LNG, y0: ORIGIN_LAT, px: PX };
   const nT = (W / TILE) * (H / TILE);
   const chunks = [];
@@ -38,8 +38,9 @@ function buildCog(crsKeys, geo) {
   add(284, 3, [1]); add(322, 3, [TILE]); add(323, 3, [TILE]); add(324, 4, offs); add(325, 4, counts); add(339, 3, [3]);
   add(33550, 12, [G.px, G.px, 0]); add(33922, 12, [0, 0, 0, G.x0, G.y0, 0]);
   add(34735, 3, [1, 1, 0, keys.length / 4].concat(keys));
+  if (metadata) add(42112, 2, [...new TextEncoder().encode(metadata), 0]);
   E.sort((a, b) => a.tag - b.tag);
-  const SZ = { 3: 2, 4: 4, 12: 8 };
+  const SZ = { 2: 1, 3: 2, 4: 4, 12: 8 };
   const n = E.length;
   let p = 8 + 2 + 12 * n + 4;
   const extra = E.map((e) => { const s = SZ[e.type] * e.v.length; if (s > 4) { const at = p; p += s + (s & 1); return at; } return -1; });
@@ -47,7 +48,7 @@ function buildCog(crsKeys, geo) {
   for (let i = 0; i < nT; i++) { offs[i] = q; q += chunks[i].length; }
   const buf = new Uint8Array(q), dv = new DataView(buf.buffer);
   buf[0] = 0x49; buf[1] = 0x49; dv.setUint16(2, 42, true); dv.setUint32(4, 8, true); dv.setUint16(8, n, true);
-  const put = (at, t, v) => { if (t === 3) dv.setUint16(at, v, true); else if (t === 4) dv.setUint32(at, v, true); else dv.setFloat64(at, v, true); };
+  const put = (at, t, v) => { if (t === 2) dv.setUint8(at, v); else if (t === 3) dv.setUint16(at, v, true); else if (t === 4) dv.setUint32(at, v, true); else dv.setFloat64(at, v, true); };
   E.forEach((e, i) => {
     const at = 10 + i * 12;
     dv.setUint16(at, e.tag, true); dv.setUint16(at + 2, e.type, true); dv.setUint32(at + 4, e.v.length, true);
@@ -256,6 +257,112 @@ test('STAC acquisition derives coverage and pixel quality from two actual GeoTIF
     assert.equal(ds.time.start, Date.parse(observe));
     assert.deepEqual(r.datasetsCreated, r.datasets.map((id) => ({ id, version: data.versionOf(id) })));
     assert.ok(left.calls > 1 && right.calls > 1);
+  } finally { globalThis.fetch = prevFetch; }
+});
+
+test('STAC acquires the same item’s separate QA on its own versioned grid', async () => {
+  const { w } = await boot();
+  const { makeGisDatasets } = await import('../js/gis-datasets.js');
+  const { makeGisAtlas } = await import('../js/gis-atlas.js');
+  const data = makeGisDatasets();
+  const atlas = makeGisAtlas({ data, layers: { acquireFields: () => ['bounds', 'width', 'height', 'band'] },
+    warp: w.IntMapGisWarp, crs: w.IntMapGisCrs });
+  const href = 'https://fixture-companion.test';
+  const type = 'image/tiff; application=geotiff; profile=cloud-optimized';
+  const bounds = [130, 39.99, 130.04, 40];
+  const main = server(buildCog(), { etag: '"measure-v1"' });
+  let qa = server(buildCog(null, { x0: 130.01, y0: 40, px: 2 * PX }), { etag: '"qa-v1"' });
+  let omitQa = false;
+  const scene = { type: 'Feature', id: 'one', collection: 'imagery', bbox: bounds,
+    geometry: { type: 'Point', coordinates: [130.02, 39.995] }, properties: { datetime: '2024-05-01T12:00:00Z', gsd: 1000 },
+    assets: { data: { href: href + '/value.tif', type }, quality: { href: href + '/qa.tif', type, version: 'L2-1',
+      'classification:classes': [{ value: 0, name: 'clear' }, { value: 1, name: 'cloud' }] } } };
+  const savedFetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => {
+    const path = new URL(url).pathname;
+    if (path === '/stac/collections/imagery') return Response.json({ id: 'imagery' });
+    if (path === '/stac/search') return Response.json({ type: 'FeatureCollection', features: omitQa ? [
+      { ...scene, assets: { data: scene.assets.data } }, { ...scene, id: 'other', assets: { quality: scene.assets.quality } },
+    ] : [scene] });
+    if (path === '/value.tif') return main.fetch(url, init);
+    assert.equal(path, '/qa.tif');
+    return qa.fetch(url, init);
+  };
+  try {
+    assert.equal((await atlas.remote({ action: 'add', kind: 'stac', url: href + '/stac', id: 'companion' })).ok, true);
+    const req = { action: 'acquire', ref: 'companion/imagery', asset: 'data', item: 'one',
+      bounds, width: 4, height: 1, quality: { assetKey: 'quality', band: 0, acceptedValues: [0] } };
+    const result = await atlas.remote(req);
+    assert.equal(result.datasets.length, 1, JSON.stringify(result.parts));
+    const observed = data.get(result.datasets[0]);
+    assert.deepEqual([...observed.read(0)], [NaN, 1, 2, NaN]);
+    const evidence = observed.provenance.coverage.quality;
+    assert.equal(evidence.source.item, 'one');
+    assert.equal(evidence.source.asset, 'quality');
+    assert.equal(evidence.source.etag, '"qa-v1"');
+    assert.equal(evidence.source.productVersion, 'L2-1');
+    assert.equal(evidence.source.grid.crs, 'EPSG:4326');
+    assert.equal(evidence.exclusion.rejected, 1);
+    assert.equal(evidence.exclusion.unknown, 1);
+    assert.equal(evidence.exclusion.fraction, 0.5);
+    assert.ok(qa.sent < buildCog().byteLength);
+    const catalogue = await atlas.resolve('stac:' + href + '/stac/search', 0, { kinds: ['vector'] }, { acquire: { bounds } });
+    assert.equal(catalogue.ok, true, JSON.stringify(catalogue));
+    const total = await atlas.resolve('url:' + scene.assets.data.href, 0, { kinds: ['raster'] }, { acquire: {
+      bounds, width: 1, height: 1, method: 'sum', quality: req.quality,
+      assetSource: { dataset: catalogue.id, item: 'one', collection: 'imagery', key: 'data' },
+    } });
+    assert.equal(total.ok, true, JSON.stringify(total));
+    assert.ok(Math.abs(data.get(total.id).read(0)[0] - 3) < 1e-8);
+    assert.equal(data.get(total.id).provenance.coverage.quality.source.productVersion, 'L2-1');
+    qa = server(buildCog(null, { x0: 130.02, y0: 40, px: 2 * PX }), { etag: '"qa-v2"' });
+    const refreshed = await atlas.remote(req);
+    assert.equal(refreshed.datasets.length, 1, JSON.stringify(refreshed.parts));
+    assert.notEqual(refreshed.datasets[0], result.datasets[0]);
+    assert.deepEqual([...data.get(refreshed.datasets[0]).read(0)], [NaN, NaN, 2, 3]);
+    const calls = qa.calls;
+    omitQa = true;
+    const refused = await atlas.remote(req);
+    assert.equal(refused.datasets.length, 0);
+    assert.equal(qa.calls, calls);
+  } finally { globalThis.fetch = savedFetch; }
+});
+
+test('a versioned Geodetic TIFF applies its declared pair and bilinear offset before resampling', async () => {
+  const { w } = await boot();
+  const { makeGisDatasets } = await import('../js/gis-datasets.js');
+  const { makeGisAtlas } = await import('../js/gis-atlas.js');
+  const data = makeGisDatasets();
+  const atlas = makeGisAtlas({ data, layers: { acquireFields: () => ['bounds', 'width', 'height', 'band'] },
+    warp: w.IntMapGisWarp, crs: w.IntMapGisCrs });
+  const keys = [1024, 0, 1, 2, 1025, 0, 1, 1, 2048, 0, 1, 4326, 4096, 0, 1, 5773, 4099, 0, 1, 9001];
+  const dem = server(buildCog(keys), { etag: '"dem-v1"' });
+  const grid = server(buildCog(null, { x0: 130, y0: 40, px: 2 * PX },
+    '<GDALMetadata><Item name="TYPE">VERTICAL_OFFSET_VERTICAL_TO_VERTICAL</Item>' +
+    '<Item name="source_crs_epsg_code">5773</Item><Item name="target_crs_epsg_code">3855</Item>' +
+    '<Item name="DESCRIPTION" sample="0" role="description">vertical_offset</Item></GDALMetadata>'), { etag: '"grid-v1"' });
+  const url = 'https://fixture-height.test/dem.tif', gridUrl = 'https://fixture-height.test/grid.tif';
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => (String(url) === gridUrl ? grid : dem).fetch(url, init);
+  try {
+    const options = { bounds: [130.01, 39.97, 130.03, 39.99], width: 2, height: 2,
+      verticalCorrection: { url: gridUrl, sourceCrs: 'EPSG:5773', targetCrs: 'EPSG:3855', etag: '"grid-v1"' } };
+    const resolve = acquire => atlas.resolve('url:' + url, 0, { kinds: ['raster'] }, { acquire });
+    const received = await resolve(options);
+    assert.equal(received.ok, true, JSON.stringify(received));
+    const raster = data.list().find(ds => ds.provenance?.url === url);
+    assert.ok(raster);
+    const expected = [1251.25, 1252.75, 2751.25, 2752.75];
+    assert.ok([...raster.read(0)].every((v, i) => Math.abs(v - expected[i]) < 1e-8), String([...raster.read(0)]));
+    assert.equal(raster.bands[0].verticalReference.crsCode, 3855);
+    assert.equal(raster.provenance.coverage.vertical.transformation.etag, '"grid-v1"');
+    assert.ok(grid.sent < buildCog().byteLength);
+    const mismatched = await resolve({ ...options,
+      verticalCorrection: { ...options.verticalCorrection, sourceCrs: 'EPSG:6360' } });
+    assert.equal(mismatched.why, 'vertical-grid-reference-mismatch');
+    const stale = await resolve({ ...options,
+      verticalCorrection: { ...options.verticalCorrection, etag: '"grid-v0"' } });
+    assert.equal(stale.why, 'source-unreadable');
   } finally { globalThis.fetch = prevFetch; }
 });
 

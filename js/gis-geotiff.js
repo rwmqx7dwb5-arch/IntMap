@@ -918,7 +918,7 @@ export function makeGisGeotiff() {
     function gdalMetadata(tags, count) {
       const bands = Array.from({ length: count }, () => ({}));
       const provenance = {};
-      const meta = { bands, provenance, time: null };
+      const meta = { bands, provenance, time: null, geodetic: {} };
       const f = tags.get(T.GDAL_METADATA);
       const xml = f ? new TextDecoder().decode(Uint8Array.from(f.values)).replace(/\0+$/, '') : '';
       const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
@@ -950,6 +950,12 @@ export function makeGisGeotiff() {
           if (Object.hasOwn(provenanceKeys, name) && body) provenance[provenanceKeys[name]] = body;
           else if (name === 'INTMAP_PROVENANCE') provenance.raw = jsonObject(body);
           else if (name === 'INTMAP_TIME') meta.time = jsonObject(body) ?? null;
+          else if (['TYPE', 'SOURCE_CRS_EPSG_CODE', 'TARGET_CRS_EPSG_CODE', 'INTERPOLATION_CRS_WKT',
+            'INTERPOLATION_METHOD', 'RECOMMENDED_INTERPOLATION_METHOD', 'AREA_OF_USE', 'GRID_NAME',
+            'PARENT_GRID_NAME', 'NUMBER_OF_NESTED_GRIDS'].includes(name) && body) {
+            if (Object.hasOwn(meta.geodetic, name) && meta.geodetic[name] !== body) meta.geodetic.invalid = true;
+            meta.geodetic[name] = body;
+          }
           continue;
         }
         const i = Number(sampleAt[1]);
@@ -1508,6 +1514,7 @@ export function makeGisGeotiff() {
         crs: crs.crs, crsText: crs.crsText,
         model: geo.model,
         verticalReference,
+        ...(Object.keys(meta.geodetic).length && { geodeticGrid: meta.geodetic }),
         fileProvenance: { ...base?.fileProvenance, ...meta.provenance },
         time: meta.time ?? base?.time ?? null,
         affine: A, pixelToModel,

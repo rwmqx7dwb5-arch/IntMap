@@ -849,7 +849,7 @@ export function makeGisAtlas(core) {
     async function fromUrl(url, action, cache, readContext) {
       const signal = readContext?.signal || action?.signal;
       if (signal?.aborted) return fail('cancelled');
-      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource', 'method', 'footprint', 'footprintTolerance', 'quality']);
+      const a = acquireOpts(action, true, [...(layers?.acquireFields?.('raster') || []), 'assetSource', 'method', 'footprint', 'footprintTolerance', 'quality', 'verticalCorrection']);
       if (!a.ok) return a;
       if (a.opts.bounds == null || a.opts.width == null || a.opts.height == null) {
         return fail('raster-sample-needs-window', { url: url, needs: ['acquire.bounds', 'acquire.width', 'acquire.height'], accepts: layers && layers.acquireFields ? layers.acquireFields('raster') : null });
@@ -862,7 +862,7 @@ export function makeGisAtlas(core) {
       if (!C) return fail('map-unavailable', { needs: 'IntMapGisCog' });
       const P = await pipeline(), ref = 'url:' + url;
       const { ledgerKey } = readContext || {};
-      let { observation, measurementBands } = readContext || {};
+      let { observation, measurementBands, qualityAsset = null } = readContext || {};
       const source = a.opts.assetSource;
       if (source != null) {
         const catalogue = data.get(source.dataset);
@@ -884,16 +884,29 @@ export function makeGisAtlas(core) {
         } catch (_) { return fail('stac-asset-source-unresolved', { assetSource: source, url }); }
         observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key, ...assetTime,
           catalogue: { dataset: source.dataset, version, url: catalogue.provenance?.url } };
+        if (a.opts.quality?.assetKey != null) {
+          const key = a.opts.quality.assetKey, href = props['asset:' + key];
+          try {
+            const bands = props['asset-bands:' + key];
+            if (typeof href === 'string') qualityAsset = { href, asset: key, item: observation.item,
+              collection: observation.collection, bands: typeof bands === 'string' ? JSON.parse(bands) : null,
+              productVersion: props['asset-version:' + key] ?? props.version ?? null };
+          } catch (_) { return fail('quality-asset-unresolved', { item: observation.item, asset: key }); }
+        }
       }
       const key = ledgerKey || P?.begin(ref, a.opts);
       if (P) P.record(key, 'discovered', { status: 'ok', say: 'named by the caller' });
       const requested = structuredClone({ bounds: a.opts.bounds, width: a.opts.width, height: a.opts.height,
         band: a.opts.band ?? null, unit: a.opts.unit ?? null, method: a.opts.method ?? 'nearest',
         footprint: a.opts.footprint ?? null, footprintTolerance: a.opts.footprintTolerance ?? null,
-        measurementBands: measurementBands ?? null, observation: observation ?? null, ...(a.opts.quality != null && { quality: a.opts.quality }), title: action?.title || null });
-      const findHeld = etag => data.list().find(ds => {
+        measurementBands: measurementBands ?? null, observation: observation ?? null, ...(a.opts.quality != null && { quality: a.opts.quality }),
+        ...(qualityAsset && { qualityAsset }), ...(a.opts.verticalCorrection && { verticalCorrection: a.opts.verticalCorrection }),
+        title: action?.title || null });
+      const findHeld = (etag, qaTag, gridTag) => data.list().find(ds => {
         const p = ds.provenance;
         return !ds.stale && p?.kind === 'url-raster' && p.url === url && p.source?.etag === etag &&
+          (!qualityAsset || (qaTag && p.coverage?.quality?.source?.etag === qaTag)) &&
+          (!a.opts.verticalCorrection || (gridTag && p.coverage?.vertical?.transformation?.etag === gridTag)) &&
           !p.edits && !p.semanticRevision && data.sameMeaning?.(p.acquisitionRequest, requested);
       })?.id;
       const r = await C.readWindow(url, { ...requested, signal, findHeld, reuseRanges: true });

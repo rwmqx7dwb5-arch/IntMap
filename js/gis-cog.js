@@ -76,8 +76,30 @@ export function makeGisCog(deps) {
        → { ok:true, raster, band, source, coverage } | { ok:false, why, detail }
      ⚠ a window across ±180 is split here and each half goes through readFlat — the ONE reader — below. */
   async function readWindow(url, o) {
-    const q = o || {};
+    let q = o || {};
     if (q.signal?.aborted) return bad('cancelled');
+    if (q.quality?.assetKey != null) {
+      const asset = q.qualityAsset;
+      if (typeof q.quality.assetKey !== 'string' || !q.quality.assetKey || asset?.asset !== q.quality.assetKey || !asset.item ||
+          asset.item !== q.observation?.item || asset.collection !== q.observation?.collection) {
+        return bad('quality-asset-unresolved', { item: q.observation?.item, asset: q.quality.assetKey });
+      }
+      const urlCheck = checkUrl(asset.href);
+      if (!urlCheck.ok) return urlCheck;
+      const opened = await openUrl(urlCheck.url, { ...q, assetVersion: null });
+      if (!opened.ok) return opened;
+      if (!opened.grid.source?.etag) return bad('source-unreadable', { url: urlCheck.url, reason: 'quality-asset-version-unverified' });
+      q = { ...q, qualityGrid: opened.grid };
+    }
+    if (q.verticalCorrection != null) {
+      const request = q.verticalCorrection, checked = checkUrl(request.url);
+      if (!checked.ok) return checked;
+      const opened = await openUrl(checked.url, { ...q, assetVersion: null });
+      if (!opened.ok) return opened;
+      const correction = correctionOf(opened.grid, request);
+      if (!correction.ok) return correction;
+      q = { ...q, correction };
+    }
     const win = continuousBounds(q.bounds);
     if (!win || !(win[2] > win[0]) || !(win[3] > win[1]) || !Number.isInteger(q.width) || q.width < 1 ||
         !Number.isInteger(q.height) || q.height < 1) return readFlat(url, q);
@@ -103,7 +125,7 @@ export function makeGisCog(deps) {
     for (const part of parts) {
       const result = await readFlat(url, { ...q, bounds: part.bounds, width: part.width }, opened);
       if (q.signal?.aborted || result.why === 'cancelled') return bad('cancelled');
-      if (!result.ok && result.why !== 'region-out-of-range') return result;
+      if (!result.ok && result.why !== 'region-out-of-range' && result.why !== 'vertical-grid-coverage-incomplete') return result;
       reads.push({ ...part, result });
     }
     const present = reads.filter(part => part.result.ok);
@@ -133,16 +155,27 @@ export function makeGisCog(deps) {
       if (west > part.bounds[0] + dx / 2 + eps || east < part.bounds[2] - dx / 2 - eps ||
           south > part.bounds[1] + eps || north < part.bounds[3] - eps) reasons.add('window-extends-past-the-file');
       if (r.coverage.resolution && !r.coverage.resolution.meets) reasons.add('file-coarser-than-asked');
+      if (r.coverage.vertical?.uncoveredNativeSamples) reasons.add('vertical-grid-has-uncovered-native-samples');
       served[0] = Math.min(served[0], west - part.shift);
       served[1] = Math.min(served[1], south);
       served[2] = Math.max(served[2], east - part.shift);
       served[3] = Math.max(served[3], north);
     }
     const rc = ref.coverage;
+    const exclusions = present.map(p => p.result.coverage.quality?.exclusion).filter(Boolean);
+    const exclusion = exclusions.length && Object.fromEntries(['accepted', 'rejected', 'unknown', 'total']
+      .map(key => [key, exclusions.reduce((total, q) => total + q[key], 0)]));
+    if (exclusion) {
+      exclusion.fraction = exclusion.total ? (exclusion.rejected + exclusion.unknown) / exclusion.total : null;
+      exclusion.basis = 'finite-native-measurements-in-read-windows-first-band-per-half';
+    }
     const coverage = {
       ...rc, completeness: reasons.size ? 'partial' : 'all',
       reason: reasons.size ? [...reasons].join(',') : 'window-fully-inside-the-file-at-the-resolution-asked',
       requested: win, served,
+      ...(exclusion && { quality: { ...rc.quality, exclusion } }),
+      ...(q.correction && { vertical: { ...rc.vertical, uncoveredNativeSamples:
+        reasons.has('vertical-grid-has-uncovered-native-samples') || reasons.has('vertical-grid-coverage-incomplete') } }),
       count: present.reduce((sum, p) => sum + (p.result.coverage.count || 0), 0),
       ...(rc.validity && { validity: {
         internalMask: present.every(p => p.result.coverage.validity?.internalMask === true),
@@ -174,10 +207,123 @@ export function makeGisCog(deps) {
   function reuseOpened(opened, options) {
     const etag = opened.grid.source?.etag;
     if (etag && !options.signal?.aborted) {
-      const id = options.findHeld?.(etag);
+      const id = options.findHeld?.(etag, options.qualityGrid?.source?.etag ?? null, options.correction?.evidence.etag ?? null);
       if (id) return { ok: true, reused: id };
     }
     return null;
+  }
+
+  const metricUnit = unit => typeof unit === 'string' && /^(m|metres?|meters?)$/i.test(unit.trim());
+
+  function correctionOf(grid, request) {
+    const metadata = grid.geodeticGrid || {}, band = grid.bands[0];
+    const type = metadata.TYPE;
+    const geoid = type === 'VERTICAL_OFFSET_GEOGRAPHIC_TO_VERTICAL' && band?.name === 'geoid_undulation';
+    const vertical = type === 'VERTICAL_OFFSET_VERTICAL_TO_VERTICAL' && band?.name === 'vertical_offset';
+    const epsg = value => /^\d+$/.test(String(value ?? '')) && Number.isSafeInteger(+value) && +value > 0 && +value !== 32767
+      ? 'EPSG:' + +value : null;
+    const sourceCrs = epsg(metadata.SOURCE_CRS_EPSG_CODE ?? (geoid ? grid.verticalReference?.crsCode : null));
+    const targetCrs = epsg(metadata.TARGET_CRS_EPSG_CODE);
+    const method = metadata.INTERPOLATION_METHOD ?? metadata.RECOMMENDED_INTERPOLATION_METHOD ?? 'bilinear';
+    if (!sourceCrs || !targetCrs || sourceCrs === targetCrs || sourceCrs !== request.sourceCrs || targetCrs !== request.targetCrs) {
+      return bad('vertical-grid-reference-mismatch', { sourceCrs, targetCrs, requested: { sourceCrs: request.sourceCrs, targetCrs: request.targetCrs } });
+    }
+    if (metadata.invalid || (!geoid && !vertical) || method !== 'bilinear' || grid.ifds !== 1 || !grid.model?.rasterType ||
+        metadata.INTERPOLATION_CRS_WKT || metadata.PARENT_GRID_NAME ||
+        (metadata.NUMBER_OF_NESTED_GRIDS != null && metadata.NUMBER_OF_NESTED_GRIDS !== '0') ||
+        (band.unit != null && !metricUnit(band.unit))) {
+      return bad('vertical-grid-unsupported', { type, method, ifds: grid.ifds, unit: band?.unit ?? null });
+    }
+    const etag = grid.source?.etag;
+    if (!etag || (request.etag != null && request.etag !== etag)) {
+      return bad('source-unreadable', { url: grid.source?.url, reason: etag ? 'vertical-grid-version-changed' : 'vertical-grid-version-unverified' });
+    }
+    return { ok: true, grid, direction: geoid ? -1 : 1, targetCode: Number(targetCrs.slice(5)),
+      evidence: { sourceCrs, targetCrs, url: grid.source.url, etag, gridType: type, operation: geoid ? 'subtract-geoid-undulation' : 'add-vertical-offset',
+        interpolation: method, interpolationCrs: grid.crs, areaOfUse: metadata.AREA_OF_USE ?? null,
+        grid: { width: grid.width, height: grid.height, pixelToModel: grid.pixelToModel }, coordinateEpoch: null } };
+  }
+
+  function companionSampler(native, companion, crs, method = 'nearest') {
+    if (native.crs !== companion.crs && !(crs.isWgs84(native.crs) && crs.isWgs84(companion.crs))) {
+      return bad(method === 'nearest' ? 'quality-grid-crs-mismatch' : 'vertical-grid-crs-mismatch',
+        { measurement: native.crs, companion: companion.crs });
+    }
+    const [nx, na, nb, ny, nc, nd] = native.pixelToModel;
+    const [qx, qa, qb, qy, qc, qd] = companion.pixelToModel;
+    const det = qa * qd - qb * qc;
+    if (!Number.isFinite(det) || det === 0) return bad('affine-singular', { asset: companion.source?.url });
+    const blend = method === 'bilinear', shift = blend ? 0.5 : 0;
+    const map = (column, row) => {
+      const x = (nx - qx) + na * column + nb * row;
+      const y = (ny - qy) + nc * column + nd * row;
+      return [(qd * x - qb * y) / det - shift, (qa * y - qc * x) / det - shift];
+    };
+    return { ok: true, async read(region, band, signal) {
+      const { x, y, width, height } = region;
+      const corners = [map(x + 0.5, y + 0.5), map(x + width - 0.5, y + 0.5),
+        map(x + 0.5, y + height - 0.5), map(x + width - 0.5, y + height - 0.5)];
+      const columns = corners.map(p => p[0]), rows = corners.map(p => p[1]);
+      const left = Math.max(0, Math.floor(Math.min(...columns))), top = Math.max(0, Math.floor(Math.min(...rows)));
+      const right = Math.min(companion.width, Math.floor(Math.max(...columns)) + (blend ? 2 : 1));
+      const bottom = Math.min(companion.height, Math.floor(Math.max(...rows)) + (blend ? 2 : 1));
+      if (left >= right || top >= bottom) return { ok: true, get: () => NaN };
+      const result = await companion.readRegion({ x: left, y: top, width: right - left, height: bottom - top,
+        band, rawSamples: !blend, signal });
+      if (!result.ok) return result;
+      const at = (col, row) => col < left || row < top || col >= right || row >= bottom ? NaN :
+        result.region.values[(row - top) * result.region.width + col - left];
+      return { ok: true, get(i) {
+        const point = map(x + i % width + 0.5, y + Math.floor(i / width) + 0.5);
+        const col = Math.floor(point[0]), row = Math.floor(point[1]);
+        const nw = at(col, row);
+        if (!blend) return nw;
+        const dx = point[0] - col, dy = point[1] - row;
+        const upper = dx ? nw * (1 - dx) + at(col + 1, row) * dx : nw;
+        if (!dy) return upper;
+        const sw = at(col, row + 1);
+        const lower = dx ? sw * (1 - dx) + at(col + 1, row + 1) * dx : sw;
+        return upper * (1 - dy) + lower * dy;
+      } };
+    } };
+  }
+
+  function qualityCounts() {
+    const rows = new Map();
+    const counts = [0, 0, 0];
+    return {
+      count(region, statuses, measurements) {
+        const end = region.x + region.width;
+        for (let row = 0; row < region.height; row++) {
+          const y = region.y + row, seen = rows.get(y) || [];
+          let cursor = region.x, start = region.x, stop = end, first = 0, last = 0;
+          const take = until => {
+            for (; cursor < until; cursor++) {
+              const i = row * region.width + cursor - region.x;
+              if (Number.isFinite(measurements[i])) counts[statuses[i]]++;
+            }
+          };
+          while (first < seen.length && seen[first][1] < start) first++;
+          last = first;
+          while (last < seen.length && seen[last][0] <= stop) {
+            const [left, right] = seen[last++];
+            take(Math.min(end, left));
+            cursor = Math.max(cursor, right);
+            start = Math.min(start, left);
+            stop = Math.max(stop, right);
+          }
+          take(end);
+          seen.splice(first, last - first, [start, stop]);
+          rows.set(y, seen);
+        }
+      },
+      result() {
+        const [accepted, rejected, unknown] = counts;
+        const total = accepted + rejected + unknown;
+        return { accepted, rejected, unknown, total, fraction: total ? (rejected + unknown) / total : null,
+          basis: 'finite-native-measurements-in-read-windows-first-band' };
+      },
+    };
   }
 
   async function readFlat(url, o, open) {
@@ -201,6 +347,7 @@ export function makeGisCog(deps) {
     }
     const g = opened.grid;
 
+    if ((q.qualityGrid || q.correction) && !g.source?.etag) return bad('source-unreadable', { url: u.url, reason: 'measurement-asset-version-unverified' });
     if (g.crs == null || String(g.crs).trim() === '') return bad('crs-not-stated', { url: u.url });
     const wgs = C.isWgs84(g.crs);
     const pixelLng = (b[2] - b[0]) / q.width, pixelLat = (b[3] - b[1]) / q.height;
@@ -268,7 +415,8 @@ export function makeGisCog(deps) {
     const bitRules = rules => Array.isArray(rules) && rules.length > 0 && rules.every(r =>
       r && Number.isInteger(r.offset) && Number.isInteger(r.length) && r.offset >= 0 && r.length > 0 && r.offset + r.length <= 53
       && rawValues(r.acceptedValues) && r.acceptedValues.every(v => Number.isSafeInteger(v) && v >= 0 && v < 2 ** r.length));
-    if (quality != null && (!Number.isInteger(quality.band) || quality.band < 0 || quality.band >= g.bands.length ||
+    const qualityGrid = q.qualityGrid;
+    if (quality != null && (!Number.isInteger(quality.band) || quality.band < 0 || quality.band >= (qualityGrid || g).bands.length ||
         (quality.rules == null ? !rawValues(quality.acceptedValues) : quality.acceptedValues != null || !bitRules(quality.rules)))) {
       return bad('bad-param', { param: 'quality', needs: ['band', 'acceptedValues or rules[{offset,length,acceptedValues}]'] });
     }
@@ -279,12 +427,20 @@ export function makeGisCog(deps) {
     const category = selected.some(i => g.bands?.[i]?.categorical === true
       || g.bands?.[i]?.quantity?.kind === 'category' || g.bands?.[i]?.classification != null || catalogueBand(i)?.classification != null
       || q.band?.quantity?.kind === 'category' || q.band?.categorical === true || q.band?.classification != null);
-    const fullResolution = !!quality || q.method === 'sum' || q.method === 'mode' || usesCellTotal || category;
+    const correction = q.correction;
+    if (correction && (q.rawSamples || category || usesCellTotal || [q.unit, q.band?.unit].some(u => u != null && !metricUnit(u)))) {
+      return bad('vertical-measurement-unsupported', { reason: 'physical-height-band-required' });
+    }
+    const fullResolution = !!(quality || correction) || q.method === 'sum' || q.method === 'mode' || usesCellTotal || category;
     const pick = g.levelFor({ dx: wantDx, dy: wantDy, toleranceX, toleranceY, ...(fullResolution && { fullResolution }) });
     if (!pick.ok) return pick;
     const lv = await g.levelAt(pick.level);
     if (!lv.ok) return lv;
-    const readBands = [...new Set(quality ? [...selected, quality.band] : selected)];
+    const companion = qualityGrid && companionSampler(lv.grid, qualityGrid, C);
+    if (companion && !companion.ok) return companion;
+    const verticalSampler = correction && companionSampler(lv.grid, correction.grid, C, 'bilinear');
+    if (verticalSampler && !verticalSampler.ok) return verticalSampler;
+    const readBands = [...new Set(quality && !qualityGrid ? [...selected, quality.band] : selected)];
     const A = lv.grid.affine;
     const pad = q.method === 'cubic' ? 2 : q.method === 'bilinear' ? 1 : 0;
     const bbox = pad ? [readBox[0] - pad * A.dx, readBox[1] - pad * A.dy,
@@ -314,9 +470,11 @@ export function makeGisCog(deps) {
           ...(stated.sources ? { stac: stated.sources } : {}) },
         ...(stated.spatial_resolution != null ? { statedResolutionM: stated.spatial_resolution } : {}) };
     };
-    const meta = bandOf(bandIndex);
-
-    const qualityBand = quality ? bandOf(quality.band) : null;
+    const companionCatalogue = q.qualityAsset?.bands;
+    const qualityStatement = qualityGrid ? companionCatalogue?.[companionCatalogue?.[0]?.defaultsOnly ? 0 : quality.band] : catalogueBand(quality?.band);
+    const qualityBand = !quality ? null : !qualityGrid ? bandOf(quality.band) : { ...qualityGrid.bands[quality.band],
+      ...(qualityStatement?.classification && !qualityGrid.bands[quality.band].classification &&
+        { classification: qualityStatement.classification, measurementSource: { classification: 'stac' } }) };
     const allowedCodes = quality?.acceptedValues ? new Set(quality.acceptedValues) : null;
     const rules = quality?.rules?.map(rule => {
       const {offset, length} = rule;
@@ -324,12 +482,20 @@ export function makeGisCog(deps) {
       const field = Array.isArray(fields) ? fields.find(f => f?.offset === offset && f?.length === length) : null;
       return { offset, length, divisor: 2 ** offset, modulus: 2 ** length, accepts: new Set(rule.acceptedValues), field };
     });
-    const qaNodata = qualityBand?.rawNodata ?? qualityBand?.nodata ?? catalogueBand(quality?.band)?.nodata ?? null;
-    const accepted = raw => Number.isFinite(raw) && raw !== qaNodata &&
-      (allowedCodes ? allowedCodes.has(raw) : Number.isSafeInteger(raw) && raw >= 0 &&
-        rules.every(({divisor, modulus, accepts}) => accepts.has(Math.floor(raw / divisor) % modulus)));
+    const qaNodata = qualityBand?.rawNodata ?? qualityBand?.nodata ?? qualityStatement?.nodata ?? null;
+    const status = raw => {
+      if (!Number.isFinite(raw) || raw === qaNodata || (!allowedCodes && (!Number.isSafeInteger(raw) || raw < 0))) return 2;
+      const accepted = allowedCodes ? allowedCodes.has(raw) :
+        rules.every(({divisor, modulus, accepts}) => accepts.has(Math.floor(raw / divisor) % modulus));
+      return accepted ? 0 : 1;
+    };
+    const counts = quality && qualityCounts();
     const qualityEvidence = !quality ? { status: 'not-assessed', reason: 'pixel-quality-policy-not-stated' } : {
       status: 'applied', band: quality.band, policySource: 'caller',
+      ...(qualityGrid && { source: { url: qualityGrid.source.url, item: q.qualityAsset.item, asset: q.qualityAsset.asset,
+        collection: q.qualityAsset.collection, etag: qualityGrid.source.etag, productVersion: q.qualityAsset.productVersion ?? null,
+        grid: { crs: qualityGrid.crs, width: qualityGrid.width, height: qualityGrid.height, pixelToModel: qualityGrid.pixelToModel },
+        alignment: 'nearest-quality-cell-at-native-measurement-centre' } }),
       ...(qualityBand?.classification && { classification: qualityBand.classification,
         classificationSource: qualityBand.measurementSource?.classification ?? 'geotiff' }),
       ...(allowedCodes ? { acceptedValues: Array.from(allowedCodes) } : {
@@ -342,8 +508,7 @@ export function makeGisCog(deps) {
     function decodedValues(region, index, band) {
       const values = region.valuesByBand || [region.values];
       const raw = values[readBands.indexOf(index)];
-      const valid = quality && values[readBands.indexOf(quality.band)];
-      const output = quality || selected.indexOf(index) !== selected.lastIndexOf(index) ? raw.slice() : raw;
+      const output = quality || correction || selected.indexOf(index) !== selected.lastIndexOf(index) ? raw.slice() : raw;
       if ((catalogueBands || quality) && !q.rawSamples) {
         const { rawNodata, scale, offset } = band;
         for (let i = 0; i < output.length; i++) {
@@ -351,7 +516,6 @@ export function makeGisCog(deps) {
           output[i] = !Number.isFinite(sample) || sample === rawNodata ? NaN : sample * (scale ?? 1) + (offset ?? 0);
         }
       }
-      if (valid) for (let i = 0; i < output.length; i++) if (!accepted(valid[i])) output[i] = NaN;
       return output;
     }
     const native = lv.grid;
@@ -373,17 +537,57 @@ export function makeGisCog(deps) {
       }
       return { ...bm, name: bm.name ?? null, unit: bm.unit ?? null, nodata: bm.nodata ?? null };
     });
-    const decodeBands = region => selected.map((index, i) => decodedValues(region, index, metadata[i]));
+    if (correction) {
+      for (const band of metadata) {
+        const ref = band.verticalReference;
+        if ('EPSG:' + ref?.crsCode !== correction.evidence.sourceCrs || (ref.unitCode != null && ref.unitCode !== 9001) ||
+            (band.unit == null ? ref.unitCode !== 9001 : !metricUnit(band.unit))) {
+          return bad('vertical-measurement-unsupported', { reason: 'source-reference-or-metre-unit-unverified', unit: band.unit, verticalReference: ref ?? null });
+        }
+        band.verticalReference = { crsCode: correction.targetCode, unitCode: 9001, transformation: correction.evidence };
+        band.unit = 'm';
+      }
+    }
+    const meta = correction ? metadata[0] : bandOf(bandIndex);
+    let uncoveredCorrection = false;
+    const decodeBands = async region => {
+      const valuesByBand = selected.map((index, i) => decodedValues(region, index, metadata[i]));
+      if (quality) {
+        const measured = region.valuesByBand || [region.values];
+        const qa = companion ? await companion.read(region, quality.band, q.signal) :
+          { ok: true, get: i => measured[readBands.indexOf(quality.band)][i] };
+        if (!qa.ok) return qa;
+        const statuses = new Uint8Array(valuesByBand[0].length);
+        for (let i = 0; i < statuses.length; i++) statuses[i] = status(qa.get(i));
+        counts.count(region, statuses, valuesByBand[0]);
+        for (const values of valuesByBand) {
+          for (let i = 0; i < values.length; i++) if (statuses[i]) values[i] = NaN;
+        }
+      }
+      if (verticalSampler) {
+        const shift = await verticalSampler.read(region, 0, q.signal);
+        if (!shift.ok) return shift;
+        for (let i = 0; i < valuesByBand[0].length; i++) {
+          if (!valuesByBand.some(values => Number.isFinite(values[i]))) continue;
+          const delta = shift.get(i);
+          if (!Number.isFinite(delta)) uncoveredCorrection = true;
+          for (const values of valuesByBand) values[i] += correction.direction * delta;
+        }
+      }
+      return { ok: true, valuesByBand };
+    };
     let src;
     if (blockSource) {
       src = { ...native, crs: wgs ? 'EPSG:4326' : String(g.crs), bands: metadata,
         async readRegions(window) {
           const part = await readSamples(window);
-          return part.ok ? { ok: true, valuesByBand: decodeBands(part.region) } : part;
+          return part.ok ? decodeBands(part.region) : part;
         },
       };
     } else {
-      const values = decodeBands(region);
+      const decoded = await decodeBands(region);
+      if (!decoded.ok) return decoded;
+      const values = decoded.valuesByBand;
       src = { crs: wgs ? 'EPSG:4326' : String(g.crs), width: region.width, height: region.height,
         affine: { ...region.affine, rotated: false }, bands: metadata, read: i => values[i] };
     }
@@ -398,6 +602,7 @@ export function makeGisCog(deps) {
     }));
     const validCells = out.report?.bands?.[0]?.filled ?? out.report?.filled ?? null;
     if (q.signal?.aborted) return bad('cancelled');
+    if (uncoveredCorrection && validCells === 0) return bad('vertical-grid-coverage-incomplete', { grid: correction.evidence });
 
     const full = g.affine;
     const fileBox = [full.x0, full.y0 - full.dy * g.height, full.x0 + full.dx * g.width, full.y0];
@@ -414,6 +619,7 @@ export function makeGisCog(deps) {
     const reasons = [];
     if (!inside) reasons.push('window-extends-past-the-file');
     if (!pick.meets) reasons.push('file-coarser-than-asked');
+    if (uncoveredCorrection) reasons.push('vertical-grid-has-uncovered-native-samples');
     const coverage = {
       completeness: reasons.length ? 'partial' : 'all',
       reason: reasons.length ? reasons.join(',') : 'window-fully-inside-the-file-at-the-resolution-asked',
@@ -422,8 +628,9 @@ export function makeGisCog(deps) {
       asOf: null,
       validity: { internalMask: lv.grid.internalMask === true, validCells,
         missingCells: validCells == null ? null : q.width * q.height - validCells, requestedCells: q.width * q.height },
-      quality: qualityEvidence,
-      vertical: { ...rasterVerticalEvidence(metadata), basis: 'file-geo-keys-or-band-metadata' },
+      quality: counts ? { ...qualityEvidence, exclusion: counts.result() } : qualityEvidence,
+      vertical: { ...rasterVerticalEvidence(metadata), basis: correction ? 'verified-grid-transformation' : 'file-geo-keys-or-band-metadata',
+        ...(correction && { transformation: correction.evidence, uncoveredNativeSamples: uncoveredCorrection }) },
       quantity: { method: q.method ?? 'nearest', overviewUsed: pick.isOverview, fullResolutionRequired: fullResolution },
       ...(out.report?.memory && { memory: out.report.memory }),
       resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, requiredDx: wantDx, requiredDy: wantDy, evaluated: wgs ? 'constant-grid' : 'projected-window-sample', nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },
@@ -431,7 +638,7 @@ export function makeGisCog(deps) {
     return {
       ok: true, raster: rasters ? rasters[0] : out.grid, rasters: rasters || undefined, band: meta, coverage,
       source: { url: u.url, derivedFrom: u.derivedFrom || null, level: pick.level, etag: g.source?.etag ?? null, requests: g.source && typeof g.source.requests === 'function' ? g.source.requests() : null, fileWidth: g.width, fileHeight: g.height, fileBounds: fileBox, fileBoundsCrs: String(g.crs), crs: String(g.crs),
-        ...(g.verticalReference && { verticalReference: g.verticalReference, verticalTransform: 'none' }),
+        ...(g.verticalReference && { verticalReference: g.verticalReference, verticalTransform: correction?.evidence ?? 'none' }),
         ...(g.time && { fileTime: g.time }),
         ...(g.fileProvenance && Object.keys(g.fileProvenance).length && { fileProvenance: g.fileProvenance }) },
     };
