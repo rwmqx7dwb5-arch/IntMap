@@ -110,10 +110,18 @@ test('the reviewed Tarfaya parallel clips only the dated OHM way and only where 
     assert.equal(intact, other);
     assert.equal(nextEdition, revised);
     assert.deepEqual(clipped.geometry.coordinates.map(r => r.map(p => p[0])), [[-8.8110696, hi], [lo, -13.2594688]]);
+    const nationalCopy = { ...way, properties: { ...way.properties, admin_level: 2 } };
+    const { ways, surveyed } = changes.frontierWitnesses([nationalCopy, other, revised], fc);
+    assert.deepEqual(ways[0].geometry, clipped.geometry);
+    assert.equal(ways[1], other);
+    assert.equal(ways[2], revised);
+    assert.deepEqual(surveyed[0].geometry.coordinates, [[lo, 27 + 40 / 60], [hi, 27 + 40 / 60]]);
+    assert.match(surveyed[0].properties.frontierSurvey, /ma1904\.htm$/);
   }
   for (const [day, features] of [[19580409, [replacement(0)]], [19760228, [replacement(1)]], [19580410, []]]) {
     const fc = changes.shapes(features, day, [], pools);
     assert.equal(changes.touches(way.geometry, fc, way.properties), false);
     assert.equal(changes.upstreamLines(inputs, fc), inputs);
+    assert.deepEqual(changes.frontierWitnesses(inputs, fc), { ways: inputs, surveyed: [] });
   }
 });

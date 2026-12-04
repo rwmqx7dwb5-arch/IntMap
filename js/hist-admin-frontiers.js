@@ -88,11 +88,20 @@ export function refineNationalFrontiers(strokes, sharedWays) {
 /* The dated country record can identify a shared way after its visible stroke
  * has been replaced by a finer, proven continuous course. A native way already
  * adopted by the country layer only needs work on its remaining extent. */
-export function frontierGuides(reference, witness, nationalWays, sharedWays, toleranceKm) {
-  const { strokes, shared } = refineNationalFrontiers(reference, sharedWays);
-  if (shared.length && witness === reference) return { strokes, lines: shared, native: [] };
+export function frontierGuides(reference, witness, nationalWays, sharedWays, toleranceKm, surveyed = []) {
+  const confirmed = surveyed.length ? samePlace(reference, surveyed, {
+    epsKm: GUIDE_TOLERANCE_KM, align: true, preserveUnmatched: true,
+    eligible: f => !f.properties?.course && !f.properties?.disputed,
+    alignProperties: (source, target) => ({ ...source.properties, ...target.properties }),
+  }) : null;
+  const fixed = confirmed?.aligned || [];
+  const refined = refineNationalFrontiers(fixed.length ? confirmed.era : reference, sharedWays);
+  const { shared } = refined;
+  const strokes = fixed.length ? refined.strokes.concat(fixed) : refined.strokes;
+  const documented = fixed.concat(shared);
+  if (shared.length && witness === reference) return { strokes, lines: documented, native: [] };
   const proven = corroboratedFrontiers({ strokes: witness }, nationalWays);
-  if (!shared.length) return { strokes, lines: proven, native: proven };
+  if (!shared.length) return { strokes, lines: fixed.concat(proven), native: proven };
   const adopted = new Map();
   for (const guide of shared) {
     const id = guide.properties?.osm_id;
@@ -103,7 +112,7 @@ export function frontierGuides(reference, witness, nationalWays, sharedWays, tol
     const copies = adopted.get(guide.properties?.osm_id);
     return copies ? partitionCorroboratedOverlap([guide], copies, toleranceKm).leftover : [guide];
   });
-  return { strokes, lines: shared.concat(native), native };
+  return { strokes, lines: documented.concat(native), native };
 }
 
 /* The witness establishes which subdivision pieces are the actual frontier.

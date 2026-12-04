@@ -815,8 +815,15 @@ export function timeAdmin1(HOST) {
         const at = _dec(...aimDate), C = GE().coords;
         const f = _vtFilter(1, 2, at);
         const dated = f => frontierPolicy.frontierWayInForce(f, at);
-        const ways = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })).filter(dated));
-        const key = shapeKey(ways, true), previous = guideContext, cached = latestFrontierGuides;
+        const outside = ownPieces(shown(C.querySourceFeatures(VT_SRC, { sourceLayer: VT_LAYER, filter: f })).filter(dated));
+        const review = T1.frontierWitnesses(day, outside);
+        if (!review) {
+          const changed = guideContext?.lines.length > 0;
+          guideContext = null;
+          return changed;
+        }
+        const { ways, surveyed } = review;
+        const key = shapeKey(ways, true) + '/' + shapeKey(surveyed), previous = guideContext, cached = latestFrontierGuides;
         const reference = evidence.reference || evidence.strokes, witness = evidence.witness || reference;
         if (cached?.day !== day || cached.reference !== reference || cached.witness !== witness || cached.key !== key || cached.tolerance !== tolerance) {
           const IDs = [...new Set(ways.map(f => f.properties?.osm_id).filter(id => id != null))];
@@ -827,7 +834,7 @@ export function timeAdmin1(HOST) {
             const sameWays = new Set(subdivisions.map(f => f.properties.osm_id));
             confirmed = ways.filter(f => sameWays.has(f.properties?.osm_id));
           }
-          const { strokes, lines, native } = frontierPolicy.frontierGuides(reference, witness, ways, confirmed, tolerance);
+          const { strokes, lines, native } = frontierPolicy.frontierGuides(reference, witness, ways, confirmed, tolerance, surveyed);
           if (strokes !== reference) eraBorders()?.acceptSharedFrontierCourse?.(day, reference, strokes);
           latestFrontierGuides = { day, reference, witness, key, tolerance, lines, native };
         }
@@ -1403,6 +1410,11 @@ export function timeAdmin1(HOST) {
 
       return {
         cfg, tileRemainder, load, go, clear, refreshLines, relocalize, needsStyle, reassert, ensure, vtProbe, vtState: () => vtState,
+        frontierWitnesses(day, ways) {
+          // Every level uses the same active reconstruction and review.
+          if (day !== drawnDay || !shownFC) return null;
+          return changes ? changes.frontierWitnesses(ways, shownFC) : { ways, surveyed: [] };
+        },
         queryCollection, labelsOutdated, retireLabelLayer, frontierStrokeChanged,
         schedulePresent, presentNames: () => labelsOutdated() ? [] : presentNames, presentOn,
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,

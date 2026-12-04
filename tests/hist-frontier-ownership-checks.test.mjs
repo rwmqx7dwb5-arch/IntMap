@@ -83,6 +83,18 @@ test('a national boundary carried by proven continuity still aligns the dated su
   assert.ok(admin.remainder.every(f => f.properties.osm_id === 10));
 });
 
+test('a documented course wins when an independently dated country record confirms it', () => {
+  const reference = [meridian(24.0001, { _rec: 'cshapes', _gw: 1 }), meridian(24.04, { _rec: 'cshapes', _gw: 2 })];
+  const survey = meridian(24, { frontierSurvey:'https://example.org/source', frontierAuthority:'Boundary instrument' });
+  const { strokes, lines } = frontierGuides(reference, reference, [], [], 0.1, [survey]);
+  const reviewed = strokes.filter(f => f.properties.frontierSurvey);
+  assert.ok(reviewed.length);
+  assert.ok(strokes.includes(reference[1]), 'the independent parallel remains');
+  assert.ok(reviewed.every(f => f.properties._gw === 1 && f.geometry.coordinates.every(([x]) => x === 24)));
+  const subdivisions = alignedSubdivisionInk([meridian(24.0002, { layer: 'admin' })], { strokes }, lines);
+  assert.ok(subdivisions.some(f => f.properties._frontierOrigin && f.geometry.coordinates.every(([x]) => x === 24)));
+});
+
 test('a native way can continue along the canonical country line beyond an adopted part of that same way', () => {
   const reference = [ink([[24.08,49],[24.08,50]], olderOutline.properties)];
   const ways = [publishedFrontier];

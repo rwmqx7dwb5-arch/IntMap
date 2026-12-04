@@ -12,6 +12,7 @@ const OHM_LINE_REVIEWS = [{
   from: 19580410, until: 19760228, source: 'recon:MAR',
   units: ['MAR:Tarfaya@1958', 'MAR:Southern@1971'],
   latitude: 27 + 40 / 60, bbox: [-13.260, 27.611, -8.810, 27.667],
+  frontierSurvey: { title: 'Franco-Spanish Convention of 1904, article 6', url: 'https://mjp.univ-perp.fr/constit/ma1904.htm' },
 }];
 const PARALLEL_EPSILON = 0.0001;
 
@@ -50,7 +51,7 @@ function outside(features, change, contacts, accepts) {
   const result = [];
   for (const f of features) {
     if (accepts && !accepts(f.properties)) { result.push(f); continue; }
-    if (f.properties?.admin_level != null && +f.properties.admin_level !== change.level) { result.push(f); continue; }
+    if (change.level != null && f.properties?.admin_level != null && +f.properties.admin_level !== change.level) { result.push(f); continue; }
     let bounds = geometryBounds.get(f.geometry);
     if (!bounds) { bounds = boxOf(f.geometry); geometryBounds.set(f.geometry, bounds); }
     if (!bounds || !overlaps(bbox, bounds)) { result.push(f); continue; }
@@ -126,8 +127,8 @@ function reviewWindows(features, day, pools) {
   });
 }
 
-function reviewedWay(p, review) {
-  return !!p && +p.osm_id === review.way && +p.admin_level === review.level
+function reviewedWay(p, review, crossTier = false) {
+  return !!p && +p.osm_id === review.way && (crossTier || +p.admin_level === review.level)
     && p.start_date === review.startDate && p.end_date === review.endDate;
 }
 
@@ -181,6 +182,20 @@ export function administrativeTransfers(record) {
   upstreamLines(features, fc) {
     for (const review of windows.get(fc) || []) features = outside(features, review, null, p => reviewedWay(p, review));
     return features;
+  },
+  frontierWitnesses(ways, fc) {
+    const surveyed = [];
+    for (const review of windows.get(fc) || []) {
+      if (!review.frontierSurvey) continue;
+      // OHM can publish one way at several levels. A displaced version cannot
+      // become a country course via its copy at a different level.
+      const { bbox, latitude, frontierSurvey: { title, url } } = review;
+      ways = outside(ways, { bbox }, null, p => reviewedWay(p, review, true));
+      surveyed.push({ type: 'Feature', geometry: { type: 'LineString',
+        coordinates: [[bbox[0], latitude], [bbox[2], latitude]] },
+        properties: { frontierSurvey: url, frontierAuthority: title } });
+    }
+    return { ways, surveyed };
   },
   lines(features, fc, includeSurvey = false, live = false) {
     const active = at(fc?.adminChangeDay);
