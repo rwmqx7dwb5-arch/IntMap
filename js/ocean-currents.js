@@ -471,7 +471,7 @@ export function oceanCurrents(HOST){
           +(_reverses(c)?'<span title="'+esc(L('reverses with the season','季節で流向が反転する','kehrt sich saisonal um','меняет направление по сезону','se invierte con la estación'))+'" style="opacity:.8;"> ⇄</span>':'')+'</span>'
           +((c.lengthKm)?('<span style="white-space:nowrap;color:var(--text-muted);font-size:10.5px;">'+Math.round(c.lengthKm).toLocaleString()+' km</span>'):'')
           +'<b style="white-space:nowrap;">'+_speedOf(c).toFixed(2)+' m/s</b></div>').join('');
-      const b=panel.open('<div style="font-size:11.5px;color:var(--text-main);margin-bottom:4px;">'+(state==='error'?icon('warning')+' ':'')+esc(head)+'</div>'
+      const b=panel.open(window.IntMapSafe.trusted('<div style="font-size:11.5px;color:var(--text-main);margin-bottom:4px;">'+(state==='error'?icon('warning')+' ':'')+esc(head)+'</div>'
         +_monthBar()
         +((doc&&(doc.named||[]).length)?('<details class="im-more oc-list"'+(listOpen?' open':'')+'><summary>'+esc(L('Named currents','海流名の一覧'))+' ('+(doc.named||[]).length+')</summary>'
           +'<div style="max-height:34vh;overflow:auto;margin-top:3px;">'+list+'</div></details>'):'')
@@ -516,7 +516,7 @@ export function oceanCurrents(HOST){
              'Quellen: NOAA CoastWatch (geostrophische Oberflächenströmung aus Multi-Missions-Altimetrie, 0.25°), NOAA NCEI Windschub → Ekman-Strömung nach Ralph & Niiler (1999), NOAA OISST v2.1 Meeresoberflächentemperatur. Gemeinfrei. Mitgelieferter, fester Datensatz: ein klimatologisches Mittel über den gesamten Zeitraum auf dem 0.25°-Gitter der Quelle. Warm/kalt/zonal wird GEMESSEN (Temperatur gegen das zonale Mittel derselben Breite). Ein Mittelfeld folgt der Uhr nicht.',
              'Источники: NOAA CoastWatch (геострофические поверхностные течения по мультимиссионной альтиметрии, 0.25°), NOAA NCEI (напряжение ветра → экмановское течение по Ralph & Niiler, 1999), NOAA OISST v2.1 (температура поверхности). Общественное достояние. Фиксированный набор данных в составе приложения: климатическое среднее за весь период на сетке 0.25° самого источника. Тёплое/холодное/зональное ИЗМЕРЕНО — температура течения против зонального среднего на той же широте. Среднее поле не следует за часами.',
              'Fuentes: NOAA CoastWatch (corrientes geostróficas superficiales por altimetría multimisión, 0.25°), NOAA NCEI (tensión del viento → corriente de Ekman según Ralph y Niiler, 1999) y NOAA OISST v2.1 (temperatura superficial). Dominio público. Conjunto fijo incluido en la app: una media climatológica de todo el registro en la propia malla de 0.25°. Cálida/fría/zonal se MIDE — la temperatura de la corriente frente a la media zonal de su misma latitud. Una media no sigue al reloj.'))
-        +'</div></details>');
+        +'</div></details>'));
       if(b){ const d=b.querySelector('details.oc-list'); if(d) d.addEventListener('toggle',()=>{ listOpen=d.open; }); }
       if(b) b.querySelectorAll('.oc-row').forEach(r=>{ r.onclick=()=>flyTo(r.getAttribute('data-en')); });
       if(b) b.querySelectorAll('.oc-m').forEach(r=>{ r.onclick=()=>setMonth(+r.getAttribute('data-m')||0); });
