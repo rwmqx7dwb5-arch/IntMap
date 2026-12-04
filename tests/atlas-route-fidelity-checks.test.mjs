@@ -86,6 +86,24 @@ async function execute(args, inspect) {
 const routeSource = () => IntMapGeoEngine.layers.sourceData(globalThis.IntMapRouting._src);
 const routeLines = () => routeSource().features.filter((f) => f.geometry.type === 'LineString');
 
+test('a route result identifies the applied avoidance geometry', async () => {
+  const sent = [];
+  globalThis.IntMapRouting.route = async (_from, _to, opts) => {
+    sent.push(opts.avoidAreas);
+    return { ok: true, duration: 400, distance: 2000, steps: [] };
+  };
+  const ring = [[-3, 48], [-2.5, 48], [-2.5, 48.5], [-3, 48.5], [-3, 48]];
+  const shifted = ring.map(([lon, lat]) => [lon + 0.2, lat]);
+  const rotated = [ring[1], ring[2], ring[3], ring[0], ring[1]];
+  const act = declaration('routing.route');
+  const run = (avoidArea) => act.run({ ...request, mode: 'driving', avoidArea }, {}, kernel());
+  const a = await run(ring), b = await run(shifted), c = await run(rotated);
+  assert.deepEqual(sent, [[ring], [shifted], [rotated]]);
+  assert.ok(a.ok && b.ok && c.ok);
+  assert.notEqual(a.meta.resultKey, b.meta.resultKey);
+  assert.equal(a.meta.resultKey, c.meta.resultKey);
+});
+
 test('a missing middle ride stays a gap on the map, in route facts and in both file formats', async () => {
   const a = ride('Amberbay', 'Baremoor', 'published', [-3.1, 48.26]);
   const b = ride('Baremoor', 'Cinderbank', 'missing');

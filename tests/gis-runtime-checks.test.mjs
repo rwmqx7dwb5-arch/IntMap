@@ -281,6 +281,30 @@ test('an aborted layer acquisition cannot register a late supplier result, and a
   } finally { makeGisRuntime.release(runtime); }
 });
 
+test('stopping a raster draw while its band loads prevents map publication', async () => {
+  const { makeGisRuntime } = await core();
+  let drawn = 0;
+  const upload = { add() {}, addRaster() { drawn++; return { sid: 'raster' }; } };
+  const runtime = makeGisRuntime({ scope: {}, externals: { geodesy: geodesyModule(), upload } });
+  assert.equal(runtime.ok, true, JSON.stringify(runtime));
+  const { atlas, data } = runtime.gis;
+  let start, finish, band;
+  const loading = new Promise(resolve => { start = resolve; });
+  const raster = data.add({ kind: 'raster', width: 1, height: 1, grid: { west: 0, north: 1, pixelLat: 1, pixelLng: 1 },
+    bands: [{ name: 'sample' }], read: () => band,
+    loadBand: () => new Promise(resolve => { start(); finish = () => { band = Float64Array.of(4); resolve(); }; }) });
+  const ctl = new AbortController();
+  try {
+    const pending = atlas.draw({ dataset: raster.id }, { signal: ctl.signal });
+    await loading;
+    ctl.abort();
+    finish();
+    assert.equal((await pending).why, 'cancelled');
+    assert.equal(drawn, 0);
+    assert.equal((await atlas.draw({ dataset: raster.id })).drawn, true);
+  } finally { makeGisRuntime.release(runtime); }
+});
+
 test('④ ブラウザ入口は同じもの — window があるだけで組み上がり、context は既定の名前を持つ', async () => {
   const mod = await core();
   const w = {}; w.IntMapGeodesy = geodesyModule();
