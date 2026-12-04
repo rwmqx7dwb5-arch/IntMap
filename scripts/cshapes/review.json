@@ -96,6 +96,59 @@
     { "cite": "USCAR Civil Administration Proclamation No. 27, Geographical Boundaries of the Ryukyu Islands, 25 December 1953 (as quoted in the 琉球政府章典)" },
     { "cite": "Agreement between Japan and the United States of America concerning the Ryukyu Islands and the Daito Islands, signed 17 June 1971, in force 15 May 1972" }
    ]
+  },
+  {
+   "id": "kinmen-roc-1949",
+   "from": 710,
+   "to": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "within": [
+    [
+     118.25,
+     24.36
+    ],
+    [
+     118.5,
+     24.36
+    ],
+    [
+     118.5,
+     24.525
+    ],
+    [
+     118.25,
+     24.525
+    ],
+    [
+     118.25,
+     24.36
+    ]
+   ],
+   "withinIs": "Greater Kinmen (118.28-118.45 E, 24.40-24.52 N in this bundle); Xiamen island (to 118.19 E) and the mainland coast (its nearest vertex 118.240 E 24.536 N) lie outside.",
+   "history": "The Republic of China kept Kinmen and the Matsu Islands when its government moved to Taipei in December 1949; the People's Republic has never governed them (the attacks of October 1949, 1954-55 and 1958 failed). Both were counties of Fujian under the Qing and the Republic before that. CShapes 2.0 draws Kinmen inside the People's Republic from 8 December 1949, the day it starts Taiwan (713).",
+   "sources": [
+    {
+     "cite": "Kinmen County Government, county history (金門縣志)",
+     "url": "https://www.kinmen.gov.tw/"
+    },
+    {
+     "cite": "Lienchiang County Government, county history (連江縣志)",
+     "url": "https://www.matsu.gov.tw/"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (changes under 10,000 km² are not coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
   }
  ],
  "edges": [
@@ -483,6 +536,70 @@
      "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
     }
    ]
+  },
+  {
+   "id": "matsu-china",
+   "from": [],
+   "to": 710,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1949,
+    12,
+    7
+   ],
+   "region": "matsu-islands",
+   "absent": true,
+   "history": "The Matsu Islands (Lienchiang/連江 county of Fujian) belonged to China under the Qing and the Republic. CShapes 2.0 has no polygon for them in any year, so no state was drawn there.",
+   "sources": [
+    {
+     "cite": "Kinmen County Government, county history (金門縣志)",
+     "url": "https://www.kinmen.gov.tw/"
+    },
+    {
+     "cite": "Lienchiang County Government, county history (連江縣志)",
+     "url": "https://www.matsu.gov.tw/"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (changes under 10,000 km² are not coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
+  },
+  {
+   "id": "matsu-roc",
+   "from": [],
+   "to": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "region": "matsu-islands",
+   "absent": true,
+   "history": "The Republic of China kept Kinmen and the Matsu Islands when its government moved to Taipei in December 1949; the People's Republic has never governed them (the attacks of October 1949, 1954-55 and 1958 failed). Both were counties of Fujian under the Qing and the Republic before that.",
+   "sources": [
+    {
+     "cite": "Kinmen County Government, county history (金門縣志)",
+     "url": "https://www.kinmen.gov.tw/"
+    },
+    {
+     "cite": "Lienchiang County Government, county history (連江縣志)",
+     "url": "https://www.matsu.gov.tw/"
+    },
+    {
+     "cite": "G. Schvitz, Cshapes 2.0: Documentation, 21 December 2018, §3 (changes under 10,000 km² are not coded)",
+     "url": "https://icr.ethz.ch/data/cshapes/CShapes-2.0_Codebook.pdf"
+    }
+   ]
   }
  ],
  "regions": {
@@ -576,6 +693,12 @@
     ]
    },
    "is": "The Korean peninsula south of the 38th parallel (Kaesong, the Ongjin peninsula). The box's other three edges lie in the Yellow Sea, the Sea of Japan and south of every point the Democratic People's Republic's outline reaches (37.68°N), so the parallel is the only line it draws on that outline."
+  },
+  "matsu-islands": {
+   "of": {
+    "naturalEarth": "TW-LIE"
+   },
+   "is": "The Matsu Islands as Natural Earth 10m admin-1 (public domain) outlines Lienchiang County (TW-LIE): the islands, with no land boundary, so the outline adds only coastlines."
   }
  },
  "notes": [
@@ -830,6 +953,43 @@
    ],
    "en": "Until the armistice of 27 July 1953 the border is drawn on the 38th parallel, the line General Order No. 1 (1945) set between the two zones. CShapes 2.0, the source of this outline, draws the 1953 Military Demarcation Line from 1945.",
    "jp": "1953 年 7 月 27 日の休戦協定までは、境界を北緯 38 度線で描いている。一般命令第 1 号（1945 年）が二つの占領地域の間に定めた線である。この輪郭の出典 CShapes 2.0 は、1953 年の軍事境界線を 1945 年から使っている。"
+  },
+  {
+   "about": [
+    "kinmen-roc-1949",
+    "matsu-roc"
+   ],
+   "gw": 713,
+   "s": [
+    1949,
+    12,
+    8
+   ],
+   "e": [
+    2019,
+    12,
+    31
+   ],
+   "en": "Kinmen and the Matsu Islands are drawn in the Republic of China from December 1949, which has governed them since. CShapes 2.0, the source of this outline, places Kinmen in the People's Republic and leaves Matsu out.",
+   "jp": "金門と馬祖列島は、1949 年 12 月から中華民国に含めて描いている。中華民国はそれ以来この島々を統治している。この輪郭の出典 CShapes 2.0 は金門を中華人民共和国に置き、馬祖を描いていない。"
+  },
+  {
+   "about": [
+    "matsu-china"
+   ],
+   "gw": 710,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1949,
+    12,
+    7
+   ],
+   "en": "The Matsu Islands (Lienchiang County, Fujian) are drawn in China from Natural Earth's outline: CShapes 2.0, the source of this outline, has no polygon for them.",
+   "jp": "馬祖列島（福建省連江県）は、Natural Earth の輪郭で中国に含めて描いている。この輪郭の出典 CShapes 2.0 には、この島々の多角形が無い。"
   }
  ],
  "examined": [

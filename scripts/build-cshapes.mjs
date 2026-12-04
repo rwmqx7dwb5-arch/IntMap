@@ -67,7 +67,7 @@
  *      node scripts/build-cshapes.mjs --measure  # print the tolerance sweep and write nothing
  *      node scripts/build-cshapes.mjs --review   # apply scripts/cshapes/review.json to the committed file (idempotent)
  *      node scripts/build-cshapes.mjs --effective # ask Wikidata which change days have a later effective date → scripts/cshapes/effective.json
- *      node scripts/build-cshapes.mjs --regions  # derive the regions review.json cuts along → scripts/cshapes/regions.json (network)
+ *      node scripts/build-cshapes.mjs --regions  # derive the regions review.json cuts along → scripts/cshapes/regions.json (network; --refresh re-derives those already photographed)
  *
  *  ⚠ `--check` IS THE ONLY MODE CI CAN RUN, and it deliberately re-derives nothing: the upstream is
  *  26.3 MB from a university web server that refused three of this round's connections outright, and
@@ -571,6 +571,10 @@ export function applyReview(data, review, photo = (review.cuts || []).length ? r
        precision work retained), so handing each row's own piece over split Southern Sakhalin's record twice for no
        event. The verdict says the region was the recipient's from `s` to `e`: it receives the copy with the most
        vertices for all of it, and a day no source row draws the region is covered too. */
+    /* (hist-polity-gaps) LAND CSHAPES DRAWS IN NOBODY. A cut marked `absent` names a region no source row holds (Matsu:
+       CShapes 2.0 leaves out islands under its 10,000 km² floor); the verdict still says the region was the recipient's
+       from `s` to `e`, so the recipient receives the region itself. A source row that DOES draw it is still cut first. */
+    if (!copies.size && c.absent) copies.set(JSON.stringify(R), roundMP(R, MIN_AREA));
     if (copies.size) {
       const verts = (mp) => mp.reduce((n, p) => n + p.reduce((m, r) => m + r.length, 0), 0);
       const piece = [...copies.values()].reduce((a, p) => (!a || verts(p) > verts(a) ? p : a), null);
@@ -762,6 +766,14 @@ async function ohmRelation(id) {
     await new Promise((res) => setTimeout(res, 2000 * attempt));
   }
 }
+/* (hist-polity-gaps) Natural Earth 10m admin-1 — the file scripts/build-admin1.mjs reads, cached beside its cache */
+const NE_ADMIN1 = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_1_states_provinces.geojson';
+async function naturalEarthAdmin1() {
+  const f = join(tmpdir(), 'intmap-ne-admin1', 'ne_10m_admin_1_states_provinces.geojson');
+  if (!existsSync(f)) { const r = await fetch(NE_ADMIN1); if (!r.ok) throw new Error('fetch failed: HTTP ' + r.status + ' ' + NE_ADMIN1);
+    mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
+  return JSON.parse(readFileSync(f, 'utf8'));
+}
 async function regionsMode() {
   const review = readReview();
   const { ringsOf } = await import('./build-hist-borders.mjs');
@@ -787,10 +799,25 @@ async function regionsMode() {
       return { mp, source: { cshapes: x.cshapes, name: p.cntry_name, s: [p.gwsyear, p.gwsmonth, p.gwsday], e: [p.gweyear, p.gwemonth, p.gweday] } };
     }
     if (x.line) return { mp: [[x.line]], source: null };
-    throw new Error('a region leaf is none of ohm / cshapes / line: ' + JSON.stringify(x));
+    if (x.naturalEarth) {
+      const ne = await naturalEarthAdmin1();
+      const hit = ne.features.filter((g) => g.properties.iso_3166_2 === x.naturalEarth);
+      if (hit.length !== 1) throw new Error(`Natural Earth 10m admin-1 has ${hit.length} features with ISO 3166-2 ${x.naturalEarth}, not one`);
+      const g = hit[0].geometry;
+      return { mp: g.type === 'Polygon' ? [g.coordinates] : g.coordinates, source: { naturalEarth: x.naturalEarth, name: hit[0].properties.name, url: NE_ADMIN1 } };
+    }
+    throw new Error('a region leaf is none of ohm / cshapes / line / naturalEarth: ' + JSON.stringify(x));
   };
   const regions = {};
+  /* (hist-polity-gaps) a region whose expression the photograph already holds is kept as photographed — its sources are
+     pinned there (an OpenHistoricalMap relation by version) — unless `--refresh` asks for every region again. MEASURED
+     2026-12-03: adding one region re-fetched all fourteen, and the OpenHistoricalMap Overpass server answered every
+     geometry query with «runtime error: open64 … Dispatcher_Client» while it answered metadata queries — so no region
+     could be added at all while a server unrelated to it was down. */
+  const old = readRegions(), refresh = process.argv.includes('--refresh');
   for (const [id, spec] of Object.entries(review.regions || {})) {
+    const h = old && old.regions && old.regions[id];
+    if (!refresh && h && JSON.stringify(h.of) === JSON.stringify(spec.of) && JSON.stringify(h.containing || null) === JSON.stringify(spec.containing || null)) { regions[id] = h; continue; }
     regions[id] = await deriveRegion({ id, ...spec }, leaf, MIN_AREA);
     console.log(`${id}: ${regions[id].lines} lines, ${regions[id].geometry.length} polygon(s), ${regions[id].geometry.reduce((n, p) => n + p.reduce((m, r) => m + r.length, 0), 0)} vertices`);
   }

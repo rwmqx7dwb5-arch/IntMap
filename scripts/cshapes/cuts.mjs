@@ -19,6 +19,9 @@
  *    · {ohm:id}           an OpenHistoricalMap relation (CC0 1.0, a source IntMap already ships), pinned by version;
  *    · {line:[...]}       a polygon whose only land-crossing edge is a line an instrument states in coordinates
  *                         (the fiftieth parallel of the Treaty of Portsmouth) — the same evidence `within` rests on;
+ *    · {naturalEarth:'XX-YYY'} (hist-polity-gaps) the outline Natural Earth 10m admin-1 (public domain) gives an ISO 3166-2
+ *                         code — for land CShapes 2.0 draws in nobody (it leaves out changes under 10,000 km², and with
+ *                         them islands such as Matsu), so a cut with `absent: true` hands the recipient the region whole;
  *    · {minus|and|or:[…]} set operations on those, so «what Czechoslovakia gained on 4 February 1920» is the
  *                         difference of two dated records, not a hand-traced outline.
  *  `--regions` (network) derives every region and writes the photograph; `--review` and `--check` read only it.
@@ -85,6 +88,7 @@ export function linesOf(expr) {
   if (expr.ohm != null) return 'ohm';
   if (expr.cshapes) return 'cshapes';
   if (expr.line) return 'treaty';
+  if (expr.naturalEarth) return 'shape';
   const kids = expr.minus || expr.and || expr.or || [];
   const ls = kids.map(linesOf);
   return ls.includes('ohm') ? 'ohm' : ls.includes('treaty') ? 'treaty' : 'cshapes';
