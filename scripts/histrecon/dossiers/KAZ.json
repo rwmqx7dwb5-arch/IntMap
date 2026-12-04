@@ -1,11 +1,11 @@
 {
  "country": "KAZ",
- "atomSet": "ne-admin1@ca96624",
+ "atomSet": "ne-admin1-dated-parts@2026-12-04",
  "scope": {
   "from": "1999-04-10",
   "to": "2019-12-31"
  },
- "polityNote": "Republic of Kazakhstan from 16 Dec 1991. NE depicts the 1999–2018 layout (14 regions, Almaty and Astana cities; no Shymkent, no 2022 regions). From 10 Apr 1999 only; 1991-12-16 to 1999-04-09 is drawn from district atoms by KAZ-regions-1991.json.",
+ "polityNote": "Republic of Kazakhstan from 16 Dec 1991. Natural Earth depicts the 1999–2018 layout. The archived limit of Shymkent divides the southern region on 20 Jun 2018, when Decree No. 702 took effect. From 10 Apr 1999 only; district atoms in KAZ-regions-1991.json cover 16 Dec 1991 to 9 Apr 1999.",
  "units": [
   {
    "id": "KAZ:West Kazakhstan",
@@ -250,16 +250,17 @@
    "names": {
     "en": "South Kazakhstan Region",
     "ja": "南カザフスタン州",
-    "local": "Түркістан облысы"
+    "local": "Оңтүстік Қазақстан облысы"
    },
    "wikidata": "Q815330",
    "spans": [
     {
      "from": "1999-04-10",
      "precision": "day",
-     "to": "2018-06-19",
+     "to": "2018-06-20",
      "atoms": [
-      "KAZ-3251"
+      "KAZ-3251",
+      "KAZ-OSM-3389772"
      ],
      "sources": [
       {
@@ -269,13 +270,93 @@
        "accessed": "2026-10-05"
       },
       {
-       "url": "https://en.wikipedia.org/w/index.php?title=Turkistan_Region&oldid=1373651901",
-       "title": "Wikipedia — Turkistan Region",
-       "says": "On 19 June 2018 Shymkent was taken out of the region, the capital moved to Turkistan and the region was renamed Turkistan Region.",
-       "accessed": "2026-10-05"
+       "url": "https://kazpravda.kz/uploads/redactors/files/5b29d1a346ebc1529467299.pdf#page=1",
+       "title": "Kazakhstanskaya Pravda, 20 June 2018 — Presidential Decree No. 702",
+       "says": "The decree makes Shymkent a city of republican significance and renames South Kazakhstan Region, with effect upon official publication on 20 June 2018.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "NE still draws South Kazakhstan with Shymkent inside. Before 10 Apr 1999 this ground is drawn by KAZ-regions-1991.json (district atoms)."
+     "dateNote": "The residual region reunites with the Shymkent atom up to the decree's effective date. KAZ-regions-1991.json draws this ground before 10 Apr 1999."
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Turkistan",
+   "names": {
+    "en": "Turkistan Region",
+    "ja": "テュルキスタン州",
+    "local": "Түркістан облысы"
+   },
+   "wikidata": "Q815330",
+   "spans": [
+    {
+     "from": "2018-06-20",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "KAZ-3251"
+     ],
+     "sources": [
+      {
+       "url": "https://kazpravda.kz/uploads/redactors/files/5b29d1a346ebc1529467299.pdf#page=1",
+       "title": "Kazakhstanskaya Pravda, 20 June 2018 — Presidential Decree No. 702",
+       "says": "The decree names the remaining territory Turkistan Region and moves its administrative centre to Turkistan.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.openstreetmap.org/relation/215739/history",
+       "title": "OpenStreetMap — Turkistan Region boundary history",
+       "says": "The updated region relation uses the same 30 boundary ways as the Shymkent city relation, as an inner ring.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The inner boundary follows the archived OpenStreetMap city limit at the date of separation. The decree establishes the change of status and gives no cadastral coordinates."
+     }
+    }
+   ]
+  },
+  {
+   "id": "KAZ:Shymkent",
+   "names": {
+    "en": "Shymkent",
+    "ja": "シムケント市",
+    "local": "Шымкент қаласы"
+   },
+   "wikidata": "Q485496",
+   "spans": [
+    {
+     "from": "2018-06-20",
+     "precision": "day",
+     "to": null,
+     "atoms": [
+      "KAZ-OSM-3389772"
+     ],
+     "sources": [
+      {
+       "url": "https://kazpravda.kz/uploads/redactors/files/5b29d1a346ebc1529467299.pdf#page=1",
+       "title": "Kazakhstanskaya Pravda, 20 June 2018 — Presidential Decree No. 702",
+       "says": "The decree assigns Shymkent to the category of cities of republican significance from the date of official publication.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.openstreetmap.org/relation/3389772/history",
+       "title": "OpenStreetMap — Shymkent boundary, relation 3389772 version 8",
+       "says": "The archived boundary at 00:00 UTC on 20 June 2018 has a closed exterior of 30 ways and measures 1,168.08 square kilometres.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://adilet.zan.kz/rus/docs/P1900000498",
+       "title": "Government of Kazakhstan — Comprehensive development plan for Shymkent through 2023",
+       "says": "The description of the city gives its area as 116,280 hectares.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The contemporary city outline is measured from OpenStreetMap. The decree publishes no cadastral coordinates and an official development plan reports 1,162.80 square kilometres."
+     }
     }
    ]
   },
@@ -456,15 +537,15 @@
    ]
   },
   {
-   "date": "2018-06-19",
+   "date": "2018-06-20",
    "precision": "day",
    "what": "Shymkent separated; South Kazakhstan renamed Turkistan",
    "sources": [
     {
-     "url": "https://en.wikipedia.org/w/index.php?title=Turkistan_Region&oldid=1373651901",
-     "title": "Wikipedia — Turkistan Region",
-     "says": "On 19 June 2018 Shymkent was taken out of the region, the capital moved to Turkistan and the region was renamed Turkistan Region.",
-     "accessed": "2026-10-05"
+     "url": "https://kazpravda.kz/uploads/redactors/files/5b29d1a346ebc1529467299.pdf#page=1",
+     "title": "Kazakhstanskaya Pravda, 20 June 2018 — Presidential Decree No. 702",
+     "says": "The decree was signed on 19 June and came into force on official publication on 20 June 2018.",
+     "accessed": "2026-12-04"
     }
    ]
   }
@@ -505,36 +586,6 @@
     "adilet.zan.kz (search not reachable)"
    ],
    "needs": "finer atoms: Kazakh raion (district) boundaries, e.g. geoBoundaries KAZ ADM2 (licence per source), with dated city-limit changes"
-  },
-  {
-   "what": "Turkistan Region and Shymkent city 2018–2019",
-   "unit": "KAZ:Turkistan",
-   "atoms": [
-    "KAZ-3251"
-   ],
-   "from": "2018-06-19",
-   "to": null,
-   "why": "Shymkent became a city of republican significance on 19 June 2018; NE has no separate Shymkent feature.",
-   "checked": [
-    "statoids.com/ukz.html",
-    "Wikipedia Regions of Kazakhstan, Turkistan Region, Almaty; ru.wikipedia Астана, Алма-Ата",
-    "adilet.zan.kz (search not reachable)"
-   ],
-   "needs": "finer atoms: Shymkent city limits (e.g. geoBoundaries KAZ ADM2)"
-  },
-  {
-   "what": "Shymkent city 2018–2019",
-   "unit": "KAZ:Shymkent",
-   "atoms": [],
-   "from": "2018-06-19",
-   "to": null,
-   "why": "Inside the NE South Kazakhstan atom (withheld above).",
-   "checked": [
-    "statoids.com/ukz.html",
-    "Wikipedia Regions of Kazakhstan, Turkistan Region, Almaty; ru.wikipedia Астана, Алма-Ата",
-    "adilet.zan.kz (search not reachable)"
-   ],
-   "needs": "Shymkent city limits"
   }
  ]
 }

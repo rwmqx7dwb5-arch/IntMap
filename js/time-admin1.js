@@ -837,7 +837,7 @@ export function timeAdmin1(HOST) {
              1900-07-01 — so the tile line drew 1900's boundaries under a 1950 clock until the reader moved the
              clock. `ensure()` now makes the layer with the aim held here. */
           if (vtAt !== t || !vtF) { vtF = _vtFilter(cfg.lo, cfg.hi, t, vtRev); }
-          if (!ensure()) {
+          if (!ensure() && (!_imCanDraw() || !hasTileStyle())) {
             /* one wait per aim — if the layer still cannot be made once the style can draw, the next clock move asks again */
             if (!_aimWait && !_imCanDraw()) { _aimWait = true; whenStyleReady().then(() => { _aimWait = false; if (current(seq) && aimDate && _imCanDraw()) { vtAt = null; vtAim(...aimDate); } }, () => { _aimWait = false; }); }
             return;
@@ -906,7 +906,9 @@ export function timeAdmin1(HOST) {
           const W = BS.admin1Width || ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.75, 8, 1.15, 12, 1.6];
           if (!GE().layers.hasSource(cfg.src)) GE().layers.addSource(cfg.src, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'OpenHistoricalMap (CC0)' });
           if (!GE().layers.hasSource(cfg.lnSrc)) GE().layers.addSource(cfg.lnSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: 'OpenHistoricalMap (CC0)' });
-          if (cfg.gaps && !GE().layers.hasSource(cfg.gapSrc)) GE().layers.addSource(cfg.gapSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: gapAttrFor(cfg.gaps, _D) });
+          /* The supplemental source must be created with the bundle's credits. The native tile
+             layer can already draw while that bundle is still loading. */
+          if (cfg.gaps && _D && !GE().layers.hasSource(cfg.gapSrc)) GE().layers.addSource(cfg.gapSrc, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, attribution: gapAttrFor(cfg.gaps, _D) });
           /* below the labels, and below the era COUNTRY line, so a national border always
              reads on top of a provincial one — the order `ref-admin1`/`borders-only-line`
              already have at Now. */
@@ -930,7 +932,7 @@ export function timeAdmin1(HOST) {
           }, cfg.minZ ? { minzoom: cfg.minZ } : {}), before); } catch (_) {}
           /* (#R669) …and the same paint again for the units upstream does not hold, so that WHICH
              record answered is never visible as a change of style (#R212 applied to the supply). */
-          if (cfg.gaps && !GE().layers.has(cfg.gapLine)) GE().layers.add(Object.assign({
+          if (cfg.gaps && GE().layers.hasSource(cfg.gapSrc) && !GE().layers.has(cfg.gapLine)) GE().layers.add(Object.assign({
             id: cfg.gapLine, type: 'line', source: cfg.gapSrc,
             layout: { visibility: 'none', 'line-join': 'round' },
             paint: PAINT
