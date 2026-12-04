@@ -123,6 +123,49 @@ test('the map redraws coast-snap pieces when the rows recover under the same epo
   assert.ok(api.currentFC().features.some((f) => f.properties._coastSnap), 'the recovered rows are on the map');
 });
 
+for (const failure of ['index', 'rows']) {
+  test(`1900 retries CShapes after missing its ${failure} and drawing the snapshot`, async (t) => {
+    const when = new Date(1900, 5, 15);
+    const span = [1886, 1, 1, 2019, 12, 31, [[0]]];
+    const shapes = fixtureHandle([['New South Wales', 901, ...span]], 18860101);
+    const at = shapes.at;
+    let unavailable = true;
+    shapes.at = async () => {
+      if (unavailable && failure === 'rows') throw new Error('CShapes rows could not be read');
+      return at();
+    };
+    const snapshot = { y: 1900, feats: [[{ en: 'New South Wales (UK)' }, null, [[0]]]] };
+    const records = {
+      __CSHAPES: shapes,
+      __HISTBLATE: fixtureHandle([], 18860101),
+      __HISTCLIO: fixtureHandle([], 18860101),
+      __HISTCOASTSNAP: fixtureHandle([], 18860101),
+      __HISTERASREST: { data: { snaps: [] } },
+      __HISTERAS: { data: { snaps: [snapshot], rings: shapes.data.rings }, snap: async () => snapshot },
+    };
+    const { api, window } = await timeBorders({ lang: 'en' });
+    window.IntMapHistBundles = { open: async ({ global }) => {
+      if (global === '__CSHAPES' && unavailable && failure === 'index') return null;
+      return records[global] ?? null;
+    } };
+
+    const fallback = await api.collectionAt(when);
+    assert.equal(fallback.tier, 'snapshot');
+    assert.deepEqual(fallback.missing, ['cshapes']);
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    await api._go(when);
+    assert.ok(api.currentFC().features.length, 'the historical snapshot is drawn while the read is unavailable');
+    assert.ok(!api.currentFC().features.some((f) => f.properties._gw === 901));
+
+    unavailable = false;
+    t.mock.timers.tick(4000);
+    await nextTask();
+    assert.ok(api.currentFC().features.some((f) => f.properties._gw === 901), 'CShapes replaces the snapshot on the same date');
+    assert.deepEqual({ ...api.drawnAt() }, { y: 1900, m: 6, d: 15, exact: true });
+    assert.equal((await api.collectionAt(when)).missing, undefined);
+  });
+}
+
 test('the map does not keep drawing an instant the clock has left while the new one is being read', async (t) => {
   let release;
   const held = new Promise((resolve) => { release = resolve; });
