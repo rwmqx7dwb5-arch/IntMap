@@ -54,6 +54,11 @@ const JOBS = Object.freeze({
     steps: [['--update']],
     verify: ['--check'],
   },
+  'rsfsr-reviewed-geometry': {
+    script: 'cloud-input/verify-rsfsr-reviewed-geometry.mjs',
+    outputs: ['data/hist-admin1.js', 'data/border-coast.js'],
+    steps: [[]],
+  },
   'hist-soviet-surveys': {
     ...adminDerived,
     before: [
