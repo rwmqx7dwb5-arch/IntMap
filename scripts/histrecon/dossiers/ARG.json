@@ -2178,7 +2178,7 @@
    "wikidata": "Q44821",
    "spans": [
     {
-     "from": "1956-11-22",
+     "from": "1957-03-01",
      "precision": "day",
      "to": "1995-10-13",
      "atoms": [
@@ -2202,13 +2202,19 @@
        "title": "Wikipedia (es) — Lago del Desierto (oldid 170090537)",
        "says": "Laguna del Desierto dispute settled by arbitral award 1994-10-21, confirmed 1995-10-13 when Chile's reconsideration was rejected.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-21178-1956-297064/actualizacion",
+       "title": "Argentina, Decreto-Ley 21.178/1956, articles 1–3",
+       "says": "Re-establishes Santa Cruz province, and makes the decree-law effective on 1 March 1957.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The province and its dates are stated; the LINE is today's outline carried back. Laguna del Desierto (about 480 km², under 1% of the province) was contested with Chile until the 1994 award (final 13 Oct 1995), which gave almost all of it to Argentina; the atoms carry the post-award line."
      },
-     "dateNote": "From decree-law 21.178 (22 Nov 1956), which re-created Santa Cruz, to the final Laguna del Desierto award; the outline is approximate — see line."
+     "dateNote": "Decreto-Ley 21.178 was signed on 22 November 1956 and took effect on 1 March 1957 under article 3. This is the province before the Laguna del Desierto award became final, shown with the approximate outline described below."
     },
     {
      "from": "1995-10-13",
@@ -2235,9 +2241,15 @@
        "title": "Wikipedia (es) — Proyecto de provincia de Patagonia (oldid 168213001)",
        "says": "Ley 14.408 (1955) created Patagonia incl. Tierra del Fuego; decree-law 21.178 (22 Nov 1956) re-created Santa Cruz; decree-law 2.191 (28 Feb 1957) restored TdF territory.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-21178-1956-297064/actualizacion",
+       "title": "Argentina, Decreto-Ley 21.178/1956, articles 1–3",
+       "says": "Re-establishes Santa Cruz province, and makes the decree-law effective on 1 March 1957.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Province re-created 1956-11-22 with the old territory's land; drawn only from the date the Laguna del Desierto award became final. The Southern Patagonian Ice Field line is partly undemarcated; NE draws one line there."
+     "dateNote": "The province was re-established on 1 March 1957. Here it is shown after the Laguna del Desierto award became final. The Southern Patagonian Ice Field line remains partly undemarcated."
     }
    ]
   },
@@ -2251,7 +2263,7 @@
    "wikidata": "Q44832",
    "spans": [
     {
-     "from": "1957-02-28",
+     "from": "1957-03-01",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -2276,9 +2288,15 @@
        "title": "Statoids — Provinces of Argentina (change history)",
        "says": "Lists 1884 territories, 1943 Los Andes split, 1951/1953/1955 provincialisations, Patagonia, 1990s Tierra del Fuego province; warns of minor interprovincial and Chilean boundary adjustments.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-2191-1957-297138/actualizacion",
+       "title": "Argentina, Decreto-Ley 2.191/1957, articles 2 and 80",
+       "says": "Restores the national territory of Tierra del Fuego, Antarctica and the South Atlantic islands from 1 March 1957.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Territory restored by decree-law 2.191 (1957-02-28); province by Ley 23.775 (B.O. 1990-05-15; statoids marks 1991-06-01, when its constitution took effect). Only the Argentine part of Isla Grande and Isla de los Estados are atoms; Antarctic and South Atlantic claims are not."
+     "dateNote": "Decreto-Ley 2.191 restores the national territory from 1 March 1957 (article 80). Ley 23.775 provincialised it (published 15 May 1990). The outline uses only the Argentine part of Isla Grande and Isla de los Estados."
     }
    ]
   },
@@ -3215,7 +3233,7 @@
     {
      "from": "1955-07-28",
      "precision": "day",
-     "to": "1956-11-22",
+     "to": "1957-03-01",
      "atoms": [
       "ARG-ADM2-61730980B24902089769894",
       "ARG-ADM2-61730980B56904104065194",
@@ -3245,13 +3263,25 @@
        "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
        "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
        "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-21178-1956-297064/actualizacion",
+       "title": "Argentina, Decreto-Ley 21.178/1956, articles 1–3",
+       "says": "Re-establishes Santa Cruz province, and makes the decree-law effective on 1 March 1957.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-2191-1957-297138/actualizacion",
+       "title": "Argentina, Decreto-Ley 2.191/1957, articles 2 and 80",
+       "says": "Restores the national territory of Tierra del Fuego, Antarctica and the South Atlantic islands from 1 March 1957.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The province and its dates are stated (it was never organised); the LINE is the union of today's Santa Cruz and Tierra del Fuego outlines carried back. Laguna del Desierto (about 480 km²) was then contested with Chile; the atoms carry the 1994 award line, under 1% of the unit."
      },
-     "dateNote": "From the end of the Comodoro Rivadavia zone (28 Jul 1955), whose land returned to the southern province, until decree-law 21.178 dissolved it; the outline is approximate — see line."
+     "dateNote": "From the end of the Comodoro Rivadavia zone on 28 July 1955 until Santa Cruz and the restored Tierra del Fuego national territory took effect on 1 March 1957. This is the approximate outline of the southern province, which was never organised."
     }
    ]
   }
@@ -3374,28 +3404,21 @@
    ]
   },
   {
-   "date": "1956-11-22",
+   "date": "1957-03-01",
    "precision": "day",
-   "what": "Decree-law 21.178 dissolves Patagonia and re-creates Santa Cruz province",
+   "what": "Santa Cruz province and the restored national territory of Tierra del Fuego take effect",
    "sources": [
     {
-     "url": "https://es.wikipedia.org/w/index.php?title=Proyecto_de_provincia_de_Patagonia&oldid=168213001",
-     "title": "Wikipedia (es) — Proyecto de provincia de Patagonia (oldid 168213001)",
-     "says": "Ley 14.408 (1955) created Patagonia incl. Tierra del Fuego; decree-law 21.178 (22 Nov 1956) re-created Santa Cruz; decree-law 2.191 (28 Feb 1957) restored TdF territory.",
-     "accessed": "2026-10-05"
-    }
-   ]
-  },
-  {
-   "date": "1957-02-28",
-   "precision": "day",
-   "what": "Decree-law 2.191 restores the national territory of Tierra del Fuego, Antártida e Islas del Atlántico Sur",
-   "sources": [
+     "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-21178-1956-297064/actualizacion",
+     "title": "Argentina, Decreto-Ley 21.178/1956, articles 1–3",
+     "says": "Re-establishes Santa Cruz province, and makes the decree-law effective on 1 March 1957.",
+     "accessed": "2026-12-04"
+    },
     {
-     "url": "https://es.wikipedia.org/w/index.php?title=Proyecto_de_provincia_de_Patagonia&oldid=168213001",
-     "title": "Wikipedia (es) — Proyecto de provincia de Patagonia (oldid 168213001)",
-     "says": "Ley 14.408 (1955) created Patagonia incl. Tierra del Fuego; decree-law 21.178 (22 Nov 1956) re-created Santa Cruz; decree-law 2.191 (28 Feb 1957) restored TdF territory.",
-     "accessed": "2026-10-05"
+     "url": "https://www.argentina.gob.ar/normativa/nacional/decreto_ley-2191-1957-297138/actualizacion",
+     "title": "Argentina, Decreto-Ley 2.191/1957, articles 2 and 80",
+     "says": "Restores the national territory of Tierra del Fuego, Antarctica and the South Atlantic islands from 1 March 1957.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -3569,22 +3592,6 @@
  ],
  "atomsOutside": [],
  "unresolved": [
-  {
-   "what": "Tierra del Fuego 1956-11-22 – 1957-02-28",
-   "unit": null,
-   "atoms": [
-    "ARG-ADM2-61730980B7053808465014",
-    "ARG-ADM2-61730980B87507155551581"
-   ],
-   "from": "1956-11-22",
-   "to": "1957-02-28",
-   "why": "Decree-law 21.178 dissolved Patagonia and re-created Santa Cruz ending at Punta Dúngeness; Tierra del Fuego's status until decree-law 2.191 restored the national territory is not stated by the sources.",
-   "checked": [
-    "es.wikipedia Proyecto de provincia de Patagonia oldid 168213001",
-    "statoids uar.html"
-   ],
-   "needs": "the text of decree-law 21.178/56 and 2.191/57"
-  },
   {
    "what": "Santiago del Estero 1884-10-16 – 1911",
    "unit": "ARG:SantiagoDelEstero@1820",
