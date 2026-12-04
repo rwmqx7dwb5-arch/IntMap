@@ -301,6 +301,34 @@ function passageContext(blocks, location) {
 }
 
 const scopeKey = (text) => textOf(text).toLowerCase();
+const measurementGrammarEn = new Set([
+  'a', 'an', 'the', 'of', 'at', 'for', 'is', 'are', 'was', 'were', 'has', 'had', 'stood', 'amounted',
+  'to', 'measured', 'recorded', 'reported', 'registered',
+]);
+const measurementGrammarJp = new Set([
+  'の', 'は', 'が', 'で', 'に', 'と', 'なり', 'なった', 'なる', 'となり', 'ま', 'した', 'ます', 'ました', 'だ', 'ある', 'あり',
+]);
+const wordSegments = new Intl.Segmenter(undefined, { granularity: 'word' });
+
+/** The explicit subject and metric remain intact when a single measurement is reordered. */
+function measuredLabel(label, subjects, concepts) {
+  for (const subject of subjects) for (const concept of concepts) {
+    if (!subject || !concept) continue;
+    const sentence = label.replace('<value>', ' ');
+    const from = sentence.indexOf(subject), term = sentence.indexOf(concept);
+    if (from < 0 || term < 0 || (from < term ? from + subject.length > term : term + concept.length > from)) continue;
+    const spans = [[from, subject], [term, concept]].sort(([a], [b]) => a - b);
+    // Do not treat a subject or indicator embedded in a Latin word as a match.
+    if (spans.some(([start, value]) => (/^[\p{Script=Latin}\d]/u.test(value) && /[\p{Script=Latin}\d]$/u.test(sentence.slice(0, start)))
+      || (/[\p{Script=Latin}\d]$/u.test(value) && /^[\p{Script=Latin}\d]/u.test(sentence.slice(start + value.length))))) continue;
+    const [first, second] = spans;
+    const remainder = [sentence.slice(0, first[0]), sentence.slice(first[0] + first[1].length, second[0]), sentence.slice(second[0] + second[1].length)].join(' ');
+    if ([...wordSegments.segment(remainder)].every(({ segment, isWordLike }) =>
+      !isWordLike || measurementGrammarEn.has(segment) || measurementGrammarJp.has(segment))) return true;
+  }
+  return false;
+}
+
 export function namesScope(text, geography) {
   const source = scopeKey(text), name = scopeKey(geography);
   if (!name) return true;
@@ -346,7 +374,9 @@ export function compareDocumentClaim(statement, held, { excerpt, geography, peri
       quantities: actual.readings.map(({ value, unit, operator }) => ({ value, unit, operator })),
       ...context, ...(range && { range }) };
     if (result.status === 'contradicted') return receipt;
-    if (result.status === 'supported' && (!observation.paragraph || observation.paragraph === location.paragraph)) supported ??= receipt;
+    const inExcerpt = !observation.paragraph || (observation.paragraph === location.paragraph
+      && (observation.start == null || (observation.start < location.end && observation.end > location.start)));
+    if (result.status === 'supported' && inExcerpt) supported ??= receipt;
     if (result.status === 'insufficient') insufficient ??= receipt;
   }
   return supported || insufficient || { status: 'insufficient',
@@ -447,9 +477,7 @@ export function compareObservedClaim(statement, fact, { geography, period: claim
   const statementLabel = claim.label.replace(/,\s*(?=<value>|$)/gu, ' ').replace(/\s+/gu, ' ').trim();
   const label = statementLabel.replace(/(?:\s+(?:is|are|was|were|stood at|amounted to|measured|was measured at|was recorded at)|は|が)\s*<value>$/u, '')
     .replace(/\s*<value>$/u, '').trim();
-  const possession = subjects.some((name) => concepts.some((term) => ['had', 'has', 'recorded', 'reported'].some((verb) =>
-    ['', 'a ', 'an ', 'the '].some((article) => statementLabel === name + ' ' + verb + ' ' + article + term + ' of <value>'))));
-  if (!labels.includes(label) && !possession) return { status: 'insufficient', reason: 'subject-or-metric' };
+  if (!labels.includes(label) && !measuredLabel(statementLabel, subjects, concepts)) return { status: 'insufficient', reason: 'subject-or-metric' };
   // A measurement from one period supplies no reading for another period.
   if (claim.periods !== period) return { status: 'insufficient', reason: 'period' };
   return { ...assess(claim, { label: claim.label, periods: period, directions: [], readings: [actual] }), period,

@@ -35,13 +35,13 @@ test('③ a worker\'s model reaches the executor (it used to stop at the contrac
   assert.deepEqual(seen.map((t) => t.model).sort(), ['gpt-6-luna', 'gpt-6.1-terra']);
 });
 
-test('④ the same list over a different picture is a different delegation', () => {
+test('④ the same list over a different picture is a different delegation', async () => {
   const list = [W('a', 'read the map', { images: ['@view'] })];
   const osaka = (names) => imagesShown(names, { frames: () => ['data:image/png;base64,OSAKA'], framesText: () => '' });
   const tokyo = (names) => imagesShown(names, { frames: () => ['data:image/png;base64,TOKYO'], framesText: () => '' });
-  assert.notEqual(delegationKey(list, osaka), delegationKey(list, tokyo));
-  assert.equal(delegationKey(list, osaka), delegationKey(list, osaka), 'the same picture keeps its key, so a genuine resume still resumes');
-  assert.equal(delegationKey([W('a', 'no image')]), delegationKey([W('a', 'no image')], osaka), 'a list with no images is unchanged by the shown-function');
+  assert.notEqual(await delegationKey(list, osaka), await delegationKey(list, tokyo));
+  assert.equal(await delegationKey(list, osaka), await delegationKey(list, osaka), 'the same picture keeps its key, so a genuine resume still resumes');
+  assert.equal(await delegationKey([W('a', 'no image')]), await delegationKey([W('a', 'no image')], osaka), 'a list with no images is unchanged by the shown-function');
 });
 
 test('⑤ a checker starts when its own task ends, not when the slowest task does', async () => {

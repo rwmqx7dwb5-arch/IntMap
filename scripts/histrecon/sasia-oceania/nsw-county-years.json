@@ -1,0 +1,1137 @@
+{
+ "note": "NSW counties: year of erection as en.wikipedia «Lands administrative divisions of New South Wales» revision 1388384471 states it (table «Counties»), with a Japanese reading of each name (IntMap).",
+ "source": {
+  "url": "https://en.wikipedia.org/w/index.php?title=Lands_administrative_divisions_of_New_South_Wales&oldid=1388384471",
+  "accessed": "2026-12-02"
+ },
+ "counties": [
+  {
+   "name": "Argyle",
+   "link": "Argyle County",
+   "erected": "1821",
+   "parishes": 50,
+   "ja": "アーガイル郡",
+   "wikidata": "Q4789817"
+  },
+  {
+   "name": "Arrawatta",
+   "link": "Arrawatta County",
+   "erected": "1862",
+   "parishes": 70,
+   "ja": "アラワッタ郡",
+   "wikidata": "Q4795869"
+  },
+  {
+   "name": "Ashburnham",
+   "link": "Ashburnham County",
+   "erected": "1850",
+   "parishes": 60,
+   "ja": "アッシュバーナム郡",
+   "wikidata": "Q4804651"
+  },
+  {
+   "name": "Auckland",
+   "link": "Auckland County",
+   "erected": "1843",
+   "parishes": 55,
+   "ja": "オークランド郡",
+   "wikidata": "Q4819506"
+  },
+  {
+   "name": "Baradine",
+   "link": "Baradine County",
+   "erected": "1862",
+   "parishes": 78,
+   "ja": "バラダイン郡",
+   "wikidata": "Q4858150"
+  },
+  {
+   "name": "Barrona",
+   "link": "Barrona County",
+   "erected": "1884",
+   "parishes": 28,
+   "ja": "バローナ郡",
+   "wikidata": "Q4863819"
+  },
+  {
+   "name": "Bathurst",
+   "link": "Bathurst County",
+   "erected": "1829",
+   "parishes": 67,
+   "ja": "バサースト郡",
+   "wikidata": "Q4869110"
+  },
+  {
+   "name": "Benarba",
+   "link": "Benarba County",
+   "erected": "1862",
+   "parishes": 102,
+   "ja": "ベナーバ郡",
+   "wikidata": "Q14934762"
+  },
+  {
+   "name": "Beresford",
+   "link": "Beresford County",
+   "erected": "1848",
+   "parishes": 49,
+   "ja": "ベレスフォード郡",
+   "wikidata": "Q4891299"
+  },
+  {
+   "name": "Bland",
+   "link": "Bland County, New South Wales",
+   "erected": "1862",
+   "parishes": 65,
+   "ja": "ブランド郡",
+   "wikidata": "Q4924982"
+  },
+  {
+   "name": "Blaxland",
+   "link": "Blaxland County",
+   "erected": "1862",
+   "parishes": 92,
+   "ja": "ブラックスランド郡",
+   "wikidata": "Q4925563"
+  },
+  {
+   "name": "Bligh",
+   "link": "Bligh County",
+   "erected": "1829",
+   "parishes": 47,
+   "ja": "ブライ郡",
+   "wikidata": "Q4926452"
+  },
+  {
+   "name": "Booroondarra",
+   "link": "Booroondarra County",
+   "erected": "1884",
+   "parishes": 36,
+   "ja": "ブールーンダラ郡",
+   "wikidata": "Q4943772"
+  },
+  {
+   "name": "Bourke",
+   "link": "Bourke County, New South Wales",
+   "erected": "1862",
+   "parishes": 55,
+   "ja": "バーク郡",
+   "wikidata": "Q4950180"
+  },
+  {
+   "name": "Boyd",
+   "link": "Boyd County, New South Wales",
+   "erected": "1862",
+   "parishes": 39,
+   "ja": "ボイド郡",
+   "wikidata": "Q4952319"
+  },
+  {
+   "name": "Brisbane",
+   "link": "Brisbane County",
+   "erected": "1829",
+   "parishes": 58,
+   "ja": "ブリスベン郡",
+   "wikidata": "Q4968562"
+  },
+  {
+   "name": "Buccleuch",
+   "link": "Buccleuch County",
+   "erected": "1848",
+   "parishes": 35,
+   "ja": "バクルー郡",
+   "wikidata": "Q4982458"
+  },
+  {
+   "name": "Buckland",
+   "link": "Buckland County",
+   "erected": "1848",
+   "parishes": 33,
+   "ja": "バックランド郡",
+   "wikidata": "Q4983287"
+  },
+  {
+   "name": "Buller",
+   "link": "Buller County, New South Wales",
+   "erected": "1850",
+   "parishes": 45,
+   "ja": "ブラー郡",
+   "wikidata": "Q4996762"
+  },
+  {
+   "name": "Burnett",
+   "link": "Burnett County, New South Wales",
+   "erected": "1862",
+   "parishes": 56,
+   "ja": "バーネット郡",
+   "wikidata": "Q4999679"
+  },
+  {
+   "name": "Cadell",
+   "link": "Cadell County",
+   "erected": "1862",
+   "parishes": 28,
+   "ja": "カデル郡",
+   "wikidata": "Q5016348"
+  },
+  {
+   "name": "Caira",
+   "link": "Caira County",
+   "erected": "1862",
+   "parishes": 80,
+   "ja": "カイラ郡",
+   "wikidata": "Q5017643"
+  },
+  {
+   "name": "Camden",
+   "link": "Camden County, New South Wales",
+   "erected": "1805",
+   "parishes": 55,
+   "ja": "カムデン郡",
+   "wikidata": "Q14934784"
+  },
+  {
+   "name": "Canbelego",
+   "link": "Canbelego County",
+   "erected": "1875",
+   "parishes": 52,
+   "ja": "カンベレゴ郡",
+   "wikidata": "Q5031237"
+  },
+  {
+   "name": "Clarence",
+   "link": "Clarence County",
+   "erected": "1848",
+   "parishes": 40,
+   "ja": "クラレンス郡",
+   "wikidata": "Q5126447"
+  },
+  {
+   "name": "Clarendon",
+   "link": "Clarendon County, New South Wales",
+   "erected": "1850",
+   "parishes": 36,
+   "ja": "クラレンドン郡",
+   "wikidata": "Q5126860"
+  },
+  {
+   "name": "Clarke",
+   "link": "Clarke County, New South Wales",
+   "erected": "1862",
+   "parishes": 51,
+   "ja": "クラーク郡",
+   "wikidata": "Q5127471"
+  },
+  {
+   "name": "Clive",
+   "link": "Clive County, New South Wales",
+   "erected": "1850",
+   "parishes": 54,
+   "ja": "クライヴ郡",
+   "wikidata": "Q5134537"
+  },
+  {
+   "name": "Clyde",
+   "link": "Clyde County",
+   "erected": "1862",
+   "parishes": 80,
+   "ja": "クライド郡",
+   "wikidata": "Q5136892"
+  },
+  {
+   "name": "Cook",
+   "link": "Cook County, New South Wales",
+   "erected": "1829",
+   "parishes": 45,
+   "ja": "クック郡",
+   "wikidata": "Q5166896"
+  },
+  {
+   "name": "Cooper",
+   "link": "Cooper County, New South Wales",
+   "erected": "1862",
+   "parishes": 76,
+   "ja": "クーパー郡",
+   "wikidata": "Q5167757"
+  },
+  {
+   "name": "Courallie",
+   "link": "Courallie County",
+   "erected": "1862",
+   "parishes": 54,
+   "ja": "クーラリー郡",
+   "wikidata": "Q5178091"
+  },
+  {
+   "name": "Cowley",
+   "link": "Cowley County, New South Wales",
+   "erected": "1848",
+   "parishes": 23,
+   "ja": "カウリー郡",
+   "wikidata": "Q5179759"
+  },
+  {
+   "name": "Cowper",
+   "link": "Cowper County",
+   "erected": "1862",
+   "parishes": 117,
+   "ja": "クーパー郡",
+   "wikidata": "Q5179801"
+  },
+  {
+   "name": "Culgoa",
+   "link": "Culgoa County",
+   "erected": "1884",
+   "parishes": 46,
+   "ja": "カルゴア郡",
+   "wikidata": "Q5192921"
+  },
+  {
+   "name": "Cumberland",
+   "link": "Cumberland County, New South Wales",
+   "erected": "1788",
+   "parishes": 57,
+   "ja": "カンバーランド郡",
+   "wikidata": "Q5193861"
+  },
+  {
+   "name": "Cunningham",
+   "link": "Cunningham County",
+   "erected": "1862",
+   "parishes": 59,
+   "ja": "カニンガム郡",
+   "wikidata": "Q5194314"
+  },
+  {
+   "name": "Dampier",
+   "link": "Dampier County",
+   "erected": "1848",
+   "parishes": 41,
+   "ja": "ダンピア郡",
+   "wikidata": "Q5212934"
+  },
+  {
+   "name": "Darling",
+   "link": "Darling County",
+   "erected": "1850",
+   "parishes": 36,
+   "ja": "ダーリング郡",
+   "wikidata": "Q5223912"
+  },
+  {
+   "name": "Delalah",
+   "link": "Delalah County",
+   "erected": "1884",
+   "parishes": 23,
+   "ja": "デララ郡",
+   "wikidata": "Q5253091"
+  },
+  {
+   "name": "Denham",
+   "link": "Denham County",
+   "erected": "1862",
+   "parishes": 44,
+   "ja": "デナム郡",
+   "wikidata": "Q5256969"
+  },
+  {
+   "name": "Denison",
+   "link": "Denison County",
+   "erected": "1862",
+   "parishes": 31,
+   "ja": "デニソン郡",
+   "wikidata": "Q14934796"
+  },
+  {
+   "name": "Dowling",
+   "link": "Dowling County",
+   "erected": "1862",
+   "parishes": 51,
+   "ja": "ダウリング郡",
+   "wikidata": "Q5302746"
+  },
+  {
+   "name": "Drake",
+   "link": "Drake County",
+   "erected": "1850",
+   "parishes": 39,
+   "ja": "ドレーク郡",
+   "wikidata": "Q5305594"
+  },
+  {
+   "name": "Dudley",
+   "link": "Dudley County",
+   "erected": "1848",
+   "parishes": 37,
+   "ja": "ダドリー郡",
+   "wikidata": "Q5311844"
+  },
+  {
+   "name": "Durham",
+   "link": "Durham County, New South Wales",
+   "erected": "1829",
+   "parishes": 63,
+   "ja": "ダラム郡",
+   "wikidata": "Q5316489"
+  },
+  {
+   "name": "Evelyn",
+   "link": "Evelyn County, New South Wales",
+   "erected": "1884",
+   "parishes": 41,
+   "ja": "イーヴリン郡",
+   "wikidata": "Q5416302"
+  },
+  {
+   "name": "Ewenmar",
+   "link": "Ewenmar County",
+   "erected": "1862",
+   "parishes": 53,
+   "ja": "ユーエンマー郡",
+   "wikidata": "Q5419005"
+  },
+  {
+   "name": "Farnell",
+   "link": "Farnell County",
+   "erected": "1884",
+   "parishes": 34,
+   "ja": "ファーネル郡",
+   "wikidata": "Q5435995"
+  },
+  {
+   "name": "Finch",
+   "link": "Finch County",
+   "erected": "1875",
+   "parishes": 120,
+   "ja": "フィンチ郡",
+   "wikidata": "Q5449819"
+  },
+  {
+   "name": "Fitzgerald",
+   "link": "Fitzgerald County",
+   "erected": "1884",
+   "parishes": 31,
+   "ja": "フィッツジェラルド郡",
+   "wikidata": "Q5455594"
+  },
+  {
+   "name": "Fitzroy",
+   "link": "Fitzroy County",
+   "erected": "1862",
+   "parishes": 46,
+   "ja": "フィッツロイ郡",
+   "wikidata": "Q5455694"
+  },
+  {
+   "name": "Flinders",
+   "link": "Flinders County",
+   "erected": "1862",
+   "parishes": 71,
+   "ja": "フリンダース郡",
+   "wikidata": "Q5459408"
+  },
+  {
+   "name": "Forbes",
+   "link": "Forbes County",
+   "erected": "1862",
+   "parishes": 38,
+   "ja": "フォーブス郡",
+   "wikidata": "Q5467237"
+  },
+  {
+   "name": "Franklin",
+   "link": "Franklin County, New South Wales",
+   "erected": "1862",
+   "parishes": 44,
+   "ja": "フランクリン郡",
+   "wikidata": "Q5491386"
+  },
+  {
+   "name": "Georgiana",
+   "link": "Georgiana County",
+   "erected": "1829",
+   "parishes": 59,
+   "ja": "ジョージアナ郡",
+   "wikidata": "Q5548101"
+  },
+  {
+   "name": "Gipps",
+   "link": "Gipps County",
+   "erected": "1862",
+   "parishes": 71,
+   "ja": "ギップス郡",
+   "wikidata": "Q5564056"
+  },
+  {
+   "name": "Gloucester",
+   "link": "Gloucester County, New South Wales",
+   "erected": "1829",
+   "parishes": 79,
+   "ja": "グロスター郡",
+   "wikidata": "Q5572035"
+  },
+  {
+   "name": "Gordon",
+   "link": "Gordon County, New South Wales",
+   "erected": "1850",
+   "parishes": 39,
+   "ja": "ゴードン郡",
+   "wikidata": "Q5585027"
+  },
+  {
+   "name": "Gough",
+   "link": "Gough County",
+   "erected": "1862",
+   "parishes": 63,
+   "ja": "ゴフ郡",
+   "wikidata": "Q5588186"
+  },
+  {
+   "name": "Goulburn",
+   "link": "Goulburn County",
+   "erected": "1850",
+   "parishes": 38,
+   "ja": "ゴールバーン郡",
+   "wikidata": "Q5588235"
+  },
+  {
+   "name": "Gowen",
+   "link": "Gowen County",
+   "erected": "1850",
+   "parishes": 51,
+   "ja": "ゴーウェン郡",
+   "wikidata": "Q5590040"
+  },
+  {
+   "name": "Gregory",
+   "link": "Gregory County, New South Wales",
+   "erected": "1862",
+   "parishes": 91,
+   "ja": "グレゴリー郡",
+   "wikidata": "Q5606863"
+  },
+  {
+   "name": "Gresham",
+   "link": "Gresham County",
+   "erected": "1850",
+   "parishes": 33,
+   "ja": "グレシャム郡",
+   "wikidata": "Q5607576"
+  },
+  {
+   "name": "Gunderbooka",
+   "link": "Gunderbooka County",
+   "erected": "1875",
+   "parishes": 45,
+   "ja": "ガンダーブーカ郡",
+   "wikidata": "Q5618616"
+  },
+  {
+   "name": "Harden",
+   "link": "Harden County",
+   "erected": "1850",
+   "parishes": 42,
+   "ja": "ハーデン郡",
+   "wikidata": "Q5655861"
+  },
+  {
+   "name": "Hardinge",
+   "link": "Hardinge County",
+   "erected": "1862",
+   "parishes": 45,
+   "ja": "ハーディング郡",
+   "wikidata": "Q5656153"
+  },
+  {
+   "name": "Hawes",
+   "link": "Hawes County",
+   "erected": "1848",
+   "parishes": 39,
+   "ja": "ホーズ郡",
+   "wikidata": "Q5684719"
+  },
+  {
+   "name": "Hume",
+   "link": "Hume County",
+   "erected": "1862",
+   "parishes": 43,
+   "ja": "ヒューム郡",
+   "wikidata": "Q5940595"
+  },
+  {
+   "name": "Hunter",
+   "link": "Hunter County",
+   "erected": "1829",
+   "parishes": 64,
+   "ja": "ハンター郡",
+   "wikidata": "Q5944297"
+  },
+  {
+   "name": "Inglis",
+   "link": "Inglis County",
+   "erected": "1850",
+   "parishes": 22,
+   "ja": "イングリス郡",
+   "wikidata": "Q6032737"
+  },
+  {
+   "name": "Irrara",
+   "link": "Irrara County",
+   "erected": "1884",
+   "parishes": 47,
+   "ja": "イララ郡",
+   "wikidata": "Q14934844"
+  },
+  {
+   "name": "Jamison",
+   "link": "Jamison County",
+   "erected": "1862",
+   "parishes": 64,
+   "ja": "ジェイミソン郡",
+   "wikidata": "Q6147857"
+  },
+  {
+   "name": "Kennedy",
+   "link": "Kennedy County",
+   "erected": "1862",
+   "parishes": 61,
+   "ja": "ケネディ郡",
+   "wikidata": "Q6389602"
+  },
+  {
+   "name": "Kilfera",
+   "link": "Kilfera County",
+   "erected": "1884",
+   "parishes": 15,
+   "ja": "キルフェラ郡",
+   "wikidata": "Q6406837"
+  },
+  {
+   "name": "Killara",
+   "link": "Killara County",
+   "erected": "1875",
+   "parishes": 53,
+   "ja": "キララ郡",
+   "wikidata": "Q6407288"
+  },
+  {
+   "name": "King",
+   "link": "King County, New South Wales",
+   "erected": "1829",
+   "parishes": 48,
+   "ja": "キング郡",
+   "wikidata": "Q6411377"
+  },
+  {
+   "name": "Landsborough",
+   "link": "Landsborough County",
+   "erected": "1875",
+   "parishes": 25,
+   "ja": "ランズボロー郡",
+   "wikidata": "Q6485045"
+  },
+  {
+   "name": "Leichhardt",
+   "link": "Leichhardt County",
+   "erected": "1862",
+   "parishes": 105,
+   "ja": "ライカート郡",
+   "wikidata": "Q6519297"
+  },
+  {
+   "name": "Lincoln",
+   "link": "Lincoln County, New South Wales",
+   "erected": "1850",
+   "parishes": 52,
+   "ja": "リンカーン郡",
+   "wikidata": "Q6550595"
+  },
+  {
+   "name": "Livingstone",
+   "link": "Livingstone County, New South Wales",
+   "erected": "1862",
+   "parishes": 54,
+   "ja": "リヴィングストン郡",
+   "wikidata": "Q6659719"
+  },
+  {
+   "name": "Macquarie",
+   "link": "Macquarie County",
+   "erected": "1830",
+   "parishes": 62,
+   "ja": "マッコーリー郡",
+   "wikidata": "Q6724961"
+  },
+  {
+   "name": "Manara",
+   "link": "Manara County",
+   "erected": "1884",
+   "parishes": 43,
+   "ja": "マナラ郡",
+   "wikidata": "Q6746950"
+  },
+  {
+   "name": "Menindee",
+   "link": "Menindee County",
+   "erected": "1862",
+   "parishes": 29,
+   "ja": "メニンディー郡",
+   "wikidata": "Q6817066"
+  },
+  {
+   "name": "Mitchell",
+   "link": "Mitchell County, New South Wales",
+   "erected": "1862",
+   "parishes": 40,
+   "ja": "ミッチェル郡",
+   "wikidata": "Q6881176"
+  },
+  {
+   "name": "Monteagle",
+   "link": "Monteagle County",
+   "erected": "1850",
+   "parishes": 35,
+   "ja": "モンティーグル郡",
+   "wikidata": "Q6904978"
+  },
+  {
+   "name": "Mootwingee",
+   "link": "Mootwingee County",
+   "erected": "1884",
+   "parishes": 39,
+   "ja": "ムートウィンジー郡",
+   "wikidata": "Q6908743"
+  },
+  {
+   "name": "Mossgiel",
+   "link": "Mossgiel County",
+   "erected": "1884",
+   "parishes": 87,
+   "ja": "モスギール郡",
+   "wikidata": "Q6916658"
+  },
+  {
+   "name": "Mouramba",
+   "link": "Mouramba County",
+   "erected": "1884",
+   "parishes": 64,
+   "ja": "ムーランバ郡",
+   "wikidata": "Q14934921"
+  },
+  {
+   "name": "Murchison",
+   "link": "Murchison County",
+   "erected": "1862",
+   "parishes": 48,
+   "ja": "マーチソン郡",
+   "wikidata": "Q14934925"
+  },
+  {
+   "name": "Murray",
+   "link": "Murray County, New South Wales",
+   "erected": "1829",
+   "parishes": 54,
+   "ja": "マレー郡",
+   "wikidata": "Q6939179"
+  },
+  {
+   "name": "Nandewar",
+   "link": "Nandewar County",
+   "erected": "1862",
+   "parishes": 33,
+   "ja": "ナンデワー郡",
+   "wikidata": "Q6963214"
+  },
+  {
+   "name": "Napier",
+   "link": "Napier County",
+   "erected": "1850",
+   "parishes": 29,
+   "ja": "ネイピア郡",
+   "wikidata": "Q6964904"
+  },
+  {
+   "name": "Narran",
+   "link": "Narran County",
+   "erected": "1875",
+   "parishes": 97,
+   "ja": "ナラン郡",
+   "wikidata": "Q6966192"
+  },
+  {
+   "name": "Narromine",
+   "link": "Narromine County",
+   "erected": "1862",
+   "parishes": 46,
+   "ja": "ナロマイン郡",
+   "wikidata": "Q6966258"
+  },
+  {
+   "name": "Nicholson",
+   "link": "Nicholson County",
+   "erected": "1862",
+   "parishes": 70,
+   "ja": "ニコルソン郡",
+   "wikidata": "Q7026612"
+  },
+  {
+   "name": "Northumberland",
+   "link": "Northumberland County, New South Wales",
+   "erected": "1804",
+   "parishes": 68,
+   "ja": "ノーサンバーランド郡",
+   "wikidata": "Q7059795"
+  },
+  {
+   "name": "Oxley",
+   "link": "Oxley County",
+   "erected": "1862",
+   "parishes": 43,
+   "ja": "オクスリー郡",
+   "wikidata": "Q7115685"
+  },
+  {
+   "name": "Parry",
+   "link": "Parry County",
+   "erected": "1848",
+   "parishes": 35,
+   "ja": "パリー郡",
+   "wikidata": "Q7139873"
+  },
+  {
+   "name": "Perry",
+   "link": "Perry County, New South Wales",
+   "erected": "1862",
+   "parishes": 58,
+   "ja": "ペリー郡",
+   "wikidata": "Q7169746"
+  },
+  {
+   "name": "Phillip",
+   "link": "Phillip County",
+   "erected": "1829",
+   "parishes": 45,
+   "ja": "フィリップ郡",
+   "wikidata": "Q7185652"
+  },
+  {
+   "name": "Poole",
+   "link": "Poole County",
+   "erected": "1884",
+   "parishes": 12,
+   "ja": "プール郡",
+   "wikidata": "Q14934978"
+  },
+  {
+   "name": "Pottinger",
+   "link": "Pottinger County",
+   "erected": "1850",
+   "parishes": 64,
+   "ja": "ポッティンジャー郡",
+   "wikidata": "Q7235362"
+  },
+  {
+   "name": "Raleigh",
+   "link": "Raleigh County, New South Wales",
+   "erected": "1848",
+   "parishes": 31,
+   "ja": "ローリー郡",
+   "wikidata": "Q7286905"
+  },
+  {
+   "name": "Rankin",
+   "link": "Rankin County, New South Wales",
+   "erected": "1875",
+   "parishes": 36,
+   "ja": "ランキン郡",
+   "wikidata": "Q7293253"
+  },
+  {
+   "name": "Richmond",
+   "link": "Richmond County, New South Wales",
+   "erected": "1848",
+   "parishes": 36,
+   "ja": "リッチモンド郡",
+   "wikidata": "Q7330796"
+  },
+  {
+   "name": "Robinson",
+   "link": "Robinson County",
+   "erected": "1884",
+   "parishes": 46,
+   "ja": "ロビンソン郡",
+   "wikidata": "Q7352996"
+  },
+  {
+   "name": "Rous",
+   "link": "Rous County",
+   "erected": "1848",
+   "parishes": 74,
+   "ja": "ラウス郡",
+   "wikidata": "Q7371311"
+  },
+  {
+   "name": "Roxburgh",
+   "link": "Roxburgh County",
+   "erected": "1829",
+   "parishes": 48,
+   "ja": "ロクスバラ郡",
+   "wikidata": "Q7372396"
+  },
+  {
+   "name": "Sandon",
+   "link": "Sandon County",
+   "erected": "1850",
+   "parishes": 44,
+   "ja": "サンドン郡",
+   "wikidata": "Q7416450"
+  },
+  {
+   "name": "Selwyn",
+   "link": "Selwyn County, New South Wales",
+   "erected": "1862",
+   "parishes": 48,
+   "ja": "セルウィン郡",
+   "wikidata": "Q7448913"
+  },
+  {
+   "name": "St Vincent",
+   "link": "St Vincent County",
+   "erected": "1829",
+   "parishes": 76,
+   "ja": "セント・ヴィンセント郡",
+   "wikidata": "Q7595612"
+  },
+  {
+   "name": "Stapylton",
+   "link": "Stapylton County",
+   "erected": "1862",
+   "parishes": 57,
+   "ja": "ステイプルトン郡",
+   "wikidata": "Q7600500"
+  },
+  {
+   "name": "Sturt",
+   "link": "Sturt County",
+   "erected": "1862",
+   "parishes": 42,
+   "ja": "スタート郡",
+   "wikidata": "Q7629138"
+  },
+  {
+   "name": "Taila",
+   "link": "Taila County",
+   "erected": "1862",
+   "parishes": 42,
+   "ja": "タイラ郡",
+   "wikidata": "Q7676086"
+  },
+  {
+   "name": "Tandora",
+   "link": "Tandora County",
+   "erected": "1884",
+   "parishes": 27,
+   "ja": "タンドラ郡",
+   "wikidata": "Q7682485"
+  },
+  {
+   "name": "Tara",
+   "link": "Tara County",
+   "erected": "1862",
+   "parishes": 54,
+   "ja": "タラ郡",
+   "wikidata": "Q14935014"
+  },
+  {
+   "name": "Thoulcanna",
+   "link": "Thoulcanna County",
+   "erected": "1884",
+   "parishes": 19,
+   "ja": "ソウルカナ郡",
+   "wikidata": "Q7797025"
+  },
+  {
+   "name": "Tongowoko",
+   "link": "Tongowoko County",
+   "erected": "1884",
+   "parishes": 20,
+   "ja": "トンゴウォコ郡",
+   "wikidata": "Q7821136"
+  },
+  {
+   "name": "Townsend",
+   "link": "Townsend County",
+   "erected": "1862",
+   "parishes": 111,
+   "ja": "タウンゼンド郡",
+   "wikidata": "Q7830168"
+  },
+  {
+   "name": "Ularara",
+   "link": "Ularara County",
+   "erected": "1884",
+   "parishes": 29,
+   "ja": "ウララ郡",
+   "wikidata": "Q7878750"
+  },
+  {
+   "name": "Urana",
+   "link": "Urana County",
+   "erected": "1862",
+   "parishes": 73,
+   "ja": "ユラナ郡",
+   "wikidata": "Q7899632"
+  },
+  {
+   "name": "Vernon",
+   "link": "Vernon County, New South Wales",
+   "erected": "1848",
+   "parishes": 44,
+   "ja": "ヴァーノン郡",
+   "wikidata": "Q7922096"
+  },
+  {
+   "name": "Wakool",
+   "link": "Wakool County",
+   "erected": "1862",
+   "parishes": 98,
+   "ja": "ワクール郡",
+   "wikidata": "Q7961204"
+  },
+  {
+   "name": "Waljeers",
+   "link": "Waljeers County",
+   "erected": "1862",
+   "parishes": 60,
+   "ja": "ウォルジアーズ郡",
+   "wikidata": "Q7961981"
+  },
+  {
+   "name": "Wallace",
+   "link": "Wallace County, New South Wales",
+   "erected": "1848",
+   "parishes": 65,
+   "ja": "ウォレス郡",
+   "wikidata": "Q14935030"
+  },
+  {
+   "name": "Waradgery",
+   "link": "Waradgery County",
+   "erected": "1862",
+   "parishes": 83,
+   "ja": "ワラジェリー郡",
+   "wikidata": "Q7968767"
+  },
+  {
+   "name": "Wellesley",
+   "link": "Wellesley County",
+   "erected": "1848",
+   "parishes": 49,
+   "ja": "ウェルズリー郡",
+   "wikidata": "Q7981243"
+  },
+  {
+   "name": "Wellington",
+   "link": "Wellington County, New South Wales",
+   "erected": "1829",
+   "parishes": 59,
+   "ja": "ウェリントン郡",
+   "wikidata": "Q7981368"
+  },
+  {
+   "name": "Wentworth",
+   "link": "Wentworth County",
+   "erected": "1862",
+   "parishes": 71,
+   "ja": "ウェントワース郡",
+   "wikidata": "Q7983016"
+  },
+  {
+   "name": "Werunda",
+   "link": "Werunda County",
+   "erected": "1875",
+   "parishes": 33,
+   "ja": "ウェルンダ郡",
+   "wikidata": "Q7983622"
+  },
+  {
+   "name": "Westmoreland",
+   "link": "Westmoreland County, New South Wales",
+   "erected": "1814",
+   "parishes": 46,
+   "ja": "ウェストモーランド郡",
+   "wikidata": "Q7989279"
+  },
+  {
+   "name": "White",
+   "link": "White County, New South Wales",
+   "erected": "1862",
+   "parishes": 47,
+   "ja": "ホワイト郡",
+   "wikidata": "Q7994610"
+  },
+  {
+   "name": "Windeyer",
+   "link": "Windeyer County",
+   "erected": "1862",
+   "parishes": 47,
+   "ja": "ウィンディアー郡",
+   "wikidata": "Q8024139"
+  },
+  {
+   "name": "Woore",
+   "link": "Woore County",
+   "erected": "1884",
+   "parishes": 32,
+   "ja": "ウーア郡",
+   "wikidata": "Q8034028"
+  },
+  {
+   "name": "Wynyard",
+   "link": "Wynyard County",
+   "erected": "1850",
+   "parishes": 53,
+   "ja": "ウィンヤード郡",
+   "wikidata": "Q8040260"
+  },
+  {
+   "name": "Yancowinna",
+   "link": "Yancowinna County",
+   "erected": "1884",
+   "parishes": 50,
+   "ja": "ヤンコウィナ郡",
+   "wikidata": "Q8048305"
+  },
+  {
+   "name": "Yanda",
+   "link": "Yanda County",
+   "erected": "1875",
+   "parishes": 55,
+   "ja": "ヤンダ郡",
+   "wikidata": "Q8048314"
+  },
+  {
+   "name": "Yantara",
+   "link": "Yantara County",
+   "erected": "1884",
+   "parishes": 33,
+   "ja": "ヤンタラ郡",
+   "wikidata": "Q8048979"
+  },
+  {
+   "name": "Young",
+   "link": "Young County, New South Wales",
+   "erected": "1875",
+   "parishes": 58,
+   "ja": "ヤング郡",
+   "wikidata": "Q8058055"
+  },
+  {
+   "name": "Yungnulgra",
+   "link": "Yungnulgra County",
+   "erected": "1884",
+   "parishes": 39,
+   "ja": "ユンヌルグラ郡",
+   "wikidata": "Q8061280"
+  }
+ ]
+}

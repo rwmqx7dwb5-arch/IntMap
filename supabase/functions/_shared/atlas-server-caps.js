@@ -15,8 +15,10 @@
 //      a row that writes, asks or shows something would run here with none of the page's guards);
 //    · fetches only hosts written in this file — the URL is never built from an argument that is text;
 //    · states what it did not do: a part of the capability it does not cover is `part_unsupported_on_server`, not a smaller answer.
-//  ⚠ NO TYPE ANNOTATIONS, NO IMPORTS — scripts/static-checks.mjs parses committed .js as plain JavaScript and a node test runs it as is.
+//  Keep the shared lane usable from both Deno and Node.
 // ============================================================================
+
+import { digestJobPart } from "./atlas-job-core.js";
 
 const SWPC = 'https://services.swpc.noaa.gov/';
 
@@ -231,10 +233,13 @@ const gisJob = {
     try {
       const spec = { op: String(a.op), inputs, params: a.params, names, lineage, strict: a.strict === true };
       if (ctx.partition) Object.assign(spec, { partition: ctx.partition.ref, inputColumns: ctx.partition.columns });
-      const execute = ctx.partition?.remote && ctx.executor ? ctx.executor.gis : ctx.gis.run;
-      r = await execute({ ...spec, signal: ctx.signal });
+      const remote = typeof ctx.executor?.gis === 'function' && (ctx.partition?.remote ?? true);
+      if (remote && !ctx.partition) spec.inputDigest = await digestJobPart(JSON.parse(JSON.stringify(spec)));
+      const execute = remote ? ctx.executor.gis : ctx.gis.run;
+      r = await execute({ ...spec, ...(remote && !ctx.partition && { workerJobId: ctx.workerJobId }), signal: ctx.signal });
     }
     catch (e) { return { ok: false, code: String((e && e.code) || 'op_failed'), text: String((e && e.detail) || (e && e.message) || e).slice(0, 300) }; }
+    if (r.pending) return { ok: false, code: "task_pending", text: "Independent GIS computation is pending.", remoteTask: r.task };
     const head = r.features.slice(0, 5).map((f) => (f && f.properties ? f.properties : {}));
     const dataset = { ...r.metadata, lineage: lineageOf(lineage) };
     return {
@@ -249,6 +254,7 @@ const gisJob = {
 const PROGRAM_ENGINES = Object.freeze(["python", "duckdb", "mcp"]);
 
 function computeTwin(engines) {
+  const fileEngines = engines.filter((engine) => engine !== "mcp");
   return {
     id: "compute.run",
     needs: ["executor"],
@@ -257,6 +263,10 @@ function computeTwin(engines) {
       location: "compute-worker", engines, input: "named job outputs or supplied files",
       output: "versioned structured values, tables and files", stateEffects: "job artifacts only",
       resume: "completed result; MCP task identifier when offered",
+      workspace: fileEngines.length ? {
+        language: fileEngines, binaryFiles: true, network: false, geometry: false, persistFiles: true,
+        packages: engines.includes("duckdb") ? ["duckdb"] : [],
+      } : null,
     },
     args: '{"engine":"' + engines.join('"|"') + '","code"?:str,"inputs"?:[job output ref,…],"files"?:[{name,encoding,content}],"outputs"?:[file name,…],"tool"?:str,"arguments"?:{…}} — Python can read INPUTS and FILES and assigns result; DuckDB SELECT reads input_0 onward and file_0 onward; MCP uses an operator-approved read-only tool.',
     async run(args, ctx) {
@@ -270,12 +280,15 @@ function computeTwin(engines) {
         if (value == null || value.noFeatures) return { ok: false, code: "input_unavailable", text: "A named program input has no usable dataset: " + String(input) };
         wire.push(value);
       }
-      const got = await ctx.executor.program({ ...args, engine, inputs: wire, signal: ctx.signal, taskId: ctx.remoteTaskId });
+      const got = await ctx.executor.program({ ...args, engine, inputs: wire, signal: ctx.signal, taskId: ctx.remoteTaskId,
+        workerJobId: engine === "mcp" ? undefined : ctx.workerJobId });
       if (got.pending) return { ok: false, code: "task_pending", text: got.message || "External computation is pending.", remoteTask: got.task };
       const provenance = { kind: "compute", language: engine, inputs: wire.map((item) => item?.intmap?.version || null),
         external: got.provenance, untrusted: got.untrusted === true };
       const { raw: _externalRaw, resources, ...external } = got;
       const value = { result: got.result ?? (engine === "mcp" ? external : null), columns: got.columns, files: got.files, stdout: got.stdout };
+      provenance.inputVersion = await digestJobPart([engine, args, wire]);
+      provenance.outputVersion = await digestJobPart(value);
       const evidence = (args.inputs || []).map((input, index) => ({ input: typeof input === "string" ? input : index, version: wire[index]?.intmap?.version || null }));
       const sources = got.provenance?.url ? [{ url: got.provenance.url, title: got.provenance.server || "MCP compute" }] : [];
       return { ok: true, text: engine === "mcp" ? got.text || "External computation completed." : "Computed with " + engine + ".",
@@ -310,7 +323,8 @@ export function makeServerCaps(o) {
   const registry = engines.length ? { ...SERVER_CAPS, "compute.run": computeTwin(engines) } : SERVER_CAPS;
   return {
     partitionedGis: !!gis,
-    independentCompute: !!executor,
+    independentCompute: typeof executor?.gis === "function",
+    cancelCompute: executor?.cancel,
     catalogue: () => Object.values(registry).map(({ id, args, placement }) => ({ id, args, ...(placement ? { placement } : {}) })),
     has: (id) => Object.prototype.hasOwnProperty.call(registry, String(id || '')),
     /* which arguments of a twin hold datasets (the twin's own declaration; none when it declares none) */
@@ -326,7 +340,8 @@ export function makeServerCaps(o) {
       if ((t.needs || []).includes('db') && !(db && typeof db.rpc === 'function')) return { ok: false, code: 'no_db', text: 'This runtime has no database lane for "' + t.id + '".' };
       /* a twin never waits on an upstream without a clock: 20 s (observation: NOAA SWPC answers in under 2 s; this only has to stay inside the 150 s lease). Expires with the lease. */
       const signal = (ctx && ctx.signal) || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined);
-      try { return await t.run(args || {}, { fetch: f, signal, db, gis, fetchGeoJson, executor, remoteTaskId: ctx?.remoteTaskId, partition: ctx?.partition, outputs: (ctx && ctx.outputs) || null }); }
+      try { return await t.run(args || {}, { fetch: f, signal, db, gis, fetchGeoJson, executor,
+        remoteTaskId: ctx?.remoteTaskId, workerJobId: ctx?.workerJobId, partition: ctx?.partition, outputs: (ctx && ctx.outputs) || null }); }
       catch (e) { return { ok: false, code: e?.code || 'twin_threw', text: String(e && e.message || e).slice(0, 300) }; }
     },
   };
