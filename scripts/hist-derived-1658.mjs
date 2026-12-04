@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { join } from 'node:path';
@@ -41,6 +41,7 @@ units.sort((a,b)=>a.s-b.s||a.key.localeCompare(b.key));
 writeFileSync(join(process.env.INTMAP_HISTRECON_WITHHELD_DIR,'recon-withheld.json'),JSON.stringify({
   ...parts[0],parts:Object.keys(inputs),units,
 })+'\n');
+try {
 const wholePath = 'data/hist-admin-recon.js';
 const scopedPath = join(out,'arg-reconstruction.js');
 const parse = (s) => JSON.parse(s.slice(s.indexOf('=') + 1, s.lastIndexOf(';')));
@@ -72,11 +73,16 @@ writeFileSync(wholePath,combined);
 run('scripts/build-hist-admin-recon.mjs','--check');
 const baselineClaims=JSON.parse(read('data/hist-fidelity.json')).claims;
 run('scripts/build-hist-admin-fill.mjs');
-run('scripts/build-hist-admin-fill.mjs','--check');
+const fillVerified = new Promise(resolve => {
+  const child=spawn(process.execPath,['scripts/build-hist-admin-fill.mjs','--check'],{stdio:'inherit'});
+  child.once('error',()=>resolve(false));
+  child.once('exit',code=>resolve(code===0));
+});
 run('scripts/build-border-coast.mjs');
 run('scripts/build-hist-courses.mjs','--rebasis');
 run('scripts/build-hist-courses.mjs','--check');
 run('scripts/build-border-provenance.mjs','--gaps');
+run('scripts/build-hist-admin-continuity.mjs');
 run('scripts/build-hist-admin-continuity.mjs','--check');
 run('scripts/hist-fidelity.mjs','--update');
 const claims=JSON.parse(read('data/hist-fidelity.json')).claims;
@@ -107,6 +113,7 @@ function collectDetail(family,global,output) {
 }
 const fillFiles=collectDetail('hist-admin-fill','__HISTADMFILL','fill-detail');
 const argFiles=collectDetail('hist-admin-recon','__HISTADMRECON','arg-detail');
+assert.ok(await fillVerified,'The fill must pass its independent verification');
 const result = git('diff','--binary','--full-index','HEAD');
 writeFileSync(join(out,'result.patch'),result);
 writeFileSync(join(out,'receipt.json'),JSON.stringify({
@@ -116,3 +123,12 @@ writeFileSync(join(out,'receipt.json'),JSON.stringify({
   patchSha256: digest(result),
   fillFiles, argFiles,
 },null,2)+'\n');
+} catch (error) {
+  const patch=git('diff','--binary','--full-index','HEAD');
+  writeFileSync(join(out,'partial.patch'),patch);
+  writeFileSync(join(out,'partial-receipt.json'),JSON.stringify({
+    revision:git('rev-parse','HEAD').toString().trim(),
+    patchSha256:digest(patch),reason:error.message,
+  },null,2)+'\n');
+  throw error;
+}
