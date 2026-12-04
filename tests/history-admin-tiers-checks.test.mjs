@@ -22,7 +22,9 @@
  *  calls (#R680: a hand list drops the third tier the day it is added).
  * ==========================================================================*/
 import { rowIsToday } from '../js/admin-present.js';
-import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT } from '../js/border-style.js';
+import { administrativeDisplayRules, displayLevelAt, displayLevelExpression } from '../js/admin-display-hierarchy.js';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -326,7 +328,7 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
-  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT });
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT, administrativeDisplayRules, displayLevelAt, displayLevelExpression, booleanPointInPolygon });
   win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
@@ -755,7 +757,7 @@ test('#R707 ④ 両方の層が、同じ feature に同じ順位を与える', a
 test('#R707 ⑤ 順位は絞り込みではない——有効な区分は1件も減らない', async () => {
   const n = 9;
   for (const { t, spec, feats } of await drawn()) {
-    assert.equal(spec.filter, undefined, `${t.lbl}: 名前の層に filter が付いた——順位は何を描くかを変えてはならない`);
+    assert.ok(!spec.filter || JSON.stringify(spec.filter).includes('"zoom"'), 'a display tier can only delay a label by zoom');
     assert.equal(feats.length, n, `${t.lbl}: 合成記録の ${n} 件のうち ${feats.length} 件しか届いていない`);
   }
 });

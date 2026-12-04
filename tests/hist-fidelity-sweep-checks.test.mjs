@@ -1,3 +1,4 @@
+import { administrativeAnchor, displayLevelAt } from '../js/admin-display-hierarchy.js';
 /* ══ hist-fidelity-sweep — eight claims the historical map made, each answered by the rule that made it ══
  *
  *  The day's other work (dev-notes/2026-10-01-*) listed what it saw on the map and did not fix. This file
@@ -101,13 +102,12 @@ test('③ 1950: one name candidate per prefecture, not one per island', () => {
   /* js/time-admin1.js `labelsFor`, lifted and run against the era module the page builds first — with
      `eraBorders`, the one place the file reads that module through the global */
   /* (hist-modern-admin) `presentOn` false: no present-day tiles here, so every era name is the era's */
-  const box = vm.createContext({ window: { IntMapTimeBorders: api }, presentOn: () => false });
+  const box = vm.createContext({ window: { IntMapTimeBorders: api }, presentOn: () => false, displayRules: [], administrativeAnchor, displayLevelAt, booleanPointInPolygon: undefined });
   const TAsrc = codeOnly(rd('js/time-admin1.js'));
   vm.runInContext(liftFunction(TAsrc, 'eraBorders') + ';' + liftFunction(TAsrc, 'labelsFor'), box);
   const out = box.labelsFor(fc);
-  const outer = out.features.reduce((n, f) => n + (f.geometry.type === 'Polygon' ? 1 : f.geometry.coordinates.length), 0);
-  assert.equal(outer, feats.length, 'one outer ring — one renderer candidate — per prefecture');
-  assert.ok(out.features.every((f) => f.geometry.type === 'Polygon'));
+  assert.equal(out.features.length, feats.length, 'one stable point per prefecture');
+  assert.ok(out.features.every((f) => f.geometry.type === 'Point'));
   /* the unit is named by its row: two units with one name keep two names */
   const twin = { type: 'FeatureCollection', features: [feats[0], { ...feats[1], properties: { ...feats[1].properties, NAME: feats[0].properties.NAME } }] };
   assert.equal(box.labelsFor(twin).features.length, 2);

@@ -40,6 +40,39 @@ export function ADMIN_PAINT(displayLevel) {
     'line-opacity': Array.isArray(opacity) ? structuredClone(opacity) : opacity,
   };
 }
+const ADMIN_MIN_ZOOM = [0, 6, 8];
+
+function valueAt(stops, zoom) {
+  if (!Array.isArray(stops)) return stops;
+  if (zoom <= stops[0]) return stops[1];
+  for (let i = 2; i < stops.length; i += 2) {
+    if (zoom <= stops[i]) {
+      const fraction = (zoom - stops[i - 2]) / (stops[i] - stops[i - 2]);
+      return stops[i - 1] + fraction * (stops[i + 1] - stops[i - 1]);
+    }
+  }
+  return stops.at(-1);
+}
+
+const matchDisplay = (display, values) => ['match', display, 1, values[0], 2, values[1], values[2]];
+
+/** A source layer can contain units belonging to more than one visual hierarchy. */
+export function ADMIN_CLASSIFIED_PAINT(display) {
+  if (Number.isInteger(display)) return ADMIN_PAINT(display);
+  const widthStops = [...new Set(ADMIN_STYLE.flatMap(s => s.width.filter((_, i) => i % 2 === 0)))];
+  widthStops.sort((a, b) => a - b);
+  // A sub-pixel transition at the tier's minimum keeps zoom as the outer style expression.
+  const opacityStops = [3, 5.999, 6, 7.999, 8];
+  return {
+    'line-color': matchDisplay(display, ADMIN_STYLE.map(style => style.color)),
+    'line-dasharray': matchDisplay(display, ADMIN_STYLE.map(style => ['literal', style.dash])),
+    'line-width': ['interpolate', ['linear'], ['zoom'],
+      ...widthStops.flatMap(z => [z, matchDisplay(display, ADMIN_STYLE.map(style => valueAt(style.width, z)))])],
+    'line-opacity': ['interpolate', ['linear'], ['zoom'], ...opacityStops.flatMap(z =>
+      [z, matchDisplay(display, ADMIN_STYLE.map((style, i) => z < ADMIN_MIN_ZOOM[i] ? 0 :
+        valueAt(Array.isArray(style.opacity) ? style.opacity.slice(3) : style.opacity, z)))])],
+  };
+}
 /* (hist-border-same-look) THE WHOLE LINE, NOT ONLY ITS COLOUR AND WIDTH.
    「歴史地図は、現在の地図の国境や地方区分境界線と、ちょっと違う…見た目を同じにしろ」(2026-10-06).
    #R212 shared the colour and the ladder, but the rest of the stroke stayed written per layer, and it

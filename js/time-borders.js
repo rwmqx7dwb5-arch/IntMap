@@ -1882,8 +1882,8 @@ export function timeBorders(HOST){
               if(!mid||!kept.every(k=>{ const km=_partMid(k); return km&&_gcKm(mid,km)>_discKm(it.part.km)+_discKm(_partKm2(k)); })) continue;
             }
             /* (hist-fidelity-sweep) `asParts`: hand back the chosen PART as a polygon instead of its pole —
-               the renderer finds the pole itself, in its own worker, once per outer ring, and a part is one
-               ring. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
+               the subdivision reader can choose its own anchor before the renderer splits the shape
+               into tiles. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
                took 391 ms for the 794 units in force at 1950-07-01 and 512 ms for the 688 of 1900, on the
                thread that paints; choosing the parts is the cheap half of this function. */
             const pt=asParts?null:_anchor(it.part,i===0?it.geom:null); if(!asParts&&!pt) continue;

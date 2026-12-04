@@ -1,4 +1,4 @@
-import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT } from '../js/border-style.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown
@@ -603,7 +603,7 @@ test('#R705 Cesium preserves dash ratios and represents zero gaps with solid mat
    Placement with real era bundles is measured by r707-chronos-labelplacement. */
 function definitions() {
   const result = [];
-  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => 20 - 3 * level, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, A1_RANK: true, before: undefined });
+  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => ['interpolate', ['linear'], ['zoom'], 1, 15 - 3 * level, 4, 20 - 3 * level], halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, ADMIN_CLASSIFIED_PAINT, A1_RANK: true, before: undefined });
   for (const [file, id] of [['js/time-borders.js', 'imtb-lbl'], ['js/time-borders.js', 'imtb-lbl2'], ['js/place-labels.js', 'ofm-country']]) {
     const line = rd(file).split('\n').find(l => l.includes("has('" + id + "')") && l.includes('layers.add('));
     assert.ok(line, 'definition exists: ' + id); vm.runInContext(line, ctx);
@@ -636,6 +636,8 @@ function definitions() {
   for (const [displayLevel, minZ] of [[1, 0], [2, 6], [3, 8]]) {
     const lbl = displayLevel === 1 ? 'imta-lbl' : 'imta' + displayLevel + '-lbl';
     ctx.cfg = { lbl, src: lbl + '-src', lnSrc: lbl + '-line-src', line: lbl + '-line', minZ, displayLevel };
+    ctx.lineDisplay = ctx.fallbackDisplay = displayLevel;
+    ctx.labelDisplay = ['number', ['get', '_displayLevel'], displayLevel];
     ctx.sources = [ctx.cfg.src, ctx.cfg.lnSrc];
     ctx.layers = [ctx.cfg.line];
     outdated = true;
@@ -644,8 +646,12 @@ function definitions() {
     outdated = false;
     assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' attaches when its source is current');
     const definition = defs.get(lbl);
-    assert.equal(definition.paint['text-color'], ADMIN_PAINT(displayLevel)['line-color']);
-    assert.equal(definition.layout['text-size'], 20 - 3 * displayLevel);
+    const color = createExpression(plain(definition.paint['text-color']), 'layers[0].paint.text-color');
+    assert.equal(color.result, 'success');
+    const size = createExpression(plain(definition.layout['text-size']), 'layers[0].layout.text-size');
+    assert.equal(size.result, 'success');
+    const feature = { properties: { _displayLevel: displayLevel } };
+    assert.equal(size.value.evaluate({ zoom: 8 }, feature), 20 - 3 * displayLevel);
     assert.deepEqual(plain(defs.get(ctx.cfg.line).paint), ADMIN_PAINT(displayLevel));
     const opacity = createExpression(plain(definition.paint['text-opacity']), 'layers[0].paint.text-opacity');
     assert.equal(opacity.result, 'success', lbl + ' has a valid opacity expression');
