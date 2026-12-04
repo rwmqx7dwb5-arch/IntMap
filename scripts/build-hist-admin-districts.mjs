@@ -4,21 +4,26 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import polygonClipping from 'polygon-clipping';
 import { areaKm2 } from '../js/year-book.js';
+import { ringMarkerForBundle } from './build-border-coast.mjs';
 import { annexPolys } from './histrecon/annex.mjs';
 import { datasetOf } from './histrecon/atoms/geoboundaries.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const factsFile = 'scripts/histrecon/districts/east-asia.json';
+const [option, input, target] = process.argv.slice(2);
+const region = (option === '--check' ? input : target) || 'east-asia';
+assert.match(region, /^[a-z]+(?:-[a-z]+)*$/u, 'Pass a historical district region slug');
+const factsFile = 'scripts/histrecon/districts/' + region + '.json';
 const date = /^\d{4}-\d{2}-\d{2}$/u;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = file => readFileSync(resolve(root, file));
 const namesFor = tier => ({
-  file: 'data/hist-admin-recon-east-asia-a' + tier + '.js',
-  global: '__HISTADMRECON_EAST_ASIA_A' + tier,
+  file: 'data/hist-admin-recon-' + region + '-a' + tier + '.js',
+  global: '__HISTADMRECON_' + region.toUpperCase().replaceAll('-', '_') + '_A' + tier,
 });
 const unpack = (bytes, global) => JSON.parse(bytes.toString('utf8').slice(global.length + 8).replace(/;\s*$/u, ''));
-const tierOf = level => level <= 6 ? 2 : 3;
+const tierOf = level => level <= 4 ? 1 : level <= 6 ? 2 : 3;
 
 function dateParts(value) {
   assert.match(value, date);
@@ -27,8 +32,12 @@ function dateParts(value) {
   return value.split('-').map(Number);
 }
 
+function dateClaim(raw, basis, basisJp) {
+  return { raw, precision: 'day', ...(basis ? { derived: true, basis, ...(basisJp ? { basisJp } : {}) } : {}) };
+}
+
 function rowFor(district, indexRing) {
-  assert.ok(district.names.en && district.names.ja && district.id && [5, 6, 7].includes(district.level));
+  assert.ok(district.names.en && district.names.ja && district.id && [3, 4, 5, 6, 7].includes(district.level));
   assert.ok(district.from < district.to);
   assert.ok(district.evidence.length && district.evidence.every(citation => citation.title && /^https:\/\//u.test(citation.url)));
   const start = dateParts(district.from);
@@ -36,10 +45,11 @@ function rowFor(district, indexRing) {
   const row = [district.names.en, district.level, ...start, ...end,
     district.polys.map(poly => poly.map(indexRing)), district.names, district.source, district.id, district.country];
   const dates = {
-    start: { raw: district.from, precision: 'day', ...(district.startBasis ? { derived: true, basis: district.startBasis } : {}) },
-    end: { raw: district.to, precision: 'day', ...(district.endBasis ? { derived: true, basis: district.endBasis } : {}) },
+    start: dateClaim(district.from, district.startBasis, district.startBasisJp),
+    end: dateClaim(district.to, district.endBasis, district.endBasisJp),
     references: district.evidence,
     ...(district.note ? { note: district.note } : {}),
+    ...(district.noteJp ? { noteJp: district.noteJp } : {}),
   };
   return { row, dates };
 }
@@ -54,8 +64,10 @@ function geometryConvention(source) {
     licence: source.licence,
     licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
     title: source.title,
+    titleJp: source.titleJp,
     url: source.url,
     citation: source.citation,
+    citationJp: source.citationJp,
     offeredUnder: [source.licence],
     parts: [{ dataset: 'geoBoundaries ' + source.iso + ' ' + source.level, url: source.url,
       source: declared.source, year: declared.year, licence: declared.licence }],
@@ -124,10 +136,17 @@ function geometricRows(facts, input) {
     const features = edition(key);
     if (source.annex || source.atoms) return coastDistricts(source, targets, features);
     return targets.map(district => {
-      const matches = district.feature == null ? features : features.filter(feature => feature.properties?.[source.key] === district.feature);
-      assert.equal(matches.length, 1, district.id + ' must identify one source feature');
+      const selected = district.features || (district.feature == null ? null : [district.feature]);
+      const matches = selected ? selected.map(id => {
+        const found = features.filter(feature => feature.properties?.[source.key] === id);
+        assert.equal(found.length, 1, district.id + ' must identify one feature for ' + id);
+        return found[0];
+      }) : features;
+      assert.ok(matches.length && (!selected ? matches.length === 1 : new Set(matches).size === matches.length));
       const attribution = { ...source.attribution, editionSha256: source.sha256 };
-      return { ...district, polys: polygonsOf(matches), attribution };
+      const polys = matches.length === 1 ? polygonsOf(matches)
+        : polygonClipping.union(...matches.map(feature => polygonsOf([feature])));
+      return { ...district, polys, attribution };
     });
   });
   return rows.map(row => {
@@ -142,6 +161,7 @@ function geometricRows(facts, input) {
         ...row.attribution,
         parts: row.attribution.parts.concat(parts),
         citation: [row.attribution.citation, ...parts.map(part => part.citation)].join(' '),
+        citationJp: [row.attribution.citationJp, ...parts.map(part => part.citationJp)].filter(Boolean).join(' '),
       },
     };
   });
@@ -181,10 +201,48 @@ function bundle(facts, districts) {
   };
 }
 
+function landMarksFor(distinct, allDistricts, tier) {
+  const current = distinct.get(tier);
+  const known = new Map(), marks = {};
+  const markRing = (ring, mark) => {
+    assert.ok(Number.isSafeInteger(ring) && current.rings[ring]);
+    if (Object.hasOwn(marks, ring)) assert.deepEqual(marks[ring], mark);
+    marks[ring] = mark;
+  };
+  for (const district of allDistricts.filter(d => tierOf(d.level) === tier)) {
+    const claimed = current.feats.find(row => samePeriod(row, district));
+    assert.ok(claimed);
+    for (const { part, ring, runs } of district.landEdges || []) markRing(claimed[8][part]?.[ring], runs);
+    if (!district.boundaryFrom) continue;
+    const parent = allDistricts.find(d => d.id === district.boundaryFrom && d.from === district.from && d.to === district.to);
+    assert.ok(parent && tierOf(parent.level) < tier, district.id + ' needs a contemporaneous enclosing-tier boundary');
+    const enclosing = tierOf(parent.level);
+    const source = distinct.get(enclosing);
+    if (!known.has(enclosing)) known.set(enclosing, ringMarkerForBundle(source));
+    const draw = known.get(enclosing);
+    const documented = source.feats.find(row => samePeriod(row, parent));
+    assert.ok(documented);
+    const positions = documented[8].flat();
+    const claim = claimed[8].flat();
+    assert.equal(claim.length, positions.length, district.id + ' has a different outline');
+    for (const [i, ring] of claim.entries()) {
+      const proof = positions[i];
+      assert.deepEqual(current.rings[ring], source.rings[proof], district.id + ' has a different ring');
+      markRing(ring, draw(proof));
+    }
+  }
+  return Object.keys(marks).length ? marks : undefined;
+}
+
+function samePeriod(row, district) {
+  return row[11] === district.id && row.slice(2, 5).join('-') === dateParts(district.from).join('-')
+    && row.slice(5, 8).join('-') === dateParts(district.to).join('-');
+}
+
 const facts = JSON.parse(read(factsFile));
-const [option, input] = process.argv.slice(2);
 const tiers = [...new Set(facts.districts.map(district => tierOf(district.level)))].sort();
 if (option === '--check') {
+  const prior = new Map();
   for (const tier of tiers) {
     const { file, global } = namesFor(tier);
     const shipped = unpack(read(file), global);
@@ -198,16 +256,20 @@ if (option === '--check') {
         assert.equal(shipped.sourceSha256[key], source.sha256);
         if (source.path) assert.equal(digest(read(source.path)), source.sha256);
       }
-      const index = shipped.feats.findIndex(row => row[11] === district.id && row[2] * 10000 + row[3] * 100 + row[4] === Number(district.from.replaceAll('-', '')));
+      const index = shipped.feats.findIndex(row => samePeriod(row, district));
       assert.ok(index >= 0, 'Missing shipped district period for ' + district.id);
       const { row, dates } = rowFor({ ...district, polys: shipped.feats[index][8] }, ring => ring);
       assert.deepEqual(shipped.feats[index], row);
       assert.deepEqual(shipped.dates[index], dates);
+      assert.deepEqual(shipped.sources[district.source]?.administrativeSources, district.evidence);
       assert.ok(shipped.feats[index][8].flat().every(ring => shipped.rings[ring]?.length >= 4));
     }
+    prior.set(tier, shipped);
+    assert.deepEqual(shipped.landEdgeMarks, landMarksFor(prior, facts.districts, tier));
+    if (shipped.landEdgeMarks) ringMarkerForBundle(shipped);
   }
 } else {
-  assert.ok(['--fetch', '--source'].includes(option) && input, 'Use --fetch <cache directory> or --source <cache directory>');
+  assert.ok(['--fetch', '--source'].includes(option) && input, 'Use --fetch <cache directory> [region] or --source <cache directory> [region]');
   if (option === '--fetch') {
     mkdirSync(input, { recursive: true });
     const editions = new Map(Object.values(facts.geometry).filter(source => !source.path).map(source => [source.sha256, source]));
@@ -220,9 +282,13 @@ if (option === '--check') {
     }));
   }
   const rows = geometricRows(facts, input);
+  const prior = new Map();
   for (const tier of tiers) {
     const { file, global } = namesFor(tier);
     const output = bundle(facts, rows.filter(district => tierOf(district.level) === tier));
+    prior.set(tier, output);
+    output.landEdgeMarks = landMarksFor(prior, facts.districts, tier);
+    if (output.landEdgeMarks) ringMarkerForBundle(output);
     writeFileSync(resolve(root, file), 'window.' + global + '=' + JSON.stringify(output) + ';\n');
     console.log(JSON.stringify(output.metrics));
   }

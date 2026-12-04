@@ -375,6 +375,38 @@ function sharedLandMarks(d) {
   });
 }
 
+function validRingMark(mark, edges) {
+  if (mark === 0) return true;
+  if (mark === 1) return edges > 0;
+  if (!Array.isArray(mark) || !mark.length) return false;
+  let previous = -1;
+  for (const run of mark) {
+    if (!Array.isArray(run) || run.length !== 2) return false;
+    const [a, b] = run;
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a <= previous || b <= a || b > edges) return false;
+    previous = b;
+  }
+  return true;
+}
+
+function applyVerifiedLandMarks(d, marks) {
+  if (d.landEdgeMarks === undefined) return;
+  if (!d.landEdgeMarks || typeof d.landEdgeMarks !== 'object' || Array.isArray(d.landEdgeMarks)) {
+    throw new Error('landEdgeMarks must be an object keyed by ring index');
+  }
+  // The source builder has already tied each supplied mark to this ring and its dated uses.
+  for (const [key, mark] of Object.entries(d.landEdgeMarks)) {
+    const i = Number(key);
+    if (!/^(?:0|[1-9]\d*)$/.test(key) || !Number.isSafeInteger(i) || i >= d.rings.length) {
+      throw new Error('landEdgeMarks has an invalid ring index: ' + key);
+    }
+    if (!validRingMark(mark, closedRing(d.rings[i]).length - 1)) {
+      throw new Error('landEdgeMarks has an invalid mark for ring ' + i);
+    }
+    marks[i] = mark;
+  }
+}
+
 /** The same marks for generation, scoped rebuilds and the offline gate. */
 export function ringMarkerForBundle(d, W, cut) {
   if (d.boundaryPolicy == null) return (i) => markRing(W, d.rings[i], cut);
@@ -382,6 +414,7 @@ export function ringMarkerForBundle(d, W, cut) {
     throw new Error('Unsupported boundary policy for this bundle: ' + d.boundaryPolicy);
   }
   const marks = sharedLandMarks(d);
+  applyVerifiedLandMarks(d, marks);
   return (i) => marks[i];
 }
 
@@ -480,9 +513,9 @@ function build() {
   const doc = {
     v: 1,
     src: 'derived: ' + found.map((s2) => 'data/' + s2.file).join(' + ') + ' against data/coastline.json.gz'
-      + (sourceEdges ? ', or from shared land edges where the source polygons declare that policy' : ''),
+      + (sourceEdges ? ', or from shared or verified land edges where the source polygons declare that policy' : ''),
     authority: 'Natural Earth 1:10m physical — coastline (public domain), 2 km tolerance'
-      + (sourceEdges ? '; exact shared edges of source polygons for sets with the shared-land-edges policy' : ''),
+      + (sourceEdges ? '; exact shared or source-verified land edges for sets with the shared-land-edges policy' : ''),
     inlandKm: INLAND_KM,
     sampleKm: SAMPLE_KM,
     means: '`draw[i]` for ring i of the named bundle: 1 = stroke every edge, 0 = stroke none, else the runs [a,b] of a CLOSED ring — the drawn line is V.slice(a, b+1). `global` names the window property the bundle assigns, so a reader holding a ring can find its mark without knowing the key.',
@@ -534,15 +567,8 @@ function check(step) {
     const mark = ringMarkerForBundle(d, W, inlandKmFor(s.global));
     let mism = 0, badShape = 0, tried = 0;
     for (let i = 0; i < d.rings.length; i++) {
-      const V = closedRing(d.rings[i]), E = V.length - 1, v = got.draw[i];
-      if (v !== 0 && v !== 1) {
-        if (!Array.isArray(v) || !v.length) { badShape++; continue; }
-        let prev = -1;
-        for (const [a, b] of v) {
-          if (!(Number.isInteger(a) && Number.isInteger(b) && a > prev && a < b && b <= E)) { badShape++; break; }
-          prev = b;
-        }
-      }
+      const edges = closedRing(d.rings[i]).length - 1, v = got.draw[i];
+      if (!validRingMark(v, edges)) { badShape++; continue; }
       if (i % step) continue;
       tried++;
       const re = mark(i);
