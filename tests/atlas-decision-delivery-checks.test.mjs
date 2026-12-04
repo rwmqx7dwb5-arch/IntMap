@@ -89,7 +89,9 @@ test('only eligible failed calls are retried, and an unmetered upstream failure 
     [reply(403), label()],
     [reply(402), label()],
   ];
-  const [rate, capacity, outage, auth, quota] = await ask(cases.map((provider) => ({ headers, user, body, provider })));
+  const [rate, capacity, outage, auth, quota] = await ask(cases.map((provider) => ({
+    headers, user, body, provider, rpc: { refund_ai_turn: 'refunded' },
+  })));
   for (const recovered of [rate, capacity]) {
     assert.equal(liquidCalls(recovered).length, 2);
     assert.equal(recovered.body.meta.retries, 1);
@@ -99,6 +101,8 @@ test('only eligible failed calls are retried, and an unmetered upstream failure 
     assert.equal(liquidCalls(result).length, 1);
     assert.equal(JSON.parse(result.body.text).rows[0].reason, reason);
     assert.equal(rpcCalls(result, 'refund_ai_turn').length, 1);
+    assert.equal(result.body.charged, false);
+    assert.equal(result.body.used, 0);
   }
 });
 
