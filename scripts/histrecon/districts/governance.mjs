@@ -82,6 +82,35 @@ const WA_COAST = {
   creditRequired: true,
   paidBy: 'Geoscience Australia — Digital Earth Australia Coastlines (1988)',
 };
+const KIMBERLEY_COAST = {
+  publisher: 'Geoscience Australia',
+  url: 'https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6',
+  licence: 'CC BY 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  attribution: true,
+  creditRequired: true,
+  paidBy: 'Geoscience Australia — GEODATA COAST 100K 2004',
+};
+const KIMBERLEY_MAP = {
+  publisher: 'Department of Lands and Surveys, held by the State Library of Western Australia',
+  url: 'https://purl.slwa.wa.gov.au/slwa_b1785522_3',
+};
+const KIMBERLEY_GAZETTES = [
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=7' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1899_016a.pdf/%24FILE/Gg1899_016a.pdf?OpenElement=#page=35' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1901_074a.pdf/%24FILE/Gg1901_074a.pdf?OpenElement=#page=39' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1915_001.pdf/%24FILE/Gg1915_001.pdf?OpenElement=#page=1' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=27' },
+  { publisher: WA_GAZETTE_PUBLISHER, url: WA_GAZETTE + 'gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=57' },
+];
+const AUSTRALIAN_FEDERATION = {
+  publisher: 'Federal Register of Legislation',
+  url: 'https://www.legislation.gov.au/C2004Q00685/latest/text',
+};
 const DISTRICT_CADENCE_BASIS = {
   kind: 'stated',
   observed: 'The reconstruction cites period documents and identifies its input editions in the district facts.',
@@ -130,6 +159,20 @@ const WA_ROAD_DISTRICTS = {
   accuracy: 'The South Perth cadastral fit has a 0.319 km residual. Minilya has inland chart differences of 8.0–15.1 km at two independent landmarks.',
   cadenceBasis: { ...DISTRICT_CADENCE_BASIS, canon: 'scripts/histrecon/districts/western-australia.json' },
   upstreams: [WA_ROAD_MAP, ...WA_GAZETTES, WA_BOUNDARY_REGISTER, WA_SOUTH_PERTH_PLAN, WA_COAST],
+};
+const KIMBERLEY = {
+  ...SHARED,
+  licence: 'Per component',
+  licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/docs/HIST-RECONSTRUCTION.md',
+  creditRequired: true,
+  retrievedAt: '2026-12-04',
+  retrievalBasis: 'Pinned reconstruction inputs checked by the district build on 2026-12-04 UTC (Actions run 47416171001).',
+  extent: 'Kimberley Goldfields, West Kimberley, and East Kimberley, including the gazetted names Hall’s Creek and Wyndham.',
+  method: 'The gazettes and 1898 road-district map establish legal limits. Statutory meridians and parallels delimit the mapped land. GEODATA COAST 100K 2004 supplies the physical shoreline proxy.',
+  resolution: 'Exterior land coordinates retain the source precision rounded to seven decimals. The mainland legal edges have matching vertices at quarter-degree intervals. Date ends are exclusive.',
+  accuracy: 'The physical shore uses the mapped mean high water, and tidal inlets, mangroves and river mouths may have shifted. The 1900 districts cover 349,737 km² on the map sphere or approximately 347,811 km² on the WGS 84 ellipsoid.',
+  cadenceBasis: { ...DISTRICT_CADENCE_BASIS, canon: 'scripts/histrecon/districts/western-australia-kimberley.json' },
+  upstreams: [KIMBERLEY_MAP, KIMBERLEY_COAST, ...KIMBERLEY_GAZETTES, AUSTRALIAN_FEDERATION, WA_BOUNDARY_REGISTER],
 };
 
 export const GOVERNANCE = {
@@ -180,5 +223,15 @@ export const GOVERNANCE = {
     ...WA_ROAD_DISTRICTS,
     ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-a2.js'],
     paidBy: 'IntMap — Western Australia road district and municipal data (state)',
+  },
+  'data/hist-admin-recon-western-australia-kimberley-a1.js': {
+    ...KIMBERLEY,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-kimberley-a1.js'],
+    paidBy: 'IntMap — Kimberley road district data (colony)',
+  },
+  'data/hist-admin-recon-western-australia-kimberley-a2.js': {
+    ...KIMBERLEY,
+    ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-western-australia-kimberley-a2.js'],
+    paidBy: 'IntMap — Kimberley road district data (state)',
   },
 };

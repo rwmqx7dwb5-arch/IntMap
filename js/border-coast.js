@@ -88,6 +88,8 @@ export const HIST_ADMIN_GAP_RECORDS = [
   { file: 'data/hist-admin-recon-karafuto-a3.js', global: '__HISTADMRECON_KARAFUTO_A3', set: 'histadmrecon_karafuto_a3', tier: 3, derived: true },
   { file: 'data/hist-admin-recon-western-australia-a1.js', global: '__HISTADMRECON_WESTERN_AUSTRALIA_A1', set: 'histadmrecon_western_australia_a1', tier: 1, derived: true },
   { file: 'data/hist-admin-recon-western-australia-a2.js', global: '__HISTADMRECON_WESTERN_AUSTRALIA_A2', set: 'histadmrecon_western_australia_a2', tier: 2, derived: true },
+  { file: 'data/hist-admin-recon-western-australia-kimberley-a1.js', global: '__HISTADMRECON_WESTERN_AUSTRALIA_KIMBERLEY_A1', set: 'histadmrecon_western_australia_kimberley_a1', tier: 1, derived: true },
+  { file: 'data/hist-admin-recon-western-australia-kimberley-a2.js', global: '__HISTADMRECON_WESTERN_AUSTRALIA_KIMBERLEY_A2', set: 'histadmrecon_western_australia_kimberley_a2', tier: 2, derived: true },
 ];
 /* The first-level builders and coverage meters read this view of the record list. */
 export const HIST_ADMIN_GAPS = HIST_ADMIN_GAP_RECORDS.filter((g) => g.tier === 1);

@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T20:09:20.100Z",
+ "generatedAt": "2026-12-04T20:54:05.946Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -457,6 +457,19 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/aftershock-hindcast.json"
+   ]
+  },
+  "https://ecat.ga.gov.au/geonetwork/srv/api/records/a05f7892-eae3-7506-e044-00144fdd4fa6": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 65198,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
    ]
   },
   "https://ecoregions.appspot.com/": {
@@ -1001,6 +1014,16 @@
     "data/hist-admin-recon-western-australia-a2.js"
    ]
   },
+  "https://purl.slwa.wa.gov.au/slwa_b1785522_3": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
   "https://purl.slwa.wa.gov.au/slwa_b2158771_2": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -1483,6 +1506,84 @@
     "data/siting-jp.json"
    ]
   },
+  "https://www.legislation.gov.au/C2004Q00685/latest/text": {
+   "state": "observed",
+   "etag": "W/\"234af-wLnVNnNEpXRAyxecZiFctzQH01E\"",
+   "lastModified": null,
+   "contentLength": 144559,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1878_006.pdf/%24FILE/Gg1878_006.pdf?OpenElement=#page=2": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QzdBODItNzM1QkM5NzlGM0Y2QzA1QzQ4MjU4NjFBMDAyRkIzMDA=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:50:07 GMT",
+   "contentLength": 741677,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1887_007.pdf/%24FILE/Gg1887_007.pdf?OpenElement=#page=6": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QkM1MkUtMzNGMzkyOUVBODUyNDBCMzQ4MjU4NjFBMDAyRkZCMjc=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:42:23 GMT",
+   "contentLength": 2299749,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1890_047.pdf/%24FILE/Gg1890_047.pdf?OpenElement=#page=1": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QjlEQTAtMjczMEZCN0IzMTI3OTlCRjQ4MjU4NjFBMDAzMDIxMTE=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:40:42 GMT",
+   "contentLength": 1212365,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=7": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1RDQ2NTItQzA1MjE4RjI5NEZBQTI4QTQ4MjU4NjFBMDAzMDczM0U=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:58:49 GMT",
+   "contentLength": 4798066,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1899_016a.pdf/%24FILE/Gg1899_016a.pdf?OpenElement=#page=35": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1RDZDMTAtQ0QyRTc4RDNENDlBODlEMjQ4MjU4NjFBMDAzMEM5MTk=\"",
+   "lastModified": "Sun, 08 Nov 2020 17:00:26 GMT",
+   "contentLength": 4154612,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
   "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21": {
    "state": "observed",
    "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1REI1NUUtRTFGNEIxRjNBRUQxOUMzOTQ4MjU4NjFBMDAzMEZERDQ=\"",
@@ -1509,6 +1610,32 @@
     "data/hist-admin-recon-western-australia-a2.js"
    ]
   },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QzI0NTctNTRBODY0NEM4RjYxNzkwQzQ4MjU4NjFBMDAzMTIxRjI=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:46:27 GMT",
+   "contentLength": 735380,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_074a.pdf/%24FILE/Gg1901_074a.pdf?OpenElement=#page=39": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QjhBRTctMjBGREQ0RjQ2MkMyRkIzODQ4MjU4NjFBMDAzMTRBNUU=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:39:54 GMT",
+   "contentLength": 7590641,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
   "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2": {
    "state": "observed",
    "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1Q0U5NEQtOUNENTBERDRERDcxNjIxNjQ4MjU4NjFBMDAzMTU0RDQ=\"",
@@ -1520,6 +1647,45 @@
    "subjects": [
     "data/hist-admin-recon-western-australia-a1.js",
     "data/hist-admin-recon-western-australia-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1915_001.pdf/%24FILE/Gg1915_001.pdf?OpenElement=#page=1": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QzVDM0UtNjgzQkQ2Rjc5M0Y1REE5NTQ4MjU4NjFBMDAzNDQ3NzA=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:48:50 GMT",
+   "contentLength": 5140540,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=27": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QzMzNkItNTlENjJFNzhFRjFDQzg4OTQ4MjU4NjFBMDAzNEQ1Mzg=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:47:05 GMT",
+   "contentLength": 2733777,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1918_029b.pdf/%24FILE/Gg1918_029b.pdf?OpenElement=#page=57": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1QzMzNkItNTlENjJFNzhFRjFDQzg4OTQ4MjU4NjFBMDAzNEQ1Mzg=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:47:05 GMT",
+   "contentLength": 2733777,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T20:54:05.946Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-kimberley-a1.js",
+    "data/hist-admin-recon-western-australia-kimberley-a2.js"
    ]
   },
   "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/": {
