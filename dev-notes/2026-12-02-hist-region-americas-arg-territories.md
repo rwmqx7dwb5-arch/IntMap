@@ -102,6 +102,8 @@ PR のサイトビルドは合格した。依存関係監査では main と同�
 
 ラカル湖流域の法的帰属は1902年11月20日の裁定で変わった。英委員の報告に従い、ウア・ウム両岸と道路の標柱の完成を1903年2月3日として区別した。アルゼンチン国立地理院の標柱352〜354は同院の境界線上にあり、この区間の15.7 kmを同じ座標でアルゼンチンとチリの国境、ネウケンの行政区分に入れた。既存の政体輪郭は3標柱から4.65〜4.87 km離れていた。照合範囲の面積差は28.35 km²で、既存政体ポリゴンとの接合点は両端で一致する。1900年に各国が提案した線と実効境界の関係は、この測量からは決まらない。 [仲裁裁定](https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2) [英国委員報告](https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273) [両国の共同測量確認](https://www.bcn.cl/leychile/navegar?idNorma=400163) [IGN 国境データ](https://www.ign.gob.ar/capas-sig/metadata/linea_de_limite_FA004.pdf)
 
+旧配備候補を通常ブラウザーで開くと、1900年のラカル湖西の検査範囲で現代の国境線が62.31 km描かれた。1902年裁定の第II条と報告書第21節が特定した係争区間を継続性台帳に加え、裁定前は現代線に引き継げないようにした。1903年の画定資料が裏付ける狭い区間の精度は、現地画定日から別に扱う。 [仲裁報告書第21節](https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=6)
+
 ## コロンビアの再編発効日
 
 カリの地点履歴は1910年4月30日に Valle del Cauca を返していた。元データが年精度の1910年から1月1日に正規化されていたため、政令340の適用を確認できる8県の開始日を5月1日にそろえた。61タイルを読み、開始日と同じ階層を持つ線の関係を照合した。前の資料を別の期間を持つ線に転用しないよう、日付を補正するタイルの識別で終了日の記載なしを区別した。 [コロンビア最高裁が収録した政令340](https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15)

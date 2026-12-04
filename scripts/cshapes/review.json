@@ -3,6 +3,16 @@
  "reviewedOn": "2026-10-13",
  "sharedCourses": [
   {
+   "id": "lacar-basin-1902-award",
+   "sides": [155, 160],
+   "within": [-71.8312, -40.3285, -71.1765, -40.0275],
+   "effective": 19021120,
+   "source": "Cordillera of the Andes arbitration award, Article II and report paragraph 21",
+   "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=6",
+   "locationSource": "https://www.openhistoricalmap.org/relation/2941568",
+   "basis": "The claims diverged south of the northern bifurcation (about 40°02′ S) until rejoining the previously determined boundary. The OHM Lake Lácar dispute envelope selects the affected country edges. It supplies no settled line. The 20 November 1902 award assigns the upper Hua Hum basin to Argentina and sets an approximate course. The narrower 1903 field survey governs the surveyed section from completion."
+  },
+  {
    "id": "hua-hum-1903-demarcation",
    "sides": [
     155,

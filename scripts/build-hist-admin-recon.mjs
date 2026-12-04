@@ -54,7 +54,7 @@ import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
 import { surveyedOutline } from '../js/hist-country-courses.js';
 import { measureQuality } from '../js/data-governance.js';
 import { REGION_GOVERNANCE_FACTS } from './histrecon/region-governance-facts.mjs';
-import { checkDossier, norm, atomCountriesOf, catalogueView, clipBoundsProblem } from './histrecon/dossier-check.mjs';
+import { checkDossier, norm, atomCountriesOf, catalogueView, scopedAtoms, clipBoundsProblem } from './histrecon/dossier-check.mjs';
 import { datasetOf, MANIFEST } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
@@ -310,7 +310,7 @@ async function atomModule(set) {
 }
 
 /** no two dossiers may describe the same land on the same day. On one atom set that is the same atom in
-    overlapping scopes (two regions of the Russian Empire split its 1897 uyezds by group); across atom sets it is
+    overlapping scopes (scoped by groups or explicit atom ids); across atom sets it is
     the same present-day country in overlapping scopes — a 1967 dossier on geoBoundaries districts must end where
     the Natural Earth one begins, or the map would carry two answers with seams between them.
     entries: [{ file, D, atoms: the catalogue rows D draws on }] → the refusals, as sentences */
@@ -320,9 +320,8 @@ export function sameLandClaims(entries) {
   const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
-    const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
     const w = win(D);
-    for (const x of mine) {
+    for (const x of scopedAtoms(D, atoms)) {
       const k = D.atomSet + '|' + x.id;
       for (const prev of claim.get(k) || []) if (meet(prev.w, w)) bad.push(file + ': atom ' + x.id + ' is also covered by ' + prev.file + ' in an overlapping scope');
       if (!claim.has(k)) claim.set(k, []);
