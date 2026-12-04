@@ -98,12 +98,13 @@ export function makeAtlasEffort(H) {
         + (d.history ? NL + NL + 'EARLIER IN THIS CONVERSATION:' + NL + String(d.history).slice(-CONTEXT_CHARS) : '')
         + (d.previous ? previousRequestContext(d.previous) : '');
       const system = (d.system || '') + (d.previous ? FOLLOW_UP_RULE : '');
-      const env = await d.ask(prompt, system, null, { task: 'atlas_effort', webMode: 'off', turnId: d.turnId || undefined, signal: ctl ? ctl.signal : (d.signal || undefined) });
+      const decisionMode = mode !== 'auto' ? 'relation' : d.previous ? 'both' : 'effort';
+      const env = await d.ask(prompt, system, null, { task: 'atlas_effort', decisionMode, webMode: 'off', turnId: d.turnId || undefined, signal: ctl ? ctl.signal : (d.signal || undefined) });
       if (d.previous && env?.data?.relation === 'same_request') d.onContinuation?.();
       d.onUsage?.(env?.meta);
       const t = String(env && env.data && env.data.effort || '').toLowerCase();
       return mode === 'auto' && TIERS.includes(t) ? t : fallback;
-    } catch (_) { return fallback; } finally { if (timer) clearTimeout(timer); }
+    } catch (error) { d.onUsage?.(error?.meta); return fallback; } finally { if (timer) clearTimeout(timer); }
   }
 
   /* WHERE THE CHOICE LIVES. It first stood in the panel's header (.atl-btns) — which the sidebar tab and the floating card both hide
