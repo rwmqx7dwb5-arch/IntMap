@@ -114,10 +114,14 @@ test('same-name join statements follow the contributing input and its quantity a
 
 test('time windows use declared local time and reject DST gaps and folds without an offset', async () => {
   const gis = await runtime();
+  const { toSpec } = await import('../js/atlas-table.js');
   const date = row({ stamp: '2026-12-04T09:00:00' });
   const floating = gis.data.add({ features: [date], time: { kind: 'instant', field: 'stamp' } });
   assert.equal(floating.timeRefused.why, 'time-unreadable');
-  const ds = gis.data.add({ features: [date], time: { kind: 'instant', field: 'stamp', timeZone: 'Asia/Tokyo' } });
+  const built = toSpec({ rows: [date.properties], time: { kind: 'instant', field: 'stamp', timeZone: 'Asia/Tokyo' } });
+  assert.equal(built.ok, true);
+  const ds = gis.data.add(built.spec);
+  assert.equal(gis.data.add(toSpec({ rows: [date.properties], time: '2026' }).spec).time.kind, 'constant');
   assert.equal(ds.time.timeZone, 'Asia/Tokyo');
   const result = await gis.ops.run({ op: 'timeWindow', inputs: [ds.id],
     params: { from: '2026-12-04T00:00:00Z', to: '2026-12-04T01:00:00Z' } });
