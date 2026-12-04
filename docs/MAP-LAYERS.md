@@ -2137,6 +2137,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   ロシアの調査資料は典拠ごとの束に分け、調査に使った輪郭を収録する。OHM の新しい関係は束で面と名称を提供し、
   ウラル州とシベリア地方は、ライブタイルに一部の線しかない場所でも確認済みの同梱輪郭を描く。Rusmap の抽出資料（ODbL 1.0）は
   `scripts/histsurveys/rusmap-record.json` に、配信用の派生データは `data/hist-admin-surveys-rusmap.js` に置く。
+- 同じ OHM の関係を同梱とタイルの両方で描く場合、元の関係の構成辺を `data/hist-admin-member-ways.json` で同梱リングの頂点範囲に結び付ける。同じ階層と当日有効な way で区間も一致するとき、同梱の描画にも画面上のタイル座標を使う。別の way・共有を確認できない区間・タイルがない部分は元の形で描く。二つの描画元と掲載資料の形はそれぞれ保持する。
+
 
 - ⚠⚠⚠ **どの記録も述べていない区分は、IntMap が史実から復元する** — `data/hist-admin-recon.js`
   （`window.__HISTADMRECON`）。生成は `scripts/build-hist-admin-recon.mjs`、門は `npm run check:histrecon`、

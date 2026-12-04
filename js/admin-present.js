@@ -199,7 +199,7 @@ export function tileBox(z, x, y) {
  * exactly one tile: the deepest one whose box holds its midpoint, and only from that tile's own piece.
  * `features[i]._z/_x/_y` are the tile MapLibre read the piece from (absent → kept as is).
  */
-export function ownPieces(features) {
+export function ownPieces(features, { exactTileEdges = false } = {}) {
   const tiles = new Map();
   for (const f of (features || [])) {
     if (f == null || f._z == null) continue;
@@ -208,12 +208,31 @@ export function ownPieces(features) {
   const list = Array.from(tiles.values()).sort((a, b) => b.z - a.z);
   const inB = (b, x, y) => x >= b[0] && x < b[2] && y > b[1] && y <= b[3];
   const owner = (x, y) => { for (const t of list) if (inB(t.b, x, y)) return t; return null; };
+  // A consumer reusing the visible course must stop at the true tile seam,
+  // even when no source vertex lands at the exact crossing.
+  const breaks = exactTileEdges ? (a, b) => {
+    const cuts = [];
+    for (const { b: bounds } of list) {
+      for (let axis = 0; axis < 2; axis++) {
+        const delta = b[axis] - a[axis];
+        if (!delta) continue;
+        const other = 1 - axis;
+        for (const edge of [bounds[axis], bounds[axis + 2]]) {
+          const t = (edge - a[axis]) / delta;
+          if (t <= 0 || t >= 1) continue;
+          const at = a[other] + t * (b[other] - a[other]);
+          if (at >= bounds[other] && at <= bounds[other + 2]) cuts.push(t);
+        }
+      }
+    }
+    return cuts;
+  } : undefined;
   const out = [];
   for (const f of (features || [])) {
     if (f == null) continue;
     if (f._z == null) { out.push({ type: 'Feature', geometry: f.geometry, properties: plain(f.properties) }); continue; }
     const mine = tiles.get(f._z + '/' + f._x + '/' + f._y);
-    for (const g of clipLines([f], (x, y) => owner(x, y) === mine)) out.push(g);
+    for (const g of clipLines([f], (x, y) => owner(x, y) === mine, breaks)) out.push(g);
   }
   return out;
 }
