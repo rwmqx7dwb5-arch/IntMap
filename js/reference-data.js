@@ -691,6 +691,12 @@ export const IntMapRefData = (function(){
      cite:'Müller-Crepon, Carl. Replication Data for: Ethnic Geography and the Colonial Design of Administrative Units in Sub-Saharan Africa. Harvard Dataverse, doi:10.7910/DVN/9JI06R (CC0 1.0). Comparative Political Studies.'},
     {n:'Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)',u:'https://github.com/pelagios/magis-pleiades-regions',lic:'CC BY (version not stated by the publisher)',licUrl:'https://github.com/pelagios/magis-pleiades-regions#readme',credit:true,
      cite:'Copyright AWMC & Foss, CC-BY (Pelagios MAGIS, Pleiades Regions); dates and names from Pleiades, https://pleiades.stoa.org/ (CC BY 3.0).'},
+    {n:'Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)',u:'https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
+     cite:'Ancient World Mapping Center, UNC-Chapel Hill, Roman Empire Cultural Shapefiles, layer 26; derived from the Barrington Atlas and OpenStreetMap. IntMap selected the historically attested provincial jurisdictions, joined Sardinia and Corsica, and simplified the boundaries at overview zoom. The adapted database is available under the same licence.'},
+    {n:'Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)',u:'https://doi.org/10.34894/UWMSLX',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',credit:true,
+     cite:'Oostindiër and Stapel, Duchy of Brabant GIS Collection, V4, and Demographic Shifts and the Politics of Taxation in the Making of Fifteenth-Century Brabant, Figure 5.1. IntMap joins the source polygons by their 1374 assignments and simplifies the overview. Derived forms are available under the same licence.'},
+    {n:'Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)',u:'https://doi.org/10.7910/DVN/T8UXHK',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
+     cite:'Gay, Gobbi and Goñi, Bailliages in 1789 France, V2; The Atlas of Local Jurisdictions of Ancien Régime France, Appendix Figure A2. IntMap combines the authors’ bailiwick outlines by their généralité assignment, reprojects them and simplifies the boundaries at overview zoom.'},
     /* ⚠⚠ (hist-reconstruction) AND WHERE NO RECORD STATES THE UNITS AT ALL, INTMAP RECONSTRUCTS THEM FROM CITED
        FACTS — data/hist-admin-recon.js: a unit on a span is a union of finer units whose lines are the historical
        ones, and every membership carries its source (docs/HIST-RECONSTRUCTION.md; the facts are the dossiers in
@@ -700,6 +706,12 @@ export const IntMapRefData = (function(){
      cite:'IntMap, reconstructed historical divisions — one cited fact per membership (scripts/histrecon/dossiers and scripts/histrecon/meiji-prefectures.json); method in docs/HIST-RECONSTRUCTION.md.'},
     {n:'OpenStreetMap contributors — archived administrative boundaries used in dated subdivisions (ODbL 1.0)',u:'https://www.openstreetmap.org/copyright',lic:'Open Database License 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
      cite:'© OpenStreetMap contributors. IntMap uses dated boundary snapshots where a legal source establishes when a subdivision changed. See the reconstruction dossier for the snapshot, decision and approximation.'},
+    {n:'Madagascar official gazette — order of 23 May 1932',u:'https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item',credit:false,
+     cite:'Journal officiel de Madagascar et dépendances, no. 2406, order of 23 May 1932, articles 1–2.'},
+    {n:'Bibliothèque nationale de France — Madagascar: carte administrative, March 1933',u:'https://gallica.bnf.fr/ark:/12148/btv1b530668346',credit:false,
+     cite:'Service géographique de Madagascar, Madagascar : carte administrative, March 1933, BnF GE C-5883.'},
+    {n:'IntMap — reconstructed regions and districts of Madagascar in 1937',u:'https://github.com/rwmqx7dwb5-arch/IntMap/tree/main/scripts/histrecon',lic:'CC0 1.0 (source interior lines); public domain (Natural Earth coastline)',credit:false,
+     cite:'Interior lines: Carl Müller-Crepon, Harvard Dataverse V1.0, DOI 10.7910/DVN/9JI06R, file 13638678, MDG 1937. Coastline: Natural Earth, 1:10m. The CShapes-derived colonial perimeter is excluded.'},
     {n:'MLIT Japan — National Land Numerical Information (N03), dated administrative boundaries',u:'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v2_2.html',lic:'国土数値情報ダウンロードサービスコンテンツ利用規約（旧国土情報利用約款準拠版・商用可）',licUrl:'https://nlftp.mlit.go.jp/ksj/other/agreement_02.html',credit:true,
      cite:'国土交通省「国土数値情報（行政区域データ N03・2000年10月1日時点）」をIntMapが加工。原典の位置・時点に誤差があり、測量・証明には使用できません。'},
     {n:'Nakatsugawa City — Yamaguchi district history',u:'https://www.city.nakatsugawa.lg.jp/soshikikarasagasu/yamaguchi/local/1152.html',cite:'The city dates the transfer of Yamaguchi from Nagano to Nakatsugawa in Gifu. Only the fact and its date are used.'},

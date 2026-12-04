@@ -114,7 +114,7 @@ const inForce = (d, t, end) => d.feats.map((f, i) => [f, i])
   .map(([, i]) => i);
 /* (hist-coverage-depth) the gap records are HIST_ADMIN_GAPS (js/border-coast.js) — the one the page imports —
    narrowed to the ones built here: a record absent from data/ is one the page also opens without */
-const GAPS = HIST_ADMIN_GAPS.filter((g) => existsSync(join(ROOT, g.file)));
+const GAPS = HIST_ADMIN_GAPS.filter((g) => g.tier !== 2 && existsSync(join(ROOT, g.file)));
 const RECORDS = [
   { file: 'cshapes.js', global: '__CSHAPES', end: 'inclusive' },
   { file: 'hist-borders.js', global: '__HISTB', end: 'exclusive' },

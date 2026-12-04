@@ -1345,8 +1345,6 @@ The Atlas compute container workflow builds the deployed program image and sends
 
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
-Push a clean historical-reconstruction worktree and run `node scripts/heavy-job.mjs hist-recon` to use the cloud by default. Every configured region and the top-level dossiers get a runner, with two running at once. The existing atom readers acquire the fixed source archives. A single runner verifies every regional patch and withheld-ground digest against the same request, revision, dependency lock and data manifest. It then combines the withheld ground, refreshes provenance, checks every dossier together, and regenerates the checked delivery tiles. The client verifies and applies the returned patch. The merged withheld file stays in `test-results/developer-build/<request>/withheld.json`; copy it to `recon-withheld.json` in a private directory selected by `INTMAP_HISTRECON_WITHHELD_DIR` for subsequent builds. The separate `historical-delivery-tiles` artifact holds the verified tiles, with per-file SHA-256 values and regional and assembly durations in the main receipt. Use `--local` to build in one worktree via the memory queue. When a publisher only serves a moving snapshot, the source reader can retrieve the pinned normalized data from the `histrecon-source-cache` release. Store a gzip JSON file containing `rows` and its `sha256` as `<sha256>.json.gz`. Before uploading with `gh release upload histrecon-source-cache <file>`, recalculate SHA-256 over `JSON.stringify(rows)`, match it to the reviewed source pin, and record the publisher, source date and licence in the release notes. The reader verifies the content of both local and downloaded copies. The 1920 N03 prefectural archives use the SHA-256 list in `scripts/histrecon/n03-1920-lock.json`. The runner reuses verified downloads through a cache keyed to that list. Its source reader retries temporary publisher failures and rejects changed archive bytes.
-
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
@@ -2350,9 +2348,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 146,776 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 147,170 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,776 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,170 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
