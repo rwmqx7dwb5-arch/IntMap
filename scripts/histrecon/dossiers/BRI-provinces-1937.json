@@ -7983,7 +7983,7 @@
    "needs": "the 1948 merger schedule"
   },
   {
-   "what": "Punjab province, Punjab States and the Delhi territory before October 1912",
+   "what": "British Punjab districts and interleaved princely states on the present-day Indian side",
    "atoms": [
     "IND-ADM3-7132399B10408186972359",
     "IND-ADM3-7132399B10426604843866",
@@ -8394,12 +8394,12 @@
    ],
    "from": "1937-04-01",
    "to": null,
-   "why": "Published records for Punjab and some princely states do not establish the complete mosaic of British districts and interleaved states. A separate Delhi outline cannot stand in for the Punjab territory that preceded the Chief Commissionership on 1 October 1912.",
+   "why": "The 1941 census distinguishes British territory from the princely states and separately lists their tehsils. The cited maps do not delimit the full district and state mosaic within these modern tehsils over the 1937–1947 dossier period.",
    "checked": [
     "OpenHistoricalMap records compiled in IntMap",
-    "Government of Delhi, The Delhi Laws Act, 1912, Schedule containing the Chief Commissionership proclamation"
+    "Census of India 1941, vol. VI, Punjab, Provincial Table I"
    ],
-   "needs": "Dated province and princely-state outlines including the Delhi Tehsil and Mehrauli transfer of 1 October 1912",
+   "needs": "Dated maps of the British districts and interleaved princely states with a crosswalk to the present-day tehsil atoms",
    "reason": "unstated-in-every-source",
    "searched": [
     {
@@ -8408,9 +8408,9 @@
      "lacks": "The Punjab and Bilaspur rows previously cited do not establish which of the listed territories and dates are covered."
     },
     {
-     "source": "Government of Delhi, The Delhi Laws Act, 1912, Schedule containing the Chief Commissionership proclamation",
-     "url": "https://session.delhi.gov.in/sites/default/files/session/generic_multiple_files/2003.pdf#page=3",
-     "lacks": "Establishes the transfer date and the named areas, without delimiting the interleaved princely states or mapping the pre-transfer Punjab territory."
+     "source": "Census of India 1941, vol. VI, Punjab, Provincial Table I",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/31663/download/34844/47480_1941_TAB.pdf#page=58",
+     "lacks": "Tabulates separate districts, states, and tehsils without mapping the line between them or dating any changes to it."
     }
    ]
   },

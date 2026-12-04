@@ -71,6 +71,39 @@
    "wikidata": "Q36874",
    "spans": [
     {
+     "from": "1991-08-12",
+     "precision": "day",
+     "to": "1991-11-01",
+     "atoms": [
+      "VNM-ADM2-81297802B83873736556753"
+     ],
+     "sources": [
+      {
+       "url": "https://quochoi.vn/tulieuquochoi/anpham/Pages/anpham.aspx?AnPhamItemID=3009",
+       "title": "National Assembly, ninth session, resolution of 12 August 1991 on provincial boundaries",
+       "says": "Section 6 establishes Bà Rịa–Vũng Tàu from the entire Vũng Tàu–Côn Đảo special zone and three districts of Đồng Nai and lists Côn Đảo among its districts.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/DC.1225-LSU_DBO_HUYEN_CON_DAO_11zon.pdf#page=192",
+       "title": "Côn Đảo district Party Committee, Lịch sử Đảng bộ huyện Côn Đảo thời kỳ 1975-2000",
+       "says": "Dates Côn Đảo's membership in Bà Rịa–Vũng Tàu to the 12 August 1991 resolution.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.baotangbrvt.org.vn/danh-phan-cu-dan-con-dao/",
+       "title": "Bà Rịa–Vũng Tàu Museum, Danh phận cư dân Côn Đảo",
+       "says": "Describes Côn Đảo as a district of the new province in October 1991 without giving a day or citing a district handover instrument.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "The district history dates Côn Đảo's legal affiliation to 12 August. The district handover day is unknown. The provincial administration officially began operations on 1 November.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Only the Côn Đảo island district is shown for this period. この期間はコンダオ諸島の郡のみを表示。"
+     }
+    },
+    {
      "from": "1991-11-01",
      "precision": "day",
      "atoms": [
@@ -108,7 +141,7 @@
        "accessed": "2026-10-06"
       },
       {
-       "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/lichsudangbotinh-3.pdf#page=176",
+       "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/lichsudangbotinh-3.pdf#page=177",
        "title": "Bà Rịa–Vũng Tàu Party Committee, Lịch sử Đảng bộ tỉnh Bà Rịa - Vũng Tàu, part 3",
        "says": "The provincial government, party offices and civic bodies officially began operating on 1 November 1991.",
        "accessed": "2026-12-04"
@@ -5550,12 +5583,6 @@
      "accessed": "2026-12-04"
     },
     {
-     "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/lichsudangbotinh-3.pdf#page=176",
-     "title": "Bà Rịa–Vũng Tàu Party Committee, Lịch sử Đảng bộ tỉnh Bà Rịa - Vũng Tàu, part 3",
-     "says": "The provincial government, party offices and civic bodies officially began operating on 1 November 1991.",
-     "accessed": "2026-12-04"
-    },
-    {
      "url": "https://kontum.quangngai.gov.vn/thong-tin-ke-hoach/gioi-thieu",
      "title": "Kon Tum ward portal, Kon Tum trên đường phát triển",
      "says": "Kon Tum was re-established in October 1991 through the division of Gia Lai–Kon Tum.",
@@ -5565,6 +5592,32 @@
      "url": "https://dantri.com.vn/noi-vu/nhung-hinh-anh-ve-tinh-gia-lai-kon-tum-50-nam-truoc-20250318174925712.htm",
      "title": "2025 exhibition on Gia Lai–Kon Tum, handover photograph by Phạm Hoàng",
      "says": "The exhibited photograph records the signing of the transfer minutes dividing Gia Lai–Kon Tum. The exhibition identifies the month as October 1991.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "date": "1991-10-03",
+   "precision": "day",
+   "what": "The Council of Ministers establishes Bà Rịa–Vũng Tàu's provisional People's Committee.",
+   "sources": [
+    {
+     "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/lichsudangbotinh-3.pdf#page=176",
+     "title": "Bà Rịa–Vũng Tàu Party Committee, Lịch sử Đảng bộ tỉnh Bà Rịa - Vũng Tàu, part 3",
+     "says": "Records Council of Ministers Decision 298/HĐBT of 3 October 1991 establishing the provisional People's Committee and appointing its standing members.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "date": "1991-11-01",
+   "precision": "day",
+   "what": "Bà Rịa–Vũng Tàu's provincial authorities officially begin operations.",
+   "sources": [
+    {
+     "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/lichsudangbotinh-3.pdf#page=177",
+     "title": "Bà Rịa–Vũng Tàu Party Committee, Lịch sử Đảng bộ tỉnh Bà Rịa - Vũng Tàu, part 3",
+     "says": "The provincial government, party offices and civic bodies officially began operating on 1 November 1991.",
      "accessed": "2026-12-04"
     }
    ]
@@ -6075,7 +6128,7 @@
    ],
    "from": "1976-07-02",
    "to": "1991-11-01",
-   "why": "The 1979 special zone took Vũng Tàu town, Long Sơn commune and Côn Đảo district. The resolution of 12 August 1991 combined it with Châu Thành, Long Đất and Xuyên Mộc from Đồng Nai. Bà Rịa–Vũng Tàu began operations on 1 November. The earlier mainland boundary with Đồng Nai has not been matched to the present-day Vũng Tàu atom.",
+   "why": "The 1979 special zone took Vũng Tàu town, Long Sơn commune and Côn Đảo district. The resolution of 12 August 1991 combined it with Châu Thành, Long Đất and Xuyên Mộc from Đồng Nai. The provisional provincial People's Committee was established on 3 October and the provincial authorities began operating on 1 November. The earlier mainland boundary with Đồng Nai has not been matched to the present-day Vũng Tàu atom.",
    "checked": [
     "vi.wikipedia Đơn vị hành chính cấp tỉnh (Việt Nam) oldid 75581808",
     "National Assembly resolutions of 12 Aug 1991 and 26 Dec 1991 (hethongphapluat)",
@@ -6083,39 +6136,6 @@
     "Côn Đảo district Party Committee, Lịch sử Đảng bộ huyện Côn Đảo thời kỳ 1975-2000"
    ],
    "needs": "commune-level atoms for Vũng Tàu and Bà Rịa"
-  },
-  {
-   "what": "Côn Đảo: handover to Bà Rịa–Vũng Tàu in 1991",
-   "atoms": [
-    "VNM-ADM2-81297802B83873736556753"
-   ],
-   "from": "1991-08-12",
-   "to": "1991-11-01",
-   "why": "The National Assembly approved the division on 12 August. The museum dates Côn Đảo district under Bà Rịa–Vũng Tàu to October, while the provincial history dates the start of the new provincial administration to 1 November. These dates concern different stages of the change.",
-   "checked": [
-    "National Assembly, ninth session, resolution of 12 August 1991 on provincial boundaries",
-    "Bà Rịa–Vũng Tàu Museum, Danh phận cư dân Côn Đảo",
-    "Bà Rịa–Vũng Tàu Party Committee, Lịch sử Đảng bộ tỉnh Bà Rịa - Vũng Tàu, part 3"
-   ],
-   "needs": "The district-level administrative handover record.",
-   "reason": "unstated-in-every-source",
-   "searched": [
-    {
-     "source": "National Assembly, ninth session, resolution of 12 August 1991 on provincial boundaries",
-     "url": "https://quochoi.vn/tulieuquochoi/anpham/Pages/anpham.aspx?AnPhamItemID=3009",
-     "lacks": "Specifies the new province and the decision date, without dating the local transfer of administrative responsibility."
-    },
-    {
-     "source": "Bà Rịa–Vũng Tàu Museum, Danh phận cư dân Côn Đảo",
-     "url": "https://baotangbrvt.org.vn/danh-phan-cu-dan-con-dao/",
-     "lacks": "Places Côn Đảo district in Bà Rịa–Vũng Tàu in October 1991 without giving a day or a handover instrument."
-    },
-    {
-     "source": "Bà Rịa–Vũng Tàu Party Committee, Lịch sử Đảng bộ tỉnh Bà Rịa - Vũng Tàu, part 3",
-     "url": "https://admintusachchibo.baria-vungtau.dcs.vn/media/book_files/lichsudangbotinh-3.pdf#page=176",
-     "lacks": "Dates the opening of provincial offices, without stating how the island district was administered in the preceding weeks."
-    }
-   ]
   },
   {
    "what": "Cần Giờ (Duyên Hải) atom 1976-07-02 to 1978-12-29",
