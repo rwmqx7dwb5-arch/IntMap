@@ -227,9 +227,43 @@ function neUnits() {
   return out;
 }
 
-async function build(names = null) {
+
+/* Reuse already-published source fragments when a survey bundle only adds
+   publishers. Row numbers can move; geometry fingerprints remain stable. */
+export function reuseSurveyDetail(previous, global, data, rowKeys, wanted, entries, stats) {
+  const old = previous?.sets[global];
+  const provenance = previous?.publishers[global];
+  if (!old || !provenance || provenance.inlandKm !== INLAND_KM) throw new Error('Adding survey detail requires a published index for ' + global);
+  const sources = new Set(Object.keys(provenance.sources));
+  for (const key of sources) {
+    const was = provenance.sources[key];
+    const now = data.sources[key];
+    if (!now || was.publisher !== now.publisher || was.licence !== now.licence) {
+      throw new Error('An existing survey publisher changed; rebuild detail for ' + global);
+    }
+  }
+  const priorByGeometry = new Map(Object.values(old).map(entry => [entry[0], entry]));
+  for (const key of priorByGeometry.keys()) {
+    if (!wanted.has(key)) throw new Error('An existing survey outline changed; rebuild detail for ' + global);
+  }
+  for (const [i, key] of rowKeys.entries()) {
+    const prior = priorByGeometry.get(key);
+    if (prior) {
+      entries[i] = prior;
+      wanted.delete(key);
+      stats.refined++;
+    }
+  }
+  for (const k of ['vertices', 'bytes', 'chunks']) stats[k] = previous.stats[global][k];
+  return { sources, decimals: provenance.decimals };
+}
+
+async function build(names = null, appendSurveySources = false) {
   const previous = names === null ? null : existsSync(join(OUT, 'index.json')) ? loadIndex(OUT) : null;
   const { index, selected } = planDetailBuild(previous, names);
+  if (appendSurveySources && (!names || selected.some(([, , , gap]) => gap?.derived !== false))) {
+    throw new Error('--append-survey-sources requires selected surveyed outline sets');
+  }
   mkdirSync(OUT, { recursive: true });
   const W = water();
   for (const [file, global, cacheDir, gap] of selected) {
@@ -241,6 +275,7 @@ async function build(names = null) {
     const wanted = new Map();
     const rowKeys = d.feats.map((f, i) => { const p = geometryOf(d, f), key = fp(p); if (!wanted.has(key)) wanted.set(key, { p, rows: [] }); wanted.get(key).rows.push(i); return key; });
     const entries = index.sets[global] = {}, stats = index.stats[global] = { records: d.feats.length, refined: 0, retained: 0, vertices: 0, bytes: 0, chunks: 0 };
+    const retained = appendSurveySources ? reuseSurveyDetail(previous, global, d, rowKeys, wanted, entries, stats) : null;
     const buffers = new Map();
     function flush(cell) {
       const chunk = buffers.get(cell); if (!chunk) return; buffers.delete(cell);
@@ -308,13 +343,18 @@ async function build(names = null) {
             const { fineUnits, clearUnionMemo } = await import('./build-hist-admin-recon.mjs');
             try { units = await fineUnits(key.slice(6)); }
             finally { clearUnionMemo(); }
-          } else { const h = harvesters.get(key); if (!h) throw new Error(file + ': no harvester in scripts/histsurveys/ declares SOURCE.key ' + key); units = (await h.harvest()).units; }
+          } else {
+            const h = harvesters.get(key);
+            if (!h) throw new Error(file + ': no harvester in scripts/histsurveys/ declares SOURCE.key ' + key);
+            if (appendSurveySources) await h.fetchRaw();
+            units = (await h.harvest()).units;
+          }
           for (const u of units) { if (!byId.has(u.id)) byId.set(u.id, []); byId.get(u.id).push(u); }
           harvested.set(key, byId);
         }
         return harvested.get(key);
       };
-      let decimals = 0;
+      let decimals = retained?.decimals ?? 0;
       if (gap.todayOutline) {
         /* the row's column 10 is its ISO 3166-2 code; the outline it was cut from is the Natural Earth unit with that
            code, simplified exactly as scripts/build-admin1.mjs does (`simplifyGeom`, the bundle's own tolerance) */
@@ -339,7 +379,7 @@ async function build(names = null) {
         const lastRowBySource = new Map(d.feats.map((f, i) => [f[10], i]));
         for (let i = 0; i < d.feats.length; i++) {
           const f = d.feats[i], src = f[10], uid = f[11];
-          if (wanted.has(rowKeys[i])) {
+          if (wanted.has(rowKeys[i]) && !retained?.sources.has(src)) {
             for (const u of ((await unitsOf(src)).get(uid) || [])) {
               const fine = surveyPolys(u.coords), coarse = surveySimplify(fine, d.tolerance, d.decimals);
               if (fp(coarse) !== rowKeys[i]) continue;
@@ -601,6 +641,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if(process.argv.includes('--reindex')){outsideGit();const a=process.argv.indexOf('--reindex'),w=process.argv.indexOf('--was');reindexRemoved(process.argv[a+1],process.argv[w+1]);}else if(process.argv.includes('--repair-source')){outsideGit();await checkSource(true);}else if(process.argv.includes('--check-source'))await checkSource();else if(process.argv.includes('--check')){requireData(ROOT,'data/border-detail');check();}else {
     outsideGit();
     const at = process.argv.indexOf('--sets');
-    await build(at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim()));
+    const names = at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim());
+    await build(names, process.argv.includes('--append-survey-sources'));
   }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
@@ -31,6 +31,12 @@ const JOBS = Object.freeze({
     outputs: ['data/hist-admin-surveys.js'],
     steps: [['--extend', 'riksarkivet,swiss-fso,rohgis', '--fetch']],
   },
+  'hist-surveys-detail': {
+    script: 'scripts/build-border-detail.mjs',
+    outputs: [],
+    steps: [['--sets', 'hist-admin-surveys', '--append-survey-sources']],
+    surveyDetail: true,
+  },
   'hist-border-coast': {
     script: 'scripts/build-border-coast.mjs',
     outputs: ['data/border-coast.js'],
@@ -49,6 +55,9 @@ const JOBS = Object.freeze({
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
+const DETAIL = 'data/border-detail';
+const DETAIL_INDEX = 'index-hist-admin-surveys.json';
+const DETAIL_CHUNK = /^hist-admin-surveys-[a-f0-9]{16}\.json$/u;
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
 const node = args => execFileSync(process.execPath, args, { stdio: 'inherit' });
@@ -87,20 +96,59 @@ function checkOutputs(job, changed) {
 }
 
 function build(job) {
+  if (job.surveyDetail) node(['scripts/data-assets.mjs', 'materialize', 'border-detail']);
   for (const args of job.steps) node([job.script, ...args]);
   if (job.verify) node([job.script, ...job.verify]);
+  if (job.surveyDetail) node(['--input-type=module', '-e', "import { check } from './scripts/build-border-detail.mjs'; check();"]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
+}
+
+/* Transfer only the selected survey index and new content-addressed chunks.
+   Other release sets can advance independently while this runs. */
+function detailFiles() {
+  return readdirSync(DETAIL).filter(file => DETAIL_CHUNK.test(file));
+}
+
+function packSurveyDetail(out, previous) {
+  const baseline = previous.index;
+  const files = [DETAIL_INDEX, ...detailFiles().filter(file => !previous.files.has(file))];
+  const detailOut = join(out, 'survey-detail');
+  mkdirSync(detailOut, { recursive: true });
+  const hashes = Object.fromEntries(files.map(file => {
+    const path = join(DETAIL, file);
+    copyFileSync(path, join(detailOut, file));
+    return [file, digest(readFileSync(path))];
+  }));
+  return { baseline, hashes };
+}
+
+export function verifySurveyDetail(out, detail) {
+  if (!/^[0-9a-f]{64}$/u.test(detail?.baseline ?? '')) throw new Error('Expected the baseline index digest for survey detail');
+  const location = join(out, 'survey-detail');
+  const actual = readdirSync(location);
+  if (actual.length !== Object.keys(detail.hashes || {}).length || !actual.includes(DETAIL_INDEX) ||
+    actual.some(file => (file !== DETAIL_INDEX && !DETAIL_CHUNK.test(file)) ||
+      digest(readFileSync(join(location, file))) !== detail.hashes[file])) {
+    throw new Error('Survey detail receipt does not match the returned index and chunks');
+  }
+  return location;
 }
 
 function produce(name, job, out, request) {
   if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
+  const original = job.surveyDetail ? {
+    index: digest(readFileSync(join(DETAIL, DETAIL_INDEX))),
+    files: new Set(detailFiles()),
+  } : null;
   build(job);
   mkdirSync(out, { recursive: true });
   const patch = job.outputs.length
     ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })
     : Buffer.alloc(0);
   writeFileSync(join(out, 'result.patch'), patch);
-  writeFileSync(join(out, 'receipt.json'), JSON.stringify(receipt(name, request, patch), null, 2) + '\n');
+  const result = receipt(name, request, patch);
+  if (original) result.surveyDetail = packSurveyDetail(out, original);
+  writeFileSync(join(out, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
 }
 
 async function remoteBuild(name, job) {
@@ -130,6 +178,11 @@ async function remoteBuild(name, job) {
   dedicatedCheckout();
   if (!verifyReceipt(result, name, request, input(), patch) || expected.revision !== result.revision) {
     throw new Error('The returned build does not match the local revision or input digests.');
+  }
+  if (job.surveyDetail) {
+    const path = verifySurveyDetail(out, result.surveyDetail);
+    console.log('Verified survey detail at ' + path + '; the baseline index SHA-256 is ' + result.surveyDetail.baseline);
+    return;
   }
   if (!patch.length) {
     console.log('Verified remote build produced identical outputs.');

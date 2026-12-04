@@ -40,3 +40,25 @@ test('nearby survey lines cannot answer another known polity’s hierarchy', asy
   assert.equal(mayAnswerSurveyUnit('CHE', undefined), true);
   assert.equal(mayAnswerSurveyUnit(undefined, 'FRA'), true);
 });
+
+test('appending survey publishers keeps the fine outlines of rows that move', async () => {
+  const { reuseSurveyDetail } = await import('../scripts/build-border-detail.mjs');
+  const { INLAND_KM } = await import('../scripts/build-border-coast.mjs');
+  const record = ['old-shape', [['hist-admin-surveys-chunk.json', [1, 2, 3, 4]]]];
+  const global = '__HISTADMSURVEY', original = { publisher: 'Original survey', licence: 'CC BY 4.0' };
+  const previous = {
+    sets: { [global]: { 0: record } },
+    stats: { [global]: { vertices: 22, bytes: 1024, chunks: 1 } },
+    publishers: { [global]: { inlandKm: INLAND_KM, decimals: 5, sources: { original } } },
+  };
+  const data = { sources: { original, incoming: { publisher: 'Additional survey', licence: 'CC0 1.0' } } };
+  const rowKeys = ['new-shape', 'old-shape'];
+  const wanted = new Map(rowKeys.map(key => [key, {}]));
+  const entries = {}, stats = { refined: 0 };
+  const retained = reuseSurveyDetail(previous, global, data, rowKeys, wanted, entries, stats);
+  assert.deepEqual(entries, { 1: record });
+  assert.deepEqual([...wanted.keys()], ['new-shape']);
+  assert.deepEqual(retained, { sources: new Set(['original']), decimals: 5 });
+  assert.deepEqual(stats, { refined: 1, vertices: 22, bytes: 1024, chunks: 1 });
+  assert.throws(() => reuseSurveyDetail(previous, global, data, ['changed'], new Map([['changed', {}]]), {}, { refined: 0 }), /existing survey outline changed/);
+});

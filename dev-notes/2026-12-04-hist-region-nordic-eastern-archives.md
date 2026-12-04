@@ -1,8 +1,8 @@
 ---
-title: スウェーデンの歴史県境を補い、ポーランドの3県を実際の改編日まで描く
+title: 史料に基づき欧州4か国の歴史行政区分を補う
 date: 2026-12-04
-newsen: Chronos adds Swedish county boundaries for 1811–1973 and restores Poland’s Białystok, Kielce and Lublin voivodeships up to their April 1939 reorganization.
-newsjp: Chronos に1811〜1973年のスウェーデンの県境を追加し、ポーランドのビャウィストク、キェルツェ、ルブリンの3県を1939年4月の改編まで表示します。
+newsen: Chronos adds historical boundaries for Sweden, Switzerland and Romania, and restores three Polish voivodeships up to their April 1939 reorganization.
+newsjp: Chronos にスウェーデン、スイス、ルーマニアの歴史行政区分を追加し、ポーランドの3県を1939年4月の改編まで表示します。
 ---
 
 公開版の Chronos を 1938 年、1950 年、1975 年に動かし、国境・第1級区分・都市名の描画通知が同じ日付に揃った後に MapLibre の `idle` で画面を採取した。1938 年の画面にはストックホルム周辺のいくつかの旧郡だけが見え、1950 年はスウェーデンに県名が表示されなかった。面積で重み付けした本土の被覆は 1938・1950 年の両方で 1.41%。1975 年の既存調書は 99.37%。
@@ -35,3 +35,13 @@ newsjp: Chronos に1811〜1973年のスウェーデンの県境を追加し、�
 
 - [RoHGIS の原データ](https://rohgis.ro/judete_plasi_1930/) の71県を Stereo70 から WGS84 に再投影し、29 December 1930 の国勢調査の行政所属を確認した。1930年の候補は0.53%から100%（3から550格子）に達し、日付指定後の地図で Cluj、Iași、Orhei、Cernăuți などの県境と県名を確認した。1931年にはこの版の県境は表示されない。1934年の境界変更、1938年8月の ținuturi 設置、1940年の領土変更を越えて1930年の県境を延ばさない。[原典の地図と変更経緯](https://www.geo-spatial.org/vechi/download/romania-limitele-administrative-ale-jude-elor-interbelice-1930)
 - スイスは連邦統計局の1850年の25州を対象とし、G1の自治体ポリゴン時系列を州ごとに合成して州境に変化があった日を特定した。1850年の初期状態と1863・1874・1875・1882・1891・1951年の7状態を、精緻なG0の州ポリゴンで再取得した。1951年の Uri と Schwyz の境界交換は詳細版で約0.330 km²。小さな未居住飛び地など連邦統計局自身が省略した箇所がある。[詳細G0の公刊資料](https://statistik.admin.ch/en/asset/33807929)・[自治体の変更時系列](https://statistik.admin.ch/en/asset/36435716)
+
+同じ被覆計器でクラウド生成済みのスイスの州境を測ると、1850年は42.31%から100%（32から76格子）、1938年・1950年は41.53%から100%（31から75格子）になった。既存調書が描く1960年・1975年は100%。1870–1940年のフランス県境とジュネーヴが国境沿いで合計約4.01 km²重なる。別の主権国の調査は、その地域の行政区分の有無を判定する際に代用しない。所属を確定できない OpenHistoricalMap は引き続き形状で照合する。
+
+[固定版からのクラウド生成](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47362357641) はスウェーデン80行、スイス75行、ルーマニア71行を追加した。既存の公開済み調査面は保持した。詳しい縮尺の断片は出典の座標で生成する。公開済み索引の幾何指紋で位置が変わった既存行を対応づけ、新しく加わる出典の細密線だけを生成する。
+
+## 西欧・中欧の次の候補
+
+- [アイルランド中央統計局の1926年国勢調査GIS](https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1) と [同じ調査の都市・農村区](https://www.arcgis.com/home/item.html?id=ed605b0a276b4edd9bbeda5004312c93) から27行政県と4行政市を得た。候補の被覆は1926年99.28%、1938年98.58%、1950年92.17%、1975年79.25%。各年の従前の被覆は0%。ダブリン、ウォーターフォード、リムリック、コーク、ミースとラウスの移管を文献で区切り、他の県の連続性は国勢調査で1979年まで照合した。公開前の候補。
+- [カレル大学UrRlabの1950年のチェコ側の州GIS](https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f) で13州の境界と名称を描画完了後に確認した。候補は1950年のチェコスロヴァキアの面積被覆0%から61.13%（159/258格子）。州の境界編制と法令は1950年のチェコ側を裏づける。スロヴァキア側は別の公刊原典が必要。公開前の候補。
+- [HISSTATの第一次世界大戦期のベルギー9州図](https://www.ldf.fi/dataset/ww1lod/) は全州が既存の記録に譲り、被覆100%を維持した。ポーランドの戦後4期の地理データベースの存在を確認したが、[研究発表](https://kartografia.pwr.edu.pl/wp-content/uploads/2024/06/Spallek-Nowakowski-Historycznogeograficzna-baza-danych-dawnych-podzialow-administracyjnych.pdf#page=21) からは公開ベクターを取得できなかった。
