@@ -135,6 +135,12 @@ const NAME_KEYS = ['name', 'name_en', 'name_alt', 'name_local', 'iso_3166_2', 'c
    (NE_ADMIN1_RAW) — the source of the fill record's detail tier */
 async function fetchRaw() {
   const { NE_ADMIN1_RAW } = await import('./build-border-detail.mjs');
+  if (args.includes('--pinned')) {
+    const { ADMIN1_SHA256, prepareAdmin1Raw } = await import('./histrecon/atoms/ne-admin1.mjs');
+    await prepareAdmin1Raw(NE_ADMIN1_RAW);
+    console.log('verified ' + NE_ADMIN1_RAW + ' sha256 ' + ADMIN1_SHA256);
+    return;
+  }
   const r = await fetch(SRC); if (!r.ok) throw new Error('fetch failed: HTTP ' + r.status + ' ' + SRC);
   fs.mkdirSync(path.dirname(NE_ADMIN1_RAW), { recursive: true });
   fs.writeFileSync(NE_ADMIN1_RAW, Buffer.from(await r.arrayBuffer()));

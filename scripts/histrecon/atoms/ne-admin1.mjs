@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { readPinnedArchive } from '../source-cache.mjs';
 
 export const SHA = 'ca96624a56bd078437bca8184e78163e5039ad19';
 export const SET = 'ne-admin1@ca96624';
@@ -25,11 +26,17 @@ export const SOURCE = {
   licenceUrl: 'https://www.naturalearthdata.com/about/terms-of-use/',
 };
 const URL = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/' + SHA + '/geojson/ne_10m_admin_1_states_provinces.geojson';
+export const ADMIN1_SHA256 = '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5';
 
 export function cacheDir() {
   const d = process.env.INTMAP_HISTRECON_CACHE || path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'intmap-histrecon-cache');
   fs.mkdirSync(d, { recursive: true });
   return d;
+}
+
+export async function prepareAdmin1Raw(file) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  return readPinnedArchive(file, URL, ADMIN1_SHA256);
 }
 
 let _fc = null;
@@ -40,13 +47,8 @@ async function collection() {
     const legacy = path.join(cacheDir(), 'ne_10m_admin1.geojson');
     const legacySha = path.join(cacheDir(), 'ne_10m_admin1.sha');
     if (fs.existsSync(legacy) && fs.existsSync(legacySha) && fs.readFileSync(legacySha, 'utf8').trim() === SHA) fs.copyFileSync(legacy, file);
-    else {
-      const r = await fetch(URL);
-      if (!r.ok) throw new Error('Natural Earth ' + r.status + ' ' + URL);
-      fs.writeFileSync(file, Buffer.from(await r.arrayBuffer()));
-    }
   }
-  _fc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  _fc = JSON.parse((await prepareAdmin1Raw(file)).toString('utf8'));
   return _fc;
 }
 
