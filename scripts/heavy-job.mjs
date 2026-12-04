@@ -26,6 +26,11 @@ const JOBS = Object.freeze({
     outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-admin3.js'],
     steps: [['--withdrawn']],
   },
+  'hist-surveys-central': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    outputs: ['data/hist-admin-surveys.js'],
+    steps: [['--extend', 'riksarkivet,swiss-fso,rohgis', '--fetch']],
+  },
   'hist-fidelity': {
     script: 'scripts/hist-fidelity.mjs',
     outputs: ['data/hist-fidelity.json', 'data/hist-coverage-holes.json', 'data/hist-claims.json'],

@@ -38,6 +38,7 @@
  *
  *  Usage:  node scripts/build-hist-admin-surveys.mjs --fetch    # each harvester downloads into its cache
  *          node scripts/build-hist-admin-surveys.mjs            # build from the caches
+ *          node scripts/build-hist-admin-surveys.mjs --extend <keys> --fetch  # add publishers on new ground
  *          node scripts/build-hist-admin-surveys.mjs --check    # verify the COMMITTED bundle, offline
  * ==========================================================================*/
 import fs from 'node:fs';
@@ -50,6 +51,7 @@ import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const LEVEL = 4;
+const EXTEND = args.includes('--extend') ? (args[args.indexOf('--extend') + 1] || '').split(',') : null;
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。
@@ -62,13 +64,12 @@ const LEVEL = 4;
    `paidBy` is the js/reference-data.js row naming the same URL. */
 export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
-    /* (describes.*) The method in this file's header, and the committed bundle measured (222 rows). The claim is each
-       publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
-    period: { start: '117', end: '1950' },
-    extent: '222 first-level unit rows from six publishers (Roman provinces 28, Canada 9, Palestine and Syria-Lebanon 6, Russian Empire 1897 45, France 1870–1940 95, Republican China 39); the earliest row starts in 117 and the latest ends in 1950 (measured on the bundle)',
+    /* Each source describes its own measurement and geographic precision. */
+    period: { start: '117', end: '1974' },
+    extent: 'Dated first-level records for Roman provinces, Canada, Palestine, Syria and Lebanon, the Russian Empire, France, Republican China, Sweden, Switzerland and Romania',
     method: 'Each publisher\'s own survey of first-level units, with the publisher\'s dates and their stated precision carried beside every row (a year-precision date is never printed as a day); identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
-    completeness: 'Only the regions and eras these six publishers surveyed, and only where OpenHistoricalMap holds no unit; a region absent here is not a statement that it had no first-level units',
+    completeness: 'Only the dated lands covered by the contributing surveys, after yielding to OpenHistoricalMap wherever it has enough first-level geometry; every source credits its own date and location coverage',
     upstreams: [
       {
         "publisher": "Ancient World Mapping Center & Pedar Foss (MAGIS), via Pelagios; dates and Latin names from Pleiades",
@@ -123,6 +124,24 @@ export const GOVERNANCE = {
         "attribution": false,
         "creditRequired": false,
         "paidBy": "Riksarkivet — Swedish historical county boundaries (histmaps, CC0 1.0)"
+      },
+      {
+        "publisher": "RoHGIS (Andrei Nacu and Cezar Buterez)",
+        "url": "https://rohgis.ro/judete_plasi_1930/",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "RoHGIS — counties of the Kingdom of Romania, 1930 (CC BY 4.0)"
+      },
+      {
+        "publisher": "Swiss Federal Statistical Office (FSO / GEOSTAT)",
+        "url": "https://statistik.admin.ch/en/asset/33807929",
+        "licence": "OPEN-BY",
+        "licenceUrl": "https://statistik.admin.ch/en/terms-use",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Swiss Federal Statistical Office — historical cantons (OPEN-BY)"
       },
       {
         "publisher": "Virtual Shanghai (ENP-China Project)",
@@ -225,7 +244,10 @@ async function harvesters() {
     out.push({ file: 'scripts/histsurveys/' + f, mod });
   }
   /* --only newberry,nrcan — a trial build of some publishers (never committed: --check names every one) */
-  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : EXTEND;
+  if (EXTEND && (args.includes('--only') || EXTEND.some(key => !out.some(h => h.mod.SOURCE.key === key)))) {
+    throw new Error('--extend requires known publishers and cannot be combined with --only');
+  }
   return only ? out.filter((h) => only.includes(h.mod.SOURCE.key)) : out;
 }
 
@@ -266,13 +288,28 @@ function recordUnits() {
   return { units: out, tolerance: d.tolerance, decimals: d.decimals };
 }
 
+function retainedRows(bundles) {
+  return bundles.flatMap(({ data }) => data.feats.map((f, i) => {
+    const polys = f[8].map(poly => poly.map(index => data.rings[index]));
+    const a = ymd(f[2], f[3], f[4]), b = ymd(f[5], f[6], f[7]);
+    return { name: f[0], names: f[9], a, b, polys, src: f[10], nc: !!data.sources[f[10]].nonCommercial,
+      id: f[11], sov: f[12], dates: data.dates[i], bb: bboxOf(polys), s: a, e: b, who: data.sources[f[10]].publisher };
+  }));
+}
+
 async function main() {
   const hs = await harvesters();
   if (args.includes('--fetch')) { for (const h of hs) { console.error('· fetch ' + h.mod.SOURCE.key); await h.mod.fetchRaw(); } }
 
   const rec = recordUnits();
   const TOL = rec.tolerance, DEC = Number.isFinite(rec.decimals) ? rec.decimals : 4;
-  const sources = {}, rows = [], dropped = {};
+  const gaps = HIST_ADMIN_GAPS.filter(g => g.derived === false);
+  const existing = EXTEND ? gaps.map(gap => ({ gap, data: loadBundle(gap.file) })) : [];
+  const sources = Object.assign({}, ...existing.map(({ data }) => data.sources));
+  if (EXTEND?.some(key => Object.hasOwn(sources, key))) throw new Error('--extend only adds publishers; use a full rebuild to revise a published source');
+  if (existing.some(({ data }) => data.tolerance !== TOL || data.decimals !== DEC)) throw new Error('Published surveys use different geometry precision; re-run the full build');
+  const retained = retainedRows(existing);
+  const rows = [...retained], dropped = {};
   const stats = {};
 
   /* ⚠ A HARVESTER WHOSE CACHE IS MISSING FAILS THE BUILD. Skipping it would ship a record with one
@@ -312,6 +349,14 @@ async function main() {
       const polys = multi(u.coords).map((poly) => poly.filter((r) => r && r.length >= 4)).filter((p) => p.length);
       if (!polys.length) continue;
       const pts = samplePoints(polys), bb = bboxOf(polys);
+      if (EXTEND) {
+        const neighbors = retained.filter(r => r.s < e && r.e > s && meets(r.bb, bb));
+        const candidate = { polys, bb, s, e, who: S.publisher };
+        if (answeredSpans(pts, bb, neighbors, s, e).spans.length ||
+          neighbors.some(r => answeredSpans(samplePoints(r.polys), r.bb, [candidate], r.s, r.e).spans.length)) {
+          throw new Error('Existing surveys share ground with ' + S.key + ' / ' + u.name + '; use a full rebuild to settle precedence');
+        }
+      }
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
@@ -363,8 +408,9 @@ async function main() {
      A share-alike non-commercial licence binds the file that combines its geometry. So each record
      HIST_ADMIN_GAPS (js/border-coast.js) declares as non-derived takes exactly the publishers whose own
      `nonCommercial` matches its own — the separation data/cshapes.js keeps for CShapes. */
-  for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
+  for (const G of gaps) {
     const mine = rows.filter((r) => r.nc === !!G.nonCommercial);
+    if (EXTEND && !mine.some(r => EXTEND.includes(r.src))) continue;
     const S = Object.fromEntries(Object.entries(sources).filter(([, v]) => !!v.nonCommercial === !!G.nonCommercial));
     write(G, mine, S, TOL, DEC);
   }

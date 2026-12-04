@@ -2099,6 +2099,8 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | RISTAT（CC0・帰属の依頼つき） | ロシア帝国の県（губерния） | 1897 年だけ |
   | TRF-GIS（Victor Gay・Harvard Dataverse・CC BY 4.0） | フランス本土の県と、1922 年に正式に県となったベルフォール領 | 1870–1940 の年次配置。ベルフォール領は 1871 年から県に相当する行政単位として掲載 |
   | Riksarkivet（スウェーデン国立公文書館・histmaps 経由、CC0 1.0） | スウェーデンの県（län）と、県から独立していた時期のストックホルム市 | 1811–1973 年、形状ごとの開始年と終了年 |
+  | スイス連邦統計局（GEOSTAT、OPEN-BY） | 詳細 G0 州レイヤーの25州 | 1850–1959年。自治体時系列で州境の変更日を確認し、詳細版の州の形状をその日から使用 |
+  | RoHGIS（Andrei Nacu、Cezar Buterez、CC BY 4.0） | ルーマニア王国の71県。原資料は当時の地図と国勢調査 | 1930年。別の境界を施行した前後の年は対象外 |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
   | HGIS de las Indias（Graz・**CC BY-NC-SA 4.0**） | スペイン領アメリカの provincia mayor | 1701–1808 の年ごと |
