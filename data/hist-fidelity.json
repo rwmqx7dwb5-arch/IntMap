@@ -156,13 +156,13 @@
     },
     {
       "year": 1975,
-      "pct": 81.28,
-      "pctArea": 77.43,
+      "pct": 81.35,
+      "pctArea": 77.5,
       "polityLand": 91.51,
-      "unitLand": 72.23,
+      "unitLand": 72.3,
       "zero": 81,
-      "partial": 47,
-      "full": 111
+      "partial": 45,
+      "full": 113
     },
     {
       "year": 2000,
