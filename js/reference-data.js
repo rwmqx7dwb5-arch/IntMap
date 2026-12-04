@@ -675,6 +675,8 @@ export const IntMapRefData = (function(){
        publisher asks for), not a sentence written here. `credit` is true where naming the source is
        a condition (CC BY, the Open Government Licence – Canada, CC BY-NC-SA); RISTAT's CC0 carries
        a REQUEST for attribution, which is not a condition, and its citation is given anyway. */
+    {n:'Landmælingar Íslands — Icelandic counties and independent towns, 1948–1950 (CC BY 4.0)',u:'https://www.natt.is/is/frettir/2020/11/gomlu-sveitarfelogin-eru-thau-gleymd',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
+     cite:'Landmælingar Íslands, Sveitarfélög frá 1948 and Gömlu sýslurnar 1990, and Icelandic Parliament, 1949 laws 17, 38 and 109. IntMap dissolves legally affiliated municipalities in the Icelandic National Grid and adjusts Vestmannaeyjar to the U.S. Army Map Service 1:50,000 survey from 1945–1946 aerial photography.'},
     {n:'Natural Resources Canada — Territorial Evolution, 1867 to 2003 (Open Government Licence – Canada)',u:'https://open.canada.ca/data/en/dataset/e88ce995-b69a-4595-a752-bb06b061b5a3',lic:'Open Government Licence - Canada',licUrl:'https://open.canada.ca/en/open-government-licence-canada',credit:true,
      cite:'Natural Resources Canada, Territorial Evolution of Canada, 1867 to 2003. Contains information licensed under the Open Government Licence – Canada.'},
     {n:'Virtual Shanghai (ENP-China Project) — Provinces in Republican China, 1912-1949 (CC0 1.0)',u:'https://www.virtualshanghai.net/Maps/Base?ID=2210',lic:'CC0 1.0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:false,
