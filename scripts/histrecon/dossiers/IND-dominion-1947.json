@@ -5500,14 +5500,25 @@
    ],
    "from": "1947-08-15",
    "to": null,
-   "why": "OpenHistoricalMap draws this ground on these dates (East Punjab 1947-08-15 →, Patiala and East Punjab States Union 1948-07-15 →, Punjab Hill States Union 1948-04-15 →, Bilaspur); a dated record answers it, so it is not reconstructed (HIST-RECONSTRUCTION.md §2, test 4).",
+   "why": "East Punjab, the Patiala and East Punjab States Union, the Punjab Hill States Union and Bilaspur are distinct. The dated union rows begin in 1948 and do not establish complete coverage of the constituent states from 15 August 1947.",
    "checked": [
-    "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
-    "data/hist-admin1.js rows and spans"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Government of Punjab, History of Punjab"
    ],
-   "needs": "—",
-   "reason": "drawn-elsewhere",
-   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («East Punjab 1947-08-15 →, Patiala and East Punjab States Union 1948-07-15 →, Punjab Hill States Union 1948-04-15 →, Bilaspur»)"
+   "needs": "Separate dated outlines of the princely states before the 1948 unions and an atom-to-record coverage check for each part of the group",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The cited 1948 unions cannot account for the full group in 1947."
+    },
+    {
+     "source": "Government of Punjab, History of Punjab",
+     "url": "https://punjab.gov.in/know-punjab/history/",
+     "lacks": "Distinguishes East Punjab and the states that formed the unions without mapping each state at independence."
+    }
+   ]
   },
   {
    "what": "Orissa tributary states, Angul, Khondmals, Sambalpur and the Chota Nagpur states (merged into Orissa 1948)",
@@ -5761,14 +5772,31 @@
    ],
    "from": "1947-08-15",
    "to": null,
-   "why": "OpenHistoricalMap draws this ground on these dates (Orissa 1947-08-14 →); a dated record answers it, so it is not reconstructed (HIST-RECONSTRUCTION.md §2, test 4).",
+   "why": "The published Orissa province cannot represent all the princely states before their separate mergers. Kalahandi and Patna merged on 1 January 1948, and Mayurbhanj came under Orissa on 1 January 1949. The match between the single Orissa outline and the entire set of territories and dates is unresolved.",
    "checked": [
-    "scripts/hist-fidelity.mjs --year 1948 / 1949 (68,6,98,37)",
-    "data/hist-admin1.js rows and spans"
+    "OpenHistoricalMap Orissa row compiled in IntMap",
+    "Government of Odisha, Balangir District History",
+    "Government of Odisha, Mayurbhanj District History"
    ],
-   "needs": "—",
-   "reason": "drawn-elsewhere",
-   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js («Orissa 1947-08-14 →»)"
+   "needs": "Dated separate outlines of the princely states and a dated provincial outline across the 1948 and 1949 mergers",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap Orissa row compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The dossier cited one Orissa row from August 1947 and gives no mapped separation for the pre-merger states."
+    },
+    {
+     "source": "Government of Odisha, Balangir District History",
+     "url": "https://balangir.odisha.gov.in/en/about-district/history",
+     "lacks": "Dates the mergers of Patna, Sonepur and Kalahandi but does not map their outlines."
+    },
+    {
+     "source": "Government of Odisha, Mayurbhanj District History",
+     "url": "https://mayurbhanj.odisha.gov.in/en/about-district/history",
+     "lacks": "Dates the Mayurbhanj merger to 1 January 1949 but does not map the changing provincial boundary."
+    }
+   ]
   },
   {
    "what": "Cochin State after 1 July 1949 (Travancore–Cochin)",
@@ -8341,13 +8369,26 @@
    ],
    "from": "1947-08-15",
    "to": null,
-   "why": "The line follows shifting rivers and was re-fixed by the Bihar and Uttar Pradesh (Alteration of Boundaries) Act 1968, which moved riverine villages both ways; today's blocks on either bank therefore do not carry the 1886–1947 line.",
+   "why": "The colonial line followed shifting rivers. The Ganga and Ghaghra sectors were fixed on 1970-06-10 by Act 24/1968, transferring land across the rivers in both directions. Today’s blocks do not carry the earlier line.",
    "checked": [
     "scripts/histrecon/dossiers/IND.json unresolved (Act 24 of 1968)",
     "adjacency of today's blocks/tehsils along the Bihar–UP line",
     "BRI-provinces-1937.json (the same atoms to 14 August 1947)"
    ],
-   "needs": "village (mauza) boundaries of the riverine diara before 1968"
+   "needs": "Dated village (mauza) or river-survey boundaries of the Ganga and Ghaghra diara before 1970-06-10, and a contemporary Gandak boundary",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the changing Ganga and Ghaghra deep streams as the old boundary without showing the changing lines or village outlines in 1886–1950."
+    }
+   ]
   },
   {
    "what": "United Provinces districts of Bundelkhand (Jhansi, Lalitpur, Jalaun, Hamirpur, Mahoba, Banda, Chitrakoot)",
@@ -8707,12 +8748,25 @@
    ],
    "from": "1947-08-15",
    "to": null,
-   "why": "The Haryana and Uttar Pradesh (Alteration of Boundaries) Act 1979 re-fixed the Yamuna line; tehsils on the UP bank no longer carry the colonial line.",
+   "why": "The colonial boundary followed the Yamuna. Act 31/1979 replaced the shifting boundary with the demarcated line on 1983-09-15. Today’s tehsils do not establish the earlier line.",
    "checked": [
     "scripts/histrecon/dossiers/IND.json unresolved (Act 31 of 1979)",
     "BRI-provinces-1937.json (the same atoms to 14 August 1947)"
    ],
-   "needs": "village boundaries along the Yamuna before 1979"
+   "needs": "Dated village boundaries or river surveys of the colonial Yamuna line",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "lacks": "Describes the reference to the 1974–75 deep-stream survey and requires maps under section 3(4). It does not include those maps or an earlier series of river courses."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the deep stream of the Yamuna as the boundary on parts of the Uttar Pradesh side, without delineating the different historical courses."
+    }
+   ]
   }
  ]
 }

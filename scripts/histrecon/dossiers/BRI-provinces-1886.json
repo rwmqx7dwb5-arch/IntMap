@@ -12218,12 +12218,25 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "The line follows shifting rivers and was re-fixed by the Bihar and Uttar Pradesh (Alteration of Boundaries) Act 1968, which moved riverine villages both ways; today's blocks on either bank therefore do not carry the 1886–1947 line.",
+   "why": "The colonial line followed shifting rivers. The Ganga and Ghaghra sectors were fixed on 1970-06-10 by Act 24/1968, transferring land across the rivers in both directions. Today’s blocks do not carry the earlier line.",
    "checked": [
     "scripts/histrecon/dossiers/IND.json unresolved (Act 24 of 1968)",
     "adjacency of today's blocks/tehsils along the Bihar–UP line"
    ],
-   "needs": "village (mauza) boundaries of the riverine diara before 1968"
+   "needs": "Dated village (mauza) or river-survey boundaries of the Ganga and Ghaghra diara before 1970-06-10, and a contemporary Gandak boundary",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the changing Ganga and Ghaghra deep streams as the old boundary without showing the changing lines or village outlines in 1886–1950."
+    }
+   ]
   },
   {
    "what": "Bombay Presidency (Gujarat, Konkan, Deccan, Karnatak) and the Bombay States (Kathiawar, Gujarat, Deccan and Southern Maratha states), Portuguese Goa, Daman, Diu, Dadra and Nagar Haveli",
@@ -15795,13 +15808,25 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed. (Sind before 1936 belongs to the Bombay Presidency, not reconstructed here.)",
+   "why": "The atoms cover a group of British territories and princely states whose boundaries and status changed separately. Individual dated rows do not establish that all the units and ground in this group are drawn throughout the dossier.",
    "checked": [
-    "hist-fidelity 1890–1940"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Government of Punjab, History of Punjab"
    ],
-   "needs": "—",
-   "reason": "drawn-elsewhere",
-   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Today's Pakistan: Punjab, NWFP and tribal areas, Baluchistan and its states, Sind (Bombay until 1936), Bahawalpur, Khairpur"
+   "needs": "Dated outlines by province, agency and princely state, including Sind before and after separation from Bombay",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "No record links all 516 atoms to the claimed historical units at every date. Individual published rows need to be compared separately."
+    },
+    {
+     "source": "Government of Punjab, History of Punjab",
+     "url": "https://punjab.gov.in/know-punjab/history/",
+     "lacks": "Describes the partition of the former Punjab province without giving separate dated outlines for the colonial provinces and princely states across the group."
+    }
+   ]
   },
   {
    "what": "Pudukkottai state and Aranthangi taluk (today's Pudukkottai district)",
@@ -15858,13 +15883,25 @@
    ],
    "from": "1886-01-01",
    "to": "1912-10-01",
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed. Punjab States (Patiala, Simla Hill States …) are interleaved with British districts.",
+   "why": "Published records for Punjab and some princely states do not establish the complete mosaic of British districts and interleaved states. A separate Delhi outline cannot stand in for the Punjab territory that preceded the Chief Commissionership on 1 October 1912.",
    "checked": [
-    "hist-fidelity 1890/1910/1925/1940: Punjab Province, Bilaspur …"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Government of Delhi, The Delhi Laws Act, 1912, Schedule containing the Chief Commissionership proclamation"
    ],
-   "needs": "—",
-   "reason": "drawn-elsewhere",
-   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Punjab province, Punjab States and the Delhi territory before October 1912"
+   "needs": "Dated province and princely-state outlines including the Delhi Tehsil and Mehrauli transfer of 1 October 1912",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The Punjab and Bilaspur rows previously cited do not establish which of the listed territories and dates are covered."
+    },
+    {
+     "source": "Government of Delhi, The Delhi Laws Act, 1912, Schedule containing the Chief Commissionership proclamation",
+     "url": "https://session.delhi.gov.in/sites/default/files/session/generic_multiple_files/2003.pdf#page=3",
+     "lacks": "Establishes the transfer date and the named areas, without delimiting the interleaved princely states or mapping the pre-transfer Punjab territory."
+    }
+   ]
   },
   {
    "what": "Punjab province, Punjab States and the Delhi territory before October 1912",
@@ -16278,13 +16315,25 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed. Punjab States (Patiala, Simla Hill States …) are interleaved with British districts.",
+   "why": "Published records for Punjab and some princely states do not establish the complete mosaic of British districts and interleaved states. A separate Delhi outline cannot stand in for the Punjab territory that preceded the Chief Commissionership on 1 October 1912.",
    "checked": [
-    "hist-fidelity 1890/1910/1925/1940: Punjab Province, Bilaspur …"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Government of Delhi, The Delhi Laws Act, 1912, Schedule containing the Chief Commissionership proclamation"
    ],
-   "needs": "—",
-   "reason": "drawn-elsewhere",
-   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Punjab province, Punjab States and the Delhi territory before October 1912"
+   "needs": "Dated province and princely-state outlines including the Delhi Tehsil and Mehrauli transfer of 1 October 1912",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The Punjab and Bilaspur rows previously cited do not establish which of the listed territories and dates are covered."
+    },
+    {
+     "source": "Government of Delhi, The Delhi Laws Act, 1912, Schedule containing the Chief Commissionership proclamation",
+     "url": "https://session.delhi.gov.in/sites/default/files/session/generic_multiple_files/2003.pdf#page=3",
+     "lacks": "Establishes the transfer date and the named areas, without delimiting the interleaved princely states or mapping the pre-transfer Punjab territory."
+    }
+   ]
   },
   {
    "what": "Rajputana Agency and Ajmer-Merwara",
@@ -16865,11 +16914,24 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "The Haryana and Uttar Pradesh (Alteration of Boundaries) Act 1979 re-fixed the Yamuna line; tehsils on the UP bank no longer carry the colonial line.",
+   "why": "The colonial boundary followed the Yamuna. Act 31/1979 replaced the shifting boundary with the demarcated line on 1983-09-15. Today’s tehsils do not establish the earlier line.",
    "checked": [
     "scripts/histrecon/dossiers/IND.json unresolved (Act 31 of 1979)"
    ],
-   "needs": "village boundaries along the Yamuna before 1979"
+   "needs": "Dated village boundaries or river surveys of the colonial Yamuna line",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "lacks": "Describes the reference to the 1974–75 deep-stream survey and requires maps under section 3(4). It does not include those maps or an earlier series of river courses."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the deep stream of the Yamuna as the boundary on parts of the Uttar Pradesh side, without delineating the different historical courses."
+    }
+   ]
   }
  ]
 }

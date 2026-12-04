@@ -852,7 +852,7 @@
     {
      "from": "1970-04-02",
      "precision": "day",
-     "to": "1972-01-20",
+     "to": "1972-01-21",
      "atoms": [
       "IND-2477",
       "IND-3300",
@@ -866,13 +866,23 @@
        "accessed": "2026-10-05"
       },
       {
-       "url": "https://www.statoids.com/uin.html",
-       "title": "Statoids — States of India, change history",
-       "says": "1972-01-20: Arunachal Pradesh and Mizoram union territories split from Assam; 1972-01-21 Manipur and Tripura became states.",
-       "accessed": "2026-10-05"
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/A1971-81.pdf#page=7",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971 and notification G.S.R. 18(E)",
+       "says": "The appointed day is 21 January 1972. Sections 6 and 7 form the union territories of Mizoram and Arunachal Pradesh on that day, when those territories cease to be part of Assam under section 8.",
+       "accessed": "2026-12-04"
+      },
+      {
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/197181.pdf#page=6",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971, sections 5 and 8",
+       "says": "The new state of Meghalaya includes the earlier autonomous state plus the parts of Shillong cantonment and municipality still in Assam. Those Shillong areas cease to be part of Assam on the appointed day.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Meghalaya treated as a separate unit from its autonomous-state date (statoids lists it as split). Sub-kilometre exchanges with East Pakistan/Bangladesh (Acquired Territories (Merger) Act 1960; adverse possessions exchanged 31 Jul 2015) are below the resolution of the NE line and are not treated as boundary changes here."
+     "dateNote": "Meghalaya treated as a separate unit from its autonomous-state date (statoids lists it as split). Sub-kilometre exchanges with East Pakistan/Bangladesh (Acquired Territories (Merger) Act 1960; adverse possessions exchanged 31 Jul 2015) are below the resolution of the NE line and are not treated as boundary changes here.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The present Assam outline omits the parts of Shillong cantonment and municipality that stayed in Assam until 21 January 1972. Their old outlines are not in this atom set."
+     }
     },
     {
      "from": "1972-01-21",
@@ -883,10 +893,10 @@
      ],
      "sources": [
       {
-       "url": "https://www.statoids.com/uin.html",
-       "title": "Statoids — States of India, change history",
-       "says": "1972-01-20: Arunachal Pradesh and Mizoram union territories split from Assam; 1972-01-21 Manipur and Tripura became states.",
-       "accessed": "2026-10-05"
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/A1971-81.pdf#page=7",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971 and notification G.S.R. 18(E)",
+       "says": "The appointed day is 21 January 1972. Sections 6 and 7 form the union territories of Mizoram and Arunachal Pradesh on that day, when those territories cease to be part of Assam under section 8.",
+       "accessed": "2026-12-04"
       },
       {
        "url": "https://en.wikipedia.org/w/index.php?title=Arunachal_Pradesh&oldid=1377980254",
@@ -911,6 +921,39 @@
     {
      "from": "1970-04-02",
      "precision": "day",
+     "to": "1972-01-21",
+     "atoms": [
+      "IND-2489"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Meghalaya&oldid=1378353437",
+       "title": "Wikipedia — Meghalaya",
+       "says": "Autonomous state from 2 April 1970 under the Assam Reorganisation (Meghalaya) Act; statehood on 21 January 1972.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.statoids.com/uin.html",
+       "title": "Statoids — States of India, change history",
+       "says": "1970-04-02: Meghalaya split from Assam as an autonomous state.",
+       "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/197181.pdf#page=6",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971, sections 5 and 8",
+       "says": "The new state of Meghalaya includes the earlier autonomous state plus the parts of Shillong cantonment and municipality still in Assam. Those Shillong areas cease to be part of Assam on the appointed day.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Autonomous state within Assam from 2 April 1970. Its modern outline approximates the land before 21 January 1972.",
+     "line": {
+      "certainty": "approximate",
+      "note": "The present Meghalaya outline includes parts of Shillong cantonment and municipality that remained in Assam until 21 January 1972. Which parts they were is not established from these polygons."
+     }
+    },
+    {
+     "from": "1972-01-21",
+     "precision": "day",
      "to": null,
      "atoms": [
       "IND-2489"
@@ -927,9 +970,15 @@
        "title": "Statoids — States of India, change history",
        "says": "1970-04-02: Meghalaya split from Assam as an autonomous state.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/197181.pdf#page=6",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971, sections 5 and 8",
+       "says": "The new state of Meghalaya includes the earlier autonomous state plus the parts of Shillong cantonment and municipality still in Assam. Those Shillong areas cease to be part of Assam on the appointed day.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Autonomous state within Assam 1970–72, full state 21 Jan 1972 (same territory). Sub-kilometre exchanges with East Pakistan/Bangladesh (Acquired Territories (Merger) Act 1960; adverse possessions exchanged 31 Jul 2015) are below the resolution of the NE line and are not treated as boundary changes here."
+     "dateNote": "The full state includes the additional Shillong areas specified in section 5(b) of the North-Eastern Areas (Reorganisation) Act."
     }
    ]
   },
@@ -957,13 +1006,13 @@
        "accessed": "2026-10-05"
       },
       {
-       "url": "https://www.statoids.com/uin.html",
-       "title": "Statoids — States of India, change history",
-       "says": "1972-01-20: Arunachal Pradesh and Mizoram union territories split from Assam; 1972-01-21 Manipur and Tripura became states.",
-       "accessed": "2026-10-05"
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/A1971-81.pdf#page=7",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971 and notification G.S.R. 18(E)",
+       "says": "The appointed day is 21 January 1972. Sections 6 and 7 form the union territories of Mizoram and Arunachal Pradesh on that day, when those territories cease to be part of Assam under section 8.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Statoids gives 20 Jan 1972; Wikipedia 21 Jan (used; the day between is withheld)."
+     "dateNote": "Mizoram was separated from Assam as a union territory on the appointed day, 21 January 1972."
     }
    ]
   },
@@ -991,13 +1040,13 @@
        "accessed": "2026-10-05"
       },
       {
-       "url": "https://www.statoids.com/uin.html",
-       "title": "Statoids — States of India, change history",
-       "says": "1972-01-20: Arunachal Pradesh and Mizoram union territories split from Assam; 1972-01-21 Manipur and Tripura became states.",
-       "accessed": "2026-10-05"
+       "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/A1971-81.pdf#page=7",
+       "title": "North-Eastern Areas (Reorganisation) Act, 1971 and notification G.S.R. 18(E)",
+       "says": "The appointed day is 21 January 1972. Sections 6 and 7 form the union territories of Mizoram and Arunachal Pradesh on that day, when those territories cease to be part of Assam under section 8.",
+       "accessed": "2026-12-04"
       }
      ],
-     "dateNote": "Statoids gives 20 Jan 1972; Wikipedia 21 Jan (used)."
+     "dateNote": "Arunachal Pradesh became a union territory on the appointed day, 21 January 1972."
     }
    ]
   },
@@ -1264,15 +1313,28 @@
    ]
   },
   {
+   "date": "1970-06-10",
+   "precision": "day",
+   "what": "Ganga and Ghaghra boundary transfers between Bihar and Uttar Pradesh",
+   "sources": [
+    {
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "title": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "says": "The appointed day is 10 June 1970. Section 3 transfers lands on the Ganga and Ghaghra between Ballia (Uttar Pradesh) and Saran and Shahabad (Bihar), and requires survey maps of the former deep-stream line, the fixed boundary and the transferred villages.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  },
+  {
    "date": "1972-01-21",
    "precision": "day",
    "what": "North-Eastern Areas reorganisation",
    "sources": [
     {
-     "url": "https://www.statoids.com/uin.html",
-     "title": "Statoids — States of India, change history",
-     "says": "1972-01-20: Arunachal Pradesh and Mizoram union territories split from Assam; 1972-01-21 Manipur and Tripura became states.",
-     "accessed": "2026-10-05"
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1534/1/A1971-81.pdf#page=7",
+     "title": "North-Eastern Areas (Reorganisation) Act, 1971 and notification G.S.R. 18(E)",
+     "says": "The appointed day is 21 January 1972. Sections 6 and 7 form the union territories of Mizoram and Arunachal Pradesh on that day, when those territories cease to be part of Assam under section 8.",
+     "accessed": "2026-12-04"
     },
     {
      "url": "https://en.wikipedia.org/w/index.php?title=Arunachal_Pradesh&oldid=1377980254",
@@ -1305,6 +1367,25 @@
      "title": "Statoids — States of India, change history",
      "says": "1975-04-26: Status of Sikkim changed from protectorate to state.",
      "accessed": "2026-10-05"
+    }
+   ]
+  },
+  {
+   "date": "1983-09-15",
+   "precision": "day",
+   "what": "Fixed Yamuna boundary and territory exchange between Haryana and Uttar Pradesh",
+   "sources": [
+    {
+     "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2025/08/202508081113544342.pdf#page=621",
+     "title": "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+     "says": "The First Schedule dates the section 5 substitutions to 15 September 1983. Sections 3 to 5 of Act 31 use the same appointed day to fix the Yamuna boundary, transfer territory and change the First Schedule.",
+     "accessed": "2026-12-04"
+    },
+    {
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "title": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "says": "Sections 3 and 4 replace the deep-stream boundary with the demarcated one and transfer the land on either side from the appointed day.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -1454,14 +1535,37 @@
    ],
    "from": "1950-01-26",
    "to": "2000-11-09",
-   "why": "Riverine transfers by the Bihar–UP (Ganga/Ghaghra) Act 1968 and Haryana–UP (Yamuna) Act 1979; their appointed days were not found, so the dates of the NE lines cannot be fixed.",
+   "why": "The 1970-06-10 Bihar–UP transfers and the 1983-09-15 Haryana–UP transfers replaced changing river lines along the Ganga, Ghaghra and Yamuna. The geometry of those earlier lines and the final fixed alignments must still be matched to the candidate outlines.",
    "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
+    "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+    "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+    "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+    "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule"
    ],
-   "needs": "village/diara boundary atoms along the Ganga, Ghaghra and Yamuna plus the appointed-day notifications"
+   "needs": "Dated pre-transfer surveys and the authenticated fixed-boundary maps for the Ganga, Ghaghra and Yamuna sectors",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+     "url": "https://bor.up.nic.in/book_detail/pdf/book_Revenue/283.pdf#page=1",
+     "lacks": "Confirms that fixed markers were installed on both river sectors. It gives no coordinates or map to compare the installed line with modern polygons or with the earlier river."
+    },
+    {
+     "source": "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+     "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2025/08/202508081113544342.pdf#page=621",
+     "lacks": "Gives the date and the territories in legal terms, without mapping the survey line against the modern polygons."
+    },
+    {
+     "source": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "lacks": "Describes the reference to the 1974–75 deep-stream survey and requires maps under section 3(4). It does not include those maps or an earlier series of river courses."
+    }
+   ]
   },
   {
    "what": "Uttar Pradesh 2000–2019",
@@ -1471,14 +1575,37 @@
    ],
    "from": "2000-11-09",
    "to": null,
-   "why": "Appointed days of the 1968 and 1979 boundary acts not established; cannot assert the NE line was in force from 2000.",
+   "why": "Both transfers predate 2000. The modern outline has not been checked on the affected river sectors against the demarcated lines from 1970-06-10 and 1983-09-15.",
    "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
+    "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+    "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+    "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+    "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule"
    ],
-   "needs": "appointed-day notifications of Acts 24/1968 and 31/1979"
+   "needs": "The authenticated Ganga–Ghaghra and Yamuna boundary maps, or a dated state boundary map that can be matched to the candidate outline",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+     "url": "https://bor.up.nic.in/book_detail/pdf/book_Revenue/283.pdf#page=1",
+     "lacks": "Confirms that fixed markers were installed on both river sectors. It gives no coordinates or map to compare the installed line with modern polygons or with the earlier river."
+    },
+    {
+     "source": "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+     "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2025/08/202508081113544342.pdf#page=621",
+     "lacks": "Gives the date and the territories in legal terms, without mapping the survey line against the modern polygons."
+    },
+    {
+     "source": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "lacks": "Describes the reference to the 1974–75 deep-stream survey and requires maps under section 3(4). It does not include those maps or an earlier series of river courses."
+    }
+   ]
   },
   {
    "what": "Bihar (incl. Jharkhand) 1950–2000",
@@ -1489,14 +1616,31 @@
    ],
    "from": "1950-01-26",
    "to": "2000-11-15",
-   "why": "Purulia/Islampur went to West Bengal 1956 (partial districts); Ballia–Saran riverine transfer with UP (Act 24/1968, appointed day not found).",
+   "why": "Purulia and Islampur went to West Bengal in 1956. The Ballia–Saran and Ballia–Shahabad transfers with Uttar Pradesh took effect on 1970-06-10. The earlier riverine lines and the district outlines needed to reconstruct the changing state are not in the current atom set.",
    "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
+    "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+    "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+    "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11"
    ],
-   "needs": "district atoms, e.g. geoBoundaries IND ADM2 (licence per source) / 1951–61 census district maps"
+   "needs": "District outlines spanning the 1956 transfer and dated maps of the Bihar–Uttar Pradesh boundary before and after 1970-06-10",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+     "url": "https://bor.up.nic.in/book_detail/pdf/book_Revenue/283.pdf#page=1",
+     "lacks": "Confirms that fixed markers were installed on both river sectors. It gives no coordinates or map to compare the installed line with modern polygons or with the earlier river."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the changing Ganga and Ghaghra deep streams as the old boundary without showing the changing lines or village outlines in 1886–1950."
+    }
+   ]
   },
   {
    "what": "Bihar 2000–2019",
@@ -1506,14 +1650,25 @@
    ],
    "from": "2000-11-15",
    "to": null,
-   "why": "Appointed day of the Bihar–UP boundary act 1968 not established.",
+   "why": "The Bihar–Uttar Pradesh river sectors were fixed on 1970-06-10, before Jharkhand separated on 2000-11-15. The modern atom has not been matched to the demarcated river boundary.",
    "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
+    "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+    "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402"
    ],
-   "needs": "appointed-day notification of Act 24/1968"
+   "needs": "The surveyed Ganga–Ghaghra boundary alignment, or a dated Bihar boundary map with which to match the candidate outline",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Uttar Pradesh Board of Revenue, Revenue Manual, Chapter XXV, §402",
+     "url": "https://bor.up.nic.in/book_detail/pdf/book_Revenue/283.pdf#page=1",
+     "lacks": "Confirms that fixed markers were installed on both river sectors. It gives no coordinates or map to compare the installed line with modern polygons or with the earlier river."
+    }
+   ]
   },
   {
    "what": "Haryana 1966–2019",
@@ -1523,14 +1678,25 @@
    ],
    "from": "1966-11-01",
    "to": null,
-   "why": "Haryana–UP Yamuna boundary fixed by Act 31/1979 on an appointed day not found in any copy reached.",
+   "why": "The Yamuna boundary with Uttar Pradesh was fixed from 1983-09-15. The old deep-stream course and the demarcated alignment still need to be matched to the candidate unit.",
    "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
+    "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+    "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule"
    ],
-   "needs": "appointed-day notification of Act 31/1979 and the fixed Yamuna line"
+   "needs": "Dated pre-transfer Yamuna surveys and the authenticated fixed-boundary map under section 3(4) of Act 31/1979",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Constitution of India, First Schedule (Uttar Pradesh and Haryana), and Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979",
+     "url": "https://cdnbbsr.s3waas.gov.in/s380537a945c7aaa788ccfcdf1b99b5d8f/uploads/2025/08/202508081113544342.pdf#page=621",
+     "lacks": "Gives the date and the territories in legal terms, without mapping the survey line against the modern polygons."
+    },
+    {
+     "source": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "lacks": "Describes the reference to the 1974–75 deep-stream survey and requires maps under section 3(4). It does not include those maps or an earlier series of river courses."
+    }
+   ]
   },
   {
    "what": "Punjab, PEPSU, Himachal, Bilaspur 1950–1966",
@@ -1735,25 +1901,6 @@
     "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
    ],
    "needs": "the 1951 Dewangiri cession date and geometry"
-  },
-  {
-   "what": "Assam, Mizoram, Arunachal 20–21 Jan 1972",
-   "unit": "IND:Assam",
-   "atoms": [
-    "IND-2477",
-    "IND-3300",
-    "IND-3299"
-   ],
-   "from": "1972-01-20",
-   "to": "1972-01-21",
-   "why": "Sources differ by one day (statoids 20 Jan, Wikipedia 21 Jan) on the separation of Mizoram and Arunachal Pradesh.",
-   "checked": [
-    "statoids.com/uin.html",
-    "Wikipedia: List of acts of the Parliament of India and the articles cited per unit",
-    "texts of the Rajasthan–MP 1959, AP–Mysore 1968, Haryana–UP 1979 acts (appointed day of the last not stated in any copy reached)",
-    "NE geometry (no enclaves; Siachen separate; Aksai Chin outside)"
-   ],
-   "needs": "the appointed-day notification of the North-Eastern Areas (Reorganisation) Act 1971"
   },
   {
    "what": "Jammu and Kashmir 1950–1972",
