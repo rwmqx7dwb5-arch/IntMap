@@ -1,0 +1,3227 @@
+{
+ "country": "AUS",
+ "atomSet": "au-cadastre@2026-12-02",
+ "atomGroups": [
+  "VIC"
+ ],
+ "scope": {
+  "from": "1849-01-10",
+  "to": "1900-12-31"
+ },
+ "polityNote": "The counties were proclaimed in the Port Phillip District of New South Wales from 1849, and in the Colony of Victoria from 1851 until federation on 1 January 1901. Each atom is one county polygon from the ArcGIS release by athomas3_UOM. The Vicmap parishes and historical map serve as independent checks of identity. Boundary amendments within the colonial period are cited on the affected spans.",
+ "units": [
+  {
+   "id": "AUS:VIC-county:Anglesey",
+   "names": {
+    "en": "County of Anglesey (Victoria)",
+    "ja": "アングルシー郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Anglesey"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830611",
+       "title": "County of Anglesey, Victoria (en.wikipedia, revision 1379830611)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Benambra",
+   "names": {
+    "en": "County of Benambra (Victoria)",
+    "ja": "ベナンブラ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Benambra"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830530",
+       "title": "County of Benambra (en.wikipedia, revision 1379830530)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Bendigo",
+   "names": {
+    "en": "County of Bendigo (Victoria)",
+    "ja": "ベンディゴ郡"
+   },
+   "spans": [
+    {
+     "from": "1869-07-09",
+     "precision": "day",
+     "to": "1870-03-18",
+     "atoms": [
+      "VIC-CTY-Bendigo"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1869/V/general/33.pdf#page=14",
+       "title": "Victoria Government Gazette No. 33, p. 1000",
+       "says": "Publishes the proclamation signed on 29 June 1869 defining the newly constituted County of Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1377558617",
+       "title": "County of Bendigo (en.wikipedia, revision 1377558617)",
+       "says": "Lists the county name and the proclamation in 1869.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1870/V/general/18.pdf#page=4",
+       "title": "Victoria Government Gazette No. 18, pp. 468–469",
+       "says": "Publishes the 14 March proclamation altering Talbot and Bendigo and sets out their revised boundaries.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1869-07-09. The next stated boundary amendment is 1870-03-18.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1870-03-18 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1870-03-18",
+     "precision": "day",
+     "to": "1871-02-24",
+     "atoms": [
+      "VIC-CTY-Bendigo"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1869/V/general/33.pdf#page=14",
+       "title": "Victoria Government Gazette No. 33, p. 1000",
+       "says": "Publishes the proclamation signed on 29 June 1869 defining the newly constituted County of Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1377558617",
+       "title": "County of Bendigo (en.wikipedia, revision 1377558617)",
+       "says": "Lists the county name and the proclamation in 1869.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1870/V/general/18.pdf#page=4",
+       "title": "Victoria Government Gazette No. 18, pp. 468–469",
+       "says": "Publishes the 14 March proclamation altering Talbot and Bendigo and sets out their revised boundaries.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1870-03-18. The next stated boundary amendment is 1871-02-24.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1871-02-24 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Bendigo"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1869/V/general/33.pdf#page=14",
+       "title": "Victoria Government Gazette No. 33, p. 1000",
+       "says": "Publishes the proclamation signed on 29 June 1869 defining the newly constituted County of Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1377558617",
+       "title": "County of Bendigo (en.wikipedia, revision 1377558617)",
+       "says": "Lists the county name and the proclamation in 1869.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1871-02-24. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1871-02-24 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Bogong",
+   "names": {
+    "en": "County of Bogong (Victoria)",
+    "ja": "ボゴン郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Bogong"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830548",
+       "title": "County of Bogong (en.wikipedia, revision 1379830548)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Borung",
+   "names": {
+    "en": "County of Borung (Victoria)",
+    "ja": "ボルング郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Borung"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379444036",
+       "title": "County of Borung (en.wikipedia, revision 1379444036)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Bourke",
+   "names": {
+    "en": "County of Bourke (Victoria)",
+    "ja": "バーク郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1853-06-22",
+     "atoms": [
+      "VIC-CTY-Bourke"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1853/V/general/35.pdf#page=44",
+       "title": "Victoria Government Gazette No. 35",
+       "says": "The June 1853 county-boundary proclamation formally defines Bourke, Grant and Normanby, previously used as district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830628",
+       "title": "County of Bourke, Victoria (en.wikipedia, revision 1379830628)",
+       "says": "Lists the county name and the proclamation in 1853.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1848_159.pdf/%24FILE/Gg1848_159.pdf?OpenElement=#page=4",
+       "title": "Imperial Order in Council of 9 March 1847 — Crown waste lands of New South Wales",
+       "says": "Names Bourke, Grant and Normanby as counties or reputed counties when defining the Intermediate Districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=7",
+       "title": "Port Phillip Government Gazette No. 2, 10 January 1849",
+       "says": "Land and jurisdiction notices and the new county descriptions refer to the existing counties of Bourke, Grant and Normanby.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The gazette already names the county at the start of the dossier. The date of its original establishment is not asserted. The next stated boundary definition is 1853-06-22.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon for a county already named in the gazette. Its exact boundary before the formal definition on 1853-06-22 has not been traced."
+     }
+    },
+    {
+     "from": "1853-06-22",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Bourke"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1853/V/general/35.pdf#page=44",
+       "title": "Victoria Government Gazette No. 35",
+       "says": "The June 1853 county-boundary proclamation formally defines Bourke, Grant and Normanby, previously used as district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830628",
+       "title": "County of Bourke, Victoria (en.wikipedia, revision 1379830628)",
+       "says": "Lists the county name and the proclamation in 1853.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1848_159.pdf/%24FILE/Gg1848_159.pdf?OpenElement=#page=4",
+       "title": "Imperial Order in Council of 9 March 1847 — Crown waste lands of New South Wales",
+       "says": "Names Bourke, Grant and Normanby as counties or reputed counties when defining the Intermediate Districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=7",
+       "title": "Port Phillip Government Gazette No. 2, 10 January 1849",
+       "says": "Land and jurisdiction notices and the new county descriptions refer to the existing counties of Bourke, Grant and Normanby.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary definition published on 1853-06-22. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1853-06-22 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Buln_Buln",
+   "names": {
+    "en": "County of Buln Buln (Victoria)",
+    "ja": "バルン・バルン郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1881-02-25",
+     "atoms": [
+      "VIC-CTY-Buln_Buln"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379112116",
+       "title": "County of Buln Buln (en.wikipedia, revision 1379112116)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. The next stated boundary amendment is 1881-02-25.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1881-02-25 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1881-02-25",
+     "precision": "day",
+     "to": "1894-10-05",
+     "atoms": [
+      "VIC-CTY-Buln_Buln"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379112116",
+       "title": "County of Buln Buln (en.wikipedia, revision 1379112116)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1894/V/general/128.pdf#page=27",
+       "title": "Victoria Government Gazette No. 128, 5 October 1894, pp. 27–28 of the scan",
+       "says": "Publishes the 2 October proclamation redefining Buln Buln and Mornington.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1881-02-25. The next stated boundary amendment is 1894-10-05.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1894-10-05 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1894-10-05",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Buln_Buln"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379112116",
+       "title": "County of Buln Buln (en.wikipedia, revision 1379112116)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1894/V/general/128.pdf#page=27",
+       "title": "Victoria Government Gazette No. 128, 5 October 1894, pp. 27–28 of the scan",
+       "says": "Publishes the 2 October proclamation redefining Buln Buln and Mornington.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1894-10-05. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1894-10-05 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Croajingolong",
+   "names": {
+    "en": "County of Croajingolong (Victoria)",
+    "ja": "クロアジンゴロン郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Croajingolong"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1153604797",
+       "title": "County of Croajingolong (en.wikipedia, revision 1153604797)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Dalhousie",
+   "names": {
+    "en": "County of Dalhousie (Victoria)",
+    "ja": "ダルハウジー郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Dalhousie"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830515",
+       "title": "County of Dalhousie, Victoria (en.wikipedia, revision 1379830515)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Dargo",
+   "names": {
+    "en": "County of Dargo (Victoria)",
+    "ja": "ダーゴ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Dargo"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1276553882",
+       "title": "County of Dargo (en.wikipedia, revision 1276553882)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Delatite",
+   "names": {
+    "en": "County of Delatite (Victoria)",
+    "ja": "デラタイト郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Delatite"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830586",
+       "title": "County of Delatite (en.wikipedia, revision 1379830586)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Dundas",
+   "names": {
+    "en": "County of Dundas (Victoria)",
+    "ja": "ダンダス郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Dundas"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387462742",
+       "title": "County of Dundas, Victoria (en.wikipedia, revision 1387462742)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Evelyn",
+   "names": {
+    "en": "County of Evelyn (Victoria)",
+    "ja": "イーヴリン郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Evelyn"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1209683328",
+       "title": "County of Evelyn, Victoria (en.wikipedia, revision 1209683328)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Follett",
+   "names": {
+    "en": "County of Follett (Victoria)",
+    "ja": "フォレット郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Follett"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387862828",
+       "title": "County of Follett (en.wikipedia, revision 1387862828)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Gladstone",
+   "names": {
+    "en": "County of Gladstone (Victoria)",
+    "ja": "グラッドストン郡"
+   },
+   "spans": [
+    {
+     "from": "1870-01-14",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Gladstone"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1870/V/general/2.pdf#page=2",
+       "title": "Victoria Government Gazette No. 2, p. 30",
+       "says": "Publishes the proclamation signed on 10 January 1870 defining the newly constituted County of Gladstone.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1377542353",
+       "title": "County of Gladstone (en.wikipedia, revision 1377542353)",
+       "says": "Lists the county name and the proclamation in 1870.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1870-01-14. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Grant",
+   "names": {
+    "en": "County of Grant (Victoria)",
+    "ja": "グラント郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1853-06-22",
+     "atoms": [
+      "VIC-CTY-Grant"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1853/V/general/35.pdf#page=44",
+       "title": "Victoria Government Gazette No. 35",
+       "says": "The June 1853 county-boundary proclamation formally defines Bourke, Grant and Normanby, previously used as district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902486",
+       "title": "County of Grant, Victoria (en.wikipedia, revision 1323902486)",
+       "says": "Lists the county name and the proclamation in 1853.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1848_159.pdf/%24FILE/Gg1848_159.pdf?OpenElement=#page=4",
+       "title": "Imperial Order in Council of 9 March 1847 — Crown waste lands of New South Wales",
+       "says": "Names Bourke, Grant and Normanby as counties or reputed counties when defining the Intermediate Districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=7",
+       "title": "Port Phillip Government Gazette No. 2, 10 January 1849",
+       "says": "Land and jurisdiction notices and the new county descriptions refer to the existing counties of Bourke, Grant and Normanby.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The gazette already names the county at the start of the dossier. The date of its original establishment is not asserted. The next stated boundary definition is 1853-06-22.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon for a county already named in the gazette. Its exact boundary before the formal definition on 1853-06-22 has not been traced."
+     }
+    },
+    {
+     "from": "1853-06-22",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Grant"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1853/V/general/35.pdf#page=44",
+       "title": "Victoria Government Gazette No. 35",
+       "says": "The June 1853 county-boundary proclamation formally defines Bourke, Grant and Normanby, previously used as district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902486",
+       "title": "County of Grant, Victoria (en.wikipedia, revision 1323902486)",
+       "says": "Lists the county name and the proclamation in 1853.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1848_159.pdf/%24FILE/Gg1848_159.pdf?OpenElement=#page=4",
+       "title": "Imperial Order in Council of 9 March 1847 — Crown waste lands of New South Wales",
+       "says": "Names Bourke, Grant and Normanby as counties or reputed counties when defining the Intermediate Districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=7",
+       "title": "Port Phillip Government Gazette No. 2, 10 January 1849",
+       "says": "Land and jurisdiction notices and the new county descriptions refer to the existing counties of Bourke, Grant and Normanby.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary definition published on 1853-06-22. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1853-06-22 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Grenville",
+   "names": {
+    "en": "County of Grenville (Victoria)",
+    "ja": "グレンヴィル郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1881-02-25",
+     "atoms": [
+      "VIC-CTY-Grenville"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308027624",
+       "title": "County of Grenville, Victoria (en.wikipedia, revision 1308027624)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. The next stated boundary amendment is 1881-02-25.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1881-02-25 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1881-02-25",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Grenville"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308027624",
+       "title": "County of Grenville, Victoria (en.wikipedia, revision 1308027624)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1881-02-25. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1881-02-25 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Gunbower",
+   "names": {
+    "en": "County of Gunbower (Victoria)",
+    "ja": "ガンバウアー郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Gunbower"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378338613",
+       "title": "County of Gunbower (en.wikipedia, revision 1378338613)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Hampden",
+   "names": {
+    "en": "County of Hampden (Victoria)",
+    "ja": "ハムデン郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Hampden"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902750",
+       "title": "County of Hampden, Victoria (en.wikipedia, revision 1323902750)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Heytesbury",
+   "names": {
+    "en": "County of Heytesbury (Victoria)",
+    "ja": "ヘイツベリー郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1873-08-29",
+     "atoms": [
+      "VIC-CTY-Heytesbury"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902773",
+       "title": "County of Heytesbury (en.wikipedia, revision 1323902773)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1873/V/general/64.pdf#page=2",
+       "title": "Victoria Government Gazette No. 64, 29 August 1873",
+       "says": "Publishes the 25 August proclamation altering Heytesbury and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. The next stated boundary amendment is 1873-08-29.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1873-08-29 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1873-08-29",
+     "precision": "day",
+     "to": "1881-02-25",
+     "atoms": [
+      "VIC-CTY-Heytesbury"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902773",
+       "title": "County of Heytesbury (en.wikipedia, revision 1323902773)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1873/V/general/64.pdf#page=2",
+       "title": "Victoria Government Gazette No. 64, 29 August 1873",
+       "says": "Publishes the 25 August proclamation altering Heytesbury and Polwarth.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1873-08-29. The next stated boundary amendment is 1881-02-25.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1881-02-25 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1881-02-25",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Heytesbury"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902773",
+       "title": "County of Heytesbury (en.wikipedia, revision 1323902773)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1881-02-25. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1881-02-25 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Kara_Kara",
+   "names": {
+    "en": "County of Kara Kara (Victoria)",
+    "ja": "カラ・カラ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Kara_Kara"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308028246",
+       "title": "County of Kara Kara (en.wikipedia, revision 1308028246)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Karkarooc",
+   "names": {
+    "en": "County of Karkarooc (Victoria)",
+    "ja": "カーカルーク郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Karkarooc"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379724090",
+       "title": "County of Karkarooc (en.wikipedia, revision 1379724090)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Lowan",
+   "names": {
+    "en": "County of Lowan (Victoria)",
+    "ja": "ローワン郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Lowan"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308028471",
+       "title": "County of Lowan (en.wikipedia, revision 1308028471)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Millewa",
+   "names": {
+    "en": "County of Millewa (Victoria)",
+    "ja": "ミレワ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Millewa"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379725396",
+       "title": "County of Millewa (en.wikipedia, revision 1379725396)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Moira",
+   "names": {
+    "en": "County of Moira (Victoria)",
+    "ja": "モイラ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Moira"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830558",
+       "title": "County of Moira (en.wikipedia, revision 1379830558)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Mornington",
+   "names": {
+    "en": "County of Mornington (Victoria)",
+    "ja": "モーニントン郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1881-02-25",
+     "atoms": [
+      "VIC-CTY-Mornington"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378547527",
+       "title": "County of Mornington (en.wikipedia, revision 1378547527)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. The next stated boundary amendment is 1881-02-25.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1881-02-25 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1881-02-25",
+     "precision": "day",
+     "to": "1894-10-05",
+     "atoms": [
+      "VIC-CTY-Mornington"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378547527",
+       "title": "County of Mornington (en.wikipedia, revision 1378547527)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1894/V/general/128.pdf#page=27",
+       "title": "Victoria Government Gazette No. 128, 5 October 1894, pp. 27–28 of the scan",
+       "says": "Publishes the 2 October proclamation redefining Buln Buln and Mornington.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1881-02-25. The next stated boundary amendment is 1894-10-05.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1894-10-05 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1894-10-05",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Mornington"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378547527",
+       "title": "County of Mornington (en.wikipedia, revision 1378547527)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1894/V/general/128.pdf#page=27",
+       "title": "Victoria Government Gazette No. 128, 5 October 1894, pp. 27–28 of the scan",
+       "says": "Publishes the 2 October proclamation redefining Buln Buln and Mornington.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1894-10-05. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1894-10-05 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Normanby",
+   "names": {
+    "en": "County of Normanby (Victoria)",
+    "ja": "ノーマンビー郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1853-06-22",
+     "atoms": [
+      "VIC-CTY-Normanby"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1853/V/general/35.pdf#page=44",
+       "title": "Victoria Government Gazette No. 35",
+       "says": "The June 1853 county-boundary proclamation formally defines Bourke, Grant and Normanby, previously used as district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387862840",
+       "title": "County of Normanby (en.wikipedia, revision 1387862840)",
+       "says": "Lists the county name and the proclamation in 1853.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1848_159.pdf/%24FILE/Gg1848_159.pdf?OpenElement=#page=4",
+       "title": "Imperial Order in Council of 9 March 1847 — Crown waste lands of New South Wales",
+       "says": "Names Bourke, Grant and Normanby as counties or reputed counties when defining the Intermediate Districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=7",
+       "title": "Port Phillip Government Gazette No. 2, 10 January 1849",
+       "says": "Land and jurisdiction notices and the new county descriptions refer to the existing counties of Bourke, Grant and Normanby.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The gazette already names the county at the start of the dossier. The date of its original establishment is not asserted. The next stated boundary definition is 1853-06-22.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon for a county already named in the gazette. Its exact boundary before the formal definition on 1853-06-22 has not been traced."
+     }
+    },
+    {
+     "from": "1853-06-22",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Normanby"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1853/V/general/35.pdf#page=44",
+       "title": "Victoria Government Gazette No. 35",
+       "says": "The June 1853 county-boundary proclamation formally defines Bourke, Grant and Normanby, previously used as district names.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387862840",
+       "title": "County of Normanby (en.wikipedia, revision 1387862840)",
+       "says": "Lists the county name and the proclamation in 1853.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1848_159.pdf/%24FILE/Gg1848_159.pdf?OpenElement=#page=4",
+       "title": "Imperial Order in Council of 9 March 1847 — Crown waste lands of New South Wales",
+       "says": "Names Bourke, Grant and Normanby as counties or reputed counties when defining the Intermediate Districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=7",
+       "title": "Port Phillip Government Gazette No. 2, 10 January 1849",
+       "says": "Land and jurisdiction notices and the new county descriptions refer to the existing counties of Bourke, Grant and Normanby.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary definition published on 1853-06-22. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1853-06-22 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Polwarth",
+   "names": {
+    "en": "County of Polwarth (Victoria)",
+    "ja": "ポルワース郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1873-08-29",
+     "atoms": [
+      "VIC-CTY-Polwarth"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308028888",
+       "title": "County of Polwarth (en.wikipedia, revision 1308028888)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1873/V/general/64.pdf#page=2",
+       "title": "Victoria Government Gazette No. 64, 29 August 1873",
+       "says": "Publishes the 25 August proclamation altering Heytesbury and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. The next stated boundary amendment is 1873-08-29.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1873-08-29 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1873-08-29",
+     "precision": "day",
+     "to": "1881-02-25",
+     "atoms": [
+      "VIC-CTY-Polwarth"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308028888",
+       "title": "County of Polwarth (en.wikipedia, revision 1308028888)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1873/V/general/64.pdf#page=2",
+       "title": "Victoria Government Gazette No. 64, 29 August 1873",
+       "says": "Publishes the 25 August proclamation altering Heytesbury and Polwarth.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1873-08-29. The next stated boundary amendment is 1881-02-25.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1881-02-25 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1881-02-25",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Polwarth"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308028888",
+       "title": "County of Polwarth (en.wikipedia, revision 1308028888)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1881/V/general/17.pdf#page=22",
+       "title": "Victoria Government Gazette No. 17, 25 February 1881, pp. 22–23 of the scan",
+       "says": "Publishes the 21 February proclamation altering the boundaries of Buln Buln, Grenville, Heytesbury, Mornington and Polwarth.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1881-02-25. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1881-02-25 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Ripon",
+   "names": {
+    "en": "County of Ripon (Victoria)",
+    "ja": "リポン郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Ripon"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1311857699",
+       "title": "County of Ripon (en.wikipedia, revision 1311857699)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Rodney",
+   "names": {
+    "en": "County of Rodney (Victoria)",
+    "ja": "ロドニー郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Rodney"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830566",
+       "title": "County of Rodney, Victoria (en.wikipedia, revision 1379830566)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Talbot",
+   "names": {
+    "en": "County of Talbot (Victoria)",
+    "ja": "トールボット郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1870-03-18",
+     "atoms": [
+      "VIC-CTY-Talbot"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378368430",
+       "title": "County of Talbot, Victoria (en.wikipedia, revision 1378368430)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1870/V/general/18.pdf#page=4",
+       "title": "Victoria Government Gazette No. 18, pp. 468–469",
+       "says": "Publishes the 14 March proclamation altering Talbot and Bendigo and sets out their revised boundaries.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. The next stated boundary amendment is 1870-03-18.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the later cadastral polygon. The recorded amendment on 1870-03-18 changed part of the county boundary, whose former line has not been traced."
+     }
+    },
+    {
+     "from": "1870-03-18",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Talbot"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378368430",
+       "title": "County of Talbot, Victoria (en.wikipedia, revision 1378368430)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1870/V/general/18.pdf#page=4",
+       "title": "Victoria Government Gazette No. 18, pp. 468–469",
+       "says": "Publishes the 14 March proclamation altering Talbot and Bendigo and sets out their revised boundaries.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Boundary amendment published on 1870-03-18. Ends at federation on 1 January 1901.",
+     "line": {
+      "certainty": "approximate",
+      "note": "Uses the published cadastral polygon. Agreement with the boundary described on 1870-03-18 has not been measured."
+     }
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Tambo",
+   "names": {
+    "en": "County of Tambo (Victoria)",
+    "ja": "タンボ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Tambo"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1286065507",
+       "title": "County of Tambo, Victoria (en.wikipedia, revision 1286065507)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Tanjil",
+   "names": {
+    "en": "County of Tanjil (Victoria)",
+    "ja": "タンジル郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Tanjil"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1153604935",
+       "title": "County of Tanjil (en.wikipedia, revision 1153604935)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Tatchera",
+   "names": {
+    "en": "County of Tatchera (Victoria)",
+    "ja": "タッチェラ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Tatchera"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1378200022",
+       "title": "County of Tatchera (en.wikipedia, revision 1378200022)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Villiers",
+   "names": {
+    "en": "County of Villiers (Victoria)",
+    "ja": "ヴィリアーズ郡"
+   },
+   "spans": [
+    {
+     "from": "1849-01-10",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Villiers"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1849/P/general/2.pdf#page=8",
+       "title": "Port Phillip Government Gazette No. 2",
+       "says": "Publishes the initial Port Phillip counties, proclaimed by Governor Fitz Roy on 29 December 1848.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1323902653",
+       "title": "County of Villiers (en.wikipedia, revision 1323902653)",
+       "says": "Lists the county name and the proclamation in 1849.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1849-01-10. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Weeah",
+   "names": {
+    "en": "County of Weeah (Victoria)",
+    "ja": "ウィーア郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Weeah"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1308029502",
+       "title": "County of Weeah (en.wikipedia, revision 1308029502)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  },
+  {
+   "id": "AUS:VIC-county:Wonnangatta",
+   "names": {
+    "en": "County of Wonnangatta (Victoria)",
+    "ja": "ウォナンガッタ郡"
+   },
+   "spans": [
+    {
+     "from": "1871-02-24",
+     "precision": "day",
+     "to": "1901-01-01",
+     "atoms": [
+      "VIC-CTY-Wonnangatta"
+     ],
+     "sources": [
+      {
+       "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+       "title": "Victoria Government Gazette No. 15, pp. 333–335",
+       "says": "Publishes the 20 February proclamation constituting the remaining counties and redefining Bendigo.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1379830599",
+       "title": "County of Wonnangatta (en.wikipedia, revision 1379830599)",
+       "says": "Lists the county name and the proclamation in 1871.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+       "title": "Census of Victoria, 1901, Government Printer",
+       "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Counties of Victoria — ArcGIS feature layer",
+       "says": "The published county polygons, used as the reconstruction geometry. The survey vintage is not stated.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.arcgis.com/sharing/rest/content/items/7fa4ac730d1746c4bc45ea5741ec891a?f=pjson",
+       "title": "Counties of Victoria — ArcGIS item 7fa4ac730d1746c4bc45ea5741ec891a",
+       "says": "The affiliated account athomas3_UOM uploaded this layer on 10 January 2024. The item states no licence, survey date or method.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0",
+       "title": "Independent parish comparison (vic-parish-county.json, 2026-12-03)",
+       "says": "Of 1787 parishes with a county identified independently of the layer, 1777 lie mostly within the corresponding polygon. Outer boundary IoU: 0.99987.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "County proclamation published on 1871-02-24. Ends at federation on 1 January 1901."
+    }
+   ]
+  }
+ ],
+ "events": [],
+ "counts": [
+  {
+   "date": "1900-12-31",
+   "n": 37,
+   "sources": [
+    {
+     "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+     "title": "Census of Victoria, 1901, Government Printer",
+     "says": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts.",
+     "accessed": "2026-12-03"
+    },
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Cadastral_divisions_of_Victoria&oldid=1325567946",
+     "title": "Cadastral divisions of Victoria (en.wikipedia, revision 1325567946)",
+     "says": "Lists all 37 counties and the principal years of proclamation.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [],
+ "unresolved": [
+  {
+   "what": "Ground of the counties formally bounded on 1869-07-09 (Bendigo)",
+   "atoms": [
+    "VIC-CTY-Bendigo"
+   ],
+   "from": "1849-01-10",
+   "to": "1869-07-09",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Victoria Government Gazette No. 33, p. 1000",
+     "url": "https://gazette.slv.vic.gov.au/images/1869/V/general/33.pdf#page=14",
+     "states": "The formal county boundaries were published on 1869-07-09."
+    },
+    {
+     "source": "Census of Victoria, 1901, Government Printer",
+     "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+     "states": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts."
+    }
+   ],
+   "why": "The county proclamation describes land previously assigned to earlier administrative divisions.",
+   "checked": [
+    "Victoria Government Gazette No. 33, p. 1000 — https://gazette.slv.vic.gov.au/images/1869/V/general/33.pdf#page=14",
+    "Census of Victoria, 1901, Government Printer — https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html"
+   ]
+  },
+  {
+   "what": "Ground of the counties formally bounded on 1870-01-14 (Gladstone)",
+   "atoms": [
+    "VIC-CTY-Gladstone"
+   ],
+   "from": "1849-01-10",
+   "to": "1870-01-14",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Victoria Government Gazette No. 2, p. 30",
+     "url": "https://gazette.slv.vic.gov.au/images/1870/V/general/2.pdf#page=2",
+     "states": "The formal county boundaries were published on 1870-01-14."
+    },
+    {
+     "source": "Census of Victoria, 1901, Government Printer",
+     "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+     "states": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts."
+    }
+   ],
+   "why": "The county proclamation describes land previously assigned to earlier administrative divisions.",
+   "checked": [
+    "Victoria Government Gazette No. 2, p. 30 — https://gazette.slv.vic.gov.au/images/1870/V/general/2.pdf#page=2",
+    "Census of Victoria, 1901, Government Printer — https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html"
+   ]
+  },
+  {
+   "what": "Ground of the counties formally bounded on 1871-02-24 (Benambra, Bogong, Borung, Buln Buln, Croajingolong, Dargo, Delatite, Gunbower, Kara Kara, Karkarooc, Lowan, Millewa, Moira, Rodney, Tambo, Tanjil, Tatchera, Weeah, Wonnangatta)",
+   "atoms": [
+    "VIC-CTY-Benambra",
+    "VIC-CTY-Bogong",
+    "VIC-CTY-Borung",
+    "VIC-CTY-Buln_Buln",
+    "VIC-CTY-Croajingolong",
+    "VIC-CTY-Dargo",
+    "VIC-CTY-Delatite",
+    "VIC-CTY-Gunbower",
+    "VIC-CTY-Kara_Kara",
+    "VIC-CTY-Karkarooc",
+    "VIC-CTY-Lowan",
+    "VIC-CTY-Millewa",
+    "VIC-CTY-Moira",
+    "VIC-CTY-Rodney",
+    "VIC-CTY-Tambo",
+    "VIC-CTY-Tanjil",
+    "VIC-CTY-Tatchera",
+    "VIC-CTY-Weeah",
+    "VIC-CTY-Wonnangatta"
+   ],
+   "from": "1849-01-10",
+   "to": "1871-02-24",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Victoria Government Gazette No. 15, pp. 333–335",
+     "url": "https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+     "states": "The formal county boundaries were published on 1871-02-24."
+    },
+    {
+     "source": "Census of Victoria, 1901, Government Printer",
+     "url": "https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html",
+     "states": "The series of county proclamations, the subsequent boundary amendments and the preceding pastoral districts."
+    }
+   ],
+   "why": "The county proclamation describes land previously assigned to earlier administrative divisions.",
+   "checked": [
+    "Victoria Government Gazette No. 15, pp. 333–335 — https://gazette.slv.vic.gov.au/images/1871/V/general/15.pdf#page=1",
+    "Census of Victoria, 1901, Government Printer — https://hccda.ada.edu.au/Collated_Census_Tables/VIC-1901-census.html"
+   ]
+  }
+ ]
+}
