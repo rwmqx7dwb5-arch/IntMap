@@ -312,8 +312,10 @@ export const KERNELS = {
      betweenness, harmonic closeness, Dinic max flow with the min cut, Yen's k loop-free routes and the intact-versus-damaged
      comparison of a disruption. Raise it when a replayed `network` / `networkDisrupt` step would name a different node,
      a different cut, a different route or a different loss. */
-  'js/gis-network.js': { version: 'network-1', sha256: '116dc959977eaca475dbeb31652d5429a9b6d99b9d298dc7154c1327d167946d' },
-  'js/gis-crs.js': { version: 'crs-3', sha256: 'f3a8a70462b3eba1449be8f86dc27278fb835af2861593c6bda58dbc87c715cc' },
+  /* Explicit connector IDs or exact coordinates by default, bounded opt-in snapping, and feature-wide cost allocation. */
+  'js/gis-network.js': { version: 'network-2', sha256: '623191322c266e191d0982abc62c25684aded14e88c77b9774a776b97526f823' },
+  /* Karney inverse provides WGS 84 geodesic distances and azimuths for near-antipodes. */
+  'js/gis-crs.js': { version: 'crs-4', sha256: 'ad6787c193aac35cca4399b4d7685daf1d9b85eb1fca8b36429eadfccb1ca972' },
   /* Source-map document decoding, affine calibration and extraction are independently versioned in the dataset recipe. */
   'js/gis-map-source.js': { version: 'map-source-8', sha256: '5ec77378530585b964116c94874fb41970c32a80e9007e413c83db155a8fceab' },
   'js/gis-map-registration.js': { version: 'map-registration-7', sha256: '9eb99022dd535c77cd6d84409adcb98acde62510e1e1a1ba83a3a6e37d8581ab' },

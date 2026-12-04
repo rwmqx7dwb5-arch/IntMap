@@ -44,7 +44,7 @@ export function makeGisNetwork() {
   return (function () {
     /* scripts/gis-kernel-versions.mjs keeps this honest: raise it when a replayed recipe would
        get a different answer. */
-    const KERNEL_VERSION = 'network-1';
+    const KERNEL_VERSION = 'network-2';
 
     /* Two path costs are the same when they differ by float64 summation noise only. OBSERVED: costs
        are sums of up to ~10^4 great-circle legs of ~10^0-10^3 km, i.e. ~10^-12 relative error;
@@ -91,43 +91,70 @@ export function makeGisNetwork() {
       };
     }
 
-    /* ══ BUILD ═══════════════════════════════════════════════════════════════════════════════════
-       Points that are within snapKm of each other are ONE node. Found on 3-D unit vectors in a grid of
-       cells snapKm wide, so the antimeridian and the poles are not special cases (the lng/lat grid a
-       planar version would use has neither). Each point looks only at earlier points in its 27
-       neighbouring cells, so each pair is tested once. */
-    async function clusterPoints(pts, snapKm, R, tick) {
-      const n = pts.length;
-      const parent = new Int32Array(n);
-      for (let i = 0; i < n; i++) parent[i] = i;
-      const find = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
-      /* A cell is never narrower than 100 m so the integer key below stays inside 2^53
-         (3 × 17 bits). Wider cells only mean more candidates; the test is the real distance. */
+    /* Explicit node IDs define their own junctions. Coordinate junctions are exact by
+       default. Optional distance snapping only considers fixed representatives of the same
+       connectivity group and cannot identify two distinct positions on the same edge. */
+    async function clusterPoints(pts, ids, groups, segs, snapKm, R, tick) {
+      const rep = new Int32Array(pts.length), representatives = [];
+      const exact = new Map();
+      for (let i = 0; i < pts.length; i++) {
+        if ((i & 2047) === 2047 && !(await tick(2048))) return null;
+        const [lng, lat] = pts[i];
+        const lon = Math.abs(lat) === 90 ? 0 : lng >= -180 && lng < 180 ? lng : ((lng % 360 + 540) % 360) - 180;
+        const key = ids[i] == null ? JSON.stringify([groups[i], lon, lat]) : JSON.stringify([ids[i]]);
+        if (!exact.has(key)) { exact.set(key, i); representatives.push(i); }
+        rep[i] = exact.get(key);
+      }
+      if (snapKm === 0) return rep;
+
+      const neighbours = new Map();
+      function keepApart(i, j) {
+        const a = rep[i], b = rep[j];
+        if (a === b) return;
+        if (!neighbours.has(a)) neighbours.set(a, new Set());
+        if (!neighbours.has(b)) neighbours.set(b, new Set());
+        neighbours.get(a).add(b);
+        neighbours.get(b).add(a);
+      }
+      for (const s of segs) {
+        keepApart(s.lo, s.hi);
+        for (let i = s.lo + 1; i <= s.hi; i++) keepApart(i - 1, i);
+      }
+
       const cell = Math.max(snapKm, 0.1) / R;
       const chord = 2 * Math.sin(Math.min(Math.PI, snapKm / R) / 2);
-      const OFF = 1 << 16, M = 1 << 17;
-      const grid = new Map();
-      const V = new Float64Array(n * 3);
-      for (let i = 0; i < n; i++) {
-        if ((i & 2047) === 2047 && !(await tick(2048))) return null;
+      const grids = new Map(), vectors = new Map();
+      let work = 0;
+      for (const i of representatives) {
+        if ((++work & 2047) === 0 && !(await tick(2048))) return null;
+        if (ids[i] != null) continue;
+        if (!grids.has(groups[i])) grids.set(groups[i], new Map());
+        const grid = grids.get(groups[i]);
         const v = vec(pts[i]);
-        V[3 * i] = v[0]; V[3 * i + 1] = v[1]; V[3 * i + 2] = v[2];
-        const cx = Math.floor(v[0] / cell), cy = Math.floor(v[1] / cell), cz = Math.floor(v[2] / cell);
+        const [cx, cy, cz] = v.map(n => Math.floor(n / cell));
+        const blocked = new Set();
+        for (const j of neighbours.get(i) || []) blocked.add(rep[j]);
+        let best = i, distance = chord;
         for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
-          const list = grid.get(((cx + dx + OFF) * M + (cy + dy + OFF)) * M + (cz + dz + OFF));
+          const list = grid.get([cx + dx, cy + dy, cz + dz].join(','));
           if (!list) continue;
-          for (let q = 0; q < list.length; q++) {
-            const j = list[q];
-            const ex = V[3 * j] - v[0], ey = V[3 * j + 1] - v[1], ez = V[3 * j + 2] - v[2];
-            if (Math.sqrt(ex * ex + ey * ey + ez * ez) <= chord) { const a = find(i), b = find(j); if (a !== b) parent[Math.max(a, b)] = Math.min(a, b); }
+          for (const j of list) {
+            if ((++work & 2047) === 0 && !(await tick(2048))) return null;
+            if (blocked.has(j)) continue;
+            const u = vectors.get(j);
+            const d = Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]);
+            if (d < distance || (d === distance && j < best)) { best = j; distance = d; }
           }
         }
-        const key = ((cx + OFF) * M + (cy + OFF)) * M + (cz + OFF);
-        const own = grid.get(key);
-        if (own) own.push(i); else grid.set(key, [i]);
+        rep[i] = best;
+        if (best === i) {
+          const key = [cx, cy, cz].join(',');
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(i);
+          vectors.set(i, v);
+        }
       }
-      const rep = new Int32Array(n);
-      for (let i = 0; i < n; i++) rep[i] = find(i);
+      for (let i = 0; i < rep.length; i++) rep[i] = rep[rep[i]];
       return rep;
     }
 
@@ -138,15 +165,20 @@ export function makeGisNetwork() {
     async function build(segs, o) {
       const tick = o.tick, distKm = o.distKm;
       const stats = { loopsDropped: 0, edgesDroppedNoWeight: 0, capacityMissing: 0, costSplit: 0 };
-      /* every position of every part, in order, so a point's index is its identity */
-      const pts = [], first = [], last = [];
+      const pts = [], ids = [], groups = [];
+      const rowLength = new Map();
       for (const s of segs) {
         s.lo = pts.length;
-        if (o.nodesAt === 'vertices') for (const p of s.coords) pts.push(p);
-        else { pts.push(s.coords[0]); pts.push(s.coords[s.coords.length - 1]); }
+        const positions = o.nodesAt === 'vertices' ? s.coords : [s.coords[0], s.coords[s.coords.length - 1]];
+        for (let i = 0; i < positions.length; i++) {
+          pts.push(positions[i]);
+          ids.push(i === 0 ? s.idA : i === positions.length - 1 ? s.idB : null);
+          groups.push(s.group);
+        }
         s.hi = pts.length - 1;
+        rowLength.set(s.row, (rowLength.get(s.row) || 0) + lineKm(s.coords, distKm));
       }
-      const rep = await clusterPoints(pts, o.snapKm, o.R, tick);
+      const rep = await clusterPoints(pts, ids, groups, segs, o.snapKm, o.R, tick);
       if (!rep) return null;
 
       const nodeOf = new Int32Array(pts.length).fill(-1);   /* cluster rep -> node index */
@@ -154,17 +186,19 @@ export function makeGisNetwork() {
       const addNode = (pi, name) => {
         const r = rep[pi];
         let id = nodeOf[r];
-        if (id < 0) { id = nodes.length; nodeOf[r] = id; nodes.push({ id, lng: pts[pi][0], lat: pts[pi][1], name: null, deg: 0 }); }
+        if (id < 0) { id = nodes.length; nodeOf[r] = id; nodes.push({ id, lng: pts[r][0], lat: pts[r][1], name: null, deg: 0 }); }
         if (name != null && nodes[id].name == null) nodes[id].name = name;
         return id;
       };
       const edges = [];
-      const pushEdge = (u, v, coords, s, share) => {
+      const pushEdge = (u, v, coords, s) => {
         if (u === v) { stats.loopsDropped++; return; }
         const len = lineKm(coords, distKm);
         let w = len;
         if (s.cost != null) {
           if (!(s.cost > 0)) { stats.edgesDroppedNoWeight++; return; }
+          const total = rowLength.get(s.row);
+          const share = total > 0 ? len / total : 0;
           w = s.cost * share;
           if (share < 1) stats.costSplit++;
         } else if (o.hasWeightField) { stats.edgesDroppedNoWeight++; return; }
@@ -187,25 +221,21 @@ export function makeGisNetwork() {
           const cutAt = [0];
           for (let q = 1; q < idx.length - 1; q++) if (seen[rep[idx[q]]] >= 2) cutAt.push(q);
           cutAt.push(idx.length - 1);
-          const total = lineKm(s.coords, distKm) || 1;
           for (let c = 1; c < cutAt.length; c++) {
             const a = cutAt[c - 1], b = cutAt[c];
-            const coords = s.coords.slice(idx[a] - s.lo, idx[b] - s.lo + 1);
-            const share = cutAt.length > 2 ? lineKm(coords, distKm) / total : 1;
+            const from = idx[a] - s.lo;
+            const to = b === idx.length - 1 ? s.coords.length : idx[b] - s.lo + 1;
+            const coords = s.coords.slice(from, to);
             const u = addNode(idx[a], a === 0 ? s.nameA : null), v = addNode(idx[b], b === idx.length - 1 ? s.nameB : null);
-            pushEdge(u, v, coords, s, share);
+            pushEdge(u, v, coords, s);
           }
         }
       } else {
-        const rowTotal = new Map();
-        for (const s of segs) rowTotal.set(s.row, (rowTotal.get(s.row) || 0) + lineKm(s.coords, distKm));
         let yielded = 0;
         for (const s of segs) {
           if ((++yielded & 1023) === 0 && !(await tick(1024))) return null;
           const u = addNode(s.lo, s.nameA), v = addNode(s.hi, s.nameB);
-          const tot = rowTotal.get(s.row) || 0;
-          const mine = lineKm(s.coords, distKm);
-          pushEdge(u, v, s.coords, s, (tot > 0 && mine < tot) ? mine / tot : 1);
+          pushEdge(u, v, s.coords, s);
         }
       }
       /* adjacency in CSR form. A directed edge is an arc u->v only. */
@@ -536,10 +566,15 @@ export function makeGisNetwork() {
       const analysis = kind === 'networkDisrupt' ? 'disrupt' : (P.analysis == null ? '' : String(P.analysis));
       if (kind === 'network' && NETWORK_ANALYSES.indexOf(analysis) < 0) return { ok: false, why: 'missing-param', detail: { param: 'analysis', values: NETWORK_ANALYSES } };
       const weightField = text(P.weightField), capacityField = text(P.capacityField), nameFrom = text(P.nameFromField), nameTo = text(P.nameToField), labelField = text(P.edgeLabelField);
-      for (const [p, f] of [['edgeLabelField', labelField], ['weightField', weightField], ['capacityField', capacityField], ['nameFromField', nameFrom], ['nameToField', nameTo]]) {
+      const fromNode = text(P.fromNodeField), toNode = text(P.toNodeField), snapGroup = text(P.snapGroupField);
+      for (const [p, f] of [
+        ['edgeLabelField', labelField], ['weightField', weightField], ['capacityField', capacityField],
+        ['nameFromField', nameFrom], ['nameToField', nameTo], ['fromNodeField', fromNode],
+        ['toNodeField', toNode], ['snapGroupField', snapGroup],
+      ]) {
         if (f && !env.hasField(f)) return { ok: false, why: 'unknown-field', detail: { input: 0, field: f, param: p } };
       }
-      let snapKm = 1;
+      let snapKm = 0;
       if (P.snapKm != null && String(P.snapKm).trim() !== '') { snapKm = env.asNumber(P.snapKm); if (snapKm == null || !(snapKm >= 0)) return bad('snapKm', P.snapKm); }
       const nodesAt = P.nodesAt == null || P.nodesAt === '' ? 'endpoints' : String(P.nodesAt);
       if (NODES_AT.indexOf(nodesAt) < 0) return bad('nodesAt', P.nodesAt, { values: NODES_AT });
@@ -558,15 +593,16 @@ export function makeGisNetwork() {
       env.features.forEach((f, row) => {
         const geom = f && f.geometry; const p = (f && f.properties) || {};
         const parts = !geom ? [] : geom.type === 'LineString' ? [geom.coordinates] : geom.type === 'MultiLineString' ? geom.coordinates : [];
-        let any = false;
+        const rowStart = segs.length;
+        const cost = weightField ? env.asNumber(p[weightField]) : null, cap = capacityField ? env.asNumber(p[capacityField]) : null;
+        const group = snapGroup ? text(p[snapGroup]) : null;
         for (const c of parts) {
           if (!Array.isArray(c) || c.length < 2 || !c.every(isPos)) { partsDropped++; continue; }
-          any = true;
-          const cost = weightField ? env.asNumber(p[weightField]) : null, cap = capacityField ? env.asNumber(p[capacityField]) : null;
-          const nm = (v) => (v == null || String(v).trim() === '') ? null : String(v).trim();
-          segs.push({ row, coords: c, cost, cap, nameA: nameFrom ? nm(p[nameFrom]) : null, nameB: nameTo ? nm(p[nameTo]) : null });
+          segs.push({ row, coords: c, cost, cap, group, nameA: nameFrom ? text(p[nameFrom]) : null, nameB: nameTo ? text(p[nameTo]) : null });
         }
-        if (!any) rowsWithoutLines++;
+        if (rowStart === segs.length) { rowsWithoutLines++; return; }
+        if (fromNode) segs[rowStart].idA = text(p[fromNode]);
+        if (toNode) segs[segs.length - 1].idB = text(p[toNode]);
       });
       if (!segs.length) return { ok: false, why: 'no-features', detail: { input: 0 } };
       const g = await build(segs, { tick: env.tick, distKm: env.distKm, R: env.R, snapKm, nodesAt, directed, hasWeightField: !!weightField, hasCapacityField: !!capacityField });
@@ -575,7 +611,7 @@ export function makeGisNetwork() {
 
       const base = Object.assign({
         nodes: g.n, edges: g.m, snapKm, nodesAt, directed, costBasis: weightField || 'length-km', capacityBasis: capacityField || 'unit',
-        rowsWithoutLines, partsDropped, kernel: KERNEL_VERSION,
+        rowsWithoutLines, partsDropped, fromNodeField: fromNode, toNodeField: toNode, snapGroupField: snapGroup, kernel: KERNEL_VERSION,
       }, g.stats);
       const edgeProps = (e, extra) => Object.assign({}, (env.features[e.row] && env.features[e.row].properties) || {}, extra);
       const edgeFeature = (e, extra) => ({ type: 'Feature', properties: edgeProps(e, Object.assign({ _edgeRow: e.row, _edgeFrom: e.u, _edgeTo: e.v }, extra)), geometry: { type: 'LineString', coordinates: e.coords } });

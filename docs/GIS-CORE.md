@@ -1084,11 +1084,16 @@ Douglas–Peucker 3。ほぼ全部が生の度で、±180 を跨ぐ形の箱は�
   （`edgesDroppedNoWeight`）——長さで代用すると、時間の列に km が混ざる。容量は `capacityField`、無ければ
   1 本 1（そのとき `capacityBasis:'unit'`＝流量は**辺を共有しない経路の本数**）。名指した容量が欠けた辺は 0 で
   数える（`capacityMissing`）。1 つの線が複数の片になるとき（MultiLineString・`nodesAt:'vertices'` での分割）は
-  費用を**長さの比で分ける**（`costSplit`）——時間と長さには正確で、通行料には正確でない。
-- **ノードはどこか。** 既定は線の**端点**。`snapKm` 以内の点は 1 つのノード（3 次元単位ベクトルの格子で探すので
-  日付変更線も極も特別でない）。`nodesAt:'vertices'` は道路・鉄道のように**途中の頂点を共有して交わる**網で、
-  共有された頂点でも切る。`nameFromField`／`nameToField` は線の始点・終点のノード名で、`from`／`to` はその
-  **名前**か `"lng,lat"`（最寄りノード。距離は `fromSnapKm`／`toSnapKm` に出る）。`edgeLabelField` は要約での航路の名前。
+  費用を**元地物全体に対する長さの比で分ける**（`costSplit`）。距離に比例する総時間・総費用に使う。
+- **ノードはどこか。** 既定は線の端点で、`snapKm:0` では同じ座標の端点をつなぐ。上流の接続 ID を
+  `fromNodeField`／`toNodeField` で指定すると、同じ ID が接続を決める。値のない端点は座標で接続する。
+  MultiLineString の接続 ID は有効な先頭・末尾パートの外側の端点に付く。`snapGroupField` を指定すると、
+  座標による接続を同じ値の線に限るため、橋や立体交差の層を分けられる。
+  正の `snapKm` では同じグループ内の固定代表点に直接近い座標を統合し、短辺の両端と近接の連鎖を保護する。
+  `nodesAt:'vertices'` は共有する途中の頂点でも線を切る。
+  `nameFromField`／`nameToField` は表示と経路指定に使うノード名。`from`／`to` は名前か
+  `"lng,lat"` で、最寄りノードまでの距離は `fromSnapKm`／`toSnapKm` に出る。
+  `edgeLabelField` は要約での航路の名前。
 - **標本は述べる。** 媒介と障害の対の数は、各起点から最短路木を 1 本歩く。起点が `maxSources`（既定 512）以下なら
   **全数**（`exact:true`）、超えると**固定シードの標本**を拡大して使い `exact:false`・`sourcesUsed` が述べる。512 は
   時間の予算（観測: 海底ケーブル 2,689 ノード・3,317 辺で最短路木 1 本が約 1 ms、障害の全体が約 1 秒）であって
@@ -2176,14 +2181,14 @@ Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メン�
   （面積は (λ, sinφ) の台形、長さは大円）——60°N で 1,000km 辺の三角形は **3.3%**、5,000km 辺で
   **5.1%** 食い違う。⇒ 辺の規則は**面ごとではなく測る量ごと**に持たせた。
 - `certify(surface, data, opts)` が `bound`（投影の Tissot × 台の比）/ `checked`（独立参照との実測）/
-  `within` / `worst` / `blocked` / `verified` を返す。参照は WGS 84 の閉形式と Vincenty 逆解で、
+  `within` / `worst` / `blocked` / `verified` を返す。参照は WGS 84 の閉形式と GeographicLib の Karney 逆解で、
   **測る対象の外にある**（テスト側の Gauss–Legendre 重積分と子午線弧の求積が反証できることも測った）。
 - ⚠ **`tolerance` は呼び出し元が述べる要求**で、満たせないときは**数を出さず**
   `crs-accuracy-outside-tolerance` と**満たせる面の一覧**を返す。⚠ これは上限ではなく**経路**である
   （`CONSTITUTION.md` §5）。述べなければ何も拒まない。
 - 数を作らない条件: 日付変更線を跨ぐ環（`crs-plane-seam-crossed`。外接矩形では見えないので**データの
-  辺**に訊く）／ほぼ対蹠の区間（Vincenty が収束しない＝`crs-reference-unavailable`。「確認できなかった」を
-  「一致した」にしない）／面積の図形が無い点（理由の無い false を作らない）。
+  辺**に訊く）／面積の図形が無い点（理由の無い false を作らない）。WGS 84 の点対点距離は対蹠点でも
+  最短距離を返す。その経路が複数ある場合は GeographicLib が選んだ経路の前方方位を返す。
 - ⚠ **`bound` は保守的な区間積**なので、実際より厳しく拒むことがある（767km の UTM で実誤差 4e-5 に
   対し bound 1.2e-3）。同位置での同時評価は次の回の仕事。
 ## 5.11 アプリの外のデータを探す — `js/gis-remote.js` (`window.IntMapGisRemote`)

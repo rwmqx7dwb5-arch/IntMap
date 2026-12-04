@@ -40,7 +40,7 @@ import { codeOnly } from '../scripts/code-only.mjs';
  *  quadrature of the ellipsoid's own area element M(φ)·N(φ)·cos φ with nodes found by Newton on the
  *  Legendre polynomial — a different order and a different derivation from the module's five-node
  *  closed forms. The length reference is an equatorial arc (a·Δλ, exact by the definition of the
- *  ellipsoid) and a quadrature of the meridian arc, neither of which is Vincenty. ⚠ AND ① BELOW
+ *  ellipsoid) and a quadrature of the meridian arc, independent of the inverse solver. ⚠ AND ① BELOW
  *  MEASURES THAT THE REFERENCE CAN FAIL: the same comparison against a perturbed flattening must
  *  come out red, because a reference that cannot reject anything has not checked anything (#R765).
  *
@@ -382,15 +382,20 @@ describe('§ #R783 · the ground reference and the error envelope', () => {
     assert.ok(Array.isArray(c.seam.crossedAt) && c.seam.crossedAt.length === 2,
       'the crossing is not shown to the reader');
 
-    /* a nearly antipodal pair: the reference does not converge, and 「確認できなかった」 is not
-       「一致しなかった」 (.agents/rules/one-pass-or-a-reason.md §5) */
-    assert.equal(crs.geodesic(0, 0, 180, 0), null, 'Vincenty claimed to converge on an antipode');
+    /* An exact antipode is half a meridian, independent of the inverse solver. */
+    const reference = refMeridian(-90, 90);
+    const ant = crs.geodesic(0, 0, 180, 0);
+    assert.ok(Math.abs(ant.m - reference) < 1e-5);
     const anti = crs.lengthOnGround(line([0, 0], [180, 0]));
-    assert.equal(anti.ok, false, 'an antipodal segment was given a length');
-    assert.equal(anti.why, 'crs-reference-unavailable');
-    assert.ok(anti.detail && anti.detail.at, 'the refusal does not say which segment');
-    /* and a pair that is merely long still answers */
-    assert.equal(crs.lengthOnGround(line([0, 0], [170, 0])).ok, true, 'a long non-antipodal line was refused');
+    assert.equal(anti.ok, true);
+    assert.ok(Math.abs(anti.value * 1000 - reference) < 1e-5);
+
+    /* Independent Python GeographicLib reference for a near-antipodal equatorial pair. */
+    const nearly = crs.geodesic(0, 0, 179.9, 0);
+    assert.ok(Math.abs(nearly.m - 20003008.42150941) < 1e-5);
+    assert.ok(Math.abs(nearly.initialAzimuth - 9.545672694738906) < 1e-9);
+    assert.equal(crs.geodesic(179.9, 0, 0, 0).m, nearly.m);
+    assert.equal(crs.lengthOnGround(line([0, 0], [170, 0])).ok, true);
 
     /* ⚠ AND A CERTIFICATE THAT COULD NOT BE VERIFIED SAYS WHY, ALWAYS. A Point has no extent, so there
        is no figure to put against the reference — and `verified: false` with a null reason would be
