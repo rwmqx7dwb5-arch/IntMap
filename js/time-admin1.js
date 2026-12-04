@@ -111,9 +111,9 @@
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
-/* (#R564) which edges are border; (hist-coverage-depth) and the records spliced in beside OpenHistoricalMap —
-   ONE list, read by this file, scripts/hist-fidelity.mjs and the builders that yield to the records (see GAPS below) */
-import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
+/* Coast marks and the gap records spliced into each historical tier. The first-level
+   builders and coverage meters share this registry's first-level view. */
+import { IntMapBorderCoast, HIST_ADMIN_GAP_RECORDS, HIST_ADMIN_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
 import { ADMIN1_COLOR, ADMIN_PAINT } from './border-style.js';
@@ -429,7 +429,7 @@ export function timeAdmin1(HOST) {
       // keeps the overlay and its polygon operations off the landing page.
       let changeLoad;
       function loadChanges() {
-        if (!cfg.gaps) return null;
+        if (cfg.key !== 'a1') return null;
         return changeLoad ||= import('./hist-admin-changes.js').then(m => m.loadAdminChanges()).then(value => changes = value)
           .catch(() => { changeLoad = null; return null; });
       }
@@ -566,7 +566,7 @@ export function timeAdmin1(HOST) {
            record's open row in force at the date, and a unit that began later cannot lie under such a row — asking for every
            unit in force today, with its rings, would cost the deep bundle's whole present (tens of thousands of rows) for
            nothing it could change. */
-        if (!cfg.gaps) return { newer: [], tracked: [], unknown: [] };
+        if (cfg.key !== 'a1') return { newer: [], tracked: [], unknown: [] };
         const ix = await _H.at(today, 'exclusive');
         const v = _H.view?.(ix) || d, out = [];
         for (const i of ix) {
@@ -597,7 +597,7 @@ export function timeAdmin1(HOST) {
          not a list of names — it is _gap, which is «this row has no relation id», which is «the
          tiles cannot be carrying it». */
       function frontierEvidence(fc, day, my) {
-        if (!frontierPolicy?.isSharedFrontierDay(day)) return null;
+        if (cfg.key !== 'a1' || !frontierPolicy?.isSharedFrontierDay(day)) return null;
         const evidence = eraBorders()?.frontierStrokesAt?.(day);
         if (!evidence) return null;
         if (frontierReady) return evidence;
@@ -632,9 +632,8 @@ export function timeAdmin1(HOST) {
            of the coastline in the same violet dashes as a real provincial border — the claim #R531
            took off the country line and #R564 took off the provinces, and Japan is almost all coast.
            data/border-coast.js carries the marks for this bundle too (set 'hk'), addressed by the
-           row's index in the KUNI file. Marks that have not landed yet mean the line is drawn whole
-           for a moment and rebuilt when they arrive (refreshLines) — the same «never latch the
-           un-measured picture» rule the rest of this file follows. */
+           row's index in its own file. Legacy bundles draw an interim outline until marks arrive
+           (refreshLines). A shared-land-edges bundle draws only its confirmed administrative edges. */
         /* ⚠ (hist-bundles-off-main) the Nth gap record is read through the mirror's view of it, by its
            own indices — it is no longer on `window` (one a harness published there is still read) */
         const pools = dataFor(fc)?.gapPools || [];
@@ -646,15 +645,20 @@ export function timeAdmin1(HOST) {
           const gi = (f.properties._gapSet >= 0) ? f.properties._gapSet : -1;
           const K = (gi >= 0 && cfg.gaps[gi]) ? viewOf(gi) : null;
           const m = (gi >= 0) ? marks[gi] : null;
+          const row = K?.feats?.[f.properties._gapIx];
+          const policy = pools[gi]?.boundaryPolicy ?? K?.boundaryPolicy;
+          if (policy === 'shared-land-edges' && !(m && row?.[8]?.every(poly => poly.every(ri => m[ri] != null)))) continue;
           const mine = [];
-          let g = (K && m && f.properties._gapIx >= 0) ? BC().lineGeom(K, f.properties._gapIx, m) : null;
-          if (g) mine.push({ type: 'Feature', geometry: g, properties: {} });
-          else {
-            g = f.geometry; if (!g) continue;
+          if (K && m && f.properties._gapIx >= 0) {
+            const g = BC().lineGeom(K, f.properties._gapIx, m);
+            if (!g) continue;   // Coast marks can confirm that none of a unit's outline is a land boundary.
+            mine.push({ type: 'Feature', geometry: g, properties: {} });
+          } else {
+            const g = f.geometry; if (!g) continue;
             const polys = (g.type === 'Polygon') ? [g.coordinates] : (g.coordinates || []);
             for (const poly of polys) for (const ring of poly) mine.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: ring }, properties: {} });
           }
-          const source = evidence ? K?.feats?.[f.properties._gapIx]?.[10] : null;
+          const source = evidence ? row?.[10] : null;
           for (const x of eraPart(f, mine)) feats.push(source == null ? x :
             { ...x, properties: { ...x.properties, _frontierSet: cfg.gaps[gi].set, _frontierSource: source } });
         }
@@ -844,7 +848,7 @@ export function timeAdmin1(HOST) {
             if (changes) ways = changes.upstreamLines(ways, shownFC);
             now = clipLines(ownPieces(shown(C.querySourceFeatures('ofm', { sourceLayer: 'boundary', filter: lv }))), r.keepModern(AC.linesOf(ways)), cut);
             if (changes) now = changes.lines(now, shownFC, false, true);
-            if (cfg.gaps) now = modernFrontierLines(now, fc, day, my);
+            if (cfg.key === 'a1') now = modernFrontierLines(now, fc, day, my);
             const lines = AC.linesOf(now);
             nearModern = AC.nearLines(lines, AC.CONTINUITY_TOL_KM);
             sig = lines.length + ':' + lines.reduce((n, l) => n + l.length, 0);
@@ -1189,7 +1193,7 @@ export function timeAdmin1(HOST) {
       function keyFor(d, y, m, day) {
         let key;
         try { key = 'a' + epoch(d, y, m, day); } catch (_) { key = 'a' + y; }
-        return cfg.gaps && !changes ? key + '-unreviewed' : key;
+        return cfg.key === 'a1' && !changes ? key + '-unreviewed' : key;
       }
       async function queryCollection(y, m, day, sources) {
         const source = { id: cfg.key, file: cfg.file, kind: 'shapes' };
@@ -1220,7 +1224,7 @@ export function timeAdmin1(HOST) {
         clearTimeout(drawRetry); drawRetry = 0;
         const [y, m, dd] = partsOfDay(when);
         const stamp = when instanceof Date && !isNaN(when.getTime()) ? when : new Date(y, 6, 1, 12, 0, 0);
-        if (cfg.gaps) prepareFrontierPolicy();
+        if (cfg.key === 'a1') prepareFrontierPolicy();
         /* ══ (#R604) THE TILE LINE IS AIMED BEFORE THE BUNDLE IS EVEN ASKED FOR ══════════════════
            The date the reader chose is known synchronously; the 10 MB bundle is not, and on a cold
            page it is seconds away (the window #R530 measured as modern provinces painted over 1900).
@@ -1370,13 +1374,17 @@ export function timeAdmin1(HOST) {
     /* ⚠ (hist-coverage-depth) …AND THE LIST IS NOT WRITTEN HERE ANY MORE. It lived in this file and a
        regex in scripts/hist-fidelity.mjs held a second copy of it, so a third record would have been
        drawn and not measured, or measured and not drawn (.agents/rules/no-ad-hoc-hardcoding.md §1).
-       HIST_ADMIN_GAPS (js/border-coast.js) is the one list; it now names records that are NOT derived as well — the
+       The gap registry (js/border-coast.js) also names records that are NOT derived — the
        national and research atlases scripts/build-hist-admin-surveys.mjs reads, which state their own
        dates — and each entry says which of the two it is (`derived`), because `note()` tells the reader
        which rows IntMap assembled and which a publisher surveyed. Nothing here may assume how many
        there are or which ordinal is which: a row says its record by column 12, and the record says
        what it is by its entry. */
     const GAPS = HIST_ADMIN_GAPS;
+    function deeperGapConfig(tier) {
+      const gaps = HIST_ADMIN_GAP_RECORDS.filter((record) => record.tier === tier);
+      return gaps.length ? { gaps, gapSrc: 'imta' + tier + '-gap-src', gapLine: 'imta' + tier + '-gap-line' } : {};
+    }
     /* (hist-modern-admin) `now` — the tier has a present-day counterpart drawn at Now (`ref-admin1` at levels 3-4,
        `ref-admin2` at 5-6), so where its units are today's, today's line and (first tier) today's names stand in.
        The third tier has no continuity hand-off: a present-day tile alone supplies no historical evidence. */
@@ -1384,10 +1392,10 @@ export function timeAdmin1(HOST) {
                           gaps: GAPS, gapSrc: 'imta-gap-src', gapLine: 'imta-gap-line', onApply: () => _know.schedule(),
                           src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
-    const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
+    const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6, ...deeperGapConfig(2),
                           src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
-    const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,
+    const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7, ...deeperGapConfig(3),
                           src: 'imta3-src', lnSrc: 'imta3-ln-src', line: 'imta3-line', vtLine: 'imta3-vt-line', lbl: 'imta3-lbl', displayLevel: 3, minZ: DEEP3_Z });
     const TIERS = [T1, T2, T3];
 
@@ -1855,10 +1863,13 @@ export function timeAdmin1(HOST) {
        defect #R530 exists to remove, moved from the line layer to the click. The polygon is already
        in memory; this hands it over, and map-ui passes it as `opts.geojson` the way the era COUNTRY
        label has passed its own since #R94m. */
+    function tierFor(props) {
+      return props._tier == null ? T1 : TIERS.find((tier) => tier.cfg.key === props._tier);
+    }
     function geomAt(props) {
       try {
         if (!props || props._ix == null) return null;
-        const t = (props._tier === 'a2') ? T2 : T1;
+        const t = tierFor(props); if (!t) return null;
         return t.fc()?.features?.find(f => f.properties._ix === props._ix)?.geometry || t.geom(props._ix);
       } catch (_) { return null; }
     }
@@ -1887,7 +1898,7 @@ export function timeAdmin1(HOST) {
     function idAt(props) {
       try {
         if (!props || props._ix == null) return null;
-        const t = (props._tier === 'a2') ? T2 : T1;
+        const t = tierFor(props); if (!t) return null;
         const d = t.data(); if (!d || !d.feats) return null;
         const f = d.feats[props._ix]; if (!f) return null;
         const id = f[10];

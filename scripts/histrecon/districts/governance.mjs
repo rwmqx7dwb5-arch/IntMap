@@ -1,0 +1,147 @@
+/* The district builder and the governance gate identify these records by their output paths. */
+const NORTHERN_COAST = {
+  publisher: 'OpenStreetMap contributors and Wambacher, via geoBoundaries (William & Mary geoLab)',
+  url: 'https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/RUS/ADM2/geoBoundaries-RUS-ADM2.geojson',
+  licence: 'ODbL 1.0',
+  licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+  attribution: true,
+  creditRequired: true,
+  paidBy: 'geoBoundaries RUS ADM2 — OpenStreetMap contributors and Wambacher',
+};
+const CODH = {
+  publisher: 'ROIS-DS Center for Open Data in the Humanities (CODH)',
+  url: 'https://geoshape.ex.nii.ac.jp/city/',
+  licence: 'CC BY 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  attribution: true,
+  creditRequired: true,
+  paidBy: 'CODH — Historical Administrative Areas Dataset Beta',
+};
+const TSUKUBA = {
+  publisher: 'University of Tsukuba, Murayama Laboratory',
+  url: 'https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html',
+};
+const N03 = {
+  publisher: 'Ministry of Land, Infrastructure, Transport and Tourism (Japan)',
+  url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html',
+};
+const GAZETTE = {
+  publisher: 'National Diet Library Digital Collections',
+  url: 'https://dl.ndl.go.jp/pid/2955319/1/8',
+};
+const CHISHIMA_PROCLAMATION = {
+  publisher: 'National Diet Library Digital Collections',
+  url: 'https://dl.ndl.go.jp/pid/787956/1/53',
+};
+const KARAFUTO_MAP = {
+  publisher: 'National Archives of Japan',
+  url: 'https://www.digital.archives.go.jp/item/1228954',
+  attribution: true,
+  paidBy: '国立公文書館所蔵『樺太要覧』巻末「樺太全圖」',
+};
+const OSM_COAST = {
+  publisher: 'OpenStreetMap contributors',
+  url: 'https://www.openstreetmap.org/copyright',
+  licence: 'ODbL 1.0',
+  licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+  attribution: true,
+  creditRequired: true,
+  paidBy: 'OpenStreetMap contributors — selected physical coastlines',
+};
+const KARAFUTO_LAW = {
+  publisher: 'Karafuto Agency, National Diet Library Digital Collections',
+  url: 'https://dl.ndl.go.jp/pid/1445880/1/10',
+};
+const WA_ROAD_MAP = {
+  publisher: 'Department of Lands and Surveys, held by the State Library of Western Australia',
+  url: 'https://purl.slwa.wa.gov.au/slwa_b2158771_2',
+};
+const WA_BOUNDARY_REGISTER = {
+  publisher: 'Western Australian Electoral Boundaries',
+  url: 'https://www.boundaries.wa.gov.au/sites/default/files/documents/2011/reports/2011_municipal_boundary_amendment_register_web.pdf',
+};
+const WA_GAZETTES = [
+  'gg1900_026a.pdf/%24FILE/Gg1900_026a.pdf?OpenElement=#page=21',
+  'gg1900_031a.pdf/%24FILE/Gg1900_031a.pdf?OpenElement=#page=16',
+  'gg1902_015a.pdf/%24FILE/Gg1902_015a.pdf?OpenElement=#page=2',
+].map(path => ({
+  publisher: 'Western Australian Government Gazette',
+  url: 'https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/' + path,
+}));
+const WA_SOUTH_PERTH_PLAN = {
+  publisher: 'State Library of Western Australia',
+  url: 'https://purl.slwa.wa.gov.au/slwa_b1631345_1.pdf?force=#page=43',
+};
+const WA_COAST = {
+  publisher: 'Geoscience Australia',
+  url: 'https://www.dea.ga.gov.au/products/dea-coastlines',
+  licence: 'CC BY 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  attribution: true,
+  creditRequired: true,
+  paidBy: 'Geoscience Australia — Digital Earth Australia Coastlines (1988)',
+};
+const SHARED = {
+  publisher: 'IntMap',
+  resolution: 'The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.',
+  completeness: 'Coverage is limited to the administrative units and intervals with evidence of both geographic extent and jurisdiction.',
+  priority: { rank: 'per-record', over: 'Administrative records establish membership and dates; the geometry inputs are used on the ground and dates the evidence supports.' },
+  cadence: 'static',
+  cadenceBasis: {
+    kind: 'stated',
+    observed: 'The reconstruction cites period documents and identifies its input editions in the district facts.',
+    expires: 'Rebuild when a source edition, an evidentiary finding or the reconstructed geometry changes.',
+    canon: 'scripts/histrecon/districts/east-asia.json',
+  },
+  builtBy: 'scripts/build-hist-admin-districts.mjs',
+};
+const WA_ROAD_DISTRICTS = {
+  ...SHARED,
+  extent: 'Four surveyed local road districts in Western Australia, including the successor municipality of South Perth.',
+  method: 'The gazettes establish the district extent and effective date. The reconstruction registers boundaries from the government road district map and the South Perth cadastre. Minilya uses the 1988 Digital Earth Australia mean sea level shoreline as a geographic proxy.',
+  accuracy: 'The South Perth cadastral fit has a 0.319 km residual. Minilya has inland chart differences of 8.0–15.1 km at two independent landmarks.',
+  cadenceBasis: { ...SHARED.cadenceBasis, canon: 'scripts/histrecon/districts/western-australia.json' },
+  upstreams: [WA_ROAD_MAP, ...WA_GAZETTES, WA_BOUNDARY_REGISTER, WA_SOUTH_PERTH_PLAN, WA_COAST],
+};
+
+export const GOVERNANCE = {
+  'data/hist-admin-recon-east-asia-a2.js': {
+    ...SHARED,
+    period: { start: '1869', end: '1945' },
+    extent: 'Source-supported historical county divisions of Chishima.',
+    method: 'IntMap reconstructs local divisions from documented island membership and period boundaries. Each record gives the applicable licence for its geometry and cites the administrative documents separately.',
+    accuracy: 'The northern island outlines show physical coasts, while the period documents establish historical membership. Boundary traces and reconstructed extents identify their own sources.',
+    upstreams: [NORTHERN_COAST, OSM_COAST, CHISHIMA_PROCLAMATION],
+  },
+  'data/hist-admin-recon-east-asia-a3.js': {
+    ...SHARED,
+    extent: 'Source-supported historical municipal divisions of the southern Chishima Islands.',
+    method: 'The CODH Historical Administrative Areas Dataset Beta supplies outlines. Dated Japanese government records establish the municipal status and applicable periods.',
+    accuracy: 'The municipal outlines are historical reconstructions and cite the geographic dataset used for the applicable edition.',
+    upstreams: [CODH, TSUKUBA, N03, GAZETTE],
+  },
+  'data/hist-admin-recon-karafuto-a2.js': {
+    ...SHARED,
+    period: { start: '1924-04-01', end: '1924-12-25' },
+    extent: 'Sixteen districts and nine subprefectures of southern Karafuto recorded in the 1924 administrative map.',
+    method: 'Digitized and georeferenced county lines in the dated official foldout. Each subprefecture consists of its legally assigned counties.',
+    accuracy: 'The archive map geometry has an independent coastal RMS residual of 1.73 km and maximum residual of 6.10 km. Two named detached islands use independently identified physical shorelines.',
+    upstreams: [KARAFUTO_MAP, KARAFUTO_LAW, NORTHERN_COAST, OSM_COAST],
+  },
+  'data/hist-admin-recon-karafuto-a3.js': {
+    ...SHARED,
+    period: { start: '1924-04-01', end: '1924-12-25' },
+    extent: 'Three southern Karafuto villages whose formally defined jurisdiction covers their entire county.',
+    method: 'Reuses the county footprints only where the legally stated municipal jurisdiction covers the entire county.',
+    accuracy: 'The date and district membership follow the official notices; the inherited geographic precision is that of the mapped counties.',
+    upstreams: [KARAFUTO_MAP, KARAFUTO_LAW, NORTHERN_COAST, OSM_COAST],
+  },
+  'data/hist-admin-recon-western-australia-a1.js': {
+    ...WA_ROAD_DISTRICTS,
+    period: { start: '1900-05-04', end: '1901-01-01' },
+  },
+  'data/hist-admin-recon-western-australia-a2.js': {
+    ...WA_ROAD_DISTRICTS,
+    period: { start: '1901-01-01', end: '1915-01-08' },
+  },
+};

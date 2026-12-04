@@ -71,18 +71,26 @@ import { clockFor } from './proxy-fetch.js';
                     (scripts/histrecon/withheld-file.mjs, merged by the builder), which its readers open once. */
 /* the regions that have a reconstruction file — one line to add when a region ships its first dossier */
 export const RECON_REGIONS = ['east-asia', 'sasia-oceania'];
-export const HIST_ADMIN_GAPS = [
-  { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
-  { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
-  { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
-  { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
-  { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
+export const HIST_ADMIN_GAP_RECORDS = [
+  { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              tier: 1, derived: true },
+  { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   tier: 1, derived: false },
+  { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', tier: 1, derived: false, nonCommercial: true },
+  { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     tier: 1, derived: true, todayOutline: true },
+  { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    tier: 1, derived: true, reconstructed: true, withheld: true },
   /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key
      its own name lower-cased (scripts/build-border-coast.mjs keyFor). scripts/build-hist-admin-recon.mjs refuses an entry and
      RECON_REGIONS that disagree. */
-  { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', derived: true, reconstructed: true, region: 'east-asia' },
-  { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', derived: true, reconstructed: true, region: 'sasia-oceania' },
+  { file: 'data/hist-admin-recon-east-asia.js', global: '__HISTADMRECON_EAST_ASIA', set: 'histadmrecon_east_asia', tier: 1, derived: true, reconstructed: true, region: 'east-asia' },
+  { file: 'data/hist-admin-recon-sasia-oceania.js', global: '__HISTADMRECON_SASIA_OCEANIA', set: 'histadmrecon_sasia_oceania', tier: 1, derived: true, reconstructed: true, region: 'sasia-oceania' },
+  { file: 'data/hist-admin-recon-east-asia-a2.js', global: '__HISTADMRECON_EAST_ASIA_A2', set: 'histadmrecon_east_asia_a2', tier: 2, derived: true },
+  { file: 'data/hist-admin-recon-east-asia-a3.js', global: '__HISTADMRECON_EAST_ASIA_A3', set: 'histadmrecon_east_asia_a3', tier: 3, derived: true },
+  { file: 'data/hist-admin-recon-karafuto-a2.js', global: '__HISTADMRECON_KARAFUTO_A2', set: 'histadmrecon_karafuto_a2', tier: 2, derived: true },
+  { file: 'data/hist-admin-recon-karafuto-a3.js', global: '__HISTADMRECON_KARAFUTO_A3', set: 'histadmrecon_karafuto_a3', tier: 3, derived: true },
+  { file: 'data/hist-admin-recon-western-australia-a1.js', global: '__HISTADMRECON_WESTERN_AUSTRALIA_A1', set: 'histadmrecon_western_australia_a1', tier: 1, derived: true },
+  { file: 'data/hist-admin-recon-western-australia-a2.js', global: '__HISTADMRECON_WESTERN_AUSTRALIA_A2', set: 'histadmrecon_western_australia_a2', tier: 2, derived: true },
 ];
+/* The first-level builders and coverage meters read this view of the record list. */
+export const HIST_ADMIN_GAPS = HIST_ADMIN_GAP_RECORDS.filter((g) => g.tier === 1);
 export const IntMapBorderCoast = (function () {
   let _D = null, _P = null;
   const _arrived = [];

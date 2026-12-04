@@ -19,10 +19,9 @@
  *                                      precise record changes. Here: the upstream row's own FromYear /
  *                                      ToYear, its SeshatID, and whether each drawn edge is Cliopatria's
  *                                      year or a cut.
- *    data/border-provenance-gaps.json  the subdivision gap records (HIST_ADMIN_GAPS, js/border-coast.js)
- *                                      lose their columns 10-12 when js/hist-bundles.js splices them
- *                                      into the first tier — so a reconstructed province could not name
- *                                      the dossier it was reconstructed from. Here: each row's publisher
+ *    data/border-provenance-gaps.json  the subdivision gap records (HIST_ADMIN_GAP_RECORDS, js/border-coast.js)
+ *                                      use separate slots for the parent record when js/hist-bundles.js
+ *                                      splices them into their tier. The index supplies each original row's publisher
  *                                      key, unit key and country, and each record's own `sources`.
  *
  *  ⚠ EVERY ROW CARRIES ITS FINGERPRINT (js/border-provenance.js `rowKey`, the SAME function the page runs),
@@ -43,7 +42,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { rowKey, PROVENANCE_INDEX } from '../js/border-provenance.js';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAP_RECORDS } from '../js/border-coast.js';
 import { OPENHISTORICALMAP, CLIOPATRIA } from './lib/upstream-cadence.mjs';
 
 /* ⚠ 出自は値である（js/data-governance.js の read() と npm run check:datagov が読む）。 */
@@ -81,7 +80,7 @@ export const GOVERNANCE = {
     cadenceBasis: {
       kind: 'stated',
       observed: 'the keys and source lists are copied from the gap records under data/ when they are rebuilt; nothing upstream is read',
-      expires: 'whenever a gap record (HIST_ADMIN_GAPS in js/border-coast.js) is rebuilt — the fingerprints then refuse every changed row until this is re-run',
+      expires: 'whenever a gap record (HIST_ADMIN_GAP_RECORDS in js/border-coast.js) is rebuilt — the fingerprints then refuse every changed row until this is re-run',
       canon: 'scripts/build-border-provenance.mjs',
     },
     builtBy: 'scripts/build-border-provenance.mjs',
@@ -248,7 +247,7 @@ async function clioIndex() {
 /* ── the gap records ─────────────────────────────────────────────────────── */
 function gapsIndex() {
   const sets = {};
-  for (const g of HIST_ADMIN_GAPS) {
+  for (const g of HIST_ADMIN_GAP_RECORDS) {
     const f = join(ROOT, g.file); if (!existsSync(f)) continue;
     const d = evalBundle(f);
     sets[g.file] = { src: d.src || null, built: d.built || null, sources: d.sources || null,
@@ -256,7 +255,7 @@ function gapsIndex() {
       rows: d.feats.map((r) => [rowKey(r), r[10] == null ? null : r[10], r[11] == null ? null : r[11], r[12] == null ? null : r[12]]) };
   }
   console.error('gaps: ' + Object.entries(sets).map(([k, v]) => k + ' ' + v.rows.length).join(' · '));
-  return { v: 1, ...headOf('data/border-provenance-gaps.json'), src: 'IntMap · the keys and source lists of its subdivision gap records (js/border-coast.js HIST_ADMIN_GAPS), derived by copying them from each record — each set below keeps the src of its record, which states its terms; the compilation is under the IntMap LICENSE', built: new Date().toISOString().slice(0, 10),
+  return { v: 1, ...headOf('data/border-provenance-gaps.json'), src: 'IntMap · the keys and source lists of its subdivision gap records (js/border-coast.js HIST_ADMIN_GAP_RECORDS), derived by copying them from each record — each set below keeps the src of its record, which states its terms; the compilation is under the IntMap LICENSE', built: new Date().toISOString().slice(0, 10),
     columns: ['key', 'publisherKey', 'unit', 'country'], sets };
 }
 
@@ -280,7 +279,7 @@ export function check(read = (p) => readFileSync(join(ROOT, p), 'utf8'), has = (
   }
   /* every gap record the page splices is indexed (the list is js/border-coast.js's, discovered, not copied) */
   const gx = has(PROVENANCE_INDEX.gaps) ? JSON.parse(read(PROVENANCE_INDEX.gaps)) : null;
-  if (gx) for (const g of HIST_ADMIN_GAPS) if (has(g.file) && !gx.sets[g.file]) bad.push(PROVENANCE_INDEX.gaps + ' does not index ' + g.file);
+  if (gx) for (const g of HIST_ADMIN_GAP_RECORDS) if (has(g.file) && !gx.sets[g.file]) bad.push(PROVENANCE_INDEX.gaps + ' does not index ' + g.file);
   return bad;
 }
 

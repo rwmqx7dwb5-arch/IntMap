@@ -33,7 +33,7 @@ import { clockStub } from './helpers/clock-stub.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync, readdirSync, openSync, readSync, closeSync, existsSync } from 'node:fs';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAP_RECORDS, HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { clipLines, ownPieces, rowIsToday } from '../js/admin-present.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -356,6 +356,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
   /* (hist-coverage-depth) js/time-admin1.js imports its gap list; as a classic script the import binds to
      what this page's window holds under the name — the same records the two pages splice */
   win.HIST_ADMIN_GAPS = gaps;
+  win.HIST_ADMIN_GAP_RECORDS = HIST_ADMIN_GAP_RECORDS;
   vm.runInContext(asClassicScript(rd('js/time-admin1.js')), ctx, { filename: 'js/time-admin1.js' });
   const mod = ctx.timeAdmin1({ canDraw, lang: 'en', isMobile: () => true });   /* (module-graph) the exported factory */
   return { mod, sources, layers, handlers, instances, win, ctx, emitClock: (state) => clockListeners.forEach(fn => fn(state)) };
