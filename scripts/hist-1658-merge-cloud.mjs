@@ -1,12 +1,29 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [mode, root] = process.argv.slice(2);
+const [mode, root, target] = process.argv.slice(2);
 const sha = file => createHash('sha256').update(readFileSync(file)).digest('hex');
 const read = file => JSON.parse(readFileSync(file, 'utf8'));
 const write = (file, data) => writeFileSync(file, JSON.stringify(data) + '\n');
+const indexName = 'index-hist-admin-recon.json';
+function detailFiles(dir) {
+  const entries = read(join(dir, indexName)).sets.__HISTADMRECON;
+  const chunks = new Set(Object.values(entries).flatMap(row => row[1].map(([name]) => name)));
+  for (const name of chunks) assert.match(name, /^hist-admin-recon-[a-f0-9]{16}\.json$/);
+  return [indexName, ...chunks];
+}
+if (mode === 'select-detail' || mode === 'install-detail') {
+  const chosen = new Set(detailFiles(root));
+  if (mode === 'install-detail') {
+    for (const name of detailFiles(target)) {
+      if (!chosen.has(name)) unlinkSync(join(target, name));
+    }
+  }
+  for (const name of chosen) copyFileSync(join(root, name), join(target, name));
+  process.exit(0);
+}
 const country = ['ARG', 'COL', 'VEN'];
 const scopes = country.map(code => ({
   code, dir: join(root, code), report: read(join(root, code, 'report.json')),
@@ -33,7 +50,7 @@ if (mode === 'withheld') {
     baseline: { bundle: join(root, 'baseline.js'), detail: join(root, 'baseline-detail') },
     scopes: scopes.map(({code, dir}) => {
       const detail = join(dir, 'detail'), index = read(join(detail, 'index-hist-admin-recon.json'));
-      const assets = readdirSync(detail);
+      const assets = detailFiles(detail);
       const stats = index.stats.__HISTADMRECON;
       assert.ok(stats.records > 0);
       assert.equal(stats.records, stats.refined, code + ' retains unrefined rows');

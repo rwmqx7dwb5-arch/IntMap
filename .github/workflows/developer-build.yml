@@ -48,10 +48,14 @@ jobs:
     if: inputs.job == 'hist-1658-merge'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 85
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version-file: .nvmrc
@@ -60,9 +64,17 @@ jobs:
       - uses: ./.github/actions/data-assets
       - name: Rebuild compared regional sources and derived maps
         env:
+          GH_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=9000
         run: |
           python -m pip install --only-binary=:all: pyproj==3.8.0 shapely==2.2.0 pyshp==3.1.4
+          source_revision=87df5069a307ac26cefc502395ee9a1069072c73
+          git diff --exit-code "$source_revision" "$GITHUB_SHA" -- data data-assets.json scripts/histrecon scripts/histadmin scripts/cshapes scripts/build-border-detail.mjs scripts/build-hist-admin-recon.mjs
+          export HIST_1658_CHECKPOINT="$RUNNER_TEMP/1658-checkpoint"
+          archive="$RUNNER_TEMP/1658-checkpoint.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15895454171/zip" > "$archive"
+          printf '%s  %s\n' ff8a02540e286dda1fe5d67eb6fe1613a06282471198b191b6c7a8fe2d5d4406 "$archive" | sha256sum -c -
+          unzip -q "$archive" -d "$HIST_1658_CHECKPOINT"
           bash scripts/hist-1658-merge-cloud.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

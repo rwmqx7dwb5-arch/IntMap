@@ -37,11 +37,19 @@ cp data/border-detail/index-hist-admin-recon.json "$root/baseline-detail/"
 for code in ARG COL VEN; do
   dir="$root/$code"
   mkdir -p "$dir/detail"
-  node scripts/build-hist-admin-recon.mjs --region top-level --only "$code" \
-    --scope-out "$dir/reconstruction.js" --scope-withheld "$dir/withheld.json" --report "$dir/report.json"
-  cp "$dir/reconstruction.js" data/hist-admin-recon.js
-  node scripts/build-border-detail.mjs --sets hist-admin-recon
-  cp data/border-detail/index-hist-admin-recon.json data/border-detail/hist-admin-recon-*.json "$dir/detail/"
+  if [[ -n ${HIST_1658_CHECKPOINT:-} ]]; then
+    restored="$HIST_1658_CHECKPOINT/checkpoint-$code"
+    (cd "$restored"; sha256sum -c sha256.txt --quiet)
+    cp "$restored/"{report.json,reconstruction.js,withheld.json} "$dir/"
+    node scripts/hist-1658-merge-cloud.mjs select-detail "$restored/detail" "$dir/detail"
+    echo "Reused checked $code source geometry and referenced detail"
+  else
+    node scripts/build-hist-admin-recon.mjs --region top-level --only "$code" \
+      --scope-out "$dir/reconstruction.js" --scope-withheld "$dir/withheld.json" --report "$dir/report.json"
+    cp "$dir/reconstruction.js" data/hist-admin-recon.js
+    node scripts/build-border-detail.mjs --sets hist-admin-recon
+    node scripts/hist-1658-merge-cloud.mjs select-detail data/border-detail "$dir/detail"
+  fi
   cp "$dir/report.json" "$dir/reconstruction.js" "$dir/withheld.json" "$out/"
   mv "$out/report.json" "$out/report-$code.json"
   mv "$out/reconstruction.js" "$out/reconstruction-$code.js"
@@ -53,7 +61,7 @@ node scripts/hist-1658-merge-cloud.mjs assemble "$root"
 node scripts/hist-region-compose-cloud.mjs "$root/compose-config.json"
 cp "$root/combined/reconstruction.js" data/hist-admin-recon.js
 cp "$root/combined/merge-receipt.json" "$out/"
-cp "$root/combined/detail/"*.json data/border-detail/
+node scripts/hist-1658-merge-cloud.mjs install-detail "$root/combined/detail" data/border-detail
 
 node scripts/build-hist-admin-recon.mjs --check
 node scripts/build-border-continuity.mjs
