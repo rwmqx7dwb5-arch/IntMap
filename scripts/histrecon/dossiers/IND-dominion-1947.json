@@ -8588,7 +8588,7 @@
    "needs": "the 1956 transfer schedule (Bihar and West Bengal (Transfer of Territories) Act 1956)"
   },
   {
-   "what": "Khariar (today's Nuapada district)",
+   "what": "Khariar zamindari and nearby villages transferred in 1936",
    "atoms": [
     "IND-ADM3-7132399B32192910846799",
     "IND-ADM3-7132399B46900657271043",
@@ -8599,12 +8599,26 @@
    ],
    "from": "1947-08-15",
    "to": null,
-   "why": "Khariar zamindari was in the Central Provinces (drawn by OpenHistoricalMap) until 1936 and then in Orissa; its extent against today's Nuapada district is not established.",
+   "why": "The predecessor subdivision was transferred to Kalahandi in 1949. The current district was constituted from the whole subdivision in April 1993. The old estate and adjoining 1936 village transfer have not been located against the modern perimeter.",
    "checked": [
-    "Wikipedia Orissa Province rev 1373381545",
+    "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
+    "Orissa Review, Census Special, December 2010, Nuapada",
     "BRI-provinces-1937.json (the same atoms to 14 August 1947)"
    ],
-   "needs": "the 1936 transfer schedule"
+   "needs": "A dated cadastral map of the estate perimeter or a map of the villages listed in the 1936 schedule.",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
+     "url": "https://law.odisha.gov.in/sites/default/files/2021-01/No.1%20of%20April%201%2C1936_0.pdf#page=8",
+     "lacks": "States the administrative transfer and names the villages without mapping their perimeters."
+    },
+    {
+     "source": "Orissa Review, Census Special, December 2010, Nuapada",
+     "url": "https://magazines.odisha.gov.in/Orissareview/2010/December/engpdf/december.pdf#page=173",
+     "lacks": "Records the 1993 district inheriting the subdivision then in force, without a comparison to the 1936 perimeter."
+    }
+   ]
   },
   {
    "what": "Munagala pargana (a Krishna-district enclave in Nalgonda)",

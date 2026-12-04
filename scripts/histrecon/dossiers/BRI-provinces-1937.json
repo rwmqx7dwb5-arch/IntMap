@@ -6714,7 +6714,7 @@
    ]
   },
   {
-   "what": "Khariar (today's Nuapada district)",
+   "what": "Khariar zamindari and nearby villages transferred in 1936",
    "atoms": [
     "IND-ADM3-7132399B32192910846799",
     "IND-ADM3-7132399B46900657271043",
@@ -6725,11 +6725,31 @@
    ],
    "from": "1937-04-01",
    "to": null,
-   "why": "Khariar zamindari was in the Central Provinces (drawn by OpenHistoricalMap) until 1936 and then in Orissa; its extent against today's Nuapada district is not established.",
+   "why": "Notice 15 formed Nawapara subdivision from Khariar zamindari; notice 19 also identifies 83 villages of the former Deobhog police jurisdiction as part of the effective transfer to Orissa. The 1993 district inherited the whole subdivision then in force. A comparison of the 1936 outer perimeter with the modern atom perimeter remains unresolved.",
    "checked": [
-    "Wikipedia Orissa Province rev 1373381545"
+    "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
+    "Government of Odisha, DRC-44/93-14218 (27 March 1993), territorial-limit catalogue",
+    "Orissa Review, Census Special, December 2010, Nuapada"
    ],
-   "needs": "the 1936 transfer schedule"
+   "needs": "A dated outer-perimeter survey or the mapped boundaries of the villages listed in the 1936 schedule.",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
+     "url": "https://law.odisha.gov.in/sites/default/files/2021-01/No.1%20of%20April%201%2C1936_0.pdf#page=8",
+     "lacks": "Defines the estate's administrative transfer and lists villages by name, without mapped village perimeters."
+    },
+    {
+     "source": "Odisha Revenue and Disaster Management Department, territorial-limit notification catalogue, DRC-44/93-14218",
+     "url": "https://revenue.odisha.gov.in/en/communication/re-org-rev-field-admns?page=1",
+     "lacks": "Indexes the 1993 district notification; it cannot locate the 1936 village boundaries."
+    },
+    {
+     "source": "Orissa Review, Census Special, December 2010, Nuapada",
+     "url": "https://magazines.odisha.gov.in/Orissareview/2010/December/engpdf/december.pdf#page=173",
+     "lacks": "Records the district inheriting the entire subdivision in 1993, without mapping the effects of intervening administrative reorganizations."
+    }
+   ]
   },
   {
    "what": "Khasi and Jaintia Hills (the Khasi states and British villages)",
