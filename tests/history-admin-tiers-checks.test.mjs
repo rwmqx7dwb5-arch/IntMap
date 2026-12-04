@@ -23,7 +23,7 @@
  * ==========================================================================*/
 import { rowIsToday } from '../js/admin-present.js';
 import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from '../js/border-style.js';
-import { administrativeDisplayRules, displayLevelAt, displayLevelExpression } from '../js/admin-display-hierarchy.js';
+import * as displayHierarchy from '../js/admin-display-hierarchy.js';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -328,7 +328,7 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
-  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, administrativeDisplayRules, displayLevelAt, displayLevelExpression, booleanPointInPolygon });
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, displayHierarchy, booleanPointInPolygon });
   win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
@@ -354,7 +354,7 @@ function tierHarness(opts = {}) {
      `Date.now` (above), and an imported module would share the process's `Date`. So js/time-admin1.js
      runs as a classic script (tests/app-source.mjs asClassicScript): its four imports bind to the
      stubs on `window` above, and its exported factory is a top-level function of the context. */
-  vm.runInContext(asClassicScript(TA), ctx, { filename: 'time-admin1.js' });
+  vm.runInContext(asClassicScript(TA) + '\nhierarchy = window.displayHierarchy;', ctx, { filename: 'time-admin1.js' });
   assert.equal(typeof ctx.timeAdmin1, 'function', 'js/time-admin1.js must export its factory timeAdmin1');
   const mod = ctx.timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
   return {

@@ -118,7 +118,6 @@ import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
    and the one clock on a read with the host's own budget for it */
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from './border-style.js';
-import { administrativeAnchor, administrativeDisplayRules, displayLevelAt, displayLevelExpression } from './admin-display-hierarchy.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 /* (border-provenance) a press on a subdivision line names the records on either side of it */
@@ -139,6 +138,13 @@ function continuityInputs() {
   const U = 'data/hist-admin-continuity.json';
   return _contP ||= Promise.all([jsonWithin(U, clockFor(U)), import('./data-door.js').then((m) => m.loadData('data/admin1-world.json.gz'))])
     .then(([ledger, today]) => ({ ledger, today }), (e) => { _contP = null; throw e; });
+}
+
+// Classification is needed when subdivisions become legible or the clock moves.
+let hierarchy = null, hierarchyLoad = null;
+function loadHierarchy() {
+  return hierarchy ? Promise.resolve(hierarchy) : hierarchyLoad ||= import('./admin-display-hierarchy.js')
+    .then(module => (hierarchy = module), () => { hierarchyLoad = null; return null; });
 }
 
 export function timeAdmin1(HOST) {
@@ -696,11 +702,12 @@ export function timeAdmin1(HOST) {
         try {
           const TB = eraBorders();
           if (TB && typeof TB.labelFC === 'function') {
-            const labels = TB.labelFC(fc, f => (f.properties && f.properties._ix != null) ? 'ix' + f.properties._ix : '', true);
+            const labels = TB.labelFC(fc, f => (f.properties && f.properties._ix != null) ? 'ix' + f.properties._ix : '', !!hierarchy);
+            if (!hierarchy) return labels;
             labels.features = labels.features.flatMap(f => {
-              const coordinates = administrativeAnchor(f.geometry.coordinates);
+              const coordinates = hierarchy.administrativeAnchor(f.geometry.coordinates);
               if (!coordinates) return [];
-              const level = displayLevelAt(displayRules, f.properties._lvl, coordinates, booleanPointInPolygon);
+              const level = hierarchy.displayLevelAt(displayRules, f.properties._lvl, coordinates, booleanPointInPolygon);
               return [{ ...f, properties: { ...f.properties, _displayLevel: level },
                 geometry: { type: 'Point', coordinates } }];
             });
@@ -751,13 +758,15 @@ export function timeAdmin1(HOST) {
         syncLine(id);
       }
       function setDisplayRules(day, upper) {
-        const nextRules = administrativeDisplayRules('ohm', eraBorders()?.currentFC?.(), day, upper);
+        if (!hierarchy) return false;
+        const nextRules = hierarchy.administrativeDisplayRules('ohm', eraBorders()?.currentFC?.(), day, upper);
         if (nextRules.length === displayRules.length && nextRules.every((rule, i) =>
-          rule.levels === displayRules[i].levels && rule.ground.coordinates.length === displayRules[i].ground.coordinates.length &&
+          rule.levels === displayRules[i].levels && rule.within[0] === displayRules[i].within[0] &&
+          rule.ground.coordinates.length === displayRules[i].ground.coordinates.length &&
           rule.ground.coordinates.every((polygon, j) => polygon === displayRules[i].ground.coordinates[j]))) return false;
         displayRules = nextRules;
-        const nextLine = displayLevelExpression(displayRules, ['get', 'admin_level'], cfg.displayLevel, cfg.displayLevel);
-        const nextFallback = displayLevelExpression(displayRules, ['get', '_lvl'], cfg.displayLevel, cfg.displayLevel);
+        const nextLine = hierarchy.displayLevelExpression(displayRules, ['get', 'admin_level'], cfg.displayLevel, cfg.displayLevel);
+        const nextFallback = hierarchy.displayLevelExpression(displayRules, ['get', '_lvl'], cfg.displayLevel, cfg.displayLevel);
         if (typeof nextLine === 'number' && typeof lineDisplay === 'number' &&
             typeof nextFallback === 'number' && typeof fallbackDisplay === 'number') return false;
         lineDisplay = nextLine;
@@ -1327,7 +1336,7 @@ export function timeAdmin1(HOST) {
            nothing on the page, so what is drawn is decided by that question as before. Still after the borders,
            as the order above requires. */
         try { if (_H && keyFor(_D, y, m, dd) !== shownKey) _H.warm(_ymd(y, m, dd), 'exclusive'); } catch (_) {}
-        const d = (await Promise.all([load(), BC() ? BC().load() : null, loadChanges()]))[0];   /* (#R564) the marks settle before the first collection is built, so nothing is cached unmarked */
+        const d = (await Promise.all([load(), BC() ? BC().load() : null, loadChanges(), loadHierarchy()]))[0];   /* (#R564) the marks settle before the first collection is built, so nothing is cached unmarked */
         if (!current(my)) return;
         if (!d) { retryRead(my, when); return; }
         if (d.lines && vtRev !== d.lines) { vtRev = d.lines; vtAt = null; vtAim(y, m, dd); }
@@ -1336,7 +1345,11 @@ export function timeAdmin1(HOST) {
         const upper = T1.when();
         const sameDayUpper = upper && _ymd(...partsOfDay(upper)) === day ? T1.fc() : null;
         if (shownKey === key) {
-          if (setDisplayRules(day, cfg.displayLevel === 1 ? shownFC : sameDayUpper)) sentFC = null;
+          const territories = cfg.displayLevel === 1 ? shownFC : sameDayUpper;
+          const preparing = cfg.displayLevel < 3 && hierarchy?.prepareHistoricalDisplayGeometry(eraBorders()?.currentFC?.(), day, territories);
+          if (preparing) await preparing;
+          if (!current(my)) return;
+          if (setDisplayRules(day, territories)) sentFC = null;
           shownSeq = my; shownWhen = stamp;
           readContinuity(shownFC, _ymd(y, m, dd), d);
           handoff(my);
@@ -1353,7 +1366,11 @@ export function timeAdmin1(HOST) {
           } catch (_) { return; }
           if (!current(my)) return;
         }
-        setDisplayRules(day, cfg.displayLevel === 1 ? fc : sameDayUpper);
+        const territories = cfg.displayLevel === 1 ? fc : sameDayUpper;
+        const preparing = cfg.displayLevel < 3 && hierarchy?.prepareHistoricalDisplayGeometry(eraBorders()?.currentFC?.(), day, territories);
+        if (preparing) await preparing;
+        if (!current(my)) return;
+        setDisplayRules(day, territories);
         shownKey = key; shownSeq = my; shownWhen = stamp;
         apply(fc);
         if (cfg.displayLevel === 1) T2.matchUpperDay(day, fc);
@@ -1655,22 +1672,30 @@ export function timeAdmin1(HOST) {
     try { GE().events.on('idle', () => { if (active) { for (const t of TIERS) { t.vtProbe(); t.schedulePresent(); } _know.settle(); }
       else if (HOST.countryGeo !== modernCountries) applyAdmin1(); }); } catch (_) {}
 
-    let modernCountries, modernDisplay = displayLevelExpression([]);
+    let modernCountries, modernDisplay = null, modernHierarchyPending = false;
     // OpenFreeMap's existing boundary source also carries lower levels at local zooms.
     function ensureModernDeep() {
       try {
         if (!_imCanDraw() || !GE().layers.hasSource('ofm')) return;
         const before = ['ref-admin1', 'ofm-admin1', 'ofm-country', 'ofm-city'].find(id => GE().layers.has(id));
         const countries = HOST.countryGeo;
-        if (countries !== modernCountries) {
+        if (!hierarchy && !modernHierarchyPending && (GE().camera?.getZoom?.() ?? 0) >= DEEP_Z - 0.5) {
+          modernHierarchyPending = true;
+          loadHierarchy().then(module => {
+            modernHierarchyPending = false;
+            if (module && !active) applyAdmin1();
+          });
+        }
+        if (countries !== modernCountries || (hierarchy && !modernDisplay)) {
           modernCountries = countries;
-          const rules = administrativeDisplayRules('osm', countries);
-          modernDisplay = displayLevelExpression(rules);
+          if (hierarchy) modernDisplay = hierarchy.displayLevelExpression(hierarchy.administrativeDisplayRules('osm', countries));
         }
         for (const { minZ, displayLevel } of [T3.cfg, T2.cfg]) {
           const id = 'ref-admin' + displayLevel;
-          const filter = ['all', ['>=', ['get', 'admin_level'], 5], ['!=', ['get', 'maritime'], 1],
-            ['==', modernDisplay, displayLevel]];
+          const raw = ['get', 'admin_level'];
+          const rank = modernDisplay ? ['==', modernDisplay, displayLevel]
+            : [displayLevel === 2 ? '<=' : '>', raw, 6];
+          const filter = ['all', ['>=', raw, 5], ['!=', ['get', 'maritime'], 1], rank];
           if (GE().layers.has(id)) {
             if (JSON.stringify(GE().layers.getFilter(id)) !== JSON.stringify(filter)) GE().layers.setFilter(id, filter);
             continue;
@@ -1801,7 +1826,7 @@ export function timeAdmin1(HOST) {
         for (const t of TIERS) if (t.cfg.minZ && z >= t.cfg.minZ - 0.5) t.go(lastWhen);
       } catch (_) {}
     }
-    try { GE().events.on('zoomend', _deep); } catch (_) {}
+    try { GE().events.on('zoomend', () => { if (active) _deep(); else if (!hierarchy) applyAdmin1(); }); } catch (_) {}
 
     /* ⚠ DECLARED ABOVE THE HANDLER THAT CLEARS IT (#R505): a `let` further down is in its temporal
        dead zone for anything that runs during evaluation. */

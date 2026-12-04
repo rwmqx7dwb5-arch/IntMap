@@ -1,5 +1,3 @@
-import polygonClipping from 'polygon-clipping';
-
 /**
  * A profile describes how an issuing administration used a provider's raw levels.
  * The sovereign geometry and date come from the same map snapshot as the boundary.
@@ -23,10 +21,12 @@ const PROFILES = {
 // polygon for every small line. The larger overlapping windows handle
 // features near a window edge; features that span windows use the full shape.
 const STROKE_WINDOWS = new WeakMap();
+let polygonClipping = null, clippingLoad = null;
+const windowsUseful = (geometries, ground) => geometries.length === 1 &&
+  ground.coordinates.flat().reduce((n, ring) => n + ring.length, 0) >= 2000;
 function strokeContainment(geometries, ground) {
   const exact = ['within', ground];
-  const vertices = ground.coordinates.flat().reduce((n, ring) => n + ring.length, 0);
-  if (vertices < 2000 || geometries.length !== 1) return exact;
+  if (!polygonClipping || !windowsUseful(geometries, ground)) return exact;
   if (STROKE_WINDOWS.has(geometries[0])) return STROKE_WINDOWS.get(geometries[0]);
   const polygons = ground.coordinates.map(polygon => {
     let w = Infinity, s = Infinity, e = -Infinity, n = -Infinity;
@@ -58,7 +58,7 @@ function strokeContainment(geometries, ground) {
   return result;
 }
 
-export function administrativeDisplayRules(source, countries, day, subdivisions) {
+function applicableTerritories(source, countries, day, subdivisions) {
   const result = [];
   for (const profile of PROFILES[source] || []) {
     if (profile.from != null && !(profile.from <= day && day < profile.until)) continue;
@@ -77,10 +77,24 @@ export function administrativeDisplayRules(source, countries, day, subdivisions)
       geometry?.type === 'MultiPolygon' ? geometry.coordinates : []);
     if (coordinates.length) {
       const ground = { type: 'MultiPolygon', coordinates };
-      result.push({ levels: profile.levels, ground, within: strokeContainment(geometries, ground) });
+      result.push({ levels: profile.levels, ground, geometries });
     }
   }
   return result;
+}
+
+export function prepareHistoricalDisplayGeometry(countries, day, subdivisions) {
+  if (polygonClipping || !applicableTerritories('ohm', countries, day, subdivisions)
+    .some(({ geometries, ground }) => windowsUseful(geometries, ground))) return;
+  return clippingLoad ||= import('polygon-clipping').then(m => {
+    polygonClipping = m.default ?? m;
+  }, () => { clippingLoad = null; });
+}
+
+export function administrativeDisplayRules(source, countries, day, subdivisions) {
+  return applicableTerritories(source, countries, day, subdivisions).map(({ levels, ground, geometries }) => ({
+    levels, ground, within: source === 'ohm' ? strokeContainment(geometries, ground) : ['within', ground],
+  }));
 }
 
 function sourceDisplayLevel(raw) {
