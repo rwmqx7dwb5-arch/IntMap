@@ -80,7 +80,7 @@ test('an upstream fallback without the pinned reference leaves the reviewed plac
   assert.deepEqual(names([135.77,35.01]), ['Japan']);
   const reviewed = frame.fc.features.find(f=>ptInPoly([141.35,43.06],f.geometry));
   assert.match(api.blankNote(reviewed).title, /Historical label unavailable/);
-  assert.match(api.blankNote(reviewed).lines.join(' '), /reference sheet could not be verified/);
+  assert.match(api.blankNote(reviewed).lines.join(' '), /match to the reference sheet could not be confirmed/);
   await api._go(1500);
   assert.equal(api.coverage().named, 1);
   assert.equal(api.coverage().blank, 0);

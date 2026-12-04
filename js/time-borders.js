@@ -3482,8 +3482,8 @@ export function timeBorders(HOST){
       const n=String(c.feats), b=String(c.blank);
       const tn=c.types.reduce((s,e)=>s+e[1],0), t=String(tn), lst=c.types.map(e=>e[0]+' ×'+e[1]).join(' · ');
       const reviewed=c.unconfirmed?' '+_LTB.arr(LA(
-        'A reviewed outline is shown without its label because the reference sheet could not be verified.',
-        '参照図を確認できないため、史料を照合した領域は名前を付けず輪郭だけを描いている。')):'';
+        'A reviewed outline has no label because its match to the reference sheet could not be confirmed.',
+        '参照図との輪郭の一致を確認できないため、史料を照合した領域には名前を表示していない。')):'';
       return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c)+reviewed; }
     /* (hist-coverage-expansion) what a composed world is made of, counted off the collection on the source.
        New text: en + jp (CONSTITUTION §7). */
@@ -3588,10 +3588,10 @@ export function timeBorders(HOST){
        nine reach this card unchanged. */
     function blankNote(f){ const p=(f&&f.properties)||{}, lines=[];
       if(p._sheetNameUnavailable) return {
-        title:_LTB.arr(LA('Historical label unavailable','歴史上の名前を確認できない領域')),
+        title:_LTB.arr(LA('Historical label unavailable','歴史上の名前を表示していない領域')),
         lines:[_LTB.arr(LA(
-          'The fallback sheet uses the name «'+p._sheetNameUnavailable+'». The outline is shown without its label because the reviewed reference sheet could not be verified.',
-          '代替図では「'+p._sheetNameUnavailable+'」と記されている。史料で照合した参照図を確認できないため、名前を付けず輪郭だけを描いている。'))]
+          'The fallback sheet uses the name «'+p._sheetNameUnavailable+'». The outline has no label because its match to the reference sheet could not be confirmed.',
+          '代替図では「'+p._sheetNameUnavailable+'」と記されている。参照図との輪郭の一致を確認できないため、この領域には名前を表示していない。'))]
       };
       /* ══ (hist-era-span-fidelity) A SHAPE WHOSE NAME THE READER'S YEAR WITHHOLDS ══════════════════
          Upstream DID name it — so the card must not say «upstream draws this without a name», which
