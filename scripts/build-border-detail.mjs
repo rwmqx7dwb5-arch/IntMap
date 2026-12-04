@@ -57,6 +57,22 @@ const fp = polys => BC.geometryKey(polys);
 /* (hist-line-precision) …and the third tier (level 7), which shipped at the overview cut alone: measured 2026-12-03 by
    check:histlineprecision, 113,173 km of its drawn line had no detail tier. Same builder, same cache convention. */
 const OHM_SETS = [ ['hist-borders', '__HISTB', 'intmap-histb-cache'], ['hist-admin1', '__HISTADM1', 'ohm-adm34-cache'], ['hist-admin2', '__HISTADM2', 'ohm-adm56-cache'], ['hist-admin3', '__HISTADM3', 'ohm-adm7-cache'] ];
+const firstLevelCache = join(tmpdir(), OHM_SETS.find(([file]) => file === 'hist-admin1')[2], 'rel');
+
+/* The peer already draws this relation with the OHM detail scale. Derive that same
+   line from the cache and require it to reproduce the overview the dossier yields to. */
+function datedClaimDetail(id, overview, tolerance, decimals) {
+  const file = join(firstLevelCache, id + '.json');
+  if (!existsSync(file)) throw new Error('Missing first-level dispute relation ' + id + ': ' + file);
+  const relation = JSON.parse(readFileSync(file, 'utf8'));
+  if (relation.id !== id) throw new Error('Mismatched first-level dispute relation ' + id);
+  const raw = sourcePolys(relation);
+  if (fp(detailPolys(relation, tolerance, decimals, raw)) !== fp(overview)) {
+    throw new Error('First-level dispute relation ' + id + ' does not reproduce its shipped outline');
+  }
+  return detailPolys(relation, TOL, DEC, raw);
+}
+
 /* ══ (hist-coverage-depth) THE SURVEYED GAP RECORDS, DISCOVERED FROM THE ONE LIST ════════════════════
    HIST_ADMIN_GAPS (js/border-coast.js) marks as `derived: false` the records a publisher surveyed and dated
    (scripts/build-hist-admin-surveys.mjs). Their shipped rings are simplified to the first tier's
@@ -164,9 +180,12 @@ export function detailAssets(index) {
   return new Set(Object.values(index.sets).flatMap(set => Object.values(set).flatMap(entry => entry[1].map(part => part[0]))));
 }
 
-export function eligible(before, coarse, fine) {
+export function eligible(before, coarse, fine, datedClaimCut = false) {
   if (JSON.stringify(before) !== JSON.stringify(coarse)) return false;
-  if (!fine.every(p => p.length && p.every(r => r.length >= 4))) return false;
+  if (!fine.length || !fine.every(p => p.length && p.every(r => r.length >= 4))) return false;
+  // A cut proven from the same dated relation at each precision may split the
+  // parent into different pieces at the two scales. The overview above still has to reproduce exactly.
+  if (datedClaimCut) return true;
   /* Both source simplifiers retain an endpoint. The country builder reverses
      open rings to normalize winding, moving that anchor to the LAST vertex.
      Four- vs five-digit
@@ -252,8 +271,8 @@ function adminGeometry(data, cache, rel) {
   };
 }
 
-function detailEligible(before, coarse, fine, sourceFaces) {
-  if (!sourceFaces) return eligible(before, coarse, fine);
+function detailEligible(before, coarse, fine, sourceFaces, datedClaimCut) {
+  if (!sourceFaces) return eligible(before, coarse, fine, datedClaimCut);
   // Different simplification scales can leave different narrow holes at the
   // splice. Each source face must independently keep its own shells and holes.
   return JSON.stringify(before) === JSON.stringify(coarse)
@@ -382,9 +401,9 @@ async function build(names = null, only = null, wasFile = null) {
       for (const p of line) { const b = c.bounds[key]; b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1]); }
       stats.vertices += line.length;
     }
-    function accept(id, coarse, fine, sourceFaces) {
+    function accept(id, coarse, fine, { sourceFaces, datedClaimCut } = {}) {
       const key = fp(coarse), item = wanted.get(key);
-      if (!item || !detailEligible(item.p, coarse, fine, sourceFaces)) return;
+      if (!item || !detailEligible(item.p, coarse, fine, sourceFaces, datedClaimCut)) return;
       wanted.delete(key);
       const lines = [];
       for (const poly of fine) for (const ring of poly) {
@@ -425,7 +444,7 @@ async function build(names = null, only = null, wasFile = null) {
       const kept = new Map(Object.values(entries).map(entry => [entry[0], entry]));
       for (const { i, id, key, coarse, fine, sourceFaces } of staged) {
         if (kept.has(key)) entries[i] = kept.get(key);
-        else accept(id, coarse, fine, sourceFaces);
+        else accept(id, coarse, fine, { sourceFaces });
       }
       for (const [path, body] of pending) writeFileSync(join(OUT, path), body);
     } else if (gap) {
@@ -444,7 +463,7 @@ async function build(names = null, only = null, wasFile = null) {
           let units;
           if (key.startsWith('recon:')) {
             const { fineUnits, clearUnionMemo } = await import('./build-hist-admin-recon.mjs');
-            try { units = await fineUnits(key.slice(6)); }
+            try { units = await fineUnits(key.slice(6), datedClaimDetail); }
             finally { clearUnionMemo(); }
           } else { const h = harvesters.get(key); if (!h) throw new Error(file + ': no harvester in scripts/histsurveys/ declares SOURCE.key ' + key); units = (await h.harvest()).units; }
           for (const u of units) { if (!byId.has(u.id)) byId.set(u.id, []); byId.get(u.id).push(u); }
@@ -479,10 +498,10 @@ async function build(names = null, only = null, wasFile = null) {
           const f = d.feats[i], src = f[10], uid = f[11];
           if (wanted.has(rowKeys[i])) {
             for (const u of ((await unitsOf(src)).get(uid) || [])) {
-              const fine = surveyPolys(u.coords), coarse = surveySimplify(fine, d.tolerance, d.decimals);
+              const fine = surveyPolys(u.coords), coarse = u.overview || surveySimplify(fine, d.tolerance, d.decimals);
               if (fp(coarse) !== rowKeys[i]) continue;
               for (const p of fine) for (const r of p) for (const c of r) for (const v of c) decimals = Math.max(decimals, decimalsOf(v));
-              accept([src, uid], coarse, fine);
+              accept([src, uid], coarse, fine, { datedClaimCut: Boolean(u.overview) });
               break;
             }
           }
@@ -510,7 +529,7 @@ async function build(names = null, only = null, wasFile = null) {
         const geometry = adminGeometry(d, cache, rel);
         if (wanted.has(fp(geometry.coarse))) {
           const { fine, sourceFaces } = geometry.detail();
-          accept(id, geometry.coarse, fine, sourceFaces);
+          accept(id, geometry.coarse, fine, { sourceFaces });
         }
         if (i % 500 === 0) console.log(file, i, '/', d.feats.length, stats.refined, 'matched');
       }

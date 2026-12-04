@@ -110,7 +110,8 @@ export function timeBorders(HOST){
   /* (hist-border-same-look) every layer this module draws the era with — ONE list, read by `clear()` below
      and by js/app-body.js `_applyBorders` (via `layerIds`), which each kept a hand-typed copy; a casing
      added to one copy and not the other would have stayed on screen after the clock returned to Now. */
-  const _DRAWN_LAYERS=['imtb-fill','imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label','imtb-lbl','imtb-lbl2'];
+  const _STROKE_LAYERS=['imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label'];
+  const _DRAWN_LAYERS=['imtb-fill',..._STROKE_LAYERS,'imtb-lbl','imtb-lbl2'];
   return (function(){
     if(!GE().hasRenderer()||!GE().hasRenderer()||!IntMapTime) return {};
     /* (#R349) 1815 and 1880 are new. The clock's floor moved to 1850 (js/chronos.js) and CShapes —
@@ -1915,8 +1916,8 @@ export function timeBorders(HOST){
               if(!mid||!kept.every(k=>{ const km=_partMid(k); return km&&_gcKm(mid,km)>_discKm(it.part.km)+_discKm(_partKm2(k)); })) continue;
             }
             /* (hist-fidelity-sweep) `asParts`: hand back the chosen PART as a polygon instead of its pole —
-               the renderer finds the pole itself, in its own worker, once per outer ring, and a part is one
-               ring. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
+               the subdivision reader can choose its own anchor before the renderer splits the shape
+               into tiles. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
                took 391 ms for the 794 units in force at 1950-07-01 and 512 ms for the 688 of 1900, on the
                thread that paints; choosing the parts is the cheap half of this function. */
             const pt=asParts?null:_anchor(it.part,i===0?it.geom:null); if(!asParts&&!pt) continue;
@@ -3805,7 +3806,15 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    function showLayers(traveling, bordersOn){
+      const L=GE().layers;
+      for(const id of _DRAWN_LAYERS){
+        if(!L.has(id)) continue;
+        const visible=traveling&&(bordersOn||!_STROKE_LAYERS.includes(id));
+        L.setLayout(id,'visibility',visible?'visible':'none');
+      }
+    }
+    return { layerIds:_DRAWN_LAYERS.slice(), showLayers, settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, _pickSheet:(y,sheets)=>{ const p=pickSheet(y,sheets,CS_MIN); return p?p.y:null; }, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same

@@ -120,3 +120,29 @@ test('⑤ every dispute row the first tier ships is either judged or left as ups
   const judged = new Set((ledger.spans || []).map((r) => r.id));
   assert.ok(judged.has(B));
 });
+
+test('Decree 340 moves the restored Colombian divisions and their matching open-ended tile lines to 1 May 1910', () => {
+  const d = tier('data/hist-admin1.js');
+  const ids = [2898353, 2898414, 2898587, 2898593, 2901207, 2901226, 2901444, 2901480];
+  for (const id of ids) {
+    assert.deepEqual(d.feats.find(row => row[10] === id).slice(2, 5), [1910, 5, 1]);
+    assert.equal(d.dates[id].start.raw, '1910');
+  }
+
+  const before = HS.decYear(1910, 4, 30);
+  const after = HS.decYear(1910, 5, 1);
+  const draws = (properties, at) => featureFilter(HS.ohmFilter(3, 4, at, d.lines), 'layers[imta-vt-line].filter')
+    .filter({ zoom: 8 }, { type: 2, properties });
+  // Way 201985377 is shared by Valle del Cauca and Cauca in the measured tiles.
+  const shared = { type: 'administrative', admin_level: 4, osm_id: 201985377, group_id: 0,
+    start_date: '1910-01-01', start_decdate: 1910 };
+  for (const [at, visible] of [[before, false], [after, true]]) {
+    assert.equal(draws(shared, at), visible);
+    assert.equal(HS.inForce(shared, 3, 4, at, d.lines), visible);
+  }
+  const separateSpan = { ...shared, end_date: '1966-12-31', end_decdate: 1966.99 };
+  assert.equal(draws(separateSpan, before), true);
+  assert.equal(HS.inForce(separateSpan, 3, 4, before, d.lines), true);
+  assert.equal(draws({ ...shared, osm_id: 201939601 }, before), true,
+    'the line with Norte de Santander has independent chronology');
+});

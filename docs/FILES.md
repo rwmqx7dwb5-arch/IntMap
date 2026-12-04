@@ -943,6 +943,7 @@ hist-admin-changes.js             史料に基づく行政区変更を形状・�
 hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界の区分線だけを既存の国境線に譲る。
 hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
+admin-display-hierarchy.js        出典・管轄域・有効日に基づき、行政区分の境界線と歴史地名の表示階層を決める
 admin-present.js                  過去の日付の**国境**が今と同じ所を決める純関数（`makeRegion`・`PRESENT_EPS_KM`）と、線を切る道具
                                   （`clipLines`・`ownPieces`・`rowIsToday`）。time-borders.js（国境）がそこを現在の線で描く（docs/MAP-LAYERS.md §7.7）
 admin-continuity.js               過去の日付の**地方区分**で今の線を描く土地を決める純関数——変更を追跡している資料がその土地を対象にし
@@ -2206,7 +2207,7 @@ data/histnames.json               **歴史的な政体名の、記録をまた�
                                   ⚠ **上流が書いた名前は上書きしない**。⚠ **出荷する言語の方針は
                                   `scripts/histnames/langs.mjs` の 1 か所**（いまは en / jp）
 data/border-coast.js              歴史的な輪郭の各辺が「境界」か「その記録が持つ海岸線の写し」かの印（`data/` から
-                                  **発見された**束すべて・いまは22・全 146,971 リング分／
+                                  **発見された**束すべて・いまは22・全 147,010 リング分／
                                   `scripts/build-border-coast.mjs`）。`imtb-line` / `imta-line` /
                                   `imta2-line` はこの印の run だけを描く。読み手は js/border-coast.js
                                   （束の索引でも**環そのものの同一性**でも引ける）。⚠ 面積 0 のリングは
@@ -2226,7 +2227,7 @@ data/border-detail/               拡大表示用の境界線。OHM の 3 層は
                                   ⚠ **git の外**（`data-assets.json`）。`npm run data:pull` が共有ストアへの
                                   リンクを置く。再生成の前に `node scripts/data-assets.mjs materialize border-detail`
 data/hist-admin1.js               歴史的な第1級行政区分（OpenHistoricalMap・CC0 1.0・`window.__HISTADM1`・
-                                  4,836件／rings 8,269・41.46 MB）。上と**同じリングプール形式の
+                                  4,836件／rings 8,278・41.47 MB）。上と**同じリングプール形式の
                                   JS リテラル**で、既知の日付は日単位・開始日を含み終了日を含まない。
                                   生成は scripts/build-hist-admin1.mjs。
                                   ⚠ **各行の列 10 は OHM の relation id**——クリックしたとき、その 1 件だけを

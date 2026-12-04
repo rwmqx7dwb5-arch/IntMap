@@ -264,6 +264,23 @@ test('⑤ the builder refuses tiles that do not read back as the record', async 
   await assert.rejects(verifyRecord(door0, { index: { ...t.index, rowRings }, archive: t.archive }, bytes), /does not list/);
 });
 
+test('a ring with a finer intersection keeps its coordinates without enlarging the other rings', async () => {
+  const door0 = loadDoor();
+  const file = 'hist-admin-recon.js', global = '__HISTADMRECON';
+  const rings = [
+    [[0, 0], [0.12, 0], [0.12, 1], [0, 0]],
+    [[5, 0], [5.123456789, 0], [5.1, 1], [5, 0]],
+  ];
+  const feats = rings.map((_, i) => ['Unit ' + i, 4, 1898, 5, 1, 1902, 11, 20, [[i]], null, 'source', String(i)]);
+  const bytes = Buffer.from('window.' + global + '=' + JSON.stringify({ v: 1, decimals: 4, rings, feats }) + ';');
+  const tiles = await tileRecord(door0, { file, global, bytes });
+  assert.equal(tiles.index.scale, 10_000);
+  const chunks = tiles.index.chunks.map(([offset, length]) => JSON.parse(gunzipSync(tiles.archive.subarray(offset, offset + length))));
+  assert.deepEqual(chunks.flatMap(c => c.r || []).map(([i]) => i), [0]);
+  assert.deepEqual(chunks.flatMap(c => c.j || []), [[1, rings[1]]]);
+  assert.equal(await verifyRecord(door0, tiles, bytes), true);
+});
+
 test('⑥ scripts/serve.mjs answers a Range the way Pages does', async () => {
   const srv = spawn(process.execPath, [join(ROOT, 'scripts/serve.mjs'), '--port', '0', '--root', OUT], { stdio: ['ignore', 'pipe', 'pipe'] });
   try {
