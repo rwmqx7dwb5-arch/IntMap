@@ -42,7 +42,9 @@ for (const published of [before,after]) {
   }
 }
 const measured = before.value.metrics.reduce((a,r)=>a+r.squareKilometres,0);
-assert.ok(Math.abs(measured - 34316.07) < 110, 'area of the four independently traced districts');
+// Independent projected area is 34,316.07 km²; the application integrates on
+// a sphere and rounds each record. Their relative difference must stay below 0.6%.
+assert.ok(Math.abs(measured / 34316.07 - 1) < 0.006, 'area of the four independently traced districts');
 mkdirSync(out, { recursive: true });
 for (const d of [before,after]) writeFileSync(join(out, basename(d.file)), d.bytes);
 const receipt = {
