@@ -384,7 +384,9 @@ export async function defects() {
         let cured = 0; for (const x of (subs && subs.sub[ri]) || []) cured += ringKm(V, x[0], x[1] + 1 > V.length - 1 ? V.length - 1 : x[1] + 1);
         sourceKm = Math.max(0, km - cured);
       }
-      const bound = tol + 0.5 * 10 ** -decimalsOf(b.rings[ri]) * Math.SQRT2;
+      // These rings copy the publisher's vertices verbatim. Their grid cannot be a loss introduced by the build.
+      const rounding = P.sourceCoordinates && tol === 0 ? 0 : 0.5 * 10 ** -decimalsOf(b.rings[ri]) * Math.SQRT2;
+      const bound = tol + rounding;
       const gen = bound > STANDARD_DEG && !covered[ri];
       if (residualInk) {
         residualInk[ri] = { generationKm: gen ? km : 0, sourceKm, km: gen || approximate ? km : 0 };
@@ -408,7 +410,7 @@ export async function defects() {
 /* the dates the border/subdivision seam is held on: two in OpenHistoricalMap's band, three in CShapes' (the interwar
    eastern Poland of the report among them) — about a minute together */
 const SEAM_YEARS = [1750, 1850, 1900, 1925, 1936];
-async function gate(update) {
+async function gate(update, check) {
   const now = await defects();
   await frontierPolicy.loadSharedFrontierGeometry();
   { const recs = records(), present = presentLines(recs);
@@ -418,7 +420,7 @@ async function gate(update) {
   const bad = [];
   for (const [k, r] of Object.entries(now)) {
     const was = led.records[k];
-    for (const f of ['generationKm', 'sourceKm', 'doubledKm']) if (!update && (!was ? r[f] > 0 : r[f] > (was[f] ?? 0))) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was ? was[f] : 0} km — a line drawn below the standard was added`);
+    for (const f of ['generationKm', 'sourceKm', 'doubledKm']) if (check && r[f] > (was?.[f] ?? 0)) bad.push(`${k} ${f}: ${r[f]} km > ledger ${was?.[f] ?? 0} km — a line drawn below the standard was added`);
   }
   const list = Object.entries(now).filter(([, r]) => r.generationKm + r.sourceKm > 0).sort((a, b) => b[1].kmYears - a[1].kmYears);
   const total = list.reduce((n, [, r]) => n + r.km, 0);
@@ -427,6 +429,7 @@ async function gate(update) {
   const seamList = Object.entries(now).filter(([, r]) => r.doubledKm > 0).sort((a, b) => b[1].doubledKm - a[1].doubledKm);
   console.log(`border and subdivisions drawn as two lines for one boundary (${SEAM_YEARS.join(', ')}): ${seamList.reduce((n, [, r]) => n + r.doubledKm, 0)} km — target 0`);
   for (const [k, r] of seamList) console.log(`  ${k.padEnd(16)} doubled ${String(r.doubledKm).padStart(9)} km`);
+  if (bad.length) { for (const b of bad) console.error('✖ ' + b); process.exitCode = 1; return; }
   if (update) {
     /* only ever lower: a record's figure is the smaller of the ledger's and today's */
     const records = {};
@@ -434,7 +437,6 @@ async function gate(update) {
     writeFileSync(LEDGER, JSON.stringify({ about: 'Drawn historical line (km) below the precision standard, and national line drawn beside a subdivision line for the same boundary (doubledKm), per stroked record. Residual sheets sum each edition’s peak simultaneous length — written by node scripts/hist-line-precision.mjs --update, held by --check (npm run check:histlineprecision). Moves only down. Target: 0.', target: 0, records }, null, 1) + '\n');
     return;
   }
-  if (bad.length) { for (const b of bad) console.error('✖ ' + b); process.exit(1); }
 }
 
 function strokeFeature(R, polygons, properties) {
@@ -563,7 +565,7 @@ const DEFAULT_YEARS = [-1000, -500, 0, 300, 600, 900, 1100, 1300, 1500, 1600, 16
 async function main() {
   const arg = process.argv.slice(2), opt = (n) => { const i = arg.indexOf(n); return i >= 0 ? arg[i + 1] : null; };
   const years = opt('--years') ? opt('--years').split(',').map(Number) : DEFAULT_YEARS;
-  if (arg.includes('--check') || arg.includes('--update')) return gate(arg.includes('--update'));
+  if (arg.includes('--check') || arg.includes('--update')) return gate(arg.includes('--update'), arg.includes('--check'));
   if (arg.includes('--border-admin')) {
     const recs = records(), present = presentLines(recs);
     const sheetRoute = opt('--sheet-route') ?? 'normal';
