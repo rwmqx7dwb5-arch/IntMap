@@ -3,7 +3,7 @@
 import { samePlace } from './border-same-place.js';
 
 const NSW_COUNTIES = { set: 'histadmrecon_sasia_oceania', source: 'recon:AUS-nsw-counties-1829' };
-const COLONIAL_PERIOD = { from: 18860101, until: 19010101 };
+const COLONIAL_PERIOD = { from: 18860101, until: 19010101, exhaustiveLandFrontiers: true };
 const REVIEWS = [
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-south-australia', sides: [901, 903], record: 'cshapes' },
   { ...NSW_COUNTIES, ...COLONIAL_PERIOD, id: 'nsw-victoria', sides: [901, 904], record: 'cshapes' },
@@ -40,11 +40,54 @@ function partition(features, test) {
   return { selected, rest };
 }
 
+function observesBothSides(review, evidence) {
+  return !!evidence?.polities && review.sides.every(id => evidence.polities.has(id))
+    && evidence.strokes?.some(f => f.properties?._rec === review.record && review.sides.includes(f.properties?._gw));
+}
+
+function identifiedExterior(features, guide) {
+  return samePlace(features, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true });
+}
+
+function comparisonGroups(day, evidence, table, reviews) {
+  if (!table || !evidence) return [];
+  const groups = new Map();
+  for (const review of reviews) {
+    if (!inForce(review, day)) continue;
+    const key = review.set + '|' + review.source;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(review);
+  }
+  return [...groups.values()].filter(group => group.every(review => review.exhaustiveLandFrontiers
+    && table[review.id]?.length && observesBothSides(review, evidence)));
+}
+
+export function sharedFrontierComparisonOwners(day, evidence, table = guides, reviews = REVIEWS) {
+  return new Set(comparisonGroups(day, evidence, table, reviews).flatMap(group => group.flatMap(review => review.sides)));
+}
+
+/* The distance meter asks whether both sources draw the same frontier.
+ * For completely reviewed sources, only the identified exterior can be
+ * a candidate. A surviving exterior still triggers the ordinary check. */
+export function sharedFrontierComparisonInk(features, day, evidence, table = guides, reviews = REVIEWS) {
+  let candidates = features;
+  for (const group of comparisonGroups(day, evidence, table, reviews)) {
+    const [{ set, source }] = group;
+    const { selected, rest } = partition(candidates, f => f.properties?._frontierSet === set
+      && f.properties?._frontierSource === source);
+    if (!selected.length) continue;
+    const guide = group.flatMap(review => table[review.id]);
+    const { eraMatched = [] } = identifiedExterior(selected, guide);
+    candidates = rest.concat(eraMatched);
+  }
+  return candidates;
+}
+
 export function withoutSharedFrontierInk(features, day, evidence, table = guides, reviews = REVIEWS) {
   if (!table || !evidence?.polities || !evidence.strokes?.length) return features;
   let result = features;
   for (const review of reviews) {
-    if (!inForce(review, day) || !review.sides.every(id => evidence.polities.has(id))) continue;
+    if (!inForce(review, day) || !observesBothSides(review, evidence)) continue;
     const guide = table[review.id];
     if (!guide?.length) continue;
     const national = evidence.strokes.filter(f => f.properties?._rec === review.record
@@ -53,7 +96,7 @@ export function withoutSharedFrontierInk(features, day, evidence, table = guides
     const { selected, rest } = partition(result, f => f.properties?._frontierSet === review.set
       && f.properties?._frontierSource === review.source);
     if (!selected.length) continue;
-    const identified = samePlace(selected, guide.map(line), { epsKm: GUIDE_TOLERANCE_KM, captureEra: true });
+    const identified = identifiedExterior(selected, guide);
     if (!identified.eraMatched?.length) continue;
     const visible = samePlace(identified.eraMatched, national, { epsKm: HISTORICAL_TOLERANCE_KM });
     if (visible.matchedKm) result = rest.concat(identified.era, visible.era);

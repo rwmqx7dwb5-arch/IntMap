@@ -152,16 +152,17 @@ function* markedRuns(R, polygons) {
   for (const p of polygons) for (const ri of p) {
     if (seen.has(ri) || !R.b.rings[ri]) continue; seen.add(ri);
     const V = closedRing(R.b.rings[ri]); if (V.length < 2) continue;
-    for (const [a, z] of runsOf(R.draw[ri], V)) yield [V, a, z];
+    for (const [a, z] of runsOf(R.draw[ri], V)) yield [V, a, z, ri];
   }
 }
 
-function drawnAt(R, t, sheet) {
-  const segs = [];
-  for (const [V, a, z] of markedRuns(R, polysAt(R, t, sheet))) {
-    for (let j = a; j < z; j++) segs.push([V[j], V[j + 1]]);
+function drawnAt(R, t, sheet, reviewRings) {
+  const segs = [], reviewSegs = [];
+  for (const [V, a, z, ri] of markedRuns(R, polysAt(R, t, sheet))) {
+    const target = reviewRings?.has(ri) ? reviewSegs : segs;
+    for (let j = a; j < z; j++) target.push([V[j], V[j + 1]]);
   }
-  return { segs };
+  return { segs, reviewSegs };
 }
 
 /* points every STEP_KM along a set of edges, each carrying the length it stands for */
@@ -369,7 +370,15 @@ function nationalFrontierEvidence(recs, day) {
   return { polities, strokes };
 }
 
-function* adminFrontierSegments(R, day, policy, evidence) {
+function frontierRings(R, day, owners) {
+  const rings = new Set();
+  for (const row of datedRows(R.b, day)) if (owners.has(row[1])) {
+    for (const polygon of row[8] || []) for (const ri of polygon) rings.add(ri);
+  }
+  return rings;
+}
+
+function adminFrontierInk(R, day, policy, evidence) {
   const bySource = new Map();
   for (const row of datedRows(R.b, day)) {
     const source = typeof row[10] === 'string' ? row[10] : undefined;
@@ -378,7 +387,11 @@ function* adminFrontierSegments(R, day, policy, evidence) {
   }
   const features = Array.from(bySource, ([source, polygons]) => strokeFeature(R, polygons,
     { _frontierSet: R.key, _frontierSource: source }));
-  for (const { geometry } of policy.withoutSharedFrontierInk(features, day, evidence)) {
+  return policy.withoutSharedFrontierInk(features, day, evidence);
+}
+
+function* featureSegments(features) {
+  for (const { geometry } of features) {
     const lines = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
     for (const line of lines) for (let j = 1; j < line.length; j++) yield [line[j - 1], line[j]];
   }
@@ -397,13 +410,20 @@ export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', share
   if (!['normal', 'fallback', 'raw'].includes(sheetRoute)) throw new Error('Unknown sheet route: ' + sheetRoute);
   const t = ymd(y, 7, 1);
   const evidence = sheetRoute === 'normal' && sharedFrontiers?.isSharedFrontierDay(t) ? nationalFrontierEvidence(recs, t) : null;
-  const adm = [], nat = [];
+  const owners = evidence && sharedFrontiers.sharedFrontierComparisonOwners(t, evidence);
+  const adm = [], reviewedAdmin = [], nat = [];
   for (const R of recs) {
     const lv = R.b.levels;
     if (Array.isArray(lv)) {
       if (lv.some((l) => l <= 4)) {
-        const segs = evidence ? adminFrontierSegments(R, t, sharedFrontiers, evidence) : drawnAt(R, t).segs;
-        for (const g of segs) adm.push(g);
+        if (evidence) {
+          const ink = adminFrontierInk(R, t, sharedFrontiers, evidence);
+          for (const g of featureSegments(ink)) adm.push(g);
+          if (owners.size) {
+            const candidates = sharedFrontiers.sharedFrontierComparisonInk(ink, t, evidence);
+            for (const g of featureSegments(candidates)) reviewedAdmin.push(g);
+          }
+        } else for (const g of drawnAt(R, t).segs) adm.push(g);
       }
       continue;
     }
@@ -412,17 +432,20 @@ export function borderAdminSeam(recs, present, y, { sheetRoute = 'normal', share
     const fullSheet = R.global === '__HISTERAS';
     if ((sheetRoute === 'normal' && fullSheet) || (sheetRoute === 'fallback' && !fullSheet)) continue;
     const sheet = Array.isArray(R.b.snaps) ? sheetAt(R, y, sheetRoute) : undefined;
-    nat.push({ R, sheetYear: sheet?.y, segs: drawnAt(R, t, sheet).segs });
+    const reviewRings = owners?.size && R.global === '__CSHAPES' ? frontierRings(R, t, owners) : null;
+    nat.push({ R, sheetYear: sheet?.y, ...drawnAt(R, t, sheet, reviewRings) });
   }
   if (!adm.length) return [];
-  const A = segIndex(adm), rows = [];
-  for (const { R, sheetYear, segs } of nat) {
-    if (!segs.length) continue;
+  const A = segIndex(adm), exterior = owners?.size ? segIndex(reviewedAdmin) : null, rows = [];
+  for (const { R, sheetYear, segs, reviewSegs } of nat) {
+    if (!segs.length && !reviewSegs.length) continue;
     let km = 0, today = 0, one = 0, doubled = 0; const d = [];
-    for (const s of samples(segs)) {
+    /* Reviews distinguish their known exterior from nearby interior edges of the same source.
+       The narrower comparison applies only to a reviewed national party's stroke. */
+    for (const [lines, subdivisions] of [[segs, A], [reviewSegs, exterior]]) for (const s of samples(lines)) {
       km += s.w;
       if (present.national.nearest(s.p, PRESENT_EPS_KM) <= PRESENT_EPS_KM) { today += s.w; continue; }
-      const x = A.nearest(s.p, MATCH_KM);
+      const x = subdivisions.nearest(s.p, MATCH_KM);
       if (x <= ON_LINE_KM) one += s.w; else if (x <= MATCH_KM) { doubled += s.w; d.push(x); }
     }
     d.sort((a, b) => a - b);

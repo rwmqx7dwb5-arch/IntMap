@@ -155,23 +155,31 @@ test('the border/subdivision seam measures the nearest residual sheet and report
 
 test('the seam measures the shared-frontier stroke only when both named owners and the subdivision source are in force', async () => {
   const { borderAdminSeam } = await import('../scripts/hist-line-precision.mjs');
-  const { withoutSharedFrontierInk } = await import('../js/hist-admin-frontiers.js');
+  const { withoutSharedFrontierInk, sharedFrontierComparisonInk, sharedFrontierComparisonOwners } = await import('../js/hist-admin-frontiers.js');
   const ring = y => [[20, y], [21, y], [21, y + 1], [20, y + 1]];
-  const row = (owner, end, source) => ['owner', owner, 1899, 1, 1, ...end, [[0]], null, source];
+  const row = (owner, end, source, polygons = [[0]]) => ['owner', owner, 1899, 1, 1, ...end, polygons, null, source];
   const cshapes = { key: 'cs', global: '__CSHAPES', draw: [[[0, 1]]], b: { rings: [ring(45)],
     feats: [row(1, [1901, 1, 1]), row(2, [1900, 7, 1])] } };
-  const admin = { key: 'admin', draw: [[[0, 1]]], b: { levels: [4], rings: [ring(45.027)],
-    feats: [row(4, [1901, 1, 1], 'reviewed')] } };
+  const admin = { key: 'admin', draw: [[[0, 1]], [[0, 1]]], b: { levels: [4], rings: [ring(45.027), ring(45.11)],
+    feats: [row(4, [1901, 1, 1], 'reviewed', [[0], [1]])] } };
   const distantAdmin = { ...admin, key: 'distant-admin', b: { ...admin.b, rings: [ring(60)] } };
   const present = { national: { nearest: () => Infinity } };
-  const review = { id: 'frontier', record: 'cshapes', sides: [1, 2], set: 'admin', source: 'reviewed', from: 19000101, until: 19010101 };
+  const review = { id: 'frontier', record: 'cshapes', sides: [1, 2], set: 'admin', source: 'reviewed',
+    from: 19000101, until: 19010101, exhaustiveLandFrontiers: true };
   const guides = { frontier: [ring(45.027).slice(0, 2)] };
   const sharedFrontiers = {
     isSharedFrontierDay: day => review.from <= day && day < review.until,
     withoutSharedFrontierInk: (features, day, evidence) => withoutSharedFrontierInk(features, day, evidence, guides, [review]),
+    sharedFrontierComparisonInk: (features, day, evidence) => sharedFrontierComparisonInk(features, day, evidence, guides, [review]),
+    sharedFrontierComparisonOwners: (day, evidence) => sharedFrontierComparisonOwners(day, evidence, guides, [review]),
   };
-  const seam = (records, year, sheetRoute) => borderAdminSeam([...records, distantAdmin], present, year, { sheetRoute, sharedFrontiers })[0].doubledKm;
+  const seam = (records, year, sheetRoute, policy = sharedFrontiers) => borderAdminSeam([...records, distantAdmin], present, year,
+    { sheetRoute, sharedFrontiers: policy })[0].doubledKm;
   assert.equal(seam([cshapes, admin], 1900), 0);
+  const exteriorStillDrawn = { ...sharedFrontiers, withoutSharedFrontierInk: features => features };
+  assert.ok(seam([cshapes, admin], 1900, 'normal', exteriorStillDrawn) > 60);
+  const otherNational = { ...cshapes, global: '__OTHER' };
+  assert.ok(seam([otherNational, cshapes, admin], 1900) > 60);
   assert.ok(seam([cshapes, admin], 1900, 'raw') > 60);
   assert.ok(seam([cshapes, admin], 1899) > 60);
   const oneOwner = { ...cshapes, b: { ...cshapes.b, feats: cshapes.b.feats.slice(0, 1) } };
