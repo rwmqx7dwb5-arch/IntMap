@@ -1217,17 +1217,29 @@ export function makeAtlasAgent() {
               if (!goalIds.some((known) => goalIdentity(known) === goalIdentity(entry))) goalIds.push(entry);
             }
           }
+          const answerOnlyRevision = goalRounds > 0 && goalVerified && goalRecord.text !== goalVerified.text
+            && goalRecord.outputs === goalVerified.outputs && !goalVerified.unfinished && !goalRecord.unfinished;
           goalVerified = goalRecord; goalRounds++;
           let v = null;
-          let usage;
+          const calls = [];
           const verifyT0 = wallNow();
           try {
             v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, visibility: deliveryObservedAt === goalRecord.outputs ? deliveryVisibility : null, previous: goalPrev, round: goalRounds,
-              onUsage: (meta) => { usage = proxyUsage(meta); },
+              answerOnlyRevision,
+              onUsage: (meta, { task, ms } = {}) => {
+                const usage = proxyUsage(meta);
+                calls.push({ ...usage, model: usage?.model || task || 'atlas_verify', ms: ms ?? wallNow() - verifyT0 });
+              },
+              onComparison: (comparison) => { (trace.goalRechecks ??= []).push(comparison); },
               context: verifierContext, finish,
               plan: goalPlan });
           } catch (_) { v = null; }
-          try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
+          try {
+            if (!opts.runLedger) {
+              if (!calls.length) calls.push({ model: 'atlas_verify', ms: wallNow() - verifyT0 });
+              calls.forEach((call) => ledger.model(call));
+            }
+          } catch (_) { /* see preCalls */ }
           const identifyNeed = (u) => {
             const { id, planId } = goalOf(u, goalPlan);
             const need = String(u.need);
