@@ -8,6 +8,7 @@ const service = 'https://services.arcgis.com/uHAHKfH1Z5ye1Oe0/ArcGIS/rest/servic
 const statute = 'https://tile.loc.gov/storage-services/service/ll/llsl/llsl-c30/llsl-c30.pdf#page=25';
 const digest = '923eadb5c6a4eaee925039dca779a3a3e228821e0f29687b86af32301a0af04a';
 const cache = path.join(os.tmpdir(), 'intmap-histsurveys-cache', 'apostle-islands', 'great-lakes-huron-superior-nhd-shore.geojson');
+const mirror = 'https://github.com/rwmqx7dwb5-arch/IntMap/releases/download/source-great-lakes-nhd-shore-923eadb5c6a4/great-lakes-huron-superior-nhd-shore.geojson';
 
 export const SOURCE = {
   key: 'apostle-islands',
@@ -52,8 +53,9 @@ export async function fetchRaw() {
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
-  const result = await fetch(SOURCE.download);
-  if (!result.ok) throw new Error('Great Lakes shorelines: HTTP ' + result.status);
+  // Keep the publisher link for attribution. Cloud runners use the same bytes from the fixed mirror.
+  const result = await fetch(mirror, { signal: AbortSignal.timeout(60000) });
+  if (!result.ok) throw new Error('Great Lakes shoreline source mirror: HTTP ' + result.status);
   const bytes = checked(Buffer.from(await result.arrayBuffer()));
   await fs.mkdir(path.dirname(cache), { recursive: true });
   await fs.writeFile(cache, bytes);
