@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    if: inputs.job != 'hist-brazil-mato'
+    if: inputs.job != 'hist-brazil-mato' && inputs.job != 'hist-brazil-combined'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -45,7 +45,7 @@ jobs:
           retention-days: 3
 
   brazil-mato:
-    if: inputs.job == 'hist-brazil-mato'
+    if: inputs.job == 'hist-brazil-mato' || inputs.job == 'hist-brazil-combined'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 85
     permissions:
@@ -65,8 +65,12 @@ jobs:
       - name: Generate the Mato Grosso details and dependent history
         env:
           GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.job }}
           NODE_OPTIONS: --max-old-space-size=9000
         run: |
+          if [[ $MODE == hist-brazil-combined ]]; then
+            exec bash scripts/hist-brazil-combined-cloud.sh
+          fi
           previous=fd680b291
           git diff --exit-code "$previous" "$GITHUB_SHA" -- data data-assets.json scripts/admin-geometry.mjs scripts/build-border-detail.mjs scripts/build-hist-admin1.mjs scripts/hist-dispute-spans.mjs
           export BRAZIL_DETAIL_CHECKPOINT="$RUNNER_TEMP/brazil-detail-verified"
