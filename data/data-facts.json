@@ -506,12 +506,12 @@
    "describes": {
     "period": {
      "start": "1998-12-15",
-     "note": "ISO 3166-2 tracks from its first edition; researched system dates and Wikidata inceptions reach earlier"
+     "note": "ISO 3166-2 tracks from its first edition; researched system and subdivision dates can reach earlier"
     },
     "extent": "every country of the present-day first-level outline set (data/admin1-world.json.gz) that ISO 3166-2 codes",
-    "method": "per present-day country, the date from which its first-level set is tracked (ISO 3166-2 first edition, or the latest change to the set after it) and, where research establishes it, the date the set stands since; per unit, the inception Wikidata states",
-    "resolution": "per country (ISO 3166-2) and per present-day first-level unit (Wikidata inception)",
-    "completeness": "every ISO 3166-2 change the dataset holds from 1998-12-15; researched system dates for the countries scripts/histadmin/systems.json names; Wikidata inceptions only where data/hist-admin-fill.js carries them",
+    "method": "per country, use the independently tracked set since its first unchanged ISO edition or its sourced system date. Per unit, use documented subdivision-role and outline dates or the intersection of a previously published open draw window with the fill’s current open window. Pieces with a distinct history retain their fill-specific treatment",
+    "resolution": "per country (ISO 3166-2) and per present-day first-level unit (documented continuity)",
+    "completeness": "every held ISO 3166-2 change from 1998-12-15, cited system and unit dates, and previously published unit windows that still reach the present",
     "accuracy": "the ISO issue date lags the legal change it records; a change is read from ISO’s wording, conservatively (any change to the set ends continuity for the whole country before it)"
    },
    "unstated": []
@@ -521,10 +521,10 @@
    "cadenceBasis": "estimate",
    "asOf": null,
    "describes": {
-    "extent": "1,229 first-level unit rows covering 1,096 ISO 3166-2 units in 51 countries; the earliest row starts in 1927 and open-ended rows run to the present (measured on the bundle)",
-    "method": "Reconstruction, not a survey: today's Natural Earth 10m admin-1 outline of a unit that still stands, drawn only over the span on which three records agree it may be (Wikidata states when the unit began and, if it did, ended; the country's own stated inception is a floor; the ground lay inside one polity of the era record; no OpenHistoricalMap-derived unit already speaks for that ground), and only for a country whose every unit may be drawn on those dates. Dates and names are Wikidata's, joined by ISO 3166-2 code, never by spelling; an undated unit is not carried back",
+    "extent": "first-level units in the Natural Earth 10m admin-1 outline set, on the admitted half-open spans recorded in the bundle",
+    "method": "Reconstruction from Natural Earth 10m admin-1 outlines. Wikidata entity dates (P571/P576, joined by ISO 3166-2 or HASC) remain source evidence. Admitting a span requires a cited subdivision role or outline, a tracked first-level system, or a previously published window for the exact unit and parent. A documented outline's dates apply to that particular shape, including where new and old units share a code. The floor for an undated unit comes from CShapes and researched system dates and limits the span of the tracked set. The ground must lie inside one polity of the era record and inside the unit's country where CShapes draws it. Surveyed and reconstructed records have precedence. Pieces with a different sourced history have individual spans",
     "resolution": "overview: the unit outline simplified once at 0.01 degrees with four decimals; from zoom 8 the Natural Earth outline itself, unsimplified (data/border-detail, scripts/build-border-detail.mjs); spans exact between the dates on which a test can change, to the day",
-    "completeness": "A unit absent here is not a statement that it did not exist: units that fail any test are withheld for that span, and a country is drawn only where all its units pass, so countries are either whole or silent (the bundle lists the units it deferred and refused)"
+    "completeness": "unit and period coverage follows source admissibility, geographical fit and precedence. The bundle gives the entity-date evidence, per-unit derived floors, deferred units and outlines without a usable unit identifier"
    },
    "unstated": [
     "period",

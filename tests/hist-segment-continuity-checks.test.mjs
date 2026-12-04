@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { deriveContinuity, publishedContinuity } from '../scripts/build-border-continuity.mjs';
+import { deriveContinuity, publishedContinuity, regionalCShapesReference } from '../scripts/build-border-continuity.mjs';
 import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines } from '../js/admin-present.js';
 
 const body = fs.readFileSync(new URL('../data/cshapes.js',import.meta.url),'utf8');
@@ -20,6 +20,21 @@ function at(d,l,t) {
 test('the shipped shared-segment index reproduces from every dated CShapes row',()=>{
   const review=JSON.parse(fs.readFileSync(new URL('../scripts/cshapes/review.json',import.meta.url)));
   assert.deepEqual(publishedContinuity(data,review.sharedCourses,review.localCourses),ledger);
+});
+
+test('a regional reference changes only with its selected outline or reference day', () => {
+  const square = x => [[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]];
+  const authority = (owner, ring) => ['Unit ' + owner, owner, 2006, 6, 5, 2019, 12, 31, [[ring]]];
+  const dataset = { rings: [square(0), square(2)], feats: [authority(740, 0), authority(340, 1)] };
+  const initial = regionalCShapesReference(dataset, 740);
+  assert.equal(initial.basis.through, 20191231);
+  dataset.feats[1][4] = 3;
+  dataset.rings[1] = square(3);
+  assert.deepEqual(regionalCShapesReference(dataset, 740), initial);
+  dataset.rings[0] = square(1);
+  assert.notEqual(regionalCShapesReference(dataset, 740).basis.outlineSha256, initial.basis.outlineSha256);
+  dataset.feats[0][7] = 30;
+  assert.equal(regionalCShapesReference(dataset, 740), null);
 });
 
 test('every shared CShapes edge in the measured 49th-parallel reach qualifies in 1950 as in 2019',()=>{

@@ -1034,7 +1034,7 @@
  {
   "file": "data/hist-admin-fill.js",
   "field": "refused",
-  "count": 178,
+  "count": 10,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "a shipped bundle leaves this ground blank for a builder reason that history-coverage.md §3 refuses (undated / no-set-floor / before-set-floor: settle the dates; no-identifier / never-whole / no-outline: draw the source shape) or names no sources (withheld). Repaid by the builder that writes it, not by editing the bundle."

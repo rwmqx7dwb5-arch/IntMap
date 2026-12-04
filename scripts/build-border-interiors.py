@@ -23,7 +23,6 @@ from shapely.geometry import MultiPolygon, Polygon, mapping, shape
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REVIEW = ROOT / "scripts/cshapes/review.json"
-CSHAPES = ROOT / "data/cshapes.js"
 NE_INDEX = ROOT / "data/ne-countries/index.json"
 NE_DETAIL = ROOT / "data/ne-countries/ne_10m_admin_0_countries.json.gz"
 
@@ -112,16 +111,11 @@ def decode_ne_polygon(rings, scale):
     return Polygon(shell, holes)
 
 
-def national_outlines(config, project):
-    cshapes_bytes = CSHAPES.read_bytes().replace(b"\r\n", b"\n")
-    cshapes = json.loads(cshapes_bytes.decode("utf-8").split("=", 1)[1].strip().removesuffix(";"))
-    last = max(row[5:8] for row in cshapes["feats"])
-    country = [row for row in cshapes["feats"] if row[1] == config["owner"] and row[5:8] == last]
-    if len(country) != 1:
+def national_outlines(config, project, reference):
+    if reference is None:
         raise ValueError(f"{config['owner']} has no unique outline in final CShapes snapshot")
     historical_polys = []
-    for indices in country[0][8]:
-        shell, *holes = [cshapes["rings"][i] for i in indices]
+    for shell, *holes in reference["polygons"]:
         historical_polys.append(Polygon(shell, holes))
     historical = union_all(list(polygons(make_valid(transform(MultiPolygon(historical_polys),
                                                                project, interleaved=False)))),
@@ -139,7 +133,7 @@ def national_outlines(config, project):
     ne_gov = json.loads(NE_INDEX.read_text(encoding="utf-8"))["gov"]
     modern_source = {"source": ne_gov["publisher"], "url": ne_gov["url"], "asOf": ne_gov["asOf"]}
     inputs = {
-        "cshapes": {"sha256": sha256(cshapes_bytes), "through": last[0] * 10000 + last[1] * 100 + last[2]},
+        "cshapes": reference["basis"],
         "modern": {"sha256": sha256(ne_bytes), "id": config["modernId"]},
     }
     return historical, modern, modern_source, inputs
@@ -206,7 +200,7 @@ def governance(config, observations, cshapes, modern_source):
     }
 
 
-def build(config, cache, cshapes_credit):
+def build(config, cache, cshapes_credit, national_reference):
     # GeoJSON stores lon/lat. N03's published datum is JGD2011; the two national
     # references arrive already in WGS84. Output is GeoJSON in WGS84.
     crs = config["projection"]
@@ -224,7 +218,7 @@ def build(config, cache, cshapes_credit):
     common = editions[0]
     for edition in editions[1:]:
         common = parts(intersection(common, edition, grid_size=METRE_GRID))
-    historical, modern, modern_source, inputs = national_outlines(config, project)
+    historical, modern, modern_source, inputs = national_outlines(config, project, national_reference)
     anchored = parts(intersection(common, historical, grid_size=METRE_GRID))
     corroborated = parts(intersection(anchored, modern, grid_size=METRE_GRID))
     variation = parts(difference(union, common, grid_size=METRE_GRID))
@@ -261,14 +255,22 @@ def main():
     args = parser.parse_args()
     if args.cache:
         args.cache.mkdir(parents=True, exist_ok=True)
-    entries = json.loads(REVIEW.read_text(encoding="utf-8"))["localCourses"]
-    credit = json.loads(subprocess.check_output(
-        ["node", "--input-type=module", "-e",
-         "import {CSHAPES_SOURCE as s} from './scripts/build-cshapes.mjs'; console.log(JSON.stringify(s));"],
+    entries = [entry for entry in json.loads(REVIEW.read_text(encoding="utf-8"))["localCourses"]
+               if entry.get("interiorFile")]
+    national_reference = json.loads(subprocess.check_output(
+        ["node", "--input-type=module", "-e", """
+          import { readFileSync } from 'node:fs';
+          import { CSHAPES_SOURCE as credit } from './scripts/build-cshapes.mjs';
+          import { regionalCShapesReference } from './scripts/build-border-continuity.mjs';
+          const text = readFileSync('data/cshapes.js', 'utf8');
+          const data = JSON.parse(text.slice(text.indexOf('=') + 1).trim().replace(/;$/, ''));
+          const references = process.argv.slice(1).map(Number).map(owner => regionalCShapesReference(data, owner));
+          console.log(JSON.stringify({ credit, references }));
+         """, *[str(entry["owner"]) for entry in entries]],
         cwd=ROOT, encoding="utf-8"))
-    for config in (entry for entry in entries if entry.get("interiorFile")):
+    for config, reference in zip(entries, national_reference["references"], strict=True):
         file = ROOT / config["interiorFile"]
-        result = build(config, args.cache, credit)
+        result = build(config, args.cache, national_reference["credit"], reference)
         if args.check:
             if gzip.decompress(file.read_bytes()) != gzip.decompress(result):
                 raise ValueError(f"{file.name} is stale")
