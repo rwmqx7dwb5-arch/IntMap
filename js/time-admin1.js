@@ -686,10 +686,13 @@ export function timeAdmin1(HOST) {
       }
 
       function linesFor(fc) {
+        // A gap's own supply is visible even when OHM is absent. Keep it out of
+        // both forms of the OHM fallback so every row has one line source.
+        const ordinary = cfg.gaps ? { ...fc, features: (fc.features || []).filter(f => !f.properties?._gap) } : fc;
         const m = BC() ? BC().marks(cfg.set) : null;
-        if (!_D || !m) { try { const all = BC().wholeLines(fc); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
+        if (!_D || !m) { try { const all = BC().wholeLines(ordinary); if (changes) all.features = changes.lines(all.features, fc); return onceEach(all); } catch (_) { return { type: 'FeatureCollection', features: [] }; } }
         const feats = [];
-        for (const f of (fc.features || [])) {
+        for (const f of ordinary.features || []) {
           const g = BC().lineGeom(dataFor(fc), f.properties._ix, m, vtState === 'absent');
           if (g) for (const x of eraPart(f, [{ type: 'Feature', geometry: g, properties: {} }])) feats.push(x);
         }
@@ -1114,6 +1117,8 @@ export function timeAdmin1(HOST) {
       /* the marks landed after a collection had already been drawn whole: re-derive the lines from
          the collection on screen. The identities did not change, so the polygons are left alone. */
       function refreshLines() {
+        // Marks and detail can change the line without changing the feature or its epoch.
+        eraKept = new WeakMap();
         try { if (shownFC && GE().layers.hasSource(cfg.lnSrc)) GE().layers.setSourceData(cfg.lnSrc, linesFor(shownFC)); } catch (_) {}
         if (cfg.gaps) refreshGap(shownFC, drawnDay, shownSeq);
       }
