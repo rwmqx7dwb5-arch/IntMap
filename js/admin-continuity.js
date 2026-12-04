@@ -15,7 +15,7 @@
  *  「変更の記録が無い」を連続の根拠にしてよいのは、その資料が変更を記録していたはずの期間の中だけ。
  *  So the ground where today's line is the date's line («T») is ground a TRACKING source covers at the date —
  *    · ISO 3166-2's change history, for every country from the first edition (and after its last change to the set),
- *    · Wikidata's stated inception of the unit itself (unless another unit of its country is stated to begin later),
+ *    · a source-backed administrative role or a published open unit window still supported by the fill,
  *    · a researched date from which the country's present set stands (the institution — scripts/histadmin/systems.json),
  *    · a record that says its unit in force at the date is still today's (OpenHistoricalMap's open rows) —
  *  less the ground a record says CHANGED:
@@ -237,10 +237,10 @@ export function pieces(km) {
  * (data/hist-admin-continuity.json, built by scripts/build-hist-admin-continuity.mjs). `today` is the outline set the
  * ledger is keyed to (data/admin1-world.json.gz: { f: [{ i: ISO3, n: names incl. the ISO 3166-2 code, g }] }).
  * A unit is
- *   newer    — Wikidata states it began after t (a change: today's boundary did not exist yet);
+ *   newer    — a documented role or outline began after t (a change: today's boundary did not exist yet);
  *   tracked  — ISO 3166-2 covers its country at t (from the first edition, and after the country's last change to the
  *              set), or research establishes that its country's present set stood at t (`system.since`), or — where no
- *              change to the country's set is recorded after t — Wikidata states the unit itself began by t;
+ *              change to the country's set is recorded after t — the unit's vetted continuation covers t;
  *   unknown  — otherwise: no source says what was there, so silence is not continuity (利用者の規則 (C)).
  * Returns { tracked: [Feature], newer: [Feature], unknown: [Feature] } of today's outlines.
  */
@@ -250,9 +250,9 @@ export function trackedGround(ledger, today, t) {
   const out = { tracked: [], newer: [], unknown: [] };
   if (!ledger || !today) return out;
   const first = ymdOf(ledger.isoFirst);
-  /* a unit of a country stated to begin after t is a recorded change to that country's SET at that date (a new unit takes
-     its ground from its neighbours): before it, the other units' own inceptions do not show their boundaries stood —
-     exactly as a change ISO records ends ISO's continuity before it */
+  /* A documented lower bound can establish a future change to the set. The first date tracked by a positive
+     continuity source has no such implication. Legacy ledgers used inception for both. */
+  const trackedSince = ledger.trackedSince ?? ledger.inception;
   const setChange = new Map();
   for (const f of today.f || []) {
     const code = codeOf(f), inc = code && ledger.inception ? ledger.inception[code] : null;
@@ -260,12 +260,13 @@ export function trackedGround(ledger, today, t) {
   }
   for (const f of today.f || []) {
     const c = ledger.countries ? ledger.countries[f.i] : null, code = codeOf(f), inc = code && ledger.inception ? ledger.inception[code] : null;
+    const starts = code && trackedSince ? trackedSince[code] : null;
     const feat = { type: 'Feature', geometry: f.g, properties: { code, iso3: f.i } };
     if (inc != null && inc > t) { out.newer.push(feat); continue; }
     const isoFrom = c ? ymdOf(c.isoFrom) : null, since = c && c.system ? ymdOf(c.system.since) : null;
     const setChanged = isoFrom != null && isoFrom > first;   /* ISO records a change to the set after its first edition */
     const tracked = (isoFrom != null && t >= isoFrom) || (since != null && t >= since)
-      || (inc != null && inc <= t && !(setChanged && t < isoFrom) && !setChange.get(f.i));
+      || (starts != null && starts <= t && !(setChanged && t < isoFrom) && !setChange.get(f.i));
     (tracked ? out.tracked : out.unknown).push(feat);
   }
   return out;

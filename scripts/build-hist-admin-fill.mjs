@@ -42,11 +42,10 @@
  *  and a unit that fails any of them is not drawn at that date at all. EVERY TEST IS ASKED OF ONE UNIT:
  *  no country is cut at the latest founding of its units, and no country is refused whole.
  *
- *   1. ITS OWN DATE — where Wikidata STATES when the unit began (P571, joined by ISO 3166-2 through P300,
- *      or by HASC through P8119) the unit is drawn only inside those stated lives (and never after a
- *      stated dissolution, P576). That is the unit's own floor; the country's P571 is never a floor
- *      (.agents/rules/historical-verification.md §4c — Japan's states 1947, China's 1949).
- *      ⚠ The join is an IDENTIFIER, not a spelling: ISO 3166-2 is a code both sides publish.
+ *   1. ITS ADMINISTRATIVE ROLE — P571/P576 describe an entity joined by ISO 3166-2 or HASC identifier.
+ *      To admit a new dated span, a cited role, a tracked first-level set, or a previously published
+ *      exact unit window independently establishes the role for that period. The entity dates travel
+ *      as Wikidata evidence. A documented role or present-outline date can limit a previous window.
  *
  *   2. AN UNDATED UNIT IS CONTINUOUS WITH TODAY, DOWN TO ITS COUNTRY'S VERIFIED FORMATION — a unit whose
  *      upstream states no date is drawn back (.agents/rules/history-coverage.md §2: the default is
@@ -94,16 +93,15 @@
  *  .agents/rules/no-ad-hoc-hardcoding.md §2-3 forbids. It is read, not re-fetched.
  *
  *  Source & licence: Natural Earth (public domain) for the outlines and the ISO 3166-2 codes;
- *  Wikidata (CC0) for the dates and the names. Both are declared in sources.html /
- *  js/reference-data.js, like every other bundled set.
+ *  Wikidata (CC0) for entity dates and names; ISO history and cited administrative sources for role dates.
  *
  *  Output: the gap-bundle shape data/hist-kuni.js established, which js/time-admin1.js splices into
  *  the first tier:
- *      window.__HISTADMFILL = { v, src, built, tolerance, levels, deferred, inception, lives, floor, floorWhy,
- *                               inceptionVia, refused, rings:[ring…], feats:[feat…] }
+ *      window.__HISTADMFILL = { v, src, built, tolerance, levels, deferred, inception,
+ *                               wikidata: { inception, lives, via }, floor, floorWhy, refused, rings, feats }
  *      feat = [ name, lvl, sy,sm,sd, ey,em,ed, [[ringIdx…]…], names, iso3166-2, iso3 ]
  *  ⚠ THE LAST TWO COLUMNS ARE THE IDENTIFIER THE ROW WAS ADMITTED BY: the gates join a row to its own
- *  unit's floor (`inception`/`lives` for a dated unit, `floor` for an undated one) by the code, never by
+ *  unit's eligibility by its parent and code, without joining by
  *  the name — Natural Earth's names are not unique across countries («Zambezi»). The splice in
  *  js/time-admin1.js reads columns 0-9 by position, so the extra pair costs it nothing.
  *  `refused` is per UNIT: a unit that carries no code at all ({"ISO3/name": ["no-identifier"]}).
@@ -124,7 +122,8 @@ import { WIKIDATA } from './lib/upstream-cadence.mjs';
 import { scan as latticeScan } from '../js/hist-knowledge.js';
 import { withheldFile } from './histrecon/withheld-file.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { unitPieces, readOutlineParts, readOutlineRoles, outlineRoleStart } from './histadmin/outline-parts.mjs';
+import { unitPieces, readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives } from './histadmin/outline-parts.mjs';
+import { isoTracking, todayUnits } from './build-hist-admin-continuity.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -141,21 +140,21 @@ const WDQS = 'https://query.wikidata.org/sparql';
    ⚠ ここに無い facet は「述べていない」であって「無い」ではない——data/governance-ledger.json が数える。 */
 export const GOVERNANCE = {
   'data/hist-admin-fill.js': {
-    /* the carried-back units' dates and names are Wikidata's; that is the material that moves */
+    /* Wikidata is the moving input for entity dates and names. */
     publisher: 'Wikidata',
     url: WDQS,
     ...WIKIDATA,
     /* (describes.*) The four tests in the header above and the committed bundle measured. ⚠ THIS IS A
        RECONSTRUCTION AND THE METHOD SAYS SO: the outlines are today's, not surveyed for the years they are drawn under. */
-    extent: '1,229 first-level unit rows covering 1,096 ISO 3166-2 units in 51 countries; the earliest row starts in 1927 and open-ended rows run to the present (measured on the bundle)',
-    method: "Reconstruction, not a survey: today's Natural Earth 10m admin-1 outline of a unit that still stands, drawn back unit by unit. A unit Wikidata dates (P571/P576, joined by ISO 3166-2 or HASC code, never by spelling) is drawn only inside its own stated lives. An undated unit is drawn back, as continuous with today, to its country's verified formation — the later of the start of the unbroken CShapes run of the country holding its ground on CShapes' last day and the country's researched system date (scripts/histadmin/systems.json) — and that derived floor is shipped per unit. Where a source dates the unit's role in its present country (scripts/histadmin/outline-parts.json), that role must also be in force. On every date the ground must lie inside one polity of the era record, inside the unit's own country where CShapes draws it, and no OpenHistoricalMap-derived or researched unit may already speak for it. No country is cut at the latest founding of its units or refused whole. Pieces of an outline with a sourced different history are drawn as their own rows",
+    extent: 'first-level units in the Natural Earth 10m admin-1 outline set, on the admitted half-open spans recorded in the bundle',
+    method: "Reconstruction from today's Natural Earth 10m admin-1 outlines. The dates Wikidata states for an entity (P571/P576, joined by ISO 3166-2 or HASC) remain source evidence. A dated candidate also needs a cited subdivision role, an independently tracked first-level system, or a previously published window for that unit and parent. A documented later outline date limits the shape separately. An undated unit is drawn down to its verified formation, with a floor per unit from CShapes and any researched system date. The ground must lie inside one polity of the era record and inside the unit's country where CShapes draws it. Surveyed and reconstructed records have precedence. Pieces with a different sourced history have individual spans",
     resolution: 'overview: the unit outline simplified once at 0.01 degrees with four decimals; from zoom 8 the Natural Earth outline itself, unsimplified (data/border-detail, scripts/build-border-detail.mjs); spans exact between the dates on which a test can change, to the day',
-    completeness: "A unit absent here is not a statement that it did not exist: each unit is withheld only for the span on which one of its own tests fails (outside its stated life or current role, before its country's verified formation if undated, straddling two polities, abroad, or answered by another record), and the bundle lists per unit the floor it was drawn from, the units it deferred to another record and the units it could not identify",
+    completeness: 'unit and period coverage follows source admissibility, geographical fit and precedence. The bundle gives the entity-date evidence, per-unit derived floors, deferred units and outlines without a usable unit identifier',
     builtBy: 'scripts/build-hist-admin-fill.mjs',
   },
 };
 const UA = 'IntMap/build-hist-admin-fill (+https://github.com/rwmqx7dwb5-arch/IntMap)';
-const LICENCE = 'Derived: Natural Earth 10m admin-1 (public domain) via data/admin1-world.json.gz · dates and names from Wikidata (CC0) · assembled by scripts/build-hist-admin-fill.mjs';
+const LICENCE = 'Derived: Natural Earth 10m admin-1 (public domain) via data/admin1-world.json.gz · Wikidata entity dates and names (CC0) · administrative sources in scripts/histadmin · assembled by scripts/build-hist-admin-fill.mjs';
 
 /* ⚠ (#R719) THE SAMPLE STEP IS THE ONE NUMBER THIS FILE CHOOSES, AND IT IS PRICED AGAINST THE
    SMALLEST THING IT HAS TO SEE. Tests 3 and 4 ask «is this ground inside that polygon», and they
@@ -698,7 +697,7 @@ export async function wikidataSpans() {
    all drawable at once, was refused whole. That cut Japan's undated prefectures at the latest founding of their
    siblings and left 164 countries blank because their upstream dated too few units — exactly what
    .agents/rules/historical-verification.md §4c and history-coverage.md §2-3 forbid. Now:
-     · a DATED unit is drawn inside its own stated lives (`wikidataSpans` → `lives`) and within the era record's reach;
+     · a DATED candidate needs independent administrative continuity in addition to any entity dates;
      · an UNDATED unit is continuous with today down to its country's verified formation (`formationFloor`).
    A source can date the unit's current subdivision role separately (outline-parts.json). That date limits either
    kind of life in the fill while the underlying inception and dissolution remain the original evidence.
@@ -732,14 +731,21 @@ export function formationFloor(home, systemSince, era) {
   if (systemSince != null && systemSince > run) return [systemSince, 'system'];
   return [run, run <= era.window ? 'window' : 'home'];
 }
-/** the unit's stated or derived lives, intersected with its sourced subdivision role when there is one */
-export function unitLives(wd, floor, lo, roleStart) {
-  const first = Math.max(lo, roleStart ?? lo);
-  if (wd) return (wd.lives && wd.lives.length ? wd.lives : [{ qid: wd.qid, s: wd.s, e: wd.e }])
-    .map((l) => ({ qid: l.qid || wd.qid, start: Math.max(l.s, first), end: l.e == null ? OPEN_END : l.e, sourceStart: l.s }))
-    .filter((l) => l.start < l.end);
-  if (!floor) return [];
-  return [{ qid: null, start: Math.max(floor[0], first), end: OPEN_END, derived: floor[1], sourceStart: floor[0] }].filter((l) => l.start < l.end);
+/** Keep entity dates as candidates. An independently attested unit role is what admits new dates. */
+export function unitLives(wd, floor, lo, { roleStart, limitOnly, outlineFrom, published = [], trackedFrom } = {}) {
+  const first = Math.max(lo, roleStart ?? lo, outlineFrom ?? lo);
+  const domain = [[first, OPEN_END]];
+  const certain = intersect(
+    roleStart != null && !limitOnly ? domain : union(published, !wd && floor ? [[floor[0], OPEN_END]] : []),
+    domain,
+  );
+  const evidence = union(certain, trackedFrom == null ? [] : intersect([[trackedFrom, OPEN_END]], domain));
+  const candidates = wd ? (wd.lives?.length ? wd.lives : [{ qid: wd.qid, s: wd.s, e: wd.e }]) : [];
+  const dated = candidates.flatMap((life) => intersect([[life.s, life.e ?? OPEN_END]], evidence)
+    .map(([start, end]) => ({ qid: life.qid || wd.qid, start, end, sourceStart: life.s })));
+  let withoutLabel = certain;
+  for (const life of dated) withoutLabel = subtract(withoutLabel, [life.start, life.end]);
+  return dated.concat(withoutLabel.map(([start, end]) => ({ qid: null, start, end, sourceStart: start })));
 }
 
 /* ══ (hist-coverage) ONE NATURAL EARTH UNIT → ITS IDENTIFIERS → ITS DATED SPAN ═══════════════════════
@@ -756,14 +762,12 @@ export function spanOf(spans, ids) {
 }
 
 /* ══ (hist-fidelity-sweep) THE EVIDENCE TRAVELS WITH THE BUNDLE ═══════════════════════════════════
-   `inception[code]` is the latest inception Wikidata states for that ISO 3166-2 code (YYYYMMDD, the stamp the
+   `wikidata.inception[code]` is the latest inception Wikidata states for that ISO 3166-2 code (YYYYMMDD, the stamp the
    rows use), for every unit that states one. (hist-fill-never-whole) Where SEVERAL items hold the code it is the
-   earliest of their lives' starts — each item's own latest founding — and `lives[code]` carries every life as
-   [start, end|null] wherever there is more than one or a stated end, so the gate can ask that a row lies inside
-   one. (hist-fill-unit-dates) `floor[code]` = [YYYYMMDD, why] is the derived floor of a unit Wikidata does not
-   date (`formationFloor`), and `floorWhy` says what each `why` means. Together they are the evidence for the one
-   claim every row makes — «not before my own floor» — so npm run check:histfill and check:histfidelity re-derive
-   it OFFLINE from the shipped bytes. */
+   earliest of their lives' starts. `wikidata.lives[code]` contains [start, end|null] ranges where there is
+   more than one or a stated end. `inception` names documented starts of the subdivision role. Derived
+   `floor` entries for undated units carry [YYYYMMDD, why]. The checks re-derive the row's eligible interval
+   offline from this metadata and the administrative sources. */
 const sortKeys = (o) => Object.fromEntries(Object.entries(o).sort((a, b) => (a[0] < b[0] ? -1 : 1)));
 function inceptionOf(units) {
   const out = {};
@@ -788,8 +792,67 @@ function inceptionViaOf(units) {
 }
 function floorOfCodes(units) {
   const out = {};
-  for (const u of units) if (!u.wd && u.floor) out[u.code] = u.floor;
+  for (const u of units) if (!u.wd && u.floor && (u.evidence.roleStart == null || u.evidence.limitOnly)) out[u.code] = u.floor;
   return sortKeys(out);
+}
+
+function fillDateEvidence(units) {
+  return {
+    inception: sortKeys(Object.fromEntries(units.filter((u) => u.evidence.roleStart != null && !u.evidence.limitOnly)
+      .map((u) => [u.code, u.evidence.roleStart]))),
+    wikidata: { inception: inceptionOf(units), lives: livesOfCodes(units), via: inceptionViaOf(units) },
+    floor: floorOfCodes(units),
+    floorWhy: FLOOR_WHY,
+  };
+}
+
+/** The same pinned ISO history and classification used by the continuity ledger. */
+function fillTracking(ne, systems) {
+  const file = path.join(ROOT, 'scripts', 'histadmin', 'iso3166-changes.json');
+  if (!fs.existsSync(file)) return systems;
+  const today = todayUnits(ne);
+  const { countries } = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const starts = new Map(systems);
+  for (const [iso3, country] of Object.entries(isoTracking(countries, today))) {
+    const isoFrom = Number(country.isoFrom.replaceAll('-', ''));
+    const since = systems.get(iso3);
+    /* A researched current set reaches back before ISO only if ISO has no later change to that set. */
+    starts.set(iso3, since != null && country.isoChanges.every(([date]) => Number(date.replaceAll('-', '')) <= since)
+      ? Math.min(since, isoFrom) : isoFrom);
+  }
+  return starts;
+}
+
+function subdivisionEvidence(code, parent, roles, published, tracked) {
+  return {
+    roleStart: outlineRoleStart(roles, code, parent),
+    limitOnly: roles.get(code)?.limitOnly,
+    outlineFrom: roles.get(code)?.outlineFrom,
+    published: published[parent + '/' + code],
+    trackedFrom: tracked.get(parent),
+  };
+}
+
+/** Re-derive the admissible intervals from the same committed inputs used by build and redate. */
+export function checkFillRole(bundle, { roles = readOutlineRoles(), ne, published = readPublishedFillLives(), tracked } = {}) {
+  if (!bundle.wikidata) return null;   /* older bundles and the legacy fixture */
+  if (!tracked) {
+    const outlines = ne || JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+    tracked = fillTracking(outlines, systemsSince());
+  }
+  const memo = new Map();
+  return (code, parent, start, end) => {
+    const key = parent + '/' + code;
+    if (!memo.has(key)) {
+      const raw = bundle.wikidata;
+      const life = raw.inception?.[code];
+      const wd = life == null ? null : { s: life, lives: raw.lives?.[code]?.map(([s, e]) => ({ s, e })) };
+      const evidence = subdivisionEvidence(code, parent, roles, published, tracked);
+      const allowed = union(unitLives(wd, bundle.floor?.[code], -Infinity, evidence).map((r) => [r.start, r.end]), []);
+      memo.set(key, allowed);
+    }
+    return memo.get(key).some(([a, b]) => a <= start && end <= b);
+  };
 }
 
 /* ══ (hist-fill-unit-dates) THE OUTLINE SET AS UNITS: IDENTIFIER, PIECES, SAMPLES, OWN DATE OR DERIVED FLOOR ═══════
@@ -797,13 +860,14 @@ function floorOfCodes(units) {
    keyed «ISO3/name»); its country's other units are drawn. The floor of an undated unit is decided per CODE from
    all the ground that code holds (every feature and piece), so one code never carries two floors. Shared by the
    build and `--redate`. */
-export function prepareUnits(ne, spans, era, { only = null, systems = systemsSince(), parts = readOutlineParts(), roles = readOutlineRoles() } = {}) {
+export function prepareUnits(ne, spans, era, { only = null, systems = systemsSince(), parts = readOutlineParts(),
+  roles = readOutlineRoles(), published = readPublishedFillLives(), tracked = fillTracking(ne, systems) } = {}) {
   const units = [], refused = {};
   for (const x of unitPieces(ne, parts)) {
     if (only && x.iso3 !== only) continue;
     const ids = unitIds(x.f.n), en = String(x.f.n || '').split('|')[0];
     if (!ids.code) { refused[x.iso3 + '/' + en] = ['no-identifier']; continue; }
-    const roleStart = outlineRoleStart(roles, ids.code, x.iso3);
+    const evidence = subdivisionEvidence(ids.code, x.iso3, roles, published, tracked);
     /* the tests are asked of the UNIT's whole ground (every piece together, as Natural Earth's one outline was);
        the pieces only decide which rings each emitted row carries and which stated absences it loses */
     const pieces = [];
@@ -817,7 +881,7 @@ export function prepareUnits(ne, spans, era, { only = null, systems = systemsSin
     if (!pts.length) continue;
     let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
-    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), roleStart, polys, pts, box: [mnx, mny, mxx, mxy], pieces });
+    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), evidence, polys, pts, box: [mnx, mny, mxx, mxy], pieces });
   }
   const byCode = new Map();
   for (const u of units) { if (!byCode.has(u.code)) byCode.set(u.code, []); byCode.get(u.code).push(u); }
@@ -847,10 +911,13 @@ async function redate() {
   const { units, refused } = prepareUnits(ne, spans, era);
   const lo = ymd(era.floor, 1, 1);
   const allowed = new Map();
-  for (const u of units) if (!allowed.has(u.code)) allowed.set(u.code, union(unitLives(u.wd, u.floor, lo, u.roleStart).map((l) => [l.start, l.end]), []));
+  for (const u of units) {
+    const key = u.iso3 + '/' + u.code;
+    if (!allowed.has(key)) allowed.set(key, union(unitLives(u.wd, u.floor, lo, u.evidence).map((l) => [l.start, l.end]), []));
+  }
   const keep = [], moved = new Map(), dropped = [];
   for (const f of d.feats) {
-    const A = allowed.get(f[10]);
+    const A = allowed.get(f[11] + '/' + f[10]);
     const s = ymd(f[2], f[3], f[4]), e = ymd(f[5], f[6], f[7]);
     if (!A) { keep.push(f); continue; }
     const got = intersect([[s, e]], A);
@@ -868,7 +935,8 @@ async function redate() {
     d.rings = pool;
   }
   d.feats = keep;
-  const head = { ...d, built: new Date().toISOString().slice(0, 10), inception: inceptionOf(units), lives: livesOfCodes(units), floor: floorOfCodes(units), floorWhy: FLOOR_WHY, inceptionVia: inceptionViaOf(units), refused };
+  const { lives: oldLives, inceptionVia: oldVia, ...original } = d;
+  const head = { ...original, src: LICENCE, built: new Date().toISOString().slice(0, 10), ...fillDateEvidence(units), refused };
   /* the key order the build writes: the evidence sits before the rings, so the file stays diffable */
   const { rings, feats, ...rest } = head;
   fs.writeFileSync(OUT, 'window.' + GLOBAL + '=' + JSON.stringify({ ...rest, rings, feats }) + ';\n');
@@ -997,7 +1065,7 @@ async function main() {
   let lastC = null, done = 0;
   for (const u of order) {
     if (u.iso3 !== lastC) { lastC = u.iso3; console.error('  ' + u.iso3 + ' (' + (++done) + '/' + nC + ')'); }
-    const lives = unitLives(u.wd, u.floor, lo, u.roleStart);
+    const lives = unitLives(u.wd, u.floor, lo, u.evidence);
     if (!lives.length) { stats.droppedEmpty++; continue; }
     const lifeSpan = union(lives.map((l) => [l.start, l.end]), []);
     const { pts, box } = u;
@@ -1148,8 +1216,7 @@ async function main() {
          two sets of labels. Where two items' lives overlap, the later-founded one answers for the overlap, even
          if the role starts after both and clips their drawable lives to the same first date. */
       let rest = alive;
-      const priority = u.roleStart == null ? 'start' : 'sourceStart';
-      for (const life of [...lives].sort((a, b) => b[priority] - a[priority])) {
+      for (const life of [...lives].sort((a, b) => b.sourceStart - a.sourceStart)) {
         const mine = intersect(rest, [[life.start, life.end]]);
         if (!mine.length) continue;
         for (const iv of mine) rest = subtract(rest, iv);
@@ -1185,13 +1252,7 @@ async function main() {
        South Wales as the mainland AND Lord Howe Island under one `AU-NSW`; a code with ANY drawn row is drawn, and is
        never also listed as deferred (tests/history-fidelity-checks.test.mjs #R730 ⑧ asks it by code). */
     deferred: [...deferred].filter((c) => !drawnCodes.has(c)).sort(),
-    inception: inceptionOf(units),
-    lives: livesOfCodes(units),
-    /* (hist-fill-unit-dates) the derived floor of every unit Wikidata does not date, and what each reason means */
-    floor: floorOfCodes(units),
-    floorWhy: FLOOR_WHY,
-    /* (hist-coverage) the units dated through their HASC code rather than their ISO 3166-2 one */
-    inceptionVia: inceptionViaOf(units),
+    ...fillDateEvidence(units),
     /* (hist-fill-unit-dates) every unit of the outline set this record cannot draw at all, and why — per UNIT */
     refused,
     rings,
@@ -1257,17 +1318,19 @@ function check() {
   }
   ok(used.size === d.rings.length, 'every pooled ring must be used (' + used.size + ' of ' + d.rings.length + ')');
 
-  /* ⚠ THE INVARIANT THIS FILE EXISTS FOR (hist-fill-unit-dates): every row starts on or after ITS OWN UNIT'S floor —
-     the founding Wikidata states for it (`inception`, and inside one stated life where `lives` lists them), or, for a
-     unit Wikidata does not date, the derived floor the build shipped (`floor`). The sourced subdivision role
-     must also have begun. A row with neither a stated life nor a derived floor cannot be verified. */
+  /* Rows need their own administrative evidence. Legacy fixtures use entity dates preceding role admission. */
   const inc = d.inception || {}, lives = d.lives || {}, floor = d.floor || {}, why = d.floorWhy || {};
   const roles = readOutlineRoles();
+  const roleCheck = checkFillRole(d, { roles });
   ok(inc && typeof inc === 'object' && floor && typeof floor === 'object', 'the bundle must carry `inception` and `floor`');
   for (const k of Object.keys(FLOOR_WHY)) ok(typeof why[k] === 'string' && why[k], '`floorWhy` must say what «' + k + '» means');
   const early = [], unfloored = [];
   for (const f of d.feats) {
     const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7], code = f[10];
+    if (roleCheck) {
+      if (!roleCheck(code, f[11], s, e)) early.push(code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
+      continue;
+    }
     const own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null;
     if (own == null) { unfloored.push(code); continue; }
     const L = lives[code];
@@ -1286,7 +1349,7 @@ function check() {
   const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   for (const f of ne.f) { const code = f.n.split('|').find((p) => ISO2.test(p)); if (code) isoOf.set(code, f.i); }
   for (const [code, v] of Object.entries(floor)) {
-    if (inc[code] != null) { fail.push(code + ' carries both a stated inception and a derived floor'); break; }
+    if (inc[code] != null || d.wikidata?.inception?.[code] != null) { fail.push(code + ' carries both a stated inception and a derived floor'); break; }
     if (!Array.isArray(v) || !Number.isInteger(v[0]) || !FLOOR_WHY[v[1]]) { fail.push(code + ' has a malformed floor ' + JSON.stringify(v)); break; }
     const S = sys.get(isoOf.get(code));
     if (S != null && v[1] !== 'present' && v[0] < S) { fail.push(code + ' is floored at ' + v[0] + ', before its country\'s system date ' + S); break; }

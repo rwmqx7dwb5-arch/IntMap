@@ -54,10 +54,15 @@ export function readOutlineRoles(root = ROOT) {
         || !Array.isArray(role.sources) || !role.sources.some((s) => s?.url)) {
       throw new Error(OUTLINE_PARTS + ': a subdivision role needs a parent, a role, ISO unit codes and a cited source');
     }
-    const from = stamp(role.from);
+    if ((role.from == null) === (role.notBefore == null)) throw new Error(OUTLINE_PARTS + ': a role needs exactly one of from or notBefore');
+    const from = stamp(role.from ?? role.notBefore);
+    const outlineFrom = role.outlineFrom == null ? null : stamp(role.outlineFrom);
+    if (outlineFrom != null && (role.from == null || outlineFrom < from)) throw new Error(OUTLINE_PARTS + ': outlineFrom must follow an established role');
     for (const code of role.codes) {
       if (!CODE.test(code) || byCode.has(code)) throw new Error(OUTLINE_PARTS + ': invalid or repeated subdivision role code ' + code);
-      byCode.set(code, { parent: role.parent, from });
+      byCode.set(code, { parent: role.parent, from,
+        ...(role.notBefore != null ? { limitOnly: true } : {}),
+        ...(outlineFrom != null ? { outlineFrom } : {}) });
     }
   }
   return byCode;
@@ -67,6 +72,12 @@ export function outlineRoleStart(roles, code, parent) {
   const role = roles.get(code);
   if (role && role.parent !== parent) throw new Error(OUTLINE_PARTS + ': the cited role of ' + code + ' is in ' + role.parent + ', but its outline is in ' + parent);
   return role?.from;
+}
+
+/** The previously published draw windows, keyed by both parent and unit. Dates are half-open. */
+export function readPublishedFillLives(root = ROOT) {
+  const filename = path.join(root, 'scripts', 'histadmin', 'published-fill-lives.json');
+  return fs.existsSync(filename) ? JSON.parse(fs.readFileSync(filename, 'utf8')).units : {};
 }
 
 /**

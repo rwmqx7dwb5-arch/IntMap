@@ -636,7 +636,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 オーストラリアの植民地やカナダのルパートランドのように**政体そのものが第 1 級の単位**である所は、同じ名前の区分で埋めると被覆の水増しになるので埋めない。規則の正本は
   `.agents/rules/historical-verification.md`、門が測れないものは `docs/TESTING.md`。⑶b 穴は理由ごと記録される——丸ごと描かれていない政体ごとに
   記録の無い土地の下の現代の国と理由を `data/hist-coverage-holes.json` が持ち、出荷済みの束と一致しなければ落とす。理由は**その土地の現代の単位ごと**に
-  `data/hist-admin-fill.js` の証拠（`inception`・`lives`・`floor`・`refused`）から問うので、1 つの国が複数の理由を持ちうる（`before-own-date`・
+  `data/hist-admin-fill.js` の証拠（`inception`・`wikidata`・`floor`・`refused` と行政上の根拠）から問うので、1 つの国が複数の理由を持ちうる（`before-own-date`・
   `after-own-end`・`part-absent`・`before-formation`・`no-identifier`・`withheld`・`no-outline`）。⑷ 時代の枚の名前が政体の存在しない年に描かれていないか——ページ自身の `nearest()` を評価し、存続期間のある所見
   （`scripts/histeras/match.mjs` の QID、または審査済みの行）を発見して `data/hist-era-spans.json` に判定（行＝名前を外す／`refuted`）が無ければ落第。
   行は Wikidata の P571 / P576 が述べ史実と一致するときだけ書き、`eraShown` で外れるかまで確かめる。成立側の行は `hs`（`history` の文が置く最も早い
@@ -657,7 +657,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **過去の日付の地方区分は、変更を追跡している資料がその土地を対象にしていて、変わったという記録が無い所だけ今と同じ線・
   同じ精度・同じ名前で描く**（利用者の決定 2026-12-02 と規則 (C)。`js/admin-continuity.js`・`js/time-admin1.js`・追跡の台帳
   `data/hist-admin-continuity.json`・門 `npm run check:histcontinuity`）。追跡資料は ISO 3166-2 の変更履歴（初版 1998-12-15 から、
-  その国の構成が最後に変わった日以降）・Wikidata が各単位について述べる設立日（同じ国の別の単位が後から始まったと述べられた日より前は使わない）・調査で確かめた現行制度の成立日
+  その国の構成が最後に変わった日以降）・行政上の役割と現行外周を確認した日付・同じ親政体と区分で現在まで続く公開済み期間・調査で確かめた現行制度の成立日
   （`scripts/histadmin/systems.json`）・今も続くと述べる記録の行。変更の証拠は、その日付に在り後に終わった行と、その日付より後に
   始まったと述べられた今日の単位。資料が対象にしていない土地は今の線で埋めない。変わった土地でも、その日付の単位の辺に沿う今の線は
   今の線で描き（許容幅 2 km）、記録の線はそこと追跡された土地に面する所で退く。国境は従来どおり `js/admin-present.js` の

@@ -58,6 +58,7 @@ import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } fro
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { unitPieces, readOutlineRoles, outlineRoleStart } from './histadmin/outline-parts.mjs';
+import { checkFillRole } from './build-hist-admin-fill.mjs';
 import { nearestSheet } from '../js/hist-sheet-pick.js';
 /* (hist-admin-continuity) the ground a tracking source covers unchanged — a function, so the import cycle is harmless */
 import { continuityAt } from './hist-continuity.mjs';
@@ -358,7 +359,7 @@ export function firstLevelAt(bs, y) {
 }
 /* ⚠ (hist-admin-continuity) COVERAGE IS WHAT THE MAP CAN DRAW ON KNOWN HISTORY: the first-level units the records hold
    at the date, AND the ground where a tracking source covers today's units unchanged (js/admin-continuity.js «T» —
-   ISO 3166-2's history, Wikidata's stated inception, a researched system date, a record saying its unit is still
+   ISO 3166-2's history, documented unit continuity, a researched system date, a record saying its unit is still
    today's), because there today's subdivisions ARE the date's (利用者の規則 (C), 2026-12-02). A present-day unit is
    counted when its outline's own centre lies on «T»; a unit on changed or unknown ground is not. */
 function continuityUnits(bs, y) {
@@ -762,10 +763,15 @@ export function fillInceptionProblems(bs, roles = readOutlineRoles()) {
        its `inception` is the earliest of them; a row of it must then lie inside ONE life — not in the gap between
        the predecessor's dissolution and the successor's founding, nor across it */
     const lives = b.lives || {}, floor = b.floor || {};
+    const roleCheck = checkFillRole(b, { roles });
     const bad = [], none = [];
     for (const f of b.feats) {
       const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7];
       const code = f[10], own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null, L = lives[code];
+      if (roleCheck) {
+        if (!roleCheck(code, f[11], s, e)) bad.push(f[0] + ' ' + code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
+        continue;
+      }
       if (own == null) { none.push(code); continue; }
       const roleStart = outlineRoleStart(roles, code, f[11]);
       const outside = L && !L.some(([ls, le]) => s >= ls && (le == null || e <= le));

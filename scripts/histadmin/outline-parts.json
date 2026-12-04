@@ -1,5 +1,5 @@
 {
-  "note": "Historical evidence about the present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1). scripts/histadmin/outline-parts.mjs reads it for fill and fidelity. `roles` date the start of the specified ISO units (`codes`) as subdivisions of the specified present-day parent (`parent`, ISO3). This dates the role, while the underlying unit's inception remains separate evidence. A `part` is a piece with a different history or filed under the wrong unit. `select.bbox` [west, south, east, north] selects only whole polygons from `moveFrom` or from the unit itself, and refuses a box that selects nothing or cuts a polygon. `absent` is [[from, to]] with `to` exclusive, the day the part returned. Every entry cites its sources.",
+  "note": "Historical evidence about the present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1). scripts/histadmin/outline-parts.mjs reads it for fill and fidelity. A role applies to the specified ISO units in the specified ISO3 parent. Its `from` is the documented start of the subdivision role. A `notBefore` rules out earlier attribution without dating the exact start. The entity's own inception is separate evidence. A part is a piece with a different history or filed under the wrong unit. `select.bbox` selects whole polygons, and refuses a box that selects nothing or cuts a polygon. `absent` is [[from, to]], with the return date to exclusive. Every entry cites its sources.",
   "roles": [
     {
       "parent": "AUS",
@@ -10,6 +10,64 @@
       "sources": [
         { "cite": "Commonwealth of Australia Constitution Act, covering clauses 4 and 6: commencement and Original States", "url": "https://peo.gov.au/understand-our-parliament/how-parliament-works/the-australian-constitution/the-australian-constitution-online/covering-clauses" },
         { "cite": "Federal Register of Legislation, Constitution: the Act commenced on 1 January 1901, when the six colonies became States", "url": "https://www.legislation.gov.au/constitution" }
+      ]
+    },
+    {
+      "parent": "ARM",
+      "role": "City with the status of a marz in the Republic of Armenia",
+      "codes": ["AM-ER"],
+      "from": "1995-12-15",
+      "why": "The law on the administrative-territorial division gives Yerevan marz status, lists its boundaries and took effect on 15 December 1995. The legislation register distinguishes this from adoption on 7 November.",
+      "sources": [
+        { "cite": "Republic of Armenia, Law HO-18 on Administrative-Territorial Division, Articles 1–3 and original-act metadata", "url": "https://www.arlis.am/ru/acts/240/download/act" }
+      ]
+    },
+    {
+      "parent": "AUT",
+      "role": "Independent federal province of Austria",
+      "codes": ["AT-9"],
+      "from": "1922-01-01",
+      "outlineFrom": "1954-09-01",
+      "why": "The separation from Lower Austria made Vienna an independent federal province in 1922. Its current first-level outline dates to the territorial review taking effect on 1 September 1954, following the 1938 expansion. The present outline does not depict the earlier province.",
+      "sources": [
+        { "cite": "City of Vienna, The Organisation of the Vienna City Administration, section 2.2", "url": "https://www.wien.gv.at/spezial/organisation-verwaltung-en/vienna-a-regional-authority/vienna-a-federal-province-of-austria/" },
+        { "cite": "Vienna State Law implementing the separation of Vienna and Lower Austria", "url": "https://www.wien.gv.at/recht/landesrecht-wien/rechtsvorschriften/pdf/v0100000.pdf" },
+        { "cite": "Gebietsänderungsgesetz, Vienna State Gazette 14/1954, section 2 and effective date", "url": "https://www.ris.bka.gv.at/eli/lgbl/WI/1954/14/P2/LWI40005951" }
+      ]
+    },
+    {
+      "parent": "GBR",
+      "role": "City of Edinburgh council area",
+      "codes": ["GB-EDH"],
+      "from": "1996-04-01",
+      "why": "The Act establishes the Scottish single-tier local government areas from 1 April 1996. Schedule 1 defines the City of Edinburgh area by the former district and specified additions.",
+      "sources": [
+        { "cite": "Local Government etc. (Scotland) Act 1994, Part I, as in effect on 1 April 1996", "url": "https://www.legislation.gov.uk/ukpga/1994/39/part/I/1996-04-01" },
+        { "cite": "Local Government etc. (Scotland) Act 1994, Schedule 1", "url": "https://www.legislation.gov.uk/ukpga/1994/39/schedule/1" }
+      ]
+    },
+    {
+      "parent": "NLD",
+      "role": "Caribbean public body of the Netherlands",
+      "codes": ["NL-BQ1", "NL-BQ2", "NL-BQ3"],
+      "from": "2010-10-10",
+      "why": "Bonaire, Sint Eustatius and Saba entered the Dutch state system as public bodies when the Netherlands Antilles dissolved.",
+      "sources": [
+        { "cite": "Dutch Official Gazette 2010, Act on the public bodies of Bonaire, Sint Eustatius and Saba", "url": "https://zoek.officielebekendmakingen.nl/stb-2010-345.html" },
+        { "cite": "Government of the Netherlands, Caribbean parts of the Kingdom and date of the constitutional transition", "url": "https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom" }
+      ]
+    },
+    {
+      "parent": "UKR",
+      "role": "City of Kyiv under the administration of independent Ukraine",
+      "codes": ["UA-30"],
+      "notBefore": "1991-08-24",
+      "why": "Kyiv was under republican jurisdiction in the Ukrainian SSR. Independent Ukraine succeeded to that legislation. This bound distinguishes the parent of the present administrative role and leaves the mapped continuation to the published and geographical evidence.",
+      "sources": [
+        { "cite": "Constitution of the Ukrainian SSR, Article 77, as amended", "url": "https://static.rada.gov.ua/NEWSAJT/site/const/istoriya/1978-plus.html" },
+        { "cite": "Act of Declaration of Independence of Ukraine, 24 August 1991", "url": "https://zakon.rada.gov.ua/laws/show/1427-12#Text" },
+        { "cite": "Law on Succession of Ukraine, 12 September 1991", "url": "https://zakon.rada.gov.ua/laws/show/1543-12#Text" },
+        { "cite": "Constitution of Ukraine, Article 133", "url": "https://www.president.gov.ua/documents/constitution/konstituciya-ukrayini-rozdil-ix" }
       ]
     }
   ],

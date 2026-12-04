@@ -2667,9 +2667,7 @@ sha256 を固定）から**ネットワーク無しで**導き直し、バイト
 `src` が **Natural Earth（public domain）と Wikidata（CC0）の両方**を名乗ること／`v`・`built`・
 `tolerance` が形を満たすこと／リングが**閉じ・地球上にあり・1本残らず参照される**こと／
 列が 12 で span が順序どおり・月日が実在すること／**全行に英語名がある**こと／そして
-**「どの行も自分の単位の床より前に始まらない」**——床は単位ごとで、Wikidata が述べる発足（`inception`、
-複数の生涯があれば `lives` のどれか 1 つの中）か、日付の無い単位について束が出した導出の床（`floor` = `[YYYYMMDD, 理由]`）。
-どちらも持たない行は床を再導出できないので落第する。兄弟の単位も国も床に入らない（国を丸ごと答えるか黙るかの規則は無い）。
+**「どの行も同じ親政体・単位について根拠がある期間内にある」**を検証する。行政上の役割と現行外周の典拠、独立に追跡された制度、公開済み期間、日付のない単位の導出床を照合する。Wikidata の項目の発足と終了は `wikidata` で保持する。
 `tests/history-admin-coverage-gate-checks.test.mjs #R719 ⑤` が、1 行を自分の床の 1 年前へ動かすと赤くなること、
 床を束から抜くと赤くなることを測る。さらに: 導出の床は `inception` と同時に持たない・理由は `floorWhy` が説明する 4 つの
 どれか・その国に研究した制度の日付（`scripts/histadmin/systems.json`）があれば床はそれより前でなく、理由が `system` なら
@@ -3276,8 +3274,8 @@ span が順序どおりで、どの世紀にも在force の単位がある——
 長さ（`doubled`）が 0 km、⑶ 「後から始まった」を変更の証拠に使う行はどれも記録が開始日を**述べている**、⑷ **目標であって観測ではない**:
 資料が無くて描けない長さ（`lostUnknown`・国別の作業一覧、目標 0）は増えてはならず、描く長さ（`kept`）は減ってはならない
 （`data/hist-continuity.json`、出荷物の測定と一致しなければ落ちる。`--update` で取り直す）、⑸ 追跡の台帳が入力
-（`scripts/histadmin/iso3166-changes.json`・`scripts/histadmin/systems.json`・`data/hist-admin-fill.js` の `inception`）から再導出できる
-（`node scripts/build-hist-admin-continuity.mjs --check`。調査した制度の成立日の後に ISO の構成変更か Wikidata の設立がある項目は拒む）。
+（ISO 3166-2、調査済みの制度、単位の役割・外周の日付、公開済み区間と補完束）から再導出できる
+（`node scripts/build-hist-admin-continuity.mjs --check`。制度の日付より後の ISO 構成変更と、根拠が明示する単位の発足を検査）。
 出力の先頭に日付ごとの描く割合と残りの km。`--date YYYY-MM-DD [--in w,s,e,n]` はその日付・その場所で今と違って描かれる単位と根拠を列挙する。
 ⚠ 門は束と関数を測り、ブラウザの今の線（OpenFreeMap のタイル）は測らない——そこは `tests/r530.spec.js` と本番の検証が見る。
 ### `tests/history-fidelity-checks.test.mjs` (#R730)

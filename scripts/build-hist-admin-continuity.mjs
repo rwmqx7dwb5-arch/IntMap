@@ -13,7 +13,7 @@
  *             the iso3166-updates dataset, MIT) — tracks every country from the standard's first edition. A change
  *             that alters the SET (a unit added, removed or re-parented) means the country's present set did not
  *             stand before that date; a spelling, romanisation, language, category or code-only change does not.
- *    units    Wikidata's stated inception (P571) of each present-day unit, as data/hist-admin-fill.js carries it.
+ *    units    sourced dates of the subdivision role and still-open previously published fill windows.
  *    systems  scripts/histadmin/systems.json — the researched date from which a country's present set stands, with
  *             its citation (the fact of the institution, never derived from siblings).
  *  Run:  node scripts/build-hist-admin-continuity.mjs            fetch the ISO history (pinned commit) and write
@@ -23,6 +23,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives } from './histadmin/outline-parts.mjs';
+import { countryNameIndex } from './lib/country-name-index.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -37,31 +39,30 @@ const ISO_URL = `https://raw.githubusercontent.com/${ISO_REPO}/${ISO_COMMIT}/iso
      describe the standard's preparation, not tracked changes.
    EXPIRES: never for this edition; a source tracking earlier is a source of its own here.
    OWNER: this file; the ledger carries it as `isoFirst`. */
-const ISO_FIRST = '1998-12-15';
+export const ISO_FIRST = '1998-12-15';
 
 export const GOVERNANCE = {
   [OUT]: {
-    publisher: 'IntMap, from ISO 3166-2 change history (iso3166-updates, MIT), Wikidata (CC0) and cited historical facts',
+    publisher: 'IntMap, from ISO 3166-2 change history (iso3166-updates, MIT) and cited administrative records',
     url: `https://github.com/${ISO_REPO}`,
-    licence: 'iso3166-updates: MIT; Wikidata: CC0; the system dates are historical facts with their citations',
+    licence: 'iso3166-updates: MIT; system and subdivision dates are historical facts with their citations',
     attribution: true,
     retrievedAt: '2026-12-02', generatedAt: '2026-12-02',
     upstreams: [
       { publisher: 'iso3166-updates (amckenna41) — ISO 3166-2 changes collected from the ISO Online Browsing Platform and newsletters', url: `https://github.com/${ISO_REPO}`, licence: 'MIT', retrievedAt: '2026-12-02', attribution: true, fields: 'per country: date issued and the text of each change to ISO 3166-2' },
-      { publisher: 'Wikidata', url: 'https://www.wikidata.org/', licence: 'CC0', attribution: false, fields: 'inception (P571) of present-day first-level units, as data/hist-admin-fill.js carries it' },
     ],
     cadence: 'static',
     licenceUrl: 'https://github.com/amckenna41/iso3166-updates/blob/main/LICENSE',
     asOf: '2026-07-20',
-    schema: 'countries[ISO3] = { iso2, isoFrom (YYYY-MM-DD), isoChanges: [[date, why, codes, ISO text]], system? }; inception[ISO 3166-2 code] = YYYYMMDD',
-    period: { start: ISO_FIRST, note: 'ISO 3166-2 tracks from its first edition; researched system dates and Wikidata inceptions reach earlier' },
+    schema: 'countries[ISO3] = { iso2, isoFrom, isoChanges, system? }; inception[ISO 3166-2 code] is a documented lower bound and trackedSince[ISO 3166-2 code] is positive continuity evidence, both in YYYYMMDD',
+    period: { start: ISO_FIRST, note: 'ISO 3166-2 tracks from its first edition; researched system and subdivision dates can reach earlier' },
     extent: 'every country of the present-day first-level outline set (data/admin1-world.json.gz) that ISO 3166-2 codes',
-    resolution: 'per country (ISO 3166-2) and per present-day first-level unit (Wikidata inception)',
-    completeness: 'every ISO 3166-2 change the dataset holds from 1998-12-15; researched system dates for the countries scripts/histadmin/systems.json names; Wikidata inceptions only where data/hist-admin-fill.js carries them',
+    resolution: 'per country (ISO 3166-2) and per present-day first-level unit (documented continuity)',
+    completeness: 'every held ISO 3166-2 change from 1998-12-15, cited system and unit dates, and previously published unit windows that still reach the present',
     accuracy: 'the ISO issue date lags the legal change it records; a change is read from ISO’s wording, conservatively (any change to the set ends continuity for the whole country before it)',
     cadenceBasis: { kind: 'measured', observed: `measured 2026-12-02: the dataset at commit ${ISO_COMMIT} (last commit 2026-07-20)`, expires: 'when ISO publishes a change; rebuild to move the pin', canon: 'scripts/build-hist-admin-continuity.mjs' },
     builtBy: 'scripts/build-hist-admin-continuity.mjs',
-    method: 'per present-day country, the date from which its first-level set is tracked (ISO 3166-2 first edition, or the latest change to the set after it) and, where research establishes it, the date the set stands since; per unit, the inception Wikidata states',
+    method: 'per country, use the independently tracked set since its first unchanged ISO edition or its sourced system date. Per unit, use documented subdivision-role and outline dates or the intersection of a previously published open draw window with the fill’s current open window. Pieces with a distinct history retain their fill-specific treatment',
   },
 };
 
@@ -70,8 +71,7 @@ const ymd = (s) => { const m = /^(-?\d{1,4})(?:-(\d\d))?(?:-(\d\d))?/.exec(Strin
 const iso = (n) => { const y = Math.trunc(n / 10000), m = Math.trunc(n / 100) % 100, d = n % 100; return String(y).padStart(4, '0') + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0'); };
 
 /** today's first-level units: code → ISO3, from the outline set the page reads */
-export function todayUnits() {
-  const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+export function todayUnits(ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))))) {
   const codes = new Map();
   for (const f of ne.f) {
     const code = String(f.n || '').split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(p));
@@ -119,12 +119,25 @@ export function classify(text, todayCodes, forward) {
   return why ? { codes: [...codes], why } : null;
 }
 
-export function build(isoData, prior) {
-  const units = todayUnits();
-  const iso3Of = new Map(); for (const [code, i3] of units) iso3Of.set(code.slice(0, 2), i3);
+export function isoTracking(isoData, units) {
+  const groups = new Map();
+  for (const [code, iso3] of units) {
+    const iso2 = code.slice(0, 2);
+    if (!groups.has(iso2)) groups.set(iso2, new Set());
+    groups.get(iso2).add(iso3);
+  }
+  const countriesFile = path.join(ROOT, 'data', 'ne-countries', 'ne_50m_admin_0_countries.json.gz');
+  const canon = fs.existsSync(countriesFile) ? countryNameIndex(countriesFile).a2to3 : new Map();
   const countries = {};
   for (const [a2, entries] of Object.entries(isoData)) {
-    const i3 = iso3Of.get(a2); if (!i3) continue;
+    const parents = groups.get(a2);
+    if (!parents) continue;
+    /* The ISO country identifier belongs to the parent declared by the admin-0 ISO record.
+       A subdivision prefix can also occur on a separate admin-0 territory or a disputed outline. */
+    const canonicalParent = canon.get(a2);
+    const i3 = canonicalParent ?? (parents.size === 1 ? [...parents][0] : null);
+    if (!parents.has(i3)) continue;
+    const todayCodes = new Set([...units].filter(([, parent]) => parent === i3).map(([code]) => code));
     /* code changes the history states, oldest first, so an old code is read as today's */
     const map = new Map();
     for (const e of [...entries].sort((x, y) => String(x['Date Issued']).localeCompare(String(y['Date Issued'])))) {
@@ -134,34 +147,75 @@ export function build(isoData, prior) {
     const changes = [];
     for (const e of entries) {
       const at = ymd(e['Date Issued']); if (!at || at < ymd(ISO_FIRST)) continue;
-      const k = classify(e.Change, units, forward);
+      const k = classify(e.Change, todayCodes, forward);
       if (k) changes.push([iso(at), k.why, k.codes, String(e.Change || e['Description of Change']).slice(0, 300)]);
     }
     changes.sort((x, y) => x[0].localeCompare(y[0]));
     const last = changes.length ? changes.at(-1)[0] : null;
     countries[i3] = { iso2: a2, isoFrom: last && last > ISO_FIRST ? last : ISO_FIRST, isoChanges: changes };
   }
-  /* Wikidata's stated inception of today's units (data/hist-admin-fill.js `inception`) */
+  return countries;
+}
+
+/** A bounded fill window cannot claim the present-day outline is continuously tracked. */
+export function continuityInceptions(fill, units, countries, {
+  roles = readOutlineRoles(), published = readPublishedFillLives(), parts = readOutlineParts(),
+} = {}) {
+  const open = 99990101;
+  const partial = new Set(parts.flatMap((p) => [p.code, p.moveFrom]));
+  const windows = new Map();
+  for (const f of fill.feats) {
+    if (f[5] * 10000 + f[6] * 100 + f[7] !== open) continue;
+    const key = f[11] + '/' + f[10];
+    const start = f[2] * 10000 + f[3] * 100 + f[4];
+    windows.set(key, Math.min(windows.get(key) ?? open, start));
+  }
+  const inception = {}, trackedSince = {};
+  for (const [code, parent] of units) {
+    if (partial.has(code)) continue;
+    const roleStart = outlineRoleStart(roles, code, parent);
+    const role = roles.get(code);
+    if (roleStart != null) {
+      inception[code] = role.outlineFrom ?? roleStart;
+      if (!role.limitOnly) {
+        trackedSince[code] = inception[code];
+        continue;
+      }
+    }
+    const key = parent + '/' + code;
+    const existing = published[key]?.find(([, end]) => end === open);
+    const live = windows.get(key);
+    if (!existing || live == null) continue;
+    const start = Math.max(existing[0], live, roleStart ?? -Infinity);
+    const country = countries[parent];
+    const tracked = [ymd(country?.system?.since), ymd(country?.isoFrom)].filter((d) => d != null);
+    if (!tracked.length || start < Math.min(...tracked)) trackedSince[code] = start;
+  }
+  const ordered = (obj) => Object.fromEntries(Object.entries(obj).sort((a, b) => a[0].localeCompare(b[0])));
+  return { inception: ordered(inception), trackedSince: ordered(trackedSince) };
+}
+
+export function build(isoData, prior) {
+  const units = todayUnits();
+  const countries = isoTracking(isoData, units);
   const fill = (() => { const t = read('data/hist-admin-fill.js'); return JSON.parse(t.slice(t.indexOf('=') + 1).replace(/;\s*$/, '')); })();
-  const inception = {};
-  for (const [code, d] of Object.entries(fill.inception || {})) if (units.has(code)) inception[code] = d;
-  /* the researched systems — refused if ISO 3166-2 records a change to the set after `since`, or Wikidata states a unit
-     of the country began after it */
+  const roles = readOutlineRoles();
+  /* The researched systems must agree with later ISO changes and documented roles. */
   const S = JSON.parse(read('scripts/histadmin/systems.json'));
   const problems = [];
   for (const s of S.systems) {
     const c = countries[s.country] || (countries[s.country] = { iso2: null, isoFrom: ISO_FIRST, isoChanges: [] });
     const later = c.isoChanges.filter((x) => x[0] > s.since);
     if (later.length) problems.push(`${s.country}: the system is said to stand since ${s.since}, but ISO 3166-2 records a change to the set on ${later[0][0]} (${later[0][3]})`);
-    const late = Object.entries(inception).filter(([code, d]) => units.get(code) === s.country && d > ymd(s.since));
-    if (late.length) problems.push(`${s.country}: the system is said to stand since ${s.since}, but Wikidata states ${late[0][0]} began ${late[0][1]}`);
+    const late = [...roles].find(([code, r]) => units.get(code) === s.country && (r.outlineFrom ?? r.from) > ymd(s.since));
+    if (late) problems.push(`${s.country}: the system is said to stand since ${s.since}, but the documented role or outline of ${late[0]} is later`);
     if (!s.source || !s.url) problems.push(`${s.country}: a system date without its citation`);
     c.system = { since: s.since, institution: s.institution, source: s.source, url: s.url };
   }
   return { problems, data: { v: 1, built: prior?.built || new Date().toISOString().slice(0, 10), isoFirst: ISO_FIRST,
-    sources: { iso: { url: `https://github.com/${ISO_REPO}`, commit: ISO_COMMIT, licence: 'MIT' }, units: 'Wikidata P571 via data/hist-admin-fill.js `inception`', systems: 'scripts/histadmin/systems.json' },
+    sources: { iso: { url: `https://github.com/${ISO_REPO}`, commit: ISO_COMMIT, licence: 'MIT' }, units: ['scripts/histadmin/outline-parts.json', 'scripts/histadmin/published-fill-lives.json', 'data/hist-admin-fill.js'], systems: 'scripts/histadmin/systems.json' },
     countries: Object.fromEntries(Object.entries(countries).sort((a, b) => a[0].localeCompare(b[0]))),
-    inception: Object.fromEntries(Object.entries(inception).sort((a, b) => a[0].localeCompare(b[0]))) } };
+    ...continuityInceptions(fill, units, countries, { roles }) } };
 }
 
 async function main() {
@@ -181,7 +235,7 @@ async function main() {
   if (check) {
     const same = JSON.stringify({ ...data, built: null }) === JSON.stringify({ ...prior, built: null });
     if (!same) { console.error('✗ ' + OUT + ' is not what its inputs derive — run node scripts/build-hist-admin-continuity.mjs'); process.exit(1); }
-    console.log(`✓ ${OUT}: ${Object.keys(data.countries).length} countries tracked by ISO 3166-2 from ${ISO_FIRST} (or their latest change to the set), ${Object.values(data.countries).filter((c) => c.system).length} by a researched system date, ${Object.keys(data.inception).length} units by Wikidata's inception`);
+    console.log(`✓ ${OUT}: ${Object.keys(data.countries).length} countries tracked by ISO 3166-2 from ${ISO_FIRST} (or their latest change to the set), ${Object.values(data.countries).filter((c) => c.system).length} by a researched system date, ${Object.keys(data.inception).length} documented role or outline bounds and ${Object.keys(data.trackedSince).length} independent unit continuity dates`);
     return;
   }
   fs.writeFileSync(path.join(ROOT, RAW), JSON.stringify({ note: 'The ISO 3166-2 change history as the iso3166-updates dataset (MIT, ' + ISO_URL + ') states it: only the date and the text of each change, the fields scripts/build-hist-admin-continuity.mjs reads. A build input, kept so --check re-derives offline.', countries: isoData }) + '\n');

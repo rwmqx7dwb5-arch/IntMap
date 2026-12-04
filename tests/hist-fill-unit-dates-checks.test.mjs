@@ -13,8 +13,10 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { formationFloor, prepareUnits, unitLives, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
-import { unitPieces, readOutlineParts, readOutlineRoles } from '../scripts/histadmin/outline-parts.mjs';
+import { formationFloor, prepareUnits, unitLives, checkFillRole, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
+import { continuityInceptions, isoTracking, todayUnits } from '../scripts/build-hist-admin-continuity.mjs';
+import { trackedGround } from '../js/admin-continuity.js';
+import { unitPieces, readOutlineParts, readOutlineRoles, readPublishedFillLives } from '../scripts/histadmin/outline-parts.mjs';
 import { holeWhy, neGrid, fillInceptionProblems } from '../scripts/hist-fidelity.mjs';
 import { collectBundles, BUILDER_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
@@ -38,10 +40,12 @@ test('① an undated unit is floored at the later of its home country\'s CShapes
   for (const [, why] of [formationFloor(740, null, era), formationFloor(369, null, era), formationFloor(null, null, era), formationFloor(740, 18930401, era)]) assert.ok(FLOOR_WHY[why], why);
 });
 
-test('① a dated unit keeps its own lives; an undated one gets one derived life from its floor', () => {
+test('raw entity lives gain a window from administrative evidence; an undated unit has a derived life', () => {
   const wd = { qid: 'Q2', s: 18881203, e: null, lives: [{ qid: 'Q1', s: 18711226, e: 18760821 }, { qid: 'Q2', s: 18881203, e: null }] };
-  assert.deepEqual(unitLives(wd, [19000101, 'home'], 10000101).map((l) => [l.qid, l.start, l.end]), [['Q1', 18711226, 18760821], ['Q2', 18881203, OPEN_END]], 'a derived floor never touches a dated unit');
-  assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101).map((l) => [l.start, l.derived]), [[18930401, 'system']]);
+  assert.deepEqual(unitLives(wd, [19000101, 'home'], 10000101), []);
+  assert.deepEqual(unitLives(wd, null, 10000101, { published: [[18720101, 18730101]], trackedFrom: 19981215 }).map((l) => [l.qid, l.start, l.end]),
+    [['Q1', 18720101, 18730101], ['Q2', 19981215, OPEN_END]]);
+  assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101).map((l) => [l.start, l.end]), [[18930401, OPEN_END]]);
 });
 
 test('a cited subdivision role limits only the named units, with their earlier lives kept as evidence', () => {
@@ -59,14 +63,61 @@ test('a cited subdivision role limits only the named units, with their earlier l
   ] };
   const spans = new Map([['FR-01', wd], ['FR-02', { qid: 'Q4', s: 18700101, e: null }]]);
   const era = { present: 20200101, window: 18860101, homeCode: () => 220, homeSince: () => 18860101 };
-  const { units: [bounded, sibling, undated] } = prepareUnits(ne, spans, era, { systems: new Map(), parts: [], roles });
-  const lives = (u) => unitLives(u.wd, u.floor, 10000101, u.roleStart);
+  const { units: [bounded, sibling, undated] } = prepareUnits(ne, spans, era, { systems: new Map(), parts: [], roles,
+    published: { 'FRA/FR-02': [[18700101, 18710101]] }, tracked: new Map() });
+  const lives = (u) => unitLives(u.wd, u.floor, 10000101, u.evidence);
   assert.strictEqual(bounded.wd, wd, 'pre-role inception records remain attached to the unit');
   assert.deepEqual(lives(bounded).map((l) => [l.qid, l.start, l.end, l.sourceStart]),
     [['Q2', roleStart, 19050101, 18600101], ['Q3', roleStart, OPEN_END, 18800101]]);
-  assert.equal(lives(sibling)[0].start, 18700101);
+  assert.deepEqual(lives(sibling).map((l) => [l.start, l.end]), [[18700101, 18710101]]);
   assert.deepEqual(undated.floor, [18860101, 'window']);
   assert.equal(lives(undated)[0].start, roleStart);
+});
+
+test('an entity’s early date cannot create a subdivision or an older present-day outline', () => {
+  const sample = {
+    wikidata: { inception: { 'AM-ER': -7809899, 'TR-53': 1000101, 'AT-9': 4340101, 'GE-TB': 4550101, 'UA-30': 5610101, 'GB-EDH': 6010101 } },
+  };
+  const roles = readOutlineRoles();
+  const published = readPublishedFillLives();
+  const admits = checkFillRole(sample, { roles, published, tracked: new Map([['TUR', 19981215]]) });
+  for (const [code, parent, date] of [
+    ['AM-ER', 'ARM', 19000101], ['AT-9', 'AUT', 19220101], ['TR-53', 'TUR', 19000101],
+    ['GE-TB', 'GEO', 19000101], ['UA-30', 'UKR', 19540425], ['GB-EDH', 'GBR', 19960331],
+  ]) assert.equal(admits(code, parent, date, date + 1), false, code);
+  assert.equal(admits('AM-ER', 'ARM', 19951214, 19951215), false);
+  assert.equal(admits('AM-ER', 'ARM', 19951215, 19951216), true);
+  assert.equal(admits('AT-9', 'AUT', 19540901, 19540902), true);
+  assert.equal(admits('GB-EDH', 'GBR', 19960401, 19960402), true);
+  assert.equal(admits('GE-TB', 'GEO', 19951219, 19951220), true);
+  assert.equal(admits('UA-30', 'UKR', 19911226, 19911227), true);
+  assert.equal(admits('TR-53', 'TUR', 19981215, 19981216), true);
+});
+
+test('continuity does not turn a raw entity date or a bounded former fill period into an open role', () => {
+  const row = (code) => ['Unit', 4, 1995, 12, 15, 9999, 1, 1, [], {}, code, 'FRA'];
+  const fill = { wikidata: { inception: { 'FR-01': 3000101, 'FR-02': 3000101, 'FR-03': 3000101, 'FR-04': 3000101 } },
+    feats: ['FR-01', 'FR-02', 'FR-03', 'FR-04'].map(row) };
+  const units = new Map(fill.feats.map((f) => [f[10], f[11]]));
+  const roles = new Map([['FR-04', { parent: 'FRA', from: 19000101, outlineFrom: 20000101 }]]);
+  const published = { 'FRA/FR-01': [[19950101, 19960101]], 'FRA/FR-02': [[19940101, OPEN_END]] };
+  assert.deepEqual(continuityInceptions(fill, units, { FRA: { isoFrom: '1998-12-15' } }, { roles, published, parts: [] }),
+    { inception: { 'FR-04': 20000101 }, trackedSince: { 'FR-02': 19951215, 'FR-04': 20000101 } });
+  const today = { f: ['FR-01', 'FR-02'].map((code) => ({ i: 'FRA', n: 'Unit|' + code, g: null })) };
+  const ledger = { inception: {}, trackedSince: { 'FR-01': 19800101, 'FR-02': 19951215 } };
+  const got = trackedGround(ledger, today, 19850101);
+  assert.deepEqual(got.tracked.map((f) => f.properties.code), ['FR-01']);
+  assert.deepEqual(got.newer, [], 'a later tracking start does not claim the unit was new or invalidate its neighbour');
+});
+
+test('ISO 3166-2 follows its canonical country even if an outline elsewhere shares its code prefix', () => {
+  const countries = isoTracking({ NL: [], UA: [], US: [] }, todayUnits(NE));
+  assert.equal(countries.NLD.iso2, 'NL');
+  assert.equal(countries.UKR.iso2, 'UA');
+  assert.equal(countries.USA.iso2, 'US');
+  for (const id of ['SXM', 'RUS', 'PRI']) assert.equal(countries[id], undefined);
+  const roles = readOutlineRoles();
+  for (const code of ['NL-BQ1', 'NL-BQ2', 'NL-BQ3']) assert.deepEqual(roles.get(code), { parent: 'NLD', from: 20101010 });
 });
 
 test('① the CShapes run reads inclusive last days and stops at the first break', () => {

@@ -118,6 +118,6 @@ test('④ the shipped bundle draws Latvia whole, from its predecessors\' lives, 
   }
   assert.deepEqual(missing, [], 'Latvia in 2015 is not drawn whole — no fill or reconstruction row holds: ' + missing.join(', '));
   assert.equal(at(2022, 6, 15).size, 0, 'the 2009 outlines are drawn after the 2021 reform');
-  assert.ok(fill.lives['LV-058'], 'the evidence for drawing a reused code in its predecessor\'s life is not carried');
+  assert.ok(fill.wikidata.lives['LV-058'], 'the evidence for drawing a reused code in its predecessor\'s life is not carried');
   assert.deepEqual(fillInceptionProblems([{ file: 'data/hist-admin-fill.js', b: fill }]), []);
 });

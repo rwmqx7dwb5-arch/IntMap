@@ -205,7 +205,7 @@ test('④ every unit the fill cannot draw states why, every hole states why, and
   }
   /* every undated unit's floor states its reason, and the bundle says what each reason means */
   for (const [c, v] of Object.entries(fill.floor)) assert.ok(Number.isInteger(v[0]) && fill.floorWhy[v[1]], c + ' ' + JSON.stringify(v));
-  for (const via of Object.values(fill.inceptionVia || {})) assert.equal(via, 'P8119');
+  for (const via of Object.values(fill.wikidata.via)) assert.equal(via, 'P8119');
 
   /* (hist-admin-continuity) the continuity ledger: today's line per swept date, worldwide — a target, its parts adding up */
   const C = JSON.parse(rd('data/hist-continuity.json'));
