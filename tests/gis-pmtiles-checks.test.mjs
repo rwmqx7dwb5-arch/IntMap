@@ -188,6 +188,28 @@ test('PMTiles import can request an exact window and records the limits of tile 
   assert.equal(result.stats.originalGeometry, 'unavailable');
 });
 
+test('PMTiles gzip works in browsers with stream readers but without async iteration', async t => {
+  const prototype = ReadableStream.prototype;
+  const descriptor = Object.getOwnPropertyDescriptor(prototype, Symbol.asyncIterator);
+  Object.defineProperty(prototype, Symbol.asyncIterator, { configurable: true, value: undefined });
+  t.after(() => Object.defineProperty(prototype, Symbol.asyncIterator, descriptor));
+  const file = archive({ tiles: [{ z: 1, x: 1, y: 0, bytes: fixtureTile('places') }],
+    zmin: 1, zmax: 1, bounds: [0, 0, 180, 85] });
+  const result = await P.readBytes(file);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.fc.features.length, 3);
+});
+
+test('PMTiles stops gzip expansion at the decoded tile budget', async () => {
+  const limit = 16 * 1024 * 1024;
+  const file = archive({ tiles: [{ z: 1, x: 1, y: 0, bytes: new Uint8Array(limit + 1) }],
+    zmin: 1, zmax: 1, bounds: [0, 0, 180, 85] });
+  const result = await P.readBytes(file);
+  assert.equal(result.why, 'pmtiles-byte-budget');
+  assert.equal(result.detail.stage, 'decoded');
+  assert.equal(result.detail.limit, limit);
+});
+
 test('PMTiles exact selection checks polygon holes and reads both sides of the antimeridian', async () => {
   const tiles = [0, 3].flatMap(x => [1, 2].map(y => ({ z: 2, x, y, bytes: fixtureTile(`${x}/${y}`) })));
   const file = archive({ tiles, zmin: 2, zmax: 2, bounds: [-180, -85, 180, 85] });

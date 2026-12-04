@@ -99,13 +99,21 @@ export function makeGisPmtiles(deps) {
     if (typeof DecompressionStream !== 'function') fail('pmtiles-compression', { codec: 'gzip', reason: 'no-DecompressionStream-in-this-runtime' });
     const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
     if (what !== 'tile') return new Uint8Array(await new Response(stream).arrayBuffer());
+    const reader = stream.getReader();
     const chunks = [];
     let length = 0;
-    for await (const chunk of stream) {
-      length += chunk.length;
-      if (length > MAX_TILE_BYTES) fail('pmtiles-byte-budget', { stage: 'decoded', bytes: length, limit: MAX_TILE_BYTES });
-      chunks.push(chunk);
-    }
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        length += value.length;
+        if (length > MAX_TILE_BYTES) {
+          await reader.cancel().catch(() => {});
+          fail('pmtiles-byte-budget', { stage: 'decoded', bytes: length, limit: MAX_TILE_BYTES });
+        }
+        chunks.push(value);
+      }
+    } finally { reader.releaseLock(); }
     const out = new Uint8Array(length);
     let offset = 0;
     for (const chunk of chunks) {
