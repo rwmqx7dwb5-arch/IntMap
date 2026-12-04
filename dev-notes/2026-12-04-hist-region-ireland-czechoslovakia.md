@@ -24,3 +24,8 @@ newsjp: Chronos にアイルランド自由国の行政県・特別市と、チ�
 [カレル大学 UrRlab の1950年国勢調査用州GIS](https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f) は13州を持つが、独立していたプラハ市の地面をプラハ州に内包する。[同じ研究室の国勢調査用16市区](https://services1.arcgis.com/LPm07959azIAvFRD/ArcGIS/rest/services/urrlab_historicky_gis_praha/FeatureServer/8) を合成して市域を171.74 km²と測り、州からそのポリゴンを引いた。プラハ都市計画研究所の資料は1922年の約171.6 km²、独立したベクターは172.11 km²で、二つのGISの面積差は0.69 km²。[プラハ都市計画研究所の境界レイヤー](https://gs-pub.praha.eu/arcgis/rest/services/urk/vyvoj_prahy/MapServer/12)
 
 [チェコ統計局の行政区画史](https://csu.gov.cz/docs/107508/8bc22eb2-b0bd-8ff2-1256-dd9373457cd4/13n106cd1.pdf#page=13) と州GISの基図が一致する1949年2月1日から描く。州域を変更した[1950年政令第199号](https://psp.cz/sqw/sbirka.sqw?cz=199&r=1950) は1951年1月1日から施行されたため州の図は前日まで。市域は1960年7月1日の改革まで確認できる。今回のGISはスロヴァキア側の州を含まない。[チェコ統計局のプラハ市境界史](https://csu.gov.cz/produkty/13-1135-08-2001_az_2007-2_1_uzemni_a_administrativ__vymezeni_prahy)
+## 地図と面積
+
+公式史料の概要生成は固定コミットの [Developer build](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47375931128) で実行した。CSO 31、Civgraph 9、UrRlab 14の合計54件で、既存分と合わせて536件。[精密化](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47378728897) は旧版の索引ハッシュを照合して136チャンクを追加した。[配信用台帳](https://github.com/rwmqx7dwb5-arch/IntMap/actions/runs/47378728874) は同一リビジョンで生成した。
+
+当時の国域に対する Chronos の面積被覆は、アイルランド自由国の1926年と1938年が0→99.28%、1950年が0→92.87%、1975年が0→79.95%、1978年が0→75.81%。チェコスロヴァキアの1949年と1950年は0→61.13%で、プラハ市は周囲のプラハ州と行政上独立している。残る面積の大部分はスロヴァキア側にある。面積は国土の位置に応じて点を面積加重した台帳値であり、個々の境界線の位置は原典でも照合した。
