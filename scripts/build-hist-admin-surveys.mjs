@@ -70,6 +70,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Statistics Norway (SSB) and Norwegian Mapping Authority (Kartverket)",
+        "url": "https://www.ssb.no/natur-og-miljo/geodata",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Statistics Norway and Kartverket — Historical county boundaries, 1986–2019 (CC BY 4.0)"
+      },
+      {
         "publisher": "Charles University, Urban and Regional Laboratory (UrRlab)",
         "url": "https://www.arcgis.com/home/item.html?id=5ba58173a6e94832a204fd9559fdc013",
         "licence": "CC BY 4.0",

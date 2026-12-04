@@ -4,13 +4,13 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export async function pinnedFile(file, { url, sha256 }) {
+export async function pinnedFile(file, { url, sha256, timeoutMs = 180_000 }) {
   let payload, downloaded = false;
   try {
     payload = readFileSync(file);
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    const response = await fetch(url, { signal: AbortSignal.timeout(180000) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
     if (!response.ok) throw new Error(url + ': HTTP ' + response.status);
     payload = Buffer.from(await response.arrayBuffer());
     downloaded = true;

@@ -675,6 +675,8 @@ export const IntMapRefData = (function(){
        publisher asks for), not a sentence written here. `credit` is true where naming the source is
        a condition (CC BY, the Open Government Licence – Canada, CC BY-NC-SA); RISTAT's CC0 carries
        a REQUEST for attribution, which is not a condition, and its citation is given anyway. */
+    {n:'Statistics Norway and Kartverket — Historical county boundaries, 1986–2019 (CC BY 4.0)',u:'https://www.ssb.no/natur-og-miljo/geodata',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
+     cite:'Statistics Norway, historic municipal surfaces 1986–2019 and KLASS classification 104. IntMap dissolves the municipalities by their county and removes the sea with Kartverket’s 2007 N250 Kartdata.'},
     {n:'North Macedonia AREC — Municipal boundaries (CC BY)',u:'https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00',lic:'CC BY (version not specified by the publisher)',licUrl:'https://opendefinition.org/licenses/cc-by/',credit:true,
      cite:'Agency for Real Estate Cadastre of the Republic of North Macedonia (AREC), local self-government boundaries. IntMap uses the national datum transformation and joins the ten constituent municipalities to derive the separate City of Skopje.'},
     {n:'Natural Resources Canada — Territorial Evolution, 1867 to 2003 (Open Government Licence – Canada)',u:'https://open.canada.ca/data/en/dataset/e88ce995-b69a-4595-a752-bb06b061b5a3',lic:'Open Government Licence - Canada',licUrl:'https://open.canada.ca/en/open-government-licence-canada',credit:true,
