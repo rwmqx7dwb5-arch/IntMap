@@ -595,6 +595,28 @@ export function clipSpanBounds(polys, bounds, label) {
   return clipped;
 }
 
+/* A dated disputed area already has a first-level record. Reserve exactly that ground
+   when the dossier cites it, while still drawing the rest of the contemporary unit. */
+let OHM_CLAIMS;
+export function yieldToDatedClaims(outline, span, label) {
+  if (!span.yieldToRelations) return outline;
+  if (!OHM_CLAIMS) {
+    const window = {};
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data/hist-admin1.js'), 'utf8'), { window });
+    OHM_CLAIMS = window.__HISTADM1;
+  }
+  const from = ymd(norm(span.from)), to = span.to == null ? Infinity : ymd(norm(span.to));
+  const claimAreas = span.yieldToRelations.map((id) => {
+    const row = OHM_CLAIMS.feats.find((f) => f[10] === id &&
+      f[2] * 10000 + f[3] * 100 + f[4] <= from && f[5] * 10000 + f[6] * 100 + f[7] >= to);
+    if (!row) throw new Error(label + ': no first-level OHM relation ' + id + ' covers this span');
+    return withUsableRings(row[8].map((poly) => poly.map((i) => OHM_CLAIMS.rings[i])));
+  });
+  const remaining = pcSafe('difference', withUsableRings(outline), claimAreas, label + ' dated claims');
+  if (!remaining.length) throw new Error(label + ': dated claims remove the whole outline');
+  return remaining;
+}
+
 /* the era map and the records the reconstruction yields to, read once however many regions one run builds */
 let ERA = null, REC = null;
 async function build(region = TOP) {
@@ -629,7 +651,8 @@ async function build(region = TOP) {
         polys: () => {
           const own = withUsableRings(unionOf(D.atomSet, s.atoms));
           const outline = s.edge ? edgePolys(own, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : own;
-          return clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k);
+          const label = u.id + ' span ' + k;
+          return yieldToDatedClaims(clipSpanBounds(outline, s.clipBounds, label), s, label);
         } });
     }
     groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
@@ -824,7 +847,8 @@ export async function fineUnits(recordKey) {
     for (const u of D.units) for (const [k, s] of u.spans.entries()) {
       const own = cachedUnion(D.atomSet, s.atoms, geom);
       const outline = s.edge && ectx ? edgePolys(withUsableRings(own), s, ectx) : own;
-      out.push({ id: u.id, coords: clipSpanBounds(outline, s.clipBounds, u.id + ' span ' + k) });
+      const label = u.id + ' span ' + k;
+      out.push({ id: u.id, coords: yieldToDatedClaims(clipSpanBounds(outline, s.clipBounds, label), s, label) });
     }
   }
   for (const m of await assemblers()) {
