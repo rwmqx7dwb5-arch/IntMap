@@ -91,13 +91,25 @@ export function refineNationalFrontiers(strokes, sharedWays) {
  * has been replaced by a finer, proven continuous course. A native way already
  * adopted by the country layer only needs work on its remaining extent. */
 export function frontierGuides(reference, witness, nationalWays, sharedWays, toleranceKm, surveyed = []) {
-  const confirmed = surveyed.length ? samePlace(reference, surveyed, {
-    epsKm: GUIDE_TOLERANCE_KM, align: true, preserveUnmatched: true,
-    eligible: f => !f.properties?.course && !f.properties?.disputed,
-    alignProperties: (source, target) => ({ ...source.properties, ...target.properties }),
-  }) : null;
-  const fixed = confirmed?.aligned || [];
-  const refined = refineNationalFrontiers(fixed.length ? confirmed.era : reference, sharedWays);
+  let unmatched = reference;
+  const fixed = [];
+  for (const guide of surveyed) {
+    const scope = guide.frontierScope;
+    const identifies = ({ properties: p }) => p?._rec === scope.record && p?._gw === scope.owner;
+    const identified = scope && unmatched.some(identifies);
+    const { selected, rest } = scope ? partition(unmatched, identified ? identifies : f => f.properties?._rec !== scope.record)
+      : { selected: unmatched, rest: [] };
+    const confirmed = samePlace(selected, [guide], {
+      epsKm: identified ? scope.epsKm : GUIDE_TOLERANCE_KM,
+      corroboratingToleranceKm: GUIDE_TOLERANCE_KM, align: true, preserveUnmatched: true,
+      eligible: ({ properties: p }) => !p?.course && !p?.disputed,
+      alignProperties: (source, target) => ({ ...source.properties, ...target.properties }),
+    });
+    if (!confirmed.aligned.length) continue;
+    fixed.push(...confirmed.aligned);
+    unmatched = confirmed.era.concat(rest);
+  }
+  const refined = refineNationalFrontiers(unmatched, sharedWays);
   const { shared } = refined;
   const strokes = fixed.length ? refined.strokes.concat(fixed) : refined.strokes;
   const documented = fixed.concat(shared);

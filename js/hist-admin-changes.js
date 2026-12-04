@@ -13,6 +13,8 @@ const OHM_LINE_REVIEWS = [{
   units: ['MAR:Tarfaya@1958', 'MAR:Southern@1971'],
   latitude: 27 + 40 / 60, bbox: [-13.260, 27.611, -8.810, 27.667], surveyStartsAtWestCoast: true,
   frontierSurvey: { title: 'Franco-Spanish Convention of 1904, article 6', url: 'https://mjp.univ-perp.fr/constit/ma1904.htm' },
+  // The dated Morocco outline in CShapes is up to 0.88 km from the surveyed coastal end.
+  frontierScope: { record: 'cshapes', owner: 600, epsKm: 1 },
 }];
 const PARALLEL_EPSILON = 0.0001;
 
@@ -194,7 +196,7 @@ export function administrativeTransfers(record) {
       // become a country course via its copy at a different level.
       const { bbox, span: [west, east], latitude, frontierSurvey: { title, url } } = review;
       ways = outside(ways, { bbox }, null, p => reviewedWay(p, review, true));
-      surveyed.push({ type: 'Feature', geometry: { type: 'LineString',
+      surveyed.push({ type: 'Feature', frontierScope: review.frontierScope, geometry: { type: 'LineString',
         coordinates: [[west, latitude], [east, latitude]] },
         properties: { frontierSurvey: url, frontierAuthority: title } });
     }

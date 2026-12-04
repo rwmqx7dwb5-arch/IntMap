@@ -95,6 +95,23 @@ test('a documented course wins when an independently dated country record confir
   assert.ok(subdivisions.some(f => f.properties._frontierOrigin && f.geometry.coordinates.every(([x]) => x === 24)));
 });
 
+test('a survey’s documented source offset brings the shared line all the way to the coast', () => {
+  const lat = 27 + 40 / 60;
+  const west = -13.172764;
+  const coarse = ink([[-13.1708908081, 27.6745590770], [-13.1463432312, 27.6724307300],
+    [-13.0673398603, 27.6661102334], [-12.9, 27.6661], [-12.8, 27.6661]], { _rec: 'cshapes', _gw: 600 });
+  const nearby = ink([[west, lat - 0.002], [-12.9, lat - 0.002]], { _rec: 'cshapes', _gw: 609 });
+  const survey = ink([[west, lat], [-12.9, lat]], { frontierSurvey: 'https://example.org/source' });
+  survey.frontierScope = { record: 'cshapes', owner: 600, epsKm: 1 };
+  const { strokes } = frontierGuides([coarse, nearby], [coarse, nearby], [], [], 0.1, [survey]);
+  assert.ok(strokes.includes(nearby));
+  const adopted = strokes.filter(f => f.properties.frontierSurvey);
+  assert.ok(adopted.some(f => f.geometry.coordinates.some(([x, y]) => x === west && y === lat)));
+  const retained = strokes.filter(f => f.properties._gw === 600 && !f.properties.frontierSurvey);
+  assert.ok(retained.every(f => f.geometry.coordinates.every(([x]) => x >= -12.901)));
+  assert.ok(retained.some(f => f.geometry.coordinates.some(([x]) => x === -12.8)), 'keep the eastern continuation outside the survey window');
+});
+
 test('a native way can continue along the canonical country line beyond an adopted part of that same way', () => {
   const reference = [ink([[24.08,49],[24.08,50]], olderOutline.properties)];
   const ways = [publishedFrontier];
