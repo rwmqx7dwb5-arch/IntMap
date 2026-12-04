@@ -15,6 +15,7 @@ import { str, num, list, one, obj } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-attach-log.js';
 import { PRODUCT_KINDS, productKinds, WORKSPACES, chooseWorkspace, newWorkId, normalizeWork, withProduct, currentProducts, findProduct,
   compareProducts, fileOf, workToMarkdown, workToFile, workFromFile, deviceWorkStore, WORK_STATE } from './atlas-work-store.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 
 export function workStore() { return WORK_STATE.store || (WORK_STATE.store = deviceWorkStore(typeof indexedDB !== 'undefined' ? indexedDB : null)); }
@@ -168,7 +169,7 @@ export default [
       kind: one.apply(null, productKinds()), name: str(), product: str(), versions: list(num(1), 2, 2), note: str(),
       from: obj(), text: str(), language: str(), format: str(), columns: list(str()), keyColumns: list(str()), rows: list({}), svg: str(), spec: obj(), dataUrl: str(), mime: str(), projectId: str(), result: obj(),
       needs: obj(), as: one('md', 'json', 'file'), dataset: str(), limit: num(1, 200) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, note = K.note;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const S = workStore(), act = String(a.action || '');
       const refuse = (code, text, extra) => {
         let message;

@@ -3,6 +3,7 @@
 import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, mapPixelExtent, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
 import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks, svgLegendText } from './gis-map-linework.js';
 import { getOriginal, putOriginal, getMapCheckpoint, putMapCheckpoint, listMapCheckpoints, mapAttachmentScope } from './gis-map-source-store.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const KERNEL_VERSION = 'map-source-8';
 const MAX_SIDE = 2048; // Four million RGBA cells fit in 16 MiB. Report the actual sampling size.
@@ -915,7 +916,7 @@ export function mapSourceReason(code, L) {
 }
 
 export async function readMapSource(a, dctx, K, D, web, handoffText, callKey) {
-  const { R, L, note, warn, esc } = K;
+  const { L, esc } = K;
   const spec = a.mapSource;
   const signal = dctx?.signal;
   const r = await resolveMapSource(spec, a, { attachment: (name) => K.ATTACH_LOG?.find(K._curTurn, name),

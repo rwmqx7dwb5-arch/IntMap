@@ -9,6 +9,7 @@
  * ==========================================================================*/
 import { IntMapTime } from './chronos.js';
 import { rankAt, captureAt, captureLine, planClockMatch, sourceById, covers, pickForTime, clockMatchNote } from './imagery-registry.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 /** 'YYYY' → that year's mid-year day (a year asks «that year», not a day); 'YYYY-MM-DD' as is; anything else → null */
@@ -20,7 +21,7 @@ export function timeOf(t) {
 }
 
 export async function imageryInfoRun(a, K) {
-  const { R, warn, note, esc, L, geocode, GE } = K;
+  const { esc, L, geocode, GE } = K;
   let lng = null, lat = null, name = '';
   if (a.place) { const ll = await geocode(a.place); if (!ll) return R(false, warn(L('IntMap could not place «' + esc(String(a.place)) + '», so there is no point to look up pictures for.', 'IntMap は「' + esc(String(a.place)) + '」の場所を特定できませんでした。'))); lng = ll.lng; lat = ll.lat; name = ll.name || a.place; }
   if (lng == null && a.lng != null && isFinite(+a.lng) && isFinite(+a.lat)) { lng = +a.lng; lat = +a.lat; }
