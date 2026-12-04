@@ -14,15 +14,23 @@ test('Python sends classified rows through GIS filtering to a map layer', async 
         email: 'classification@example.invalid', app_metadata: { provider: 'google' }, user_metadata: {} },
     }));
   });
-  let calls = 0;
+  const calls = [];
   await context.route('**/functions/v1/ai-proxy', async route => {
     const payload = route.request().postDataJSON();
-    if (payload?.task !== 'atlas_classify') return route.fulfill({ status: 400, json: { error: 'unexpected_model_call' } });
-    calls++;
-    const rows = JSON.parse(payload.prompt).rows.map(value => ({
-      status: 'classified', label: JSON.parse(value).body.endsWith('reopened') ? 'open' : 'closed', probability: 0.95,
-    }));
-    return route.fulfill({ json: { text: JSON.stringify({ rows }), meta: { modelServed: 'd1.3-ultra' } } });
+    calls.push(payload?.task);
+    if (!['atlas_decide', 'atlas_classify'].includes(payload?.task)) {
+      return route.fulfill({ status: 400, json: { error: 'unexpected_model_call' } });
+    }
+    const input = JSON.parse(payload.prompt);
+    let answer;
+    if (payload.task === 'atlas_decide') {
+      answer = { index: input.candidates.findIndex(description => description.startsWith('body')), probability: 0.98 };
+    } else {
+      answer = { rows: input.rows.map(value => ({
+        status: 'classified', label: JSON.parse(value).body.endsWith('reopened') ? 'open' : 'closed', probability: 0.95,
+      })) };
+    }
+    return route.fulfill({ json: { text: JSON.stringify(answer), meta: { modelServed: 'd1.3-ultra' } } });
   });
 
   await page.goto('/');
@@ -39,7 +47,11 @@ test('Python sends classified rows through GIS filtering to a map layer', async 
       })),
     });
     const code = [
-      'classified = await cap_call("data.classify", {"dataset": "decision-pipeline-notices", "fields": ["body"],',
+      'chosen = await cap_call("data.decide", {"question": "Which column contains the notice text?",',
+      '    "candidatesRef": {"kind": "dataset-fields", "dataset": "decision-pipeline-notices", "version": ' + JSON.stringify(registry.versionOf(input.id)) + '}})',
+      'column = chosen["result"]["details"]["selection"]["id"]',
+      'assert column == "body"',
+      'classified = await cap_call("data.classify", {"dataset": "decision-pipeline-notices", "fields": [column],',
       '    "question": "Is the road now open?", "labels": ["open", "closed"], "outputColumn": "status"})',
       'c = classified["result"]["details"]["classification"]',
       'assert c["complete"] and c["covered"]',
@@ -62,6 +74,6 @@ test('Python sends classified rows through GIS filtering to a map layer', async 
   expect(result.source).toEqual(['notice-0', 'notice-2', 'notice-4', 'notice-6', 'notice-8', 'notice-10', 'notice-12']);
   expect(result.mapped).toBe(true);
   expect(result.surface).toBeTruthy();
-  expect(result.steps.executed).toBe(3);
-  expect(calls).toBe(3);
+  expect(result.steps.executed).toBe(4);
+  expect(calls).toEqual(['atlas_decide', 'atlas_classify', 'atlas_classify', 'atlas_classify']);
 });

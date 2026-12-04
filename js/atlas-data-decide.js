@@ -227,6 +227,7 @@ export async function decideFromData(action, dctx, K, getRegistry) {
   const fail = (code, en, jp, details) => R(false, warn(esc(L(en, jp))),
     { meta: { code, decisionGap: { reason: code, ...details }, userGoalSatisfied: false } });
   const turn = modelCallKey(dctx, K);
+  turn.turnId ||= dctx?.operationId;
   if (turn.parentTurnId) return fail('decision_parent_required', 'Ask the parent Atlas turn to run this decision.', '親のAtlasターンでこの判断を実行してください。');
   const signal = dctx?.signal ?? K.turnSignal?.();
   const { question, candidates, candidatesRef, sourceRef, dataset, row, field, multiple = false } = action;
@@ -303,7 +304,9 @@ export async function decideFromData(action, dctx, K, getRegistry) {
       ? [held.upstreamIncomplete ? 'source_incomplete' : 'source_completeness_unknown'] : [])];
   return R(true, note(esc(L('Source passages located: ', '抽出した原文箇所数 ')) + spans.length), {
     ...(missing.length && { exec: { status: 'partial' } }),
-    meta: { extraction: { ...held.source, spans, truncated: !!missing.length, offsets: answer.offsets,
+    meta: { code: missing.length ? 'DECISION_EXTRACTION_PARTIAL' : 'OK',
+      progressKey: JSON.stringify([held.source.version, processed.start, processed.end, spans.length]),
+      extraction: { ...held.source, spans, truncated: !!missing.length, offsets: answer.offsets,
       range: { offsets: 'utf16', requested, processed, available: { start: 0, end: held.text.length } },
       status: missing.length ? 'partial' : spans.length ? 'matched' : 'no_match', missing,
       ...(next && { nextSourceRef: next }) }, externalSource: held.external === true && spans.length > 0, userGoalSatisfied: !missing.length },
