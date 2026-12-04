@@ -16,7 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { str, num, list, one } from './atlas-caps.js';
 import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -25,7 +25,7 @@ import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) t
 const TABLE_PREVIEW_ROWS = 20;
 const TABLE_PREVIEW_COLUMNS = 12;
 const TABLE_CELL_PREVIEW = 160;
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 function tableHtml(title, fields, rows, total, dataset, nonFinite, { L }) {
   const columns = fields.slice(0, TABLE_PREVIEW_COLUMNS);

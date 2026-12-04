@@ -18,6 +18,7 @@
  * ==========================================================================*/
 /* (#R199) The six subsystems that left this file, plus (#R285) the persona. Real ES imports — not window.IntMapModules, not load
    order: the bundler resolves each binding by name, so a missing or renamed export is a BUILD error rather than a silent undefined at runtime. See DEV-NOTES #R199. */
+import { IntMapSafe } from './safe-html-module.js';
 import { researchLayers, watchLayerChanges } from './layer-state.js';
 import { makePaintWhenDrawable } from './atlas-paint-wait.js';   /* one wait for «can it be drawn yet» — the painters no longer poll on their own clock */
 import { notify } from './notify.js';   /* (2026-11-26) the app's one toast: quiet while a turn runs — imported from its owner, not read off window */
@@ -138,7 +139,7 @@ export function atlasConsole(HOST){
     const safeUrl=value=>IntMapSafe.url(value);
     const datasetRegistry=()=>window.IntMapData;
     const needModule=name=>window.IntMapLazy?.need(name);
-    const esc=s=>window.IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
+    const esc=s=>IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
     const lx=arr=>L.arr(arr);   /* (#R241) through `pick()` itself, so a language past the arguments given gets its inline-table entry instead of English at index 0 */
     const nm=s=>{ try{ return cName(s); }catch(_){ return s&&(s.nameEn||s.nameJp)||'?'; } };
     function fmtVal(metric,v){ if(v==null||isNaN(v)) return '—';
@@ -1352,11 +1353,11 @@ export function atlasConsole(HOST){
       const grad='linear-gradient(90deg,'+_choroRamp.join(',')+')';
       const title=L('map shading','地図の濃淡','Kartenfärbung','окраска карты','sombreado del mapa');
       const max=L('Max','最高','Höchster','Макс.','Máx.'), min=L('Min','最低','Niedrigster','Мин.','Mín.');
-      const titleHtml=globalThis.IntMapSafe.markup`<div style="font-weight:600;margin:2px 0 5px;">${lx(m.label)} — ${title}</div>`;
-      const scaleHtml=globalThis.IntMapSafe.markup`<div style="height:12px;border-radius:6px;background:${grad};margin:4px 0;"></div><div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);"><span>${bottom?hiTxt:loTxt}</span><span>${bottom?loTxt:hiTxt}</span></div>`;
-      const rangeHtml=globalThis.IntMapSafe.markup`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${max}: ${nm(countryStats[top.code])} (${fmtVal(metricKey,top.raw)}) · ${min}: ${nm(countryStats[bot.code])} (${fmtVal(metricKey,bot.raw)})</div>`;
-      const html=globalThis.IntMapSafe.markup`${titleHtml}${scaleHtml}${rangeHtml}`;
-      const _cr=R(true, globalThis.IntMapSafe.markup`${note(html)}${cWarn}`, {meta:{painted:{choro:Object.keys(_choroState)}}}); Object.assign(_cr.meta, metricResult(metricKey, sorted.map(p=>({code:p.code,val:p.raw})), 'map')); return _cr; }   /* (atlas-answer-integrity) …and what the shading is OF, its data year and its source — js/atlas-metrics.js `metricResult` */   /* (#R760) declared, so a redraw of the same state is `already_there` — tests/atlas-agent-repeat-checks.test.mjs (#R760) */
+      const titleHtml=IntMapSafe.markup`<div style="font-weight:600;margin:2px 0 5px;">${lx(m.label)} — ${title}</div>`;
+      const scaleHtml=IntMapSafe.markup`<div style="height:12px;border-radius:6px;background:${grad};margin:4px 0;"></div><div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-muted);"><span>${bottom?hiTxt:loTxt}</span><span>${bottom?loTxt:hiTxt}</span></div>`;
+      const rangeHtml=IntMapSafe.markup`<div style="font-size:11px;color:var(--text-muted);margin-top:5px;">${max}: ${nm(countryStats[top.code])} (${fmtVal(metricKey,top.raw)}) · ${min}: ${nm(countryStats[bot.code])} (${fmtVal(metricKey,bot.raw)})</div>`;
+      const html=IntMapSafe.markup`${titleHtml}${scaleHtml}${rangeHtml}`;
+      const _cr=R(true, IntMapSafe.markup`${note(html)}${cWarn}`, {meta:{painted:{choro:Object.keys(_choroState)}}}); Object.assign(_cr.meta, metricResult(metricKey, sorted.map(p=>({code:p.code,val:p.raw})), 'map')); return _cr; }   /* (atlas-answer-integrity) …and what the shading is OF, its data year and its source — js/atlas-metrics.js `metricResult` */   /* (#R760) declared, so a redraw of the same state is `already_there` — tests/atlas-agent-repeat-checks.test.mjs (#R760) */
     /* ==== (#R75) vision §10/§13 groundwork — metric series shared by explore & scoreMap ==== */
     const { METRICS, XMET, VMET, XVMET, metAll, metKeys, metSpec, unknownMetric, isRankableCountry, metricResult } = makeAtlasMetrics(HOST, { LA, lx, L, esc });   /* (#R740) ONE metric set and ONE resolver — js/atlas-metrics.js, where the production measurement behind it is written. ⚠ INSTANTIATED HERE, below `warn`/`R`, because those are `const`s of this closure: a hand-off written where METRICS used to stand (line 94) would read them inside their temporal dead zone. */
     /* one component (bundled metric or a World-Bank indicator code) → {label, vals:{ISO3:num}, log} */
@@ -3362,7 +3363,7 @@ export function atlasConsole(HOST){
           r=RESULTS.toLegacy(_ar); }
         catch(e){ r=R(false, warn(esc(actLabel(a))+': '+esc((e&&e.message)||'error'))); }
         if(superseded()||signal?.aborted) return fails;
-        if(!r||typeof r!=='object') r=R(true, globalThis.IntMapSafe.markup`${r||''}`);
+        if(!r||typeof r!=='object') r=R(true, IntMapSafe.markup`${r||''}`);
         if(_ar){ try{ a.__result=_ar; if(_ar.status!=='completed') a.__status=_ar.status; }catch(_){} }
         /* ⚠ A STEP THAT IS WAITING ON THE USER IS NOT A FAILURE, AND MUST NOT BE REPAIRED AS ONE.
            The repair pass exists to find ANOTHER way to reach an unmet goal; aimed at a question the

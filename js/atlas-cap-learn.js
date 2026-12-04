@@ -14,10 +14,11 @@
  *  learn.class (wave4-education) — CLASS SETS: the teacher's side of a challenge link (js/quest-class.js and its board):
  *  make a set, list the sets, read a set's results, open or close it for hand-ins, open the board.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, one } from './atlas-caps.js';
 import { R, note, warn } from './atlas-legacy-result.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {

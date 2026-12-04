@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, one, int, loose, noArgs } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
@@ -24,7 +25,7 @@ import { registryConsistency, missingUiEntries, probeAiProxy } from './atlas-sel
 import { capabilityEntries } from './atlas-caps.js';
 import { R, note, warn } from './atlas-legacy-result.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* ══ (atlas-os) ATLAS ITSELF — the registry it booted with, the AI relay, the buttons its commands name ═══
    js/atlas-selfcheck.js holds the three readings; this renders them. Each line is green, red, or GREY for
@@ -243,7 +244,7 @@ export default [
       }
       let h = '<div style="font-weight:600;margin:2px 0 6px;">' + icon('sparkle') + ' ' + esc(L('What’s new in IntMap', 'IntMap の新着')) + ' <span style="font-size:11px;color:var(--text-muted);font-weight:400;">' + esc(D.entries.length + ' / ' + D.total) + '</span></div>';
       if (!D.entries.length) h += '<div style="font-size:12px;">' + esc(since ? L('Nothing announced since ' + since + '.', since + ' 以降のお知らせはありません。') : L('Nothing has been announced yet.', 'まだお知らせはありません。')) + '</div>';
-      h += D.entries.map((e) => '<div style="font-size:12.5px;line-height:1.5;margin:4px 0;"><span style="color:var(--text-muted);font-size:11px;">' + esc(e.date) + (e.unread ? ' · ' + esc(L('not yet seen here', 'この端末では未読')) : '') + '</span><br>' + esc(e.text) + (e.url ? ' <a href="' + esc(window.IntMapSafe.url(e.url)) + '" target="_blank" rel="noopener" style="font-size:11px;">#' + esc(e.pr) + '</a>' : '') + '</div>').join('');
+      h += D.entries.map((e) => '<div style="font-size:12.5px;line-height:1.5;margin:4px 0;"><span style="color:var(--text-muted);font-size:11px;">' + esc(e.date) + (e.unread ? ' · ' + esc(L('not yet seen here', 'この端末では未読')) : '') + '</span><br>' + esc(e.text) + (e.url ? ' <a href="' + esc(IntMapSafe.url(e.url)) + '" target="_blank" rel="noopener" style="font-size:11px;">#' + esc(e.pr) + '</a>' : '') + '</div>').join('');
       return R(true, h, { exec: { whatsNew: { entries: D.entries.map((e) => ({ id: e.id, date: e.date, text: e.text, pr: e.pr, unread: e.unread })), total: D.total } },
         meta: { code: 'OK', category: 'ok', retryable: false, produced: ['explanation'], userGoalSatisfied: true } });
     },

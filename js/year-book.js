@@ -41,7 +41,7 @@ import { clockFor } from './proxy-fetch.js';   /* the war rows' spans, as the ti
 /* (time-index-unify) the one index of dated events — its records, its year cut, and the reader the page shares with «On this day» */
 import { warRecords, records, inYear, loadIndex, eventName, eventDesc, dateWords } from './time-index.js';
 import { note } from './atlas-legacy-result.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
 
 const R_EARTH = 6378137;   /* WGS84 equatorial radius (m) — the sphere the ring area below is computed on */
 const D2R = Math.PI / 180;
@@ -99,7 +99,7 @@ export function polityKey(p) {
 /** the app's one escaper (js/safe-html.js) */
 /** the app's one escaper (js/safe-html.js), as text for markup — exported under a name no other file defines, so the
     output-taint gate can judge an importer's call by this definition alone (js/journey-through-time.js) */
-export function htmlText(s) { return globalThis.IntMapSafe.html(String(s == null ? '' : s)); }
+export function htmlText(s) { return IntMapSafe.html(String(s == null ? '' : s)); }
 const esc = htmlText;
 /** the border records the era layer draws (js/time-borders.js, published by js/app-body.js) — the one place this file reads them */
 export const bordersNow = () => window.IntMapTimeBorders;
@@ -480,5 +480,5 @@ export function atlasHtml(r, when, show, lang) {
   if (E && E.countries) out += '<div>' + esc(t('Maddison Project (by country code, not polity): population stated for ' + E.popStated + ' countries, ', 'Maddison Project（国コード別・政体別ではない）: ' + E.popStated + ' か国の人口、')) + E.byPop.slice(0, 6).map((x) => esc(x.name) + ' ' + (x.pop / 1e6).toFixed(1) + 'M').join(' · ') + '</div>';
   const Ly = r.layers;
   if (Ly && !Ly.failed) out += '<div>' + esc(t(Ly.stated + ' layers have a source stating this instant', Ly.stated + ' のレイヤーにこの時点を述べる典拠があります')) + '</div>';
-  return globalThis.IntMapSafe.trusted(out);
+  return IntMapSafe.trusted(out);
 }

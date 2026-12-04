@@ -13,6 +13,7 @@
  *  live host through `HOST`), rebound below under the ORIGINAL names so the body stays byte-identical.
  *  tests/atlas-console-kernel-checks.test.mjs (#R199) re-derives that byte-identity from the two files on every commit.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { everyTick } from './runtime.js';   /* (#R408) the one timer wheel — see js/runtime.js */
 import { IntMapLang } from './lang-registry.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) a volcano's record, named by the same ref as every other real-world object */
@@ -423,11 +424,11 @@ export function makeAtlasControls(HOST, CTX) {
     let out='';
     try{
       if(!ll) return '';
-      if(ll.ambiguous&&ll.alt&&ll.alt[0]) out = globalThis.IntMapSafe.markup`${out}<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${icon('warning')} ${L('That name also matches {o}; this run uses {u}.','この名前は「{o}」にも一致します。この実行では「{u}」を使いました。','Der Name passt auch auf {o}; dieser Lauf nutzt {u}.','Это название подходит также к {o}; здесь использовано {u}.','Ese nombre también coincide con {o}; esta ejecución usa {u}.').split('{o}').join(ll.alt[0].name).split('{u}').join(ll.name)}</div>`;
+      if(ll.ambiguous&&ll.alt&&ll.alt[0]) out = IntMapSafe.markup`${out}<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">${icon('warning')} ${L('That name also matches {o}; this run uses {u}.','この名前は「{o}」にも一致します。この実行では「{u}」を使いました。','Der Name passt auch auf {o}; dieser Lauf nutzt {u}.','Это название подходит также к {o}; здесь использовано {u}.','Ese nombre también coincide con {o}; esta ejecución usa {u}.').split('{o}').join(ll.alt[0].name).split('{u}').join(ll.name)}</div>`;
       const obs=await window.IntMapRadiation.observedAround(+ll.lat,+ll.lng,200);
       if(obs.length){
         const top=obs.slice(0,3).map(s=>((s.name||s.code)+' '+(s.nsvh==null?'—':s.nsvh)+' nSv/h ('+s.km.toFixed(0)+' km)')).join(' · ');
-        out = globalThis.IntMapSafe.markup`${out}<div style="font-size:11.5px;margin-top:4px;">${icon('gauge')} ${L('Measured right now near the source','いま放出源の近くで実測されている値','Aktuell nahe der Quelle gemessen','Измерено сейчас рядом с источником','Medido ahora cerca de la fuente')}: ${top}</div><div style="font-size:10.5px;color:var(--text-muted);">${L('These are observations, not part of the model above. 50–200 nSv/h is ordinary natural background, and rain alone can treble a station for a few hours.','これは観測値であって、上のモデルの一部ではありません。50〜200 nSv/h は通常の自然放射線量で、降雨だけでも数時間は3倍になりえます。','Das sind Messwerte, nicht Teil des Modells oben. 50–200 nSv/h ist normaler Untergrund, und Regen allein kann eine Station für Stunden verdreifachen.','Это измерения, а не часть модели выше. 50–200 нЗв/ч — обычный фон, и один только дождь может утроить показания на несколько часов.','Son observaciones, no parte del modelo anterior. 50–200 nSv/h es fondo natural normal, y la lluvia sola puede triplicar una estación durante horas.')}</div>`;
+        out = IntMapSafe.markup`${out}<div style="font-size:11.5px;margin-top:4px;">${icon('gauge')} ${L('Measured right now near the source','いま放出源の近くで実測されている値','Aktuell nahe der Quelle gemessen','Измерено сейчас рядом с источником','Medido ahora cerca de la fuente')}: ${top}</div><div style="font-size:10.5px;color:var(--text-muted);">${L('These are observations, not part of the model above. 50–200 nSv/h is ordinary natural background, and rain alone can treble a station for a few hours.','これは観測値であって、上のモデルの一部ではありません。50〜200 nSv/h は通常の自然放射線量で、降雨だけでも数時間は3倍になりえます。','Das sind Messwerte, nicht Teil des Modells oben. 50–200 nSv/h ist normaler Untergrund, und Regen allein kann eine Station für Stunden verdreifachen.','Это измерения, а не часть модели выше. 50–200 нЗв/ч — обычный фон, и один только дождь может утроить показания на несколько часов.','Son observaciones, no parte del modelo anterior. 50–200 nSv/h es fondo natural normal, y la lluvia sola puede triplicar una estación durante horas.')}</div>`;
       }
     }catch(_){ /* the measured half is an addition to the answer, never a reason to lose it */ }
     return out;

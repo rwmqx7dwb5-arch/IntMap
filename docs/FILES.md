@@ -1996,6 +1996,7 @@ safe-html.js                      **出力の無害化の唯一の正本** `wind
                                   markup（落ちる場所で escape するタグ）, trusted, isMarkup}。アプリ
                                   （src/main.js）・sources.html・admin.html・ES module（import）・Node の検査が同じ
                                   ファイルを読む。他の場所の独自エスケープは scripts/safe-output.mjs の台帳が数える
+safe-html-module.js               ES module 用の入口。同じ IntMapSafe オブジェクトを export する
 icons.js                          **アイコンの唯一の置き場** `window.IntMapIcons`＋ES export。24 グリッド・線幅 1.75・丸い端・
                                   currentColor の線画を名前で持つ（ICON_NAMES）。icon()＝markup（IntMapSafe.markup 製）、
                                   iconNode()＝<svg> 要素、withIcons()＝訳文の `{icon:名前}` を描く、iconImageData()＝地図の

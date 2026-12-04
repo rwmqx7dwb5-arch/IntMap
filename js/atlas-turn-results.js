@@ -2,7 +2,7 @@
  * Operations can declare a resultKey for repeated executions of exactly the same work.
  * An artifact can declare its stable ID and revision to replace an earlier edition.
  */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { stable } from './atlas-job-core.js';
 import { makeAtlasCapabilities } from './atlas-capabilities.js';   /* (atlas-one-declaration) the table of spellings, when none is injected */
 
@@ -18,7 +18,7 @@ export function plainText(h) {
 }
 /* {rest, prose}: the HTML with every marked sentence taken out, and those sentences. An unclosed marker keeps its text in `rest` — nothing is dropped by a malformed fragment. */
 export function proseSplit(html) {
-  const { isMarkup, markup } = globalThis.IntMapSafe;
+  const { isMarkup, markup } = IntMapSafe;
   const s = String(html ?? '');
   const typed = isMarkup(html), source = typed ? html : s;
   const re = /<!--(\/?)atl:p-->/g, rest = [], prose = [];

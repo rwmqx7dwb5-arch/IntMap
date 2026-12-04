@@ -57,9 +57,9 @@
  *  tests/atlas-turn-checks.test.mjs (#R419) drives THIS module, the one the browser runs, with no browser.
  * ==========================================================================*/
 
-import './safe-html.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe; markCancelled takes its note as markup */
+import { IntMapSafe } from './safe-html-module.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe; markCancelled takes its note as markup */
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 export function makeAtlasTurnContinuity() {
   return (function () {
@@ -127,7 +127,7 @@ export function makeAtlasTurnContinuity() {
      * #R142 needs the Stop button and the supersede path to paint the identical thing).
      */
     function markCancelled(el, noteHtml) {
-      const note = globalThis.IntMapSafe.markup`${noteHtml}`;
+      const note = IntMapSafe.markup`${noteHtml}`;
       try {
         if (!el) return;
         /* the thinking dots ARE the unfinished part — replace exactly them */

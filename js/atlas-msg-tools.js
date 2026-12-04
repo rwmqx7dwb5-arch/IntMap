@@ -29,7 +29,7 @@
  * ==========================================================================*/
 
 import { iconNode } from './icons.js';
-import './safe-html.js';   /* the one output encoder — publishes globalThis.IntMapSafe (the button labels below are escaped with it) */
+import { IntMapSafe } from './safe-html-module.js';   /* the one output encoder — publishes globalThis.IntMapSafe (the button labels below are escaped with it) */
 
 /* the desktop rules, in the order and the wording they had inside the kernel's style string */
 export const MSG_TOOLS_CSS = ''
@@ -89,7 +89,7 @@ export function requestCostLine(cost, L) {
 }
 
 export function requestCutNote(stop, cost, checkpoint, L) {
-  const markup = globalThis.IntMapSafe.markup;
+  const markup = IntMapSafe.markup;
   const budget = checkpoint?.budgetCode;
   let why;
   if (budget === 'request_cost') why = L('The request’s remaining budget could not cover the next AI call.', '依頼全体の残り予算では、次のAI呼び出しの費用を予約できませんでした。');

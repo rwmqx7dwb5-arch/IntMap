@@ -13,6 +13,7 @@
  *  live host through `HOST`), rebound below under the ORIGINAL names so the body stays byte-identical.
  *  tests/atlas-console-kernel-checks.test.mjs (#R199) re-derives that byte-identity from the two files on every commit.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 export function makeAtlasSims(HOST, CTX) {
   const GE=CTX.GE, L=CTX.L, _fetchJSON=CTX._fetchJSON, diskFillPolys=CTX.diskFillPolys, geo=CTX.geo;
     /* ---- (#R72) animated FLIGHT engine (ICBM / plane / cruise viewpoint along a great circle) ---- */
@@ -168,7 +169,7 @@ export function makeAtlasSims(HOST, CTX) {
     function ballisticProfileSVG(sol,km){ const W=300,H=124,pL=30,pR=10,pT=12,pB=20, iw=W-pL-pR, ih=H-pT-pB;
       const N=90; let d=''; for(let i=0;i<=N;i++){ const f=i/N, x=pL+f*iw, y=pT+ih-(ballisticAlt(sol,f)/(sol.apogee||1))*ih; d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' '; }
       const apX=pL+0.5*iw;
-      return globalThis.IntMapSafe.trusted('<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:340px;margin:4px 0;">'
+      return IntMapSafe.trusted('<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:340px;margin:4px 0;">'
         +'<rect x="'+pL+'" y="'+pT+'" width="'+iw+'" height="'+ih+'" fill="rgba(120,150,200,0.06)" stroke="rgba(128,128,128,0.3)" stroke-width="0.6"/>'
         +'<line x1="'+pL+'" y1="'+(pT+ih)+'" x2="'+(pL+iw)+'" y2="'+(pT+ih)+'" stroke="rgba(128,128,128,0.5)" stroke-width="0.8"/>'
         +'<path d="'+d+'" fill="none" stroke="#ff453a" stroke-width="2"/>'

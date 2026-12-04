@@ -16,7 +16,7 @@
  *  tests/atlas-console-kernel-checks.test.mjs (#R199) re-derives that byte-identity from the two files on every commit.
  * ==========================================================================*/
 import { makeAtlasAnnotate } from './atlas-annotate.js';   /* (#R492) the in-reply unit / clock / abbreviation notes — js/atlas-annotate.js */
-import './safe-html.js';   /* (safe-output-single-module) the one output encoder — publishes globalThis.IntMapSafe */
+import { IntMapSafe } from './safe-html-module.js';   /* (safe-output-single-module) the one output encoder — publishes globalThis.IntMapSafe */
 import { makeAtlasMarkdown, mapReplyCode } from './atlas-markdown.js';   /* (#R494) the block parser — see the header of that file */
 import { makeAtlasHighlight } from './atlas-highlight.js';  /* (#R494) code-block token colouring */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
@@ -337,7 +337,7 @@ export function makeAtlasReply(HOST, CTX) {
          (IntMapSafe.trusted): every author text run above went through esc(), the parser and the annotation pass emit only
          their own tags, and the held blocks are our code/table markup and KaTeX output (trust:false). A reader in another
          file interpolates it into a template, which takes this object as it is and escapes anything that is not one. */
-      return globalThis.IntMapSafe.trusted(html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||'')); }
+      return IntMapSafe.trusted(html.replace(/B(\d+)/g,(m,i)=>B[+i]||'').replace(/I(\d+)/g,(m,i)=>I[+i]||'')); }
     mdMini.withProseTransform=mdMini;
     /* (#R156) ONE-TIME wiring for the renderer's interactive bits, at document level so it works in EVERY Atlas
        surface (floating panel, sidebar tab, workspace window): (a) a Copy button on each code block copies the raw
@@ -491,10 +491,10 @@ export function makeAtlasReply(HOST, CTX) {
          the screen as "these are the sources" — a claim about provenance that the code knew was false.
          The cap on what is VISIBLE stays (six cards is the row this layout was designed for); what
          changes is that the rest are rendered, hidden, behind a chip that says how many there are. */
-      const html = globalThis.IntMapSafe.markup;
+      const html = IntMapSafe.markup;
       const card = (c) => {
         const domain = c.agg && c.src ? c.src : c.host;
-        const url = globalThis.IntMapSafe.url(c.url);
+        const url = IntMapSafe.url(c.url);
         return html`<a class="atl-lc" href="${url}" target="_blank" rel="noopener"><img class="atl-lc-ico" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(c.host)}&amp;sz=64" alt="" loading="lazy" data-im-error="hideSelf"><span class="atl-lc-tx"><span class="atl-lc-t">${c.title}</span><span class="atl-lc-d">${domain}</span></span></a>`;
       };
       const shown = clean.slice(0,6).map(card), restList = clean.slice(6);
@@ -504,7 +504,7 @@ export function makeAtlasReply(HOST, CTX) {
     }catch(_){ return ''; } }
     function listHtml(title,list,metric){ if(!list||!list.length) return note(icon('warning')+' '+L('No matching countries / metric unavailable.','該当国なし／指標が利用できません。','Keine passenden Länder / Kennzahl nicht verfügbar.','Нет данных по показателю.','Sin países coincidentes / métrica no disponible.'));
       const painted=highlight(list.map(r=>r.code)); fitTo(list.map(r=>r.code));
-      const html = globalThis.IntMapSafe.markup;
+      const html = IntMapSafe.markup;
       const rows = list.map(r=>html`<li>${r.name} <span style="color:var(--text-muted);">${fmtVal(metric,r.val)}</span></li>`);
       const warning = painted?'':warn(L('The map highlight could not be drawn (map still loading)','地図上のハイライトは描画できませんでした（地図読込中）','Kartenhervorhebung konnte nicht gezeichnet werden','Выделение на карте не нарисовано','El resaltado en el mapa no se pudo dibujar'));
       return html`<div style="font-weight:600;margin:2px 0 4px;">${title}</div><ol style="margin:0;padding-left:22px;line-height:1.65;font-size:12px;">${rows}</ol>${warning}`;

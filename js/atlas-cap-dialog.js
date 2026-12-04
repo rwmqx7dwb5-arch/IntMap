@@ -16,10 +16,11 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, list, obj } from './atlas-caps.js';
 import { R, warn } from './atlas-legacy-result.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export default [
   {

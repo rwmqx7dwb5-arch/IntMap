@@ -35,7 +35,7 @@
  *  (latency()). window.IntMapAtlasDebug.latency() reads it — the same numbers before and after.
  * ==========================================================================*/
 
-import './safe-html.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe, the default escaper below */
+import { IntMapSafe } from './safe-html-module.js';   /* (output-taint) the one output encoder — publishes globalThis.IntMapSafe, the default escaper below */
 import { makePlanView } from './atlas-plan.js';   /* (atlas-plan-on-map) Atlas's plan, its observed states and the way back to what each step drew — in the work trace since atlas-progress-one */
 
 /* ══ makeDraftReader — the top-level string fields of a JSON object that is still arriving ═════
@@ -136,7 +136,7 @@ export function thoughtHeadline(text) {
 export function makeAtlasLive(HOST, deps) {
   deps = deps || {};
   const L = deps.L || ((en) => en);
-  const markup = globalThis.IntMapSafe.markup;
+  const markup = IntMapSafe.markup;
   const md = deps.mdMini || ((s) => markup`${s}`);   /* the reply's markdown renderer returns markup */
   const PROG = deps.progress || null;
   const now = () => { try { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); } catch (_) { return Date.now(); } };

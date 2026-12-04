@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { list, obj, counted } from './atlas-caps.js';
 import { checkView, viewSchema, SWITCH, blockShapes, BLOCKS, LIMITS, boardHtml } from './atlas-ui-spec.js';   /* (declarative-workspace) the view's kinds, schema and check */
 import { plainText } from './atlas-turn-results.js';
@@ -49,7 +50,7 @@ export default [
           const cutW=itemCut.dropped?warn(K.L('Only the first '+itemCut.used+' of '+itemCut.received+' controls were drawn; '+itemCut.dropped+' were left out.','コントロール '+itemCut.received+' 件のうち先頭 '+itemCut.used+' 件だけを描きました。残り '+itemCut.dropped+' 件は描いていません。')):'';
           /* (atlas-controls-receipts) meta.drawn is what is on the page; meta.problems what was asked and is not */
           const meta = Object.assign({ drawn: c.drawn }, itemCut.dropped ? { counted: cutMeta, userGoalSatisfied: false } : {}, c.problems.length ? { problems: c.problems.map((p) => ({ at: p.at, code: p.code })) } : {});
-          return R(!!c.html, globalThis.IntMapSafe.markup`${c.html||warn('')}${cutW}`, { meta }); }
+          return R(!!c.html, IntMapSafe.markup`${c.html||warn('')}${cutW}`, { meta }); }
     },
   },
   /* ⚠⚠ (declarative-workspace) A VIEW — the third thing an answer may BE, after the map (map.compose) and the chart
@@ -94,14 +95,14 @@ export default [
           if (!r || r.ok === false) { problems.push({ at: at + '.chart', code: (r && r.meta && r.meta.code) || 'not_drawn', why: plainText((r && r.html) || '') || L('the chart was not drawn', 'グラフを描けませんでした') }); continue; }
           h = r.html;
         }
-        const heading = b.title ? globalThis.IntMapSafe.markup`<div class="atl-ui-bt">${b.title}</div>` : '';
-        parts.push(globalThis.IntMapSafe.markup`<div class="atl-ui-b" data-kind="${b.kind}">${heading}${h}</div>`);
+        const heading = b.title ? IntMapSafe.markup`<div class="atl-ui-bt">${b.title}</div>` : '';
+        parts.push(IntMapSafe.markup`<div class="atl-ui-b" data-kind="${b.kind}">${heading}${h}</div>`);
       }
       if (problems.length) return R(false, refusal(problems, K), { meta: { code: 'invalid_view', problems: problems.map((p) => ({ at: p.at, code: p.code })) } });
       const title = a.title ? String(a.title) : '';
-      const heading = title ? globalThis.IntMapSafe.markup`<div class="atl-ui-t">${title}</div>` : '';
-      const section = title ? globalThis.IntMapSafe.markup`<section class="atl-ui" aria-label="${title}">${heading}${parts}</section>`
-        : globalThis.IntMapSafe.markup`<section class="atl-ui">${parts}</section>`;
+      const heading = title ? IntMapSafe.markup`<div class="atl-ui-t">${title}</div>` : '';
+      const section = title ? IntMapSafe.markup`<section class="atl-ui" aria-label="${title}">${heading}${parts}</section>`
+        : IntMapSafe.markup`<section class="atl-ui">${parts}</section>`;
       return R(true, section,
         { meta: { view: { blocks: a.blocks.length, kinds: a.blocks.map((b) => b.kind) }, drawn: drawnCtl } });
     },

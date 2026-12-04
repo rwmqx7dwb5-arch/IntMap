@@ -39,7 +39,7 @@
    layout or the notebook's ceiling changes. This table is the one place they are written. */
 import * as BoardSpec from './board-spec.js';
 import { icon } from './icons.js';
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 
 import { textProblems } from './ui-text-rules.js';   /* the url / markup refusals — one copy, shared with js/board-spec.js */
 
@@ -270,7 +270,7 @@ export function tableMarkdown(b, num) {
 }
 
 export function metricsHtml(b, X) {
-  const markup = globalThis.IntMapSafe.markup;
+  const markup = IntMapSafe.markup;
   const tiles = b.items.map((m) => {
     const v = typeof m.value === 'number' ? X.num(m.value) : String(m.value);
     const d = isNum(m.delta) ? m.delta : null;
@@ -285,12 +285,12 @@ export function metricsHtml(b, X) {
 
 /** The button carries the place or coordinates read by the existing flyTo handler. */
 export function placesHtml(b) {
-  const markup = globalThis.IntMapSafe.markup, esc = globalThis.IntMapSafe.html;
+  const markup = IntMapSafe.markup, esc = IntMapSafe.html;
   const buttons = b.items.map((p) => {
     const at = (p.place ? ' data-place="' + esc(p.place) + '"' : '')
       + (isNum(p.lat) && isNum(p.lng) ? ' data-lat="' + esc(String(p.lat)) + '" data-lng="' + esc(String(p.lng)) + '"' : '')
       + (isNum(p.zoom) ? ' data-zoom="' + esc(String(p.zoom)) + '"' : '');
-    return globalThis.IntMapSafe.trusted('<button type="button" class="atl-ui-go" data-effect="none"' + at + '>'
+    return IntMapSafe.trusted('<button type="button" class="atl-ui-go" data-effect="none"' + at + '>'
       + icon('pin', { size: 14 }) + '<span>' + esc(p.label) + '</span></button>');
   });
   return markup`<div class="atl-ui-p">${buttons}</div>`;
@@ -298,7 +298,7 @@ export function placesHtml(b) {
 
 /** Render an inert board definition. The workspace opens only when the reader presses its card. */
 export function boardHtml(board, X) {
-  const markup = globalThis.IntMapSafe.markup;
+  const markup = IntMapSafe.markup;
   const spec = board.spec || {}, ws = Array.isArray(spec.widgets) ? spec.widgets.map((w) => w && w.kind).filter(Boolean) : [];
   const rows = spec.data && Array.isArray(spec.data.rows) ? spec.data.rows.length : null;
   const summary = (rows != null ? rows + X.L(' rows · ', ' 行 · ') : '') + ws.join(' + ');
@@ -307,5 +307,5 @@ export function boardHtml(board, X) {
 }
 
 export function sourceHtml(b, X) {
-  return b.source ? globalThis.IntMapSafe.markup`<div class="atl-ui-src">${X.L('Source', '出典')}: ${b.source}</div>` : '';
+  return b.source ? IntMapSafe.markup`<div class="atl-ui-src">${X.L('Source', '出典')}: ${b.source}</div>` : '';
 }

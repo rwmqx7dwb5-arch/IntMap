@@ -38,6 +38,7 @@
  *  shipped file, with no browser.
  * ==========================================================================*/
 
+import { IntMapSafe } from './safe-html-module.js';
 import { note, warn } from './atlas-legacy-result.js';
 import { loadData } from './data-door.js';   /* (data-one-door) the shipped data/ files, one read each */
 
@@ -529,7 +530,7 @@ export function makeAtlasAdmin1(deps) {
        if the reader asked for that; a capability that both computes and draws gets a verdict about
        the drawing, and a correct answer would be called `not_rendered`. */
     async function coverageAnswer(a, D) {
-      const L = D.L, markup = globalThis.IntMapSafe.markup;
+      const L = D.L, markup = IntMapSafe.markup;
       const km = +(a.km != null ? a.km : (a.radiusKm != null ? a.radiusKm : 0));
       const pts = Array.isArray(a.points)
         ? a.points.filter((p) => Array.isArray(p) && isFinite(+p[0]) && isFinite(+p[1])).map((p) => [+p[0], +p[1]])

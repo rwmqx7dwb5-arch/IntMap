@@ -36,8 +36,8 @@ import { numberEvidence } from './atlas-number-evidence.js';
 import { IntMapLang } from './lang-registry.js';
 import { collectObstacles, fitOverlay } from './geo-engine.js';
 /* (safe-output-single-module) the ONE URL guard — js/safe-html.js publishes globalThis.IntMapSafe */
-import './safe-html.js';
-const markup = globalThis.IntMapSafe.markup;
+import { IntMapSafe } from './safe-html-module.js';
+const markup = IntMapSafe.markup;
 
 /* ⚠ (atlas-figure-sources) FOUR KINDS, TWO QUESTIONS. number / line / map answer 「where does this come from」 for DATA and for the BACKGROUND the answer sits on.
    'figure' answers it for what ATLAS MADE — the zone, the route, the ring it drew. The basemap's credit (Esri, NASA …) is not the basis of a shape Atlas
@@ -215,7 +215,7 @@ export function makeAtlasAnswerSources(deps) {
   }
   const lockedContext = (fact, text) => (!fact.modality || fact.modality === 'observed') &&
     [fact.definition, fact.scope].every((part) => !part || mentions(text, say(part)));
-  const asProse = (source) => globalThis.IntMapSafe.isMarkup(source) ? source : String(source ?? '');
+  const asProse = (source) => IntMapSafe.isMarkup(source) ? source : String(source ?? '');
   const joinProse = (source, parts) => typeof source === 'string' ? parts.join('') : markup`${parts}`;
   function mapProse(source, transform) {
     let cursor = 0;
@@ -339,7 +339,7 @@ export function makeAtlasAnswerSources(deps) {
   const hostName = (u) => { try { return new URL(String(u).replace(/&amp;/g, '&')).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
   function chipHtml(href, label, hidden) {
     const host = hostName(href) || String(label).replace(/^www\./, '');
-    const safeHref = globalThis.IntMapSafe.url(String(href).replace(/&amp;/g, '&'));
+    const safeHref = IntMapSafe.url(String(href).replace(/&amp;/g, '&'));
     const image = markup`<img class="atl-sc-ico" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&amp;sz=32" alt="" width="12" height="12" loading="lazy" data-im-error="hideSelf">`;
     return markup`<a class="atl-sc" href="${safeHref}" target="_blank" rel="noopener" data-host="${host}"${hidden ? 'hidden' : ''}>${image}<span class="atl-sc-name">${host}</span></a>`;
   }
@@ -421,7 +421,7 @@ export function makeAtlasAnswerSources(deps) {
     /* Show the key only when the answer carries citation marks. The summary's tooltip always explains how the sources were assembled. */
     const key = o.linked ? markup`<div class="atl-srcs-note">${T('[n] marks a number that matches that source.', '[n] は、その出典の値と一致した数字です。')}</div>` : '';
     const webRows = web.map((w) => {
-      const href = globalThis.IntMapSafe.url(w.url);
+      const href = IntMapSafe.url(w.url);
       const date = w.date ? markup` <span class="atl-srcs-lic">· ${w.date}</span>` : '';
       return markup`<li data-kind="web"><span class="atl-srcs-what">${w.title || w.host}</span> — <a class="atl-srcs-src" href="${href}" target="_blank" rel="noopener">${w.host}</a>${date}</li>`;
     });

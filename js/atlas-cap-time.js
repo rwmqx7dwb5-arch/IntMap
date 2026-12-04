@@ -16,7 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, int, lng, lat, list, loose, one } from './atlas-caps.js';
 import { IntMapTime } from './chronos.js';
 import { changesPeriod, diffPolities, diffEconomy, diffLayers, rankChanges, historicalRegion } from './atlas-reasoning.js';   /* (atlas-reasoning) time.changes: what is decided is in that module, as values */
@@ -24,7 +24,7 @@ import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-mod
 
 const loadTimeDependency = (name) => window.IntMapLazy.need(name);
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 export default [
   {
@@ -459,7 +459,7 @@ async function stepHere(a, K) {
     const said = dir < 0 ? L('No earlier change is recorded at ' + ttl + '.', ttl + ' でこれより前の変化は記録されていません。') : L('No later change is recorded at ' + ttl + '.', ttl + ' でこれより後の変化は記録されていません。');
     return R(true, note(esc(said)), { exec: { stepHere: { at: pt, dir: dir < 0 ? 'prev' : 'next', from: PH.isoOfK(k0), moved: false, changes: all } } });
   }
-  if (!PH.goToInstant(c.k, 'atlas')) return R(false, warn(globalThis.IntMapSafe.html(L('Chronos could not reach ' + PH.isoOfK(c.k) + '.', 'Chronos は ' + PH.isoOfK(c.k) + ' に移動できませんでした。'))));
+  if (!PH.goToInstant(c.k, 'atlas')) return R(false, warn(IntMapSafe.html(L('Chronos could not reach ' + PH.isoOfK(c.k) + '.', 'Chronos は ' + PH.isoOfK(c.k) + ' に移動できませんでした。'))));
   const after = PH.nowAt(rec, c.k, lang);
   const brief = {
     at: pt, dir: dir < 0 ? 'prev' : 'next', from: PH.isoOfK(k0), to: PH.isoOfK(c.k), moved: true, datesAre: 'astronomical YYYY-MM-DD',
@@ -563,7 +563,7 @@ async function record(a, from, to, TL, K) {
   { want: { lapse: { playing: true } }, lapse: l, recording: s });
 }
 
-async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO, esc = globalThis.IntMapSafe.html;
+async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO, esc = IntMapSafe.html;
       { try{ const T=IntMapTime;
           const synced=esc(L('the whole map (news, countries, borders, climate era) moves with it','地図全体（ニュース・国データ・国境・気候区分）が同期します','die ganze Karte bewegt sich mit','вся карта движется вместе','todo el mapa se mueve con él'));
           const nowMsg=()=>R(true, note('✓ '+L('Back to now','現在に戻しました','Zurück zu jetzt','Вернулись в настоящее','Volvimos al presente')));
@@ -575,7 +575,7 @@ async function travel(a, dctx, K) { const L = K.L, ymdISO = K.ymdISO, esc = glob
              been the real test, but the words were the literal 1900 in all nine languages — so when #R349
              moved the floor to 1850 (and #R604 to AD 1) this refusal went on telling every reader that 1875, a year the
              next statement accepts, is out of reach. The number now comes from the same place the test does. */
-          if(y!=null){ if(T.isPresentYear(y)){ T.setNow({source:'atlas'}); return nowMsg(); } if(y<T.min) return R(false, warn(globalThis.IntMapSafe.html(L('Chronos reaches back to {y}','Chronosは{y}年まで遡れます','Bis {y} zurück','До {y} года','Hasta {y}').replace(/\{y\}/g,String(T.min))))); T.setYear(y,{source:'atlas'}); return R(true, note(y+' — '+synced)); }
+          if(y!=null){ if(T.isPresentYear(y)){ T.setNow({source:'atlas'}); return nowMsg(); } if(y<T.min) return R(false, warn(IntMapSafe.html(L('Chronos reaches back to {y}','Chronosは{y}年まで遡れます','Bis {y} zurück','До {y} года','Hasta {y}').replace(/\{y\}/g,String(T.min))))); T.setYear(y,{source:'atlas'}); return R(true, note(y+' — '+synced)); }
           if(a.date){ const t0=Date.parse(String(a.date)); if(!isNaN(t0)){ if(t0>Date.now()){ T.setNow({source:'atlas'}); return nowMsg(); } T.set(new Date(t0),{source:'atlas'}); return R(true, note(esc(ymdISO(new Date(t0)))+' — '+synced)); } }
           if(a.daysAgo!=null){ const da=Math.round(+a.daysAgo); if(da<=0){ T.setNow({source:'atlas'}); return nowMsg(); } T.setDaysAgo(da,{source:'atlas'}); return R(true, note(esc(ymdISO(T.when()))+' — '+synced)); }
           if(a.value!=null){ T.setDaysAgo(3650-(+a.value),{source:'atlas'}); return R(true, note(esc(ymdISO(T.when())))); }

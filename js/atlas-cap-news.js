@@ -16,12 +16,13 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) the company and its news events, as real-world objects */
 const WO = worldObjects;   /* the one session index (js/atlas-world-objects.js) */
 import { str, int, bool, one, noArgs, list, num } from './atlas-caps.js';
 import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 /* (news-intelligence) the windows the news pulse counts over — the facade's own (js/news-intel.js WINDOWS); a
    request between two of them takes the next one up and SAYS so, rather than quietly answering another question */
@@ -386,7 +387,7 @@ export default [
       try { EP.ensureCss(); } catch (_) { }
       const exec = { eventPast: Object.assign({ event: pid }, EP.forAtlas(rec)) };
       const ok = place.level !== 'none';
-      return R(ok, markup`<div><b>${L('This place’s past', 'この土地の過去') + (place.name ? ' — ' + place.name : '')}</b>${EP.pastMarkup(rec, lang, { inert: true })}</div>`,
+      return R(ok, markup`<div><b>${L('This place’s past', 'この土地の過去') + (place.name ? ' — ' + place.name : '')}</b>${EP.pastHtml(rec, lang, { inert: true })}</div>`,
         { exec, meta: { code: ok ? 'OK' : 'NO_RESULTS', category: ok ? 'ok' : 'evidence', retryable: false, semanticTarget: pid, produced: ['explanation'], userGoalSatisfied: ok } });
     },
   },

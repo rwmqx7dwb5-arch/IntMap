@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { bool, num, one, noArgs } from './atlas-caps.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -106,7 +107,7 @@ export default [
             ? L('Traffic-aware.','交通状況を反映しています。','Verkehrsabhängig.','С учётом пробок.','Con tráfico.')
             : L('Standard travel time — traffic not included.','標準所要時間です（交通状況未反映）。','Standardfahrzeit — ohne Verkehr.','Обычное время — без пробок.','Tiempo estándar — sin tráfico.')));
           if(_st.offRoute) lines.push(warn(L('Off route.','経路を外れています。','Abseits der Route.','Вне маршрута.','Fuera de ruta.')));
-          return R(true, globalThis.IntMapSafe.markup`${lines}`);
+          return R(true, IntMapSafe.markup`${lines}`);
         }
     },
   },

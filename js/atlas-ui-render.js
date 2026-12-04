@@ -1,6 +1,6 @@
 import { SWITCH, switchCallProblem, tableMarkdown, metricsHtml, placesHtml, sourceHtml } from './atlas-ui-spec.js';
 import { IntMapLang } from './lang-registry.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — controlRows hands its rows back as a markup object */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — controlRows hands its rows back as a markup object */
 
 export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
   const refs = new Map();
@@ -16,7 +16,7 @@ export function datasetRefs(value, registry = globalThis.window?.IntMapData) {
 
 export function viewBlockHtml(b, K) {
   const { L, mdMini } = K;
-  const markup = globalThis.IntMapSafe.markup;
+  const markup = IntMapSafe.markup;
   const locale = IntMapLang.locale(K.HOST?.lang, 'en-GB');
   const precision = { maximumSignificantDigits: 17 };
   const decimal = new Intl.NumberFormat(locale, precision);
@@ -112,5 +112,5 @@ export function controlRows(items, K, prior = {}, doc = globalThis.document) {
     } else no('unknown_control', L('is not a control kind (layerToggle, opacity, button)', 'はコントロールの種類ではありません（layerToggle, opacity, button）'));
   });
   /* a markup object (every value above went through esc), or '' when nothing was drawn */
-  return { html: h ? globalThis.IntMapSafe.trusted('<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>') : '', problems, drawn };
+  return { html: h ? IntMapSafe.trusted('<div data-atl-controls="' + esc(JSON.stringify(saved)) + '" style="display:flex;flex-direction:column;gap:7px;margin:4px 0 2px;">' + h + '</div>') : '', problems, drawn };
 }

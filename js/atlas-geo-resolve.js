@@ -1,4 +1,4 @@
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { nominatimIdentity, placeCountryCode, placeFits, validCoordinatePair } from './atlas-geo-object.js';
 import { personaPrompt } from './atlas-persona.js';   /* (#R285) WHO Atlas is — the ONE copy; see js/atlas-persona.js */
 import { jsonWithin } from './fetch-deadline.js';   /* (#R452) Nominatim, with a clock — see the file header there */
@@ -898,7 +898,7 @@ export function makeAtlasGeoResolve(HOST, CTX) {
      sentence — every refusal that reads correctly today still reads exactly that way. */
   function whereMiss(sentence, place) {
     const q = String(place == null ? '' : place).trim();
-    const markup = globalThis.IntMapSafe.markup;
+    const markup = IntMapSafe.markup;
     if (!q) return markup`${sentence}`;
     /* ⚠ THE KEY IS A LITERAL AND THE NAME TRAVELS AS `{n}`. `pick()` answers fr / ko / zh-Hant /
        zh-Hans out of `inline[code][argument 0]`, so a key built by concatenation matches nothing and

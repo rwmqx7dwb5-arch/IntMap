@@ -40,7 +40,7 @@
  *  instance every capability and card shares — an ES-module singleton, deliberately not a `window`
  *  global (check:surface).
  * ==========================================================================*/
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { makeAtlasGeoObject } from './atlas-geo-object.js';
 import { linkState, relatedState, checkClaims, stateLabel } from './relation-evidence.js';   /* confirmed / inferred / unconfirmed, and what backs each */
 import { haversineKm } from '../supabase/functions/_shared/great-circle.js';   /* the one great-circle distance (page and server) */
@@ -713,7 +713,7 @@ export function makeAtlasWorldObjects(deps) {
     /** Related groups in the reply, with the same HTML string available to callers that need text. */
     function relatedHtml(res, o) {
       o = o || {};
-      const markup = globalThis.IntMapSafe.markup;
+      const markup = IntMapSafe.markup;
       const groups = relatedGroups(res, o);
       const byType = {};
       const sections = groups.map((group) => {

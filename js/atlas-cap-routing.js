@@ -1,3 +1,4 @@
+import { IntMapSafe } from './safe-html-module.js';
 import { constraintMessage } from './transit-constraints.js';
 /* ============================================================================
  *  IntMap · Atlas capabilities — the `routing.*` namespace   (js/atlas-cap-routing.js)
@@ -26,7 +27,7 @@ import { IntMapLang } from './lang-registry.js';
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 function routeAreaKey(ring) {
   const points = ring.map(p => JSON.stringify(p));

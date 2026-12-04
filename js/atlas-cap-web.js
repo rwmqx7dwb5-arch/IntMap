@@ -17,6 +17,7 @@
  *  which is the line the confirmation policy draws (dev-notes/2026-11-19-confirm-only-when-it-matters.md). The page text it
  *  returns is third-party DATA — column 11 says so, and every answer carries the notice.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, num, one, obj, bool, list } from './atlas-caps.js';
 import { webEvidence, queryKey } from './atlas-web-evidence.js';
 import { modelCallKey } from './atlas-model-call-key.js';
@@ -24,11 +25,11 @@ import { webBrowseDoor, handoffText, HANDOFF_NEXT, sayFor, WEB_BROWSE_NOTICE } f
 import { makeAtlasEvidence } from './atlas-evidence.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 const webNote = (parts) => note(markup`${parts.map((part, index) => markup`${index ? ' · ' : ''}${part}`)}`);
 
 const door = webBrowseDoor;   /* the one instance lives in js/web-browse.js (a capability module holds no `let`: scripts/atlas-caps-split.mjs) */
-const safeUrl = (u) => window.IntMapSafe.url(u);   /* the one read of the global in this file (one edge, not one per capability) */
+const safeUrl = (u) => IntMapSafe.url(u);   /* the one read of the global in this file (one edge, not one per capability) */
 const host = (u) => { try { return new URL(u).host; } catch (_) { return ''; } };
 const canonicalize = makeAtlasEvidence().canonicalizeUrl;
 const sourceAddress = (u) => { const c = canonicalize(u); return c.ok ? c.key : null; };

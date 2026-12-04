@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { planOutline, runLongform, assemble, storageStore } from './atlas-longform.js';   /* The storage ledger traces this static import to the chapter writes. */
 import { str, num, int, one, list, lat, lng, obj, bool, loose } from './atlas-caps.js';
 import { stateLabel } from './relation-evidence.js';
@@ -47,7 +48,7 @@ import { modelCallKey } from './atlas-model-call-key.js';   /* the rule is one f
 import { decideClaims } from './atlas-claim-check.js';   /* (atlas-claim-check) */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 const researchMemory = { search: null };   /* research.search's per-turn memory — built on first use; a const holder (the kernel copy never runs it) */
 
 /* ══ (atlas-completion) WHAT A RESEARCH ANSWER RESTS ON, SAID FROM WHAT HAPPENED ═══════════════════════════════
@@ -524,7 +525,7 @@ export default [
             const message = reached
               ? L('No live news evidence could be gathered for this topic right now — nothing was invented. Try a broader topic or again shortly.','このトピックのライブニュース証拠を取得できませんでした（創作はしていません）。トピックを広げるか、少し後に再試行してください。','Keine Live-Nachrichten-Belege gefunden — nichts erfunden. Breiteres Thema oder später erneut.','Не удалось собрать доказательства из новостей — ничего не выдумано. Расширьте тему или повторите позже.','No se pudieron reunir evidencias de noticias — nada inventado. Prueba un tema más amplio o reintenta.')
               : L('The news sources could not be reached. Try an independent source.', 'ニュースソースに接続できませんでした。独立した情報源を調べてください。');
-            return R(false, warn(esc(message)), { meta: { code: reached ? 'NO_LIVE_EVIDENCE' : 'LIVE_SOURCES_UNAVAILABLE',
+            return R(false, warn(IntMapSafe.html(message)), { meta: { code: reached ? 'NO_LIVE_EVIDENCE' : 'LIVE_SOURCES_UNAVAILABLE',
               category: reached ? 'evidence' : 'transient', retryable: !reached, semanticTarget: _lnorm(topic),
               temporalMode: 'current', produced: [], userGoalSatisfied: false, research: { coverage } } });
           }

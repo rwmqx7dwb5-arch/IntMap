@@ -8,6 +8,7 @@
  *    model.run      — run one: place → input → model → pin on the map + result with limits and spread
  *  ⚠ Table format / generation: js/atlas-cap-data.js header (`node scripts/atlas-caps.mjs --write`).
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, num, int, one } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 import { MODELS, discover, RUNNERS } from './specialist-models.js';
@@ -15,7 +16,7 @@ import { takePrefetch } from './atlas-prefetch.js';
 import { readerIO } from './atlas-model-prefetch.js';   /* the reading half of this capability, registered there (a capability module holds no top-level statement) */
 import { R, warn } from './atlas-legacy-result.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const T = IntMapLang.pickArgs();
 const nm = (m, L) => L(m.name[0], m.name[1]);

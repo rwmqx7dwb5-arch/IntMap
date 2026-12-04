@@ -38,10 +38,10 @@
  *  by the ENGLISH string. So a message here is a 5-tuple and its English member is the locale key —
  *  the same rule as every other L(…) call site in the app. `npm run check:i18n` reads it that way.
  * ==========================================================================*/
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { note, warn } from './atlas-legacy-result.js';
 
-const { markup, isMarkup } = globalThis.IntMapSafe;
+const { markup, isMarkup } = IntMapSafe;
 
 export function makeAtlasResults(HOST) {
   return (function () {
@@ -325,9 +325,9 @@ export function makeAtlasResults(HOST) {
     API.render = function (r, ui) {
       if (!r) return '';
       ui = ui || {};
-      var L = ui.L, esc = ui.esc || globalThis.IntMapSafe.html;
+      var L = ui.L, esc = ui.esc || IntMapSafe.html;
       var wrap = function (warning, text) {
-        if (ui.atlas) return warning ? warn(globalThis.IntMapSafe.html(text)) : note(globalThis.IntMapSafe.html(text));
+        if (ui.atlas) return warning ? warn(IntMapSafe.html(text)) : note(IntMapSafe.html(text));
         var format = warning ? ui.warn || ui.note : ui.note;
         return format ? format(esc(text)) : markup`<div>${text}</div>`;
       };

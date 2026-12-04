@@ -18,6 +18,7 @@
  *  «your data» is. Neither ever reads another account: the database decides the account from the
  *  verified session, and no argument here can name one.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { noArgs } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
@@ -40,7 +41,7 @@ export default [
       const inv = await M.readInventory(HOST.DB);
       if (!inv.ok) return R(false, warn(esc(M.failureText(inv.error, lang))), inv.error === 'sign_in' ? { meta: SIGN_IN } : null);
       const v = M.inventoryView(inv.rows, lang);
-      const html = globalThis.IntMapSafe.markup;
+      const html = IntMapSafe.markup;
       const line = (entry) => {
         const purpose = entry.purpose ? ' — ' + entry.purpose : '';
         const retention = entry.retention ? html` <span style="opacity:.75;">(${T('kept: ', '保持: ') + entry.retention})</span>` : '';

@@ -29,13 +29,14 @@
  *  and the observer calls it. A surface declared beside the code that paints it cannot be the
  *  surface somebody forgot to list.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { PANDEMIC_PRESETS, createPandemicModel, defaultPandemicParams, describePandemicParams, checkPandemicParams, paramBounds, PANDEMIC_PARAMS, summariseEnsemble } from './pandemic-model.js';
 import { buildPandemicWorld, resolveOrigin } from './pandemic-world.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import { icon } from './icons.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (icon-system) the one icon set — js/icons.js */
+const markup = IntMapSafe.markup;   /* (icon-system) the one icon set — js/icons.js */
 
 (function () {
   const GE = () => IntMapGeoEngine;
@@ -53,7 +54,7 @@ const markup = globalThis.IntMapSafe.markup;   /* (icon-system) the one icon set
       return _pick.apply(null, arguments);
     } catch (_) { return arguments[0]; }
   };
-  const esc = (s) => window.IntMapSafe.html(s);   /* the one encoder */
+  const esc = (s) => IntMapSafe.html(s);   /* the one encoder */
   const grp = (n) => { const v = Math.round(+n || 0); return v.toLocaleString('en-US'); };
 
   const SRC = 'atl-pandemic-src';
@@ -353,7 +354,7 @@ const markup = globalThis.IntMapSafe.markup;   /* (icon-system) the one icon set
     const ended = r.ended ? '<p>' + esc(L('The epidemic ended on day {d} ({k}).', '流行は {d} 日目に終息しました（{k}）。', 'Die Epidemie endete an Tag {d} ({k}).', 'Эпидемия закончилась на {d}-й день ({k}).', 'La epidemia terminó el día {d} ({k}).').replace('{d}', String(r.day)).replace('{k}', String(r.ended.kind || r.ended))) + '</p>' : '';
     const short = r.day < r.asked ? '<p style="opacity:.75">' + esc(L('Asked for {a} days; the run reached day {d}.', '{a} 日を要求されましたが、{d} 日目まで進みました。', '{a} Tage angefordert; der Lauf erreichte Tag {d}.', 'Запрошено {a} дней; прогон дошёл до дня {d}.', 'Se pidieron {a} días; la simulación llegó al día {d}.').replace('{a}', String(r.asked)).replace('{d}', String(r.day))) + '</p>' : '';
     const seedNote = '<p style="opacity:.7;font-size:.9em">' + esc(L('Seed {s} — the same seed reproduces this run exactly.', '乱数種 {s} — 同じ種なら同じ結果が再現されます。', 'Startwert {s} — derselbe Startwert reproduziert diesen Lauf exakt.', 'Зерно {s} — то же зерно точно воспроизводит прогон.', 'Semilla {s}: la misma semilla reproduce esta simulación exactamente.').replace('{s}', String(r.seed))) + '</p>';
-    return globalThis.IntMapSafe.trusted('<p><b>' + head + '</b></p><p>' + from + ' · ' + esc(String(r.presetKey)) + ' · ' + esc(String(r.scenario)) + '</p>'
+    return IntMapSafe.trusted('<p><b>' + head + '</b></p><p>' + from + ' · ' + esc(String(r.presetKey)) + ' · ' + esc(String(r.scenario)) + '</p>'
       + ended + short + (top ? '<ul>' + top + '</ul>' : '') + ensHtml(r) + asmp + seedNote);
   }
 
@@ -362,7 +363,7 @@ const markup = globalThis.IntMapSafe.markup;   /* (icon-system) the one icon set
     const e = r.ensemble; if (!e) return '';
     const m = e.metrics, band = (k) => m[k] ? grp(m[k].p50) + ' (' + grp(m[k].p10) + '–' + grp(m[k].p90) + ')' : '—';
     const end = Object.keys(e.outcomes).map((k) => esc(k) + ' ' + Math.round(e.outcomes[k] * 100) + '%').join(' · ');
-    return globalThis.IntMapSafe.trusted('<p><b>' + esc(L('Across {n} runs (seeds {a}–{b}): median (10th–90th percentile)', '{n} 回の実行（種 {a}–{b}）: 中央値（10〜90 パーセンタイル）').replace('{n}', String(e.n)).replace('{a}', String(e.seeds[0])).replace('{b}', String(e.seeds[1]))) + '</b></p><ul>'
+    return IntMapSafe.trusted('<p><b>' + esc(L('Across {n} runs (seeds {a}–{b}): median (10th–90th percentile)', '{n} 回の実行（種 {a}–{b}）: 中央値（10〜90 パーセンタイル）').replace('{n}', String(e.n)).replace('{a}', String(e.seeds[0])).replace('{b}', String(e.seeds[1]))) + '</b></p><ul>'
       + '<li>' + esc(L('infected to date', '累計感染')) + ': ' + band('cumInf') + '</li>'
       + '<li>' + esc(L('dead', '死亡')) + ': ' + band('D') + '</li>'
       + '<li>' + esc(L('countries reached', '到達した国')) + ': ' + band('reached') + '</li></ul>'

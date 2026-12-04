@@ -37,10 +37,10 @@ import { jsonWithin } from './fetch-deadline.js';
 import { datasetPlanningDetails } from './gis-catalog-search.js';
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app, so this file keeps no copy. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { IntMapLang } from './lang-registry.js';
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 const linesWithBreaks = (lines) => lines.flatMap((line, i) => i ? [markup`<br>`, line] : [line]);
 
 export function makeGisAtlas(core) {

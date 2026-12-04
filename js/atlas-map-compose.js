@@ -46,7 +46,7 @@ import { placeFits } from './atlas-geo-object.js';
 
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app, so this file keeps no copy. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import { shapeAnchor, geometryRange, mapAuthorship } from './atlas-shape-resolve.js';
 import { makeAtlasGeoRefs } from './atlas-geo-refs.js';
 import { fillFromAlpha, alphaFromFill } from './object-opacity.js';   /* what the Opacity slider means for an area fill — shared with every other painter */
@@ -61,7 +61,7 @@ export function makeAtlasMapCompose(deps) {
     const refs = makeAtlasGeoRefs({ ledger: deps.ledger || null });   /* ONE kind of reference for the prose, the legend and the map — js/atlas-geo-refs.js */
     const GE = deps.GE;                       /* () => the geo engine (js/geo-engine.js) */
     const L = (typeof deps.L === 'function') ? deps.L : ((a) => a);
-    const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => globalThis.IntMapSafe.html(s));
+    const esc = (typeof deps.esc === 'function') ? deps.esc : ((s) => IntMapSafe.html(s));
     /* (atlas-entity-cards) the reader's language as a BCP-47 tag — the key the sources' labels are stored under (name:ja …) */
     const langTag = () => { try { return IntMapLang.htmlTag(typeof deps.lang === 'function' ? deps.lang() : 'en'); } catch (_) { return 'en'; } };
     /* the shading another painter draws for an item (`fill`): what it drew is read off its state before and after, and it is hidden through its door */
@@ -977,7 +977,7 @@ export function makeAtlasMapCompose(deps) {
        (「塗り分け: …」) were three lists of the same places; they are now the cards. What stays as lines of its own is what is NOT a place on the map: the
        links between places, and what could not be drawn. A shading's colour is its place's colour, so there is no separate key to read. */
     function legendHtml(title, cards, rels, unplaced, dated, relFailed, shpMiss) {
-      const html = globalThis.IntMapSafe.markup;
+      const html = IntMapSafe.markup;
       const heading = str(title, 120) || L('Places on the map', '地図上の場所', 'Orte auf der Karte', 'Места на карте', 'Lugares en el mapa');
       const cardList = cards.length ? cardsMarkup(cards, dated) : '';
       const relations = rels.length ? html`<div class="atl-cmp-rels">${rels.map((x) => {
@@ -1000,8 +1000,8 @@ export function makeAtlasMapCompose(deps) {
     }
 
     function sourceCredit(facts) {
-      const html = globalThis.IntMapSafe.markup;
-      const href = globalThis.IntMapSafe.url(facts.sourceUrl), title = facts.sourceTitle || facts.sourceId;
+      const html = IntMapSafe.markup;
+      const href = IntMapSafe.url(facts.sourceUrl), title = facts.sourceTitle || facts.sourceId;
       const details = [facts.sourceLicence, facts.sourceUpdated].filter(Boolean).map((text) => ' · ' + text);
       return html` · ${href ? html`<a href="${href}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${details}`;
     }
@@ -1386,8 +1386,8 @@ export function makeAtlasMapCompose(deps) {
       return values.filter(Boolean).map((v) => esc(String(v)).toLowerCase());
     }
     function linkProse(html, recs) {
-      const markup = globalThis.IntMapSafe.markup;
-      const typed = globalThis.IntMapSafe.isMarkup(html);
+      const markup = IntMapSafe.markup;
+      const typed = IntMapSafe.isMarkup(html);
       const source = typed ? html : String(html || '');
       if (!String(source) || !Array.isArray(recs) || !recs.length) return source;
       const parts = markup.parts(source);

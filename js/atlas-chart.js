@@ -46,7 +46,7 @@
  *  the module EVALUATES rather than merely parses (#R505).
  * ==========================================================================*/
 import { IntMapLang } from './lang-registry.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — the figure leaves as a markup object */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — the figure leaves as a markup object */
 
 export function atlasChart(HOST, CTX) {
   /* Self-sufficient by construction: js/lazy-modules.js mounts a lazy module with HOST alone, and a
@@ -56,7 +56,7 @@ export function atlasChart(HOST, CTX) {
      ⚠ The bare `L` binding is shape ④ of scripts/i18n-helpers.mjs: `npm run check:i18n` reads the
      five positional arguments below, and a language added later needs no edit in this file. */
   const L = (CTX && CTX.L) || IntMapLang.pick(function () { try { return HOST ? HOST.lang : 'en'; } catch (_) { return 'en'; } });
-  const esc = (s) => (CTX && CTX.esc ? CTX.esc(s) : window.IntMapSafe.html(s));
+  const esc = (s) => (CTX && CTX.esc ? CTX.esc(s) : IntMapSafe.html(s));
 
   /* ⚠ EVERY PLOTTED MARK CARRIES `data-mark`. The chart observer (js/atlas-capabilities.js) counts
      them IN THE EMITTED HTML and holds the total against the count the renderer reports, so what is
@@ -159,7 +159,7 @@ export function atlasChart(HOST, CTX) {
         '{n} строк(и) без пригодного значения не показаны',
         '{n} fila(s) sin valor utilizable no se dibujan').split('{n}').join(o.dropped)
       : '';
-    return globalThis.IntMapSafe.trusted('<figure data-atl-chart="' + esc(save()) + '" class="atl-ch" style="max-width:' + MAXW + 'px;">'
+    return IntMapSafe.trusted('<figure data-atl-chart="' + esc(save()) + '" class="atl-ch" style="max-width:' + MAXW + 'px;">'
       + (o.title ? '<div class="atl-ch-t">' + esc(o.title) + '</div>' : '')
       + inner + legend
       + '<figcaption class="atl-ch-c">' + esc(String(o.source == null ? '' : o.source).trim() || L('source not stated', '出典の記載なし', 'Quelle nicht angegeben', 'источник не указан', 'fuente no indicada')) + esc(drops) + (o.note ? ' · ' + esc(o.note) : '') + '</figcaption>'

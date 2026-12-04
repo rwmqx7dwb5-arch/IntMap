@@ -57,6 +57,7 @@
    ⚠ THIS BLOCK IS AT TOP LEVEL ON PURPOSE. Everything below is inside the module factory and needs a
    renderer, a HOST and js/world-packs.js; `vm` can run none of that. Nothing here touches the DOM,
    the map or `HOST`. */
+import { IntMapSafe } from './safe-html-module.js';
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
@@ -64,7 +65,7 @@ import * as bus from './bus.js';
 import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the WHO list and the extracted counts, under a clock of silence */
 import { clockFor } from './proxy-fetch.js';
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 export const IntMapWhoDonName = (function () {
   const NORM = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -584,7 +585,7 @@ export function outbreaks(HOST) {
           + esc(L.arr(LA('Could not load the outbreak archive.', 'アウトブレイクのアーカイブを読み込めませんでした。', 'Ausbruchsarchiv konnte nicht geladen werden.', 'Не удалось загрузить архив вспышек.', 'No se pudo cargar el archivo de brotes.'))) + '</div>';
       }
       b += '</div>';
-      panel.open(window.IntMapSafe.trusted(b));
+      panel.open(IntMapSafe.trusted(b));
       wire();
     }
 
@@ -806,7 +807,7 @@ export function outbreaks(HOST) {
       shown.forEach((e) => e.c.forEach((i) => byC.set(i, (byC.get(i) || 0) + 1)));
       const lead = [...byC.entries()].sort((x, y) => y[1] - x[1]).slice(0, 8);
       const line = (k, v) => '<div style="display:flex;gap:8px;"><span style="opacity:.62;min-width:8em;">' + k + '</span><span>' + v + '</span></div>';
-      const html = globalThis.IntMapSafe.trusted(line(esc(L.arr(LA('Time window', '期間', 'Zeitraum', 'Период', 'Periodo'))),
+      const html = IntMapSafe.trusted(line(esc(L.arr(LA('Time window', '期間', 'Zeitraum', 'Период', 'Periodo'))),
         esc((winDays == null ? '…' : iso(new Date(clockDay().getTime() - winDays * DAY_MS))) + ' → ' + iso(clockDay())))
         + line(esc(L.arr(LA('WHO notes', 'WHO 公表', 'WHO-Meldungen', 'публикаций ВОЗ', 'notas de la OMS'))), esc(fmt(shown.length)))
         + (pathogen ? line(esc(L.arr(LA('Pathogen', '病原体', 'Erreger', 'Возбудитель', 'Patógeno'))), esc(pathogen)) : '')

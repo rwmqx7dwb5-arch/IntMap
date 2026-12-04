@@ -22,7 +22,7 @@ import { weatherFacts, weatherProvenance } from './atlas-result-facts.js';
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { jsonWithin } from './fetch-deadline.js';   /* (developer-embed) the open-data catalogue, read under the host's clock */
 import { clockFor } from './proxy-fetch.js';
-import './safe-html.js';   /* (developer-embed) globalThis.IntMapSafe — every href below goes through its url() */
+import { IntMapSafe } from './safe-html-module.js';   /* (developer-embed) globalThis.IntMapSafe — every href below goes through its url() */
 import { ATTACH_LOG } from './atlas-file-view.js';   /* (data-studio) a file attached in this conversation, by name — the ledger attach.recall reads */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
@@ -31,7 +31,7 @@ import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-mod
    inline in its run. `notebook.compare` (js/atlas-cap-notebook.js) runs the same engine on a stored spec,
    and a second inline copy of these thirteen names would be the list that drifts. Loads the lazy module,
    waits for the country data, binds, and answers with the engine — or null when it could not be loaded. */
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 export async function queryEngine(K) {
   const ensureData = K.ensureData, _mirrorLang = K._mirrorLang, countryStats = K.countryStats, _fillMetric = K._fillMetric, metSpec = K.metSpec, fmtVal = K.fmtVal, nm = K.nm, _fetchJSON = K._fetchJSON, overpassPOIs = K.overpassPOIs, wikidataPOIs = K.wikidataPOIs, resolveCountrySync = K.resolveCountrySync, _nomExtent = K._nomExtent, _bboxOK = K._bboxOK;
@@ -605,7 +605,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { layer: str(), name: str(), model: one('ecmwf_ifs', 'ncep_gfs013', 'dwd_icon') }, anyOf: [{ required: ['layer', 'model'] }, { required: ['name', 'model'] }] }),
     async run(a, dctx, K) { const L = K.L;
-      { const W=window.IntMapWeatherEC; if(!W||!W.setModel) return R(false,warn('')); const want=String(a.layer||a.name||'').trim(), mid=String(a.model||'').trim(); const cfg=W.layerFor(want)||W.layerFor('ec-'+want.replace(/^(dl-)?(ec-)?/,'')); if(!cfg) return R(false,warn(L('no such weather layer','その気象レイヤーはありません','keine solche Wetterebene','нет такого слоя погоды','no existe esa capa meteorológica'))); return W.setModel(cfg.id,mid).then(r=>R(!!(r&&r.ok), (r&&r.ok)?note(icon('cloud-rain')+' '+globalThis.IntMapSafe.html((r.modelName||mid)+' · '+cfg.id+(r.validTime?(' · '+r.validTime):''))):warn(globalThis.IntMapSafe.html((r&&r.code)||'')))); }
+      { const W=window.IntMapWeatherEC; if(!W||!W.setModel) return R(false,warn('')); const want=String(a.layer||a.name||'').trim(), mid=String(a.model||'').trim(); const cfg=W.layerFor(want)||W.layerFor('ec-'+want.replace(/^(dl-)?(ec-)?/,'')); if(!cfg) return R(false,warn(L('no such weather layer','その気象レイヤーはありません','keine solche Wetterebene','нет такого слоя погоды','no existe esa capa meteorológica'))); return W.setModel(cfg.id,mid).then(r=>R(!!(r&&r.ok), (r&&r.ok)?note(icon('cloud-rain')+' '+IntMapSafe.html((r.modelName||mid)+' · '+cfg.id+(r.validTime?(' · '+r.validTime):''))):warn(IntMapSafe.html((r&&r.code)||'')))); }
     },
   },
   {
@@ -629,7 +629,7 @@ export default [
           /* no / unknown metric → full compact stat card from everything we hold */
           let rowsH=''; for(const k in METRICS){ const v=METRICS[k].get(s); if(v==null||isNaN(v)) continue; rowsH+='<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">'+esc(lx(METRICS[k].label))+'</span><b>'+esc(fmtVal(k,v))+'</b></div>'; }
           for(const k of ['capital','currency','languages']){ if(s[k]) rowsH+='<div style="display:flex;justify-content:space-between;gap:10px;"><span style="color:var(--text-muted);">'+esc(lx(TXTF[k]))+'</span><b>'+esc(s[k])+'</b></div>'; }
-          return R(true,'<div style="font-weight:600;margin:2px 0 5px;">'+(s.flag?window.IntMapSafe.flag(s.flag)+' ':'')+esc(c.name)+'</div><div style="font-size:12px;line-height:1.7;">'+rowsH+'</div>'); }
+          return R(true,'<div style="font-weight:600;margin:2px 0 5px;">'+(s.flag?IntMapSafe.flag(s.flag)+' ':'')+esc(c.name)+'</div><div style="font-size:12px;line-height:1.7;">'+rowsH+'</div>'); }
     },
   },
   {
@@ -1001,7 +1001,7 @@ export async function openDataAnswer(a, H) {
   const L = H.L, esc = H.esc;
   const base = (() => { try { return new URL('api/v1/', document.baseURI).href; } catch (_) { return 'api/v1/'; } })();
   const get = (rel) => jsonWithin(base + rel, clockFor(base + rel), { cache: 'no-cache' });
-  const href = (u) => globalThis.IntMapSafe.url(u);
+  const href = (u) => IntMapSafe.url(u);
   let cat;
   try { cat = await get('catalog.json'); }
   catch (e) { return { ok: false, html: note(L('The open-data catalogue could not be read', 'オープンデータのカタログを読めませんでした') + ' (' + esc(base + 'catalog.json') + ': ' + esc(e.message) + ').'), meta: { openData: { readable: false, url: base + 'catalog.json' } } }; }

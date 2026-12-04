@@ -31,7 +31,7 @@ import { LAYERS, layerDeclaration } from './layer-manifest.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
 import { note } from './atlas-legacy-result.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
 import { isRankableCountry } from './atlas-metrics.js';   /* (atlas-answer-integrity) which code is a country — the one answer every ranking uses */
 import { wbCitation } from './wb-indicators.js';   /* (atlas-answer-integrity) how a World Bank series is cited — said once */
 
@@ -62,7 +62,7 @@ function ensureStyle() { if (typeof document === 'undefined' || !document.head |
 /** @param {any} host  what js/wb-layers.js hands over (see `indBrowser` there) */
 export function makeIndicatorBrowser(host) {
   const t = IntMapLang.pick(() => host.lang());
-  const esc = (s) => globalThis.IntMapSafe.html(String(s == null ? '' : s));   /* the app's one escaper (js/safe-html.js) */
+  const esc = (s) => IntMapSafe.html(String(s == null ? '' : s));   /* the app's one escaper (js/safe-html.js) */
   const shelfOf = (rowId) => { const l = LAYERS.find((x) => x.id === rowId); return l ? l.shelf : null; };
   const shelfName = (key) => { try { const k = IntMapLang.keyed(host.lang()); return (k && k[key]) || key; } catch (_) { return key; } };
   const rowLabel = (rowId) => {
@@ -261,12 +261,12 @@ export function makeIndicatorBrowser(host) {
   function atlasHtml(f) {
     const fmt = (v) => { const x = Math.abs(v); return (x >= 100 ? Math.round(v).toLocaleString() : String(Math.round(v * 100) / 100)) + (f.unit || ''); };
     let h = note('✓ ' + t('Map: ', '地図: ')) + '<b>' + esc(f.name) + '</b>';
-    if (f.kind === 'row') return globalThis.IntMapSafe.trusted(h);
-    if (!f.reporting) return globalThis.IntMapSafe.trusted(h + '<div>' + esc(t('The World Bank reports no country for this year', 'この年について世界銀行はどの国の値も公表していません')) + (f.year ? ' (' + esc(f.year) + ')' : '') + '</div>');
+    if (f.kind === 'row') return IntMapSafe.trusted(h);
+    if (!f.reporting) return IntMapSafe.trusted(h + '<div>' + esc(t('The World Bank reports no country for this year', 'この年について世界銀行はどの国の値も公表していません')) + (f.year ? ' (' + esc(f.year) + ')' : '') + '</div>');
     h += '<div>' + esc(t('Year on the map: ', '地図の年: ')) + esc(f.year) + ' · ' + Number(f.reporting) + esc(t(' countries reporting', 'か国が報告')) + (f.years ? ' · ' + esc(t('series ', '系列 ')) + esc(f.years[0] + '–' + f.years[1]) : '') + '</div>';
     h += '<div>' + esc(t('Highest: ', '高い順: ')) + f.top.map((x) => esc(x.name) + ' ' + esc(fmt(x.v))).join(' · ') + '</div>';
     h += '<div>' + esc(t('Lowest: ', '低い順: ')) + f.bottom.map((x) => esc(x.name) + ' ' + esc(fmt(x.v))).join(' · ') + '</div>';
-    return globalThis.IntMapSafe.trusted(h);
+    return IntMapSafe.trusted(h);
   }
 
   /**

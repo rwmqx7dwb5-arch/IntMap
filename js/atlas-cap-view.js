@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, one, lat, lng, noArgs } from './atlas-caps.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { makeAtlasGeoResolve } from './atlas-geo-resolve.js';   /* (#732) `placeRules.selfLocWords` — view.locate's `phrases` */
@@ -320,7 +321,7 @@ export default [
       const frame = a.frameId === undefined ? await VFRAMES.captureFrame(a, dctx?.signal)
         : await VFRAMES.recallFrame(a.frameId, dctx?.signal);
       // Only the observations belong to the text result. The frame ledger supplies the pixels.
-      if (frame.ok) return R(true, globalThis.IntMapSafe.html(frame.html), { exec: frame.facts });
+      if (frame.ok) return R(true, IntMapSafe.html(frame.html), { exec: frame.facts });
       const code = frame.code || (frame.notRendering ? 'not_rendering' : null);
       return R(false, frame.message ? warn(esc(frame.message)) : '', {
         ...(code && { meta: { code } }), ...(frame.facts && { exec: frame.facts }),

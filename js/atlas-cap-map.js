@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, int, one, list, obj, loose, noArgs, counted } from './atlas-caps.js';
 import { volcanoFilterRun, heritageFilterRun, radiationNearRun } from './atlas-cap-data.js';
 import { droneRun } from './atlas-cap-routing.js';
@@ -27,7 +28,7 @@ import { continuousBounds, wrapLongitude } from './gis-catalog-search.js';
 import { mapAuthorship } from './atlas-shape-resolve.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 async function drawingPoints(args, geocode, signal) {
   const coordinates = Array.isArray(args.points) && args.points.length;

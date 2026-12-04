@@ -141,7 +141,7 @@ test('⑤ Ukraine, asked of its land: the Second World War is the USSR\'s record
   /* the card and Atlas say so */
   wwin.IntMapWarFronts = { label: () => '' };
   const rec = { place: { level: 'country', why: 'representative-point-of-country', kind: 'country', name: 'Ukraine', at: { lng: 31.17, lat: 48.38 } }, history: { status: 'not-asked', reason: 'representative-point-of-country' }, wars: ua, elections: { status: 'none' } };
-  const html = EP.pastHtml(rec, 'jp');
+  const html = String(EP.pastHtml(rec, 'jp'));
   assert.match(html, /前身の国の記録/);
   assert.match(html, /今の国土の約 \d+%/);
   const A = EP.forAtlas(rec).wars.involved.find((w) => w.id === 'ww2');

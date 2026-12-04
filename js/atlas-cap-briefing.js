@@ -16,6 +16,7 @@
  *  anywhere: the link leaves the device only when the reader copies or shares it. `open` re-runs nothing
  *  by itself — it returns the recorded calls, and Atlas decides which to re-issue.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, int, list, bool } from './atlas-caps.js';
 import { notebookStore, restoreView } from './atlas-notebook.js';
 import { NOTEBOOK_SHOWN } from './atlas-notebook-store.js';
@@ -77,8 +78,8 @@ export default [
         catch (err) { return R(false, warn(esc(L('The view could not be put back', '表示を戻せませんでした') + ': ' + String((err && err.message) || err)))); }
       }
       const calls = (s.steps || []).filter((x) => x.replay && x.args && x.args.type).map((x) => x.args);
-      const h = [globalThis.IntMapSafe.trusted('<div style="font-weight:600;margin:2px 0;">' + esc(b.title) + ' — ' + (i + 1) + '/' + n + '</div>' + note(esc(L('Shared', '共有') + ' ' + when(b.at) + ' · ' + L('investigated', '調査') + ' ' + when(s.at))))];
-      h.push(globalThis.IntMapSafe.trusted('<div style="font-weight:600;margin:4px 0 2px;">' + esc(s.question) + '</div>'));
+      const h = [IntMapSafe.trusted('<div style="font-weight:600;margin:2px 0;">' + esc(b.title) + ' — ' + (i + 1) + '/' + n + '</div>' + note(esc(L('Shared', '共有') + ' ' + when(b.at) + ' · ' + L('investigated', '調査') + ' ' + when(s.at))))];
+      h.push(IntMapSafe.trusted('<div style="font-weight:600;margin:4px 0 2px;">' + esc(s.question) + '</div>'));
       if (!a.read) {
         if (!s.view) h.push(note(esc(L('This answer kept no view to put back.', 'この回答には戻せる表示がありません。'))));
         else if (rv.unresolved.length) h.push(warn(esc(L('Not put back', '戻らなかったもの') + ': ' + rv.unresolved.join(', '))));
@@ -88,18 +89,18 @@ export default [
       if (!only) {
         const v = s.view || {};
         h.push(note(esc(L('Map clock', '地図の時刻') + ': ' + (v.time ? (v.time.live ? L('live at the time of the answer', '回答時点のライブ') : when(v.time.t)) : '—') + ' · ' + L('layers', 'レイヤー') + ': ' + ((v.layersOn || []).join(', ') || '—'))));
-        if (s.answer) h.push(globalThis.IntMapSafe.trusted('<div style="font-size:12px;line-height:1.55;margin-top:4px;white-space:pre-wrap;">' + esc(s.answer.length > 4000 ? s.answer.slice(0, 4000) + ' …' : s.answer) + '</div>'));
+        if (s.answer) h.push(IntMapSafe.trusted('<div style="font-size:12px;line-height:1.55;margin-top:4px;white-space:pre-wrap;">' + esc(s.answer.length > 4000 ? s.answer.slice(0, 4000) + ' …' : s.answer) + '</div>'));
         (s.results || []).forEach((r) => {
           const cols = r.columns || [];
-          h.push(globalThis.IntMapSafe.trusted('<div style="font-size:11.5px;margin-top:6px;"><b>' + esc((r.tableLabel || r.table) + ' — ' + r.matched + ' ' + L('matched', '件が該当') + ' · ' + L('found', '取得') + ' ' + when(r.at)) + '</b><br>'
+          h.push(IntMapSafe.trusted('<div style="font-size:11.5px;margin-top:6px;"><b>' + esc((r.tableLabel || r.table) + ' — ' + r.matched + ' ' + L('matched', '件が該当') + ' · ' + L('found', '取得') + ' ' + when(r.at)) + '</b><br>'
             + esc((r.rows || []).map((w) => w.name + (cols.length ? ' (' + cols.map((c) => c.label + ' ' + (w.v && w.v[c.id] != null ? w.v[c.id] : '—') + (c.unit ? ' ' + c.unit : '')).join(', ') + ')' : '')).join('; '))
             + ((r.sources || []).length ? '<br>' + esc(L('Sources', '出典') + ': ' + r.sources.map((x) => x.what + (x.src ? ' — ' + x.src : '')).join(' · ')) : '') + '</div>'));
         });
         if ((s.sources || []).length) h.push(note(esc(L('Cited', '引用') + ': ' + s.sources.map((x) => x.title + ' <' + x.url + '>').join(' · '))));
         if (s.note) h.push(note(esc(L('Note from the sender', '送り手のメモ') + ': ' + s.note)));
-        if (calls.length) h.push(globalThis.IntMapSafe.trusted('<details style="font-size:11.5px;margin:4px 0;"><summary>' + esc(L('The calls that drew this answer', 'この回答の地図を描いた呼び出し') + ' (' + calls.length + ')') + '</summary><code style="white-space:pre-wrap;word-break:break-word;">' + esc(calls.map((c) => JSON.stringify(c)).join('\n')) + '</code></details>'));
+        if (calls.length) h.push(IntMapSafe.trusted('<details style="font-size:11.5px;margin:4px 0;"><summary>' + esc(L('The calls that drew this answer', 'この回答の地図を描いた呼び出し') + ' (' + calls.length + ')') + '</summary><code style="white-space:pre-wrap;word-break:break-word;">' + esc(calls.map((c) => JSON.stringify(c)).join('\n')) + '</code></details>'));
       }
-      return R(!rv.unresolved.length, globalThis.IntMapSafe.markup`${h}`, { meta: { briefing: { section: i + 1, of: n, restored: rv.restored, unresolved: rv.unresolved, calls: calls.length } } });
+      return R(!rv.unresolved.length, IntMapSafe.markup`${h}`, { meta: { briefing: { section: i + 1, of: n, restored: rv.restored, unresolved: rv.unresolved, calls: calls.length } } });
     },
   },
 ];

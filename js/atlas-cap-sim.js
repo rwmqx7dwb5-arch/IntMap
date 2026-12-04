@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, int, one, obj, lat, lng } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 const T = IntMapLang.pickArgs();   /* (atlas-reasoning) a sentence of a `scenario` declaration: the array [en, jp] */
@@ -24,7 +25,7 @@ import { IntMapTime } from './chronos.js';
 import { fetchViaProxy } from './proxy-fetch.js';   /* (space-expansion) the relay ladder — JPL's close-approach API sends no CORS header */
 import { R, note, warn } from './atlas-legacy-result.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* (space-expansion) the point a sky question is about: the coordinates given, a place resolved, or the point the
    reader pinned — never the map's centre (#R302). Shared by sim.skyTonight and sim.satellitePasses. */
@@ -395,7 +396,7 @@ export default [
           const st=(()=>{ try{ return window.IntMapTerrainWater.state().result; }catch(_){ return null; } })();
           return R(ok, ok?note((icon('mountain')+icon('drop')+' ')+L('Terrain & water','地形編集・水流','Gelände & Wasser','Рельеф и вода','Terreno y agua')+' — '
             +(st?(L('ponded','湛水','aufgestaut','затоплено','embalsado')+' '+Math.round(st.storedM3).toLocaleString()+' m³ · '+st.floodKm2.toFixed(2)+' km² · '
-              +(st.breaches?(globalThis.IntMapSafe.html(st.breaches)+' '+L('spill points','箇所で越流','Überströmstellen','точек перелива','desbordes')):L('nothing overtopping','越流なし','kein Überströmen','без перелива','sin desborde'))+' · ')
+              +(st.breaches?(IntMapSafe.html(st.breaches)+' '+L('spill points','箇所で越流','Überströmstellen','точек перелива','desbordes')):L('nothing overtopping','越流なし','kein Überströmen','без перелива','sin desborde'))+' · ')
               :'')
             +L('brush the ground up or down, draw a levee, drop water — the flow paths, the ponding and the breach direction follow.','ブラシで盛る・削る、堤防を線で引く、水を落とす——流下経路・湛水域・決壊方向がそのまま追随します。','Gelände formen, Deich zeichnen, Wasser fallen lassen.','лепите рельеф, рисуйте дамбу, лейте воду.','esculpa el terreno, dibuje un dique, suelte agua.')):warn('')); }
     },
@@ -470,7 +471,7 @@ export default [
                 +' ('+L('open horizon','遮蔽なし','offener Horizont','открытый горизонт','horizonte abierto')+' '+Math.round(r.annualOpenHours).toLocaleString()+' h, −'+r.lossPct.toFixed(0)+'%) · '
                 +L('winter solstice','冬至','Wintersonnenwende','солнцестояние','solsticio')+' '+r.winterSolstice.toFixed(1)+' h'; }
           } }catch(_){}
-          return R(ok, ok?note(icon('sunset')+' '+L('Sunlight hours & terrain shade','日照時間・地形の影','Sonnenstunden & Geländeschatten','Часы солнца и тень рельефа','Horas de sol y sombra')+globalThis.IntMapSafe.html(txt)):warn('')); }
+          return R(ok, ok?note(icon('sunset')+' '+L('Sunlight hours & terrain shade','日照時間・地形の影','Sonnenstunden & Geländeschatten','Часы солнца и тень рельефа','Horas de sol y sombra')+IntMapSafe.html(txt)):warn('')); }
     },
   },
   {
@@ -493,7 +494,7 @@ export default [
           if(!ll) return R(false, warn(markup`${whereMiss(L('Where from? Give a place (or lng/lat).','どこからの空ですか（地名または経緯度）。','Von wo aus? Ort angeben.','Откуда? Укажите место.','¿Desde dónde? Indica un lugar.'), a.place||a.at||a.location)}`));
           await NS.open({lng:ll.lng, lat:ll.lat, when:(a.when||a.time||a.date||null), az:a.az, alt:a.alt, fov:a.fov, bearing:a.bearing, mode:(a.type==='standHere'||a.type==='skyStanding')?'stand':a.mode, view:a.view, stand:a.stand});   /* (#R214) the view is a parameter — js/night-sky.js resolves the spellings */
           if(a.rate!=null&&NS.setRate) NS.setRate(+a.rate); if(a.play&&NS.play) NS.play(true);   /* (#R208) */
-          const st=NS.state(), facing=(st.mode==='stand'&&st.look)?(' · '+L('facing','向き','Blick','взгляд','mirando')+' '+Math.round(st.look.az)+'°'):''; return R(true, note((st.mode==='stand'?(icon('person-standing')+' '):(icon('sparkle')+' '))+L('Sky from','星空：','Himmel von','Небо от','Cielo desde')+' '+ll.lat.toFixed(3)+'°, '+ll.lng.toFixed(3)+globalThis.IntMapSafe.html(facing)+(st.last?' — '+globalThis.IntMapSafe.html(st.last.starsDrawn.toLocaleString())+' '+L('stars above the measured skyline','個が実測した稜線の上に','Sterne über der Skyline','звёзд над горизонтом','estrellas sobre el horizonte'):''))); }
+          const st=NS.state(), facing=(st.mode==='stand'&&st.look)?(' · '+L('facing','向き','Blick','взгляд','mirando')+' '+Math.round(st.look.az)+'°'):''; return R(true, note((st.mode==='stand'?(icon('person-standing')+' '):(icon('sparkle')+' '))+L('Sky from','星空：','Himmel von','Небо от','Cielo desde')+' '+ll.lat.toFixed(3)+'°, '+ll.lng.toFixed(3)+IntMapSafe.html(facing)+(st.last?' — '+IntMapSafe.html(st.last.starsDrawn.toLocaleString())+' '+L('stars above the measured skyline','個が実測した稜線の上に','Sterne über der Skyline','звёзд над горизонтом','estrellas sobre el horizonte'):''))); }
     },
   },
   {
@@ -586,7 +587,7 @@ export default [
             if(a.contours!=null&&T.showContours) T.showContours(!!a.contours);
             if(a.play&&T.play) T.play();
           }catch(_){}
-          return R(true, note(icon('waves')+' '+L('Tsunami propagation','津波伝播','Tsunami-Ausbreitung','Распространение цунами','Propagación del tsunami')+' — M'+mag.toFixed(1)+' '+globalThis.IntMapSafe.html(ll.name||(ll.lat.toFixed(2)+', '+ll.lng.toFixed(2)))+'. '
+          return R(true, note(icon('waves')+' '+L('Tsunami propagation','津波伝播','Tsunami-Ausbreitung','Распространение цунами','Propagación del tsunami')+' — M'+mag.toFixed(1)+' '+IntMapSafe.html(ll.name||(ll.lat.toFixed(2)+', '+ll.lng.toFixed(2)))+'. '
             +L('Shallow-water long waves over the whole ocean; the frames stream in as they are solved.','全球の海洋上を伝わる浅水長波。解けたフレームから順に届きます。','Flachwasser-Langwellen über den ganzen Ozean.','Длинные волны по всему океану.','Ondas largas en todo el océano.'))); }
     },
   },

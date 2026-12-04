@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import '../js/safe-html.js';
+import { IntMapSafe } from '../js/safe-html-module.js';
 
-const { markup, isMarkup } = globalThis.IntMapSafe;
+const { markup, isMarkup } = IntMapSafe;
+
+test('the module and classic readers use the same encoder and recognize its markup', () => {
+  assert.equal(IntMapSafe, globalThis.IntMapSafe);
+  assert.ok(globalThis.IntMapSafe.isMarkup(markup`<p>Shared</p>`));
+});
 
 test('slicing a rendered fragment keeps its markup and escaping', () => {
   const whole = markup`<header>Heading</header><p>${'R&D <phase 2>'}</p>`;

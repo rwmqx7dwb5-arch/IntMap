@@ -11,13 +11,14 @@
  *    persistence  → the notebook's store technique    (makeNotebookStore with the work normalizer — see the store's header)
  *  The investigation notebook stays hidden (NOTEBOOK_SHOWN is not touched and not read): a work is not a notebook turn.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, num, list, one, obj } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-attach-log.js';
 import { PRODUCT_KINDS, productKinds, WORKSPACES, chooseWorkspace, newWorkId, normalizeWork, withProduct, currentProducts, findProduct,
   compareProducts, fileOf, workToMarkdown, workToFile, workFromFile, deviceWorkStore, WORK_STATE } from './atlas-work-store.js';
 import { R, note, warn } from './atlas-legacy-result.js';
 
-const markup = globalThis.IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
+const markup = IntMapSafe.markup;   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 
 export function workStore() { return WORK_STATE.store || (WORK_STATE.store = deviceWorkStore(typeof indexedDB !== 'undefined' ? indexedDB : null)); }

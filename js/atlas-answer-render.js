@@ -27,7 +27,7 @@ import { makeAtlasEvidence } from './atlas-evidence.js';
 import { makeAtlasAnswerContract } from './atlas-answer-contract.js';
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app. */
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 
 export function makeAtlasAnswerRender() {
   return (function () {
@@ -173,7 +173,7 @@ export function makeAtlasAnswerRender() {
            (js/atlas-evidence.js canonicalizeUrl refuses any other scheme), so the guard here is the
            sink's own copy of that fact rather than a new judgment. (safe-output-single-module) The guard
            is imported now, so it runs in the node checks too — it used to be skipped where there was no window. */
-        const safeHref = r.finalUrl ? globalThis.IntMapSafe.url(r.finalUrl) : '';
+        const safeHref = r.finalUrl ? IntMapSafe.url(r.finalUrl) : '';
         return safeHref
           ? '<a class="atl-cite" href="' + esc(safeHref) + '" target="_blank" rel="noopener" title="' + label + '" data-n="' + Number(n) + '">' + short + '</a>'
           : '<span class="atl-cite atl-cite-data" title="' + label + '" data-n="' + Number(n) + '">' + short + '</span>';
@@ -353,8 +353,8 @@ export function makeAtlasAnswerRender() {
   function demoteUnfetchedLinks(html, allowed) {
     const key = (u) => canonicalizeUrl(String(u || '').replace(/&amp;/g, '&')).url?.split('#')[0];
     const ok = new Set((allowed || []).map(key).filter(Boolean));
-    const markup = globalThis.IntMapSafe.markup;
-    const source = globalThis.IntMapSafe.isMarkup(html) ? html : String(html ?? '');
+    const markup = IntMapSafe.markup;
+    const source = IntMapSafe.isMarkup(html) ? html : String(html ?? '');
     let tags;
     return source.replace(
       /<a\s+((?:[^"'<>]|"[^"]*"|'[^']*')+)>([\s\S]*?)<\/a>/gi,

@@ -29,7 +29,7 @@
  *                         module that renders (none of those three, nor anything they import,
  *                         touches IntMapSafe — tests/safe-output-single-module-checks measures it);
  *    · sources.html / admin.html — a plain <script src>, before the script that renders;
- *    · an ES module     — `import './safe-html.js'` and read globalThis.IntMapSafe (Node included);
+ *    · an ES module     — import IntMapSafe from the named export in js/safe-html-module.js (Node included);
  *    · a Node test that evaluates a classic file with `new Function('window', …)` — hands that
  *                         window the object this file published (never a copy of it).
  *

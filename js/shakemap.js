@@ -71,13 +71,14 @@
  *  samples the grid there (js/seismic.js:1265 keeps `mY`/`latOfY` for the same
  *  reason; this file needs them before that module is ever loaded).
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
 import { jsonWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the USGS product files, under the host's clock of silence */
 import { clockFor } from './proxy-fetch.js';
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 export function shakeMap(HOST) {
   const GE = () => IntMapGeoEngine;

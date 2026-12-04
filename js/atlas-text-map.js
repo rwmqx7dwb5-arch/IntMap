@@ -24,9 +24,9 @@
  *  Imported on first use by js/atlas-cap-time.js, so the Atlas chunk does not carry it (check:perf).
  * ==========================================================================*/
 import { ATTACH_LOG } from './atlas-attach-log.js';
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 
-const markup = globalThis.IntMapSafe.markup;
+const markup = IntMapSafe.markup;
 
 /* ── the text the reader gave: this message, the earlier messages, and every text attachment of the conversation ──
    `talk` is {said, hist, turn}, read off the kernel by the entry's run (js/atlas-cap-time.js), so the kernel state this

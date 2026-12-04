@@ -31,7 +31,7 @@ import { icon } from './icons.js';
 import { sharedEvidenceGraph, evidenceRefsForTurn, recordNote } from './evidence-graph-record.js';   /* (evidence-graph) the lineage a filed turn rests on */
 import { syncEvidenceGraph, deleteEvidenceGraph } from './evidence-graph-sync.js';
 import { IntMapLang } from './lang-registry.js';
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 import * as bus from './bus.js';   /* (map-document-unify) the Library is asked for through the declared event */
 import { sharedIds, sharedDisplayIds } from './layer-manifest.js';   /* which field of the share link a layer box is */
 import { fromNotebookEntry } from './map-doc.js';
@@ -291,7 +291,7 @@ export function makeAtlasNotebook() {
       let r = null; try { r = await D.redraw(s); } catch (_) { r = null; }
       if (!ans.isConnected) return;
       const box = document.createElement('div'); box.className = 'atl-nb-view';
-      if (r?.html && String(r.html)) box.innerHTML = globalThis.IntMapSafe.markup`${r.html}`;
+      if (r?.html && String(r.html)) box.innerHTML = IntMapSafe.markup`${r.html}`;
       else box.textContent = L('This view could not be drawn again.', 'このビューは再表示できませんでした。');
       ans.appendChild(box);
     }
