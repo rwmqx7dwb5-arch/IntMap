@@ -717,7 +717,11 @@ async function build(region = TOP) {
       }
       alive = alive.reduce((acc, iv) => { const l = acc[acc.length - 1]; if (l && l[1] === iv[0]) l[1] = iv[1]; else acc.push(iv.slice()); return acc; }, []);
       /* test 4 — yield to the dated records */
-      const ans = answeredSpans(pts, box, rec, from, to);
+      const administrator = s.authorities?.find(a => a.role === 'administration');
+      // A sovereignty polygon cannot answer who administered the land under occupation.
+      const peers = administrator ? rec.filter(candidate => candidate.level === LEVEL &&
+        candidate.authorities?.some(a => a.role === administrator.role && a.state.en === administrator.state.en)) : rec;
+      const ans = answeredSpans(pts, box, peers, from, to, administrator ? 0.9 : OVERLAP_MIN);
       for (const iv of ans.spans) {
         const before = alive.reduce((acc, x) => acc + x[1] - x[0], 0);
         alive = alive.flatMap(([p, q]) => (iv[1] <= p || iv[0] >= q) ? [[p, q]] : [[p, iv[0]], [iv[1], q]].filter((x) => x[1] > x[0]));
@@ -885,7 +889,7 @@ const REGION_FACTS = { ...REGION_GOVERNANCE_FACTS };
 function regionalAcquisitions(sources) {
   const inputs = Object.values(sources);
   const sets = new Set(inputs.map((s) => DOSSIERS_BY_URL.get(s.url)?.atomSet));
-  const read = ATOM_MODULES.filter((m) => sets.has(m.SET)).flatMap(creditsOf)
+  const read = ATOM_MODULES.filter((m) => sets.has(m.SET)).flatMap(m => m.CREDITS || [m.SOURCE].filter(Boolean))
     .filter((s) => s.retrievedAt).map((s) => ({ source: s.publisher, date: s.retrievedAt }));
   if (inputs.some((s) => s.parts?.length)) read.push({ source: 'geoBoundaries gbOpen release catalogue', date: MANIFEST.read });
   return read.sort((a, b) => a.date.localeCompare(b.date));

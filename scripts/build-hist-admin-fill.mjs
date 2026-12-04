@@ -498,12 +498,14 @@ export function recordUnits(files = recordFiles()) {
       }
     }
     const { data: d } = loadBundle(rel);
-    for (const f of d.feats) {
+    for (const [i, f] of d.feats.entries()) {
       const polys = f[8].map((poly) => poly.map((ri) => d.rings[ri]).filter((r) => r && r.length >= 4)).filter((p) => p.length);
       if (!polys.length) continue;
       let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
       for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
-      out.push({ polys, bb: [mnx, mny, mxx, mxy], s: ymd(f[2], f[3], f[4]), e: ymd(f[5], f[6], f[7]) });
+      const authorities = d.dates?.[gap ? i : f[10]]?.authorities;
+      out.push({ polys, bb: [mnx, mny, mxx, mxy], s: ymd(f[2], f[3], f[4]), e: ymd(f[5], f[6], f[7]),
+        level: f[1], ...(authorities ? { authorities } : {}) });
     }
   }
   return out;
@@ -796,8 +798,8 @@ async function redate() {
    record's when that union reaches the share. A genuinely contested sliver (the Kwantung Leased
    Territory inside Liaoning, the Falklands beside Buenos Aires) stays a claim of both, as it should.
    Shared with scripts/build-hist-admin-surveys.mjs, so the two yields cannot disagree. */
-export function answeredSpans(pts, box, rec, from, to) {
-  const need = Math.max(1, Math.ceil(OVERLAP_MIN * pts.length));
+export function answeredSpans(pts, box, rec, from, to, minimum = OVERLAP_MIN) {
+  const need = Math.max(1, Math.ceil(minimum * pts.length));
   const hits = [];
   for (const r of rec) {
     if (r.e <= from || r.s >= to || !meets(r.bb, box)) continue;
