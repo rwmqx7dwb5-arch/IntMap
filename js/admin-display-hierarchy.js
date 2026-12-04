@@ -8,16 +8,14 @@ import polygonClipping from 'polygon-clipping';
  */
 const PROFILES = {
   osm: [
-    { code: 'JPN', levels: { 7: 2 }, source: 'https://wiki.openstreetmap.org/wiki/Japan_tagging' },
-    { code: 'CHN', levels: { 6: 3 }, source: 'https://wiki.openstreetmap.org/wiki/China/Boundaries' },
+    { code: 'JPN', levels: { 7: 2 } },
+    { code: 'CHN', levels: { 6: 3 } },
   ],
   ohm: [
     // OHM's dated admin_level=3 records for Wikidata Q27306. The record
     // already supplies the dates and geometry, including changes to Prussia.
-    { relations: [2693579, 2693613, 2745229, 2745230, 2959352], levels: { 4: 2, 5: 3, 6: 3 },
-      source: 'https://www.wikidata.org/wiki/Q27306' },
-    { gw: 365, from: 19221230, until: 19911226, levels: { 4: 2, 5: 2, 6: 3 },
-      source: 'https://wiki.openstreetmap.org/wiki/OpenHistoricalMap/Boundaries#Country_specific_values_of_the_key_admin_level=*' },
+    { relations: [2693579, 2693613, 2745229, 2745230, 2959352], levels: { 4: 2, 5: 3, 6: 3 } },
+    { gw: 365, from: 19221230, until: 19911226, levels: { 4: 2, 5: 2, 6: 3 } },
   ],
 };
 
@@ -85,7 +83,7 @@ export function administrativeDisplayRules(source, countries, day, subdivisions)
   return result;
 }
 
-export function sourceDisplayLevel(raw) {
+function sourceDisplayLevel(raw) {
   return raw <= 4 ? 1 : raw <= 6 ? 2 : 3;
 }
 
