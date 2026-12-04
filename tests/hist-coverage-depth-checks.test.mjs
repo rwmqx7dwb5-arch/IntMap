@@ -344,7 +344,8 @@ test('⑫ every surveyed row with detail is drawn from finer publisher geometry;
     const entries = index.sets && index.sets[G.global], pub = index.publishers && index.publishers[G.global];
     if (G.fullGeometry) {
       assert.ok(!entries && !pub, G.file + ': the geometry already travels in the bundle');
-      if (!G.liveLines) assert.equal(d.tolerance, 0, G.file + ': the publisher geometry must not be simplified');
+      const { SOURCE } = await import('../scripts/histsurveys/' + G.surveyPublisher + '.mjs');
+      assert.equal(d.tolerance, SOURCE.geometryTolerance ?? 0, G.file + ': the recorded precision must match the supplied geometry');
       continue;
     }
     assert.ok(entries && pub, G.file + ' is built but data/border-detail/ holds no detail for it — `node scripts/build-border-detail.mjs --sets ' + base + '`');
