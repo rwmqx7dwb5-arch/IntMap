@@ -305,7 +305,10 @@ export async function ask(req: Request): Promise<Response> {
     turnOpen = false;
     const status = await refundTurn(db, account, turnId, turnGen, turnDay);
     if (status === "error") try { console.error("ai-proxy ledger refund_failed"); } catch (_) { /* ignore */ }
-    if (status === "refunded") charged = false;
+    if (status === "refunded") {
+      if (charged) used = Math.max(0, used - 1);
+      charged = false;
+    }
   };
   /* (#R801) THE OTHER HALF: the moment an answer exists, the turn is marked as having one, so no
      later failure under this turn key — from this call or another — can refund it. A settle that fails
