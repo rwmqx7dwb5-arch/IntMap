@@ -36,6 +36,7 @@
  *                                                  never silently absorbed
  *    node scripts/upstream-change.mjs --update     … and record what was observed (only observations: an
  *                                                  `unobserved` URL keeps its previous row)
+ *    node scripts/upstream-change.mjs --update --missing-only   observe only URLs absent from the store
  *    node scripts/upstream-change.mjs --fail-on-change   exit 1 when anything `changed` (the nightly)
  * ==========================================================================*/
 import fs from 'node:fs';
@@ -138,7 +139,7 @@ async function main() {
 
   const prevRows = (store && store.upstreams) || {};
   const results = [];
-  const queue = urls.slice();
+  const queue = has('--missing-only') ? urls.filter(u => !prevRows[u]) : urls.slice();
   const worker = async () => {
     while (queue.length) {
       const u = queue.shift();
@@ -159,6 +160,7 @@ async function main() {
     const rows = {};
     for (const u of urls) {
       const r = results.find((x) => x.url === u);
+      if (!r) { rows[u] = prevRows[u]; continue; }
       if (r.now.state === 'unobserved') { if (prevRows[u]) rows[u] = prevRows[u]; else rows[u] = { state: 'unobserved', why: r.now.why, observedAt: null, subjects: r.subjects }; continue; }
       rows[u] = { ...r.now, observedAt: at, subjects: r.subjects };
     }

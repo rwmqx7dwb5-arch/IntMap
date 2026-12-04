@@ -1345,6 +1345,8 @@ The Atlas compute container workflow builds the deployed program image and sends
 
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
+After updating reviewed administrative dates, run `node scripts/heavy-job.mjs hist-admin-dates --remote` to apply the date ledger to the published tiers and recompute the historical claims and coverage ledgers from the same checkout. Review the resulting changes to coverage and overlapping claims before committing.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.
@@ -2348,9 +2350,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は17束）と
-`data/coastline.json.gz` だけなので、**全 146,742 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 146,971 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,742 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 146,971 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2389,7 +2391,7 @@ way が 1 本のリングに閉じるか／内側のリングが**穴**になり
 上流に訊くか／**粗い形を先に渡し、鋭い形が届いたら渡し直す**か／その差し替えが**同じ source の
 置き換えであって第2のレイヤーではない**か。
 
-### `npm run check:histadmin` — 83.28 MB の行政区分に、初めて門を付ける (#R680)
+### `npm run check:histadmin` — 83.29 MB の行政区分に、初めて門を付ける (#R680)
 
 `scripts/build-hist-admin1.mjs --check` は `data/hist-admin1.js`（41.46 MB・第1級 4,836 単位）と
 `data/hist-admin2.js`（40.66 MB・第2級 22,691 単位）の不変条件を測る。**この 2 本は #R680 まで

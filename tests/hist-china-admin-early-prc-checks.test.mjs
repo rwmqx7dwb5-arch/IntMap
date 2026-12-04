@@ -113,7 +113,7 @@ test('the April 1952 Jilin plate closes the old province and reports its eastern
 
 test('a reviewed OHM span keeps the source year and matches the tile date separately', () => {
   const span = {
-    id: 2885964, name: 'Heilongjiang', level: 4, edge: 'start', raw: '1954', tileRaw: '1954-01-01',
+    id: 2885964, name: 'Heilongjiang', level: 4, edge: 'start', raw: '1954', tileRaw: '1954-01-01', tileLevel: 4, tileOpposite: '',
     at: '1954-08-01', sources: [{ cite: '1954 implementation report' }], ways: [201785668],
   };
   const ledger = { spans: [span] };
@@ -123,7 +123,7 @@ test('a reviewed OHM span keeps the source year and matches the tile date separa
   assert.deepEqual(record.feats[0].slice(2, 5), [1954, 8, 1]);
   assert.equal(record.dates[2885964].start.raw, '1954');
   assert.equal(record.dates[2885964].start.corrected.at, '1954-08-01');
-  assert.deepEqual(spanLines([4], ledger), [{ id: 2885964, edge: 'start', raw: '1954-01-01', at: '1954-08-01', ways: [201785668], level: 4 }]);
+  assert.deepEqual(spanLines([4], ledger), [{ id: 2885964, edge: 'start', raw: '1954-01-01', at: '1954-08-01', ways: [201785668], level: 4, opposite: '' }]);
 });
 
 test('the shipped Heilongjiang shape and its measured tile stroke appear at the post-transfer boundary date', async () => {
@@ -164,4 +164,7 @@ test('the shipped Heilongjiang shape and its measured tile stroke appear at the 
   assert.equal(visible(before, other), true);
   assert.equal(HS.inForce(other, 3, 4, before, corrections), true);
   assert.equal(HS.hasHistoricalTileLine(other, corrections), false);
+  const closed = { ...properties, end_date: '1978-01-01', end_decdate: 1978 };
+  assert.equal(visible(before, closed), true);
+  assert.equal(HS.inForce(closed, 3, 4, before, corrections), true);
 });

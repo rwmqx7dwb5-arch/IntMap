@@ -318,22 +318,26 @@ window.IntMapHistScale = (function () {
   function revisedAt(rev, edge, p) {
     if (!rev || !rev.length) return null;
     const id = Number(p.osm_id), raw = String(p[edge + '_date'] == null ? '' : p[edge + '_date']);
-    for (const r of rev) if (r.edge === edge && r.raw === raw && r.ways.indexOf(id) >= 0 && (r.level == null || Number(p.admin_level) === r.level)) return r;
+    const other = edge === 'start' ? 'end_date' : 'start_date';
+    for (const r of rev) if (r.edge === edge && r.raw === raw && r.ways.indexOf(id) >= 0 &&
+      (r.level == null || r.level === Number(p.admin_level)) && (r.opposite == null || r.opposite === String(p[other] ?? ''))) return r;
     return null;
   }
-  /* Among the ways in force, a dated end or a reviewed source date warrants comparing the
-     historical line itself with the present line. An unreviewed open way still follows the usual present supply. */
+  /* A dated end or a reviewed source date lets a way in force supply the historical line.
+     The continuity comparison still prefers the present course where the two agree. */
   function hasHistoricalTileLine(p, rev) {
     return !!p && (p.end_decdate != null || revisedAt(rev, 'start', p) !== null || revisedAt(rev, 'end', p) !== null);
   }
   const decAt = (at) => { const [y, m, d] = String(at).split('-').map(Number); return decYear(y, m, d); };
   function revisedClause(rev, edge, t, clause) {
     let out = clause;
+    const other = edge === 'start' ? 'end_date' : 'start_date';
     for (const r of (rev || [])) {
       if (r.edge !== edge) continue;
       const now = edge === 'start' ? decAt(r.at) <= t : decAt(r.at) > t;
       const match = ['all', ['in', ['get', 'osm_id'], ['literal', r.ways]], ['==', ['to-string', ['get', edge + '_date']], r.raw]];
       if (r.level != null) match.push(['==', ['to-number', ['get', 'admin_level'], -1], r.level]);
+      if (r.opposite != null) match.push(['==', ['to-string', ['get', other]], r.opposite]);
       out = ['case', match, now, out];
     }
     return out;

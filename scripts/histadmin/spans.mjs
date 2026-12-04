@@ -14,11 +14,10 @@
  *  ══ WHAT IS JUDGED, AND WHERE IT LIVES ═════════════════════════════════════════════════════════════
  *  The machine cannot tell when a dispute began (.agents/rules/historical-verification.md §2-2), so
  *  each correction is a reviewed entry of data/hist-admin-edges.json `spans`:
- *    { id, name, level, edge: 'start'|'end', raw, tileRaw?, at, history, sources, ways, tiles }
+ *    { id, name, level, edge: 'start'|'end', raw, at, history, sources, ways, tiles }
  *  — the relation, the edge moved, upstream's own string (`raw`, kept beside the correction in the row's
- *  `dates`), the date as encoded by the tiles when it differs (`tileRaw`), the reviewed day, the
- *  `history` sentence that names its year, the cited `sources`, and the
- *  member `ways` the tiles draw the relation with at `level`, with upstream's `raw` on them (`tiles` says
+ *  `dates`), the reviewed day, the `history` sentence that names its year, the cited `sources`, and the
+ *  member `ways` and the date in the tile (`tileRaw` when the tiles expand the relation's `raw`; `tiles` says
  *  what was measured there). Both readers are corrected (§2b): the shipped row by `applySpans`, the
  *  tile line by the tier's `lines` (scripts/histadmin/calendar.mjs `tierLines` → js/hist-scale.js
  *  `revisedClause`, which revises a feature only where its way AND its string match).
@@ -33,9 +32,9 @@ const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] ||
 
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
-  return (ledger.spans || []).filter((r) => levels.includes(r.level))
+  return (ledger.spans || []).filter((r) => levels.includes(r.tileLevel ?? r.level))
     .map((r) => ({ id: r.id, edge: r.edge, raw: r.tileRaw ?? r.raw, at: r.at, ways: r.ways,
-      ...(r.tileRaw == null ? {} : { level: r.level }) }));
+      ...(r.tileLevel == null ? {} : { level: r.tileLevel, opposite: r.tileOpposite }) }));
 }
 
 /**
@@ -71,16 +70,17 @@ export function spanProblems(bundles, ledger, historyNames) {
   for (const r of ledger.spans || []) {
     const tag = 'r' + r.id + ' «' + r.name + '» ' + r.edge + ' at ' + r.at;
     if (!(Number.isInteger(r.id) && r.name && (r.edge === 'start' || r.edge === 'end') && DAY.test(String(r.at)) && r.raw)) { out.push(['span-malformed', tag + ': needs id, name, edge (start|end), at (a day) and upstream\'s raw string']); continue; }
-    if (r.tileRaw != null && (typeof r.tileRaw !== 'string' || !r.tileRaw.length)) out.push(['span-tiles', tag + ': tileRaw must be the date string observed in the tiles']);
     if (!(r.history && historyNames(r.history, dayOf(r.at)[0]))) out.push(['span-unreviewed', tag + ': the `history` sentence does not name the year']);
     if (!(Array.isArray(r.sources) && r.sources.length && r.sources.every((s) => s && s.cite))) out.push(['span-unsourced', tag + ': cite the sources that date it']);
     if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
+    if ((r.tileLevel != null || r.tileRaw != null) && (!Number.isInteger(r.tileLevel) || typeof r.tileOpposite !== 'string'))
+      out.push(['span-tile-identity', tag + ': a separate tile identity needs its observed level and opposite date']);
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     let seen = false;
     for (const { file, b } of bundles) for (const f of b.feats) {
       if (f[10] !== r.id) continue;
       seen = true;
-      if (f[1] !== r.level) out.push(['span-level', tag + ': the row in ' + file + ' is level ' + f[1] + ', the entry says ' + r.level]);
+      if (f[1] !== r.level && f[1] !== r.tileLevel) out.push(['span-level', tag + ': the row in ' + file + ' is level ' + f[1] + ', the entry says ' + r.level]);
       if (f[k] !== y || f[k + 1] !== m || f[k + 2] !== d) out.push(['span-not-applied', tag + ': «' + f[0] + '» in ' + file + ' still has its ' + r.edge + ' at ' + [f[k], f[k + 1], f[k + 2]].join('-') + ' — node scripts/build-hist-admin1.mjs --withdrawn']);
       const e = ((b.dates || {})[r.id] || {})[r.edge] || {};
       if (!(e.corrected && e.corrected.at === r.at && e.raw)) out.push(['span-unmarked', tag + ': the row in ' + file + ' does not carry the correction beside upstream\'s own date']);
