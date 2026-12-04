@@ -110,6 +110,8 @@
 
 1937 年のマダガスカルは、1932 年の官報と 1933 年官製図で地域・地区の階級と名称を照合する。Müller-Crepon の 1937 年断面から両側で共有する内陸線を採り、地域は独立した Natural Earth の物理海岸で閉じる。コモロ諸島は官報の適用範囲から外れる。閉合と所属の双方を確認できた区画を、官報の名称で年の断面として公開する。地域と地区は別の階級として登録し、元座標を配信用束に保持する。 [1932年官報](https://www.rfnum.org/ark:/12148/bpt6k64953890/f7.item) · [1933年官製図](https://gallica.bnf.fr/ark:/12148/btv1b530668346)
 
+1948年の五州は、10月の1:400万図の赤い州境を26点の経緯度目盛で位置合わせし、1947年3月22日公示の行政令および1951年末の官製図と照合する。3月公示でアンダパとサンバヴァがタマタヴ州に入る。1月施行の配属は両地区をマジュンガ州に置いていたため、掲載期間は3月22日から1952年1月1日までとする。最後の日は年鑑で確認できた日で、制度の終了日ではない。州境線は海岸まで続く検証済みの共有辺を描き、外海沿いの辺は塗り分けに使う。独立した島の形はノシベ島とサントマリー島を収録する。 [1946年官報](https://www.rfnum.org/ark:/12148/bpt6k65153253/f6.item) · [1947年官報](https://www.rfnum.org/ark:/12148/bpt6k65317711/f5.item) · [1948年原図](https://catalog.archives.gov/id/159082231) · [1951–1952年年鑑](https://www.instat.mg/documents/upload/main/Annuaire_statistique_1938-1951.pdf#page=11)
+
 **使えない典拠（再配布不可）**: CHGIS（V4–V6・非商用・再配布禁止）と、その派生——Virtual Shanghai「Prefectures in 1909 Qing China」は CC0 と表示されるが、配布 zip の処理履歴が CHGIS V6 の 1911 年府界の融合（`Dissolve v6_1911_pref_pgn_utf`）であることを述べる（2026-10-06 確認）。上流の再配布禁止は下流の CC0 表示で消えない、GADM、SHRUG（CC BY-NC-SA）、
 India State Stories の形状（ライセンス無し）、THCTS（台湾、CC BY-NC-SA・国内限定）、IPUMS の境界、
 Berkeley/China Data Center、UN SALB。
