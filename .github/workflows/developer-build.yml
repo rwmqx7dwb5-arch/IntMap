@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   build:
+    if: inputs.job != 'hist-release-east-detail'
     permissions:
       actions: read
       contents: read
@@ -57,5 +58,40 @@ jobs:
         with:
           name: developer-build
           path: ${{ runner.temp }}/intmap-dev-job
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-east-detail:
+    if: inputs.job == 'hist-release-east-detail' && github.ref == 'refs/heads/feat/hist-east-detail-cloud'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: data-border-detail-2d2f772daaa5
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: developer-build
+          path: ${{ runner.temp }}/reviewed-detail
+          github-token: ${{ github.token }}
+          run-id: 47369725239
+      - name: Publish and read back the verified East Asia archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node cloud-input/publish-reviewed-detail.mjs "$RUNNER_TEMP/reviewed-detail" "$RUNNER_TEMP/public-detail-receipt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: public-detail-receipt
+          path: ${{ runner.temp }}/public-detail-receipt
           if-no-files-found: error
           retention-days: 3
