@@ -1,11 +1,25 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, copyFileSync, createReadStream, existsSync, mkdirSync, openSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
 import { heavySlot } from './heavy-lock.mjs';
+import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
+import { withheldFile, withheldPartFile } from './histrecon/withheld-file.mjs';
+
+const RECON = 'hist-recon';
+const RECON_SCRIPT = 'scripts/build-hist-admin-recon.mjs';
+const REGIONS = ['top-level', ...RECON_REGIONS];
+const partName = region => `${RECON}-region-${region}`;
+const regionOutputs = region => [
+  HIST_ADMIN_GAPS.find(gap => gap.reconstructed && (gap.region || 'top-level') === region).file,
+  `scripts/histrecon/atoms/catalogue-lock${region === 'top-level' ? '' : '-' + region}.json`,
+];
+const RECON_OUTPUTS = [...REGIONS.flatMap(regionOutputs), 'scripts/histrecon/region-governance-facts.mjs'];
+const TILE_SCRIPT = 'scripts/build-hist-tiles.mjs';
+const partFile = region => withheldPartFile(region === 'top-level' ? null : region);
 
 const JOBS = Object.freeze({
   'hist-clio': {
@@ -22,26 +36,41 @@ const JOBS = Object.freeze({
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
+  [RECON]: { script: RECON_SCRIPT, outputs: RECON_OUTPUTS, steps: [[]], verify: ['--check'] },
 });
 const WORKFLOW = 'developer-build.yml';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const gh = (...args) => execFileSync('gh', args, { encoding: 'utf8' }).trim();
 const node = args => execFileSync(process.execPath, args, { stdio: 'inherit' });
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+async function digestFile(file) {
+  const hash = createHash('sha256');
+  for await (const bytes of createReadStream(file)) hash.update(bytes);
+  return hash.digest('hex');
+}
 const input = () => ({
   revision: git('rev-parse', 'HEAD'),
   dataManifest: digest(readFileSync('data-assets.json')),
   packageLock: digest(readFileSync('package-lock.json')),
 });
 
-function receipt(name, request, patch) {
-  return { version: 1, name, request, ...input(), patchSha256: digest(patch), runtime: process.version, platform: process.platform };
+function receipt(name, request, patchSha256, extra = {}) {
+  return { version: 1, name, request, ...input(), patchSha256, runtime: process.version, platform: process.platform, ...extra };
+}
+
+function matchesReceipt(result, name, request, expected, patchSha256) {
+  return result?.version === 1 && result.name === name && result.request === request &&
+    Object.entries(expected).every(([key, value]) => result[key] === value) &&
+    result.patchSha256 === patchSha256;
 }
 
 export function verifyReceipt(result, name, request, expected, patch) {
-  return result?.version === 1 && result.name === name && result.request === request &&
-    Object.entries(expected).every(([key, value]) => result[key] === value) &&
-    result.patchSha256 === digest(patch);
+  return matchesReceipt(result, name, request, expected, digest(patch));
+}
+
+export function jobMatrix(name) {
+  if (!Object.hasOwn(JOBS, name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  return name === RECON ? REGIONS.map(partName) : [name];
 }
 
 function trackedChanges() {
@@ -67,15 +96,93 @@ function build(job) {
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));
 }
 
-function produce(name, job, out, request) {
-  if (!/^[0-9a-f]{24}$/u.test(request ?? '') || trackedChanges()) throw new Error('The build request or checkout is invalid.');
-  build(job);
+function recordableChanges(outputs) {
+  const added = outputs.filter(file => existsSync(file) && !git('ls-files', '--', file));
+  if (added.length) git('add', '-N', '--', ...added);
+}
+
+async function writeArtifact(name, out, request, outputs, extra = {}) {
   mkdirSync(out, { recursive: true });
-  const patch = job.outputs.length
-    ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })
-    : Buffer.alloc(0);
-  writeFileSync(join(out, 'result.patch'), patch);
-  writeFileSync(join(out, 'receipt.json'), JSON.stringify(receipt(name, request, patch), null, 2) + '\n');
+  recordableChanges(outputs);
+  checkOutputs({ outputs }, git('diff', '--name-only', 'HEAD'));
+  const patchPath = join(out, 'result.patch');
+  const fd = openSync(patchPath, 'w');
+  try {
+    if (outputs.length) execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...outputs], { stdio: ['ignore', fd, 'inherit'] });
+  } finally {
+    closeSync(fd);
+  }
+  writeFileSync(join(out, 'receipt.json'), JSON.stringify(receipt(name, request, await digestFile(patchPath), extra), null, 2) + '\n');
+}
+
+function validatePatch(patch, outputs) {
+  if (!statSync(patch).size) return false;
+  const files = git('apply', '--numstat', '-z', patch).split('\0').filter(Boolean).map(row => row.split('\t').slice(2).join('\t'));
+  if (files.length === 0 || files.some(file => !outputs.includes(file))) throw new Error('Unexpected files in the returned patch.');
+  git('apply', '--check', patch);
+  return true;
+}
+
+function requireCleanRequest(request, revision) {
+  if (!/^[0-9a-f]{24}$/u.test(request ?? '') || !/^[0-9a-f]{40}$/u.test(revision ?? '') ||
+    revision !== input().revision || trackedChanges()) throw new Error('The build request or checkout is invalid.');
+  process.env.INTMAP_HISTRECON_BUILD_DATE = new Date(Number(git('show', '-s', '--format=%ct', revision)) * 1000).toISOString().slice(0, 10);
+}
+
+async function produce(name, out, request, revision) {
+  requireCleanRequest(request, revision);
+  const region = REGIONS.find(region => partName(region) === name);
+  if (region) {
+    const started = Date.now();
+    node([RECON_SCRIPT, '--region', region, '--part-only']);
+    mkdirSync(out, { recursive: true });
+    const withheld = join(out, 'withheld.json');
+    copyFileSync(partFile(region), withheld);
+    return writeArtifact(name, out, request, regionOutputs(region), {
+      withheldSha256: await digestFile(withheld), elapsedMs: Date.now() - started,
+    });
+  }
+  const job = JOBS[name];
+  if (!job || name === RECON) throw new Error('Unknown standalone build ' + name);
+  build(job);
+  return writeArtifact(name, out, request, job.outputs);
+}
+
+async function assemble(out, request, revision, partsRoot) {
+  requireCleanRequest(request, revision);
+  const expected = input();
+  const parts = [];
+  for (const region of REGIONS) {
+    const name = partName(region);
+    const dir = join(partsRoot, name);
+    const patch = join(dir, 'result.patch');
+    const withheld = join(dir, 'withheld.json');
+    const result = JSON.parse(readFileSync(join(dir, 'receipt.json'), 'utf8'));
+    if (!matchesReceipt(result, name, request, expected, await digestFile(patch)) ||
+      result.withheldSha256 !== await digestFile(withheld)) throw new Error('Cannot verify the regional artifacts for ' + region);
+    parts.push({ region, patch, withheld, changed: validatePatch(patch, regionOutputs(region)), elapsedMs: result.elapsedMs });
+  }
+  const started = Date.now();
+  const work = join(out, 'withheld-parts');
+  mkdirSync(work, { recursive: true });
+  process.env.INTMAP_HISTRECON_WITHHELD_DIR = work;
+  for (const part of parts) {
+    if (part.changed) git('apply', part.patch);
+    copyFileSync(part.withheld, partFile(part.region));
+  }
+  node([RECON_SCRIPT, '--assemble-parts']);
+  const withheld = join(out, 'withheld.json');
+  copyFileSync(withheldFile(), withheld);
+  node([RECON_SCRIPT, '--check']);
+  const tiles = join(out, 'tiles');
+  node([TILE_SCRIPT, '--check', '--out', tiles]);
+  const tileSha256 = {};
+  for (const file of readdirSync(tiles).sort()) tileSha256[file] = await digestFile(join(tiles, file));
+  const regionMilliseconds = Object.fromEntries(parts.map(part => [part.region, part.elapsedMs]));
+  console.log('Regional duration (ms): ' + JSON.stringify(regionMilliseconds) + '; serial assembly: ' + (Date.now() - started));
+  await writeArtifact(RECON, out, request, RECON_OUTPUTS, {
+    withheldSha256: await digestFile(withheld), tileSha256, regionMilliseconds, assemblyMilliseconds: Date.now() - started,
+  });
 }
 
 async function remoteBuild(name, job) {
@@ -85,7 +192,7 @@ async function remoteBuild(name, job) {
     throw new Error('Push the exact worktree commit before moving the build to a runner.');
   }
   const request = randomBytes(12).toString('hex');
-  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name, '--raw-field', 'request=' + request);
+  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name, '--raw-field', 'request=' + request, '--raw-field', 'revision=' + expected.revision);
   let id = response.match(/\/actions\/runs\/(\d+)/u)?.[1];
   const started = Date.now();
   while (!id && Date.now() - started < 60_000) {
@@ -100,39 +207,44 @@ async function remoteBuild(name, job) {
   const out = resolve('test-results', 'developer-build', request);
   gh('run', 'download', String(id), '--name', 'developer-build', '--dir', out);
   const patchPath = join(out, 'result.patch');
-  const patch = readFileSync(patchPath);
+  const patchSha256 = await digestFile(patchPath);
   const result = JSON.parse(readFileSync(join(out, 'receipt.json'), 'utf8'));
   dedicatedCheckout();
-  if (!verifyReceipt(result, name, request, input(), patch) || expected.revision !== result.revision) {
+  if (!matchesReceipt(result, name, request, input(), patchSha256) || expected.revision !== result.revision) {
     throw new Error('The returned build does not match the local revision or input digests.');
   }
-  if (!patch.length) {
+  if (name === RECON && result.withheldSha256 !== await digestFile(join(out, 'withheld.json'))) {
+    throw new Error('The assembled withheld ground does not match the receipt.');
+  }
+  if (!validatePatch(patchPath, job.outputs)) {
     console.log('Verified remote build produced identical outputs.');
     return;
   }
-  const files = git('apply', '--numstat', '-z', patchPath).split('\0').filter(Boolean).map(row => row.split('\t').slice(2).join('\t'));
-  if (files.length === 0 || files.some(path => !job.outputs.includes(path))) throw new Error('Unexpected files in the returned patch.');
-  git('apply', '--check', patchPath);
   git('apply', patchPath);
   console.log('Verified and applied outputs from developer build ' + id + '.');
 }
 
-async function main([name, option, out, request]) {
-  const producing = name === 'produce';
-  const jobName = producing ? option : name;
-  const job = Object.hasOwn(JOBS, jobName) ? JOBS[jobName] : null;
-  if (!job) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
-  if (producing) return produce(jobName, job, out, request);
+async function main([name, option, out, request, revision]) {
+  if (name === 'plan') {
+    console.log(JSON.stringify(jobMatrix(option)));
+    return;
+  }
+  if (name === 'produce') return produce(option, out, request, revision);
+  if (name === 'assemble') return assemble(option, out, request, revision);
+  jobMatrix(name);
+  const job = JOBS[name];
 
   dedicatedCheckout();
-  if (option === '--remote') return remoteBuild(jobName, job);
+  if (option === '--remote' || (name === RECON && !option)) return remoteBuild(name, job);
   if (option && option !== '--local') throw new Error('Select --local, --remote or omit the option for automatic placement.');
   const slot = await heavySlot({ key: job.script, elastic: true, ...(option ? {} : { maxWaitMs: 5_000 }) })
     .catch(error => {
       if (option || error.code !== 'HEAVY_ADMISSION') throw error;
       return null;
     });
-  return slot ? build(job) : remoteBuild(jobName, job);
+  if (!slot) return remoteBuild(name, job);
+  build(job);
+  if (name === RECON) node([TILE_SCRIPT, '--check']);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
