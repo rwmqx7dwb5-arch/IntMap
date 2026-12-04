@@ -23,6 +23,9 @@ date: 2026-12-04
 - オフライン保存の検査は、注入していた R の独自形式に依存していた。実際の能力結果の `exec.offlineMaps.saved` を読み、取得失敗時と成功時の件数を照合する。
 - 全レイヤーをオフにする検査は、注入していた note が文をそのまま返すことに依存していた。本物の note を通った文を、Atlas の `plainText` で読み、レイヤーと基本表示の件数を照合する。
 
+## 依存関係監査
+Cesium の間接依存 DOMPurify 3.4.18 が、CI 実行中に監査へ入った [GHSA-hrxw-jjj6-2g2j](https://github.com/advisories/GHSA-hrxw-jjj6-2g2j) に該当した。既存 override の下限を修正版 3.5.0 に上げ、ロックは DOMPurify だけを 3.5.1 に更新した。
+
 ## 残っていること
 - `L` の判定（名前の衝突をどう解くか）。
 - 256 件の個別の直し（外部の文字列は esc、数値は Number、意図した markup は markup の値）。
