@@ -388,6 +388,7 @@ export function makeGisPanel(HOST) {
       if (code === 'layer-is-a-field') return IntMapLang.t(HOST.lang, 'That layer is a field of values, not a set of shapes — ask for it as a grid over a window', 'そのレイヤーは図形の集まりではなく値の場です。範囲を指定して格子として取得してください') + par(d.id);
       if (code === 'band-not-selectable') return IntMapLang.t(HOST.lang, 'That layer gives one value at a point, so there is no band to choose', 'そのレイヤーは 1 地点につき 1 つの値を返すため、選べるバンドがありません') + par(d.band);
       if (code === 'layer-sample-failed') return IntMapLang.t(HOST.lang, 'That layer was asked and could not answer — this is a failure to fetch, not an absence of data', 'そのレイヤーに問い合わせましたが応答が得られませんでした。データが無いのではなく、取得に失敗しています') + par(d.failed);
+      if (code === 'chunk-spill-failed') return IntMapLang.t(HOST.lang, 'Temporary storage could not accept the next chunk. The run stopped at its memory budget.', '一時保存先に次のチャンクを書き込めず、メモリ予算に達したため処理を停止しました。') + par(d.reason);
       if (code === 'cancelled') return IntMapLang.t(HOST.lang, 'Stopped before it finished, so nothing was registered', '完了前に中止したため、何も登録されていません', 'Vor dem Ende abgebrochen, daher wurde nichts registriert', 'Остановлено до завершения, поэтому ничего не зарегистрировано', 'Se detuvo antes de terminar, así que no se registró nada') + par(d.done != null ? (d.done + '/' + d.total) : null);
 
       /* ── js/gis-raster.js (#R735) ─────────────────────────────────────────────────────────────

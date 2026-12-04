@@ -3547,7 +3547,7 @@ export function geojsonUpload(HOST){
       const legend=opts?.legend||null, paint=legend?paintExpr(legend):col;
       const partitioned=opts?.sourceQuality?.quality?.geometry?.partitioned>0;
       const lineTypes=['in','$type','Polygon','LineString'];
-      try{ GE().layers.addSource(sid,{type:'geojson',data:fc}); }catch(e){ toast(IntMapLang.t(HOST.lang,"Failed to add layer","読み込みに失敗しました","Ebene konnte nicht hinzugefügt werden","Не удалось добавить слой","No se pudo añadir la capa")); return null; }
+      try{ GE().layers.addSource(sid,{type:'geojson',data:fc},opts?.diffable ? {diffable:true} : undefined); }catch(e){ toast(IntMapLang.t(HOST.lang,"Failed to add layer","読み込みに失敗しました","Ebene konnte nicht hinzugefügt werden","Не удалось добавить слой","No se pudo añadir la capa")); return null; }
       const before = GE().layers.has('tool-poly')?'tool-poly':undefined;
       /* ⚠ (#R739) THE CATCH USED TO SWALLOW ALL THREE, AND SILENCE IS NOT AN OUTCOME. A renderer that
          accepts the source and refuses every layer leaves a row in the list, a source in the engine
@@ -3580,7 +3580,7 @@ export function geojsonUpload(HOST){
       items.push({n,sid,name,col,fc,datasetId:(opts&&opts.datasetId)||null,spec:opts?.spec||null,legend,sourceQuality:opts?.sourceQuality,viewport:opts?.viewport}); renderList(); if(opts?.fit!==false) fit(fc);
       /* (atlas-controls-receipts) CLAIMED under the effect key the operations that add it write ('map.object' — geo.shadeAreas, a GIS result): a layer added here is a surface
          the renderer can report, so the turn that added it records it (by source id), and that reply's switch turns exactly this layer off — one upload is not another's. */
-      try{ GE().render.claim(sid,'map.object',{ clear:()=>removeItem(n) }); }catch(_){}
+      try{ GE().render.claim(sid,'map.object',{ clear:()=>removeItem(n), viewport:opts?.viewport }); }catch(_){}
       /* ⚠ (#R749) THIS IS THE ONE SUPPLIER THAT CAN HONESTLY SAY 「全部です」. js/gis-sources.js will
          not infer completeness — a renderer holding 400 aircraft looks exactly like a renderer that
          fetched 400 for the current viewport, so it answers 'partial' and names why. An upload is

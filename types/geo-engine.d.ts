@@ -121,7 +121,7 @@ export interface GeoEngineAdapterCore {
   /** a primary press at a screen point, delivered as the renderer's own click (both engines) */
   pressAt(pt?: any): any;
   hasSource(id?: any): any;
-  addSource(id?: any, d?: any): any;
+  addSource(id?: any, d?: any, opts?: any): any;
   setSourceData(id?: any, data?: any, opts?: any): any;
   removeSource(id?: any): any;
   imageRowLatitudes(coordinates?: any, height?: any): any;
@@ -380,7 +380,7 @@ export interface GeoEngineLayerWitness {
 
 export interface GeoEngineLayers {
   hasSource(id?: any): any;
-  addSource(id?: any, d?: any): any;
+  addSource(id?: any, d?: any, opts?: any): any;
   setSourceData(id?: any, d?: any, o?: any): any;
   removeSource(id?: any): any;
   has(id?: any): any;

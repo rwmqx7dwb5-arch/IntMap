@@ -241,18 +241,22 @@ export function makeGisDatasets() {
     }
 
     /* Walk the values of one column once and say what it is, with the evidence next to the verdict. */
-    function typeColumn(name, values) {
-      let empty = 0, nums = 0, dates = 0, total = 0, padded = 0;
-      let min = null, max = null;
-      for (const v of values) {
-        total++;
-        if (isEmpty(v)) { empty++; continue; }
-        const n = asNumber(v);
-        if (n != null) { nums++; if (min == null || n < min) min = n; if (max == null || n > max) max = n; }
-        else if (paddedNumeral(v)) padded++;
-        if (asDate(v) != null) dates++;
-      }
-      const filled = total - empty;
+    function columnEvidence() {
+      return { filled: 0, nums: 0, dates: 0, padded: 0, min: null, max: null };
+    }
+    function measureCell(e, v) {
+      if (isEmpty(v)) return;
+      e.filled++;
+      const n = asNumber(v);
+      if (n != null) {
+        e.nums++;
+        if (e.min == null || n < e.min) e.min = n;
+        if (e.max == null || n > e.max) e.max = n;
+      } else if (paddedNumeral(v)) e.padded++;
+      if (asDate(v) != null) e.dates++;
+    }
+    function describeColumn(name, { filled, nums, dates, padded, min, max }, total) {
+      const empty = total - filled;
       /* ⚠ ORDER MATTERS AND IT IS NOT ARBITRARY: 2020 parses as both. A column of bare years is more
          useful as a number (it can be compared, summed, bucketed) and a reader who wants it as a
          time axis loses nothing, because the number IS the year. So number wins the tie. */
@@ -265,6 +269,13 @@ export function makeGisDatasets() {
       return col;
     }
 
+    function typeColumn(name, values) {
+      const evidence = columnEvidence();
+      let total = 0;
+      for (const value of values) { measureCell(evidence, value); total++; }
+      return describeColumn(name, evidence, total);
+    }
+
       /* ⚠ THE THREE NAMES js/gis-expr.js ASKS FOR ARE THE FIRST THREE, and `asDate` travels with them
          because `typeColumn` asks it — a factory that returned only what the expression kernel names
          would be a factory whose `typeColumn` is a ReferenceError the moment it is rebuilt elsewhere.
@@ -273,6 +284,7 @@ export function makeGisDatasets() {
       return {
         asNumber: asNumber, asDate: asDate, isEmpty: isEmpty,
         typeColumn: typeColumn, paddedNumeral: paddedNumeral,
+        columnEvidence, measureCell, describeColumn,
       };
     }
 
@@ -289,23 +301,27 @@ export function makeGisDatasets() {
        carry different properties per feature, and reading only feature 0 drops every column that
        starts later. */
     function describeFields(features) {
-      const names = [];
-      const seen = new Set();
-      for (const f of features) {
-        const p = (f && f.properties) || {};
-        for (const k of Object.keys(p)) if (!seen.has(k)) { seen.add(k); names.push(k); }
+      const columns = new Map();
+      let total = 0;
+      for (const row of features) {
+        total++;
+        const properties = row?.properties || {};
+        for (const key of Object.keys(properties)) {
+          if (!columns.has(key)) columns.set(key, RULE.columnEvidence());
+          RULE.measureCell(columns.get(key), properties[key]);
+        }
       }
-      return names.map((k) => typeColumn(k, features.map((f) => ((f && f.properties) || {})[k])));
+      return Array.from(columns, ([key, evidence]) => RULE.describeColumn(key, evidence, total));
     }
 
     /* Point / LineString / Polygon when every feature agrees (Multi* counts as its singular, because
        an op that can clip a Polygon can clip a MultiPolygon), Mixed when they do not, null when
        there are no features. ⚠ An op that needs one kind asks for it and REFUSES a mixed dataset by
        name; it does not silently work on the subset it recognises. */
-    function geometryKind(features) {
+    function geometryKind(features, typeOf = feature => feature?.geometry?.type) {
       let kind = null;
-      for (const f of features) {
-        const t = f && f.geometry && f.geometry.type;
+      for (const feature of features) {
+        const t = typeOf(feature);
         if (!t) continue;
         const base = String(t).replace(/^Multi/, '');
         if (kind == null) kind = base;
@@ -608,21 +624,25 @@ export function makeGisDatasets() {
       if (spec && (spec.kind === 'raster' || spec.raster)) return addRaster(spec);
       /* (gis-scale) A CHUNKED RESULT IS MEASURED THROUGH ITS STUBS — type and properties, never coordinates — and its features() builds the whole array only up to MATERIALIZE_MAX_POSITIONS. */
       const chunked = (spec && spec.chunked && typeof spec.chunked.chunk === 'function') ? spec.chunked : null;
-      let features = chunked ? chunked.stubs() : (Array.isArray(spec && spec.features) ? spec.features : []);
+      const features = Array.isArray(spec?.features) ? spec.features : [];
+      const attributes = chunked ? { *[Symbol.iterator]() {
+        for (const rows of chunked.attributeChunks()) yield* rows;
+      } } : features;
+      const summary = chunked?.geometrySummary();
       const id = claimId((spec && spec.id) || null);
-      const declared = declareTime((spec && spec.time) || null, features);
+      const declared = declareTime((spec && spec.time) || null, attributes);
       const rec = {
         id,
         title: String((spec && spec.title) || id),
         kind: 'vector',
         crs: 'EPSG:4326',
         sourceCrs: (spec && spec.sourceCrs) || null,
-        geometryType: geometryKind(features),
-        fields: describeFields(features),
-        count: features.length,
+        geometryType: summary ? geometryKind(summary.types, type => type) : geometryKind(features),
+        fields: describeFields(attributes),
+        count: chunked ? chunked.count : features.length,
         /* Measured, never taken from the caller (#R738). See countWithGeometry: this is the only
            field that separates 「行はあるが幾何が無い」 from 「地物が 0 件」. */
-        withGeometry: countWithGeometry(features),
+        withGeometry: summary ? summary.withGeometry : countWithGeometry(features),
         /* The verified declaration, or null — and the refusal next to it when a caller stated one
            that the data does not bear out. See declareTime(). */
         time: declared.time,
@@ -643,16 +663,15 @@ export function makeGisDatasets() {
         /* the chunk door: one bounded array at a time, so a consumer never holds the whole result */
       };
       if (chunked) {
-        const actualGeometryTypes = new Set();
-        for (const f of features) if (f?.geometry?.type) actualGeometryTypes.add(f.geometry.type);
-        Object.defineProperty(rec, 'actualGeometryTypes', { value: [...actualGeometryTypes] });
+        Object.defineProperty(rec, 'actualGeometryTypes', { value: summary.types });
+        Object.defineProperty(rec, 'filterRows', { value: (keep, tick) => chunked.filterRows(keep, tick) });
         rec.chunks = () => { let k = 0; return { next: () => (k < chunked.chunkCount ? { done: false, value: chunked.chunk(k++) } : { done: true, value: undefined }), [Symbol.iterator]() { return this; } }; };
         rec.chunkedCount = chunked.chunkCount;
         rec.positions = chunked.positions;
         /* (gis-scale) the same door for a result whose positions were written out (OPFS / IndexedDB): one chunk is read back at a time. A consumer that must work on any chunked record uses this one; chunks() above is the sync door and says 'chunk-spilled' by name for a chunk that left. */
         rec.chunksAsync = async function* () { for (let k = 0; k < chunked.chunkCount; k++) yield await chunked.chunkAsync(k); };
         if (typeof chunked.readWindow === 'function') {
-          rec.readWindow = (box, signal) => chunked.readWindow(box, signal);
+          rec.readWindow = (box, signal, fitGeometry) => chunked.readWindow(box, signal, fitGeometry);
           rec.mapValues = (field, includeUnmapped, signal) => chunked.mapValues(field, includeUnmapped, signal);
         }
         rec.featuresAsync = async (signal) => {
@@ -673,7 +692,6 @@ export function makeGisDatasets() {
         rec.shellBytes = () => chunked.shellBytes;   /* what the rows weigh while held by column (0 where they are held as rows) */
         rec.release = () => chunked.dispose();
       }
-      if (chunked) features = null; /* the stubs measured the record and are not kept: a million of them are the heap this path exists to spare */
       applyInherited(rec, spec && spec.fieldStatements);
       return registerRecord(rec, spec?.checkpointState);
     }

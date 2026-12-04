@@ -1184,6 +1184,9 @@ antimeridian distance join against the local kernel on real threads.
 `tests/atlas-gis-chunk-rendering-checks.test.mjs` checks selective disk reads and cancellation with a late response.
 `tests/gis-buffer-worker.spec.js` compares a packed GIS result with the same rows supplied to the array
 renderer, then pans the real map, recolours the result, and clears the drawing through its surface claim.
+It also opens a saved packed input from real IndexedDB and reads it after deleting the project.
+`tests/gis-chunk-lifecycle-checks.test.mjs` exercises active OPFS owners, selective packed reads,
+spill failure and cancellation, cache admission, and chunked statistics against the whole-array run.
 
 ## The deep tier, and who is told when it goes red (#R304)
 

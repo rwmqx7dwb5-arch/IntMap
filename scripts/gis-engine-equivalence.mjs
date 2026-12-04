@@ -1,7 +1,8 @@
 /* ============================================================================
  *  gis-engine-equivalence — does a large-scale engine (DuckDB Spatial) return the SAME rows as this GIS?
  * ----------------------------------------------------------------------------
- *  node scripts/gis-engine-equivalence.mjs [--json]
+ *  node scripts/gis-engine-equivalence.mjs [--geos] [--json]
+ *  --geos uses the installed Python Shapely bindings. Both engines receive the same fixture geometries.
  *  Needs @duckdb/node-api. It is NOT a dependency of the product: install it somewhere outside the repo and point
  *  DUCKDB_MODULE at its entry (e.g. DUCKDB_MODULE=C:/scratch/duck/node_modules/@duckdb/node-api/lib/index.js).
  *
@@ -14,6 +15,8 @@
  * ==========================================================================*/
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { outsidePlanarDomain } from '../js/gis-engine-domain.js';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const w = {}; globalThis.window = w;
@@ -25,14 +28,44 @@ const data = makeGisDatasets(), geometry = makeGisGeometry(), ops = makeGisOps()
 await geometry.ready();
 w.IntMapData = data; w.IntMapGisGeometry = geometry; w.IntMapGisOps = ops;
 
-const modPath = process.env.DUCKDB_MODULE;
-if (!modPath) { console.error('DUCKDB_MODULE is not set (see the header of this file).'); process.exit(2); }
-const duck = await import(pathToFileURL(modPath).href);
-const inst = await duck.DuckDBInstance.create(':memory:');
-const con = await inst.connect();
-await con.run('INSTALL spatial'); await con.run('LOAD spatial');
+async function openDuckDB() {
+  const modPath = process.env.DUCKDB_MODULE;
+  if (!modPath) throw new Error('DUCKDB_MODULE is not set (see the header of this file).');
+  const duck = await import(pathToFileURL(modPath).href);
+  const inst = await duck.DuckDBInstance.create(':memory:');
+  const con = await inst.connect();
+  await con.run('INSTALL spatial');
+  await con.run('LOAD spatial');
+  return con;
+}
 
-/* ── geometry helpers ──────────────────────────────────────────────────────────────────────────────────── */
+function compareWithGeos(classes, predicates) {
+  const input = JSON.stringify({ classes, predicates });
+  const t0 = performance.now();
+  const result = spawnSync(process.env.INTMAP_GEOS_PYTHON || 'python', ['-X', 'utf8', '-c', `
+import json, sys, time
+started = time.perf_counter()
+import shapely
+from shapely.geometry import shape
+request = json.load(sys.stdin)
+loaded = time.perf_counter()
+cases = {}
+for name, pair in request['classes'].items():
+    start = time.perf_counter()
+    left, right = [[shape(geom) for geom in pair[key]] for key in ('lefts','rights')]
+    setup = time.perf_counter()
+    rows = {}
+    for pred in request['predicates']:
+        fn = getattr(shapely, pred)
+        rows[pred] = [[i,j] for i,a in enumerate(left) for j,b in enumerate(right) if fn(a,b)]
+    cases[name] = dict(rows=rows, geometryMs=(setup-start)*1000, kernelMs=(time.perf_counter()-setup)*1000)
+print(json.dumps(dict(version=shapely.geos_version_string, setupMs=(loaded-started)*1000, cases=cases)))
+`], { input, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+  if (result.status !== 0) throw new Error(result.error?.message || result.stderr || 'GEOS did not return a result');
+  const parsed = JSON.parse(result.stdout);
+  return { ...parsed, elapsedMs: performance.now() - t0, inputBytes: Buffer.byteLength(input), outputBytes: Buffer.byteLength(result.stdout) };
+}
+
 const P = (x, y) => ({ type: 'Point', coordinates: [x, y] });
 const poly = (...rings) => ({ type: 'Polygon', coordinates: rings });
 const sq = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
@@ -59,6 +92,15 @@ const classes = {
     const R = [poly(sq(0, 0, 10, 10))];
     return { rights: R, lefts: [P(5, 0), P(10, 5), P(0, 0), P(10, 10), P(5, 10), P(0, 7), P(5, 5)] };
   })(),
+  ...(process.argv.includes('--edge-precision') && {
+    'positive and negative perturbations around an edge': {
+      rights: [poly(sq(0, 0, 10, 10))],
+      lefts: [12, 10, 8, 6].flatMap(power => [-1, 1].flatMap(sign => {
+        const delta = sign * 10 ** -power;
+        return [P(5, delta), P(delta, 5), P(10 + delta, 5), P(delta, delta)];
+      })),
+    },
+  }),
   'polygon / polygon sharing an edge or equal': (() => {
     const a = poly(sq(0, 0, 10, 10));
     return { rights: [a, poly(sq(10, 0, 20, 10)), poly(sq(2, 2, 8, 8)), poly(sq(0, 0, 10, 10)), poly(sq(10, 10, 20, 20)), poly(sq(30, 30, 40, 40))], lefts: [a, poly(sq(2, 2, 8, 8)), poly(sq(5, 5, 15, 15)), poly(sq(10, 0, 20, 10))] };
@@ -94,21 +136,43 @@ const classes = {
   })()
 };
 
+const predicates = [['intersects', 'ST_Intersects'], ['within', 'ST_Within'], ['contains', 'ST_Contains']];
+const geos = process.argv.includes('--geos') ? compareWithGeos(classes, predicates.map(([name]) => name)) : null;
+const con = geos ? null : await openDuckDB();
 const out = [];
+const started = performance.now();
 for (const [name, c] of Object.entries(classes)) {
   const cands = c.lefts.map(() => c.rights.map((_, j) => j));
-  await con.run('CREATE OR REPLACE TABLE l(i INTEGER, g GEOMETRY)'); await con.run('CREATE OR REPLACE TABLE r(j INTEGER, g GEOMETRY)');
-  for (let i = 0; i < c.lefts.length; i++) await con.run(`INSERT INTO l VALUES (${i}, ST_GeomFromText('${wkt(c.lefts[i])}'))`);
-  for (let j = 0; j < c.rights.length; j++) await con.run(`INSERT INTO r VALUES (${j}, ST_GeomFromText('${wkt(c.rights[j])}'))`);
-  for (const [pred, fn] of [['intersects', 'ST_Intersects'], ['within', 'ST_Within'], ['contains', 'ST_Contains']]) {
+  if (con) {
+    await con.run('CREATE OR REPLACE TABLE l(i INTEGER, g GEOMETRY)');
+    await con.run('CREATE OR REPLACE TABLE r(j INTEGER, g GEOMETRY)');
+    for (let i = 0; i < c.lefts.length; i++) await con.run(`INSERT INTO l VALUES (${i}, ST_GeomFromText('${wkt(c.lefts[i])}'))`);
+    for (let j = 0; j < c.rights.length; j++) await con.run(`INSERT INTO r VALUES (${j}, ST_GeomFromText('${wkt(c.rights[j])}'))`);
+  }
+  for (const [pred, fn] of predicates) {
     const here = geometry.relateBlock(c.rights, c.lefts, cands, pred, null);
     const mine = new Set(); here.hits.forEach((h, i) => h.forEach((j) => mine.add(i + ':' + j)));
-    const rows = (await (await con.run(`SELECT l.i, r.j FROM l, r WHERE ${fn}(l.g, r.g)`)).getRows());
+    const rows = geos
+      ? geos.cases[name].rows[pred]
+      : (await (await con.run(`SELECT l.i, r.j FROM l, r WHERE ${fn}(l.g, r.g)`)).getRows());
     const theirs = new Set(rows.map((r) => Number(r[0]) + ':' + Number(r[1])));
     const onlyMine = [...mine].filter((k) => !theirs.has(k)), onlyTheirs = [...theirs].filter((k) => !mine.has(k));
-    out.push({ class: name, predicate: pred, pairs: c.lefts.length * c.rights.length, failed: here.failed, onlyIntMap: onlyMine.length, onlyDuckDB: onlyTheirs.length, sample: [...onlyMine, ...onlyTheirs].slice(0, 3) });
+    const differencesByDomain = {};
+    for (const key of [...onlyMine, ...onlyTheirs]) {
+      const [i, j] = key.split(':').map(Number);
+      const domain = outsidePlanarDomain(c.lefts[i]) || outsidePlanarDomain(c.rights[j]) || 'planar-domain';
+      differencesByDomain[domain] = (differencesByDomain[domain] || 0) + 1;
+    }
+    out.push({ class: name, predicate: pred, pairs: c.lefts.length * c.rights.length, failed: here.failed,
+      onlyIntMap: onlyMine.length, [geos ? 'onlyGEOS' : 'onlyDuckDB']: onlyTheirs.length,
+      differencesByDomain, sample: [...onlyMine, ...onlyTheirs].slice(0, 3) });
   }
 }
-if (process.argv.includes('--json')) console.log(JSON.stringify(out, null, 1));
+const intMapMs = performance.now() - started;
+if (geos) {
+  const { cases, ...measurement } = geos;
+  const timings = Object.fromEntries(Object.entries(cases).map(([name, { geometryMs, kernelMs }]) => [name, { geometryMs, kernelMs }]));
+  console.log(JSON.stringify({ ...measurement, intMapMs, timings, comparison: out }, null, process.argv.includes('--json') ? 1 : 0));
+} else if (process.argv.includes('--json')) console.log(JSON.stringify(out, null, 1));
 else for (const o of out) console.log((o.onlyIntMap + o.onlyDuckDB === 0 ? 'SAME ' : 'DIFF ') + o.class.padEnd(44) + o.predicate.padEnd(11) + ` pairs=${o.pairs} failed=${o.failed} onlyIntMap=${o.onlyIntMap} onlyDuckDB=${o.onlyDuckDB} ${o.sample.join(' ')}`);
 process.exit(0);

@@ -23,13 +23,23 @@ const registryTails = new WeakMap();
 
 export class HeadlessError extends Error { constructor(code, detail) { super(code); this.code = code; this.detail = detail; } }
 
-function withRegistry(registry, run) {
+function withRegistry(registry, signal, run) {
+  checkSignal(signal);
   const previous = registryTails.get(registry) || Promise.resolve();
-  const result = previous.then(run);
-  const tail = result.then(() => {}, () => {});
-  registryTails.set(registry, tail);
-  return result.finally(() => {
-    if (registryTails.get(registry) === tail) registryTails.delete(registry);
+  return new Promise((resolve, reject) => {
+    const cancelWaiting = () => reject(new HeadlessError("cancelled", "GIS operation cancelled"));
+    signal?.addEventListener("abort", cancelWaiting, { once: true });
+    // Cancelling the caller cannot release a lock owned by the previous run.
+    const result = previous.then(() => {
+      signal?.removeEventListener("abort", cancelWaiting);
+      checkSignal(signal);
+      return run();
+    });
+    const tail = result.then(resolve, reject);
+    registryTails.set(registry, tail);
+    void tail.then(() => {
+      if (registryTails.get(registry) === tail) registryTails.delete(registry);
+    });
   });
 }
 
@@ -71,7 +81,7 @@ export function makeHeadlessGis(deps) {
       if (sets.length !== op.inputs) throw new HeadlessError("wrong_input_count", op.id + " takes " + op.inputs + " input(s)");
       /* Job slices and MCP requests can create different runners in the same Edge isolate.
          The exclusive owner is the registry, from first registration through manifest capture. */
-      return withRegistry(g.data, async () => {
+      return withRegistry(g.data, a.signal, async () => {
         checkSignal(a.signal);
         g.data.clear();
         try {

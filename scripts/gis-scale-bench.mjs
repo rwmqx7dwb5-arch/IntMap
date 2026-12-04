@@ -27,22 +27,25 @@ if (process.argv.includes('--spill')) {
 if (process.argv.includes('--join-inline')) globalThis.IntMapGisScale = Object.assign(globalThis.IntMapGisScale || {}, { joinCarryFloorMs: 1e12 });
 const w = {}; globalThis.window = w;
 new Function('window', readFileSync(join(ROOT, 'js/geodesy.js'), 'utf8'))(w);
-const { makeGisDatasets } = await import('../js/gis-datasets.js');
-const { makeGisGeometry } = await import('../js/gis-geometry.js');
-const { makeGisOps } = await import('../js/gis-ops.js');
-const data = makeGisDatasets(), geometry = makeGisGeometry(), ops = makeGisOps();
-w.IntMapData = data; w.IntMapGisGeometry = geometry; w.IntMapGisOps = ops;
-await geometry.ready();
 let threads = null;
 if (process.argv.includes('--worker')) {
   const { installNodeWorker } = await import('../tests/helpers/gis-buffer-worker-node.mjs');
-  const { makeGisWorker } = await import('../js/gis-worker.js');
-  threads = installNodeWorker(); w.IntMapGisWorker = makeGisWorker();
-  ops.registerSpatialWorkerEngine();
+  threads = installNodeWorker();
 }
+const { makeGisRuntime } = await import('../js/gis-core.js');
+const runtime = makeGisRuntime({ scope: w });
+if (!runtime.ok) throw Error(runtime.why);
+const { data, geometry, ops } = runtime.gis;
+await geometry.ready();
+if (!threads) w.IntMapGisWorker = undefined;
 let lag = 0, lastBeat = performance.now(), peakRss = 0, peakHeap = 0;
 /* peaks are sampled every 100 ms, not read once at the end: the end is after the garbage collector has run */
-setInterval(() => { const m = process.memoryUsage(); peakRss = Math.max(peakRss, m.rss); peakHeap = Math.max(peakHeap, m.heapUsed); }, 100).unref();
+function sampleMemory() {
+  const m = process.memoryUsage();
+  peakRss = Math.max(peakRss, m.rss);
+  peakHeap = Math.max(peakHeap, m.heapUsed);
+}
+setInterval(sampleMemory, 100).unref();
 setInterval(() => { const n = performance.now(); lag = Math.max(lag, n - lastBeat - 10); lastBeat = n; }, 10).unref();
 
 let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
@@ -70,13 +73,15 @@ for (const n of sizes) {
   for (const name of only) {
     const t0 = performance.now(); let r, err = null, extra = {}; lag = 0; lastBeat = performance.now(); const elu0 = performance.eventLoopUtilization();
     peakRss = 0; peakHeap = 0;
+    sampleMemory();
     try {
       if (name === 'bufferJoin') {
         const tb = performance.now(); const b = await ops.run(plan.buffer(p.id)); r = b; extra.bufferMs = Math.round(performance.now() - tb); if (b.ok && b.dataset.spilled) extra.bufferSpilled = b.dataset.spilled();
-        if (b.ok) { lag = 0; const tj = performance.now(), ej = performance.eventLoopUtilization(); peakHeap = 0; r = await ops.run({ op: 'spatialJoin', inputs: [b.dataset.id, z.id], params: { predicate: 'within', cardinality: 'first' } }); extra.joinMs = Math.round(performance.now() - tj); extra.joinMainBusyMs = Math.round(performance.eventLoopUtilization(ej).active); extra.joinLagMs = Math.round(lag); extra.joinPeakHeapMB = Math.round(peakHeap / 1048576); Object.assign(extra, { bufferChunks: b.dataset.chunkedCount || 0, bufferPositions: b.dataset.positions || 0 }); if (r.ok && r.dataset.spilled) extra.joinSpilled = r.dataset.spilled(); if (r.ok && r.stats) extra.joinWorker = r.stats.worker; if (r.ok && r.dataset.shellBytes != null) extra.joinShellBytes = r.dataset.shellBytes(); data.remove(b.dataset.id); }
+        if (b.ok) { lag = 0; const tj = performance.now(), ej = performance.eventLoopUtilization(); peakHeap = 0; sampleMemory(); r = await ops.run({ op: 'spatialJoin', inputs: [b.dataset.id, z.id], params: { predicate: 'within', cardinality: 'first' } }); sampleMemory(); extra.joinMs = Math.round(performance.now() - tj); extra.joinMainBusyMs = Math.round(performance.eventLoopUtilization(ej).active); extra.joinLagMs = Math.round(lag); extra.joinPeakHeapMB = Math.round(peakHeap / 1048576); Object.assign(extra, { bufferChunks: b.dataset.chunkedCount || 0, bufferPositions: b.dataset.positions || 0 }); if (r.ok && r.dataset.spilled) extra.joinSpilled = r.dataset.spilled(); if (r.ok && r.stats) extra.joinWorker = r.stats.worker; if (r.ok && r.dataset.shellBytes != null) extra.joinShellBytes = r.dataset.shellBytes(); data.remove(b.dataset.id); }
       } else r = await ops.run(plan[name](p.id, z.id), { engine: name === 'spatialJoin' ? engine : 'local' });
     } catch (e) { err = String(e && e.message || e); }
     const ms = Math.round(performance.now() - t0);
+    sampleMemory();
     const measured = { n, op: name, ms, ok: !!(r && r.ok), why: err || (r && !r.ok ? r.why : null), heapMB: mb() - base, peakHeapMB: Math.round(peakHeap / 1048576), peakRssMB: Math.round(peakRss / 1048576), outRows: r && r.dataset ? r.dataset.count : null, outPositions: r && r.dataset ? (r.dataset.positions || null) : null, chunks: r && r.dataset ? (r.dataset.chunkedCount || 0) : 0, spilledChunks: r?.dataset?.spilled?.() || 0, ...extra, lagMs: Math.round(lag), mainBusyMs: Math.round(performance.eventLoopUtilization(elu0).active), worker: r?.stats?.worker || null, engine: r?.stats?.engine || null, threads: threads ? threads.spawned : 0 };
     if (compare && name === 'spatialJoin' && r?.ok) {
       const previous = globalThis.IntMapGisScale;

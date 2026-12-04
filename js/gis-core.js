@@ -267,15 +267,57 @@ function mount(scope, HOST, CONTEXT) {
     return asBox([w - dx, south, e + dx, north]);
   }
 
+  async function fitViewportGeometry(shape, windows, size, positions, budget) {
+    if (!shape || budget < 2) return { ok: false };
+    await geometry.ready();
+    const countPositions = coordinates => typeof coordinates?.[0] === 'number'
+      ? 1 : (coordinates || []).reduce((sum, item) => sum + countPositions(item), 0);
+    if (shape.type === 'Polygon' || shape.type === 'MultiPolygon') {
+      const parts = [];
+      for (const { w, s, e, n } of windows) {
+        // The same topology-preserving polygon intersection the GIS uses for analysis.
+        // Split wide views so the kernel can unambiguously unwrap their boundaries.
+        const spans = Math.ceil((e - w) / 90);
+        for (let i = 0; i < spans; i++) {
+          const a = w + (e - w) * i / spans, b = w + (e - w) * (i + 1) / spans;
+          const mask = { type: 'Polygon', coordinates: [[[a,s],[b,s],[b,n],[a,n],[a,s]]] };
+          const clipped = geometry.attempt.intersection(shape, mask);
+          if (!clipped.ok) return clipped;
+          if (!clipped.geometry) continue;
+          const g = clipped.geometry;
+          if (g.type === 'Polygon') parts.push(g.coordinates);
+          else if (g.type === 'MultiPolygon') parts.push(...g.coordinates);
+        }
+      }
+      if (!parts.length) return { ok: true, geometry: null };
+      shape = parts.length === 1 ? { type: 'Polygon', coordinates: parts[0] } : { type: 'MultiPolygon', coordinates: parts };
+      positions = countPositions(shape.coordinates);
+    }
+    if (positions <= budget) return { ok: true, geometry: shape };
+    const scale = windows.reduce((px, w) => Math.max(px, Math.hypot((w.e - w.w) / size.width, (w.n - w.s) / size.height)), 0);
+    const earthKm = scope.IntMapGeodesy?._R_EARTH_KM;
+    if (!(scale > 0) || !(earthKm > 0)) return { ok: false };
+    return geometry.attempt.simplify(shape, scale * Math.PI * earthKm / 180);
+  }
+
   async function attachViewport(name, opts, bridge) {
     const { signal } = opts;
     const { engine } = bridge;
     const invalid = () => ({ ok: false, why: signal?.aborted ? 'cancelled' : 'input-missing' });
     const boxNow = () => cameraWindow(engine.camera.getBounds(), engine.render.size(), bridge.padding);
+    const read = (box, signal) => {
+      const size = engine.render.size();
+      return opts.read(box, signal, (shape, windows, positions, budget) => fitViewportGeometry(shape, windows, size, positions, budget));
+    };
     const collection = features => ({ type: 'FeatureCollection', features });
+    const sourceFeatures = page => page.rowIds
+      ? page.features.map((feature, i) => ({ ...feature, id: page.rowIds[i] }))
+      : page.features;
+    let generation = 0;
     const snapshot = (box, page) => ({
       bounds: box, loaded: page.features.length, complete: page.complete, version: opts.datasetVersion,
       positions: page.positions, chunksRead: page.chunksRead, chunksTotal: page.chunksTotal,
+      generation, simplified: page.simplified?.length || 0,
     });
     const fit = (extent, duration) => {
       if (extent) engine.camera.fitBounds([[extent.w, extent.s], [extent.e, extent.n]], { padding: 60, duration, maxZoom: 12 });
@@ -285,7 +327,7 @@ function mount(scope, HOST, CONTEXT) {
     if (signal?.aborted || !opts.current()) return invalid();
     // A gesture can finish while the first stored window is being read.
     for (;;) {
-      initial = await opts.read(box, signal);
+      initial = await read(box, signal);
       if (signal?.aborted || !opts.current()) return invalid();
       // Publish the fitted window in the first answer. The drawing verifier can run immediately.
       if (!fitted && opts.fit !== false && initial.complete && !initial.features.length && initial.extent) {
@@ -296,45 +338,66 @@ function mount(scope, HOST, CONTEXT) {
       if (!now || JSON.stringify(now) === JSON.stringify(box)) break;
       box = now;
     }
+    generation++;
     const view = { ...snapshot(box, initial), extent: initial.extent, mapValues: opts.mapValues, geometryType: opts.geometryType };
-    const put = bridge.add(collection(initial.features), name, null, { ...opts, fit: false, viewport: view });
+    let previous = initial, currentSource = sourceFeatures(initial);
+    const put = bridge.add(collection(currentSource), name, null, {
+      ...opts, fit: false, viewport: view, diffable: !!initial.rowIds,
+    });
     if (!put) return { ok: false, why: 'draw-not-rendered', detail: { id: opts.datasetId } };
     const it = bridge.item(put.n);
+    it.fc = collection(initial.features);
     it.focus = () => fit(view.extent, 900);
     let pending = null, published = JSON.stringify(box);
     const stop = () => {
       pending?.controller.abort();
       pending = null;
     };
+    const moving = () => { view.pending = true; stop(); };
     const refresh = async () => {
       if (!opts.current()) { bridge.remove(it.n); return; }
       const next = boxNow(), key = JSON.stringify(next);
-      if (!next || key === published || key === pending?.key) return;
-      stop();
+      if (!next || key === pending?.key) return;
+      if (key === published) { view.pending = false; return; }
+      moving();
       const controller = new AbortController();
       pending = { key, controller };
       function publish(page, failed = false) {
         if (controller.signal.aborted || !opts.current() || bridge.item(it.n) !== it || !engine.layers.hasSource(it.sid)) return;
-        const payload = collection(page.features);
-        engine.layers.setSourceData(it.sid, payload);
-        it.fc = payload;
-        const changed = view.complete !== page.complete || view.error !== failed || Boolean(view.loaded) !== Boolean(payload.features.length);
-        Object.assign(view, snapshot(next, page), { error: failed, extent: page.extent || view.extent });
+        const rows = sourceFeatures(page), payload = collection(rows);
+        const diffable = !!previous.rowIds && !!page.rowIds;
+        const former = new Set(previous.rowIds), present = new Set(page.rowIds);
+        const changedGeometry = new Set([...(previous.simplified || []), ...(page.simplified || [])]);
+        const diff = diffable ? {
+          add: rows.filter(row => !former.has(row.id)),
+          remove: currentSource.filter(row => !present.has(row.id)).map(row => row.id),
+          update: rows.filter(row => former.has(row.id) && changedGeometry.has(row.id))
+            .map(row => ({ id: row.id, newGeometry: row.geometry })),
+        } : null;
+        generation++;
+        if (!diff || diff.add.length || diff.remove.length || diff.update.length) {
+          engine.layers.setSourceData(it.sid, payload, { diffable: !!page.rowIds, diff, revision: generation });
+        }
+        currentSource = rows;
+        previous = page;
+        it.fc = collection(page.features);
+        const changed = view.complete !== page.complete || view.error !== failed || Boolean(view.loaded) !== Boolean(rows.length);
+        Object.assign(view, snapshot(next, page), { error: failed, pending: false, extent: page.extent || view.extent });
         published = failed ? null : key;
         if (changed) bridge.renderList();
       }
       try {
-        publish(await opts.read(next, controller.signal));
+        publish(await read(next, controller.signal));
       } catch (error) {
         if (!controller.signal.aborted) {
-          publish({ features: [], complete: false }, true);
+          publish({ features: [], rowIds: [], complete: false }, true);
           console.warn('[upload] view read failed', error);
         }
       } finally {
         if (pending?.controller === controller) pending = null;
       }
     };
-    engine.events.on('move', stop);
+    engine.events.on('move', moving);
     engine.events.on('moveend', refresh);
     engine.events.on('resize', refresh);
     const unsubscribe = opts.subscribe((_, rec) => {
@@ -343,7 +406,7 @@ function mount(scope, HOST, CONTEXT) {
     it.disposeViewport = () => {
       stop();
       unsubscribe();
-      engine.events.off('move', stop);
+      engine.events.off('move', moving);
       engine.events.off('moveend', refresh);
       engine.events.off('resize', refresh);
     };
