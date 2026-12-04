@@ -153,7 +153,8 @@ test('MapReport gets one synthesis call plus publisher metadata; choosing the ar
   assert.match(String(result.html), /half a day early after railway bridge works/);
   assert.deepEqual(calls.map(({ task }) => task), ['map_report']);
   assert.ok(calls[0].prompt.includes(article.title));
-  assert.ok(calls[0].prompt.includes(url));
+  const sourceLines = calls[0].prompt.split('\n').map(line => line.trim()).filter(line => line.startsWith('url: '));
+  assert.deepEqual(sourceLines, ['url: ' + url]);
   for (const bodyFact of ['13 hours', '4,200-tonne', '15 January', 'Oxenholme']) {
     assert.ok(!calls[0].prompt.includes(bodyFact), bodyFact);
   }
