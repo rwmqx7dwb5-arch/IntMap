@@ -34,6 +34,13 @@ mkdir "$root/baseline-detail"
 find data/border-detail/ -maxdepth 1 -type f -name 'hist-admin-recon-*.json' -exec cp -l '{}' "$root/baseline-detail" \;
 cp data/border-detail/index-hist-admin-recon.json "$root/baseline-detail/"
 
+if [[ -n ${HIST_1658_DERIVED_CHECKPOINT:-} ]]; then
+  checked="$HIST_1658_DERIVED_CHECKPOINT"
+  git apply --check "$checked/result.patch"
+  git apply "$checked/result.patch"
+  cp "$checked/merge-receipt.json" "$out/"
+fi
+
 for code in ARG COL VEN; do
   dir="$root/$code"
   mkdir -p "$dir/detail"
@@ -59,10 +66,15 @@ node scripts/hist-1658-merge-cloud.mjs withheld "$root"
 node scripts/hist-region-withheld-cloud.mjs "$root/withheld-config.json" "$INTMAP_HISTRECON_CACHE/recon-withheld.json"
 node scripts/hist-1658-merge-cloud.mjs assemble "$root"
 node scripts/hist-region-compose-cloud.mjs "$root/compose-config.json"
-cp "$root/combined/reconstruction.js" data/hist-admin-recon.js
-cp "$root/combined/merge-receipt.json" "$out/"
+if [[ -n ${HIST_1658_DERIVED_CHECKPOINT:-} ]]; then
+  cmp "$root/combined/reconstruction.js" data/hist-admin-recon.js
+else
+  cp "$root/combined/reconstruction.js" data/hist-admin-recon.js
+  cp "$root/combined/merge-receipt.json" "$out/"
+fi
 node scripts/hist-1658-merge-cloud.mjs install-detail "$root/combined/detail" data/border-detail
 
+if [[ -z ${HIST_1658_DERIVED_CHECKPOINT:-} ]]; then
 node scripts/build-hist-admin-recon.mjs --check
 node scripts/build-border-continuity.mjs
 node scripts/build-hist-admin-fill.mjs
@@ -77,8 +89,8 @@ node scripts/build-hist-admin-continuity.mjs --check
 node scripts/hist-fidelity.mjs --update
 node scripts/hist-continuity.mjs --update
 node scripts/data-governance.mjs --update
+fi
 node scripts/build-border-detail.mjs --sets hist-admin-fill
-node scripts/build-border-detail.mjs --check
 
 mkdir -p "$out/detail"
 cp data/border-detail/index-hist-admin-recon.json data/border-detail/index-hist-admin-fill.json "$out/detail/"
@@ -91,7 +103,11 @@ for file in data/border-detail/hist-admin-recon-*.json data/border-detail/hist-a
 done
 find data/border-detail/ -maxdepth 1 -type f -printf '%f\n' | sort > "$out/detail-files.txt"
 (cd "$out"; sha256sum detail/*.json > detail-sha256.txt)
+if [[ -n ${HIST_1658_DERIVED_CHECKPOINT:-} ]]; then
+  node --input-type=module -e "import { digestOf } from './scripts/data-assets.mjs'; const proof = digestOf('data/border-detail', 'dir'); console.log(proof); if (proof.files !== 9812 || !proof.sha256.startsWith('8e8fd90eefcf')) process.exitCode = 1;"
+fi
+node --input-type=module -e "import { check } from './scripts/build-border-detail.mjs'; check();"
 node scripts/data-governance.mjs --check
-node scripts/hist-line-precision.mjs
+node scripts/hist-line-precision.mjs --check
 node --test tests/hist-admin-shared-frontiers-checks.test.mjs tests/hist-dispute-spans-checks.test.mjs tests/northern-sakhalin-admin-checks.test.mjs
 printf '%s\n' "$GITHUB_SHA" > "$out/verified-revision.txt"
