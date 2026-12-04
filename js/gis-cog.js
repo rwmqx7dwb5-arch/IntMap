@@ -323,7 +323,7 @@ export function makeGisCog(deps) {
       return output;
     }
     const native = lv.grid;
-    const blockSource = wgs && !many && native.source?.ranged && !A.rotated && !!native.pixelToModel;
+    const blockSource = native.source?.ranged && !A.rotated && !!native.pixelToModel;
     if (blockSource && (readBox[0] >= A.x0 + native.width * A.dx || readBox[2] <= A.x0 ||
         readBox[1] >= A.y0 || readBox[3] <= A.y0 - native.height * A.dy)) {
       return bad('region-out-of-range', { bbox: readBox });
@@ -334,36 +334,37 @@ export function makeGisCog(deps) {
       if (!part.ok) return part;
       region = part.region;
     }
-    let regionDeg = null, out = null; const outs = [];
-    for (const index of selected) {
-      if (q.signal?.aborted) return bad('cancelled');
+    const metadata = selected.map(index => {
       const bm = bandOf(index);
       if (!many) for (const field of ['quantity', 'categorical', 'classification']) {
         if (q.band?.[field] != null) bm[field] = q.band[field];
       }
-      const bands = [{ ...bm, name: bm.name ?? null, unit: bm.unit ?? null, nodata: bm.nodata ?? null }];
-      let src;
-      if (blockSource) {
-        src = { ...native, crs: 'EPSG:4326', bands,
-          async readRegion(window) {
-            const part = await readSamples(window);
-            if (!part.ok) return part;
-            return { ok: true, region: { ...part.region, values: decodedValues(part.region, index, bm) } };
-          },
-        };
-      } else {
-        const vals = decodedValues(region, index, bm);
-        src = { crs: wgs ? 'EPSG:4326' : String(g.crs), width: region.width, height: region.height,
-          affine: { ...region.affine, rotated: false }, bands, read: () => vals };
-      }
-      const target = { west: b[0], north: b[3], pixelLng, pixelLat, width: q.width, height: q.height };
-      const warpOpts = { method: q.method ?? 'nearest', footprint: q.footprint, footprintTolerance: q.footprintTolerance,
-        signal: q.signal, windowSource: blockSource };
-      const o1 = wgs ? await W.resample(src, target, warpOpts) : await W.to4326(src, { ...warpOpts, target });
-      if (!o1.ok) return o1;
-      regionDeg ??= o1.sourceBounds;
-      outs.push(o1); if (!out) out = o1;
+      return { ...bm, name: bm.name ?? null, unit: bm.unit ?? null, nodata: bm.nodata ?? null };
+    });
+    const decodeBands = region => selected.map((index, i) => decodedValues(region, index, metadata[i]));
+    let src;
+    if (blockSource) {
+      src = { ...native, crs: wgs ? 'EPSG:4326' : String(g.crs), bands: metadata,
+        async readRegions(window) {
+          const part = await readSamples(window);
+          return part.ok ? { ok: true, valuesByBand: decodeBands(part.region) } : part;
+        },
+      };
+    } else {
+      const values = decodeBands(region);
+      src = { crs: wgs ? 'EPSG:4326' : String(g.crs), width: region.width, height: region.height,
+        affine: { ...region.affine, rotated: false }, bands: metadata, read: i => values[i] };
     }
+    const target = { west: b[0], north: b[3], pixelLng, pixelLat, width: q.width, height: q.height };
+    const warpOpts = { method: q.method ?? 'nearest', footprint: q.footprint, footprintTolerance: q.footprintTolerance,
+      signal: q.signal, windowSource: blockSource };
+    const out = wgs ? await W.resample(src, target, warpOpts) : await W.to4326(src, { ...warpOpts, target });
+    if (!out.ok) return out;
+    const regionDeg = out.sourceBounds;
+    const rasters = many && out.grid.bands.map((band, index) => ({
+      ...out.grid, bands: [band], read: () => out.grid.read(index),
+    }));
+    const validCells = out.report?.bands?.[0]?.filled ?? out.report?.filled ?? null;
     if (q.signal?.aborted) return bad('cancelled');
 
     const full = g.affine;
@@ -385,10 +386,10 @@ export function makeGisCog(deps) {
       completeness: reasons.length ? 'partial' : 'all',
       reason: reasons.length ? reasons.join(',') : 'window-fully-inside-the-file-at-the-resolution-asked',
       requested: [b[0], b[1], b[2], b[3]], served: served,
-      count: out.report ? out.report.filled : null,
+      count: validCells,
       asOf: null,
-      validity: { internalMask: lv.grid.internalMask === true, validCells: out.report?.filled ?? null,
-        missingCells: out.report ? q.width * q.height - out.report.filled : null, requestedCells: q.width * q.height },
+      validity: { internalMask: lv.grid.internalMask === true, validCells,
+        missingCells: validCells == null ? null : q.width * q.height - validCells, requestedCells: q.width * q.height },
       quality: quality ? { status: 'applied', band: quality.band, acceptedValues: Array.from(allowedCodes) }
         : { status: 'not-assessed' },
       quantity: { method: q.method ?? 'nearest', overviewUsed: pick.isOverview, fullResolutionRequired: fullResolution },
@@ -396,7 +397,7 @@ export function makeGisCog(deps) {
       resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, requiredDx: wantDx, requiredDy: wantDy, evaluated: wgs ? 'constant-grid' : 'projected-window-sample', nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },
     };
     return {
-      ok: true, raster: out.grid, rasters: many ? outs.map((o1) => o1.grid) : undefined, band: meta, coverage: coverage,
+      ok: true, raster: rasters ? rasters[0] : out.grid, rasters: rasters || undefined, band: meta, coverage,
       source: { url: u.url, derivedFrom: u.derivedFrom || null, level: pick.level, etag: g.source?.etag ?? null, requests: g.source && typeof g.source.requests === 'function' ? g.source.requests() : null, fileWidth: g.width, fileHeight: g.height, fileBounds: fileBox, fileBoundsCrs: String(g.crs), crs: String(g.crs),
         ...(g.verticalReference && { verticalReference: g.verticalReference, verticalTransform: 'none' }),
         ...(g.time && { fileTime: g.time }),
