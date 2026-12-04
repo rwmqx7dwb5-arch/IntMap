@@ -462,7 +462,7 @@
    "wikidata": "Q230882",
    "spans": [
     {
-     "from": "1910-07-14",
+     "from": "1910-08-07",
      "precision": "day",
      "to": null,
      "atoms": [
@@ -502,13 +502,19 @@
        "title": "Wikipedia (es) — Bolívar Grande (oldid 166715473)",
        "says": "Bolívar lost Atlántico (1910), San Andrés (1912), Córdoba (in force 1952; 25,020 km²) and Sucre (1966–67; 10,917 km²).",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.atlantico.gov.co/images/stories/archivo/Introduccion_Tablas_Retencion_Documental.pdf#page=20",
+       "title": "Archivo Histórico del Atlántico — text of Ley 21 de 1910",
+       "says": "Re-establishes the department of Atlántico; the final article fixes 7 August 1910 as the effective date.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
      },
-     "dateNote": "Ley 21 of 14 Jul 1910 (day from secondary sources)."
+     "dateNote": "The partition between Atlántico and Bolívar changes on 7 August 1910, the date Ley 21 took effect."
     }
    ]
   },
@@ -524,7 +530,7 @@
     {
      "from": "1910-05-01",
      "precision": "day",
-     "to": "1910-07-14",
+     "to": "1910-08-07",
      "atoms": [
       "COL-ADM2-7082276B83217917956191",
       "COL-ADM2-7082276B5966279744772",
@@ -666,15 +672,22 @@
        "title": "Wikipedia (es) — Bolívar Grande (oldid 166715473)",
        "says": "Bolívar lost Atlántico (1910), San Andrés (1912), Córdoba (in force 1952; 25,020 km²) and Sucre (1966–67; 10,917 km²).",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.atlantico.gov.co/images/stories/archivo/Introduccion_Tablas_Retencion_Documental.pdf#page=20",
+       "title": "Archivo Histórico del Atlántico — text of Ley 21 de 1910",
+       "says": "Re-establishes the department of Atlántico; the final article fixes 7 August 1910 as the effective date.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
-     }
+     },
+     "dateNote": "The partition between Atlántico and Bolívar changes on 7 August 1910, the date Ley 21 took effect."
     },
     {
-     "from": "1910-07-14",
+     "from": "1910-08-07",
      "precision": "day",
      "to": "1912-10-26",
      "atoms": [
@@ -789,12 +802,19 @@
        "title": "Wikipedia (es) — Bolívar Grande (oldid 166715473)",
        "says": "Bolívar lost Atlántico (1910), San Andrés (1912), Córdoba (in force 1952; 25,020 km²) and Sucre (1966–67; 10,917 km²).",
        "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.atlantico.gov.co/images/stories/archivo/Introduccion_Tablas_Retencion_Documental.pdf#page=20",
+       "title": "Archivo Histórico del Atlántico — text of Ley 21 de 1910",
+       "says": "Re-establishes the department of Atlántico; the final article fixes 7 August 1910 as the effective date.",
+       "accessed": "2026-12-04"
       }
      ],
      "line": {
       "certainty": "approximate",
       "note": "The unit and its dates are stated; its outline is the union of today's municipalities carried back. Departmental and territorial limits were later adjusted by laws and settled disputes, so where the line then ran is not established in detail."
-     }
+     },
+     "dateNote": "The partition between Atlántico and Bolívar changes on 7 August 1910, the date Ley 21 took effect."
     },
     {
      "from": "1912-10-26",
