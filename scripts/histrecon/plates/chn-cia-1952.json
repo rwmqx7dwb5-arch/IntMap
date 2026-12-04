@@ -1131,6 +1131,13 @@
           "minimumInwardMetres": 2000,
           "method": "Intersect the southern candidate gap with the Huxi district interior. The interior is the agreement of three colour thresholds on the georeferenced atlas map, eroded by two kilometres to account for the stroke and registration. Clip inside the exact registered 1952 plate ring, with ten metres of clearance to avoid round-off gaps. The 1952 abolition decision confirms Shan County as part of Pingyuan."
         },
+        "establishment": {
+          "orderDate": "1949-08-01",
+          "governmentStart": "1949-08-20",
+          "order": "https://cn.govopendata.com/renminribao/1949/08/01/1/",
+          "implementationReport": "https://cn.govopendata.com/renminribao/1949/08/23/2/",
+          "note": "The establishment list includes Guan County and the Huxi counties, before the 1949-10-01 start of this PRC dossier."
+        },
         "membership": "https://cn.govopendata.com/renminribao/1952/11/17/1/",
         "method": "The connected Guan County gap among the eight first-level records with the staged East Asia candidate is inside the traced 1952 province and at least 5 km from its outline and the candidate union. All vertices of this component are inside Pingyuan in the independent May 1950 print, at least about 7.5 km from the boundary stroke. The May print supplies corroboration only."
       }
