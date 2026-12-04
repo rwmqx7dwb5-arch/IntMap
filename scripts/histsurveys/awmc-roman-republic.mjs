@@ -20,6 +20,7 @@ export const SOURCE = {
   licence: 'ODbL 1.0',
   licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
   licenceStatedAt: licenceEvidence,
+  shareAlike: true,
   citation: `Ancient World Mapping Center, Roman Empire Cultural Shapefiles, roman_empire_bc_60_extent (layer 26); Barrington Atlas of the Greek and Roman World and AWMC modifications to OpenStreetMap (${licenceEvidence}). IntMap selected regions that correspond to provincial jurisdictions in the Cambridge Companion to the Roman Republic (${companion}, 2nd ed., p. 36), joined the islands of Sardinia and Corsica, and simplified the overview. The outlines are approximate and depict the source's 60 BCE snapshot.`,
 };
 
