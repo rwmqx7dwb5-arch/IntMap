@@ -55,7 +55,8 @@ export function makeGisPipeline(deps) {
     const exec = () => {
       if (typeof D.exec === 'function') return D.exec;
       const W = WIN(); const A = W && W.IntMapGis && W.IntMapGis.atlas;
-      return A && typeof A.run === 'function' ? (a) => A.run(a, { signal: a.signal }) : null;
+      return A && typeof A.run === 'function' ? (a) => a.type === 'gisOverture' && A.overture
+        ? A.overture({ ...a, type: a.type_ }) : A.run(a, { signal: a.signal }) : null;
     };
     const PIPES = new Map();
     let seq = 0;
@@ -239,6 +240,13 @@ export function makeGisPipeline(deps) {
       const opts = o || {};
       const sid = new Map();
       let region = opts.region && validBounds(opts.region) ? opts.region.slice() : null;
+      const bindBounds = value => {
+        const box = asBox(value);
+        if (!box) return undefined;
+        const bounds = [box.w, box.s, box.e, box.n];
+        region ??= bounds;
+        return canon(bounds) === canon(region) ? REGION : bounds;
+      };
       const steps = [];
       for (const rec of chain) {
         const pv = rec.provenance || {};
@@ -246,6 +254,11 @@ export function makeGisPipeline(deps) {
         if (pv.kind === 'op') {
           const inputs = (pv.inputs || []).map((i) => sid.has(i) ? '$step:' + sid.get(i) : i);
           steps.push({ id, action: { type: 'gis', op: pv.op, inputs, params: clone(pv.params || {}), title: rec.title } });
+        } else if (pv.recipe?.door === 'overture') {
+          const { door, bbox, ...request } = clone(pv.recipe);
+          const bounds = bindBounds(bbox);
+          steps.push({ id, action: { ...request, ...(bounds != null && { bounds }),
+            type_: request.type, type: 'gisOverture', action: 'acquire', title: rec.title } });
         } else {
           const layer = pv.kind === 'layer' || pv.kind === 'layer-raster';
           const raster = pv.kind === 'layer-raster' || pv.kind === 'url-raster';
@@ -269,12 +282,9 @@ export function makeGisPipeline(deps) {
           }
           const hadCursor = (acq.cursor ?? requested?.cursor) != null;
           delete acq.cursor;
-          const box = asBox(acq.bounds);
-          if (box) {
-            const bounds = [box.w, box.s, box.e, box.n];
-            if (!region) region = bounds;
-            acq.bounds = canon(bounds) === canon(region) ? REGION : bounds;
-          } else delete acq.bounds;
+          const bounds = bindBounds(acq.bounds);
+          if (bounds != null) acq.bounds = bounds;
+          else delete acq.bounds;
           steps.push({ id, hadCursor, action: { type: 'gis', inputs: [from], acquire: acq,
             ...(raster ? { kind: 'raster' } : {}), title: rec.title } });
         }

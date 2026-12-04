@@ -965,7 +965,7 @@ export function makeGisRemote(deps) {
         const url = asset.href, uk = 'url:' + url;
         const width = Math.max(1, Math.round(o.width * (window.e - window.w) / spanTotal));
         const height = Math.max(1, Math.round(o.height * (window.n - window.s) / (box.n - box.s)));
-        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd };
+        const observation = { collection: key, item: item.id, asset: asset.key, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, gsdSource: matches.gsdSource };
         const selection = { bounds: boundsOf(window), width, height, band: o.band, observation };
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
@@ -1015,12 +1015,14 @@ export function makeGisRemote(deps) {
             const temporal = temporalRelation([interval], o.time);
             if (asset.datetimeSource === 'asset' && temporal === 'unstated') { rejected.time++; return []; }
             if (temporal === 'outside' || (temporal === 'unstated' && o.strict)) { rejected.time++; return []; }
-            const bandGsd = asset.bands?.[o.band?.index ?? 0]?.spatial_resolution;
+            const band = asset.bands?.[asset.bands[0]?.defaultsOnly ? 0 : (o.band?.index ?? 0)];
+            const bandGsd = band?.spatial_resolution;
             const rawGsd = bandGsd ?? asset.gsd;
             const gsd = isNum(rawGsd) && rawGsd > 0 ? rawGsd : null;
             const resolution = resolutionRelation(gsd == null ? null : { min: gsd, max: gsd }, o);
             if (resolution === 'misses' || (resolution === 'unstated' && o.strict)) { rejected.resolution++; return []; }
-            return footprints.map((footprint) => ({ item, asset, footprint, matches: { cloud, resolution, temporal, gsd } }));
+            const gsdSource = gsd == null ? null : bandGsd != null ? band.sources?.spatial_resolution : asset.gsdSource;
+            return footprints.map((footprint) => ({ item, asset, footprint, matches: { cloud, resolution, temporal, gsd, gsdSource } }));
           });
         };
         const readCandidate = async (c) => {

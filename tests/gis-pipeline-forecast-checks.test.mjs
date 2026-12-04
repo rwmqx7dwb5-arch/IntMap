@@ -163,6 +163,30 @@ describe('§ pipelines · region-driven partial recomputation', () => {
     assert.notEqual(next.datasets.buf, first.datasets.buf);
   });
 
+  test('a captured Overture window retains its release and can move across the antimeridian', async () => {
+    const { data, w } = await boot();
+    const { makeGisPipeline } = await import('../js/gis-analysis-pipeline.js');
+    const bbox = [170, -20, -170, 20], moved = [175, -18, -176, 16];
+    const where = [{ field: 'height', op: '>=', value: 10 }];
+    const record = data.add({ features: [pt(175, 0)], provenance: { kind: 'import',
+      recipe: { door: 'overture', theme: 'buildings', type: 'building', release: '2026-10-21.0', bbox, where } } });
+    let sent;
+    w.IntMapGis = { atlas: { run: () => assert.fail('wrong GIS door'), overture: async (action) => {
+      sent = action;
+      return { ok: true, dataset: data.add({ features: [pt(-178, 0)] }) };
+    } } };
+    const pipeline = makeGisPipeline();
+    const held = pipeline.capture(record.id);
+    assert.deepEqual(held.region, bbox);
+    const ctl = new AbortController();
+    assert.equal((await pipeline.setRegion(held.id, moved, { signal: ctl.signal })).ok, true);
+    assert.deepEqual(sent.bounds, moved);
+    assert.deepEqual(sent.where, where);
+    assert.equal(sent.release, '2026-10-21.0');
+    assert.equal(sent.type, 'building');
+    assert.equal(sent.signal, ctl.signal);
+  });
+
   test('③ a definition is refused when a step names a later or unknown step, or $region has no region', async () => {
     const { pipeline } = await boot();
     const act = (x) => ({ type: 'gis', inputs: [x] });
