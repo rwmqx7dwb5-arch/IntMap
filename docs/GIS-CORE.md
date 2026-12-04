@@ -246,11 +246,16 @@ OGC API – Features（OGC 17-069r4。WFS の後継）のコレクションを�
 選んだ行の URL を `url:` に渡すときは `acquire.assetSource:{dataset,item,key,collection?,version?}` で行とファイルを特定できる。
 `data.gisRemote` の取得ではシーン選択時に同じ帯情報が渡る。
 
-STAC Raster の `raster:bands` と `bands` を同じ帯の契約に読み込む。倍率・補正・欠測・単位・解像度は
-帯の宣言を優先し、資産の共通宣言を継承する。TIFF に測定宣言があればそちらが優先で、生値の欠測を除いてから
+STAC Raster の `raster:bands` と `bands` を同じ帯の契約に読み込む。資産の帯配列は項目の帯配列全体を上書きする。
+倍率・補正・欠測・単位・解像度は資産の帯、資産の共通値、継承した項目の帯、項目の共通値の順に使う。
+TIFF に測定宣言があればそちらが優先で、生値の欠測を除いてから
 一度だけ物理量へ変換する。帯には採用値と出所を残す。資産に日時があれば項目の日時より優先し、要求時刻に合うかを
 読取前に照合する。面積を覆っていても有効画素や解像度が不足していれば候補を探し、細かいデータで置き換えられた粗い
-結果にはその記録を残す。解像度比較では、指定座標とセル数から生じる丸めを許容する。
+結果にはその記録を残す。投影座標の COG は範囲内の端と内部で画素寸法を測り、確認した最小寸法で overview を選ぶ。
+`requiredDx` と `requiredDy` はその判定に使った元の座標系での寸法で、`evaluated` は評価方法を示す。
+
+温度帯は `temperature` に絶対値（`absolute`）、差（`difference`）、偏差（`anomaly`）を記録できる。
+絶対温度同士の差は温度差になり、差と偏差の単位換算はオフセットを加えない。GIS プロジェクトと GeoTIFF の書き出しはこの帯情報を保持する。
 
 取得条件は `bounds`・`time`・`limit`・`cursor`・`method`・`collections`・`ids`・`intersects`・`query`・`filter`。
 POST ページの `next` には、元の要求、続きのメソッド・ヘッダ・本文が含まれる。同じ検索先の
@@ -2041,7 +2046,11 @@ min/max・単位とその著者・時刻・CRS・バンド・格子・被覆・�
 
 実行場所ごとの取得形式と範囲、`strict` と意味検査のみの実行可否は `gis.flow.executionOf` が宣言する。Atlas の地理分析計画は宣言を取得条件と照合し、個別のデータの存在や範囲は取得元の観測として扱う。サーバー GIS はインライン・HTTPS・ジョブ出力の GeoJSON 全体を受け取り、演算に `strict:true` が指定されたときは登録した入力の意味上の警告を検査する。受け取った入力の出典は派生結果にも引き継ぐ。
 
-Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メンバー `intmap.dataset` に、列とその単位・数量の宣言、CRS、時点、演算の来歴、祖先の仕事と版を持つ。分割された成果物では FeatureCollection のヘッダーに同じ宣言を保存する。受け取った headless GIS はその宣言をレジストリに戻し、次の演算が単位や時点を読めるようにする。点バッファと属性フィルターの分割実行は、全体の属性名を使って条件を検証し、同じ GIS カーネルを部分ごとに呼ぶ。時間軸を行から検証する処理や、全体の地物関係を必要とする演算は既存の実行経路を使う。
+Atlas の永続ジョブで渡す FeatureCollection は、GeoJSON 外部メンバー `intmap.dataset` に、列とその単位・数量の宣言、CRS、時点、演算の来歴、祖先の仕事と版を持つ。分割された成果物では FeatureCollection のヘッダーに同じ宣言を保存する。受け取った headless GIS はその宣言をレジストリに戻し、次の演算が単位や時点を読めるようにする。点バッファ、属性フィルター、空間述語、空間結合と区域別のベクトル集計は左入力を版付き部分から読み、全体の属性名を使って条件を検証する。空間結合と区域別集計は同じ版の右入力全体を使うため、区域をまたぐ相手も通し実行と同じ順序で評価する。時間軸を行から検証する処理や、両側の全体関係が必要な演算は通常の実行経路を使う。
+
+範囲の形が成果物に不要で、測る意味が地物同士の距離なら、`relate` や `spatialJoin` の `nearer-than` で直接候補を絞れる。
+表示用の範囲や区域の面積を求める場合は形状が必要になる。計画時に GIS のデータセット情報から行数、保持されている座標数、
+範囲読み取りの可否、格子セル数と帯数を参照できる。
 
 ### 5.8.1 manifest v2 — 「辿れる」を欄の有無で言わない
 
@@ -2262,7 +2271,7 @@ Atlas の地理計画ではその交差と公称範囲による全期間の被�
 release({version?})                 最新のリリース（STAC の `latest`。コードに版を書かない——バケットは 60 日で消す）
 themes({version?})                  そのリリースが持つ theme / type（カタログから）
 plan({theme,type,bbox})             窓に掛かる**ファイル**だけ（行は読まない）
-query({theme,type,bbox,where,columns,limit})   窓の行を GeoJSON で。何を読んだか（row group・MB・秒）を添える
+query({theme,type,bbox,where,columns,limit,first})   窓の行を GeoJSON で。何を読んだか（row group・MB・秒）を添える
 acquire(…)                          query を `window.IntMapData` のデータセットにする（次の手の入力）
 worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別子の履歴の行
 ```
@@ -2271,6 +2280,10 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   条件は `where:[{field,op,value}]`＝**`js/gis-ops.js` の `CONDITION_OPS` と同じ語彙**（`field` は列か `names.primary` のような道筋）。
   連絡先の列（websites・emails・socials・phones）は名指しされたときだけ読む。時刻を持つ列も `where` の条件列として先に絞る。
   `acquire` はリリース・地域・条件・列・件数が一致する保持済みのデータセットを再利用する。列指定時も出典と利用条件は保持する。
+- **読み取り量**: Atlas のブラウザー経路では専用 Worker で Parquet を復号し、版付きの共有バイト範囲は合計 32 MiB を上限に保持する。
+  `limit` で返す地物数を絞りながら総数を数えられる。先頭だけが必要なら `first:true` と `limit` を指定する。
+  後続があると確認した時点で止め、未走査の範囲があれば `available:null` と `read.complete:false` を返す。
+  読めた地物のまとまりは `onBatch` で受け取れる。停止時は残りの取得を中断する。
 - **3 つの主張を混ぜない**: ①このリリースが窓について持つ行は読んだ（`coverage`＝`coverageOf`。`limit` で切れば `sample`）／
   ②行の箱が窓に掛かる（`windowTest:'bbox-intersects'`。点は厳密・面は上位集合）／③世界の全部（`worldCompleteness:'unproven'`・常に）。
 - **ライセンスは行が述べる値の集合**（`sources[].license`）。1 行も述べていなければ**欄ごと無い**。統治の語彙
@@ -2280,8 +2293,7 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
   決める（`world_graph_adopt_id`）——位置・名前では決めない。履歴は `world_graph_id_history`、古い id からは
   `world_graph_resolve_id`（[`docs/DATABASE.md`](DATABASE.md)）。
 - **Atlas の扉**は `data.gisOverture`（`js/atlas-cap-data.js`）。**生の実測**は `node scripts/overture-probe.mjs`（ネットワークが要る・CI は走らせない）。
-- **未了**: Worker に載せていない（`sources` 列の復号がメインスレッドを 0.5〜3 s 止める）・changelog の `removed` を履歴へ書く経路が無い・
-  建物の大きな窓は未計測。
+- changelog の `removed` を履歴へ書く経路と、建物の大きな窓の実測は未了。
 
 ## 6. どこまでやるか・何をやらないか（現時点）
 
@@ -2566,11 +2578,12 @@ worldNodes(result)                  world_graph_nodes（`ids.gers`）と識別�
 窓は 1 つの段の引数ではなく複数の段が共有する値で、どの段がそれを使ったかが記録に無かった。
 パイプラインはその記録で、段は `gis` の扉が取る action そのもの。2 つの印が手順にする。
 `"$region"`（現在の地域 `[w,s,e,n]`）と `"$step:<id>"`（先の段が作ったデータセット）。**依存は印から導く**
-——別の一覧は書かない。段の鍵は「地域と上流の鍵を置き換えた action の要約」で、地域を動かすと
-地域を使う段とその下流の鍵だけが変わり、残りは**同じデータセットのまま** `reused`。
-⚠ 鍵が覆うのは**手順であって世界ではない**（ライブの取得は同じ鍵でも明日は違う）。`refresh` / `force` で取り直す。
+——別の一覧は書かない。段の鍵は解決済みの手順、実際の入力 ID と版、演算実装版から作る。地域や入力版を変えると
+影響を受ける段のみ再実行する。ライブ取得は `refresh` / `force` で取り直す。
 ⚠ 失敗した段の下流は `skipped`（`upstream-failed`）で、レジストリ上 `stale` になり、後続の演算は旧い答えを入力にしない。
-`capture(datasetId)` は系譜から作る。取り込み・Python 記録は手順が無いので `not-capturable` で名指しに拒否する
+`capture(datasetId)` は系譜と最初の取得要求から作る。属性条件、列、時点、範囲を持ち、日付変更線をまたぐ範囲も記録する。
+新規実行は先頭から取得する。供給元の観測時点とページ継続位置は取得条件から独立している。
+取得手順を復元できない取り込みや Python 記録は `not-capturable` で名指しに拒否する
 （固定入力として凍らせると、地域が動いても黙って無視される）。定義は `IntMapGisProject.save(name, {extras})` で
 データセットと同じ記録に入り、`load` が `extras` を返し、`restore` が戻す。Atlas の入口は `data.gisProject` の
 `capture / pipelines / plan / region / runPipeline`（能力は増やしていない）。

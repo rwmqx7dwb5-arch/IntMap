@@ -161,6 +161,28 @@ test('the real turn loop refreshes an identical contextual search after a map wr
   assert.deepEqual(searches.map((record) => record.objectContext?.targets[0]?.id), [first.id, next.id]);
 });
 
+test('the parent retries a prior unavailable search and resolves an exact id without a semantic request', async () => {
+  let transports = 0;
+  const correct = 'data.gisRemote';
+  const { surface } = setup({ semantic: async (_query, catalogue) => ++transports === 1
+    ? { state: 'unreachable' }
+    : { state: 'ok', sims: Object.fromEntries(catalogue.entries.map((row, i) => [row.id, row.id === correct ? 0.98 : i % 13 / 100])) } });
+  const agent = P.makeAtlasAgent(), tools = surface.baseTools();
+  const call = search('qzxnplrv');
+  let step = 0;
+  const result = await agent.runTurn({
+    tools, execute: surface.makeExecute(tools, agent), messages: [{ role: 'user', content: 'Find a data capability.' }],
+    model: async () => ++step <= 2
+      ? { turnState: 'continuing', toolCalls: [{ id: 'find-' + step, ...call }] }
+      : { text: 'Search complete.', toolCalls: [] },
+  });
+  assert.equal(transports, 2);
+  assert.deepEqual(result.trace.discovery.searches.map(row => row.semantic.state), ['unavailable', 'ok']);
+  assert.equal(result.trace.discovery.searches[1].candidates[0].id, correct);
+  assert.deepEqual((await surface.find(correct)).matches.map(row => row.id), [correct]);
+  assert.equal(transports, 2);
+});
+
 test('semantic replay preserves ranks, display details and different inputs to the same search wording', async () => {
   const { surface } = setup();
   const query = 'nearest hospital';

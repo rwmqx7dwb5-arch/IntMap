@@ -462,6 +462,9 @@ test('a runtime change selects the browser journeys that watch its surface', () 
   assert.deepEqual(impactedSpecs(['supabase/functions/ai-proxy/ask.ts']), ['atlas-cited-answers']);
   assert.deepEqual(impactedSpecs(['js\\gis-runtime.js']), ['atlas-cited-answers', 'gis-chain-audit']);
   assert.deepEqual(impactedSpecs(['js/geo-engine.js']), ['atlas-renderer-recovery']);
+  for (const path of ['js/atlas-reply-recovery.js', 'js/atlas-answer-render.js', 'js/atlas-work-store.js']) {
+    assert.deepEqual(impactedSpecs([path]), ['atlas-cited-answers', 'atlas-renderer-recovery']);
+  }
   assert.deepEqual(impactedSpecs(['scripts/hist-name.mjs']), []);
   assert.throws(() => impactedSpecs([], { 'missing-browser-journey': ['js/gis-*'] }), /unknown browser journey/u);
 });

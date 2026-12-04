@@ -248,18 +248,26 @@ export default [
     row: ['knowledge.forget',           'knowledgeForget',   'forgetKnowledge,deleteKnowledge',                              'research','none',    'knowledge',              'explanation',         'persist', 'explicit', '',       ''],
     ui: { none: '2026-11-20' },   /* no reader-facing control yet: the switch is Atlas-only in this slice (docs/architecture/05-ai.md) */
     doc: [
-      { in: 'knowledge', at: 30, text: '{"type":"knowledgeForget","id"?:str,"all"?:bool} = DELETE KEPT CLAIMS (知識を消す): one by the id knowledgeRecall returned, or every kept claim with all:true. Nothing else is touched; a claim that pointed at it keeps its own record. ' },
+      { in: 'knowledge', at: 30, text: '{"type":"knowledgeForget","id"?:str,"all"?:bool,"scope"?:"device"|"account"} = DELETE KEPT CLAIMS (知識を消す): one by id or every claim with all:true. With account sync on, forgetting also removes the account copy. Use scope:"device" for a local copy only (account sync can bring it back), or scope:"account" to explicitly include the account. ' },
     ],
-    schema: () => ({ type: 'object', properties: { id: str(), all: bool() }, anyOf: [{ required: ['id'] }, { required: ['all'] }] }),
+    schema: () => ({ type: 'object', properties: { id: str(), all: bool(), scope: { type: 'string', enum: ['device', 'account'] } }, anyOf: [{ required: ['id'] }, { required: ['all'] }] }),
     async run(a, dctx, K) { const L = K.L, esc = K.esc;
-      if (a.all === true) { const n = await knowledgeStore().count(); await knowledgeStore().clear(); return R(true, note('✓ ' + esc(L('Forgotten', '削除しました') + ': ' + n)), { meta: { code: 'OK', knowledge: { forgotten: n } } }); }
+      const all = a.all === true;
       const id = String(a.id || '').trim();
-      if (!id) return R(false, warn(esc(L('Name the claim (its id).', '消す主張の id を指定してください。'))), { meta: { code: 'needs_input' } });
+      if (!all && !id) return R(false, warn(esc(L('Name the claim (its id).', '消す主張の id を指定してください。'))), { meta: { code: 'needs_input' } });
+      const S = knowledgeStore();
+      if (!all && !await S.get(id)) return R(false, warn(esc(L('No kept claim with that id', 'その id の主張はありません') + ': ' + id)), { meta: { code: 'not_found' } });
       useKnowledgeHost(() => K.HOST);
-      const gone = await knowledgeStore().forget(id);
-      const sync = (gone && knowledgeSyncOn()) ? await knowledgeSync().forgetRemote(id).catch((e) => ({ ok: false, reason: 'failed', message: String((e && e.message) || e) })) : null;
-      if (sync && !sync.ok) return R(true, note('✓ ' + esc(L('Forgotten on this device', 'この端末では削除しました') + ': ' + id)) + warn(esc(L('Its copy in your account could not be removed', 'アカウント上のコピーは削除できませんでした') + ': ' + (sync.message || sync.reason))), { meta: { code: 'PARTIAL', knowledge: { accountCopyRemoved: false } } });
-      return R(gone, gone ? note('✓ ' + esc(L('Forgotten', '削除しました') + ': ' + id)) : warn(esc(L('No kept claim with that id', 'その id の主張はありません') + ': ' + id)), { meta: { code: gone ? 'OK' : 'not_found' } });
+      const account = a.scope === 'account' || (a.scope !== 'device' && knowledgeSyncOn());
+      const sync = account ? await knowledgeSync().forgetRemote(id, { all }) : null;
+      if (sync?.reason === 'signed-out') return R(false, warn(esc(L('Sign in to delete Atlas knowledge from your account.', 'アカウントから Atlas の知識を削除するにはログインしてください。'))), { meta: { code: 'needs_signin' } });
+      const removed = account ? sync.removed : all ? await S.clear() : Number(await S.forget(id));
+      const title = sync?.ok ? L('Forgotten on this device and in your account', 'この端末とアカウントから削除しました')
+        : L('Forgotten on this device', 'この端末では削除しました');
+      const pending = sync?.pending === true;
+      return R(true, note(esc(title + ': ' + (all ? removed : id)))
+        + (pending ? warn(esc(L('Account deletion is saved and will retry on the next sync.', 'アカウントからの削除は保留中です。次の同期時に再試行します。'))) : ''),
+      { meta: { code: pending ? 'PARTIAL' : 'OK', knowledge: { forgotten: removed, accountCopyRemoved: sync?.ok, deletionPending: pending } } });
     },
   },
   {
@@ -278,6 +286,7 @@ export default [
       if (a.sync === true && !signedIn) return R(false, warn(esc(L('Syncing to the account needs the reader signed in.', 'アカウントへの同期にはログインが必要です。'))), { meta: { code: 'needs_signin' } });
       if (a.sync === true && !on) return R(false, warn(esc(L('Turn kept knowledge on first (on:true); sync copies what is kept.', '先に蓄積知識をオンにしてください（on:true）。同期は保存したものを写します。'))), { meta: { code: 'KNOWLEDGE_OFF' } });
       if (a.sync === true || a.sync === false) { if (setKnowledgeSync(a.sync) !== a.sync) return R(false, warn(esc(L('The setting could not be saved in this browser.', 'このブラウザでは設定を保存できませんでした。'))), { meta: { code: 'unobserved' } }); }
+      if (a.clear === true) await S.clear();
       let sync = null;
       if (a.deleteAccountCopy === true) { sync = await knowledgeSync().deleteAccountCopy(); if (sync.ok) setKnowledgeSync(false); }
       else if (a.syncNow === true || a.sync === true) sync = await syncKnowledge().catch((e) => ({ ok: false, reason: 'failed', message: String((e && e.message) || e) }));

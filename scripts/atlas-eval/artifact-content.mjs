@@ -77,12 +77,15 @@ function agrees(actual, rule) {
 /** Check source, units or other metadata on the document, and evaluate requested constraints on all rows. */
 export function contentMismatch({ document, rows }, rules = {}) {
   if (rules.rowsAt != null) rows = at(document, rules.rowsAt);
-  if (rules.minRows != null || rules.maxRows != null || rules.each?.length || rules.bbox) {
+  if (rules.minRows != null || rules.maxRows != null || rules.each?.length || rules.rowsMatching?.length || rules.bbox) {
     if (!Array.isArray(rows)) return 'rows are missing';
     if (rows.length < (rules.minRows ?? 1) || rows.length > (rules.maxRows ?? Infinity)) return 'row count is ' + rows.length;
   }
   for (const rule of rules.fields || []) {
     if (!agrees(at(document, rule.path), rule)) return 'field differs at ' + rule.path;
+  }
+  for (const [i, required] of (rules.rowsMatching || []).entries()) {
+    if (!rows.some(row => required.every(rule => agrees(at(row, rule.path), rule)))) return 'no row matches requirement ' + (i + 1);
   }
   for (const [i, row] of (Array.isArray(rows) ? rows : []).entries()) {
     for (const rule of rules.each || []) {
@@ -117,7 +120,7 @@ export function inspectArtifact(row, extension, rules) {
 export function validContentRules(rules) {
   if (rules == null) return true;
   if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return false;
-  if (Object.keys(rules).some(key => !['minRows', 'maxRows', 'rowsAt', 'bbox', 'fields', 'each'].includes(key))) return false;
+  if (Object.keys(rules).some(key => !['minRows', 'maxRows', 'rowsAt', 'bbox', 'fields', 'each', 'rowsMatching'].includes(key))) return false;
   const date = value => value == null || typeof value === 'string' && Number.isFinite(Date.parse(value));
   const checks = checks => checks == null || Array.isArray(checks) && checks.every(r =>
     r && typeof r.path === 'string' && r.path.length > 0 &&
@@ -127,6 +130,8 @@ export function validContentRules(rules) {
     && date(r.from) && date(r.through));
   const count = value => value == null || Number.isSafeInteger(value) && value >= 0;
   return checks(rules.each) && checks(rules.fields) &&
+    (rules.rowsMatching == null || Array.isArray(rules.rowsMatching)
+      && rules.rowsMatching.every(group => Array.isArray(group) && group.length > 0 && checks(group))) &&
     count(rules.minRows) && count(rules.maxRows) &&
     (rules.rowsAt == null || typeof rules.rowsAt === 'string' && rules.rowsAt.length > 0) &&
     (rules.bbox == null || Array.isArray(rules.bbox) && rules.bbox.length === 4 && rules.bbox.every(Number.isFinite)
