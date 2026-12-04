@@ -1,6 +1,7 @@
 ---
 title: 史料に基づき欧州4か国の歴史行政区分を補う
 date: 2026-12-04
+perf-growth: dist.total, dist.data
 newsen: Chronos adds historical boundaries for Sweden, Switzerland and Romania, and restores three Polish voivodeships up to their April 1939 reorganization.
 newsjp: Chronos にスウェーデン、スイス、ルーマニアの歴史行政区分を追加し、ポーランドの3県を1939年4月の改編まで表示します。
 ---
@@ -47,3 +48,5 @@ newsjp: Chronos にスウェーデン、スイス、ルーマニアの歴史行�
 - [アイルランド中央統計局の1926年国勢調査GIS](https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1) と [同じ調査の都市・農村区](https://www.arcgis.com/home/item.html?id=ed605b0a276b4edd9bbeda5004312c93) から27行政県と4行政市を得た。候補の被覆は1926年99.28%、1938年98.58%、1950年92.17%、1975年79.25%。各年の従前の被覆は0%。ダブリン、ウォーターフォード、リムリック、コーク、ミースとラウスの移管を文献で区切り、他の県の連続性は国勢調査で1979年まで照合した。公開前の候補。
 - [カレル大学UrRlabの1950年のチェコ側の州GIS](https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f) で13州の境界と名称を描画完了後に確認した。候補は1950年のチェコスロヴァキアの面積被覆0%から61.13%（159/258格子）。州の境界編制と法令は1950年のチェコ側を裏づける。スロヴァキア側は別の公刊原典が必要。公開前の候補。
 - [HISSTATの第一次世界大戦期のベルギー9州図](https://www.ldf.fi/dataset/ww1lod/) は全州が既存の記録に譲り、被覆100%を維持した。ポーランドの戦後4期の地理データベースの存在を確認したが、[研究発表](https://kartografia.pwr.edu.pl/wp-content/uploads/2024/06/Spallek-Nowakowski-Historycznogeograficzna-baza-danych-dawnych-podzialow-administracyjnych.pdf#page=21) からは公開ベクターを取得できなかった。
+
+CI のビルド実測では共有成果物を含む配信ファイルは直前の main より約 11 MB 増えた。増加分は主に、出典の詳細な地方区分の座標と歴史タイルの配信データで、対象年代・地域を表示したときに読み込む。スマートフォンの起動処理は 334.6 kB と 3 リクエストだった。
