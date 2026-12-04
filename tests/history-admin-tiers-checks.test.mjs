@@ -22,6 +22,7 @@
  *  calls (#R680: a hand list drops the third tier the day it is added).
  * ==========================================================================*/
 import { rowIsToday } from '../js/admin-present.js';
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -325,6 +326,7 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT });
   win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
