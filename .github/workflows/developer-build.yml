@@ -66,7 +66,7 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=10000
         run: |
-          node --test tests/hist-region-africa-madagascar-1937-checks.test.mjs
+          node --test tests/hist-region-africa-madagascar-1937-checks.test.mjs tests/hist-region-africa-madagascar-1948-checks.test.mjs
           node scripts/build-border-provenance.mjs --check
           node scripts/build-hist-courses.mjs --check
           node scripts/hist-line-precision.mjs --check

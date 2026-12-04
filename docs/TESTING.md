@@ -2348,9 +2348,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（現在は19束）と
-`data/coastline.json.gz` だけなので、**全 147,194 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 147,201 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,194 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 147,201 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2726,6 +2726,10 @@ span が順序どおりであること／そして**どの行も出版元が述�
 出版元の記録にあるか」は確かめない。② OpenHistoricalMap と先の出版元に譲ったかは、`data/hist-admin1.js` との
 重なりを測り直さないと分からず、`--check` はしない（二重主張の件数は `npm run check:histfidelity` が測る）。
 ③ 出版元の測量が史実として正しいかは測れない（`.agents/rules/historical-verification.md`）。
+
+### `npm run check:histarchives` — 官製図と官報で復元した行政区分
+
+階級ごとの調書から配信用の束を再構成し、収録期間・出典・閉じた境界を含めて出荷版と一致することを調べる。外部通信は使わない。
 
 ### `npm run check:histrecon` — IntMap が復元した区分の調書と、出荷した行が調書の内にあること
 
