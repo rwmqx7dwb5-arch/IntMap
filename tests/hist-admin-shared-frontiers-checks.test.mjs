@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
+import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 
 const line = (x, properties = {}) => ({
   type: 'Feature',
@@ -36,6 +37,28 @@ test('a missing, unrelated, or out-of-period national source leaves the county s
   ]) {
     assert.equal(withoutSharedFrontierInk(features, day, state, guides, reviews), features);
   }
+});
+
+test('the Port Phillip review uses the loaded survey on land and the two active OHM owners', () => {
+  const [west] = sharedFrontierGuides['victoria-south-australia'];
+  const [wade] = sharedFrontierGuides['wade-survey'];
+  assert.deepEqual(west[0], [140.96187, -34.09577]);
+  assert.deepEqual(wade.at(-1), [140.96579, -38.05649]);
+  assert.ok(wade.every(([, lat]) => lat <= -36));
+
+  const feature = (coordinates, properties) => ({
+    type: 'Feature', geometry: { type: 'LineString', coordinates }, properties,
+  });
+  const coordinates = wade.filter(([, lat]) => lat >= -37.9 && lat <= -37.1);
+  const properties = { _frontierSet: 'histadmrecon_sasia_oceania', _frontierSource: 'recon:AUS-vic-counties-1849' };
+  const surveyed = feature(coordinates, properties);
+  const inland = feature(coordinates.map(([lon, lat]) => [lon + 0.12, lat]), properties);
+  const polities = new Set(['Q18348382', 'Q35715']);
+  const strokes = [...polities].map(_qid => feature(coordinates, { _qid, _rec: 'ohm' }));
+  const counties = [surveyed, inland];
+  assert.deepEqual(withoutSharedFrontierInk(counties, 18500701, { polities, strokes }, sharedFrontierGuides), [inland]);
+  assert.equal(withoutSharedFrontierInk(counties, 18490301, { polities, strokes }, sharedFrontierGuides), counties);
+  assert.equal(withoutSharedFrontierInk(counties, 18500701, { polities: new Set(['Q18348382']), strokes }, sharedFrontierGuides), counties);
 });
 
 test('a reviewed county frontier shorter than three national error bands still uses the period stroke', () => {

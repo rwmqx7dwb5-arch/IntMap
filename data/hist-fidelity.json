@@ -96,33 +96,33 @@
     },
     {
       "year": 1850,
-      "pct": 42.62,
-      "pctArea": 39.89,
+      "pct": 42.67,
+      "pctArea": 39.94,
       "polityLand": 80.15,
-      "unitLand": 33,
+      "unitLand": 33.04,
       "zero": 249,
       "partial": 43,
       "full": 25
     },
     {
       "year": 1886,
-      "pct": 61.94,
-      "pctArea": 55.05,
+      "pct": 62.1,
+      "pctArea": 55.23,
       "polityLand": 83.78,
-      "unitLand": 46.82,
-      "zero": 158,
+      "unitLand": 46.97,
+      "zero": 157,
       "partial": 47,
-      "full": 58
+      "full": 59
     },
     {
       "year": 1900,
-      "pct": 66.95,
-      "pctArea": 58.41,
+      "pct": 67.1,
+      "pctArea": 58.57,
       "polityLand": 90.89,
-      "unitLand": 53.79,
-      "zero": 129,
+      "unitLand": 53.94,
+      "zero": 128,
       "partial": 46,
-      "full": 78
+      "full": 79
     },
     {
       "year": 1914,

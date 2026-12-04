@@ -43,4 +43,6 @@ date: 2026-12-03
 
 官報日と改定期間を反映した地域束は211行。Victoria は37郡・52期間で、1829年からの NSW と1836年からの Tasmania の159行は、座標、日付、出典の比較で公開済みの束と一致した。1849年1月10日に16郡、1871年2月24日に37郡となり、1901年1月1日には連邦成立に伴って郡を描く期間が終わる。
 
-1886年以降に両側の植民地境が表示される日には、Victoria 側の郡外周も同じ植民地境に譲る。西側の同定には Geoscience Australia の陸上境界 OBJECTID 11 を使い、Murray の州境候補は含めない。東・北側には NSW–Victoria の照合済みガイドを使い、実際に描く当時の線はその日の CShapes が供給する。 [Geoscience Australia のレイヤー](https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2)
+両側の植民地境が表示される日には、Victoria 側の郡外周も同じ植民地境に譲る。西側の同定には Geoscience Australia の陸上境界 OBJECTID 11 を使い、Murray の州境候補は含めない。東・北側には NSW–Victoria の照合済みガイドを使う。表示に使う当時の線は1886年より前が OpenHistoricalMap、それ以降が CShapes。 [Geoscience Australia のレイヤー](https://services.ga.gov.au/gis/rest/services/AustraliasLandBorders/MapServer/2)
+
+南オーストラリアと Port Phillip の西境は、1849年3月2日の NSW 布告で海岸から南緯36度までの Wade 測量が採用された。1850年12月7日に White の測量が Murray に到達し、1851年7月1日の分離後は Victoria 側の境となった。1850年の検査で OHM の海側への延びと Normanby・Follett の西外周が近接した。照合は陸上ガイドの末端までとし、郡内の隣り合う線を保つ。 [枢密院判決に収録された布告と測量記録](https://www.hcourt.gov.au/sites/default/files/eresources/1914/UKPCHCA/1.pdf#page=16)
