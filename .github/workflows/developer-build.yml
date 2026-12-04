@@ -48,6 +48,9 @@ jobs:
     if: inputs.job == 'hist-brazil-mato'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 85
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -61,8 +64,17 @@ jobs:
       - uses: ./.github/actions/data-assets
       - name: Generate the Mato Grosso details and dependent history
         env:
+          GH_TOKEN: ${{ github.token }}
           NODE_OPTIONS: --max-old-space-size=9000
-        run: bash scripts/hist-brazil-mato-cloud.sh
+        run: |
+          previous=fd680b291
+          git diff --exit-code "$previous" "$GITHUB_SHA" -- data data-assets.json scripts/admin-geometry.mjs scripts/build-border-detail.mjs scripts/build-hist-admin1.mjs scripts/hist-dispute-spans.mjs
+          export BRAZIL_DETAIL_CHECKPOINT="$RUNNER_TEMP/brazil-detail-verified"
+          archive="$RUNNER_TEMP/brazil-detail-verified.zip"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15899080925/zip" > "$archive"
+          printf '%s  %s\n' 833a67385c9e74d1ae50d631265fe04f4142a9c1401e5a1db3571ad61e52db9a "$archive" | sha256sum -c -
+          unzip -q "$archive" -d "$BRAZIL_DETAIL_CHECKPOINT"
+          bash scripts/hist-brazil-mato-cloud.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

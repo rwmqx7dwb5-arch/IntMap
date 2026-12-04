@@ -15,7 +15,16 @@ node scripts/hist-brazil-mato-cloud.mjs input "$root"
 node scripts/build-hist-admin1.mjs --withdrawn
 node scripts/data-assets.mjs materialize border-detail
 find data/border-detail -maxdepth 1 -type f -printf '%f\n' | sort > "$root/baseline-detail.txt"
+if [[ -n ${BRAZIL_DETAIL_CHECKPOINT:-} ]]; then
+  (cd "$BRAZIL_DETAIL_CHECKPOINT"; sha256sum -c detail-sha256.txt --quiet)
+  comm -23 "$root/baseline-detail.txt" "$BRAZIL_DETAIL_CHECKPOINT/detail-files.txt" | while IFS= read -r name; do
+    [[ $name =~ ^hist-admin1-[a-f0-9]{16}\.json$ ]] || exit 1
+    rm -- "data/border-detail/$name"
+  done
+  cp "$BRAZIL_DETAIL_CHECKPOINT"/detail/*.json data/border-detail/
+else
 node scripts/build-border-detail.mjs --sets hist-admin1 --only-relations "$ids" --was "$root/previous-admin1.js"
+fi
 node scripts/build-border-detail.mjs --check-source --only hist-admin1 --only-relations "$ids"
 node --input-type=module -e "import { check } from './scripts/build-border-detail.mjs'; check();"
 
@@ -28,6 +37,9 @@ done
 (cd "$out"; sha256sum detail/*.json > detail-sha256.txt)
 
 node scripts/build-admin1.mjs --fetch-raw
+export INTMAP_HISTRECON_CACHE="$RUNNER_TEMP/brazil-histrecon"
+mkdir -p "$INTMAP_HISTRECON_CACHE"
+node scripts/hist-region-withheld-cloud.mjs .cloud-input-brazil/withheld-config.json "$INTMAP_HISTRECON_CACHE/recon-withheld.json"
 node scripts/build-hist-admin-fill.mjs --only BRA --out "$root/scoped-fill.js"
 node scripts/hist-brazil-mato-cloud.mjs fill "$root"
 node scripts/build-border-coast.mjs
