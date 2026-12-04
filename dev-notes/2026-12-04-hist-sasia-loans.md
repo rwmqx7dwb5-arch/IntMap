@@ -20,3 +20,7 @@ newsjp: Chronos にコンダオ島の所属と、1940年代のタイの行政区
 コンダオ島は年代別政体輪郭の直接・近傍観測がともに届かないため、国会決議が述べる所属を、決議で特定できる一つの島・有効な政体・二期間に限って採用した。1979年9月12日から1991年8月12日まで旧特区、同日から11月1日まで島のみの省所属を表示する。元の2,920精密断片を保持し、二期間は同じ島の形状で、行政線の追加ストロークは0本。 [1979年国会決議](https://thuvienso.quochoi.vn/handle/11742/18078)
 
 ヴィエットチーの Tân Đức は移管時と同じ454.08 haと隣接コミューンを2009年の政令で確認した。紅河の旧境界には移管時に引き渡された図と標石の記録が必要。Vũng Rô は1985年の政令で Đại Lãnh への所属を確認し、USGS所蔵の旧図でそれ以前の概略線を確認した。1989年の分割に適用した測量線は引き続き照合する。 [Tân Đức を確定した政令](https://chinhphu.vn/default.aspx?docid=83704&pageid=27160) [Tân Đức の引渡し](https://sonnmt.phutho.gov.vn/index.php/vi/tin-hoat-dong-cua-so/ban-giao-xa-tan-duc-tinh-ha-tay-ve-tinh-phu-tho) [1985年政令](https://luatvietnam.vn/linh-vuc-khac/quyet-dinh-230-hdbt-hoi-dong-bo-truong-7770-d1.html) [Bản Nham 1:50,000 原図](https://store.usgs.gov/assets/yimages/NGA/L701468341_geo.pdf)
+
+Đắk Lắk省歴史公文書館の案件・文書目録は開けたが、Đèo Cả、Vũng Rô、関連電報番号1941/TCCBの検索はサーバーエラーで結果を確認できなかった。1994年4月18日の現地引渡し調書に付く旧線の附図が必要。 [公文書館の案件目録](https://ttltls.sonoivu.daklak.gov.vn/EofficePL/TimKiemHoSo)
+
+確定した概略束から `node scripts/heavy-job.mjs hist-derived --remote` で公開用の台帳を導出した。全146,356リングを計測し、出典に日付のない描画は0件、保留台帳は7,010件から6,981件に減った。0.25°格子で測る世界の被覆と、現代と同じ地面の欠損面積は既存の精度で維持した。1980年6月15日に現代と同じ線を描ける区間が41 km増えた。精密配信データはヴィクトリア版の実体と対象8ファイルの差分から梱包し、公開URLから読み戻して同一のSHA-256を確認した。
