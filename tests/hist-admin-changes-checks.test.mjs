@@ -75,6 +75,67 @@ test('current detail outside the transferred run survives, and the active supply
   assert.equal(adminChanges.evidenceOnPresent(after,{lng:magome[0],lat:magome[1]},3), null);
 });
 
+test('French fallback corrects both the drawn and place-history department from the legal day', () => {
+  for (const [id, eve, day, point, owners, decree, tileLevel] of [
+    ['FR-51664-20161231', 20161230, 20161231, [3.866635153191914, 49.3942834],
+      ['FR-02', 'FR-51'], 'JORFTEXT000033724076', 4],
+    ['FR-14513-20180101', 20171231, 20180101, [-1.029944136, 48.9410703],
+      ['FR-14', 'FR-50'], 'JORFTEXT000036266882', 6],
+  ]) {
+    const change = data.changes.find(row => row.id === id);
+    assert.deepEqual(change.parents, owners);
+    assert.equal(change.since, day);
+    assert.equal(change.effective, day);
+    assert.ok(change.dateSource.endsWith(decree));
+    const { line: boundary } = change.versions[1];
+    assert.equal(boundary.type, 'LineString');
+    const [west, south, east, north] = change.bbox;
+    for (const [x, y] of [boundary.coordinates[0], boundary.coordinates.at(-1)]) {
+      assert.ok(x === west || x === east || y === south || y === north, 'both ends meet the unchanged base');
+    }
+
+    const base = owners.map(code => {
+      const file = data.parents[code].file;
+      const [i] = data.parents[code].rows.filter(j => {
+        const r = fill.feats[j];
+        return r[2] * 10000 + r[3] * 100 + r[4] <= day && day < r[5] * 10000 + r[6] * 100 + r[7];
+      });
+      const row = fill.feats[i];
+      assert.equal(row[10], code);
+      return { file, i, geometry: { type: 'MultiPolygon', coordinates: row[8].map(p => p.map(n => fill.rings[n])) } };
+    });
+    const features = base.map(({ i, geometry }) => ({
+      type: 'Feature', properties: { _gapSet: 0, _gapIx: i }, geometry,
+    }));
+    const gaps = [{ file: base[0].file }];
+    const sourceRows = [{
+      file: base[0].file, id: { row: base[0].i }, s: 19760101, e: 99990101, sEdge: 'open', dates: {},
+    }];
+    const history = adminChanges.history(sourceRows, ...point, 'en');
+
+    assert.deepEqual(features.map(f => ptInPoly(point, f.geometry)), [true, false]);
+    assert.deepEqual(adminChanges.shapes(structuredClone(features), eve, gaps).features, features);
+    assert.equal(adminChanges.evidenceAt(eve, { lng: point[0], lat: point[1] }), null);
+    assert.equal(history.filter(row => row.s <= eve && eve < row.e).length, 1);
+    assert.equal(history.find(row => row.s <= eve && eve < row.e).id.row, base[0].i);
+
+    for (const instant of [day, 20200101, 20261205, 20261206]) {
+      const fc = adminChanges.shapes(structuredClone(features), instant, gaps);
+      assert.deepEqual(fc.features.map(f => ptInPoly(point, f.geometry)), [false, true]);
+      const rows = history.filter(row => row.s <= instant && instant < row.e);
+      assert.deepEqual(rows.map(row => row.id.iso), [owners[1]]);
+      assert.equal(rows[0].dates.start.source, change.dateSource);
+      assert.equal(rows[0].eEdge, 'open');
+      const survey = adminChanges.lines([], fc, true).find(f => f.properties.transfer === id);
+      assert.ok(survey, 'the local detail draws in the absence of a current tile');
+      const detail = runs(survey.geometry)[0][0];
+      assert.equal(adminChanges.evidenceAt(instant, { lng: detail[0], lat: detail[1] }).dateSource, change.dateSource);
+    }
+    const current = { type: 'Feature', properties: { admin_level: tileLevel }, geometry: change.versions[1].liveLine };
+    assert.deepEqual(adminChanges.lines([current], { adminChangeDay: day }, false, true), [current]);
+  }
+});
+
 test('a later survey and reverse transfer on the same ground supersede the earlier phase', () => {
   const second = {...c,id:'other-transfer',since:c.since,effective:20100102,versions:[c.versions[0],c.versions[0]]};
   const reader = administrativeTransfers({...data, changes:[second,c]});

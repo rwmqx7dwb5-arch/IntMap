@@ -485,17 +485,17 @@
   "data/hist-admin-changes.json": {
    "cadence": "static",
    "cadenceBasis": "measured",
-   "asOf": "2025-03-01",
+   "asOf": "2026-01-01",
    "describes": {
     "period": {
      "start": "2000-10-01",
-     "note": "N03 municipal boundaries on the survey date; transfer effective 2005-02-13. Nakatsugawa City describes continuing membership on its page updated 2025-03-01."
+     "note": "N03 municipal boundaries from the 2000 survey through the 2005 transfer. French post-transfer ownership begins on 2016-12-31 for Gernicourt and 2018-01-01 for Pont-Farcy, supported by the 2026 survey."
     },
-    "extent": "The Nagano–Gifu prefectural boundary around former Yamaguchi village (JIS 20431), Japan. Each record carries its exact local bounding boxes.",
-    "method": "Intersect the two surveyed prefectures and the two historical base outlines at their shared crossings. Transfer the surveyed municipality from one parent to the other on the documented date, preserving all shapes outside that local patch.",
-    "resolution": "N03 version 2.2, based on 1:25,000 topographic maps; local shared-edge geometry in JGD2000 longitude/latitude rounded to eight decimal places.",
-    "completeness": "One dated inter-prefectural transfer. Both prefectures exhaust the local survey window on both sides of the transfer. This file is not a national or global inventory of transfers.",
-    "accuracy": "The source gives no metre-level guarantee. For the reviewed transfer the derived later line and the independent 2006 N03 prefectural boundary differ by up to 0.000626 degrees (symmetric Hausdorff distance in the live-line box); not cadastral or legal-survey precision."
+    "extent": "Yamaguchi at the Nagano–Gifu boundary, Gernicourt at the Aisne–Marne boundary and Pont-Farcy at the Calvados–Manche boundary.",
+    "method": "Join the surveyed and base outlines locally. In Japan transfer the surveyed village on the recorded day. In France apply the official receiving-department geometry from the effective day along the connected differences that meet the documented commune and resolve overlapping base faces inside the shared cut.",
+    "resolution": "N03 version 2.2 is based on 1:25,000 topographic maps. IGN department geometry is read in Lambert-93. Bundle longitude and latitude are rounded to eight decimal places.",
+    "completeness": "Three dated transfers, with both parents covering each local window from its stated start. The French historical dossiers supply the periods before the effective dates.",
+    "accuracy": "Yamaguchi differs from the independent 2006 N03 prefectural boundary by up to 0.000626 degrees in the live-line box (symmetric Hausdorff distance). The French splice preserves official post-transfer ownership on the documented parcels and the existing outline at the edge of its cut."
    },
    "unstated": []
   },
