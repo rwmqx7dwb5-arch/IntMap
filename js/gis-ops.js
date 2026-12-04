@@ -7334,6 +7334,8 @@ export function makeGisOps() {
     // Array positions use the measured 108 bytes noted in gis-packed.js.
     // Registration inventories the input so queued jobs do not unpack or clone it.
     const INDEXED_OPERATIONS = new Set(['aggregate', 'clip', 'difference', 'intersect', 'join', 'nearestJoin', 'relate', 'spatialJoin', 'timeJoin', 'union']);
+    const SINGLE_BAND_OPERATIONS = new Set(['sample', 'zonal', 'rasterMask', 'rasterDiff', 'rasterCalc', 'mosaic', 'polygonize', 'profile']);
+    const GRID_OUTPUT_OPERATIONS = new Set(['rasterMask', 'rasterDiff', 'rasterCalc', 'mosaic']);
     function jobEstimate(op, datasets, params, worker) {
       const scale = PACKED?.limits();
       const parts = { attributes: 0, coordinates: 0, index: 0, candidates: 0, output: 0, transfer: 0 };
@@ -7344,10 +7346,20 @@ export function makeGisOps() {
       const groupSize = f => Math.min(f.positions, (scale?.mapGroupPositions ?? 0) + (f.largestChunk || 0));
       for (const [i, record] of datasets.entries()) {
         if (record.kind === 'raster') {
-          const bytes = record.width * record.height * 8 * (record.bands?.length || 1);
-          const windows = op === 'resample' && typeof record.readRegion === 'function';
-          parts.coordinates += windows ? Math.min(bytes, worker.budgetBytes()) : bytes;
-          if (i === 0 || op === 'resample') parts.output = Math.max(parts.output, bytes);
+          const cellBytes = record.width * record.height * Float64Array.BYTES_PER_ELEMENT;
+          if (op === 'resample') {
+            if (i === 0) {
+              const bands = record.bands?.length || 1;
+              const sourceBytes = cellBytes * bands;
+              const windows = typeof record.readRegion === 'function';
+              parts.coordinates += windows ? Math.min(sourceBytes, worker.budgetBytes()) : sourceBytes;
+              const target = datasets[1];
+              parts.output += target.width * target.height * Float64Array.BYTES_PER_ELEMENT * bands;
+            }
+          } else {
+            parts.coordinates += cellBytes * (SINGLE_BAND_OPERATIONS.has(op) ? 1 : (record.bands?.length || 1));
+            if (GRID_OUTPUT_OPERATIONS.has(op)) parts.output = Math.max(parts.output, cellBytes);
+          }
           continue;
         }
         const f = record.operationFootprint?.() || { positions: record.positions || 0, attributes: record.count * 64 };

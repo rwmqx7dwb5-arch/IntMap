@@ -1192,7 +1192,8 @@ checks the same result through Atlas query and locates the selected feature in t
 spill failure and cancellation, cache admission, spatial page read volume, resuming a saved project
 at its last output block, and chunked statistics against the whole-array run.
 `tests/gis-job-budget-checks.test.mjs` covers all six memory charges, transfer admission before payload
-creation, removing a waiting job on cancellation, and a ready dependency running while another fetch is active.
+creation, removing a waiting job on cancellation, opening only the selected raster band, and running a ready
+dependency while another fetch is active.
 For a small product-runtime spill benchmark, run `node --expose-gc scripts/gis-scale-bench.mjs --sizes 2200 --ops bufferJoin --worker --spill --chunk-positions 0 --resident-bytes 1 --fingerprint`.
 The run reports physical read/write counts and bytes, plus a digest that can be compared with the default in-memory run.
 For format decisions, `python scripts/gis-format-probe.py` uses the optional PyArrow, GeoArrow and

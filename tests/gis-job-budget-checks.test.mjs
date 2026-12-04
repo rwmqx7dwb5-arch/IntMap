@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { makeGisPipeline } from '../js/gis-analysis-pipeline.js';
 import { makeGisWorker } from '../js/gis-worker.js';
+import { makeGisRuntime } from '../js/gis-core.js';
 
 test('independent jobs share every memory charge and a queued abort releases its turn immediately', async () => {
   const worker = makeGisWorker({ jobBudgetBytes: 100 });
@@ -116,4 +117,34 @@ test('a budgeted computation starts while an independent supplier is pending', a
     else globalThis.window = original;
   }
   assert.deepEqual((await run).ran, ['supplier', 'compute']);
+});
+
+
+test('the real sampler reserves memory for its selected band only', async () => {
+  globalThis.IntMapGisScale = { jobBudgetBytes: 300000 };
+  const runtime = makeGisRuntime({ scope: {} });
+  assert.equal(runtime.ok, true);
+  const { data, ops, worker } = runtime.gis;
+  const loaded = [], bands = new Map();
+  const shape = data.add({ features: [
+    { type: 'Feature', geometry: { type: 'Point', coordinates: [.5, .5] }, properties: {} },
+  ] });
+  const raster = data.add({ kind: 'raster', width: 128, height: 128,
+    grid: { west: 0, north: 1, pixelLng: 1/128, pixelLat: 1/128 },
+    bands: ['red', 'green', 'blue', 'nir'].map(name => ({ name })),
+    read: i => bands.get(i) ?? null,
+    async loadBand(i) { loaded.push(i); const values = new Float64Array(128 * 128).fill(42); bands.set(i, values); return values; },
+  });
+  try {
+    const run = await ops.run({ op: 'sample', inputs: [shape.id, raster.id], params: { band: 'green' } });
+    assert.equal(run.ok, true, JSON.stringify(run.detail));
+    assert.equal(run.dataset.features()[0].properties.green, 42);
+    assert.deepEqual(loaded, [1]);
+    assert.equal(run.stats.jobMemory.parts.coordinates, 128 * 128 * 8 + 108);
+    assert.equal(worker.status().jobMemory.live, 0);
+  } finally {
+    data.clear();
+    makeGisRuntime.release(runtime.context.id);
+    delete globalThis.IntMapGisScale;
+  }
 });
