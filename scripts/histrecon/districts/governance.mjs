@@ -80,6 +80,11 @@ const WA_COAST = {
   creditRequired: true,
   paidBy: 'Geoscience Australia — Digital Earth Australia Coastlines (1988)',
 };
+const DISTRICT_CADENCE_BASIS = {
+  kind: 'stated',
+  observed: 'The reconstruction cites period documents and identifies its input editions in the district facts.',
+  expires: 'Rebuild when a source edition, an evidentiary finding or the reconstructed geometry changes.',
+};
 const SHARED = {
   publisher: 'IntMap',
   resolution: 'The coordinate precision of the selected source geometry or documented map reconstruction. The end day is exclusive. Each row carries the source precision and identifies a derived date bound.',
@@ -87,9 +92,7 @@ const SHARED = {
   priority: { rank: 'per-record', over: 'Administrative records establish membership and dates; the geometry inputs are used on the ground and dates the evidence supports.' },
   cadence: 'static',
   cadenceBasis: {
-    kind: 'stated',
-    observed: 'The reconstruction cites period documents and identifies its input editions in the district facts.',
-    expires: 'Rebuild when a source edition, an evidentiary finding or the reconstructed geometry changes.',
+    ...DISTRICT_CADENCE_BASIS,
     canon: 'scripts/histrecon/districts/east-asia.json',
   },
   builtBy: 'scripts/build-hist-admin-districts.mjs',
@@ -99,7 +102,7 @@ const WA_ROAD_DISTRICTS = {
   extent: 'Four surveyed local road districts in Western Australia, including the successor municipality of South Perth.',
   method: 'The gazettes establish the district extent and effective date. The reconstruction registers boundaries from the government road district map and the South Perth cadastre. Minilya uses the 1988 Digital Earth Australia mean sea level shoreline as a geographic proxy.',
   accuracy: 'The South Perth cadastral fit has a 0.319 km residual. Minilya has inland chart differences of 8.0–15.1 km at two independent landmarks.',
-  cadenceBasis: { ...SHARED.cadenceBasis, canon: 'scripts/histrecon/districts/western-australia.json' },
+  cadenceBasis: { ...DISTRICT_CADENCE_BASIS, canon: 'scripts/histrecon/districts/western-australia.json' },
   upstreams: [WA_ROAD_MAP, ...WA_GAZETTES, WA_BOUNDARY_REGISTER, WA_SOUTH_PERTH_PLAN, WA_COAST],
 };
 
