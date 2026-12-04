@@ -164,6 +164,69 @@ export function timeBorders(HOST){
     let shownYear=null, shownFC=null, shownBase=null;
     let _provWhen=null;   /* (border-provenance) the instant go() was last asked for — the date the card reads the shapes at */
     let _drawnWhen=null;   /* (sales-pro-audiences) the instant the collection ON SCREEN answers — set only when it is applied, so a reader of the shapes (js/border-extract.js) is never handed the next instant while its collection is still loading */
+
+    // A shared frontier can use only the strokes this layer has handed to its renderer
+    // for the same day. A requested day may still be waiting for its country outlines.
+    const frontierObservers=new Set();
+    let paintedEraStroke=null, paintedModernStroke=null, frontierRevision=0, stopFrontierVisibility=null;
+    function watchFrontierVisibility(day){
+      const review=day!=null&&[...frontierObservers].some(({applies})=>applies(day));
+      if(review&&!stopFrontierVisibility) stopFrontierVisibility=GE().layers.onVisibility?.((id,shown,was)=>{
+        if(shown!==was&&(id==='imtb-line'||id==='imtb-now-line')&&paintedEraStroke)
+          announceFrontierStroke(paintedEraStroke.day);
+      });
+      else if(!review&&stopFrontierVisibility){ stopFrontierVisibility(); stopFrontierVisibility=null; }
+    }
+    function announceFrontierStroke(previous){
+      const day=paintedEraStroke?.day ?? null;
+      if(!frontierObservers.size) return;
+      watchFrontierVisibility(day);
+      frontierRevision++;
+      for(const {applies,listener} of frontierObservers){
+        if((day!=null&&applies(day))||(previous!=null&&applies(previous))) {
+          try{ listener(day,previous); }catch(_){}
+        }
+      }
+    }
+    function clearFrontierStroke(){
+      const previous=paintedEraStroke?.day;
+      paintedEraStroke=paintedModernStroke=null;
+      if(previous!=null) announceFrontierStroke(previous);
+    }
+    function setEraStroke(fc,stroke=_strokeFor(fc)){
+      const previous=paintedEraStroke;
+      try{ GE().layers.setSourceData('imtb-ln-src',stroke); }
+      catch(error){ clearFrontierStroke(); throw error; }
+      const day=_drawnWhen==null?null:_whenYmd(_drawnWhen);
+      if(day==null){ clearFrontierStroke(); return; }
+      const modern=paintedModernStroke?.fc===fc&&paintedModernStroke.day===day?paintedModernStroke.features:null;
+      if(previous?.day===day&&previous.fc===fc&&previous.era===stroke.features&&previous.modern===modern) return;
+      paintedEraStroke={fc,day,era:stroke.features,modern};
+      announceFrontierStroke(previous?.day);
+    }
+    function acceptFrontierDay(when){
+      const day=_whenYmd(when), previous=paintedEraStroke;
+      if(!previous||previous.fc!==shownFC||previous.day===day) return;
+      if(paintedModernStroke?.fc===shownFC&&paintedModernStroke.day===previous.day)
+        paintedModernStroke={...paintedModernStroke,day};
+      paintedEraStroke={...previous,day};
+      announceFrontierStroke(previous.day);
+    }
+    function frontierStrokesAt(day){
+      const rendered=paintedEraStroke;
+      const L=GE().layers;
+      if(!active||!rendered||rendered.day!==day||rendered.fc!==shownFC||
+        !L.hasSource('imtb-ln-src')||!L.has('imtb-line')||L.isVisible?.('imtb-line')===false) return null;
+      const modern=rendered.modern&&L.hasSource('imtb-now-src')&&L.has('imtb-now-line')&&
+        L.isVisible?.('imtb-now-line')!==false;
+      return {polities:new Set(rendered.fc.features.map(f=>f.properties?._gw).filter(Number.isInteger)),
+        strokes:modern?rendered.era.concat(rendered.modern):rendered.era,revision:frontierRevision};
+    }
+    function onFrontierStrokes(applies,listener){
+      const observer={applies,listener}; frontierObservers.add(observer);
+      watchFrontierVisibility(paintedEraStroke?.day);
+      return ()=>{ frontierObservers.delete(observer); watchFrontierVisibility(paintedEraStroke?.day); };
+    }
     /* (chronos-prefetch) the receipt (js/chronos.js `drawn`) is an OBSERVATION of the hand-over, so it can never cost the hand-over: a clock that does not take receipts (an older build, a test's partial clock) leaves the borders drawn exactly as before. */
     function _receipt(when){ try{ if(typeof IntMapTime.drawn==='function') IntMapTime.drawn('borders',when); }catch(_){} }
     /* (hist-coverage-expansion) the sheet a COMPOSED collection draws its last layer from — `shownY` is
@@ -613,7 +676,8 @@ export function timeBorders(HOST){
       const used=same?.matchedKm?same:null, drawn=used?.modern.length?now.concat(used.modern):now;
       _prTiles={fc:shownFC,ledger:continuity,matcher:samePlace,pieces,features:drawn,same:used,near:drawn.length?detailedLineCoverage(drawn):null};
       L.setSourceData('imtb-now-src',{type:'FeatureCollection',features:drawn});
-      if(L.hasSource('imtb-ln-src')) L.setSourceData('imtb-ln-src',_strokeFor(shownFC));
+      paintedModernStroke={fc:shownFC,day:_drawnWhen==null?null:_whenYmd(_drawnWhen),features:drawn};
+      if(L.hasSource('imtb-ln-src')) setEraStroke(shownFC);
     }catch(_){} }
     const _presentSoon=()=>{ clearTimeout(_prT); _prT=setTimeout(_presentNow,60); };
     try{ GE().events.on('idle',()=>{ if(active) _presentSoon(); }); }catch(_){}
@@ -629,7 +693,7 @@ export function timeBorders(HOST){
        and polygons, invalidate only line memos, and read shownFC at notification time so
        a response from an earlier date cannot put that date back on the map. */
     try{ _BC().onArrive(()=>{ _csLn=new WeakMap(); _hbLn=new WeakMap(); _lnOf=new WeakMap();
-      if(active&&shownFC){ try{ if(GE().layers.hasSource('imtb-ln-src')) GE().layers.setSourceData('imtb-ln-src',_strokeFor(shownFC)); }catch(_){} }
+      if(active&&shownFC){ try{ if(GE().layers.hasSource('imtb-ln-src')) setEraStroke(shownFC); }catch(_){} }
     }); }catch(_){}
     /* `_rec`: the record that drew the line — js/border-same-place.js compares only a record whose position it measured */
     const _lineFeat=(g,gw,rec)=>({type:'Feature',geometry:g,properties:Object.assign(gw==null?{}:{_gw:gw},rec?{_rec:rec}:{})});
@@ -1860,7 +1924,7 @@ export function timeBorders(HOST){
          ⚠ AND THE CREDIT MOVES WITH THE LINE. `imtb-src` kept the attribution because it was what
          drew; after this it only holds the click target, and the visible line would have come from a
          source that credits nobody. Both carry it — MapLibre folds identical strings into one. */
-      if(!GE().layers.hasSource('imtb-ln-src')) GE().layers.addSource('imtb-ln-src',{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:ERA_BORDER_CREDIT});
+      if(!GE().layers.hasSource('imtb-ln-src')) { clearFrontierStroke(); GE().layers.addSource('imtb-ln-src',{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:ERA_BORDER_CREDIT}); }
       /* (#R520) the era NAMES — one Point per country, derived from `imtb-src` (see `_labelFC`). No `attribution`
          of its own: it is the same datasets, already credited by the source it is derived from, whose
          `imtb-line` is on screen in exactly the moments these labels are. */
@@ -1891,7 +1955,7 @@ export function timeBorders(HOST){
       if(!GE().layers.has('imtb-casing')) GE().layers.add({id:'imtb-casing',type:'line',source:'imtb-ln-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:(_BS.casingPaint?_BS.casingPaint():{'line-color':'#000000','line-opacity':0.35,'line-width':['interpolate',['linear'],['zoom'],1,2.0,4,2.8,8,3.8,12,4.9]})}, 'imtb-line');
       /* (hist-modern-admin) today's border where the date's borders are today's — `borders-only-line` / `-casing`'s own
          layout and paint (js/border-style.js), so the two are the same stroke */
-      if(!GE().layers.hasSource('imtb-now-src')) GE().layers.addSource('imtb-now-src',{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+      if(!GE().layers.hasSource('imtb-now-src')) { paintedModernStroke=null; GE().layers.addSource('imtb-now-src',{type:'geojson',data:{type:'FeatureCollection',features:[]},attribution:'<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}); }
       if(!GE().layers.has('imtb-now-line')) GE().layers.add({id:'imtb-now-line',type:'line',source:'imtb-now-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:(_BS.paint?_BS.paint():{'line-color':'#d9dbe0','line-opacity':0.95,'line-width':['interpolate',['linear'],['zoom'],1,0.95,4,1.55,8,2.2,12,2.9]})}, 'imtb-casing');   /* directly under the era line: a national border reads above every subdivision, as at Now */
       if(!GE().layers.has('imtb-now-casing')) GE().layers.add({id:'imtb-now-casing',type:'line',source:'imtb-now-src',layout:(_BS.layout?_BS.layout():{'line-join':'round'}),paint:(_BS.casingPaint?_BS.casingPaint():{'line-color':'#000000','line-opacity':0.35,'line-width':['interpolate',['linear'],['zoom'],1,2.0,4,2.8,8,3.8,12,4.9]})}, 'imtb-now-line');
       /* == (#R309) A PAST COUNTRY'S NAME IS A COUNTRY NAME ======================================
@@ -2565,15 +2629,15 @@ export function timeBorders(HOST){
          from the collection, so a collection that arrived without marks (the aourednik fallback)
          still has one — computed once and kept on the object the year cache holds. */
       const _ln=()=>{ try{ return _strokeFor(fc); }catch(_){ return {type:'FeatureCollection',features:[]}; } };
-      try{ if(GE().layers.hasSource('imtb-src')&&GE().layers.hasSource('imtb-ln-src')&&GE().layers.has('imtb-line')){ GE().layers.setSourceData('imtb-src',fc); GE().layers.setSourceData('imtb-ln-src',_ln()); _pushLbl(fc); window._applyBorders(); _afterApply(); _receipt(_drawnWhen); return; } }catch(_){}
-      if(ensure()){ try{ GE().layers.setSourceData('imtb-src',fc); GE().layers.setSourceData('imtb-ln-src',_ln()); }catch(_){} _pushLbl(fc); try{ window._applyBorders(); }catch(_){} _afterApply(); _receipt(_drawnWhen); }
+      try{ if(GE().layers.hasSource('imtb-src')&&GE().layers.hasSource('imtb-ln-src')&&GE().layers.has('imtb-line')){ GE().layers.setSourceData('imtb-src',fc); setEraStroke(fc,_ln()); _pushLbl(fc); window._applyBorders(); _afterApply(); _receipt(_drawnWhen); return; } }catch(_){}
+      if(ensure()){ try{ GE().layers.setSourceData('imtb-src',fc); setEraStroke(fc,_ln()); }catch(_){} _pushLbl(fc); try{ window._applyBorders(); }catch(_){} _afterApply(); _receipt(_drawnWhen); }
       /* (#R140) was map.once('idle',…) — a ONE-SHOT 'idle' that NEVER fires on a busy/backgrounded map (another source
          still tile-loading), so the era layers were never created and the borders stayed absent until a reload
          ("歴史的国境が表示されない・再読み込みで治る"). Reuse the app's own whenStyleReady() (polls canDraw(), so a busy
          map cannot strand it — R41's lesson; it no longer hard-resolves, see its note above), and guard on the travel seq so a stale deferred apply
          from an earlier year can't clobber a newer one ("タイムマシンで変更しても国境線が変化しない"). */
       else whenStyleReady().then(()=>{ if(active&&seq===mySeq) apply(fc); }); }
-    function clear(){ const was=active; active=false; _drawnWhen=null; shownY=null; shownCorr=false; shownYear=null; shownFC=null; shownBase=null; shownSheet=null; _prTiles=null; _pr={fc:null,region:null}; _turnClose();
+    function clear(){ const was=active; active=false; clearFrontierStroke(); _drawnWhen=null; shownY=null; shownCorr=false; shownYear=null; shownFC=null; shownBase=null; shownSheet=null; _prTiles=null; _pr={fc:null,region:null}; _turnClose();
       _writeNote();   /* (#R682) the row must never state a date the map has left */
       _blankClose();  /* (#R707) …and no popup may keep describing a shape the map has stopped drawing */
       /* (#R101) empty the era polygons + hide the near-invisible imtb-fill click-target so a returned-to-Now map has
@@ -2737,7 +2801,7 @@ export function timeBorders(HOST){
        the map shows no era borders until the instant's own answer arrives. OBSERVATION: a one-year step inside an epoch
        answers from the cache in well under a second; a cold instant took 5–16 s with nothing failing. */
     const WITHDRAW_MS=1000;
-    function _withdraw(){ shownY=null; shownCorr=false; shownFC=null; shownBase=null; shownSheet=null; _drawnWhen=null; _prTiles=null; _pr={fc:null,region:null};
+    function _withdraw(){ clearFrontierStroke(); shownY=null; shownCorr=false; shownFC=null; shownBase=null; shownSheet=null; _drawnWhen=null; _prTiles=null; _pr={fc:null,region:null};
       _writeNote(); _blankClose();
       for(const id of ['imtb-src','imtb-ln-src','imtb-now-src','imtb-lbl-src']){ try{ if(GE().layers.hasSource(id)) GE().layers.setSourceData(id,{type:'FeatureCollection',features:[]}); }catch(_){} } }
     /* the retry's own state, handed to the next go() by the timer that schedules it: a call from the clock reads none */
@@ -2757,7 +2821,12 @@ export function timeBorders(HOST){
       if(r.modern){ clear(); return; }
       /* (#R140) the same collection already on screen: don't re-push it — and don't silently give up when the style is
          mid-load, retry once ready instead of latching absent borders */
-      if(shownY===r.key&&shownCorr===r.corr){ _drawnWhen=when; try{ if(ensure()){ window._applyBorders(); _receipt(when); } else whenStyleReady().then(()=>{ if(active&&shownY===r.key&&shownCorr===r.corr&&ensure()){ window._applyBorders(); _receipt(when); } }); }catch(_){} return; }
+      if(shownY===r.key&&shownCorr===r.corr){
+        const reuse=()=>{
+          if(!active||my!==seq||shownY!==r.key||shownCorr!==r.corr) return;
+          _drawnWhen=when; window._applyBorders(); acceptFrontierDay(when); _receipt(when);
+        };
+        try{ if(ensure()) reuse(); else whenStyleReady().then(()=>{ if(active&&my===seq&&ensure()) reuse(); }); }catch(_){} return; }
       shownY=r.key; shownBase=r.base||r.fc; shownCorr=r.corr; shownSheet=(r.sheet!=null)?r.sheet:null; _drawnWhen=when; apply(r.fc);
       } finally { if(my===seq||!active) _turnClose(); } }   /* (deep-tier-reds) the turn this instant's subdivisions wait on */
     IntMapTime.on(e=>{ clearTimeout(go._t);   /* cancel any pending apply first, so Now after a fast travel really clears */
@@ -2787,7 +2856,7 @@ export function timeBorders(HOST){
       if(GE().layers.hasSource('imtb-src')&&GE().layers.has('imtb-line')){ GE().layers.setSourceData('imtb-src',shownFC);
         /* (#R531) the identities changed, not the geometry — but this path also runs when the layers
            were rebuilt underneath, so the outline is re-asserted with them rather than left empty. */
-        try{ if(GE().layers.hasSource('imtb-ln-src')) GE().layers.setSourceData('imtb-ln-src',_strokeFor(shownFC)); }catch(_){}
+        try{ if(GE().layers.hasSource('imtb-ln-src')) setEraStroke(shownFC); }catch(_){}
         _pushLbl(shownFC); }
     }catch(_){} });
     /* (#R94k) warm the cache in the background so the era borders swap INSTANTLY when a year is entered
@@ -2825,7 +2894,7 @@ export function timeBorders(HOST){
     /* re-assert ONLY when a base-style swap (globe/flat/satellite) WIPED our layers — detected by a missing
        imtb-line. Re-asserting on EVERY styledata would loop, because our own setLayoutProperty fires styledata
        (that was the fast-blink). */
-    GE().events.on('styledata',()=>{ if(active&&shownY!=null&&_imCanDraw()&&!GE().layers.has('imtb-line')) setTimeout(()=>{ try{ if(active&&_imCanDraw()&&!GE().layers.has('imtb-line')){ ensure(); const fc=shownFC; if(fc){ try{ GE().layers.setSourceData('imtb-src',fc); GE().layers.setSourceData('imtb-ln-src',_strokeFor(fc)); }catch(_){} _pushLbl(fc); } window._applyBorders(); } }catch(_){} },160); });
+    GE().events.on('styledata',()=>{ if(active&&shownY!=null&&_imCanDraw()&&!GE().layers.has('imtb-line')) setTimeout(()=>{ try{ if(active&&_imCanDraw()&&!GE().layers.has('imtb-line')){ ensure(); const fc=shownFC; if(fc){ try{ GE().layers.setSourceData('imtb-src',fc); setEraStroke(fc); }catch(_){} _pushLbl(fc); } window._applyBorders(); } }catch(_){} },160); });
     /* (#R94h) geometry of the era polygon whose NAME matches — used to paint compared former states.
        (#R94o) pick the LARGEST match, not the first: a broad regex like the British-Raj `/^india$/` also hits a
        tiny mislabeled "India" sliver in the 1900 data (a 28-pt strip near the Iran border), and `.find()` grabbed
@@ -3685,7 +3754,7 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, _pickSheet:(y,sheets)=>{ const p=pickSheet(y,sheets,CS_MIN); return p?p.y:null; }, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same

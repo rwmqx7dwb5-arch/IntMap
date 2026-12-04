@@ -73,7 +73,8 @@ test('precedence: the reconstruction is derived, is yielded to by the present-da
   const fill = fs.readFileSync(path.join(ROOT, 'scripts', 'build-hist-admin-fill.mjs'), 'utf8');
   assert.match(fill, /g\.derived === false \|\| g\.reconstructed/, 'recordFiles() must hand the reconstruction to the fill as a record it yields to');
   const recon = fs.readFileSync(path.join(ROOT, 'scripts', 'build-hist-admin-recon.mjs'), 'utf8');
-  assert.match(recon, /recordFiles\(\)\.filter\(\(f\) => f !== G\.file\)/, 'the reconstruction must never yield to its own previous build');
+  /* (hist-recon-regions) …in any region's file: every reconstructed gap entry is left out of what it yields to */
+  assert.match(recon, /recordFiles\(\)\.filter\(\(f\) => !RECON_GAPS\.some\(\(g\) => g\.file === f\)\)/, 'the reconstruction must never yield to its own previous build, in any region');
 });
 
 test('the committed dossiers pass and every shipped row lies inside a span its dossier states (check:histrecon)', () => {

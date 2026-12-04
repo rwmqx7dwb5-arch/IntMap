@@ -959,7 +959,7 @@
       "lang": "en",
       "category": "name",
       "text": "What is the capital of Australia? Fly there.",
-      "answer": { "kind": "name", "accept": ["Canberra", "キャンベラ"], "claim": {"subject":[["Australia"],["Australia's"],["オーストラリア"],["豪州"]],"metric":["capital","capital city","首都"]} },
+      "answer": { "kind": "name", "accept": ["Canberra", "キャンベラ"], "claim": {"subject":[["Australia"],["Australian"],["オーストラリア"],["豪州"]],"metric":["capital","capital city","首都"]} },
       "source": { "title": "Canberra, the Seat of Government", "publisher": "National Capital Authority (Australian Government)", "url": "https://www.nca.gov.au/education/canberras-history/canberra-seat-government", "states": "Canberra, in the Australian Capital Territory, is the national capital, proclaimed in 1913." },
       "capabilities": ["view.flyTo", "data.countryCard"],
       "mapState": {
@@ -976,7 +976,7 @@
       "lang": "en",
       "category": "name",
       "text": "Which city is the capital of Canada?",
-      "answer": { "kind": "name", "accept": ["Ottawa", "オタワ"], "claim": {"subject":[["Canada"],["Canada's"],["カナダ"]],"metric":["capital","capital city","首都"]} },
+      "answer": { "kind": "name", "accept": ["Ottawa", "オタワ"], "claim": {"subject":[["Canada"],["Canadian"],["カナダ"]],"metric":["capital","capital city","首都"]} },
       "source": { "title": "Ottawa", "publisher": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Ottawa", "states": "Ottawa, Ontario, is the capital city of Canada." },
       "capabilities": ["view.flyTo", "data.countryCard"]
     },

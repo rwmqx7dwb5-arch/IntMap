@@ -870,6 +870,20 @@
     "data/ocean-currents.json"
    ]
   },
+  "https://portal.spatial.nsw.gov.au/server/rest/services/NSW_Administrative_Boundaries_Theme/FeatureServer/11": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 0,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-02T22:10:34.987Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia.js",
+    "data/hist-admin-recon-sasia-oceania.js",
+    "data/hist-admin-recon.js"
+   ]
+  },
   "https://purl.stanford.edu/jd523yw3613": {
    "state": "observed",
    "etag": "W/\"940ff5a7a9fa31c9a922a93ac1582954\"",
@@ -982,6 +996,20 @@
    "observedAt": "2026-11-30T13:32:29.403Z",
    "subjects": [
     "data/cshapes-continuity.json"
+   ]
+  },
+  "https://services.thelist.tas.gov.au/arcgis/rest/services/Public/CadastreAndAdministrative/MapServer/22": {
+   "state": "observed",
+   "etag": "\"dd1a83e9\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-02T22:10:34.987Z",
+   "subjects": [
+    "data/hist-admin-recon-east-asia.js",
+    "data/hist-admin-recon-sasia-oceania.js",
+    "data/hist-admin-recon.js"
    ]
   },
   "https://simbad.cds.unistra.fr/simbad/sim-tap/sync": {

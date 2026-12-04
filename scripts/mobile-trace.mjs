@@ -932,7 +932,8 @@ if (has('--ledger') && smoothGaps.length) {
 } else if (has('--ledger')) {
   if (Object.keys(fingerPhases).length) {
     const sec = runProfile.host === RUNNER_HOST ? RUNNER_SECTION : LOCAL_SECTION;
-    const w = writePhoneLedger(sec, { profile: { ...runProfile, reps: runs.filter((r) => r.engine === 'chromium').length, judged: 'median of reps', replay: has('--record') ? 'recorded live in this run' : 'replayed from .frame-cache/' }, phases: fingerPhases });
+    const { phoneInputFingerprint } = await import('./smoothness-check.mjs');
+    const w = writePhoneLedger(sec, { inputFingerprint: phoneInputFingerprint(), profile: { ...runProfile, reps: runs.filter((r) => r.engine === 'chromium').length, judged: 'median of reps', replay: has('--record') ? 'recorded live in this run' : 'replayed from .frame-cache/' }, phases: fingerPhases });
     console.log(`  → tests/perf-phone-ledger.json ${sec} (${w.commit}, ${w.measuredAt})`);
   } else console.log('  --ledger: no chromium finger phase was measured — nothing written');
 }

@@ -6,12 +6,9 @@
  *  through RLS) so every device they sign in on has them. The copy mirrors the notebook's (js/atlas-notebook.js
  *  syncNow): one row per claim keyed by (account, claim id), the whole claim in `payload`.
  *
- *  THE MERGE, AND WHY IT HAS NO TOMBSTONES. A claim is the newer of its two copies (updatedAt). A claim DELETED on
- *  another device is noticed by absence: a local claim that was synced once (`syncedAt` set) and is no longer on the
- *  account was removed from it, so it is removed here too; a claim never synced is new and is pushed. The one case this
- *  cannot tell is a row removed by hand in the database while this device was offline, and that reads as the same
- *  thing (removed), which is the honest reading. Nothing is deleted unless the account read FINISHED: a read that
- *  failed half-way ends the sync with the device untouched.
+ *  Claims merge by version. An explicit forget replaces the content with a deletion record that survives retries.
+ *  A device-only clear removes its copies. Prior account-copy deletions also remain detectable by absence after
+ *  a successful read of the whole account.
  *
  *  Pure apart from the `db` it is handed (the page's supabase client, or a fake in the node checks): no DOM, no clock
  *  of its own (`now` is passed).
@@ -19,6 +16,7 @@
 
 const TABLE = 'atlas_knowledge_claims';
 const PAGE = 500, BATCH = 50;
+const ALL_ID = 'kn-forget-all';
 
 /** Related edits must reach the account in the same upsert transaction. */
 function* relatedBatches(claims) {
@@ -58,13 +56,19 @@ function rowFromClaim(userId, c) {
   };
 }
 export function claimFromRow(r, now) {
-  if (!r || !r.id || !r.payload || typeof r.payload !== 'object') return null;
+  if (!r || !r.id || !r.payload || typeof r.payload !== 'object' || r.payload.deleted === true) return null;
   return Object.assign({}, r.payload, { id: String(r.id), updatedAt: Date.parse(r.updated_at) || r.payload.updatedAt || 0, at: Date.parse(r.created_at) || r.payload.at || 0, syncedAt: +now || Date.now() });
 }
 
 export function makeKnowledgeSync(deps) {
   const store = deps.store, account = deps.account;
   const mk = (ok, rest) => Object.assign({ ok }, rest || {});
+  let operations = Promise.resolve();
+  const serial = (fn) => {
+    const run = operations.then(fn);
+    operations = run.catch(() => {});
+    return run;
+  };
 
   async function readRemote(db, user) {
     const rows = [];
@@ -77,22 +81,56 @@ export function makeKnowledgeSync(deps) {
     return rows;
   }
 
+  async function sendDeletion(db, user, entry) {
+    const date = new Date(entry.deletedAt).toISOString();
+    try {
+      const { error } = entry.all
+        ? await db.rpc('atlas_knowledge_forget_all', { p_before: date })
+        : await db.from(TABLE).upsert([{ user_id: user.id, id: entry.id, created_at: date, updated_at: date,
+          statement: 'Deleted', payload: { deleted: true } }], { onConflict: 'user_id,id' });
+      if (error) return mk(false, { reason: 'delete-failed', message: error.message });
+      await store.acknowledgeDeletion(entry);
+      return mk(true);
+    } catch (error) {
+      return mk(false, { reason: 'delete-failed', message: String(error?.message || error) });
+    }
+  }
+  async function retryDeletions(db, user, entries) {
+    const failed = [];
+    for (const entry of entries.filter(row => row.pending)) {
+      const sent = await sendDeletion(db, user, entry);
+      if (!sent.ok) failed.push({ ids: entry.all ? [] : [entry.id], ...sent });
+    }
+    return failed;
+  }
   async function syncNow(now) {
     const { db, user } = account();
     if (!db || !user) return mk(false, { reason: 'signed-out' });
+    const entries = await store.deletionLog(user.id);
+    const failed = await retryDeletions(db, user, entries);
     let remote;
     try { remote = await readRemote(db, user); } catch (err) { return mk(false, { reason: 'read-failed', message: String((err && err.message) || err) }); }
-    const byId = new Map(remote.map((r) => [r.id, r]));
+    const erased = remote.filter(row => row.payload?.deleted === true).map(row => ({
+      id: row.id, account: user.id, deletedAt: Date.parse(row.updated_at), all: row.id === ALL_ID, pending: false,
+    })).filter(row => Number.isFinite(row.deletedAt));
+    const blocked = new Set([...entries, ...erased].filter(row => !row.all).map(row => row.id));
+    const cutoff = Math.max(0, ...[...entries, ...erased].filter(row => row.all).map(row => row.deletedAt));
+    const eligible = remote.filter(row => !blocked.has(row.id) && !row.payload?.deleted && Date.parse(row.created_at) > cutoff);
+    const byId = new Map(eligible.map((r) => [r.id, r]));
     const local = await store.list();
     let removed = 0, pushed = 0;
+    for (const entry of erased) {
+      if (entries.some(row => row.all === entry.all && (row.all || row.id === entry.id) && row.deletedAt >= entry.deletedAt)) continue;
+      removed += await store.recordDeletion(entry);
+    }
     /* removed elsewhere: synced once, no longer on the account */
     for (const c of local) if (c.syncedAt && !byId.has(c.id)) { if (await store.forget(c.id)) removed++; }
     /* newer on the account: adopt */
-    const pulled = await store.adoptMany(remote.map((row) => claimFromRow(row, now)).filter(Boolean));
+    const pulled = await store.adoptMany(eligible.map((row) => claimFromRow(row, now)).filter(Boolean), user.id);
     /* newer here, or never sent: push */
     const after = await store.list();
-    const stale = after.filter((c) => !c.syncedAt || (byId.has(c.id) && c.updatedAt > (Date.parse(byId.get(c.id).updated_at) || 0)));
-    const failed = [];
+    const stale = after.filter((c) => !blocked.has(c.id) && c.at > cutoff
+      && (!c.syncedAt || (byId.has(c.id) && c.updatedAt > (Date.parse(byId.get(c.id).updated_at) || 0))));
     for (const part of relatedBatches(stale)) {
       const { error } = await db.from(TABLE).upsert(part.map((c) => rowFromClaim(user.id, c)), { onConflict: 'user_id,id' });
       if (error) { failed.push({ ids: part.map((c) => c.id), message: error.message || 'write failed' }); continue; }
@@ -101,11 +139,14 @@ export function makeKnowledgeSync(deps) {
     return mk(failed.length === 0, { pulled, pushed, removed, failed: failed.length ? failed : undefined, reason: failed.length ? 'write-failed' : undefined });
   }
 
-  /** the claim was forgotten on this device: take its copy off the account too (a failure is reported; the local forget stands) */
-  async function forgetRemote(id) {
-    const { db, user } = account(); if (!db || !user) return mk(false, { reason: 'signed-out' });
-    const { error } = await db.from(TABLE).delete().eq('user_id', user.id).eq('id', String(id));
-    return error ? mk(false, { reason: 'delete-failed', message: error.message }) : mk(true);
+  /** Commit the user's intent before contacting the account. */
+  async function forgetRemote(id, { all = false, now = Date.now() } = {}) {
+    const { db, user } = account();
+    if (!user) return mk(false, { reason: 'signed-out' });
+    const entry = { id: all ? '@forget-all:' + user.id : String(id), account: user.id, deletedAt: now, all, pending: true };
+    const removed = await store.recordDeletion(entry);
+    const result = db ? await sendDeletion(db, user, entry) : mk(false, { reason: 'offline' });
+    return { ...result, removed, pending: !result.ok };
   }
   /** every row of this reader's on the account; the device keeps its own claims (and forgets that they were synced) */
   async function deleteAccountCopy() {
@@ -115,5 +156,11 @@ export function makeKnowledgeSync(deps) {
     await store.markSynced((await store.list()).filter((c) => c.syncedAt).map((c) => c.id), 0);
     return mk(true);
   }
-  return { syncNow, forgetRemote, deleteAccountCopy };
+  return { syncNow: now => serial(() => syncNow(now)),
+    retryDeletions: () => serial(async () => {
+      const { db, user } = account();
+      return db && user ? retryDeletions(db, user, await store.deletionLog(user.id)) : [];
+    }),
+    forgetRemote: (id, options) => serial(() => forgetRemote(id, options)),
+    deleteAccountCopy: () => serial(deleteAccountCopy) };
 }
