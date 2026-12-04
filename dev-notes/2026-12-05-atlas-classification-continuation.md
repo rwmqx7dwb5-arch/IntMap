@@ -2,6 +2,7 @@
 title: Atlas の分類と保持済み資料の判断を GIS に接続する
 date: 2026-12-05
 pr: 1690
+perf-growth: async.chunks.atlas-data-classify, async.chunks.atlas-data-decide
 newsen: Atlas can classify rows in one action, resume unfinished work, and use the results in maps. It can also locate exact passages in held sources and select from existing candidates.
 newsjp: Atlas がまとめて行を分類し、途中から再開して地図に使えます。保持済みの資料から原文を探し、実在する候補を選ぶこともできます。
 ---
@@ -17,6 +18,10 @@ newsjp: Atlas がまとめて行を分類し、途中から再開して地図に
 通信を模擬した100行の分類は、1操作、17件のプロキシ要求、属性読み出し2回、結果登録1回。分類途中の停止と再開、元データの版変更、異なる出力列やデータセット間の再利用も検査した。
 
 公開中の AI プロキシと d1.3-ultra に対し、旧・新の分類関数を同じ14行で比較した。各14件の期待分類が一致し、2操作が1操作になった。重複なしでは両方とも2,026入力トークン・0.000093 USD。7件が重複する入力ではプロキシ要求3→2、入力2,018→1,009トークン、0.000090→0.000045 USD。実行順と入力条件を変えた単発の計測なので、全ターンの待ち時間の改善率は算出していない。
+
+利用時に読み込む `atlas-data-classify` は、版と行ごとの判定、部分失敗、再開位置を保持するため、CI の配布物で 3.5→9.0 kB になった。`atlas-data-decide` は、版付きの候補と原文を保持元から取り出し、根拠の範囲と引用を照合するため 2.7→11.5 kB になった。比較先は `main` の `5ae7f0c1`。起動時のリクエストは13件で同じだった。
+
+[米国国立公園局の道路台帳](https://www.nps.gov/mora/planyourvisit/road-status.htm)の36区間と、[国土交通省の解除通知 PDF](https://www.thr.mlit.go.jp/bumon/kisya/saigai/images/109602_1.pdf)で実際の d1.3-ultra を試した。37件すべてを発表時点の車両通行状況に従って分類し、夜間規制を区別した。英語の道路案内と日本語 PDF の該当箇所は、保持された原文と一致した。CI の配布物を Chromium で開き、取得したモデル応答を再生して36区間の描画と夜間規制区間のクリック操作、および実物の添付 PDF の1ページを参照した原文抽出を確認した。
 
 ## 保持済み資料と候補
 
