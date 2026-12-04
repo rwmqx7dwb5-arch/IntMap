@@ -118,11 +118,14 @@ def execute(req, directory=WORK):
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Output file {name!r} is missing")
         files.append({"name": name, "encoding": "base64", "content": base64.b64encode(path.read_bytes()).decode("ascii")})
-    metrics = {}
+    metrics = {"python": sys.version.split()[0]}
+    if req["engine"] == "duckdb":
+        import duckdb
+        metrics["duckdb"] = duckdb.__version__
     if sys.platform.startswith("linux"):
         import resource
         usage = resource.getrusage(resource.RUSAGE_SELF)
-        metrics = {"cpuMs": (usage.ru_utime + usage.ru_stime) * 1000, "rssBytes": usage.ru_maxrss * 1024}
+        metrics.update(cpuMs=(usage.ru_utime + usage.ru_stime) * 1000, rssBytes=usage.ru_maxrss * 1024)
     return json_value({**result, "files": files, "programResources": metrics})
 
 

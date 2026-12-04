@@ -44,11 +44,16 @@ export function loadUserCases(path) {
   return questions;
 }
 
+export function loadDeliveryCases(root) {
+  return loadUserCases(join(root, 'scripts/atlas-eval/delivery-cases.json'));
+}
+
 export function loadSets(root, privateCases) {
   return {
     records: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/questions.json'), 'utf8')),
     answers: JSON.parse(readFileSync(join(root, 'scripts/atlas-eval/answer-key.json'), 'utf8')),
     open: { questions: loadOpenCases(root) },
+    delivery: { questions: loadDeliveryCases(root) },
     user: { questions: loadUserCases(privateCases) },
   };
 }

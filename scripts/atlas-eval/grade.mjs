@@ -179,7 +179,8 @@ function assertedDates(text, scope) {
   const normalized = norm(text).replace(/\b(jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)\.(?=\s+\d)/gi, '$1');
   const unpunctuatedDates = normalized.replace(/(\b[a-z]+\s+\d{1,2}(?:st|nd|rd|th)?),\s*(\d{4}\b)/gi, '$1 $2');
   const clauses = statementSpans(unpunctuatedDates).filter(text => !hypothetical(text))
-    .flatMap(text => text.split(/[,、]|\bbut\b|(?<=ではなく)|(?<=でなく)|(?<=ではないが)|(?<=ませんが)/iu));
+    .flatMap(text => text.split(/\bbut\b|(?<=ではなく)|(?<=でなく)|(?<=ではないが)|(?<=ませんが)/iu))
+    .flatMap(text => periodCandidates(text).length > 1 ? text.split(/[,、]/u) : [text]);
   const asserted = [];
   const explicit = [];
   let unresolved = false;
@@ -263,7 +264,9 @@ function aliasPattern(alias) {
   return new RegExp((/^[a-z\d]/iu.test(text) ? '(?<![a-z\\d])' : '') + escaped(text).replace(/\s+/gu, '\\s+')
     + (/[a-z\d]$/iu.test(text) ? '(?![a-z\\d])' : ''), 'giu');
 }
-const aliasesIn = (aliases, text) => aliases.filter((alias) => aliasPattern(alias).test(text));
+const aliasesIn = (aliases = [], text) => aliases.filter((alias) => aliasPattern(alias).test(text));
+const roleOnly = (claim, text) => claim.metric.some(metric =>
+  norm(metric).toLowerCase() === text.trim().replace(/^the\s+/iu, '').toLowerCase());
 
 function eventWording(text) {
   return text.replace(/\b(?:began|started|commenced|entered)\s+(?:revenue\s+)?(?:operations?|services?)\b/giu, 'began service');
@@ -293,7 +296,7 @@ function roleAssertion(text, claim) {
 }
 
 function claimedNames(answer, reply) {
-  const body = norm(reply).replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1').replace(/[*_]+/gu, '');
+  const body = norm(reply).replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1').replace(/[*_]+/gu, '').replace(/’/gu, "'");
   const spans = statementSpans(body);
   const stripped = value => value.trim().replace(/^[\s"'「『(（:：]+|[\s"'」』)）.。]+$/gu, '');
   const direct = value => {
@@ -307,8 +310,10 @@ function claimedNames(answer, reply) {
     const correction = /^(?:\s*[-•]?\s*)(?:(?:the\s+)?(?:correct|final)\s+answer\s*(?:is|was|[:=])|(?:正解|結論|答え)(?:は|[:：]))\s*/iu.exec(line);
     const candidate = line.slice(correction?.[0].length ?? 0).trim();
     if (!candidate || hypothetical(candidate)) continue;
-    const clause = roleAssertion(candidate, answer.claim);
     const accepted = value => direct(value) || direct(value.replace(/[,、(（].*$/u, ''));
+    // A concessive introduction and a comma-delimited apposition are separate propositions.
+    const main = candidate.replace(/^(?:although|though|even though|while|whereas)\b[^,]+,\s*/iu, '');
+    const clause = roleAssertion(main, answer.claim);
     if (direct(clause)) {
       (correction ? final : assertions).push({ value: stripped(clause), correct: true });
       continue;
@@ -316,6 +321,16 @@ function claimedNames(answer, reply) {
     if (correction) {
       final.push({ value: stripped(clause), correct: accepted(clause.split(/\b(?:rather than|instead of)\b|ではなく/iu)[0]) });
       continue;
+    }
+    if (answer.claim) {
+      const apposition = /^([^,]+),\s*([^,]+),\s*\S/u.exec(clause);
+      const inferredName = apposition && [[apposition[1], apposition[2]], [apposition[2], apposition[1]]]
+        .find(([role, value]) => scopeMatches(answer.claim, role) && accepted(value)
+          && !/\b(?:is|was|are|were|said|says|not|never)\b|["「『]|(?:ではない|ではありません)/iu.test(role));
+      if (inferredName) {
+        assertions.push({ value: stripped(inferredName[1]), correct: true });
+        continue;
+      }
     }
     const alternative = clause.split(/(?:ではなく|でなく|ではないが|じゃなく)\s*[、,]?\s*/u);
     if (!answer.claim && alternative.length > 1 && direct(alternative.at(-1))) {
@@ -328,9 +343,16 @@ function claimedNames(answer, reply) {
       for (const [context, value] of [[left, right], [right, left]]) {
         const relation = separator[0];
         const asksRelation = answer.claim && aliasesIn(answer.claim.metric, relation).length > 0;
-        const refersToQuestion = asksRelation && line === spans[0] && /^(?:both|they|it|the two)\s*$/iu.test(context.trim());
+        const refersToQuestion = answer.claim && line === spans[0] && (
+          (asksRelation && /^(?:both|they|it|the two)\s*$/iu.test(context.trim()))
+          || (/^(?:is|was)$/iu.test(relation.trim()) && roleOnly(answer.claim, context))
+        );
         const relevant = answer.claim ? scopeMatches(answer.claim, context + ' ' + relation) || refersToQuestion : !!context.trim();
         if (!relevant) continue;
+        if (answer.claim && (
+          /(?:["“”「『]|\b(?:claims?|said|says|wrote|allegedly|according to)\b)/iu.test(context)
+          || (!asksRelation && /^(?:is located in|lies in|runs through|pass|leave|go|transit|cross)/iu.test(relation.trim()))
+        )) continue;
         const positive = value.split(/\b(?:rather than|instead of)\b/iu)[0].split(/(?:ではなく|でなく|ではないが|じゃなく)\s*[、,]?\s*/u).at(-1);
         const corrected = positive.split(/\bbut\b/iu).at(-1);
         const names = nameMentions(answer.accept, corrected);
@@ -339,6 +361,8 @@ function claimedNames(answer, reply) {
         const rejectedContext = /^(?:not|never)\b/iu.test(context.trim());
         const qualifiedValue = corrected.replace(/^\s*(?:definitely|indeed|certainly|actually)\s+/iu, '');
         const correct = names.asserted.length > 0 && !names.rejected.length && !rejectedContext && accepted(qualifiedValue);
+        if (answer.claim && !correct && !names.rejected.length && !rejectedContext
+          && !/^[\p{Lu}\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}][\p{L}\p{M}\s'’.-]*$/u.test(stripped(qualifiedValue).replace(/(?:です|でした|である)$/u, ''))) continue;
         if (answer.claim || correct || names.rejected.length || (rejectedContext && names.asserted.length)) {
           assertions.push({ value: stripped(corrected), correct });
         }
@@ -358,13 +382,15 @@ function claimQuantities(answer, reply, accepts) {
   const expectedSubjects = answer.claim.subject;
   const expectedPeriod = answer.claim.period;
   const namesSubject = (text) => expectedSubjects.some((group) => aliasesIn(group, text).length === group.length);
-  let topic;
+  let topic, adjacentPeriod = [];
   for (const clause of quantityClauses(reply)) {
     const { sentence } = clause;
     const text = answer.kind === 'count' ? clause.text.replace(/(\d[^()]*?)\s*\([^()]*\)$/u, '$1') : clause.text;
     const values = quantities(text, true).filter((q) => accepts(q) && !(answer.kind === 'count' && !q.unit && periodCandidates(text).includes(q.raw)));
     if (!values.length) {
       if (namesSubject(text) && !hypothetical(text)) topic = text;
+      const explicitTopic = namesSubject(text) || aliasesIn(answer.claim.metric, text).length;
+      adjacentPeriod = explicitTopic && !hypothetical(text) ? periodCandidates(text) : [];
       continue;
     }
     for (const [i, quantity] of values.entries()) {
@@ -376,6 +402,7 @@ function claimQuantities(answer, reply, accepts) {
       const context = prefix + ' ' + suffix;
       const subjectHere = namesSubject(context);
       const localPeriods = periodCandidates(context);
+      if (!localPeriods.length && subjectHere && aliasesIn(answer.claim.metric, context).length) localPeriods.push(...adjacentPeriod);
       if (expectedPeriod && (!localPeriods.length || !localPeriods.every((period) => period === expectedPeriod
         || (expectedPeriod.length === 4 && period.startsWith(expectedPeriod + '-'))))) continue;
       const candidateText = expectedPeriod
@@ -395,6 +422,7 @@ function claimQuantities(answer, reply, accepts) {
       });
       if (candidates.length === 1) matched.push({ quantity, definition: candidates[0] });
     }
+    adjacentPeriod = [];
   }
   return { stated, matched };
 }
