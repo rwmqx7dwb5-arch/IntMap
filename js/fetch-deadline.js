@@ -192,8 +192,9 @@ export const { jsonWithin, readWithin } = (() => {
     if (!r.ok) {
       const retry = r.headers?.get?.('retry-after');
       const retryAfter = retry == null ? NaN : /^\d+$/.test(retry) ? 1000 * Number(retry) : Date.parse(retry) - Date.now();
-      throw failed(new Error('http ' + r.status), 'http', { status: r.status, url: String(url),
-        ...(Number.isFinite(retryAfter) && { retryAfterMs: Math.max(0, retryAfter) }) });
+      const error = failed(new Error('http ' + r.status), 'http', { status: r.status, url: String(url) });
+      if (Number.isFinite(retryAfter)) error.retryAfterMs = Math.max(0, retryAfter);
+      throw error;
     }
     try { return JSON.parse(r.text); } catch (e) { throw failed(e, 'parse', { status: r.status, url: String(url) }); }
   }

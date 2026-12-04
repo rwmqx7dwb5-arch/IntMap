@@ -1119,8 +1119,9 @@ export function makeGisGeotiff() {
         const scale = meta[i].scale ?? (previous.scaleApplied ? previous.scale : undefined);
         const offset = meta[i].offset ?? (previous.scaleApplied ? previous.offset : undefined);
         const scaleApplied = scale != null || offset != null;
+        const temperature = meta[i].temperature ?? previous.temperature;
         bands.push({ name: meta[i].name ?? previous.name ?? null, unit: meta[i].unit ?? previous.unit ?? null,
-          temperature: meta[i].temperature ?? previous.temperature,
+          ...(temperature && { temperature }),
           nodata: scaleApplied ? null : nodata,
           ...(scaleApplied ? { rawNodata: nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied } : {}),
           sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits });

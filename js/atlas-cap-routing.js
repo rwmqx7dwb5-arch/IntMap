@@ -390,7 +390,8 @@ export default [
           const _tmodes=(Array.isArray(a.transitModes)?a.transitModes:implicitTransitMode?[implicitTransitMode]:[])
             .map((value) => text(value).toUpperCase()).filter(Boolean);
           const _mw=(a.maxWalkM!=null&&isFinite(+a.maxWalkM)&&+a.maxWalkM>=0)?Math.min(5000,+a.maxWalkM):null;
-          /* Result identity uses the resolved coordinates and geometry actually sent to the provider. */
+          /* Keep the route endpoint tolerance for geocoder jitter. The actual
+             boundaries sent to the provider keep their full coordinate precision. */
           const agencyName=isTr ? text(a.agencyName) : '';
           const timeZone=isTr ? text(a.timeZone) : '';
           const target={from:routeEndpoint(A,a.from),to:routeEndpoint(B,a.to||a.place||a.destination),via:via.map((stop,i)=>routeEndpoint(stop,required[i])),mode};
@@ -398,10 +399,16 @@ export default [
             (stopRefs || []).map(({id, publicationId, archiveUrl}) => JSON.stringify([publicationId, archiveUrl, id])).sort()]);
           const time = a.time || a.datetime || a.depart || a.arrive;
           const arriveBy = !!(a.arriveBy || a.arrive);
-          const coordinates = [A, ...via, B].map(({ lng, lat }) => [+lng, +lat]);
-          const _jKey = 'routing.route|' + JSON.stringify([mode, coordinates, [...new Set(_avoid || [])].sort(),
-            hasTransitModes ? [...new Set(_tmodes)].sort() : null, _mw, [...new Set(_areas.map(routeAreaKey))].sort(),
-            time, arriveBy, isTr ? a.geometry : null, agencyName, timeZone, isTr ? evidenceKey : null]);
+          const coordinates = [A, ...via, B].map(({ lng, lat }) => (+lng).toFixed(4) + ',' + (+lat).toFixed(4)).join(';');
+          const areaKey = _areas.length ? JSON.stringify([...new Set(_areas.map(routeAreaKey))].sort()) : '-';
+          const _jKey = 'routing.route|' + mode + '|' + [
+            coordinates, [...new Set(_avoid || [])].sort().join(',') || '-',
+            hasTransitModes ? [...new Set(_tmodes)].sort().join(',') : '-', _mw ?? '-', areaKey, time || '-',
+            arriveBy ? 'arrive' : 'depart',
+          ].join('|') + (isTr && a.geometry ? '|' + a.geometry : '') +
+            (agencyName ? '|agency:' + encodeURIComponent(agencyName) : '') +
+            (timeZone ? '|zone:' + encodeURIComponent(timeZone) : '') +
+            (isTr && evidenceKey.some(([stableId, refs]) => stableId || refs.length) ? '|station:' + JSON.stringify(evidenceKey) : '');
           let r=null; try{ r=await window.IntMapRouting.route(target.from,target.to,
             Object.assign({mode,via:target.via,geometry:isTr?a.geometry:undefined,time,arriveBy,avoid:_avoid},
               agencyName?{agencyName}:{}, timeZone?{timeZone}:{}, _areas.length?{avoidAreas:_areas}:{},
