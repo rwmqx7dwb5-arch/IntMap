@@ -61,6 +61,8 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
 import * as bus from './bus.js';
+import { readWithin } from './fetch-deadline.js';   /* (exempting-ledgers-fetch) the WHO list and the extracted counts, under a clock of silence */
+import { clockFor } from './proxy-fetch.js';
 export const IntMapWhoDonName = (function () {
   const NORM = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -260,10 +262,10 @@ export function outbreaks(HOST) {
         $expand: 'EmergencyEvent',
       });
       try {
-        const r = await fetch(WHO_API + '?' + q.toString().replace(/%24/g, '$'),
-          { headers: { accept: 'application/json' } });
+        const u = WHO_API + '?' + q.toString().replace(/%24/g, '$');
+        const r = await readWithin(u, clockFor(u), { headers: { accept: 'application/json' } }, { idle: true });
         if (!r.ok) throw new Error('WHO ' + r.status);
-        const j = await r.json();
+        const j = JSON.parse(r.text);
         const rows = (j && j.value) || [];
         if (!rows.length) throw new Error('WHO returned no items');
         const have = new Set(corpus.events.map((e) => e.u));
@@ -431,10 +433,10 @@ export function outbreaks(HOST) {
       if (!want.length) return;
       want.forEach((u) => { countsAsked[u] = 1; });
       try {
-        const r = await fetch(b + '/functions/v1/who-don?ids=' + encodeURIComponent(want.join(',')),
-          { headers: { apikey: (window.SUPABASE_ANON_KEY || '') } });
+        const u = b + '/functions/v1/who-don?ids=' + encodeURIComponent(want.join(','));
+        const r = await readWithin(u, clockFor(u), { headers: { apikey: (window.SUPABASE_ANON_KEY || '') } }, { idle: true });
         if (!r.ok) throw new Error('who-don ' + r.status);
-        const j = await r.json();
+        const j = JSON.parse(r.text);
         const rows = (j && j.rows) || {};
         want.forEach((u) => { counts[u] = rows[u] || 'none'; });
         if (on) open();
@@ -580,7 +582,7 @@ export function outbreaks(HOST) {
           + esc(L.arr(LA('Could not load the outbreak archive.', 'アウトブレイクのアーカイブを読み込めませんでした。', 'Ausbruchsarchiv konnte nicht geladen werden.', 'Не удалось загрузить архив вспышек.', 'No se pudo cargar el archivo de brotes.'))) + '</div>';
       }
       b += '</div>';
-      panel.open(b);
+      panel.open(window.IntMapSafe.trusted(b));
       wire();
     }
 

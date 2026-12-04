@@ -19,9 +19,11 @@
 
 @.agents/rules/data-licence-policy.md
 
+@.agents/rules/agent-handoff.md
+
 ---
 
-> **上の 8 行は import であって要約ではない。** Claude Code は `@` の指すファイルを起動時に
+> **上の 9 行は import であって要約ではない。** Claude Code は `@` の指すファイルを起動時に
 > 展開して読み込む（相対パスは本ファイルからの相対）。**恒久指示の正本は `AGENTS.md`** で、
 > 本ファイルはそれに Claude Code 固有の作法を足すだけのもの。
 > Codex は `AGENTS.md` を直に読む。対応表は [`docs/AGENT-SETUP.md`](docs/AGENT-SETUP.md)。

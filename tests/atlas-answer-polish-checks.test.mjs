@@ -7,7 +7,9 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const { atlasChart } = await import('../js/atlas-chart.js');
-const CH = atlasChart({ lang: 'en' }, { L: (en) => en, esc });
+/* render() hands its figure on as a MARKUP OBJECT (js/safe-html.js); these tests read the markup it carries */
+const asText = (C) => ({ ...C, render: (s) => { const r = C.render(s); return r && r.html != null ? { ...r, html: String(r.html) } : r; } });
+const CH = asText(atlasChart({ lang: 'en' }, { L: (en) => en, esc }));
 
 test('a crowded timeline keeps every dot, never overprints a label, and says how many labels it left to the dots', () => {
   const events = Array.from({ length: 12 }, (_, i) => ({ t: `1950-01-${String(i + 1).padStart(2, '0')}`, label: 'A long event name ' + i }));

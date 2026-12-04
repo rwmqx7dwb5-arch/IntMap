@@ -225,7 +225,7 @@ test('mobile-next ⑤ the renamed-city record answers by its own guard — Tokyo
   const data = read('data/hist-cities.json');
   delete window.IntMapHistCities;
   const prevFetch = globalThis.fetch;
-  globalThis.fetch = async () => ({ ok: true, json: async () => JSON.parse(data) });
+  globalThis.fetch = async () => ({ ok: true, json: async () => JSON.parse(data), text: async () => data });   /* the reader is js/fetch-deadline.js, which takes the body as text */
   await import('../js/hist-cities.js?' + Date.now());
   const HC = window.IntMapHistCities;
   await HC.ensure();

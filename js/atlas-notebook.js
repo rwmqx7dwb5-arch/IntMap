@@ -335,9 +335,9 @@ export function makeAtlasNotebook() {
     }
     body.innerHTML = h;
     /* the stored answer is rendered by the reply's own markdown renderer (js/atlas-reply.js mdMini, which escapes
-       the text it is given) — the one leaf of this view check:static's output-taint cannot follow into another module */
+       the text it is given and returns a markup object); the template takes that object as it is and escapes anything else */
     const ans = body.querySelector('.atl-nb-ans');
-    if (ans && e.answer) { if (D.mdMini) ans.innerHTML = D.mdMini(e.answer); else ans.textContent = e.answer; }
+    if (ans && e.answer) { if (D.mdMini) ans.innerHTML = IntMapSafe.markup`${D.mdMini(e.answer)}`; else ans.textContent = e.answer; }
     if (ans && views.length && D.redraw) drawViews(ans, views);
     const note = body.querySelector('.atl-nb-note');
     if (note) note.addEventListener('change', () => { store.update(e.id, { note: note.value }).then(() => { if (readPrefs().sync) syncNow().catch(() => { }); }); });

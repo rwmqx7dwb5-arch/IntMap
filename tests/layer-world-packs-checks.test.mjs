@@ -15,6 +15,7 @@ import { join, dirname } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import '../js/safe-html.js';   /* publishes globalThis.IntMapSafe — makePanel().open() places its body with the markup tag */
 import { codeOnly, codeOnly as code } from '../scripts/code-only.mjs';
 import { readLF } from '../scripts/eol.mjs';
 
@@ -421,7 +422,7 @@ function panelRig() {
     appendChild() { el._hasBody = true; }, insertBefore() { el._hasBody = true; },
     _hasBody: false,
   };
-  const g = { Math, console, Object, Array, String };
+  const g = { Math, console, Object, Array, String, IntMapSafe: globalThis.IntMapSafe };
   g.window = g;
   g.document = { getElementById: (id) => (id === 'data-legend-x' ? el : null), createElement: () => body };
   g.window._registerLayerOpacity = () => { counts.register++; el.style.display = 'block'; return el; };
@@ -451,9 +452,41 @@ test('R499 ⑪ re-rendering the same panel stops moving the legend column', () =
      stack a listener per automatic re-render. */
   assert.equal(rig.counts.html, 201, `the body was written ${rig.counts.html} times for 201 renders`);
 
-  /* a body that really changed still re-places the column */
+  /* (mobile-smoothness-gate) …and a body whose TEXT changed does not re-place it either. The warnings
+     panel's text changes on every publish («Updated …», «N unavailable»), and each re-placement was a
+     600-element obstacle scan under the finger. A body that changes the card's SIZE is re-placed by the
+     legend ResizeObserver in js/data-layers.js — the size rule lives on the fact; see the next check. */
   rig.P.open('<i>two warnings in force</i>');
-  assert.equal(rig.counts.tile, 2, 'new markup did not re-place the legends — a taller box would overlap');
+  assert.equal(rig.counts.tile, 1, 'new text re-placed a legend column whose sizes the panel never read');
+  assert.equal(rig.counts.register, 1, 'new text re-registered identical opacity targets');
+  assert.equal(rig.counts.html, 202, 'the new body must still be written');
+});
+
+test('mobile-smoothness-gate: a legend whose body grows is re-placed by the size observer, whoever wrote it', () => {
+  const src = CODE('js/data-layers.js');
+  /* the observer asks for a placement when a watched card's border box differs from what the placer read */
+  const w = src.slice(src.indexOf('function watchLegendSize('), src.indexOf('function _legRun('));
+  assert.match(w, /new ResizeObserver\(/);
+  assert.match(w, /Math\.abs\(was\.h-b\.blockSize\)>0\.5[^]*tileLegends\(\)/, 'a height change must ask for tileLegends()');
+  /* …and every discovered legend is watched by the placer — including a world-pack panel's card */
+  const p = src.slice(src.indexOf('function placeLegends('));
+  assert.match(p, /const all=discoverLegends\(\)/);
+  assert.match(p, /all\.forEach\(el=>\{ if\(!el\) return; try\{ watchLegendSize\(el,/);
+  const d = src.slice(src.indexOf('function discoverLegends('), src.indexOf('function placeLegends('));
+  assert.match(d, /data-legend/, 'discoverLegends no longer finds `.data-legend` cards — world-pack panels are `data-legend-<id>.data-legend`');
+});
+
+/* (atlas-result-markup) the body is placed by the markup tag: what a caller vouches for (IntMapSafe.trusted, or a
+   template) is markup, and a plain string is text — scripts/output-taint.mjs then judges each body where it is built */
+test('⑫ makePanel().open() writes a vouched body as markup and a plain string as text', () => {
+  const rig = panelRig();
+  rig.P.open(globalThis.IntMapSafe.trusted('<i>one warning in force</i>'));
+  assert.equal(String(rig.body.innerHTML), '<i>one warning in force</i>');
+  rig.P.open('<i>one warning in force</i>');
+  assert.equal(String(rig.body.innerHTML), '&lt;i&gt;one warning in force&lt;/i&gt;', 'a string nobody vouched for reached the panel as markup');
+  const callers = ['js/world-packs.js', 'js/ocean-currents.js', 'js/industry-web.js', 'js/outbreaks.js']
+    .map((f) => [f, (CODE(f).match(/panel\.open\((?!\s*window\.IntMapSafe\.trusted\()/g) || []).length]);
+  assert.deepEqual(callers.filter(([, n]) => n), [], 'a panel body handed over as a string would now be shown as text');
 });
 
 test('R499 ⑪ …and closing it forgets that it was showing this', () => {

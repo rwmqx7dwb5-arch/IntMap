@@ -59,9 +59,11 @@ const CAPS = makeAtlasCapabilities({});
 const SCHEMAS = makeAtlasSchemas();
 const DOCS = makeAtlasCatalogText({}, {});
 
-/* the renderer, built the way the console builds it: its own L and esc, no globals needed */
+/* the renderer, built the way the console builds it: its own L and esc */
+/* render() hands its figure on as a MARKUP OBJECT (js/safe-html.js); these tests read the markup it carries */
+const asText = (C) => ({ ...C, render: (s) => { const r = C.render(s); return r && r.html != null ? { ...r, html: String(r.html) } : r; } });
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const CH = makeAtlasChart({ lang: 'en' }, { L: (en) => en, esc });
+const CH = asText(makeAtlasChart({ lang: 'en' }, { L: (en) => en, esc }));
 const marks = (html) => (html.match(/data-mark="1"/g) || []).length;
 
 const LINE = { kind: 'line', title: 'GDP', source: 'World Bank WDI', x: { type: 'year' },
@@ -264,7 +266,7 @@ test('R543 ⑩: chart.compose is reachable by every route Atlas actually has', (
     'the dispatch door is an entry with a run — scripts/atlas-catalog.mjs reads the entries');
   for (const sp of ['chartCompose', 'plot', 'graph']) assert.equal(CAPS.dispatchName(sp), 'chart', `every spelling the row declares reaches that door (atlas-one-declaration): ${sp}`);
   assert.match(con, /IntMapLazy\.need\('atlasChart'\)/, 'and it is lazy');
-  /* the renderer must NOT be in the boot graph: check:perf fails on even one more eager module (tests/perf-baseline.json) */
+  /* the renderer must NOT be in the boot graph: check:perf fails on even one more eager module (check:perf against main) */
   assert.ok(!/^import .*atlas-chart\.js/m.test(con), 'no static import of the renderer');
   const lazy = R('js/lazy-modules.js');
   assert.equal(LAZY_REGISTRY["atlasChart"].publishes, 'IntMapAtlasChart', 'the published global is declared');   /* (#R798) */
@@ -436,7 +438,7 @@ test('R543 ⑮: with the real number formatter mounted, the aria range does not 
     num: (v, o) => { const k = JSON.stringify(o || {}); if (!nf[k]) nf[k] = new Intl.NumberFormat('en-GB', o || {}); return nf[k].format(v); },
   };
   try {
-    const C = makeAtlasChart({ lang: 'en' }, { L: (en) => en, esc });
+    const C = asText(makeAtlasChart({ lang: 'en' }, { L: (en) => en, esc }));
     const aria = (spec) => /aria-label="([^"]*)"/.exec(C.render(spec).html)[1];
 
     const pts = [{ x: 2000, y: 1 }, { x: 2010, y: 2 }, { x: 2020, y: 3 }];
@@ -510,3 +512,15 @@ test('R543 ⑯: `chart` is a CORE tool over chart.compose, and the surface stamp
   assert.ok(notes.some((n) => n && n.error === 'invalid_arguments'), 'Atlas is told WHY, so it can supply the missing argument and try again');
 });
 }
+
+/* (output-taint) the figure is written into markup in other files (the file maker's raster, a restored reply) through a
+   template, which takes a MARKUP OBJECT as it is and escapes anything else — so render() must hand one on */
+test('a chart figure is a markup object that a template takes as it is, its labels still escaped', async () => {
+  const { atlasChart } = await import('../js/atlas-chart.js');
+  const esc = (x) => globalThis.IntMapSafe.html(x);
+  const r = atlasChart({ lang: 'en' }, { L: (en) => en, esc }).render({ kind: 'bar', title: 'A <b> title', source: 'S', series: [{ points: [{ label: 'p', y: 1 }, { label: 'q', y: 2 }, { label: 'r', y: 3 }] }] });
+  assert.ok(r.ok, 'drawn: ' + (r.reason || ''));
+  const placed = String(globalThis.IntMapSafe.markup`${r.html}`);
+  assert.equal(placed, String(r.html), 'a template places the figure unescaped');
+  assert.ok(placed.startsWith('<figure ') && placed.includes('A &lt;b&gt; title'), 'and the title inside it was escaped by the renderer');
+});

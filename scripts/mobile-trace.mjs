@@ -39,7 +39,13 @@
  *    node scripts/mobile-trace.mjs --verify                  # + the CDP sampler cross-check
  *      …with  --desktop  --reps N (default 3)  --base http://127.0.0.1:4373  --json <path>
  *      --ledger  (mobile-performance) write the chromium finger phases (fps, % of frames over 16.7 ms, % that
- *                missed a vsync, worst frame, touch latency) to tests/perf-phone-ledger.json — a record, not a gate
+ *                missed a vsync, worst frame, touch latency) to tests/perf-phone-ledger.json, which check:perf
+ *                judges (only from the phone profile: --cpu 4, chromium; any other run is refused)
+ *      --no-ping (mobile-smoothness-gate) leave the probe's ping loop out — busy/blocking unmeasured
+ *  ⚠ (mobile-smoothness-gate) THE FINGER PHASES ARE JUDGED. On the phone profile (--cpu 4, chromium) the median
+ *  of the reps of pan-touch / pinch-touch / pan-alerts-city is held to SMOOTHNESS (scripts/smoothness-check.mjs, the
+ *  one place the limits are written) and the command EXITS 1 when one is over. Any other profile is said to be
+ *  unjudged, never passed.
  *
  *  ── ⚠⚠⚠ (#R498) AND SINCE #R498, TWO PHASES DRIVEN BY A REAL FINGER ──────────────────────────
  *  Everything above is driven through `IntMapGeoEngine.camera` — an animated easeTo/panBy — for the
@@ -138,6 +144,9 @@ const VERIFY = has('--verify');
    call it is measuring, so `lat` / `busy` / `fps` from an --attribute run are the INSTRUMENT's
    numbers, not the app's. The COUNTS are unaffected, and the counts are what this flag is for. */
 const ATTRIB = has('--attribute');
+/* (mobile-smoothness-gate) --no-ping: leave the probe's MessageChannel loop out, so a run can ask whether the
+   instrument's own main-thread work moves the frame numbers. busy / blocking are then null (unmeasured). */
+const NO_PING = has('--no-ping');
 const ENGINES = (() => {
   const e = val('--engine', 'both');
   return e === 'both' ? ['chromium', 'webkit'] : [e];
@@ -162,8 +171,12 @@ const BUCKETS = ['placement', 'render', 'mapRender', 'texUpload', 'bufUpload', '
    SwiftShader. WebKit on Windows has no equivalent switch — it uses the system ANGLE build — so the
    arms differ in one way that cannot be removed, and that limitation is printed with the result
    instead of being left for a reader to discover. */
+/* (mobile-smoothness-gate) …and on a machine with no GPU (GitHub's ubuntu runner) WebGL exists only through
+   SwiftShader, which recent Chromium no longer falls back to unasked — without the switch the map has no canvas to
+   draw into and every phase measures nothing. The switch changes nothing where a GPU answers first. */
+const CHROMIUM_ARGS = ['--use-angle=d3d11', ...(process.platform === 'linux' ? ['--enable-unsafe-swiftshader'] : [])];
 function launch(engine) {
-  return engine === 'webkit' ? pw.webkit.launch() : pw.chromium.launch({ args: ['--use-angle=d3d11'] });
+  return engine === 'webkit' ? pw.webkit.launch() : pw.chromium.launch({ args: CHROMIUM_ARGS });
 }
 
 /* ── what only Chromium can answer ───────────────────────────────────────── */
@@ -214,6 +227,7 @@ const framesBetween = (page, a, b) =>
 
 function phaseOf(a, b, frames) {
   const wall = b.t - a.t;
+  const pingOff = !!(b.pingOff || a.pingOff);       /* --no-ping: busy/blocking were not measured */
   const busy = (b.busy || 0) - (a.busy || 0);      /* time in ping gaps over 2 ms — see the probe */
   const self = {};
   let attributed = 0;
@@ -227,8 +241,8 @@ function phaseOf(a, b, frames) {
   const f = frames.filter((x) => x > 0 && x < 5000).sort((x, y) => x - y);
   return {
     wallMs: Math.round(wall),
-    busyMs: Math.round(busy),
-    blockingMs: Math.round(b.blocking - a.blocking),
+    busyMs: pingOff ? null : Math.round(busy),
+    blockingMs: pingOff ? null : Math.round(b.blocking - a.blocking),
     gap50: b.gap50 - a.gap50, gap100: b.gap100 - a.gap100,
     self, calls,
     attributedMs: +attributed.toFixed(1),
@@ -244,6 +258,13 @@ function phaseOf(a, b, frames) {
        second is the one that is a dropped frame on any refresh rate this profile emulates. */
     over16_7Pct: f.length ? +(100 * f.filter((x) => x > 16.7).length / f.length).toFixed(1) : null,
     missedVsyncPct: f.length ? +(100 * f.filter((x) => x > 25).length / f.length).toFixed(1) : null,
+    /* (mobile-smoothness-gate) the intervals in refresh-sized bins, so «over 16.7 ms» can be told apart into
+       clock jitter (16.7–25: the next refresh was still met) and real repeats (> 25) */
+    frameHist: f.length ? {
+      le16_7: f.filter((x) => x <= 16.7).length, to25: f.filter((x) => x > 16.7 && x <= 25).length,
+      to34: f.filter((x) => x > 25 && x <= 34).length, to50: f.filter((x) => x > 34 && x <= 50).length,
+      over50: f.filter((x) => x > 50).length,
+    } : null,
   };
 }
 
@@ -357,12 +378,20 @@ async function touchMetersOn(page, attrib) {
     if (!window.__imTouchWrapped) {
       window.__imTouchWrapped = true;
       const ER = Element.prototype.getBoundingClientRect;
-      Element.prototype.getBoundingClientRect = function () { if (window.__imTouch) { window.__imTouch.rect++; window.__imSite('rect '); } return ER.apply(this, arguments); };
+      /* (mobile-smoothness-gate) …and TIMED as forced style / layout (trace-probe.js S.layoutTimed) */
+      const LT = (fn, self, args) => (window.__imTrace && window.__imTrace.layoutTimed ? window.__imTrace.layoutTimed(fn, self, args) : fn.apply(self, args));
+      Element.prototype.getBoundingClientRect = function () { if (window.__imTouch) { window.__imTouch.rect++; window.__imSite('rect '); } return LT(ER, this, arguments); };
       const GS = window.getComputedStyle;
-      window.getComputedStyle = function () { if (window.__imTouch) { window.__imTouch.style++; window.__imSite('style'); } return GS.apply(this, arguments); };
+      window.getComputedStyle = function () { if (window.__imTouch) { window.__imTouch.style++; window.__imSite('style'); } return LT(GS, this, arguments); };
     }
     /* capture, so `t` is when the event ARRIVED — before the app's own handlers, not after them */
-    S.on = () => { S.moves++; const t = performance.now(); requestAnimationFrame(() => S.lat.push(performance.now() - t)); };
+    S.on = () => { S.moves++; try { window.__imTrace.appMove(); } catch (_) {} const t = performance.now(); requestAnimationFrame(() => S.lat.push(performance.now() - t)); };
+    S.on.__imNoTime = true;                                  /* the meter's own listener is not the app's work */
+    /* (mobile-smoothness-gate) the app's main-thread work per move starts now, and IntMapRuntime.frame tasks
+       requested from here on are timed (restored by touchMetersOff) */
+    try { window.__imTrace.appStart(); } catch (_) {}
+    try { const R = window.IntMapRuntime; if (R && R.frame && !R.__imFrameOrig) { const of = R.frame; R.__imFrameOrig = of;
+      R.frame = function (key, fn, o) { return of.call(this, key, typeof fn === 'function' ? function () { return window.__imTrace.appTimed(fn, this, arguments); } : fn, o); }; } } catch (_) {}
     try { window.IntMapGeoEngine.render.canvas().addEventListener('touchmove', S.on, { passive: true, capture: true }); } catch (_) {}
   }, !!attrib);
 }
@@ -371,6 +400,12 @@ async function touchMetersOff(page) {
     const S = window.__imTouch; if (!S) return null;
     try { window.IntMapGeoEngine.render.canvas().removeEventListener('touchmove', S.on, { capture: true }); } catch (_) {}
     window.__imTouch = null;                                 /* the wrappers stop counting here */
+    try { const R = window.IntMapRuntime; if (R && R.__imFrameOrig) { R.frame = R.__imFrameOrig; delete R.__imFrameOrig; } } catch (_) {}
+    /* (mobile-smoothness-gate) the window closed at the gesture's end (endWindow), or now if nothing closed it */
+    const W = window.__imAppWindow || (window.__imTrace && window.__imTrace.appStop ? window.__imTrace.appStop() : null);
+    window.__imAppWindow = null;
+    const per = W ? W.per.slice().sort((a, b) => a - b) : [];
+    const pp = (q) => (per.length ? +per[Math.min(per.length - 1, Math.floor(per.length * q))].toFixed(2) : null);
     const l = S.lat.slice().sort((a, b) => a - b);
     const pick = (f) => (l.length ? +l[Math.min(l.length - 1, Math.floor(l.length * f))].toFixed(1) : null);
     return {
@@ -379,6 +414,9 @@ async function touchMetersOff(page) {
       stylePerMove: S.moves ? +(S.style / S.moves).toFixed(2) : null,
       latP50: pick(0.5), latP95: pick(0.95), latMax: l.length ? +l[l.length - 1].toFixed(1) : null,
       by: S.by ? Object.entries(S.by).sort((a, b) => b[1] - a[1]).slice(0, 12) : null,
+      appMsPerMove: W && S.moves ? +(W.ms / S.moves).toFixed(2) : null,
+      appMsP95PerMove: pp(0.95), appMsMaxPerMove: per.length ? +per[per.length - 1].toFixed(2) : null,
+      forcedLayoutMsPerMove: W && S.moves ? +(W.layoutMs / S.moves).toFixed(2) : null,
     };
   });
 }
@@ -394,7 +432,21 @@ async function touchPan(page, cdp, P) {
     await sleep(P.ms);
   }
   await send('touchEnd', []);
+  await endWindow(page, cdp);
   await settle(page, 600);
+}
+/* (mobile-smoothness-gate) THE GESTURE'S WINDOW ENDS TWO FRAMES AFTER THE FINGER LIFTS — the frames that answer
+   the last move — and the settle that follows (idle frames, tile loads) is outside it. The CDP style / layout
+   durations are read at the same instant, so the page's meter and the browser's agree on the window. */
+let gestureCdp = null;
+async function cdpStyleLayoutMs(cdp) {
+  try { const m = await cdp.send('Performance.getMetrics'); const g = (n) => (m.metrics.find((x) => x.name === n) || {}).value || 0;
+    return (g('RecalcStyleDuration') + g('LayoutDuration')) * 1000; } catch (_) { return null; }
+}
+async function endWindow(page, cdp) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
+    try { window.__imAppWindow = window.__imTrace.appStop(); } catch (_) {} r(); }))));
+  if (gestureCdp) gestureCdp.t1 = await cdpStyleLayoutMs(cdp);
 }
 async function touchPinch(page, cdp) {
   const b = await canvasBox(page);
@@ -407,6 +459,7 @@ async function touchPinch(page, cdp) {
     await sleep(TPINCH.ms);
   }
   await send('touchEnd', []);
+  await endWindow(page, cdp);
   await settle(page, 600);
 }
 async function zoomTo(page, z) {
@@ -485,6 +538,7 @@ async function traceOnce(engine, rep) {
   const browser = await launch(engine);               /* a fresh browser per rep: the only cold-cache
                                                            lever that exists in both engines */
   const ctx = await newContext(browser);
+  if (NO_PING) await ctx.addInitScript(() => { window.__imTraceNoPing = true; });
   await ctx.addInitScript({ path: PROBE });
   const page = await ctx.newPage();
   const cdp = await cdpFor(engine, ctx, page);
@@ -538,6 +592,11 @@ async function traceOnce(engine, rep) {
   }
 
   const hooks = await deadline(page.evaluate(() => window.__imTrace.attachMap()), 'attachMap');
+  /* (mobile-smoothness-gate) what drew the frames: the WebGL renderer the page itself is given */
+  const renderer = await page.evaluate(() => {
+    try { const g = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+      const d = g && g.getExtension('WEBGL_debug_renderer_info'); return g ? String(g.getParameter(d ? d.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : null; } catch (_) { return null; }
+  }).catch(() => null);
   const shim = await page.evaluate(() => window.__imTrace.rafShim);
   if (shim) throw new Error('the rAF shim is installed — every frame time would be a 33 ms timer');
 
@@ -551,7 +610,21 @@ async function traceOnce(engine, rep) {
 
   /* (#R498) the same warm map, driven by a finger instead of by a camera command */
   const touched = async (name, fn) => {
-    await step(name, async () => { await touchMetersOn(page, ATTRIB); await fn(); extra[name] = { touch: await touchMetersOff(page) }; });
+    await step(name, async () => {
+      gestureCdp = { t0: await cdpStyleLayoutMs(cdp), t1: null };
+      await touchMetersOn(page, ATTRIB); await fn();
+      const touch = await touchMetersOff(page);
+      /* (mobile-smoothness-gate) ALL the style recalculation and layout of the gesture's window — forced by a read
+         or done by the browser before a paint — from Chromium's own counters; the app-JS time minus the forced part
+         (already inside both) plus this is the main thread's work per move that the renderer cannot change. */
+      const sl = gestureCdp.t0 != null && gestureCdp.t1 != null && touch && touch.moves ? (gestureCdp.t1 - gestureCdp.t0) / touch.moves : null;
+      if (touch) {
+        touch.styleLayoutMsPerMove = sl == null ? null : +sl.toFixed(2);
+        touch.mainMsPerMove = sl == null || touch.appMsPerMove == null ? null : +(touch.appMsPerMove - (touch.forcedLayoutMsPerMove || 0) + sl).toFixed(2);
+      }
+      gestureCdp = null;
+      extra[name] = { touch };
+    });
   };
   if (cdp) {
     await touched('pan-touch', () => touchPan(page, cdp));
@@ -640,7 +713,7 @@ async function traceOnce(engine, rep) {
       hooks: Object.assign({}, window.__imTrace.hooks),
     };
   });
-  return { engine, rep, totalMs: Date.now() - t0, phases, hooks, heap, res, marks, unsettled, clock };
+  return { engine, rep, totalMs: Date.now() - t0, phases, hooks, heap, res, marks, unsettled, clock, renderer };
   } finally { try { await ctx.close(); } catch (_) {} try { await browser.close(); } catch (_) {} }
 }
 
@@ -650,7 +723,7 @@ async function traceOnce(engine, rep) {
    same milliseconds are a result, and the point of running it is that the ANSWER IS ALLOWED TO BE
    "they disagree" — #R345's most useful outcome was a suite staying green when it should not have. */
 async function verifyChromium() {
-  const browser = await pw.chromium.launch({ args: ['--use-angle=d3d11'] });
+  const browser = await pw.chromium.launch({ args: CHROMIUM_ARGS });
   const ctx = await newContext(browser);
   await ctx.addInitScript({ path: PROBE });
   const page = await ctx.newPage();
@@ -799,21 +872,68 @@ if (VERIFY) {
   for (const [fn, ms] of verify.sampler.slice(0, 12)) console.log(`    ${pad(ms.toFixed(1), 9)} ms  ${fn}`);
 }
 
-/* (mobile-performance) --ledger: the finger phases, chromium only (CDP), into the phone's runtime ledger
-   tests/perf-phone-ledger.json — recorded beside the gated rows by check:perf, never judged there */
-if (has('--ledger')) {
-  const { writePhoneLedger } = await import('./perf-budget.mjs');
-  const pick = ['pan-touch', 'pinch-touch', 'pan-alerts-city'];
-  const phases = {};
-  for (const p of pick) {
-    const xs = runs.filter((r) => r.engine === 'chromium' && r.phases[p] && r.phases[p].frames).map((r) => r.phases[p]);
-    if (!xs.length) continue;
-    const m = (g) => { const v = xs.map(g).filter((x) => x != null && isFinite(x)); return v.length ? +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : null; };
-    phases[p] = { fps: m((x) => x.fps), over16_7Pct: m((x) => x.over16_7Pct), missedVsyncPct: m((x) => x.missedVsyncPct), worstFrameMs: m((x) => x.worstFrameMs), blockingMs: m((x) => x.blockingMs), latP95: m((x) => x.touch && x.touch.latP95) };
+/* (mobile-smoothness-gate) THE FINGER PHASES ARE JUDGED, here and in check:perf, against ONE set of limits —
+   SMOOTHNESS in scripts/smoothness-check.mjs — and the verdict is this command's exit code.
+   ⚠ THE JUDGED NUMBER IS THE MEDIAN OF THE REPS, and every rep is printed beside it. This machine runs other
+   sessions' builds and browsers at the same time, and one rep that shared the CPU with a vite build is a
+   measurement of the build; the median of three is moved only when two reps agree. The ledger records the
+   same median (and the per-rep values), so check:perf judges exactly the number this run judged.
+   A run that is not the phone profile, or that drove no finger, is SAID to be unjudged — not passed. */
+const { SMOOTHNESS, judgeSmoothness, profileGaps, RUNNER_SECTION, LOCAL_SECTION, RUNNER_HOST } = await import('./smoothness-check.mjs');
+const { writePhoneLedger } = await import('./perf-budget.mjs');
+/* (mobile-smoothness-gate) WHERE and ON WHAT it was measured travel with the numbers: the host (GitHub's runner
+   is the authority check:smoothness judges; a local run is attribution) and the WebGL renderer the page reported
+   (on the runner that is SwiftShader — software, no GPU — and the record must say so). */
+const renderers = [...new Set(runs.filter((r) => r.engine === 'chromium').map((r) => r.renderer).filter(Boolean))];
+const runProfile = { viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: CPU, engine: 'chromium',
+  host: process.env.GITHUB_ACTIONS === 'true' ? RUNNER_HOST : 'local',
+  renderer: renderers.join(' / ') || null,
+  software: renderers.length ? renderers.every((x) => /swiftshader|llvmpipe|software/i.test(x)) : null };
+const smoothGaps = has('--desktop') ? ['viewport/dpr/ua=desktop (--desktop)'] : profileGaps(runProfile, SMOOTHNESS);
+const median = (v) => { const s = v.filter((x) => x != null && isFinite(x)).sort((a, b) => a - b); return s.length ? +(s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2).toFixed(1) : null; };
+const fingerPhases = {};
+for (const p of SMOOTHNESS.phases) {
+  const xs = runs.filter((r) => r.engine === 'chromium' && r.phases[p] && r.phases[p].touch && r.phases[p].frames);
+  if (!xs.length) continue;
+  const per = xs.map((r) => { const x = r.phases[p]; return { rep: r.rep, fps: x.fps, over16_7Pct: x.over16_7Pct, missedVsyncPct: x.missedVsyncPct, worstFrameMs: x.worstFrameMs, blockingMs: x.blockingMs, latP95: x.touch.latP95, frames: x.frames, frameHist: x.frameHist,
+    mainMsPerMove: x.touch.mainMsPerMove, appMsPerMove: x.touch.appMsPerMove, appMsP95PerMove: x.touch.appMsP95PerMove,
+    forcedLayoutMsPerMove: x.touch.forcedLayoutMsPerMove, styleLayoutMsPerMove: x.touch.styleLayoutMsPerMove,
+    rectPerMove: x.touch.rectPerMove, stylePerMove: x.touch.stylePerMove }; });
+  const m = (k) => median(per.map((x) => x[k]));
+  /* the spread (min / max over the reps) is recorded beside the median: it is the run's own statement of how far one rep can sit from another */
+  const spread = {};
+  for (const k of ['mainMsPerMove', 'appMsPerMove', 'appMsP95PerMove', 'forcedLayoutMsPerMove', 'styleLayoutMsPerMove', 'rectPerMove', 'stylePerMove', 'fps', 'missedVsyncPct', 'worstFrameMs', 'latP95', 'over16_7Pct']) { const v = per.map((x) => x[k]).filter((x) => x != null && isFinite(x)); spread[k] = v.length ? [Math.min(...v), Math.max(...v)] : null; }
+  fingerPhases[p] = { mainMsPerMove: m('mainMsPerMove'), appMsPerMove: m('appMsPerMove'), appMsP95PerMove: m('appMsP95PerMove'),
+    forcedLayoutMsPerMove: m('forcedLayoutMsPerMove'), styleLayoutMsPerMove: m('styleLayoutMsPerMove'), rectPerMove: m('rectPerMove'), stylePerMove: m('stylePerMove'),
+    fps: m('fps'), over16_7Pct: m('over16_7Pct'), missedVsyncPct: m('missedVsyncPct'), worstFrameMs: m('worstFrameMs'), blockingMs: m('blockingMs'), latP95: m('latP95'), spread, reps: per };
+}
+const smoothOver = [];
+const row = (v) => `main ${pad(v.mainMsPerMove ?? '—', 5)} ms/move (app JS ${pad(v.appMsPerMove ?? '—', 5)} · p95 ${pad(v.appMsP95PerMove ?? '—', 5)} · forced ${pad(v.forcedLayoutMsPerMove ?? '—', 4)} · style+layout ${pad(v.styleLayoutMsPerMove ?? '—', 4)} · rect ${pad(v.rectPerMove ?? '—', 5)} style ${pad(v.stylePerMove ?? '—', 5)} /move) │ recorded: fps ${pad(v.fps ?? '—', 5)} · vsync-missed ${pad(v.missedVsyncPct ?? '—', 5)}% · worst ${pad(v.worstFrameMs ?? '—', 5)} ms · lat p95 ${pad(v.latP95 ?? '—', 5)} ms · >16.7 ${pad(v.over16_7Pct ?? '—', 5)}%`
+  + (v.frameHist ? `  [${v.frames} frames: ≤16.7 ${v.frameHist.le16_7} · ≤25 ${v.frameHist.to25} · ≤34 ${v.frameHist.to34} · ≤50 ${v.frameHist.to50} · >50 ${v.frameHist.over50}]` : '');
+console.log(`\n  SMOOTHNESS (limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => `${k} ${l.max != null ? '≤ ' + l.max : '≥ ' + l.min}`).join(' · ')} — scripts/smoothness-check.mjs; judged: the median of the reps; ${runProfile.host}, renderer ${runProfile.renderer || 'unknown'})`);
+if (smoothGaps.length) console.log(`    NOT JUDGED — this run is not the phone profile the limits are for: ${smoothGaps.join(', ')}`);
+else if (!Object.keys(fingerPhases).length) console.log('    NOT JUDGED — no chromium finger phase was measured (every rep lost, or --engine webkit)');
+else {
+  for (const p of SMOOTHNESS.phases) {
+    const s = fingerPhases[p];
+    if (!s) { console.log(`    ${p}: not driven by a finger in any rep — not judged`); continue; }
+    for (const r of s.reps) console.log(`      rep${r.rep} ${p.padEnd(16)} ${row(r)}`);
+    const { over, unmeasured } = judgeSmoothness(p, s);
+    smoothOver.push(...over);
+    console.log(`    median ${p.padEnd(16)} ${row(s)}${over.length ? `   OVER: ${over.map((o) => `${o.metric} ${o.value} (${o.limit})`).join(', ')}` : '   within'}${unmeasured.length ? `   (unmeasured: ${unmeasured.join(', ')})` : ''}`);
   }
-  if (Object.keys(phases).length) {
-    const w = writePhoneLedger('interaction', { profile: { viewport: '390x844', dpr: 3, ua: 'iPhone', cpu: CPU, engine: 'chromium', reps: runs.filter((r) => r.engine === 'chromium').length }, phases });
-    console.log(`  → tests/perf-phone-ledger.json interaction (${w.commit}, ${w.measuredAt})`);
+}
+
+/* (mobile-performance) --ledger: the finger phases, chromium only (CDP), into the phone's runtime ledger
+   tests/perf-phone-ledger.json — on GitHub's runner into `interactionRunner` (what check:smoothness judges),
+   anywhere else into `interaction` (attribution, never judged) */
+if (has('--ledger') && smoothGaps.length) {
+  console.log(`  --ledger: refused — the ledger holds the PHONE profile and this run is not it (${smoothGaps.join(', ')}). Nothing written.`);
+} else if (has('--ledger')) {
+  if (Object.keys(fingerPhases).length) {
+    const sec = runProfile.host === RUNNER_HOST ? RUNNER_SECTION : LOCAL_SECTION;
+    const w = writePhoneLedger(sec, { profile: { ...runProfile, reps: runs.filter((r) => r.engine === 'chromium').length, judged: 'median of reps', replay: has('--record') ? 'recorded live in this run' : 'replayed from .frame-cache/' }, phases: fingerPhases });
+    console.log(`  → tests/perf-phone-ledger.json ${sec} (${w.commit}, ${w.measuredAt})`);
   } else console.log('  --ledger: no chromium finger phase was measured — nothing written');
 }
 
@@ -823,5 +943,37 @@ if (out) {
   writeFileSync(out, JSON.stringify({ mode: 'mobile-trace', cpu: CPU, reps: REPS, base: BASE, runs, verify }, null, 2));
   console.log(`  → ${out}`);
 }
+/* (mobile-smoothness-gate) --summary <file>: the same verdict as markdown (the workflow appends it to the job summary) */
+const summaryOut = val('--summary', null);
+if (summaryOut) {
+  const L = ['## Phone smoothness — ' + runProfile.host + (runProfile.renderer ? ' · renderer ' + runProfile.renderer : '') + (runProfile.software ? ' (software rendering, no GPU)' : ''),
+    '', `390×844 · DPR 3 · iPhone UA · Chromium · CPU ×${CPU} · ${runs.filter((r) => r.engine === 'chromium').length} reps · judged: the median · limits: ${Object.entries(SMOOTHNESS.limits).map(([k, l]) => k + ' ' + (l.max != null ? '≤ ' + l.max : '≥ ' + l.min)).join(' · ')} (scripts/smoothness-check.mjs)`, ''];
+  if (smoothGaps.length) L.push('**NOT JUDGED** — ' + smoothGaps.join(', '));
+  else if (!Object.keys(fingerPhases).length) L.push('**NOT JUDGED** — no finger phase was measured (every rep lost)');
+  else {
+    L.push('| phase | metric | median | min | max | reps | verdict |', '|---|---|---:|---:|---:|---|---|');
+    for (const p of SMOOTHNESS.phases) {
+      const x = fingerPhases[p];
+      if (!x) { L.push(`| ${p} | — | — | — | — | — | not measured |`); continue; }
+      for (const [k, lim] of Object.entries(SMOOTHNESS.limits)) {
+        const v = x[k], sp = x.spread[k] || [null, null];
+        const bad = v == null ? 'unmeasured' : (lim.max != null ? v > lim.max : v < lim.min) ? '**over** (' + (lim.max != null ? '≤ ' + lim.max : '≥ ' + lim.min) + ')' : 'within';
+        L.push(`| ${p} | ${k} | ${v ?? '—'} | ${sp[0] ?? '—'} | ${sp[1] ?? '—'} | ${x.reps.map((r) => r[k] ?? '—').join(' / ')} | ${bad} |`);
+      }
+    }
+    L.push('', smoothOver.length ? `**${smoothOver.length} limit(s) over.**` : '**Every finger phase is inside its limits.**');
+  }
+  if (lost.length) L.push('', `${lost.length} rep(s) lost: ` + lost.map((l) => `rep${l.rep} (${l.why})`).join(' · '));
+  L.push('', `cache: ${stats.hit} replayed, ${stats.miss} missed, ${stats.blocked} blocked`);
+  mkdirSync(dirname(summaryOut), { recursive: true });
+  writeFileSync(summaryOut, L.join('\n') + '\n');
+  console.log(`  → ${summaryOut}`);
+}
 stopServer();
+/* (mobile-smoothness-gate) the verdict is the exit code: a finger phase over SMOOTHNESS fails the command */
+if (smoothOver.length) {
+  console.error(`\nmobile-trace FAILED — ${smoothOver.length} limit(s) over on the phone profile (SMOOTHNESS, scripts/smoothness-check.mjs):`);
+  for (const o of smoothOver) console.error(`  · ${o.phase} ${o.metric} ${o.value} — the limit is ${o.limit}`);
+  process.exitCode = 1;
+}
 }

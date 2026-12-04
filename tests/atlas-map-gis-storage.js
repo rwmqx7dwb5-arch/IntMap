@@ -49,6 +49,50 @@ export function registerGisRecoveryTests() {
     expect(result).toEqual({before:[0,0], after:[0,0], stillResident:[1,1], stored:0, writes:2, error:'storage quota'});
   });
 
+  test('a changed declaration is independently recoverable and survives edit, undo and another checkpoint', async ({page}) => {
+    await openStorageFixture(page);
+    const state = await page.evaluate(async () => {
+      const { makeGisDatasets } = await import('/js/gis-datasets.js');
+      const { saveDatasetVersion, restoreDatasetVersion } = await import('/js/gis-recovery.js');
+      const data = makeGisDatasets();
+      const row = sample => ({ type: 'Feature', geometry: null, properties: { sample } });
+      const original = data.add({ id: 'survey', createdAt: 120, features: [row(1000), row(2000)] });
+      const id = original.id;
+      data.declareField(id, 'sample', { unit: 'm', type: 'number' });
+      const priorVersion = data.versionOf(id);
+      const prior = await saveDatasetVersion(original, priorVersion);
+      const derived = data.add({ features: [row(1500)], provenance: { kind: 'op', inputs: [id] } });
+      data.declareField(id, 'sample', { unit: 'km' });
+      const nextVersion = data.versionOf(id);
+      const next = await saveDatasetVersion(original, nextVersion);
+      data.declareField(id, 'sample', { unit: 'km', type: 'number' });
+      const reopened = makeGisDatasets();
+      const previous = await restoreDatasetVersion(prior, reopened, { id: 'previous' });
+      const restored = await restoreDatasetVersion(next, reopened);
+      reopened.editValues(id, [{ index: 0, field: 'sample', value: 3000 }]);
+      const afterEdit = restored.fields[0].unit;
+      reopened.undo(id);
+      const latest = await saveDatasetVersion(restored, reopened.versionOf(id));
+      const recovered = await restoreDatasetVersion(latest, makeGisDatasets());
+      return {
+        versionChanged: priorVersion !== nextVersion,
+        noOpKeptVersion: data.versionOf(id) === nextVersion,
+        independentBodies: prior.body.id !== next.body.id,
+        dependent: derived.stale?.why,
+        previous: previous.fields[0].unit,
+        afterEdit,
+        restoredAt: reopened.declarations(id).sample.at,
+        statedAt: data.declarations(id).sample.at,
+        finalValue: recovered.features()[0].properties.sample,
+        finalUnit: recovered.fields[0].unit,
+      };
+    });
+    expect(state).toEqual({
+      versionChanged: true, noOpKeptVersion: true, independentBodies: true, dependent: 'input-semantics-changed',
+      previous: 'm', afterEdit: 'km', restoredAt: state.statedAt, statedAt: expect.any(Number), finalValue: 1000, finalUnit: 'km',
+    });
+  });
+
   test('a failed GIS generation preserves the previous version and three dataset types recover after reload', async ({page}) => {
     await openStorageFixture(page);
     const stage = await page.evaluate(async () => {

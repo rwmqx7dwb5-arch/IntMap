@@ -12,16 +12,18 @@ globalThis.document = globalThis.document || {
   addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; },
   createElement() { return { style: {}, appendChild() {}, remove() {} }; },
 };
-const R = makeAtlasReply({}, {
+const R0 = makeAtlasReply({}, {
   L: (en) => en, esc, fitTo: (x) => x, fmtVal: (x) => x, highlight: (x) => x, note: () => {}, warn: () => {},
 });
+/* mdMini hands its reader a MARKUP OBJECT (js/safe-html.js); what these tests read is the markup it carries */
+const R = { ...R0, mdMini: (s) => String(R0.mdMini(s)) };
 const PUA = new RegExp("[\uE000-\uF8FF]");
 
 test('KaTeX is requested when the first formula appears, once, and retried after a failure', async () => {
   const w = globalThis.window;
   delete w.katex;
   let calls = 0, fail = true;
-  w.IntMapVendor = { katex() { calls++; return fail ? Promise.reject(new Error('net')) : Promise.resolve().then(() => { w.katex = { renderToString: (t) => '<span class="katex">' + t + '</span>' }; return w.katex; }); } };
+  w.IntMapVendor = { katex() { calls++; return fail ? Promise.reject(new Error('net')) : Promise.resolve().then(() => { w.katex = { renderToString: (t) => '<span class="katex">' + t + '</span>', render: (t, el) => { el.innerHTML = '<span class="katex">' + t + '</span>'; } }; return w.katex; }); } };
   const a = R.mdMini('答えは次のとおりです。\n\n\\[x^2+y^2=z^2\\]\n\n以上です。');
   R.mdMini('もう一つの式 $a+b$ です。');                       /* a second answer while the first load is in flight */
   assert.equal(calls, 1, 'one shared load, started by the render itself');

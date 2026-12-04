@@ -143,8 +143,8 @@ export function makeGisUnits({ publish = true } = {}) {
          setting is written in). */
       mmHg: { f: 133.322387415, d: dim(-1, 1, -2) }, inHg: { f: 3386.389, d: dim(-1, 1, -2) },
       /* energy and power (J = kg·m²·s⁻², W = J/s) */
-      J: { f: 1, d: dim(2, 1, -2) }, kJ: { f: 1e3, d: dim(2, 1, -2) },
-      W: { f: 1, d: dim(2, 1, -3) }, kW: { f: 1e3, d: dim(2, 1, -3) }, MW: { f: 1e6, d: dim(2, 1, -3) },
+      J: { f: 1, d: dim(2, 1, -2) }, Wh: { f: 3600, d: dim(2, 1, -2) },
+      W: { f: 1, d: dim(2, 1, -3) },
       /* angle */
       rad: { f: 1, d: dim(0, 0, 0, 0, 1) }, '°': { f: Math.PI / 180, d: dim(0, 0, 0, 0, 1) },
       deg: { f: Math.PI / 180, d: dim(0, 0, 0, 0, 1) },
@@ -156,6 +156,16 @@ export function makeGisUnits({ publish = true } = {}) {
 
     /* Superscript digits and the two ASCII spellings of an exponent, so m², m^2 and m2 are one. */
     const SUP = { '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁰': 0 };
+    // BIPM SI prefixes are case-sensitive. Wh is the conventional product W·h.
+    const PREFIX = { q: -30, r: -27, y: -24, z: -21, a: -18, f: -15, p: -12, n: -9, μ: -6, µ: -6,
+      m: -3, c: -2, d: -1, da: 1, h: 2, k: 3, M: 6, G: 9, T: 12, P: 15, E: 18, Z: 21, Y: 24, R: 27, Q: 30 };
+    function unitAtom(name) {
+      if (Object.hasOwn(ATOMS, name)) return ATOMS[name];
+      const parts = /^(da|\p{L})(Wh|W|J)$/u.exec(name);
+      if (!parts || !Object.hasOwn(PREFIX, parts[1])) return null;
+      const base = ATOMS[parts[2]];
+      return { f: base.f * 10 ** PREFIX[parts[1]], d: base.d };
+    }
 
     const isNum = (v) => typeof v === 'number' && isFinite(v);
     /* 「述べた」 — an absent, empty or whitespace-only unit is silence, not a unit. */
@@ -185,13 +195,13 @@ export function makeGisUnits({ publish = true } = {}) {
       else {
         const hat = /\^(-?\d+)$/.exec(t);
         if (hat) { exp = Number(hat[1]); t = t.slice(0, hat.index); }
-        else if (!Object.prototype.hasOwnProperty.call(ATOMS, t)) {
+        else if (!unitAtom(t)) {
           const tail = /^(.*?)(\d)$/.exec(t);
-          if (tail && Object.prototype.hasOwnProperty.call(ATOMS, tail[1])) { exp = Number(tail[2]); t = tail[1]; }
+          if (tail && unitAtom(tail[1])) { exp = Number(tail[2]); t = tail[1]; }
         }
       }
-      if (!Object.prototype.hasOwnProperty.call(ATOMS, t)) return null;
-      return { atom: ATOMS[t], exp: exp, name: t };
+      const atom = unitAtom(t);
+      return atom ? { atom, exp, name: t } : null;
     }
 
     /* `unit` → { f, d, off, affine } or null when any factor is unknown. ⚠ NULL IS 「わからない」,
@@ -673,7 +683,7 @@ export function makeGisUnits({ publish = true } = {}) {
        now computed in exact integers (0 °C → 31.999999999999986 °F became 32), so a replayed
        temperature step can land one unit in the last place from where it did. `ftUS`, `tsubo` (坪),
        `mmHg` and `inHg` turn refusals into answers and move no existing one. */
-    const KERNEL_VERSION = 'units-5';
+    const KERNEL_VERSION = 'units-6';
     /* ⚠ ONLY THE CODES THAT LEAVE HERE AS `ok:false`. The `quantity-*` and `summing-*` codes below
        are VERDICTS a caller reads and reports in its own words — they are not this kernel refusing an
        op, and declaring them here would tell tests/geo-gis-datasets-checks.test.mjs #R729 ④ to look for a sentence in js/gis-panel.js

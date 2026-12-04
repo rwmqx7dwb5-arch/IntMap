@@ -1,0 +1,26 @@
+{
+  "note": "The date from which a country's present-day set of first-level units stands in its present form — a fact of the SYSTEM (the set), established by historical research, never derived from its siblings. Read by scripts/build-hist-admin-continuity.mjs. Before `since`, the absence of a recorded change is not evidence of continuity for that country (the user's rule (C), 2026-12-02). The build refuses an entry whose `since` precedes a change to the same country's set that ISO 3166-2 records, or a unit of it that Wikidata states began later. Add an entry only with a citation; a country without one is tracked by ISO 3166-2 from its first edition and by the units' own dated records.",
+  "systems": [
+    {
+      "country": "JPN",
+      "since": "1893-04-01",
+      "institution": "The 47 prefectures (都道府県) of the system created by 廃藩置県 (1871-08-29), in their present extents: the last change of the set itself was the transfer of the three Tama districts (三多摩) from Kanagawa to Tokyo-fu on 1893-04-01, after the re-creation of Kagawa (1888-12-03). Later transfers between prefectures are single municipalities (e.g. 山口村 2005-02-13, data/hist-admin-changes.json).",
+      "source": "Act on the transfer of the districts of Nishitama, Minamitama and Kitatama to Tokyo-fu (明治26年法律第12号), effective 1893-04-01; Kagawa re-established by 勅令第79号 (1888-12-03).",
+      "url": "https://ja.wikipedia.org/wiki/%E4%B8%89%E5%A4%9A%E6%91%A9"
+    },
+    {
+      "country": "CHN",
+      "since": "1997-03-14",
+      "institution": "The provincial-level divisions of the People's Republic of China in their present extents: the last change of the set was the establishment of Chongqing as a municipality directly under the central government, separated from Sichuan by the decision of the 8th National People's Congress on 1997-03-14 (after Hainan, separated from Guangdong on 1988-04-13).",
+      "source": "Decision of the Fifth Session of the Eighth National People's Congress on the establishment of Chongqing Municipality, 1997-03-14.",
+      "url": "https://en.wikipedia.org/wiki/Chongqing#History"
+    },
+    {
+      "country": "DEU",
+      "since": "1993-06-30",
+      "institution": "The sixteen Länder of reunified Germany (from 1990-10-03) in their present extents: the last change between Länder was the return of Amt Neuhaus from Mecklenburg-Vorpommern to Lower Saxony on 1993-06-30.",
+      "source": "Staatsvertrag zwischen Niedersachsen und Mecklenburg-Vorpommern über die Umgliederung der Gemeinden im ehemaligen Amt Neuhaus, effective 1993-06-30.",
+      "url": "https://en.wikipedia.org/wiki/Amt_Neuhaus"
+    }
+  ]
+}

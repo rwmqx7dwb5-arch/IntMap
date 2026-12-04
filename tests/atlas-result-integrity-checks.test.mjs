@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { makeDelegation, makeWorkerExecutor } from '../js/atlas-delegate.js';
-import { planJob } from '../js/atlas-job-core.js';
+import { jobDataVersion, planJob } from '../js/atlas-job-core.js';
 import { makeJobsClient } from '../js/atlas-jobs-client.js';
 import { runJob } from '../supabase/functions/_shared/atlas-job-runner.js';
 import { makeServerCaps } from '../supabase/functions/_shared/atlas-server-caps.js';
@@ -102,7 +102,11 @@ test('the browser child, the resumed server child and the client restore deliver
   assert.equal(work.status, 'done', JSON.stringify(work.result?.gaps));
   assert.equal(downstream.status, 'done', JSON.stringify(downstream.result?.gaps));
   assert.equal(downstream.result.reads[0].version, work.result.data.output.version);
-  assert.equal(browserArtifact.version, work.result.data.output.version);
+  // Different runs keep their own observation timestamps and provenance in the hashed result.
+  assert.equal(browserArtifact.version, jobDataVersion(handed));
+  assert.equal(work.result.data.output.version, jobDataVersion(work.result.data.result));
+  assert.deepEqual(work.result.data.result.intmap.dataset.fields, handed.intmap.dataset.fields);
+  assert.equal(work.result.data.result.intmap.dataset.crs, handed.intmap.dataset.crs);
   assert.deepEqual(browserArtifact.sources, [url]);
   const client = makeJobsClient({ sb: db });
   const restored = await client.output(db.st.job.id, 'selected');
