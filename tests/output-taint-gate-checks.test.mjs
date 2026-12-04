@@ -298,6 +298,35 @@ test('①r a wrapper\'s own parameter is not counted again only when every way t
     'one definition under the name that is not a wrapper: the name is not a sink, and the bodies keep their leaves');
 });
 
+/* (output-taint-zero) the three steps the last unjudged values needed — each in both directions */
+test('①s a replacer function is handed only parts of the receiver: safe when it returns those (or anything safe), not when it returns something else', () => {
+  const esc = `const esc=(s)=>window.IntMapSafe.html(s);`;
+  assert.deepEqual(leavesOf(esc + `function f(p){ el.innerHTML = esc(p.t).replace(/x(\\d)/g, (m, d) => '<b>' + d + '</b>' + m); }`), []);
+  assert.deepEqual(leavesOf(esc + `const T=['<i>a</i>']; function f(p){ el.innerHTML = esc(p.t).replace(/X(\\d)/g, (m, i) => T[+i] || ''); }`), []);
+  assert.equal(leavesOf(esc + `function f(p){ el.innerHTML = esc(p.t).replace(/x/g, () => p.raw); }`).length, 1,
+    'a replacer that returns a record\'s field writes it in');
+  assert.equal(leavesOf(`function f(p){ el.innerHTML = String(p.t).replace(/x/g, (m) => '<b>' + m + '</b>'); }`).length, 1,
+    'the parts of an unjudged receiver are unjudged');
+});
+
+test('①t a local helper\'s parameter, pushed on its way to a sink, holds what its callers pass', () => {
+  const put = `const esc=(s)=>window.IntMapSafe.html(s); function f(p){ const S=[]; const put=(h)=>{ S.push(h); return S.length; };`;
+  assert.deepEqual(leavesOf(put + ` put('<b>a</b>'); put(esc(p.x)); el.innerHTML = S.join(''); }`), []);
+  assert.equal(leavesOf(put + ` put('<b>a</b>'); put(p.raw); el.innerHTML = S.join(''); }`).length, 1, 'one call passes a record\'s field');
+  assert.equal(leavesOf(put + ` put('<b>a</b>'); register(put); el.innerHTML = S.join(''); }`).length, 1, 'a helper handed out has callers no file shows');
+});
+
+test('①u a name judged through the index is judged by the arguments its output depends on, not by all of them', () => {
+  const offer = { 'js/a.js': `function annotate(text, opts){ return text.replace(/\\d+/g, (m) => opts.seen ? m : '<i>' + m + '</i>'); } window.mkA = () => ({ annotate });` };
+  assert.deepEqual(leavesOf({ ...offer, 'js/b.js': `const { annotate } = window.mkA(); function f(p){ el.innerHTML = annotate('<b>1</b>', p.opts); }` }), [],
+    'the options object is read, never written out');
+  assert.deepEqual(leavesOf({ ...offer, 'js/b.js': `const { annotate } = window.mkA(); function f(p){ el.innerHTML = annotate(p.text, {}); }` }), ['p.text'],
+    'the text is written out');
+  const two = { ...offer, 'js/c.js': `function annotate(text, suffix){ return text + suffix; } window.mkC = () => ({ annotate });` };
+  assert.deepEqual(leavesOf({ ...two, 'js/b.js': `const { annotate } = window.mkA(); function f(p){ el.innerHTML = annotate('<b>1</b>', p.opts); }` }), ['p.opts'],
+    'another function offered under the name writes its second argument out: the union of what they depend on');
+});
+
 /* ══ ② the declarations ══════════════════════════════════════════════════════════════════════════ */
 
 test('② a TRUSTED entry needs a reason, a function that exists where it says, and a caller', () => {

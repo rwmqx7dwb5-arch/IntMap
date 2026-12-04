@@ -120,7 +120,8 @@ export function makeAtlasAnswerRender() {
   function renderAnswer(env, registry, ui) {
     const L = ui.L, esc = ui.esc, mdMini = ui.mdMini, linkCards = ui.linkCards;
     if (!env || !env.answer) return '';
-    const drawMarkdown = (text) => mdMini.withProseTransform ? mdMini.withProseTransform(text, stripModelUrls) : mdMini(stripModelUrls(text));
+    /* js/atlas-reply.js mdMini takes the prose transform as its second argument and says so (`withProseTransform` is itself); a renderer that does not is handed the transformed text */
+    const drawMarkdown = (text) => mdMini.withProseTransform ? mdMini(text, stripModelUrls) : mdMini(stripModelUrls(text));
 
     /* ── citation numbering: first reference order, so [1] is the first source the reader meets ── */
     const num = new Map();
@@ -174,8 +175,8 @@ export function makeAtlasAnswerRender() {
            is imported now, so it runs in the node checks too — it used to be skipped where there was no window. */
         const safeHref = r.finalUrl ? globalThis.IntMapSafe.url(r.finalUrl) : '';
         return safeHref
-          ? '<a class="atl-cite" href="' + esc(safeHref) + '" target="_blank" rel="noopener" title="' + label + '" data-n="' + n + '">' + short + '</a>'
-          : '<span class="atl-cite atl-cite-data" title="' + label + '" data-n="' + n + '">' + short + '</span>';
+          ? '<a class="atl-cite" href="' + esc(safeHref) + '" target="_blank" rel="noopener" title="' + label + '" data-n="' + Number(n) + '">' + short + '</a>'
+          : '<span class="atl-cite atl-cite-data" title="' + label + '" data-n="' + Number(n) + '">' + short + '</span>';
       }).join('');
       return marks.length > 1 ? '<span class="atl-cites">' + pills + '</span>' : pills;
     };
@@ -204,7 +205,9 @@ export function makeAtlasAnswerRender() {
         cursor = end;
         markers.push({ marker, html: cite(block, index, range), ids: range.ids });
       }
-      let rendered = drawMarkdown(marked + markdown.slice(cursor));
+      /* mdMini hands back a markup object, and the pills are placed into its text — read it as the string it is (calling
+         .includes on the object threw, so every answer whose citations bind to a clause failed to render) */
+      let rendered = String(drawMarkdown(marked + markdown.slice(cursor)));
       for (const m of markers) {
         if (rendered.includes(m.marker)) rendered = rendered.replace(m.marker, () => m.html);
         else for (const id of m.ids) fallback.add(id);

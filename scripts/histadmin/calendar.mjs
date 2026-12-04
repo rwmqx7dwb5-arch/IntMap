@@ -41,6 +41,7 @@
  * ==========================================================================*/
 
 import { KNOW, scan } from '../../js/hist-knowledge.js';
+import { spanLines } from './spans.mjs';
 
 export const LEDGER = 'data/hist-admin-edges.json';
 /* the OpenHistoricalMap tiers — the names build-hist-admin1.mjs `tiers()` writes */
@@ -194,6 +195,13 @@ export function linesFor(levels, cal) {
   return out.sort((a, b) => a.id - b.id || (a.edge < b.edge ? 1 : -1));
 }
 
+/** (hist-dispute-spans) every tile line a tier carries: the calendar's reviewed days and the reviewed dispute spans
+    (scripts/histadmin/spans.mjs) — one list, because js/hist-scale.js `revisedClause` reads one */
+export function tierLines(levels, ledger) {
+  return [...linesFor(levels, ledger.calendar || {}), ...spanLines(levels, ledger)]
+    .sort((a, b) => a.id - b.id || (a.edge < b.edge ? 1 : -1));
+}
+
 /**
  * Apply every reviewed statement to the shipped rows and to each tier's tile lines.
  * @param bundles [{file, data}] — mutated in place
@@ -212,7 +220,7 @@ export function applyCalendar(bundles, ledger) {
         if (JSON.stringify((e[r.edge] || {}).corrected) !== JSON.stringify(c)) { e[r.edge] = { ...(e[r.edge] || {}), corrected: c }; touched.add(b.file); }
       }
     }
-    const want = linesFor(D.levels || [], cal);
+    const want = tierLines(D.levels || [], ledger);
     if (JSON.stringify(D.lines || []) !== JSON.stringify(want)) {
       if (want.length) D.lines = want; else delete D.lines;
       touched.add(b.file);
@@ -272,8 +280,8 @@ export function calendarProblems(bundles, ledger, historyNames) {
   for (const { file, b } of bundles) {
     /* only the OpenHistoricalMap tiers sit under its tiles; a gap record draws its own lines */
     if (!TIER_FILE.test(file) || !Array.isArray(b.levels)) continue;
-    const want = linesFor(b.levels, cal);
-    if (JSON.stringify(b.lines || []) !== JSON.stringify(want)) out.push(['calendar-lines', `${file}: the tile lines it carries (${(b.lines || []).length}) are not the reviewed statements of its levels (${want.length}) — node scripts/build-hist-admin1.mjs --edges`]);
+    const want = tierLines(b.levels, ledger);
+    if (JSON.stringify(b.lines || []) !== JSON.stringify(want)) out.push(['calendar-lines', `${file}: the tile lines it carries (${(b.lines || []).length}) are not the reviewed statements and dispute spans of its levels (${want.length}) — node scripts/build-hist-admin1.mjs --edges`]);
   }
   return out;
 }
