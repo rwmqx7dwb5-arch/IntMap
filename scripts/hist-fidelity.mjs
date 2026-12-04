@@ -57,7 +57,7 @@ import zlib from 'node:zlib';
 import { measure, status as knowStatus, KNOW, grid as kGrid, scan as kScan } from '../js/hist-knowledge.js';
 /* (hist-coverage-depth) the records spliced into the first tier — the one list js/time-admin1.js draws */
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { unitPieces } from './histadmin/outline-parts.mjs';
+import { unitPieces, readOutlineRoles, outlineRoleStart } from './histadmin/outline-parts.mjs';
 import { nearestSheet } from '../js/hist-sheet-pick.js';
 /* (hist-admin-continuity) the ground a tracking source covers unchanged — a function, so the import cycle is harmless */
 import { continuityAt } from './hist-continuity.mjs';
@@ -404,8 +404,8 @@ function landShares(m) {
    (data/admin1-world.json.gz, the set the fill is built from, with its sourced pieces —
    scripts/histadmin/outline-parts.mjs) knows its unit, and each hole's uncovered ground is broken down
    by (present-day country, reason). One country may carry several entries:
-     before-own-date   a source (Wikidata P571 of the unit, shipped as `inception`) states the unit began
-                       after this date — [YYYYMMDD] (or [earliest, latest] over the units of the share)
+     before-own-date   the unit or its sourced role in its present country began after this date —
+                       [YYYYMMDD] (or [earliest, latest] over the units of the share)
      after-own-end     the unit's stated lives (P576 / a reused code's predecessor, shipped as `lives`)
                        do not reach this date — [YYYYMMDD] of the last stated end before it
      part-absent       a source states this piece was not part of the unit then (outline-parts.json) —
@@ -423,7 +423,7 @@ export const HOLES = 'data/hist-coverage-holes.json';
 const HOLES_NOTE = 'The work list, toward a target of 100%: every land whose history is known carries its first-level subdivisions on every date. A hole here is not yet filled; coverage rounds read this list as what to fill next, by present-day country and reason. Per measured year: [polity, % of its land carrying a first-level unit, cells (0.25°), [[present-day ISO3 under the uncovered ground, % of that ground, reason, …]]] — the reason is asked of each present-day unit, so one country may carry several entries. Re-recorded by node scripts/hist-fidelity.mjs --update; npm run check:histfidelity fails when it is not what the shipped bundles measure.';
 /* the reasons, as data — so a reader of the ledger does not need this file to know what a code means */
 export const HOLE_REASONS = {
-  'before-own-date': 'Wikidata states (P571) that these present-day units began after this date; the fill draws each from its own founding — [YYYYMMDD], or [earliest, latest] over the units of this share',
+  'before-own-date': "the unit's founding (Wikidata P571) or its cited start as a subdivision of its present country (scripts/histadmin/outline-parts.json) is after this date — [YYYYMMDD], or [earliest, latest] over the units of this share",
   'after-own-end': 'the lives Wikidata states for these units (P576, or a reused code\'s predecessor) do not reach this date — [YYYYMMDD], or [earliest, latest]: the last stated end before it',
   'part-absent': 'a cited source (scripts/histadmin/outline-parts.json) states this piece was not part of the unit at this date — [YYYYMMDD], or [earliest, latest]: the day it returned',
   'before-formation': 'Wikidata dates none of these units, and the fill carries each back only to its country\'s verified formation: the CShapes run of the country holding its ground on CShapes\' last day, or the country\'s researched system date, whichever is later — [YYYYMMDD], or [earliest, latest]',
@@ -456,8 +456,8 @@ function fillOf(bs) { const x = bs.find((q) => /admin-fill/.test(q.file)); retur
 /** why the ground under present-day unit `ui` (an index into neGrid().units, or -1 = no unit's outline) carries no
  *  first-level unit on 1 July `y` — [reason, …extra], one of HOLE_REASONS. Shared by the ledger (`holes`) and the
  *  area-ranked backlog (`gaps`) so the two cannot give different reasons for the same ground. The fill's own
- *  evidence is read, per unit: `inception`/`lives` (stated), `floor` (derived), `refused` (no identifier). */
-export function holeWhy(bs, y) {
+ *  evidence is read per unit alongside any sourced start of the unit's subdivision role. */
+export function holeWhy(bs, y, roles = readOutlineRoles()) {
   const { units } = neGrid(), fill = fillOf(bs) || {};
   const inc = fill.inception || {}, lives = fill.lives || {}, floor = fill.floor || {};
   const t = y * 10000 + 701, memo = new Map();
@@ -467,8 +467,10 @@ export function holeWhy(bs, y) {
     const gone = u.absent.find(([a, b]) => t >= a && t < b);
     if (gone) return ['part-absent', gone[1]];
     const L = lives[u.code] || (inc[u.code] != null ? [[inc[u.code], null]] : null);
-    if (L) {
-      if (t < Math.min(...L.map((l) => l[0]))) return ['before-own-date', Math.min(...L.map((l) => l[0]))];
+    const roleStart = outlineRoleStart(roles, u.code, u.iso3);
+    const first = Math.max(L?.length ? Math.min(...L.map(([s]) => s)) : -Infinity, roleStart ?? -Infinity);
+    if (t < first) return ['before-own-date', first];
+    if (L?.length) {
       if (!L.some(([s, e]) => t >= s && (e == null || t < e))) return ['after-own-end', Math.max(...L.filter(([, e]) => e != null && e <= t).map(([, e]) => e))];
       return ['withheld'];
     }
@@ -748,10 +750,9 @@ export function csNameProblems(ctx) {
    inception) and later cut every undated unit at the latest founding of its country's dated units. Each row now
    claims one thing — it is not drawn before its OWN unit's floor — and the bundle carries the evidence: `inception`
    (the latest founding Wikidata states for the code), `lives` (every stated life, where there are several or one
-   ends) and `floor` (the derived floor of a unit Wikidata does not date: [YYYYMMDD, why]). This re-derives it from
-   the shipped bytes, per unit; nothing about a unit's siblings or its country enters. A gap record without that
-   evidence cannot be measured, and says so. */
-export function fillInceptionProblems(bs) {
+   ends) and `floor` (the derived floor of a unit Wikidata does not date: [YYYYMMDD, why]). A cited role in the
+   present-day parent also constrains that unit. A gap record without inception or floor evidence cannot be measured. */
+export function fillInceptionProblems(bs, roles = readOutlineRoles()) {
   const out = [];
   for (const { file, b } of bs) {
     if (!/admin-fill/.test(file)) continue;
@@ -764,10 +765,13 @@ export function fillInceptionProblems(bs) {
     const bad = [], none = [];
     for (const f of b.feats) {
       const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7];
-      const own = inc[f[10]] != null ? inc[f[10]] : floor[f[10]] ? floor[f[10]][0] : null, L = lives[f[10]];
-      if (own == null) { none.push(f[10]); continue; }
+      const code = f[10], own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null, L = lives[code];
+      if (own == null) { none.push(code); continue; }
+      const roleStart = outlineRoleStart(roles, code, f[11]);
       const outside = L && !L.some(([ls, le]) => s >= ls && (le == null || e <= le));
-      if (s < own || outside) bad.push(f[0] + ' ' + f[10] + ' from ' + [f[2], f[3], f[4]].join('-') + (outside ? ' outside every stated life ' + JSON.stringify(L) : ' (own floor ' + own + (inc[f[10]] != null ? ', stated' : ', derived: ' + floor[f[10]][1]) + ')'));
+      const row = f[0] + ' ' + code + ' from ' + [f[2], f[3], f[4]].join('-');
+      if (roleStart != null && s < roleStart) bad.push(row + ' before its subdivision role began (' + roleStart + ')');
+      else if (s < own || outside) bad.push(row + (outside ? ' outside every stated life ' + JSON.stringify(L) : ' (own floor ' + own + (inc[code] != null ? ', stated' : ', derived: ' + floor[code][1]) + ')'));
     }
     if (none.length) out.push(['fill-floor-unstated', none.length + ' row(s) of ' + file + ' carry neither a stated inception nor a derived floor for their unit — ' + [...new Set(none)].slice(0, 6).join(', ')]);
     if (bad.length) out.push(['fill-before-inception', bad.length + ' row(s) of ' + file + ' are drawn before their own unit\'s floor — ' + bad.slice(0, 6).join('; ')]);

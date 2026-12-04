@@ -1,5 +1,18 @@
 {
-  "note": "Pieces of a present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1) whose history differs from the rest of the unit, or which Natural Earth files under the wrong unit. Read by scripts/histadmin/outline-parts.mjs for scripts/build-hist-admin-fill.mjs (each part is drawn as its own set of rows, with `absent` spans subtracted) and scripts/hist-fidelity.mjs (the ground of a part is counted under the unit it belongs to). `select.bbox` [west, south, east, north] picks the polygons of the source unit (`moveFrom`, or the unit itself) whose outer ring lies wholly inside it; a polygon only partly inside fails the build, and so does a box that selects nothing — the outline set changed and the entry must be re-checked against it. `absent` is [[from, to]] with `to` exclusive (the day the part returned). Add an entry only with a citation.",
+  "note": "Historical evidence about the present-day first-level outline (data/admin1-world.json.gz, Natural Earth 10m admin-1). scripts/histadmin/outline-parts.mjs reads it for fill and fidelity. `roles` date the start of the specified ISO units (`codes`) as subdivisions of the specified present-day parent (`parent`, ISO3). This dates the role, while the underlying unit's inception remains separate evidence. A `part` is a piece with a different history or filed under the wrong unit. `select.bbox` [west, south, east, north] selects only whole polygons from `moveFrom` or from the unit itself, and refuses a box that selects nothing or cuts a polygon. `absent` is [[from, to]] with `to` exclusive, the day the part returned. Every entry cites its sources.",
+  "roles": [
+    {
+      "parent": "AUS",
+      "role": "Original State of the Commonwealth of Australia",
+      "codes": ["AU-NSW", "AU-QLD", "AU-SA", "AU-TAS", "AU-VIC", "AU-WA"],
+      "from": "1901-01-01",
+      "why": "The six colonies became Original States upon the Commonwealth's establishment on the date appointed under the Constitution Act.",
+      "sources": [
+        { "cite": "Commonwealth of Australia Constitution Act, covering clauses 4 and 6: commencement and Original States", "url": "https://peo.gov.au/understand-our-parliament/how-parliament-works/the-australian-constitution/the-australian-constitution-online/covering-clauses" },
+        { "cite": "Federal Register of Legislation, Constitution: the Act commenced on 1 January 1901, when the six colonies became States", "url": "https://www.legislation.gov.au/constitution" }
+      ]
+    }
+  ],
   "parts": [
     {
       "code": "JP-46",

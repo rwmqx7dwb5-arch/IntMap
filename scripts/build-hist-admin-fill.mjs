@@ -124,7 +124,7 @@ import { WIKIDATA } from './lib/upstream-cadence.mjs';
 import { scan as latticeScan } from '../js/hist-knowledge.js';
 import { withheldFile } from './histrecon/withheld-file.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { unitPieces, readOutlineParts } from './histadmin/outline-parts.mjs';
+import { unitPieces, readOutlineParts, readOutlineRoles, outlineRoleStart } from './histadmin/outline-parts.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -148,9 +148,9 @@ export const GOVERNANCE = {
     /* (describes.*) The four tests in the header above and the committed bundle measured. ⚠ THIS IS A
        RECONSTRUCTION AND THE METHOD SAYS SO: the outlines are today's, not surveyed for the years they are drawn under. */
     extent: '1,229 first-level unit rows covering 1,096 ISO 3166-2 units in 51 countries; the earliest row starts in 1927 and open-ended rows run to the present (measured on the bundle)',
-    method: "Reconstruction, not a survey: today's Natural Earth 10m admin-1 outline of a unit that still stands, drawn back unit by unit. A unit Wikidata dates (P571/P576, joined by ISO 3166-2 or HASC code, never by spelling) is drawn only inside its own stated lives; an undated unit is drawn back, as continuous with today, to its country's verified formation — the later of the start of the unbroken CShapes run of the country holding its ground on CShapes' last day and the country's researched system date (scripts/histadmin/systems.json) — and that derived floor is shipped per unit. On every date the ground must lie inside one polity of the era record, inside the unit's own country where CShapes draws it, and no OpenHistoricalMap-derived or researched unit may already speak for it. No country is cut at the latest founding of its units or refused whole; pieces of an outline with a sourced different history (scripts/histadmin/outline-parts.json) are drawn as their own rows",
+    method: "Reconstruction, not a survey: today's Natural Earth 10m admin-1 outline of a unit that still stands, drawn back unit by unit. A unit Wikidata dates (P571/P576, joined by ISO 3166-2 or HASC code, never by spelling) is drawn only inside its own stated lives. An undated unit is drawn back, as continuous with today, to its country's verified formation — the later of the start of the unbroken CShapes run of the country holding its ground on CShapes' last day and the country's researched system date (scripts/histadmin/systems.json) — and that derived floor is shipped per unit. Where a source dates the unit's role in its present country (scripts/histadmin/outline-parts.json), that role must also be in force. On every date the ground must lie inside one polity of the era record, inside the unit's own country where CShapes draws it, and no OpenHistoricalMap-derived or researched unit may already speak for it. No country is cut at the latest founding of its units or refused whole. Pieces of an outline with a sourced different history are drawn as their own rows",
     resolution: 'overview: the unit outline simplified once at 0.01 degrees with four decimals; from zoom 8 the Natural Earth outline itself, unsimplified (data/border-detail, scripts/build-border-detail.mjs); spans exact between the dates on which a test can change, to the day',
-    completeness: "A unit absent here is not a statement that it did not exist: each unit is withheld only for the span on which one of its own tests fails (before its own stated founding or its country's verified formation, straddling two polities, abroad, or answered by another record), and the bundle lists per unit the floor it was drawn from, the units it deferred to another record and the units it could not identify",
+    completeness: "A unit absent here is not a statement that it did not exist: each unit is withheld only for the span on which one of its own tests fails (outside its stated life or current role, before its country's verified formation if undated, straddling two polities, abroad, or answered by another record), and the bundle lists per unit the floor it was drawn from, the units it deferred to another record and the units it could not identify",
     builtBy: 'scripts/build-hist-admin-fill.mjs',
   },
 };
@@ -698,9 +698,10 @@ export async function wikidataSpans() {
    all drawable at once, was refused whole. That cut Japan's undated prefectures at the latest founding of their
    siblings and left 164 countries blank because their upstream dated too few units — exactly what
    .agents/rules/historical-verification.md §4c and history-coverage.md §2-3 forbid. Now:
-     · a DATED unit is drawn inside its own stated lives (`wikidataSpans` → `lives`), floored only by the era
-       record's own reach; nothing about its siblings moves it;
+     · a DATED unit is drawn inside its own stated lives (`wikidataSpans` → `lives`) and within the era record's reach;
      · an UNDATED unit is continuous with today down to its country's verified formation (`formationFloor`).
+   A source can date the unit's current subdivision role separately (outline-parts.json). That date limits either
+   kind of life in the fill while the underlying inception and dissolution remain the original evidence.
    `systemsSince` reads the researched system dates from their source, scripts/histadmin/systems.json (the same file
    scripts/build-hist-admin-continuity.mjs copies into data/hist-admin-continuity.json), so the two never depend on
    each other's output. */
@@ -731,13 +732,14 @@ export function formationFloor(home, systemSince, era) {
   if (systemSince != null && systemSince > run) return [systemSince, 'system'];
   return [run, run <= era.window ? 'window' : 'home'];
 }
-/** the lives a unit may be drawn in — its stated ones (dated) or the one derived from its floor (undated) */
-export function unitLives(wd, floor, lo) {
+/** the unit's stated or derived lives, intersected with its sourced subdivision role when there is one */
+export function unitLives(wd, floor, lo, roleStart) {
+  const first = Math.max(lo, roleStart ?? lo);
   if (wd) return (wd.lives && wd.lives.length ? wd.lives : [{ qid: wd.qid, s: wd.s, e: wd.e }])
-    .map((l) => ({ qid: l.qid || wd.qid, start: Math.max(l.s, lo), end: l.e == null ? OPEN_END : l.e }))
+    .map((l) => ({ qid: l.qid || wd.qid, start: Math.max(l.s, first), end: l.e == null ? OPEN_END : l.e, sourceStart: l.s }))
     .filter((l) => l.start < l.end);
   if (!floor) return [];
-  return [{ qid: null, start: Math.max(floor[0], lo), end: OPEN_END, derived: floor[1] }].filter((l) => l.start < l.end);
+  return [{ qid: null, start: Math.max(floor[0], first), end: OPEN_END, derived: floor[1], sourceStart: floor[0] }].filter((l) => l.start < l.end);
 }
 
 /* ══ (hist-coverage) ONE NATURAL EARTH UNIT → ITS IDENTIFIERS → ITS DATED SPAN ═══════════════════════
@@ -795,12 +797,13 @@ function floorOfCodes(units) {
    keyed «ISO3/name»); its country's other units are drawn. The floor of an undated unit is decided per CODE from
    all the ground that code holds (every feature and piece), so one code never carries two floors. Shared by the
    build and `--redate`. */
-export function prepareUnits(ne, spans, era, { only = null, systems = systemsSince(), parts = readOutlineParts() } = {}) {
+export function prepareUnits(ne, spans, era, { only = null, systems = systemsSince(), parts = readOutlineParts(), roles = readOutlineRoles() } = {}) {
   const units = [], refused = {};
   for (const x of unitPieces(ne, parts)) {
     if (only && x.iso3 !== only) continue;
     const ids = unitIds(x.f.n), en = String(x.f.n || '').split('|')[0];
     if (!ids.code) { refused[x.iso3 + '/' + en] = ['no-identifier']; continue; }
+    const roleStart = outlineRoleStart(roles, ids.code, x.iso3);
     /* the tests are asked of the UNIT's whole ground (every piece together, as Natural Earth's one outline was);
        the pieces only decide which rings each emitted row carries and which stated absences it loses */
     const pieces = [];
@@ -814,7 +817,7 @@ export function prepareUnits(ne, spans, era, { only = null, systems = systemsSin
     if (!pts.length) continue;
     let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
-    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), polys, pts, box: [mnx, mny, mxx, mxy], pieces });
+    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), roleStart, polys, pts, box: [mnx, mny, mxx, mxy], pieces });
   }
   const byCode = new Map();
   for (const u of units) { if (!byCode.has(u.code)) byCode.set(u.code, []); byCode.get(u.code).push(u); }
@@ -833,7 +836,7 @@ export function prepareUnits(ne, spans, era, { only = null, systems = systemsSin
    The same shape as scripts/build-hist-admin1.mjs `--dates`, and for the same reason: a full build re-runs the
    geometric tests over the whole world, which is a larger and different change than a re-dating. This pass
    applies the per-unit floor (`prepareUnits` → `unitLives`, the same functions the build calls) to the rows
-   already shipped: each row is cut to its unit's own lives — the stated ones, or the one from its derived floor.
+   already shipped: each row is cut to its unit's own lives and its sourced subdivision role.
    A row left with nothing leaves with its rings; no row is extended and no line moves. */
 async function redate() {
   const rel = path.relative(ROOT, OUT).replace(/\\/g, '/');
@@ -844,7 +847,7 @@ async function redate() {
   const { units, refused } = prepareUnits(ne, spans, era);
   const lo = ymd(era.floor, 1, 1);
   const allowed = new Map();
-  for (const u of units) if (!allowed.has(u.code)) allowed.set(u.code, union(unitLives(u.wd, u.floor, lo).map((l) => [l.start, l.end]), []));
+  for (const u of units) if (!allowed.has(u.code)) allowed.set(u.code, union(unitLives(u.wd, u.floor, lo, u.roleStart).map((l) => [l.start, l.end]), []));
   const keep = [], moved = new Map(), dropped = [];
   for (const f of d.feats) {
     const A = allowed.get(f[10]);
@@ -994,7 +997,7 @@ async function main() {
   let lastC = null, done = 0;
   for (const u of order) {
     if (u.iso3 !== lastC) { lastC = u.iso3; console.error('  ' + u.iso3 + ' (' + (++done) + '/' + nC + ')'); }
-    const lives = unitLives(u.wd, u.floor, lo);
+    const lives = unitLives(u.wd, u.floor, lo, u.roleStart);
     if (!lives.length) { stats.droppedEmpty++; continue; }
     const lifeSpan = union(lives.map((l) => [l.start, l.end]), []);
     const { pts, box } = u;
@@ -1142,9 +1145,11 @@ async function main() {
       const ringIx = piece.polys.map((poly) => poly.map(poolRing));
       /* (hist-fill-never-whole) a row is one life's: it is cut where the item holding the code changes, and
          named by THAT item — Ludza Municipality 2009 and the Ludza Municipality of 2021 are two items with
-         two sets of labels. Where two items' lives overlap, the later-founded one answers for the overlap. */
+         two sets of labels. Where two items' lives overlap, the later-founded one answers for the overlap, even
+         if the role starts after both and clips their drawable lives to the same first date. */
       let rest = alive;
-      for (const life of [...lives].sort((a, b) => b.start - a.start)) {
+      const priority = u.roleStart == null ? 'start' : 'sourceStart';
+      for (const life of [...lives].sort((a, b) => b[priority] - a[priority])) {
         const mine = intersect(rest, [[life.start, life.end]]);
         if (!mine.length) continue;
         for (const iv of mine) rest = subtract(rest, iv);
@@ -1254,9 +1259,10 @@ function check() {
 
   /* ⚠ THE INVARIANT THIS FILE EXISTS FOR (hist-fill-unit-dates): every row starts on or after ITS OWN UNIT'S floor —
      the founding Wikidata states for it (`inception`, and inside one stated life where `lives` lists them), or, for a
-     unit Wikidata does not date, the derived floor the build shipped (`floor`). Nothing about a unit's siblings
-     enters it. A row with neither is a row whose floor nobody can re-derive, and fails. */
+     unit Wikidata does not date, the derived floor the build shipped (`floor`). The sourced subdivision role
+     must also have begun. A row with neither a stated life nor a derived floor cannot be verified. */
   const inc = d.inception || {}, lives = d.lives || {}, floor = d.floor || {}, why = d.floorWhy || {};
+  const roles = readOutlineRoles();
   ok(inc && typeof inc === 'object' && floor && typeof floor === 'object', 'the bundle must carry `inception` and `floor`');
   for (const k of Object.keys(FLOOR_WHY)) ok(typeof why[k] === 'string' && why[k], '`floorWhy` must say what «' + k + '» means');
   const early = [], unfloored = [];
@@ -1265,7 +1271,11 @@ function check() {
     const own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null;
     if (own == null) { unfloored.push(code); continue; }
     const L = lives[code];
-    if (s < own || (L && !L.some(([ls, le]) => s >= ls && (le == null || e <= le)))) early.push(code + ' from ' + [f[2], f[3], f[4]].join('-') + ' (own floor ' + own + (L ? ', lives ' + JSON.stringify(L) : '') + ')');
+    const roleStart = outlineRoleStart(roles, code, f[11]);
+    if (s < own || (roleStart != null && s < roleStart) || (L && !L.some(([ls, le]) => s >= ls && (le == null || e <= le)))) {
+      early.push(code + ' from ' + [f[2], f[3], f[4]].join('-') + ' (own floor ' + own
+        + (roleStart != null ? ', subdivision role from ' + roleStart : '') + (L ? ', lives ' + JSON.stringify(L) : '') + ')');
+    }
   }
   ok(!unfloored.length, unfloored.length + ' row(s) carry no floor of their own (neither `inception` nor `floor`): ' + [...new Set(unfloored)].slice(0, 8).join(', '));
   ok(!early.length, early.length + ' row(s) start before their own unit\'s floor: ' + early.slice(0, 6).join('; '));

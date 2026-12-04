@@ -13,8 +13,8 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { formationFloor, unitLives, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
-import { unitPieces, readOutlineParts } from '../scripts/histadmin/outline-parts.mjs';
+import { formationFloor, prepareUnits, unitLives, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
+import { unitPieces, readOutlineParts, readOutlineRoles } from '../scripts/histadmin/outline-parts.mjs';
 import { holeWhy, neGrid, fillInceptionProblems } from '../scripts/hist-fidelity.mjs';
 import { collectBundles, BUILDER_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
@@ -42,6 +42,31 @@ test('① a dated unit keeps its own lives; an undated one gets one derived life
   const wd = { qid: 'Q2', s: 18881203, e: null, lives: [{ qid: 'Q1', s: 18711226, e: 18760821 }, { qid: 'Q2', s: 18881203, e: null }] };
   assert.deepEqual(unitLives(wd, [19000101, 'home'], 10000101).map((l) => [l.qid, l.start, l.end]), [['Q1', 18711226, 18760821], ['Q2', 18881203, OPEN_END]], 'a derived floor never touches a dated unit');
   assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101).map((l) => [l.start, l.derived]), [[18930401, 'system']]);
+});
+
+test('a cited subdivision role limits only the named units, with their earlier lives kept as evidence', () => {
+  const roleStart = 19010415;
+  const roles = new Map([
+    ['FR-01', { parent: 'FRA', from: roleStart }],
+    ['FR-03', { parent: 'FRA', from: roleStart }],
+  ]);
+  const geometry = { type: 'Polygon', coordinates: [[[10, 10], [11, 10], [11, 11], [10, 11], [10, 10]]] };
+  const ne = { f: ['FR-01', 'FR-02', 'FR-03'].map((code) => ({ n: 'Unit|' + code, i: 'FRA', g: geometry })) };
+  const wd = { qid: 'Q3', s: 18800101, e: null, lives: [
+    { qid: 'Q1', s: 17900101, e: 18400101 },
+    { qid: 'Q2', s: 18600101, e: 19050101 },
+    { qid: 'Q3', s: 18800101, e: null },
+  ] };
+  const spans = new Map([['FR-01', wd], ['FR-02', { qid: 'Q4', s: 18700101, e: null }]]);
+  const era = { present: 20200101, window: 18860101, homeCode: () => 220, homeSince: () => 18860101 };
+  const { units: [bounded, sibling, undated] } = prepareUnits(ne, spans, era, { systems: new Map(), parts: [], roles });
+  const lives = (u) => unitLives(u.wd, u.floor, 10000101, u.roleStart);
+  assert.strictEqual(bounded.wd, wd, 'pre-role inception records remain attached to the unit');
+  assert.deepEqual(lives(bounded).map((l) => [l.qid, l.start, l.end, l.sourceStart]),
+    [['Q2', roleStart, 19050101, 18600101], ['Q3', roleStart, OPEN_END, 18800101]]);
+  assert.equal(lives(sibling)[0].start, 18700101);
+  assert.deepEqual(undated.floor, [18860101, 'window']);
+  assert.equal(lives(undated)[0].start, roleStart);
 });
 
 test('① the CShapes run reads inclusive last days and stops at the first break', () => {
@@ -130,6 +155,24 @@ test('④ a hole\'s reason is asked of the unit under it — stated date, derive
   assert.deepEqual(holeWhy(bs, 1880)(-1), ['no-outline']);
   const noId = units.findIndex((u) => !u.code);
   if (noId >= 0) assert.deepEqual(holeWhy(bs, 1950)(noId), ['no-identifier']);
+});
+
+test('the six Original States start at federation in the gap ledger and the row gate', () => {
+  const roles = readOutlineRoles();
+  const expected = ['AU-NSW', 'AU-QLD', 'AU-SA', 'AU-TAS', 'AU-VIC', 'AU-WA'];
+  assert.deepEqual([...roles].filter(([, r]) => r.parent === 'AUS').map(([code]) => code).sort(), expected);
+  for (const code of expected) assert.deepEqual(roles.get(code), { parent: 'AUS', from: 19010101 });
+  const nsw = neGrid().units.findIndex((u) => u.code === 'AU-NSW');
+  assert.ok(nsw >= 0);
+  const feats = [['New South Wales', 4, 1900, 12, 31, 1910, 1, 1, [], {}, 'AU-NSW', 'AUS']];
+  const b = { inception: { 'AU-NSW': 17880207 }, feats };
+  const bs = [{ file: 'data/hist-admin-fill.js', b }];
+  assert.deepEqual(holeWhy(bs, 1900)(nsw), ['before-own-date', 19010101]);
+  assert.deepEqual(holeWhy(bs, 1901)(nsw), ['withheld']);
+  assert.match(fillInceptionProblems(bs)[0][1], /subdivision role began \(19010101\)/);
+  feats[0].splice(2, 3, 1901, 1, 1);
+  assert.deepEqual(fillInceptionProblems(bs), []);
+  assert.equal(b.inception['AU-NSW'], 17880207);
 });
 
 test('④ the shipped ledger breaks a country down by reason, and no country-wide reason is left', () => {

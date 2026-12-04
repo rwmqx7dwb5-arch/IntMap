@@ -2,10 +2,11 @@
  *  outline-parts.mjs — a present-day first-level outline, split into the pieces whose history differs
  * ----------------------------------------------------------------------------
  *  Natural Earth's admin-1 set (data/admin1-world.json.gz) gives one outline per unit as it stands today.
- *  Two kinds of fact it cannot carry are recorded, with their sources, in scripts/histadmin/outline-parts.json:
+ *  History it cannot carry is recorded with its sources in scripts/histadmin/outline-parts.json:
  *    · a piece filed under the WRONG unit (the Amami Islands sit under JP-47 Okinawa; they are Kagoshima's), and
  *    · a piece of a unit that was not part of it for a stated span (the Tokara and Amami Islands, under United
- *      States administration from SCAPIN-677 until their return in 1952 and 1953).
+ *      States administration from SCAPIN-677 until their return in 1952 and 1953), and
+ *    · the date when an existing unit began its role as a subdivision of its present country.
  *  `unitPieces` applies the record to the outline set generically: every listed piece is taken out of its source
  *  unit and becomes its own piece of the target unit, with its `absent` spans. A unit with no entry is one piece.
  *  Shared by scripts/build-hist-admin-fill.mjs (the unit is tested on its whole ground; each piece is emitted as its own set of rows) and
@@ -27,11 +28,14 @@ export const codeOfName = (n) => String(n || '').split('|').find((p) => CODE.tes
 const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
 function ringBox(r) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of r) { if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0]; if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1]; } return [a, b, c, d]; }
 
+function readOutlineHistory(root) {
+  const f = path.join(root, OUTLINE_PARTS);
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+}
+
 /** the record, with its dates as stamps — [{code, part, moveFrom, bbox, absent: [[from, to)], sources}] */
 export function readOutlineParts(root = ROOT) {
-  const f = path.join(root, OUTLINE_PARTS);
-  if (!fs.existsSync(f)) return [];
-  const doc = JSON.parse(fs.readFileSync(f, 'utf8'));
+  const doc = readOutlineHistory(root);
   return (doc.parts || []).map((p) => {
     if (!CODE.test(p.code || '') || !p.part || !p.select || !Array.isArray(p.select.bbox) || p.select.bbox.length !== 4) throw new Error(OUTLINE_PARTS + ': an entry needs code, part and select.bbox — ' + JSON.stringify(p).slice(0, 120));
     if (!Array.isArray(p.sources) || !p.sources.some((s) => s && s.url)) throw new Error(OUTLINE_PARTS + ': ' + p.code + ' ' + p.part + ' cites no source with a url');
@@ -39,6 +43,30 @@ export function readOutlineParts(root = ROOT) {
     for (const [a, b] of absent) if (!(a < b)) throw new Error(OUTLINE_PARTS + ': ' + p.code + ' ' + p.part + ' has an absent span that does not run forward');
     return { code: p.code, part: p.part, moveFrom: p.moveFrom || null, bbox: p.select.bbox, absent, sources: p.sources };
   });
+}
+
+/** One sourced start of the current subdivision role per ISO unit. */
+export function readOutlineRoles(root = ROOT) {
+  const byCode = new Map();
+  for (const role of readOutlineHistory(root).roles || []) {
+    if (!/^[A-Z]{3}$/.test(role.parent || '') || !role.role
+        || !Array.isArray(role.codes) || !role.codes.length
+        || !Array.isArray(role.sources) || !role.sources.some((s) => s?.url)) {
+      throw new Error(OUTLINE_PARTS + ': a subdivision role needs a parent, a role, ISO unit codes and a cited source');
+    }
+    const from = stamp(role.from);
+    for (const code of role.codes) {
+      if (!CODE.test(code) || byCode.has(code)) throw new Error(OUTLINE_PARTS + ': invalid or repeated subdivision role code ' + code);
+      byCode.set(code, { parent: role.parent, from });
+    }
+  }
+  return byCode;
+}
+
+export function outlineRoleStart(roles, code, parent) {
+  const role = roles.get(code);
+  if (role && role.parent !== parent) throw new Error(OUTLINE_PARTS + ': the cited role of ' + code + ' is in ' + role.parent + ', but its outline is in ' + parent);
+  return role?.from;
 }
 
 /**
