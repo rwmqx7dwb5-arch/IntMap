@@ -96,10 +96,14 @@ async function fixture(page) {
 }
 
 async function openAtlasTab(page) {
-  await page.waitForFunction(() => typeof document.getElementById('btn-community')?.onclick === 'function');
+  await page.waitForFunction(() => {
+    const tab = document.getElementById('btn-community');
+    if (typeof tab?.onclick !== 'function') return false;
+    // Reload can finish selecting Atlas while a separate Playwright click is waiting for layout.
+    if (!tab.classList.contains('active')) tab.click();
+    return true;
+  });
   const panel = page.locator('#atlas-feed #atlas-panel');
-  if (await panel.locator('.atl-in').isVisible()) return panel;
-  await page.locator('#btn-community').click();
   await expect(panel.locator('.atl-in')).toBeVisible({ timeout: 20_000 });
   return panel;
 }
