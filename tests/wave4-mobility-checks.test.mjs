@@ -166,7 +166,7 @@ test('⑥ Atlas data.worldFlows: the card\'s facts; before-record, not a substit
   assert.equal(m.total, C.totalAt(IDX, 'migration', mex, 'out', y), 'the total is the one DESA states');
   const jp = await W.atlas({ country: '日本', kind: 'migration', direction: 'in' }, K('jp'));
   assert.equal(jp.ok, true, 'the Japanese name finds the country');
-  assert.match(jp.html, /年央/);
+  assert.match(String(jp.html), /年央/);
   assert.deepEqual(jp.meta.worldFlows.readings[0].basis, C.basisOf(MIG, at('JPN')), 'the basis of the estimate travels with the facts');
   const imputed = Object.keys(MIG.basis).map(Number).find((i) => MIG.basis[i].type.includes('I'));
   const anyOrigin = MIG.rows.find((r) => r[0] === imputed);
@@ -190,7 +190,7 @@ test('⑥ Atlas data.worldFlows: the card\'s facts; before-record, not a substit
   assert.match(W.headline(await W.read('migration', mex, 'out', null), 'Mexico', 'en'), /born in Mexico lived in other countries at mid-2024/);
   assert.match(m.caveat, /A stock, not a number of moves/, 'every reading says what its number is not');
   const eg = await W.atlas({ country: 'EG', kind: 'cables' }, K('en'));
-  assert.match(eg.html, /The cable record lists [1-9]\d* systems? landing in Egypt/, 'the alpha-2 code finds the country; cables are counted as systems');
+  assert.match(String(eg.html), /The cable record lists [1-9]\d* systems? landing in Egypt/, 'the alpha-2 code finds the country; cables are counted as systems');
   assert.deepEqual(W.summary().open, false);
 });
 

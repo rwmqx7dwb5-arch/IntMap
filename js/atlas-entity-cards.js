@@ -13,7 +13,7 @@
  *  Pure: no DOM, no engine. js/atlas-map-compose.js gives it the records and paints/hides the figures; tests/atlas-entity-cards-checks.test.mjs holds it.
  * ==========================================================================*/
 
-import './safe-html.js';
+import { IntMapSafe } from './safe-html-module.js';
 
 /** the identifiers a figure carries, as join keys: the strongest first. A key is never derived from a name. */
 export function keysOf(ident) {
@@ -101,10 +101,10 @@ export function cardsHtml(cards, options) {
     for (const fill of card.fills) if (fill.ok && fill.figs?.length) chips.push({ ids:fill.figs, glyph:'■', label:L('Shading', '塗り') });
     return { id:card.recIds[0], n:card.n, name:card.name, color:card.color, role:card.role, ids:card.figs, chips, tag };
   });
-  return String(renderCards(views, options));
+  return renderCards(views, options);
 }
 
-const html=globalThis.IntMapSafe.markup;
+const html=IntMapSafe.markup;
 const cardColor=value=>/^(#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d,.%\s]+\))$/i.test(value || '')?value:'';
 
 function renderCards(views, {L, hidden}) {

@@ -51,10 +51,10 @@ test('r201 ①b the drawn pixel is the GIBS pixel — no threshold, no gain, no 
   const body = NIGHT.slice(NIGHT.indexOf('function paintJob'), NIGHT.indexOf('function zoomNow'));
   assert.ok(NIGHT.indexOf('function paintJob') > 0, 'the paint job is where the pixels are computed');
   /* the three colour writes take the source byte and nothing else */
-  const writes = body.match(/o\[k(?:\+\d)?\]\s*=\s*L\.d\[j2(?:\+\d)?\];/g) || [];
+  const writes = body.match(/o\[k(?:\+\d)?\]\s*=\s*lightImage\.d\[j2(?:\+\d)?\];/g) || [];
   assert.equal(writes.length, 3, 'R, G and B are copied straight out of the mosaic');
   /* #R196's version multiplied and biased them, and skipped anything under 2 % — all gone */
-  assert.ok(!/L\.d\[j2[^\]]*\]\s*\*/.test(body), 'no brightness gain on the product');
+  assert.ok(!/lightImage\.d\[j2[^\]]*\]\s*\*/.test(body), 'no brightness gain on the product');
   assert.ok(!/lum\s*<=?/.test(body), 'no luminance threshold hiding the unlit half of the night');
   /* and the alpha is the nightness, at full strength when it is fully night */
   assert.ok(/o\[k\+3\]\s*=\s*n>=1\?255:/.test(body), 'full night is a fully opaque image');

@@ -214,22 +214,23 @@ test('⑤ ⑦ the Atlas answer: refusals from the rules, window names in the rea
     return e.run({ eventId: 'x' }, {}, K);
   };
   const near = await answer('en', { ok: false, errorKind: 'none-near', rules });
-  assert.match(near.html, /within 250 km of that place in the 21 days/); assert.doesNotMatch(near.html, /300 km|30 days/);
-  assert.match((await answer('jp', { ok: false, errorKind: 'too-small', rules })).html, /M4\.5 以上の本震/);
-  assert.match((await answer('en', { ok: true, chooser: [], rules })).html, /M6\.5\+/);
+  assert.match(String(near.html), /within 250 km of that place in the 21 days/); assert.doesNotMatch(String(near.html), /300 km|30 days/);
+  assert.match(String((await answer('jp', { ok: false, errorKind: 'too-small', rules })).html), /M4\.5 以上の本震/);
+  assert.match(String((await answer('en', { ok: true, chooser: [], rules })).html), /M6\.5\+/);
 
   const ok = Object.assign({ ok: true, painted: 12, rules, tested: C.testedCoverage(HC) }, C.forAtlas(run));
   const jp = await answer('jp', ok);
-  const after = jp.html.slice(jp.html.indexOf('その後の実際'));
+  const html = String(jp.html);
+  const after = html.slice(html.indexOf('その後の実際'));
   assert.match(after, /^その後の実際: 1日以内 M\d\+ \d+ \((幅の中|幅より少ない|幅より多い)\)/, 'the answer check in Japanese: ' + after.slice(0, 120));
-  assert.doesNotMatch(jp.html.slice(jp.html.indexOf('その後の実際')), /\b(day|week|month|year|within|below|above)\b/);
+  assert.doesNotMatch(after, /\b(day|week|month|year|within|below|above)\b/);
   assert.equal(jp.meta.userGoalSatisfied, true);
-  assert.match(jp.html, /公開した検証/, 'the measured coverage is in the answer');
+  assert.match(html, /公開した検証/, 'the measured coverage is in the answer');
   const notDrawn = await answer('en', Object.assign({}, ok, { painted: 0, paintError: null }));
   assert.equal(notDrawn.meta.userGoalSatisfied, false, 'the zone is not on the map: the goal is not met');
-  assert.match(notDrawn.html, /had not drawn the zone yet/);
+  assert.match(String(notDrawn.html), /had not drawn the zone yet/);
   const failed = await answer('en', Object.assign({}, ok, { painted: 0, paintError: 'style gone' }));
-  assert.match(failed.html, /could not be drawn on the map: style gone/);
+  assert.match(String(failed.html), /could not be drawn on the map: style gone/);
 });
 
 test('⑥ Q(s, x) at any size: ½ at the median of a million, the exact sum where it can be summed', () => {

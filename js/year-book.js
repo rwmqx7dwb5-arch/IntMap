@@ -40,7 +40,8 @@ import { jsonWithin } from './fetch-deadline.js';   /* the app's one clock on a 
 import { clockFor } from './proxy-fetch.js';   /* the war rows' spans, as the time table states them (cited to data/wars.json) */
 /* (time-index-unify) the one index of dated events — its records, its year cut, and the reader the page shares with «On this day» */
 import { warRecords, records, inYear, loadIndex, eventName, eventDesc, dateWords } from './time-index.js';
-import './safe-html.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
+import { note } from './atlas-legacy-result.js';
+import { IntMapSafe } from './safe-html-module.js';   /* publishes globalThis.IntMapSafe — the escaper esc() below reads, in Node as in the app */
 
 const R_EARTH = 6378137;   /* WGS84 equatorial radius (m) — the sphere the ring area below is computed on */
 const D2R = Math.PI / 180;
@@ -98,7 +99,7 @@ export function polityKey(p) {
 /** the app's one escaper (js/safe-html.js) */
 /** the app's one escaper (js/safe-html.js), as text for markup — exported under a name no other file defines, so the
     output-taint gate can judge an importer's call by this definition alone (js/journey-through-time.js) */
-export function htmlText(s) { return globalThis.IntMapSafe.html(String(s == null ? '' : s)); }
+export function htmlText(s) { return IntMapSafe.html(String(s == null ? '' : s)); }
 const esc = htmlText;
 /** the border records the era layer draws (js/time-borders.js, published by js/app-body.js) — the one place this file reads them */
 export const bordersNow = () => window.IntMapTimeBorders;
@@ -459,14 +460,14 @@ export function openFromPage(h) {
 }
 
 /** the year as Atlas's answer — the same reading, in sentences (js/atlas-cap-time.js `time.yearbook`). Here, beside the page,
-    so the two say the same things and Atlas's chunk does not carry them. `lang` is the reader's language; `note` is Atlas's own mark. */
-export function atlasHtml(r, when, show, lang, note) {
+    so the two say the same things and Atlas's chunk does not carry them. `lang` is the reader's language. */
+export function atlasHtml(r, when, show, lang) {
   const t = IntMapLang.pick(() => lang);
   const yl = when.getFullYear() <= 0 ? t((1 - when.getFullYear()) + ' BC', '紀元前' + (1 - when.getFullYear()) + '年') : String(when.getFullYear());
-  let out = note('✓ ' + t('The world in ' + yl, yl + '年の世界')) + (show ? ' — ' + esc(t('opened in the Chronos panel', 'Chronos パネルに表示しました')) : '');
+  let out = note(esc('✓ ' + t('The world in ' + yl, yl + '年の世界'))) + (show ? ' — ' + esc(t('opened in the Chronos panel', 'Chronos パネルに表示しました')) : '');
   const B = r.borders;
   if (B && B.modern) out += '<div>' + esc(t('Drawn with today’s borders (the historical records end before this instant).', '現在の国境で描かれます（歴史的な記録はこれより前で終わります）。')) + '</div>';
-  else if (B && !B.failed) out += '<div>' + esc(t('Border record: ', '国境の記録: ')) + esc((B.record && B.record.src) || B.tier) + ' · ' + B.count + esc(t(' polities drawn. Largest by drawn area: ', ' の政体。描かれた面積の大きい順: '))
+  else if (B && !B.failed) out += '<div>' + esc(t('Border record: ', '国境の記録: ')) + esc((B.record && B.record.src) || B.tier) + ' · ' + Number(B.count) + esc(t(' polities drawn. Largest by drawn area: ', ' の政体。描かれた面積の大きい順: '))
     + B.largest.slice(0, 10).map((p) => esc(p.name) + ' ' + Math.round(p.km2).toLocaleString() + ' km²' + (p.subjectTo ? ' (' + esc(t('under ', '従属先 ') + p.subjectTo) + ')' : '')).join(' · ') + '</div>';
   const C = r.changes;
   if (C && C.kind === 'days') out += '<div>' + esc(t('Days the border record changes in this year: ', 'この年に国境の記録が変わる日: ')) + (C.days.length ? C.days.map((d) => esc(d.date) + (d.appeared.length ? ' +' + esc(d.appeared.join(', ')) : '') + (d.ended.length ? ' −' + esc(d.ended.join(', ')) : '') + (d.reshaped.length ? ' ~' + esc(d.reshaped.join(', ')) : '')).join(' | ') : esc(t('none', 'なし'))) + (C.more ? esc(t(' (and ' + C.more + ' more)', '（ほか ' + C.more + ' 日）')) : '') + (C.stated === false ? esc(t(' (this record does not vouch for these as days; read them as the year)', '（この記録は日単位であることを保証していません。年として読んでください）')) : '') + '</div>';
@@ -479,5 +480,5 @@ export function atlasHtml(r, when, show, lang, note) {
   if (E && E.countries) out += '<div>' + esc(t('Maddison Project (by country code, not polity): population stated for ' + E.popStated + ' countries, ', 'Maddison Project（国コード別・政体別ではない）: ' + E.popStated + ' か国の人口、')) + E.byPop.slice(0, 6).map((x) => esc(x.name) + ' ' + (x.pop / 1e6).toFixed(1) + 'M').join(' · ') + '</div>';
   const Ly = r.layers;
   if (Ly && !Ly.failed) out += '<div>' + esc(t(Ly.stated + ' layers have a source stating this instant', Ly.stated + ' のレイヤーにこの時点を述べる典拠があります')) + '</div>';
-  return out;
+  return IntMapSafe.trusted(out);
 }

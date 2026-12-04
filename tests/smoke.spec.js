@@ -2856,9 +2856,12 @@ test('installable-app ③ the desktop control under the compass does the same, a
 test('installable-app ④ a refused permission is said as a refusal, not swallowed', async () => {
   await page.context().clearPermissions();
   /* headless Chromium answers an ungranted geolocation as PERMISSION_DENIED */
-  const res = await page.evaluate(() => window.IntMapConsole.dispatch({ type: 'locate' }));
+  const res = await page.evaluate(async () => {
+    const result = await window.IntMapConsole.dispatch({ type: 'locate' });
+    return { ok: result.ok, html: String(result.html || '') };
+  });
   expect(res.ok).toBe(false);
-  expect(String(res.html || '')).toMatch(/denied|blocked/i);
+  expect(res.html).toMatch(/denied|blocked/i);
 });
 
 test('installable-app ⑤ with the shell filled, the app opens offline and says so — and says when it is back', async ({ browser }) => {

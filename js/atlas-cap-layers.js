@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, num, int, loose, counted } from './atlas-caps.js';
 import { IntMapTime } from './chronos.js';   /* (map-layer-system) an indicator asked for in a year moves the one clock */
 import { resolveObserver, satelliteFacts } from './atlas-result-facts.js';
@@ -99,16 +100,16 @@ export default [
           /* (#R72/#R142) a WORKING inline toggle appears right in the reply — for BOTH on AND off (turning a layer off still
              leaves a re-toggle switch, #9) — reading THIS exact checkbox r.cb so the switch's default state is the real one
              (#17), never a fuzzy re-resolve. The opacity slider is only meaningful while the layer is on. */
-          let ctl=''; try{ if(r.cb){ const cbRef=' data-cb="'+esc(r.cb.id||'')+'"';
-            ctl='<div style="display:flex;flex-direction:column;gap:6px;margin:5px 0 2px;">'
-            +'<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+esc(r.label)+'</span><button class="atl-ctl-toggle'+(r.cb.checked?' on':'')+'" data-layer="'+esc(r.label)+'"'+cbRef+' aria-label="'+esc(r.label)+'" role="switch" aria-checked="'+(r.cb.checked?'true':'false')+'"><span class="atl-ctl-knob"></span></button></div>';
-            if(r.want){ const value=K.readLayerOpacity(r.cb.id);
-              if(value!=null) ctl+='<div class="atl-ctl-row"><span class="atl-ctl-lbl">'+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'</span><input type="range" class="atl-ctl-op" data-layer="'+esc(r.label)+'"'+cbRef+' aria-label="'+esc(r.label+' · ')+L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')+'" min="0" max="1" step="any" value="'+esc(value)+'"></div>'; }
-            ctl+='</div>'; } }catch(_){}
+          let ctl=''; try{ if(r.cb){
+            const id=r.cb.id||'', label=r.label, on=r.cb.checked;
+            const toggle=IntMapSafe.markup`<div class="atl-ctl-row"><span class="atl-ctl-lbl">${label}</span><button class="atl-ctl-toggle${on?' on':''}" data-layer="${label}" data-cb="${id}" aria-label="${label}" role="switch" aria-checked="${on?'true':'false'}"><span class="atl-ctl-knob"></span></button></div>`;
+            let slider=''; if(r.want) try{ const value=K.readLayerOpacity(r.cb.id);
+              if(value!=null){ const op=L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad'); slider=IntMapSafe.markup`<div class="atl-ctl-row"><span class="atl-ctl-lbl">${op}</span><input type="range" class="atl-ctl-op" data-layer="${label}" data-cb="${id}" aria-label="${label} · ${L('Opacity','不透明度','Deckkraft','Непрозрачность','Opacidad')}" min="0" max="1" step="any" value="${value}"></div>`; } }catch(_){}
+            ctl=IntMapSafe.markup`<div style="display:flex;flex-direction:column;gap:6px;margin:5px 0 2px;">${toggle}${slider}</div>`; } }catch(_){}
           const layerControl = r.cb?.id ? { id: r.cb.id, label: r.label, on: r.want, before: r.already ? r.want : !r.want } : undefined;
           const meta = { layerControl, ...(layerFailed ? { layerState: 'failed', reason: layerFailed.reason || '' }
             : unverified ? { unverified: true, layerState: 'unconfirmed' } : {}) };
-          return R(!layerFailed, note('✓ '+esc(r.label)+' — '+onTxt+(r.already?(' ('+L('already','既に','bereits','уже','ya')+')'):''))+verifyNote+ctl, { meta }); }
+          return R(!layerFailed, IntMapSafe.markup`${note('✓ '+esc(r.label)+' — '+esc(onTxt)+(r.already?(' ('+L('already','既に','bereits','уже','ya')+')'):''))}${verifyNote}${ctl}`, { meta }); }
     },
   },
   {
@@ -157,7 +158,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { axis: str(), name: str(), by: str() }, anyOf: [{ required: ['axis'] }, { required: ['name'] }, { required: ['by'] }] }),
     async run(a, dctx, K) { const L = K.L;
-      { const RM=window.IntMapRailways; if(!RM||!RM.setAxis) return R(false,warn('')); const want=String(a.axis||a.name||a.by||'').trim().toLowerCase(); const SYN={gauge:'gauge','track gauge':'gauge','軌間':'gauge',electrification:'electrification',electrified:'electrification',electric:'electrification',power:'electrification','電化':'electrification',speed:'speed',maxspeed:'speed','line speed':'speed','最高速度':'speed',tracks:'tracks','track count':'tracks','single track':'tracks','double track':'tracks','複線':'tracks',traffic:'traffic',passenger:'traffic',freight:'traffic','旅客':'traffic','貨物':'traffic',status:'status',construction:'status','運行状態':'status','建設中':'status',kind:'kind',type:'kind','line type':'kind','線種':'kind'}; const known=RM.axes().map(x=>x[0]); const ax=(known.indexOf(want)>=0)?want:(SYN[want]||''); if(!ax) return R(false,warn(L('no such railway view','その鉄道の塗り分けはありません','keine solche Bahn-Ansicht','нет такого вида для железных дорог','no existe esa vista ferroviaria'))); RM.setAxis(ax); const lbl=(RM.axes().find(x=>x[0]===ax)||[ax,ax])[1]; return R(true,note(icon('train')+' '+lbl)); }   /* (#R388) one layer, one option, named in words — same shape as wxModel; the axis is resolved through the module's OWN list so this table cannot drift from the legend */
+      { const RM=window.IntMapRailways; if(!RM||!RM.setAxis) return R(false,warn('')); const want=String(a.axis||a.name||a.by||'').trim().toLowerCase(); const SYN={gauge:'gauge','track gauge':'gauge','軌間':'gauge',electrification:'electrification',electrified:'electrification',electric:'electrification',power:'electrification','電化':'electrification',speed:'speed',maxspeed:'speed','line speed':'speed','最高速度':'speed',tracks:'tracks','track count':'tracks','single track':'tracks','double track':'tracks','複線':'tracks',traffic:'traffic',passenger:'traffic',freight:'traffic','旅客':'traffic','貨物':'traffic',status:'status',construction:'status','運行状態':'status','建設中':'status',kind:'kind',type:'kind','line type':'kind','線種':'kind'}; const known=RM.axes().map(x=>x[0]); const ax=(known.indexOf(want)>=0)?want:(SYN[want]||''); if(!ax) return R(false,warn(L('no such railway view','その鉄道の塗り分けはありません','keine solche Bahn-Ansicht','нет такого вида для железных дорог','no existe esa vista ferroviaria'))); RM.setAxis(ax); const lbl=(RM.axes().find(x=>x[0]===ax)||[ax,ax])[1]; return R(true,note(icon('train')+' '+IntMapSafe.html(lbl))); }   /* (#R388) one layer, one option, named in words — same shape as wxModel; the axis is resolved through the module's OWN list so this table cannot drift from the legend */
     },
   },
   /* (map-layer-system) THE INDICATOR BROWSER — every World Bank country indicator and every country-table statistic,
@@ -187,14 +188,14 @@ export default [
       if (!hit) return R(false, warn(L('No country indicator matches ', '一致する国別指標がありません: ') + '«' + esc(q) + '»'), { indicators: [] });
       if (a.year != null) {
         const y = Math.round(+a.year);
-        if (y < IntMapTime.min) return R(false, warn(L('Chronos reaches back to ' + IntMapTime.min, 'Chronos は ' + IntMapTime.min + ' 年まで遡れます')));
+        if (y < IntMapTime.min) return R(false, warn(L('Chronos reaches back to ' + Number(IntMapTime.min), 'Chronos は ' + Number(IntMapTime.min) + ' 年まで遡れます')));
         if (IntMapTime.isPresentYear(y)) IntMapTime.setNow({ source: 'atlas' }); else IntMapTime.setYear(y, { source: 'atlas' });
       }
       const e = B.select(hit.id);
       if (!e) return R(false, warn(L('Could not choose ', '選べませんでした: ') + esc(hit.name)));
       const f = await B.facts(hit.id, a.top);
       /* (atlas-answer-integrity) the subject and the citation travel with the result — the reply's source list and its one-ranking-per-subject edit read them (js/indicator-browser.js `atlasMeta`) */
-      return R(true, B.atlasHtml(f, note), { indicator: f, meta: B.atlasMeta(f) });
+      return R(true, IntMapSafe.markup`${B.atlasHtml(f)}`, { indicator: f, meta: B.atlasMeta(f) });
     },
   },
   {
@@ -238,7 +239,7 @@ export default [
              temperature field」, so this branch writes the one the reader named and never both. */
           const OVER=[['ec-temp',/temp|気温|気溫|temperatur|температ/,'tempWindParticles'],['ec-gust',/gust|突風|瞬間風速|böe|boe|порыв|racha/,'gustWindParticles'],['ec-slp',/press|気圧|luftdruck|druck|давлен|presi/,'slpWindParticles'],['ec-precip',/precip|降水|雨|niederschlag|regen|осадк|lluvia|precipit/,'precipWindParticles']];   /* ⚠ (#R455) A FOURTH LAYER CAN ASK — the forecast-precipitation raster. ⚠ IT IS LAST ON PURPOSE: `presi`/`precip` both begin with `pre`, and `ec-slp`'s row is tested first, so a bare 'precipitation' must not be caught by the pressure pattern — it is not, because `presi` does not match 'precip', but the ORDER is what keeps that true if either pattern is ever widened. */   /* ⚠ (#R439) THREE LAYERS CAN ASK NOW, each remembering its own answer, so `over` resolves to WHICH one rather than to a boolean. One door: window._imWxParts(layerId,v). ⚠ THE LABEL IS NOT REPEATED HERE — `_FEAT_TOG` already declares one per layer and the reply reads it from there, which is the same rule the legend follows. docs/MAP-LAYERS.md §7.10 */
           const over=String(a.over||a.layer||a.on_layer||'').toLowerCase(), hit=over?OVER.find(o=>o[1].test(over)):null;
-          if(hit){ try{ if(window._imWxParts){ window._imWxParts(hit[0],want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+_FEAT_TOG[hit[2]].lbl()+': '+(want?'on':'off'))+_featTogHtml(hit[2]):warn('')); }
+          if(hit){ try{ if(window._imWxParts){ window._imWxParts(hit[0],want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+IntMapSafe.html(_FEAT_TOG[hit[2]].lbl())+': '+(want?'on':'off'))+_featTogHtml(hit[2]):warn('')); }
           try{ if(window.Wind&&window.Wind.setParticles){ window.Wind.setParticles(want); ok=true; } }catch(_){}
           return R(ok, ok?note('✓ '+L('Wind particles','風のパーティクル','Wind-Partikel','Частицы ветра','Partículas de viento')+': '+(want?'on':'off'))+_featTogHtml('windParticles'):warn('')); }
     },
@@ -254,7 +255,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { on: bool(), mode: str() } }),
     async run(a, dctx, K) { const _FEAT_TOG = K._FEAT_TOG, L = K.L, _featTogHtml = K._featTogHtml;
-      { const want=!(a.on===false||/^(off|hide|none)$/i.test(String(a.mode||''))); let ok=false,lit=false; if(want){ try{ const cb=document.getElementById('dl-ec-slp'); if(cb&&!cb.checked){ cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); lit=true; } }catch(_){} } try{ if(window._imWxIsobars){ window._imWxIsobars(want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+_FEAT_TOG.isobars.lbl()+': '+(want?'on':'off')+(lit?(' · '+L('sea-level pressure switched on','海面気圧をオンにしました','Luftdruck eingeschaltet','слой давления включён','presión al nivel del mar activada')):''))+_featTogHtml('isobars'):warn('')); }   /* ⚠ (#R439) THE ISOBARS ARE A SWITCH, SO ATLAS GETS A SWITCH — a control inside the sea-level-pressure legend rather than a row, so a layer name resolves to nothing. It switches that layer on too, because contours of a field that is not on the map are nothing at all, and the reply says both halves. docs/MAP-LAYERS.md §7.10 */
+      { const want=!(a.on===false||/^(off|hide|none)$/i.test(String(a.mode||''))); let ok=false,lit=false; if(want){ try{ const cb=document.getElementById('dl-ec-slp'); if(cb&&!cb.checked){ cb.checked=true; cb.dispatchEvent(new Event('change',{bubbles:true})); lit=true; } }catch(_){} } try{ if(window._imWxIsobars){ window._imWxIsobars(want); ok=true; } }catch(_){} return R(ok, ok?note('✓ '+IntMapSafe.html(_FEAT_TOG.isobars.lbl())+': '+(want?'on':'off')+(lit?(' · '+L('sea-level pressure switched on','海面気圧をオンにしました','Luftdruck eingeschaltet','слой давления включён','presión al nivel del mar activada')):''))+_featTogHtml('isobars'):warn('')); }   /* ⚠ (#R439) THE ISOBARS ARE A SWITCH, SO ATLAS GETS A SWITCH — a control inside the sea-level-pressure legend rather than a row, so a layer name resolves to nothing. It switches that layer on too, because contours of a field that is not on the map are nothing at all, and the reply says both halves. docs/MAP-LAYERS.md §7.10 */
     },
   },
   /* The base-display preset the layer panel offers as a radio — Default / Clean / Custom
@@ -286,7 +287,7 @@ export default [
           try{ window._imSyncNightSideRow&&window._imSyncNightSideRow(); }catch(_){}   /* (#R232) the Layers row follows */
           const detail=(want&&st)?(' — '+(st.built?L('drawn','描画中','gezeichnet','нарисовано','dibujado'):L('appears as you zoom out','ズームアウトすると現れます','erscheint beim Herauszoomen','появится при отдалении','aparece al alejar'))
             +(st.lights?(' · '+L('city lights loaded','夜間光を読み込み済み','Nachtlichter geladen','ночные огни загружены','luces nocturnas cargadas')):'')):'';
-          return R(ok, ok?note('✓ '+L('Night side of the Earth','地球の夜側','Nachtseite der Erde','Ночная сторона Земли','Lado nocturno de la Tierra')+': '+(want?'on':'off')+detail)+_featTogHtml('nightSide'):warn('')); }
+          return R(ok, ok?note('✓ '+L('Night side of the Earth','地球の夜側','Nachtseite der Erde','Ночная сторона Земли','Lado nocturno de la Tierra')+': '+(want?'on':'off')+IntMapSafe.html(detail))+_featTogHtml('nightSide'):warn('')); }
     },
   },
   {
@@ -300,7 +301,7 @@ export default [
       { const want=!(a.on===false||/^(off|flat|2d)$/i.test(String(a.mode||''))); let ok=false;
           try{ if(window.IntMapPlanes3D){ window.IntMapPlanes3D.set(want); ok=true; } }catch(_){}
           const st=(()=>{ try{ const s=window.IntMapPlanes3D.state(); return s.lifted?(' — '+s.lifted+' '+L('airborne, up to','機が飛行中・最高','in der Luft, bis','в воздухе, до','en vuelo, hasta')+' '+s.maxAlt.toLocaleString()+' m'):''; }catch(_){ return ''; } })();
-          return R(ok, ok?note('✓ '+L('Aircraft at real altitude','航空機を実際の高度で描画','Flugzeuge in echter Höhe','Самолёты на реальной высоте','Aviones a su altitud real')+': '+(want?'on':'off')+(want?st:''))+_featTogHtml('planeAltitude'):warn('')); }
+          return R(ok, ok?note('✓ '+L('Aircraft at real altitude','航空機を実際の高度で描画','Flugzeuge in echter Höhe','Самолёты на реальной высоте','Aviones a su altitud real')+': '+(want?'on':'off')+(want?IntMapSafe.html(st):''))+_featTogHtml('planeAltitude'):warn('')); }
     },
   },
   {
@@ -323,7 +324,7 @@ export default [
           if(!key) return R(false,warn(L('No aircraft matching','該当する航空機がありません','Kein Flugzeug gefunden','Самолёт не найден','Ningún avión coincide')+(q?' “'+esc(q)+'”':'')));
           let ok=false; try{ await P.select(key); ok=true; }catch(_){}   /* (#R506) awaited — find/select are worker round trips now, and trackStats below would read an empty track if it ran first */
           const s2=(()=>{ try{ const t=P.trackStats(key); return ' — '+t.fixes+' '+L('fixes','点','Punkte','точек','puntos')+' · '+t.minutes+' '+L('min','分','min','мин','min')+(t.maxAlt?(' · '+L('up to','最高','bis','до','hasta')+' '+t.maxAlt.toLocaleString()+' m'):''); }catch(_){ return ''; } })();
-          return R(ok, ok?note('✓ '+L('Track of','軌跡','Spur von','Трек','Traza de')+' '+esc(q||key)+s2):warn('')); }
+          return R(ok, ok?note('✓ '+L('Track of','軌跡','Spur von','Трек','Traza de')+' '+esc(q||key)+esc(s2)):warn('')); }
     },
   },
   {
@@ -389,14 +390,14 @@ export default [
               : L('The observation site could not be located.', '観測地点を特定できませんでした。'))) : '';
             /* ⚠ (#R747) WHAT IS ON THE MAP, SAID IN THE RESULT — the reply claimed 「a single marker」
                for a map holding thousands, and how many are drawn is not Atlas's to guess. */
-            let _satCat=''; try{ const _st=A.state(); _satCat=' · '+esc(A.groups().filter(g=>g.id===A.group()).map(g=>g.name)[0]||A.group())+(_st&&_st.catalogue?(' · '+_st.catalogue.toLocaleString()+' '+L('objects','機','Objekte','объектов','objetos')):''); }catch(_){}
-            return R(!unmet, note('✓ '+esc(found.name||('#'+found.id))+esc(det))+note(_satCat.replace(/^ · /,''))+observerMessage,
+            let catalogue=''; try{ const state=A.state(); catalogue=esc(A.groups().filter(g=>g.id===A.group()).map(g=>g.name)[0]||A.group())+(state&&state.catalogue?(' · '+esc(state.catalogue.toLocaleString())+' '+L('objects','機','Objekte','объектов','objetos')):''); }catch(_){}
+            return R(!unmet, IntMapSafe.markup`${note('✓ '+esc(found.name||('#'+found.id))+esc(det))}${note(catalogue)}${observerMessage}`,
               { ...(unmet ? { why: 'observer-' + observer.status } : {}), meta: { observer } });
           }
           const st=A.state();
           return R(okS, okS?note('✓ '+L('Live satellites on','人工衛星レイヤーを表示しました','Live-Satelliten an','Спутники включены','Satélites en vivo activados')
               +' — '+esc(A.groups().filter(g=>g.id===(gSet||A.group())).map(g=>g.name)[0]||A.group())
-              +(st.catalogue?(' · '+st.catalogue.toLocaleString()+' '+L('objects','機','Objekte','объектов','objetos')):'')):warn('')); }
+              +(st.catalogue?(' · '+esc(st.catalogue.toLocaleString())+' '+L('objects','機','Objekte','объектов','objetos')):'')):warn('')); }
     },
   },
   /* (companies-elections-live) THE NATIONAL ELECTIONS LAYER, DRIVEN — js/elections.js window.IntMapElections.
@@ -435,9 +436,9 @@ export default [
       if (!on) return R(false, warn(L('The National elections layer could not be switched on.', '国政選挙レイヤーをオンにできませんでした。')));
       const sw = E.swing();
       if (!sw) return R(true, note(L('This is the first election of its chamber in the record — there is nothing before it to compare.', 'この議会の記録で最初の選挙なので、比べる前回がありません。')), { meta: { election: E.current(), swing: null } });
-      return R(true, note(sw.comparable
+      return R(true, note(IntMapSafe.html(sw.comparable
         ? L(sw.changedHands + ' district(s) changed hands since ' + sw.since, sw.since + ' から勝者が変わった選挙区: ' + sw.changedHands)
-        : L('The districts were redrawn since ' + sw.since + ', so seats changing hands are not compared.', sw.since + ' から区割りが変わったため、勝者の入れ替わりは比較しません。')), { meta: { election: E.current(), swing: sw } });
+        : L('The districts were redrawn since ' + sw.since + ', so seats changing hands are not compared.', sw.since + ' から区割りが変わったため、勝者の入れ替わりは比較しません。'))), { meta: { election: E.current(), swing: sw } });
     },
   },
   {

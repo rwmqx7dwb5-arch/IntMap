@@ -100,7 +100,7 @@ test('atlas-population-coverage: explicit targets choose their own shape and mis
   assert.equal(radius.exec.population.requestedTarget, 'radius');
   assert.equal(radius.exec.population.sumOfCircles, true);
   assert.equal(radius.objectIds.length, 2);
-  assert.match(radius.html, /overlaps counted twice/);
+  assert.match(String(radius.html), /overlaps counted twice/);
   for (const [i, c] of circles.entries()) {
     sameFootprint(h.painted()[i], h.circleGeom(c.center, c.radiusKm));
     near(radius.exec.population.areas[i].areaKm2, area(h.painted()[i]));
@@ -120,12 +120,12 @@ test('atlas-population-coverage: explicit targets choose their own shape and mis
   h.K.HOST.measurePoints = [];
   const noPolygon = await call({ target: 'drawn' });
   assert.equal(noPolygon.ok, false);
-  assert.match(noPolygon.html, /Draw a polygon/);
+  assert.match(String(noPolygon.html), /Draw a polygon/);
   h.K.HOST.measurePoints = points;
   h.K.HOST.radiusItems = [];
   const noCircle = await call({ target: 'radius' });
   assert.equal(noCircle.ok, false);
-  assert.match(noCircle.html, /Place a radius circle/);
+  assert.match(String(noCircle.html), /Place a radius circle/);
   assert.equal(h.requests.length, n);
   assert.equal(h.painted().length, 3);
 });

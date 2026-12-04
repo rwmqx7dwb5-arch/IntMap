@@ -16,6 +16,7 @@
  *  `policy`, `goal`, `chips` and `catalogueSilent`. js/atlas-caps.js says what each one is; nothing outside the
  *  entry names them.
  * ==========================================================================*/
+import { IntMapSafe } from './safe-html-module.js';
 import { str, bool, one, int } from './atlas-caps.js';
 import { usage } from './usage-counts.js';   /* (anonymous-usage-counts) the Settings switch settings.usageCounts flips */
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
@@ -67,7 +68,7 @@ export default [
           else if(NAMED[raw]) val=NAMED[raw];
           if(!val) return R(false, warn(L('Unknown color','不明な色','Unbekannte Farbe','Неизвестный цвет','Color desconocido')+': '+esc(a.color||a.value||a.mode||'')));
           try{ window.imAccent=val; if(typeof applyAccent==='function') applyAccent(); if(typeof window._syncAccentPicker==='function') window._syncAccentPicker(); if(typeof saveSettings==='function') saveSettings(); }catch(_){}
-          return R(true, note(L('Accent color','アクセントカラー','Akzentfarbe','Акцентный цвет','Color de acento')+': '+(val==='default'?L('default','デフォルト','Standard','по умолчанию','predeterminado'):val))); }
+          return R(true, note(L('Accent color','アクセントカラー','Akzentfarbe','Акцентный цвет','Color de acento')+': '+(val==='default'?L('default','デフォルト','Standard','по умолчанию','predeterminado'):esc(val)))); }
     },
   },
   {
@@ -84,7 +85,7 @@ export default [
          spelling a language row knows — its code, its aliases, its own name, its English name — now
          resolves, and a tenth language needs no edit here. */
     async run(a, dctx, K) { const _langCode = K._langCode, setLang = K.setLang, L = K.L, esc = K.esc;
-      { const lg=_langCode(a.lang); if(lg){ let ok=false; try{ setLang(lg); ok=true; }catch(_){} return R(ok, note('✓ '+L('Language','言語','Sprache','Язык','Idioma')+': '+lg)); } return R(false, warn(L('Unsupported language','非対応の言語','Sprache nicht unterstützt','Язык не поддерживается','Idioma no admitido')+': '+esc(a.lang||''))); }
+      { const lg=_langCode(a.lang); if(lg){ let ok=false; try{ setLang(lg); ok=true; }catch(_){} return R(ok, note('✓ '+L('Language','言語','Sprache','Язык','Idioma')+': '+esc(lg))); } return R(false, warn(L('Unsupported language','非対応の言語','Sprache nicht unterstützt','Язык не поддерживается','Idioma no admitido')+': '+esc(a.lang||''))); }
     },
   },
   {
@@ -127,14 +128,14 @@ export default [
       {
           const ES=window.IntMapEngineSelect;
           if(!ES) return R(false,warn(L('The engine selector is unavailable.','エンジン選択が利用できません。','Die Engine-Auswahl ist nicht verfügbar.','Выбор движка недоступен.','El selector de motor no está disponible.')));
-          const nameOf=id=>ES.label(id,(HOST.lang||'en'));
+          const nameOf=id=>IntMapSafe.html(ES.label(id,(HOST.lang||'en')));
           const asked=String(a.name||a.engine||a.mode||'').toLowerCase();
           const live=ES.active(), stored=ES.choice();
           if(!asked||/^(what|which|status)$/.test(asked)){
-            let h=note('✓ '+L('Map engine','地図エンジン','Karten-Engine','Движок карты','Motor del mapa')+': '+nameOf(live));
-            if(live!==stored) h+=note(L('Selected','選択中','Ausgewählt','Выбрано','Seleccionado')+': '+nameOf(stored)+' — '+L('reload to apply','再読み込みで適用','zum Anwenden neu laden','перезагрузите, чтобы применить','recarga para aplicar'));
-            const f=ES.failure(); if(f) h+=warn(L('Cesium could not start','Cesiumを起動できませんでした','Cesium konnte nicht starten','Cesium не запустился','Cesium no pudo iniciarse')+' ('+f+')');
-            return R(true,h);
+            const lines=[note('✓ '+L('Map engine','地図エンジン','Karten-Engine','Движок карты','Motor del mapa')+': '+nameOf(live))];
+            if(live!==stored) lines.push(note(L('Selected','選択中','Ausgewählt','Выбрано','Seleccionado')+': '+nameOf(stored)+' — '+L('reload to apply','再読み込みで適用','zum Anwenden neu laden','перезагрузите, чтобы применить','recarga para aplicar')));
+            const f=ES.failure(); if(f) lines.push(warn(L('Cesium could not start','Cesiumを起動できませんでした','Cesium konnte nicht starten','Cesium не запустился','Cesium no pudo iniciarse')+' ('+IntMapSafe.html(f)+')'));
+            return R(true,IntMapSafe.markup`${lines}`);
           }
           const want=/cesium|セシウム|3d ?globe/.test(asked)?'cesium':'maplibre';
           ES.set(want);
@@ -194,7 +195,7 @@ export default [
             :st.reason==='local'?L('this is not the production site, so nothing is sent','本番サイトではないので、何も送りません')
             :st.reason==='off'?L('nothing is sent','何も送りません')
             :L('anonymous counts are sent when the page is hidden or closed','ページを閉じる・隠すときに匿名の件数を送ります');
-          return R(want===null||st.on===want, note('✓ '+L('Anonymous usage statistics','匿名の利用統計')+': '+(st.on?L('on','オン'):L('off','オフ'))+' — '+why)); }
+          return R(want===null||st.on===want, note('✓ '+L('Anonymous usage statistics','匿名の利用統計')+': '+(st.on?L('on','オン'):L('off','オフ'))+' — '+IntMapSafe.html(why))); }
     },
   },
   {

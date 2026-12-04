@@ -38,6 +38,8 @@
    inside its 1 MiB entry (supabase/migrations/20261003170000_atlas_notebook.sql). They expire when the panel
    layout or the notebook's ceiling changes. This table is the one place they are written. */
 import * as BoardSpec from './board-spec.js';
+import { icon } from './icons.js';
+import { IntMapSafe } from './safe-html-module.js';
 
 import { textProblems } from './ui-text-rules.js';   /* the url / markup refusals — one copy, shared with js/board-spec.js */
 
@@ -268,40 +270,42 @@ export function tableMarkdown(b, num) {
 }
 
 export function metricsHtml(b, X) {
-  const esc = X.esc;
+  const markup = IntMapSafe.markup;
   const tiles = b.items.map((m) => {
     const v = typeof m.value === 'number' ? X.num(m.value) : String(m.value);
     const d = isNum(m.delta) ? m.delta : null;
-    return '<div class="atl-ui-mi"><div class="atl-ui-ml">' + esc(m.label) + '</div>'
-      + '<div class="atl-ui-mv">' + esc(v) + (m.unit ? '<span class="atl-ui-mu">' + esc(m.unit) + '</span>' : '') + '</div>'
-      /* the sign is printed: colour is never the only carrier */
-      + (d != null ? '<div class="atl-ui-md' + (d > 0 ? ' up' : d < 0 ? ' down' : '') + '">' + esc((d > 0 ? '+' : d < 0 ? '−' : '±') + X.num(Math.abs(d)) + (m.unit ? ' ' + m.unit : '')) + '</div>' : '')
-      + (m.note ? '<div class="atl-ui-mn">' + esc(m.note) + '</div>' : '') + '</div>';
-  }).join('');
-  return '<div class="atl-ui-m">' + tiles + '</div>';
+    const unit = m.unit ? markup`<span class="atl-ui-mu">${m.unit}</span>` : '';
+    /* The sign is printed: colour is never the only carrier. */
+    const delta = d == null ? '' : markup`<div class="atl-ui-md${d > 0 ? ' up' : d < 0 ? ' down' : ''}">${(d > 0 ? '+' : d < 0 ? '−' : '±') + X.num(Math.abs(d)) + (m.unit ? ' ' + m.unit : '')}</div>`;
+    const note = m.note ? markup`<div class="atl-ui-mn">${m.note}</div>` : '';
+    return markup`<div class="atl-ui-mi"><div class="atl-ui-ml">${m.label}</div><div class="atl-ui-mv">${v}${unit}</div>${delta}${note}</div>`;
+  });
+  return markup`<div class="atl-ui-m">${tiles}</div>`;
 }
 
-/** a place is a button; the press is read by js/atlas-console.js (`.atl-ui-go`), which builds the `flyTo` call from these
-    attributes only — never from a serialized action — and runs it through the Atlas thread like any other step. */
-export function placesHtml(b, X) {
-  const esc = X.esc;
-  return '<div class="atl-ui-p">' + b.items.map((p) => {
+/** The button carries the place or coordinates read by the existing flyTo handler. */
+export function placesHtml(b) {
+  const markup = IntMapSafe.markup, esc = IntMapSafe.html;
+  const buttons = b.items.map((p) => {
     const at = (p.place ? ' data-place="' + esc(p.place) + '"' : '')
       + (isNum(p.lat) && isNum(p.lng) ? ' data-lat="' + esc(String(p.lat)) + '" data-lng="' + esc(String(p.lng)) + '"' : '')
       + (isNum(p.zoom) ? ' data-zoom="' + esc(String(p.zoom)) + '"' : '');
-    return '<button type="button" class="atl-ui-go" data-effect="none"' + at + '>' + X.icon('pin') + '<span>' + esc(p.label) + '</span></button>';
-  }).join('') + '</div>';
+    return IntMapSafe.trusted('<button type="button" class="atl-ui-go" data-effect="none"' + at + '>'
+      + icon('pin', { size: 14 }) + '<span>' + esc(p.label) + '</span></button>');
+  });
+  return markup`<div class="atl-ui-p">${buttons}</div>`;
 }
 
 /** Render an inert board definition. The workspace opens only when the reader presses its card. */
 export function boardHtml(board, X) {
-  const esc = X.esc, spec = board.spec || {}, ws = Array.isArray(spec.widgets) ? spec.widgets.map((w) => w && w.kind).filter(Boolean) : [];
+  const markup = IntMapSafe.markup;
+  const spec = board.spec || {}, ws = Array.isArray(spec.widgets) ? spec.widgets.map((w) => w && w.kind).filter(Boolean) : [];
   const rows = spec.data && Array.isArray(spec.data.rows) ? spec.data.rows.length : null;
-  return '<div class="atl-ui-bd"><div class="atl-ui-bds">' + esc((rows != null ? rows + X.L(' rows · ', ' 行 · ') : '') + ws.join(' + ')) + '</div>'
-    + '<button type="button" class="atl-ui-bdo" data-effect="none" data-bd="' + esc(board.key)
-    + '" data-atl-board="' + esc(JSON.stringify(board)) + '">' + esc(X.L('Open the workspace', 'ワークスペースを開く')) + '</button></div>';
+  const summary = (rows != null ? rows + X.L(' rows · ', ' 行 · ') : '') + ws.join(' + ');
+  const open = X.L('Open the workspace', 'ワークスペースを開く');
+  return markup`<div class="atl-ui-bd"><div class="atl-ui-bds">${summary}</div><button type="button" class="atl-ui-bdo" data-effect="none" data-bd="${board.key}" data-atl-board="${JSON.stringify(board)}">${open}</button></div>`;
 }
 
 export function sourceHtml(b, X) {
-  return b.source ? '<div class="atl-ui-src">' + X.esc(X.L('Source', '出典') + ': ' + b.source) + '</div>' : '';
+  return b.source ? IntMapSafe.markup`<div class="atl-ui-src">${X.L('Source', '出典')}: ${b.source}</div>` : '';
 }

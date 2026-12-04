@@ -218,7 +218,7 @@ test('④ the Atlas capabilities, evaluated with a stand-in database', async () 
   assert.equal((await save.run({ place: 'Atlantis' }, {}, K)).meta.code, 'PLACE_NOT_FOUND');
 
   const listed = await lst.run({}, {}, K);
-  assert.match(listed.html, /Kyoto Station/); assert.match(listed.html, /34\.98559, 135\.75875/, 'the list gives the model positions, not just names');
+  assert.match(String(listed.html), /Kyoto Station/); assert.match(String(listed.html), /34\.98559, 135\.75875/, 'the list gives the model positions, not just names');
 
   const shown = await show.run({ collection: '京都旅行' }, {}, K);
   assert.equal(shown.ok, true); assert.equal(shown.objectIds.length, 1, 'show returns the pins it made');

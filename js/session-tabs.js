@@ -28,6 +28,7 @@ export function makeSessionTabs(HOST, CTX) {
   const GE=CTX.GE, isMobile=CTX.isMobile, setMode=CTX.setMode;
   const atlas=()=>window.IntMapAtlas;
   const embedded=()=>window.IntMapDevice.embedded();
+  let tabPressed=false;
   /* ===== (#R122) SESSION STATE PERSISTENCE — a browser reload used to reset everything except the map coordinates
      (those ride the URL hash). Now the ACTIVE LAYERS, the open TAB, the time-machine YEAR, the base map (Map/Satellite)
      and 3-D terrain are saved to localStorage and restored on load. Map lat/lng/zoom/projection stay in the hash. ===== */
@@ -190,7 +191,7 @@ export function makeSessionTabs(HOST, CTX) {
       /* (#R231) `monitors:'tab.monitors'` was here. A saved session that last had the Monitors tab open
          would have re-opened a tab that no longer exists in the row — so the mapping is gone with the
          button, and such a session simply restores no tab (the app's own default takes over). */
-      try{ if(s.mode){ const map2={news:'tab.news',saved:'tab.news',info:'tab.info',stats:'tab.stats',atlas:'tab.atlas'}[s.mode]; if(map2&&window.IntMapOS) setTimeout(()=>{ try{ if(!HOST.mode) IntMapOS.exec(map2,{source:'restore'}); }catch(_){} },500); } }catch(_){}
+      try{ if(s.mode){ const map2={news:'tab.news',saved:'tab.news',info:'tab.info',stats:'tab.stats',atlas:'tab.atlas'}[s.mode]; if(map2&&window.IntMapOS) setTimeout(()=>{ try{ if(!tabPressed&&!HOST.mode) IntMapOS.exec(map2,{source:'restore'}); }catch(_){} },500); } }catch(_){}
       /* set the time-machine year */
       /* (share-embed-distribution) …unless the address opened on a map state: a link (and a reload, whose address
          bar the share-link writer keeps current) states its own instant — `tt`, or «now» when it has none — and
@@ -218,19 +219,20 @@ export function makeSessionTabs(HOST, CTX) {
      #atlas-feed like News/Info/Countries); in workspace mode Atlas keeps its own floating window. */
   /* (#R224) the kernel is on demand — open() has to be reached through window.IntMapAtlas, or a
      workspace-mode «Atlas» would silently do nothing on a session that had not opened it yet. */
-  const _atlasTab=()=>{ try{ if(document.body.classList.contains('ws-mode')){ if(atlas()) atlas().call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
+  const _atlasTab=(ctx)=>{ if(ctx?.source==='restore'&&tabPressed) return; try{ if(document.body.classList.contains('ws-mode')){ if(atlas()) atlas().call('open'); else if(window.IntMapConsole&&IntMapConsole.open) IntMapConsole.open(); } else setMode('atlas','btn-community'); }catch(_){} };
   IntMapOS.register('tab.atlas', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});
   IntMapOS.register('tab.community', _atlasTab, {label:'Atlas tab', btn:'btn-community', group:'tab'});   /* legacy alias */
-  document.getElementById('btn-news').onclick=()=>IntMapOS.press('panel.tab',{name:'news'},'tab.news');
+  document.getElementById('btn-news').onclick=()=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name:'news'},'tab.news'); };
   /* Saved is now a sub-filter inside the News tab (keeps btn-news active) */
   document.getElementById('newsfilter-all').onclick=()=>{ if(HOST.mode!=='news') setMode('news','btn-news'); };
   document.getElementById('newsfilter-saved').onclick=()=>{ if(HOST.mode!=='saved') setMode('saved','btn-news'); };
-  document.getElementById('btn-info').onclick=()=>IntMapOS.press('panel.tab',{name:'info'},'tab.info');
-  document.getElementById('btn-stats').onclick=()=>IntMapOS.press('panel.tab',{name:'stats'},'tab.stats');
+  document.getElementById('btn-info').onclick=()=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name:'info'},'tab.info'); };
+  document.getElementById('btn-stats').onclick=()=>{ tabPressed=true; return IntMapOS.press('panel.tab',{name:'stats'},'tab.stats'); };
   /* (#R98) Community feature removed — this sidebar button is the Atlas tab. (#R112) It now behaves like the other
      tabs (News/Info/Countries): a true kernel tab command that renders Atlas INSIDE the sidebar/bottom-sheet. */
   document.getElementById('btn-community').onclick=async()=>{
-    // A press can reach the executor before the lazy console binds its dispatcher.
+    // Give the click priority over session restore before either lazy load begins.
+    tabPressed=true;
     const loader=atlas();
     if(loader&&!loader.loaded()){
       const wasOpen=HOST.mode==='atlas';

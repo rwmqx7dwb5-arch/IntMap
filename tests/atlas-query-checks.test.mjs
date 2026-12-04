@@ -525,7 +525,7 @@ test('an incomplete elevation response leaves its points unmeasured and labels t
   const answer = await api.answer({ from: 'cities', order: { col: 'elevM' }, limit: 2 }, { pin: false });
   assert.deepEqual(answer.result.ranking, { column: 'elevM', candidates: 2, measured: 0, complete: false });
   assert.ok(answer.result.rows.every((row) => row.v.elevM == null));
-  assert.match(answer.html, /ranking is incomplete/i);
+  assert.match(String(answer.html), /ranking is incomplete/i);
 });
 
 test('cheap column filters narrow the candidates before the elevation endpoint is called', async () => {
@@ -683,13 +683,13 @@ test('R620 ②: a row prints the name chosen for a reader, not GeoNames ASCII tr
      「Wuzhong 7,202,654」 is GeoNames' own figure for a prefecture seat, not IntMap arithmetic —
      the reader can only know that if the row names the record. */
   const out = await API.answer({ from: 'cities', show: ['pop'], where: [{ col: 'pop', op: '>=', value: 1000000 }] }, { pin: false });
-  assert.match(out.html, /Record type[^"]*PPLA/, 'the feature code, with GeoNames own words for it');
-  assert.match(out.html, /GeoNames ID: 1529102/);
+  assert.match(String(out.html), /Record type[^"]*PPLA/, 'the feature code, with GeoNames own words for it');
+  assert.match(String(out.html), /GeoNames ID: 1529102/);
   /* ⚠ AND THE TRANSLITERATION REACHES THE READER NOWHERE IN THE FRAGMENT — not as the label and
      not in a tooltip either. The first draft of `rowProvenance` included it and this file still
      passed, because it was asking about the CELL; tests/r620.spec.js ③ asks about the whole
      fragment and caught it. The two now agree, and this is the cheaper of the two to run. */
-  assert.doesNotMatch(out.html, /UEruemqi/, 'the ASCII matching key is not something a reader is shown');
+  assert.doesNotMatch(String(out.html), /UEruemqi/, 'the ASCII matching key is not something a reader is shown');
 });
 
 /* ══ ③ THE COUNTRY, ONCE ═══════════════════════════════════════════════════════════════════════ */
@@ -697,9 +697,9 @@ test('R620 ③: the country code is not printed twice, and the column shows a co
   const API = await engine([gzRow('Wuzhong', 7202654, 'CN', '1790842', 'PPLA2')]);
   const withCountry = await API.answer({ from: 'cities', show: ['pop', 'country'],
     where: [{ col: 'pop', op: '>=', value: 1000000 }] }, { pin: false });
-  assert.ok(withCountry.html.includes('China'), 'the country column names the country');
+  assert.ok(String(withCountry.html).includes('China'), 'the country column names the country');
   assert.ok(!/Wuzhong<\/?span[^>]*>?\s*<span[^>]*>CN</.test(withCountry.html), 'no code glued to the name');
-  assert.equal((withCountry.html.match(/>CN</g) || []).length, 0, 'the bare code is not printed at all when the column is shown');
+  assert.equal((String(withCountry.html).match(/>CN</g) || []).length, 0, 'the bare code is not printed at all when the column is shown');
 
   /* …and when the reader did NOT ask for the country, the code beside the name still does its job */
   const withoutCountry = await API.answer({ from: 'cities', show: ['pop'],
@@ -816,7 +816,7 @@ test('R620 ⑤b: the method block prints the chain of counts and how each number
     gzRow('Kowloon', 2232339, 'HK', '1819609', 'PPLX'),
   ]);
   const out = await API.answer({ from: 'cities', show: ['pop'], where: [{ col: 'pop', op: '>=', value: 1000000 }] }, { pin: false });
-  const h = out.html;
+  const h = String(out.html);
   assert.match(h, /source records/, 'how many records the source holds');
   assert.match(h, /are a place in its own right/, 'how many of them are a place');
   assert.match(h, /evaluated/, 'how many the conditions were asked about');

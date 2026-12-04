@@ -422,15 +422,15 @@ export function seismic(HOST){
       let lo=Infinity, hi=-Infinity;
       for(const p of R2){ const t=proj(p); if(t<lo) lo=t; if(t>hi) hi=t; }
       const t0=Math.max(lo,Math.min(hi,proj(epi)));
-      const L=hi-lo; if(!(L>0)) return null;
-      return { brg, fwdKm:hi-t0, backKm:t0-lo, L };
+      const lengthKm=hi-lo; if(!(lengthKm>0)) return null;
+      return { brg, fwdKm:hi-t0, backKm:t0-lo, lengthKm };
     }
     /* Fd at a site. X is measured along the rupture: the site's own side of the hypocentre supplies
        the length that can run toward it, normalised by the whole rupture length. */
     function fdAt(lng,lat){
       const ax=rupAxis(); if(!ax) return 1;
       const cosT=Math.cos((bearingTo(epi,[lng,lat])-ax.brg)*D);
-      const X=(cosT>=0?ax.fwdKm:ax.backKm)/ax.L;
+      const X=(cosT>=0?ax.fwdKm:ax.backKm)/ax.lengthKm;
       return Math.max(FD_FLOOR, 1-VR_BETA*X*cosT);
     }
     /* GEOMETRICAL SPREADING — 1/R only holds while the direct S wave is the biggest arrival. Past about
@@ -2038,7 +2038,7 @@ export function seismic(HOST){
         const rEdgeGuess=Math.min(MMI_MAX_KM,Math.max(100,60*Math.pow(10,0.5*(mw-5))));
         const profBank=dirAx?Array.from({length:AZN},(_,k)=>{
           const brg=(k+0.5)*360/AZN, cosT=Math.cos((brg-dirAx.brg)*D);
-          const X=(cosT>=0?dirAx.fwdKm:dirAx.backKm)/dirAx.L;
+          const X=(cosT>=0?dirAx.fwdKm:dirAx.backKm)/dirAx.lengthKm;
           return pgvProfile(Math.max(FD_FLOOR,1-VR_BETA*X*cosT));
         }):null;
         const prof=pgvProfile(1);            /* the azimuth-average answer — and the only one without a rupture */

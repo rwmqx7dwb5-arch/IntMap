@@ -223,7 +223,7 @@ export function makeAtlasMetrics(HOST, CTX) {
       const brief = (/^ranking/.test(f) ? (f === 'ranking:bottom' ? L('Lowest ', '下位 ') : L('Top ', '上位 ')) + list.length + ' · ' : L('Map: ', '地図: '))
         + what + (dataYear ? ' · ' + L('data ', 'データ ') + dataYear : '');
       return { subject: I ? ('worldbank:' + I.code) : ('stat:' + sp.key), facet: f, dataYear, provenance,
-        rows: /^ranking/.test(f) ? list.map((r) => String((r && r.name) || '')).filter(Boolean) : [], brief: esc(brief) };   /* a map's rows are every country, which no sentence presents — its names are not carried */
+        rows: /^ranking/.test(f) ? list.map((r) => String((r && r.name) || '')).filter(Boolean) : [], brief };   /* a map's rows are every country, which no sentence presents — its names are not carried */
     }
   return { METRICS, XMET, VMET, XVMET, metAll, metKeys, metSpec, unknownMetric, isRankableCountry, metricResult };   /* ⚠ (#R199 ②) the kernel destructures exactly this set — `metNamed` has no consumer outside this file and is deliberately not in it */
 }

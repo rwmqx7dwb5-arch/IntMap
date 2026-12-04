@@ -59,6 +59,6 @@ test('R154 #4 Atlas sources — undecodable aggregator kept, labelled by publish
   /* spelling kept — the link cleaner and relevance gate are closures inside the Atlas console, reachable only through a whole answer turn */
   assert.match(html, /if\(_isAggUrl\(u\)\)\{ const dec=_decGNewsUrl\(u\); if\(dec\) u=dec; else agg=true; \}/, 'undecodable Google-News redirect flagged agg (not dropped)');
   assert.match(html, /if\(agg\) return \{url:u, host:'news\.google\.com', agg:true\};/, 'aggregator kept with agg flag');
-  assert.match(html, /const dom=\(c\.agg&&c\.src\)\?c\.src:c\.host;/, 'card domain line shows the publisher for aggregator links');
+  assert.match(html, /const (\w+)\s*=\s*c\.agg\s*&&\s*c\.src\s*\?\s*c\.src\s*:\s*c\.host;[\s\S]{0,700}class="atl-lc-d">\$\{\1\}/, 'card domain line shows the publisher for aggregator links');
   assert.match(html, /clean\.push\(\{url:cu\.url, host:cu\.host, agg:!!cu\.agg, src:String\(it\.src\|\|''\)/, 'linkCards carries src + agg');
 });

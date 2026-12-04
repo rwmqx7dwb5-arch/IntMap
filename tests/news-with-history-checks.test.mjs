@@ -126,15 +126,15 @@ test('④ the drawing states what it does not show; the card reads nothing until
   const countryItem = { analysis: { subjectLoc: [139.69, 35.69], placeKind: 'country', subjectName: 'Japan' }, _event: {} };
   win.IntMapWarFronts = { atPoint: (x, y, o) => WARS.atPoint(x, y, o), label: () => '' };
   const city = await EP.readPast(EP.eventPlace(cityItem));
-  const h1 = EP.pastHtml(city, 'en');
+  const h1 = String(EP.pastHtml(city, 'en'));
   assert.match(h1, /TIMELINE/, 'a point event draws the place card\'s own timeline');
   assert.match(h1, /not every conflict/, 'the war record says it is not every conflict');
   assert.match(h1, /a party to the war, not that fighting reached this place/, 'a side is said to be a party, not a battlefield');
-  const tk = EP.pastHtml(await EP.readPast(EP.eventPlace({ analysis: { subjectLoc: [139.69, 35.69], placeKind: 'city' }, _event: {} })), 'en');
+  const tk = String(EP.pastHtml(await EP.readPast(EP.eventPlace({ analysis: { subjectLoc: [139.69, 35.69], placeKind: 'city' }, _event: {} })), 'en'));
   assert.match(tk, /Listing neither this state nor an event in it: [^<]*/);
   const country = await EP.readPast(EP.eventPlace(countryItem));
   assert.equal(country.history.status, 'not-asked');
-  const h2 = EP.pastHtml(country, 'jp');
+  const h2 = String(EP.pastHtml(country, 'jp'));
   assert.ok(!/TIMELINE/.test(h2), 'a country-level event gets no point timeline');
   assert.match(h2, /代表点で、出来事が起きた地点ではありません/);
   /* (news-past-fixes) the election note of a country-level event speaks of the country, not of «this point» */
