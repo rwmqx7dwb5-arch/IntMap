@@ -19,6 +19,8 @@
  *    · {ohm:id}           an OpenHistoricalMap relation (CC0 1.0, a source IntMap already ships), pinned by version;
  *    · {line:[...]}       a polygon whose only land-crossing edge is a line an instrument states in coordinates
  *                         (the fiftieth parallel of the Treaty of Portsmouth) — the same evidence `within` rests on;
+ *    · {nlscCounty:'…'} a TWD97 county outline from the National Land Surveying and Mapping Center, identified
+ *                         by source COUNTYCODE. The shape selects coastal islands; dated ownership is a separate verdict.
  *    · {minus|and|or:[…]} set operations on those, so «what Czechoslovakia gained on 4 February 1920» is the
  *                         difference of two dated records, not a hand-traced outline.
  *  `--regions` (network) derives every region and writes the photograph; `--review` and `--check` read only it.
@@ -85,9 +87,10 @@ export function linesOf(expr) {
   if (expr.ohm != null) return 'ohm';
   if (expr.cshapes) return 'cshapes';
   if (expr.line) return 'treaty';
+  if (expr.nlscCounty) return 'shape';
   const kids = expr.minus || expr.and || expr.or || [];
   const ls = kids.map(linesOf);
-  return ls.includes('ohm') ? 'ohm' : ls.includes('treaty') ? 'treaty' : 'cshapes';
+  return ls.includes('ohm') ? 'ohm' : ls.includes('shape') ? 'shape' : ls.includes('treaty') ? 'treaty' : 'cshapes';
 }
 /** derive one region: `leaf(expr)` answers {ohm}/{cshapes}/{line} leaves with { mp, source } (the caller fetches) */
 export async function deriveRegion(spec, leaf, minArea) {
@@ -100,10 +103,13 @@ export async function deriveRegion(spec, leaf, minArea) {
   };
   let mp = await ev(spec.of);
   if (spec.containing) mp = mp.filter((p) => spec.containing.some(([x, y]) => inPoly(p, x, y)));
-  const geometry = roundMP(mp, minArea);
+  const lines = linesOf(spec.of);
+  /* The bundle's coarse cut floor would drop independently sourced small islands.
+     The published shorelines keep every ring that survives the coordinate precision. */
+  const geometry = roundMP(mp, lines === 'shape' ? 0 : minArea);
   if (!geometry.length) throw new Error('region ' + spec.id + ' derives to nothing');
   if (spec.containing) for (const [x, y] of spec.containing) if (!geometry.some((p) => inPoly(p, x, y))) throw new Error(`region ${spec.id} does not hold ${x},${y}, which it names`);
-  return { of: spec.of, ...(spec.containing ? { containing: spec.containing } : {}), lines: linesOf(spec.of), sources, geometry };
+  return { of: spec.of, ...(spec.containing ? { containing: spec.containing } : {}), lines, sources, geometry };
 }
 const canon = (x) => JSON.stringify(x);
 /** the photograph's problems against the ledger (a region the ledger names that the photograph lacks or derived from another expression) */
@@ -119,11 +125,21 @@ export function regionProblems(review, photo) {
     if (!Array.isArray(h.geometry) || !h.geometry.length) out.push(`region ${id} has no geometry`);
   }
   for (const id of Object.keys(have)) if (!want[id]) out.push(`the photograph holds region ${id}, which the ledger no longer names — node scripts/build-cshapes.mjs --regions`);
-  for (const c of review.cuts || []) if (!want[c.region]) out.push(`cut ${c.id} names region ${c.region}, which the ledger does not define`);
+  for (const c of review.cuts || []) {
+    if (!want[c.region]) out.push(`cut ${c.id} names region ${c.region}, which the ledger does not define`);
+    if (c.absent && (!Array.isArray(c.from) || c.from.length || have[c.region]?.lines !== 'shape')) {
+      out.push(`cut ${c.id}: adding absent land requires an independent shape and an empty donor list`);
+    }
+  }
   return out;
 }
 
 /* ── one polygon, cut ───────────────────────────────────────────────────────*/
+/** At least one part of the intersection reaches the same area floor as a cut. */
+export function overlapsRegion(P, R, rb, minArea) {
+  return meets(bboxOf([P]), rb) && pc.intersection([P], R).some((p) => polyArea(p) >= minArea);
+}
+
 /**
  * Cut one source polygon `P` (rings of coordinates) by region `R` (MultiPolygon, its bbox `rb`).
  * Returns null when the region does not take land from it, else { piece: MultiPolygon, rest: MultiPolygon, fragments }.

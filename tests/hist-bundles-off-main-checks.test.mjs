@@ -28,6 +28,7 @@
  *       the door (the records are DISCOVERED from data/border-coast.js's own registry of pools).
  * ==========================================================================*/
 import { test } from 'node:test';
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 import { clockStub } from './helpers/clock-stub.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -217,7 +218,11 @@ test('a county’s record provenance survives a tiled Worker and whole-file fall
   const { loadDoor, tileRecord } = await import('../scripts/build-hist-tiles.mjs');
   const packedBy = loadDoor();
   const regional = bundle('hist-admin-recon-sasia-oceania.js');
-  const county = regional.feats[156];
+  const inForce = 19000615;
+  const matching = regional.feats.filter((row) => row[11] === 'AUS:NSW-county:Yancowinna'
+    && ymd(row[2], row[3], row[4]) <= inForce && inForce < ymd(row[5], row[6], row[7]));
+  assert.equal(matching.length, 1, 'exactly one sourced Yancowinna county is in force');
+  const [county] = matching;
   assert.equal(county[0], 'County of Yancowinna');
   const rings = [], polygons = county[8].map(p => p.map(i => rings.push(regional.rings[i]) - 1));
   const authored = county.slice(); authored[8] = polygons;
@@ -326,7 +331,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
   const win = { IntMapGeoEngine: GE, clipLines, ownPieces, rowIsToday, addEventListener: () => {},
     IntMapTime: clockStub({ on: (fn) => clockListeners.push(fn), onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
-    IntMapMemBudget: { maySpeculate: () => false }, IntMapLabelScale: { halo: size => size } };
+    IntMapMemBudget: { maySpeculate: () => false }, ADMIN1_COLOR, ADMIN_PAINT };
   win.window = win;
   win.IntMapFetchWithin = FW;
   const ctx = vm.createContext({ window: win, console, navigator: {}, fetch: serve, Response, TextDecoder,
@@ -339,7 +344,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
      lines and binds each imported name to what THIS page's window holds under it — js/time-admin1.js's
      IntMapBorderCoast is the instance evaluated here (in a scope of its own on the same page, since both
      files now declare that name at their top level), reading this page's marks. */
-  for (const p of ['js/hist-scale.js', 'js/hist-bundles.js']) vm.runInContext(rd(p), ctx, { filename: p });
+  for (const p of ['js/hist-scale.js', 'js/hist-bundles.js', 'js/label-scale.js']) vm.runInContext(rd(p), ctx, { filename: p });
   const bc = vm.createContext({ window: win, document: ctx.document, console });
   vm.runInContext(asClassicScript(rd('js/border-coast.js')), bc, { filename: 'js/border-coast.js' });
   win.IntMapBorderCoast = bc.IntMapBorderCoast;
@@ -460,7 +465,10 @@ test('Chronos first draw retries a timed-out epoch read on the selected date, in
   await H.flush();
   assert.equal(H.sources.get('imta-src').features.length, 0);
   assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
-  assert.ok(![...H.pending.values()].some(t => t.ms === 4000));
+  const reads = H.reads.slice();
+  await H.fire(4000);
+  assert.deepEqual(H.reads, reads, 'a continuity retry must not reread a successfully drawn empty epoch');
+  assert.deepEqual(H.receipts.at(-1), ['subdivisions:a1', 1959]);
 });
 
 test('Chronos first draw holds the collection through two rejected renderer writes and repairs partial styles', async () => {

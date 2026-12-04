@@ -116,7 +116,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast, HIST_ADMIN_GAPS } from './border-coast.js';
 /* (hist-coverage) the subdivision line's colour from its owner (the hatch and the coverage label are drawn in it),
    and the one clock on a read with the host's own budget for it */
-import { ADMIN1_COLOR } from './border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT } from './border-style.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 /* (border-provenance) a press on a subdivision line names the records on either side of it */
@@ -522,22 +522,34 @@ export function timeAdmin1(HOST) {
             _ck: claimKeyOf(f) } });
         }
         const fc = changes ? changes.shapes(feats, t, cfg.gaps) : { type: 'FeatureCollection', features: feats };
-        /* (hist-admin-continuity) today's units whose record STATES a start after this date, and which of today's units a
-           tracking source covers — asked AFTER the date's own units are handed over: until the answer is in, today's line
-           is not drawn (regionOf) */
-        if (cfg.now) newerAt(t, d).catch(() => ({ newer: [], tracked: [], unknown: [] })).then((g) => {
-          fc.newer = g.newer; fc.tracked = g.tracked; fc.unknown = g.unknown;
-          /* the evidence changes which units today's supply stands in for, so the names and the era lines are derived again
-             (a unit still in force today is named and drawn by today's supply, never by its record) */
-          if (shownFC === fc && current(shownSeq)) {
-            regionFC = null;
-            if (sentFC === fc) apply(fc);   /* a pending hand-off will already see this evidence */
-          }
-        });
         // A reviewed transfer can replace its source geometry. Let the final collection
         // own the rows and rings it may still need for clicks and source detail.
         collectionViews.set(fc, {data:d, rows:ix});
         return fc;
+      }
+
+      const continuityReads = new WeakSet();
+      let continuityRetry = 0;
+      function readContinuity(fc, t, d) {
+        if (!cfg.now || fc.newer || continuityReads.has(fc)) return;
+        clearTimeout(continuityRetry); continuityRetry = 0;
+        continuityReads.add(fc);
+        newerAt(t, d).then(g => {
+          continuityReads.delete(fc);
+          fc.newer = g.newer; fc.tracked = g.tracked; fc.unknown = g.unknown;
+          // The evidence can replace both lines and labels with their present-day equivalents.
+          if (shownFC === fc && current(shownSeq)) {
+            regionFC = null;
+            if (sentFC === fc) apply(fc);   /* a pending hand-off will already see this evidence */
+          }
+        }, () => {
+          continuityReads.delete(fc);
+          const my = shownSeq;
+          if (shownFC === fc && current(my)) continuityRetry = setTimeout(() => {
+            continuityRetry = 0;
+            if (shownFC === fc && current(my)) readContinuity(fc, t, d);
+          }, 4000);
+        });
       }
 
       /* (hist-admin-continuity) the record's own dates for a row: OHM's by relation, a gap record's by its own row */
@@ -981,22 +993,11 @@ export function timeAdmin1(HOST) {
         return vtState;
       }
 
-      /* ── layers ────────────────────────────────────────────────────────────
-         ⚠ (#R212's rule, applied to the province line) Travelling in time must change
-         WHERE a boundary runs, not what a boundary LOOKS like. Every value below is the
-         one `ref-admin1` uses (js/app-body.js) and `ofm-admin1` uses (js/place-labels.js),
-         read out of js/border-style.js / IntMapLabelScale rather than re-typed; the
-         literals are only the fallback for a page where those have not evaluated, and
-         they are the same numbers. The deeper tier is the same colour at a lower weight,
-         for the same reason a map draws a county thinner than a state: it is subordinate,
-         not different in kind. */
+      // All supplies for a display level use the same paint.
       function ensure(labelData, key = null) {
         try {
           if (!_imCanDraw()) return false;
           if (sentFC && !hasStyle(false)) sentFC = null;   /* any replacement source starts empty */
-          const BS = (window.IntMapBorderStyle || {});
-          const COL = BS.admin1 || '#cba6f7';
-          const W = BS.admin1Width || ['interpolate', ['linear'], ['zoom'], 1, 0.45, 4, 0.75, 8, 1.15, 12, 1.6];
           if (!GE().layers.hasSource(cfg.src)) {
             GE().layers.addSource(cfg.src, { type: 'geojson', data: labelData || EMPTY(), attribution: 'OpenHistoricalMap (CC0)' });
             labelSourceKey = key;
@@ -1007,7 +1008,7 @@ export function timeAdmin1(HOST) {
              reads on top of a provincial one — the order `ref-admin1`/`borders-only-line`
              already have at Now. */
           const before = ['imtb-lbl', 'ofm-admin1', 'ofm-country', 'ofm-city'].find(id => { try { return !!GE().layers.has(id); } catch (_) { return false; } });
-          const PAINT = { 'line-color': COL, 'line-opacity': cfg.deep ? 0.55 : 0.82, 'line-dasharray': cfg.deep ? [2, 2] : [3, 2], 'line-width': cfg.deep ? ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.9, 13, 1.3] : W };
+          const PAINT = ADMIN_PAINT(cfg.displayLevel);
           if (!GE().layers.has(cfg.line)) GE().layers.add(Object.assign({
             id: cfg.line, type: 'line', source: cfg.lnSrc,
             layout: { visibility: 'none', 'line-join': 'round' },
@@ -1051,7 +1052,7 @@ export function timeAdmin1(HOST) {
              name is already baked into `NAME` above, which is exactly the case readerFont()
              exists for (js/time-borders.js `_ERAFONT`, #R309). */
           const FONT = readerFont();
-          const SIZE = (function () { try { return window.IntMapLabelScale.place('admin1'); } catch (_) { return ['interpolate', ['linear'], ['zoom'], 4, 9.5, 7, 11.5]; } })();
+          const SIZE = window.IntMapLabelScale.admin(cfg.displayLevel);
           const useLabels = !labelsOutdated();
           if (useLabels && !GE().layers.has(cfg.lbl)) {
             GE().layers.add({
@@ -1070,7 +1071,7 @@ export function timeAdmin1(HOST) {
                    bottom, for a feature that somehow arrived without a measured area. */
                 'symbol-sort-key': ['coalesce', ['get', SORT_PROP], 0]
               },
-              paint: { 'text-color': COL, 'text-halo-color': 'rgba(0,0,0,0.9)', 'text-halo-width': window.IntMapLabelScale.halo(1.5), 'text-opacity': cfg.deep ? 0.8 : 1 }
+              paint: { 'text-color': PAINT['line-color'], 'text-halo-color': 'rgba(0,0,0,0.9)', 'text-halo-width': window.IntMapLabelScale.halo(1.5), 'text-opacity': cfg.displayLevel === 1 ? 1 : 0.8 }
             });
             fitLabelNames();
           }
@@ -1142,9 +1143,10 @@ export function timeAdmin1(HOST) {
               if (sent && revisitsFrontier) frontierDirty = true;
               sentFC = fc; drawnDay = day;
               clearTimeout(drawRetry); drawRetry = 0;
-              if (declaredSeq !== my) { declaredSeq = my; _declare(); }
+              const newDate = declaredSeq !== my;
+              if (newDate) { declaredSeq = my; _declare(); }
               if (!sent || revisitsFrontier) schedulePresent();
-              if (!sent) { try { cfg.onApply?.(fc); } catch (_) {} }
+              if (!sent || newDate) { try { cfg.onApply?.(fc); } catch (_) {} }
               return;
             }
           }
@@ -1182,6 +1184,7 @@ export function timeAdmin1(HOST) {
       function clear() {
         active = false; seq++; shownKey = null; shownFC = null; sentFC = null; shownWhen = null; drawnDay = null; vtSince = 0; vtAt = null; aimDate = null; presentStyle = false;
         clearTimeout(readRetry); readRetry = 0;
+        clearTimeout(continuityRetry); continuityRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
         clearTimeout(_pollT); _pollT = 0;
         clearTimeout(_presT); _presT = 0; presentNames = []; region = null; regionFC = null;
@@ -1226,6 +1229,7 @@ export function timeAdmin1(HOST) {
       async function go(when) {
         active = true; wantedWhen = when; const my = ++seq;
         clearTimeout(readRetry); readRetry = 0;
+        clearTimeout(continuityRetry); continuityRetry = 0;
         clearTimeout(drawRetry); drawRetry = 0;
         const [y, m, dd] = partsOfDay(when);
         const stamp = when instanceof Date && !isNaN(when.getTime()) ? when : new Date(y, 6, 1, 12, 0, 0);
@@ -1260,6 +1264,7 @@ export function timeAdmin1(HOST) {
         const key = keyFor(d, y, m, dd);
         if (shownKey === key) {
           shownSeq = my; shownWhen = stamp;
+          readContinuity(shownFC, _ymd(y, m, dd), d);
           handoff(my);
           return;
         }
@@ -1273,7 +1278,10 @@ export function timeAdmin1(HOST) {
           } catch (_) { return; }
           if (!current(my)) return;
         }
-        shownKey = key; shownSeq = my; shownWhen = stamp; apply(fc);
+        shownKey = key; shownSeq = my; shownWhen = stamp;
+        apply(fc);
+        // The existing boundary collection can draw while the continuity evidence is read.
+        readContinuity(fc, _ymd(y, m, dd), d);
       }
 
       async function relocalize() {
@@ -1283,6 +1291,7 @@ export function timeAdmin1(HOST) {
           const fc = await fcAt(_D, w.getFullYear(), w.getMonth() + 1, w.getDate());
           if (!current(my) || shownKey !== key) return;   /* the reader moved on while it was asked */
           cache.set(key, fc); apply(fc);
+          readContinuity(fc, _ymd(...partsOfDay(w)), _D);
         } catch (_) {}
       }
 
@@ -1296,7 +1305,7 @@ export function timeAdmin1(HOST) {
         presentEvidence: (p, level) => changes?.evidenceOnPresent(shownFC, p, level) || null,
         earlierSurvey: (p) => p && changes?.earlier(shownFC?.adminChangeDay, p.lng, p.lat),
         setActive: v => { active = v; }, isActive: () => active, key: () => shownKey,
-        fc: () => shownFC, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
+        fc: () => shownFC, sent: () => current(declaredSeq) ? sentFC : null, when: () => shownWhen, data: (fc = shownFC) => dataFor(fc),
         geom: ix => { try { return _D ? geomOf(dataFor(shownFC), ix) : null; } catch (_) { return null; } },
         contains
       };
@@ -1363,8 +1372,7 @@ export function timeAdmin1(HOST) {
     /* ⚠ (#R604) `lo`/`hi` ARE THE SAME LEVELS THE BUNDLE WAS BUILT FROM, and they are stated here
        rather than inside the filter because the two supplies must answer for the same tier or the
        fallback would be a different map. Levels 1-2 are the COUNTRY border and belong to
-       js/time-borders.js; levels 7-9 exist in the tiles but not at Now (`ref-admin2` stops at 6), and
-       #R212's rule is that travelling may not change what KIND of thing the map is willing to show. */
+       js/time-borders.js; historical bundle coverage determines the available label levels. */
     /* ⚠ (#R719) THE GAP RECORDS ARE A LIST, BECAUSE THERE ARE TWO OF THEM NOW. #R669 spliced
        data/hist-kuni.js into the first tier and wrote the splice for exactly one file — the global,
        the border-coast set key ('hk') and the row's own index were all singular. A second derived
@@ -1384,16 +1392,16 @@ export function timeAdmin1(HOST) {
     const GAPS = HIST_ADMIN_GAPS;
     /* (hist-modern-admin) `now` — the tier has a present-day counterpart drawn at Now (`ref-admin1` at levels 3-4,
        `ref-admin2` at 5-6), so where its units are today's, today's line and (first tier) today's names stand in.
-       The third tier has none: levels 7+ are not drawn at Now, so there is no «today's line» to hand it to. */
+       The third tier has no continuity hand-off: a present-day tile alone supplies no historical evidence. */
     const T1 = makeTier({ key: 'a1', file: 'data/hist-admin1.js', global: '__HISTADM1', set: 'ha', lo: 3, hi: 4,
                           gaps: GAPS, gapSrc: 'imta-gap-src', gapLine: 'imta-gap-line', onApply: () => _know.schedule(),
-                          src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', deep: false, minZ: 0,
+                          src: 'imta-src', lnSrc: 'imta-ln-src', line: 'imta-line', vtLine: 'imta-vt-line', lbl: 'imta-lbl', displayLevel: 1, minZ: 0,
                           now: { nowSrc: 'imta-now-src', nowLine: 'imta-now-line', vtoSrc: 'imta-vto-src', vtoLine: 'imta-vto-line', names: true } });
     const T2 = makeTier({ key: 'a2', file: 'data/hist-admin2.js', global: '__HISTADM2', set: 'ha2', lo: 5, hi: 6,
-                          src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', deep: true, minZ: DEEP_Z,
+                          src: 'imta2-src', lnSrc: 'imta2-ln-src', line: 'imta2-line', vtLine: 'imta2-vt-line', lbl: 'imta2-lbl', displayLevel: 2, minZ: DEEP_Z,
                           now: { nowSrc: 'imta2-now-src', nowLine: 'imta2-now-line', vtoSrc: 'imta2-vto-src', vtoLine: 'imta2-vto-line', names: false } });
     const T3 = makeTier({ key: 'a3', file: 'data/hist-admin3.js', global: '__HISTADM3', set: 'ha3', lo: 7, hi: 7,
-                          src: 'imta3-src', lnSrc: 'imta3-ln-src', line: 'imta3-line', vtLine: 'imta3-vt-line', lbl: 'imta3-lbl', deep: true, minZ: DEEP3_Z });
+                          src: 'imta3-src', lnSrc: 'imta3-ln-src', line: 'imta3-line', vtLine: 'imta3-vt-line', lbl: 'imta3-lbl', displayLevel: 3, minZ: DEEP3_Z });
     const TIERS = [T1, T2, T3];
 
     /* ══ (hist-admin-continuity, 2026-12-02) THE HATCH NOW MARKS ONLY GROUND THE MAP CANNOT ANSWER FOR ══════════
@@ -1423,7 +1431,20 @@ export function timeAdmin1(HOST) {
        when both are drawn, so the count at the reader's date is the pairs whose two rows are on the map. */
     const _know = (function () {
       const SRC = 'imta-know-src', LSRC = 'imta-know-lbl-src', FILL = 'imta-know-fill', LBL = 'imta-know-lbl', IMG = 'imta-know-hatch';
-      let mod = null, seq = 0, timer = 0, sig = null, last = null, ledger = null, ledgerP = null, img = false;
+      let mod = null, seq = 0, timer = 0, sig = null, last = null, published = null, ledger = null, ledgerP = null, img = false;
+      function currentCollection() {
+        const fc = T1.sent();
+        // The dated rows arrive before continuity evidence. Computing with its lists still
+        // undefined turns that intermediate frame into an apparently completed 0% result.
+        return active && fc?.newer ? fc : null;
+      }
+      const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang;
+      const ready = () => published === lastWhen && measured(currentCollection());
+      function declare() {
+        published = lastWhen;
+        _applyNow();
+        IntMapTime.drawn?.('subdivisions:coverage', T1.when());
+      }
       const load = () => mod || (mod = import('./hist-knowledge.js').catch(() => { mod = null; return null; }));
       function claims() {
         if (ledger) return Promise.resolve(ledger);
@@ -1487,11 +1508,12 @@ export function timeAdmin1(HOST) {
       }
       async function compute() {
         const my = ++seq;
-        if (!active) return;
-        const fc = T1.fc();
-        if (!fc) return;
-        if (sig && sig[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang) return;
-        const M = await load(); if (!M || my !== seq || !active) return;
+        const fc = currentCollection();
+        if (!fc || ready()) return;
+        if (measured(fc)) { declare(); return; }
+        const lang = HOST.lang;
+        const current = () => my === seq && currentCollection() === fc && HOST.lang === lang;
+        const M = await load(); if (!M || !current()) return;
         /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
            tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
            the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
@@ -1506,7 +1528,7 @@ export function timeAdmin1(HOST) {
         }
         const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
         const r = M.unknownGround(pol, units);
-        const by = await claims(); if (my !== seq || !active) return;
+        const by = await claims(); if (!current()) return;
         const k = { seam: 0, duplicate: 0, contested: 0 };
         if (by) {
           const live = new Map(); for (const f of fc.features) { const ck = f.properties && f.properties._ck; if (ck) live.set(ck, f); }
@@ -1517,22 +1539,32 @@ export function timeAdmin1(HOST) {
           }
         }
         for (const lf of r.labels.features) { lf.properties.txt = text(lf.properties); lf.properties.rank = -lf.properties.pct; }
+        if (!ensure()) return;
+        const L = GE().layers;
+        L.setSourceData(SRC, r.areas);
+        L.setSourceData(LSRC, r.labels);
+        if (!current() || !L.has(FILL) || !L.has(LBL)) return;
         last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
-        sig = [fc, fc.newer, HOST.lang];
-        if (ensure()) { try { GE().layers.setSourceData(SRC, r.areas); GE().layers.setSourceData(LSRC, r.labels); } catch (_) {} }
-        _applyNow();
+        sig = [fc, fc.newer, lang];
+        declare();
       }
       return {
         schedule() { clearTimeout(timer); timer = setTimeout(() => { compute().catch(() => {}); }, 120); },
         /* asked again whenever the map settles, and a no-op when the collection has not moved */
-        settle() { const fc = T1.fc(); if (active && (!sig || sig[0] !== fc || sig[1] !== (fc && fc.newer))) this.schedule(); },
+        settle() { if (currentCollection() && !ready()) this.schedule(); },
         relabel() { sig = null; this.schedule(); },
-        clear() { seq++; clearTimeout(timer); sig = null; last = null;
+        clear() { seq++; clearTimeout(timer); sig = null; last = null; published = null;
           try { if (GE().layers.hasSource(SRC)) GE().layers.setSourceData(SRC, { type: 'FeatureCollection', features: [] }); } catch (_) {}
           try { if (GE().layers.hasSource(LSRC)) GE().layers.setSourceData(LSRC, { type: 'FeatureCollection', features: [] }); } catch (_) {} },
         reassert() { img = false; sig = null; if (active) this.schedule(); },
-        visible(on) { try { for (const id of [FILL, LBL]) if (GE().layers.has(id)) GE().layers.setLayout(id, 'visibility', on ? 'visible' : 'none'); } catch (_) {} },
-        state: () => last
+        visible(on) {
+          const visibility = on && ready() ? 'visible' : 'none';
+          try {
+            const L = GE().layers;
+            for (const id of [FILL, LBL]) if (L.has(id) && L.getLayout?.(id, 'visibility') !== visibility) L.setLayout(id, 'visibility', visibility);
+          } catch (_) {}
+        },
+        state: () => ready() ? last : null
       };
     })();
     let active = false, lastWhen = null;
@@ -1545,28 +1577,22 @@ export function timeAdmin1(HOST) {
        one queryRenderedFeatures per idle until the first tile paints and nothing afterwards. */
     try { GE().events.on('idle', () => { if (active) { for (const t of TIERS) { t.vtProbe(); t.schedulePresent(); } _know.settle(); } }); } catch (_) {}
 
-    /* ══ (#R564) THE PRESENT-DAY DEEPER TIER — the same kind of thing at the same zoom ═══════════
-       `ref-admin1` (js/app-body.js) filters the live tiles to admin_level 3-4. Without this the map
-       would offer counties in 1900 and nothing at Now, i.e. the time machine would change what the
-       map is WILLING to show rather than where the boundaries run — the failure #R212 named. The
-       modern half costs no bundle at all: OpenMapTiles already carries levels 5-8 in the same
-       `boundary` layer, so it is one filter and one minzoom.
-       ⚠ `maritime != 1` is the same clause `ref-admin1` and `borders-only-line` carry, and it is why
-       the present-day lines stop at the shore. The era tiers reach the same answer from the other
-       end — data/border-coast.js, which measures the record against the planet's coastline. */
+    // OpenFreeMap's existing boundary source also carries lower levels at local zooms.
     function ensureModernDeep() {
       try {
-        if (!_imCanDraw() || GE().layers.has('ref-admin2')) return;
-        if (!GE().layers.hasSource('ofm')) return;
-        const BS = (window.IntMapBorderStyle || {});
-        const before = ['ofm-admin1', 'ofm-country', 'ofm-city'].find(id => { try { return !!GE().layers.has(id); } catch (_) { return false; } });
-        GE().layers.add({
-          id: 'ref-admin2', type: 'line', source: 'ofm', 'source-layer': 'boundary', minzoom: DEEP_Z,
-          filter: ['all', ['>=', ['get', 'admin_level'], 5], ['<=', ['get', 'admin_level'], 6], ['!=', ['get', 'maritime'], 1]],
-          layout: { visibility: 'none', 'line-join': 'round' },
-          paint: { 'line-color': BS.admin1 || '#cba6f7', 'line-opacity': 0.55, 'line-dasharray': [2, 2],
-                   'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 0.9, 13, 1.3] }
-        }, before);
+        if (!_imCanDraw() || !GE().layers.hasSource('ofm')) return;
+        const before = ['ref-admin1', 'ofm-admin1', 'ofm-country', 'ofm-city'].find(id => GE().layers.has(id));
+        for (const { lo, hi, minZ, displayLevel } of [T3.cfg, T2.cfg]) {
+          const id = 'ref-admin' + displayLevel;
+          if (GE().layers.has(id)) continue;
+          const filter = ['all', ['>=', ['get', 'admin_level'], lo], ['!=', ['get', 'maritime'], 1]];
+          if (displayLevel === 2) filter.push(['<=', ['get', 'admin_level'], hi]);
+          GE().layers.add({
+            id, type: 'line', source: 'ofm', 'source-layer': 'boundary', minzoom: minZ, filter,
+            layout: { visibility: 'none', 'line-join': 'round' },
+            paint: ADMIN_PAINT(displayLevel),
+          }, before);
+        }
       } catch (_) {}
     }
 
@@ -1606,6 +1632,7 @@ export function timeAdmin1(HOST) {
         if (on) ensureModernDeep();
         show('ref-admin1', on && !traveling);
         show('ref-admin2', on && !traveling);
+        show('ref-admin3', on && !traveling);
         for (const t of TIERS) {
           /* ⚠ (#R604) TWO SUPPLIES, ONE LINE ON SCREEN. The tile layer is the boundary; the bundle
              layer is what is shown INSTEAD of it, and only while the tiles have never been observed
@@ -1712,6 +1739,7 @@ export function timeAdmin1(HOST) {
          Drawing nothing for a moment is correct; drawing the wrong thing is not. So travel is declared
          here, synchronously, and the era units arrive when they arrive. */
       if (!active) { active = true; for (const t of TIERS) t.setActive(true); _applyNow(); }
+      else _know.visible(false);
       hideOutdatedNames();
       _tick = setTimeout(() => { try { T1.go(w); _deep(); } catch (_) {} }, 45);
     });

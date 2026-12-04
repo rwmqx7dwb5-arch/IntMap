@@ -22,6 +22,7 @@
  *  calls (#R680: a hand list drops the third tier the day it is added).
  * ==========================================================================*/
 import { rowIsToday } from '../js/admin-present.js';
+import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -67,7 +68,7 @@ function tiers() {
     const minZ = mz == null ? null : (/^\d+$/.test(mz) ? +mz : +((new RegExp('const ' + mz + String.raw` = (\d+);`).exec(TA) || [])[1]));
     out.push({ key: get('key'), file: get('file'), global: get('global'), src: get('src'),
                line: get('line'), vtLine: get('vtLine'), lbl: get('lbl'),
-               lo: num('lo'), hi: num('hi'), minZ, deep: /deep:\s*true/.test(body) });
+               lo: num('lo'), hi: num('hi'), minZ, displayLevel: num('displayLevel') });
   }
   return out;
 }
@@ -325,6 +326,7 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT });
   win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
@@ -385,7 +387,7 @@ test('#R700 ② 束の線は「タイルが来ない」と実証されるまで�
 });
 
 test('#R700 ③ 深い層は縮尺で閉じている——2本の束の線が同時に出る条件の一つ', async () => {
-  const T = tiers(), deep = T.filter((t) => t.deep);
+  const T = tiers(), deep = T.filter((t) => t.displayLevel > 1);
   assert.ok(deep.length, '深い層が1つも見つからない');
   const H = tierHarness({ zoom: Math.max.apply(null, T.map((t) => t.minZ || 0)) });
   H.travel(1900);
@@ -400,7 +402,7 @@ test('#R700 ③ 深い層は縮尺で閉じている——2本の束の線が同
   }
   const zs = deep.map((t) => t.minZ);
   assert.equal(new Set(zs).size, zs.length, '2つの深い層が同じ縮尺を名乗っている——どちらかは自分の中央値から導かれていない');
-  for (const t of T.filter((x) => !x.deep)) assert.equal(H.minzoom(t.line), undefined, `${t.line}: 第1級の線に縮尺の下限が付いた`);
+  for (const t of T.filter((t) => t.displayLevel === 1)) assert.equal(H.minzoom(t.line), undefined, `${t.line}: 第1級の線に縮尺の下限が付いた`);
 });
 
 test('#R700 ④ レイヤーを切った読者には、時代の区分線は1本も出ない', async () => {
@@ -449,20 +451,20 @@ test('#R700 ⑥ 出典ページは9言語とも、いま同梱されている記
   }
 });
 
-test('#R700 ⑦ docs/FILES.md と CI の説明が述べる数が、同梱のバイトと一致する', () => {
-  const FILES = read('docs/FILES.md'), CI = read('.github/workflows/ci.yml');
+test('#R700 ⑦ docs/FILES.md が述べる数が、同梱のバイトと一致する', () => {
+  const FILES = read('docs/FILES.md');
   for (const t of tiers()) {
     const d = bundle(t), bytes = lfBytes(t.file);   /* 改行設定に依存しない——上の ⑤ を参照 */
     assert.ok(has(FILES, d.feats.length), `docs/FILES.md: ${t.file} の件数が ${d.feats.length} ではない`);
     assert.ok(has(FILES, d.rings.length), `docs/FILES.md: ${t.file} の rings が ${d.rings.length} ではない`);
     assert.ok(FILES.includes((bytes / 1000000).toFixed(2) + ' MB'), `docs/FILES.md: ${t.file} の大きさが ${(bytes / 1000000).toFixed(2)} MB ではない`);
   }
-  /* CI が「全環を焼き直す」と言うときの環の数は、印の記録が自分で数えている数 */
+  /* 全環を再導出する CI の説明は docs/FILES.md にある数を参照する。 */
   const ctx = { window: {} }; vm.createContext(ctx);
   vm.runInContext(read('data/border-coast.js'), ctx, { filename: 'border-coast.js' });
   const sets = ctx.window.__IMBCOAST.sets;
   const rings = Object.keys(sets).reduce((a, k) => a + sets[k].rings, 0);
-  assert.ok(has(CI, rings), `.github/workflows/ci.yml: 再導出される環は ${rings} 本`);
+  assert.ok(has(FILES, rings), `docs/FILES.md: 再導出される環は ${rings} 本`);
 });
 
 /* ══ #R705 — the dates of a subdivision, from the record to the popup ═══════════════════════

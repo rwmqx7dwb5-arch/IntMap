@@ -1,0 +1,16 @@
+{
+  "about": "Land a treaty or an act of annexation states was held by no state before a date. A sheet of data/hist-eras-rest.js that names a holder there before that date is cut at it (scripts/build-hist-clio.mjs `statelessRows`). Each entry names the land by its ISO 3166-2 code in data/admin1-world.json.gz and carries the instrument that says so.",
+  "land": [
+    {
+      "iso": "NO-21",
+      "en": "Svalbard",
+      "until": "1925-08-14",
+      "stated": "Terra nullius until the Treaty concerning Spitsbergen (signed Paris 1920-02-09) entered into force on 1925-08-14; Article 1 recognises Norwegian sovereignty from then. The historical-basemaps sheets 1880-1920 name Sweden–Norway / Norway there.",
+      "source": {
+        "publisher": "Government of Norway (regjeringen.no), Meld. St. 26 (2023–2024) on Svalbard",
+        "url": "https://www.regjeringen.no/en/documents/meld.-st.-26-20232024/id3041130/?ch=2",
+        "retrievedAt": "2026-12-03"
+      }
+    }
+  ]
+}

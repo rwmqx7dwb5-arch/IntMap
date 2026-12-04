@@ -59,7 +59,10 @@ import { secretKey } from "./supabase-keys.js";
    (input/output) — gpt-5.6-terra, the model it replaces, was $2/$12. All three take reasoning effort
    low/medium/high (the only values callOpenAI sends) and the Responses API's hosted web_search.
    Expires when OpenAI ships a newer point release of any of the three. */
+import { LIQUID_DECISION_MODEL } from "./atlas-input-limits.js";
+
 export const OPENAI_DEFAULT_MODEL = "gpt-6.2-sol";
+export { LIQUID_DECISION_MODEL };
 /* (#R722) What answers when the default cannot, IN ORDER — ai-proxy walks it one step per 403/404
    model_not_found. ⚠ ORDER IS THE POLICY: newest first, oldest-and-known-good last. */
 export const FALLBACK_CHAIN = ["gpt-6.1-terra", "gpt-6-luna"];
@@ -85,6 +88,7 @@ export const PROVIDER_DEFAULT_MODEL = Object.freeze({
    OpenAI cache writes and reads are mutually exclusive input categories; their rates are documented
    at https://developers.openai.com/api/docs/guides/prompt-caching. */
 export const MODEL_PRICE_USD_PER_MTOK = Object.freeze({
+  [LIQUID_DECISION_MODEL]: Object.freeze({ input: 0.042, cached: 0.042, output: 0 }),
   "gpt-6.1-sol": Object.freeze({ input: 2, cached: 0.1, output: 10 }),
   "gpt-6-sol": Object.freeze({ input: 2, cached: 0.2, output: 10 }),
   "gpt-6.2-sol": Object.freeze({ input: 2, cached: 0.1, output: 10 }),
@@ -198,7 +202,7 @@ export function providerBudgetMs(streaming, startedAt, now) {
 /* The hosts a paid key is sent to. The door refuses any other host, so it cannot be used as a
    general fetch; the regression test refuses a bare fetch to any of these outside the door. A new
    provider is added HERE, and the test then holds every function to the door for it too. */
-export const PROVIDER_HOSTS = Object.freeze(["api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com"]);
+export const PROVIDER_HOSTS = Object.freeze(["api.openai.com", "api.anthropic.com", "generativelanguage.googleapis.com", "api.liquid.ai"]);
 
 /* ══ ③ A PROVIDER FAILURE CARRIES A STATUS AND A LENGTH ══════════════════════════════════════════
    ⚠ THE UPSTREAM BODY IS NOT OURS TO REPEAT. Every one of these functions stores or returns what a

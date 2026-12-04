@@ -271,7 +271,8 @@ export function withoutCorroboratedOverlap(features, visible, epsKm) {
  *     same named boundary. Use its precision for the minimum run only. Proximity and the reciprocal
  *     direction checks still use epsKm against the actual lines being compared.
  * Returns { era: what the record still draws, modern: today's pieces drawn in its place,
- *           matchedKm (record line handed over), candidateKm (record line within eps of today's), eraKm }.
+ *           matchedKm (record line handed over), candidateKm (record line within eps of today's),
+ *           comparableKm (nearby stretches that run along today's border and can be handed over), eraKm }.
  */
 export function samePlace(era, modern, opts) {
   const eps = +opts.epsKm, step = Math.max(eps / 4, +opts.stepKm || 0);
@@ -279,7 +280,7 @@ export function samePlace(era, modern, opts) {
   const min = (corroborating > 0 ? Math.min(eps, corroborating) : eps) * MIN_RUN_EPS;
   const excluded = opts.excluded || (() => false);
   const eraFeats = era || [], modFeats = modern || [];
-  if (+opts.stepKm > eps) return { era: eraFeats, modern: [], matchedKm: 0, candidateKm: 0, eraKm: 0, unresolved: true };
+  if (+opts.stepKm > eps) return { era: eraFeats, modern: [], matchedKm: 0, candidateKm: 0, comparableKm: 0, eraKm: 0, unresolved: true };
   const M = densify(modFeats, step);
   /* the record's lines are read only where today's lines are (the tiles on screen), widened by the farthest a
      projection looks */
@@ -319,9 +320,14 @@ export function samePlace(era, modern, opts) {
      but it does not stay beside today's line as a doubled stroke either */
   const copy = eligible ? keepLongGroups(E, E.map((p, i) => !eligible[p.f] && besideKept(p, i) && !excluded(...mid(p))), min) : null;
   const eGone = E.map((p, i) => (eRun[i] && besideKept(p, i)) || !!copy?.[i]);
-  let matchedKm = 0, eraKm = 0, candidateKm = 0;
-  E.forEach((p, i) => { eraKm += p.len; if (eGone[i]) matchedKm += p.len; if (close[i]) candidateKm += p.len; });
-  const result = { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, eraKm };
+  let matchedKm = 0, eraKm = 0, candidateKm = 0, comparableKm = 0;
+  E.forEach((p, i) => {
+    eraKm += p.len;
+    if (close[i]) candidateKm += p.len;
+    if (eRun[i] || copy?.[i]) comparableKm += p.len;
+    if (eGone[i]) matchedKm += p.len;
+  });
+  const result = { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, comparableKm, eraKm };
   if (opts.captureEra) result.eraMatched = rebuild(eraFeats, E, eGone);
   return result;
 }

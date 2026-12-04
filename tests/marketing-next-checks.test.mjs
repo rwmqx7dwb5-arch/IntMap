@@ -48,6 +48,8 @@ test('② named days say what the border record says on them, and nothing it doe
   /* 1945-08-15: Korea under Japan, Taiwan and Karafuto end; the two zones of occupation begin — in Japanese as the map writes them */
   const k45 = day('08-15', '1945-08-15')[0];
   assert.deepEqual(enNames(k45.appeared).sort(), ['Korea (USA)', 'Korea (USSR)']);
+  const k53 = day('07-27', '1953-07-27')[0];
+  assert.deepEqual(k53?.redrawn.map((p) => p.gw[0]), [731, 732], 'the armistice redraws both political outlines');
   for (const n of ['Korea (Japan)', 'Taiwan (Japan)', 'Karafuto (Japan)']) assert.ok(enNames(k45.ended).includes(n), n + ' ends on 1945-08-15');
   assert.equal(k45.ended.find((p) => p.en === 'Korea (Japan)').jp, '朝鮮（日本）');
   /* (era-names-by-day) named as the map names it from that day — the former state of 1947–1971, not the present-day

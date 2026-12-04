@@ -82,6 +82,7 @@ test('1900 with late OHM rows unreadable after its index arrived: readable Cliop
     __HISTBLATE: late,
     __HISTCLIO: fixtureHandle([[{ en: 'Cliopatria' }, null, ...span]], 18860101),
     __HISTCOASTSNAP: fixtureHandle([], 18860101),
+    __HISTERASREST: { data: { snaps: [] } },
   };
   const { api, window } = await timeBorders({ lang: 'en' });
   window.IntMapHistBundles = { open: async ({ global }) => records[global] ?? null };

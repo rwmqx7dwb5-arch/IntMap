@@ -667,6 +667,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   引き、「この年代の地方区分の記録なし」「地方区分の記録はこの土地の N% だけ」と書く。旅行時に `js/hist-knowledge.js` を動的
   import し、区分と国境の後に計算する（古い日付の結果は捨てる）。レイヤー行の注記と `coverage().known` はその日付の割合と、
   `data/hist-claims.json` の二重主張を種類別に述べ、Atlas の `time.coverage` が読む。
+  日付を動かすと、要求した日付の区分と継続性の入力が揃うまで被覆は未測定になる。斜線面と説明ラベルの両方を地図へ渡した時点で
+  Chronos に `subdivisions:coverage` の受領記録を付ける。画面を検証するときは、さらにレンダラーの idle を待つ。
 - Cesium は透明な全球画像を最下層に持ち（部分範囲の極域画像が全体へ伸びない）、背景色は最前面の可視 background から更新する。Cesium へ渡す
   ベクタタイルの面は Mercator 座標でタイル範囲に切り、低ズームでは半球未満に分け、穴を保持し辺を補間する。輪郭線は元の辺を個別にタイル範囲へ
   切る（面の切断の閉じ辺や描画 buffer を海岸線として描かない）。同一 ID 地物の更新は削除通知と追加通知を分ける（通知停止区間で両方行うと SDK が
@@ -706,7 +708,9 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   世界資料の収録期間を越えた日の現代基図には過去年への適用未確認の状態を付け、別の資料で確認した内陸の所属は範囲と期間を限定して返す。
   [局所境界と根拠の契約（§7.13）](../MAP-LAYERS.md)
 - **1886–2019 の国境は「日」で引く**（`js/time-borders.js` の `csFC`）。年月日はローカルの getter（`getFullYear` / `getMonth` / `getDate`）で取る
-  （`iso` は UTC なので東半球では前日になる）。年だけを渡す経路（`IntMapTime.setYear()`）は6月15日を置く。束は 710 レコード・**369 の変化日**。
+  （`iso` は UTC なので東半球では前日になる）。年だけを渡す経路（`IntMapTime.setYear()`）は6月15日を置く。
+  国境の輪郭と史料に基づく裁定は `scripts/build-cshapes.mjs` と `scripts/cshapes/review.json` に記録し、記録件数と変化日は出荷する束から求める。
+  年別地図から補う面は、各日に読める日単位の記録と Cliopatria が述べる面を引いて描く。年別の面自身が切り替わる日は、Chronos と地点照会の両方で同じ区間を使う。
 - **キャッシュの鍵は「エポック」**——その日以前で最も新しい変化日（`csEpoch`）。もう 1 つの軸は名前の表の年（`_csNameKey`。`_CS_ERA` の年単位の
   規則が切り替わりうる各年の 1 月 1 日を表から導く）。`[y,m,d]` の規則は記録の境に縛られているので軸は要らない。
 - **変化日の索引は多角形と同じレコードから導出する**（`csBounds`：開始日と終了日の翌日）。`IntMapTimeBorders` が `changeAfter` / `changeBefore` /
@@ -733,9 +737,10 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 - **OHM の `end_date` は排他で、CShapes の終了日は包含**（`hbFC` は `開始 ≤ その日 < 終了`、`csFC` は `開始 ≤ その日 ≤ 終了`。`hbBounds` は終了日
   そのもの、`csBounds` は翌日を境界に取る）。
 - **描かれる線は多角形の輪郭ではない**（`data/border-coast.js`・`scripts/build-border-coast.mjs`）。同梱の海岸線（`data/coastline.json.gz`＝Natural Earth
-  1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、15の束（`cshapes` /
+  1:10m・2 km 許容）に対して、辺のどこか1点でも `INLAND_KM` より内陸なら境界、そうでなければ海岸線の写しと判定し、17の束（`cshapes` /
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
-  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon`）の全リング **137,578 本**について「描く run」を
+  `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` / `hist-admin-recon` /
+  `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania`）の全リング **146,348 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /
@@ -980,8 +985,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
     シナイ＝パレスチナ・セルビア（1914）・コーカサス・メソポタミア・ルーマニア（WW1）、ポーランド・フランス・東部・フィンランド・北アフリカ・イタリア・
     西部（1944）・中国・ノルウェー・ギリシャ＝イタリア・バルカン（1941）・ビルマ（WW2）。
   - 太平洋には戦線を引かない（記録は作戦の集合。東経100度以東・南緯12度〜北緯45度の箱に入るものが 71 件で 1939–45 の各年に分布）。戦役が終わった戦線は
-    `until` で切る。`scripts/wars/places.mjs`（戦域ごとの `places-<戦争>.mjs` を束ねる）の地名はどこかから必ず引かれる。輪郭が「その日の姿」でない戦争は
-    戦線を明示する（CShapes の朝鮮半島の形は 1953 年の休戦線なので、開戦日の 38 度線を戦線として引き両方の朝鮮を切る）。
+    `until` で切る。`scripts/wars/places.mjs`（戦域ごとの `places-<戦争>.mjs` を束ねる）の地名はどこかから必ず引かれる。朝鮮戦争では国境を越えて動く支配域を当日の戦線で切り分ける。
 - **年次系列を持たない指標に、誤った年を付さない**（公開系列が無いものは版を明示するだけ）。
 - **衛星の夜間光（`dl-nightsat`）と地球の夜側は、同じ 1 つの epoch を Chronos から引く**（`js/night-lights.js` ＝ `window.IntMapNightLights`）。層に自分の
   年は無く、凡例の年の行は `legendClockYear` で Chronos に書く。LIVE なら最新の epoch、`ERA_FROM`（＝ 2012）より前は epoch なし（何も描かず凡例が理由を

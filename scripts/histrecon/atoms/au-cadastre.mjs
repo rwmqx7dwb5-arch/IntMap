@@ -2,7 +2,7 @@
  * scripts/histrecon/atoms/au-cadastre.mjs   (hist-reconstruction · atom set «au-cadastre@…»)
  *
  * ATOMS = the cadastral divisions the Australian colonies were divided into (counties and their like),
- * as each state's survey office publishes them today. One atom set for all of Australia's colonial
+ * as the current cadastral sources publish them. One atom set for all of Australia's colonial
  * divisions, because a dossier's present-day country (AUS) may draw on only one atom set at a time
  * (build-hist-admin-recon.mjs `sameLandClaims`); each colony's layer is a `group`, and a dossier names the
  * groups it partitions (`atomGroups`).
@@ -13,10 +13,11 @@
  * again would not be a subdivision. The colony's own division is its counties: the colonial censuses
  * tabulated by county, and NSW's 141 counties covered the whole colony from 1884.
  *
- * TODAY'S LINE IS THE LINE (.agents/rules/historical-verification.md §0b): a county's boundary is drawn
- * as the survey office publishes it today unless a source records a change to it. The dossier states,
- * per county, the year of erection; before it, the ground is `unresolved` (it lay in squatting / land
- * districts no atom carries).
+ * TODAY'S LINE IS THE LINE (.agents/rules/historical-verification.md §0b): the dossiers use the
+ * published cadastral line where the record is continuous. Victoria's dossier cites the gazetted
+ * definitions and amendments on the affected spans and marks the later geometry as approximate
+ * while the corresponding historical boundaries remain unverified. Ground before the county's
+ * documented existence is `unresolved` (earlier squatting or land districts have no atoms here).
  *
  * PINNING: a live ArcGIS service has no commit, so the fetched collection is reduced to what the atoms
  * use (id, name, geometry at 1e-7°), ordered by id, and its SHA-256 is recorded below with the date
@@ -64,13 +65,34 @@ export const LAYERS = [
     fetched: '2026-12-03',
     sha256: '8d2f46d00a2c7bcbca1999b5a89cfcb12f0af641d1c1f9edb9cb44a30c207c7f',
   },
+  {
+    /* Victoria's survey office publishes no county layer (DataVic and the Vicmap Admin service were searched 2026-12-03).
+       The ArcGIS Online account athomas3_UOM, affiliated with the University of Melbourne, uploaded «Counties of Victoria»
+       on 2024-01-10. The item states no survey date, method or licence. Checked 2026-12-03 against
+       an independent reading: for 1,777 of the 1,787 Vicmap parishes whose county both the county articles and the
+       1876-based county map settle, the parish lies mostly in this layer's county of that name; its outer line matches
+       the Vicmap parishes' union at IoU 0.9999 (scripts/histrecon/sasia-oceania/vic-parish-county.json `check`). */
+    group: 'VIC', country: 'AUS', idPrefix: 'VIC-CTY-',
+    publisher: 'athomas3_UOM (ArcGIS Online; University of Melbourne affiliated account)',
+    title: 'Counties of Victoria — the cadastral counties of Victoria (37 counties)',
+    url: 'https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0',
+    item: 'https://www.arcgis.com/home/item.html?id=7fa4ac730d1746c4bc45ea5741ec891a',
+    query: 'query?where=1%3D1&outFields=County1&outSR=4326&f=geojson',
+    idField: 'County1', nameField: 'County1',
+    licence: 'unknown', licenceUrl: 'https://www.arcgis.com/home/item.html?id=7fa4ac730d1746c4bc45ea5741ec891a',
+    attribution: 'athomas3_UOM, Counties of Victoria (ArcGIS Online item 7fa4ac730d1746c4bc45ea5741ec891a, uploaded 2024-01-10)',
+    creditRow: 'athomas3_UOM — Counties of Victoria (ArcGIS Online)',
+    fetched: '2026-12-03',
+    sha256: '0a06b95313b26ef5d4bf062a6ddd40544ab66b365ff3a4dc96a587a682235676',
+  },
 ];
 
 export const SOURCE = {
-  publisher: 'Australian state survey offices (NSW Spatial Services; the LIST, Tasmania)',
+  publisher: LAYERS.map((layer) => layer.publisher).join(' / '),
   title: 'Cadastral counties of the Australian colonies, as published today',
   url: LAYERS[0].url,
-  licence: 'per layer — CC BY 4.0 (NSW Spatial Services), CC BY 3.0 AU (the LIST, Tasmania); each layer and its licence in scripts/histrecon/atoms/au-cadastre.mjs and in each record',
+  licence: 'per layer — ' + LAYERS.map((layer) => layer.group + ': ' + layer.licence).join(', ')
+    + '. Each layer and its licence are listed in scripts/histrecon/atoms/au-cadastre.mjs and in each record.',
   licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/scripts/histrecon/atoms/au-cadastre.mjs',
   attribution: true, creditRequired: true,
 };
@@ -103,9 +125,13 @@ export function reduce(layer, fc) {
 const memo = new Map();
 async function layerRows(layer) {
   if (memo.has(layer.group)) return memo.get(layer.group);
-  const file = path.join(cacheDir(), 'au-cadastre-' + layer.group + '-' + layer.fetched + '.json');
+  const dir = cacheDir();
+  const file = path.join(dir, 'au-cadastre-' + layer.group + '-' + layer.fetched + '.json');
+  // Earlier snapshots used the atom prefix in their cache name.
+  const prior = path.join(dir, 'au-cadastre-' + layer.idPrefix.replace(/-$/, '') + '-' + layer.fetched + '.json');
+  const cached = fs.existsSync(file) ? file : prior;
   let red;
-  if (fs.existsSync(file)) red = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (fs.existsSync(cached)) red = JSON.parse(fs.readFileSync(cached, 'utf8'));
   else {
     /* one pass, or a reason (.agents/rules/one-pass-or-a-reason.md §5): fetched again only after an observed 5xx or
        network error, at most 3 attempts, each printed; a 4xx is final */
@@ -127,6 +153,8 @@ async function layerRows(layer) {
       throw new Error('au-cadastre ' + layer.group + ': the publisher now answers ' + red.sha256 + ', pinned ' + layer.sha256 + ' — the lines may have moved; re-read the dossier and re-pin (INTMAP_AU_CADASTRE_REPIN=1)');
     fs.writeFileSync(file, JSON.stringify(red));
   }
+  if (red.sha256 !== layer.sha256 && !process.env.INTMAP_AU_CADASTRE_REPIN)
+    throw new Error('au-cadastre ' + layer.group + ': the cached answer ' + red.sha256 + ' is not the pinned ' + layer.sha256 + ' — re-read the dossier and re-pin');
   memo.set(layer.group, red);
   return red;
 }
