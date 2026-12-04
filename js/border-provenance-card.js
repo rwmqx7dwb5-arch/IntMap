@@ -23,6 +23,7 @@ import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
 import { distM } from './routing-ops.js';
 import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource, frontierSourcePoint } from './border-provenance.js';
+import { boundaryTimeFacts, indexedBoundaryRecord } from './hist-boundary-times.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export const BorderProvenanceCard = (function () {
@@ -38,12 +39,7 @@ export const BorderProvenanceCard = (function () {
   /* the row the index holds for a side, only when its fingerprint is the drawn row's */
   async function indexRow(side, indexReads) {
     const ix = side && side.index; if (!ix) return null;
-    const j = await indexReads.get(ix.name); if (!j) return { missing: 'index' };
-    const set = j.sets[ix.file]; const rows = set ? (Array.isArray(set) ? set : set.rows) : null;
-    const r = rows && rows[ix.i];
-    if (!r) return { missing: 'row', head: j };
-    if (r[0] !== ix.key) return { missing: 'stale', head: j };
-    return { row: r, head: j, set: Array.isArray(set) ? null : set };
+    return indexedBoundaryRecord(side, await indexReads.get(ix.name));
   }
 
   /* ── words ───────────────────────────────────────────────────────────────── */
@@ -97,7 +93,6 @@ export const BorderProvenanceCard = (function () {
     if ((side.rec === 'ohm' || side.rec === 'ohm-late') && ixr && ixr.row && ixr.row[1] != null) {
       const r = ixr.row, raw = isEnd ? r[5] : r[2], by = isEnd ? r[6] : r[3], basis = isEnd ? r[7] : r[4];
       const tagName = isEnd ? 'end_date' : 'start_date', q = raw == null ? null : '«' + raw + '»';
-      const read = ixr.head ? (ixr.head.retrievedAt || ixr.head.built || '?') : '?';
       const own = raw == null ? T('the relation itself states no ' + tagName, 'リレーション自身は ' + tagName + ' を述べていない') : T('the relation\'s own ' + tagName + ' is ' + q, 'リレーション自身の ' + tagName + ' は ' + q);
       if (by === 'upstream') return isEnd ? T('Until ' + shown + ' (exclusive) — OpenHistoricalMap\'s ' + tagName + ' ' + q, shown + ' まで（当日は含まない）— OpenHistoricalMap の ' + tagName + ' ' + q)
         : T('From ' + shown + ' — OpenHistoricalMap\'s ' + tagName + ' ' + q, shown + ' から — OpenHistoricalMap の ' + tagName + ' ' + q);
@@ -111,7 +106,7 @@ export const BorderProvenanceCard = (function () {
       if (basis === 'window-start') return T('From ' + shown + ' — this file begins where CShapes begins; ' + own, shown + ' から — この記録は CShapes が始まる日から始まる。' + own);
       if (basis === 'window-end') return T('Until ' + shown + ' — this file ends there; ' + own, shown + ' まで — この記録はそこで終わる。' + own);
       if (basis === 'cut-cshapes') return T(lab + ' ' + shown + ' — cut where CShapes changes the ground beside it; ' + own, shown + (isEnd ? ' まで' : ' から') + ' — 隣の CShapes が土地を変える日で切っている。' + own);
-      return T(lab + ' ' + shown + ' — the map draws this day; ' + own + ' (read ' + read + ')', shown + (isEnd ? ' まで' : ' から') + ' — 地図はこの日で描いている。' + own + '（' + read + ' に読んだもの）');
+      return T(lab + ' ' + shown + ' — the map draws this day; ' + own, shown + (isEnd ? ' まで' : ' から') + ' — 地図はこの日で描いている。' + own);
     }
     if (side.rec === 'clio' && ixr && ixr.row && ixr.row[1] != null) {
       const r = ixr.row, by = isEnd ? r[6] : r[4], basis = isEnd ? r[7] : r[5], raw = isEnd ? r[3] : r[2];
@@ -188,7 +183,7 @@ export const BorderProvenanceCard = (function () {
     else if (d && d.state === 'unread') out.push(T('Whether a finer zoomed-in outline exists is read only when you zoom in', '拡大時の細かい輪郭があるかは、拡大したときに読み込む'));
     if (!sharedFrontier) {
       if (side.tiles === 'live') out.push(T('The subdivision line you see is OpenHistoricalMap\'s own vector-tile geometry, not simplified by IntMap', '見えている区分線は OpenHistoricalMap 自身のベクタタイルの形で、IntMap は簡略化していない'));
-      else if (side.tiles === 'absent') out.push(T('OpenHistoricalMap\'s tiles did not arrive, so the line is this record\'s outline', 'OpenHistoricalMap のタイルが届かなかったので、線はこの記録の輪郭'));
+      else if (side.tiles === 'absent') out.push(T('The line uses this record’s outline. An equivalent OpenHistoricalMap segment was not confirmed here.', 'この線は記録の輪郭です。この区間で一致する OpenHistoricalMap の線を確認できませんでした。'));
     }
     return out;
   }
@@ -202,7 +197,7 @@ export const BorderProvenanceCard = (function () {
     return out;
   }
 
-  async function sideHtml(side, w, HOST, indexReads, sharedFrontier) {
+  async function sideHtml(side, w, HOST, indexReads, timelines, sharedFrontier) {
     const T = w.T;
     const ixr = await indexRow(side, indexReads);
     const set = ixr && ixr.set;
@@ -224,6 +219,16 @@ export const BorderProvenanceCard = (function () {
     const ids = idsHtml(side, ixr, w); if (ids.length) row(T('Identifiers', '識別子'), br(ids));
     if (side.sheet != null) row(T('Dates', '日付'), T('none — this shape belongs to the sheet for ' + w.year(side.sheet) + '; the map shows the sheet nearest to the date', 'なし — この形は ' + w.year(side.sheet) + ' の年代図のもので、地図はその日付に最も近い年代図を示している'));
     else if (side.start) { row(T('From', 'から'), edgeText(side, 'start', ixr, w)); row(T('Until', 'まで'), edgeText(side, 'end', ixr, w)); }
+    const times = boundaryTimeFacts(side, ixr);
+    timelines.set(side, times);
+    if (times.sourceReference != null && side.sheet == null) row(T('Period covered by the source', '資料の対象時点'), typeof times.sourceReference === 'object'
+      ? [times.sourceReference.start, times.sourceReference.end].filter(value => value != null).join(' – ') || JSON.stringify(times.sourceReference)
+      : String(times.sourceReference));
+    if (times.publishedAt != null) row(T('Source publication', '資料の公開'), String(times.publishedAt));
+    if (times.updatedAt != null) row(T('Source update', '資料の更新'), String(times.updatedAt));
+    if (times.retrievedAt != null) row(T('Retrieved by IntMap', 'IntMap の取得'), String(times.retrievedAt));
+    if (times.adoptedAt != null) row(T('Adopted by IntMap', 'IntMap の採用'), String(times.adoptedAt));
+    if (times.compiledAt != null) row(T('Compiled by IntMap', 'IntMap のデータ生成'), String(times.compiledAt));
     const geo = geometryLines(side, set, w, sharedFrontier); if (geo.length) row(T('Geometry', '幾何'), br(geo));
     /* (hist-coverage-approx-line) a span whose dossier says the unit is stated but its LINE is today's carried back */
     if (side.dates && side.dates.line && side.dates.line.certainty === 'approximate') row(T('Outline', '輪郭'), br([T('approximate — the unit and its dates are stated; the line is today\'s outline carried back and is not established as it ran then', '近似 — 単位と日付は述べられているが、線は今日の輪郭を遡らせたもので、当時の線としては確定していない'), side.dates.line.note]));
@@ -294,7 +299,7 @@ export const BorderProvenanceCard = (function () {
     const labels = [...new Set(sources.filter(s => s.status === 'unavailable').map(s => s.file || s.id))];
     return labels.length ? T('Sources that could not be checked', '確認できなかった資料') + ' · ' + labels.join(' · ') : '';
   }
-  async function render(prov, HOST, GE, indexes = new Map()) {
+  async function render(prov, HOST, GE, indexes = new Map(), timelines = new Map()) {
     const w = W(HOST), T = w.T;
     const when = prov.date ? (prov.date.exact ? w.day([prov.date.y, prov.date.m, prov.date.d]) : w.year(prov.date.y)) : null;
     const title = prov.kind === 'line' ? T('Where this line comes from', 'この線の根拠') :
@@ -320,7 +325,7 @@ export const BorderProvenanceCard = (function () {
           : names.length === 1 ? T('The edge of ' + names[0] + ' — no shape of this kind is drawn on the other side at this date', names[0] + ' の縁 — この日付では反対側にこの種類の形は描かれていない')
             : (sec.line ? '' : T('No shape of this kind is drawn under the press', '押した場所にこの種類の形は描かれていない'));
       } else lead = sides.length || sec.line ? '' : T('No shape of this kind is drawn here at this date', 'この日付ではここにこの種類の形は描かれていない');
-      const sh = []; for (const s of sides) sh.push(await sideHtml(s, w, HOST, indexReads, sec.line?.sharedFrontier));
+      const sh = []; for (const s of sides) sh.push(await sideHtml(s, w, HOST, indexReads, timelines, sec.line?.sharedFrontier));
       const evidence = sec.line && sec.line.continuity, review = evidence && evidence.review;
       body.push(html`<div style="margin-top:10px;"><div style="font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase;">${fam}</div>${lead ? html`<div style="font-size:12px;margin-top:3px;color:var(--text-main);">${lead}</div>` : ''}${evidence ? html`<div class="bp-continuity">${prov.kind === 'radius' ? T('At the search centre · ', '検索の中心点 · ') : ''}${boundaryWords(evidence, HOST.lang)}${evidence.survey ? html` · ${link(evidence.survey, T('Boundary data', '境界データ'))}` : ''}${evidence.dateSource ? html` · ${link(evidence.dateSource, T('Transfer record', '編入の記録'))}` : ''}${review && review.url ? html` · ${link(review.url, T('Read the source', '資料を読む'))}` : ''}</div>` : ''}${lineHtml(sec, w, GE)}${sh}</div>`);
     }
@@ -454,9 +459,11 @@ export const BorderProvenanceCard = (function () {
     if (!prov) return R(false, warn(K.esc(T('Which line? Press a border on the map, or name a place or give coordinates.', 'どの線ですか？ 地図の境界線を押すか、地名か座標を指定してください。'))), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: true, userGoalSatisfied: false, produced: [] } });
     const GE = () => IntMapGeoEngine;
     const indexes = new Map();
-    const card = await render(prov, HOST, GE, indexes);
+    const timelines = new Map();
+    const card = await render(prov, HOST, GE, indexes, timelines);
     const sources = [...(prov.sources || []), ...indexes.values()];
-    prov = { ...prov, sources };
+    prov = { ...prov, sources, sections: prov.sections.map(section => section.sides
+      ? { ...section, sides: section.sides.map(side => ({ ...side, times: timelines.get(side) })) } : section) };
     const unavailable = sources.some(source => source.status === 'unavailable');
     const exec = { borderSource: prov };
     if (!prov.sections.length && unavailable && !sources.some(source => source.status === 'read')) {

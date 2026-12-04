@@ -62,6 +62,7 @@
  * ==========================================================================*/
 
 import { read, temporalMismatch } from './data-governance.js';
+import { makeGisSemantics } from './gis-semantics.js';
 
 export function makeGisOps() {
   return (function () {
@@ -6409,6 +6410,32 @@ export function makeGisOps() {
        あの op の行が**左側の身元を運んでいない**（`_overlayId` は右側のもの）ためで、区分の対応表は
        両側の身元が無ければ対応表ではない。使っているのは同じ kernel の同じ扉・同じ索引・同じ
        面積関数で、新しい幾何は 1 つも無い。 */
+    function compareBoundaryBasis(ds) {
+      // The layer declarations can name today's geography without claiming a fixed year.
+      return geoBasisOf(ds) ?? (ds.provenance?.geoBasis?.borders === 'present' ? { borders: 'present' } : null);
+    }
+
+    function compareBoundaryTime(R, ds, basis, region) {
+      // A fixed boundary already says its year. A changing boundary can use the region's verified period.
+      const period = basis?.borders === 'as-of-period' && typeof R.timeSpan === 'function'
+        ? R.timeSpan(ds, region ? { properties: region.props } : null)
+        : null;
+      return { basis, period };
+    }
+
+    function compareValueEvidence(R, ds, field) {
+      const semantics = makeGisSemantics({ data: R, mount: false }).describe(ds.id);
+      const column = semantics?.columns?.find(c => c.name === field);
+      const source = read(ds.provenance);
+      return {
+        field,
+        input: ds.id,
+        basis: column?.basis?.value ?? null,
+        observed: column?.timeMeaning?.value?.observed ?? semantics?.time?.observed?.value ?? null,
+        target: column?.timeMeaning?.value?.target ?? semantics?.time?.target?.value ?? source.period ?? source.asOf ?? null,
+      };
+    }
+
     async function runCompareZones(aDs, bDs, params, R, ctx) {
       const GG = geometry();
       if (!GG || typeof GG.coverage !== 'function') return fail('geometry-unavailable', { needs: 'coverage' });
@@ -6425,10 +6452,26 @@ export function makeGisOps() {
       const agg = field ? aggregationVerdict(qs.spec, 'sum', 'space') : null;
       const apportionable = !!(agg && agg.verdict !== 'refused' && agg.verdict !== 'needs-weight');
       const outName = field ? (wordOf(params.outName) || (field + '_apportioned')) : null;
-      if (outName && (hasField(aDs, outName) || hasField(bDs, outName))) return fail('output-column-in-use', { name: outName });
+      const temporalColumns = ['_compareBoundaryA', '_compareBoundaryB', '_compareValueTime', '_compareValueBasis'];
+      if (outName && (temporalColumns.includes(outName) || hasField(aDs, outName) || hasField(bDs, outName))) {
+        return fail('output-column-in-use', { name: outName });
+      }
 
       const timeA = timeStatement(R, aDs), timeB = timeStatement(R, bDs);
-      for (const b of B) b.areaKm2 = areaKm2(b.geometry);
+      const basisA = compareBoundaryBasis(aDs), basisB = compareBoundaryBasis(bDs);
+      const boundary = { a: compareBoundaryTime(R, aDs, basisA), b: compareBoundaryTime(R, bDs, basisB) };
+      const value = field ? compareValueEvidence(R, aDs, field) : null;
+      const valueTime = value ? { observed: value.observed, target: value.target } : null;
+      const allocation = field ? {
+        method: apportionable ? 'area-share' : null,
+        assumption: apportionable ? 'uniform-within-source-unit' : null,
+        estimatedRows: 0, declinedRows: 0,
+      } : null;
+      const comparison = { boundary, value, allocation };
+      for (const b of B) {
+        b.areaKm2 = areaKm2(b.geometry);
+        b.boundaryTime = compareBoundaryTime(R, bDs, basisB, b);
+      }
       const cand = candidateSource(B);
       const led = makeGeoLedger();
       const out = [];
@@ -6438,6 +6481,7 @@ export function makeGisOps() {
         const a = A[i];
         const aArea = areaKm2(a.geometry);
         const av = field ? R.asNumber(a.props[field]) : null;
+        const boundaryA = compareBoundaryTime(R, aDs, basisA, a);
         cand.each(a.bbox, 0, (b) => {
           const r = GG.attempt.intersection(a.geometry, b.geometry);
           if (!led.ok(r)) return true;
@@ -6451,18 +6495,23 @@ export function makeGisOps() {
             _compareShareOfA: (aArea > 0) ? (ia / aArea) : null,
             _compareShareOfB: (b.areaKm2 > 0) ? (ia / b.areaKm2) : null,
             _compareTimeA: timeA, _compareTimeB: timeB,
+            _compareBoundaryA: boundaryA, _compareBoundaryB: b.boundaryTime,
           };
           if (field) {
+            extra._compareValueTime = valueTime;
+            extra._compareValueBasis = value.basis;
             if (!apportionable) extra._compareApportionWhy = (agg && agg.why) ? String(agg.why) : 'quantity-undeclared';
             else if (av == null) extra._compareApportionWhy = 'value-unreadable';
             else if (!(aArea > 0)) extra._compareApportionWhy = 'source-unit-has-no-area';
             else {
               extra[outName] = av * (ia / aArea);
-              extra._compareApportionBy = 'area-share';
+              extra._compareApportionBy = allocation.method;
               /* ⚠ 仮定は出力に載る。面積で按分することは「その単位の中では一様に分布している」と
                  述べることであり、述べずに数だけ配るのは読者に検証させない。 */
-              extra._compareApportionAssumption = 'uniform-within-source-unit';
+              extra._compareApportionAssumption = allocation.assumption;
+              allocation.estimatedRows++;
             }
+            if (extra._compareApportionWhy) allocation.declinedRows++;
           }
           matched++;
           out.push({ type: 'Feature', properties: extra, geometry: r.geometry });
@@ -6488,6 +6537,7 @@ export function makeGisOps() {
             properties: {
               _compare: tag, _areaKm2: areaKm2(fin.geometry),
               _compareTimeA: timeA, _compareTimeB: timeB,
+              _compareBoundaryA: boundary.a, _compareBoundaryB: boundary.b,
             },
             geometry: fin.geometry,
           });
@@ -6512,12 +6562,14 @@ export function makeGisOps() {
         matched: matched, a: A.length, b: B.length,
         /* ⚠ 述べられていない時点は「述べられていない」と載る。片方の日付をもう片方に代入しない。 */
         time: { a: timeA, b: timeB },
+        comparison,
         apportioned: field ? apportionable : null,
         apportionWhy: (field && !apportionable && agg) ? (agg.why || null) : null,
         partition: { a: partition(A), b: partition(B) },
       };
-      const res = withGeoStats({ ok: true, features: out }, led, stats);
-      if (res.ok) res.resolved = { compareZones: { time: stats.time, apportioned: stats.apportioned, column: outName } };
+      // Crosswalk fragments compare two geographies. Their shape carries no single validity axis.
+      const res = withGeoStats({ ok: true, features: out, validTime: 'none' }, led, stats);
+      if (res.ok) res.resolved = { compareZones: { time: stats.time, apportioned: stats.apportioned, column: outName, comparison } };
       return res;
     }
 
@@ -7715,7 +7767,8 @@ export function makeGisOps() {
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
     // A replay can select a different row or carry a different unit and input lineage.
-    const KERNEL_VERSION = 'ops-19';
+    // A zone comparison also distinguishes value dates from the dates of both boundaries.
+    const KERNEL_VERSION = 'ops-20';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,

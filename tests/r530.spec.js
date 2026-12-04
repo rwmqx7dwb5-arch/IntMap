@@ -186,10 +186,24 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
       }
       return n;
     };
+    const rendered = layers => m.queryRenderedFeatures({ layers });
+    function segments(features) {
+      const out = new Set();
+      for (const { geometry } of features) {
+        const paths = geometry.type === 'LineString' ? [geometry.coordinates] : geometry.coordinates;
+        for (const path of paths) for (let i = 1; i < path.length; i++) {
+          const pair = [path[i - 1], path[i]].map(p => p.slice(0, 2).join(',')).sort();
+          if (pair[0] !== pair[1]) out.add(pair.join('/'));
+        }
+      }
+      return out;
+    }
+    const fine = segments(rendered(['imta-vt-line', 'imta-vto-line']));
+    const fallback = segments(rendered(['imta-line']));
     return {
       vt: m.queryRenderedFeatures({ layers: ['imta-vt-line', 'imta-vto-line'] }).length,
       vtVerts: verts(['imta-vt-line', 'imta-vto-line']),
-      bundleVisible: m.getLayoutProperty('imta-line', 'visibility'),
+      doubledSegments: [...fallback].filter(segment => fine.has(segment)).length,
       vtState: (window.IntMapTimeAdmin1.tileState ? window.IntMapTimeAdmin1.tileState() : null),
       src: (m.getLayer('imta-vt-line') || {}).source,
       /* ⚠ MapLibre's StyleLayer exposes it as `sourceLayer`, not as the style-spec's
@@ -216,12 +230,11 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
   });
   expect(supply.vtVerts, `the tile line carries ${supply.vtVerts} vertices in view — no better than the bundle`)
     .toBeGreaterThan(200);
-  /* ⚠ 束の予備は、**タイルが来ないという証拠が出るまで**出さない。最初の版は逆（既定で出して、
-     タイルが描けたら隠す）で、実測すると**同じ境界が同じ色の破線で二重に、しかも二つの解像度で**
-     描かれる窓ができた。予備が「代わるもの」より先に見えているなら、それは予備ではない。 */
+  /* 部分的にタイルが届くと、同じ画面に二つの供給元の線があってよい。
+     線源が同時に見えるかではなく、同じ区間を両方描いたかを確認する。 */
   expect(supply.vtState, 'the tiles were never observed painting').toBe('live');
-  expect(supply.bundleVisible, 'both supplies are painting at once, at two different resolutions').toBe('none');
-  expect(bundleVerts, 'sanity: the bundle fallback is still built, it is just not shown').toBeGreaterThan(0);
+  expect(supply.doubledSegments, 'the same visible segment is painted by both supplies').toBe(0);
+  expect(bundleVerts, 'sanity: the bundle fallback is still built for other sections').toBeGreaterThan(0);
 
   /* ══ (#R564) ここから 3 つは同じ 1 回の時間旅行から読める ════════════════════════════════
      ⚠ どれも**ブラウザにしか訊けない**。①「印がレイヤーへ届いているか」は node からは見えず

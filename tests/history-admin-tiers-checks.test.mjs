@@ -21,10 +21,11 @@
  *  reads source it says why. ⚠ The tier list is DISCOVERED from the module's own `makeTier({…})`
  *  calls (#R680: a hand list drops the third tier the day it is added).
  * ==========================================================================*/
-import { rowIsToday } from '../js/admin-present.js';
+import { clipLines, detailedLineCoverage, ownPieces, rowIsToday, PRESENT_EPS_KM } from '../js/admin-present.js';
 import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from '../js/border-style.js';
 import * as displayHierarchy from '../js/admin-display-hierarchy.js';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import { decimalsOf, shapesAt } from '../js/border-provenance.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -300,13 +301,14 @@ test('#R700 ① 各層の宣言 tolerance と、格納されたジオメトリ�
    painted-tile count are the knobs). 合成の束（同梱の 26 MB は読まない——ここで測るのは可視性の規則）. */
 function tierHarness(opts = {}) {
   const layers = new Map(), sources = new Map(), handlers = new Map();
-  const state = { zoom: opts.zoom == null ? 7 : opts.zoom, painted: 0 };
+  const state = { zoom: opts.zoom == null ? 7 : opts.zoom, painted: [], bounds: [[9, 39], [14, 42]] };
   const L = {
     hasSource: (id) => sources.has(id),
     addSource: (id, spec) => sources.set(id, { spec, data: null }),
     setSourceData: (id, d) => { if (sources.has(id)) sources.get(id).data = d; },
     has: (id) => layers.has(id),
     add: (spec) => layers.set(spec.id, { spec, visibility: (spec.layout && spec.layout.visibility) || 'visible' }),
+    remove: (id) => layers.delete(id),
     setLayout: (id, k, v) => { if (layers.has(id) && k === 'visibility') layers.get(id).visibility = v; },
     setFilter: () => {}
   };
@@ -316,8 +318,8 @@ function tierHarness(opts = {}) {
     emit: (n) => { for (const f of (handlers.get(n) || [])) f(); }
   };
   const GE = { hasRenderer: () => true, ready: () => true, layers: L, events: bus,
-               camera: { getZoom: () => state.zoom },
-               coords: { queryRenderedFeatures: () => new Array(state.painted).fill({}) } };
+               camera: { getZoom: () => state.zoom, getBounds: () => state.bounds },
+               coords: { queryRenderedFeatures: (_geometry, spec) => state.painted.filter(f => spec?.layers?.includes(f.layer.id)) } };
   const synth = (n) => {
     const rings = [], feats = [];
     for (let i = 0; i < n; i++) {
@@ -328,13 +330,21 @@ function tierHarness(opts = {}) {
   };
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
-  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, displayHierarchy, booleanPointInPolygon });
+  if (opts.countryFrame) win.IntMapTimeBorders = {
+    drawnAt: () => ({ y: state.year, m: 6, d: 15 }),
+    currentFC: () => opts.countryFrame,
+  };
+  Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, displayHierarchy, booleanPointInPolygon,
+    clipLines, detailedLineCoverage, ownPieces, rowIsToday, PRESENT_EPS_KM, decimalsOf, shapesAt });
+  win.registerReader = reader => { win.__adminReader = reader; };
   win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
   win.IntMapMemBudget = { deviceIsPhone: () => true };
   win.IntMapBorderCoast = { marks: () => null, lineGeom: () => null, load: () => Promise.resolve(null),
-                            onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) };
+    onArrive: () => {}, wholeLines: (fc) => ({ type: 'FeatureCollection', features: fc.features.map(f => ({
+      type: 'Feature', properties: f.properties, geometry: { type: 'MultiLineString', coordinates: f.geometry.coordinates },
+    })) }) };
   for (const t of tiers()) win[t.global] = synth(3);
   const box = () => ({ checked: opts.layerOff ? false : true, closest: () => null });
   const ctx = {
@@ -358,8 +368,8 @@ function tierHarness(opts = {}) {
   assert.equal(typeof ctx.timeAdmin1, 'function', 'js/time-admin1.js must export its factory timeAdmin1');
   const mod = ctx.timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
   return {
-    mod, bus, state, layers,
-    travel: (y) => mod._go(vm.runInContext(`new Date(Date.UTC(${y}, 5, 15))`, ctx)),
+    mod, bus, state, layers, sources, sides: (lng, lat) => win.__adminReader.sidesAt({ lng, lat }, 0.001),
+    travel: (y) => { state.year = y; mod._go(vm.runInContext(`new Date(Date.UTC(${y}, 5, 15))`, ctx)); },
     advance: (ms) => vm.runInContext(`globalThis.__NOW += ${ms};`, ctx),
     vis: (id) => (layers.has(id) ? layers.get(id).visibility : null),
     minzoom: (id) => (layers.has(id) ? layers.get(id).spec.minzoom : null)
@@ -381,11 +391,73 @@ test('#R700 ② 束の線は「タイルが来ない」と実証されるまで�
   await settle();
   assert.equal(H.mod.tileState(), 'absent', 'タイルが描かないまま猶予を過ぎても absent にならない');
   for (const t of T) assert.equal(H.vis(t.line), 'visible', `${t.line}: 実証された欠落でも束が立たない`);
-  /* 1枚でも描けば、粗い線は引っ込む */
-  H.state.painted = 3; H.bus.emit('idle');
+  // The west half of one unit side arrives. Its east half and the other units remain readable.
+  const top = T[0];
+  const supply = (coordinates, level = 4, end = 1950) => ({ type: 'Feature', layer: { id: top.vtLine },
+    properties: { type: 'administrative', admin_level: level, start_decdate: 1800, end_decdate: end },
+    geometry: { type: 'LineString', coordinates } });
+  const labels = H.sources.get(top.src).data;
+  H.state.painted = [supply([[10, 40], [10.5, 40]]), supply([[10.75, 39.5], [10.75, 40.5]]),
+    supply([[12, 40], [13, 40]], 6)];
+  H.bus.emit('idle');
   await settle();
   assert.equal(H.mod.tileState(), 'live');
-  for (const t of T) assert.equal(H.vis(t.line), 'none', `${t.line}: タイルが戻っても粗い線が残る`);
+  assert.equal(H.vis(top.line), 'visible', 'a tile in the west erased all the other boundaries');
+  const lines = () => H.sources.get(H.layers.get(top.line).spec.source).data.features;
+  const horizontal = (f, x) => {
+    const paths = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    return paths.some(line => line.some(([a, b], i) => i && b === 40 && line[i - 1][1] === 40 &&
+      Math.min(a, line[i - 1][0]) < x && x < Math.max(a, line[i - 1][0])));
+  };
+  assert.ok(lines().some(f => horizontal(f, 10.75)), 'the failed half was not drawn');
+  assert.ok(lines().some(f => horizontal(f, 12.5)), 'a different unit was not drawn');
+  assert.ok(!lines().some(f => horizontal(f, 10.25)), 'the arrived stroke was doubled');
+  assert.equal(H.sides(10.25, 40).find(f => f.recordName === 'U0').tiles, 'live');
+  assert.equal(H.sides(10.75, 40).find(f => f.recordName === 'U0').tiles, 'absent');
+  assert.equal(H.sides(12.5, 40).find(f => f.recordName === 'U2').tiles, 'absent');
+  assert.equal(H.sources.get(top.src).data, labels, 'a line handoff displaced the independent name and polygon supplies');
+  assert.equal(H.mod.coverage().units, 3);
+
+  H.state.bounds = [[10, 39], [15, 42]];
+  H.state.painted = [];
+  H.bus.emit('moveend'); H.bus.emit('idle');
+  await settle();
+  assert.equal(H.mod.tileState(), 'absent', 'a previous view left the tier permanently live');
+  assert.ok(lines().some(f => horizontal(f, 10.25)), 'a line from the old view still erased the new fallback');
+
+  H.travel(1940);
+  H.state.painted = [supply([[10, 40], [10.5, 40]], 4, 1910)];
+  await settle();
+  H.advance(60000); H.bus.emit('idle');
+  await settle();
+  assert.ok(lines().some(f => horizontal(f, 10.25)), 'a stale result from a different date erased the line');
+});
+
+test('a date-ranked tile replaces only its painted interval and cannot erase a fallback on another date', async () => {
+  const countryFrame = { type: 'FeatureCollection', features: [{
+    type: 'Feature', properties: { _gw: 365 }, geometry: { type: 'Polygon',
+      coordinates: [[[9, 39], [11.5, 39], [11.5, 42], [9, 42], [9, 39]]] },
+  }] };
+  const H = tierHarness({ countryFrame }), top = tiers()[0];
+  const alternate = top.vtLine + '-rank-2';
+  H.travel(1930);
+  await settle(32);
+  assert.equal(H.vis(alternate), 'visible');
+  H.advance(6001);
+  H.state.painted = [{ type: 'Feature', layer: { id: alternate },
+    properties: { type: 'administrative', admin_level: 4, start_decdate: 1800 },
+    geometry: { type: 'LineString', coordinates: [[10, 40], [10.5, 40]] } }];
+  H.bus.emit('idle');
+  await settle();
+  const source = () => H.sources.get(H.layers.get(top.line).spec.source).data;
+  assert.equal(H.sides(10.25, 40).find(f => f.recordName === 'U0').tiles, 'live');
+  assert.equal(H.sides(10.75, 40).find(f => f.recordName === 'U0').tiles, 'absent');
+  assert.ok(source().features.some(f => f.properties._ix === 2), 'neighbouring unconfirmed line remains');
+  H.travel(1900);
+  await settle(32);
+  H.bus.emit('idle');
+  assert.equal(H.vis(alternate), null);
+  assert.equal(H.sides(10.25, 40).find(f => f.recordName === 'U0').tiles, 'absent');
 });
 
 test('#R700 ③ 深い層は縮尺で閉じている——2本の束の線が同時に出る条件の一つ', async () => {

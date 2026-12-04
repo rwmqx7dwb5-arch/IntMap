@@ -1177,6 +1177,8 @@ set `INTMAP_GIS_GDAL=1`, and run
 
 The Overture and GeoParquet checks verify range offsets, object versions, consumer acknowledgement, exact window selection, held releases and column metadata against synthetic files. The STAC early-ready checks follow successive unusable and usable candidates, deadline cancellation and late dataset receipts. The Overpass source checks measure exact-query reuse and scheduling with a queued short request.
 
+History tests exercise partial vector-tile arrival and subsequent movement and date changes. Boundary source tests compare the same timestamps across the card, Atlas and the GeoJSON extract. Comparison tests keep observation and boundary dates through actual project reopen and GeoJSON export.
+
 `tests/atlas-geodata-fidelity-checks.test.mjs` feeds the production readers and capability entry with
 controlled STAC links, OGC pages and TIFF bytes. It checks completed, sufficient and interrupted
 searches, dateline window coverage, byte-range revision changes and cache expiration, GDAL band

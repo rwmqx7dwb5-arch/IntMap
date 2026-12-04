@@ -36,7 +36,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync, readdirSync, openSync, readSync, closeSync, existsSync } from 'node:fs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { clipLines, ownPieces, rowIsToday } from '../js/admin-present.js';
+import { clipLines, detailedLineCoverage, ownPieces, rowIsToday, PRESENT_EPS_KM } from '../js/admin-present.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker as NodeWorker } from 'node:worker_threads';
@@ -331,7 +331,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
     events: { on: (type, fn) => { if (!handlers.has(type)) handlers.set(type, []); handlers.get(type).push(fn); }, once: () => {}, off: () => {} },
     camera: { getZoom: () => 3, getBounds: () => null },
     coords: { queryRenderedFeatures: () => [] } };
-  const win = { IntMapGeoEngine: GE, clipLines, ownPieces, rowIsToday, addEventListener: () => {},
+  const win = { IntMapGeoEngine: GE, clipLines, detailedLineCoverage, ownPieces, rowIsToday, PRESENT_EPS_KM, addEventListener: () => {},
     IntMapTime: clockStub({ on: (fn) => clockListeners.push(fn), onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
     IntMapMemBudget: { maySpeculate: () => false }, ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, administrativeDisplayRules, displayLevelAt, displayLevelExpression, booleanPointInPolygon };
@@ -382,7 +382,9 @@ async function assertCountyLineOwnership(page, handle, gap, ohmRing, countyRing)
     });
   };
   H.win.IntMapGeoEngine.coords.queryRenderedFeatures = (_point, opts) =>
-    native && opts?.layers?.includes('imta-vt-line') ? [{}] : [];
+    native && opts?.layers?.includes('imta-vt-line') ? [{ type: 'Feature', layer: { id: 'imta-vt-line' },
+      geometry: { type: 'LineString', coordinates: ohmRing.slice(0, 2) },
+      properties: { type: 'administrative', admin_level: 4, start_decdate: 1890, end_decdate: 1910 } }] : [];
   const idle = () => H.handlers.get('idle').forEach(fn => fn());
   const lines = id => H.sources.get(id)?.features.flatMap(f => f.geometry.type === 'LineString'
     ? [f.geometry.coordinates] : f.geometry.coordinates);
@@ -407,7 +409,8 @@ async function assertCountyLineOwnership(page, handle, gap, ohmRing, countyRing)
 
   native = true;
   idle();
-  assert.equal(H.layers.get('imta-line').layout.visibility, 'none', 'OHM tiles replace only the ordinary fallback');
+  assert.equal(H.layers.get('imta-line').layout.visibility, 'visible', 'an arriving tile replaces only its ordinary segment');
+  assert.deepEqual(plain(lines('imta-ln-src')), [ohmRing.slice(1)], 'the matched stroke is given to the tile and the rest stays with the bundle');
   assert.equal(H.layers.get('imta-gap-line').layout.visibility, 'visible');
   assert.deepEqual(plain(lines('imta-gap-src')), [countyRing.slice(run, run + 2)]);
   H.mod._clear();

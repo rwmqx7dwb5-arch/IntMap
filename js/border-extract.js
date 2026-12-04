@@ -29,23 +29,15 @@
  *  the page's answer. The page hands in the drawn shapes, the side reader and the catalogue (js/map-cite.js).
  * ==========================================================================*/
 
+import { boundaryTimeFacts, indexedBoundaryRecord, isoDay } from './hist-boundary-times.js';
+export { isoDay };
+
 /** the schema of the file, and of the `intmap` member that describes it */
 export const EXTRACT_SCHEMA = 'intmap.borders/1';
 /** where the catalogue is served beside the site (scripts/public-api.mjs API_DIR + catalog.json) */
 export const CATALOG_PATH = 'api/v1/catalog.json';
 
-/* ⚠ THE OPEN ENDS ARE THE BUILDS' OWN SENTINELS, not chosen here: an OpenHistoricalMap row with no start is drawn from
-   [-99999,1,1] and one with no end to [3000,1,1] (scripts/build-border-provenance.mjs `ohmEdge`, which tells «unstated»
-   by exactly these). A date at or beyond them is «not stated», written as null — never as a year nobody said. */
-const OPEN_START = -99999, OPEN_END = 3000;
 const ymd = (a) => (Array.isArray(a) && a.length === 3 && a.every((x) => isFinite(+x))) ? (+a[0]) * 10000 + (+a[1]) * 100 + (+a[2]) : null;
-const pad = (n, w) => String(Math.abs(n)).padStart(w, '0');
-/** [y, m, d] → 'YYYY-MM-DD' (astronomical years: 0 is 1 BCE, -0499 is 500 BCE, ISO 8601's expanded form), or null when open */
-export function isoDay(a) {
-  if (!Array.isArray(a) || a.length !== 3) return null;
-  const y = +a[0]; if (!isFinite(y) || y <= OPEN_START || y >= OPEN_END) return null;
-  return (y < 0 ? '-' : '') + pad(y, 4) + '-' + pad(+a[1], 2) + '-' + pad(+a[2], 2);
-}
 /* does the row reach `from` ('YYYY-MM-DD') — could a record that began shaping rows that day have shaped it? An end the
    row does not state is read as reaching (the stricter answer); a sheet is the year it is drawn for. */
 function reaches(side, from) {
@@ -94,19 +86,15 @@ export function termsForSide(side, catalog) {
 
 /* the provenance index row for a side, only when its fingerprint is the drawn row's (the card's rule:
    js/border-provenance-card.js `indexRow`) — a rebuilt bundle never borrows the previous build's relation */
-function indexRow(side, indexes) {
-  const ix = side && side.index; if (!ix || !indexes) return null;
-  const j = indexes[ix.name]; if (!j || !j.sets) return null;
-  const set = j.sets[ix.file]; const rows = set ? (Array.isArray(set) ? set : set.rows) : null;
-  const r = rows && rows[ix.i];
-  if (!r || r[0] !== ix.key) return null;
-  const cols = j.columns || [];
-  const o = {}; cols.forEach((c, i) => { o[c] = r[i]; }); return o;
+function rowColumns(record) {
+  if (!record?.row) return null;
+  return Object.fromEntries((record.head.columns || []).map((name, index) => [name, record.row[index]]));
 }
 const relUrl = (id) => 'https://www.openhistoricalmap.org/relation/' + id;
 
 /* the attributes a feature carries — the record's own facts, never a value borrowed from a neighbour */
-function propertiesOf(side, terms, ixr) {
+function propertiesOf(side, terms, record) {
+  const ixr = rowColumns(record);
   const p = {
     record: side.rec || null,
     dataset: terms.datasets[0] || null,
@@ -118,6 +106,7 @@ function propertiesOf(side, terms, ixr) {
     start: isoDay(side.start), end: isoDay(side.end),
     end_inclusive: side.start ? !!side.endInclusive : undefined,
     sheet_year: side.sheet != null ? side.sheet : undefined,
+    times: boundaryTimeFacts(side, record),
     wikidata: ((side.ids || []).find((x) => x.kind === 'wikidata') || {}).value || null,
     row: side.index ? side.index.i : null,
     row_key: side.index ? side.index.key : null,
@@ -186,7 +175,8 @@ export function buildExtract(o) {
     if (t.state === 'released') released++; else attributes++;
     const kept = t.state === 'released' ? t.upstreams : t.upstreams.filter((u) => u.contributes !== 'outline');
     for (const u of kept) { if (u.credit) credits.add(u.credit); if (u.cite) cites.add(u.cite); else if (citeOf.has(u.credit)) cites.add(citeOf.get(u.credit)); licences.add(u.licenceId); }
-    feats.push({ type: 'Feature', geometry: t.state === 'released' ? f.geometry : null, properties: propertiesOf(side, t, indexRow(side, o.indexes)) });
+    const record = indexedBoundaryRecord(side, o.indexes?.[side.index?.name]);
+    feats.push({ type: 'Feature', geometry: t.state === 'released' ? f.geometry : null, properties: propertiesOf(side, t, record) });
   }
   const summary = {
     at: atIso, exact: at ? !!at.exact : null, shapes: total, released, attributes, withheld,
@@ -211,6 +201,7 @@ export function buildExtract(o) {
         record: 'the record the shape is drawn from (cshapes, ohm, ohm-late, clio, sheet, sheet-rest)',
         record_name: 'the name the record gives the row', map_label: 'the name IntMap writes on the map for this date',
         start: 'first day of the row, as drawn (astronomical years); null when the record states none', end: 'the day the row stops being drawn (exclusive unless end_inclusive); null when open',
+        times: 'separate validity, source reference period, publication, update, retrieval, adoption and compilation dates; null when unstated',
         start_by: 'who set the start: upstream (the record names that day), partial (a year or month, read as its first day), derived (the build set it — see start_basis), unstated',
         end_by: 'the same, for the end', ohm_relation: 'the OpenHistoricalMap relation(s) the row was built from',
         row: 'the row index in `file`', row_key: 'the fingerprint of that row (js/border-provenance.js rowKey)',

@@ -942,6 +942,7 @@ time-admin1.js                    時間軸の上の歴史的**地方区分**（
                                   （docs/MAP-LAYERS.md §7.7・記録は data/hist-admin1.js）
 hist-admin-changes.js             史料に基づく行政区変更を形状・線・地点履歴に反映し、同じ境界を描く訂正対象の上流線を区間単位で調整する。
 hist-admin-frontiers.js           政体の両側・日付・外周の照合で、同じ歴史境界を国境と区分線が共通の座標で描く。
+hist-boundary-times.js             境界の出典カードと GeoJSON 切り出しが共有する時点の来歴と出典索引の行照合。
 hist-admin-frontier-paths.js      共有境界の外周を同定する Geoscience Australia の現行州境。対象日への移動時だけ読む。
 hist-country-courses.js           条約等が日付を示す国境変更を両国の輪郭と共有する区間の線に適用する。
 admin-display-hierarchy.js        出典・管轄域・有効日に基づき、行政区分の境界線と歴史地名の表示階層を決める

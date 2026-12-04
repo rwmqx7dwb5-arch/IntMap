@@ -153,7 +153,8 @@ export const KERNELS = {
   /* (duckdb-equivalence) ops-14 HASH ONLY: the API also exposes `engineDomain` (js/gis-engine-domain.js) for a registered engine's `accepts` to ask; nothing is registered by default, so every run, row and refusal is unchanged. */
   /* (atlas-completion-verdict) ops-14 HASH ONLY: run() states the inputs it read (`datasetsRead`: id, version, op, ok) beside the result it already returned — no value of the result changes */
   /* (atlas-gis-coordinate-integrity) Mosaic chooses a wrapped union and preserves aligned values by direct placement, with sampled integrity on registered results. */
-  'js/gis-ops.js': { version: 'ops-19', sha256: 'f9dc94030b3b6c625e275c6e6a743ca9ea13a57813d259f9e32b99aaf38559e8' },
+  /* ops-19 to ops-20: compareZones distinguishes observed values and source geography, and the crosswalk has no single validity axis. */
+  'js/gis-ops.js': { version: 'ops-20', sha256: '688fb12966d9b37b7a5c565b024a5bffd1d69f1f664b1a21a9796686af5ceab7' },
   /* `geom-1` likewise: validate() and repair() are new doors, and the boolean engine behind union,
      intersection and difference was measured unchanged over 800,000 pairs. */
     /* (#R783) geom-1 -> geom-2: MultiPolygon validity grew its THIRD stage (parts-overlap /
@@ -353,6 +354,7 @@ export const NOT_A_KERNEL = {
   'js/gis-remote.js': 'where data is acquired FROM (catalogues of the world, a remote COG); same reason as js/gis-sources.js — the coverage verdict is js/gis-sources.js coverageOf() and travels with the dataset, and it computes nothing a saved recipe replays',
   'js/gis-shapefile.js': 'a reader of bytes — what it decoded is the dataset, and a re-import is a new import, not a replay',
   'js/gis-geopackage.js': 'a reader of bytes; same reason as js/gis-shapefile.js',
+  'js/gis-geoparquet.js': 'reads the file that becomes an input dataset; project recipes replay the registered input and its source metadata',
   'js/gis-pmtiles.js': 'a reader of bytes and ranges; same reason as js/gis-shapefile.js',
   'js/gis-ogcapi.js': 'a reader of a feature service at a URL: the features are the server own, and what it could not say travels in `coverage`; the dataset it feeds replays by its recorded provenance, not a recipe',
   'js/gis-cog.js': 'a window of a file at a URL: the values are js/gis-geotiff.js and js/gis-warp.js; what it could not answer travels in `coverage`, and the dataset it feeds replays by its recorded provenance, not a recipe',
