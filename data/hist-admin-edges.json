@@ -3317,6 +3317,84 @@
    "tiles": "Decoded all relation member ways on occupied OpenHistoricalMap tiles at zooms 7 and 9 on 4 December 2026. The 12 ways carry a level-5 line with the start 1918-10-19 and end 1936-12-05. Some also carry adjacent level-4 claims with a different end. Start, end and level isolate the ASSR line.",
    "tileLevel": 5,
    "tileOpposite": "1936-12-05"
+  },
+  {
+   "id": 2854276,
+   "name": "Tula Governorate",
+   "level": 4,
+   "edge": "end",
+   "raw": "1929",
+   "at": "1929-10-01",
+   "history": "Article 116 of the VTsIK decree of 14 January 1929 took effect on 1 October 1929. Tula Governorate was replaced by a district within Moscow Oblast, as set out in the July 1929 district decree. Tula was no longer a first-level governorate in October 1929.",
+   "sources": [
+    {
+     "cite": "VTsIK decree of 14 January 1929, collection of RSFSR laws, no. 10, article 116; copy published by the State Archive of Bryansk Oblast",
+     "url": "https://archive-bryansk.ru/wp-content/uploads/2022/04/atd_t1.pdf#page=52"
+    },
+    {
+     "cite": "Tula regional library, Tula historical and cultural encyclopedia, article on the administrative-territorial structure",
+     "url": "https://data.tularlic.ru/books/Tul%27skaya_istoriko-kul%27turnaya_entsiklopediya/94/"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2854276, end_date 1929",
+     "url": "https://www.openhistoricalmap.org/relation/2854276"
+    }
+   ],
+   "ways": [
+    202327821,
+    202327832,
+    202327834,
+    202327836,
+    202327837,
+    202327898,
+    205127183,
+    205127252,
+    205138390,
+    205154629,
+    205154630,
+    205154632,
+    205154635
+   ],
+   "tiles": "Measured 4 December 2026 on four z7 tiles touched by the relation. Thirteen member ways have a level-4 line from 1796-01-01 to 1929-12-31. Preserve the separately tagged open-ended lines and other starts observed on the same boundaries.",
+   "tileLevel": 4,
+   "tileRaw": "1929-12-31",
+   "tileOpposite": "1796-01-01"
+  },
+  {
+   "id": 2854579,
+   "name": "Astrakhan Governorate",
+   "level": 4,
+   "edge": "end",
+   "raw": "1929",
+   "at": "1928-05-21",
+   "history": "The joint decree of VTsIK and Sovnarkom of 21 May 1928 abolished Astrakhan Governorate and transferred its territory into Lower Volga Oblast. A subsequent district inside Lower Volga was not a first-level Astrakhan Governorate.",
+   "sources": [
+    {
+     "cite": "Russian state archives guide, Astrakhan Governorate municipal administration, citing the 21 May 1928 decree",
+     "url": "https://www.rgakfd.ru/funds/159/otdel-kommunalnogo-hozyaystva-astrahanskogo-gubispolkoma"
+    },
+    {
+     "cite": "National Library of Russia, Astrakhan Governorate and its dissolution on 21 May 1928",
+     "url": "https://nlr.ru/elibrarypro/memo/RA5903/astrakhanskaya-guberniya"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2854579, end_date 1929",
+     "url": "https://www.openhistoricalmap.org/relation/2854579"
+    }
+   ],
+   "ways": [
+    200839714,
+    200931278,
+    200931279,
+    205139534,
+    205139535,
+    205139536,
+    205139542
+   ],
+   "tiles": "Measured 4 December 2026 on eleven z7 tiles touched by the relation. Seven member ways have a level-4 line from 1780-11-07 to 1929-12-31. Other lines using 1929-12-31 start in 1708 or 1717; shared Volga ASSR ways also carry an independent level-5 line.",
+   "tileLevel": 4,
+   "tileRaw": "1929-12-31",
+   "tileOpposite": "1780-11-07"
   }
  ]
 }

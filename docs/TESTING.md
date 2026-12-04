@@ -1343,6 +1343,8 @@ The Atlas compute container workflow builds the deployed program image and sends
 
 From a dedicated worktree, `node scripts/heavy-job.mjs hist-clio` first tries to reserve local resources and moves the build to the `Developer build` workflow when no local slot is available. `--local` waits for local capacity and `--remote` selects the runner immediately. The runner needs the exact worktree commit on the remote. It uses the pinned geographic archives and dependency lock, runs the same builder and verifier, and returns the patch and a receipt for the revision, inputs and patch digest. The client checks that receipt and the allowed output paths before applying it in the worktree.
 
+After updating reviewed administrative dates, run `node scripts/heavy-job.mjs hist-admin-dates --remote` to apply the date ledger to the published tiers and recompute the historical claims and coverage ledgers from the same checkout. Review the resulting changes to coverage and overlapping claims before committing.
+
 ## Atlas evaluation — the production Atlas, asked every night (`scripts/atlas-eval.mjs`)
 
 Run the bundled file-delivery cases in an authenticated manual evaluation with `--set delivery`.

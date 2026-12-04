@@ -21,6 +21,14 @@ const JOBS = Object.freeze({
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
+  'hist-admin-dates': {
+    script: 'scripts/hist-fidelity.mjs',
+    before: [['scripts/build-hist-admin1.mjs', '--withdrawn']],
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js', 'data/hist-fidelity.json',
+      'data/hist-coverage-holes.json', 'data/hist-claims.json'],
+    steps: [['--update']],
+    verify: ['--check'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
 const WORKFLOW = 'developer-build.yml';
@@ -62,6 +70,7 @@ function checkOutputs(job, changed) {
 }
 
 function build(job) {
+  for (const step of job.before || []) node(step);
   for (const args of job.steps) node([job.script, ...args]);
   if (job.verify) node([job.script, ...job.verify]);
   checkOutputs(job, git('diff', '--name-only', 'HEAD'));

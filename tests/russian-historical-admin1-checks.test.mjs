@@ -41,3 +41,27 @@ test('the Volga German correction targets its tile claim and preserves neighbour
   assert.equal(scale.inForce(neighbour, 3, 4, scale.decYear(1920, 6, 15), rows), true);
   assert.equal(draws(neighbour, 3, 4, scale.decYear(1920, 6, 15)), true);
 });
+
+test('reviewed closures replace an expanded year only for the tile claim that stated it', () => {
+  const ledger = JSON.parse(fs.readFileSync(new URL('../data/hist-admin-edges.json', import.meta.url), 'utf8'));
+  const rows = spanLines([3, 4], ledger);
+  const scale = histScale();
+  const cases = [
+    [205127183, '1796-01-01', [1929, 9, 30], [1929, 10, 1]],
+    [205139535, '1780-11-07', [1928, 5, 20], [1928, 5, 21]],
+  ];
+  const drawn = (p, day) => featureFilter(scale.ohmFilter(3, 4, day, rows), 'historical subdivisions')
+    .filter({ zoom: 7 }, { type: 2, properties: p });
+  for (const [id, rawStart, last, closed] of cases) {
+    const feature = {
+      type: 'administrative', admin_level: 4, osm_id: id,
+      start_date: rawStart, start_decdate: Number(rawStart.slice(0, 4)),
+      end_date: '1929-12-31', end_decdate: scale.decYear(1929, 12, 31),
+    };
+    const previous = scale.decYear(...last), at = scale.decYear(...closed);
+    assert.equal(drawn(feature, previous), true);
+    assert.equal(drawn(feature, at), false);
+    assert.equal(scale.inForce(feature, 3, 4, at, rows), false);
+    assert.equal(drawn({ ...feature, start_date: '1717-01-01', start_decdate: 1717 }, at), true);
+  }
+});
