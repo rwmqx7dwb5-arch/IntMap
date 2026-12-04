@@ -2344,6 +2344,24 @@
     "accuracy"
    ]
   },
+  "data/hist-admin-hawaii-tax-districts.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1847",
+     "end": "1847"
+    },
+    "extent": "Fifteen Hawaiian Kingdom tax districts in 1847 on Hawaiʻi, Maui, Molokaʻi, Lānaʻi, Kauaʻi and Niʻihau",
+    "method": "Match districts named in the law to state historic moku, combining them where the law lists several traditional lands in a district. Combine Hilo and Puna as confirmed by John B. Kaiana’s surviving 1847 tax ledger.",
+    "resolution": "State source geometry in geographic coordinates, without simplification. The positional accuracy of the historic boundaries is unstated.",
+    "completeness": "Hawaiʻi, Maui, Molokaʻi, Lānaʻi and Niʻihau main islands, and two districts of Kauaʻi. The reference year is 1847."
+   },
+   "unstated": [
+    "accuracy"
+   ]
+  },
   "data/hist-admin-newberry-counties.js": {
    "cadence": "static",
    "cadenceBasis": "measured",

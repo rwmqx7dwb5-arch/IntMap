@@ -119,13 +119,12 @@ export function hawaiiTaxDistrictBundle(bytes) {
       start: { raw: '1847', precision: 'year', derived: true,
         basis: district.evidence === ledger ? `${cite} Kaiana’s 1847 tax ledger, Hawaiʻi State Archives series 224-2-1847: ${ledger}` : cite },
       end: { raw: '1847', precision: 'year', derived: true, basis: 'End of the historical reference year.' },
-      line: { certainty: 'approximate', note: 'Hawaiʻi State GIS reconstruction of historic moku from ahupuaʻa records.' },
     };
     const polygons = district.coords.map(poly => poly.map(ring => rings.push(ring) - 1));
     feats.push([district.name, 6, ...district.start.split('-').map(Number), ...district.end.split('-').map(Number),
       polygons, district.names, SOURCE.key, district.id]);
   }
-  return { v: 1, src: `${SOURCE.publisher} · ${SOURCE.title}`, dateSemantics: 'exclusive-end',
+  return { v: 1, src: `${SOURCE.publisher} · ${SOURCE.title} · ${SOURCE.licence}`, dateSemantics: 'exclusive-end',
     levels: [6], sources: { [SOURCE.key]: SOURCE }, dates, rings, feats };
 }
 

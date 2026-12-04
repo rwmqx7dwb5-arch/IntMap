@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T21:42:58.288Z",
+ "generatedAt": "2026-12-04T22:10:35.443Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1209,6 +1209,18 @@
    "subjects": [
     "data/whc-detail.{locale}.json.gz",
     "data/whc-sites.json"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=cccddcec38bf4e0ea5516b17d6b104cf": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T22:10:35.443Z",
+   "subjects": [
+    "data/hist-admin-hawaii-tax-districts.js"
    ]
   },
   "https://www.argomaps.org/maps/commonwealth:6t053n77m/": {
