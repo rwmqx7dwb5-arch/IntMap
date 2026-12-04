@@ -7,6 +7,7 @@
  *  ⚠ 回答は必ず根拠（どの画像・どの手順・何画素が使えたか）と、画像から推定した値であることの制約を述べる。
  * ==========================================================================*/
 import { pct, LIMITS } from './imagery-change.js';
+import { R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 let ioCache = null;
 async function getIO() {
@@ -102,7 +103,7 @@ function registerDataset(r, title, evidence, rows, stats, data) {
 const block = (title, body) => '<div style="margin:4px 0;"><b>' + title + '</b><br>' + body + '</div>';
 
 export async function imageChangeRun(a, K, { signal } = {}) {
-  const { R, warn, esc, L } = K;
+  const { esc, L } = K;
   const fail = (msg, code, retryable, detail) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retryable, produced: [], userGoalSatisfied: false, imageChange: detail } });
   const stopped = () => fail(L('Satellite analysis was stopped.', '衛星画像の分析を停止しました。'), 'CANCELLED', false);
   if (signal?.aborted) return stopped();
@@ -200,7 +201,7 @@ export async function imageChangeRun(a, K, { signal } = {}) {
 
 /* geo.similar の signal:'embedding'。入力の区画の取り方は OSM 版と同じ（planCells）。 */
 export async function similarEmbeddingRun(a, ref, within, cands, K, { signal } = {}) {
-  const { R, warn, esc, L } = K;
+  const { esc, L } = K;
   const { findSimilarEmbedding } = await import('./geo-similar.js');
   const io = await getIO();
   const bad = (msg, code, retryable) => R(false, warn(esc(msg)), { meta: { code, category: 'data', retryable: !!retryable, produced: [], userGoalSatisfied: false } });

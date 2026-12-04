@@ -1388,6 +1388,7 @@ atlas-ui-spec.js                  **Atlas が宣言するビュー**（declarati
 atlas-executor.js                 IntMapOS.execute() の中身（#R318）— 解決・可用性・引数検証・入力要求・
                                   前後の観測・完了待ち・事後条件・構造化結果・ライフサイクル・競合の直列化
 atlas-results.js                  全操作が返す1つの形（#R318）。`ok` は `status==='completed'` からの導出で書けない
+atlas-legacy-result.js            能力の `run` が返す `R(ok, html, extra)` と、その中の文 `note` / `warn`（`proseMark` の印）。K で手渡さず import する（呼び出しを 1 つの関数へ辿れるように）
 atlas-table.js                    **調べた値の行 → データセット**（`data.table`）。位置の列を読み、単位は呼び出し側が述べたものだけを運び、位置の無い行は行のまま数える（純関数）。
 atlas-run-ledger.js              Atlas — 1 つの仕事（1 ターン）の費用・時間・使ったモデルとツールを 1 件に集計する（観測するだけで、制限はしない）
 atlas-turn-metrics.js           Atlas — 回答 1 件ごとの所要時間・費用・繰り返し・根拠付き主張の割合を数と時間だけで記録する（判定も制限もしない）

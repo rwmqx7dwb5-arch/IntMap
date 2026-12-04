@@ -22,6 +22,7 @@ const T = IntMapLang.pickArgs();   /* (atlas-reasoning) a sentence of a `scenari
 import { icon, withIcons } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
 import { IntMapTime } from './chronos.js';
 import { fetchViaProxy } from './proxy-fetch.js';   /* (space-expansion) the relay ladder — JPL's close-approach API sends no CORS header */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* (space-expansion) the point a sky question is about: the coordinates given, a place resolved, or the point the
    reader pinned — never the map's centre (#R302). Shared by sim.skyTonight and sim.satellitePasses. */
@@ -48,7 +49,7 @@ export default [
     ],
     chips: 'map.los',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), from: str() }, anyOf: [{ required: ['place'] }, { required: ['from'] }] }), /* `los` */
-    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, R = K.R, note = K.note, L = K.L, esc = K.esc, warn = K.warn;
+    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, L = K.L, esc = K.esc;
       { const ll=await geocode(a.place||a.from); if(ll){ try{ GE().camera.flyTo({center:[ll.lng,ll.lat],zoom:Math.max(GE().camera.getZoom(),8)}); }catch(_){} await window.IntMapLazy.need('los'); let ok=false; try{ if(window.IntMapLOS&&window.IntMapLOS.open){ if(window.IntMapLOS.setMode) window.IntMapLOS.setMode('los');   /* (#R296) the merged panel has two analyses; 「見通し線」 is this one */
           window.IntMapLOS.open({lng:ll.lng,lat:ll.lat}); ok=true; } }catch(_){} return R(ok, ok?note(icon('antenna')+' '+L('Line of sight','見通し線','Sichtlinie','Линия видимости','Línea de visión')+': '+esc(ll.name||a.place||'')):warn('')); } return R(false, warn(esc(a.place||a.from||''))); }
     },
@@ -85,7 +86,7 @@ export default [
     ],
     chips: 'map.radiation',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { place: str(), from: str(), at: str(), source: str(), lng: lng(), lat: lat(), isotope: one('cs137', 'i131', 'cs134', 'sr90'), bq: num(0), pbq: num(0), tbq: num(0), becquerel: num(0), emitHours: num(0), halfLife: num(0), halfLifeHours: num(0), hours: num(0), seconds: num(0), date: str(), datetime: str(), when: str(), runs: num(1, 10), seed: num(1), hindcast: one('obs', 'model', 'ratio'), rung: str() }, anyOf: [{ required: ['place'] }, { required: ['from'] }, { required: ['at'] }, { required: ['source'] }, { required: ['lat', 'lng'] }, { required: ['hindcast'] }] }),
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, whereMiss = K.whereMiss, L = K.L, esc = K.esc, HOST = K.HOST, radiationChain = K.radiationChain, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, whereMiss = K.whereMiss, L = K.L, esc = K.esc, HOST = K.HOST, radiationChain = K.radiationChain;
       {
           /* (radiation-hindcast) THE ANSWER-CHECK NEEDS NO RELEASE POINT: it is the model's own Fukushima run against the 2011 survey, precomputed and gated (docs/RADIATION-MODEL.md §10). It is answered before a place is demanded, because «how good is this» has no place in it. */
           if (a.hindcast) {
@@ -203,7 +204,7 @@ export default [
       { in: 'volcanoes', at: 30, text: '{"type":"ashPlume","name":VOLCANO_NAME_OR_GVP_NUMBER (or "lng"+"lat"),"style"?:"M1"|"M0"|"S1"|"S0"|"S3","hKm"?:num (column height above the vent),"hours"?:num (eruption duration),"window"?:6-72,"m63"?:0-1,"start"?:ISO-8601 UTC,"seed"?:int} = IF THIS VOLCANO ERUPTED NOW (いま噴火したら火山灰はどこへ): a Lagrangian ash model over the LIVE upper-air wind (Open-Meteo 850–50 hPa). The eruption type defaults from the volcano\'s own dominant rock (Mastin et al. 2009 eruption source parameters) and the mass eruption rate follows from the column height. Returns the ground deposit (mm, areas ≥0.1/1/10/100 mm, the named towns under ≥1 mm with their population), the airborne cloud by London-VAAC flight-level bands (SFC–FL200, FL200–350, FL350–550) and concentration thresholds (0.2/2/4 mg/m³) hour by hour, and what the run leaves out. It also registers the deposit and the cloud as two datasets (meta.ash.datasets) that {"type":"query","from":<that id>} and the GIS steps can read — e.g. which cities sit under ≥1 mm. A WHAT-IF, NOT A FORECAST: real ash advisories come from the VAACs, and the SIGMET layer shows what is in force. Use for 「桜島が今噴火したら灰はどこに降る？」「富士山が噴火したら羽田は？」, "where would ash from Etna go today", "which airports would an eruption of Hekla close". ' },
     ],
     schema: () => ({ type: 'object', properties: { volcano: str(), name: str(), place: str(), lng: lng(), lat: lat(), ventM: num(), style: one('M1', 'M0', 'S1', 'S0', 'S3'), hKm: num(0.5, 40), hours: num(0.1, 120), window: num(6, 72), m63: num(0.005, 0.95), distalFrac: num(0.001, 0.5), start: str(), seed: num(1) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       await window.IntMapLazy.need('ashPlume');
       const A = window.IntMapAshPlume;
       if (!A) return R(false, warn(L('The ash model could not be loaded.', '火山灰モデルを読み込めませんでした。')));
@@ -261,7 +262,7 @@ export default [
     ],
     phrases: () => ['余震', '余震の確率', '余震の見通し', '大きな余震', 'これより大きな地震', '本震'].concat(['aftershock', 'aftershocks', 'aftershock forecast', 'chance of aftershocks', 'bigger earthquake to follow']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { eventId: str(), place: str(), lng: lng(), lat: lat(), at: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, geocode = K.geocode;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L, geocode = K.geocode;
       let pt = null, name = '';
       const eventId = a.eventId ? String(a.eventId).trim() : '';
       if (!eventId) {
@@ -320,7 +321,7 @@ export default [
       { in: 'sim.flightSim', text: 'FLIGHT SIMULATOR: {"type":"flightSim","place"?:str,"alt"?:meters} = starts a real, flyable arcade flight simulator over the actual world map (the camera becomes the cockpit; keyboard W/S throttle, ↑/↓ pitch, ←/→ bank, A/D rudder, Esc to exit; live HUD with airspeed/altitude/heading/artificial-horizon; coordinated-turn physics, stall and ground collision). Use for "フライトシミュレーターを起動して", "let me fly a plane over the Alps" → pass place. {"type":"flightSim","on":false} exits it.\n' },
     ],
     schema: () => ({ type: 'object', properties: { place: str(), over: str(), from: str(), lng: lng(), lat: lat(), alt: num(), aircraft: str(), plane: str(), craft: str(), mode: str(), action: str(), on: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, L = K.L, geocode = K.geocode, GE = K.GE, esc = K.esc, warn = K.warn;
+    async run(a, dctx, K) { const L = K.L, geocode = K.geocode, GE = K.GE, esc = K.esc;
       {
           if(a.on===false||/^(stop|exit|off|quit|end|land)$/i.test(String(a.mode||a.action||''))){ try{ window.IntMapFlightSim&&window.IntMapFlightSim.stop&&window.IntMapFlightSim.stop(); }catch(_){} return R(true, note('✓ '+L('Flight simulator stopped','飛行シミュレーターを終了しました','Flugsimulator beendet','Авиасимулятор остановлен','Simulador de vuelo detenido'))); }
           const opts={}; let nm=''; let ll=null; if(a.lng!=null&&isFinite(+a.lng)) ll={lng:+a.lng,lat:+a.lat,name:a.place||''}; else if(a.place||a.over||a.from){ try{ ll=await geocode(a.place||a.over||a.from); }catch(_){} }
@@ -353,7 +354,7 @@ export default [
          this label had never once been entered. Removing a label the language cannot reach cannot
          change behaviour; leaving it said IntMap had a route to the viewshed by that name when
          every such request had always gone to the line-of-sight tool instead. */
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, whereMiss = K.whereMiss, L = K.L, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, whereMiss = K.whereMiss, L = K.L;
       {
           /* ⚠ (#R299) NO MAST IS PLANTED AT THE CAMERA'S CENTRE — 「勝手に地図中心を選択している…のを辞めろ」. The service area, the farthest
              sight line and the terrain shadow are all functions of ONE coordinate, and the fallback here was wherever the reader happened to be looking. It asks now, the way `tsunami` below does. */
@@ -377,7 +378,7 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), lng: lng(), lat: lat(), date: str(), datetime: str(), time: str() }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['lat', 'lng'] }] }), /* `sun` */
       /* (#R90) sun & shadow */
-    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, R = K.R, warn = K.warn, whereMiss = K.whereMiss, L = K.L, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, whereMiss = K.whereMiss, L = K.L;
       {
           /* ⚠ (#R302) THE RESOLVED PLACE WAS THROWN AWAY — geocoded, flown to, then `open()` WITH NO ARGUMENT, so the panel answered for the camera's centre, which `flyTo` had not even reached yet. It is handed over now, and with none the reply asks. */
           let ll=null; try{ if(a.lat!=null&&a.lng!=null) ll={lng:+a.lng,lat:+a.lat}; else if(a.place||a.at||a.location){ const g=await geocode(a.place||a.at||a.location); if(g){ ll={lng:g.lng,lat:g.lat}; try{ GE().camera.flyTo({center:[g.lng,g.lat],zoom:Math.max(GE().camera.getZoom(),15)}); }catch(_){} } } else if(typeof K._herePoint!=='undefined'&&K._herePoint) ll=K._herePoint; }catch(_){} if(!ll) return R(false, warn(whereMiss(L('Where? Give the point (place, or lng/lat).','どの地点ですか（地名または経緯度）。','Wo? Punkt angeben (Ort oder Länge/Breite).','Где? Укажите точку (место или координаты).','¿Dónde? Indica el punto (lugar o lng/lat).'), a.place||a.at||a.location)));
@@ -394,7 +395,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), lng: lng(), lat: lat(), rainMm: num(0), waterM3: num(0), flowM3s: num(0), raiseM: num(), lowerM: num(), radiusM: num(0), mode: str(), pour: one('once', 'cont', 'continuous', 'stop'), pourRateM3s: num(0), timeSpeed: num(0), resetTerrain: bool() }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['lat', 'lng'] }] }),
       /* (#R176) terrain sculpting + water routing */
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, note = K.note, L = K.L, warn = K.warn;
+    async run(a, dctx, K) { const geocode = K.geocode, L = K.L;
       {
           let ll=null; try{ if(a.lat!=null&&a.lng!=null) ll={lng:+a.lng,lat:+a.lat}; else if(a.place||a.at||a.location){ const g=await geocode(a.place||a.at||a.location); if(g) ll={lng:g.lng,lat:g.lat}; } else if(typeof K._herePoint!=='undefined'&&K._herePoint) ll=K._herePoint; }catch(_){}
           await window.IntMapLazy.need('terrainWater'); let ok=false; try{ if(window.IntMapTerrainWater){ await window.IntMapTerrainWater.open(ll?{lng:ll.lng,lat:ll.lat,refit:true}:{refit:true}); ok=true;
@@ -426,7 +427,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), epicentre: str(), epicenter: str(), lng: lng(), lat: lat(), depth: num(0), magnitude: num(), mw: num(), t: num(), site: one('hard', 'rock', 'stiff', 'soft'), scale: one('mmi', 'jma'), speed: num(0), slip: num(0), opacity: num(0, 1), tsunami: bool(), hours: num(1, 30), maximum: bool(), play: bool(), amplitude: num(0), contours: bool(), real: bool(), seconds: num(0) }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['epicentre'] }, { required: ['epicenter'] }, { required: ['lat', 'lng'] }] }),
       /* (#R176) seismic wave propagation */
-    async run(a, dctx, K) { const geocode = K.geocode, L = K.L, esc = K.esc, warn = K.warn, R = K.R, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, L = K.L, esc = K.esc;
       {
           let ll=null; try{ if(a.lat!=null&&a.lng!=null) ll={lng:+a.lng,lat:+a.lat}; else if(a.place||a.at||a.location||a.epicentre||a.epicenter){ const g=await geocode(a.place||a.at||a.location||a.epicentre||a.epicenter); if(g) ll={lng:g.lng,lat:g.lat,name:g.name}; } else if(typeof K._herePoint!=='undefined'&&K._herePoint) ll=K._herePoint; }catch(_){}
           await window.IntMapLazy.need('seismic'); let ok=false; try{ if(window.IntMapSeismic){
@@ -470,7 +471,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), lng: lng(), lat: lat(), solstice: bool(), terrainOnly: bool() }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['lat', 'lng'] }] }),
       /* (#R176) terrain shade + the annual sunlight budget (the Sun panel owns the controls) */
-    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, R = K.R, warn = K.warn, whereMiss = K.whereMiss, L = K.L, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, GE = K.GE, whereMiss = K.whereMiss, L = K.L;
       {
           /* ⚠ (#R302) AND THE `else` THAT ENDED THIS LINE TOOK THE CAMERA'S CENTRE — after which the block below ran the WHOLE-YEAR horizon analysis on it and printed the hours: 「勝手に地図中心を選択しているものとして結果を出す」 at its most expensive. It asks now. */
           let ll=null; try{ if(a.lat!=null&&a.lng!=null) ll={lng:+a.lng,lat:+a.lat}; else if(a.place||a.at||a.location){ const g=await geocode(a.place||a.at||a.location); if(g){ ll={lng:g.lng,lat:g.lat}; try{ GE().camera.flyTo({center:[g.lng,g.lat],zoom:Math.max(GE().camera.getZoom(),12)}); }catch(_){} } } else if(typeof K._herePoint!=='undefined'&&K._herePoint) ll=K._herePoint; }catch(_){} if(!ll) return R(false, warn(whereMiss(L('Where? Give the point (place, or lng/lat).','どの地点ですか（地名または経緯度）。','Wo? Punkt angeben (Ort oder Länge/Breite).','Где? Укажите точку (место или координаты).','¿Dónde? Indica el punto (lugar o lng/lat).'), a.place||a.at||a.location)));
@@ -500,7 +501,7 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), lng: lng(), lat: lat(), when: str(), time: str(), date: str(), play: bool(), rate: num(), mode: str(), view: str(), stand: bool(), az: num(0, 360), alt: num(-85, 85), fov: num(15, 110), bearing: num() }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['lat', 'lng'] }] }),
       /* (#R208) 「ある地点からの星空」— reachable from Atlas as well as the right-click item (#R112) */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, geocode = K.geocode, whereMiss = K.whereMiss, L = K.L, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, whereMiss = K.whereMiss, L = K.L;
       {   /* (#R214) +「立った」モード */
           await window.IntMapLazy.need('nightSky'); const NS=window.IntMapNightSky; if(!NS||!NS.open) return R(false, warn(''));
           /* ⚠ (#R299) 「ここからの星空」 IS NOT 「ここを見ている星空」 — the sky, the measured skyline and the rise
@@ -523,7 +524,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { body: str(), planet: str(), target: str(), mode: one('system', 'body'), scale: one('real', 'model'), date: str(), datetime: str(), when: str(), rate: num() } }),
       /* (#R197) the space explorer — the same surface the button at the zoom floor opens */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note;
+    async run(a, dctx, K) { const L = K.L;
       {
           const S=window.IntMapSpace;
           if(!S||!S.open) return R(false, warn(L('The space explorer is not available in this build.','宇宙探索はこのビルドで利用できません。','Weltraum-Explorer nicht verfügbar.','Космический обозреватель недоступен.','El explorador espacial no está disponible.')));
@@ -582,7 +583,7 @@ export default [
          (js/tsunami.js), which is the only tsunami this app has. It needs an epicentre, a magnitude and
          a focal depth rather than a coastal wave height, so the defaults are the ones the panel itself
          uses and every one of them is overridable in the same call. */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, geocode = K.geocode, whereMiss = K.whereMiss, note = K.note;
+    async run(a, dctx, K) { const L = K.L, geocode = K.geocode, whereMiss = K.whereMiss;
       {
           await window.IntMapLazy.need('tsunami'); const T=window.IntMapTsunami;
           if(!T||!T.open) return R(false, warn(L('The tsunami propagation simulator is not available in this build.','津波伝播シミュレーターはこのビルドで利用できません。','Tsunami-Simulator nicht verfügbar.','Симулятор цунами недоступен.','El simulador de tsunamis no está disponible.')));
@@ -656,7 +657,7 @@ export default [
       /* (#R52) features the user could not reach reliably through the fuzzy "control" path are now FIRST-CLASS
          actions (verified window fns / element ids), so "open the pandemic simulator", "switch news pins to the
          publisher", "log in", "donate", "send feedback", "report a bug" execute deterministically. */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, ensureData = K.ensureData, loadCountryData = K.loadCountryData, countryStats = K.countryStats, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, ensureData = K.ensureData, loadCountryData = K.loadCountryData, countryStats = K.countryStats, HOST = K.HOST;
       { await window.IntMapLazy.need('pandemicSim'); const _P=window.IntMapPandemicAtlas; if(!_P) return R(false, warn(L('The pandemic engine could not be loaded.','パンデミックエンジンを読み込めませんでした。','Die Pandemie-Engine konnte nicht geladen werden.','Не удалось загрузить движок пандемии.','No se pudo cargar el motor de pandemia.'))); await ensureData(); _P.bind({loadCountryData, countryStats:()=>countryStats, lang:()=>HOST.lang}); const _pr=await _P.run(a); return _pr.ok ? R(true,_pr.html,{meta:{pandemic:_pr.meta}}) : R(false, warn(_pr.html), {meta:{code:(_pr.meta&&_pr.meta.code)||'failed'}}); }   /* ⚠⚠ (#R754) THE DOOR TO THE MODEL — the row above opens the SCREEN. Asked to simulate a pandemic from Lagos, Atlas made zero tool calls and said IntMap has no transmission simulator (#R747 §6); it has had one since #R575 and no way in. The engine, the world, the parameter vocabulary and the reply are js/pandemic-atlas.js, because the file this line sits in may not grow (tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ). Computing declares NO map — see the second door below. */   /* ⚠⚠ (#R754) THESE TWO DOORS SHARE A ROW WITH THE ONE BELOW, and the sharing is the point: tests/atlas-capabilities-checks.test.mjs (#R318) ⓑ budgets THIS FILE BY LINE, and raising a ceiling to fit one's own change is the move that check exists to catch (js/lazy-modules.js folds for the same reason, in the same words). They sit beside `playground` because that is the same feature: the row below opens the SCREEN, these two drive the MODEL. ⚠ THE ROW MUST STILL BEGIN WITH `case '` — scripts/atlas-catalog.mjs and scripts/atlas-capability-audit.mjs read dispatch labels off line STARTS, so a door folded into the middle of a block is a door they cannot see (measured: both went red). */
     },
   },
@@ -671,7 +672,7 @@ export default [
     policy: { forbidden: ['sim.flyAnimate'] },
     chips: ['arc', 'map.fly', 'map.ballistic'],   /* (#R142) the blast ring too, so a strike's blast overlay gets a chip (#9). ⚠ map.fly stays its own kind: the trajectory is also the fly kind's surface, and a later fly call taking it over must still turn this chip OFF (#R122) */
     schema: () => ({ type: 'object', properties: { from: str(), to: str(), place: str(), target: str(), missile: str(), weapon: str(), name: str(), loft: str(), trajectory: str(), traj: str(), mode: str(), marv: bool(), maneuver: bool(), maneuvering: bool(), coriolis: bool(), nuclear: bool(), warhead: str(), yield: num(0), blast: bool(), seconds: num(1) }, anyOf: [{ required: ['from', 'to'] }, { required: ['from', 'place'] }, { required: ['from', 'target'] }] }), /* `missile` */
-    async run(a, dctx, K) { const geocode = K.geocode, R = K.R, warn = K.warn, L = K.L, _gcKm = K._gcKm, missileClass = K.missileClass, esc = K.esc, ballisticSolve = K.ballisticSolve, clearFly = K.clearFly, _ballTrack = K._ballTrack, GE = K.GE, clearBlast = K.clearBlast, drawBlastRings = K.drawBlastRings, ballisticProfileSVG = K.ballisticProfileSVG, note = K.note;
+    async run(a, dctx, K) { const geocode = K.geocode, L = K.L, _gcKm = K._gcKm, missileClass = K.missileClass, esc = K.esc, ballisticSolve = K.ballisticSolve, clearFly = K.clearFly, _ballTrack = K._ballTrack, GE = K.GE, clearBlast = K.clearBlast, drawBlastRings = K.drawBlastRings, ballisticProfileSVG = K.ballisticProfileSVG;
       {
           /* (#R83) proper ballistic-missile simulation (real Keplerian minimum-energy trajectory + Kepler-timed
              flight + to-scale altitude profile + honest physics numbers; optional warhead-effect rings). */
@@ -729,7 +730,7 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     chips: 'map.fly',   /* the map's on/off chip a completed run switches (js/atlas-console.js _ovlOf) */
     schema: () => ({ type: 'object', properties: { from: str(), to: str(), mode: str(), seconds: num(1), missile: str(), yield: num(0), blast: bool() }, required: ['from', 'to'] }), /* `fly` */
-    async run(a, dctx, K) { const dispatch = K.dispatch, geocode = K.geocode, R = K.R, warn = K.warn, L = K.L, flyAnimate = K.flyAnimate, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const dispatch = K.dispatch, geocode = K.geocode, L = K.L, flyAnimate = K.flyAnimate, esc = K.esc;
       { /* (#R72) animated camera flight ("モスクワからワシントンまで
           ICBMの視点と速度、運動で飛行して") — great-circle path, drawn trajectory, camera follows with a
           mode-specific altitude/pitch profile. */
@@ -753,7 +754,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), lng: lng(), lat: lat(), when: str(), date: str(), time: str() }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['lat', 'lng'] }] }),
     /* (space-expansion) the almanac panel and its facts — one point, one night, computed from the ephemeris */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const ll = await skyPoint(a, K);
       if (!ll) return R(false, warn(K.whereMiss(L('Which place? Give a place name or lng/lat.', 'どこの空ですか（地名または経緯度）。'), a.place || a.at || a.location)), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: false, produced: [], userGoalSatisfied: false } });
       if (!(await window.IntMapLazy.need('skyAlmanac')) || !window.IntMapSkyAlmanac || !window.IntMapSkyAlmanac.almanac) return R(false, warn(L('The almanac is not available', '天文暦を利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
@@ -794,7 +795,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { place: str(), at: str(), location: str(), lng: lng(), lat: lat(), hours: num(1, 72), group: str(), visibleOnly: bool(), minElevDeg: num(0, 89), limit: int(1, 100) }, anyOf: [{ required: ['place'] }, { required: ['at'] }, { required: ['location'] }, { required: ['lat', 'lng'] }] }),
     /* (space-expansion) js/satellites-live.js passesOver — the same propagation the layer draws */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const ll = await skyPoint(a, K);
       if (!ll) return R(false, warn(K.whereMiss(L('Over which place? Give a place name or lng/lat.', 'どこの上空ですか（地名または経緯度）。'), a.place || a.at || a.location)), { meta: { code: 'NEEDS_INPUT', category: 'input', retryable: false, produced: [], userGoalSatisfied: false } });
       await window.IntMapLazy.need('satellitesLive'); const S = window.IntMapSatellites;
@@ -823,7 +824,7 @@ export default [
     ],
     schema: () => ({ type: 'object', properties: { part: one('all', 'wind', 'xray', 'scales', 'kp', 'alerts', 'neo') } }),
     /* (space-expansion) the space widgets' parsers (js/widget-defs-space.js, on IntMapWidgetDefsData.space) on a fresh read */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const D = window.IntMapWidgetDefsData, P = D && D.space;
       if (!P || !D.getJSON) return R(false, warn(L('Space weather is not available', '宇宙天気を利用できません')), { meta: { code: 'MODULE_UNAVAILABLE', category: 'capability', retryable: false, produced: [], userGoalSatisfied: false } });
       const part = a.part || 'all', want = (k) => part === 'all' || part === k;

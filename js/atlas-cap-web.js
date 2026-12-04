@@ -22,6 +22,7 @@ import { webEvidence, queryKey } from './atlas-web-evidence.js';
 import { modelCallKey } from './atlas-model-call-key.js';
 import { webBrowseDoor, handoffText, HANDOFF_NEXT, sayFor, WEB_BROWSE_NOTICE } from './web-browse.js';
 import { makeAtlasEvidence } from './atlas-evidence.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const door = webBrowseDoor;   /* the one instance lives in js/web-browse.js (a capability module holds no `let`: scripts/atlas-caps-split.mjs) */
 const safeUrl = (u) => window.IntMapSafe.url(u);   /* the one read of the global in this file (one edge, not one per capability) */
@@ -143,7 +144,7 @@ export default [
     ],
     phrases: () => ['データポータル', 'ポータルで検索', 'サイトを操作', 'ウェブサイトを開く'].concat(['data portal', 'operate a website', 'open a web page']),
     schema: () => ({ type: 'object', properties: { action: one('open', 'click', 'submit', 'read'), url: str(), ref: str(), form: str(), values: obj(), button: str(), textChars: int(500, 24000), assetContext: str(), refresh: bool() }, required: ['action'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const D = door(K.HOST);
       const r = await D.browse(a, dctx && dctx.signal, readFor(dctx, K));
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE };
@@ -178,7 +179,7 @@ export default [
     ],
     phrases: () => ['実ブラウザで開く', 'ページを画像で見る', 'スクリプトで描かれるページ'].concat(['open in a real browser', 'screenshot a web page', 'render a page with scripts']),
     schema: () => ({ type: 'object', properties: { url: str(), wait: one('load', 'networkidle'), viewport: one('desktop', 'mobile'), fullPage: bool(), screenshot: bool(), textChars: int(500, 24000), refresh: bool(), networkAssets: bool() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const D = door(K.HOST);
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE, tier: 'real-browser' };
       const r = await D.render(a, dctx && dctx.signal, readFor(dctx, K));
@@ -215,7 +216,7 @@ export default [
     ],
     phrases: () => ['サイトの操作を許可', 'このサイトを操作してよい'].concat(['allow operating a site', 'permit browser operation']),
     schema: () => ({ type: 'object', properties: { host: str() }, required: ['host'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const D = door(K.HOST);
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE, tier: 'operated-browser' };
       const r = await D.session({ action: 'grant', host: a.host }, dctx && dctx.signal);
@@ -236,7 +237,7 @@ export default [
     ],
     phrases: () => ['サイトを操作して調べて', 'ブラウザを操作', '画面を見てクリック'].concat(['operate the website', 'click through the site', 'use the browser for me']),
     schema: () => ({ type: 'object', properties: { action: one('open', 'observe', 'click', 'type', 'select', 'press', 'scroll', 'back', 'wait', 'live', 'close'), url: str(), ref: str(), x: int(0, 4000), y: int(0, 4000), text: str(), value: str(), key: one('Enter', 'Tab', 'Escape', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'), dy: int(-4000, 4000), ms: int(0, 5000), clear: bool(), screenshot: bool(), textChars: int(500, 24000) }, required: ['action'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const D = door(K.HOST);
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE, tier: 'operated-browser' };
       const r = await D.session(a, dctx && dctx.signal);
@@ -276,7 +277,7 @@ export default [
     schema: () => ({ type: 'object', properties: { ref: str(), url: str(), fileId: str(), label: str(), draw: bool(), revalidate: bool(),
       select: fileSelectionSchema(), sourceUrl: str(), licence: str(), updated: str(), mapSource: mapSourceSchema() },
       anyOf: [{ required: ['ref'] }, { required: ['url'] }, { required: ['fileId'] }, { required: ['mapSource'] }] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const draw = a.draw !== false && dctx?.source !== 'atlas-worker';
       const D = door(K.HOST);
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE };
@@ -371,7 +372,7 @@ export default [
     ],
     phrases: () => ['ウェブ検索', '複数の問いを同時に検索', '最新を調べる'].concat(['search the web', 'search several things at once', 'look it up online']),
     schema: () => ({ type: 'object', properties: { queries: list({ type: 'object', required: ['q'], properties: { q: str(), lang: str() } }, 1), refresh: bool(), wait: one('any', 'all', 'first_source') }, required: ['queries'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const asks = [], seen = new Set();
       (Array.isArray(a.queries) ? a.queries : []).forEach((x) => {
         const q = String(x && typeof x === 'object' ? x.q : x || '').trim();
@@ -447,7 +448,7 @@ export default [
     ],
     phrases: () => ['取得済みの証拠を読み直す', '前に調べた内容'].concat(['re-read the evidence', 'what did we already find']),
     schema: () => ({ type: 'object', properties: { ref: str(), chars: int(200, 24000), kind: one('page', 'render', 'search', 'cited') } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, esc = K.esc, L = K.L, note = K.note;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const web = { untrusted: true, notice: WEB_BROWSE_NOTICE };
       if (a.ref) {
         const r = webEvidence.read(a.ref, a.chars, readFor(dctx, K));
