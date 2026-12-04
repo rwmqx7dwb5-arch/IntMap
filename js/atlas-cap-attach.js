@@ -19,6 +19,7 @@
 import { str, int, list, bool } from './atlas-caps.js';
 import { ATTACH_LOG } from './atlas-file-view.js';
 import { ATL_FILE } from './atlas-attach.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const requestedLength = Symbol('requested UTF-16 length');
 
@@ -137,7 +138,7 @@ export default [
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { name: str(), offset: int(0), length: int(1),
       table: { type:'object', properties:{ columns:list(str(),1), rowOffset:int(0), rowCount:int(1), previous:bool() } } }, required: ['name'] }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, note = K.note;
+    async run(a, dctx, K) { const L = K.L;
       const rec = await ATTACH_LOG.openNamed(K._curTurn, a && a.name);
       if (!rec) {
         const names = ATTACH_LOG.names(K._curTurn);

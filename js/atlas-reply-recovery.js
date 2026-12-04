@@ -240,12 +240,12 @@ function makeNode(data, doc, safeUrl, renderChart, cardOptions) {
     let html='';
     if (data.chart) {
       const result=renderChart?.(data.chart);
-      if (result?.ok) html=result.html;
+      if (result?.ok) html=globalThis.IntMapSafe.markup`${result.html}`;   /* js/atlas-chart.js render hands back a markup object */
     } else if (data.structured) html=renderAnswerSnapshot(data.structured,ui);
     else if (data.controls) {
       const rows=data.controls.map(row=>Object.hasOwn(state?.controls || {},row.id)?{...row,selected:state.controls[row.id]}:row);
       const rendered=controlRows(rows.map(row=>row.spec),ui,{rows},doc);
-      html=rendered.html+rendered.problems.map(problem=>'<div class="atl-ctl-why">'+ui.esc(problem.why)+'</div>').join('');
+      html=globalThis.IntMapSafe.markup`${rendered.html}${rendered.problems.map(problem=>globalThis.IntMapSafe.markup`<div class="atl-ctl-why">${problem.why}</div>`)}`;   /* controlRows hands back a markup object */
     } else if (data.viewBlock) html=viewBlockHtml(data.viewBlock,ui);
     else {
       const board=data.board;
@@ -513,7 +513,9 @@ export async function openReplyVersion(ref, registry) {
   if (registry.versionOf(id)===version && !registry.get(id)?.stale) return {id,version};
   if (ref.features && !registry.get(id)) registry.add(ref);
   if (ref.body) {
-    const alias=registry.get(id)?id+'@'+version:id;
+    // The saved body already has a unique, fixed-length ID. Longer aliases can be truncated by
+    // workspace specs back to the original ID, which now names a different version.
+    const alias=registry.get(id)?'atlas-saved-'+ref.body.id:id;
     const record=await (await gisRecovery()).restoreDatasetVersion(ref,registry,{id:alias});
     if (record) return {id:record.id,version:registry.versionOf(record.id)};
   }

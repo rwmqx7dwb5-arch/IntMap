@@ -9,6 +9,7 @@
  * ==========================================================================*/
 import { str, num, one, list, obj } from './atlas-caps.js';
 import { worldObjects } from './atlas-world-objects.js';   /* the session's real-world objects: handed to the board as ROWS, so js/board.js never imports them */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* `data.worldObjects` → inline rows. The conversion is here (the capability's side) because the board and its spec stay
    ignorant of where rows come from: one row per object, the columns a reader would sort by. `at` is the ISO moment (the board's
@@ -34,7 +35,7 @@ export default [
     schema: () => ({ type: 'object', required: ['source', 'data', 'widgets'], properties: { title: str(), source: str(), save: { type: 'boolean' },
       data: { type: 'object', properties: { dataset: str(), rows: list(obj(), 1, 2000), lngField: str(), latField: str(), timeField: str(), worldObjects: { type: 'object' } } },
       widgets: list({ type: 'object', required: ['kind'], properties: { kind: one('table', 'chart', 'filter', 'map', 'metrics', 'objects', 'evidence', 'param', 'time'), items: list(obj(), 1, 8), typeField: str(), nameField: str(), id: str(), mode: one('upto', 'at'), link: { type: 'boolean' }, title: str(), columns: list(str()), chart: one('bar', 'line'), x: str(), y: str(), field: str(), control: one('range', 'category'), dataset: str(), key: str(), min: num(), max: num(), step: num() } }, 1, 12) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       await window.IntMapLazy.need('board');
       const B = window.IntMapBoard; if (!B) return R(false, warn(L('The workspace could not be loaded.', 'ワークスペースを読み込めませんでした。')));
       let spec = a;
@@ -56,7 +57,7 @@ export default [
       { in: 'board.restore', text: 'REOPEN A SAVED WORKSPACE: {"type":"boardRestore","name"?:str}. The name (or part of it) of a board saved earlier; with no name the latest opens. A name that matches nothing answers with the list of saved boards. Selection, filters and parameter values come back as they were.\n保存した操作画面を開き直す。名前を省くと最新。選択・フィルタ・パラメータは保存時のまま戻る。\n' },
     ],
     schema: () => ({ type: 'object', properties: { name: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       await window.IntMapLazy.need('board');
       const B = window.IntMapBoard; if (!B) return R(false, warn(L('The workspace could not be loaded.', 'ワークスペースを読み込めませんでした。')));
       const r = await B.restore(a && a.name);
@@ -73,7 +74,7 @@ export default [
     schema: () => ({ type: 'object', required: ['op'], properties: { op: one('cells', 'addColumn', 'renameColumn', 'removeColumn', 'filter', 'undo', 'redo'), id: str(),
       edits: list({ type: 'object', required: ['field', 'value'], properties: { index: num(), where: obj(), field: str(), value: {} } }, 1, 500),
       name: str(), value: {}, from: str(), to: str(), widget: str(), field: str(), values: list(str(), 1, 50), min: num(), max: num(), clear: { type: 'boolean' } } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       await window.IntMapLazy.need('board');
       const B = window.IntMapBoard, W = B && B.api(a.id); if (!W) return R(false, warn(L('No workspace is open to edit — open one first (board.compose or board.restore).', '編集できるワークスペースが開いていません。先に開いてください。')));
       await W.prepare();
@@ -113,7 +114,7 @@ export default [
       { in: 'board.delta', text: 'WHAT THE READER CHANGED in the open workspace: {"type":"boardDelta","id"?:boardId}. Returns the edited values (row, column, before → after), added/removed columns, active filters, the time window and the selected rows, measured against the data the workspace was opened with. Call it when the reader says "I edited it — redo / update the analysis", then continue FROM those numbers (recalculate, and write the result back with board.edit or answer with board.compose).\nユーザーがワークスペースで何を変えたか(編集値・追加列・フィルタ・時間窓・選択)を返す。「編集したので再分析して」と言われたらこれを呼び、その数値から続ける。\n' },
     ],
     schema: () => ({ type: 'object', properties: { id: str() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       await window.IntMapLazy.need('board');
       const B = window.IntMapBoard, W = B && B.api(a && a.id); if (!W) return R(false, warn(L('No workspace is open.', 'ワークスペースが開いていません。')));
       const d = W.delta(), text = W.deltaText();

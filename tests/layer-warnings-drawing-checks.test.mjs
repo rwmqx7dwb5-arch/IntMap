@@ -1327,7 +1327,7 @@ test('R344 ⑥ a full table is not emptied, and a count is one pass', () => {
 
   /* how many a country draws is one pass over the collection, not one pass per country */
   assert.match(s, /function drawnCounts\(\)\{ if\(_cntOf===featsVer&&_cnt\) return _cnt;/);
-  assert.match(s, /const drawnCount=\(iso\)=>drawnCounts\(\)\[iso\]\|\|0;/);
+  assert.match(s, /const drawnCount=\(iso\)=>Number\(drawnCounts\(\)\[iso\]\|\|0\);/);
   assert.match(s, /const feedCount=\(feed\)=>\{ const c=drawnCounts\(\);/);
   assert.ok(!/const drawnCount=\(iso\)=>feats\.filter\(/.test(s), 'the per-country filter is gone');
 

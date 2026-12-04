@@ -499,6 +499,23 @@
    },
    "unstated": []
   },
+  "data/hist-admin-continuity.json": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "2026-07-20",
+   "describes": {
+    "period": {
+     "start": "1998-12-15",
+     "note": "ISO 3166-2 tracks from its first edition; researched system dates and Wikidata inceptions reach earlier"
+    },
+    "extent": "every country of the present-day first-level outline set (data/admin1-world.json.gz) that ISO 3166-2 codes",
+    "method": "per present-day country, the date from which its first-level set is tracked (ISO 3166-2 first edition, or the latest change to the set after it) and, where research establishes it, the date the set stands since; per unit, the inception Wikidata states",
+    "resolution": "per country (ISO 3166-2) and per present-day first-level unit (Wikidata inception)",
+    "completeness": "every ISO 3166-2 change the dataset holds from 1998-12-15; researched system dates for the countries scripts/histadmin/systems.json names; Wikidata inceptions only where data/hist-admin-fill.js carries them",
+    "accuracy": "the ISO issue date lags the legal change it records; a change is read from ISO’s wording, conservatively (any change to the set ends continuity for the whole country before it)"
+   },
+   "unstated": []
+  },
   "data/hist-admin-fill.js": {
    "cadence": "P1D",
    "cadenceBasis": "estimate",
@@ -524,7 +541,7 @@
      "end": "2020"
     },
     "extent": "3,608 first-level unit rows from 134 reconstruction dossiers; the earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle)",
-    "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher's dated record",
+    "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, the colonial counties of the Australian survey offices) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
     "completeness": "Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist"
    },
@@ -535,20 +552,36 @@
   "data/hist-admin-recon-east-asia.js": {
    "cadence": "static",
    "cadenceBasis": "measured",
-   "asOf": null,
+   "asOf": "2019-12-31",
    "describes": {
     "period": {
-     "start": "1727",
-     "end": "2020"
+     "start": "1958-03-21",
+     "end": "2019-12-31"
     },
-    "extent": "the first-level unit rows of the reconstruction dossiers in scripts/histrecon/dossiers/east-asia/ — one region of the same record, whose rows and dates are those of the bundle",
-    "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher's dated record",
+    "extent": "First-level reconstruction in CHN, MNG, TWN from scripts/histrecon/dossiers/east-asia/ and its assemblers.",
+    "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, the colonial counties of the Australian survey offices) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher's dated record",
     "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
-    "completeness": "Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist"
+    "completeness": "Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist",
+    "accuracy": "The unit and its dates are checked against the cited dossier or assembler. Positional accuracy varies by source and has no independent survey estimate. Approximate outlines carry their line note on the row."
    },
-   "unstated": [
-    "accuracy"
-   ]
+   "unstated": []
+  },
+  "data/hist-admin-recon-sasia-oceania.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": "1900-12-31",
+   "describes": {
+    "period": {
+     "start": "1829-10-17",
+     "end": "1900-12-31"
+    },
+    "extent": "First-level reconstruction in AUS from scripts/histrecon/dossiers/sasia-oceania/ and its assemblers.",
+    "method": "Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, the colonial counties of the Australian survey offices) whose boundaries are the historical lines, and every membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span is drawn only if the ground lay in one polity of the era map on that date, and it yields to OpenHistoricalMap and to every publisher's dated record",
+    "resolution": "the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends",
+    "completeness": "Only units whose membership could be established from cited facts on atoms that carry the historical line; a line no atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist",
+    "accuracy": "The unit and its dates are checked against the cited dossier or assembler. Positional accuracy varies by source and has no independent survey estimate. Approximate outlines carry their line note on the row."
+   },
+   "unstated": []
   },
   "data/hist-admin-surveys.js": {
    "cadence": "static",
@@ -807,10 +840,10 @@
    "cadenceBasis": "measured",
    "asOf": null,
    "describes": {
-    "extent": "6,698 Pleiades places with 12,646 dated name assertions (measured on the bundle)",
+    "extent": "10,287 Pleiades places with 18,276 dated name assertions (measured on the bundle)",
     "method": "One representative point per place, as Pleiades computes it: usually a centroid of the geometries of all the place's published locations, the same coordinates as the location when there is a single point, and possibly a point that matches no single location when the place has lines, polygons or conflicting locations",
     "resolution": "one representative point per place; each dated name carries a start and an end year taken from Pleiades (approximate-source-period, as the bundle marks it)",
-    "completeness": "A selection of Pleiades, not the gazetteer: places under CC BY 3.0 (not share-alike) typed settlement, with a representative point and at least one dated name that ends before the snapshot year; places the hist-cities bundle already ships are left out",
+    "completeness": "A selection of Pleiades, not the gazetteer: places under a Creative Commons Attribution licence (share-alike kept and marked offeredUnder; non-commercial and no-derivatives refused) that are typed settlement or have a located Point, with a representative point and at least one dated name that ends before the snapshot year; rivers, roads, regions, peoples and unlocated places have no point to label and are left out; places the hist-cities bundle already ships are left out. Each place carries the span of its own dated locations (u) when the editors state one",
     "accuracy": "Pleiades states no formal accuracy figure for representative points and warns that large Barrington Atlas bounding-box polygons (about 0.5 to 1.0 degrees) can put the point very far from the actual site"
    },
    "unstated": [
@@ -1187,6 +1220,20 @@
   "data/polity-arcs.json": {
    "cadence": "static",
    "cadenceBasis": "derived",
+   "asOf": null,
+   "describes": {},
+   "unstated": [
+    "period",
+    "extent",
+    "method",
+    "resolution",
+    "completeness",
+    "accuracy"
+   ]
+  },
+  "data/present-changes.json": {
+   "cadence": "P1D",
+   "cadenceBasis": "estimate",
    "asOf": null,
    "describes": {},
    "unstated": [
@@ -2115,6 +2162,23 @@
     "completeness",
     "accuracy"
    ]
+  },
+  "data/hist-continuity.json": {
+   "cadence": "static",
+   "cadenceBasis": "derived",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "the first tier’s earliest century",
+     "note": "one date per century to 1800, every 20 years since, and the latest stated start"
+    },
+    "extent": "every first-level edge of today’s outlines worldwide, judged at one date per century from the first record and every 20 years from 1800 to the latest stated start",
+    "method": "per swept date, km of today’s lines drawn as today’s line, not drawn because no source covers the ground (by present-day country), not drawn because a record says it changed, and the record’s own stroke; the defect quantities (today’s line lost, or the record’s copy drawn, beside ground a source tracks as unchanged) must be 0",
+    "resolution": "the edges of data/admin1-world.json.gz (Natural Earth admin-1)",
+    "completeness": "every swept date; the first tier only (no worldwide outline set exists for the second)",
+    "accuracy": "today’s line is stood in for by Natural Earth admin-1 at 0.01°; the browser uses OpenStreetMap’s"
+   },
+   "unstated": []
   },
   "data/hist-fidelity.json": {
    "cadence": "static",

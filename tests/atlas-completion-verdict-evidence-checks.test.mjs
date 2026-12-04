@@ -51,9 +51,10 @@ test('④ with a source and the source\'s words it is supported; held whole, the
   const page = 'History.\n\n' + by.findings[0].excerpt;
   const found = verifyOutcome([{ of, by }], { heldText: (u) => (u === 'https://canal.example/history' ? page : null) });
   assert.deepEqual([found.counts.supported, found.checked[0].excerpt], [1, 'in_source'], 'holds the entire cited paragraph');
+  assert.equal(page.slice(found.checked[0].observation.start, found.checked[0].observation.end), by.findings[0].excerpt);
 
   const denied = verifyOutcome([{ of, by }], { heldText: () => 'The report wrongly claims: “' + by.findings[0].excerpt + '”' });
-  assert.equal(denied.checked[0].excerpt, 'partial_context');
+  assert.equal(denied.checked[0].excerpt, 'in_source', 'the quotation can be located even when its context rejects the claim');
   assert.match(denied.checked[0].context, /wrongly/);
   assert.equal(denied.counts.supported, 0);
   const bareContradiction = verifyOutcome([{ of, by: ok('verify-a', { findings: [{ id: 'a#1', verdict: 'contradicted' }] }) }]);

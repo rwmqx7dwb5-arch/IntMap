@@ -18,8 +18,9 @@ import { IntMapLang } from './lang-registry.js';
 import { worldObjects } from './atlas-world-objects.js';   /* (world-objects) a volcano's record, named by the same ref as every other real-world object */
 const WO = worldObjects;   /* the one session index (js/atlas-world-objects.js) */
 import { icon } from './icons.js';   /* (icon-system) the one icon set — js/icons.js */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 export function makeAtlasControls(HOST, CTX) {
-  const L=CTX.L, R=CTX.R, _ctlTogHtml=CTX._ctlTogHtml, esc=CTX.esc, note=CTX.note, warn=CTX.warn;
+  const L=CTX.L, _ctlTogHtml=CTX._ctlTogHtml, esc=CTX.esc;
     /* ---- generic UI helpers for the full-control action set ---- */
     const clickId=id=>{ const el=document.getElementById(id); if(el){ el.click(); return true; } return false; };
     /* (#R82) kexec = run an OS KERNEL command directly (the inverted path: Atlas → kernel → engine, no UI-click

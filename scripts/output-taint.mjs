@@ -30,7 +30,12 @@
  *             of that name defined anywhere in js/ is judged safe by the rules above — the name means
  *             one thing across the repository (escapeHtml, esc); a file that only RE-OFFERS a received
  *             name (`const esc = K.esc; f({ esc })`) adds no definition of it, and a module offers only
- *             what it exports or hands out (never a helper it calls itself, nor a callback given to map);
+ *             what it exports or hands out (never a helper it calls itself, nor a callback given to map) —
+ *             and when every one of them only passes some of its parameters through, by THOSE arguments at
+ *             the call (`annotate(text, opts)` places `text`; the options object is only read) — needs();
+ *             `s.replace(re, fn)` when s is safe and fn returns safe values or the parts of s it is handed;
+ *             a parameter of a function every reference to which in its file is a direct call, when every
+ *             call passes a safe value (`const put = (h) => { S.push(h); … }`) — paramFromCalls();
  *             a part of LOCAL DATA named by a path (`ROWS[i].id`, `[k, label]` of `CATS.map(([k, label]) …)`,
  *             `R.sw` of `for (const R of ROWS)`, `u(km).m` of a local function returning a literal) when
  *             every value that part can hold is safe — and the table is not written into by a path
@@ -543,6 +548,10 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
      re-offers whatever `esc` already is and adds no definition of its own. It is assumed to be what the name is
      (the cycle rule of remember()); scan() accepts that only when every entry agrees and one of them is grounded. */
   const nameOf = (nm, ctx) => (ctx && ctx.has('self:' + nm) ? 'unconditional' : ctx && ctx.has('selfT:' + nm) ? 'transparent' : (names ? names(nm) : null));
+  /* the arguments a call through the name index is judged by (scan: names.needs), or null for all of them */
+  const nameNeeds = (nm, ctx) => (ctx && (ctx.has('self:' + nm) || ctx.has('selfT:' + nm)) ? null : (names && names.needs ? names.needs(nm) : null));
+  const argsAt = (call, idx, ctx) => (idx ? idx.flatMap((i) => (call.arguments[i] ? leaves(call.arguments[i].type === 'SpreadElement' ? call.arguments[i].argument : call.arguments[i], ctx) : []))
+    : argsOk(call, null, ctx));
   /* ══ WHERE ANOTHER FILE PUBLISHED IT ═══════════════════════════════════════════════════════════════
      `window.IntMapCompass.point(…)`, `import { glyph } from './g.js'`, `const P = window.IntMapWxPlayer; P.b(…)`,
      `CD().glyph(…)` with `CD = () => window.IntMapRouteCards`: the expression names ONE place — a CHANNEL — that some
@@ -740,9 +749,25 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       const e = b.e;
       /* a destructured / iterated name: the parts of local data it is read from (valueAt) */
       if (e.opaque) { const vs = partsOf(n); return !!vs && vs.every((v) => ok(v, ctx)); }
-      if (e.param && !(b.scope && paramAssumed(b.scope, n.name, ctx)) && !iterParamOk(b.scope, n.name, ctx)) return false;
+      if (e.param && !(b.scope && paramAssumed(b.scope, n.name, ctx)) && !iterParamOk(b.scope, n.name, ctx)) return paramFromCalls(b, n.name);
       if (e.fns.length) return false;                   /* a function's source text is not a value to print */
       return e.defs.every((d) => ok(d, ctx)) && e.mut.length === 0;
+    });
+  }
+  /* (output-taint-zero) a parameter of a function every reference to which in this file is a direct call (localCallers —
+     not exported, not stored, not handed on) holds only what those calls pass: it is safe when every one of them passes a
+     safe value — judged with no assumption — the step lift() takes at a sink, taken here for a value that is pushed or
+     stored on its way to one (`const put = (h) => { S.push(h); … }`). A reassigned parameter, or one with no call, is not. */
+  function paramFromCalls(b, name) {
+    const e = b.e, fn = b.scope;
+    if (!fn || !FN.has(fn.type) || e.opaque || e.mut.length || e.nestedMut || e.fns.length) return false;
+    const i = fn.params.findIndex((q) => (q.type === 'Identifier' && q.name === name) || (q.type === 'AssignmentPattern' && q.left.type === 'Identifier' && q.left.name === name));
+    if (i < 0) return false;
+    const calls = localCallers(fn); if (!calls || !calls.length) return false;
+    return e.defs.every((d) => ok(d, EMPTY)) && calls.every((c) => {
+      const a = c.arguments[i];
+      if (!a) return true;   /* not passed: undefined, or the default judged above */
+      return a.type !== 'SpreadElement' && c.arguments.slice(0, i).every((x) => x.type !== 'SpreadElement') && ok(a, EMPTY);
     });
   }
   function memberOk(n, ctx) {
@@ -822,7 +847,7 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
         if (pb) return pb.fn === 'unconditional' ? [] : pb.fn === 'transparent' ? argsOk(n, null, ctx) : [n];
         const f = nameOf(c.name, ctx);
         if (f === 'unconditional') return [];
-        if (f === 'transparent') return argsOk(n, null, ctx);
+        if (f === 'transparent') return argsAt(n, nameNeeds(c.name, ctx), ctx);
         return [n];
       }
       const f = fnValue(c, ctx);
@@ -831,8 +856,10 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
         const fac = b.e.defs.map((d) => (d.type === 'CallExpression' ? trustedFor(pathOf(d.callee)) : null)).find(Boolean);
         if (!fac && b.e.fns.length === 1 && !b.e.defs.length) {
           const idx = needs(b.e.fns[0], ctx);
-          if (idx) return idx.flatMap((i) => (n.arguments[i] ? leaves(n.arguments[i].type === 'SpreadElement' ? n.arguments[i].argument : n.arguments[i], ctx) : []));
+          if (Array.isArray(idx)) return idx.flatMap((i) => (n.arguments[i] ? leaves(n.arguments[i].type === 'SpreadElement' ? n.arguments[i].argument : n.arguments[i], ctx) : []));
         }
+        /* a destructured dependency (`const { annotate } = makeX()`) is judged through the name index — and by its arguments */
+        if (!fac && b.e.opaque && !b.e.param && !b.e.fns.length && !importOf(c)) return argsAt(n, nameNeeds(c.name, ctx), ctx);
         return argsOk(n, fac && fac.factory ? fac : null, ctx);
       }
       return [n];
@@ -861,7 +888,12 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
       if (m === 'join') return (arrayOk(recv, ctx) && n.arguments.every((a) => ok(a, ctx))) ? [] : [n];
       if ((m === 'replace' || m === 'replaceAll') && encodesMarkup(n, ctx)) return [];
       if (STR_THROUGH.has(m)) {
-        const argsFine = (m === 'replace' || m === 'replaceAll') ? ok(n.arguments[1], ctx)
+        /* (output-taint-zero) a REPLACER FUNCTION is handed only parts of the receiver (the match, its groups, its offset, the
+           receiver itself), so what it returns from them is the receiver's text again: the result is as safe as the receiver
+           when the function is safe or passes its arguments through ('transparent'). A replacer that returns anything else
+           (a record's field, a parameter of the enclosing function) is null here and the call stays a leaf. */
+        const rep = n.arguments[1];
+        const argsFine = (m === 'replace' || m === 'replaceAll') ? (rep && (FN.has(rep.type) || rep.type === 'Identifier') && fnValue(rep, ctx) ? true : ok(rep, ctx))
           : (['padStart', 'padEnd', 'concat'].includes(m) ? n.arguments.slice(m === 'concat' ? 0 : 1).every((a) => ok(a, ctx)) : true);
         return (ok(recv, ctx) && argsFine) ? [] : [n];
       }
@@ -1219,14 +1251,24 @@ export function analyse(src, { file = '', names: namesIn = null } = {}) {
     : (FN.has(f.type) ? summary(f, ctx) : fnValue(f, ctx)));
   /* per entry: `u` / `t` — the verdict with a reference back to the same name taken as 'unconditional' / 'transparent';
      `grounded` — the verdict with no such assumption (an entry that only re-offers the name is null here) */
+  /* (output-taint-zero) WHICH ARGUMENTS a transparent entry's output depends on (needs()), so a call through the name index
+     is judged by those and not by every argument — `annotate(text, opts)` places only `text`. An entry that is not a
+     function of this file (a re-offer of a name received from elsewhere, a getter) says nothing here: null = all of them. */
+  const entryNeeds = (f) => {
+    let nd = null;
+    if (FN.has(f.type)) nd = needs(f, EMPTY);
+    else if (f.type === 'Identifier') { const b = bindingOf(f); if (b && !b.e.param && !b.e.opaque && !b.e.defs.length && b.e.fns.length === 1) nd = needs(b.e.fns[0], EMPTY); }
+    return Array.isArray(nd) ? nd : null;   /* (a cycle answers true, not a list: all of them) */
+  };
   const definedFunctions = () => new Map([...named].map(([k, fs]) => [k, fs.map((f) => {
     const t = [...declaredFn].find(([, d]) => d === f);
-    if (t) { const v = verdictOf(t[0]); return { u: v, t: v, grounded: v }; }
+    if (t) { const v = verdictOf(t[0]); return { u: v, t: v, grounded: v, n: null }; }
     const grounded = verdictAsFunction(f, EMPTY);
+    const n = grounded === 'transparent' ? entryNeeds(f) : null;
     /* an entry that does not name its own name gives the same verdict under any assumption — judged once (the
        assumption is for the re-offer `{ esc }` / `esc = K.esc`, whose own text says the name) */
-    if (grounded === 'unconditional' || !namesItself(f.getter || f, k)) return { u: grounded, t: grounded, grounded };
-    return { u: verdictAsFunction(f, new Set(['self:' + k])), t: verdictAsFunction(f, new Set(['selfT:' + k])), grounded };
+    if (grounded === 'unconditional' || !namesItself(f.getter || f, k)) return { u: grounded, t: grounded, grounded, n };
+    return { u: verdictAsFunction(f, new Set(['self:' + k])), t: verdictAsFunction(f, new Set(['selfT:' + k])), grounded, n };
   })]));
   /* ── what THIS file writes into a channel (see channelOf) ── every writer is a publication; an object written
      there publishes each of its members one level down, and a value whose members cannot all be named here poisons
@@ -1582,6 +1624,18 @@ export function scan(root = ROOT, sources = null, pages = sources ? {} : discove
     if (agree(es.map((e) => e.u)) === 'unconditional' && es.some((e) => e.grounded === 'unconditional')) return 'unconditional';
     if (agree(es.map((e) => e.t)) && es.some((e) => e.grounded)) return 'transparent';
     return agree(es.map((e) => e.grounded));
+  };
+  /* the arguments a transparent NAME depends on: the union over its entries; an entry that is unconditional adds none, and
+     one that cannot say (n null) — or a verdict reached only under the re-offer assumption — makes it every argument */
+  names.needs = (nm) => {
+    if (names(nm) !== 'transparent') return null;
+    const out = new Set();
+    for (const e of index.get(nm)) {
+      if (e.grounded === 'unconditional') continue;
+      if (e.grounded !== 'transparent' || !e.n) return null;
+      for (const i of e.n) out.add(i);
+    }
+    return [...out].sort((a, b) => a - b);
   };
   /* authored stores (see analyse): a store is verified when every call into its writer's channels, in every file,
      passes a pure literal, and nothing uses those channels any other way. Syntax only — decided once. */

@@ -18,13 +18,14 @@
  * ==========================================================================*/
 import { list, obj, counted } from './atlas-caps.js';
 import { checkView, viewSchema, SWITCH, blockShapes, BLOCKS, LIMITS, boardHtml } from './atlas-ui-spec.js';   /* (declarative-workspace) the view's kinds, schema and check */
-import { plainText, proseMark } from './atlas-turn-results.js';
+import { plainText } from './atlas-turn-results.js';
 import { controlRows, datasetRefs, viewBlockHtml } from './atlas-ui-render.js';
+import { proseMark, R, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* the reasons a view was not drawn, as the reader and the model both read them: one line per problem, its path first */
 function refusal(problems, K) {
   const esc = K.esc, L = K.L;
-  return K.warn(esc(L('The view was not drawn — fix these and send it again:', 'ビューは描いていません——次を直してもう一度送ってください:')))
+  return warn(esc(L('The view was not drawn — fix these and send it again:', 'ビューは描いていません——次を直してもう一度送ってください:')))
     + proseMark('<ul class="atl-ui-why">' + problems.map((p) => '<li><code>' + esc(p.at || L('(the view)', '（ビュー）')) + '</code> ' + esc(p.why) + '</li>').join('') + '</ul>');
 }
 
@@ -39,13 +40,13 @@ export default [
     policy: { fallback: true },
     catalogueSilent: '2026-09-18',   /* ㉓'s ledger (#R802, measured that day): its `doc` does not yet name its own subject in both en and jp — delete this line when it does */
     schema: () => ({ type: 'object', properties: { items: list(obj(), 1) }, required: ['items'] }), /* `controls` */
-    async run(a, dctx, K) { const R = K.R, warn = K.warn;
+    async run(a, dctx, K) { 
       { /* (#R72) interactive UI inside the reply ("Atlasの返答内からもボタンやスライダーを配置") — the rows are drawn by controlRows above */
           const itemCut=counted(a.items,8), items=itemCut.kept, cutMeta={ received: itemCut.received, used: itemCut.used, dropped: itemCut.dropped };
           if(!items.length) return R(false, warn(''));
           const c=controlRows(items, K);
           if (!c.html && c.problems.length) return R(false, refusal(c.problems, K), { meta: { code: 'invalid_controls', drawn: [], problems: c.problems.map((p) => ({ at: p.at, code: p.code })) } });
-          const cutW=itemCut.dropped?K.warn(K.L('Only the first '+itemCut.used+' of '+itemCut.received+' controls were drawn; '+itemCut.dropped+' were left out.','コントロール '+itemCut.received+' 件のうち先頭 '+itemCut.used+' 件だけを描きました。残り '+itemCut.dropped+' 件は描いていません。')):'';
+          const cutW=itemCut.dropped?warn(K.L('Only the first '+itemCut.used+' of '+itemCut.received+' controls were drawn; '+itemCut.dropped+' were left out.','コントロール '+itemCut.received+' 件のうち先頭 '+itemCut.used+' 件だけを描きました。残り '+itemCut.dropped+' 件は描いていません。')):'';
           /* (atlas-controls-receipts) meta.drawn is what is on the page; meta.problems what was asked and is not */
           const meta = Object.assign({ drawn: c.drawn }, itemCut.dropped ? { counted: cutMeta, userGoalSatisfied: false } : {}, c.problems.length ? { problems: c.problems.map((p) => ({ at: p.at, code: p.code })) } : {});
           return R(!!c.html, (c.html||warn(''))+cutW, { meta }); }
@@ -67,7 +68,7 @@ export default [
         + LIMITS.blocks + ' blocks, ' + LIMITS.metrics + ' tiles, ' + LIMITS.columns + ' columns, ' + LIMITS.rows + ' rows, ' + LIMITS.places + ' places, ' + LIMITS.specChars + ' characters of JSON.\n' },
     ],
     schema: () => viewSchema(),
-    async run(a, dctx, K) { const R = K.R, L = K.L, esc = K.esc, CAPS = K.CAPS;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, CAPS = K.CAPS;
       const chk = checkView(a, L);
       if (!chk.ok) return R(false, refusal(chk.problems, K), { meta: { code: 'invalid_view', problems: chk.problems.map((p) => ({ at: p.at, code: p.code })) } });
       const X = { esc, L };

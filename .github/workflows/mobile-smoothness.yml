@@ -8,7 +8,11 @@
 #
 # ⚠ WHAT THIS RUNNER IS, STATED IN EVERY RECORD IT WRITES:
 #   · NO GPU. WebGL is SwiftShader (software); mobile-trace.mjs asks the page for its WebGL renderer and writes it
-#     into the ledger (profile.renderer / profile.software). The limits are the phone's and are NOT loosened for it.
+#     into the ledger (profile.renderer / profile.software). MEASURED here 2026-12-03 (run 47146411395): every finger
+#     phase at 2.7–4.7 fps with busy ≈ wall — the frame numbers measure the software rasteriser. So what is JUDGED is
+#     the app's main-thread work per finger move (mainMsPerMove, appMsP95PerMove: JS + style + layout, renderer
+#     work excluded — scripts/smoothness-check.mjs says how and where the 10 ms comes from); fps, missed vsync,
+#     worst frame and touch→frame latency are recorded and printed, never judged.
 #   · NO .frame-cache/. The third-party bytes (tiles, styles, feeds) are RECORDED LIVE in a first pass of this job
 #     (--record) and REPLAYED in the measured pass, so every measured rep reads the same bytes and none waits on the
 #     network. A request that failed during recording is replayed as the same failure — the cache says which.
@@ -21,6 +25,25 @@
 name: Mobile smoothness
 
 on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.webmanifest'
+      - '.nvmrc'
+      - 'js/**'
+      - 'css/**'
+      - 'src/**'
+      - 'assets/**'
+      - 'data/**'
+      - 'data-assets.json'
+      - 'public/**'
+      - 'package*.json'
+      - 'vite.config.js'
+      - 'scripts/mobile-trace.mjs'
+      - 'scripts/smoothness-check.mjs'
+      - 'scripts/trace-probe.js'
+      - '.github/workflows/mobile-smoothness.yml'
   workflow_dispatch:
     inputs:
       reps:
@@ -34,7 +57,7 @@ permissions:
 # One measurement per ref at a time: two on one VM would measure each other.
 concurrency:
   group: mobile-smoothness-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   measure:
@@ -61,12 +84,13 @@ jobs:
       - name: Measure (replayed bytes) — the judged pass
         id: measure
         env:
-          REPS: ${{ inputs.reps }}   # handed through the environment, never spliced into the script
+          REPS: ${{ inputs.reps || '5' }}   # handed through the environment, never spliced into the script
         run: |
           set -o pipefail
           case "$REPS" in ''|*[!0-9]*) echo "reps must be a whole number, got: $REPS"; exit 1;; esac
           node scripts/mobile-trace.mjs --cpu 4 --engine chromium --reps "$REPS" --ledger \
             --phase-timeout 600000 --json mobile-smoothness.json --summary mobile-smoothness.md 2>&1 | tee mobile-smoothness.log
+          node scripts/smoothness-check.mjs --require-current
       - name: The verdict, in the job summary
         if: ${{ !cancelled() }}
         run: |

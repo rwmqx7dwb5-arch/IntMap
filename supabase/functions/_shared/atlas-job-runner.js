@@ -19,7 +19,7 @@
 //  ⚠ NO TYPE ANNOTATIONS — scripts/static-checks.mjs parses committed .js/.ts as plain JavaScript.
 // ============================================================================
 
-import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, readJobFeaturePart, digestJobPart, segmentedVersion, jobGeometryTypes, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, taskResultAdoption } from "./atlas-job-core.js";
+import { readyTasks, shapeOf, workerSystem, workerPrompt, inputView, resolveArgs, refsOf, cycleMembers, digestOf, stable, s, priorStands, failureWhy, readJobArtifactFeatures, readJobFeaturePart, digestJobPart, segmentedVersion, jobGeometryTypes, dataManifest, jobDataVersion, selectJobData, atJobDataPath, readJobArtifactValue, observedCell, observedFindingFact, observedAbsence, readStepObservation, recordTaskImages, taskResultAdoption, toolCallsOf, workerDiscovery, FIND_CAPABILITY } from "./atlas-job-core.js";
 import { compareCapabilityClaim } from "./atlas-claim-evidence.js";
 import { capClass } from "./atlas-cap-classes.js";
 import { normalizeUsage } from "./ai-usage.js";
@@ -296,13 +296,17 @@ async function event(db, job, kind, data) {
    It is checkpointed like a model request (a cancelled or stopped job does not run it) and runs ONCE — a capability that came back
    with an observed refusal or failure ends the task `failed`/`refused` with that code; nothing is repeated (one-pass-or-a-reason §5).
    A twin the host did not hand over is `kind_unsupported`, by name. */
-/* These GIS operations have a row-local kernel. Their existing whole-dataset implementations
-   remain the path for strict semantics, dynamic time schemas and non-point buffers. */
+/* Each output row belongs to one left row. Binary operations compare that row
+   against the complete right input, preserving order and cross-boundary matches. */
+const GIS_LEFT_LOCAL = Object.freeze({ buffer: 1, filter: 1, relate: 2, spatialJoin: 2, aggregate: 2 });
+const isDynamicTime = (dataset) => dataset?.time && dataset.time.kind !== "constant";
+
 function partitionSpec(args, source) {
-  if (args?.strict || args?.inputs?.length !== 1 || !["buffer", "filter"].includes(args.op)) return null;
+  const arity = Object.hasOwn(GIS_LEFT_LOCAL, args?.op) ? GIS_LEFT_LOCAL[args.op] : null;
+  if (!arity || args.strict || args?.inputs?.length !== arity) return null;
   const output = source?.artifact || source?.data?.output;
   const dataset = output?.header?.intmap?.dataset || source?.data?.result?.intmap?.dataset;
-  if (dataset?.time && dataset.time.kind !== "constant") return null;
+  if (isDynamicTime(dataset)) return null;
   const steps = Number(args.params?.steps ?? 64);
   if (args.op === "buffer" && (!Number.isFinite(steps) || steps <= 0 || !(Number(args.params?.radiusKm) > 0) ||
     (output && (output.geometryTypes?.length !== 1 || output.geometryTypes[0] !== "Point")))) return null;
@@ -310,7 +314,7 @@ function partitionSpec(args, source) {
      profile in this work. This controls batch size, independent of the requested precision.
      Reprofile when the kernel, worker memory limit or artifact payload limit changes. */
   const rows = args.op === "buffer" ? Math.max(1, Math.floor(16384 / (steps + 1))) : 256;
-  return { rows, dataset, output };
+  return { rows, dataset, output, arity };
 }
 
 function partitionInput(contract, input) {
@@ -321,6 +325,11 @@ function partitionInput(contract, input) {
   return partitionSpec(a, input);
 }
 
+function heldGisInput(ref, inputs) {
+  if (typeof ref !== "string") return null;
+  return inputs.find(i => ref === i.from || ref === i.artifact?.id || ref === "@" + i.from + ":data.result");
+}
+
 async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   const a = task.contract.args;
   if (!lane.partitionedGis || task.contract.capability !== "data.gis" || !partitionSpec(a)) return null;
@@ -329,6 +338,25 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   let spec = partitionSpec(a, matching);
   const isFile = typeof x === "string" && /^(url:)?https:\/\//i.test(x);
   if (!matching && !isFile) return null;
+  // A fixed side is resolved once per lease. Raw URL operands and row-varying
+  // time use the ordinary execution path, which owns their complete schema.
+  const rightRef = a.inputs[1], rightInput = heldGisInput(rightRef, inputs);
+  const right = spec.arity === 2 ? (rightInput ? annotateJobDataset(rightInput.data?.result, rightInput)
+    : resolveArgs({ input: rightRef }, inputs, { annotate: annotateJobDataset }).args?.input) : null;
+  if (spec.arity === 2 && (!isFC(right) || isDynamicTime(right.intmap?.dataset))) {
+    if (!matching?.artifact || isFC(matching.data?.result)) return null;
+    const data = await wholeData(ctx, { task_id: matching.taskId, result: { data: matching.data } });
+    if (!isFC(data?.result)) return { out: { ok: false, code: "input_unavailable", text: "The left input artifact could not be verified." } };
+    const complete = inputs.map(input => input === matching ? { ...input, data } : input);
+    const resolved = resolveArgs(a, complete, { annotate: annotateJobDataset });
+    if (!resolved.ok) return { out: { ok: false, code: "input_ref_unresolved", text: resolved.why } };
+    const values = resolved.args.inputs.map(ref => {
+      const held = heldGisInput(ref, complete);
+      return held ? annotateJobDataset(held.data?.result, held) : ref;
+    });
+    return { out: await lane.run("data.gis", { ...resolved.args, inputs: values }, { signal: ctx.signal }) };
+  }
+  const withRight = (left) => right ? [left, right] : [left];
   const scope = await digestJobPart([task.contract, readsOf(inputs), cp.amends || []]);
   const saved = task.progress?.scope === scope && task.progress?.kind === "gis-parts" ? task.progress : null;
   const state = saved || { kind: "gis-parts", scope, conditionsVersion: (cp.amends || []).length, index: 0, offset: 0,
@@ -346,12 +374,12 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
     const features = annotated?.features;
     if (!features) return null;
     const dataset = annotated.intmap?.dataset;
-    if (features.length <= spec.rows || (dataset?.time && dataset.time.kind !== "constant") ||
+    if (features.length <= spec.rows || isDynamicTime(dataset) ||
       (a.op === "buffer" && features.some((feature) => feature?.geometry?.type !== "Point"))) {
-      return { out: await lane.run("data.gis", { ...a, inputs: [annotated] }, { signal: ctx.signal }) };
+      return { out: await lane.run("data.gis", { ...a, inputs: withRight(annotated) }, { signal: ctx.signal }) };
     }
     const held = await keepOutput(ctx, task, out.data, out.sources || [], 0, undefined, true);
-    if (!held.output?.partVersions) return { out: await lane.run("data.gis", { ...a, inputs: [annotated] }, { signal: ctx.signal }) };
+    if (!held.output?.partVersions) return { out: await lane.run("data.gis", { ...a, inputs: withRight(annotated) }, { signal: ctx.signal }) };
     source = state.source = held.output;
     sourceTask = task.task_id;
     if (await save(false) !== true) return { state: "lost" };
@@ -361,7 +389,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
   spec = partitionSpec(a, { artifact: source });
   const resources = state.resources;
   const first = state.source?.parts || 0;
-  const remote = lane.independentCompute && (source.parts > 1 || source.count > spec.rows);
+  const remote = !right && lane.independentCompute && (source.parts > 1 || source.count > spec.rows);
   const segmentAt = ctx.now();
   for (let index = state.index; index < source.parts; index++) {
     const rows = await readJobFeaturePart(ctx.db, ARTIFACTS, ctx.job.id, sourceTask, source, index);
@@ -377,7 +405,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
       const ref = { id: source.id, version: source.version, index, offset, count: selected.length,
         digest: remote ? await digestJobPart(selected) : undefined };
       const started = performance.now();
-      const out = await lane.run("data.gis", { ...a, inputs: [value] }, { signal: ctx.signal,
+      const out = await lane.run("data.gis", { ...a, inputs: withRight(value) }, { signal: ctx.signal,
         partition: { ref, remote, columns: source.columns } });
       const elapsed = performance.now() - started;
       if (ctx.leaseState.action === "lost") return { state: "lost" };
@@ -435,7 +463,7 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
       completeness: "partial", reason: "op-rows-not-computed", from: a.op };
   }
   const header = { type: "FeatureCollection", intmap: { dataset: { ...dataset, fields } } };
-  const sources = matching?.sources || source.sources.map((url) => ({ url }));
+  const sources = [...(matching?.sources || source.sources.map((url) => ({ url }))), ...(right?.intmap?.sources || [])];
   const output = await featureArtifact(ctx, task, { header, columns: state.columns, count: state.count,
     geometryTypes: state.geometryTypes, sources, provenance, first, partVersions: state.partVersions,
     bytes: collectionBytes(header, state.partVersions.length, state.payloadBytes) });
@@ -452,7 +480,11 @@ async function runCapabilityTask(ctx, task, inputs) {
   /* the conditions of a capability task are its arguments, written when the job was planned (or when the reader's change revised them —
      contract.writtenAt, atlas_job_revise): a change of request that came later did not reach them */
   const conditions = Number(c.writtenAt) || 0;
-  const fin = async (status, code, result) => { await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, result, conditions, inputs), p_cost: 0, p_calls: 0 }); return { state: status }; };
+  const fin = async (status, code, result) => {
+    const saved = await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id,
+      p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, result, conditions, inputs), p_cost: 0, p_calls: 0 });
+    return saved === true ? { state: status } : { state: "lost", lost: true };
+  };
   const cp = await checkpoint(ctx);
   if (!cp || cp.ok !== true) return { state: "lost", lost: true };
   if (cp.action !== "go") return fin("cancelled", cp.action, null);
@@ -492,14 +524,20 @@ async function runCapabilityTask(ctx, task, inputs) {
     if (d.output && d.output.id) outputs.set(String(d.output.id), fc);
   }
   if (ctx.signal?.aborted) return ctx.leaseState.action === "lost" ? { state: "lost", lost: true } : { state: "yielded" };
-  const programScope = c.capability === "compute.run" ? await digestJobPart([c, readsOf(inputs), cp.amends || []]) : null;
-  const remoteTaskId = programScope && programScope === task.progress?.scope ? task.progress.remoteTaskId : undefined;
-  const out = partitioned ? partitioned.out : await lane.run(c.capability, ra.args, { signal: ctx.signal, outputs, remoteTaskId });
+  const external = c.capability === "compute.run" && ra.args?.engine === "mcp";
+  const workerEligible = !partitioned && (c.capability === "compute.run" || (c.capability === "data.gis" && ra.args?.op && lane.independentCompute));
+  const computeScope = workerEligible ? await digestJobPart([c, readsOf(inputs), cp.amends || []]) : null;
+  const remoteTaskId = computeScope && computeScope === task.progress?.scope ? task.progress.remoteTaskId : undefined;
+  const workerJobId = computeScope && !external ? await digestJobPart([job.id, task.task_id, computeScope]) : undefined;
+  const out = partitioned ? partitioned.out : await lane.run(c.capability, ra.args, { signal: ctx.signal, outputs, remoteTaskId, workerJobId });
   if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
-  if (ctx.leaseState.action) return fin("cancelled", ctx.leaseState.action, null);
+  if (ctx.leaseState.action) {
+    if (workerJobId) await lane.cancelCompute?.(workerJobId);
+    return fin("cancelled", ctx.leaseState.action, null);
+  }
   if (ctx.signal?.aborted) return { state: "yielded" };
-  if (out?.remoteTask?.id && programScope) {
-    const progress = { scope: programScope, conditionsVersion: (cp.amends || []).length, remoteTaskId: out.remoteTask.id };
+  if (out?.remoteTask?.id && computeScope) {
+    const progress = { scope: computeScope, conditionsVersion: (cp.amends || []).length, remoteTaskId: out.remoteTask.id };
     const ok = await rpc(db, "atlas_job_task_progress", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_progress: progress, p_yield: true });
     return ok === true ? { state: "yielded", release: true } : { state: "lost", lost: true };
   }
@@ -519,11 +557,13 @@ async function runCapabilityTask(ctx, task, inputs) {
   }
   catch (e) { return fin("failed", s(e && e.code, 60) || "artifact_not_written", { summary: s(out.text, 400), findings: [], gaps: ["The result could not be kept whole on the server, so it is not given as the result."], sources }); }
   const incomplete = data?.execution?.complete === false;
-  return fin(incomplete ? "partial" : "done", incomplete ? "some_geometry_uncomputed" : "", {
+  const committed = await fin(incomplete ? "partial" : "done", incomplete ? "some_geometry_uncomputed" : "", {
     summary: s(out.text, 4000) || "(no text)", findings: [],
     gaps: incomplete ? ["Some features could not be computed; see the dataset's coverage and cause."] : [],
     sources, data, capability: s(c.capability, 80),
   });
+  if (workerJobId && !committed.lost) await lane.cancelCompute?.(workerJobId);
+  return committed;
 }
 
 /* ── A WORKER THAT CALLS CAPABILITIES ITSELF (contract.tools) ───────────────────────────────────────────────────────────
@@ -681,7 +721,8 @@ function transcriptText(entries, focus) {
     previews.set(e.n, { shown, shortened: shown.length < body.length });
   }
   const lines = entries.map(e => {
-    const head = "[" + e.n + "] " + e.capability + " " + clip(e.args, 400) + " → " + (e.ok ? "ok" : "FAILED " + (e.code || ""));
+    const revision = e.conditionsVersion == null ? "" : " (request revision " + e.conditionsVersion + ")";
+    const head = "[" + e.n + "] " + e.capability + " " + clip(e.args, 400) + revision + " → " + (e.ok ? "ok" : "FAILED " + (e.code || ""));
     const { shown, shortened } = previews.get(e.n);
     if (e.range) {
       const { ref, off, total } = e.range;
@@ -696,12 +737,31 @@ function transcriptText(entries, focus) {
   return "\n\nTOOL ANSWERS SO FAR (in the order they were asked):\n" + lines.join("\n");
 }
 
+const searchWords = (text) => String(text).replace(/([a-z])([A-Z])/gu, "$1 $2").toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
+function findServerCapability(query, catalogue, lane) {
+  const exact = catalogue.find(entry => entry.id === query);
+  const terms = searchWords(query);
+  const literalId = /^[a-z][\w-]*(?:\.[a-z][\w-]*)+$/iu.test(query);
+  const matches = exact ? [exact] : !literalId && terms.length ? catalogue.filter(entry => {
+    const words = new Set(searchWords(entry.id));
+    return terms.every(term => words.has(term));
+  }) : [];
+  const basis = exact ? "exact" : "lexical";
+  const status = matches.length ? "matched" : !terms.length ? "empty_query" : literalId ? "unknown_id" : "catalogue_no_match";
+  return workerDiscovery(query, { basis, search: { status, lexicalMatches: matches.length, semanticMatches: null },
+    semantic: { state: "not_consulted", reason: exact ? "exact_id" : "server_catalogue" },
+    matches: matches.map((entry, i) => ({ ...entry, rank: 1, position: i + 1 })),
+    ...(matches.length ? {} : { browse: catalogue.map(({ id }) => ({ id })), note: "Inspect a listed server capability by exact id." }),
+  }, id => lane?.has(id) && capClass(id) === "read" ? "read" : "capability_not_read_only");
+}
+
 async function runToolWorker(ctx, task, inputs) {
   const { db, job, holder, money, leaseSeconds, now } = ctx;
   const contract = task.contract || {};
   const granted = new Set(contract.tools || []);
   const lane = ctx.capabilities;
-  const catalogue = lane && typeof lane.catalogue === "function" ? lane.catalogue().filter((c) => granted.has(c.id)) : [];
+  const available = lane?.catalogue?.() || [];
+  const findTool = { id: FIND_CAPABILITY, args: '{"query":"capability id or search terms"} — search the current server catalogue' };
   const wholes = new Map();
   (inputs || []).forEach((i) => { const v = inputView(i, { read: true }); if (v.whole) wholes.set(v.ref, v.whole); });
   const readInput = wholes.size > 0;
@@ -709,14 +769,23 @@ async function runToolWorker(ctx, task, inputs) {
   const saved = task.progress?.v === 1 ? task.progress : {};
   const scope = digestOf(stable({ contract, reads: readsOf(inputs) }));
   let seen = Number(ctx.requestVersion) || 0;
-  const compatible = !saved.scope || (saved.scope === scope && saved.conditionsVersion === seen);
+  const compatible = !saved.scope || saved.scope === scope;
+  const sameRevision = compatible && (saved.conditionsVersion == null || saved.conditionsVersion === seen);
   const P = compatible ? saved : {};
   let intermediate = null;
-  if (compatible && task.result?.intermediate) {
+  if (sameRevision && task.result?.intermediate) {
     const { productCall, data, outputSources } = task.result;
     intermediate = stamped(ctx, { intermediate: true, productCall, data, outputSources, sources: P.sources || [] }, seen, inputs);
   }
-  const st = { calls: Math.max(Number(saved.calls) || 0, Number(task.calls) || 0), cost: Math.max(Number(saved.cost) || 0, Number(task.cost_micros) || 0), entries: Array.isArray(P.entries) ? P.entries.map(restoreEntry) : [], web: P.web !== false, note: String(P.note || ""), dup: Number(P.dup) || 0, shapeFails: Number(P.shapeFails) || 0, focus: Array.isArray(P.focus) ? P.focus : [], pendingCalls: Array.isArray(P.pendingCalls) ? P.pendingCalls : null, pendingPlan: P.pendingPlan || null };
+  const st = { calls: Math.max(Number(saved.calls) || 0, Number(task.calls) || 0), cost: Math.max(Number(saved.cost) || 0, Number(task.cost_micros) || 0), entries: Array.isArray(P.entries) ? P.entries.map(e => restoreEntry({ conditionsVersion: P.conditionsVersion, ...e })) : [],
+    web: !sameRevision || P.web !== false, note: sameRevision ? String(P.note || "") : "",
+    dup: sameRevision ? Number(P.dup) || 0 : 0, shapeFails: sameRevision ? Number(P.shapeFails) || 0 : 0,
+    focus: Array.isArray(P.focus) ? P.focus : [], pendingCalls: sameRevision && Array.isArray(P.pendingCalls) ? P.pendingCalls : null,
+    pendingPlan: sameRevision ? P.pendingPlan || null : null,
+    discovered: granted.has(FIND_CAPABILITY) && Array.isArray(P.discovered)
+      ? P.discovered.filter(id => lane?.has(id) && capClass(id) === "read") : [] };
+  st.discovered.forEach(id => granted.add(id));
+  const catalogue = () => available.filter(c => granted.has(c.id)).concat(granted.has(FIND_CAPABILITY) ? [findTool] : []);
   const observed = new Set();
   const ranges = new Map();
   let nextPart = Number(saved.nextPart) || 0;
@@ -793,7 +862,7 @@ async function runToolWorker(ctx, task, inputs) {
     await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, recordTaskImages(result, shown?.requested, shown?.delivered || []), seen, inputs), p_cost: st.cost, p_calls: st.calls });
     return { state: status };
   };
-  if (!catalogue.length && !wholes.size) return finish("refused", "capability_unsupported_on_server", { summary: "", findings: [], gaps: ["None of this worker's tools has a server twin, so it cannot run them."], sources });
+  if (granted.size && !catalogue().length && !wholes.size) return finish("refused", "capability_unsupported_on_server", { summary: "", findings: [], gaps: ["None of this worker's tools has a server twin, so it cannot run them."], sources });
   const taskView = { id: task.task_id, goal: contract.goal, returns: contract.returns, inputs };
   shown = await loadImages(ctx, task);
   let retried = false;
@@ -803,18 +872,18 @@ async function runToolWorker(ctx, task, inputs) {
     if (!cp || cp.ok !== true) return { state: "lost", lost: true };
     if (cp.action !== "go") return finish("cancelled", cp.action, null);
     const latest = Array.isArray(cp.amends) ? cp.amends.length : 0;
-    if (seen !== latest && (st.entries.length || st.pendingCalls)) {
-      // Yield with a fresh transcript. Its next lease will receive the amended instructions.
+    if (seen !== latest) {
+      // Decisions still waiting to run belong to the previous request; observed work remains addressable.
       intermediate = null;
       seen = latest;
-      Object.assign(st, { entries: [], dup: 0, shapeFails: 0, focus: [], note: "", web: true, pendingCalls: null, pendingPlan: null });
-      sources.length = 0;
-      return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
+      Object.assign(st, { dup: 0, shapeFails: 0, note: "", web: true, pendingCalls: null, pendingPlan: null });
+      if (await save(false) !== true) return { state: "lost", lost: true };
     }
-    seen = latest;
     if (windowEnding(ctx) || ctx.signal?.aborted) return await save(true) === true ? { state: "yielded" } : { state: "lost", lost: true };
+    const offered = catalogue().concat(wholes.size ? [readTool] : []);
     const mustAnswer = st.dup >= 2;
-    const prompt = workerPrompt(taskView, Array.isArray(cp.amends) ? cp.amends : [], { read: readInput }) + toolsSection(wholes.size ? catalogue.concat(readTool) : catalogue, mustAnswer) + transcriptText(st.entries, st.focus) + st.note + shown.note;
+    const prompt = workerPrompt(taskView, Array.isArray(cp.amends) ? cp.amends : [], { read: readInput })
+      + (offered.length ? toolsSection(offered, mustAnswer) : "") + transcriptText(st.entries, st.focus) + st.note + shown.note;
     let env = st.pendingCalls ? { text: JSON.stringify({ calls: st.pendingCalls }), citations: [] } : null;
     if (!env) {
       const est = money.estimate(ctx.system.length + prompt.length, st.web, contract.maxOutput, shown.urls.length);
@@ -850,8 +919,13 @@ async function runToolWorker(ctx, task, inputs) {
     const sourceCount = sources.length;
     shown.delivered = shown.images;
     (Array.isArray(env.citations) ? env.citations : []).forEach(addSource);
+    // A provider may have been working while the reader changed the request.
+    const committed = await checkpoint(ctx);
+    if (!committed || committed.ok !== true) return { state: "lost", lost: true };
+    if (committed.action !== "go") return finish("cancelled", committed.action, null);
+    if ((committed.amends || []).length !== seen) continue;
     const parsed = parseJson(env.text);
-    const asked = !mustAnswer && parsed && Array.isArray(parsed.calls) ? parsed.calls.filter((c) => c && typeof c === "object" && !Array.isArray(c)) : [];
+    const asked = mustAnswer || !offered.length ? [] : toolCallsOf(parsed) || [];
     if (asked.length) {
       if (ctx.signal?.aborted) {
         // The completed paid decision is kept even when its reads can only start in the next lease.
@@ -899,10 +973,15 @@ async function runToolWorker(ctx, task, inputs) {
           else slots++;
         }
       };
+      const roundGrant = new Set(granted);
       const runPlanned = async (p) => {
         if (ctx.signal?.aborted) return { deferred: true };
         if (p.id === READ_STEP && wholes.size) return inSlot(() => readStep(wholes, p.args, ctx, task));
-        if (!granted.has(p.id) || !lane || !lane.has(p.id)) return { ok: false, code: "not_granted", text: '"' + p.id + '" is not one of your tools.' };
+        if (p.id === FIND_CAPABILITY && roundGrant.has(FIND_CAPABILITY)) {
+          const receipt = findServerCapability(s(p.args.query, 200), available, lane);
+          return { ok: true, data: receipt, discover: receipt.matches.filter(row => row.grant === "read").map(row => row.id) };
+        }
+        if (!roundGrant.has(p.id) || !lane || !lane.has(p.id)) return { ok: false, code: "not_granted", text: '"' + p.id + '" is not one of your tools.' };
         const handed = await handedOn(p.args, round);
         if (ctx.signal?.aborted || handed.deferred) return { deferred: true };
         if (handed.why) return { ok: false, code: "input_ref_unresolved", retryable: handed.transient === true, text: handed.why };
@@ -937,12 +1016,17 @@ async function runToolWorker(ctx, task, inputs) {
           ? { preview: JSON.stringify(out && out.range ? out.data : toolBody(out)), range: out && out.range }
           : await storeToolBody(ctx, task, toolBody(out), nextPart);
         if (!stored) return false;
-        const entry = { n, key, capability: id, args, ok: !failed, why, code, sources: out?.sources, ...stored };
+        const entry = { n, key, capability: id, args, ok: !failed, why, code, sources: out?.sources, conditionsVersion: seen, ...stored };
         if (entry.ok && id !== READ_STEP) {
           entry.evidence = resultKey(out);
           if (out?.data != null && typeof out.data !== "string") entry.dataRef = isFC(out.data?.result) ? ":data.result" : ":data";
         }
         st.entries.push(entry);
+        for (const id of out?.discover || []) {
+          if (granted.has(id)) continue;
+          granted.add(id);
+          st.discovered.push(id);
+        }
         st.entries.sort((a, b) => a.n - b.n);
         if (register(entry)) advanced = true;
         st.pendingPlan.advanced = advanced;
@@ -1018,7 +1102,7 @@ async function runToolWorker(ctx, task, inputs) {
         const { value, path } = selected;
         const excerpt = typeof value === "string" ? value.trim() : stable(value);
         if (excerpt !== finding.excerpt && !finding.fact) continue;
-        const origin = { capability: entry.capability, runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), version: selected.source.version,
+        const origin = { capability: entry.capability, runId: JSON.stringify([job.id, task.task_id, entry.conditionsVersion ?? seen, entry.n]), version: selected.source.version,
           sources: selected.source.sources?.map((source) => source.url || source) };
         const observation = observedCell(selected.source.data, path, value, origin)
           || { ...origin, kind: "capability", resultKind: "raw", path, value };
@@ -1037,7 +1121,7 @@ async function runToolWorker(ctx, task, inputs) {
         const entry = st.entries.find((item) => String(item.n) === selected.source.from);
         if (!entry?.ok || entry.capability === READ_STEP) continue;
         absence.observation = observedAbsence(selected, { capability: entry.capability,
-          runId: JSON.stringify([job.id, task.task_id, seen, entry.n]), args: entry.args, version: selected.source.version,
+          runId: JSON.stringify([job.id, task.task_id, entry.conditionsVersion ?? seen, entry.n]), args: entry.args, version: selected.source.version,
           sources: selected.source.sources?.map((source) => source.url || source) });
       }
       if (parsed.output != null) {
@@ -1066,7 +1150,8 @@ async function runToolWorker(ctx, task, inputs) {
     }
     st.shapeFails += 1;
     if (st.shapeFails >= 2) return finish("failed", "shape", { summary: "", findings: [], gaps: ["The worker did not return the requested shape (" + sh.why + ")."], sources, toolCalls: st.entries.length });
-    st.note = "\n\nYOUR PREVIOUS ANSWER COULD NOT BE USED: " + sh.why + ". Return either {\"calls\":[…]} or the final JSON object described, with a non-empty \"summary\".";
+    st.note = "\n\nYOUR PREVIOUS ANSWER COULD NOT BE USED: " + sh.why + ". Return "
+      + (offered.length ? "either {\"calls\":[…]} or " : "") + "the final JSON object described, with a non-empty \"summary\".";
     if (await save(false) !== true) return { state: "lost", lost: true };
   }
 }
@@ -1113,61 +1198,7 @@ async function runTask(ctx, task, inputs) {
     return { state: "refused" };
   }
   if (contract.kind === "capability") return runCapabilityTask(ctx, task, inputs);
-  /* a worker with tools, or one whose input is too long to show (it is given read_step to read the rest), runs the tool loop */
-  if ((Array.isArray(contract.tools) && contract.tools.length) || (inputs || []).some((i) => inputView(i, { read: true }).whole)) return runToolWorker(ctx, task, inputs);
-  const taskView = { id: task.task_id, goal: contract.goal, returns: contract.returns, inputs };
-  const shown = await loadImages(ctx, task);
-  let calls = 0, cost = 0, web = true, why = "", note = "", seen = Number(ctx.requestVersion) || 0;
-  const sources = [];
-  const finish = async (status, code, result) => {
-    await rpc(db, "atlas_job_task_finish", { p_job: job.id, p_holder: holder, p_task: task.task_id, p_status: status, p_code: code || "", p_result: finishedResult(ctx, status, recordTaskImages(result, shown.requested, shown.delivered || []), seen, inputs), p_cost: cost, p_calls: calls });
-    return { state: status };
-  };
-  const rl = { waited: 0 };
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const cp = await checkpoint(ctx);
-    if (!cp || cp.ok !== true) return { state: "lost", lost: true };
-    if (cp.action !== "go") return finish("cancelled", cp.action, null);
-    if (ctx.signal?.aborted || windowEnding(ctx)) return { state: "yielded" };
-    const amends = Array.isArray(cp.amends) ? cp.amends : [];
-    seen = amends.length;
-    const prompt = workerPrompt(taskView, amends) + note + shown.note;
-    const system = ctx.system;
-    const est = money.estimate(system.length + prompt.length, web, contract.maxOutput, shown.urls.length);
-    const reserved = await reserveRequest(ctx, est);
-    if (reserved === "lease_lost") return { state: "lost", lost: true };
-    if (reserved !== "reserved") return finish("refused", reserved, { summary: "", findings: [], gaps: [costGap(reserved)], sources });
-    calls += 1;
-    let env;
-    try {
-      env = await ask(ctx, system, prompt, { web, maxOutput: contract.maxOutput, images: shown.urls, effort: contract.effort });
-    } catch (e) {
-      if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
-      await settleRequest(ctx, task, est, { error: e, round: calls });
-      if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
-      if (ctx.signal?.aborted) return { state: "yielded" };
-      await event(db, job, "task.request_failed", { task: task.task_id, code: s(e && e.code, 40), attempt });
-      const wait = rateWaitMs(ctx, e, rl);
-      if (wait) { await event(db, job, "task.rate_wait", { task: task.task_id, ms: wait }); await sleepMs(ctx, wait); attempt -= 1; continue; }   /* a rate limit is not one of the two attempts */
-      if (attempt === 0 && transient(e)) {
-        if (e.timeout === true) { web = false; note = "\n\nA PREVIOUS ATTEMPT TIMED OUT. Web search is NOT available this time: answer only from what you reliably know, say plainly what you could not check, and give no source URL you cannot vouch for."; }
-        else note = "\n\nA PREVIOUS ATTEMPT FAILED. Be concise: at most 5 findings, each one sentence, and say what you could not establish.";
-        continue;
-      }
-      return finish(isRefusal(e) ? "refused" : "failed", s(e && e.code, 40) || "error", { summary: s(e && e.message, 400), findings: [], gaps: [], sources });
-    }
-    shown.delivered = shown.images;
-    if (ctx.leaseState.action === "lost") return { state: "lost", lost: true };
-    cost += await settleRequest(ctx, task, est, { env, round: calls });
-    if (ctx.leaseState.action) return finish("cancelled", ctx.leaseState.action, null);
-    (Array.isArray(env.citations) ? env.citations : []).forEach((c) => { if (c && c.url && !sources.some((x) => x.url === c.url)) sources.push({ url: s(c.url, 500), title: s(c.title, 200) }); });
-    const sh = shapeOf(parseJson(env.text));
-    if (sh.ok && env.incompleteReason) { sh.partial = true; sh.out.gaps = [...sh.out.gaps, "The provider ended this response before completion (" + env.incompleteReason + ")."]; }
-    if (sh.ok) return finish(web && !sh.partial ? "done" : "partial", !web ? "degraded" : sh.partial ? "incomplete" : "", Object.assign({}, sh.out, { sources, web: !!web }));
-    why = sh.why;
-    if (attempt === 0) { note = "\n\nYOUR PREVIOUS ANSWER COULD NOT BE USED: " + why + ". Return exactly the JSON object described, with a non-empty \"summary\"."; continue; }
-  }
-  return finish("failed", "shape", { summary: "", findings: [], gaps: ["The worker did not return the requested shape (" + why + ")."], sources });
+  return runToolWorker(ctx, task, inputs);
 }
 
 /* runJob(ctx) — ctx: { db, job, holder, callModel, money, now, budgetMs, leaseSeconds, system, signal?, heartbeatMs?, hardMs?, sleep? }

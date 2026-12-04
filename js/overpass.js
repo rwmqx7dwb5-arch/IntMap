@@ -75,6 +75,51 @@ export const overpassQuery = (() => {
   const hostOf = (u) => { try { return new URL(u).host; } catch (_) { return String(u); } };
   const observedReasons = new Set(['http', 'parse', 'network', 'partial', 'invalid_payload', 'not_accepted']);
   const MAX_FAILURE_RECEIPTS = 4;  // a batch can fail for many distinct scopes; keep a bounded sample and the omitted count
+  const inflight = new Map(), scopedInflight = new WeakMap(), hosts = new Map();
+
+  function hostQueue(url) {
+    const host = hostOf(url);
+    if (!hosts.has(host)) hosts.set(host, { wait: [], running: false, timer: null, after: 0, responseMs: null });
+    return hosts.get(host);
+  }
+
+  function schedule(queue, signal, job) {
+    return new Promise((resolve, reject) => {
+      const cancel = () => {
+        const index = queue.wait.indexOf(task);
+        if (index >= 0) queue.wait.splice(index, 1);
+        if (!queue.wait.length) clearTimeout(queue.timer);
+        reject(Object.assign(new Error('Overpass request cancelled'), { reason: 'aborted' }));
+      };
+      const advance = () => {
+        if (queue.running || !queue.wait.length) return;
+        clearTimeout(queue.timer);
+        if (queue.after > Date.now()) { queue.timer = setTimeout(advance, queue.after - Date.now()); return; }
+        queue.running = true;
+        queue.wait.shift()();
+      };
+      const task = async () => {
+        signal?.removeEventListener('abort', cancel);
+        const start = Date.now();
+        try {
+          const value = await job();
+          const ms = Date.now() - start;
+          queue.responseMs = queue.responseMs == null ? ms : (queue.responseMs * 3 + ms) / 4;
+          resolve(value);
+        } catch (error) {
+          if (error?.status === 429) queue.after = Date.now() + (error.retryAfterMs ?? Math.max(1000, queue.responseMs || 0));
+          reject(error);
+        } finally {
+          queue.running = false;
+          advance();
+        }
+      };
+      if (signal?.aborted) { cancel(); return; }
+      signal?.addEventListener('abort', cancel, { once: true });
+      queue.wait.push(task);
+      advance();
+    });
+  }
   function addFailure(observation, receipt) {
     if (!observation) return;
     if (observation.failures.length < MAX_FAILURE_RECEIPTS) observation.failures.push(receipt);
@@ -104,7 +149,45 @@ export const overpassQuery = (() => {
    *   opt.signal      cancels all mirrors and attributes each POST to the originating operation
    *
    * THROWS `OverpassUnavailable` (with `.attempts`) when nothing usable arrived. */
-  function overpassQuery(q, opt) {
+  function overpassQuery(q, opt = {}) {
+    const { signal } = opt;
+    if (signal?.aborted) return Promise.reject(errorFor([], 'cancelled'));
+    // Identical reads share within a receipt scope. Different turns keep their
+    // own observations and still share the host queue.
+    if (opt.accept) return execute(q, opt);
+    const observer = requestObserverOf(signal);
+    if (observer && !scopedInflight.has(observer)) scopedInflight.set(observer, new Map());
+    const requests = observer ? scopedInflight.get(observer) : inflight;
+    const key = JSON.stringify([String(q), opt.budgetMs ?? null, !!opt.race, !!opt.historical]);
+    let shared = requests.get(key);
+    if (!shared) {
+      const ctl = new AbortController();
+      shared = { ctl, clients: 0 };
+      const done = () => { if (requests.get(key) === shared) requests.delete(key); };
+      requests.set(key, shared);
+      shared.promise = execute(q, { ...opt, signal: ctl.signal, observeSignal: signal }).finally(done);
+    }
+    return new Promise((resolve, reject) => {
+      shared.clients++;
+      const release = () => { signal?.removeEventListener('abort', cancel); shared.clients--; };
+      const cancel = () => {
+        release();
+        if (!shared.clients) {
+          if (requests.get(key) === shared) requests.delete(key);
+          shared.ctl.abort();
+        }
+        reject(errorFor([], 'cancelled'));
+      };
+      signal?.addEventListener('abort', cancel, { once: true });
+      shared.promise.then(result => {
+        if (!signal?.aborted) { release(); resolve(result); }
+      }, error => {
+        if (!signal?.aborted) { release(); reject(error); }
+      });
+    });
+  }
+
+  function execute(q, opt) {
     opt = opt || {};
     const body = 'data=' + encodeURIComponent(q);
     const targets = (opt.historical ? OHM : MIRRORS).map((u) => ({ url: u, via: 'mirror', init: { method: 'POST', body } }));
@@ -112,7 +195,7 @@ export const overpassQuery = (() => {
     const budget = (+opt.budgetMs > 0) ? Math.min(+opt.budgetMs, declared) : declared;
     const patience = opt.race ? 0 : budget / targets.length;
     const accept = (typeof opt.accept === 'function') ? opt.accept : null;
-    const signal = opt.signal, observation = requestObserverOf(signal);
+    const signal = opt.signal, observeSignal = opt.observeSignal || signal, observation = requestObserverOf(observeSignal);
     const source = opt.historical ? 'openhistoricalmap-overpass' : 'osm-overpass';
     const readIdentity = [source, String(q)];
     if (signal?.aborted) return Promise.reject(errorFor([], 'cancelled'));
@@ -159,8 +242,9 @@ export const overpassQuery = (() => {
         const rec = { host: hostOf(t.url), startedMs: Date.now() - t0, error: null, ok: false };
         attempts.push(rec);
         running++;
-        const left = Math.max(1, budget - (Date.now() - t0));
-        jsonWithin(t.url, left, { ...t.init, signal: c?.signal || signal }, { observationSignal: signal, readIdentity })
+        const queue = hostQueue(t.url), requestSignal = c?.signal || signal;
+        schedule(queue, requestSignal, () => jsonWithin(t.url, Math.max(1, budget - (Date.now() - t0)),
+          { ...t.init, signal: requestSignal }, { observationSignal: observeSignal, readIdentity }))
           .then((j) => {
             if (settled) return;
             if (j && String(j.remark || '').trim()) rec.reason = 'partial';
@@ -185,7 +269,8 @@ export const overpassQuery = (() => {
           });
         /* and if this one has not answered within its patience, the next one starts beside it */
         if (hedge) clearTimeout(hedge);
-        hedge = (next < targets.length) ? setTimeout(launch, patience) : null;
+        const wait = opt.race || queue.responseMs == null ? patience : Math.min(patience, Math.max(250, queue.responseMs * 2));
+        hedge = (next < targets.length) ? setTimeout(launch, wait) : null;
       }
       launch();
     });

@@ -13,12 +13,20 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decide, commandKey, sizedCommandKey, tryMutex, workerAllowance } from '../scripts/heavy-lock.mjs';
 import { verifyReceipt } from '../scripts/heavy-job.mjs';
-import { pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
+import { linuxMemory, pressureSince, processTrees } from '../scripts/lib/host-resources.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LOCK = pathToFileURL(path.join(ROOT, 'scripts', 'heavy-lock.mjs')).href;
 
 const T = (id, pid, state, expectMB) => ({ id, pid, state, expectMB, file: id, key: id });
+
+test('Linux uses reclaimable host memory within the effective container limit', () => {
+  const MiB = 1024 * 1024;
+  const meminfo = 'MemFree: 51200 kB\nMemAvailable: 1024000 kB\n';
+  assert.deepEqual(linuxMemory(meminfo, 50 * MiB, 5000 * MiB, 0, 0), { available: 1000, total: 5000 });
+  assert.deepEqual(linuxMemory(meminfo, 50 * MiB, 5000 * MiB, 600 * MiB, 175 * MiB), { available: 175, total: 600 });
+  assert.deepEqual(linuxMemory('', 50 * MiB, 5000 * MiB, 0, 0), { available: 50, total: 5000 });
+});
 
 test('decide: the first ticket waits for RAM, Windows commit headroom and sustained CPU pressure', () => {
   const input = { tickets: [T('t1', 1, 'waiting', 8192)], live: new Map([[1, 10]]) };
@@ -53,11 +61,43 @@ test('decide: a job that does not fit next to a running one waits; what the hold
   assert.deepEqual(decide({ tickets, live, freeMB: 12000 }).admit.map(t => t.id), ['t2']);
 });
 
-test('decide: a small job passes a big waiting one only when the big one still fits after it', () => {
+test('decide: a small job passes a head that cannot fit even when running work finishes', () => {
   const live = new Map([[1, 1000], [2, 10], [3, 10]]);
   const tickets = [T('t1', 1, 'running', 1000), T('t2', 2, 'waiting', 20000), T('t3', 3, 'waiting', 500)];
-  assert.deepEqual(decide({ tickets, live, freeMB: 10000 }).admit, []);             /* the big one keeps its claim */
+  assert.deepEqual(decide({ tickets, live, freeMB: 10000 }).admit.map(t => t.id), ['t3']);
   assert.deepEqual(decide({ tickets, live, freeMB: 30000 }).admit.map(t => t.id), ['t2', 't3']);
+});
+
+test('decide: backfill — jobs that fit pass blocked heads until a head has waited long enough (2026-12-04, measured)', () => {
+  /* the South Asia session: ~7.5 GB free, two ~8.4 GB jobs from other sessions first, then a 1 GB rebuild and a
+     4.7 GB check:static — neither of the two behind was admitted within 1,200 s */
+  const now = Date.parse('2026-12-04T03:00:00Z');
+  const ago = (min) => new Date(now - min * 60_000).toISOString();
+  const W = (id, pid, mb, min) => ({ ...T(id, pid, 'waiting', mb), since: ago(min) });
+  const live = new Map([[1, 10], [2, 10], [3, 10], [4, 10]]);
+  const priorityAfterMs = 10 * 60_000;
+  const young = [W('t1', 1, 8400, 3), W('t2', 2, 8400, 2), W('t3', 3, 1000, 1), W('t4', 4, 4700, 1)];
+  const r = decide({ tickets: young, live, freeMB: 7500, now, priorityAfterMs });
+  assert.deepEqual(r.admit.map(t => t.id), ['t3', 't4'], 'both fit together in 7.5 GB (1.0 + 4.7)');
+  assert.deepEqual(r.reserving, []);
+  /* only what fits: the 4.7 GB one does not fit beside the 1 GB one in 5 GB, the 1 GB one still passes */
+  assert.deepEqual(decide({ tickets: young, live, freeMB: 5000, now, priorityAfterMs }).admit.map(t => t.id), ['t3']);
+  /* A long wait alone cannot make a job eligible for a reservation. */
+  const starving = [W('t1', 1, 8400, 11), W('t2', 2, 8400, 2), W('t3', 3, 1000, 1), W('t4', 4, 4700, 1)];
+  const s = decide({ tickets: starving, live, freeMB: 7500, now, priorityAfterMs });
+  assert.deepEqual(s.admit.map(t => t.id), ['t3', 't4']);
+  assert.deepEqual(s.reserving, []);
+  /* Current usage from a running job can make the reservation attainable. */
+  live.set(5, 1000);
+  const draining = [T('running', 5, 'running', 1000), ...starving];
+  const waiting = decide({ tickets: draining, live, freeMB: 7500, now, priorityAfterMs });
+  assert.deepEqual(waiting.admit, []);
+  assert.deepEqual(waiting.reserving.map(t => t.id), ['t1']);
+  const limited = decide({ tickets: draining, live, freeMB: 7500, commitFreeMB: 7200, now, priorityAfterMs });
+  assert.deepEqual(limited.admit.map(t => t.id), ['t3', 't4']);
+  assert.deepEqual(limited.reserving, []);
+  /* and when the memory comes back it goes to the head first */
+  assert.deepEqual(decide({ tickets: starving, live, freeMB: 9000, now, priorityAfterMs }).admit.map(t => t.id), ['t1']);
 });
 
 test('decide: a ticket whose process is gone is dropped, running or waiting', () => {

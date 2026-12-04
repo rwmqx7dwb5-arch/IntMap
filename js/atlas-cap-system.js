@@ -22,6 +22,7 @@ import { icon } from './icons.js';   /* (icon-system) the one icon set — js/ic
 import { statusPage, whatsNew } from './layer-state.js';   /* (shell-experience) the status page, read as text by `diagnose`; (ops-next) the what's-new list, read by `whatsNew` */
 import { registryConsistency, missingUiEntries, probeAiProxy } from './atlas-selfcheck.js';   /* (atlas-os) what the diagnosis can see of Atlas itself */
 import { capabilityEntries } from './atlas-caps.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /* ══ (atlas-os) ATLAS ITSELF — the registry it booted with, the AI relay, the buttons its commands name ═══
    js/atlas-selfcheck.js holds the three readings; this renders them. Each line is green, red, or GREY for
@@ -77,7 +78,7 @@ export default [
          レーションを残し全削除」: what survives is `radiation`, its own capability; the tsunami spelling it
          forwarded is `tsunami`. `earthReplay` — 「存在意義が不明だから全削除」: `timeTravel` sets the date. */
       /* (#R80) vision §17 — IntMap self-diagnosis: news freshness + layer paint integrity + live-API reachability. */
-    async run(a, dctx, K) { const healthCheck = K.healthCheck, L = K.L, esc = K.esc, note = K.note, R = K.R;
+    async run(a, dctx, K) { const healthCheck = K.healthCheck, L = K.L, esc = K.esc;
       {
           const H=await healthCheck({probe:true}); const dot=b=>'<span style="color:'+(b?'#34c759':'#ff3b30')+'">'+icon('dot')+'</span>';   /* (icon-system) one status dot, coloured — green reachable, red not */
           let h='<div style="font-weight:600;margin:2px 0 6px;">'+L('Data & connection status','データ・接続状態','Daten- & Verbindungsstatus','Данные и соединение','Estado de datos y conexión')+'</div><div style="font-size:12px;line-height:1.75;">';
@@ -104,7 +105,7 @@ export default [
     /* the reader's own words for it (scored as spellings by the search — js/atlas-capabilities.js scoreParts) */
     phrases: () => ['このページの通信', '通信の透明性', '外部への送信'].concat(['transparency', 'outbound']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { type: { type: 'string', enum: ['connections'] }, show: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       const M = await import('./connections-panel.js');
       const D = await M.describe(lang);
@@ -137,7 +138,7 @@ export default [
     ],
     phrases: () => ['接続診断', '導入前の確認', '学校のネットワーク', '許可リスト'].concat(['readiness', 'allowlist', 'firewall']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { type: { type: 'string', enum: ['readiness'] }, scope: one('essential', 'all') } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, note = K.note, esc = K.esc, L = K.L;
+    async run(a, dctx, K) { const esc = K.esc, L = K.L;
       const C = await import('./readiness-check.js');
       const P = await import('./connections-panel.js');
       const ledger = await P.loadLedger();
@@ -202,7 +203,7 @@ export default [
     ],
     phrases: () => ['この端末に保存', '端末のデータ', 'ローカル保存', 'クッキー'].concat(['storage', 'cookies', 'localstorage']),   /* the Japanese phrases, then the English words — two lists, not translations of each other */
     schema: () => ({ type: 'object', properties: { type: { type: 'string', enum: ['deviceStorage'] }, show: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       const M = await import('./device-storage-panel.js');
       const D = await M.describe(lang);
@@ -233,7 +234,7 @@ export default [
       { in: 'more-features', at: 92, text: '{"type":"whatsNew","since"?:"YYYY-MM-DD","limit"?:int} = 新着・更新情報 — WHAT\'S NEW IN INTMAP: the changes a reader can see, newest first, each with its date and the change (pull request) it came from — the same list as Settings ▸ 「新着」, the updates page and its Atom feed. Use for "what\'s new", "what changed recently", "any new features?", 「最近何が変わった？」「新機能は？」「更新情報」. Entries this device has not shown yet are marked unread. To SHOW the list to the reader: {"type":"module","name":"IntMapWhatsNew","method":"open"}.\n' },
     ],
     schema: () => ({ type: 'object', properties: { since: str(), limit: int(1, 200) } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc, HOST = K.HOST;
       const since = /^\d{4}-\d{2}-\d{2}$/.test(String(a.since || '')) ? String(a.since) : undefined;
       const limit = Number.isInteger(a.limit) ? a.limit : undefined;
       let D = null;
@@ -259,7 +260,7 @@ export default [
       { in: 'more-features', at: 880, text: '{"type":"speed"} = 読者の手元での速さ — HOW FAST INTMAP OPENS FOR READERS, measured on real page loads (anonymous counts, by release): for phones and for computers, how long half of readers and 3 in 4 readers waited until the map could be used, for the newest release with enough page loads; whether the newest well-measured release is SLOWER (or faster, or settles the map less often) than the release before it; and how long THIS visit took. Use for "how fast is IntMap?", "did the last update make it slower?", "why is it slow to start?", 「IntMap は速い？」「起動に何秒かかる？」「最近遅くなった？」「今回の起動は何秒？」. The same reading is the 「読者の手元で開く速さ」 section of the status page {"type":"module","name":"IntMapStatus","method":"open"}.\n' },
     ],
     schema: () => (noArgs('speed')),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       /* the status page's own model (describe): its speed section and this visit's row — no second reading of the bundle */
       let P = null;
       try { P = await statusPage.describe(); } catch (_) { P = null; }
@@ -303,7 +304,7 @@ export default [
       { in: 'system.control', at: 10, text: 'APP COMMANDS: {"type":"command","id"?:str,"params"?:{…}} (アプリの操作コマンド · 命令の一覧 · ボタン・パレット・レイヤーの凡例が押すのと同じ命令を実行). Without "id": every command registered on the kernel, with its label and group, read at that moment. With "id": runs that command with "params", exactly as the button that owns it does, and returns what the command returned (a count shown, a state, ok:false with its reason). A command the kernel does not hold is answered with that fact. The commands are what the page can do through its own controls; anything they change, the reader can change back the same way.\n' },
     ],
     schema: () => ({ type: 'object', properties: { id: str(), params: loose() } }),
-    async run(a, dctx, K) { const R = K.R, warn = K.warn, L = K.L, esc = K.esc;
+    async run(a, dctx, K) { const L = K.L, esc = K.esc;
       const OS = (typeof window !== 'undefined') && window.IntMapOS;
       if (!OS || typeof OS.list !== 'function') return R(false, warn(L('The command kernel is not available.', '命令の核が使えません。')));
       const id = a.id != null ? String(a.id).trim() : (a.cmd != null ? String(a.cmd).trim() : '');

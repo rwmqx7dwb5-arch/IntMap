@@ -5,7 +5,7 @@
   "from": "1949-10-01",
   "to": "1979-06-30"
  },
- "polityNote": "People’s Republic of China, province-level units 1949-10-01 → 1979-06-30 (the 1979-07-01 restoration of Inner Mongolia is where CHN.json, on Natural Earth, takes over). Atoms: geoBoundaries CHN ADM3 (OpenStreetMap county-level units of 2017, ODbL). A province is drawn on a span only when every stretch of its outline then is a line of today’s county-level units: the complete year-by-year record of 区划地名网 (xzqh.org, province pages 1949–2019, which record village- and commune-level transfers between provinces with the approving document and day) was read for all 31 provinces, and a province is drawn only from the day after the last transfer across its line that is recorded anywhere up to 2019 (unions also absorb later whole-county moves: Beijing 1958, Tianjin 1973, the 1969–79 Inner Mongolia split, Qinzhou 1965). Every province had sub-county transfers in the 1950s, so nothing is drawn before 1958. Withheld throughout: Jiangsu and Shandong (Weishan 1984), Anhui and Hubei (Jinzhai forest 1984), Sichuan and Guizhou (Qijiang–Xishui 1979), Guangxi and Yunnan (China–Vietnam line 1999/2009), Heilongjiang (Bolshoy Ussuriysky 2008), Tibet (atoms include Arunachal Pradesh), Xinjiang (1994–2011 treaties). Boundary-survey agreements that fix a disputed line without moving land are listed, not withheld (same practice as CHN.json). Hong Kong and Macau atoms are outside; Kinmen, Matsu and Taiwan carry no atom in this set. Independent check (2026-10-06): against the OpenHistoricalMap records of the same units in 1965, clipped to land, the drawn Zhejiang has IoU 0.9985 (103,890 vs 103,901 km²) and Shanghai 0.9963 (7,024 vs 7,029 km²); where OHM answers, the builder keeps the OHM record. Drawn areas against the atoms’ own Natural Earth provinces differ by 0–4% (Natural Earth generalisation).",
+ "polityNote": "People’s Republic of China, province-level units 1949-10-01 to 1979-06-30. The 1979-07-01 restoration of Inner Mongolia marks the hand-off to CHN.json. Atoms are the pinned geoBoundaries CHN ADM3 county-level polygons from OpenStreetMap 2017 (ODbL). Dated membership and county transfers follow the province-by-province records in 区划地名网 (xzqh.org) and the other sources attached to each span. Where a present-day county crosses a historical province boundary, the affected spans describe the documented change and mark the line approximate or identify the exact ground and period still held from the reconstruction. On explicitly reviewed spans the Natural Earth national edge supplies the cited outer segments and the dossier atoms supply the interior lines. Hong Kong and Macau are outside the dossier; Kinmen, Matsu and Taiwan carry no atom in this set. Earlier baseline measurement. Independent check (2026-10-06): against the OpenHistoricalMap records of the same units in 1965, clipped to land, the drawn Zhejiang has IoU 0.9985 (103,890 vs 103,901 km²) and Shanghai 0.9963 (7,024 vs 7,029 km²); where OHM answers, the builder keeps the OHM record. Drawn areas against the atoms’ own Natural Earth provinces differ by 0–4% (Natural Earth generalisation).\n\nThe 1996–2002 national boundary survey fixed every provincial line, by agreements (e.g. Zhejiang with Anhui, Fujian, Jiangsu 2001; Sichuan with its neighbours 1999–2001; Shanxi–Shaanxi 2000) and by State Council rulings on disputed segments (Hebei–Inner Mongolia 7 March 2000; Hunan–Guangxi 1985 and 2 December 2000). Earlier, Gansu–Qinghai (1962–63), Shaanxi–Gansu (1963), Gansu–Ningxia (1965), Hunan–Hubei (1966), Jilin–Inner Mongolia (1963, 1990) and Gansu–Inner Mongolia (1987) lines were agreed. These fix where an undefined or contested line runs and are not recorded as land changing hands; the drawn spans use the fixed line, as the 1979–2019 dossier does. Earlier dated maps of the disputed segments are unverified. Evidence reviewed: xzqh.org year pages 1949–2019 of every province (2,190 pages read 2026-10-06); Zhihu transcription of 陈潮・陈洪玲《中华人民共和国行政区划沿革地图集》 for 30 provinces; https://www.xzqh.org/html/show/he/3222.html; https://www.xzqh.org/html/show/hn/23539.html.",
  "events": [
   {
    "date": "1958-10-20",
@@ -8984,7 +8984,6 @@
       "CHN-ADM3-62558664B28339920794734",
       "CHN-ADM3-62558664B28702275221303",
       "CHN-ADM3-62558664B2892974496384",
-      "CHN-ADM3-62558664B29410794950581",
       "CHN-ADM3-62558664B29853929254252",
       "CHN-ADM3-62558664B30438857534773",
       "CHN-ADM3-62558664B30529678432210",
@@ -9124,11 +9123,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "from: start of the window (PRC proclaimed); several parts of the region were still held by the ROC on this day (e.g. Guangzhou until 14 Oct 1949, Guangxi and Hainan later, Zhoushan and Shengsi in 1950, offshore islands to 1955) — lines are those of the PRC units, which kept the province lines; control is not modelled here | to: 14 May 1951: Zhengwuyuan approval entrusting Qinlian prefecture to Guangxi and Huaiji to Guangdong (formal transfer approved 8 Mar 1952)",
-     "line": {
-      "certainty": "approximate",
-      "note": "Part of this outline is approximate — ground the research could not bound with today’s units: The atom covers the whole Paracel archipelago; control was divided (Amphitrite group PRC-held, Crescent group held by France/South Vietnam) — same treatment as the 1958–79 dossier"
-     }
+     "dateNote": "from: start of the window (PRC proclaimed); several parts of the region were still held by the ROC on this day (e.g. Guangzhou until 14 Oct 1949, Guangxi and Hainan later, Zhoushan and Shengsi in 1950, offshore islands to 1955) — lines are those of the PRC units, which kept the province lines; control is not modelled here | to: 14 May 1951: Zhengwuyuan approval entrusting Qinlian prefecture to Guangxi and Huaiji to Guangdong (formal transfer approved 8 Mar 1952)"
     },
     {
      "from": "1951-05-14",
@@ -9167,7 +9162,6 @@
       "CHN-ADM3-62558664B28339920794734",
       "CHN-ADM3-62558664B28702275221303",
       "CHN-ADM3-62558664B2892974496384",
-      "CHN-ADM3-62558664B29410794950581",
       "CHN-ADM3-62558664B29853929254252",
       "CHN-ADM3-62558664B30438857534773",
       "CHN-ADM3-62558664B30529678432210",
@@ -9310,11 +9304,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "from: 14 May 1951: Zhengwuyuan approval entrusting Qinlian prefecture to Guangxi and Huaiji to Guangdong (formal transfer approved 8 Mar 1952) | to: 19 Jun 1954: Central People’s Government Council places Wuhan under Hubei and Guangzhou under Guangdong",
-     "line": {
-      "certainty": "approximate",
-      "note": "Part of this outline is approximate — ground the research could not bound with today’s units: The atom covers the whole Paracel archipelago; control was divided (Amphitrite group PRC-held, Crescent group held by France/South Vietnam) — same treatment as the 1958–79 dossier"
-     }
+     "dateNote": "from: 14 May 1951: Zhengwuyuan approval entrusting Qinlian prefecture to Guangxi and Huaiji to Guangdong (formal transfer approved 8 Mar 1952) | to: 19 Jun 1954: Central People’s Government Council places Wuhan under Hubei and Guangzhou under Guangdong"
     },
     {
      "from": "1954-06-19",
@@ -9354,7 +9344,6 @@
       "CHN-ADM3-62558664B28339920794734",
       "CHN-ADM3-62558664B28702275221303",
       "CHN-ADM3-62558664B2892974496384",
-      "CHN-ADM3-62558664B29410794950581",
       "CHN-ADM3-62558664B29853929254252",
       "CHN-ADM3-62558664B30438857534773",
       "CHN-ADM3-62558664B30529678432210",
@@ -9496,11 +9485,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "from: 19 Jun 1954: Central People’s Government Council places Wuhan under Hubei and Guangzhou under Guangdong | to: 31 May 1955: State Council plenary decision returning Qinzhou to Guangdong Drawn as today’s county-level units (an estimate, not a surveyed line): the sub-county transfers across this outline recorded in the window are 1954-12-23 Lechang–Yizhang line fixed: 5 villages (29 households) of Lechang to Yizhang; other segments fixed on watersheds (5 villages)",
-     "line": {
-      "certainty": "approximate",
-      "note": "Part of this outline is approximate — ground the research could not bound with today’s units: The atom covers the whole Paracel archipelago; control was divided (Amphitrite group PRC-held, Crescent group held by France/South Vietnam) — same treatment as the 1958–79 dossier"
-     }
+     "dateNote": "from: 19 Jun 1954: Central People’s Government Council places Wuhan under Hubei and Guangzhou under Guangdong | to: 31 May 1955: State Council plenary decision returning Qinzhou to Guangdong Drawn as today’s county-level units (an estimate, not a surveyed line): the sub-county transfers across this outline recorded in the window are 1954-12-23 Lechang–Yizhang line fixed: 5 villages (29 households) of Lechang to Yizhang; other segments fixed on watersheds (5 villages)"
     },
     {
      "from": "1955-05-31",
@@ -9541,7 +9526,6 @@
       "CHN-ADM3-62558664B28339920794734",
       "CHN-ADM3-62558664B28702275221303",
       "CHN-ADM3-62558664B2892974496384",
-      "CHN-ADM3-62558664B29410794950581",
       "CHN-ADM3-62558664B29853929254252",
       "CHN-ADM3-62558664B30438857534773",
       "CHN-ADM3-62558664B30529678432210",
@@ -9686,11 +9670,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "from: 31 May 1955: State Council plenary decision returning Qinzhou to Guangdong | to: 9 Jul 1955: State Council approval returning Pubei with Qinzhou to Guangdong",
-     "line": {
-      "certainty": "approximate",
-      "note": "Part of this outline is approximate — ground the research could not bound with today’s units: The atom covers the whole Paracel archipelago; control was divided (Amphitrite group PRC-held, Crescent group held by France/South Vietnam) — same treatment as the 1958–79 dossier"
-     }
+     "dateNote": "from: 31 May 1955: State Council plenary decision returning Qinzhou to Guangdong | to: 9 Jul 1955: State Council approval returning Pubei with Qinzhou to Guangdong"
     },
     {
      "from": "1955-07-09",
@@ -9731,7 +9711,6 @@
       "CHN-ADM3-62558664B28339920794734",
       "CHN-ADM3-62558664B28702275221303",
       "CHN-ADM3-62558664B2892974496384",
-      "CHN-ADM3-62558664B29410794950581",
       "CHN-ADM3-62558664B29853929254252",
       "CHN-ADM3-62558664B30438857534773",
       "CHN-ADM3-62558664B30529678432210",
@@ -9877,11 +9856,7 @@
        "accessed": "2026-12-02"
       }
      ],
-     "dateNote": "from: 9 Jul 1955: State Council approval returning Pubei with Qinzhou to Guangdong | to: end of the window (seven Jiangsu counties to Shanghai, State Council 21 Nov 1958) Drawn as today’s county-level units (an estimate, not a surveyed line): the sub-county transfers across this outline recorded in the window are 1956-11-26 Xingning’s Yaoshe village to Xunwu (1 village); 1958-04-28 Lechang’s Niutouwo and Aobei villages to Yizhang (2 villages)",
-     "line": {
-      "certainty": "approximate",
-      "note": "Part of this outline is approximate — ground the research could not bound with today’s units: The atom covers the whole Paracel archipelago; control was divided (Amphitrite group PRC-held, Crescent group held by France/South Vietnam) — same treatment as the 1958–79 dossier"
-     }
+     "dateNote": "from: 9 Jul 1955: State Council approval returning Pubei with Qinzhou to Guangdong | to: end of the window (seven Jiangsu counties to Shanghai, State Council 21 Nov 1958) Drawn as today’s county-level units (an estimate, not a surveyed line): the sub-county transfers across this outline recorded in the window are 1956-11-26 Xingning’s Yaoshe village to Xunwu (1 village); 1958-04-28 Lechang’s Niutouwo and Aobei villages to Yizhang (2 villages)"
     },
     {
      "from": "1958-11-21",
@@ -24389,7 +24364,7 @@
    "atoms": [
     "CHN-ADM3-62558664B29410794950581"
    ],
-   "from": "1958-11-21",
+   "from": "1949-10-01",
    "to": "1974-01-21",
    "why": "The atom covers the whole archipelago; South Vietnam held the Crescent Group from 1955 to January 1974 (and the Amphitrite Group was Chinese-held).",
    "checked": [
@@ -24401,12 +24376,12 @@
     {
      "source": "https://en.wikipedia.org/w/index.php?oldid=1375059707",
      "url": "https://en.wikipedia.org/w/index.php?oldid=1375059707",
-     "lacks": "a stated holder, line or date for this ground in this window"
+     "lacks": "Separate boundaries for the Amphitrite and Crescent groups; the single present-day atom covers both."
     },
     {
      "source": "https://en.wikipedia.org/w/index.php?oldid=1371604458",
      "url": "https://en.wikipedia.org/w/index.php?oldid=1371604458",
-     "lacks": "a stated holder, line or date for this ground in this window"
+     "lacks": "Separate boundaries for the Amphitrite and Crescent groups; the single present-day atom covers both."
     }
    ],
    "reason": "unstated-in-every-source"

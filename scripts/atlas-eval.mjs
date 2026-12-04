@@ -78,7 +78,7 @@ const [
   { rubricRequest, readRubric, validateAnswerKey },
   { CASE_SETS, goldenOf, productModules },
   { SITE_URL },
-  { historyOf, loadOpenCases, loadUserCases, renderTrend },
+  { historyOf, loadDeliveryCases, loadOpenCases, loadUserCases, renderTrend },
   { eraReference, sectionsRead },
   { deliverablesOfTurn, completionRateOf, deliverableSectionsOf, mapDeliveryOfTurn, mapDeliverySummary, requestedDeliverables, requestSpend },
   { expressionOf, factsLine, initiativeOf, drawnSwitches },
@@ -125,6 +125,7 @@ export function askable(which = 'all', privateCases) {
   if (which === 'all' || which === 'records') for (const q of loadQuestions().questions) out.push(Object.assign({ set: 'records' }, q));
   if (which === 'all' || which === 'answers') for (const q of loadAnswerKey().questions) out.push(Object.assign({ set: 'answers', sendable: true, expect: {}, unset: {} }, q));
   if (which === 'all' || which === 'open') for (const q of loadOpenCases(ROOT)) out.push(Object.assign({ set: 'open', sendable: true, expect: {}, unset: {} }, q));
+  if (which === 'all' || which === 'delivery') for (const q of loadDeliveryCases(ROOT)) out.push(Object.assign({ set: 'delivery', sendable: true, expect: {}, unset: {} }, q));
   if (which === 'all' || which === 'user') for (const q of loadUserCases(privateCases)) out.push(Object.assign({}, q, { set: 'user', sendable: true, expect: {}, unset: {} }));
   return out;
 }
@@ -1120,7 +1121,7 @@ function validate() {
     const bad = validateQuestionSet(set, has).concat(validateAnswerKey(key, has));
     /* one id names one question across both sets — a report row and a cassette refer to it by id alone */
     const seen = new Set();
-    for (const q of [...set.questions, ...key.questions, ...loadOpenCases(ROOT)]) {
+    for (const q of [...set.questions, ...key.questions, ...loadOpenCases(ROOT), ...loadDeliveryCases(ROOT)]) {
       if (seen.has(q.id)) bad.push('id «' + q.id + '» appears in more than one evaluation case');
       seen.add(q.id);
     }
@@ -1148,7 +1149,7 @@ async function replayAll() {
 
 function offlineInputs(root) {
   const dir = join(root, 'scripts', 'atlas-eval');
-  const sets = ['questions.json', 'answer-key.json', 'open-questions.json', 'user-cases.json'];
+  const sets = ['questions.json', 'answer-key.json', 'open-questions.json', 'user-cases.json', 'delivery-cases.json'];
   const cassettes = readdirSync(join(dir, 'cassettes')).filter(name => name.endsWith('.json')).sort();
   const fingerprint = names => hashOf(names.map(name => [name, createHash('sha256').update(readFileSync(join(dir, name))).digest('hex')]));
   return { corpusSha256: fingerprint(sets), cassettesSha256: fingerprint(cassettes.map(name => 'cassettes/' + name)) };

@@ -211,8 +211,11 @@ export function makeAtlasReply(HOST, CTX) {
         try{ requestAnimationFrame(()=>_atlTypesetMath(document)); }catch(_){} },()=>{ _atlKatexLoad=null; });
     }catch(_){ _atlKatexLoad=null; } }
     function _atlKatex(tex, display){ tex=String(tex==null?'':tex).trim();
-      if(window.katex && typeof window.katex.renderToString==='function'){ try{
-        const h=window.katex.renderToString(tex,{displayMode:!!display,throwOnError:false,strict:false,output:'html',trust:false});
+      if(window.katex && typeof window.katex.render==='function'){ try{
+        /* KaTeX builds the formula as NODES (katex.render — the same tree renderToString writes out as text) and the markup is read
+           back off them: no string of it is parsed on its way here, and scripts/output-taint.mjs reads a serialisation as what it is */
+        const box=document.createElement('span'); window.katex.render(tex,box,{displayMode:!!display,throwOnError:false,strict:false,output:'html',trust:false});
+        const h=box.innerHTML;
         return display?('<div class="atl-math-b">'+h+'</div>'):h;
       }catch(_){} }
       _atlEnsureKatex();
@@ -278,7 +281,7 @@ export function makeAtlasReply(HOST, CTX) {
       const aligns=cut(sep).map(s=>{ const l=/^:/.test(s), r=/:$/.test(s); return (r&&l)?'center':r?'right':l?'left':''; });
       const th=cut(header); const rows=body.map(cut);
       const wrap=th.map((c,i)=>_atlColWrap([c].concat(rows.map(r=>r[i]))));
-      const at=i=>(wrap[i]?' class="atl-c-wrap"':'')+(aligns[i]?(' style="text-align:'+aligns[i]+'"'):'');
+      const at=i=>(wrap[i]?' class="atl-c-wrap"':'')+(aligns[i]?(' style="text-align:'+esc(aligns[i])+'"'):'');
       let h='<div class="atl-tablewrap"><table class="atl-md-table"><thead><tr>';
       th.forEach((c,i)=>{ h+='<th'+at(i)+'>'+_atlCellFmt(c,AN)+'</th>'; }); h+='</tr></thead><tbody>';
       rows.forEach(r=>{ h+='<tr>'; for(let i=0;i<th.length;i++){ h+='<td'+at(i)+'>'+_atlCellFmt(r[i],AN)+'</td>'; } h+='</tr>'; });

@@ -8,11 +8,7 @@ import { makeAtlasCapabilities } from './atlas-capabilities.js';   /* (atlas-one
 let _ownRegistry = null;
 function ownRegistry() { return _ownRegistry || (_ownRegistry = makeAtlasCapabilities({}, { publish: false })); }
 
-/* ── the one marker a tool's SENTENCE carries (see `forReader` below for why) ─────────────────────────────────────
-   A comment pair, not a class: it survives any HTML a caller builds around it, it renders nothing, and it is split with no
-   DOM — so the node checks run the same code the browser does. */
-const P_OPEN = '<!--atl:p-->', P_CLOSE = '<!--/atl:p-->';
-export function proseMark(h) { return P_OPEN + h + P_CLOSE; }
+/* ── the one marker a tool's SENTENCE carries — js/atlas-legacy-result.js `proseMark` writes it, `proseSplit` below reads it (see `forReader` for why) */
 export function plainText(h) {
   /* ONE pass, each match replaced by a SPACE: a removal that joined its neighbours could rebuild a `<!--` (CodeQL js/incomplete-multi-character-sanitization) */
   return String(h == null ? '' : h).replace(/<!--[\s\S]*?-->|<[^>]*>/g, ' ')

@@ -11,7 +11,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: (k) => { mem.delete(k); } };
 globalThis.window = globalThis;
 
-const { claimFromInput, makeKnowledgeStore, recall, standing, applyRecheck } = await import('../js/atlas-knowledge-store.js');
+const { claimFromInput, makeKnowledgeStore, memoryBackend, recall, standing, applyRecheck } = await import('../js/atlas-knowledge-store.js');
 const { resolveRefKeys, keysOfObject } = await import('../js/atlas-knowledge-identity.js');
 const { makeKnowledgeSync, claimFromRow } = await import('../js/atlas-knowledge-sync.js');
 const prefs = await import('../js/atlas-knowledge-prefs.js');
@@ -168,7 +168,15 @@ function fakeDb(rows, opts) {
     };
     return chain;
   };
-  return { from: q, log };
+  return { from: q, log, async rpc(name, { p_before }) {
+    assert.equal(name, 'atlas_knowledge_forget_all');
+    if (opts.failWrite) return { error: { message: 'offline' } };
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i].user_id === USER.id && rows[i].created_at <= p_before) rows.splice(i, 1);
+    }
+    rows.push({ id: 'kn-forget-all', user_id: USER.id, created_at: p_before, updated_at: p_before, payload: { deleted: true } });
+    return { error: null };
+  } };
 }
 const USER = { id: 'u-1' };
 
@@ -193,7 +201,7 @@ test('④ the account copy: a claim made here goes up, one made elsewhere comes 
   assert.equal(rows[0].payload.syncedAt, undefined);
 });
 
-test('④ a claim forgotten on one device is gone from the other by ABSENCE (no tombstone); a never-synced claim is not mistaken for one', async () => {
+test('④ a claim forgotten on one device is removed from the other, while new claims remain', async () => {
   const rows = []; const db = fakeDb(rows);
   const A = makeKnowledgeStore(), B = makeKnowledgeStore();
   const sa = makeKnowledgeSync({ store: A, account: () => ({ db, user: USER }) }), sb = makeKnowledgeSync({ store: B, account: () => ({ db, user: USER }) });
@@ -205,6 +213,34 @@ test('④ a claim forgotten on one device is gone from the other by ABSENCE (no 
   assert.equal(r.removed, 1); assert.equal(await B.get(x.id), null);
   assert.ok(await B.get(fresh.id), 'never synced = new, kept and pushed');
   assert.equal(rows.some((p) => p.id === fresh.id), true);
+});
+
+test('failed single and bulk account deletions survive reload and are retried without importing the erased knowledge', async () => {
+  for (const all of [false, true]) {
+    const rows = [], wire = {}, backend = memoryBackend();
+    const account = () => ({ db: fakeDb(rows, wire), user: USER });
+    const before = makeKnowledgeStore(backend);
+    const first = makeKnowledgeSync({ store: before, account });
+    const { claim } = await before.remember(claimFromInput({ statement: 'Previously kept material', basis: 'User note' }, T0).claim, T0);
+    await first.syncNow(T0 + 1);
+    if (all) {
+      const other = makeKnowledgeStore();
+      await other.remember(claimFromInput({ statement: 'Only in the account', basis: 'User note' }, T0 + 2).claim, T0 + 2);
+      await makeKnowledgeSync({ store: other, account }).syncNow(T0 + 3);
+    }
+    wire.failWrite = true;
+    assert.equal((await first.forgetRemote(claim.id, { all, now: T0 + 4 })).pending, true);
+    const reopened = makeKnowledgeStore(backend);
+    const sync = makeKnowledgeSync({ store: reopened, account });
+    assert.equal((await sync.syncNow(T0 + 5)).ok, false);
+    assert.deepEqual(await reopened.list(), []);
+    assert.equal((await reopened.deletionLog(USER.id)).some(row => row.pending), true);
+    wire.failWrite = false;
+    assert.equal((await sync.syncNow(T0 + 6)).ok, true);
+    assert.deepEqual(await reopened.list(), []);
+    assert.equal((await reopened.deletionLog(USER.id)).some(row => row.pending), false);
+    assert.ok(rows.every(row => row.payload.deleted === true));
+  }
 });
 
 test('④ a failed read ends the sync with the device untouched; a failed write is reported and nothing is marked sent', async () => {
