@@ -1,5 +1,5 @@
 import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
-import { sheetReviews } from '../js/hist-sheet-reviews.js';
+import { sheetReviews } from '../js/hist-sheet-pick.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown

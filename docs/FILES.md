@@ -695,7 +695,7 @@ hist-knowledge.js                 歴史地図が**どこまで分かってい�
 hist-sheet-pick.js                CShapes より前の年に**どの sheet を描くか**の規則（`nearestSheet`）の唯一の所有者。純関数。
                                   js/time-borders.js の `nearest` と scripts/hist-fidelity.mjs の `politiesAt` が同じ関数を呼ぶ
                                   ので、計器が測る sheet とページが描く sheet は食い違えない
-hist-sheet-reviews.js             史料で確認した政体・期間・輪郭の裁定表。残余シート生成と代替表示が共用する。
+                                  史料で確認した政体・期間・輪郭の裁定表も残余シート生成と代替表示で共用する。
 hist-scale.js                     深い時間の**算術**だけを持つ純関数 window.IntMapHistScale。DOM も地図も時計も
                                   言語も触らないので検査が**評価**できる（#R570 の教訓）。①`decYear()`＝
                                   OpenHistoricalMap が書く10進年（実測 103,093 件に当てて決めた「その日の中点」）

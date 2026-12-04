@@ -86,7 +86,7 @@ import { water as coastWater, inlandKmFor, KM_PER_DEG } from './build-border-coa
 import { pointInRing, simplifyRing, ringArea } from './histborders/geom.mjs';
 import { CLIOPATRIA, AOUREDNIK_BASEMAPS, OPENHISTORICALMAP, NATURAL_EARTH } from './lib/upstream-cadence.mjs';
 import { buildCoastSnap, checkCoastSnap, measurePorts, SNAP_FILE, clockFloor } from './histclio/coast-snap.mjs';
-import { sheetReach } from '../js/hist-sheet-pick.js';
+import { sheetReach, sheetReviews } from '../js/hist-sheet-pick.js';
 import { heavyEntry, peakOfThisProcessMB, reserveWorkerMemory, waitForWorkerMemory } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url, { elastic: true });   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -1127,7 +1127,6 @@ const polysSha = (polys) => createHash('sha256').update(JSON.stringify(polys)).d
 async function restSheets(clio, ohm, clip) {
   const er = evalBundle(ER, '__HISTERAS');
   const { reviewSheets, sheetClaims } = await import('./histclio/sheet-review.mjs');
-  const { sheetReviews } = await import('../js/hist-sheet-reviews.js');
   const reviews = reviewSheets(er, sheetReviews, inRingXY);
   /* the clock's floor and CShapes' last year bound the reach of the first and the last sheet — the page's own values */
   const floor = clockFloor(), lastY = Math.floor(ohm.top / 10000) - (ohm.top % 10000 === 101 ? 1 : 0);
