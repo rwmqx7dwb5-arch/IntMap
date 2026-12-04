@@ -66,21 +66,21 @@ export const LAYERS = [
   },
   {
     /* Victoria's survey office publishes no county layer (DataVic and the Vicmap Admin service were searched 2026-12-03).
-       The University of Melbourne's «Counties of Victoria» (ArcGIS Online, 2024) draws the 37 county lines; no licence is
-       stated, so it is used and recorded as `unknown` (.agents/rules/data-licence-policy.md). Checked 2026-12-03 against
+       The ArcGIS Online account athomas3_UOM, affiliated with the University of Melbourne, uploaded «Counties of Victoria»
+       on 2024-01-10. The item states no survey date, method or licence. Checked 2026-12-03 against
        an independent reading: for 1,777 of the 1,787 Vicmap parishes whose county both the county articles and the
        1876-based county map settle, the parish lies mostly in this layer's county of that name; its outer line matches
        the Vicmap parishes' union at IoU 0.9999 (scripts/histrecon/sasia-oceania/vic-parish-county.json `check`). */
     group: 'VIC', country: 'AUS', idPrefix: 'VIC-CTY-',
-    publisher: 'University of Melbourne (ArcGIS Online, «Counties of Victoria»)',
+    publisher: 'athomas3_UOM (ArcGIS Online; University of Melbourne affiliated account)',
     title: 'Counties of Victoria — the cadastral counties of Victoria (37 counties)',
     url: 'https://services6.arcgis.com/wNUCgbZ3TmLukLnT/arcgis/rest/services/Counties_of_Victoria_WFL1/FeatureServer/0',
     item: 'https://www.arcgis.com/home/item.html?id=7fa4ac730d1746c4bc45ea5741ec891a',
     query: 'query?where=1%3D1&outFields=County1&outSR=4326&f=geojson',
     idField: 'County1', nameField: 'County1',
     licence: 'unknown', licenceUrl: 'https://www.arcgis.com/home/item.html?id=7fa4ac730d1746c4bc45ea5741ec891a',
-    attribution: 'University of Melbourne, Counties of Victoria (ArcGIS Online item 7fa4ac730d17…, no licence stated)',
-    creditRow: 'University of Melbourne — Counties of Victoria (ArcGIS Online; no licence stated), the colonial counties of Victoria',
+    attribution: 'athomas3_UOM, Counties of Victoria (ArcGIS Online item 7fa4ac730d1746c4bc45ea5741ec891a, uploaded 2024-01-10)',
+    creditRow: 'athomas3_UOM — Counties of Victoria (ArcGIS Online)',
     fetched: '2026-12-03',
     sha256: '0a06b95313b26ef5d4bf062a6ddd40544ab66b365ff3a4dc96a587a682235676',
   },
