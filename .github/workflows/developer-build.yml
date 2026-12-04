@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   plan:
+    if: inputs.job != 'hist-derived-lacar'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -66,6 +67,8 @@ jobs:
         if: matrix.build == 'hist-recon-region-top-level'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
+          github-token: ${{ github.token }}
+          run-id: '47360674624'
           path: ${{ runner.temp }}/intmap-recon-sources/n03-1920
           key: histrecon-n03-1920-${{ hashFiles('scripts/histrecon/n03-1920-lock.json') }}
       - name: Build from the versioned inputs
@@ -126,8 +129,7 @@ jobs:
           compression-level: 0
 
   derived:
-    if: inputs.job == 'hist-recon'
-    needs: assemble
+    if: inputs.job == 'hist-derived-lacar'
     runs-on: ubuntu-latest
     timeout-minutes: 110
     permissions:
@@ -146,6 +148,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: developer-build
+          github-token: ${{ github.token }}
+          run-id: '47360674624'
           path: ${{ runner.temp }}/intmap-recon-source
       - name: Regenerate dependent history data and verify it
         env:
@@ -162,5 +166,8 @@ jobs:
             ${{ runner.temp }}/intmap-derived/result.patch
             ${{ runner.temp }}/intmap-derived/receipt.json
             ${{ runner.temp }}/intmap-derived/fill-detail
+            ${{ runner.temp }}/intmap-derived/arg-detail
+            ${{ runner.temp }}/intmap-derived/arg-reconstruction.js
+            ${{ runner.temp }}/intmap-derived/arg-report.json
           if-no-files-found: error
           retention-days: 3
