@@ -12,12 +12,17 @@ on:
         description: Request identifier from the local build command
         required: true
         type: string
+      revision:
+        description: Exact revision of the scoped historical input
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   build:
+    if: inputs.job != 'hist-region-scope'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -41,4 +46,46 @@ jobs:
           name: developer-build
           path: ${{ runner.temp }}/intmap-dev-job
           if-no-files-found: error
+          retention-days: 3
+
+  regional-scope:
+    if: inputs.job == 'hist-region-scope'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        country: [FRA, CHL, COL]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Build and verify the selected dossier outlines
+        env:
+          REVISION: ${{ inputs.revision }}
+          COUNTRY: ${{ matrix.country }}
+        run: |
+          test "$GITHUB_SHA" = "$REVISION"
+          DIR="$RUNNER_TEMP/intmap-country"
+          export INTMAP_NE_ADMIN1="$RUNNER_TEMP/intmap-country-ne.geojson"
+          mkdir -p "$DIR"
+          node scripts/build-admin1.mjs --fetch-raw
+          printf '%s  %s\n' '22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5' "$INTMAP_NE_ADMIN1" | sha256sum -c -
+          node scripts/build-hist-admin-recon.mjs --region top-level --only "$COUNTRY" --scope-out "$DIR/reconstruction.js" --scope-withheld "$DIR/withheld.json" --report "$DIR/report.json"
+          node scripts/data-assets.mjs materialize border-detail
+          cp "$DIR/reconstruction.js" data/hist-admin-recon.js
+          node scripts/build-border-detail.mjs --sets hist-admin-recon
+          node scripts/hist-region-scope-output.mjs "$COUNTRY" "$DIR"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: historical-scope-${{ matrix.country }}
+          path: ${{ runner.temp }}/intmap-country
+          if-no-files-found: warn
           retention-days: 3

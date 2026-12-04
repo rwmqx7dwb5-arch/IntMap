@@ -1111,6 +1111,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const { rows, report: rep1, withheld } = await build(r);
       Object.assign(report.records, rep1.records);
       if (!ONLY) write(rows, path.join(ROOT, gapOfRegion(r).file), tol, dec, gapOfRegion(r));
+      const scopeOut = argOf('--scope-out', null);
+      if (ONLY && scopeOut) write(rows, scopeOut, tol, dec, gapOfRegion(r));
+      const scopeHeld = argOf('--scope-withheld', null);
+      if (ONLY && scopeHeld) writeWithheld(withheld, scopeHeld, tol, dec);
       if (!ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
     }
     if (!ONLY) {
