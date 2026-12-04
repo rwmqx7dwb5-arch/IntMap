@@ -146,7 +146,7 @@ test('R722 ② the model catalogue is fetched from each provider, never listed i
 test('R722 ③ a provider switch does not inherit the AI_MODEL secret', () => {
   assert.match(PROXY, /const envModel = provider === envProvider \? \(Deno\.env\.get\("AI_MODEL"\) \|\| ""\) : "";/);
   /* (atlas-delegation) a WORKER's call may carry an operator-set tier (ATLAS_DELEGATION_MODEL, "" for every other call) ahead of the pick */
-  assert.match(PROXY, /const model = tier\.model \|\| devPick\?\.model \|\| envModel \|\| PROVIDER_DEFAULT_MODEL\[provider\]/);
+  assert.match(PROXY, /const model = decision \? LIQUID_DECISION_MODEL : tier\.model \|\| devPick\?\.model \|\| envModel \|\| PROVIDER_DEFAULT_MODEL\[provider\]/);
 
   /* ⚠ ONE TABLE OF DEFAULTS, NOT A TERNARY AT EVERY READER. Two readers exist now (the call and the
      catalogue's serverDefault); #R515's shape is two copies of one rule drifting apart.
@@ -183,7 +183,7 @@ test('R722 ④ the fallback walks sol → terra → luna, and stops for a model 
   assert.match(oa, /served: String\(j\?\.model \|\| ""\)/);
 
   /* and the answer says who decided, so a pick that did not take effect is visible */
-  assert.match(PROXY, /modelChosenBy: !tier\.model && devPick\?\.model \? "developer" : "server"/);
+  assert.match(PROXY, /modelChosenBy: !decision && !tier\.model && devPick\?\.model \? "developer" : "server"/);
 });
 
 /* ── ⑤ the pick is stored where the account record already travels ────────────────────────── */

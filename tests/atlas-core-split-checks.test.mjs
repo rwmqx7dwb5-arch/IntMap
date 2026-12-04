@@ -146,7 +146,7 @@ test('atlas-core-split ③ a task is one file and one line: the registry is the 
   const { TASKS } = await import('../supabase/functions/ai-proxy/tasks/index.ts');
   assert.deepEqual([...TASKS.keys()].sort(), files, 'a task whose `name` is not its file name');
   for (const t of TASKS.values()) {
-    assert.ok(Number.isInteger(t.maxOutput) && t.maxOutput > 0, t.name + ': no output budget');
+    assert.ok(Number.isInteger(t.maxOutput) && (t.decision?.required ? t.maxOutput === 0 : t.maxOutput > 0), t.name + ': invalid output budget');
     assert.ok(['low', 'medium', 'high'].includes(t.reasoning), t.name + ': reasoning ' + t.reasoning);
     assert.ok(Object.isFrozen(t), t.name + ' can be changed at run time');
   }
