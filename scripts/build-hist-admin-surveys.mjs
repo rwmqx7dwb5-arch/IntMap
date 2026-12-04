@@ -65,7 +65,7 @@ export const GOVERNANCE = {
     /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */
     period: { start: '-0059', end: '1950' },
-    extent: '256 first-level unit rows from nine sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (39); dates reach 1950',
+    extent: '257 first-level unit rows from ten sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Qing Jiangxi in 1898 (1), Republican China (39); dates reach 1950',
     method: 'Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground',
     resolution: 'unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends',
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
@@ -132,6 +132,15 @@ export const GOVERNANCE = {
         "attribution": false,
         "creditRequired": false,
         "paidBy": "Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)"
+      },
+      {
+        "publisher": "Edward Stanford Ltd.",
+        "url": "https://www.loc.gov/item/2006458459/",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": false,
+        "creditRequired": false,
+        "paidBy": "Edward Stanford Ltd. — Map of China (1898, public domain)"
       },
       {
         "publisher": "Victor Gay, TRF-GIS (Toulouse School of Economics and IAST)",
@@ -320,6 +329,7 @@ async function main() {
     const units = collapse(kept);
     st.collapsed = kept.length - units.length;
     sources[S.key] = { publisher: S.publisher, title: S.title, url: S.url, licence: S.licence, licenceUrl: S.licenceUrl, licenceStatedAt: S.licenceStatedAt, citation: S.citation, builtBy: h.file, ...(S.retrievedAt ? { retrievedAt: S.retrievedAt } : {}),
+      ...(S.additionalSource ? { additionalSource: S.additionalSource } : {}), ...(S.basis ? { basis: S.basis } : {}),
       ...(S.nonCommercial ? { nonCommercial: true } : {}), ...(S.shareAlike ? { shareAlike: true } : {}), ...(S.inheritedTerms ? { inheritedTerms: S.inheritedTerms } : {}) };
     const placed = [];
     let n = 0;
