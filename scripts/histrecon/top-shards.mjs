@@ -42,3 +42,15 @@ export function topShards() {
 }
 
 export const shardFile = (directory, name) => resolve(directory, name + '.json');
+
+export function topCountryJob(name) {
+  const shards = topShards();
+  const shard = shards.find(part => part.name === name);
+  if (shard) return shard;
+  const codes = /^hist-recon-country-([A-Z0-9]{3}(?:-[A-Z0-9]{3})*)$/u.exec(name ?? '')?.[1];
+  if (!codes) return null;
+  const countries = codes.split('-');
+  const known = new Set(shards.flatMap(part => part.countries));
+  if (new Set(countries).size !== countries.length || countries.some(country => !known.has(country))) return null;
+  return { name, countries: countries.sort() };
+}

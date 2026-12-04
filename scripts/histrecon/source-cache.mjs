@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { fetchChecked } from '../lib/upstream.mjs';
+import { zipEntries } from '../lib/elections-geo.mjs';
 
 const ARCHIVE = 'https://github.com/rwmqx7dwb5-arch/IntMap/releases/download/histrecon-source-cache/';
 
@@ -23,9 +24,24 @@ export async function readPinnedRows(sha256, fetcher = fetch) {
   return checkedRows(JSON.parse(gunzipSync(compressed, { maxOutputLength: 256 * 1024 * 1024 })), sha256);
 }
 
-/** A local cache hit and a fresh download must both match the reviewed archive bytes. */
-export async function readPinnedArchive(file, url, sha256, { fetchImpl, backoffMs, log } = {}) {
-  const matches = bytes => createHash('sha256').update(bytes).digest('hex') === sha256;
+const byteDigest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+/** e-Stat repacks ZIPs and stamps the dBase write date when serving them. */
+export function repackedShapefileDigest(bytes) {
+  const entries = [...zipEntries(bytes)].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  return byteDigest(JSON.stringify(entries.map(([name, member]) => {
+    if (!name.toLowerCase().endsWith('.dbf')) return [name, byteDigest(member)];
+    return [name, createHash('sha256').update(member.subarray(0, 1)).update(Buffer.alloc(3))
+      .update(member.subarray(4)).digest('hex')];
+  })));
+}
+
+/** A local cache hit and a fresh download must match the reviewed content. */
+export async function readPinnedArchive(file, url, sha256, { fetchImpl, backoffMs, log, fingerprint = byteDigest } = {}) {
+  const matches = bytes => {
+    try { return fingerprint(bytes) === sha256; }
+    catch { return false; }
+  };
   try {
     const cached = await readFile(file);
     if (matches(cached)) return cached;

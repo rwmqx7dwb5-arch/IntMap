@@ -62,18 +62,31 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
+      - id: recon-cache
+        if: startsWith(matrix.build, 'hist-recon-')
+        name: Identify the historical result inputs
+        env:
+          JOB: ${{ matrix.build }}
+        run: node scripts/heavy-job.mjs cache-key "$JOB" >> "$GITHUB_OUTPUT"
       - name: Reuse the pinned N03 source files
-        if: startsWith(matrix.build, 'hist-recon-top-')
+        if: steps.recon-cache.outputs.n03 == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ${{ runner.temp }}/intmap-recon-sources/n03-1920
           key: histrecon-n03-1920-${{ hashFiles('scripts/histrecon/n03-1920-lock.json') }}
+      - name: Restore a result for identical historical inputs
+        if: steps.recon-cache.outputs.key != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ runner.temp }}/intmap-dev-job
+          key: histrecon-result-${{ steps.recon-cache.outputs.key }}
       - name: Build from the versioned inputs
         env:
           JOB: ${{ matrix.build }}
           REQUEST: ${{ inputs.request }}
           REVISION: ${{ inputs.revision }}
           INTMAP_HISTRECON_CACHE: ${{ runner.temp }}/intmap-recon-sources
+          INTMAP_HISTRECON_PIN_ALL_SOURCES: '1'
           NODE_OPTIONS: --max-old-space-size=10000
         run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST" "$REVISION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

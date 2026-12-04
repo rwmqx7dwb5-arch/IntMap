@@ -7,8 +7,9 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { jobMatrix, previousBuild, verifyReceipt } from '../scripts/heavy-job.mjs';
 import { RECON_REGIONS } from '../js/border-coast.js';
-import { topShards } from '../scripts/histrecon/top-shards.mjs';
-import { checkedRows, readPinnedArchive, readPinnedRows } from '../scripts/histrecon/source-cache.mjs';
+import { topCountryJob, topShards } from '../scripts/histrecon/top-shards.mjs';
+import { zip } from './helpers/zip.mjs';
+import { checkedRows, readPinnedArchive, readPinnedRows, repackedShapefileDigest } from '../scripts/histrecon/source-cache.mjs';
 
 test('the developer build requests each configured reconstruction region exactly once', () => {
   const jobs = jobMatrix('hist-recon');
@@ -20,6 +21,15 @@ test('the developer build requests each configured reconstruction region exactly
   assert.equal(new Set(jobs).size, jobs.length);
   assert.deepEqual(jobMatrix('hist-clio'), ['hist-clio']);
   assert.throws(() => jobMatrix('hist-recon-region-../../elsewhere'), /Available builds/);
+});
+
+test('a targeted reconstruction is limited to the requested countries', () => {
+  const [first, second] = topShards().flatMap(part => part.countries).sort();
+  const name = 'hist-recon-country-' + first + '-' + second;
+  assert.deepEqual(jobMatrix(name), [name]);
+  assert.deepEqual(topCountryJob(name)?.countries, [first, second]);
+  assert.equal(topCountryJob('hist-recon-country-' + first + '-' + first), null);
+  assert.equal(topCountryJob('hist-recon-country-../../scripts'), null);
 });
 
 test('an artifact must describe the requested job, exact inputs and unchanged patch', () => {
@@ -80,4 +90,15 @@ test('a resumed run must be from the developer workflow at the same revision', (
   for (const field of Object.keys(run)) {
     assert.throws(() => previousBuild({ ...run, [field]: 'different' }, revision), /not a developer build/);
   }
+});
+
+test('repacked e-Stat inputs can change write dates but no geometry or database records', () => {
+  const archive = (day, record = 42, longitude = 43) => zip([
+    ['layer.dbf', Buffer.from([3, 126, 12, day, record])],
+    ['layer.shp', Buffer.from([longitude])],
+  ]);
+  const pinned = repackedShapefileDigest(archive(4));
+  assert.equal(repackedShapefileDigest(archive(5)), pinned);
+  assert.notEqual(repackedShapefileDigest(archive(5, 43)), pinned);
+  assert.notEqual(repackedShapefileDigest(archive(5, 42, 44)), pinned);
 });
