@@ -3,7 +3,20 @@ set -euo pipefail
 root="$RUNNER_TEMP/1658-merge"
 out="$RUNNER_TEMP/1658-result"
 mkdir -p "$root" "$out"
-trap 'git diff --binary --full-index HEAD > "$out/result.patch"' EXIT
+finish() {
+  status=$?
+  git diff --binary --full-index HEAD > "$out/result.patch"
+  if [[ $status != 0 ]]; then
+    for code in ARG COL VEN; do
+      dir="$root/$code"
+      [[ -s "$dir/detail/index-hist-admin-recon.json" ]] || continue
+      cp -a "$dir" "$out/checkpoint-$code"
+      (cd "$out/checkpoint-$code"; sha256sum *.json *.js detail/*.json > sha256.txt)
+    done
+  fi
+  exit "$status"
+}
+trap finish EXIT
 
 export INTMAP_NE_ADMIN1="$RUNNER_TEMP/1658-ne.geojson"
 export INTMAP_HISTRECON_CACHE="$RUNNER_TEMP/1658-recon-cache"
