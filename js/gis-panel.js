@@ -215,6 +215,13 @@ export function makeGisPanel(HOST) {
       if (code === 'item-pages-incomplete') return IntMapLang.t(HOST.lang, 'The catalogue search ended before all pages were read.', 'カタログの全ページを取得する前に探索が中断しました。');
       if (code === 'not-json') return IntMapLang.t(HOST.lang, 'The catalogue response could not be read as an item collection.', 'カタログの応答を項目の集合として読み込めませんでした。');
       if (code === 'stac-next-invalid') return IntMapLang.t(HOST.lang, 'The catalogue returned an invalid continuation request.', 'カタログから無効な継続要求が返されました。');
+      if (code === 'chunk-spill-failed') return IntMapLang.t(HOST.lang, 'Storage stopped accepting GIS data', 'GIS データの退避先に書き込めなくなりました') + par([d.reason, d.rowsDone != null ? nf(d.rowsDone) + ' ' + IntMapLang.t(HOST.lang, 'rows processed', '行処理済み') : ''].filter(Boolean).join(' · '));
+      if (code === 'job-memory-budget') return IntMapLang.t(HOST.lang, 'This operation exceeds the available GIS memory budget', 'この操作は GIS のメモリ予算を超えています');
+      if (code === 'chunk-lost') return IntMapLang.t(HOST.lang, 'A saved temporary chunk is unavailable', '退避したチャンクを読み込めません');
+      if (code === 'project-restore-paused') return IntMapLang.t(HOST.lang, 'Reopen the project to continue restoring these steps', 'プロジェクトを開き直すと残りの手順の復元を再開できます');
+      if (code === 'resume-step-changed') return IntMapLang.t(HOST.lang, 'Resume uses the original operation and parameters', '再開には元の操作と設定が必要です');
+      if (code === 'resume-not-found') return IntMapLang.t(HOST.lang, 'The paused operation is no longer available', '中断した処理を再開できません');
+      if (code === 'resume-input-changed') return IntMapLang.t(HOST.lang, 'The input changed while this operation was paused. Run it again with the current data.', '中断中に入力が変更されました。現在のデータで操作を実行し直してください。');
       if (code === 'engine-invalid') return IntMapLang.t(HOST.lang, "That engine description is incomplete (it needs a name, the steps it runs, accepts() and run())", "そのエンジンの記述が不完全です（名前・実行する処理・accepts()・run() が要ります）");
       if (code === 'engine-op-unknown') return IntMapLang.t(HOST.lang, "That engine names a step this GIS does not have", "そのエンジンが挙げた処理は、この GIS にありません");
       if (code === 'no-features') return IntMapLang.t(HOST.lang, "That input holds nothing this step can work on", "その入力に、この処理が扱える地物がありません", "Diese Eingabe enthält nichts, womit dieser Schritt arbeiten kann", "В этом входе нет объектов, с которыми может работать шаг", "Esa entrada no contiene nada con lo que este paso pueda trabajar");
@@ -388,7 +395,6 @@ export function makeGisPanel(HOST) {
       if (code === 'layer-is-a-field') return IntMapLang.t(HOST.lang, 'That layer is a field of values, not a set of shapes — ask for it as a grid over a window', 'そのレイヤーは図形の集まりではなく値の場です。範囲を指定して格子として取得してください') + par(d.id);
       if (code === 'band-not-selectable') return IntMapLang.t(HOST.lang, 'That layer gives one value at a point, so there is no band to choose', 'そのレイヤーは 1 地点につき 1 つの値を返すため、選べるバンドがありません') + par(d.band);
       if (code === 'layer-sample-failed') return IntMapLang.t(HOST.lang, 'That layer was asked and could not answer — this is a failure to fetch, not an absence of data', 'そのレイヤーに問い合わせましたが応答が得られませんでした。データが無いのではなく、取得に失敗しています') + par(d.failed);
-      if (code === 'chunk-spill-failed') return IntMapLang.t(HOST.lang, 'Temporary storage could not accept the next chunk. The run stopped at its memory budget.', '一時保存先に次のチャンクを書き込めず、メモリ予算に達したため処理を停止しました。') + par(d.reason);
       if (code === 'cancelled') return IntMapLang.t(HOST.lang, 'Stopped before it finished, so nothing was registered', '完了前に中止したため、何も登録されていません', 'Vor dem Ende abgebrochen, daher wurde nichts registriert', 'Остановлено до завершения, поэтому ничего не зарегистрировано', 'Se detuvo antes de terminar, así que no se registró nada') + par(d.done != null ? (d.done + '/' + d.total) : null);
 
       /* ── js/gis-raster.js (#R735) ─────────────────────────────────────────────────────────────
@@ -638,6 +644,7 @@ export function makeGisPanel(HOST) {
        here so the next repaint hands the reader back the only way to stop what they started. `node`
        is re-pointed at each repaint, so progress can be written without repainting the whole panel —
        a run that yields every 16 ms must not cost a full rebuild every 16 ms. */
+    let opPaused = null;
     let opRun = null;                    /* {ac, progress, node} while §3's step is running */
     const dsRun = new Map();             /* dataset id → {ac, progress, node} while its chain re-runs */
     /* The one cell being typed into, held outside the DOM for the same reason. */
@@ -2200,10 +2207,37 @@ export function makeGisPanel(HOST) {
       const bar = row('');
       const go = el('button', CSS_BTNP, opBusy
         ? IntMapLang.t(HOST.lang, 'Running…', '実行中…', 'Läuft…', 'Выполняется…', 'Ejecutando…')
-        : IntMapLang.t(HOST.lang, 'Run', '実行', 'Ausführen', 'Выполнить', 'Ejecutar'));
+        : opPaused ? IntMapLang.t(HOST.lang, 'Resume', '再開')
+          : IntMapLang.t(HOST.lang, 'Run', '実行', 'Ausführen', 'Выполнить', 'Ejecutar'));
       go.className = 'gis-run';
       go.disabled = !!opBusy;
+      const submit = (step, resume) => {
+        opBusy = true; opMsg = '';
+        const ac = (typeof AbortController === 'function') ? new AbortController() : null;
+        opRun = { ac: ac, progress: progressText(null), node: null };
+        render();
+        Promise.resolve().then(() => O.run(step, {
+          resume,
+          signal: ac ? ac.signal : null,
+          onProgress: (p) => { if (!opRun) return; opRun.progress = progressText(p); if (opRun.node) { try { opRun.node.textContent = opRun.progress; } catch (_) { } } },
+        })).then((res) => {
+          opBusy = false; opRun = null;
+          opPaused = res?.detail?.resume ? { step, token: res.detail.resume } : null;
+          if (res && res.ok && res.dataset) {
+            openRows.add(res.dataset.id);
+            opMsg = IntMapLang.t(HOST.lang, 'Made', '作成しました', 'Erstellt', 'Создано', 'Creado') + ': ' + titleOf(res.dataset)
+              + ' · ' + nf(res.dataset.count) + ' ' + IntMapLang.t(HOST.lang, 'rows', '行', 'Zeilen', 'строк', 'filas');
+            const st = statsText(res.stats);
+            if (st) opMsg += ' — ' + st;
+          } else opMsg = reasonText(res && res.why, res && res.detail);
+          render();
+        }).catch((e) => {
+          opBusy = false; opRun = null; opPaused = null;
+          opMsg = reasonText('op-failed', { message: e && e.message }); render();
+        });
+      };
       go.onclick = () => {
+        if (opPaused) { submit(opPaused.step, opPaused.token); return; }
         const params = block.readAll();
         Object.keys(params).forEach((n) => opParams.set(key(n), params[n]));
         const inputs = [];
@@ -2221,28 +2255,19 @@ export function makeGisPanel(HOST) {
         }
         const miss = block.missing();
         if (miss.length) { opMsg = reasonText('missing-param', { param: miss[0] }); render(); return; }
-        opBusy = true; opMsg = '';
-        const ac = (typeof AbortController === 'function') ? new AbortController() : null;
-        opRun = { ac: ac, progress: progressText(null), node: null };
-        render();
-        Promise.resolve().then(() => O.run({ op: String(opId), inputs: inputs, params: params }, {
-          signal: ac ? ac.signal : null,
-          onProgress: (p) => { if (!opRun) return; opRun.progress = progressText(p); if (opRun.node) { try { opRun.node.textContent = opRun.progress; } catch (_) { } } },
-        })).then((res) => {
-          opBusy = false; opRun = null;
-          if (res && res.ok && res.dataset) {
-            openRows.add(res.dataset.id);
-            opMsg = IntMapLang.t(HOST.lang, 'Made', '作成しました', 'Erstellt', 'Создано', 'Creado') + ': ' + titleOf(res.dataset)
-              + ' · ' + nf(res.dataset.count) + ' ' + IntMapLang.t(HOST.lang, 'rows', '行', 'Zeilen', 'строк', 'filas');
-            /* ⚠ AND WHAT THE STEP MEASURED WHILE IT RAN. A join that matched nothing produces a
-               perfectly ordinary 「作成しました · 1,741 行」 unless its counts are printed. */
-            const st = statsText(res.stats);
-            if (st) opMsg += ' — ' + st;
-          } else opMsg = reasonText(res && res.why, res && res.detail);
-          render();
-        }).catch((e) => { opBusy = false; opRun = null; opMsg = reasonText('op-failed', { message: e && e.message }); render(); });
+        submit({ op: String(opId), inputs, params });
       };
       bar.appendChild(go);
+      if (opPaused && !opBusy) {
+        const discard = el('button', CSS_BTN, IntMapLang.t(HOST.lang, 'Discard paused run', '中断した処理を破棄'));
+        discard.onclick = async () => {
+          const { token } = opPaused;
+          opPaused = null; opMsg = '';
+          await O.discardResume(token);
+          render();
+        };
+        bar.appendChild(discard);
+      }
       sec.appendChild(bar);
       if (opMsg) { const m = el('div', CSS_NOTE, opMsg); m.className = 'gis-op-msg'; sec.appendChild(m); }
       return sec;

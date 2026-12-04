@@ -1189,7 +1189,13 @@ The raster project case retains a region reader across restore and deletion whil
 The import case opens the GIS panel, applies typed filters to integer identifiers and decimal-looking text,
 checks the same result through Atlas query and locates the selected feature in the rendered map.
 `tests/gis-chunk-lifecycle-checks.test.mjs` exercises active OPFS owners, selective packed reads,
-spill failure and cancellation, cache admission, and chunked statistics against the whole-array run.
+spill failure and cancellation, cache admission, spatial page read volume, resuming a saved project
+at its last output block, and chunked statistics against the whole-array run.
+`tests/gis-job-budget-checks.test.mjs` covers all six memory charges, transfer admission before payload
+creation, removing a waiting job on cancellation, and a ready dependency running while another fetch is active.
+For format decisions, `python scripts/gis-format-probe.py` uses the optional PyArrow, GeoArrow and
+Pyogrio packages to compare native geometry plus attribute projection against a FlatGeobuf HTTP window.
+The probe asserts feature IDs and coordinates before reporting bytes and timing.
 
 ## The deep tier, and who is told when it goes red (#R304)
 

@@ -344,6 +344,8 @@ function releaseContext(ref) {
   const i = id == null ? -1 : CONTEXTS.findIndex((c) => c.id === id);
   if (i < 0) return { ok: false, why: 'context-unknown', detail: { id: id, live: CONTEXTS.map((c) => c.id) } };
   const c = CONTEXTS[i];
+  c.gis.worker?.dispose?.();
+  void c.gis.ops?.disposePaused?.();
   const unpublished = [], keptForeign = [], externalsRemoved = [];
   for (const [g, inst] of c.published) {
     let seen = null; try { seen = c.scope[g]; } catch (_) { seen = null; }

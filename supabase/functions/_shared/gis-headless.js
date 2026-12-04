@@ -19,27 +19,42 @@
 
 const arr = (v) => (Array.isArray(v) ? v : []);
 const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-const registryTails = new WeakMap();
+const registryQueues = new WeakMap();
 
 export class HeadlessError extends Error { constructor(code, detail) { super(code); this.code = code; this.detail = detail; } }
 
 function withRegistry(registry, signal, run) {
   checkSignal(signal);
-  const previous = registryTails.get(registry) || Promise.resolve();
+  let queue = registryQueues.get(registry);
+  if (!queue) {
+    queue = { running: false, waiting: [] };
+    registryQueues.set(registry, queue);
+  }
+  function drain() {
+    if (queue.running) return;
+    const job = queue.waiting.shift();
+    if (!job) { registryQueues.delete(registry); return; }
+    queue.running = true;
+    job.signal?.removeEventListener("abort", job.cancel);
+    void Promise.resolve().then(() => {
+      checkSignal(job.signal);
+      return job.run(performance.now() - job.since);
+    }).then(job.resolve, job.reject).finally(() => {
+      queue.running = false;
+      drain();
+    });
+  }
   return new Promise((resolve, reject) => {
-    const cancelWaiting = () => reject(new HeadlessError("cancelled", "GIS operation cancelled"));
-    signal?.addEventListener("abort", cancelWaiting, { once: true });
-    // Cancelling the caller cannot release a lock owned by the previous run.
-    const result = previous.then(() => {
-      signal?.removeEventListener("abort", cancelWaiting);
-      checkSignal(signal);
-      return run();
-    });
-    const tail = result.then(resolve, reject);
-    registryTails.set(registry, tail);
-    void tail.then(() => {
-      if (registryTails.get(registry) === tail) registryTails.delete(registry);
-    });
+    const job = { signal, run, resolve, reject, since: performance.now(), cancel() {
+      const index = queue.waiting.indexOf(job);
+      if (index < 0) return;
+      queue.waiting.splice(index, 1);
+      signal.removeEventListener("abort", job.cancel);
+      reject(new HeadlessError("cancelled", "GIS operation cancelled"));
+    } };
+    queue.waiting.push(job);
+    signal?.addEventListener("abort", job.cancel, { once: true });
+    drain();
   });
 }
 
@@ -81,8 +96,9 @@ export function makeHeadlessGis(deps) {
       if (sets.length !== op.inputs) throw new HeadlessError("wrong_input_count", op.id + " takes " + op.inputs + " input(s)");
       /* Job slices and MCP requests can create different runners in the same Edge isolate.
          The exclusive owner is the registry, from first registration through manifest capture. */
-      return withRegistry(g.data, a.signal, async () => {
+      return withRegistry(g.data, a.signal, async (registryWaitMs) => {
         checkSignal(a.signal);
+        const start = performance.now();
         g.data.clear();
         try {
           const ids = sets.map((features, i) => {
@@ -112,18 +128,27 @@ export function makeHeadlessGis(deps) {
           if (step.strict && typeof g.semantics?.check !== 'function') throw new HeadlessError("semantic_check_unavailable", "Strict semantic validation could not be performed.");
           await g.geometry.ready();
           checkSignal(a.signal);
+          const prepared = performance.now();
           const r = await g.flow.run({ ...step, signal: a.signal });
+          // This request releases its inputs on exit, so a token tied to them cannot be used.
+          if (r?.detail?.resume) await g.ops?.discardResume?.(r.detail.resume);
           checkSignal(a.signal);
           if (r?.why === "semantic-mismatch") {
             throw new HeadlessError(r.why, arr(r.detail?.warnings).map((w) => w.message?.en || w.code).join(' ') || r.why);
           }
           if (!r || !r.ok) throw new HeadlessError("op_refused", String((r && r.why) || "refused"));
+          const computed = performance.now();
           const ds = g.data.get(r.dataset.id);
-          const features = arr(ds && (typeof ds.features === "function" ? ds.features() : ds.features)); /* js/gis-project.js reads the body the same way: rec.features() */
+          const features = arr(ds?.featuresAsync ? await ds.featuresAsync(a.signal)
+            : ds && (typeof ds.features === "function" ? ds.features() : ds.features));
           const manifest = a.partition ? null : await g.flow.account(r.dataset.id);
           checkSignal(a.signal);
           const { fields, provenance, sourceCrs, crs, time } = g.data.describe(r.dataset.id);
-          return { op: op.id, features, manifest, metadata: { fields, provenance, sourceCrs, crs, time } };
+          const resources = { registryWaitMs, prepareMs: prepared - start,
+            runMs: computed - prepared, publishMs: performance.now() - computed,
+            ...(r.stats?.jobMemory && { jobMemory: r.stats.jobMemory }),
+          };
+          return { op: op.id, features, manifest, metadata: { fields, provenance, sourceCrs, crs, time }, resources };
         } finally { g.data.clear(); }
       });
     },

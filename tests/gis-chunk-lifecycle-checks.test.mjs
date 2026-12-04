@@ -4,6 +4,7 @@ import { makeChunkStore, memoryBackend } from '../js/gis-packed.js';
 import { makeGisDatasets } from '../js/gis-datasets.js';
 import { makeGisGeometry } from '../js/gis-geometry.js';
 import { makeGisOps } from '../js/gis-ops.js';
+import { makeGisUnits } from '../js/gis-units.js';
 import { makeGisProject } from '../js/gis-project.js';
 import { makeGisPipeline } from '../js/gis-analysis-pipeline.js';
 import { makeGisRuntime } from '../js/gis-core.js';
@@ -13,6 +14,8 @@ import { fakeIDB } from './helpers/geo-shared.mjs';
 import { importModule } from './helpers/import-module.mjs';
 import { makeHeadlessGis } from '../supabase/functions/_shared/gis-headless.js';
 import { readFileSync } from 'node:fs';
+import { atlasQuery } from '../js/atlas-query.js';
+import entries from '../js/atlas-cap-data.js';
 
 const feature = (x, properties = { x }) => ({
   type: 'Feature', properties, geometry: { type: 'Point', coordinates: [x, 0] },
@@ -473,6 +476,7 @@ test('packed project parts preserve XY, XYZ, XYM, XYZM and mixed coordinate dime
 
 test('Atlas text ranges and membership use the same comparisons as array and packed GIS filters', async () => {
   const { data, ops } = await boot();
+  globalThis.window.IntMapGisUnits = makeGisUnits();
   const pick = () => Object.assign(value => value, { arr: values => values[0] });
   const { atlasQuery } = await importModule('js/atlas-query.js', {
     globals: { window: globalThis.window },
@@ -506,6 +510,15 @@ test('Atlas text ranges and membership use the same comparisons as array and pac
         assert.equal(queried.rows[0].v.code, expected.properties.code);
       }
     }
+    const meaningInput = data.add({ features: [
+      feature(4, { flow: '12' }),
+    ], fieldStatements: { flow: { unit: 'm³/s', unitStated: 'source',
+      quantity: { kind: 'intensity', time: 'mean', period: { count: 1, unit: 'd', ignored: [1, 2] }, ignored: [3, 4] },
+      quantityStated: 'source' } } });
+    const meaning = atlas.compact(await atlas.run({ from: meaningInput.id, show: ['flow'] })).columns;
+    assert.deepEqual(meaning, [{ id: 'flow', label: 'flow', unit: 'm³/s', type: 'number',
+      unitStated: 'inherited', unitStatedAt: 'source', quantityStated: 'inherited', quantityStatedAt: 'source',
+      quantity: { kind: 'intensity', time: 'mean', period: { count: 1, unit: 'd' } } }]);
     window.IntMapGazetteer = { warm: async () => [
       [null, null, 1, 2, 'Alpha', '', 1200],
       [null, null, 1, 3, 'Alpha', '', 2500],
@@ -517,7 +530,194 @@ test('Atlas text ranges and membership use the same comparisons as array and pac
     ] });
     assert.equal(builtIn.matched, 1);
     assert.equal(builtIn.rows[0].v.pop, 1200);
+    assert.deepEqual(Object.keys(atlas.compact(builtIn).columns[0]).sort(), ['id', 'label', 'unit']);
   } finally {
+    data.clear();
+    delete globalThis.window;
+  }
+});
+
+test('spatial spill reads one physical page for a narrow viewport and reconstructs the original ordinals', async () => {
+  const backend = memoryBackend();
+  let readBytes = 0;
+  const get = backend.get;
+  backend.get = async key => {
+    const body = await get(key);
+    readBytes += body?.byteLength || 0;
+    return body;
+  };
+  const store = makeChunkStore();
+  const rows = Array.from({ length: 8192 }, (_, i) =>
+    ({ ...feature(i % 2 ? 140 : -140, { i }), id: 'row-' + i }));
+  globalThis.IntMapGisScale = { residentBytes: 1, backend };
+  try {
+    store.addFeatures(rows);
+    store.addFeatures([feature(0)]);
+    await store.settle();
+    assert.equal(store.spilledCount, 1);
+    assert.equal(backend.size(), 2);
+    const page = await store.readWindow({ w: -141, s: -1, e: -139, n: 1 });
+    assert.equal(page.complete, true);
+    assert.equal(page.chunksRead, 1);
+    assert.equal(page.pagesRead, 1);
+    assert.equal(page.bytesRead, readBytes);
+    assert.equal(readBytes, 4096 * 16 + 8);
+    assert.deepEqual(page.features, rows.filter((_, i) => i % 2 === 0));
+    assert.deepEqual(page.rowIds, rows.map((_, i) => i).filter(i => i % 2 === 0));
+    assert.deepEqual(await store.geometryAt(5193), rows[5193].geometry);
+    assert.deepEqual(await store.chunkAsync(0), rows);
+    const saved = await store.checkpointChunk(0);
+    assert.equal(saved.body.byteLength, 8192 * 16 + 8);
+  } finally {
+    await store.dispose();
+    assert.equal(backend.size(), 0);
+    delete globalThis.IntMapGisScale;
+  }
+});
+
+test('a quota failure keeps complete chunks private and retries only the failed position via the public GIS API', async () => {
+  const { data, ops } = await boot();
+  const backend = memoryBackend();
+  const input = makeChunkStore();
+  const rows = [1, 2, 3, 4, 5].map(n => ({ ...feature(n), id: 'row-' + n }));
+  for (const row of rows) input.addFeatures([row]);
+  const record = data.add({ chunked: input });
+  const step = { op: 'filter', inputs: [record.id], params: { where: [{ field: 'x', op: '>', value: 0 }] } };
+  const put = backend.put, writes = [];
+  let refuse = true;
+  backend.put = async (key, bytes) => {
+    writes.push(key);
+    if (refuse && !key.endsWith('-0')) throw new DOMException('quota', 'QuotaExceededError');
+    return put(key, bytes);
+  };
+  globalThis.IntMapGisScale = { residentBytes: 1, backend };
+  try {
+    const stopped = await ops.run(step);
+    assert.equal(stopped.why, 'chunk-spill-failed');
+    assert.equal(stopped.detail.reason, 'QuotaExceededError');
+    assert.equal(stopped.detail.chunksWritten, 1);
+    assert.equal(stopped.detail.nextChunk, 3);
+    assert.equal(stopped.detail.rowsDone, 3);
+    assert.equal(data.list().length, 1);
+    assert.equal(backend.size(), 1);
+    const resume = stopped.detail.resume;
+    const different = await ops.run({ ...step, params: { where: [{ field: 'x', op: '>', value: 3 }] } }, { resume });
+    assert.equal(different.why, 'resume-step-changed');
+    const again = await ops.run(step, { resume });
+    assert.equal(again.detail.resume, resume);
+    assert.deepEqual(writes, [writes[0], writes[1], writes[1]]);
+    refuse = false;
+    const result = await ops.run(step, { resume });
+    assert.equal(result.ok, true);
+    assert.deepEqual(await result.dataset.featuresAsync(), rows);
+    assert.equal(writes.filter(key => key === writes[0]).length, 1);
+    assert.equal((await ops.run(step, { resume })).why, 'resume-not-found');
+    await result.dataset.release();
+    refuse = true;
+    const discarded = await ops.run(step);
+    assert.equal(await ops.discardResume(discarded.detail.resume), true);
+    assert.equal(await ops.discardResume(discarded.detail.resume), false);
+    assert.equal(backend.size(), 0);
+  } finally {
+    data.clear();
+    delete globalThis.window;
+    delete globalThis.IntMapGisScale;
+  }
+});
+
+test('reopening a project resumes a paused buffer at its recorded output block', async () => {
+  const { data, ops } = await boot();
+  const backend = memoryBackend();
+  const project = makeGisProject();
+  globalThis.indexedDB = fakeIDB(new Map());
+  const put = backend.put, writes = [];
+  let refuse = true;
+  backend.put = async (key, body) => {
+    writes.push(key);
+    if (refuse) throw new DOMException('quota', 'QuotaExceededError');
+    await put(key, body);
+  };
+  try {
+    const source = data.add({ features: Array.from({ length: 1750 }, (_, i) => feature(i / 100)) });
+    const step = { op: 'buffer', inputs: [source.id], params: { radiusKm: 1 } };
+    const expected = await ops.run(step);
+    assert.equal(expected.ok, true);
+    const saved = await project.save('resume quota failure');
+    assert.equal(saved.ok, true);
+    data.clear();
+    globalThis.IntMapGisScale = { chunkAbovePositions: 0, residentBytes: 1, backend };
+    const stopped = await project.load(saved.id);
+    assert.equal(stopped.paused, true);
+    assert.equal(stopped.failed[0].why, 'chunk-spill-failed');
+    assert.equal(stopped.failed[0].detail.nextChunk, 2);
+    assert.equal(data.get(expected.dataset.id), null);
+    const version = data.versionOf(source.id);
+    refuse = false;
+    const opened = await project.load(saved.id);
+    assert.equal(opened.ok, true);
+    assert.deepEqual(opened.resumed, [source.id]);
+    assert.equal(data.versionOf(source.id), version);
+    assert.equal(writes[0], writes[1]);
+    const result = data.get(expected.dataset.id);
+    assert.deepEqual(await result.featuresAsync(), expected.dataset.features());
+    await result.release();
+  } finally {
+    data.clear();
+    delete globalThis.indexedDB;
+    delete globalThis.IntMapGisScale;
+    delete globalThis.window;
+  }
+});
+
+test('Atlas capability selects by direct distance and plans scalar queries without table or pins', async () => {
+  const { data } = await boot();
+  const shape = (name, geometry) => ({ type: 'Feature', properties: { name }, geometry });
+  const points = data.add({ id: 'points', features: [
+    shape('near-a', { type: 'Point', coordinates: [.004, .002] }),
+    shape('far', { type: 'Point', coordinates: [.05, .02] }),
+    shape('near-b', { type: 'Point', coordinates: [.196, .003] }),
+  ] });
+  const road = (name, y) => shape(name, { type: 'LineString', coordinates: [[0, y], [.2, y]] });
+  const roads = data.add({ id: 'roads', features: [road('a', 0), road('b', .001)] });
+  const incomplete = data.add({ id: 'incomplete', features: [road('other', .1), shape('unknown', null)] });
+  let calls = 0, pins = 0;
+  const geometry = window.IntMapGisGeometry;
+  const distance = geometry.distanceKm;
+  geometry.distanceKm = (...args) => { calls++; return distance(...args); };
+  window.IntMapLazy = { need: async () => {
+    window.IntMapQuery ||= atlasQuery({ lang: 'en', addPin() { pins++; } });
+    return true;
+  } };
+  const cap = entries.find(entry => entry.row[0] === 'data.query');
+  const K = { L: en => en, ensureData: async () => true, _mirrorLang: () => 'en', countryStats: {}, esc: String };
+  const spec = { from: points.id, spatial: [{ rel: 'nearer_than', of: roads.id, km: .5, as: 'along' }] };
+  try {
+    assert.deepEqual(cap.schema().properties.output.enum, ['rows', 'count', 'exists']);
+    const selected = (await cap.run(spec, { source: 'atlas-worker' }, K)).meta.query;
+    assert.equal(calls, 4);
+    assert.deepEqual(selected.rows.map(row => row.name), ['near-a', 'near-b']);
+    assert.deepEqual(selected.rows[0].joins.along, { count: 2, km: .1, complete: true });
+
+    calls = 0;
+    const count = (await cap.run({ ...spec, output: 'count', limit: 1 }, {}, K)).meta.query;
+    assert.equal(calls, 2);
+    assert.deepEqual(count.summary, { output: 'count', count: 2, complete: true });
+    assert.deepEqual(count.rows, []);
+
+    calls = 0;
+    const exists = (await cap.run({ ...spec, output: 'exists' }, {}, K)).meta.query;
+    assert.equal(calls, 1);
+    assert.deepEqual(exists.summary, { output: 'exists', exists: true, complete: true });
+    assert.deepEqual(exists.rows, []);
+    assert.equal(pins, 0);
+
+    const negatives = { ...spec, spatial: [{ ...spec.spatial[0], of: incomplete.id }] };
+    const unobserved = (await cap.run({ ...negatives, output: 'exists' }, {}, K)).meta.query;
+    assert.deepEqual(unobserved.summary, { output: 'exists', exists: null, complete: false });
+    const absent = (await cap.run({ ...spec, output: 'exists', where: [{ col: 'name', op: '==', value: 'far' }] }, {}, K)).meta.query;
+    assert.deepEqual(absent.summary, { output: 'exists', exists: false, complete: true });
+  } finally {
+    geometry.distanceKm = distance;
     data.clear();
     delete globalThis.window;
   }

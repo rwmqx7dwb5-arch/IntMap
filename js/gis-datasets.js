@@ -300,12 +300,31 @@ export function makeGisDatasets() {
     /* The column set is the UNION over features, not the keys of the first one — a GeoJSON file may
        carry different properties per feature, and reading only feature 0 drops every column that
        starts later. */
-    function describeFields(features) {
+    function valueBytes(value, seen) {
+      if (value == null) return 8;
+      if (typeof value === 'string') return 24 + 2 * value.length;
+      if (typeof value !== 'object') return 8;
+      if (ArrayBuffer.isView(value)) return 32 + value.byteLength;
+      seen ||= new Set();
+      if (seen.has(value)) return 8;
+      seen.add(value);
+      let bytes = 32;
+      for (const key of Object.keys(value)) bytes += 16 + key.length * 2 + valueBytes(value[key], seen);
+      return bytes;
+    }
+
+    function describeFields(features, footprint) {
       const columns = new Map();
       let total = 0;
       for (const row of features) {
         total++;
         const properties = row?.properties || {};
+        if (footprint) {
+          const weight = valueBytes(properties) + valueBytes(row?.id) + 48;
+          footprint.attributes += weight;
+          footprint.maxRowBytes = Math.max(footprint.maxRowBytes, weight);
+          if (!footprint.packed) footprint.positions += positionCount(row?.geometry);
+        }
         for (const key of Object.keys(properties)) {
           if (!columns.has(key)) columns.set(key, RULE.columnEvidence());
           RULE.measureCell(columns.get(key), properties[key]);
@@ -374,6 +393,7 @@ export function makeGisDatasets() {
 
     function positionCount(geometry) {
       const g = geometry;
+      if (g?.type === 'GeometryCollection') return (g.geometries || []).reduce((total, part) => total + positionCount(part), 0);
       if (!g || !g.coordinates) return 0;
       let n = 0;
       (function walk(c) {
@@ -629,6 +649,7 @@ export function makeGisDatasets() {
         for (const rows of chunked.attributeChunks()) yield* rows;
       } } : features;
       const summary = chunked?.geometrySummary();
+      const footprint = { attributes: 0, maxRowBytes: 0, packed: !!chunked, positions: 0 };
       const id = claimId((spec && spec.id) || null);
       const declared = declareTime((spec && spec.time) || null, attributes);
       const rec = {
@@ -638,7 +659,7 @@ export function makeGisDatasets() {
         crs: 'EPSG:4326',
         sourceCrs: (spec && spec.sourceCrs) || null,
         geometryType: summary ? geometryKind(summary.types, type => type) : geometryKind(features),
-        fields: describeFields(attributes),
+        fields: describeFields(attributes, footprint),
         count: chunked ? chunked.count : features.length,
         /* Measured, never taken from the caller (#R738). See countWithGeometry: this is the only
            field that separates 「行はあるが幾何が無い」 from 「地物が 0 件」. */
@@ -662,14 +683,17 @@ export function makeGisDatasets() {
         geometryAt: chunked ? (index) => chunked.geometryAt(index) : (index) => features[index]?.geometry || null,
         /* the chunk door: one bounded array at a time, so a consumer never holds the whole result */
       };
+      Object.defineProperty(rec, 'operationFootprint', { value: () => chunked
+        ? { ...footprint, positions: chunked.positions, largestChunk: chunked.largestChunk, index: chunked.indexBytes }
+        : footprint });
       if (chunked) {
         Object.defineProperty(rec, 'actualGeometryTypes', { value: summary.types });
-        Object.defineProperty(rec, 'filterRows', { value: (keep, tick) => chunked.filterRows(keep, tick) });
+        Object.defineProperty(rec, 'filterRows', { value: (keep, tick, continuation) => chunked.filterRows(keep, tick, continuation) });
         rec.chunks = () => { let k = 0; return { next: () => (k < chunked.chunkCount ? { done: false, value: chunked.chunk(k++) } : { done: true, value: undefined }), [Symbol.iterator]() { return this; } }; };
         rec.chunkedCount = chunked.chunkCount;
         rec.positions = chunked.positions;
         /* (gis-scale) the same door for a result whose positions were written out (OPFS / IndexedDB): one chunk is read back at a time. A consumer that must work on any chunked record uses this one; chunks() above is the sync door and says 'chunk-spilled' by name for a chunk that left. */
-        rec.chunksAsync = async function* () { for (let k = 0; k < chunked.chunkCount; k++) yield await chunked.chunkAsync(k); };
+        rec.chunksAsync = async function* (from = 0) { for (let k = from; k < chunked.chunkCount; k++) yield await chunked.chunkAsync(k); };
         if (typeof chunked.readWindow === 'function') {
           rec.readWindow = (box, signal, fitGeometry) => chunked.readWindow(box, signal, fitGeometry);
           rec.mapValues = (field, includeUnmapped, signal) => chunked.mapValues(field, includeUnmapped, signal);

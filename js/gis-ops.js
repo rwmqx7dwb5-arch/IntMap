@@ -1596,7 +1596,7 @@ export function makeGisOps() {
       const o = opts || {};
       const sig = o.signal || null;
       const onp = (typeof o.onProgress === 'function') ? o.onProgress : null;
-      let last = nowMs(), done = 0;
+      let last = nowMs(), done = o.resumeState?.rowsDone || 0;
       return {
         aborted: () => !!(sig && sig.aborted),
         done: () => done,
@@ -1607,6 +1607,8 @@ export function makeGisOps() {
            [[intmap-sync-loop-cannot-be-cancelled]] records, one level down. */
         signal: sig,
         onProgress: onp,
+        resumeState: o.resumeState,
+        pause: o.pause,
         /* true = keep going, false = the reader asked to stop. */
         async tick(units, total) {
           done += (typeof units === 'number' && isFinite(units)) ? units : 1;
@@ -1995,7 +1997,7 @@ export function makeGisOps() {
     /* Writes the output rows. `matches` is [{ row, props, extra }] and MUST be in input 1's own row
        order — see the note in runSpatialJoin for why the index's visiting order may not decide
        which partner 'first' means. */
-    function joinWriter(plan, mode, drop, countName, kit) {
+    function joinWriter(plan, mode, drop, countName, kit, ctx) {
       const out = [];
       let matched = 0, unmatched = 0, pairs = 0, oneToMany = 0, maxPartners = 0;
       return {
@@ -2006,7 +2008,10 @@ export function makeGisOps() {
             /* ⚠ THE FEATURE TRAVELS UNCHANGED. A row with no partner keeps the properties the
                reader imported, byte for byte — the same thing runJoin does, so an unmatched row is
                recognisable as one rather than as a row with empty new columns. */
-            if (!drop) out.push(kit && kit.active ? { type: 'Feature', geometry: f.geometry || null, properties: kit.stamp(Object.assign({}, props(f)), kit.own(sa)) } : f);
+            if (!drop) {
+              ctx.chargeOutput?.(64 + Object.keys(props(f)).length * 24);
+              out.push(kit && kit.active ? { type: 'Feature', geometry: f.geometry || null, properties: kit.stamp(Object.assign({}, props(f)), kit.own(sa)) } : f);
+            }
             return;
           }
           matched++;
@@ -2015,7 +2020,9 @@ export function makeGisOps() {
           if (matches.length > 1) oneToMany++;
           const p = props(f);
           const use = (mode === 'all') ? matches : matches.slice(0, 1);
+          const rowBytes = 64 + (Object.keys(p).length + plan.wanted.length) * 24;
           for (const m of use) {
+            ctx.chargeOutput?.(rowBytes);
             const merged = Object.assign({}, p);
             for (const n of plan.wanted) { const v = m.props[n]; if (v !== undefined) merged[plan.prefix + n] = v; }
             if (m.extra) Object.assign(merged, m.extra);
@@ -2078,7 +2085,7 @@ export function makeGisOps() {
 
       const pad = (predicate === 'nearer-than') ? maxKm : 0;
       const led = makeGeoLedger();
-      const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit);
+      const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit, ctx);
       const rows = aDs.features();
       /* One row's partners → the output. ⚠ THE ORDER OF THE PARTNERS IS INPUT 1'S, NOT THE INDEX'S: candidateSource
          hands candidates over in the order its grid happens to hold them, and the unindexed fallback in row order, so
@@ -2300,7 +2307,7 @@ export function makeGisOps() {
       })();
 
       const led = makeGeoLedger();
-      const w = joinWriter(plan, 'first', params.unmatched === 'drop', null, kit);
+      const w = joinWriter(plan, 'first', params.unmatched === 'drop', null, kit, ctx);
       const rows = aDs.features();
       let ties = 0, passes = 0, capped = 0;
       for (let li = 0; li < rows.length; li++) {
@@ -2937,7 +2944,7 @@ export function makeGisOps() {
         return lo;
       };
 
-      const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit);
+      const w = joinWriter(plan, card.mode, params.unmatched === 'drop', JOIN_COUNT, kit, ctx);
       const rows = aDs.features();
       let undatedLeft = 0, scanned = 0;
       for (let li = 0; li < rows.length; li++) {
@@ -3181,7 +3188,7 @@ export function makeGisOps() {
         return where.every(c => evalCondition(R, p[c.field], c.op, c.value, fieldTypes.get(c.field)));
       };
       if (ds.filterRows) {
-        const chunked = await ds.filterRows(keep, () => ctx.tick(1, ds.count));
+        const chunked = await ds.filterRows(keep, () => ctx.tick(1, ds.count), { state: ctx.resumeState, pause: ctx.pause });
         return chunked ? { ok: true, features: null, chunked, stats: { chunks: chunked.chunkCount, positions: chunked.positions, groups: ds.chunkedCount } }
           : fail('cancelled', { done: ctx.done(), total: ds.count });
       }
@@ -3322,7 +3329,8 @@ export function makeGisOps() {
     }
 
     async function runBufferChunked(GG, W, rows, radius, steps, ctx, led) {
-      const store = PACKED.makeChunkStore();
+      const state = ctx.resumeState || { store: PACKED.makeChunkStore(), next: 0, rowsDone: 0, carried: 0 };
+      const store = state.store;
       const cost = new Array(rows.length);
       for (let i = 0; i < rows.length; i++) { const g = rows[i] && rows[i].geometry; cost[i] = g ? steps + BUFFER_OUT_PER_IN * positionsIn(g) : 0; }
       const workerOk = !!W && typeof W.planBlocks === 'function' && typeof W.maxConcurrency === 'function' && typeof AbortController === 'function';
@@ -3332,15 +3340,19 @@ export function makeGisOps() {
         if (plan && plan.ok) { cap = plan.plan.unitsPerBlock; lanes = plan.plan.inFlight; } else why = plan ? plan.why : 'plan-invalid';
       } else why = W ? 'worker-door-invalid' : 'worker-not-mounted';
       /* consecutive ranges, so the store's order is the input's order; a row bigger than a block stands alone */
-      const blocks = [];
-      let from = 0, curCost = 0;
-      const flush = (to) => { if (to > from) blocks.push({ from: from, to: to, inline: false }); from = to; curCost = 0; };
-      for (let i = 0; i < rows.length; i++) {
-        if (cost[i] > cap) { flush(i); blocks.push({ from: i, to: i + 1, inline: true }); from = i + 1; continue; }
-        if (curCost && curCost + cost[i] > cap) flush(i);
-        curCost += cost[i];
+      if (!state.blocks) {
+        const blocks = [];
+        let from = 0, curCost = 0;
+        const flush = (to) => { if (to > from) blocks.push({ from, to, inline: false }); from = to; curCost = 0; };
+        for (let i = 0; i < rows.length; i++) {
+          if (cost[i] > cap) { flush(i); blocks.push({ from: i, to: i + 1, inline: true }); from = i + 1; continue; }
+          if (curCost && curCost + cost[i] > cap) flush(i);
+          curCost += cost[i];
+        }
+        flush(rows.length);
+        state.blocks = blocks;
       }
-      flush(rows.length);
+      const blocks = state.blocks;
       let mod = null, pool = null;
       if (workerOk && !why) {
         try { mod = await import('../src/gis-buffer-worker-client.js'); } catch (e) { why = 'worker-client-unavailable'; }
@@ -3353,6 +3365,7 @@ export function makeGisOps() {
       try {
         if (ctx?.signal?.aborted) return { ok: false, cancelled: true };
         ctx?.signal?.addEventListener('abort', stopWork, { once: true });
+        if (ctx.resumeState) await store.resume();
         const emit = async (b, answerOf) => {
           const shells = [], geoms = [];
           for (let j = b.from; j < b.to; j++) {
@@ -3366,32 +3379,33 @@ export function makeGisOps() {
             geoms.push(bg);
           }
           store.add(shells, PACKED.pack(geoms));
-          await store.settle();
           return true;
         };
         const got = new Map();
-        let next = 0, cancelled = false, failed = null, carried = 0;
+        let cancelled = false, failed = null;
         const drainOnce = async () => {
-          while (next < blocks.length && !cancelled && !failed) {
-            const b = blocks[next];
+          while (state.next < blocks.length && !cancelled && !failed) {
+            const b = blocks[state.next];
             let ok;
             if (b.inline || !pool) { ok = await emit(b, (j) => { const g = rows[j] && rows[j].geometry; return g ? GG.attempt.bufferKm(g, radius, steps) : null; }); }
             else {
-              const have = got.get(next);
+              const have = got.get(state.next);
               if (!have) break;
-              got.delete(next);
+              got.delete(state.next);
               const rd = PACKED.reader(have.packed);
               ok = await emit(b, (j) => { const geometry = rd.next(), bad = have.fails[j - b.from]; return bad || { ok: true, geometry: geometry }; });
-              if (ok) carried += b.to - b.from;
+              if (ok) state.carried += b.to - b.from;
             }
             if (!ok) { cancelled = true; stop.abort(); break; }
-            next++;
+            state.next++;
+            state.rowsDone = b.to;
+            await store.settle();
           }
         };
         let chain = Promise.resolve();
         const kick = () => (chain = chain.then(drainOnce));
         if (pool) {
-          let take = 0;
+          let take = state.next;
           const lane = async () => {
             while (!cancelled && !failed) {
               const k = take++;
@@ -3427,7 +3441,14 @@ export function makeGisOps() {
         await kick(); await chain;
         if (cancelled || ctx?.signal?.aborted) return { ok: false, cancelled: true };
         published = true;
-        return { ok: true, store: store, carried: carried, blocks: blocks.length, why: why };
+        return { ok: true, store, carried: state.carried, blocks: blocks.length, why };
+      } catch (error) {
+        if (error.why === 'chunk-spill-failed' && ctx.pause) {
+          state.ledger = led;
+          ctx.pause(error, state);
+          published = true;
+        }
+        throw error;
       } finally {
         ctx?.signal?.removeEventListener('abort', stopWork);
         stop.abort();
@@ -3492,24 +3513,24 @@ export function makeGisOps() {
       const src = ds[0];
       const per = Math.max(1, Math.floor(PACKED.limits().mapGroupPositions / Math.max(1, (src.positions || 0) / Math.max(1, src.count || 1))));
       const wrapped = Object.assign({}, ctx, { tick: (u) => ctx.tick(u, src.count) });
-      const out = PACKED.makeChunkStore();
-      const stats = {}, warnings = new Map();
-      let groups = 0;
-      let head = null, offset = 0, group = [], complete = false;
+      const state = ctx.resumeState || { store: PACKED.makeChunkStore(), stats: {}, warnings: new Map(), groups: 0, head: null, rowsDone: 0, next: 0 };
+      const { store: out, stats, warnings } = state;
+      let chunk = state.next, group = [], complete = false;
       const flush = async () => {
         if (!group.length) return null;
         const rows = group; group = [];
         const view = Object.assign({}, src, { features: () => rows, count: rows.length, chunks: undefined });
         const res = await MAPPED[id](view, ds, params, R, wrapped);
         if (!res || !res.ok) {
-          if (res && res.detail && typeof res.detail.row === 'number') res.detail.row += offset;
+          if (res && res.detail && typeof res.detail.row === 'number') res.detail.row += state.rowsDone;
           return res || fail('op-unknown', { op: id });
         }
-        offset += rows.length;
+        state.rowsDone += rows.length;
+        state.next = chunk;
         const { renamed, units, resolved, validTime, timeRoles, timeRows } = res;
-        if (!head) head = { renamed, units, resolved, validTime, timeRoles, timeRows };
+        if (!state.head) state.head = { renamed, units, resolved, validTime, timeRoles, timeRows };
         accumulateGroupStats(stats, res.stats, GROUP_COUNTS[id] || []);
-        groups++;
+        state.groups++;
         for (const warning of res.timeWarnings || []) {
           const found = warnings.get(warning.code);
           if (!found) warnings.set(warning.code, { ...warning });
@@ -3524,19 +3545,28 @@ export function makeGisOps() {
       };
       /* (gis-scale) read back one chunk at a time: from memory, or from where it was spilled to */
       try {
-        const it = typeof src.chunksAsync === 'function' ? src.chunksAsync() : src.chunks();
+        if (ctx.resumeState) await out.resume();
+        const it = typeof src.chunksAsync === 'function' ? src.chunksAsync(state.next) : src.chunks();
+        if (!src.chunksAsync) for (let i = 0; i < state.next; i++) it.next();
         for await (const rows of { [Symbol.asyncIterator]: () => it }) {
+          chunk++;
           if (ctx.signal?.aborted) return fail('cancelled', { done: ctx.done(), total: src.count });
           for (const f of rows) group.push(f);
           if (group.length >= per) { const bad = await flush(); if (bad) return bad; }
         }
         const bad = await flush();
         if (bad) return bad;
-        if (!head) return fail('no-features', { input: 0 });
+        if (!state.head) return fail('no-features', { input: 0 });
         complete = true;
         for (const warning of warnings.values()) warning.of = stats.pairs ?? warning.of;
-        return { ok: true, features: null, chunked: out, ...head, timeWarnings: [...warnings.values()],
-          stats: { ...stats, chunks: out.chunkCount, positions: out.positions, groups } };
+        return { ok: true, features: null, chunked: out, ...state.head, timeWarnings: [...warnings.values()],
+          stats: { ...stats, chunks: out.chunkCount, positions: out.positions, groups: state.groups } };
+      } catch (error) {
+        if (error.why === 'chunk-spill-failed' && ctx.pause) {
+          ctx.pause(error, state);
+          complete = true;
+        }
+        throw error;
       } finally {
         // The registry receives the output only after a successful run.
         if (!complete) await out.dispose();
@@ -3557,7 +3587,7 @@ export function makeGisOps() {
       if (radius < 0 && ds.geometryType !== 'Polygon') return fail('inward-buffer-needs-area', { geometryType: ds.geometryType });
 
       const out = [];
-      const led = makeGeoLedger();
+      const led = ctx.resumeState?.ledger || makeGeoLedger();
       /* ⚠⚠ (#R764) THIS IS THE RUNNER THE OLD COMMENT WAS MOST WRONG ABOUT. A buffer unions a
          geodesic disk PER VERTEX, so its cost grows with the data more steeply than almost anything
          else here — and it was the one being described as finishing 「in one turn」. */
@@ -3566,7 +3596,7 @@ export function makeGisOps() {
          feature brings the kernel's answer, a feature that was not carried asks the same kernel here. */
       /* (gis-scale) a result that would not fit the heap as arrays is kept as chunks (see runBufferChunked) */
       const estimate = estimateBufferPositions(rows, steps);
-      if (estimate > BUFFER_CARRY_FLOOR && await loadPacked() && estimate > PACKED.limits().chunkAbovePositions) {
+      if ((ctx.resumeState || estimate > BUFFER_CARRY_FLOOR) && await loadPacked() && (ctx.resumeState || estimate > PACKED.limits().chunkAbovePositions)) {
         let big;
         try { big = await runBufferChunked(GG, workerKernel(), rows, radius, steps, ctx, led); }
         catch (error) {
@@ -7286,10 +7316,10 @@ export function makeGisOps() {
       return registerEngine({
         name: 'spatial-worker', ops: ['spatialJoin'],
         accepts: ({ rows }) => ({ ok: !!available() && rows > JOIN_PROBE_ROWS }),
-        async run({ inputs, params, signal, onProgress }) {
+        async run({ inputs, params, signal, onProgress, resumeState, pause, chargeOutput: outputMeter }) {
           if (!available()) return fail('worker-not-available');
           if (typeof inputs[1].chunks === 'function') return fail('worker-needs-materialized-right-input');
-          const R = registry(), ctx = Object.assign(makeCtx({ signal, onProgress }), { forceSpatialWorker: true });
+          const R = registry(), ctx = Object.assign(makeCtx({ signal, onProgress, resumeState, pause }), { forceSpatialWorker: true, chargeOutput: outputMeter });
           const result = typeof inputs[0].chunks === 'function' && await loadPacked()
             ? await runMapped('spatialJoin', inputs, params, R, ctx)
             : await runSpatialJoin(inputs[0], inputs[1], params, R, ctx);
@@ -7323,9 +7353,134 @@ export function makeGisOps() {
        input completed. A run refused before or after its inputs were opened (unknown op, a stale input,
        a cancelled loop) is `ok:false` with the refusal's own code — 「読もうとして失敗した」, never 「読んだ」.
        The record's shape is the registry's (js/gis-datasets.js readRecord); js/atlas-held-data.js reads it. */
+    // Array positions use the measured 108 bytes noted in gis-packed.js.
+    // Registration inventories the input so queued jobs do not unpack or clone it.
+    const INDEXED_OPERATIONS = new Set(['aggregate', 'clip', 'difference', 'intersect', 'join', 'nearestJoin', 'relate', 'spatialJoin', 'timeJoin', 'union']);
+    function jobEstimate(op, datasets, params, worker) {
+      const scale = PACKED?.limits();
+      const parts = { attributes: 0, coordinates: 0, index: 0, candidates: 0, output: 0, transfer: 0 };
+      const left = datasets[0], first = left?.operationFootprint?.();
+      const indexed = datasets.length > 1 && INDEXED_OPERATIONS.has(op);
+      const direct = op === 'filter' && !!left?.filterRows;
+      const mapped = !!(first?.packed && (direct || MAPPED[op]));
+      const groupSize = f => Math.min(f.positions, (scale?.mapGroupPositions ?? 0) + (f.largestChunk || 0));
+      for (const [i, record] of datasets.entries()) {
+        if (record.kind === 'raster') {
+          const bytes = record.width * record.height * 8 * (record.bands?.length || 1);
+          const windows = op === 'resample' && typeof record.readRegion === 'function';
+          parts.coordinates += windows ? Math.min(bytes, worker.budgetBytes()) : bytes;
+          if (i === 0 || op === 'resample') parts.output = Math.max(parts.output, bytes);
+          continue;
+        }
+        const f = record.operationFootprint?.() || { positions: record.positions || 0, attributes: record.count * 64 };
+        parts.attributes += f.attributes;
+        parts.coordinates += i === 0 && mapped ? groupSize(f) * (direct ? 16 : 108) : f.positions * 108;
+        parts.index += f.index || 0;
+        if (indexed && i > 0) {
+          // Row, box, marks, ordinary grid memberships and one list of candidates.
+          parts.index += record.count * 192;
+          parts.candidates += record.count * 48;
+        }
+      }
+      if (first) {
+        const right = datasets[1]?.operationFootprint?.();
+        const rightColumns = indexed ? (right?.attributes || 0) / Math.max(1, datasets[1]?.count) : 0;
+        const outputAttributes = Math.ceil(first.attributes + left.count * (32 + rightColumns));
+        let outputGeometry = 0;
+        if (op === 'buffer') {
+          const steps = Math.max(STEPS_MIN, Math.min(STEPS_MAX, Number(params.steps) || 64));
+          const positions = first.positions * BUFFER_OUT_PER_IN + left.withGeometry * Math.round(steps);
+          outputGeometry = scale && positions > BUFFER_CARRY_FLOOR && positions > scale.chunkAbovePositions
+            ? Math.min(positions * 16, scale.residentBytes) + Math.min(positions * 108, worker.budgetBytes()) : positions * 108;
+        } else if (mapped) {
+          outputGeometry = Math.min(first.positions * 16, scale?.residentBytes ?? 0) + groupSize(first) * (direct ? 0 : 16);
+        } else if (!['filter', 'compute', 'join', 'spatialJoin', 'nearestJoin', 'timeJoin', 'timeWindow'].includes(op)) {
+          outputGeometry = first.positions * 108;
+        }
+        parts.output += outputAttributes + outputGeometry;
+        if (op === 'buffer' || op === 'validate' || indexed) {
+          parts.transfer = Math.min(parts.coordinates + outputGeometry, worker.budgetBytes() * worker.maxConcurrency());
+        }
+      } else {
+        parts.transfer = Math.min(parts.coordinates + parts.output, worker.budgetBytes() * worker.maxConcurrency());
+      }
+      return parts;
+    }
+
+    function chargeOutput(lease) {
+      if (!lease?.expand) return null;
+      return bytes => {
+        lease.outputBytes = (lease.outputBytes || 0) + bytes;
+        const extra = Math.max(0, lease.outputBytes - lease.estimate.output - (lease.extra || 0));
+        if (extra === 0) return;
+        // Grow in blocks to avoid a memory gate call on each matched row.
+        const available = Math.max(extra, Math.min(256 * 1024, lease.budgetBytes - lease.bytes));
+        const growth = lease.expand(available) ? available : lease.expand(extra) ? extra : 0;
+        if (growth === 0) throw Object.assign(new Error('job-memory-budget'), { why: 'job-memory-budget',
+          detail: { estimatedBytes: lease.bytes + extra, budgetBytes: lease.budgetBytes, parts: lease.estimate } });
+        lease.extra = (lease.extra || 0) + growth;
+        lease.bytes += growth;
+      };
+    }
+
+    const pausedRuns = new Map();
+    let pauseCounter = 0;
+    function resumableKey(step, opts) {
+      const describe = value => value && typeof value === 'object' && !Array.isArray(value)
+        ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value;
+      const recipe = clone([step?.op, step?.id ?? null, step?.inputs, step?.params || {}, opts?.engine || 'local']);
+      return recipe && JSON.stringify(recipe, (_, value) => describe(value));
+    }
+
+    async function discardResume(token) {
+      const paused = pausedRuns.get(token);
+      pausedRuns.delete(token);
+      try { await paused?.state.store.dispose(); }
+      finally { paused?.lease?.release(); }
+      return !!paused;
+    }
+
     async function run(step, opts) {
-      const res = await runStep(step, opts);
       const R = registry();
+      const ids = Array.isArray(step?.inputs) ? step.inputs : [];
+      const versions = ids.map(id => [R?.get(id), R?.versionOf?.(id)]);
+      const current = () => versions.every(([record, version], i) =>
+        !!record && !record.stale && R.get(ids[i]) === record && R.versionOf?.(ids[i]) === version);
+      let paused = null, token = opts?.resume || null;
+      if (token) {
+        paused = pausedRuns.get(token);
+        if (!paused) return fail('resume-not-found');
+        if (!paused.current()) { await discardResume(token); return fail('resume-input-changed'); }
+        if (paused.key !== resumableKey(step, opts)) return fail('resume-step-changed');
+        pausedRuns.delete(token);
+      }
+      let state, lease = paused?.lease;
+      let res;
+      try {
+        res = await runStep(step, { ...opts, resumeState: paused?.state, lease, reserved: value => { lease = value; },
+          paused: () => !!state, pause: (_, candidate) => { state = candidate; } });
+      } catch (error) {
+        if (error.why !== 'chunk-spill-failed' && error.why !== 'job-memory-budget') {
+          await paused?.state.store.dispose();
+          lease?.release();
+          throw error;
+        }
+        res = fail(error.why, error.detail);
+      }
+      if (res?.why === 'chunk-spill-failed' && state && !opts?.signal?.aborted && current()) {
+        const key = resumableKey(step, opts);
+        if (key) {
+          token ||= globalThis.crypto?.randomUUID?.() || 'chunk-run-' + ++pauseCounter;
+          pausedRuns.set(token, { key, state, current, lease });
+          res.detail = { ...res.detail, resume: token, nextChunk: state.next, rowsDone: state.rowsDone };
+        } else {
+          await state.store.dispose();
+          lease?.release();
+        }
+      } else if (!res?.ok) {
+        await (state || paused?.state)?.store.dispose();
+        lease?.release();
+      }
       if (res && typeof res === 'object' && R && typeof R.readRecord === 'function') {
         const ids = (step && Array.isArray(step.inputs)) ? step.inputs : [];
         const used = res.ok && res.dataset?.provenance?.inputVersions;
@@ -7511,6 +7666,30 @@ export function makeGisOps() {
       };
       const runner = RUN[decl.id];
       if (!runner) return fail('op-not-wired', { op: decl.id });
+      let lease = opts?.lease;
+      const budgetWorker = workerKernel();
+      if (!lease && budgetWorker?.reserveJob) {
+        if ((ds[0]?.operationFootprint?.()?.packed || decl.id === 'buffer') && !PACKED) await loadPacked();
+        const estimate = jobEstimate(decl.id, ds, params, budgetWorker);
+        const reserved = await budgetWorker.reserveJob(estimate, ctx.signal);
+        if (!reserved.ok) return reserved.why === 'cancelled' ? fail('cancelled', { done: ctx.done(), total: ds[0]?.count ?? 0 }) : reserved;
+        lease = { ...reserved, estimate };
+        opts?.reserved?.(lease);
+      }
+      try {
+        if (ctx.signal?.aborted) return fail('cancelled', { done: ctx.done(), total: ds[0]?.count ?? 0 });
+        const stale = inputVersions.find(({ id, version }, i) => R.get(id) !== originals[i] ||
+          originals[i].stale || version != null && R.versionOf(id) !== version);
+        if (stale) return fail('input-stale', { id: stale.id, why: 'input-version-changed' });
+        ctx.chargeOutput = chargeOutput(lease);
+        return await executeRun(step, opts, { R, ds, originals, inputVersions, params, decl, ctx, runner, lease });
+      } finally {
+        if (!opts?.paused?.() || ctx.signal?.aborted) lease?.release();
+      }
+    }
+
+    async function executeRun(step, opts, { R, ds, originals, inputVersions, params, decl, ctx, runner, lease }) {
+      const inputs = inputVersions.map(entry => entry.id);
       /* ⚠ AWAITED. (#R764) EVERY runner in the table is async now — the count that used to stand here
          was 「four」, and this round made it all of them, which is the same drift the note above the
          table was caught in. A number in prose about a table two lines away is a number nobody
@@ -7523,8 +7702,13 @@ export function makeGisOps() {
       if (ext && ext.fail) return ext.fail;
       if (ext) {
         let out = null;
-        try { out = await ext.engine.run({ op: decl.id, inputs: ds, params: params, signal: ctx.signal, onProgress: ctx.onProgress }); }
-        catch (e) { out = { ok: false, reason: 'engine-threw' }; }
+        try {
+          out = await ext.engine.run({ op: decl.id, inputs: ds, params, signal: ctx.signal, onProgress: ctx.onProgress,
+            resumeState: ctx.resumeState, pause: ctx.pause, chargeOutput: ctx.chargeOutput });
+        } catch (error) {
+          if (error.why === 'chunk-spill-failed' || error.why === 'job-memory-budget') throw error;
+          out = { ok: false, reason: 'engine-threw' };
+        }
         if (out?.final || ctx.signal?.aborted) return ctx.signal?.aborted ? fail('cancelled') : out;
         if (out && out.ok) {
           res = out;
@@ -7697,6 +7881,8 @@ export function makeGisOps() {
         if (res.chunked) await res.chunked.dispose();
         return fail('id-in-use', { id: step.id == null ? null : String(step.id) });
       }
+      if (lease) res.stats = { ...res.stats, jobMemory: { bytes: lease.bytes, budgetBytes: lease.budgetBytes,
+        waitMs: opts?.lease ? 0 : lease.waitMs, parts: { ...lease.estimate, output: lease.estimate.output + (lease.extra || 0) } } };
       return res.stats ? { ok: true, dataset: rec, stats: res.stats } : { ok: true, dataset: rec };
     }
 
@@ -7786,6 +7972,8 @@ export function makeGisOps() {
       }),
       op: (id) => (DECL[id] ? declOut(id) : null),
       run: run,
+      discardResume,
+      disposePaused() { return Promise.allSettled(Array.from(pausedRuns.keys(), discardResume)); },
       /* (gis-worker-columnar) where an op may run besides this GIS — see ENGINES above. Nothing is registered by default. */
       registerEngine: registerEngine, unregisterEngine: unregisterEngine, engines: engineList, registerSpatialWorkerEngine,
       /* (duckdb-equivalence) the measured domain where a planar engine answers the same question — an engine's `accepts` asks this

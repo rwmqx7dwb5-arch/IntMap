@@ -794,6 +794,27 @@ export function atlasQuery(HOST) {
         intrinsic(key, (r) => (kind === 'number' ? asNum((r._p || {})[key]) : ((r._p || {})[key] == null ? null : String((r._p || {})[key])))),
         UT.source, kind, 'raw');
       column.gisType = fld.typeStated || fld.type;
+      const meaning = { type: fld.type };
+      for (const name of ['typeStated', 'typeStatedBy', 'unitStated', 'unitStatedAt', 'quantityStated', 'quantityStatedAt']) {
+        if (typeof fld[name] === 'string') meaning[name] = fld[name];
+      }
+      const units = typeof window !== 'undefined' && window.IntMapGisUnits;
+      if (fld.quantityRefused?.why) meaning.quantityRefused = fld.quantityRefused.why;
+      else if (fld.quantity && units?.quantityVocabulary) {
+        const quantity = {};
+        for (const field of units.quantityVocabulary().specFields) {
+          const value = fld.quantity[field];
+          if (typeof value === 'string' || Number.isFinite(value)) quantity[field] = value;
+          else if (field === 'period' && value && typeof value === 'object') {
+            quantity.period = {};
+            for (const name of ['count', 'unit', 'calendar']) {
+              if (typeof value[name] === 'string' || Number.isFinite(value[name])) quantity.period[name] = value[name];
+            }
+          }
+        }
+        if (Object.keys(quantity).length) meaning.quantity = quantity;
+      }
+      column.gisMeaning = meaning;
       return column;
     }
     const fixed = COLUMNS.find((c) => c.id === key && c.tables.indexOf(table) >= 0);
@@ -1139,18 +1160,24 @@ export function atlasQuery(HOST) {
      (including the name nobody gave). Those are questions this engine never put to anything, and
      they end the whole run — returned as `reject` for the caller to hand back, because an honest 0
      for a question nobody asked is the failure this paragraph is about. */
-  async function spatialStage(list, rows, bag, signal) {
+  async function spatialStage(list, rows, bag, signal, output, terminal) {
     const labels = [];
     if (!list.length) return { rows, labels };
     const refuse = (what, code) => { bag.unapplied.push(what); bag.notes.push(what + ' — ' + notApplied() + ' (' + code + ')'); };
-    const G = geoKernel();
+    let G = geoKernel();
+    if (!G && typeof window !== 'undefined') {
+      try { await window.IntMapLazy?.need?.('gisCore'); } catch (_) { /* The refusal below reports the missing dependency. */ }
+      G = geoKernel();
+    }
     if (!G || typeof G.ready !== 'function') { for (const sp of list) refuse(String(sp.rel || sp.op || '?'), 'geometry-module-not-loaded'); return { rows, labels }; }
     let up = false;
     try { up = await G.ready(); } catch (_) { up = false; }
     if (!up || !G.available()) { for (const sp of list) refuse(String(sp.rel || sp.op || '?'), 'geometry-unavailable'); return { rows, labels }; }
 
-    for (const sp of list) {
-      if (!rows.length) break;
+    for (const [stage, sp] of list.entries()) {
+      if (!rows.length || signal?.aborted) break;
+      const anyPartner = output !== 'rows';
+      const stopAtYes = output === 'exists' && terminal && stage === list.length - 1;
       const rel = normRel(sp.rel || sp.op || sp.relation || sp.predicate);
       const def = SPATIAL[rel];
       const label = String(sp.as || ((rel || 'spatial') + (typeof sp.of === 'string' && sp.of ? (':' + sp.of) : '')));
@@ -1189,12 +1216,23 @@ export function atlasQuery(HOST) {
         /* the target table's own conditions, evaluated on its rows before any geometry is measured */
         if (jr.partial) { partialTarget = true; bag.partialSources.push(jt.id); }
         const tconds = TP.conds;
-        let trows = await joinedWhere(jr.rows, tconds);
-        if (trows.length > JOIN_CAP) { bag.caps.push({ what: jt.label, cap: JOIN_CAP, of: trows.length }); trows = trows.slice(0, JOIN_CAP); }
+        const { rows: matchedTargets, complete } = await joinedWhere(jr.rows, tconds);
+        let trows = matchedTargets;
+        if (!complete || jr.capped) { partialTarget = true; bag.geometryIncomplete = true; }
+        if (trows.length > JOIN_CAP) {
+          bag.caps.push({ what: jt.label, cap: JOIN_CAP, of: trows.length });
+          partialTarget = true;
+          trows = trows.slice(0, JOIN_CAP);
+        }
         targets = trows.map(rowGeometry).filter(Boolean);
+        if (targets.length !== trows.length) { partialTarget = true; bag.geometryIncomplete = true; }
         bag.sources.push({ what: jt.label, src: jr.source || jt.source });
       }
-      if (!targets.length) { refuse(label, 'target-empty'); continue; }
+      if (!targets.length) {
+        if (!anyPartner || partialTarget) { refuse(label, 'target-empty'); continue; }
+        if (sp.require !== false) rows = [];
+        continue;
+      }
 
       /* 「その集合の中」 is a question about the set, so the set is made one shape first. A failure
          here is a refusal and NOT a fall back to testing each member: a row that sits across two
@@ -1218,20 +1256,30 @@ export function atlasQuery(HOST) {
         if (!g) { noShape++; continue; }
         if (spent > SPATIAL_WORK_CAP) { capped = true; break; }
         const ext = rowExtent(r, g);
-        let n = 0, best = Infinity;
+        let n = 0, best = Infinity, undecided = false;
         for (let i = 0; i < against.length; i++) {
           const gap = (ext && boxes[i]) ? bboxGapKm(ext.bbox, boxes[i].bbox) : 0;
           if (gap > (def.km ? km : 0)) continue;   /* certainly farther than the question allows */
           spent += Math.max(1, (ext ? ext.vertices : 1)) * Math.max(1, (boxes[i] ? boxes[i].vertices : 1));
-          if (def.km) { const d = G.distanceKm(g, against[i]); if (d != null && d <= km) { n++; if (d < best) best = d; } }
-          else if (rel === 'within' ? G.within(g, against[i]) : rel === 'contains' ? G.contains(g, against[i]) : G.intersects(g, against[i])) { n++; best = 0; }
+          if (def.km) {
+            const d = G.distanceKm(g, against[i]);
+            if (d == null) { undecided = true; bag.geometryIncomplete = true; }
+            if (d != null && d <= km) { n++; if (d < best) best = d; }
+          } else if (rel === 'within' ? G.within(g, against[i]) : rel === 'contains' ? G.contains(g, against[i]) : G.intersects(g, against[i])) { n++; best = 0; }
+          if (anyPartner && n > 0) break;
         }
         evaluated++;
-        r.joins[label] = { count: n, nearest: null, km: isFinite(best) ? Math.round(best * 10) / 10 : null };
-        if (want ? n > 0 : !partialTarget && n === 0) out.push(r);
+        if (!anyPartner) {
+          r.joins[label] = { count: n, nearest: null, km: isFinite(best) ? Math.round(best * 10) / 10 : null, complete: !partialTarget && !undecided };
+        }
+        if (want ? n > 0 : !partialTarget && !undecided && n === 0) {
+          out.push(r);
+          if (stopAtYes) break;
+        }
       }
       if (capped) bag.caps.push({ what: LA('Rows tested spatially', '空間判定を行った行', 'Räumlich geprüfte Zeilen', 'Проверено строк пространственно', 'Filas comprobadas espacialmente'), cap: evaluated, of: rows.length });
       if (noShape) {
+        bag.geometryIncomplete = true;
         bag.notes.push(label + ' · ' + noShape.toLocaleString() + ' · '
           + L('rows carry neither a shape nor a coordinate, so this condition could not be asked about them and they are not below',
             '件の行は形状も座標も持たないため、この条件を問えず、下の表には含めていません',
@@ -1254,6 +1302,8 @@ export function atlasQuery(HOST) {
 
   async function run(spec, signal) {
     const notes = [], sources = [], caps = [], unapplied = [];
+    const output = spec?.output ?? 'rows';
+    if (!['rows', 'count', 'exists'].includes(output)) return { ok: false, error: 'unknown-output' };
     let conditionMissing = false;
     const earthquakeSearches = [], elevationFilters = [], partialSources = [];
     const colSrc = Object.create(null);   /* (atlas-cited-answers) column id → the source its values came from — `provenanceOf` below */
@@ -1262,7 +1312,7 @@ export function atlasQuery(HOST) {
     const from = String((spec && (spec.from || spec.table)) || 'cities').trim().toLowerCase();
     const T = TABLES[from];
     if (!T) return { ok: false, error: 'unknown-table', table: from, tables: Object.keys(TABLES) };
-    const ord = spec && (spec.order || spec.sort);
+    const ord = output === 'rows' && (spec?.order || spec?.sort);
     const oc = ord && columnFor(from, ord.col || ord.column || ord.by || ord);
 
     /* ① the base rows */
@@ -1359,12 +1409,14 @@ export function atlasQuery(HOST) {
     /* ONE key, and it is the key catalogue() publishes — an undeclared alias is a surface the
        planner can only reach by accident and the audit cannot see at all. */
     const spatials = [].concat((spec && spec.spatial) || []).filter(Boolean);
-    const sres = await spatialStage(spatials, rows, { notes, sources, caps, unapplied, partialSources }, signal);
+    const joins = [].concat((spec && (spec.near || spec.join)) || []).filter(Boolean);
+    const bag = { notes, sources, caps, unapplied, partialSources, geometryIncomplete: false };
+    const sres = await spatialStage(spatials, rows, bag, signal, output, !joins.length);
+    conditionMissing ||= bag.geometryIncomplete;
     if (sres.reject) return sres.reject;   /* (#R740) a condition on the target that named no column */
     rows = sres.rows;
 
     /* ④ THE SPATIAL JOIN — 「地震から都市まで一定距離以内」 */
-    const joins = [].concat((spec && (spec.near || spec.join)) || []).filter(Boolean);
     for (const jn of joins) {
       if (!rows.length) break;
       /* ⚠ A COUNTRY IS NOT A POINT. `countries` rows carry the centre of a bounding box, and
@@ -1454,58 +1506,62 @@ export function atlasQuery(HOST) {
     }
 
     /* ⑤ order, limit, and the columns the answer shows */
-    const showIds = [].concat((spec && (spec.show || spec.columns)) || []).map(String);
     const shown = [];
-    for (const id of showIds) { const c = columnFor(from, id); if (c && !shown.find((x) => x.id === c.id)) shown.push(c); }
-    for (const c of plan) if (!shown.find((x) => x.id === c._col.id)) shown.push(c._col);
-    /* (#R729) a dataset the reader brought has no headline column this module can name in advance,
-       so it shows the first four fields the file actually has — an empty table would say the rows
-       matched and then show nothing about them. */
-    if (!shown.length && fieldTable(T)) { for (const f of (T.fields || []).slice(0, 4)) { const c = columnFor(from, f.name); if (c) shown.push(c); } }
-    if (!shown.length) { const p = columnFor(from, from === 'earthquakes' ? 'mag' : 'pop'); if (p) shown.push(p); }
     let ranking = null;
-    /* A network ranking measures its column before it spends the output limit. Rank all elevations
-       in Open-Meteo batches and explicitly mark any candidate for which the endpoint supplied no value. */
-    if (oc && oc.cost >= 2) {
-      const full = oc.id === 'elevM';
-      const target = full ? rows : rows.slice(0, NET_CAP);
-      const info = target.some((r) => r.v[oc.id] === undefined) ? await oc.ensure(target) || {} : {};
-      if (!full && rows.length > NET_CAP) caps.push({ what: oc.label, cap: NET_CAP, of: rows.length });
-      if (info.source) { sources.push({ what: oc.label, src: info.source, origin: oc.origin }); colSrc[oc.id] = info.source; }
-      const measured = rows.filter((r) => r.v[oc.id] != null && Number.isFinite(r.v[oc.id])).length;
-      const filteredWithGaps = full && elevationFilters.some((f) => f.measured < f.candidates);
-      ranking = { column: oc.id, candidates: rows.length, measured, complete: measured === rows.length && !filteredWithGaps };
-    }
-    /* a shown column that no condition or ranking paid for still has to be measured */
-    for (const c of shown) {
-      if (!(ranking && c.id === oc.id) && rows.some((r) => r.v[c.id] === undefined)) {
-        const target = (c.cost >= 2 && rows.length > NET_CAP) ? rows.slice(0, NET_CAP) : rows;
-        if (c.cost >= 2 && rows.length > NET_CAP) caps.push({ what: c.label, cap: NET_CAP, of: rows.length });
-        const info = await c.ensure(target) || {};
-        if (info.source && !sources.find((s) => s.src === info.source)) sources.push({ what: c.label, src: info.source, origin: c.origin });
-        if (info.source) colSrc[c.id] = info.source;
+    if (output === 'rows') {
+      const showIds = [].concat((spec && (spec.show || spec.columns)) || []).map(String);
+      for (const id of showIds) { const c = columnFor(from, id); if (c && !shown.find((x) => x.id === c.id)) shown.push(c); }
+      for (const c of plan) if (!shown.find((x) => x.id === c._col.id)) shown.push(c._col);
+      /* (#R729) a dataset the reader brought has no headline column this module can name in advance,
+         so it shows the first four fields the file actually has — an empty table would say the rows
+         matched and then show nothing about them. */
+      if (!shown.length && fieldTable(T)) { for (const f of (T.fields || []).slice(0, 4)) { const c = columnFor(from, f.name); if (c) shown.push(c); } }
+      if (!shown.length) { const p = columnFor(from, from === 'earthquakes' ? 'mag' : 'pop'); if (p) shown.push(p); }
+      /* A network ranking measures its column before it spends the output limit. Rank all elevations
+         in Open-Meteo batches and explicitly mark any candidate for which the endpoint supplied no value. */
+      if (oc && oc.cost >= 2) {
+        const full = oc.id === 'elevM';
+        const target = full ? rows : rows.slice(0, NET_CAP);
+        const info = target.some((r) => r.v[oc.id] === undefined) ? await oc.ensure(target) || {} : {};
+        if (!full && rows.length > NET_CAP) caps.push({ what: oc.label, cap: NET_CAP, of: rows.length });
+        if (info.source) { sources.push({ what: oc.label, src: info.source, origin: oc.origin }); colSrc[oc.id] = info.source; }
+        const measured = rows.filter((r) => r.v[oc.id] != null && Number.isFinite(r.v[oc.id])).length;
+        const filteredWithGaps = full && elevationFilters.some((f) => f.measured < f.candidates);
+        ranking = { column: oc.id, candidates: rows.length, measured, complete: measured === rows.length && !filteredWithGaps };
       }
-    }
-    if (ord) {
-      const dir = /asc|up|bottom|low/i.test(String((ord && ord.dir) || (ord && ord.order) || 'desc')) ? 1 : -1;
-      if (oc) {
-        if (oc.cost < 2 && rows.some((r) => r.v[oc.id] === undefined)) await oc.ensure(rows);
-        rows.sort((a, b) => {
-          const x = a.v[oc.id], y = b.v[oc.id];
-          if (x == null && y != null) return 1;
-          if (y == null && x != null) return -1;
-          return (x > y ? 1 : x < y ? -1 : 0) * dir
-            || (ranking ? String(a.name).localeCompare(String(b.name)) || a.lng - b.lng || a.lat - b.lat
-              || String(a.id).localeCompare(String(b.id)) : 0);
-        });
-        if (!shown.find((x) => x.id === oc.id)) shown.push(oc);
+      /* a shown column that no condition or ranking paid for still has to be measured */
+      for (const c of shown) {
+        if (!(ranking && c.id === oc.id) && rows.some((r) => r.v[c.id] === undefined)) {
+          const target = (c.cost >= 2 && rows.length > NET_CAP) ? rows.slice(0, NET_CAP) : rows;
+          if (c.cost >= 2 && rows.length > NET_CAP) caps.push({ what: c.label, cap: NET_CAP, of: rows.length });
+          const info = await c.ensure(target) || {};
+          if (info.source && !sources.find((s) => s.src === info.source)) sources.push({ what: c.label, src: info.source, origin: c.origin });
+          if (info.source) colSrc[c.id] = info.source;
+        }
       }
-    } else if (from === 'cities') {
-      rows.sort((a, b) => (b.pop || 0) - (a.pop || 0));
+      if (ord) {
+        const dir = /asc|up|bottom|low/i.test(String((ord && ord.dir) || (ord && ord.order) || 'desc')) ? 1 : -1;
+        if (oc) {
+          if (oc.cost < 2 && rows.some((r) => r.v[oc.id] === undefined)) await oc.ensure(rows);
+          rows.sort((a, b) => {
+            const x = a.v[oc.id], y = b.v[oc.id];
+            if (x == null && y != null) return 1;
+            if (y == null && x != null) return -1;
+            return (x > y ? 1 : x < y ? -1 : 0) * dir
+              || (ranking ? String(a.name).localeCompare(String(b.name)) || a.lng - b.lng || a.lat - b.lat
+                || String(a.id).localeCompare(String(b.id)) : 0);
+          });
+          if (!shown.find((x) => x.id === oc.id)) shown.push(oc);
+        }
+      } else if (from === 'cities') {
+        rows.sort((a, b) => (b.pop || 0) - (a.pop || 0));
+      }
     }
     const matched = rows.length;
-    const lim = Math.max(1, Math.min(OUT_CAP, +(spec && spec.limit) || 50));
-    if (rows.length > lim) { caps.push({ what: LA('Rows shown', '表示行数', 'Angezeigte Zeilen', 'Показано строк', 'Filas mostradas'), cap: lim, of: matched }); rows = rows.slice(0, lim); }
+    const lim = output === 'rows' ? Math.max(1, Math.min(OUT_CAP, +(spec && spec.limit) || 50)) : 0;
+    if (output === 'rows') {
+      if (rows.length > lim) { caps.push({ what: LA('Rows shown', '表示行数', 'Angezeigte Zeilen', 'Показано строк', 'Filas mostradas'), cap: lim, of: matched }); rows = rows.slice(0, lim); }
+    }
 
     /* ══ (#R620) WHAT THIS RUN RESOLVED — the identity the turn's result list dedupes on ═════════
        ⚠⚠⚠ THE READER SAW THE SAME 34 CITIES TWICE, in two tables, one of them carrying latitude
@@ -1545,11 +1601,16 @@ export function atlasQuery(HOST) {
 
     const completeRows = !conditionMissing && !unapplied.length && !partialSources.length && !caps.length
       && !earthquakeSearches.some((search) => search.incomplete) && !signal?.aborted;
-    return { ok: true, table: from, tableLabel: T.label, offered, scanned, matched, rows, columns: shown, completeRows,
+    const verified = !unapplied.length && !signal?.aborted;
+    const exists = verified && matched > 0 ? true : completeRows ? false : null;
+    const summary = output === 'count' ? { output, count: verified ? matched : null, complete: completeRows }
+      : output === 'exists' ? { output, exists, complete: exists != null } : null;
+    return { ok: true, table: from, tableLabel: T.label, offered, scanned, matched,
+      rows: summary ? [] : rows, columns: shown, completeRows, ...(summary && { summary }),
       unapplied, ranking, elevationFilters, earthquakeSearches, partialSources,
       universe: base.universe || null, resultKey, colSrc, baseSource: base.source || T.source,
       /* (#R732) a spatial condition reports in the same column a NEAR join does — see spatialStage */
-      joins: joins.map((j) => String(j.as || j.of || '')).concat(sres.labels), notes, sources, caps, spec };
+      joins: joins.map((j) => String(j.as || j.of || '')).concat(sres.labels), spatialLabels: sres.labels, notes, sources, caps, spec };
   }
 
   function colName(c) { try { return L.arr(c.label); } catch (_) { return c.id; } }
@@ -1626,7 +1687,7 @@ export function atlasQuery(HOST) {
       { rel, target: 'of:<table> | geometry:<GeoJSON geometry, Feature or FeatureCollection>', doc: SPATIAL[rel].doc },
       SPATIAL[rel].km ? { km: 'required, kilometres' } : {}));
     return { tables: Object.keys(TABLES), columns: cols, ops: Object.keys(OPS).concat(['in', 'between']),
-      spatial, spatialKey: 'spatial',
+      spatial, spatialKey: 'spatial', outputs: ['rows', 'count', 'exists'],
       caps: { scan: SCAN_CAP, net: NET_CAP, join: JOIN_CAP, out: OUT_CAP, spatialWork: SPATIAL_WORK_CAP } };
   }
 
@@ -1769,12 +1830,17 @@ export function atlasQuery(HOST) {
     const rnd = (x) => (x != null && isFinite(x)) ? Math.round(x * 1e5) / 1e5 : null;
     const result = {
       at: Date.now(), key: res.resultKey, spec: JSON.parse(JSON.stringify(res.spec || {}, (k, v) => String(k).slice(0, 2) === '__' ? undefined : v)),
-      table: res.table, tableLabel: tableName(TABLES[res.table]), matched: res.matched, offered: res.offered,
-      columns: cols.map((c) => ({ id: c.id, label: colName(c), unit: c.unit || '' })),
+      table: res.table, tableLabel: tableName(TABLES[res.table]), offered: res.offered,
+      ...(res.summary ? { summary: res.summary } : { matched: res.matched }),
+      columns: cols.map((c) => ({ id: c.id, label: colName(c), unit: c.unit || '', ...c.gisMeaning })),
       rows: res.rows.map((r) => {
         const v = {}; cols.forEach((c) => { v[c.id] = num(r.v[c.id]); });
         const row = { id: String(r.id != null ? r.id : (r.name + '@' + r.lat + ',' + r.lng)), name: r.name || '', iso2: r.iso2 || '', lat: rnd(r.lat), lng: rnd(r.lng), v,
           period: r._p?.observationPeriod, year: r._p?.year };
+        for (const label of res.spatialLabels || []) {
+          const hit = r.joins?.[label];
+          if (hit) (row.joins ||= {})[label] = { count: hit.count, km: hit.km, complete: hit.complete };
+        }
         for (const search of res.earthquakeSearches || []) {
           const hit = search.radiusKm != null && r.joins?.[search.label];
           if (!hit) continue;
@@ -1788,7 +1854,8 @@ export function atlasQuery(HOST) {
       earthquakeSearches: res.earthquakeSearches, partialSources: res.partialSources,
       sources: (res.sources || []).map((s) => ({ what: (typeof s.what === 'string') ? s.what : L.arr(s.what), src: s.src || '' })),
     };
-    result.version = jobDataVersion([result.columns, result.rows]);
+    result.version = jobDataVersion(res.summary ? [res.summary] : [result.columns, result.rows]);
+    if (res.summary) return result;
     result.resultSets = [{ path: ['rows'], complete: res.completeRows === true, count: result.rows.length,
       scope: { query: result.spec, universe: res.universe, windows: res.earthquakeSearches?.map((search) => search.window) },
       version: jobDataVersion([result.version, res.resultKey ?? null, res.baseSource ?? null, res.earthquakeSearches?.map((search) => search.window) ?? []]) }];
@@ -1880,6 +1947,16 @@ export function atlasQuery(HOST) {
     }
     const compact = compactResult(res);
     announce(compact);
+    if (res.summary) {
+      const { output, count, exists, complete } = res.summary;
+      const label = output === 'exists'
+        ? exists == null ? L('The observed data does not establish whether a match exists.', '取得できたデータでは該当の有無を確定できません。')
+          : exists ? L('At least one row matches.', '条件を満たす行があります。') : L('No row matches.', '条件を満たす行はありません。')
+        : count == null ? L('The count could not be established.', '件数を確定できません。')
+          : (complete ? L('Matching rows', '該当件数') : L('Observed matching rows', '確認できた該当件数')) + ' · ' + count.toLocaleString();
+      return { ok: true, html: IntMapSafe.trusted('<div>' + esc(label) + '</div>' + methodHtml(res)),
+        objectIds: [], resultKey: res.resultKey, result: res, compact, provenance: provenanceOf(res, compact.version) };
+    }
     /* the rows go ON THE MAP — a query about places whose answer is only text is half an answer */
     const ids = [];
     const PIN_CAP = 40;   /* every pin costs js/app-body.js an elevation lookup — bounded, and said so */

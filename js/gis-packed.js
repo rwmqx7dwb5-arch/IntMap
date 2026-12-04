@@ -211,32 +211,70 @@ export function reader(packed) {
 
 export function unpackAll(packed) { const r = reader(packed), out = new Array(packed.n); for (let i = 0; i < packed.n; i++) out[i] = r.next(); return out; }
 
-function selectPacked(packed, rows) {
-  if (rows.length === packed.n) return packed;
+function rowRange(index, row, nParts, nXy) {
+  return [
+    index.part[row], index.part[row + 1] ?? nParts,
+    index.coordinate[row], index.coordinate[row + 1] ?? nXy,
+  ];
+}
+
+function selectPacked(packed, rows, index) {
   const type = new Uint8Array(rows.length);
-  const ranges = [];
-  let nParts = 0, nCoordinates = 0, previous = 0, odd = null;
-  const scan = reader(packed);
-  for (let i = 0; i < rows.length; i++) {
-    const row = rows[i];
-    scan.skip(row - previous);
-    const part = scan.partOffset, coordinate = scan.coordinateOffset;
-    scan.skip(1);
-    ranges.push([part, scan.partOffset, coordinate, scan.coordinateOffset]);
-    nParts += scan.partOffset - part;
-    nCoordinates += scan.coordinateOffset - coordinate;
-    type[i] = packed.type[row];
-    if (type[i] === 255) (odd ||= {})[i] = packed.odd[row];
-    previous = row + 1;
+  const ranges = Array.from(rows, row => rowRange(index, row, packed.parts.length, packed.xy.length));
+  let nParts = 0, nCoordinates = 0, odd = null;
+  for (const [fromPart, toPart, fromCoordinate, toCoordinate] of ranges) {
+    nParts += toPart - fromPart;
+    nCoordinates += toCoordinate - fromCoordinate;
   }
   const parts = new Uint32Array(nParts), xy = new Float64Array(nCoordinates);
   let part = 0, coordinate = 0;
-  for (const [fromPart, toPart, fromCoordinate, toCoordinate] of ranges) {
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const [fromPart, toPart, fromCoordinate, toCoordinate] = ranges[i];
     const p = packed.parts.subarray(fromPart, toPart), span = packed.xy.subarray(fromCoordinate, toCoordinate);
     parts.set(p, part); xy.set(span, coordinate);
     part += p.length; coordinate += span.length;
+    type[i] = packed.type[row];
+    if (type[i] === 255) (odd ||= {})[i] = packed.odd[row];
   }
   return { n: rows.length, type, parts, xy, odd };
+}
+
+const SPILL_PAGE_BYTES = 2 * 1024 * 1024;
+const SPILL_PAGE_ROWS = 4096;
+
+function spreadBits(value) {
+  let x = value & 65535;
+  x = (x | (x << 8)) & 0x00ff00ff;
+  x = (x | (x << 4)) & 0x0f0f0f0f;
+  x = (x | (x << 2)) & 0x33333333;
+  return (x | (x << 1)) & 0x55555555;
+}
+
+function spatialPages(c) {
+  if (c.n <= SPILL_PAGE_ROWS && c.bytes <= SPILL_PAGE_BYTES) return null;
+  const { rowIndex: index, packed } = c;
+  const key = new Uint32Array(c.n).fill(0xffffffff);
+  const coordinate = (low, high, min, max) => Math.floor(65535 * (Math.max(min, Math.min(max, (low + high) / 2)) - min) / (max - min));
+  for (const row of index.sorted) {
+    const x = coordinate(index.west[row], index.east[row], -180, 180);
+    const y = coordinate(index.south[row], index.north[row], -90, 90);
+    key[row] = spreadBits(x) | (spreadBits(y) << 1);
+  }
+  const rows = Uint32Array.from(packed.type, (_, row) => row).sort((a, b) => key[a] - key[b]);
+  const pages = [];
+  let start = 0, bytes = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const [p, q, x, y] = rowRange(index, rows[i], c.nParts, c.nXy);
+    const weight = (q - p) * 4 + (y - x) * 8 + 1;
+    if (i > start && (i - start >= SPILL_PAGE_ROWS || bytes + weight > SPILL_PAGE_BYTES)) {
+      pages.push(rows.subarray(start, i));
+      start = i; bytes = 0;
+    }
+    bytes += weight;
+  }
+  if (start < rows.length) pages.push(rows.subarray(start));
+  return pages.length > 1 ? pages : null;
 }
 
 /* the geometry type of feature i without unpacking it — what a registry needs to say `geometryType` */
@@ -289,12 +327,12 @@ export function compactShells(shells) {
     cols.push({ top: k, prop: null, vals: new Array(n), present: null });
   }
   /* ⚠ A ROW MAY WRITE THE SAME TOP-LEVEL KEYS IN ANOTHER ORDER (a join writes a matched row {type, geometry, properties} and hands an unmatched one on as it came, {type, properties, geometry}). The orders are kept as variants and each row says which it was, so it reads back with its keys where it had them. */
-  const topSet = new Set(top), variants = [top], vkey = new Map([[top.join(' '), 0]]);
+  const topSet = new Set(top), variants = [top], vkey = new Map([[top.join('\u0000'), 0]]);
   let vid = null;
   for (let i = 0; i < n; i++) {
     const sh = shells[i];
     if (!isPlain(sh)) return null;
-    const ks = Object.keys(sh), kj = ks.join(' ');
+    const ks = Object.keys(sh), kj = ks.join('\u0000');
     let vi = vkey.get(kj);
     if (vi === undefined) {
       if (ks.length !== top.length || variants.length >= 255) return null;
@@ -368,7 +406,7 @@ function shellBytes(cm) { let b = 0; for (const c of cm.cols) b += c.kind === 'f
 export function makeChunkStore() {
   const chunks = [];
   let count = 0, positions = 0, bytes = 0, resident = 0, cursor = 0, spilled = 0, shellsCompacted = 0;
-  let spillError = null, backend, opening, settling, disposing;
+  let spillError = null, backend, opening, settling, disposing, largestChunk = 0;
   const owner = 'owner-' + (globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2)));
   function append(shells, packed, nParts, nXy, readSaved = null, extent) {
     if (spillError) throw spillError;
@@ -379,7 +417,10 @@ export function makeChunkStore() {
     chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, firstRow: count, packed, key: null,
       bytes: b, n: packed.n, nParts, nXy, readSaved, rowIndex, extent: rowIndex ? rowIndex.extent : extent });
     if (cm) shellsCompacted++;
-    count += shells.length; positions += nXy / 2; bytes += b;
+    const rowPositions = rowIndex?.positions.reduce((total, n) => total + n, 0)
+      ?? nXy / 2 + Object.values(packed.odd || {}).reduce((total, geometry) => total + oddExtent(geometry, emptyExtent()), 0);
+    if (isFinite(rowPositions)) largestChunk = Math.max(largestChunk, rowPositions);
+    count += shells.length; positions += rowPositions; bytes += b;
     if (readSaved) spilled++; else resident += b;
     return chunks.length - 1;
   }
@@ -398,7 +439,7 @@ export function makeChunkStore() {
   async function checkpointChunk(i) {
     const c = chunks[i];
     const { nParts, nXy, packed } = c;
-    const body = packed.xy ? encodeBody(packed) : await spilledBody(c, i);
+    const body = packed.xy ? encodeBody(packed) : c.pages ? encodeBody(await packedAt(i)) : await spilledBody(c, i);
     if (!packed.xy) {
       const verified = decodeBody(body, c);
       if (c.extent === undefined) c.extent = indexRows(verified).extent;
@@ -435,18 +476,57 @@ export function makeChunkStore() {
     if (!be) setSpillError();
     /* the newest chunk stays: the next op reads front to back, and the one just written is not read first */
     while (!disposing && resident > L.residentBytes && cursor < chunks.length - 1) {
-      const c = chunks[cursor++];
-      if (!c.packed.xy) continue;
-      const key = owner + '-' + (cursor - 1);
-      try { await be.put(key, encodeBody(c.packed)); }
-      catch (e) {
-        try { await be.del(key); } catch (_) { }
-        setSpillError(e);
-      }
-      c.key = key; resident -= c.bytes; spilled++;
+      const c = chunks[cursor];
+      if (!c.packed.xy) { cursor++; continue; }
+      try { await writeChunk(c, be, owner + '-' + cursor); }
+      catch (error) { setSpillError(error); }
+      cursor++;
+      resident -= c.bytes; spilled++;
       c.packed = { n: c.packed.n, type: c.packed.type, parts: null, xy: null, odd: c.packed.odd };
     }
   }
+  async function writeChunk(c, be, key) {
+    const rowsByPage = spatialPages(c);
+    const written = [];
+    const write = async (partKey, body) => {
+      written.push(partKey);
+      await be.put(partKey, encodeBody(body));
+    };
+    try {
+      if (!rowsByPage) {
+        await write(key, c.packed);
+        c.key = key;
+        return;
+      }
+      const pages = [], pageOf = new Uint32Array(c.n);
+      for (const rows of rowsByPage) {
+        const packed = selectPacked(c.packed, rows, c.rowIndex);
+        const pageKey = key + '-' + pages.length;
+        for (const row of rows) pageOf[row] = pages.length;
+        await write(pageKey, packed);
+        const part = new Uint32Array(rows.length), coordinate = new Uint32Array(rows.length);
+        const scan = reader(packed);
+        for (let j = 0; j < rows.length; j++) {
+          part[j] = scan.partOffset; coordinate[j] = scan.coordinateOffset;
+          scan.skip(1);
+        }
+        pages.push({ rows, part, coordinate, key: pageKey, n: packed.n, nParts: packed.parts.length,
+          nXy: packed.xy.length, packed: { type: packed.type, odd: packed.odd } });
+      }
+      c.pageOf = pageOf;
+      c.pages = pages;
+    } catch (error) {
+      await Promise.allSettled(written.map(partKey => be.del(partKey)));
+      throw error;
+    }
+  }
+
+  async function readPage(page, chunk) {
+    const body = await backend?.get(page.key);
+    if (!body) throw Object.assign(new Error('chunk-lost'), { why: 'chunk-lost', detail: { chunk, key: page.key } });
+    return decodeBody(body, page);
+  }
+
   function settle() {
     if (spillError) return Promise.reject(spillError);
     if (!disposing && resident > limits().residentBytes && cursor < chunks.length - 1) {
@@ -454,6 +534,15 @@ export function makeChunkStore() {
       return settling;
     }
   }
+  function resume() {
+    if (spillError && !backend) {
+      opening = null;
+      PICKED = null;
+    }
+    spillError = null;
+    return settle();
+  }
+
   async function spilledBody(c, i) {
     const raw = await (c.readSaved ? c.readSaved() : backend?.get(c.key));
     if (!raw) { const e = new Error('chunk-lost'); e.why = 'chunk-lost'; e.detail = { chunk: i, key: c.key }; throw e; }
@@ -461,7 +550,20 @@ export function makeChunkStore() {
   }
   async function packedAt(i) {
     const c = chunks[i]; if (!c) return null;
-    return c.packed.xy ? c.packed : decodeBody(await spilledBody(c, i), c);
+    if (c.packed.xy) return c.packed;
+    if (!c.pages) return decodeBody(await spilledBody(c, i), c);
+    const parts = new Uint32Array(c.nParts), xy = new Float64Array(c.nXy);
+    for (const page of c.pages) {
+      const packed = await readPage(page, i);
+      const scan = reader(packed);
+      for (const row of page.rows) {
+        const part = scan.partOffset, coordinate = scan.coordinateOffset;
+        scan.skip(1);
+        parts.set(packed.parts.subarray(part, scan.partOffset), c.rowIndex.part[row]);
+        xy.set(packed.xy.subarray(coordinate, scan.coordinateOffset), c.rowIndex.coordinate[row]);
+      }
+    }
+    return { ...c.packed, parts, xy };
   }
   async function chunkAsync(i) {
     const packed = await packedAt(i);
@@ -470,7 +572,7 @@ export function makeChunkStore() {
   async function readWindow(box, signal, fitGeometry) {
     const windows = splitBox(box), features = [], rowIds = [], simplified = [];
     const L = limits(), max = Math.min(L.materializeMaxPositions, L.mapGroupPositions);
-    let positions = 0, chunksRead = 0, complete = true, extent = emptyExtent(), last = Date.now();
+    let positions = 0, chunksRead = 0, pagesRead = 0, bytesRead = 0, complete = true, extent = emptyExtent(), last = Date.now();
     for (let i = 0; i < chunks.length; i++) {
       signal?.throwIfAborted();
       const c = chunks[i];
@@ -479,6 +581,7 @@ export function makeChunkStore() {
         // Older checkpoints have no extent in their chunk header. Measure it the first time.
         packed = await packedAt(i);
         chunksRead++;
+        if (!c.packed.xy) bytesRead += packed.parts.buffer.byteLength;
         signal?.throwIfAborted();
         c.rowIndex = indexRows(packed);
         c.extent = c.rowIndex.extent;
@@ -486,43 +589,82 @@ export function makeChunkStore() {
       mergeExtent(extent, c.extent);
       if (!touchesView(c.extent, windows)) continue;
       if (!c.rowIndex) {
-        if (!packed) { packed = await packedAt(i); chunksRead++; }
+        if (!packed) {
+          packed = await packedAt(i);
+          chunksRead++;
+          if (!c.packed.xy) bytesRead += packed.parts.buffer.byteLength;
+        }
         signal?.throwIfAborted();
         c.rowIndex = indexRows(packed);
       }
       const index = c.rowIndex;
       let read;
-      for (const j of visibleRows(index, windows)) {
-        if (Date.now() - last >= 16) { await new Promise(resolve => setTimeout(resolve, 0)); last = Date.now(); signal?.throwIfAborted(); }
-        let n = index.positions[j];
-        const needsLOD = n > max;
-        if (positions + n > max && (!fitGeometry || !needsLOD || positions === max)) { complete = false; continue; }
-        if (!read) {
-          if (!packed) { packed = await packedAt(i); chunksRead++; }
-          signal?.throwIfAborted();
-          read = reader(packed);
+      const pageRows = new Map();
+      for (const row of visibleRows(index, windows)) {
+        const page = c.pageOf ? c.pageOf[row] : -1;
+        if (!pageRows.has(page)) pageRows.set(page, []);
+        pageRows.get(page).push(row);
+      }
+      const firstResult = features.length, pagesBefore = pagesRead;
+      for (const [page, candidates] of pageRows) {
+        let pageIndex, localRows;
+        if (page !== -1) {
+          const pageSpec = c.pages[page];
+          let local = 0;
+          localRows = new Map(Array.from(pageSpec.rows, row => [row, local++]));
+          read = null;
         }
-        read.seek(j, index.part[j], index.coordinate[j]);
-        let geometry = read.next();
-        if (needsLOD) {
-          const reduced = await fitGeometry(geometry, windows, n, max - positions);
-          signal?.throwIfAborted();
-          if (!reduced?.ok) { complete = false; continue; }
-          if (!reduced.geometry) continue;
-          geometry = reduced.geometry;
-          n = oddExtent(geometry, emptyExtent());
-          if (positions + n > max) { complete = false; continue; }
+        for (const j of candidates) {
+          if (Date.now() - last >= 16) { await new Promise(resolve => setTimeout(resolve, 0)); last = Date.now(); signal?.throwIfAborted(); }
+          let n = index.positions[j];
+          const needsLOD = n > max;
+          if (positions + n > max && (!fitGeometry || !needsLOD || positions === max)) { complete = false; continue; }
+          if (!read) {
+            if (page !== -1) {
+              const pageBody = await readPage(c.pages[page], i);
+              pagesRead++;
+              bytesRead += pageBody.parts.buffer.byteLength;
+              pageIndex = c.pages[page];
+              read = reader(pageBody);
+            } else {
+              if (!packed) {
+                packed = await packedAt(i);
+                chunksRead++;
+                bytesRead += packed.parts.buffer.byteLength;
+              }
+              read = reader(packed);
+            }
+            signal?.throwIfAborted();
+          }
+          const line = localRows?.get(j) ?? j, offsets = pageIndex || index;
+          read.seek(line, offsets.part[line], offsets.coordinate[line]);
+          let geometry = read.next();
+          if (needsLOD) {
+            const reduced = await fitGeometry(geometry, windows, n, max - positions);
+            signal?.throwIfAborted();
+            if (!reduced?.ok) { complete = false; continue; }
+            if (!reduced.geometry) continue;
+            geometry = reduced.geometry;
+            n = oddExtent(geometry, emptyExtent());
+            if (positions + n > max) { complete = false; continue; }
+          }
+          const shell = c.cshells ? expandShells(c.cshells, j, j + 1)[0] : c.shells[j];
+          if (!shell || typeof shell !== 'object' || !('geometry' in shell)) continue;
+          features.push({ ...shell, geometry });
+          rowIds.push(c.firstRow + j);
+          if (needsLOD) simplified.push(c.firstRow + j);
+          positions += n;
         }
-        const shell = c.cshells ? expandShells(c.cshells, j, j + 1)[0] : c.shells[j];
-        if (!shell || typeof shell !== 'object' || !('geometry' in shell)) continue;
-        features.push({ ...shell, geometry });
-        rowIds.push(c.firstRow + j);
-        if (needsLOD) simplified.push(c.firstRow + j);
-        positions += n;
+      }
+      if (pagesRead !== pagesBefore) chunksRead++;
+      if (c.pages && features.length > firstResult + 1) {
+        const ordered = features.slice(firstResult).map((feature, j) => [rowIds[firstResult + j], feature]).sort((a, b) => a[0] - b[0]);
+        for (let j = 0; j < ordered.length; j++) [rowIds[firstResult + j], features[firstResult + j]] = ordered[j];
       }
     }
     signal?.throwIfAborted();
-    return { features, rowIds, simplified, positions, complete, chunksRead, chunksTotal: chunks.length, extent: longitudeExtent(extent, false) };
+    if (simplified.length > 1) simplified.sort((a, b) => a - b);
+    return { features, rowIds, simplified, positions, complete, chunksRead, pagesRead, bytesRead, chunksTotal: chunks.length, extent: longitudeExtent(extent, false) };
   }
   async function mapValues(field, includeUnmapped, signal) {
     const values = [];
@@ -543,6 +685,13 @@ export function makeChunkStore() {
     for (let i = 0; i < chunks.length; i++) {
       const c = chunks[i];
       if (index < c.nShells) {
+        if (c.pages) {
+          const page = c.pages[c.pageOf[index]];
+          const rd = reader(await readPage(page, i));
+          const row = page.rows.indexOf(index);
+          rd.seek(row, page.part[row], page.coordinate[row]);
+          return rd.next();
+        }
         const rd = reader(await packedAt(i));
         if (c.rowIndex) rd.seek(index, c.rowIndex.part[index], c.rowIndex.coordinate[index]);
         else rd.skip(index);
@@ -556,7 +705,11 @@ export function makeChunkStore() {
     disposing ||= (async () => {
       if (settling) await settling.catch(() => {});
       if (backend?.closeOwner) await backend.closeOwner();
-      else for (const c of chunks) if (c.key && backend) { try { await backend.del(c.key); } catch (_) { } }
+      else if (backend) for (const c of chunks) {
+        for (const partKey of c.pages?.map(page => page.key) || (c.key ? [c.key] : [])) {
+          try { await backend.del(partKey); } catch (_) { }
+        }
+      }
       chunks.length = 0;
       resident = 0; spilled = 0; count = 0; positions = 0; bytes = 0; shellsCompacted = 0;
     })();
@@ -615,11 +768,13 @@ export function makeChunkStore() {
     }
     return out;
   }
-  async function filterRows(keep, tick) {
-    const output = makeChunkStore();
+  async function filterRows(keep, tick, continuation = {}) {
+    const state = continuation.state || { store: makeChunkStore(), next: 0, rowsDone: 0 };
+    const output = state.store;
     let complete = false;
     try {
-      for (let i = 0; i < chunks.length; i++) {
+      if (continuation.state) await output.resume();
+      for (let i = state.next; i < chunks.length; i++) {
         const c = chunks[i], shells = shellsOf(c), selected = [], rows = [];
         for (let j = 0; j < shells.length; j++) {
           if (!(await tick())) return null;
@@ -627,12 +782,22 @@ export function makeChunkStore() {
           rows.push(j);
           selected.push(shells[j]);
         }
-        if (!rows.length) continue;
-        output.add(selected, selectPacked(await packedAt(i), rows));
+        if (rows.length) {
+          const packed = await packedAt(i);
+          output.add(selected, rows.length === packed.n ? packed : selectPacked(packed, rows, c.rowIndex || indexRows(packed)));
+        }
+        state.next = i + 1;
+        state.rowsDone += shells.length;
         await output.settle();
       }
       complete = true;
       return output;
+    } catch (error) {
+      if (error.why === 'chunk-spill-failed' && continuation.pause) {
+        continuation.pause(error, state);
+        complete = true;
+      }
+      throw error;
     } finally {
       if (!complete) await output.dispose();
     }
@@ -663,9 +828,18 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows, attributeChunks, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, resume, dispose, attributeRows, attributeChunks, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
+    get largestChunk() { return largestChunk; },
+    get indexBytes() {
+      let n = 0;
+      for (const c of chunks) {
+        if (c.rowIndex) n += c.n * 48;
+        if (c.pages) n += c.n * 17;
+      }
+      return n;
+    },
     get residentBytes() { return resident; },
     get spillError() { return spillError?.detail.reason || null; },
     /* how many chunks hold their rows as columns, and the weight of those columns */
@@ -706,8 +880,8 @@ function decodeBody(raw, c) {
    put(key, ArrayBuffer) / get(key) → ArrayBuffer | null / del(key). OPFS is the first choice (a file per chunk, no
    structured-clone copy of a gigabyte); IndexedDB is the fallback where OPFS has no writable handle on this thread
    (Safari's createWritable is worker-only). A backend that cannot write a byte answers null from pickBackend and the
-   store keeps the result in memory. Files older than STALE_MS left by a tab that died are removed when OPFS is first
-   opened (a chunk written a day ago belongs to no live result: a result lives as long as its tab). */
+   store refuses the next write at its configured limit. The OPFS sweep only removes directories whose
+   exclusive owner lock it can acquire, so an open result survives regardless of its age. */
 const SPILL_DIR = 'intmap-gis-spill';
 export function memoryBackend() {
   const m = new Map();

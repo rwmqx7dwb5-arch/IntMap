@@ -575,9 +575,11 @@ export function makeGisProject() {
         return withStore('readwrite', (st, done, tx) => {
           st.delete(id);
           if (ids.length) for (const part of ids) tx.objectStore(PARTS).delete(part);
-        }, ids.length ? [STORE, PARTS] : STORE).then(w => {
+        }, ids.length ? [STORE, PARTS] : STORE).then(async w => {
           if (!w.ok) return w;
+          const paused = interruptedLoads.get(id)?.paused;
           interruptedLoads.delete(id);
+          if (paused) await ops()?.discardResume?.(paused.token);
           return { ok: true };
         });
       });
@@ -732,7 +734,10 @@ export function makeGisProject() {
         const reused = [];
         const resumed = [];
         const restoredIds = [];
-        const prior = interruptedLoads.get(rec.id);
+        const previousLoad = interruptedLoads.get(rec.id);
+        const prior = previousLoad?.completed;
+        let savedPause = previousLoad?.paused || null;
+        let paused = null;
         const completed = new Map();
         interruptedLoads.delete(rec.id);
         let restored = 0;
@@ -764,6 +769,10 @@ export function makeGisProject() {
             failed.push({ id: step.id, why: 'cancelled', detail: { step: i + 1, steps: steps } });
           };
           if (sig?.aborted) return stop();
+          if (paused) {
+            failed.push({ id: step.id, why: 'project-restore-paused', detail: { step: i + 1, steps } });
+            return;
+          }
           const previous = prior?.get(step.id);
           const held = previous ? reg.get(step.id) : null;
           if (previous && held && !held.stale && reg.versionOf?.(step.id) === previous
@@ -776,7 +785,18 @@ export function makeGisProject() {
           }
           if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: null, total: null }); } catch (_) { } }
           if (sig?.aborted) return stop();
-          return restoreStep(reg, step, { signal: sig, onProgress: (inner) => { if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: inner.done, total: inner.total }); } catch (_) { } } } }).then((res) => {
+          const progress = inner => { if (onp) { try { onp({ step: i + 1, steps, id: step.id, op: step.op || null, done: inner.done, total: inner.total }); } catch (_) { } } };
+          const priorToken = savedPause?.id === step.id ? savedPause.token : null;
+          if (priorToken) savedPause = null;
+          const run = async () => {
+            const result = await restoreStep(reg, step, { signal: sig, onProgress: progress, resume: priorToken });
+            if (priorToken && !sig?.aborted && ['resume-input-changed', 'resume-not-found', 'resume-step-changed'].includes(result.why)) {
+              await ops()?.discardResume?.(priorToken);
+              return restoreStep(reg, step, { signal: sig, onProgress: progress });
+            }
+            return result;
+          };
+          return run().then((res) => {
             if (res.ok) {
               restored++;
               restoredIds.push(step.id);
@@ -784,14 +804,18 @@ export function makeGisProject() {
               if (res.fromCache) reused.push(step.id);
             } else {
               if (res.why === 'cancelled') cancelled = true;
+              if (res.detail?.resume) paused = { id: step.id, token: res.detail.resume };
               failed.push({ id: step.id, why: res.why, detail: res.detail || null });
             }
             for (const d of (res.declarationsRefused || [])) declarationsRefused.push(Object.assign({ id: step.id }, d));
           });
-        }), Promise.resolve()).then(() => {
-          if (cancelled && completed.size) interruptedLoads.set(rec.id, completed);
+        }), Promise.resolve()).then(async () => {
+          if (savedPause && !cancelled) await ops()?.discardResume?.(savedPause.token);
+          if (paused || cancelled && (completed.size || savedPause)) {
+            interruptedLoads.set(rec.id, { completed, paused: paused || savedPause });
+          }
           return {
-          ok: failed.length === 0, id: rec.id, restored, restoredIds, reused, resumed, failed, cancelled: cancelled,
+          ok: failed.length === 0, id: rec.id, restored, restoredIds, reused, resumed, failed, cancelled, paused: !!paused,
           /* ⚠ THE PROJECT IS BACK AND IT MAY NO LONGER MEAN THE SAME THING. These three are not
              failures — every step above them restored — and they are not decoration either: they are
              the difference between 「開けた」 and 「開けたものが保存した日と同じ」. */
@@ -1393,7 +1417,7 @@ export function makeGisProject() {
       let key = null;
       if (k.ok && !sig?.aborted) {
         key = k.key;
-        const hit = reuse(key, step, reg);
+        const hit = opts?.resume ? null : reuse(key, step, reg);
         if (hit) return { ok: true, dataset: hit.dataset, stats: hit.stats || undefined, fromCache: true,
           datasetsRead: (step.inputs || []).map(id => reg.readRecord?.(id, step.op, true)).filter(Boolean) };
       } else if (k.reason !== 'cache-disabled' && k.reason !== 'not-consulted') {
@@ -1405,7 +1429,7 @@ export function makeGisProject() {
          one function makes the call. */
       const res = await O.run({
         id: step.id, op: step.op, inputs: step.inputs || [], params: step.params || {}, title: step.title,
-      }, { signal: sig, onProgress: (opts && typeof opts.onProgress === 'function') ? opts.onProgress : null });
+      }, { signal: sig, resume: opts?.resume, onProgress: (opts && typeof opts.onProgress === 'function') ? opts.onProgress : null });
       if (res && res.ok && res.dataset && key) { try { remember(key, res.dataset, res.stats, reg); } catch (_) { } }
       return res;
     }

@@ -141,7 +141,7 @@
  *      { ok:false, why, detail? }
  * ==========================================================================*/
 
-export function makeGisWorker() {
+export function makeGisWorker(options) {
   return (function () {
 
     /* ── how many at once ──────────────────────────────────────────────────────────────────────
@@ -183,6 +183,77 @@ export function makeGisWorker() {
        arithmetic is void), or the tab ceiling above is re-measured.
        CANONICAL: this constant, published as budgetBytes() so no caller writes a second one. */
     const BLOCK_BUDGET_BYTES = 64 * 1024 * 1024;
+    // The upper envelope already used for the tab's GIS workers also bounds admitted jobs.
+    const jobLimit = options?.jobBudgetBytes ?? globalThis.IntMapGisScale?.jobBudgetBytes;
+    const jobBudgetBytes = Number.isSafeInteger(jobLimit) && jobLimit > 0 ? jobLimit : 1536 * 1024 * 1024;
+    const transitBudgetBytes = BLOCK_BUDGET_BYTES * MAX_WORKERS;
+
+    function makeBudget(budgetBytes) {
+      const waiting = [];
+      let live = 0, peak = 0;
+      function grant() {
+        while (waiting.length && waiting[0].bytes <= budgetBytes - live) {
+          const job = waiting.shift();
+          job.signal?.removeEventListener('abort', job.cancel);
+          live += job.bytes;
+          peak = Math.max(peak, live);
+          let released = false, allocated = job.bytes;
+          job.resolve({ ok: true, bytes: allocated, budgetBytes, waitMs: performance.now() - job.since,
+            expand(bytes) {
+              if (released || !Number.isSafeInteger(bytes) || bytes < 0 || bytes > budgetBytes - live) return false;
+              live += bytes;
+              allocated += bytes;
+              peak = Math.max(peak, live);
+              return true;
+            },
+            release() {
+              if (released) return;
+              released = true;
+              live -= allocated;
+              grant();
+            },
+          });
+        }
+      }
+      function reserve(bytes, signal) {
+        if (signal?.aborted) return Promise.resolve(fail('cancelled'));
+        return new Promise(resolve => {
+          const job = { bytes, signal, resolve, since: performance.now(), cancel() {
+            const index = waiting.indexOf(job);
+            if (index < 0) return;
+            waiting.splice(index, 1);
+            signal.removeEventListener('abort', job.cancel);
+            resolve(fail('cancelled'));
+            grant();
+          } };
+          waiting.push(job);
+          signal?.addEventListener('abort', job.cancel, { once: true });
+          grant();
+        });
+      }
+      function stopWaiting() {
+        for (const job of waiting.splice(0)) {
+          job.signal?.removeEventListener('abort', job.cancel);
+          job.resolve(fail('cancelled'));
+        }
+      }
+      return { reserve, stopWaiting, status: () => ({ live, peak, waiting: waiting.length, budgetBytes }) };
+    }
+
+    const jobBudget = makeBudget(jobBudgetBytes);
+    const transitBudget = makeBudget(transitBudgetBytes);
+
+    function reserveJob(estimate, signal) {
+      if (signal?.aborted) return Promise.resolve(fail('cancelled'));
+      const charges = ['attributes', 'coordinates', 'index', 'candidates', 'output', 'transfer'];
+      const parts = Object.fromEntries(charges.map(key => [key, estimate?.[key] ?? 0]));
+      const bytes = Object.values(parts).reduce((sum, value) =>
+        Number.isSafeInteger(value) && value >= 0 ? sum + value : Infinity, 0);
+      if (bytes > jobBudgetBytes) return Promise.resolve(fail('job-memory-budget', {
+        estimatedBytes: Number.isSafeInteger(bytes) ? bytes : null, budgetBytes: jobBudgetBytes, parts,
+      }));
+      return jobBudget.reserve(bytes, signal);
+    }
 
     /* ── the protocol, as the text the worker runs ─────────────────────────────────────────────
        An array of lines rather than a template literal: a backtick inside source assembled for a
@@ -606,8 +677,9 @@ export function makeGisWorker() {
       /* ⚠ THE BUDGET IS FOR EVERYTHING IN THE AIR, NOT PER BLOCK. A caller asking for four threads
          gets quarter-sized blocks, so parallelism does not multiply the residency — which is the
          exact failure the audit named (「並列化だけ進めると…メモリ不足を早める」). */
-      const per = Math.floor(budget / (s.bytesPerUnit * want));
-      if (per < 1) return fail('budget-too-small', { budgetBytes: budget, bytesPerUnit: s.bytesPerUnit, inFlight: want, needs: s.bytesPerUnit * want });
+      const limit = Math.min(budget, transitBudgetBytes);
+      const per = Math.floor(limit / (s.bytesPerUnit * want));
+      if (per < 1) return fail('budget-too-small', { budgetBytes: limit, bytesPerUnit: s.bytesPerUnit, inFlight: want, needs: s.bytesPerUnit * want });
       const unitsPerBlock = Math.min(s.units, per);
       const blocks = Math.ceil(s.units / unitsPerBlock);
       /* No more threads than there are blocks, and never more than the pool has — a plan that
@@ -617,7 +689,7 @@ export function makeGisWorker() {
       return {
         ok: true,
         plan: {
-          units: s.units, bytesPerUnit: s.bytesPerUnit, budgetBytes: budget,
+          units: s.units, bytesPerUnit: s.bytesPerUnit, budgetBytes: limit,
           unitsPerBlock: unitsPerBlock, blocks: blocks, bytesPerBlock: bytesPerBlock,
           inFlight: inFlight, peakBytesPlanned: bytesPerBlock * inFlight,
         },
@@ -674,13 +746,17 @@ export function makeGisWorker() {
         const from = index * P.unitsPerBlock;
         const count = Math.min(P.unitsPerBlock, P.units - from);
         const bytes = count * P.bytesPerUnit;
-        let payload;
-        try { payload = o.make(from, count, index); }
-        catch (e) { return fail('block-make-threw', { index: index, message: String((e && e.message) || e) }); }
-        if (payload && payload.ok === false) return payload;
+        if (bytes > transitBudgetBytes) return fail('budget-too-small', { budgetBytes: transitBudgetBytes, needs: bytes });
+        const lease = await transitBudget.reserve(Math.ceil(bytes), sig);
+        if (!lease.ok) return fail('aborted');
         live += bytes;
         if (live > peak) peak = live;
         try {
+          if (sig?.aborted) return fail('aborted');
+          let payload;
+          try { payload = o.make(from, count, index); }
+          catch (e) { return fail('block-make-threw', { index: index, message: String((e && e.message) || e) }); }
+          if (payload && payload.ok === false) return payload;
           const res = await runner(job, payload, {
             own: own, signal: sig,
             onProgress: (typeof o.onProgress === 'function')
@@ -704,7 +780,7 @@ export function makeGisWorker() {
           }
           units += count;
           return { ok: true };
-        } finally { live -= bytes; }
+        } finally { live -= bytes; lease.release(); }
       };
 
       for (;;) {
@@ -761,6 +837,7 @@ export function makeGisWorker() {
         workers: pool.length, ready: ready, busy: busy, queued: queue.length,
         revision: revision, maxConcurrency: MAX_WORKERS, cores: CORES,
         jobs: REG.size, libraries: LIB.size, budgetBytes: BLOCK_BUDGET_BYTES,
+        jobMemory: jobBudget.status(), transitMemory: transitBudget.status(),
         /* ⚠ (#R819) 「中止は本当に効くか」 IS A DIFFERENT QUESTION FROM 「並列に走るか」, and a caller
            choosing a runner needs it answered. A stop only reaches arithmetic ALREADY RUNNING where
            there is a thread to end; on the main-thread path the same call holds the CPU until it
@@ -777,6 +854,8 @@ export function makeGisWorker() {
       while (pool.length) { const s = pool[0]; const t = s.task; s.task = null; discard(s); if (t) settle(t, fail('disposed')); }
       while (queue.length) settle(queue.shift(), fail('disposed'));
       flushReady(fail('disposed'));
+      jobBudget.stopWaiting();
+      transitBudget.stopWaiting();
     }
     function reset() { dispose(); blocked = null; }
 
@@ -970,6 +1049,7 @@ export function makeGisWorker() {
       /* (#R783) the memory budget and the split that fits in it. `budgetBytes()` is the one number
          (see BLOCK_BUDGET_BYTES) so no caller writes a second one. */
       budgetBytes: function () { return BLOCK_BUDGET_BYTES; },
+      reserveJob,
       planBlocks: planBlocks,
       runBlocks: runBlocks,
       /* the exact text that will be evaluated in the worker, so the no-closure contract is

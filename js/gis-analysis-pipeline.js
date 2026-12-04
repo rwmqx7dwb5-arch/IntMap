@@ -206,22 +206,37 @@ export function makeGisPipeline(deps) {
       }
       const pending = new Set(p.steps);
       const finished = new Set();
-      const available = D.concurrency ?? WIN()?.IntMapGisWorker?.maxConcurrency?.();
+      const running = new Set();
+      const worker = WIN()?.IntMapGisWorker;
+      const available = D.concurrency ?? worker?.maxConcurrency?.();
       const parallel = Number.isSafeInteger(available) && available > 0 ? available : 1;
       const acquisition = ({ action }) => !action.op && (action.acquire || action.action === 'acquire');
-      while (pending.size && !o.signal?.aborted) {
-        const ready = [];
-        for (const step of pending) {
-          if (step.refs.every(ref => finished.has(ref))) ready.push(step);
+      // Registered inputs are stable handles. Operations over them have a job admission budget.
+      // Independent acquisitions share their own I/O window, including suppliers without byte estimates.
+      function lane(step) {
+        if (acquisition(step)) return 'acquire';
+        if (!D.exec && worker?.reserveJob && step.action.op && Array.isArray(step.action.inputs) &&
+          step.action.inputs.every(input => typeof input === 'string' &&
+            (alive(input) || STEP_RE.test(input)))) return 'compute';
+        return 'exclusive';
+      }
+      let currentLane = null;
+      while (pending.size || running.size) {
+        if (!o.signal?.aborted) {
+          if (!running.size) currentLane = null;
+          for (const step of pending) {
+            if (running.size >= (currentLane === 'exclusive' ? 1 : parallel)) break;
+            if (!step.refs.every(ref => finished.has(ref))) continue;
+            const nextLane = lane(step);
+            if (currentLane && currentLane !== nextLane) continue;
+            currentLane = nextLane;
+            pending.delete(step);
+            const task = runStep(step).finally(() => { finished.add(step.id); running.delete(task); });
+            running.add(task);
+          }
         }
-        // The validated graph has a ready step until every step is settled.
-        // Only acquisitions share a wave. Geometric runners retain their own worker budget.
-        const wave = acquisition(ready[0]) ? ready.filter(acquisition).slice(0, parallel) : ready.slice(0, 1);
-        await Promise.all(wave.map(runStep));
-        for (const step of wave) {
-          pending.delete(step);
-          finished.add(step.id);
-        }
+        if (!running.size) break;
+        await Promise.race(running);
       }
       if (o.signal?.aborted) {
         report.ok = false; report.aborted = true; report.why = 'cancelled';
