@@ -129,6 +129,7 @@ export function makeGisAtlas(core) {
       if (ds.timeRefused) row.timeRefused = ds.timeRefused;
       if (ds.kind === 'raster') {
         row.bands = ds.bands || [];
+        row.vertical = ds.provenance?.coverage?.vertical ?? core.raster?.rasterVerticalEvidence?.(row.bands);
         row.width = ds.width; row.height = ds.height;
         if (ds.grid) {
           row.grid = ds.grid;
@@ -159,6 +160,7 @@ export function makeGisAtlas(core) {
          ⚠ A RECORD WITH NO `completeness` IS STILL PUBLISHED, and that is deliberate: an op whose
          inputs did not all speak has no completeness to state, and `undeclaredInputs` next to nothing
          is precisely the answer — 「この問いは開いたままだ」, which the old guard turned into silence. */
+      if (ds.kind === 'raster' && ds.provenance?.observation) row.observation = ds.provenance.observation;
       const cov = ds.provenance && ds.provenance.coverage;
       if (cov && typeof cov === 'object') {
         const c = {};
@@ -1289,7 +1291,7 @@ export function makeGisAtlas(core) {
             /* the CRS engine and the warp are looked up by the module itself at call time */
             data: data, raster: core.raster, geometry: core.geometry, sources: SOURCES(), pipeline: P,
             /* the readers acquire() uses are the door's own — a grid or features at an address, through resolveRef */
-            readGrid: (href, w) => resolveRef('url:' + href, 0, { kinds: ['raster'] }, makeCache(), { acquire: { bounds: w.bounds, width: w.width, height: w.height, band: w.band } }, w),
+            readGrid: (href, w) => resolveRef('url:' + href, 0, { kinds: ['raster'] }, makeCache(), { acquire: { bounds: w.bounds, width: w.width, height: w.height, band: w.band, quality: w.quality } }, w),
             readFeatures: (url, w) => resolveRef('ogc:' + url, 0, { kinds: ['vector'] }, makeCache(), { acquire: { bounds: w.bounds, limit: w.limit, time: w.time, cursor: w.cursor, filter: w.filter } }, w),
           });
         } catch (_) { M = null; }
@@ -1417,7 +1419,7 @@ export function makeGisAtlas(core) {
         return Object.assign({}, r, { html: markup`<div class="atlas-gis-result"><b>${L('Satellite, SAR, LiDAR and elevation data found', '見つかった衛星・SAR・LiDAR・標高データ')}</b>${kinds}${excluded}${missing}<div class="atlas-gis-next">${r.note}</div></div>` });
       }
       if (act === 'acquire') {
-        const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, cursor: a.cursor, filter: a.filter, band: a.band, asset: a.asset, item: a.item, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
+        const r = give(await M.acquire(a.ref, { bbox: win, time: a.time, width: a.width, height: a.height, limit: a.limit, cursor: a.cursor, filter: a.filter, band: a.band, quality: a.quality, asset: a.asset, item: a.item, maxCloud: a.maxCloud, maxGsd: a.maxGsd, minGsd: a.minGsd, strict: a.strict, signal: a.signal || null }));
         if (r.ok === false) return r;
         const st = r.state;
         const stopped = st.blockedAt ? ' · ' + L('stopped at', '止まった段') + ' ' + st.blockedAt : '';

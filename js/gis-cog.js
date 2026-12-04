@@ -32,6 +32,7 @@
  *  is a credential written into a string that will be logged.
  * ==========================================================================*/
 
+import { rasterVerticalEvidence } from './gis-raster.js';
 import { continuousBounds, wrapLongitude } from './gis-catalog-search.js';
 
 export function makeGisCog(deps) {
@@ -259,19 +260,24 @@ export function makeGisCog(deps) {
     const many = Array.isArray(q.bands) && q.bands.length ? q.bands.filter((v) => Number.isInteger(v) && v >= 0) : null;
     if (Array.isArray(q.bands) && (!many || many.length !== q.bands.length)) return bad('bad-param', { param: 'bands', value: q.bands });
     const quality = q.quality;
-    if (quality != null && (!Number.isInteger(quality.band) || quality.band < 0 || quality.band >= g.bands.length ||
-        !Array.isArray(quality.acceptedValues) || !quality.acceptedValues.length || !quality.acceptedValues.every(isNum))) {
-      return bad('bad-param', { param: 'quality', needs: { band: 'zero-based band index', acceptedValues: 'nonempty array of raw codes' } });
-    }
     const selected = many || [bandIndex];
     const catalogueBands = q.measurementBands;
     const noBandArray = catalogueBands?.[0]?.defaultsOnly === true;
+    const catalogueBand = i => catalogueBands?.[noBandArray ? 0 : i];
+    const rawValues = values => Array.isArray(values) && values.length > 0 && values.every(isNum);
+    const bitRules = rules => Array.isArray(rules) && rules.length > 0 && rules.every(r =>
+      r && Number.isInteger(r.offset) && Number.isInteger(r.length) && r.offset >= 0 && r.length > 0 && r.offset + r.length <= 53
+      && rawValues(r.acceptedValues) && r.acceptedValues.every(v => Number.isSafeInteger(v) && v >= 0 && v < 2 ** r.length));
+    if (quality != null && (!Number.isInteger(quality.band) || quality.band < 0 || quality.band >= g.bands.length ||
+        (quality.rules == null ? !rawValues(quality.acceptedValues) : quality.acceptedValues != null || !bitRules(quality.rules)))) {
+      return bad('bad-param', { param: 'quality', needs: ['band', 'acceptedValues or rules[{offset,length,acceptedValues}]'] });
+    }
     // Overview generation can discard cell sums and validity weights. Read
     // original samples whenever the analysis needs counts or a cell total.
     const usesCellTotal = selected.some(i =>
-      ((!many ? q.band?.quantity : undefined) ?? g.bands?.[i]?.quantity ?? catalogueBands?.[noBandArray ? 0 : i]?.quantity)?.space === 'total');
+      ((!many ? q.band?.quantity : undefined) ?? g.bands?.[i]?.quantity ?? catalogueBand(i)?.quantity)?.space === 'total');
     const category = selected.some(i => g.bands?.[i]?.categorical === true
-      || g.bands?.[i]?.quantity?.kind === 'category' || g.bands?.[i]?.classification != null
+      || g.bands?.[i]?.quantity?.kind === 'category' || g.bands?.[i]?.classification != null || catalogueBand(i)?.classification != null
       || q.band?.quantity?.kind === 'category' || q.band?.categorical === true || q.band?.classification != null);
     const fullResolution = !!quality || q.method === 'sum' || q.method === 'mode' || usesCellTotal || category;
     const pick = g.levelFor({ dx: wantDx, dy: wantDy, toleranceX, toleranceY, ...(fullResolution && { fullResolution }) });
@@ -288,25 +294,51 @@ export function makeGisCog(deps) {
       signal: q.signal, rawNodata: q.rawNodata, rawSamples: q.rawSamples || !!catalogueBands || !!quality });
     const bandOf = i => {
       const band = lv.grid.bands?.[i] || {};
-      if (q.rawSamples) return { ...band, scaleApplied: false, nodata: band.scaleApplied ? band.rawNodata : band.nodata };
+      const stated = catalogueBand(i) || {};
+      if (q.rawSamples) return { ...band, scaleApplied: false, nodata: band.scaleApplied ? band.rawNodata : band.nodata,
+        ...(stated.classification && !band.classification && { classification: stated.classification,
+          measurementSource: { classification: 'stac' } }) };
       if (!catalogueBands) return { ...band };
-      const stated = catalogueBands[noBandArray ? 0 : i] || {};
       const rawNodata = (band.rawNodata ?? band.nodata) ?? stated.nodata ?? null;
       const scale = band.scaleApplied ? band.scale : stated.scale;
       const offset = band.scaleApplied ? band.offset : stated.offset;
       return { ...band, name: band.name ?? stated.name ?? null, unit: band.unit ?? stated.unit ?? null,
         ...(stated.quantity && !band.quantity && { quantity: stated.quantity }),
+        ...(stated.classification && !band.classification && { classification: stated.classification }),
         nodata: null, rawNodata: Number.isNaN(rawNodata) ? 'nan' : rawNodata,
         scale: scale ?? 1, offset: offset ?? 0, scaleApplied: scale != null || offset != null,
         measurementSource: { transform: band.scaleApplied ? 'geotiff' : scale != null || offset != null ? 'stac' : null,
           unit: band.unit != null ? 'geotiff' : stated.unit != null ? 'stac' : null,
           nodata: (band.rawNodata ?? band.nodata) != null ? 'geotiff' : stated.nodata != null ? 'stac' : null,
+          classification: band.classification ? 'geotiff' : stated.classification ? 'stac' : null,
           ...(stated.sources ? { stac: stated.sources } : {}) },
         ...(stated.spatial_resolution != null ? { statedResolutionM: stated.spatial_resolution } : {}) };
     };
     const meta = bandOf(bandIndex);
 
-    const allowedCodes = quality && new Set(quality.acceptedValues);
+    const qualityBand = quality ? bandOf(quality.band) : null;
+    const allowedCodes = quality?.acceptedValues ? new Set(quality.acceptedValues) : null;
+    const rules = quality?.rules?.map(rule => {
+      const {offset, length} = rule;
+      const fields = qualityBand?.classification?.bitfields;
+      const field = Array.isArray(fields) ? fields.find(f => f?.offset === offset && f?.length === length) : null;
+      return { offset, length, divisor: 2 ** offset, modulus: 2 ** length, accepts: new Set(rule.acceptedValues), field };
+    });
+    const qaNodata = qualityBand?.rawNodata ?? qualityBand?.nodata ?? catalogueBand(quality?.band)?.nodata ?? null;
+    const accepted = raw => Number.isFinite(raw) && raw !== qaNodata &&
+      (allowedCodes ? allowedCodes.has(raw) : Number.isSafeInteger(raw) && raw >= 0 &&
+        rules.every(({divisor, modulus, accepts}) => accepts.has(Math.floor(raw / divisor) % modulus)));
+    const qualityEvidence = !quality ? { status: 'not-assessed', reason: 'pixel-quality-policy-not-stated' } : {
+      status: 'applied', band: quality.band, policySource: 'caller',
+      ...(qualityBand?.classification && { classification: qualityBand.classification,
+        classificationSource: qualityBand.measurementSource?.classification ?? 'geotiff' }),
+      ...(allowedCodes ? { acceptedValues: Array.from(allowedCodes) } : {
+        rules: rules.map(({offset, length, accepts, field}) => ({
+          offset, length, acceptedValues: Array.from(accepts),
+          ...(field ? { meaning: field } : { meaningStatus: 'not-stated-by-provider' }),
+        })),
+      }),
+    };
     function decodedValues(region, index, band) {
       const values = region.valuesByBand || [region.values];
       const raw = values[readBands.indexOf(index)];
@@ -319,7 +351,7 @@ export function makeGisCog(deps) {
           output[i] = !Number.isFinite(sample) || sample === rawNodata ? NaN : sample * (scale ?? 1) + (offset ?? 0);
         }
       }
-      if (valid) for (let i = 0; i < output.length; i++) if (!allowedCodes.has(valid[i])) output[i] = NaN;
+      if (valid) for (let i = 0; i < output.length; i++) if (!accepted(valid[i])) output[i] = NaN;
       return output;
     }
     const native = lv.grid;
@@ -390,8 +422,8 @@ export function makeGisCog(deps) {
       asOf: null,
       validity: { internalMask: lv.grid.internalMask === true, validCells,
         missingCells: validCells == null ? null : q.width * q.height - validCells, requestedCells: q.width * q.height },
-      quality: quality ? { status: 'applied', band: quality.band, acceptedValues: Array.from(allowedCodes) }
-        : { status: 'not-assessed' },
+      quality: qualityEvidence,
+      vertical: { ...rasterVerticalEvidence(metadata), basis: 'file-geo-keys-or-band-metadata' },
       quantity: { method: q.method ?? 'nearest', overviewUsed: pick.isOverview, fullResolutionRequired: fullResolution },
       ...(out.report?.memory && { memory: out.report.memory }),
       resolution: { pixelLng: pixelLng, pixelLat: pixelLat, width: q.width, height: q.height, nativeDx: pick.dx, nativeDy: pick.dy, requiredDx: wantDx, requiredDy: wantDy, evaluated: wgs ? 'constant-grid' : 'projected-window-sample', nativeUnit: wgs ? 'degree' : 'crs-unit', level: pick.level, isOverview: pick.isOverview, meets: pick.meets },

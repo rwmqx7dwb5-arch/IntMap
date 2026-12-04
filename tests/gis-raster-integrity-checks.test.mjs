@@ -8,6 +8,7 @@ import { makeGisGeotiff } from '../js/gis-geotiff.js';
 import { makeGisRaster } from '../js/gis-raster.js';
 import { makeGisWarp } from '../js/gis-warp.js';
 import { makeGisCrs } from '../js/gis-crs.js';
+import { stacRasterBands } from '../js/gis-http.js';
 import { makeGisCog } from '../js/gis-cog.js';
 
 // GDAL 3.12.2 GTiff with GDAL_TIFF_INTERNAL_MASK=YES, four 1° cells per side,
@@ -35,7 +36,7 @@ function rasterModules() {
   const warp = w.IntMapGisWarp = makeGisWarp();
   const crs = w.IntMapGisCrs = makeGisCrs();
   const geotiff = makeGisGeotiff();
-  return { geotiff, warp, cog: makeGisCog({ geotiff, warp, crs }) };
+  return { w, geotiff, warp, cog: makeGisCog({ geotiff, warp, crs }) };
 }
 
 function rangeServer(file) {
@@ -187,4 +188,45 @@ test('large north-up TIFF registration retains windows and leaves the full band 
   assert.equal(preview.values.length, 4);
   assert.equal(dataset.read(), null);
   assert.equal((await dataset.loadBand()).length, 16);
+});
+
+
+test('STAC-declared cloud, saturation, and defect flags reach the applied quality evidence', async () => {
+  const {cog} = rasterModules();
+  const grid = {kind:'raster', width:2, height:2, crs:'EPSG:4326',
+    grid:{west:0,north:2,pixelLng:1,pixelLat:1}, bands:[{name:'value'}, {name:'QA'}],
+    read:i => i ? [0,1,2,4] : [20,900,1000,2000]};
+  const file = makeGisExport().write(grid, {format:'geotiff',dataType:'uint16'});
+  assert.equal(file.ok, true);
+  const declared = ['cloud','saturation','defect'].map((name,offset) => ({
+    offset,length:1,name,classes:[{value:0,name:'good'},{value:1,name}],
+  }));
+  const measurementBands = stacRasterBands({bands:[{name:'value'},{name:'QA','classification:bitfields':declared}]}, {});
+  const options = {bounds:[0,0,2,2],width:1,height:1,method:'sum',measurementBands,fetch:rangeServer(file.bytes)};
+  const result = await cog.readWindow('https://example.org/stac-bitfields.tif', {...options, quality:{
+    band:1, rules:declared.map(({offset,length}) => ({offset,length,acceptedValues:[0]})),
+  }});
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.raster.read(0)[0], 20);
+  assert.equal(result.coverage.quality.classificationSource, 'stac');
+  assert.equal(result.coverage.quality.policySource, 'caller');
+  assert.deepEqual(result.coverage.quality.rules.map(rule => rule.meaning.name), ['cloud','saturation','defect']);
+  const unassessed = await cog.readWindow('https://example.org/stac-bitfields.tif', options);
+  assert.equal(unassessed.coverage.quality.reason, 'pixel-quality-policy-not-stated');
+  assert.equal(unassessed.coverage.vertical.status, 'not-stated');
+});
+
+test('raster arithmetic diagnoses different stated vertical references and preserves a shared reference on mosaic', () => {
+  const {w} = rasterModules();
+  const R = w.IntMapGisRaster;
+  const spec = code => ({width:2,height:1,grid:{west:0,north:1,pixelLng:1,pixelLat:1},
+    bands:[{name:'height',unit:'m',verticalReference:{crsCode:code}}],read:() => Float64Array.of(10,20)});
+  const geoid1 = spec(5773), geoid2 = spec(3855);
+  for (const result of [R.diff(geoid1, geoid2, 0), R.merge(geoid1, geoid2, 0, {overlap:'mean'})]) {
+    assert.equal(result.ok, false);
+    assert.equal(result.detail.verdict, 'different-vertical-references');
+  }
+  const compatible = R.merge(geoid1, spec(5773), 0, {overlap:'mean'});
+  assert.equal(compatible.ok, true, JSON.stringify(compatible));
+  assert.deepEqual(compatible.raster.bands[0].verticalReference, {crsCode:5773});
 });

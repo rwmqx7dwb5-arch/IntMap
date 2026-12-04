@@ -148,6 +148,20 @@ export function categoricalRasterBand(band) {
   return band?.categorical === true || band?.quantity?.kind === 'category' || band?.classification != null;
 }
 
+export const statedVerticalCode = code => Number.isInteger(code) && code > 0 && code < 32767;
+
+export function rasterVerticalEvidence(bands) {
+  const evidence = bands.map(band => {
+    const reference = band?.verticalReference;
+    const stated = [reference?.crsCode, reference?.datumCode].some(statedVerticalCode)
+      || (typeof reference?.citation === 'string' && reference.citation.trim() !== '');
+    return { status: stated ? 'stated' : reference ? 'unresolved' : 'not-stated', ...(reference && {reference}) };
+  });
+  const statuses = new Set(evidence.map(band => band.status));
+  return { status: statuses.size > 1 ? 'partial' : evidence[0]?.status ?? 'not-stated',
+    basis: 'band-declarations', transformation: 'none', bands: evidence };
+}
+
 // Spherical geodesy uses the IUGG mean Earth radius (km).
 export function rasterRowAreaKm2(grid, row, radiusKm = 6371.0088) {
   const clamp = latitude => Math.max(-90, Math.min(90, latitude));
@@ -192,6 +206,16 @@ export function makeGisRaster() {
        boots with no window at all (tests/geo-gis-datasets-checks.test.mjs (#R735)), and a build without the unit module is one that
        cannot answer the question rather than one where the answer is 「合っている」. */
     function commensurate(A, B, op) {
+      const av = A.band.verticalReference, bv = B.band.verticalReference;
+      for (const field of ['datumCode', 'crsCode']) {
+        if (!statedVerticalCode(av?.[field]) || !statedVerticalCode(bv?.[field])) continue;
+        if (av[field] !== bv[field]) return { ok: false, refusal: refuse('unit-mismatch', {
+          a: 'EPSG:' + av[field], b: 'EPSG:' + bv[field], verdict: 'different-vertical-references',
+          axis: 'vertical', field, references: [av, bv],
+        }) };
+        // A stated, matching datum is compatible with units converted below.
+        break;
+      }
       const U = unitKernel();
       if (!U || typeof U.compare !== 'function') return { ok: true, B: B };
       const c = U.compare(A.band.unit, B.band.unit);
@@ -1898,6 +1922,8 @@ export function makeGisRaster() {
             ...(classA != null && declarationKey(classA) === declarationKey(classB) ? { classification: classA } : {}),
             ...(A.band.quantity != null && declarationKey(A.band.quantity) === declarationKey(B.band.quantity)
               ? { quantity: A.band.quantity } : {}),
+            ...(A.band.verticalReference && declarationKey(A.band.verticalReference) === declarationKey(B.band.verticalReference)
+              ? { verticalReference: A.band.verticalReference } : {}),
           })], out),
           count: count, nodataCount: missingCount,
           overlapCount: both, onlyA: onlyA, onlyB: onlyB, overlap: stated,
@@ -2418,7 +2444,7 @@ export function makeGisRaster() {
        answered as lat +90 always was. Nothing that answered before changes its number; a replayed
        step that was an `outside` refusal may now be a value (and a bilinear fraction at a wrapped
        longitude is taken in the wrapped frame). */
-    const KERNEL_VERSION = 'raster-9';
+    const KERNEL_VERSION = 'raster-10';
 
     const API = {
       /* see KERNEL_VERSION above — js/gis-project.js records which kernel answered */
@@ -2430,7 +2456,7 @@ export function makeGisRaster() {
          capability nobody describes is a capability Atlas answers "there is none" about).
          ⚠ Derived from TOTAL_RULES itself, so a rule added there appears here the same day. */
       totalRules: () => TOTAL_RULE_NAMES.slice(),
-      validate,
+      validate, rasterVerticalEvidence,
       sampleCategoricalSafe: (method) => SAMPLE_METHOD_FACTS[method]?.categoricalSafe === true,
       integritySampleIndexes, spatialIntegrity, bboxOf, pixelAreaKm2, sample, zonal, mask, diff, gridDelta, describeBands, fromSampler, fromSamplerAsync,
       /* (#R752) the arithmetic js/gis-ops.js's rasterCalc / mosaic / rasterize / polygonize run on.
