@@ -120,6 +120,49 @@
      "dateNote": "Drawn with the lake. The atom is 2.7% smaller than the area statoids gives for the 1990s (41,994 vs 43,144 km²); the difference is consistent with the eastern border sector settled with China in 1996–1999, which today’s atom follows — a change of the national border, not of the oblast line."
     }
    ]
+  },
+  {
+   "id": "KGZ:Jalal-Abad",
+   "names": {
+    "en": "Jalal-Abad Region",
+    "ja": "ジャララバード州",
+    "local": "Жалал-Абад облусу"
+   },
+   "spans": [
+    {
+     "from": "1991-12-26",
+     "precision": "day",
+     "to": "1999-10-13",
+     "atoms": [
+      "KGZ-ADM1-38789647B85532999857943"
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Toguz-Toro district, about 4,000 square kilometres in Jalal-Abad oblast since 14 December 1990, lies inside the Naryn atom of the 2017 layer and is not drawn, so this is the certain part only."
+     },
+     "sources": [
+      {
+       "url": "https://ru.wikipedia.org/w/index.php?title=%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE-%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5_%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5_%D0%9A%D0%B8%D1%80%D0%B3%D0%B8%D0%B7%D0%B8%D0%B8&oldid=154189708",
+       "title": "Wikipedia (ru) — Административно-территориальное деление Киргизии (oldid 154189708)",
+       "says": "Year-by-year list: oblasts restored or created 14 Dec 1990; Suusamyr district formed in Naryn 6 Mar 1992 and given to Chuy 28 May 1994; Batken oblast 13 Oct 1999; no other change between oblasts.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/ukg.html",
+       "title": "Statoids — Regions of Kyrgyzstan, change history",
+       "says": "Areas of the regions at independence: Chuy 18,684, Jalal-Abad 33,648, Naryn 46,707, Osh 46,189, Talas 11,446, Ysyk-Kul 43,144 km²; 1999-10-12 Batken split from Osh.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://ru.wikipedia.org/wiki/Джалал-Абадская_область",
+       "title": "ru.Wikipedia — Джалал-Абадская область",
+       "says": "Jalal-Abad oblast was restored on 14 December 1990 and includes the Toguz-Toro district.",
+       "accessed": "2026-12-04"
+      }
+     ],
+     "dateNote": "Jalal-Abad oblast as drawn by the OpenStreetMap 2017 first-level atom; the atom is short of the oblast by the Toguz-Toro district."
+    }
+   ]
   }
  ],
  "events": [
@@ -251,23 +294,6 @@
    "needs": "Bishkek city limits of the 1990s"
   },
   {
-   "what": "Jalal-Abad Region 1991–1999",
-   "unit": "KGZ:Jalal-Abad",
-   "atoms": [
-    "KGZ-ADM1-38789647B85532999857943"
-   ],
-   "from": "1991-12-26",
-   "to": "1999-10-13",
-   "why": "The OSM 2017 first-level layer puts Toguz-Toro district (Kazarman) inside its Naryn polygon, although the district has been in Jalal-Abad oblast since 14 Dec 1990 and still is; the Jalal-Abad atom is short of about 4,000 km² (29,641 km² against 33,648 km² stated).",
-   "checked": [
-    "point-in-polygon of Kazarman 74.03E 41.40N: Naryn Region in KGZ ADM1, Toguz-Toro in KGZ ADM2",
-    "geodesic area of the atom 29,641 km² vs statoids 33,648 km²",
-    "ru.wikipedia Джалал-Абадская область oldid 155145159 (Toguz-Toro in the 1990 list)",
-    "ru.wikipedia Административно-территориальное деление Киргизии oldid 154189708"
-   ],
-   "needs": "A first-level or district layer with Toguz-Toro on the Jalal-Abad side and a precision at least that of Natural Earth (the 2010 district layer is coarser)"
-  },
-  {
    "what": "Naryn Region 1991–1999",
    "unit": "KGZ:Naryn",
    "atoms": [
@@ -275,7 +301,7 @@
    ],
    "from": "1991-12-26",
    "to": "1999-10-13",
-   "why": "The OSM 2017 Naryn atom wrongly includes Toguz-Toro district of Jalal-Abad (see above), and until 28 May 1994 it lacks Suusamyr (then in Naryn, now inside the Chuy atom).",
+   "why": "The OSM 2017 Naryn atom wrongly includes Toguz-Toro district of Jalal-Abad (see above), and until 28 May 1994 it lacks Suusamyr (then in Naryn, now inside the Chuy atom). The Toguz-Toro district belongs to Jalal-Abad (drawn without it) and so the Naryn atom must be cut there too.",
    "checked": [
     "point-in-polygon of Kazarman 74.03E 41.40N and Suusamyr 73.95E 42.18N in KGZ ADM1",
     "geodesic area 49,188 km² vs statoids 46,707 km²",

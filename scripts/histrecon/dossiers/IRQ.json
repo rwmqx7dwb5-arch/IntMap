@@ -1,696 +1,1644 @@
 {
- "country": "IRQ",
- "atomSet": "ne-admin1@ca96624",
- "scope": {
-  "from": "1977-01-01",
-  "to": "2019-12-31"
- },
- "polityNote": "Republic of Iraq. De jure governorate layout (Iraqi law) is used; the Kurdistan Region's de facto lines (1991–) are not first-level boundaries. Iraq's 19th \"Kuwait governorate\" (1990-08-28 to 1991-02-26) lies outside the IRQ atoms.",
- "units": [
-  {
-   "id": "IRQ:Duhok@1977",
-   "names": {
-    "en": "Duhok Governorate",
-    "ja": "ドホーク県",
-    "local": "محافظة دهوك"
-   },
-   "wikidata": "Q189541",
-   "spans": [
-    {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": null,
-     "atoms": [
-      "IRQ-3046"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "Dahuk created from Mosul (1969); no later boundary change listed.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01. NE Duhok follows the legal line (Akre, Shekhan in Ninawa)."
-    }
-   ]
+  "country": "IRQ",
+  "atomSet": "gb-adm2@2026-10-06",
+  "scope": {
+    "from": "1932-10-03",
+    "to": "2019-12-31"
   },
-  {
-   "id": "IRQ:Kirkuk@1977",
-   "names": {
-    "en": "Kirkuk Governorate",
-    "ja": "キルクーク県",
-    "local": "محافظة كركوك"
-   },
-   "wikidata": "Q193268",
-   "spans": [
+  "polityNote": "Kingdom of Iraq (from independence, 3 Oct 1932) and Republic of Iraq (from 14 Jul 1958): the 14 liwas, renamed muhafazat (governorates) in 1969, with Dahuk and Muthanna (1969), Salah ad-Din and Najaf (1976) and the Kurdistan Region’s Halabja (2014). The de jure layout of Iraqi law is drawn, except Halabja, drawn as the KRG created it and marked contested; the Kurdistan Region’s de facto lines (Aqra, Shekhan, Makhmur) are not first-level boundaries. Atoms: geoBoundaries IRQ ADM2 (101 districts, Iraq CSO/OCHA 2021, CC BY 3.0 IGO); the features carry no governorate code, so each district is assigned by hand from the governorate district lists, and Baghdad governorate includes Abu Ghraib and Tarmiyah (inside the Kadhimiya atom), Mahmudiya and Mada’in. Independent check (①), union area ÷ the official area (Statoids, 1997 table): Mosul 1.09, Duhok 1.01, Erbil 0.82, Kirkuk 0.99, Diyala 0.98, Baghdad 6.95, SalahAdDin 1.01, Anbar 0.89, Karbala 1.01, Babil 0.83, Wasit 1.01, Maysan 1.04, Basra 0.99, DhiQar 1.03, Qadisiyah 1.04, Muthanna 1.00, Najaf 1.39, Sulaymaniyah (1976–2014 layout) 1.03, Erbil with Makhmur 1.00 — Baghdad’s 734 km² in that table is the city (against the 4,555 km² of ar.Wikipedia «محافظات العراق» oldid 77414305 the ratio is 1.12); Erbil is low and Ninawa high by about Makhmur’s 2,600 km², so the tabled areas appear to count Makhmur in Erbil, while the legal state (Ninawa) is drawn; Najaf is high and Anbar low because OCHA’s Al-Najaf district contains the Nukhayb desert. International lines (Iran 1937/1975/1980–90, the Saudi neutral zone to 1982, Kuwait to 1994) are today’s, carried back and marked approximate; Iraq’s 1990–91 “Kuwait governorate” lies outside the IRQ atoms. Earlier units (Ottoman vilayets, the mandate before 1932) are not drawn here.",
+  "units": [
     {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": null,
-     "atoms": [
-      "IRQ-3049"
-     ],
-     "sources": [
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1373617456",
-       "title": "Kirkuk Governorate — Wikipedia (oldid 1373617456)",
-       "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received Zab district from Mosul.",
-       "accessed": "2026-10-05"
+      "id": "IRQ:Mosul",
+      "names": {
+        "en": "Nineveh Governorate (Mosul until 1976)",
+        "ja": "ニーナワー県（1976年までモースル）",
+        "local": "محافظة نينوى"
       },
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "1976-02: Kirkuk renamed At-Ta'mim; ~2006 renamed back to Kirkuk; no boundary change listed after 1976.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01. Point tests: Hawija, Daquq inside; Tuz Khurmatu, Kifri, Chamchamal, Kalar outside — the post-1976 legal layout. Renamings At-Ta'mim/Kirkuk do not change territory."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Qadisiyah@1977",
-   "names": {
-    "en": "Al-Qādisiyyah Governorate",
-    "ja": "カーディーシーヤ県",
-    "local": "محافظة القادسية"
-   },
-   "wikidata": "Q62987",
-   "spans": [
-    {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": null,
-     "atoms": [
-      "IRQ-3224"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "1976-02: Diwaniya renamed Al-Qadisiyah; no later boundary change listed.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:DhiQar@1977",
-   "names": {
-    "en": "Dhi Qar Governorate",
-    "ja": "ジーカール県",
-    "local": "محافظة ذي قار"
-   },
-   "wikidata": "Q215649",
-   "spans": [
-    {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": null,
-     "atoms": [
-      "IRQ-3225"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "1976-02: Nasiriya renamed Dhi Qar; no later boundary change listed.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Najaf@1982",
-   "names": {
-    "en": "Najaf Governorate",
-    "ja": "ナジャフ県",
-    "local": "محافظة النجف"
-   },
-   "wikidata": "Q192882",
-   "spans": [
-    {
-     "from": "1982-07-30",
-     "precision": "day",
-     "to": null,
-     "atoms": [
-      "IRQ-3061"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "1976-02: An-Najaf province split off; no later change listed.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1364984888",
-       "title": "Iraq–Saudi Arabia border — Wikipedia (oldid 1364984888)",
-       "says": "The 1981 treaty split the neutral zone and appears to have ironed out the Saudi kink in the middle-south sector.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1338002913",
-       "title": "Saudi Arabian–Iraqi neutral zone — Wikipedia (oldid 1338002913)",
-       "says": "Partition agreed 26 Dec 1981, approved by Iraq 28 Jan 1982; divided between 28 Jan and 30 Jul 1982.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Borders Saudi Arabia; the 1981 Iraq–Saudi treaty re-aligned the middle-south sector, implemented by 30 July 1982 (latest bound)."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Muthanna@1982",
-   "names": {
-    "en": "Al Muthanna Governorate",
-    "ja": "ムサンナー県",
-    "local": "محافظة المثنى"
-   },
-   "wikidata": "Q212761",
-   "spans": [
-    {
-     "from": "1982-07-30",
-     "precision": "day",
-     "to": null,
-     "atoms": [
-      "IRQ-3223"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "Al-Muthanna includes the Iraqi half of the former Neutral Zone.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1338002913",
-       "title": "Saudi Arabian–Iraqi neutral zone — Wikipedia (oldid 1338002913)",
-       "says": "Partition agreed 26 Dec 1981, approved by Iraq 28 Jan 1982; divided between 28 Jan and 30 Jul 1982.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "NE Muthanna includes the Iraqi half of the neutral zone, divided between 28 Jan and 30 Jul 1982 (latest bound used). Its contact with Kuwait is a tripoint only."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Maysan@1977",
-   "names": {
-    "en": "Maysan Governorate",
-    "ja": "マイサーン県",
-    "local": "محافظة ميسان"
-   },
-   "wikidata": "Q213170",
-   "spans": [
-    {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": "1980-09-17",
-     "atoms": [
-      "IRQ-3226"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "1976-02: Amara renamed Maysan; no later change listed.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
-       "title": "1975 Algiers Agreement — Wikipedia (oldid 1366753231)",
-       "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01. Iran line per the 1975 Algiers treaty, in force 1976."
+      "wikidata": "Q189352",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": "1969-05-27",
+          "atoms": [
+            "IRQ-ADM2-34846034B31604409144822",
+            "IRQ-ADM2-34846034B46284853096134",
+            "IRQ-ADM2-34846034B50799597720229",
+            "IRQ-ADM2-34846034B43190647810772",
+            "IRQ-ADM2-34846034B76064773860715",
+            "IRQ-ADM2-34846034B27680259981934",
+            "IRQ-ADM2-34846034B85609080446552",
+            "IRQ-ADM2-34846034B79516785973946",
+            "IRQ-ADM2-34846034B66599568712680",
+            "IRQ-ADM2-34846034B86944625469149",
+            "IRQ-ADM2-34846034B3570372403108",
+            "IRQ-ADM2-34846034B75127748114443",
+            "IRQ-ADM2-34846034B6031553398703",
+            "IRQ-ADM2-34846034B96469488868689"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389245831",
+              "title": "en.Wikipedia «Nineveh Governorate» (oldid 1389245831)",
+              "says": "Before 1976 Nineveh Governorate was called Mosul Province and included present-day Dohuk Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389197896",
+              "title": "en.Wikipedia «Duhok Governorate» (oldid 1389197896)",
+              "says": "Established on 27 May 1969, previously part of Nineveh Governorate.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Includes Dahuk until its separation. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Zab sub-district (moved from Mosul to Kirkuk in 1976) lies inside the Hawija district atom and is drawn with Kirkuk throughout. Makhmur, Aqra and Shekhan are drawn in Ninawa per Iraqi law; Makhmur was Erbil-administered 2003–2008 and Aqra/Shekhan KRG-administered from 1991."
+          }
+        },
+        {
+          "from": "1969-05-27",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B31604409144822",
+            "IRQ-ADM2-34846034B46284853096134",
+            "IRQ-ADM2-34846034B50799597720229",
+            "IRQ-ADM2-34846034B43190647810772",
+            "IRQ-ADM2-34846034B76064773860715",
+            "IRQ-ADM2-34846034B27680259981934",
+            "IRQ-ADM2-34846034B85609080446552",
+            "IRQ-ADM2-34846034B79516785973946",
+            "IRQ-ADM2-34846034B66599568712680",
+            "IRQ-ADM2-34846034B86944625469149"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389197896",
+              "title": "en.Wikipedia «Duhok Governorate» (oldid 1389197896)",
+              "says": "Established on 27 May 1969, previously part of Nineveh Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389245831",
+              "title": "en.Wikipedia «Nineveh Governorate» (oldid 1389245831)",
+              "says": "Before 1976 Nineveh Governorate was called Mosul Province and included present-day Dohuk Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376445676",
+              "title": "en.Wikipedia «Makhmur District» (oldid 1376445676)",
+              "says": "Before 1991 Makhmur was part of Nineveh; it became part of Erbil Governorate in 2003 until 2008, when the KRG handed it to the federal government; today administered as part of Ninawa.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From the separation of Dahuk (27 May 1969). Renamed Ninawa 1976-02 (no change of extent). The Zab sub-district went to Kirkuk in 1976 (see line). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Makhmur, Aqra and Shekhan are drawn in Ninawa per Iraqi law; Makhmur was Erbil-administered 2003–2008 and Aqra/Shekhan KRG-administered from 1991. The Zab sub-district (moved from Mosul to Kirkuk in 1976) lies inside the Hawija district atom and is drawn with Kirkuk throughout."
+          }
+        }
+      ]
     },
     {
-     "from": "1991",
-     "precision": "year",
-     "to": null,
-     "atoms": [
-      "IRQ-3226"
-     ],
-     "sources": [
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
-       "title": "1975 Algiers Agreement — Wikipedia (oldid 1366753231)",
-       "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
-       "accessed": "2026-10-05"
+      "id": "IRQ:Duhok",
+      "names": {
+        "en": "Duhok Governorate",
+        "ja": "ドホーク県",
+        "local": "محافظة دهوك"
       },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1350875567",
-       "title": "Iran–Iraq border — Wikipedia (oldid 1350875567)",
-       "says": "Algiers agreement 1975 and Baghdad treaty fixed the line; relations restored in 1990.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Iraq abrogated the Algiers line 1980-09-17; relations restored and the 1975 line resumed in 1990 (day not found) — span starts the following year."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Wasit@1977",
-   "names": {
-    "en": "Wasit Governorate",
-    "ja": "ワーシト県",
-    "local": "محافظة واسط"
-   },
-   "wikidata": "Q189747",
-   "spans": [
-    {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": "1980-09-17",
-     "atoms": [
-      "IRQ-3227"
-     ],
-     "sources": [
-      {
-       "url": "https://statoids.com/uiq.html",
-       "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-       "says": "1976-02: Kut renamed Wasit; no later change listed.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
-       "title": "1975 Algiers Agreement — Wikipedia (oldid 1366753231)",
-       "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01."
+      "wikidata": "Q189541",
+      "spans": [
+        {
+          "from": "1969-05-27",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B3570372403108",
+            "IRQ-ADM2-34846034B75127748114443",
+            "IRQ-ADM2-34846034B6031553398703",
+            "IRQ-ADM2-34846034B96469488868689"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389197896",
+              "title": "en.Wikipedia «Duhok Governorate» (oldid 1389197896)",
+              "says": "Established on 27 May 1969, previously part of Nineveh Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Established 27 May 1969 (en.Wikipedia; ar.Wikipedia’s infobox gives 1970). Akre and Shekhan are legally Ninawa and drawn there. No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Makhmur, Aqra and Shekhan are drawn in Ninawa per Iraqi law; Makhmur was Erbil-administered 2003–2008 and Aqra/Shekhan KRG-administered from 1991."
+          }
+        }
+      ]
     },
     {
-     "from": "1991",
-     "precision": "year",
-     "to": null,
-     "atoms": [
-      "IRQ-3227"
-     ],
-     "sources": [
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
-       "title": "1975 Algiers Agreement — Wikipedia (oldid 1366753231)",
-       "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
-       "accessed": "2026-10-05"
+      "id": "IRQ:Erbil",
+      "names": {
+        "en": "Erbil Governorate (Arbil)",
+        "ja": "アルビール県",
+        "local": "محافظة أربيل"
       },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1350875567",
-       "title": "Iran–Iraq border — Wikipedia (oldid 1350875567)",
-       "says": "Algiers agreement 1975 and Baghdad treaty fixed the line; relations restored in 1990.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "See Maysan."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Sulaymaniyah@1977",
-   "names": {
-    "en": "Sulaymaniyah Governorate",
-    "ja": "スレイマニヤ県",
-    "local": "محافظة السليمانية"
-   },
-   "wikidata": "Q213182",
-   "spans": [
-    {
-     "from": "1977-01-01",
-     "precision": "day",
-     "to": "1980-09-17",
-     "atoms": [
-      "IRQ-3242"
-     ],
-     "sources": [
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1373617456",
-       "title": "Kirkuk Governorate — Wikipedia (oldid 1373617456)",
-       "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received Zab district from Mosul.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
-       "title": "1975 Algiers Agreement — Wikipedia (oldid 1366753231)",
-       "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Scope start: the 1976 reorganisation (Najaf, Saladin created; Kirkuk districts redistributed) is dated only to 1976 (Statoids: 1976-02); claims begin 1977-01-01. Includes Chamchamal and Kalar (from Kirkuk, 1976)."
+      "wikidata": "Q213189",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B1648663074204",
+            "IRQ-ADM2-34846034B21205760150819",
+            "IRQ-ADM2-34846034B23954207715880",
+            "IRQ-ADM2-34846034B81757937090155",
+            "IRQ-ADM2-34846034B67830474961503"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376445676",
+              "title": "en.Wikipedia «Makhmur District» (oldid 1376445676)",
+              "says": "Before 1991 Makhmur was part of Nineveh; it became part of Erbil Governorate in 2003 until 2008, when the KRG handed it to the federal government; today administered as part of Ninawa.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Makhmur is drawn in Ninawa throughout per Iraqi law. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. Makhmur, Aqra and Shekhan are drawn in Ninawa per Iraqi law; Makhmur was Erbil-administered 2003–2008 and Aqra/Shekhan KRG-administered from 1991."
+          }
+        }
+      ]
     },
     {
-     "from": "1991",
-     "precision": "year",
-     "to": "2014-03-13",
-     "atoms": [
-      "IRQ-3242"
-     ],
-     "sources": [
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1350875567",
-       "title": "Iran–Iraq border — Wikipedia (oldid 1350875567)",
-       "says": "Algiers agreement 1975 and Baghdad treaty fixed the line; relations restored in 1990.",
-       "accessed": "2026-10-05"
+      "id": "IRQ:Sulaymaniyah",
+      "names": {
+        "en": "Sulaymaniyah Governorate",
+        "ja": "スレイマニヤ県",
+        "local": "محافظة السليمانية"
       },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1376078645",
-       "title": "Halabja Governorate — Wikipedia (oldid 1376078645)",
-       "says": "Established 13 March 2014 by the Kurdistan Region, split from Sulaymaniyah; federal cabinet bill 31 Dec 2013, parliament never voted.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Ends when the Kurdistan Region established Halabja governorate."
-    }
-   ]
-  },
-  {
-   "id": "IRQ:Basra@1994",
-   "names": {
-    "en": "Basra Governorate",
-    "ja": "バスラ県",
-    "local": "محافظة البصرة"
-   },
-   "wikidata": "Q193551",
-   "spans": [
-    {
-     "from": "1994-12",
-     "precision": "month",
-     "to": null,
-     "atoms": [
-      "IRQ-3222"
-     ],
-     "sources": [
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1366948448",
-       "title": "Iraq–Kuwait border — Wikipedia (oldid 1366948448)",
-       "says": "UN demarcation 1992–93 followed the 1932 line with minor adjustments; Iraq accepted the border in November 1994.",
-       "accessed": "2026-10-05"
-      },
-      {
-       "url": "https://en.wikipedia.org/w/index.php?oldid=1350875567",
-       "title": "Iran–Iraq border — Wikipedia (oldid 1350875567)",
-       "says": "Algiers agreement 1975 and Baghdad treaty fixed the line; relations restored in 1990.",
-       "accessed": "2026-10-05"
-      }
-     ],
-     "dateNote": "Kuwait line = UN 1993 demarcation (minor adjustments to the 1932 line), accepted by Iraq in November 1994; span starts the next month."
-    }
-   ]
-  }
- ],
- "events": [
-  {
-   "date": "1976",
-   "precision": "year",
-   "what": "Reorganisation: An-Najaf and Salah ad-Din created, Kirkuk districts moved to Sulaymaniyah, Diyala, Salah ad-Din; Zab district Mosul→Kirkuk",
-   "sources": [
-    {
-     "url": "https://statoids.com/uiq.html",
-     "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-     "says": "1976-02: renamings; An-Najaf split from Al-Muthanna; Salah ad-Din split from Baghdad.",
-     "accessed": "2026-10-05"
+      "wikidata": "Q213182",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": "1976-01-29",
+          "atoms": [
+            "IRQ-ADM2-34846034B55719256527363",
+            "IRQ-ADM2-34846034B72694577895124",
+            "IRQ-ADM2-34846034B48461077478738",
+            "IRQ-ADM2-34846034B22464020679662",
+            "IRQ-ADM2-34846034B64750454445952",
+            "IRQ-ADM2-34846034B40807866261239",
+            "IRQ-ADM2-34846034B29141080711053",
+            "IRQ-ADM2-34846034B67264073740881"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Chamchamal and Kalar belonged to Kirkuk until 1976. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        },
+        {
+          "from": "1976-01-29",
+          "precision": "day",
+          "to": "2014-03-13",
+          "atoms": [
+            "IRQ-ADM2-34846034B55719256527363",
+            "IRQ-ADM2-34846034B72694577895124",
+            "IRQ-ADM2-34846034B48461077478738",
+            "IRQ-ADM2-34846034B22464020679662",
+            "IRQ-ADM2-34846034B64750454445952",
+            "IRQ-ADM2-34846034B40807866261239",
+            "IRQ-ADM2-34846034B29141080711053",
+            "IRQ-ADM2-34846034B49134433337490",
+            "IRQ-ADM2-34846034B60628866791403",
+            "IRQ-ADM2-34846034B67264073740881"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=76975212",
+              "title": "ar.Wikipedia «محافظة صلاح الدين» (oldid 76975212)",
+              "says": "Salah ad-Din governorate was created on 29 January 1976, becoming the republic’s eighteenth governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376078645",
+              "title": "en.Wikipedia «Halabja Governorate» (oldid 1376078645)",
+              "says": "The Kurdistan Region made Halabja district its fourth governorate on 13 March 2014; a federal cabinet bill of 31 Dec 2013 was not passed by the Iraqi parliament.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Gains Chamchamal and Kalar from Kirkuk (1976). Ends when the Kurdistan Region created Halabja governorate. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Chamchamal, Kalar, Kifri and Tooz are moved on the day Salah ad-Din was created; the sources date the transfers only to 1976. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        },
+        {
+          "from": "2014-03-13",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B55719256527363",
+            "IRQ-ADM2-34846034B72694577895124",
+            "IRQ-ADM2-34846034B48461077478738",
+            "IRQ-ADM2-34846034B22464020679662",
+            "IRQ-ADM2-34846034B64750454445952",
+            "IRQ-ADM2-34846034B40807866261239",
+            "IRQ-ADM2-34846034B29141080711053",
+            "IRQ-ADM2-34846034B49134433337490",
+            "IRQ-ADM2-34846034B60628866791403"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376078645",
+              "title": "en.Wikipedia «Halabja Governorate» (oldid 1376078645)",
+              "says": "The Kurdistan Region made Halabja district its fourth governorate on 13 March 2014; a federal cabinet bill of 31 Dec 2013 was not passed by the Iraqi parliament.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376931979",
+              "title": "en.Wikipedia «Sulaymaniyah Governorate» (oldid 1376931979)",
+              "says": "Halabja Governorate was formerly the Halabja District of Sulaymaniyah until it became a separate governorate in 2014.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "2014-03-16: Halabja province split from As-Sulaymaniyah by the Kurdistan Regional Government; Iraqi law makes no provision for forming new provinces.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Without Halabja from 13 March 2014 (KRG decision; Statoids dates the presidential directive 16 March). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Halabja is drawn as the KRG created it but on OCHA’s Halabja district (1,448 km² vs the stated 889 km²); federal law did not enact it before 2025. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        }
+      ]
     },
     {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1373617456",
-     "title": "Kirkuk Governorate — Wikipedia (oldid 1373617456)",
-     "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received Zab district from Mosul.",
-     "accessed": "2026-10-05"
-    }
-   ]
-  },
-  {
-   "date": "1980-09-17",
-   "precision": "day",
-   "what": "Iraq abrogates the 1975 Algiers boundary",
-   "sources": [
+      "id": "IRQ:Halabja",
+      "names": {
+        "en": "Halabja Governorate",
+        "ja": "ハラブジャ県",
+        "local": "محافظة حلبجة"
+      },
+      "wikidata": "Q15631321",
+      "spans": [
+        {
+          "from": "2014-03-13",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B67264073740881"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376078645",
+              "title": "en.Wikipedia «Halabja Governorate» (oldid 1376078645)",
+              "says": "The Kurdistan Region made Halabja district its fourth governorate on 13 March 2014; a federal cabinet bill of 31 Dec 2013 was not passed by the Iraqi parliament.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1376931979",
+              "title": "en.Wikipedia «Sulaymaniyah Governorate» (oldid 1376931979)",
+              "says": "Halabja Governorate was formerly the Halabja District of Sulaymaniyah until it became a separate governorate in 2014.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "2014-03-16: Halabja province split from As-Sulaymaniyah by the Kurdistan Regional Government; Iraqi law makes no provision for forming new provinces.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Created by the Kurdistan Region on 13 March 2014; drawn as the KRG claims it. Contested: the federal parliament did not enact it within this scope (Iraqi law then had no provision for new governorates). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Halabja is drawn as the KRG created it but on OCHA’s Halabja district (1,448 km² vs the stated 889 km²); federal law did not enact it before 2025. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        }
+      ]
+    },
     {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
-     "title": "1975 Algiers Agreement — Wikipedia (oldid 1366753231)",
-     "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
-     "accessed": "2026-10-05"
-    }
-   ]
-  },
-  {
-   "date": "1982-07-30",
-   "precision": "day",
-   "what": "Iraq–Saudi neutral zone divided (latest bound)",
-   "sources": [
+      "id": "IRQ:Kirkuk",
+      "names": {
+        "en": "Kirkuk Governorate (At-Ta’mim 1976–2006)",
+        "ja": "キルクーク県（1976–2006年タアミーム）",
+        "local": "محافظة كركوك"
+      },
+      "wikidata": "Q193268",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": "1976-01-29",
+          "atoms": [
+            "IRQ-ADM2-34846034B21026183347642",
+            "IRQ-ADM2-34846034B46783343918511",
+            "IRQ-ADM2-34846034B87837000735792",
+            "IRQ-ADM2-34846034B30595990417134",
+            "IRQ-ADM2-34846034B49134433337490",
+            "IRQ-ADM2-34846034B60628866791403",
+            "IRQ-ADM2-34846034B3098543652793",
+            "IRQ-ADM2-34846034B84892780097972"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Includes Chamchamal, Kalar, Tooz and Kifri (its pre-1976 extent). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Zab sub-district (moved from Mosul to Kirkuk in 1976) lies inside the Hawija district atom and is drawn with Kirkuk throughout."
+          }
+        },
+        {
+          "from": "1976-01-29",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B21026183347642",
+            "IRQ-ADM2-34846034B46783343918511",
+            "IRQ-ADM2-34846034B87837000735792",
+            "IRQ-ADM2-34846034B30595990417134"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=76975212",
+              "title": "ar.Wikipedia «محافظة صلاح الدين» (oldid 76975212)",
+              "says": "Salah ad-Din governorate was created on 29 January 1976, becoming the republic’s eighteenth governorate.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "After the 1976 redistribution: four districts to Sulaymaniyah, Diyala and Salah ad-Din; Zab received from Mosul. Renamings At-Ta’mim/Kirkuk do not change extent. No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Chamchamal, Kalar, Kifri and Tooz are moved on the day Salah ad-Din was created; the sources date the transfers only to 1976. The Zab sub-district (moved from Mosul to Kirkuk in 1976) lies inside the Hawija district atom and is drawn with Kirkuk throughout."
+          }
+        }
+      ]
+    },
     {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1338002913",
-     "title": "Saudi Arabian–Iraqi neutral zone — Wikipedia (oldid 1338002913)",
-     "says": "Partition agreed 26 Dec 1981, approved by Iraq 28 Jan 1982; divided between 28 Jan and 30 Jul 1982.",
-     "accessed": "2026-10-05"
-    }
-   ]
-  },
-  {
-   "date": "1994-11",
-   "precision": "month",
-   "what": "Iraq accepts the UN-demarcated Kuwait boundary",
-   "sources": [
+      "id": "IRQ:Diyala",
+      "names": {
+        "en": "Diyala Governorate",
+        "ja": "ディヤーラー県",
+        "local": "محافظة ديالى"
+      },
+      "wikidata": "Q217075",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": "1976-01-29",
+          "atoms": [
+            "IRQ-ADM2-34846034B81294640274407",
+            "IRQ-ADM2-34846034B64184275342457",
+            "IRQ-ADM2-34846034B8709315351100",
+            "IRQ-ADM2-34846034B22760566253423",
+            "IRQ-ADM2-34846034B19163471253506"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Kifri belonged to Kirkuk until 1976. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        },
+        {
+          "from": "1976-01-29",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B81294640274407",
+            "IRQ-ADM2-34846034B64184275342457",
+            "IRQ-ADM2-34846034B8709315351100",
+            "IRQ-ADM2-34846034B22760566253423",
+            "IRQ-ADM2-34846034B19163471253506",
+            "IRQ-ADM2-34846034B3098543652793"
+          ],
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Gains Kifri from Kirkuk (1976). No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Chamchamal, Kalar, Kifri and Tooz are moved on the day Salah ad-Din was created; the sources date the transfers only to 1976. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        }
+      ]
+    },
     {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1366948448",
-     "title": "Iraq–Kuwait border — Wikipedia (oldid 1366948448)",
-     "says": "UN demarcation 1992–93 followed the 1932 line with minor adjustments; Iraq accepted the border in November 1994.",
-     "accessed": "2026-10-05"
-    }
-   ]
-  },
-  {
-   "date": "2014-03-13",
-   "precision": "day",
-   "what": "Kurdistan Region establishes Halabja governorate from Sulaymaniyah (no federal law)",
-   "sources": [
+      "id": "IRQ:Baghdad",
+      "names": {
+        "en": "Baghdad Governorate",
+        "ja": "バグダード県",
+        "local": "محافظة بغداد"
+      },
+      "wikidata": "Q191075",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": "1976-01-29",
+          "atoms": [
+            "IRQ-ADM2-34846034B91170973982462",
+            "IRQ-ADM2-34846034B20026231535079",
+            "IRQ-ADM2-34846034B16930377854620",
+            "IRQ-ADM2-34846034B3571197787035",
+            "IRQ-ADM2-34846034B5863384083959",
+            "IRQ-ADM2-34846034B92813694057989",
+            "IRQ-ADM2-34846034B77650308075556",
+            "IRQ-ADM2-34846034B31147654733032",
+            "IRQ-ADM2-34846034B7804505829075",
+            "IRQ-ADM2-34846034B72296099204368",
+            "IRQ-ADM2-34846034B32095770002268",
+            "IRQ-ADM2-34846034B92184872032162",
+            "IRQ-ADM2-34846034B11462984737824"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1383760250",
+              "title": "en.Wikipedia «Saladin Governorate» (oldid 1383760250)",
+              "says": "Before 1976 the governorate was part of Baghdad Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=76975212",
+              "title": "ar.Wikipedia «محافظة صلاح الدين» (oldid 76975212)",
+              "says": "Salah ad-Din governorate was created on 29 January 1976, becoming the republic’s eighteenth governorate.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Includes today’s Salah ad-Din except Tooz (then Kirkuk). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. Al-Shirqat and Baiji are carried with the Baghdad liwa as the liwa-to-governorate tables imply; a transfer from Mosul in 1976 is not excluded."
+          }
+        },
+        {
+          "from": "1976-01-29",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B91170973982462",
+            "IRQ-ADM2-34846034B20026231535079",
+            "IRQ-ADM2-34846034B16930377854620",
+            "IRQ-ADM2-34846034B3571197787035",
+            "IRQ-ADM2-34846034B5863384083959",
+            "IRQ-ADM2-34846034B92813694057989",
+            "IRQ-ADM2-34846034B77650308075556"
+          ],
+          "sources": [
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=76975212",
+              "title": "ar.Wikipedia «محافظة صلاح الدين» (oldid 76975212)",
+              "says": "Salah ad-Din governorate was created on 29 January 1976, becoming the republic’s eighteenth governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1383760250",
+              "title": "en.Wikipedia «Saladin Governorate» (oldid 1383760250)",
+              "says": "Before 1976 the governorate was part of Baghdad Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "After Salah ad-Din was split off (29 Jan 1976). Includes Abu Ghraib and Tarmiyah (inside the Kadhimiya district atom) and Mahmudiya and Mada’in, all legally Baghdad governorate. No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021)."
+        }
+      ]
+    },
     {
-     "url": "https://en.wikipedia.org/w/index.php?oldid=1376078645",
-     "title": "Halabja Governorate — Wikipedia (oldid 1376078645)",
-     "says": "Established 13 March 2014 by the Kurdistan Region, split from Sulaymaniyah; federal cabinet bill 31 Dec 2013, parliament never voted.",
-     "accessed": "2026-10-05"
-    }
-   ]
-  }
- ],
- "counts": [
-  {
-   "date": "1987-10-17",
-   "n": 18,
-   "sources": [
+      "id": "IRQ:SalahAdDin",
+      "names": {
+        "en": "Salah ad-Din Governorate",
+        "ja": "サラーフッディーン県",
+        "local": "محافظة صلاح الدين"
+      },
+      "wikidata": "Q190131",
+      "spans": [
+        {
+          "from": "1976-01-29",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B31147654733032",
+            "IRQ-ADM2-34846034B7804505829075",
+            "IRQ-ADM2-34846034B72296099204368",
+            "IRQ-ADM2-34846034B32095770002268",
+            "IRQ-ADM2-34846034B92184872032162",
+            "IRQ-ADM2-34846034B11462984737824",
+            "IRQ-ADM2-34846034B84892780097972"
+          ],
+          "sources": [
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=76975212",
+              "title": "ar.Wikipedia «محافظة صلاح الدين» (oldid 76975212)",
+              "says": "Salah ad-Din governorate was created on 29 January 1976, becoming the republic’s eighteenth governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1383760250",
+              "title": "en.Wikipedia «Saladin Governorate» (oldid 1383760250)",
+              "says": "Before 1976 the governorate was part of Baghdad Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+              "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+              "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+              "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+              "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Created 29 Jan 1976 from Baghdad, with Tooz from Kirkuk. No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Al-Shirqat and Baiji are carried with the Baghdad liwa as the liwa-to-governorate tables imply; a transfer from Mosul in 1976 is not excluded. Chamchamal, Kalar, Kifri and Tooz are moved on the day Salah ad-Din was created; the sources date the transfers only to 1976."
+          }
+        }
+      ]
+    },
     {
-     "url": "https://statoids.com/uiq.html",
-     "title": "Statoids — Governorates of Iraq (Gwillim Law, updated 2015-10-26)",
-     "says": "Population table for the 1987-10-17 census lists 18 governorates.",
-     "accessed": "2026-10-05"
+      "id": "IRQ:Anbar",
+      "names": {
+        "en": "Al Anbar Governorate (Dulaim until 1962, Ramadi until 1976)",
+        "ja": "アンバール県（1962年までドゥライム、1976年までラマーディー）",
+        "local": "محافظة الأنبار"
+      },
+      "wikidata": "Q187334",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B30812362008382",
+            "IRQ-ADM2-34846034B54493291917017",
+            "IRQ-ADM2-34846034B40379251126698",
+            "IRQ-ADM2-34846034B75041723835254",
+            "IRQ-ADM2-34846034B71122492404189",
+            "IRQ-ADM2-34846034B2556059967776",
+            "IRQ-ADM2-34846034B36962706181157"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1389366710",
+              "title": "en.Wikipedia «Al Anbar Governorate» (oldid 1389366710)",
+              "says": "Known as Ramadi Governorate until 1976, when it was renamed Al Anbar, and as Dulaim before 1962.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1383371338",
+              "title": "en.Wikipedia «Nukhayb» (oldid 1383371338)",
+              "says": "Nukhayb lies in Anbar (Rutba district); before the 1940s and during a short period in the 1970s it was administered by Karbala Governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Renamings do not change extent. Nukhayb lies in the Al-Najaf district atom (see line). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. OCHA’s Al-Najaf district contains the Nukhayb desert, legally Anbar (Karbala for an undated spell in the 1970s): the Anbar–Najaf–Karbala desert line is approximate. The Saudi line is today’s; the 1922–1982 neutral zone (Iraqi half now in Al-Salman district) is drawn as Iraqi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Karbala",
+      "names": {
+        "en": "Karbala Governorate",
+        "ja": "カルバラー県",
+        "local": "محافظة كربلاء"
+      },
+      "wikidata": "Q214104",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B5988963618925",
+            "IRQ-ADM2-34846034B94422481549269",
+            "IRQ-ADM2-34846034B69940766405797"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1383371338",
+              "title": "en.Wikipedia «Nukhayb» (oldid 1383371338)",
+              "says": "Nukhayb lies in Anbar (Rutba district); before the 1940s and during a short period in the 1970s it was administered by Karbala Governorate.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Nukhayb, administered by Karbala for an undated spell in the 1970s, is not separable on these atoms; the documented Anbar state is kept. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. OCHA’s Al-Najaf district contains the Nukhayb desert, legally Anbar (Karbala for an undated spell in the 1970s): the Anbar–Najaf–Karbala desert line is approximate."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Babil",
+      "names": {
+        "en": "Babil Governorate (Hilla until 1971)",
+        "ja": "バービル県（1971年までヒッラ）",
+        "local": "محافظة بابل"
+      },
+      "wikidata": "Q59202",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B9794416366933",
+            "IRQ-ADM2-34846034B12502380306420",
+            "IRQ-ADM2-34846034B94541768038664",
+            "IRQ-ADM2-34846034B36938547090854"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "~1962 Dulaim renamed Ramadi and Muntafiq renamed Nasiriyah; ~1970 liwas became muhafazat; 1971 Hilla renamed Babil.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Renamed Babil 1971 (no change of extent). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Wasit",
+      "names": {
+        "en": "Wasit Governorate (Kut until 1976)",
+        "ja": "ワーシト県（1976年までクート）",
+        "local": "محافظة واسط"
+      },
+      "wikidata": "Q189747",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B1283467893722",
+            "IRQ-ADM2-34846034B89044527210900",
+            "IRQ-ADM2-34846034B47380320671203",
+            "IRQ-ADM2-34846034B69182583813986",
+            "IRQ-ADM2-34846034B90360229888797"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
+              "title": "en.Wikipedia «1975 Algiers Agreement» (oldid 1366753231)",
+              "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Renamed Wasit 1976-02 (no change of extent). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Maysan",
+      "names": {
+        "en": "Maysan Governorate (Amara until 1976)",
+        "ja": "マイサーン県（1976年までアマーラ）",
+        "local": "محافظة ميسان"
+      },
+      "wikidata": "Q213170",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B15043886970359",
+            "IRQ-ADM2-34846034B98238894977989",
+            "IRQ-ADM2-34846034B74630941173951",
+            "IRQ-ADM2-34846034B34105115765151",
+            "IRQ-ADM2-34846034B45052357299579",
+            "IRQ-ADM2-34846034B65265349522697"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
+              "title": "en.Wikipedia «1975 Algiers Agreement» (oldid 1366753231)",
+              "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Renamed Maysan 1976-02 (no change of extent). Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Basra",
+      "names": {
+        "en": "Basra Governorate",
+        "ja": "バスラ県",
+        "local": "محافظة البصرة"
+      },
+      "wikidata": "Q193551",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B47596068894282",
+            "IRQ-ADM2-34846034B27642135170661",
+            "IRQ-ADM2-34846034B80013069152420",
+            "IRQ-ADM2-34846034B66422309861537",
+            "IRQ-ADM2-34846034B64994125853328",
+            "IRQ-ADM2-34846034B69957241231378",
+            "IRQ-ADM2-34846034B84303625922159"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1366948448",
+              "title": "en.Wikipedia «Iraq–Kuwait border» (oldid 1366948448)",
+              "says": "UN demarcation 1992–93 followed the 1932 line with minor adjustments; Iraq accepted the border in November 1994.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
+              "title": "en.Wikipedia «1975 Algiers Agreement» (oldid 1366753231)",
+              "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. The 1990–91 annexation of Kuwait (Kuwait governorate, Saddamiyat al-Mitla added to Basra) lies outside these atoms. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Iran line is today’s; the 1937 treaty line in the Shatt al-Arab and the 1980–1990 repudiation of the 1975 line are not drawn. The Kuwait line is today’s UN-demarcated line (1993); before Iraq accepted it in November 1994 the 1932/1963 line differed slightly."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:DhiQar",
+      "names": {
+        "en": "Dhi Qar Governorate (Muntafiq until 1962, Nasiriyah until 1976)",
+        "ja": "ジーカール県（1962年までムンタフィク、1976年までナーシリーヤ）",
+        "local": "محافظة ذي قار"
+      },
+      "wikidata": "Q215649",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B98077762120905",
+            "IRQ-ADM2-34846034B93046718311053",
+            "IRQ-ADM2-34846034B42892596396596",
+            "IRQ-ADM2-34846034B33180945258667",
+            "IRQ-ADM2-34846034B62362991729870"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "~1962 Dulaim renamed Ramadi and Muntafiq renamed Nasiriyah; ~1970 liwas became muhafazat; 1971 Hilla renamed Babil.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Renamings do not change extent. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Qadisiyah",
+      "names": {
+        "en": "Al-Qādisiyyah Governorate (Diwaniya until 1976)",
+        "ja": "カーディーシーヤ県（1976年までディーワーニーヤ）",
+        "local": "محافظة القادسية"
+      },
+      "wikidata": "Q62987",
+      "spans": [
+        {
+          "from": "1932-10-03",
+          "precision": "day",
+          "to": "1969-06-26",
+          "atoms": [
+            "IRQ-ADM2-34846034B52721484909076",
+            "IRQ-ADM2-34846034B39567841057501",
+            "IRQ-ADM2-34846034B85923649366484",
+            "IRQ-ADM2-34846034B69027693964314",
+            "IRQ-ADM2-34846034B29652817116796",
+            "IRQ-ADM2-34846034B6386295193387",
+            "IRQ-ADM2-34846034B72933378732296",
+            "IRQ-ADM2-34846034B73479794656328",
+            "IRQ-ADM2-34846034B29737598200853",
+            "IRQ-ADM2-34846034B93641163495115",
+            "IRQ-ADM2-34846034B35255353982404"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1373622595",
+              "title": "en.Wikipedia «Al-Qādisiyyah Governorate» (oldid 1373622595)",
+              "says": "Before 1976 it was part of ad-Diwaniyah Governorate, along with al-Muthanna and Najaf.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=75809830",
+              "title": "ar.Wikipedia «محافظة المثنى» (oldid 75809830)",
+              "says": "Samawa was a qadha of Diwaniya liwa until 26 June 1969, when it was made independent; under the governorates law of 1 October 1969 it became the centre of the new Muthanna governorate.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "From Iraq’s independence (3 Oct 1932); the 14-liwa layout is attested from the 1935 population figures on, and no change before 1969 is listed. Diwaniya liwa then included today’s Muthanna and Najaf. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Liwa lines before 1976 are today’s district lines carried back; Statoids notes many minor inter-province changes, especially in the desert, that no source dates. The Saudi line is today’s; the 1922–1982 neutral zone (Iraqi half now in Al-Salman district) is drawn as Iraqi. OCHA’s Al-Najaf district contains the Nukhayb desert, legally Anbar (Karbala for an undated spell in the 1970s): the Anbar–Najaf–Karbala desert line is approximate."
+          }
+        },
+        {
+          "from": "1969-06-26",
+          "precision": "day",
+          "to": "1976-02",
+          "atoms": [
+            "IRQ-ADM2-34846034B52721484909076",
+            "IRQ-ADM2-34846034B39567841057501",
+            "IRQ-ADM2-34846034B85923649366484",
+            "IRQ-ADM2-34846034B69027693964314",
+            "IRQ-ADM2-34846034B29737598200853",
+            "IRQ-ADM2-34846034B93641163495115",
+            "IRQ-ADM2-34846034B35255353982404"
+          ],
+          "sources": [
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=75809830",
+              "title": "ar.Wikipedia «محافظة المثنى» (oldid 75809830)",
+              "says": "Samawa was a qadha of Diwaniya liwa until 26 June 1969, when it was made independent; under the governorates law of 1 October 1969 it became the centre of the new Muthanna governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1373622595",
+              "title": "en.Wikipedia «Al-Qādisiyyah Governorate» (oldid 1373622595)",
+              "says": "Before 1976 it was part of ad-Diwaniyah Governorate, along with al-Muthanna and Najaf.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "After Samawa (Muthanna) was made independent on 26 June 1969. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "Najaf, Kufa and Manathera are drawn in Diwaniya until 1976 (Wikipedia); Statoids instead says Najaf split from Al-Muthanna. The Saudi line is today’s; the 1922–1982 neutral zone (Iraqi half now in Al-Salman district) is drawn as Iraqi. OCHA’s Al-Najaf district contains the Nukhayb desert, legally Anbar (Karbala for an undated spell in the 1970s): the Anbar–Najaf–Karbala desert line is approximate."
+          }
+        },
+        {
+          "from": "1976-02",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B52721484909076",
+            "IRQ-ADM2-34846034B39567841057501",
+            "IRQ-ADM2-34846034B85923649366484",
+            "IRQ-ADM2-34846034B69027693964314"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1373622595",
+              "title": "en.Wikipedia «Al-Qādisiyyah Governorate» (oldid 1373622595)",
+              "says": "Before 1976 it was part of ad-Diwaniyah Governorate, along with al-Muthanna and Najaf.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "After Najaf split off (1976-02); renamed Al-Qadisiyah at the same time. No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021)."
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Muthanna",
+      "names": {
+        "en": "Al Muthanna Governorate",
+        "ja": "ムサンナー県",
+        "local": "محافظة المثنى"
+      },
+      "wikidata": "Q212761",
+      "spans": [
+        {
+          "from": "1969-06-26",
+          "precision": "day",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B29652817116796",
+            "IRQ-ADM2-34846034B6386295193387",
+            "IRQ-ADM2-34846034B72933378732296",
+            "IRQ-ADM2-34846034B73479794656328"
+          ],
+          "sources": [
+            {
+              "url": "https://ar.wikipedia.org/w/index.php?oldid=75809830",
+              "title": "ar.Wikipedia «محافظة المثنى» (oldid 75809830)",
+              "says": "Samawa was a qadha of Diwaniya liwa until 26 June 1969, when it was made independent; under the governorates law of 1 October 1969 it became the centre of the new Muthanna governorate.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1338002913",
+              "title": "en.Wikipedia «Saudi Arabian–Iraqi neutral zone» (oldid 1338002913)",
+              "says": "Partition agreed 26 Dec 1981, approved by Iraq 28 Jan 1982; divided between 28 Jan and 30 Jul 1982.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "Changes listed after ~1955: renamings (~1962, 1971, 1976-02, ~2006), Najaf and Salah ad-Din split off in 1976-02, Halabja split from Sulaymaniyah 2014-03-16; no other boundary change is listed.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Samawa qadha made independent of Diwaniya on 26 June 1969; a governorate under the law applied from 1 October 1969. No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Saudi line is today’s; the 1922–1982 neutral zone (Iraqi half now in Al-Salman district) is drawn as Iraqi. The Kuwait line is today’s UN-demarcated line (1993); before Iraq accepted it in November 1994 the 1932/1963 line differed slightly."
+          }
+        }
+      ]
+    },
+    {
+      "id": "IRQ:Najaf",
+      "names": {
+        "en": "Najaf Governorate",
+        "ja": "ナジャフ県",
+        "local": "محافظة النجف"
+      },
+      "wikidata": "Q192882",
+      "spans": [
+        {
+          "from": "1976-02",
+          "precision": "month",
+          "to": null,
+          "atoms": [
+            "IRQ-ADM2-34846034B29737598200853",
+            "IRQ-ADM2-34846034B93641163495115",
+            "IRQ-ADM2-34846034B35255353982404"
+          ],
+          "sources": [
+            {
+              "url": "https://statoids.com/uiq.html",
+              "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+              "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1373622595",
+              "title": "en.Wikipedia «Al-Qādisiyyah Governorate» (oldid 1373622595)",
+              "says": "Before 1976 it was part of ad-Diwaniyah Governorate, along with al-Muthanna and Najaf.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1382126068",
+              "title": "en.Wikipedia «Governorates of Iraq» (oldid 1382126068)",
+              "says": "Former governorates: Mosul is today Ninawa and Duhok; Diwaniya is Al-Qadisiyyah, Muthanna and Najaf; Baghdad is Baghdad and Saladin; Dulaim (−1962), Ramadi (1962–1976) is Al Anbar.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1338002913",
+              "title": "en.Wikipedia «Saudi Arabian–Iraqi neutral zone» (oldid 1338002913)",
+              "says": "Partition agreed 26 Dec 1981, approved by Iraq 28 Jan 1982; divided between 28 Jan and 30 Jul 1982.",
+              "accessed": "2026-12-04"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1383371338",
+              "title": "en.Wikipedia «Nukhayb» (oldid 1383371338)",
+              "says": "Nukhayb lies in Anbar (Rutba district); before the 1940s and during a short period in the 1970s it was administered by Karbala Governorate.",
+              "accessed": "2026-12-04"
+            }
+          ],
+          "dateNote": "Split off in 1976-02 (Statoids; day not found). No transfer of a district across this governorate’s line is listed by Statoids or Wikipedia for this span; a sub-district transfer not recorded there would invalidate it. Outline = union of today’s districts (geoBoundaries IRQ ADM2, OCHA/Iraq CSO 2021).",
+          "line": {
+            "certainty": "approximate",
+            "note": "OCHA’s Al-Najaf district contains the Nukhayb desert, legally Anbar (Karbala for an undated spell in the 1970s): the Anbar–Najaf–Karbala desert line is approximate. The Saudi line is today’s; the 1922–1982 neutral zone (Iraqi half now in Al-Salman district) is drawn as Iraqi."
+          }
+        }
+      ]
     }
-   ]
-  }
- ],
- "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Iraqi liwas/governorates before 1977 (14 liwas c.1955; Dahuk and Muthanna 1969; 1976 reorganisation)",
-   "from": "1932-10-03",
-   "to": "1977-01-01",
-   "why": "1976 changes moved whole districts between Kirkuk, Sulaymaniyah, Diyala, Salah ad-Din, Mosul and Baghdad, and the day is not established; earlier lines run inside modern atoms. Not attempted.",
-   "checked": [
-    "statoids.com/uiq.html",
-    "Kirkuk Governorate oldid 1373617456",
-    "Governorates of Iraq (Wikipedia)"
-   ],
-   "needs": "district atoms (OCHA COD-AB Iraq ADM2 or geoBoundaries IRQ ADM2 — check licence) and RCC decrees of 1969/1976"
-  },
-  {
-   "what": "Baghdad governorate",
-   "unit": "IRQ:Baghdad",
-   "atoms": [
-    "IRQ-3063"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "NE Baghdad (659 km²) is the city only: Mahmudiya falls in NE Babil, Abu Ghraib in NE Anbar, Tarmiyah and Taji in NE Salah ad-Din, Salman Pak in NE Diyala — all legally Baghdad governorate. The NE lines are not the governorate's lines at any date.",
-   "checked": [
-    "point-in-polygon tests on NE geometry",
-    "statoids.com/uiq.html",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "district atoms (OCHA COD-AB Iraq ADM2 / geoBoundaries IRQ ADM2) — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Babil governorate",
-   "unit": "IRQ:Babil",
-   "atoms": [
-    "IRQ-3472"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "NE Babil contains Mahmudiya district of Baghdad governorate.",
-   "checked": [
-    "point-in-polygon tests",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "district atoms — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Al Anbar governorate",
-   "unit": "IRQ:Anbar",
-   "atoms": [
-    "IRQ-3471"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "NE Anbar contains Abu Ghraib (Baghdad governorate); its line with Karbala depends on Nukhayb, administered by Karbala for a short undated period in the 1970s.",
-   "checked": [
-    "point-in-polygon tests",
-    "Nukhayb oldid 1376947735",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "district atoms and the dates of the Nukhayb transfers — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Salah ad-Din governorate",
-   "unit": "IRQ:SalahAdDin",
-   "atoms": [
-    "IRQ-3052"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "NE Salah ad-Din contains Tarmiyah and Taji (Baghdad governorate).",
-   "checked": [
-    "point-in-polygon tests",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "district atoms — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Diyala governorate",
-   "unit": "IRQ:Diyala",
-   "atoms": [
-    "IRQ-3243"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "NE Diyala contains Salman Pak / Mada'in (Baghdad governorate); Diyala also borders Iran where the Algiers line was not implemented (Zain al-Qaws, Saif Saad) before 1980.",
-   "checked": [
-    "point-in-polygon tests",
-    "1975 Algiers Agreement oldid 1366753231",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "district atoms — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Karbala governorate",
-   "unit": "IRQ:Karbala",
-   "atoms": [
-    "IRQ-3062"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "Nukhayb (now Anbar, outside NE Karbala) was administered by Karbala for a short period in the 1970s; the end of that period is not dated, so no start for the NE outline can be given.",
-   "checked": [
-    "Nukhayb oldid 1376947735",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "the decree returning Nukhayb to Anbar — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Erbil and Ninawa governorates",
-   "unit": "IRQ:Erbil",
-   "atoms": [
-    "IRQ-3050",
-    "IRQ-3051"
-   ],
-   "from": "1977-01-01",
-   "to": null,
-   "why": "NE puts Makhmur district in Arbil; legally it was Ninawa before 1991 and after 2008 (in Erbil 2003–2008, date of legal basis unclear). Neither governorate is an NE atom at a documented date.",
-   "checked": [
-    "Makhmur district oldid 1376445676",
-    "point-in-polygon test (Makhmur → IRQ-3050)",
-    "geoBoundaries IRQ ADM2 (gb-adm2@2026-10-06; OCHA/Iraq CSO, 101 districts, 2021), examined 2026-10-06: the features carry no governorate code, Baghdad’s legal districts must be assigned by hand, and the district lines do not reproduce the governorates’ stated areas (Najaf districts 40,151 km² vs 28,824 official; Anbar 123,787 vs 138,501 — the Nukhayb desert lies inside OCHA’s Al-Najaf district)"
-   ],
-   "needs": "Makhmur district atom (OCHA COD-AB Iraq ADM2) — the gb ADM2 set alone does not settle it (see checked)"
-  },
-  {
-   "what": "Maysan and Wasit during the abrogation of the Algiers line",
-   "unit": "IRQ:Maysan@1977",
-   "atoms": [
-    "IRQ-3226",
-    "IRQ-3227"
-   ],
-   "from": "1980-09-17",
-   "to": "1991",
-   "why": "Iraq repudiated the 1975 boundary; the line in force until its restoration (1990, day not found) is not the NE line.",
-   "checked": [
-    "1975 Algiers Agreement oldid 1366753231",
-    "Iran–Iraq border oldid 1350875567"
-   ],
-   "needs": "date of Iraq's 1990 acceptance of the 1975 line"
-  },
-  {
-   "what": "Sulaymaniyah during the abrogation of the Algiers line",
-   "unit": "IRQ:Sulaymaniyah@1977",
-   "atoms": [
-    "IRQ-3242"
-   ],
-   "from": "1980-09-17",
-   "to": "1991",
-   "why": "As Maysan.",
-   "checked": [
-    "1975 Algiers Agreement oldid 1366753231"
-   ],
-   "needs": "date of Iraq's 1990 acceptance"
-  },
-  {
-   "what": "Sulaymaniyah after Halabja (KRG governorate, not enacted federally)",
-   "unit": "IRQ:Sulaymaniyah@1977",
-   "atoms": [
-    "IRQ-3242"
-   ],
-   "from": "2014-03-13",
-   "to": null,
-   "why": "NE has no Halabja atom; whether Halabja is a first-level unit is itself contested (KRG yes, federal parliament never voted).",
-   "checked": [
-    "Halabja Governorate oldid 1376078645",
-    "statoids.com/uiq.html"
-   ],
-   "needs": "Halabja district atom and a decision on which legal order to draw"
-  },
-  {
-   "what": "Basra before Iraq accepted the UN Kuwait boundary",
-   "unit": "IRQ:Basra@1994",
-   "atoms": [
-    "IRQ-3222"
-   ],
-   "from": "1977-01-01",
-   "to": "1994-12",
-   "why": "Algiers line abrogated 1980–1990; Saddamiyat al-Mitla added to Basra 1990–91; UN demarcation (1993) adjusted the Kuwait line, accepted by Iraq only in November 1994.",
-   "checked": [
-    "Iraq–Kuwait border oldid 1366948448",
-    "1975 Algiers Agreement oldid 1366753231"
-   ],
-   "needs": "nothing finer for the international line; pre-1993 line needs the 1963 agreed minutes geometry"
-  },
-  {
-   "what": "Najaf and Muthanna before the neutral-zone partition",
-   "unit": "IRQ:Muthanna@1982",
-   "atoms": [
-    "IRQ-3061",
-    "IRQ-3223"
-   ],
-   "from": "1977-01-01",
-   "to": "1982-07-30",
-   "why": "Neutral zone (Iraqi half now inside NE Muthanna) was a condominium until 1982; the 1981 treaty also re-aligned the middle-south sector.",
-   "checked": [
-    "Saudi Arabian–Iraqi neutral zone oldid 1338002913",
-    "Iraq–Saudi Arabia border oldid 1364984888"
-   ],
-   "needs": "neutral-zone polygon (pre-1982)"
-  }
- ]
+  ],
+  "events": [
+    {
+      "date": "1962",
+      "precision": "year",
+      "what": "Dulaim liwa renamed Ramadi; Muntafiq renamed Nasiriyah (Statoids: ~1962)",
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "~1962 Dulaim renamed Ramadi and Muntafiq renamed Nasiriyah; ~1970 liwas became muhafazat; 1971 Hilla renamed Babil.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1389366710",
+          "title": "en.Wikipedia «Al Anbar Governorate» (oldid 1389366710)",
+          "says": "Known as Ramadi Governorate until 1976, when it was renamed Al Anbar, and as Dulaim before 1962.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1969-05-27",
+      "precision": "day",
+      "what": "Dahuk governorate separated from Mosul",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1389197896",
+          "title": "en.Wikipedia «Duhok Governorate» (oldid 1389197896)",
+          "says": "Established on 27 May 1969, previously part of Nineveh Governorate.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1969-06-26",
+      "precision": "day",
+      "what": "Samawa qadha separated from Diwaniya; Muthanna governorate under the law applied 1 Oct 1969",
+      "sources": [
+        {
+          "url": "https://ar.wikipedia.org/w/index.php?oldid=75809830",
+          "title": "ar.Wikipedia «محافظة المثنى» (oldid 75809830)",
+          "says": "Samawa was a qadha of Diwaniya liwa until 26 June 1969, when it was made independent; under the governorates law of 1 October 1969 it became the centre of the new Muthanna governorate.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1969",
+      "precision": "year",
+      "what": "Liwas renamed muhafazat (governorates)",
+      "sources": [
+        {
+          "url": "https://ar.wikipedia.org/w/index.php?oldid=77414305",
+          "title": "ar.Wikipedia «محافظات العراق» (oldid 77414305)",
+          "says": "The governorates were called liwas until 1969, when they were renamed muhafazat.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "~1962 Dulaim renamed Ramadi and Muntafiq renamed Nasiriyah; ~1970 liwas became muhafazat; 1971 Hilla renamed Babil.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1971",
+      "precision": "year",
+      "what": "Hilla renamed Babil",
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "~1962 Dulaim renamed Ramadi and Muntafiq renamed Nasiriyah; ~1970 liwas became muhafazat; 1971 Hilla renamed Babil.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1976-01-29",
+      "precision": "day",
+      "what": "Salah ad-Din created from Baghdad; Kirkuk’s Chamchamal and Kalar to Sulaymaniyah, Kifri to Diyala, Tooz to Salah ad-Din; Zab from Mosul to Kirkuk (transfers dated only to 1976)",
+      "sources": [
+        {
+          "url": "https://ar.wikipedia.org/w/index.php?oldid=76975212",
+          "title": "ar.Wikipedia «محافظة صلاح الدين» (oldid 76975212)",
+          "says": "Salah ad-Din governorate was created on 29 January 1976, becoming the republic’s eighteenth governorate.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387070527",
+          "title": "en.Wikipedia «Kirkuk Governorate» (oldid 1387070527)",
+          "says": "Borders altered in 1976: four districts went to Sulaymaniyah, Diyala and Saladin; Kirkuk received the Zab district from Mosul. Named At-Ta’mim from 1976; the name Kirkuk was restored after 2005.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1389375600",
+          "title": "en.Wikipedia «Disputed territories of Northern Iraq» (oldid 1389375600)",
+          "says": "Kirkuk’s pre-1968 borders included Chamchamal and Kalar (now Sulaymaniyah), Tooz (now Salah ad Din) and Kifri (now Diyala); Makhmur district has been separated from the rest of its governorate since 1991.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1976-02",
+      "precision": "month",
+      "what": "Najaf split off; renamings Maysan, Al-Qadisiyah, At-Ta’mim, Wasit, Ninawa, Dhi Qar, Al-Anbar",
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "1976-02: Amara→Maysan, Diwaniya→Al-Qadisiyah, Kirkuk→At-Ta’mim, Kut→Wasit, Mosul→Ninawa, Nasiriya→Dhi Qar, Ramadi→Al-Anbar; An-Najaf and Salah ad-Din split off.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1980-09-17",
+      "precision": "day",
+      "what": "Iraq abrogates the 1975 Algiers boundary (international line; not drawn by this dossier)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1366753231",
+          "title": "en.Wikipedia «1975 Algiers Agreement» (oldid 1366753231)",
+          "says": "Treaty in force 1976; abrogated by Iraq on 17 September 1980; war ended with return to the 1975 agreement.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1982-07-30",
+      "precision": "day",
+      "what": "Iraq–Saudi neutral zone divided (latest bound; international line; not drawn by this dossier)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1338002913",
+          "title": "en.Wikipedia «Saudi Arabian–Iraqi neutral zone» (oldid 1338002913)",
+          "says": "Partition agreed 26 Dec 1981, approved by Iraq 28 Jan 1982; divided between 28 Jan and 30 Jul 1982.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1990-08-28",
+      "precision": "day",
+      "what": "Iraq declares occupied Kuwait its 19th governorate (outside the IRQ atoms; ended 26 Feb 1991)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1366948448",
+          "title": "en.Wikipedia «Iraq–Kuwait border» (oldid 1366948448)",
+          "says": "UN demarcation 1992–93 followed the 1932 line with minor adjustments; Iraq accepted the border in November 1994.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1994-11",
+      "precision": "month",
+      "what": "Iraq accepts the UN-demarcated Kuwait boundary (international line; not drawn by this dossier)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1366948448",
+          "title": "en.Wikipedia «Iraq–Kuwait border» (oldid 1366948448)",
+          "says": "UN demarcation 1992–93 followed the 1932 line with minor adjustments; Iraq accepted the border in November 1994.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "2003",
+      "precision": "year",
+      "what": "Makhmur district administered by Erbil until 2008 (no change in Iraqi law; drawn in Ninawa)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376445676",
+          "title": "en.Wikipedia «Makhmur District» (oldid 1376445676)",
+          "says": "Before 1991 Makhmur was part of Nineveh; it became part of Erbil Governorate in 2003 until 2008, when the KRG handed it to the federal government; today administered as part of Ninawa.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "2014-03-13",
+      "precision": "day",
+      "what": "Kurdistan Region establishes Halabja governorate from Sulaymaniyah (not enacted federally within this scope)",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1376078645",
+          "title": "en.Wikipedia «Halabja Governorate» (oldid 1376078645)",
+          "says": "The Kurdistan Region made Halabja district its fourth governorate on 13 March 2014; a federal cabinet bill of 31 Dec 2013 was not passed by the Iraqi parliament.",
+          "accessed": "2026-12-04"
+        },
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "2014-03-16: Halabja province split from As-Sulaymaniyah by the Kurdistan Regional Government; Iraqi law makes no provision for forming new provinces.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    }
+  ],
+  "counts": [
+    {
+      "date": "1947-10-19",
+      "n": 14,
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1957-10-12",
+      "n": 14,
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "About 1955 Iraq had 14 liwas (Amara, Arbil, Baghdad, Basra, Diwaniya, Diyala, Dulaim, Hilla, Karbala, Kirkuk, Kut, Mosul, Muntafiq, Sulaimani), with populations for 1935, 1947 and 1957 and their modern equivalents.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1977-10-17",
+      "n": 18,
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "Census populations of 1977-10-17, 1987-10-17 and 1997-10-16 are given for 18 provinces.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1987-10-17",
+      "n": 18,
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "Census populations of 1977-10-17, 1987-10-17 and 1997-10-16 are given for 18 provinces.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    },
+    {
+      "date": "1997-10-16",
+      "n": 18,
+      "sources": [
+        {
+          "url": "https://statoids.com/uiq.html",
+          "title": "Statoids — Governorates of Iraq, change history (Gwillim Law, updated 2015-10-26)",
+          "says": "Census populations of 1977-10-17, 1987-10-17 and 1997-10-16 are given for 18 provinces.",
+          "accessed": "2026-12-04"
+        }
+      ]
+    }
+  ],
+  "atomsOutside": [],
+  "unresolved": []
 }
