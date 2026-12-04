@@ -1,6 +1,14 @@
-import { SOURCE as RISTAT, fetchRaw, harvest as readRistat } from './ristat.mjs';
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { SOURCE as RISTAT, fetchRaw as fetchRistat, harvest as readRistat } from './ristat.mjs';
 
-export { fetchRaw };
+export async function fetchRaw() {
+  const file = await fetchRistat();
+  const hash = createHash('sha1').update(fs.readFileSync(file)).digest('hex');
+  if (hash !== 'cb2ebb7e346500e670bcf39c079fd2258dcebe3d')
+    throw new Error('RISTAT continuity: the provinces file does not match the reviewed version 4.0');
+  return file;
+}
 export const SOURCE = { ...RISTAT, key: 'ristat-rsfsr', title: 'Russian Empire Historical GIS Maps (1897) — geometry checked against RSFSR records' };
 
 const continuity = {

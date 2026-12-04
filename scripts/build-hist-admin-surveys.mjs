@@ -171,19 +171,19 @@ export const GOVERNANCE = {
     method: 'Keep the approximate Rusmap polygons and limit their display to periods supported by the maps, territorial rosters and transfer decrees in the reviewed extract. Existing coverage must come from equivalent administrative units.',
     resolution: 'Publisher coordinates at full resolution; dates retain the precision of their evidence',
     completeness: 'Reviewed governorate outlines only',
-    upstreams: [{
-      publisher: 'A. D. Volkov, Historical Map of Russia',
-      url: 'https://rusmap.org/data/',
-      licence: 'ODbL 1.0',
-      licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
-      attribution: true, creditRequired: true,
-      paidBy: 'Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)',
-    }],
+    publisher: 'A. D. Volkov, Historical Map of Russia',
+    url: 'https://rusmap.org/data/',
     licence: 'ODbL 1.0',
     licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)',
     priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
     cadence: 'static',
-    cadenceBasis: { kind: 'measured', observed: 'reviewed 30 November 2026 export', expires: 'when a later export is reviewed', canon: 'scripts/histsurveys/rusmap-record.json' },
+    cadenceBasis: { kind: 'measured', observed: 'reviewed the 2026-11-30 export on 2026-12-04', expires: 'when a later export is reviewed', canon: 'scripts/histsurveys/rusmap-record.json' },
+    retrievedAt: '2026-12-04', generatedAt: '2026-12-04', asOf: '1914–1925',
+    accuracy: 'Approximate source lines checked against contemporary maps and legal transfers; publisher vertices retained without adjustment.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 4, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
   'data/hist-admin-surveys-ristat-rsfsr.js': {
@@ -192,17 +192,19 @@ export const GOVERNANCE = {
     method: 'Match the RISTAT governorate perimeter to the contemporary provincial district roster and bound it by restoration of administration and the interstate transfer',
     resolution: 'Coordinates at the harvester’s precision; month-precision start, day-precision end',
     completeness: 'Kursk Governorate only',
-    upstreams: [{
-      publisher: 'Electronic Repository of Russian Historical Statistics (RISTAT)',
-      url: 'https://doi.org/10.34894/NQOASN',
-      licence: 'CC0 1.0 with a request for attribution',
-      licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-      attribution: false, creditRequired: false,
-      paidBy: 'Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)',
-    }],
+    publisher: 'Electronic Repository of Russian Historical Statistics (RISTAT)',
+    url: 'https://doi.org/10.34894/NQOASN',
+    licence: 'CC0 1.0 with a request for attribution',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    attribution: false, creditRequired: false,
+    paidBy: 'Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)',
     priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
     cadence: 'static',
-    cadenceBasis: { kind: 'measured', observed: 'RISTAT version 3 and published archive records', expires: 'when a finer dated geometry is available', canon: 'scripts/histsurveys/ristat-rsfsr.mjs' },
+    cadenceBasis: { kind: 'measured', observed: 'on 2026-12-02 the version 4.0 provincial file and the published archive records were checked', expires: 'when a finer dated geometry is available', canon: 'scripts/histsurveys/ristat-rsfsr.mjs' },
+    retrievedAt: '2026-12-02', generatedAt: '2026-12-04', asOf: '1919–1925',
+    accuracy: 'The archival district register attests the use of the 1897 source perimeter before the named transfers, including Putivl.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 1, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
   'data/hist-admin-surveys-transcultural.js': {
@@ -211,17 +213,19 @@ export const GOVERNANCE = {
     method: 'Use census geometry, combining mapped subordinates with their parent as defined by contemporary decrees. The legal start limits the use of the census geometry where a unit formed or changed that year.',
     resolution: 'Coordinates at the harvester’s precision, with the antimeridian split and no overview simplification',
     completeness: 'The 1926 census and two independently reviewed Orenburg intervals. Union republics and subordinate districts are outside this first-level RSFSR set',
-    upstreams: [{
-      publisher: 'Transcultural Empire project (Heidelberg University / Freie Universität Berlin), heiDATA',
-      url: 'https://doi.org/10.11588/data/10064',
-      licence: 'CC BY 4.0',
-      licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
-      attribution: true, creditRequired: true,
-      paidBy: 'Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)',
-    }],
+    publisher: 'Transcultural Empire project (Heidelberg University / Freie Universität Berlin), heiDATA',
+    url: 'https://doi.org/10.11588/data/10064',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)',
     priority: { rank: 'surveyed record', over: 'yields to nearly complete coverage by equivalent OHM subdivisions' },
     cadence: 'static',
-    cadenceBasis: { kind: 'measured', observed: '1926 census GIS, version 3.0', expires: 'when a publisher announces a new edition', canon: 'scripts/histsurveys/transcultural.mjs' },
+    cadenceBasis: { kind: 'measured', observed: 'on 2026-12-02 the 1926 census GIS, version 3.0, was checked', expires: 'when a publisher announces a new edition', canon: 'scripts/histsurveys/transcultural.mjs' },
+    retrievedAt: '2026-12-02', generatedAt: '2026-12-04', asOf: '1926-12-17',
+    accuracy: 'Historical census cartography at the coordinates supplied by the publisher; independently checked territorial status and limited Orenburg dates.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 34, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
   'data/hist-admin-surveys-ohm-rsfsr.js': {
@@ -230,17 +234,19 @@ export const GOVERNANCE = {
     method: 'Assemble each reviewed OHM relation from its member ways and draw the complete boundaries even where live tiles carry only part of a relation.',
     resolution: 'Original member-way coordinates without rounding or simplification; day-precision spans',
     completeness: 'The three reviewed relations only',
-    upstreams: [{
-      publisher: 'OpenHistoricalMap contributors',
-      url: 'https://www.openhistoricalmap.org/',
-      licence: 'CC0 1.0',
-      licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
-      attribution: false, creditRequired: false,
-      paidBy: 'OpenHistoricalMap (CC0 1.0)',
-    }],
+    publisher: 'OpenHistoricalMap contributors',
+    url: 'https://www.openhistoricalmap.org/',
+    licence: 'CC0 1.0',
+    licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    attribution: false, creditRequired: false,
+    paidBy: 'OpenHistoricalMap (CC0 1.0)',
     priority: { rank: 'dated OHM relations', over: 'covers both historical Siberian Krai outlines, so the census snapshot can yield at the same level' },
     cadence: 'static',
-    cadenceBasis: { kind: 'measured', observed: 'OHM relations downloaded 4 December 2026', expires: 'when a reviewed relation gains a new version', canon: 'scripts/histsurveys/ohm-rsfsr-record.json' },
+    cadenceBasis: { kind: 'measured', observed: 'OHM relations downloaded on 2026-12-04', expires: 'when a reviewed relation gains a new version', canon: 'scripts/histsurveys/ohm-rsfsr-record.json' },
+    retrievedAt: '2026-12-04', generatedAt: '2026-12-04', asOf: '1923–1934',
+    accuracy: 'Positions exactly as published for each reviewed OHM relation; dates checked against the reorganization decrees.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 3, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
 };
@@ -481,7 +487,10 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
   });
   const src = Object.values(sources).map((s) => s.publisher + ', ' + s.title + ' (' + s.licence + ')').join(' · ') + ' · assembled by scripts/build-hist-admin-surveys.mjs'
     + (G.nonCommercial ? ' · this file: CC BY-NC-SA 4.0' : '');
-  const data = { v: 1, src, built: new Date().toISOString().slice(0, 10), tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
+  const provenance = G.surveyPublisher ? GOVERNANCE[G.file] : null;
+  const built = new Date().toISOString().slice(0, 10);
+  const data = { v: 1, src, ...(provenance ? { ...provenance, generatedAt: built } : {}),
+    built, tolerance: TOL, decimals: DEC, levels: [LEVEL], dateSemantics: 'exclusive-end',
     ...(G.licence || G.nonCommercial ? { licence: G.licence || 'CC BY-NC-SA 4.0' } : {}),
     ...(sourceCoordinates ? { precision: { sourceCoordinates: true } } : {}), sources, dates, rings, feats };
   const out = path.join(ROOT, G.file);
@@ -504,7 +513,10 @@ async function checkGovernance(fail) {
   const rows = ROW_BY_URL;
   for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
     if (!fs.existsSync(path.join(ROOT, G.file))) continue;
-    const d = loadBundle(G.file), decl = (GOVERNANCE[G.file] || {}).upstreams || [];
+    const d = loadBundle(G.file), record = GOVERNANCE[G.file] || {};
+    const decl = record.upstreams || (record.publisher ? [record] : []);
+    if (record.quality && (record.quality.rows !== d.feats.length || d.quality?.rows !== d.feats.length))
+      fail.push(G.file + ': the published row count changed — record the actual measurement in GOVERNANCE');
     const want = Object.keys(d.sources || {}).map((k) => S[k]).filter(Boolean);
     if (decl.length !== want.length) fail.push(G.file + ': GOVERNANCE names ' + decl.length + ' publisher(s), the bundle credits ' + want.length + ' — rewrite the literal from scripts/histsurveys/*.mjs SOURCE');
     for (const w of want) {
