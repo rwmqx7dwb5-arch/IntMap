@@ -29,9 +29,14 @@ export function registerGisRecoveryTests() {
       await Promise.all([store.settle(), store.settle()]);
       const before = (await store.geometryAt(0)).coordinates;
       add(2);
-      await store.settle();
+      const failure = await store.settle().then(() => null, error => ({ why: error.why, ...error.detail }));
       const after = (await store.geometryAt(0)).coordinates;
       const stillResident = store.chunk(1)[0].geometry.coordinates;
+      let blocked;
+      try { add(3); } catch (error) { blocked = error.why; }
+      await store.resume();
+      const resumed = (await store.geometryAt(1)).coordinates;
+      const writesAfterResume = writes;
       await store.dispose();
       const db = await new Promise((resolve, reject) => {
         const request = indexedDB.open('intmap-gis-spill');
@@ -44,9 +49,12 @@ export function registerGisRecoveryTests() {
         request.onerror = () => reject(request.error);
       });
       db.close();
-      return {before, after, stillResident, stored, writes, error:store.spillError};
+      return {before, after, stillResident, stored, blocked, resumed, writesAfterResume,
+        failure: failure && { why: failure.why, reason: failure.reason, chunksWritten: failure.chunksWritten }};
     });
-    expect(result).toEqual({before:[0,0], after:[0,0], stillResident:[1,1], stored:0, writes:2, error:'storage quota'});
+    expect(result).toEqual({before:[0,0], after:[0,0], stillResident:[1,1], stored:0,
+      blocked:'chunk-spill-failed', resumed:[1,1], writesAfterResume:3,
+      failure:{why:'chunk-spill-failed', reason:'QuotaExceededError', chunksWritten:1}});
   });
 
   test('a changed declaration is independently recoverable and survives edit, undo and another checkpoint', async ({page}) => {
