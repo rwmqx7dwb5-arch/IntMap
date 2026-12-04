@@ -5443,13 +5443,45 @@
   {
    "date": "1978-12-29",
    "precision": "day",
-   "what": "Cao Lạng split into Cao Bằng and Lạng Sơn; Ngân Sơn and Chợ Rã to Cao Bằng, Đình Lập to Lạng Sơn, Duyên Hải to Hồ Chí Minh City; Hanoi enlarged from Hà Sơn Bình and Vĩnh Phú",
+   "what": "The National Assembly approves Hanoi's enlargement from Hà Sơn Bình and Vĩnh Phú. Cao Lạng splits into Cao Bằng and Lạng Sơn, with Ngân Sơn and Chợ Rã assigned to Cao Bằng and Đình Lập to Lạng Sơn. Duyên Hải goes to Hồ Chí Minh City.",
    "sources": [
+    {
+     "url": "https://thuvienso.quochoi.vn/handle/11742/18032",
+     "title": "National Assembly, resolution of 29 December 1978 approving provincial boundary adjustments",
+     "says": "Approves the revised boundaries of Hanoi, Hồ Chí Minh City, Hà Sơn Bình, Vĩnh Phú, Cao Lạng, Bắc Thái, Quảng Ninh and Đồng Nai.",
+     "accessed": "2026-12-04"
+    },
     {
      "url": "https://vi.wikipedia.org/w/index.php?title=%C4%90%C6%A1n_v%E1%BB%8B_h%C3%A0nh_ch%C3%ADnh_c%E1%BA%A5p_t%E1%BB%89nh_(Vi%E1%BB%87t_Nam)&oldid=75581808",
      "title": "Đơn vị hành chính cấp tỉnh (Việt Nam) — vi.wikipedia, oldid 75581808, section Lịch sử",
      "says": "Year-by-year provincial-level changes 1976–2008 down to single communes and hamlets moved between provinces (1993 Vũng Rô; 2008 Tân Đức and hamlet C10); none from 2008 to 2024.",
      "accessed": "2026-10-06"
+    }
+   ]
+  },
+  {
+   "date": "1979-02-17",
+   "precision": "day",
+   "what": "The Council of Government issues Decision 49-CP on commune and township boundaries within expanded Hanoi.",
+   "sources": [
+    {
+     "url": "https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Quyet-dinh-49-CP-dieu-chinh-dia-gioi-xa-thi-tran-huyen-Soc-Son-Me-Linh-Hoai-Duc-Phuc-Tho-Thanh-Tri-thuoc-Ha-Noi-58079.aspx",
+     "title": "Council of Government Decision 49-CP of 17 February 1979",
+     "says": "Adjusts communes and townships in Sóc Sơn, Mê Linh, Hoài Đức, Phúc Thọ and Thanh Trì to implement the 29 December resolution.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  },
+  {
+   "date": "1979-05-01",
+   "precision": "day",
+   "what": "Hanoi begins formally administering the enlarged city.",
+   "sources": [
+    {
+     "url": "https://dantocmiennui.baotintuc.vn/ha-noi-post130704.html",
+     "title": "Hanoi city history, Hà Nội vài nét tổng quan, reproduced by Vietnam News Agency",
+     "says": "Distinguishes the December 1978 approval from the start of formal administration on 1 May 1979 and records that Hà Đông was not handed over.",
+     "accessed": "2026-12-04"
     }
    ]
   },
@@ -5597,6 +5629,25 @@
    ]
   },
   {
+   "date": "1991-10-01",
+   "precision": "day",
+   "what": "Hà Tây formally begins work and Hòa Bình is reported as separating from Hà Sơn Bình.",
+   "sources": [
+    {
+     "url": "https://baochinhphu.vn/nhan-dip-dai-hoi-dang-bo-thanh-pho-ha-noi-lan-thu-xv-diem-lai-14-dai-hoi-dang-bo-10242860.htm",
+     "title": "Vietnam Government News, account of the Hanoi and Hà Tây Party congresses",
+     "says": "Distinguishes the August decision to divide Hà Sơn Bình from the date Hà Tây formally began work, 1 October 1991.",
+     "accessed": "2026-12-04"
+    },
+    {
+     "url": "https://www.vietnamplus.vn/ky-niem-130-nam-thanh-lap-va-25-nam-tai-lap-tinh-hoa-binh-post416912.vnp",
+     "title": "Vietnam News Agency, Hòa Bình provincial re-establishment anniversary",
+     "says": "Dates the separation of Hòa Bình from Hà Sơn Bình to 1 October 1991.",
+     "accessed": "2026-12-04"
+    }
+   ]
+  },
+  {
    "date": "1991-10-03",
    "precision": "day",
    "what": "The Council of Ministers establishes Bà Rịa–Vũng Tàu's provisional People's Committee.",
@@ -5735,10 +5786,16 @@
    "what": "Hà Tây, Mê Linh (Vĩnh Phúc) and four communes of Lương Sơn (Hòa Bình) merged into Hanoi (Resolution 15/2008/QH12)",
    "sources": [
     {
-     "url": "https://hethongphapluat.com/nghi-quyet-so-15-2008-qh12-ve-viec-dieu-chinh-dia-gioi-hanh-chinh-thanh-pho-ha-noi-va-mot-so-tinh-co-lien-quan-do-quoc-hoi-ban-hanh.html",
-     "title": "Nghị quyết số 15/2008/QH12 (Hanoi and related provinces)",
-     "says": "Merges all of Hà Tây, Mê Linh district (Vĩnh Phúc) and four Lương Sơn communes (Hòa Bình) into Hanoi; lists Hanoi's districts; in force 1 Aug 2008.",
-     "accessed": "2026-10-06"
+     "url": "https://vbpl.moj.gov.vn/thanhtrachinhphu/Pages/vbpq-toanvan.aspx?ItemID=31251&Keyword=",
+     "title": "National Assembly Resolution 15/2008/QH12 of 29 May 2008",
+     "says": "Effective 1 August 2008. Transfers all of Hà Tây province, Mê Linh district and the whole communes of Đông Xuân, Tiến Xuân, Yên Bình and Yên Trung to Hanoi.",
+     "accessed": "2026-12-04"
+    },
+    {
+     "url": "https://vanban.chinhphu.vn/default.aspx?docid=86463&pageid=27160",
+     "title": "Government Resolution 19/NQ-CP of 8 May 2009",
+     "says": "Establishes the district assignments within Hanoi. Đông Xuân is assigned to Quốc Oai, and Tiến Xuân, Yên Bình and Yên Trung to Thạch Thất.",
+     "accessed": "2026-12-04"
     },
     {
      "url": "https://www.statoids.com/uvn.html",
@@ -5931,13 +5988,38 @@
    ],
    "from": "1991-08-12",
    "to": "2008-08-01",
-   "why": "Its line with Hòa Bình ran past Đông Xuân, Tiến Xuân, Yên Bình and Yên Trung, which were in Lương Sơn (Hòa Bình) until 1 Aug 2008 and now lie inside the Thạch Thất and Quốc Oai atoms; until 1 Jul 2008 it also held Tân Đức, now inside the Việt Trì atom.",
+   "why": "The National Assembly approved the division of Hà Sơn Bình on 12 August 1991 and Hà Tây formally began work on 1 October. Its line with Hòa Bình ran past Đông Xuân, Tiến Xuân, Yên Bình and Yên Trung, which were in Lương Sơn (Hòa Bình) until 1 August 2008 and now lie inside the Thạch Thất and Quốc Oai atoms. Until 1 July 2008 Hà Tây also held Tân Đức, now inside the Việt Trì atom.",
    "checked": [
     "vi.wikipedia Đơn vị hành chính cấp tỉnh (Việt Nam) oldid 75581808",
     "Resolution 14/2008/QH12 and 15/2008/QH12 texts (hethongphapluat)",
+    "Vietnam Government News, account of the Hanoi and Hà Tây Party congresses",
+    "National Assembly Resolution 15/2008/QH12 and Government Resolution 19/NQ-CP of 8 May 2009",
+    "Hanoi Historical Archives Centre exhibition inventory, Hanoi People's Committee fonds 13871, folios 36–46",
     "gb VNM ADM2 point checks: Tân Đức (105.365E 21.312N) lies in the Việt Trì atom, Yên Trung (105.422E 21.001N) in the Thạch Thất atom, Đắk Lua (107.356E 11.548N) in the Tân Phú atom"
    ],
-   "needs": "commune-level atoms for Thạch Thất, Quốc Oai, Ba Vì and Việt Trì (geoBoundaries has no VNM ADM3)"
+   "needs": "A dated pre-transfer boundary map for the four Lương Sơn communes and the original handover record (file 13871, folios 36–46), plus a historical Tân Đức boundary for the Việt Trì atom.",
+   "searched": [
+    {
+     "source": "Vietnam Government News, account of the Hanoi and Hà Tây Party congresses",
+     "url": "https://baochinhphu.vn/nhan-dip-dai-hoi-dang-bo-thanh-pho-ha-noi-lan-thu-xv-diem-lai-14-dai-hoi-dang-bo-10242860.htm",
+     "lacks": "Dates Hà Tây's formal operations separately from the resolution without specifying the legal commencement of the boundary adjustments."
+    },
+    {
+     "source": "National Assembly Resolution 15/2008/QH12 of 29 May 2008",
+     "url": "https://vbpl.moj.gov.vn/thanhtrachinhphu/Pages/vbpq-toanvan.aspx?ItemID=31251&Keyword=",
+     "lacks": "Names the four former Lương Sơn communes and their areas without a map of their pre-transfer perimeters."
+    },
+    {
+     "source": "Government Resolution 19/NQ-CP of 8 May 2009",
+     "url": "https://vanban.chinhphu.vn/default.aspx?docid=86463&pageid=27160",
+     "lacks": "Establishes their assignments within Hanoi without giving a usable pre-transfer perimeter for each commune."
+    },
+    {
+     "source": "Hanoi Historical Archives Centre exhibition inventory, entries 33 and 35",
+     "url": "https://www.elib.vn/doc/2020/20200912/giai-phap-phat-huy-gia-tri-tai-lieu-luu-tru-tai-trung-tam-luu-tru-lich-su-thanh-pho-ha-noi503.pdf#page=136",
+     "lacks": "Locates the four-commune handover record (file 13871, folios 36–46) and lists a 2008 expanded-city map. The inventory descriptions do not provide the original record or map."
+    }
+   ]
   },
   {
    "what": "Hòa Bình Province 1991-08-12 to 2008-08-01",
@@ -5957,13 +6039,38 @@
    ],
    "from": "1991-08-12",
    "to": "2008-08-01",
-   "why": "Held four Lương Sơn communes that now lie inside Hanoi's Thạch Thất and Quốc Oai atoms.",
+   "why": "The 12 August 1991 resolution approved the division of Hà Sơn Bình. The official anniversary account dates Hòa Bình's separation to 1 October. Hòa Bình held Đông Xuân, Tiến Xuân, Yên Bình and Yên Trung in Lương Sơn until the 2008 transfer. The communes now lie inside Hanoi's Thạch Thất and Quốc Oai atoms.",
    "checked": [
     "vi.wikipedia Đơn vị hành chính cấp tỉnh (Việt Nam) oldid 75581808",
     "Resolution 14/2008/QH12 and 15/2008/QH12 texts (hethongphapluat)",
+    "Vietnam News Agency, Hòa Bình provincial re-establishment anniversary",
+    "National Assembly Resolution 15/2008/QH12 and Government Resolution 19/NQ-CP of 8 May 2009",
+    "Hanoi Historical Archives Centre exhibition inventory, Hanoi People's Committee fonds 13871, folios 36–46",
     "gb VNM ADM2 point checks: Tân Đức (105.365E 21.312N) lies in the Việt Trì atom, Yên Trung (105.422E 21.001N) in the Thạch Thất atom, Đắk Lua (107.356E 11.548N) in the Tân Phú atom"
    ],
-   "needs": "commune-level atoms (Lương Sơn, Thạch Thất, Quốc Oai)"
+   "needs": "A dated pre-transfer boundary map for Đông Xuân, Tiến Xuân, Yên Bình and Yên Trung and the original handover record (file 13871, folios 36–46).",
+   "searched": [
+    {
+     "source": "Vietnam News Agency, Hòa Bình provincial re-establishment anniversary",
+     "url": "https://www.vietnamplus.vn/ky-niem-130-nam-thanh-lap-va-25-nam-tai-lap-tinh-hoa-binh-post416912.vnp",
+     "lacks": "Dates the provincial separation to 1 October without supplying the instrument that set the legal commencement of the boundary adjustments."
+    },
+    {
+     "source": "National Assembly Resolution 15/2008/QH12 of 29 May 2008",
+     "url": "https://vbpl.moj.gov.vn/thanhtrachinhphu/Pages/vbpq-toanvan.aspx?ItemID=31251&Keyword=",
+     "lacks": "Names the four former Lương Sơn communes and their areas without a map of their pre-transfer perimeters."
+    },
+    {
+     "source": "Government Resolution 19/NQ-CP of 8 May 2009",
+     "url": "https://vanban.chinhphu.vn/default.aspx?docid=86463&pageid=27160",
+     "lacks": "Establishes their assignments within Hanoi without giving a usable pre-transfer perimeter for each commune."
+    },
+    {
+     "source": "Hanoi Historical Archives Centre exhibition inventory, entries 33 and 35",
+     "url": "https://www.elib.vn/doc/2020/20200912/giai-phap-phat-huy-gia-tri-tai-lieu-luu-tru-tai-trung-tam-luu-tru-lich-su-thanh-pho-ha-noi503.pdf#page=136",
+     "lacks": "Locates the four-commune handover record (file 13871, folios 36–46) and lists a 2008 expanded-city map. The inventory descriptions do not provide the original record or map."
+    }
+   ]
   },
   {
    "what": "Phú Thọ 1997-01-01 to 2008-07-01 (and its part of Vĩnh Phú before 1997)",
@@ -6173,12 +6280,42 @@
    ],
    "from": "1976-07-02",
    "to": "1991-10-01",
-   "why": "The resolution of 29 Dec 1978 gave Hanoi Sóc Sơn, eighteen Mê Linh communes, five Hà Sơn Bình districts with Sơn Tây and Hà Đông, and single communes or the parts north of Route 6 of communes of Chương Mỹ, Thanh Oai, Thường Tín and Quốc Oai; the 12 Aug 1991 resolution returned the districts but not every commune, so neither the 1976–78 nor the 1978–91 line is an atom line. The days the 1991 transfers took effect (12 Aug or 1 Oct 1991) are also not settled.",
+   "why": "The 29 December 1978 resolution approved an expansion to include Sóc Sơn and part of Mê Linh from Vĩnh Phú, five districts and the towns of Sơn Tây and Hà Đông from Hà Sơn Bình, and smaller territories in Chương Mỹ, Thanh Oai, Thường Tín and Quốc Oai. Several portions were defined by Road 6. Decision 49-CP of 17 February 1979 rearranged communes and townships and Hanoi began formally administering the enlarged city on 1 May. Hà Đông was named at approval and was never handed over at this expansion. The 12 August 1991 decision returned Mê Linh to Vĩnh Phú and five districts and Sơn Tây to Hà Tây. Hà Tây formally began work on 1 October. The legal commencement and perimeter of each transfer still require verification against the handover records.",
    "checked": [
     "vi.wikipedia Đơn vị hành chính cấp tỉnh (Việt Nam) oldid 75581808",
-    "National Assembly resolutions of 12 Aug 1991 and 26 Dec 1991 (hethongphapluat)"
+    "National Assembly resolutions of 12 Aug 1991 and 26 Dec 1991 (hethongphapluat)",
+    "National Assembly resolution of 29 December 1978 and Council of Government Decision 49-CP of 17 February 1979",
+    "Hanoi city history, Hà Nội vài nét tổng quan, reproduced by Vietnam News Agency",
+    "Hanoi Historical Archives Centre exhibition inventory, 1979 map SLT12 and handover file 702, folios 55–57"
    ],
-   "needs": "commune-level atoms for the Hanoi–Hà Tây line of 1978–1991"
+   "needs": "The original 1979 Hanoi map (SLT12), 1979 handover records (file 702, folios 55–57), and the 1991 handover records (file 282, folios 45–49, and file 7371, folios 31–36) to match commune and sub-commune boundaries.",
+   "searched": [
+    {
+     "source": "National Assembly, resolution of 29 December 1978 approving provincial boundary adjustments",
+     "url": "https://thuvienso.quochoi.vn/handle/11742/18032",
+     "lacks": "Records the approval of changed boundaries without the completed handover record."
+    },
+    {
+     "source": "Council of Government Decision 49-CP of 17 February 1979",
+     "url": "https://dulieuphapluat.vn/van-ban/hanh-chinh-van-ban/quyet-dinh-49-cp-nam-1979-dieu-chinh-dia-gioi-mot-so-xa-thi-tran-thuoc-cac-huyen-soc-son-me-linh-hoai-duc-phuc-tho-va-thanh-tri-thuoc-thanh-pho-ha-noi-do-hoi-dong-chinh-phu-ban-hanh-664213.html",
+     "lacks": "Article 1 identifies the commune, township and hamlet adjustments, including parts north of Road 6. It lacks surveyed perimeters and the text does not specify the commencement date of the whole city expansion."
+    },
+    {
+     "source": "Hanoi city history, Hà Nội vài nét tổng quan, reproduced by Vietnam News Agency",
+     "url": "https://dantocmiennui.baotintuc.vn/ha-noi-post130704.html",
+     "lacks": "Distinguishes the approval and formal operations and describes the Hà Đông exception without maps or the exact handover record."
+    },
+    {
+     "source": "Hanoi Historical Archives Centre exhibition inventory, 1979 map and handover entries",
+     "url": "https://www.elib.vn/doc/2020/20200912/giai-phap-phat-huy-gia-tri-tai-lieu-luu-tru-tai-trung-tam-luu-tru-lich-su-thanh-pho-ha-noi503.pdf#page=134",
+     "lacks": "Identifies the 1979 Hanoi map (SLT12). The adjacent inventory page locates the 1979 handover and preparation notice (file 702, folios 55–57) without supplying the originals."
+    },
+    {
+     "source": "Hanoi Historical Archives Centre exhibition inventory, 1991 handover entries",
+     "url": "https://www.elib.vn/doc/2020/20200912/giai-phap-phat-huy-gia-tri-tai-lieu-luu-tru-tai-trung-tam-luu-tru-lich-su-thanh-pho-ha-noi503.pdf#page=135",
+     "lacks": "Locates the file 282 handover on folios 45–49 and the adjacent inventory page locates the file 7371 handover on folios 31–36. The originals are still needed to confirm the transfer dates and ground."
+    }
+   ]
   },
   {
    "what": "Hà Sơn Bình Province 1976-07-02 to 1991-08-12",
@@ -6212,13 +6349,27 @@
    ],
    "from": "1976-07-02",
    "to": "1991-08-12",
-   "why": "Its line with Hanoi was redrawn in 1978 at commune level (see the Hanoi entry), and its Hòa Bình/Hà Tây parts carry the 2008 Lương Sơn communes and Tân Đức.",
+   "why": "The adjustment with Hanoi was approved on 29 December 1978 and implemented through commune and township changes in 1979. Hanoi formally began administering the enlarged city on 1 May 1979. The city's history records that Hà Đông was not handed over. Hà Sơn Bình's successor territories also include the four Lương Sơn communes and Tân Đức transferred in 2008.",
    "checked": [
     "vi.wikipedia Đơn vị hành chính cấp tỉnh (Việt Nam) oldid 75581808",
     "National Assembly resolutions of 12 Aug 1991 and 26 Dec 1991 (hethongphapluat)",
-    "vi.wikipedia Hà Sơn Bình revision 75579990"
+    "vi.wikipedia Hà Sơn Bình revision 75579990",
+    "Hanoi city history, Hà Nội vài nét tổng quan, reproduced by Vietnam News Agency",
+    "Hanoi Historical Archives Centre exhibition inventory, Hanoi People's Committee fonds 702, folios 55–57"
    ],
-   "needs": "commune-level atoms"
+   "needs": "The 1979 map SLT12 and file 702, folios 55–57, for the line with Hanoi. The successor-territory boundaries also require the historical Tân Đức perimeter and the Lương Sơn commune records in file 13871, folios 36–46.",
+   "searched": [
+    {
+     "source": "Hanoi Historical Archives Centre exhibition inventory, 1979 handover entries",
+     "url": "https://www.elib.vn/doc/2020/20200912/giai-phap-phat-huy-gia-tri-tai-lieu-luu-tru-tai-trung-tam-luu-tru-lich-su-thanh-pho-ha-noi503.pdf#page=135",
+     "lacks": "Locates the handover of five districts, one town and five communes, and the notice preparing the transfer. The inventory does not provide the original file or a historical boundary."
+    },
+    {
+     "source": "Hanoi Historical Archives Centre exhibition inventory, entry 33",
+     "url": "https://www.elib.vn/doc/2020/20200912/giai-phap-phat-huy-gia-tri-tai-lieu-luu-tru-tai-trung-tam-luu-tru-lich-su-thanh-pho-ha-noi503.pdf#page=136",
+     "lacks": "Locates the four-commune handover record (file 13871, folios 36–46) without reproducing the original."
+    }
+   ]
   },
   {
    "what": "Lâm Đồng Province 1976-07-02 to 1981-12-29",
