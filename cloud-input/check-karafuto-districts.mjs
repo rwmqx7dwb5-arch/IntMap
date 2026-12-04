@@ -49,8 +49,12 @@ for (const village of third.value.feats) {
 }
 const facets = active(second.value,y1924).filter(row=>row[1]===6).flatMap(row=>row[8].flat().filter(index=>onGround2(index)));
 assert.ok(facets.length >= 16);
-const areas = second.value.metrics.reduce((total,r)=>total+r.squareKilometres,0);
-assert.ok(areas > 67500 && areas < 72000, 'district and subprefecture totals must both cover the region');
+const areas = Object.fromEntries([5, 6].map(level => [level, second.value.metrics
+  .filter((_, i) => second.value.feats[i][1] === level).reduce((total, row) => total + row.squareKilometres, 0)]));
+// The separately projected, dissolved archival footprints cover 33,659.581 km².
+// The delivery uses spherical area and rounds each unit to one square kilometre.
+for (const area of Object.values(areas)) assert.ok(Math.abs(area - 33659.581) < 170, 'each tier must cover the independent archival footprint');
+assert.ok(Math.abs(areas[5] - areas[6]) <= 13, 'subprefectures must cover exactly the counties assigned to them');
 mkdirSync(out, { recursive: true });
 for (const d of [second,third]) writeFileSync(join(out,basename(d.file)),d.bytes);
 const receipt = {
@@ -58,6 +62,7 @@ const receipt = {
   factsSha256: digest(readFileSync('scripts/histrecon/districts/karafuto.json')),
   files: Object.fromEntries([second,third].map(d=>[basename(d.file),{sha256:d.sha256,bytes:d.bytes.length}])),
   administrative: { second:second.value.metrics, villages:third.value.metrics, activeIn1924:{districts:16,subprefectures:9,villages:3} },
+  areas,
   sourceSha256: digest(source), villageLandMarks:marks,
 };
 writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');
