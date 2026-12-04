@@ -246,6 +246,18 @@ export function pieces(km) {
  */
 const ymdOf = (s) => { const m = /^(-?\d{1,4})-(\d\d)-(\d\d)/.exec(String(s)); return m ? (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]) : null; };
 function codeOf(f) { return String((f && f.n) || '').split('|').find((p) => /^[A-Z]{2}-[A-Z0-9]{1,3}$/.test(p)) || null; }
+/* A local selector for the exact outline version verified by the ledger build. The identifier alone
+   can be shared by a city and a rural municipality. Bounds and vertex count distinguish their rings. */
+export function outlineTrackingKey(f) {
+  const tags = String(f.n || '').split('|'), hasc = tags.find((p) => /^[A-Z]{2}\.[A-Z0-9]{2,3}$/.test(p)) || '';
+  let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity, vertices = 0;
+  const polygons = f.g.type === 'Polygon' ? [f.g.coordinates] : f.g.coordinates;
+  for (const polygon of polygons) for (const ring of polygon) for (const [x, y] of ring) {
+    west = Math.min(west, x); south = Math.min(south, y); east = Math.max(east, x); north = Math.max(north, y);
+    vertices++;
+  }
+  return [f.i, codeOf(f), hasc, west, south, east, north, vertices].join('/');
+}
 export function trackedGround(ledger, today, t) {
   const out = { tracked: [], newer: [], unknown: [] };
   if (!ledger || !today) return out;
@@ -253,19 +265,26 @@ export function trackedGround(ledger, today, t) {
   /* A documented lower bound can establish a future change to the set. The first date tracked by a positive
      continuity source has no such implication. Legacy ledgers used inception for both. */
   const trackedSince = ledger.trackedSince ?? ledger.inception;
+  const scoped = new Set(ledger.scopedOutlines || []);
+  const ambiguous = new Set(ledger.ambiguousOutlines || []);
   const setChange = new Map();
   for (const f of today.f || []) {
     const code = codeOf(f), inc = code && ledger.inception ? ledger.inception[code] : null;
+    if (ambiguous.has(f.i + '/' + code)) continue;
     if (inc != null && inc > t) setChange.set(f.i, true);
   }
   for (const f of today.f || []) {
     const c = ledger.countries ? ledger.countries[f.i] : null, code = codeOf(f), inc = code && ledger.inception ? ledger.inception[code] : null;
     const starts = code && trackedSince ? trackedSince[code] : null;
     const feat = { type: 'Feature', geometry: f.g, properties: { code, iso3: f.i } };
+    const unit = f.i + '/' + code;
+    const window = scoped.has(unit) ? ledger.outlineWindows[outlineTrackingKey(f)] : null;
+    const verified = window?.from != null && t >= window.from;
+    if ((window?.until != null && t >= window.until) || (ambiguous.has(unit) && !verified)) { out.unknown.push(feat); continue; }
     if (inc != null && inc > t) { out.newer.push(feat); continue; }
     const isoFrom = c ? ymdOf(c.isoFrom) : null, since = c && c.system ? ymdOf(c.system.since) : null;
     const setChanged = isoFrom != null && isoFrom > first;   /* ISO records a change to the set after its first edition */
-    const tracked = (isoFrom != null && t >= isoFrom) || (since != null && t >= since)
+    const tracked = verified || (isoFrom != null && t >= isoFrom) || (since != null && t >= since)
       || (starts != null && starts <= t && !(setChanged && t < isoFrom) && !setChange.get(f.i));
     (tracked ? out.tracked : out.unknown).push(feat);
   }

@@ -23,8 +23,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives } from './histadmin/outline-parts.mjs';
+import {
+  readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives, readOutlineExpiries,
+  readOutlineContinuations, outlineShapeDate, codeOfName, outlineIdentityConflicts,
+} from './histadmin/outline-parts.mjs';
 import { countryNameIndex } from './lib/country-name-index.mjs';
+import { outlineTrackingKey } from '../js/admin-continuity.js';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
 
@@ -54,7 +58,7 @@ export const GOVERNANCE = {
     cadence: 'static',
     licenceUrl: 'https://github.com/amckenna41/iso3166-updates/blob/main/LICENSE',
     asOf: '2026-07-20',
-    schema: 'countries[ISO3] = { iso2, isoFrom, isoChanges, system? }; inception[ISO 3166-2 code] is a documented lower bound and trackedSince[ISO 3166-2 code] is positive continuity evidence, both in YYYYMMDD',
+    schema: 'countries[ISO3] gives ISO and system tracking; inception and trackedSince give unit bounds; scopedOutlines and outlineWindows give documented shape periods; ambiguousOutlines lists conflicting identifiers',
     period: { start: ISO_FIRST, note: 'ISO 3166-2 tracks from its first edition; researched system and subdivision dates can reach earlier' },
     extent: 'every country of the present-day first-level outline set (data/admin1-world.json.gz) that ISO 3166-2 codes',
     resolution: 'per country (ISO 3166-2) and per present-day first-level unit (documented continuity)',
@@ -196,7 +200,8 @@ export function continuityInceptions(fill, units, countries, {
 }
 
 export function build(isoData, prior) {
-  const units = todayUnits();
+  const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+  const units = todayUnits(ne);
   const countries = isoTracking(isoData, units);
   const fill = (() => { const t = read('data/hist-admin-fill.js'); return JSON.parse(t.slice(t.indexOf('=') + 1).replace(/;\s*$/, '')); })();
   const roles = readOutlineRoles();
@@ -212,10 +217,25 @@ export function build(isoData, prior) {
     if (!s.source || !s.url) problems.push(`${s.country}: a system date without its citation`);
     c.system = { since: s.since, institution: s.institution, source: s.source, url: s.url };
   }
+  const expiries = readOutlineExpiries(), continuations = readOutlineContinuations();
+  const scopedOutlines = [...new Set([...expiries.keys(), ...continuations.keys()])].sort();
+  const outlineWindows = {}, seen = new Set();
+  for (const f of ne.f) {
+    const unit = f.i + '/' + codeOfName(f.n);
+    if (!expiries.has(unit) && !continuations.has(unit)) continue;
+    const key = outlineTrackingKey(f);
+    if (seen.has(key)) problems.push('present outlines share a shape selector: ' + key);
+    seen.add(key);
+    const until = outlineShapeDate(f, expiries);
+    const from = outlineShapeDate(f, continuations);
+    if (until != null || from != null) outlineWindows[key] = { from, until };
+  }
   return { problems, data: { v: 1, built: prior?.built || new Date().toISOString().slice(0, 10), isoFirst: ISO_FIRST,
     sources: { iso: { url: `https://github.com/${ISO_REPO}`, commit: ISO_COMMIT, licence: 'MIT' }, units: ['scripts/histadmin/outline-parts.json', 'scripts/histadmin/published-fill-lives.json', 'data/hist-admin-fill.js'], systems: 'scripts/histadmin/systems.json' },
     countries: Object.fromEntries(Object.entries(countries).sort((a, b) => a[0].localeCompare(b[0]))),
-    ...continuityInceptions(fill, units, countries, { roles }) } };
+    ...continuityInceptions(fill, units, countries, { roles }),
+    scopedOutlines, outlineWindows: Object.fromEntries(Object.entries(outlineWindows).sort()),
+    ambiguousOutlines: [...outlineIdentityConflicts(ne)].sort() } };
 }
 
 async function main() {

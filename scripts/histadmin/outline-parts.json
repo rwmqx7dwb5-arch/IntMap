@@ -103,5 +103,182 @@
         { "cite": "IntMap's own review of the CShapes Nansei rows: scripts/cshapes/review.json (nansei-tokara-1952)" }
       ]
     }
+  ],
+  "outlineExpiries": [
+    {
+      "parent": "LVA",
+      "until": "2021-07-01",
+      "why": "Former municipal polygons in this source are abolished or have different component territories in the 2021 Annex. An ISO code retained by a successor does not carry over its earlier outline. The pre-reform Annex was compared against the Annex in force on 1 July; the first meeting transition and the statistics office map date the territorial reform.",
+      "sources": [
+        {
+          "cite": "Latvia, 2008 Administrative Territories and Populated Areas Law, Annexes 1 and 2, final pre-repeal version",
+          "url": "https://likumi.lv/ta/id/185993/redakcijas-datums/2020/06/22"
+        },
+        {
+          "cite": "Latvia, Administrative Territories and Populated Areas Law, Annex and transitional provisions, version on 1 July 2021",
+          "url": "https://likumi.lv/ta/id/315654/redakcijas-datums/2021/07/01"
+        },
+        {
+          "cite": "Central Statistical Bureau of Latvia, Statistical Yearbook of Latvia 2021, pp. 8–9 (119 old municipalities and 43 new municipalities)",
+          "url": "https://stat.gov.lv/system/files/publication/2022-02/Nr_01_Latvijas_statistikas_gadagramata_2021_Statistical%20Yearbook%20of%20Latvia_%2821_00%29_LV_EN.pdf#page=11"
+        }
+      ],
+      "shapes": {
+        "LV-001": ["7c6f00c0c0518a4e8704adb087014711f6f12b3afe7304882d0d4ad7323985dc"],
+        "LV-002": ["a5f878b4396ec0480d8a8992a01895870939d0f529ebba9fe9599c10bc365c8e"],
+        "LV-003": ["88b482777f79638530d500460a6f23a7d19295b4dea0c77cea0137773420acb0"],
+        "LV-004": ["25eb215f5a4a11cece343dd544e357f0859aa87da8179b3a46d0087f88550613"],
+        "LV-005": ["775f5b55e23ea5fed4a4cf77a8a1084afec1631ab6c4d3fef057fc32132f1600"],
+        "LV-006": ["b4ccca3b701f00af4f1eefa63fd3adf935e1d32ab3c728c9b3d8b77a2f3271e2"],
+        "LV-008": ["dd4472a3da8c3195818f41a8b119650ad0aa425ad7c0d252dd4f911ec2c5ae1c"],
+        "LV-009": ["5312dd174e11f1d9361f34d8724c28e7fba73a66d61403a8e4f59faeeeb19ce4"],
+        "LV-010": ["f1cbf01cc4b3bda7238e5ea06c3df951e08fcd69d5f54d469be038b52ea52c96"],
+        "LV-011": ["4524168166b31f89314cce6fc46443ac55df8dabff572d76b66846fd5b6d2158"],
+        "LV-012": ["427c5f158613ceeceeddd1fc1426431a2dc7cf43491a8f34a06bc672a5593f21"],
+        "LV-013": ["524f519bc24f336b8b3042f95c3b24b1f73d36385c451505150f7ce893e95efc"],
+        "LV-014": ["7a486faf1eeecafd57a88db731f075975e9f4378c5a86a238c885e30ae39407d"],
+        "LV-015": ["b3c282b8aa96aab3b057613c6daf0506a05dbecd0a3fc9e68e6839ce1650264b"],
+        "LV-016": ["3223de6c21572156b919683b94fb5a25a84165699342b399c03858174fa47e06"],
+        "LV-017": ["5e3abf80b9388e03ea47e920e0fba96ac73336ca1986b6fdb9f6612da2ea580e"],
+        "LV-018": ["cdff33b8b88ece92722cef87933e2c5f15d1b71d66635138a7c458eec98fae97"],
+        "LV-019": ["8b22e13a0f86be2bafd31848892f03efa26ad02f1d571c7b3cfb1103292ac3e1"],
+        "LV-020": ["9342ba3b9b70d55ee8f9e9eefdba6fc9eda7f367cb73f73efe40871c91a8a97c"],
+        "LV-021": ["cfeddddde991bbeea21d5aac3cc155d15e1ed2dc8c55c2115c775e4581cd2128"],
+        "LV-022": ["ff51d5364d05ee05e51d39a17bb9f7dfef2d6613a01c6562fc7835aff12065fc"],
+        "LV-023": ["271c4b801f7edc5f675a12498ba6bae25f286fdeb9ffaf3d8718509352087b89"],
+        "LV-024": ["a06bd0bbae019bac21d26e95877855a104fcf76eefc8fc1ea75112cc67158d02"],
+        "LV-026": ["343e3c13a65c8c7bac67c8eaed7045afcef0cf2e918fe9d5b00c8dffcb8055c3"],
+        "LV-027": ["dede17bf9def728c816093dbe3c159b34e3a00480233eed2f71a373ad28ef91f"],
+        "LV-028": ["414dd1161e4d647676366851a7158451ce10531bc285627a721197d253fa889c"],
+        "LV-029": ["ecd719850009165e1f783c9eadebcf95fbef184d29d8622f80d2f970bfd5eb18"],
+        "LV-030": ["5c7f6f6ed0e31eabba3650941e9a5cfbadb857cd10fb2375173203893f75e264"],
+        "LV-031": ["9ce3576faec80b6481ac52b7e8e978eb8f90ce991b30bc05af0cb7da828ca632"],
+        "LV-032": ["4c86145c9ec98a471de7d43ff4eaf1031157f26985e320e4662ea4ddf138aec3"],
+        "LV-034": ["b4704a4570530e74d2502ba2673893ef636557951b6ac1a9a5f34e54b947e19f"],
+        "LV-035": ["ec0fca0af5410852f76704abd256056e3c8fadfeede258e243a659febd3af4b5"],
+        "LV-036": ["b0a5e8aa756b717cccee93a86e6ac783ced134a7507cee964e0743818d2725f9"],
+        "LV-037": ["fbbdc6951c327bcbe8ccd7fd5362e6d0c917984f77aa136287f58b4d46691c5e"],
+        "LV-038": ["2915f6ea88f26a63f1b12f809f03452d23ae39f2231a21d451df3aefac872bbe"],
+        "LV-039": ["28ef5829acc9025feff85f340b0feb556fa43667ac2578c750a387fb6311c1b2"],
+        "LV-040": ["0205a61042c93ed5b413888348c90cc1864c06f7911174a02b59bc091dbf03da"],
+        "LV-043": ["31d1342d88eaf9c8db93e2a56761235d62a4925cfa32756d56aba91742e0c446"],
+        "LV-044": ["681d09038e4b1765b952cf917d3aa60f4b7a2ab22abe2ea1a8f20fd3e88aaf88"],
+        "LV-045": ["b175ba733ed54c5cdae4010509dcf40fa2993c26752cf91b2d019574178b4dfc"],
+        "LV-046": ["7f5f2e40c0e68df5b4e782337e202676f0d281678721321b53ccab5d583ee2ab"],
+        "LV-047": ["8265df725a4bc25129b551ed4cb17d51c3845034d2070be0960fd52f8b7a8286"],
+        "LV-048": ["3f8ff38d2250efe48485afec14fdcb93e47990a3166fc2ed57bdb6f9553cf4e6"],
+        "LV-049": ["1d71692ea034568e0e08dd88e20137bfd0b1473cfcf0201b44a1e85ed6df83e8"],
+        "LV-050": ["1f160691b260853a3195b489773f527c1c8d194d70c2c15041e0f7975df385ec"],
+        "LV-051": ["04bf81461078d30402ba775fab6fd10038cdb4fd2e11fb04a0c1d30a201c7097"],
+        "LV-052": ["72d6e2acfd601933b33b1204ce2ba773280cbe60747d557f413e6cb5ca6c7d89"],
+        "LV-053": ["2012047c1b0c69be24808f1211c2fc6b69a10558dcf5e292ae53b3828e92a95f"],
+        "LV-054": ["1ff49db6ba9a30ee3dcf74a921b535dc869bcf63e540b2e4f98ab894a6f04ed4"],
+        "LV-055": ["d46740466d2799788cd71eea75a2a715e01dfb57ca93d769210c08a854151b94"],
+        "LV-057": ["cad1a84fb48324fd5da1a3b36f83db3b7645a32920a01f7f38882a6ccb7b0996"],
+        "LV-058": ["2f764c44215e126fbb15651eeb3f4c49a620869d5f230a948d0edab305240966"],
+        "LV-059": ["75f1606f38f9c1e94937cc59fd05fc4763a13b7ec6f4b8f78843e75830e84fe6"],
+        "LV-060": ["0b125125308c2600ba2fec54ea408ccc7ac19428d594ccf8a273ed6707a4b827"],
+        "LV-061": ["7add9486109b22028ed0d6f5b8dba24b5ebef538a34859a52a06d385f922e650"],
+        "LV-062": ["4f3f3b4601a88dc399540f790dfe2408a9031aadde20b611b6fbe56fc3f977ed"],
+        "LV-063": ["9fa15f6e0c11fd115ca4c625eb9b19388340a02e2e668018b6b40612a2835a68"],
+        "LV-064": ["e134a5faf00172fd59bd547ae2d772b03aec3c62d96958a81a14293a1bea4af2"],
+        "LV-065": ["0ab34c1830b7551677adadd2fead8ba2689df44050780541deff47dacc673d74"],
+        "LV-066": ["7e7c96a4eeaf9db07e4ae159833951941f533bce0129c969e4484b4bca79a81a"],
+        "LV-067": ["cdf344362b818f7d193351484bde25c93a543e6dfba889784ffe5833a55648f2"],
+        "LV-069": ["fb35b62e0a5eab81e9bcb91585a536fac3ad00ba0897c78862c45ac2b237d675"],
+        "LV-070": ["03eb2ce4c389199e3d713c11aa79dde267a4c25eaf19cd58e8a901ead66df9d9"],
+        "LV-071": ["65ec6a65d8864138cf1d3e0789010399f349b50d443b5cc7bb57381e05056b73"],
+        "LV-072": ["f3ab3f9cf4dff4bfe760523e44b671625fe3043c0c55a0e3c94d3990e8b79064"],
+        "LV-073": ["a324cb77cd38bac1b3965524ce5f5f44008221b1752ae7c87663ffa81238f1fc"],
+        "LV-074": ["8355848fe0d5ea1366443cb55b5ced581e5e71c3a8ba66217ddfdde3357ea32a"],
+        "LV-075": ["5ff4512580ea56504bc105bdcf51a696da62354f345e12dcf8ed9cff47c85962"],
+        "LV-076": ["56025783d630a6818ca51c7ac19f9fb65d9b22bfc09735eff7529cd562627539"],
+        "LV-078": ["8b50460d207b8959ec07751b34ca3b8f259b83d70bdfd5629d9ca53c12bbdb1f"],
+        "LV-079": ["8e7e773523dcdc646156fdcf2b8bfb51135465e4d9772fefa272cd16a72520db"],
+        "LV-080": ["52782d814107a41e1f9fdfe3a850f3ca95fa4b9aa4c3c030cc611cd530a58a33"],
+        "LV-081": ["4edcb5dab3ac7193f84cdea45aca45b070a45b2f7e8d0fb2877d5bb387fcd6a2"],
+        "LV-082": ["f51ae8b50aba3efad6859e6c724672cb0b05538a148b5d4e8215f8743d21dc30"],
+        "LV-083": ["6944f933625d544f07050af1c4721e9aa6515a34d42dc41d3642f2f3de9572e8"],
+        "LV-084": ["c76319d917cdbff45ef5fc7e4eee6083ae34a1d23ac844307e5acc7f29597b4d"],
+        "LV-085": ["615fc859b3f1311f0863a755bea3f522c8532528f1237cdc3fd9529b705c4139"],
+        "LV-086": ["1492bd642266bf547c08a8ef567b9cab91121e7c6e4d9579b0c68b6fc6d189c5"],
+        "LV-088": ["e022fd161d615bcb063434d1dfc2e5f04e51946d6158d273f2e0f43ff8bed819"],
+        "LV-089": ["074810d8443e0ec7a9430d3890d04ce32d95846a4b22e9467e1264f88cde70ef"],
+        "LV-090": ["46080dbbad71018d9caeeac56aba8d2703b63434c9306598ee8ecd9ccefb54c2"],
+        "LV-091": ["53ccb3253d8dcd94e07e6b093cb82599f31758d70cc600032ce0faf9417daa2e"],
+        "LV-092": ["537048588081e571202f4ba0d76f6a6dcb58a15417b778215f52b75e26399d7a"],
+        "LV-093": ["8aa4bf009c1304190b6878d1c65cc962a26ff26a48c4e778f75bb0a3577a31c6"],
+        "LV-094": ["2379a7669b91dab984668e47e738dde03edc11207aead6af308727b425d001d7"],
+        "LV-095": ["b45bcae6a1b5989ce1cb9b9de5d5e789012d8c51b84988a0c2a6a3294a8113eb"],
+        "LV-096": ["a8eb1b68eba92260970c96fcb6407e2c8c263bb7f45514c2850be2f76348a612"],
+        "LV-097": ["d46f00bafb9fcc0d629e5cf3641bb4cf31ad19331190f8e21aaa44f8e8fb7417"],
+        "LV-098": ["b40bbfc18bd95751981806b0eb085ae68998d33ea62b1b801110f1acb4ca9d6e"],
+        "LV-099": ["4ff3339153c71fd336b2b02fd92338fb479fb09eba530ab03d4a53ba8ee123c6"],
+        "LV-100": ["9cf956f7e67e608f7b69b5dad30946b0fa823a308a921bd75c9a8dcfe1abfaff"],
+        "LV-103": ["e0ca475ea05b95aa2fdc6a042bedb7a3e7d742fed8555b27755a2357be532690"],
+        "LV-104": ["60b3c0b4a8cf1590c829a9c416d63f1ffb00ed52219bb9ba08a9649056194402"],
+        "LV-105": ["f13d77825c3c6a5a46d7cdbbf652d780dd01f8f9a83b49a68c5288c1a0264120"],
+        "LV-107": ["0701de82e529bef72c24c1d03ec15b694f50737ff3f40386114ca3c176964fe5"],
+        "LV-108": ["d9940fc4c68490dd086116fb2c453b9ce595a510d75e4c911b4723ef48f28a33"],
+        "LV-109": ["a07777a15909d38d129ae7e6adfbc5461b976a0850b2a855d1e4eb8c1dc746b5"],
+        "LV-110": ["a6bb6bbf3133233e874acfe531c1aa035b705656b5891ab17eb42d6a91e0061d"],
+        "LV-DGV": ["488664288b605429fa5d74ef08b95b2c68cc3388f6da8533200e85fc1c56d93a"],
+        "LV-JEL": ["bf4ce6cc0b7e67df5e8441618d9b078afde78eb4366f44cc60f5fc269ed27a5e"],
+        "LV-JKB": ["4cc6e3f351014b309ff254c47f7a6e0dd754bdde09b9125ae0e034c3ee1d3a14", "f9a2725a660e446840c2a60771af38c65142a528258fbfb3e4f0ae9b8b8371c8"],
+        "LV-REZ": ["9225117df0a84a9fea01966bed83e7f7fcd1d55691f34a097bb7ff09bc8a22f6"],
+        "LV-VMR": ["db6edaabd699068df39b109573e4e7c5f2ed94bd1f0e3ce4b930be2de467ca28"]
+      }
+    },
+    {
+      "parent": "LVA",
+      "until": "2025-07-01",
+      "why": "Varakļāni retained the same three components under the 2021 reform. Its council ended at the first meeting of the new Madona council on 1 July 2025, when its territory joined Madona.",
+      "sources": [
+        {
+          "cite": "Administrative Territories and Populated Areas Law, 2021 Annex and current transitional provisions 33.6–33.7",
+          "url": "https://likumi.lv/ta/id/315654"
+        },
+        {
+          "cite": "Municipality of Madona, first meeting of the new council on 1 July 2025",
+          "url": "https://www.madona.lv/lat/aktualitates-pasvaldiba?fu=read&id=14978"
+        }
+      ],
+      "shapes": {
+        "LV-102": ["bcb388fbdc498e339a20e6c7f32303af2356126a0c59e44a6ed2a6b76b14e1cd"]
+      }
+    }
+  ],
+  "outlineContinuations": [
+    {
+      "parent": "LVA",
+      "from": "2021-07-01",
+      "why": "The 2008 and 2021 Annexes retain the same first-level component territories for the eight listed counties and list the seven cities as separate municipalities. Identical ISO codes on neighboring rural municipalities and state cities remain distinct by footprint.",
+      "sources": [
+        {
+          "cite": "Latvia, pre- and post-reform Annexes listing the city of Rēzekne as a separate municipality",
+          "url": "https://likumi.lv/ta/id/185993/redakcijas-datums/2020/06/22"
+        },
+        {
+          "cite": "Latvia, Administrative Territories and Populated Areas Law, Annex and transitional provisions on 1 July 2021",
+          "url": "https://likumi.lv/ta/id/315654/redakcijas-datums/2021/07/01"
+        }
+      ],
+      "shapes": {
+        "LV-007": ["2289430a57630385fc8d6f395ace1a071400f0078ac95157eaadb45561b5471d"],
+        "LV-033": ["cb4d0eed0bdbe6d8ad8d8909d5bb7c302f2899f7fd1420fdd7fa2ab1b2e15b81"],
+        "LV-056": ["9619ae0dce638e60d9fefadddc5fd0cdda3f653891f886090b9e019f56a93d45"],
+        "LV-068": ["56e3470300a4ae36a5c3058de0f75bb8a975dad21e7f9c22ecbfb8f938e12fa9"],
+        "LV-087": ["6bd6895553fce293528330fa1fa318637c5b337183dda8caa274c1ff7c2f71d6"],
+        "LV-101": ["e2dd4a67fb8e53819a0aa8879c1acecff796957e2c7c876fbbe2d90720e3852f"],
+        "LV-102": ["bcb388fbdc498e339a20e6c7f32303af2356126a0c59e44a6ed2a6b76b14e1cd"],
+        "LV-DGV": ["650d1c6ea94fa6c3893352636695ffe52d6573bfa9f294d28598afac086ea4a6"],
+        "LV-JEL": ["62cf0d5f5c2a52009c1f80d2ca08a4a8a4e859b144526c7a063b29b363239833"],
+        "LV-JUR": ["873ee68f33d237d962e94b083cb01870c4320a25357ea2662627f68dee2b02a5"],
+        "LV-LPX": ["07a83388825c0c6d5e69d276193e3de38e038a49728bae616e86aee22d8d0e48"],
+        "LV-REZ": ["810af5fad53de1eb6409cbcf6a328c121ab70636fdcd41da9f4e6b20bbf8f65d"],
+        "LV-RIX": ["189defffb0153e5e86a355e1555a06db89d816096e2f8b05f6960b1113747688"],
+        "LV-VEN": ["895de4520b22e08f5d4a883b5b202547e9d3e2fbe72cabe4301f82c2e159e56d", "f59afa0e8487d3d11dab193cb921c6b670a289d5ed8e56ff252905cd04bfb001"]
+      }
+    }
   ]
 }

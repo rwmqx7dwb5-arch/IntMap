@@ -769,7 +769,7 @@ export function fillInceptionProblems(bs, roles = readOutlineRoles()) {
       const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7];
       const code = f[10], own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null, L = lives[code];
       if (roleCheck) {
-        if (!roleCheck(code, f[11], s, e)) bad.push(f[0] + ' ' + code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
+        if (!roleCheck(code, f[11], s, e, f)) bad.push(f[0] + ' ' + code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
         continue;
       }
       if (own == null) { none.push(code); continue; }

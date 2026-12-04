@@ -47,9 +47,9 @@
  *      exact unit window independently establishes the role for that period. The entity dates travel
  *      as Wikidata evidence. A documented role or present-outline date can limit a previous window.
  *
- *   2. AN UNDATED UNIT IS CONTINUOUS WITH TODAY, DOWN TO ITS COUNTRY'S VERIFIED FORMATION — a unit whose
- *      upstream states no date is drawn back (.agents/rules/history-coverage.md §2: the default is
- *      continuity) to the LATER of
+ *   2. AN UNDATED UNIT CAN CONTINUE WITHIN ITS VERIFIED FIRST-LEVEL SYSTEM — territory continuity sets
+ *      the lower bound for a new claim. A previous exact draw window or a documented outline supplies its
+ *      own evidence. For a newly tracked unit the lower bound is the LATER of
  *        (a) the start of the unbroken run of CShapes rows of its HOME code (`homeCode`: the CShapes country
  *            holding its ground on CShapes' last day) that reaches the end of CShapes' window — the
  *            country's formation as the era record states it, or CShapes' first day where the run reaches
@@ -122,7 +122,10 @@ import { WIKIDATA } from './lib/upstream-cadence.mjs';
 import { scan as latticeScan } from '../js/hist-knowledge.js';
 import { withheldFile } from './histrecon/withheld-file.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
-import { unitPieces, readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives } from './histadmin/outline-parts.mjs';
+import {
+  unitPieces, readOutlineParts, readOutlineRoles, outlineRoleStart, readPublishedFillLives, readPublishedFillShapes,
+  readOutlineExpiries, readOutlineContinuations, outlineIdentityConflicts, outlineShapeKey,
+} from './histadmin/outline-parts.mjs';
 import { isoTracking, todayUnits } from './build-hist-admin-continuity.mjs';
 import { heavyEntry } from './heavy-lock.mjs';
 await heavyEntry(import.meta.url);   /* queue with every other session's heavy work (scripts/heavy-lock.mjs) */
@@ -147,7 +150,7 @@ export const GOVERNANCE = {
     /* (describes.*) The four tests in the header above and the committed bundle measured. ⚠ THIS IS A
        RECONSTRUCTION AND THE METHOD SAYS SO: the outlines are today's, not surveyed for the years they are drawn under. */
     extent: 'first-level units in the Natural Earth 10m admin-1 outline set, on the admitted half-open spans recorded in the bundle',
-    method: "Reconstruction from today's Natural Earth 10m admin-1 outlines. The dates Wikidata states for an entity (P571/P576, joined by ISO 3166-2 or HASC) remain source evidence. A dated candidate also needs a cited subdivision role, an independently tracked first-level system, or a previously published window for that unit and parent. A documented later outline date limits the shape separately. An undated unit is drawn down to its verified formation, with a floor per unit from CShapes and any researched system date. The ground must lie inside one polity of the era record and inside the unit's country where CShapes draws it. Surveyed and reconstructed records have precedence. Pieces with a different sourced history have individual spans",
+    method: "Reconstruction from Natural Earth 10m admin-1 outlines. Wikidata entity dates (P571/P576, joined by ISO 3166-2 or HASC) remain source evidence. Admitting a span requires a cited subdivision role or outline, a tracked first-level system, or a previously published window for the exact unit and parent. A documented outline's dates apply to that particular shape, including where new and old units share a code. The floor for an undated unit comes from CShapes and researched system dates and limits the span of the tracked set. The ground must lie inside one polity of the era record and inside the unit's country where CShapes draws it. Surveyed and reconstructed records have precedence. Pieces with a different sourced history have individual spans",
     resolution: 'overview: the unit outline simplified once at 0.01 degrees with four decimals; from zoom 8 the Natural Earth outline itself, unsimplified (data/border-detail, scripts/build-border-detail.mjs); spans exact between the dates on which a test can change, to the day',
     completeness: 'unit and period coverage follows source admissibility, geographical fit and precedence. The bundle gives the entity-date evidence, per-unit derived floors, deferred units and outlines without a usable unit identifier',
     builtBy: 'scripts/build-hist-admin-fill.mjs',
@@ -698,7 +701,8 @@ export async function wikidataSpans() {
    siblings and left 164 countries blank because their upstream dated too few units — exactly what
    .agents/rules/historical-verification.md §4c and history-coverage.md §2-3 forbid. Now:
      · a DATED candidate needs independent administrative continuity in addition to any entity dates;
-     · an UNDATED unit is continuous with today down to its country's verified formation (`formationFloor`).
+     · an UNDATED unit needs evidence of its administrative set, within the bound from `formationFloor`,
+       or its own independent administrative or published draw window.
    A source can date the unit's current subdivision role separately (outline-parts.json). That date limits either
    kind of life in the fill while the underlying inception and dissolution remain the original evidence.
    `systemsSince` reads the researched system dates from their source, scripts/histadmin/systems.json (the same file
@@ -732,14 +736,18 @@ export function formationFloor(home, systemSince, era) {
   return [run, run <= era.window ? 'window' : 'home'];
 }
 /** Keep entity dates as candidates. An independently attested unit role is what admits new dates. */
-export function unitLives(wd, floor, lo, { roleStart, limitOnly, outlineFrom, published = [], trackedFrom } = {}) {
+export function unitLives(wd, floor, lo, { roleStart, limitOnly, outlineFrom, outlineUntil, outlineContinues, published = [], trackedFrom } = {}) {
   const first = Math.max(lo, roleStart ?? lo, outlineFrom ?? lo);
-  const domain = [[first, OPEN_END]];
-  const certain = intersect(
-    roleStart != null && !limitOnly ? domain : union(published, !wd && floor ? [[floor[0], OPEN_END]] : []),
-    domain,
-  );
-  const evidence = union(certain, trackedFrom == null ? [] : intersect([[trackedFrom, OPEN_END]], domain));
+  const end = outlineUntil ?? OPEN_END;
+  if (first >= end) return [];
+  const domain = [[first, end]];
+  const tracked = trackedFrom == null ? [] : intersect([[trackedFrom, OPEN_END]], domain);
+  /* Ground continuous with the country is a lower bound. A tracked first-level set must still
+     attest the present unit for new undated claims; a published window can attest an older period. */
+  const undated = !wd && floor ? intersect([[floor[0], OPEN_END]], tracked) : [];
+  const documented = roleStart != null && !limitOnly ? domain : outlineContinues == null ? [] : [[outlineContinues, end]];
+  const certain = intersect(union(union(published, undated), documented), domain);
+  const evidence = union(certain, tracked);
   const candidates = wd ? (wd.lives?.length ? wd.lives : [{ qid: wd.qid, s: wd.s, e: wd.e }]) : [];
   const dated = candidates.flatMap((life) => intersect([[life.s, life.e ?? OPEN_END]], evidence)
     .map(([start, end]) => ({ qid: life.qid || wd.qid, start, end, sourceStart: life.s })));
@@ -823,31 +831,53 @@ function fillTracking(ne, systems) {
   return starts;
 }
 
-function subdivisionEvidence(code, parent, roles, published, tracked) {
+function shapeScope(ne, expiries, continuations, publishedShapes) {
+  return { conflicts: outlineIdentityConflicts(ne), expiries, continuations, publishedShapes };
+}
+
+function usesShape(scope, unit) {
+  return scope.conflicts.has(unit) || scope.expiries.has(unit) || scope.continuations.has(unit);
+}
+
+function fillSubdivisionKey(code, parent, scope, polys) {
+  const unit = parent + '/' + code;
+  const scoped = usesShape(scope, unit);
+  return [unit, scoped && polys ? outlineShapeKey(polys) : null];
+}
+
+function subdivisionEvidence(code, parent, roles, published, tracked, scope, polys) {
+  const [unit, shape] = fillSubdivisionKey(code, parent, scope, polys);
+  const conflict = scope.conflicts.has(unit);
   return {
     roleStart: outlineRoleStart(roles, code, parent),
     limitOnly: roles.get(code)?.limitOnly,
     outlineFrom: roles.get(code)?.outlineFrom,
-    published: published[parent + '/' + code],
-    trackedFrom: tracked.get(parent),
+    outlineUntil: shape ? scope.expiries.get(unit)?.get(shape) : undefined,
+    outlineContinues: shape ? scope.continuations.get(unit)?.get(shape) : undefined,
+    published: conflict ? scope.publishedShapes[unit]?.[shape] : published[unit],
+    trackedFrom: conflict ? undefined : tracked.get(parent),
   };
 }
 
 /** Re-derive the admissible intervals from the same committed inputs used by build and redate. */
-export function checkFillRole(bundle, { roles = readOutlineRoles(), ne, published = readPublishedFillLives(), tracked } = {}) {
+export function checkFillRole(bundle, { roles = readOutlineRoles(), ne, published = readPublishedFillLives(), tracked,
+  expiries = readOutlineExpiries(), continuations = readOutlineContinuations(), publishedShapes = readPublishedFillShapes() } = {}) {
   if (!bundle.wikidata) return null;   /* older bundles and the legacy fixture */
-  if (!tracked) {
-    const outlines = ne || JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
-    tracked = fillTracking(outlines, systemsSince());
-  }
+  const outlines = ne || JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
+  tracked ??= fillTracking(outlines, systemsSince());
+  const scope = shapeScope(outlines, expiries, continuations, publishedShapes);
   const memo = new Map();
-  return (code, parent, start, end) => {
-    const key = parent + '/' + code;
+  return (code, parent, start, end, row) => {
+    const unit = parent + '/' + code;
+    const scoped = usesShape(scope, unit);
+    const polys = scoped && row && bundle.rings ? row[8].map((p) => p.map((i) => bundle.rings[i])) : null;
+    if (scoped && !polys) return false;
+    const key = fillSubdivisionKey(code, parent, scope, polys).join('/');
     if (!memo.has(key)) {
       const raw = bundle.wikidata;
       const life = raw.inception?.[code];
       const wd = life == null ? null : { s: life, lives: raw.lives?.[code]?.map(([s, e]) => ({ s, e })) };
-      const evidence = subdivisionEvidence(code, parent, roles, published, tracked);
+      const evidence = subdivisionEvidence(code, parent, roles, published, tracked, scope, polys);
       const allowed = union(unitLives(wd, bundle.floor?.[code], -Infinity, evidence).map((r) => [r.start, r.end]), []);
       memo.set(key, allowed);
     }
@@ -861,13 +891,14 @@ export function checkFillRole(bundle, { roles = readOutlineRoles(), ne, publishe
    all the ground that code holds (every feature and piece), so one code never carries two floors. Shared by the
    build and `--redate`. */
 export function prepareUnits(ne, spans, era, { only = null, systems = systemsSince(), parts = readOutlineParts(),
-  roles = readOutlineRoles(), published = readPublishedFillLives(), tracked = fillTracking(ne, systems) } = {}) {
+  roles = readOutlineRoles(), published = readPublishedFillLives(), tracked = fillTracking(ne, systems),
+  expiries = readOutlineExpiries(), continuations = readOutlineContinuations(), publishedShapes = readPublishedFillShapes() } = {}) {
   const units = [], refused = {};
+  const scope = shapeScope(ne, expiries, continuations, publishedShapes);
   for (const x of unitPieces(ne, parts)) {
     if (only && x.iso3 !== only) continue;
     const ids = unitIds(x.f.n), en = String(x.f.n || '').split('|')[0];
     if (!ids.code) { refused[x.iso3 + '/' + en] = ['no-identifier']; continue; }
-    const evidence = subdivisionEvidence(ids.code, x.iso3, roles, published, tracked);
     /* the tests are asked of the UNIT's whole ground (every piece together, as Natural Earth's one outline was);
        the pieces only decide which rings each emitted row carries and which stated absences it loses */
     const pieces = [];
@@ -877,11 +908,13 @@ export function prepareUnits(ne, spans, era, { only = null, systems = systemsSin
     }
     const polys = pieces.flatMap((p) => p.polys);
     if (!polys.length) continue;
+    const evidence = subdivisionEvidence(ids.code, x.iso3, roles, published, tracked, scope, polys);
+    const shapeKey = fillSubdivisionKey(ids.code, x.iso3, scope, polys).join('/');
     const pts = samplePoints(polys);
     if (!pts.length) continue;
     let [mnx, mny, mxx, mxy] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const poly of polys) { const b = bbox(poly[0]); mnx = Math.min(mnx, b[0]); mny = Math.min(mny, b[1]); mxx = Math.max(mxx, b[2]); mxy = Math.max(mxy, b[3]); }
-    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), evidence, polys, pts, box: [mnx, mny, mxx, mxy], pieces });
+    units.push({ f: x.f, iso3: x.iso3, code: ids.code, ids, en, wd: spanOf(spans, ids), evidence, shapeKey, polys, pts, box: [mnx, mny, mxx, mxy], pieces });
   }
   const byCode = new Map();
   for (const u of units) { if (!byCode.has(u.code)) byCode.set(u.code, []); byCode.get(u.code).push(u); }
@@ -893,7 +926,7 @@ export function prepareUnits(ne, spans, era, { only = null, systems = systemsSin
     const floor = formationFloor(home, systems.get(us[0].iso3), era);
     for (const u of us) u.floor = floor;
   }
-  return { units, refused: sortKeys(refused) };
+  return { units, refused: sortKeys(refused), scope };
 }
 
 /* ══ (hist-fidelity-sweep) `--redate` — RE-DATE THE COMMITTED ROWS, MOVE NO LINE ═════════════════════
@@ -908,18 +941,22 @@ async function redate() {
   const ne = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data', 'admin1-world.json.gz'))));
   const spans = await wikidataSpans();
   const era = eraIndex();
-  const { units, refused } = prepareUnits(ne, spans, era);
+  const { units, refused, scope } = prepareUnits(ne, spans, era);
   const lo = ymd(era.floor, 1, 1);
   const allowed = new Map();
   for (const u of units) {
-    const key = u.iso3 + '/' + u.code;
+    const key = u.shapeKey;
     if (!allowed.has(key)) allowed.set(key, union(unitLives(u.wd, u.floor, lo, u.evidence).map((l) => [l.start, l.end]), []));
   }
   const keep = [], moved = new Map(), dropped = [];
   for (const f of d.feats) {
-    const A = allowed.get(f[11] + '/' + f[10]);
+    const scoped = usesShape(scope, f[11] + '/' + f[10]);
+    const shape = scoped ? f[8].map((p) => p.map((i) => d.rings[i])) : null;
+    const key = fillSubdivisionKey(f[10], f[11], scope, shape).join('/');
+    const A = allowed.get(key);
     const s = ymd(f[2], f[3], f[4]), e = ymd(f[5], f[6], f[7]);
-    if (!A) { keep.push(f); continue; }
+    if (!A && !scoped) { keep.push(f); continue; }
+    if (!A) { dropped.push(f); continue; }
     const got = intersect([[s, e]], A);
     if (!got.length) { dropped.push(f); continue; }
     if (got.length === 1 && got[0][0] === s && got[0][1] === e) { keep.push(f); continue; }
@@ -1328,7 +1365,7 @@ function check() {
   for (const f of d.feats) {
     const s = f[2] * 10000 + f[3] * 100 + f[4], e = f[5] * 10000 + f[6] * 100 + f[7], code = f[10];
     if (roleCheck) {
-      if (!roleCheck(code, f[11], s, e)) early.push(code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
+      if (!roleCheck(code, f[11], s, e, f)) early.push(code + ' from ' + s + ' to ' + e + ' outside its admitted subdivision role');
       continue;
     }
     const own = inc[code] != null ? inc[code] : floor[code] ? floor[code][0] : null;

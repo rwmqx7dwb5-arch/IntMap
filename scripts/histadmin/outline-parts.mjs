@@ -6,7 +6,8 @@
  *    · a piece filed under the WRONG unit (the Amami Islands sit under JP-47 Okinawa; they are Kagoshima's), and
  *    · a piece of a unit that was not part of it for a stated span (the Tokara and Amami Islands, under United
  *      States administration from SCAPIN-677 until their return in 1952 and 1953), and
- *    · the date when an existing unit began its role as a subdivision of its present country.
+ *    · the date when an existing unit began its role as a subdivision of its present country, and
+ *    · continuation and expiry dates tied to exact old footprints when a legal reform changes a set.
  *  `unitPieces` applies the record to the outline set generically: every listed piece is taken out of its source
  *  unit and becomes its own piece of the target unit, with its `absent` spans. A unit with no entry is one piece.
  *  Shared by scripts/build-hist-admin-fill.mjs (the unit is tested on its whole ground; each piece is emitted as its own set of rows) and
@@ -17,20 +18,80 @@
  * ==========================================================================*/
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const OUTLINE_PARTS = 'scripts/histadmin/outline-parts.json';
 const CODE = /^[A-Z]{2}-[A-Z0-9]{1,3}~?$/;
+const HASC = /^[A-Z]{2}\.[A-Z0-9]{2,3}$/;
 
 const stamp = (s) => { const m = /^(-?\d{1,6})-(\d\d)-(\d\d)$/.exec(String(s)); if (!m) throw new Error(OUTLINE_PARTS + ': «' + s + '» is not YYYY-MM-DD'); return (+m[1]) * 10000 + (+m[2]) * 100 + (+m[3]); };
 export const codeOfName = (n) => String(n || '').split('|').find((p) => CODE.test(p)) || null;
 const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
+const hascOf = (n) => String(n || '').split('|').find((p) => HASC.test(p)) || '';
 function ringBox(r) { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of r) { if (p[0] < a) a = p[0]; if (p[0] > c) c = p[0]; if (p[1] < b) b = p[1]; if (p[1] > d) d = p[1]; } return [a, b, c, d]; }
 
 function readOutlineHistory(root) {
   const f = path.join(root, OUTLINE_PARTS);
   return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
+}
+
+/** Exact coordinates, independent of polygon order, ring start, and winding. */
+export function outlineShapeKey(polys) {
+  const ringKey = (ring) => {
+    const length = ring.length - 1;
+    let start = 0;
+    for (let i = 1; i < length; i++) {
+      if (ring[i][0] < ring[start][0] || (ring[i][0] === ring[start][0] && ring[i][1] < ring[start][1])) start = i;
+    }
+    const forward = JSON.stringify(Array.from({ length }, (_, i) => ring[(start + i) % length]));
+    const backward = JSON.stringify(Array.from({ length }, (_, i) => ring[(start - i + length) % length]));
+    return forward < backward ? forward : backward;
+  };
+  const keys = polys.map(([outer, ...holes]) => JSON.stringify([ringKey(outer), holes.map(ringKey).sort()])).sort();
+  return createHash('sha256').update(JSON.stringify(keys)).digest('hex');
+}
+
+/** A repeated ISO identifier with disagreeing identifiers names more than one mapped unit. */
+export function outlineIdentityConflicts(ne) {
+  const first = new Map(), conflicts = new Set();
+  for (const f of ne.f) {
+    const code = codeOfName(f.n), hasc = hascOf(f.n);
+    if (!code || !hasc) continue;
+    const key = f.i + '/' + code;
+    if (first.has(key) && first.get(key) !== hasc) conflicts.add(key);
+    else first.set(key, hasc);
+  }
+  return conflicts;
+}
+
+function readOutlineShapeDates(root, field, dateName) {
+  const byUnit = new Map();
+  for (const limit of readOutlineHistory(root)[field] || []) {
+    if (!/^[A-Z]{3}$/.test(limit.parent || '') || !limit.why || !limit.shapes
+        || !limit.sources?.some((s) => s?.url)) throw new Error(OUTLINE_PARTS + ': an outline date needs a parent, exact shape hashes, date and source');
+    const at = stamp(limit[dateName]);
+    for (const [code, hashes] of Object.entries(limit.shapes)) {
+      if (!CODE.test(code) || !Array.isArray(hashes) || !hashes.length) throw new Error(OUTLINE_PARTS + ': invalid outline expiry unit ' + code);
+      const key = limit.parent + '/' + code;
+      if (!byUnit.has(key)) byUnit.set(key, new Map());
+      const spans = byUnit.get(key);
+      for (const hash of hashes) {
+        if (!/^[0-9a-f]{64}$/.test(hash) || spans.has(hash)) throw new Error(OUTLINE_PARTS + ': invalid or repeated outline expiry shape ' + key);
+        spans.set(hash, at);
+      }
+    }
+  }
+  return byUnit;
+}
+/** A documented end applies to the identified old shape, including when its code is reused. */
+export const readOutlineExpiries = (root = ROOT) => readOutlineShapeDates(root, 'outlineExpiries', 'until');
+export const readOutlineContinuations = (root = ROOT) => readOutlineShapeDates(root, 'outlineContinuations', 'from');
+
+export function outlineShapeDate(f, dates) {
+  const limits = dates.get(f.i + '/' + codeOfName(f.n));
+  return limits?.get(outlineShapeKey(polysOf(f.g)));
 }
 
 /** the record, with its dates as stamps — [{code, part, moveFrom, bbox, absent: [[from, to)], sources}] */
@@ -78,6 +139,11 @@ export function outlineRoleStart(roles, code, parent) {
 export function readPublishedFillLives(root = ROOT) {
   const filename = path.join(root, 'scripts', 'histadmin', 'published-fill-lives.json');
   return fs.existsSync(filename) ? JSON.parse(fs.readFileSync(filename, 'utf8')).units : {};
+}
+
+export function readPublishedFillShapes(root = ROOT) {
+  const filename = path.join(root, 'scripts', 'histadmin', 'published-fill-lives.json');
+  return fs.existsSync(filename) ? JSON.parse(fs.readFileSync(filename, 'utf8')).shapes || {} : {};
 }
 
 /**

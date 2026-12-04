@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { formationFloor, prepareUnits, unitLives, checkFillRole, runStart, dayAfter, splitYmd, OPEN_END, FLOOR_WHY } from '../scripts/build-hist-admin-fill.mjs';
 import { continuityInceptions, isoTracking, todayUnits } from '../scripts/build-hist-admin-continuity.mjs';
 import { trackedGround } from '../js/admin-continuity.js';
-import { unitPieces, readOutlineParts, readOutlineRoles, readPublishedFillLives } from '../scripts/histadmin/outline-parts.mjs';
+import { unitPieces, readOutlineParts, readOutlineRoles, readPublishedFillLives, outlineShapeKey, outlineIdentityConflicts } from '../scripts/histadmin/outline-parts.mjs';
 import { holeWhy, neGrid, fillInceptionProblems } from '../scripts/hist-fidelity.mjs';
 import { collectBundles, BUILDER_REASONS, ALLOWED_REASONS } from '../scripts/hist-not-drawn.mjs';
 
@@ -45,7 +45,8 @@ test('raw entity lives gain a window from administrative evidence; an undated un
   assert.deepEqual(unitLives(wd, [19000101, 'home'], 10000101), []);
   assert.deepEqual(unitLives(wd, null, 10000101, { published: [[18720101, 18730101]], trackedFrom: 19981215 }).map((l) => [l.qid, l.start, l.end]),
     [['Q1', 18720101, 18730101], ['Q2', 19981215, OPEN_END]]);
-  assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101).map((l) => [l.start, l.end]), [[18930401, OPEN_END]]);
+  assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101), []);
+  assert.deepEqual(unitLives(null, [18930401, 'system'], 10000101, { trackedFrom: 18700101 }).map((l) => [l.start, l.end]), [[18930401, OPEN_END]]);
 });
 
 test('a cited subdivision role limits only the named units, with their earlier lives kept as evidence', () => {
@@ -118,6 +119,26 @@ test('ISO 3166-2 follows its canonical country even if an outline elsewhere shar
   for (const id of ['SXM', 'RUS', 'PRI']) assert.equal(countries[id], undefined);
   const roles = readOutlineRoles();
   for (const code of ['NL-BQ1', 'NL-BQ2', 'NL-BQ3']) assert.deepEqual(roles.get(code), { parent: 'NLD', from: 20101010 });
+});
+
+test('a prior fill window applies to its exact outline when the subdivision code is claimed by two identities', () => {
+  const ring = (x) => [[x, 0], [x + 1, 0], [x + 1, 1], [x, 1], [x, 0]];
+  const rings = [ring(0), ring(2), ring(4), ring(6)];
+  const f = (i, code, hasc) => ({ n: 'Unit|' + code + '|' + hasc, i: 'FRA', g: { type: 'Polygon', coordinates: [rings[i]] } });
+  const ne = { f: [f(0, 'FR-01', 'FR.AA'), f(1, 'FR-01', 'FR.BB'), f(2, 'FR-02', 'FR.CC'), f(3, 'FR-02', 'FR.CC')] };
+  assert.deepEqual([...outlineIdentityConflicts(ne)], ['FRA/FR-01']);
+  const rotated = [rings[0][2], rings[0][3], rings[0][0], rings[0][1], rings[0][2]];
+  const shape = outlineShapeKey([[rings[0]]]);
+  assert.equal(outlineShapeKey([[rotated.reverse()]]), shape);
+  const raw = { wikidata: { inception: {} }, floor: { 'FR-01': [19000101, 'home'], 'FR-02': [19000101, 'home'] }, rings };
+  const gate = checkFillRole(raw, { ne, roles: new Map(), expiries: new Map(), continuations: new Map(), tracked: new Map([['FRA', 20000101]]),
+    published: { 'FRA/FR-01': [[19700101, 19800101]] }, publishedShapes: { 'FRA/FR-01': { [shape]: [[19700101, 19800101]] } } });
+  const row = (i) => [...Array(8), [[i]]];
+  assert.equal(gate('FR-01', 'FRA', 19700101, 19700102, row(0)), true);
+  assert.equal(gate('FR-01', 'FRA', 19700101, 19700102, row(1)), false);
+  assert.equal(gate('FR-01', 'FRA', 20000101, 20000102, row(0)), false, 'country tracking cannot distinguish the two ISO claimants');
+  assert.equal(gate('FR-02', 'FRA', 20000101, 20000102, row(2)), true);
+  assert.equal(gate('FR-02', 'FRA', 20000101, 20000102, row(3)), true);
 });
 
 test('① the CShapes run reads inclusive last days and stops at the first break', () => {

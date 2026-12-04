@@ -1,5 +1,5 @@
 {
-  "note": "Union of the half-open date intervals of the previously published fill rows, grouped by ISO3/ISO 3166-2 code. A window attests prior publication only. It authorizes neither a different parent nor extension to an earlier or later date.",
+  "note": "Union of the half-open date intervals of the previously published fill rows, grouped by ISO3/ISO 3166-2 code. A window attests prior publication only. For codes with conflicting identifiers, the exact shape digest is also required.",
   "source": {
     "commit": "203d526492cfb13856b41a00dec8c3a6302ff1a1",
     "path": "data/hist-admin-fill.js",
@@ -1103,5 +1103,15 @@
     "ZAF/ZA-NL": [[20200101,99990101]],
     "ZAF/ZA-NW": [[20200101,99990101]],
     "ZAF/ZA-WC": [[20200101,99990101]]
+  },
+  "shapes": {
+    "AZE/AZ-LA": {"0d939b5238b156fefbc66dc0ad530a151ffaa5520db2acc2a9182110c24bfb66":[[20040319,99990101]],"3f7ed50e48bef2ed23140c9daaf2d3346498423c94dfb3bea7c2a5867bd2271b":[[20040319,99990101]]},
+    "AZE/AZ-SA": {"8e4aadaeb94268eb501048ea21afcb8c028875de459b23936b7c0280fa3e722d":[[20040319,99990101]],"f55ff2ec3c63f9908d8e55509c63d62532d56dcc71531c1f064fc19dada90275":[[20040319,99990101]]},
+    "KAZ/KZ-ALA": {"7ace1441ba70c6e1bf3cd14610387db2c6530650337afa09f6611a2110ad2eff":[[20200101,99990101]],"f06d2d5f0857adeb1971a4179896dd30bdd8f11cfd92c67e403fc08e390e1cec":[[20200101,99990101]]},
+    "LVA/LV-JKB": {"4cc6e3f351014b309ff254c47f7a6e0dd754bdde09b9125ae0e034c3ee1d3a14":[[20200101,20210630]],"f9a2725a660e446840c2a60771af38c65142a528258fbfb3e4f0ae9b8b8371c8":[[20200101,20210630]]},
+    "LVA/LV-REZ": {"810af5fad53de1eb6409cbcf6a328c121ab70636fdcd41da9f4e6b20bbf8f65d":[[20200101,20210630]],"9225117df0a84a9fea01966bed83e7f7fcd1d55691f34a097bb7ff09bc8a22f6":[[20200101,20210630]]},
+    "MDA/MD-SN": {"2d4d1488d9a5b25adacd2de55e6689b2cc63bcd314f20f42d2ef74353822e6c2":[[20030321,99990101]],"c4f66f987f486334a6d948a2b63a150e487ba5224810dd5537a20c910f622bf2":[[20030101,99990101]]},
+    "PHL/PH-DAV": {"7937a4975631b8772a376a42a81cd5c0df14593f1b2f512430073e0e7b3a6b3f":[[20200101,20220917]],"efd8594add15e865abf47a7b441f9e07394983e38d678a645c2427c1b6a8bbf8":[[20200101,20220917]]},
+    "SLB/SB-CH": {"9f8ed061aa362320b01ec5d94e4f2ee48d1aad00f92e94cfe9a0bc8cf0b67c96":[[19810101,99990101]],"d1a5a80dbfc9f1583103ab611712d86564402a2149b045e64d45d2b275dbe555":[[19810101,99990101]]}
   }
 }
