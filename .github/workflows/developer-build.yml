@@ -47,7 +47,7 @@ jobs:
 
   regional-integration:
     if: inputs.job == 'hist-region-compose'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
