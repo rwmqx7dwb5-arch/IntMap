@@ -222,7 +222,7 @@ test('⑧ every survey row opens on a day its publisher states, or says it was d
     d.feats.forEach((f, i) => {
       const dt = d.dates && d.dates[i];
       const st = dt && dt.start;
-      assert.ok(st && st.raw, G.file + ' row ' + i + ' (' + f[0] + ') carries no source start date');
+      assert.ok(st && (st.raw || st.derived), G.file + ' row ' + i + ' (' + f[0] + ') carries neither a source start date nor a dated derivation');
       if (st.derived) {
         assert.ok(typeof st.basis === 'string' && st.basis.trim(), G.file + ' row ' + i + ' (' + f[0] + ') marks its start derived and names no basis');
       } else {
