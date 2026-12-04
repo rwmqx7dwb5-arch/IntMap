@@ -26,6 +26,7 @@
 import { str, num, one, bool, noArgs } from './atlas-caps.js';
 import { IntMapLang } from './lang-registry.js';
 import { resolveCollection } from './atlas-cap-places.js';   /* which collection a request names — the one rule */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const SIGN_IN = { code: 'SIGN_IN_REQUIRED', category: 'input', retryable: false, userGoalSatisfied: false, produced: [] };
 const needs = (code, extra) => ({ meta: Object.assign({ code, category: 'input', retryable: true, userGoalSatisfied: false, produced: [] }, extra || null) });
@@ -51,7 +52,7 @@ export default [
       { in: 'more-features', at: 680, text: '{"type":"communityMaps","query"?:str,"sort"?:"new"|"reused"|"updated","area"?:bool,"limit"?:num,"show"?:bool} = COMMUNITY MAPS / みんなの地図 — the directory of collections (places, saved maps, tours, Atlas answers) that READERS made and chose to list for everyone. Returns each one\'s title, the name it is listed under, its summary, what it holds, where on the globe it is, how many other readers kept a copy and how many listed collections were built on it, the collection it was built on, and its token (for communityMapOpen). "query" matches titles, summaries and names; "sort" new | reused (most kept) | updated; "area":true only those about the area the map is showing now; "show":true also opens the Community maps sheet with the same search for the reader. Use for 「みんなの地図を見せて」「他の人が作った京都の地図はある？」「授業で使える地図を探して」「この辺りの誰かの地図は？」, "find maps other people made about Rome", "what community maps are popular?"; quote only what it returns; ' },
     ],
     schema: () => ({ type: 'object', properties: { query: str(), sort: one('new', 'reused', 'updated'), area: bool(), limit: num(1, 50), show: bool() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       const C = await import('./community-maps.js');
       const bbox = a.area ? C.viewBbox() : null;
@@ -72,7 +73,7 @@ export default [
       { in: 'more-features', at: 690, text: '{"type":"communityMapOpen","token"?:str,"title"?:str} = OPEN ONE COMMUNITY MAP ON THE MAP — the collection\'s places as pins (framed) and its card (title, the name it is listed under, summary, its maps and tours to open, «Add to My places», what it was built on), exactly as its link opens it. Give its "token" from communityMaps, or its "title" (when several listed collections match, nothing is opened and they are listed). Use after communityMaps, for 「その地図を開いて」「『関西の遠足』を見せて」, "open the Kansai field trip map"; ' },
     ],
     schema: () => ({ type: 'object', properties: { token: str(), title: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       const C = await import('./community-maps.js');
       let token = String(a.token || '').trim().toLowerCase();
@@ -99,7 +100,7 @@ export default [
       { in: 'more-features', at: 700, text: '{"type":"listCommunityMap","collection"?:str,"all"?:"everything"|"unfiled","author":str,"summary"?:str} = LIST ONE OF THE READER\'S COLLECTIONS IN COMMUNITY MAPS (みんなの地図に掲載) so ANYONE can find it — publishing it as a read-only link first if it is not published. It is shown under "author", a name THE READER CHOOSES to show (never their e-mail or account name — if they have not said one, ASK), with "summary". Name the collection (it must exist) or "all"; with neither, ASK. A collection the reader filled from someone else\'s listed one names that one as the collection it was built on. Listing a listed collection updates its name/summary and says it was already listed. THE RESULT CARRIES THE LINK. Use for 「京都旅行をみんなの地図に載せて」「この地図を他の先生にも使ってもらえるように公開して」, "list my Field trip collection for everyone"; ' },
     ],
     schema: () => ({ type: 'object', properties: { collection: str(), all: one('everything', 'unfiled'), author: str(), summary: str() } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to list a collection.', 'コレクションを掲載するにはログインしてください。')), { meta: SIGN_IN });
       const M = await import('./my-places.js');
@@ -132,7 +133,7 @@ export default [
       { in: 'more-features', at: 710, text: '{"type":"unlistCommunityMap","collection"?:str,"all"?:"everything"|"unfiled"} = TAKE ONE OF THE READER\'S COLLECTIONS OUT OF COMMUNITY MAPS — nobody finds it there any more; its read-only link keeps working (to stop the link too, use unpublishCollection). Name the collection or "all". Use for 「みんなの地図から外して」「掲載をやめて」, "unlist my Field trip collection"; ' },
     ],
     schema: () => ({ type: 'object', properties: { collection: str(), all: one('everything', 'unfiled') } }),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to manage your listed collections.', '掲載したコレクションを管理するにはログインしてください。')), { meta: SIGN_IN });
       if (!a.collection && !a.all) return R(false, warn(T('Which collection should I take out of Community maps?', 'どのコレクションを、みんなの地図から外しますか？')), needs('NEEDS_INPUT'));
@@ -155,7 +156,7 @@ export default [
       { in: 'more-features', at: 715, text: '{"type":"myCommunityMaps"} = THE READER\'S PUBLISHED COLLECTIONS AND HOW FAR EACH HAS TRAVELLED — for every collection they published: its title and link, whether it is listed in Community maps (and under which name) or was taken out by IntMap\'s administrators (and why), how many other readers kept a copy and how many listed collections were built on it (counts only — never who). Use for 「私の地図は使われてる？」「公開した地図の反応は？」「何人が保存した？」, "has anyone used my maps?"; ' },
     ],
     schema: () => (noArgs('myCommunityMaps')),
-    async run(a, dctx, K) { const R = K.R, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+    async run(a, dctx, K) { const esc = K.esc, HOST = K.HOST;
       const lang = HOST.lang, T = IntMapLang.pick(() => lang);
       if (!HOST.user) return R(false, warn(T('Sign in to see your published collections.', '公開したコレクションを見るにはログインしてください。')), { meta: SIGN_IN });
       const S = await import('./shared-collection.js');

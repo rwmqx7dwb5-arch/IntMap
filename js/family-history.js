@@ -44,6 +44,7 @@ import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { parseDate, readDateInput, decode, parseGedcom, writeGedcom, tagWords, kAdd, LIFE_OPENS, LIFE_CLOSES } from './gedcom.js';
 import './safe-html.js';
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 const esc = (s) => globalThis.IntMapSafe.html(String(s == null ? '' : s));
 /* the two window-only owners this page uses (neither exports): js/hist-scale.js (the clock's proleptic arithmetic and
@@ -1006,7 +1007,7 @@ function fitPerson() {
 /* ══ ATLAS — `time.lifeAtPlace` (js/atlas-cap-time.js) ═══════════════════════════════════════════════════════════
    a = { from, to?, name?, play?, open? }; pt = the point (js/atlas-cap-time.js `pointOf`); K = the kernel's internals */
 export async function atlasRun(a, K, pt) {
-  const R = K.R, warn = K.warn, note = K.note, L = K.L, lg = (K.HOST && K.HOST.lang) || 'en';
+  const L = K.L, lg = (K.HOST && K.HOST.lang) || 'en';
   /* a bare number is an astronomical year (0 is 1 BC — the clock's numbering, as every time.* capability reads a year) */
   const asDate = (v) => {
     if (v == null || String(v).trim() === '') return null;

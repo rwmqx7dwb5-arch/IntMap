@@ -6,8 +6,9 @@
  *  use; this file turns its rows into Atlas's answer: the chosen row flown, the master clock set, or the candidates
  *  numbered for `pick` when more than one place answers (nothing is guessed).
  * ==========================================================================*/
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 export async function whereWhen(a, K) {
-  const R = K.R, L = K.L, note = K.note, warn = K.warn, esc = K.esc, HOST = K.HOST;
+  const L = K.L, esc = K.esc, HOST = K.HOST;
   const WW = await import('./where-when.js');
   const q = String(a.query == null ? '' : a.query).trim();
   const meta = (code, category, extra) => Object.assign({ code, category, retryable: category !== 'ok', produced: [], userGoalSatisfied: false }, extra || {});

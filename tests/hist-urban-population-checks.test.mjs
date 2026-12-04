@@ -102,7 +102,10 @@ test('⑥ identity is point + name: tables merge only when both agree; one table
 test('⑦ links to hist-places / hist-cities are mutual nearest neighbours that share a name', () => {
   const hp = JSON.parse(readFileSync(new URL('../data/hist-places.json', import.meta.url), 'utf8')).places;
   const pts = data.cities.map(c => ({ id: c.id, lat: c.lat, lon: c.lon }));
-  const pl = hp.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, p }));
+  const gazetteer = JSON.parse(readFileSync(new URL('../scripts/histplaces/pleiades-record.json', import.meta.url), 'utf8'));
+  const settlementIds = new Set(gazetteer.places.filter(p => p.types?.some(t => t.split('-').includes('settlement'))).map(p => 'pl-' + p.id));
+  const allPlaces = hp.map(p => ({ id: p.id, lat: p.lat, lon: p.lon, p }));
+  const pl = allPlaces.filter(p => settlementIds.has(p.id));
   const brute = (set, p) => { let b = null, d = Infinity; for (const q of set) { const r = Math.PI / 180, h = Math.sin((q.lat - p.lat) * r / 2) ** 2 + Math.cos(p.lat * r) * Math.cos(q.lat * r) * Math.sin((q.lon - p.lon) * r / 2) ** 2, k = 12742 * Math.asin(Math.min(1, Math.sqrt(h))); if (k < d) { d = k; b = q; } } return b; };
   /* the band index answers exactly what brute force answers */
   for (const c of pts.filter((_, i) => i % 37 === 0)) assert.equal(nearest(pl, c).id, brute(pl, c).id, c.id);
@@ -115,7 +118,11 @@ test('⑦ links to hist-places / hist-cities are mutual nearest neighbours that 
     const names = new Set([q.p.title, ...q.p.names.flatMap(n => [n.r, n.a])].filter(Boolean).flatMap(s => s.split(',')).map(norm));
     assert.ok(c.r.some(r => [...r.n.split(','), ...r.o].some(n => names.has(norm(n)))), c.n + ' shares a name with ' + c.pl);
   }
-  assert.equal(byName('Babylon')[0].pl, 'pl-893951');
+  const babylon = byName('Babylon')[0];
+  const closerPlace = brute(allPlaces, babylon);
+  assert.equal(closerPlace.p.title, 'Eridu');
+  assert.ok(!settlementIds.has(closerPlace.id));
+  assert.equal(babylon.pl, 'pl-893951');
 });
 
 test('⑧ the record reaches the regions the Pleiades layer cannot: China, India, the Americas, Sub-Saharan Africa', () => {

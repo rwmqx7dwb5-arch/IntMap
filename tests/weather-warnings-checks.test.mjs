@@ -551,8 +551,8 @@ test('R293 ② the hatch is a haloed line, and the legend swatch is the same til
   let made = 0;
   const canvas = () => { made++; return { width: 0, height: 0, getContext: () => ctx, toDataURL: () => 'data:image/png;base64,TILE' }; };
   const doc = { createElement: (tag) => { assert.equal(tag, 'canvas'); return canvas(); } };
-  const H = new Function('document', s.slice(from, to)
-    + '\nreturn { S: HATCH_S, HW: HATCH_HW, LW: HATCH_LW, HALO: HATCH_HALO, LINE: HATCH_LINE, D: HATCH_DPR, hatchCanvas, hatchSwatch };')(doc);
+  const H = new Function('document', 'esc', s.slice(from, to)
+    + '\nreturn { S: HATCH_S, HW: HATCH_HW, LW: HATCH_LW, HALO: HATCH_HALO, LINE: HATCH_LINE, D: HATCH_DPR, hatchCanvas, hatchSwatch };')(doc, (v) => String(v).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';'));   /* the file's esc — the data: URL goes into a style attribute through it */
   const cv = H.hatchCanvas();
   assert.equal(cv.width, H.S * H.D, 'the tile is drawn at its declared density');
   assert.equal(H.hatchCanvas(), cv, 'and built once — the map tile and the legend read the same canvas');

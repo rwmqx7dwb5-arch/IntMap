@@ -30,6 +30,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 import './safe-html.js';   /* publishes globalThis.IntMapSafe — the escaper below */
+import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 /** the app's one escaper (js/safe-html.js) — read once, here */
 const esc = (s) => globalThis.IntMapSafe.html(String(s == null ? '' : s));
@@ -559,7 +560,7 @@ function onClick(ev) {
 /* ══ ATLAS — `time.polityArc` (js/atlas-cap-time.js) — the same reading, in sentences, and the same doors ══════════ */
 /** `a` = { name?, qid?, year?, pick?, go?: 'peak'|'first'|'last', play?, show? }; K = the Atlas kernel's internals */
 export async function atlas(a, K) {
-  const R = K.R, L = K.L, warn = K.warn, note = K.note, lg = (K.HOST && K.HOST.lang) || 'en';
+  const L = K.L, lg = (K.HOST && K.HOST.lang) || 'en';
   let idx;
   try { idx = await loadArcs(); } catch (_) { return R(false, warn(esc(L('The index of polities could not be read', '政体の索引を読み込めませんでした'))), { meta: { code: 'UNAVAILABLE', category: 'transient', retryable: true, produced: [], userGoalSatisfied: false } }); }
   const src = '<div style="font-size:12px;color:var(--text-muted);">' + esc(L('Records: ', '記録: ')) + esc(['clio', 'ohm', 'cshapes', 'sheet'].map((k) => recordName(idx, k)).join(' · ')) + '</div>';

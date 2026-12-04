@@ -497,7 +497,7 @@ LIMIT ${limit}`;
        no map popup. Selecting a company rewrites the lower half of this one. */
     function paint() {
       if (!on) { panel.hide(); return; }
-      const body = panel.open(html());
+      const body = panel.open(window.IntMapSafe.trusted(html()));
       const sel$ = body.querySelector('.iw-pick');
       if (sel$) sel$.onchange = () => { qid = sel$.value; sel = null; load(); };
       const cl = body.querySelector('.iw-clear'); if (cl) cl.onclick = () => { sel = null; refresh(); };

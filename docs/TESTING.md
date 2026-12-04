@@ -694,10 +694,9 @@ min / max and verdict in the job summary, and the trace JSON, the logs and the l
 `interactionRunner` record as the artifact. The runner has no GPU: WebGL is SwiftShader, and the record says
 so (`profile.renderer`, `profile.software`) — which is why the judged quantity below is one the renderer cannot move.
 
-**Not yet a required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`,
-`npm test`) run it — and `NOT_YET_REQUIRED` in `scripts/gate-universe.mjs` makes its red a stated
-«△ … まだ必須ではない» line instead of the run's red, with the reason and the condition that ends it (the runner
-record inside every limit). The entry is removed in the change that gets there.
+**A required gate.** `check:smoothness` is declared, so both runners (`scripts/ci-gates.mjs`, `npm test`) run it
+and its red is the run's red. It was `NOT_YET_REQUIRED` (`scripts/gate-universe.mjs`, a table of reasons each with
+a removal condition) until the runner measured every finger phase inside its limits (run 47174113237, 5 reps).
 
 **What is judged: the app's main-thread work per finger move.** The runner measured (run 47146411395, 5 reps) every
 finger phase at 2.7–4.7 fps with `busy>2` ≈ the wall clock — the software rasteriser, not the app; no app reaches
@@ -2336,9 +2335,9 @@ internal consistency is not geographic accuracy.
 
 ⚠ **こちらは再導出する。** `scripts/build-border-coast.mjs --check` は上流を必要としない——
 入力は `data/` から**発見された**束（いまは6つ——`cshapes` / `hist-borders` / `hist-admin1` / `hist-admin2` / `hist-eras` / `hist-kuni`）と
-`data/coastline.json.gz` だけなので、**全 136,884 リングを判定し直して `data/border-coast.js` と
+`data/coastline.json.gz` だけなので、**全 136,888 リングを判定し直して `data/border-coast.js` と
 バイト単位で突き合わせる**。⚠ **束の母集合そのものも門である**——印されている集合が `data/` の束の集合と一致しなければ落ちるので、束を1つ足して印を忘れることができない（`data/hist-eras.js` は、手で並べた一覧だったころ気づかれずに抜けていた）。⚠ **`npm test` の中の写しは `--sample 8`**
-（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 136,884 リング）ので、網羅版は CI の
+（#R564。この回で印す対象が 4,830 本から 25,506 本へ一桁増え（束が育った現在は上の 136,888 リング）ので、網羅版は CI の
 `npm run check:bordercoast` に置き、suite の中は 8 本に 1 本を再導出する。形の検査は
 **全件**を歩いたままなので、抜けるのは「再導出」の母数だけ）。
 上の門が「記録が自分自身と整合するか」を問うのに対し、ここは
@@ -2610,7 +2609,7 @@ script、読者向けの出典行。
 
 ### `npm run check:histplaces` — 選択規則を測ることと、出荷したバイトを測ることは別 (#R716)
 
-`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**6,698 地点・12,646 件の
+`scripts/build-hist-places.mjs --check` は `data/hist-places.json`（**10,287 地点・18,276 件の
 年代付き名称記録**。Pleiades・CC BY 3.0。**現代名を持たない**歴史地名）を、同梱の
 `scripts/histplaces/pleiades-record.json` から**再コンパイルして byte 単位で照合**する。
 
@@ -3183,6 +3182,8 @@ fallback を「考え中」にする／`live()` を無効化する／`done()` �
 （`js/hist-courses.js` `RECORD_PRECISION`）の環——破線で示しても欠陥のまま数え、史料で引き直した区間（`data/hist-courses.js`）だけ引く。
 台帳 `tests/hist-line-precision-ledger.json` は**下げる方向にしか動かない**（`--update` は記録ごとに小さいほうを取る・`npm run regen` が回す）。
 増えれば赤。目標は 0 で、出力の作業一覧（km×表示される年の大きい順）が次に直すものを決める。
+もう 1 つの欠陥 **doubled** は、国境の線が同じ境界を描く第 1 級区分の線と 1 本にならず、横に並ぶ km（1750・1850・1900・1925・1936 年。
+国境を 1 km ごとに標本化し、区分の線から 0.11 km を超え 25 km 以内なら 2 本。今と同じ区間は除く・`borderAdminSeam`）。同じ台帳で下げる方向だけ・目標 0。
 継ぎ目・掃引・順位の計測は引数なしで走る（何も書かない）。
 ### `npm run check:histfidelity` — 出荷した歴史地図を、形ではなく**主張**として測る (#R730)
 
