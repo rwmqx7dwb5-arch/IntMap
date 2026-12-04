@@ -55,6 +55,20 @@ function replaceRing(geometry, {p,r,outside}, path) {
   return {...geometry,coordinates:geometry.type==='Polygon'?polys[0]:polys};
 }
 
+// A subordinate outline can use the independently surveyed country course.
+// The two existing cuts remain joined to their own unsurveyed continuation.
+export function surveyedOutline(geometry, bbox, path, anchorTolerance) {
+  const part = outlinePart({geometry}, windowBounds(bbox));
+  if (!part) return null;
+  const first = part.path[0], last = part.path.at(-1);
+  const distance = course => Math.max(distance2(first, course[0]), distance2(last, course.at(-1)));
+  const reversed = path.slice().reverse();
+  const oriented = distance(path) <= distance(reversed) ? path : reversed;
+  if (distance(oriented) > anchorTolerance ** 2) return null;
+  const joined = [first, ...oriented, last].filter((p, i, line) => i === 0 || !same(p,line[i - 1]));
+  return replaceRing(geometry, part, joined);
+}
+
 function winding(ring,outer) {
   const [x,y]=ring[0];
   const area=ring.slice(1).reduce((s,[u,v],i)=>s+(ring[i][0]-x)*(v-y)-(ring[i][1]-y)*(u-x),0);

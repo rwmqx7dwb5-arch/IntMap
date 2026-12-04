@@ -17,6 +17,167 @@
    "wikidata": "Q44754",
    "spans": [
     {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1889",
+     "atoms": [
+      "ARG-ADM2-61730980B11219984208084",
+      "ARG-ADM2-61730980B11593916805025",
+      "ARG-ADM2-61730980B13025573352502",
+      "ARG-ADM2-61730980B1305894445547",
+      "ARG-ADM2-61730980B13616489731470",
+      "ARG-ADM2-61730980B14767108287685",
+      "ARG-ADM2-61730980B14792793371960",
+      "ARG-ADM2-61730980B17018817153702",
+      "ARG-ADM2-61730980B17134937162409",
+      "ARG-ADM2-61730980B17361655515044",
+      "ARG-ADM2-61730980B1791021048372",
+      "ARG-ADM2-61730980B17981427769766",
+      "ARG-ADM2-61730980B18176537921134",
+      "ARG-ADM2-61730980B20857642636660",
+      "ARG-ADM2-61730980B21366789082443",
+      "ARG-ADM2-61730980B21567181905347",
+      "ARG-ADM2-61730980B23857431741611",
+      "ARG-ADM2-61730980B23914757099295",
+      "ARG-ADM2-61730980B24175536898784",
+      "ARG-ADM2-61730980B27788441407365",
+      "ARG-ADM2-61730980B27859754831465",
+      "ARG-ADM2-61730980B30127630418266",
+      "ARG-ADM2-61730980B30318397352263",
+      "ARG-ADM2-61730980B31085500015034",
+      "ARG-ADM2-61730980B31258778220086",
+      "ARG-ADM2-61730980B32563213852789",
+      "ARG-ADM2-61730980B33030242655186",
+      "ARG-ADM2-61730980B33550812065578",
+      "ARG-ADM2-61730980B33740437048301",
+      "ARG-ADM2-61730980B33948495129875",
+      "ARG-ADM2-61730980B33989982283720",
+      "ARG-ADM2-61730980B34566458401394",
+      "ARG-ADM2-61730980B3490354735950",
+      "ARG-ADM2-61730980B35069548895139",
+      "ARG-ADM2-61730980B35724148843083",
+      "ARG-ADM2-61730980B37548441938699",
+      "ARG-ADM2-61730980B37602961907031",
+      "ARG-ADM2-61730980B37938021690792",
+      "ARG-ADM2-61730980B39719981669742",
+      "ARG-ADM2-61730980B40572574294935",
+      "ARG-ADM2-61730980B41128044473522",
+      "ARG-ADM2-61730980B41851340526887",
+      "ARG-ADM2-61730980B41979026536133",
+      "ARG-ADM2-61730980B42310570317073",
+      "ARG-ADM2-61730980B42439794948491",
+      "ARG-ADM2-61730980B42812082725449",
+      "ARG-ADM2-61730980B4318709030653",
+      "ARG-ADM2-61730980B4372559560876",
+      "ARG-ADM2-61730980B44273379495612",
+      "ARG-ADM2-61730980B44314370056359",
+      "ARG-ADM2-61730980B44606052944654",
+      "ARG-ADM2-61730980B45528536534389",
+      "ARG-ADM2-61730980B45625196067006",
+      "ARG-ADM2-61730980B46018574851610",
+      "ARG-ADM2-61730980B48361677573227",
+      "ARG-ADM2-61730980B48665369642836",
+      "ARG-ADM2-61730980B497821979952",
+      "ARG-ADM2-61730980B49819801652443",
+      "ARG-ADM2-61730980B50234098483318",
+      "ARG-ADM2-61730980B5067037374501",
+      "ARG-ADM2-61730980B5073290621442",
+      "ARG-ADM2-61730980B51096129050346",
+      "ARG-ADM2-61730980B51340579014160",
+      "ARG-ADM2-61730980B51540343691170",
+      "ARG-ADM2-61730980B51566599298610",
+      "ARG-ADM2-61730980B51809222363415",
+      "ARG-ADM2-61730980B52535530003600",
+      "ARG-ADM2-61730980B52662416903271",
+      "ARG-ADM2-61730980B54882612512948",
+      "ARG-ADM2-61730980B56387205995887",
+      "ARG-ADM2-61730980B57566902843096",
+      "ARG-ADM2-61730980B58132582159451",
+      "ARG-ADM2-61730980B58255414710643",
+      "ARG-ADM2-61730980B58719049483690",
+      "ARG-ADM2-61730980B58883686199673",
+      "ARG-ADM2-61730980B58975143566446",
+      "ARG-ADM2-61730980B59094124790483",
+      "ARG-ADM2-61730980B59149978164820",
+      "ARG-ADM2-61730980B59817068959156",
+      "ARG-ADM2-61730980B60632601419482",
+      "ARG-ADM2-61730980B61518535175442",
+      "ARG-ADM2-61730980B61876831945092",
+      "ARG-ADM2-61730980B62269269094219",
+      "ARG-ADM2-61730980B62875315745131",
+      "ARG-ADM2-61730980B63252687279730",
+      "ARG-ADM2-61730980B64997833188567",
+      "ARG-ADM2-61730980B6528535412911",
+      "ARG-ADM2-61730980B65792055556448",
+      "ARG-ADM2-61730980B66564977593672",
+      "ARG-ADM2-61730980B67082136706980",
+      "ARG-ADM2-61730980B68751377972541",
+      "ARG-ADM2-61730980B69261173940199",
+      "ARG-ADM2-61730980B69414745646580",
+      "ARG-ADM2-61730980B69505463407693",
+      "ARG-ADM2-61730980B69896756381715",
+      "ARG-ADM2-61730980B70981491758335",
+      "ARG-ADM2-61730980B71301112531283",
+      "ARG-ADM2-61730980B71548208163547",
+      "ARG-ADM2-61730980B72070825926911",
+      "ARG-ADM2-61730980B72509942222407",
+      "ARG-ADM2-61730980B72658617364075",
+      "ARG-ADM2-61730980B73651998783154",
+      "ARG-ADM2-61730980B74641240637534",
+      "ARG-ADM2-61730980B74686542739453",
+      "ARG-ADM2-61730980B76511587081285",
+      "ARG-ADM2-61730980B79277873614202",
+      "ARG-ADM2-61730980B79646305787935",
+      "ARG-ADM2-61730980B82313314600145",
+      "ARG-ADM2-61730980B82567739160952",
+      "ARG-ADM2-61730980B83170090610127",
+      "ARG-ADM2-61730980B83409300845185",
+      "ARG-ADM2-61730980B83932941288797",
+      "ARG-ADM2-61730980B85315219245745",
+      "ARG-ADM2-61730980B86135062505656",
+      "ARG-ADM2-61730980B86190537601519",
+      "ARG-ADM2-61730980B87066922657052",
+      "ARG-ADM2-61730980B8735430115634",
+      "ARG-ADM2-61730980B88470206742087",
+      "ARG-ADM2-61730980B88678124443771",
+      "ARG-ADM2-61730980B8978802386403",
+      "ARG-ADM2-61730980B89820972090318",
+      "ARG-ADM2-61730980B89935327549189",
+      "ARG-ADM2-61730980B92703930088749",
+      "ARG-ADM2-61730980B93203446510136",
+      "ARG-ADM2-61730980B93674688207762",
+      "ARG-ADM2-61730980B93860432283235",
+      "ARG-ADM2-61730980B95014527534109",
+      "ARG-ADM2-61730980B95090625918861",
+      "ARG-ADM2-61730980B96971006202376",
+      "ARG-ADM2-61730980B96971314093631",
+      "ARG-ADM2-61730980B97340635160564",
+      "ARG-ADM2-61730980B97946268235834",
+      "ARG-ADM2-61730980B99310691740446",
+      "ARG-ADM2-61730980B99393843695309",
+      "ARG-ADM2-61730980B99537515777431"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikisource.org/wiki/Ley_de_la_Legislatura_de_la_Provincia_de_Buenos_Aires_cediendo_a_la_Naci%C3%B3n_para_ensanche_de_la_Capital_Federal_los_partidos_de_San_Jos%C3%A9_de_Flores_y_Belgrano",
+       "title": "Wikisource — Ley de la Legislatura de Buenos Aires cediendo a la Nación los partidos de San José de Flores y Belgrano (27 Sep 1887)",
+       "says": "Cedes Flores and Belgrano for the enlargement of the Capital, bounded by a boulevard of at least 100 m; provincial jurisdiction ends once the demarcation is completed.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.argentina.gob.ar/normativa/nacional/norma-197616/texto",
+       "title": "Ley 5217 (1907) — texto original (argentina.gob.ar / InfoLeg)",
+       "says": "Sanctioned 1907-09-28: the meridians V and X bounding La Pampa are the lines traced on the ground in 1881–1882, made immovable.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The province and its dates are stated; the LINE toward the Capital is the one after the 1887 cession. Until the 1888 demarcation the partidos of San José de Flores and Belgrano (about 140 km², under 0.1% of the province) were the province's; they lie inside today's Capital atoms and are not drawn."
+     },
+     "dateNote": "From the scope start (Ley 1532, 16 Oct 1884) to the start of 1889 (the Capital enlargement took effect once the 1888 demarcation was completed); the outline is approximate — see line."
+    },
+    {
      "from": "1889",
      "precision": "year",
      "to": null,
@@ -1722,6 +1883,53 @@
    "wikidata": "Q45007",
    "spans": [
     {
+     "from": "1955-07-28",
+     "precision": "day",
+     "to": "1966-12-09",
+     "atoms": [
+      "ARG-ADM2-61730980B18376344054138",
+      "ARG-ADM2-61730980B26762692885030",
+      "ARG-ADM2-61730980B40140971915743",
+      "ARG-ADM2-61730980B44143601291146",
+      "ARG-ADM2-61730980B47831130528254",
+      "ARG-ADM2-61730980B48415799275237",
+      "ARG-ADM2-61730980B51244903644877",
+      "ARG-ADM2-61730980B58028591073526",
+      "ARG-ADM2-61730980B58139732195743",
+      "ARG-ADM2-61730980B58440268064680",
+      "ARG-ADM2-61730980B5870054171142",
+      "ARG-ADM2-61730980B85426679485259",
+      "ARG-ADM2-61730980B85851407891039",
+      "ARG-ADM2-61730980B86195124517763",
+      "ARG-ADM2-61730980B86456825396626"
+     ],
+     "sources": [
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Zona_Militar_de_Comodoro_Rivadavia&oldid=168226494",
+       "title": "Wikipedia (es) — Zona Militar de Comodoro Rivadavia (oldid 168226494)",
+       "says": "Created 31 May 1944 (decree-law 13.941) from parts of Chubut and Santa Cruz; suppressed with the 1955 provincialisation.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Argentina%E2%80%93Chile_relations&oldid=1373214645",
+       "title": "Wikipedia (en) — Argentina–Chile relations (oldid 1373214645)",
+       "says": "Encuentro River–Alto Palena dispute (1913–1966) resolved by the British award issued 9 Dec 1966, dividing the disputed land between Palena (Chile) and Languiñeo (Chubut).",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The province and its dates are stated; the LINE is today's outline carried back. The Alto Palena/Encuentro valleys were disputed with Chile until the British award of 9 Dec 1966 divided them; the atoms carry the post-award line, a difference well under 1% of the province."
+     },
+     "dateNote": "From the end of the Comodoro Rivadavia zone (28 Jul 1955), when its land returned to Chubut, to the Alto Palena award; the outline is approximate — see line."
+    },
+    {
      "from": "1966-12-09",
      "precision": "day",
      "to": null,
@@ -1809,13 +2017,26 @@
        "title": "Godio, «Los límites interprovinciales en la Constitución Nacional» (UCA repository)",
        "says": "Lists the interprovincial limits fixed through the CNLI (eight 1969 acts; 1980 and 1983 acts) and states the commission ceased definitively in 1983.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ign.gob.ar/capas-sig/metadata/hitos_internacionales.pdf",
+       "title": "Instituto Geográfico Nacional (Argentina), Hitos internacionales and Límite internacional",
+       "says": "Markers 352, 353 and 354 identify the surveyed sector. The official line represents the international and subdivision outlines here.",
+       "accessed": "2026-12-05"
       }
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The unit is stated (its existence, name and extent to the order of its boundary zones); its LINE is today's outline carried back, because limits fixed only later are not established as they ran then. Interprovincial limits were fixed by national acts in 1969–1983 (and contested before); the line in force before the act that fixed this province's last limit is not established and may run through NE atoms. As for 1955-07-28 – 1970-01-07 (Ley 18.501). How far the line then differed from today's is not measured."
+      "note": "The unit is stated (its existence, name and extent to the order of its boundary zones); its LINE is today's outline carried back, because limits fixed only later are not established as they ran then. Interprovincial limits were fixed by national acts in 1969–1983 (and contested before); the line in force before the act that fixed this province's last limit is not established and may run through NE atoms. As for 1955-07-28 – 1970-01-07 (Ley 18.501). How far the line then differed from today's is not measured. The reviewed 15.7 km at Hua Hum uses the official geographic course tied to the 1903 markers."
      },
-     "dateNote": "From the provincialisation (30 Jun 1955); the outline is approximate — see line."
+     "dateNote": "From the provincialisation (30 Jun 1955); the outline is approximate — see line.",
+     "surveyedCourse": "hua-hum-1903-survey"
     },
     {
      "from": "1970-01-07",
@@ -1857,9 +2078,22 @@
        "title": "Godio, «Los límites interprovinciales en la Constitución Nacional» (UCA repository)",
        "says": "Lists the interprovincial limits fixed through the CNLI (eight 1969 acts; 1980 and 1983 acts) and states the commission ceased definitively in 1983.",
        "accessed": "2026-10-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ign.gob.ar/capas-sig/metadata/hitos_internacionales.pdf",
+       "title": "Instituto Geográfico Nacional (Argentina), Hitos internacionales and Límite internacional",
+       "says": "Markers 352, 353 and 354 identify the surveyed sector. The official line represents the international and subdivision outlines here.",
+       "accessed": "2026-12-05"
       }
      ],
-     "dateNote": "From the Boletín Oficial publication of Ley 18.501 (Neuquén–Río Negro), the last national act fixing a limit of this province; NE is taken to carry the line fixed then. Earlier de facto lines are not established."
+     "dateNote": "From the Boletín Oficial publication of Ley 18.501 (Neuquén–Río Negro), the last national act fixing a limit of this province; NE is taken to carry the line fixed then. Earlier de facto lines are not established.",
+     "surveyedCourse": "hua-hum-1903-survey"
     }
    ]
   },
@@ -1969,6 +2203,39 @@
    },
    "wikidata": "Q44821",
    "spans": [
+    {
+     "from": "1956-11-22",
+     "precision": "day",
+     "to": "1995-10-13",
+     "atoms": [
+      "ARG-ADM2-61730980B24902089769894",
+      "ARG-ADM2-61730980B56904104065194",
+      "ARG-ADM2-61730980B60081089408424",
+      "ARG-ADM2-61730980B62951780268980",
+      "ARG-ADM2-61730980B6428657658770",
+      "ARG-ADM2-61730980B69433296380231",
+      "ARG-ADM2-61730980B75519794586759"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Proyecto_de_provincia_de_Patagonia&oldid=168213001",
+       "title": "Wikipedia (es) — Proyecto de provincia de Patagonia (oldid 168213001)",
+       "says": "Ley 14.408 (1955) created the southern province including Tierra del Fuego, named Patagonia; decree-law 21.178 (22 Nov 1956) re-created Santa Cruz and dissolved it.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Lago_del_Desierto&oldid=170090537",
+       "title": "Wikipedia (es) — Lago del Desierto (oldid 170090537)",
+       "says": "Laguna del Desierto dispute settled by arbitral award 1994-10-21, confirmed 1995-10-13 when Chile's reconsideration was rejected.",
+       "accessed": "2026-10-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The province and its dates are stated; the LINE is today's outline carried back. Laguna del Desierto (about 480 km², under 1% of the province) was contested with Chile until the 1994 award (final 13 Oct 1995), which gave almost all of it to Argentina; the atoms carry the post-award line."
+     },
+     "dateNote": "From decree-law 21.178 (22 Nov 1956), which re-created Santa Cruz, to the final Laguna del Desierto award; the outline is approximate — see line."
+    },
     {
      "from": "1995-10-13",
      "precision": "day",
@@ -2461,6 +2728,63 @@
    "wikidata": "Q6143316",
    "spans": [
     {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1912",
+     "atoms": [
+      "ARG-ADM2-61730980B10302759212435",
+      "ARG-ADM2-61730980B13060120877983",
+      "ARG-ADM2-61730980B13427760820692",
+      "ARG-ADM2-61730980B15270173915808",
+      "ARG-ADM2-61730980B17167733770144",
+      "ARG-ADM2-61730980B22683842441482",
+      "ARG-ADM2-61730980B24915383692166",
+      "ARG-ADM2-61730980B25522786884862",
+      "ARG-ADM2-61730980B26046188382184",
+      "ARG-ADM2-61730980B31934399065102",
+      "ARG-ADM2-61730980B32461814462498",
+      "ARG-ADM2-61730980B54017945662210",
+      "ARG-ADM2-61730980B55072056415049",
+      "ARG-ADM2-61730980B57634400026456",
+      "ARG-ADM2-61730980B60915850555314",
+      "ARG-ADM2-61730980B614313343840",
+      "ARG-ADM2-61730980B66266771841510",
+      "ARG-ADM2-61730980B68692027499582",
+      "ARG-ADM2-61730980B7894377458839",
+      "ARG-ADM2-61730980B80807938720133",
+      "ARG-ADM2-61730980B81782209111955",
+      "ARG-ADM2-61730980B8313439795489",
+      "ARG-ADM2-61730980B89470085473651",
+      "ARG-ADM2-61730980B93024153750101",
+      "ARG-ADM2-61730980B99039131308999"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Chaco&oldid=172829608",
+       "title": "Wikipedia (es) — Territorio nacional del Chaco (oldid 172829608)",
+       "says": "Ley 1532 limits; changed by Ley 1894 (1886, Santa Fe to parallel 28°) and by Ley 4141 (1902) / a 1910 cession to Santiago del Estero giving today's line; province by Ley 14.037 (1951), named Presidente Perón to 1955.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Provincia_de_Santiago_del_Estero&oldid=175237984",
+       "title": "Wikipedia (es) — Provincia de Santiago del Estero (oldid 175237984)",
+       "says": "Ley 4141 (7 Nov 1902) gave Santiago a large part of the Chaco territory, reaching today's limits; Santa Fe Ley 1894 (1886); Tucumán 22.312 (1980); Salta 22.347 (1980); Córdoba 22.789 (1983).",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory and its dates are stated; the LINE is today's Chaco province carried back. The territory was larger: until Ley 1894 (1886) it ran south to parallel 28° (the strip to 28°15′ then passed to Santa Fe), and land later ceded to Santiago del Estero (1902, 1910) was still the territory's; that land lies in today's neighbouring provinces and is not drawn. The Salta line was only traced in 1911."
+     },
+     "dateNote": "From Ley 1532 (16 Oct 1884) to the start of 1912, after the 1910 cession and the 1911 tracing; the outline is approximate — see line."
+    },
+    {
      "from": "1912",
      "precision": "year",
      "to": "1951-08-10",
@@ -2530,6 +2854,49 @@
    },
    "wikidata": "Q6143309",
    "spans": [
+    {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1895-02-05",
+     "atoms": [
+      "ARG-ADM2-61730980B21961764082426",
+      "ARG-ADM2-61730980B26117971223788",
+      "ARG-ADM2-61730980B2649832708573",
+      "ARG-ADM2-61730980B30289947598516",
+      "ARG-ADM2-61730980B34474057540122",
+      "ARG-ADM2-61730980B35011682920753",
+      "ARG-ADM2-61730980B41653998480199",
+      "ARG-ADM2-61730980B41869558035533",
+      "ARG-ADM2-61730980B47006381015187",
+      "ARG-ADM2-61730980B47619048230809",
+      "ARG-ADM2-61730980B51205763692060",
+      "ARG-ADM2-61730980B51540012847440",
+      "ARG-ADM2-61730980B57669558110084",
+      "ARG-ADM2-61730980B6185383884221",
+      "ARG-ADM2-61730980B76555431598408",
+      "ARG-ADM2-61730980B79202279576530",
+      "ARG-ADM2-61730980B89234879698161"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_Misiones&oldid=172695469",
+       "title": "Wikipedia (es) — Territorio nacional de Misiones (oldid 172695469)",
+       "says": "Ley 1532 (16 Oct 1884) organised the territories; in 1895 Argentina had to recognise Brazilian sovereignty over the land between the Pepirí Guazú, San Antonio, Chapecó and Jangada rivers (Cleveland award).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory and its dates are stated; the LINE is today's outline carried back. Until the Cleveland award (5 Feb 1895) Argentina claimed the Palmas zone east to the Chapecó and Chopim rivers, disputed with Brazil; the atoms carry the award line, so the claimed zone (now in Brazil) is not drawn."
+     },
+     "dateNote": "From Ley 1532 (16 Oct 1884); the Corrientes line dates from 1881 and Posadas from 30 Jul 1884. The outline is approximate — see line."
+    },
     {
      "from": "1895-02-05",
      "precision": "day",
@@ -2636,6 +3003,477 @@
       "note": "The unit is stated (its existence, name and extent to the order of its boundary zones); its LINE is today's outline carried back, because limits fixed only later are not established as they ran then. The territory (Ley 3906, promulgated 13 Jan 1900; San Antonio de los Cobres ceded by Salta in 1902) is today Susques (Jujuy), Los Andes (Salta) and Antofagasta de la Sierra (Catamarca), but those departments' lines with Cochinoca/Tumbaya, La Poma/Cachi and Belén/Tinogasta are not shown to be the territory's: the atoms total 63,642 km² against the territory's ~62,642 km² (Susques 10,220 vs 9,555). How far the line then differed from today's is not measured. The three departments total 63,642 km² against the territory's ~62,642 km² (1.6% more; Susques 10,220 against 9,555)."
      },
      "dateNote": "The territory was created by Ley 3906 (January 1900) and received San Antonio de los Cobres from Salta in 1902; it is drawn from 1903 so that the union is never claimed beyond the ground it held. The outline is approximate — see line."
+    }
+   ]
+  },
+  {
+   "id": "ARG:NeuquenTerritory@1884",
+   "names": {
+    "en": "Neuquén National Territory",
+    "ja": "ネウケン国家直轄領",
+    "local": "Territorio Nacional del Neuquén"
+   },
+   "wikidata": "Q6143322",
+   "spans": [
+    {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1898-05-01",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2941568",
+       "title": "OpenHistoricalMap — Lago Lacar disputed area",
+       "says": "The dated disputed area is represented by relation 2941568 from 1 May 1898 until the award on 20 November 1902.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory, its dates and its limits under Ley 1532 are stated; the LINE is today's province outline carried back. Lake Nahuel Huapi and Isla Victoria (about 557 km² of water and island) were divided between Neuquén and Río Negro only by Ley 18.501 (1970); before it the line through the lake is not established — under 1% of either unit. Before the 1902 award (Laudo of 20 Nov 1902) the Andean limit with Chile was disputed and the atoms carry the award line, so ground then claimed and later awarded to Chile is not drawn."
+     },
+     "dateNote": "Ley 1532 began the territory on 16 October 1884. The separate mapped Lácar dispute begins on 1 May 1898."
+    },
+    {
+     "from": "1898-05-01",
+     "precision": "day",
+     "to": "1902-11-20",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.openhistoricalmap.org/relation/2941568",
+       "title": "OpenHistoricalMap — Lago Lacar disputed area",
+       "says": "The dated disputed area is represented by relation 2941568 from 1 May 1898 until the award on 20 November 1902.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2",
+       "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
+       "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The remainder of the territory uses the current outline as an approximation, with the separately mapped Lácar disputed area set aside until the 1902 award. Lake Nahuel Huapi and Isla Victoria were divided by Ley 18.501 in 1970."
+     },
+     "dateNote": "The mapped Lácar dispute runs to the 20 November 1902 award. The rest of the Neuquén territory continues from Ley 1532.",
+     "yieldToRelations": [
+      2941568
+     ]
+    },
+    {
+     "from": "1902-11-20",
+     "precision": "day",
+     "to": "1903-02-03",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2",
+       "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
+       "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The award states the local watershed and the crossing of the Hua Hum. This general outline is approximate and the field demarcation was still to come."
+     },
+     "dateNote": "The 20 November 1902 award allocated the Lácar basin to Argentina. The Hua Hum demarcation on the ground was completed on 3 February 1903."
+    },
+    {
+     "from": "1903-02-03",
+     "precision": "day",
+     "to": "1955-06-30",
+     "atoms": [
+      "ARG-ADM2-61730980B1496247249680",
+      "ARG-ADM2-61730980B17144703425543",
+      "ARG-ADM2-61730980B32081384015227",
+      "ARG-ADM2-61730980B39164148007065",
+      "ARG-ADM2-61730980B40628819919033",
+      "ARG-ADM2-61730980B43835404707600",
+      "ARG-ADM2-61730980B52691065899930",
+      "ARG-ADM2-61730980B52932124932957",
+      "ARG-ADM2-61730980B74102790629524",
+      "ARG-ADM2-61730980B75660067581001",
+      "ARG-ADM2-61730980B82324044769491",
+      "ARG-ADM2-61730980B83273988840504",
+      "ARG-ADM2-61730980B83392374898421",
+      "ARG-ADM2-61730980B85751419294070",
+      "ARG-ADM2-61730980B88853023630124",
+      "ARG-ADM2-61730980B98633333764723"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Neuqu%C3%A9n&oldid=172473375",
+       "title": "Wikipedia (es) — Territorio nacional del Neuquén (oldid 172473375)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=2",
+       "title": "Cordillera of the Andes Boundary Case — Award, 20 November 1902, Article II",
+       "says": "The arbitral award assigns the Lake Lácar basin to Argentina.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://repositorio.anh.org.ar/bitstream/anh/518/1/BaANH50690%20Boletin%20del%20Instituto%20Geogr%C3%A1fico%20Argentino%20%28Tomo%20XXI%201902%29.pdf#page=273",
+       "title": "Bertram Dickson, British Boundary Commission, 1903 survey report, p. 274",
+       "says": "The commission marked both banks of the Hua Hum and the Pirehueico road and finished erecting the markers on 3 February 1903.",
+       "accessed": "2026-12-05"
+      },
+      {
+       "url": "https://www.ign.gob.ar/capas-sig/metadata/hitos_internacionales.pdf",
+       "title": "Instituto Geográfico Nacional (Argentina), Hitos internacionales and Límite internacional",
+       "says": "Markers 352, 353 and 354 identify the surveyed sector. The official line represents the international and subdivision outlines here.",
+       "accessed": "2026-12-05"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The post-award Andean line follows the outline resolved in 1902. The division of Lake Nahuel Huapi and Isla Victoria (about 557 km²) remained unsettled until Ley 18.501 (1970). The reviewed 15.7 km at Hua Hum uses the official geographic course tied to the 1903 markers."
+     },
+     "dateNote": "The Hua Hum field demarcation was completed on 3 February 1903. Ley 14.408 was published on 30 June 1955.",
+     "surveyedCourse": "hua-hum-1903-survey"
+    }
+   ]
+  },
+  {
+   "id": "ARG:RioNegroTerritory@1884",
+   "names": {
+    "en": "Río Negro National Territory",
+    "ja": "リオネグロ国家直轄領",
+    "local": "Territorio Nacional del Río Negro"
+   },
+   "wikidata": "Q6143326",
+   "spans": [
+    {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1955-06-30",
+     "atoms": [
+      "ARG-ADM2-61730980B10000603471831",
+      "ARG-ADM2-61730980B12252554718289",
+      "ARG-ADM2-61730980B19099504402623",
+      "ARG-ADM2-61730980B23941823928589",
+      "ARG-ADM2-61730980B30095926529222",
+      "ARG-ADM2-61730980B33253419160429",
+      "ARG-ADM2-61730980B38483237983856",
+      "ARG-ADM2-61730980B63808307170695",
+      "ARG-ADM2-61730980B79261334873375",
+      "ARG-ADM2-61730980B80423249669200",
+      "ARG-ADM2-61730980B90515114322880",
+      "ARG-ADM2-61730980B95848117097679",
+      "ARG-ADM2-61730980B95988601788876"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_R%C3%ADo_Negro&oldid=170928805",
+       "title": "Wikipedia (es) — Territorio nacional del Río Negro (oldid 170928805)",
+       "says": "Created by Ley 1532 in 1884; preceded the province created by Ley 14.408 (sanctioned 15 Jun 1955, promulgated 28 Jun 1955).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory, its dates and its limits under Ley 1532 are stated; the LINE is today's province outline carried back. Lake Nahuel Huapi and Isla Victoria (about 557 km² of water and island) were divided between Neuquén and Río Negro only by Ley 18.501 (1970); before it the line through the lake is not established — under 1% of either unit. Before the 1902 award (Laudo of 20 Nov 1902) the Andean limit with Chile was disputed and the atoms carry the award line, so ground then claimed and later awarded to Chile is not drawn."
+     },
+     "dateNote": "From Ley 1532 (16 Oct 1884) to the provincialisation (Ley 14.408, B.O. 30 Jun 1955); the outline is approximate — see line."
+    }
+   ]
+  },
+  {
+   "id": "ARG:ChubutTerritory@1884",
+   "names": {
+    "en": "Chubut National Territory",
+    "ja": "チュブ国家直轄領",
+    "local": "Territorio Nacional del Chubut"
+   },
+   "wikidata": "Q6143318",
+   "spans": [
+    {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1944-05-31",
+     "atoms": [
+      "ARG-ADM2-61730980B18376344054138",
+      "ARG-ADM2-61730980B26762692885030",
+      "ARG-ADM2-61730980B40140971915743",
+      "ARG-ADM2-61730980B44143601291146",
+      "ARG-ADM2-61730980B47831130528254",
+      "ARG-ADM2-61730980B48415799275237",
+      "ARG-ADM2-61730980B51244903644877",
+      "ARG-ADM2-61730980B58028591073526",
+      "ARG-ADM2-61730980B58139732195743",
+      "ARG-ADM2-61730980B58440268064680",
+      "ARG-ADM2-61730980B5870054171142",
+      "ARG-ADM2-61730980B85426679485259",
+      "ARG-ADM2-61730980B85851407891039",
+      "ARG-ADM2-61730980B86195124517763",
+      "ARG-ADM2-61730980B86456825396626"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_del_Chubut&oldid=168930508",
+       "title": "Wikipedia (es) — Territorio nacional del Chubut (oldid 168930508)",
+       "says": "Created by Ley 1532 (1884); on 31 May 1944 the land south of 45° S (42,330 km²) was cut off into the Comodoro Rivadavia military zone.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Zona_Militar_de_Comodoro_Rivadavia&oldid=168226494",
+       "title": "Wikipedia (es) — Zona Militar de Comodoro Rivadavia (oldid 168226494)",
+       "says": "Created 31 May 1944 (decree-law 13.941) from parts of Chubut and Santa Cruz; suppressed with the 1955 provincialisation.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory, its dates and its limits under Ley 1532 (parallels 42° and 46° S) are stated; the LINE is today's province outline carried back. Before the 1902 award (Laudo of 20 Nov 1902) the Andean limit with Chile was disputed and Argentine authorities acted in valleys the award later gave to Chile; the atoms carry the award line, so ground then claimed and later awarded to Chile is not drawn. The Alto Palena/Encuentro valleys were disputed again from 1913 until the 1966 award; the atoms carry the post-award line, a difference well under 1% of the unit."
+     },
+     "dateNote": "From Ley 1532 (16 Oct 1884) until the Comodoro Rivadavia military zone took its southern part (31 May 1944); the outline is approximate — see line."
+    }
+   ]
+  },
+  {
+   "id": "ARG:SantaCruzTerritory@1884",
+   "names": {
+    "en": "Santa Cruz National Territory",
+    "ja": "サンタクルス国家直轄領",
+    "local": "Territorio Nacional de Santa Cruz"
+   },
+   "wikidata": "Q5696682",
+   "spans": [
+    {
+     "from": "1884-10-16",
+     "precision": "day",
+     "to": "1944-05-31",
+     "atoms": [
+      "ARG-ADM2-61730980B24902089769894",
+      "ARG-ADM2-61730980B56904104065194",
+      "ARG-ADM2-61730980B60081089408424",
+      "ARG-ADM2-61730980B62951780268980",
+      "ARG-ADM2-61730980B6428657658770",
+      "ARG-ADM2-61730980B69433296380231",
+      "ARG-ADM2-61730980B75519794586759"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_La_Pampa&oldid=175144768",
+       "title": "Wikipedia (es) — Territorio nacional de La Pampa (oldid 175144768)",
+       "says": "Ley 1532 (16 Oct 1884) organised the national territories, among them Neuquén, Río Negro, Chubut, Santa Cruz and Tierra del Fuego, with their limits.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_Santa_Cruz&oldid=168408619",
+       "title": "Wikipedia (es) — Territorio nacional de Santa Cruz (oldid 168408619)",
+       "says": "Created by Ley 1532 (16 Oct 1884); the 1902 award gave the Última Esperanza coast to Chile; on 31 May 1944 the land north of the Pinturas/Deseado thalweg (55,418 km²) went to the Comodoro Rivadavia zone.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Zona_Militar_de_Comodoro_Rivadavia&oldid=168226494",
+       "title": "Wikipedia (es) — Zona Militar de Comodoro Rivadavia (oldid 168226494)",
+       "says": "Created 31 May 1944 (decree-law 13.941) from parts of Chubut and Santa Cruz; suppressed with the 1955 provincialisation.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The territory, its dates and its limits under Ley 1532 (parallel 46° S, the Strait of Magellan) are stated; the LINE is today's province outline carried back. Before the 1902 award (Laudo of 20 Nov 1902) the Andean limit with Chile was disputed and Argentine authorities acted in valleys the award later gave to Chile; the atoms carry the award line, so ground then claimed and later awarded to Chile is not drawn. Laguna del Desierto (about 480 km², under 1% of the unit) stayed contested with Chile until the 1994 award; the atoms carry the post-award line."
+     },
+     "dateNote": "From Ley 1532 (16 Oct 1884) until the Comodoro Rivadavia military zone took its northern part (31 May 1944); the outline is approximate — see line."
+    }
+   ]
+  },
+  {
+   "id": "ARG:Patagonia@1955",
+   "names": {
+    "en": "Patagonia Province",
+    "ja": "パタゴニア州",
+    "local": "Provincia de Patagonia"
+   },
+   "wikidata": "Q6089277",
+   "spans": [
+    {
+     "from": "1955-07-28",
+     "precision": "day",
+     "to": "1956-11-22",
+     "atoms": [
+      "ARG-ADM2-61730980B24902089769894",
+      "ARG-ADM2-61730980B56904104065194",
+      "ARG-ADM2-61730980B60081089408424",
+      "ARG-ADM2-61730980B62951780268980",
+      "ARG-ADM2-61730980B6428657658770",
+      "ARG-ADM2-61730980B69433296380231",
+      "ARG-ADM2-61730980B75519794586759",
+      "ARG-ADM2-61730980B7053808465014",
+      "ARG-ADM2-61730980B87507155551581"
+     ],
+     "sources": [
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Proyecto_de_provincia_de_Patagonia&oldid=168213001",
+       "title": "Wikipedia (es) — Proyecto de provincia de Patagonia (oldid 168213001)",
+       "says": "Ley 14.408 (1955) created the southern province including Tierra del Fuego, named Patagonia; decree-law 21.178 (22 Nov 1956) re-created Santa Cruz and dissolved it.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://es.wikipedia.org/w/index.php?title=Territorio_nacional_de_Santa_Cruz&oldid=168408619",
+       "title": "Wikipedia (es) — Territorio nacional de Santa Cruz (oldid 168408619)",
+       "says": "Ley 14.408 (sanctioned 15 Jun 1955) created five provinces and annulled the Comodoro Rivadavia zone; by decree 11429 of 20 Jul 1955 the southern province was named Provincia de Patagonia.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://servicios.infoleg.gob.ar/infolegInternet/buscarNormas.do?tipoNorma=1&numero=14408",
+       "title": "InfoLeg — Ley 14408 (Boletín Oficial record)",
+       "says": "Provincialisation of national territories (Formosa, Neuquén, Río Negro, Chubut, and the southern province incl. Tierra del Fuego); B.O. 1955-06-30.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The province and its dates are stated (it was never organised); the LINE is the union of today's Santa Cruz and Tierra del Fuego outlines carried back. Laguna del Desierto (about 480 km²) was then contested with Chile; the atoms carry the 1994 award line, under 1% of the unit."
+     },
+     "dateNote": "From the end of the Comodoro Rivadavia zone (28 Jul 1955), whose land returned to the southern province, until decree-law 21.178 dissolved it; the outline is approximate — see line."
     }
    ]
   }
@@ -2954,82 +3792,6 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Chubut 1955-07-28 – 1966-12-09",
-   "unit": "ARG:Chubut@1955",
-   "atoms": [
-    "ARG-ADM2-61730980B18376344054138",
-    "ARG-ADM2-61730980B26762692885030",
-    "ARG-ADM2-61730980B40140971915743",
-    "ARG-ADM2-61730980B44143601291146",
-    "ARG-ADM2-61730980B47831130528254",
-    "ARG-ADM2-61730980B48415799275237",
-    "ARG-ADM2-61730980B51244903644877",
-    "ARG-ADM2-61730980B58028591073526",
-    "ARG-ADM2-61730980B58139732195743",
-    "ARG-ADM2-61730980B58440268064680",
-    "ARG-ADM2-61730980B5870054171142",
-    "ARG-ADM2-61730980B85426679485259",
-    "ARG-ADM2-61730980B85851407891039",
-    "ARG-ADM2-61730980B86195124517763",
-    "ARG-ADM2-61730980B86456825396626"
-   ],
-   "from": "1955-07-28",
-   "to": "1966-12-09",
-   "why": "The Alto Palena/Encuentro valleys were disputed with Chile (Argentine gendarmerie occupied parts in 1952) until the 1966 award divided them; the atom carries the post-award line.",
-   "checked": [
-    "UCA repository: Godio, Los límites interprovinciales en la Constitución Nacional",
-    "InfoLeg records of Leyes 18.229, 18.288, 18.331, 18.372, 18.498, 18.500, 18.501, 18.533, 22.184, 22.742, 22.789",
-    "statoids uar.html",
-    "es.wikipedia Disputas de límites de Salta con Jujuy y Catamarca oldid 159702502"
-   ],
-   "needs": "department-level atoms with the pre-act lines (IGN Argentina historical cartography; geoBoundaries ARG ADM2 shows only today's lines)"
-  },
-  {
-   "what": "Patagonia province 1955-06-30 – 1956-11-22 (Santa Cruz + Tierra del Fuego)",
-   "unit": "ARG:Patagonia@1955",
-   "atoms": [
-    "ARG-ADM2-61730980B24902089769894",
-    "ARG-ADM2-61730980B56904104065194",
-    "ARG-ADM2-61730980B60081089408424",
-    "ARG-ADM2-61730980B62951780268980",
-    "ARG-ADM2-61730980B6428657658770",
-    "ARG-ADM2-61730980B69433296380231",
-    "ARG-ADM2-61730980B75519794586759",
-    "ARG-ADM2-61730980B7053808465014",
-    "ARG-ADM2-61730980B87507155551581"
-   ],
-   "from": "1955-06-30",
-   "to": "1956-11-22",
-   "why": "The province (never organised; no authorities elected) comprised the Santa Cruz territory and Tierra del Fuego; its western line at Laguna del Desierto was the disputed pre-1994 one (the 1902 award was read as giving Chile the valley), not the atom's line.",
-   "checked": [
-    "es.wikipedia Proyecto de provincia de Patagonia oldid 168213001",
-    "es.wikipedia Lago del Desierto oldid 170090537",
-    "InfoLeg Ley 14.408"
-   ],
-   "needs": "an atom for the Laguna del Desierto disputed zone"
-  },
-  {
-   "what": "Santa Cruz province 1956-11-22 – 1995-10-13",
-   "unit": "ARG:SantaCruz@1956",
-   "atoms": [
-    "ARG-ADM2-61730980B24902089769894",
-    "ARG-ADM2-61730980B56904104065194",
-    "ARG-ADM2-61730980B60081089408424",
-    "ARG-ADM2-61730980B62951780268980",
-    "ARG-ADM2-61730980B6428657658770",
-    "ARG-ADM2-61730980B69433296380231",
-    "ARG-ADM2-61730980B75519794586759"
-   ],
-   "from": "1956-11-22",
-   "to": "1995-10-13",
-   "why": "The Laguna del Desierto zone was contested with Chile (Chilean settlers and police until 1965, Argentine gendarmerie after) until the 1994 award (final 1995-10-13), which gave almost all of it to Argentina; the atom carries the post-award line.",
-   "checked": [
-    "es.wikipedia Lago del Desierto oldid 170090537",
-    "en.wikipedia Laguna del Desierto incident oldid 1375552167"
-   ],
-   "needs": "an atom for the Laguna del Desierto disputed zone"
-  },
-  {
    "what": "Tierra del Fuego 1956-11-22 – 1957-02-28",
    "unit": null,
    "atoms": [
@@ -3158,331 +3920,6 @@
    "needs": "the text of decree 9375/1943 and the later department limit acts of Jujuy, Salta and Catamarca"
   },
   {
-   "what": "Misiones territory 1884-10-16 – 1895-02-05",
-   "unit": "ARG:MisionesTerritory@1881",
-   "atoms": [
-    "ARG-ADM2-61730980B21961764082426",
-    "ARG-ADM2-61730980B26117971223788",
-    "ARG-ADM2-61730980B2649832708573",
-    "ARG-ADM2-61730980B30289947598516",
-    "ARG-ADM2-61730980B34474057540122",
-    "ARG-ADM2-61730980B35011682920753",
-    "ARG-ADM2-61730980B41653998480199",
-    "ARG-ADM2-61730980B41869558035533",
-    "ARG-ADM2-61730980B47006381015187",
-    "ARG-ADM2-61730980B47619048230809",
-    "ARG-ADM2-61730980B51205763692060",
-    "ARG-ADM2-61730980B51540012847440",
-    "ARG-ADM2-61730980B57669558110084",
-    "ARG-ADM2-61730980B6185383884221",
-    "ARG-ADM2-61730980B76555431598408",
-    "ARG-ADM2-61730980B79202279576530",
-    "ARG-ADM2-61730980B89234879698161"
-   ],
-   "from": "1884-10-16",
-   "to": "1895-02-05",
-   "why": "Argentina claimed the land to the Chapecó and Chopim (the Palmas question) until the Cleveland award of 5 Feb 1895; the atoms carry the award's line.",
-   "checked": [
-    "es.wikipedia Territorio nacional de Misiones oldid 172695469"
-   ],
-   "needs": "an atom for the Palmas zone (now in Brazil)"
-  },
-  {
-   "what": "Chaco territory 1884-10-16 – 1912",
-   "unit": "ARG:ChacoTerritory@1884",
-   "atoms": [
-    "ARG-ADM2-61730980B10302759212435",
-    "ARG-ADM2-61730980B13060120877983",
-    "ARG-ADM2-61730980B13427760820692",
-    "ARG-ADM2-61730980B15270173915808",
-    "ARG-ADM2-61730980B17167733770144",
-    "ARG-ADM2-61730980B22683842441482",
-    "ARG-ADM2-61730980B24915383692166",
-    "ARG-ADM2-61730980B25522786884862",
-    "ARG-ADM2-61730980B26046188382184",
-    "ARG-ADM2-61730980B31934399065102",
-    "ARG-ADM2-61730980B32461814462498",
-    "ARG-ADM2-61730980B54017945662210",
-    "ARG-ADM2-61730980B55072056415049",
-    "ARG-ADM2-61730980B57634400026456",
-    "ARG-ADM2-61730980B60915850555314",
-    "ARG-ADM2-61730980B614313343840",
-    "ARG-ADM2-61730980B66266771841510",
-    "ARG-ADM2-61730980B68692027499582",
-    "ARG-ADM2-61730980B7894377458839",
-    "ARG-ADM2-61730980B80807938720133",
-    "ARG-ADM2-61730980B81782209111955",
-    "ARG-ADM2-61730980B8313439795489",
-    "ARG-ADM2-61730980B89470085473651",
-    "ARG-ADM2-61730980B93024153750101",
-    "ARG-ADM2-61730980B99039131308999"
-   ],
-   "from": "1884-10-16",
-   "to": "1912",
-   "why": "Ley 1532 lines changed by Ley 1894 (1886, to Santa Fe) and Ley 4141 (1902) / the 1910 cession (to Santiago del Estero); the Salta line was traced by Barilari in 1911.",
-   "checked": [
-    "es.wikipedia Territorio nacional del Chaco oldid 172829608",
-    "Ley 18.229 text"
-   ],
-   "needs": "atoms carrying the 1884 and 1886 lines (the strip between 28° and 28°15′, the Otumpa line)"
-  },
-  {
-   "what": "Neuquén territory 1884-10-16 – 1955-06-30",
-   "unit": "ARG:NeuquenTerritory@1884",
-   "atoms": [
-    "ARG-ADM2-61730980B1496247249680",
-    "ARG-ADM2-61730980B17144703425543",
-    "ARG-ADM2-61730980B32081384015227",
-    "ARG-ADM2-61730980B39164148007065",
-    "ARG-ADM2-61730980B40628819919033",
-    "ARG-ADM2-61730980B43835404707600",
-    "ARG-ADM2-61730980B52691065899930",
-    "ARG-ADM2-61730980B52932124932957",
-    "ARG-ADM2-61730980B74102790629524",
-    "ARG-ADM2-61730980B75660067581001",
-    "ARG-ADM2-61730980B82324044769491",
-    "ARG-ADM2-61730980B83273988840504",
-    "ARG-ADM2-61730980B83392374898421",
-    "ARG-ADM2-61730980B85751419294070",
-    "ARG-ADM2-61730980B88853023630124",
-    "ARG-ADM2-61730980B98633333764723"
-   ],
-   "from": "1884-10-16",
-   "to": "1955-06-30",
-   "why": "Lake Nahuel Huapi and Isla Victoria were divided between Neuquén and Río Negro only by Ley 18.501 (1970); before the 1902 award the Andean line (Lake Lacar) was disputed with Chile.",
-   "checked": [
-    "es.wikipedia Territorio nacional del Neuquén oldid 172473375",
-    "UNQ 2023 article on Río Negro limits",
-    "InfoLeg Ley 18.501"
-   ],
-   "needs": "atoms for Lake Nahuel Huapi/Isla Victoria and the pre-1902 claim"
-  },
-  {
-   "what": "Río Negro territory 1884-10-16 – 1955-06-30",
-   "unit": "ARG:RioNegroTerritory@1884",
-   "atoms": [
-    "ARG-ADM2-61730980B10000603471831",
-    "ARG-ADM2-61730980B12252554718289",
-    "ARG-ADM2-61730980B19099504402623",
-    "ARG-ADM2-61730980B23941823928589",
-    "ARG-ADM2-61730980B30095926529222",
-    "ARG-ADM2-61730980B33253419160429",
-    "ARG-ADM2-61730980B38483237983856",
-    "ARG-ADM2-61730980B63808307170695",
-    "ARG-ADM2-61730980B79261334873375",
-    "ARG-ADM2-61730980B80423249669200",
-    "ARG-ADM2-61730980B90515114322880",
-    "ARG-ADM2-61730980B95848117097679",
-    "ARG-ADM2-61730980B95988601788876"
-   ],
-   "from": "1884-10-16",
-   "to": "1955-06-30",
-   "why": "Lake Nahuel Huapi and Isla Victoria were divided with Neuquén only by Ley 18.501 (1970); the Andean line south of Nahuel Huapi was arbitrated in 1902.",
-   "checked": [
-    "UNQ 2023 article on Río Negro limits",
-    "InfoLeg Ley 18.501"
-   ],
-   "needs": "atoms for Lake Nahuel Huapi/Isla Victoria"
-  },
-  {
-   "what": "Chubut territory and the Comodoro Rivadavia zone 1884-10-16 – 1955-07-28",
-   "unit": "ARG:ChubutTerritory@1884",
-   "atoms": [
-    "ARG-ADM2-61730980B18376344054138",
-    "ARG-ADM2-61730980B26762692885030",
-    "ARG-ADM2-61730980B40140971915743",
-    "ARG-ADM2-61730980B44143601291146",
-    "ARG-ADM2-61730980B47831130528254",
-    "ARG-ADM2-61730980B48415799275237",
-    "ARG-ADM2-61730980B51244903644877",
-    "ARG-ADM2-61730980B58028591073526",
-    "ARG-ADM2-61730980B58139732195743",
-    "ARG-ADM2-61730980B58440268064680",
-    "ARG-ADM2-61730980B5870054171142",
-    "ARG-ADM2-61730980B85426679485259",
-    "ARG-ADM2-61730980B85851407891039",
-    "ARG-ADM2-61730980B86195124517763",
-    "ARG-ADM2-61730980B86456825396626"
-   ],
-   "from": "1884-10-16",
-   "to": "1955-07-28",
-   "why": "The Andean line was disputed with Chile before the 1902 award and again at Alto Palena/Encuentro until 1966; the Comodoro Rivadavia military zone (1944-05-31 – 1955) ran along parallel 44°45′ and the Pinturas/Deseado rivers, not department lines.",
-   "checked": [
-    "es.wikipedia Zona Militar de Comodoro Rivadavia oldid 168226494",
-    "en.wikipedia Argentina–Chile relations oldid 1373214645"
-   ],
-   "needs": "atoms for the Alto Palena zone and for parallel 44°45′"
-  },
-  {
-   "what": "Santa Cruz territory 1884-10-16 – 1955-06-30",
-   "unit": "ARG:SantaCruzTerritory@1884",
-   "atoms": [
-    "ARG-ADM2-61730980B24902089769894",
-    "ARG-ADM2-61730980B56904104065194",
-    "ARG-ADM2-61730980B60081089408424",
-    "ARG-ADM2-61730980B62951780268980",
-    "ARG-ADM2-61730980B6428657658770",
-    "ARG-ADM2-61730980B69433296380231",
-    "ARG-ADM2-61730980B75519794586759"
-   ],
-   "from": "1884-10-16",
-   "to": "1955-06-30",
-   "why": "Laguna del Desierto was contested with Chile until the 1994 award; part of the territory formed the Comodoro Rivadavia zone 1944–1955 along the Pinturas/Deseado rivers.",
-   "checked": [
-    "es.wikipedia Lago del Desierto oldid 170090537",
-    "es.wikipedia Zona Militar de Comodoro Rivadavia oldid 168226494"
-   ],
-   "needs": "an atom for the Laguna del Desierto zone"
-  },
-  {
-   "what": "Buenos Aires province 1884-10-16 – 1889",
-   "unit": "ARG:BuenosAires@1820",
-   "atoms": [
-    "ARG-ADM2-61730980B11219984208084",
-    "ARG-ADM2-61730980B11593916805025",
-    "ARG-ADM2-61730980B13025573352502",
-    "ARG-ADM2-61730980B1305894445547",
-    "ARG-ADM2-61730980B13616489731470",
-    "ARG-ADM2-61730980B14767108287685",
-    "ARG-ADM2-61730980B14792793371960",
-    "ARG-ADM2-61730980B17018817153702",
-    "ARG-ADM2-61730980B17134937162409",
-    "ARG-ADM2-61730980B17361655515044",
-    "ARG-ADM2-61730980B1791021048372",
-    "ARG-ADM2-61730980B17981427769766",
-    "ARG-ADM2-61730980B18176537921134",
-    "ARG-ADM2-61730980B20857642636660",
-    "ARG-ADM2-61730980B21366789082443",
-    "ARG-ADM2-61730980B21567181905347",
-    "ARG-ADM2-61730980B23857431741611",
-    "ARG-ADM2-61730980B23914757099295",
-    "ARG-ADM2-61730980B24175536898784",
-    "ARG-ADM2-61730980B27788441407365",
-    "ARG-ADM2-61730980B27859754831465",
-    "ARG-ADM2-61730980B30127630418266",
-    "ARG-ADM2-61730980B30318397352263",
-    "ARG-ADM2-61730980B31085500015034",
-    "ARG-ADM2-61730980B31258778220086",
-    "ARG-ADM2-61730980B32563213852789",
-    "ARG-ADM2-61730980B33030242655186",
-    "ARG-ADM2-61730980B33550812065578",
-    "ARG-ADM2-61730980B33740437048301",
-    "ARG-ADM2-61730980B33948495129875",
-    "ARG-ADM2-61730980B33989982283720",
-    "ARG-ADM2-61730980B34566458401394",
-    "ARG-ADM2-61730980B3490354735950",
-    "ARG-ADM2-61730980B35069548895139",
-    "ARG-ADM2-61730980B35724148843083",
-    "ARG-ADM2-61730980B37548441938699",
-    "ARG-ADM2-61730980B37602961907031",
-    "ARG-ADM2-61730980B37938021690792",
-    "ARG-ADM2-61730980B39719981669742",
-    "ARG-ADM2-61730980B40572574294935",
-    "ARG-ADM2-61730980B41128044473522",
-    "ARG-ADM2-61730980B41851340526887",
-    "ARG-ADM2-61730980B41979026536133",
-    "ARG-ADM2-61730980B42310570317073",
-    "ARG-ADM2-61730980B42439794948491",
-    "ARG-ADM2-61730980B42812082725449",
-    "ARG-ADM2-61730980B4318709030653",
-    "ARG-ADM2-61730980B4372559560876",
-    "ARG-ADM2-61730980B44273379495612",
-    "ARG-ADM2-61730980B44314370056359",
-    "ARG-ADM2-61730980B44606052944654",
-    "ARG-ADM2-61730980B45528536534389",
-    "ARG-ADM2-61730980B45625196067006",
-    "ARG-ADM2-61730980B46018574851610",
-    "ARG-ADM2-61730980B48361677573227",
-    "ARG-ADM2-61730980B48665369642836",
-    "ARG-ADM2-61730980B497821979952",
-    "ARG-ADM2-61730980B49819801652443",
-    "ARG-ADM2-61730980B50234098483318",
-    "ARG-ADM2-61730980B5067037374501",
-    "ARG-ADM2-61730980B5073290621442",
-    "ARG-ADM2-61730980B51096129050346",
-    "ARG-ADM2-61730980B51340579014160",
-    "ARG-ADM2-61730980B51540343691170",
-    "ARG-ADM2-61730980B51566599298610",
-    "ARG-ADM2-61730980B51809222363415",
-    "ARG-ADM2-61730980B52535530003600",
-    "ARG-ADM2-61730980B52662416903271",
-    "ARG-ADM2-61730980B54882612512948",
-    "ARG-ADM2-61730980B56387205995887",
-    "ARG-ADM2-61730980B57566902843096",
-    "ARG-ADM2-61730980B58132582159451",
-    "ARG-ADM2-61730980B58255414710643",
-    "ARG-ADM2-61730980B58719049483690",
-    "ARG-ADM2-61730980B58883686199673",
-    "ARG-ADM2-61730980B58975143566446",
-    "ARG-ADM2-61730980B59094124790483",
-    "ARG-ADM2-61730980B59149978164820",
-    "ARG-ADM2-61730980B59817068959156",
-    "ARG-ADM2-61730980B60632601419482",
-    "ARG-ADM2-61730980B61518535175442",
-    "ARG-ADM2-61730980B61876831945092",
-    "ARG-ADM2-61730980B62269269094219",
-    "ARG-ADM2-61730980B62875315745131",
-    "ARG-ADM2-61730980B63252687279730",
-    "ARG-ADM2-61730980B64997833188567",
-    "ARG-ADM2-61730980B6528535412911",
-    "ARG-ADM2-61730980B65792055556448",
-    "ARG-ADM2-61730980B66564977593672",
-    "ARG-ADM2-61730980B67082136706980",
-    "ARG-ADM2-61730980B68751377972541",
-    "ARG-ADM2-61730980B69261173940199",
-    "ARG-ADM2-61730980B69414745646580",
-    "ARG-ADM2-61730980B69505463407693",
-    "ARG-ADM2-61730980B69896756381715",
-    "ARG-ADM2-61730980B70981491758335",
-    "ARG-ADM2-61730980B71301112531283",
-    "ARG-ADM2-61730980B71548208163547",
-    "ARG-ADM2-61730980B72070825926911",
-    "ARG-ADM2-61730980B72509942222407",
-    "ARG-ADM2-61730980B72658617364075",
-    "ARG-ADM2-61730980B73651998783154",
-    "ARG-ADM2-61730980B74641240637534",
-    "ARG-ADM2-61730980B74686542739453",
-    "ARG-ADM2-61730980B76511587081285",
-    "ARG-ADM2-61730980B79277873614202",
-    "ARG-ADM2-61730980B79646305787935",
-    "ARG-ADM2-61730980B82313314600145",
-    "ARG-ADM2-61730980B82567739160952",
-    "ARG-ADM2-61730980B83170090610127",
-    "ARG-ADM2-61730980B83409300845185",
-    "ARG-ADM2-61730980B83932941288797",
-    "ARG-ADM2-61730980B85315219245745",
-    "ARG-ADM2-61730980B86135062505656",
-    "ARG-ADM2-61730980B86190537601519",
-    "ARG-ADM2-61730980B87066922657052",
-    "ARG-ADM2-61730980B8735430115634",
-    "ARG-ADM2-61730980B88470206742087",
-    "ARG-ADM2-61730980B88678124443771",
-    "ARG-ADM2-61730980B8978802386403",
-    "ARG-ADM2-61730980B89820972090318",
-    "ARG-ADM2-61730980B89935327549189",
-    "ARG-ADM2-61730980B92703930088749",
-    "ARG-ADM2-61730980B93203446510136",
-    "ARG-ADM2-61730980B93674688207762",
-    "ARG-ADM2-61730980B93860432283235",
-    "ARG-ADM2-61730980B95014527534109",
-    "ARG-ADM2-61730980B95090625918861",
-    "ARG-ADM2-61730980B96971006202376",
-    "ARG-ADM2-61730980B96971314093631",
-    "ARG-ADM2-61730980B97340635160564",
-    "ARG-ADM2-61730980B97946268235834",
-    "ARG-ADM2-61730980B99310691740446",
-    "ARG-ADM2-61730980B99393843695309",
-    "ARG-ADM2-61730980B99537515777431"
-   ],
-   "from": "1884-10-16",
-   "to": "1889",
-   "why": "Flores and Belgrano passed to the Capital after the 1887 cession and the 1888 demarcation; before that the Capital–province line was the 1880 one.",
-   "checked": [
-    "Wikisource provincial law of 27 Sep 1887"
-   ],
-   "needs": "atoms carrying the 1880 Capital limit"
-  },
-  {
    "what": "Capital Federal 1884-10-16 – 1889",
    "unit": "ARG:CapitalFederal@1880",
    "atoms": [
@@ -3509,6 +3946,82 @@
     "Wikisource provincial law of 27 Sep 1887"
    ],
    "needs": "atoms carrying the 1880 limit"
+  },
+  {
+   "what": "Chubut territory and the Comodoro Rivadavia zone 1944-05-31 – 1955-07-28",
+   "unit": "ARG:ChubutTerritory@1884",
+   "atoms": [
+    "ARG-ADM2-61730980B18376344054138",
+    "ARG-ADM2-61730980B26762692885030",
+    "ARG-ADM2-61730980B40140971915743",
+    "ARG-ADM2-61730980B44143601291146",
+    "ARG-ADM2-61730980B47831130528254",
+    "ARG-ADM2-61730980B48415799275237",
+    "ARG-ADM2-61730980B51244903644877",
+    "ARG-ADM2-61730980B58028591073526",
+    "ARG-ADM2-61730980B58139732195743",
+    "ARG-ADM2-61730980B58440268064680",
+    "ARG-ADM2-61730980B5870054171142",
+    "ARG-ADM2-61730980B85426679485259",
+    "ARG-ADM2-61730980B85851407891039",
+    "ARG-ADM2-61730980B86195124517763",
+    "ARG-ADM2-61730980B86456825396626"
+   ],
+   "from": "1944-05-31",
+   "to": "1955-07-28",
+   "why": "The Comodoro Rivadavia military zone (decree-law 13.941, 31 May 1944 – 1955) took the land south of 45° S from Chubut and north of the Pinturas/Deseado thalweg from Santa Cruz; neither line is a department line.",
+   "checked": [
+    "es.wikipedia Zona Militar de Comodoro Rivadavia oldid 168226494",
+    "en.wikipedia Argentina–Chile relations oldid 1373214645",
+    "es.wikipedia Territorio nacional del Chubut oldid 168930508 (45° S, 42,330 km²)"
+   ],
+   "needs": "atoms carrying parallel 45° S in Chubut and the Pinturas/Deseado thalweg in Santa Cruz (e.g. the 1947 census department layer)"
+  },
+  {
+   "what": "Santa Cruz territory 1944-05-31 – 1955-06-30 (without the Comodoro Rivadavia zone)",
+   "unit": "ARG:SantaCruzTerritory@1884",
+   "atoms": [
+    "ARG-ADM2-61730980B24902089769894",
+    "ARG-ADM2-61730980B56904104065194",
+    "ARG-ADM2-61730980B60081089408424",
+    "ARG-ADM2-61730980B62951780268980",
+    "ARG-ADM2-61730980B6428657658770",
+    "ARG-ADM2-61730980B69433296380231",
+    "ARG-ADM2-61730980B75519794586759"
+   ],
+   "from": "1944-05-31",
+   "to": "1955-06-30",
+   "why": "From 31 May 1944 the land north of the Pinturas/Deseado thalweg belonged to the Comodoro Rivadavia military zone, a line no department atom carries.",
+   "checked": [
+    "es.wikipedia Lago del Desierto oldid 170090537",
+    "es.wikipedia Zona Militar de Comodoro Rivadavia oldid 168226494",
+    "es.wikipedia Territorio nacional de Santa Cruz oldid 168408619 (55,418 km² to the zone)"
+   ],
+   "needs": "atoms carrying the Pinturas/Deseado thalweg (e.g. the 1947 census department layer)"
+  },
+  {
+   "what": "Patagonia province 1955-06-30 – 1955-07-28 (the Comodoro Rivadavia zone not yet returned)",
+   "unit": "ARG:Patagonia@1955",
+   "atoms": [
+    "ARG-ADM2-61730980B24902089769894",
+    "ARG-ADM2-61730980B56904104065194",
+    "ARG-ADM2-61730980B60081089408424",
+    "ARG-ADM2-61730980B62951780268980",
+    "ARG-ADM2-61730980B6428657658770",
+    "ARG-ADM2-61730980B69433296380231",
+    "ARG-ADM2-61730980B75519794586759",
+    "ARG-ADM2-61730980B7053808465014",
+    "ARG-ADM2-61730980B87507155551581"
+   ],
+   "from": "1955-06-30",
+   "to": "1955-07-28",
+   "why": "Until 28 Jul 1955 the land north of the Pinturas/Deseado thalweg was still the Comodoro Rivadavia zone, a line no department atom carries.",
+   "checked": [
+    "es.wikipedia Proyecto de provincia de Patagonia oldid 168213001",
+    "es.wikipedia Lago del Desierto oldid 170090537",
+    "InfoLeg Ley 14.408"
+   ],
+   "needs": "atoms carrying the Pinturas/Deseado thalweg"
   }
  ]
 }
