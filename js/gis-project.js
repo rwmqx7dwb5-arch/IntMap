@@ -117,7 +117,7 @@
 export function makeGisProject() {
   return (function () {
 
-    const DB_NAME = 'intmap-gis', STORE = 'projects', DB_VERSION = 1;
+    const DB_NAME = 'intmap-gis', STORE = 'projects', PARTS = 'project-parts', DB_VERSION = 2;
     /* ⚠ THE RECORD VERSION IS RAISED, AND THE OLD ONE IS STILL READ (#R749: 1 → 2, for `engine` on a
        step and `declarations` on a body). A project the reader saved last week is their work; the two
        new fields are ABSENT from it, and absent is answered as null — not as today's value. See
@@ -133,6 +133,7 @@ export function makeGisProject() {
        switched off). A transaction that failed once does not set it: the disk being full this
        minute is not the same claim as the store not existing. */
     let dbp = null, dead = false;
+    const interruptedLoads = new Map();
 
     function idbGlobal() {
       try {
@@ -154,9 +155,14 @@ export function makeGisProject() {
           try {
             const db = rq.result;
             if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+            if (!db.objectStoreNames.contains(PARTS)) db.createObjectStore(PARTS, { keyPath: 'id' });
           } catch (_) { }
         };
-        rq.onsuccess = () => res(rq.result);
+        rq.onsuccess = () => {
+          const db = rq.result;
+          db.onversionchange = () => { db.close(); dbp = null; };
+          res(db);
+        };
         /* Not `dead`: let the next call try again. A blocked open usually means another tab is
            holding an older version, which ends when that tab does. */
         rq.onerror = () => { dbp = null; res(null); };
@@ -175,7 +181,7 @@ export function makeGisProject() {
     /* One door to a transaction. `fn(store, done)` issues its requests and calls done(value) with
        whatever the caller wants back; the promise settles on the TRANSACTION, not on the request, so
        a write is only reported as ok once it has actually committed. */
-    function withStore(mode, fn) {
+    function withStore(mode, fn, store = STORE) {
       return open().then((db) => {
         if (!db) return { ok: false, why: 'storage-unavailable' };
         const why = (mode === 'readwrite') ? 'write-failed' : 'read-failed';
@@ -183,11 +189,11 @@ export function makeGisProject() {
           let value = null, settled = false;
           const finish = (r) => { if (!settled) { settled = true; res(r); } };
           let tx;
-          try { tx = db.transaction(STORE, mode); } catch (e) { return finish({ ok: false, why, detail: errText(e) }); }
+          try { tx = db.transaction(store, mode); } catch (e) { return finish({ ok: false, why, detail: errText(e) }); }
           tx.oncomplete = () => finish({ ok: true, value });
           tx.onerror = () => finish({ ok: false, why, detail: errText(tx.error) });
           tx.onabort = () => finish({ ok: false, why, detail: errText(tx.error) });
-          try { fn(tx.objectStore(STORE), (v) => { value = v; }); }
+          try { fn(tx.objectStore(store), (v) => { value = v; }); }
           catch (e) { try { tx.abort(); } catch (_) { } finish({ ok: false, why, detail: errText(e) }); }
         });
       });
@@ -374,7 +380,7 @@ export function makeGisProject() {
            and lose their meaning. `null` when the registry cannot be asked, which is a different
            record from `{}` 「誰も何も述べていない」. */
         declarations: (reg && typeof reg.declarations === 'function') ? reg.declarations(rec.id) : null,
-        features: rec.features(),
+        ...(!rec.checkpointChunk && { features: rec.features() }),
       });
     }
 
@@ -420,24 +426,72 @@ export function makeGisProject() {
       for (const index of rec.bands.keys()) await rec.loadBand(index);
     }
 
+    async function removeProjectParts(ids) {
+      if (!ids?.length) return { ok: true };
+      return withStore('readwrite', store => {
+        for (const part of ids) store.delete(part);
+      }, PARTS);
+    }
+
+    async function readProjectPart(ref) {
+      const result = await withStore('readonly', (store, done) => {
+        const request = store.get(ref.id);
+        request.onsuccess = () => done(request.result?.body);
+      }, PARTS);
+      if (!result.ok || !result.value) throw new Error('project-part-missing');
+      return result.value;
+    }
+
     async function save(name, saveOpts) {
       const reg = registry();
       if (!reg) return { ok: false, why: 'registry-missing' };
       if (!available()) return { ok: false, why: 'storage-unavailable' };
-      let steps;
+      const id = newId(), steps = [], partIds = [];
+      let partBytes = 0;
       try {
         const records = orderedDatasets(reg);
-        for (const rec of records) if (rec.loadBand && rec.provenance?.kind !== 'op') await loadProjectBands(rec);
-        steps = records.map((rec) => stepFor(rec, reg));
-      } catch (e) { return { ok: false, why: 'read-failed', detail: errText(e) }; }
+        const revisions = records.map(rec => reg.versionOf?.(rec.id));
+        const current = () => !saveOpts?.signal?.aborted && records.every((rec, index) =>
+          reg.get(rec.id) === rec && reg.versionOf?.(rec.id) === revisions[index]);
+        const put = async body => {
+          if (!current()) throw new Error('project-version-changed');
+          const part = id + ':' + partIds.length;
+          const result = await withStore('readwrite', store => store.put({ id: part, body }), PARTS);
+          if (!result.ok) throw new Error(result.detail || result.why);
+          partIds.push(part);
+          partBytes += body.size;
+          return { id: part };
+        };
+        for (const rec of records) {
+          if (rec.loadBand && rec.provenance?.kind !== 'op') await loadProjectBands(rec);
+          const step = stepFor(rec, reg);
+          if (step.kind === 'body') {
+            const { PART_BYTES, packedParts, vectorParts } = await import('./gis-recovery.js');
+            if (rec.checkpointChunk) {
+              step.parts = await packedParts(rec, put);
+              step.partFormat = 'packed';
+            } else if (cacheFootprint(step.features, PART_BYTES) > PART_BYTES) {
+              step.parts = await vectorParts({ features: () => step.features }, put);
+              step.partFormat = 'vector';
+              delete step.features;
+            }
+          }
+          steps.push(step);
+        }
+        if (!current()) throw new Error('project-version-changed');
+      } catch (error) {
+        await removeProjectParts(partIds);
+        return { ok: false, why: saveOpts?.signal?.aborted ? 'cancelled' : 'read-failed', detail: errText(error) };
+      }
       if (!steps.length) return { ok: false, why: 'nothing-to-save' };
       const rec = {
-        id: newId(),
+        id,
         version: RECORD_VERSION,
         name: String(name == null || name === '' ? 'project' : name),
         savedAt: Date.now(),
         datasets: steps.length,
         steps,
+        ...(partIds.length && { partIds }),
       };
       /* (pipeline) RECIPES THAT ARE NOT A DATASET — js/gis-analysis-pipeline.js's definitions (which step uses the
          region, which feeds which). Plain JSON, opaque here: this file stores and returns it and states
@@ -446,11 +500,15 @@ export function makeGisProject() {
       if (saveOpts && saveOpts.extras && typeof saveOpts.extras === 'object') {
         try { rec.extras = JSON.parse(JSON.stringify(saveOpts.extras)); } catch (_) { /* not JSON: not stored; the datasets still are */ }
       }
-      const bytes = recordBytes(rec);
-      return withStore('readwrite', (st) => { st.put(rec); }).then((r) => {
-        if (!r.ok) return r;
-        return { ok: true, id: rec.id, datasets: rec.datasets, bytes };
-      });
+      const measured = recordBytes(rec);
+      const bytes = measured == null ? null : measured + partBytes;
+      rec.bytes = bytes;
+      const committed = await withStore('readwrite', store => { store.put(rec); });
+      if (!committed.ok) {
+        await removeProjectParts(partIds);
+        return committed;
+      }
+      return { ok: true, id: rec.id, datasets: rec.datasets, bytes };
     }
 
     /* ── list / remove ─────────────────────────────────────────────────────────────────────────
@@ -472,6 +530,7 @@ export function makeGisProject() {
             name: v.name || v.id,
             savedAt: v.savedAt || 0,
             datasets: (typeof v.datasets === 'number') ? v.datasets : ((v.steps && v.steps.length) || 0),
+            ...(typeof v.bytes === 'number' && { bytes: v.bytes }),
           });
           c.continue();
         };
@@ -508,7 +567,11 @@ export function makeGisProject() {
       return readOne(id).then((r) => {
         if (!r.ok) return r;
         if (!r.value) return { ok: false, why: 'not-found' };
-        return withStore('readwrite', (st) => { st.delete(id); }).then((w) => (w.ok ? { ok: true } : w));
+        return withStore('readwrite', st => { st.delete(id); }).then(w => {
+          if (!w.ok) return w;
+          interruptedLoads.delete(id);
+          return removeProjectParts(r.value.partIds);
+        });
       });
     }
 
@@ -553,6 +616,7 @@ export function makeGisProject() {
           return { ok: false, why: (res && res.why) || 'op-failed', detail: res && res.detail };
         }, (e) => ({ ok: false, why: 'op-failed', detail: errText(e) }));
       }
+      if (step.kind === 'body' && Array.isArray(step.parts)) return restorePackedStep(reg, step, opts);
       try { reg.remove(step.id); } catch (_) { }
       try {
         if (step.kind === 'raster-body') {
@@ -589,6 +653,21 @@ export function makeGisProject() {
       }
     }
 
+    async function restorePackedStep(reg, step, opts) {
+      let chunked;
+      try {
+        const { restorePacked, restoreVectorStore } = await import('./gis-recovery.js');
+        const reader = step.partFormat === 'vector' ? restoreVectorStore : restorePacked;
+        chunked = await reader(step.parts, { get: readProjectPart, local: true, signal: opts?.signal });
+        reg.remove(step.id);
+        reg.add({ ...step, chunked });
+      } catch (error) {
+        await chunked?.dispose();
+        return { ok: false, why: opts?.signal?.aborted ? 'cancelled' : 'add-failed', detail: errText(error) };
+      }
+      return { ok: true, declarationsRefused: restoreDecls(reg, step) };
+    }
+
     /* `opts` is `{signal, onProgress}`, for the same reason setParams takes one (#R738): a saved
        project's ops are re-RUN on load, so opening a project with a heavy chain in it holds the thread
        exactly as changing a parameter does. ⚠ A cancelled load stops replaying and says so; what was
@@ -615,7 +694,11 @@ export function makeGisProject() {
         const failed = [];
         const declarationsRefused = [];
         const reused = [];
+        const resumed = [];
         const restoredIds = [];
+        const prior = interruptedLoads.get(rec.id);
+        const completed = new Map();
+        interruptedLoads.delete(rec.id);
         let restored = 0;
 
         /* ⚠ ASKED OF EVERY SAVED STEP, BEFORE ANY OF THEM RUNS. The question is about the RECIPE — 「この
@@ -641,14 +724,33 @@ export function makeGisProject() {
              「中止しました」 cannot tell the reader which of their saved layers are missing, and the
              steps after a cancel are missing for exactly the same reason as the first. */
           if (sig && sig.aborted) { cancelled = true; failed.push({ id: step.id, why: 'cancelled', detail: { step: i + 1, steps: steps } }); return; }
+          const previous = prior?.get(step.id);
+          const held = reg.get(step.id);
+          if (previous && held && !held.stale && reg.versionOf?.(step.id) === previous
+            && (step.inputs || []).every(input => prior.get(input) === completed.get(input))) {
+            completed.set(step.id, previous);
+            restored++;
+            restoredIds.push(step.id);
+            resumed.push(step.id);
+            return;
+          }
           if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: null, total: null }); } catch (_) { } }
           return restoreStep(reg, step, { signal: sig, onProgress: (inner) => { if (onp) { try { onp({ step: i + 1, steps: steps, id: step.id, op: step.op || null, done: inner.done, total: inner.total }); } catch (_) { } } } }).then((res) => {
-            if (res.ok) { restored++; restoredIds.push(step.id); if (res.fromCache) reused.push(step.id); }
-            else failed.push({ id: step.id, why: res.why, detail: res.detail || null });
+            if (res.ok) {
+              restored++;
+              restoredIds.push(step.id);
+              completed.set(step.id, reg.versionOf?.(step.id));
+              if (res.fromCache) reused.push(step.id);
+            } else {
+              if (res.why === 'cancelled') cancelled = true;
+              failed.push({ id: step.id, why: res.why, detail: res.detail || null });
+            }
             for (const d of (res.declarationsRefused || [])) declarationsRefused.push(Object.assign({ id: step.id }, d));
           });
-        }), Promise.resolve()).then(() => ({
-          ok: failed.length === 0, id: rec.id, restored, restoredIds, reused, failed, cancelled: cancelled,
+        }), Promise.resolve()).then(() => {
+          if (cancelled && completed.size) interruptedLoads.set(rec.id, completed);
+          return {
+          ok: failed.length === 0, id: rec.id, restored, restoredIds, reused, resumed, failed, cancelled: cancelled,
           /* ⚠ THE PROJECT IS BACK AND IT MAY NO LONGER MEAN THE SAME THING. These three are not
              failures — every step above them restored — and they are not decoration either: they are
              the difference between 「開けた」 and 「開けたものが保存した日と同じ」. */
@@ -656,7 +758,8 @@ export function makeGisProject() {
           savedVersion: (typeof rec.version === 'number' && isFinite(rec.version)) ? rec.version : null,
           /* (pipeline) handed back as saved, for js/gis-analysis-pipeline.js restore(); null when none was stored */
           extras: (rec.extras && typeof rec.extras === 'object') ? rec.extras : null,
-        }));
+          };
+        });
       });
     }
 
@@ -912,6 +1015,7 @@ export function makeGisProject() {
     const cacheLimits = { maxEntries: 24, maxBytes: 48 * 1024 * 1024 };
     const CACHE = new Map();
     let cacheOn = true;
+    const inputDigests = new WeakMap();
     /* The receipt. Background work that did not run and background work that ran and was refused look
        identical from outside ([[intmap-background-work-needs-a-receipt]]), and 「使われた」「鍵を作れ
        なかった」「食い違ったので捨てた」 are three different things a reader of this module can act on. */
@@ -975,10 +1079,13 @@ export function makeGisProject() {
       const rec = (typeof reg.get === 'function') ? reg.get(id) : null;
       if (!rec || rec.stale) return null;
       const version = reg.versionOf?.(id);
-      // The encrypted manifest is immutable. Keying on its identity keeps a cache lookup from reading band bodies.
-      const text = rec.recoveryBodyId ? canonical({ recoveryBody: rec.recoveryBodyId }) : payloadText(rec);
-      if (text == null) return null;
-      const content = await sha256Hex(text);
+      let digest = inputDigests.get(rec);
+      if (version == null || digest?.version !== version) {
+        digest = { version, content: cacheDigest(rec) };
+        if (version != null) inputDigests.set(rec, digest);
+      }
+      const content = await digest.content;
+      if (content == null && inputDigests.get(rec) === digest) inputDigests.delete(rec);
       if (content == null || rec.stale || reg.get(id) !== rec || reg.versionOf?.(id) !== version) return null;
       const cond = conditionsOf(reg, id);
       if (!cond) return null;
@@ -1034,40 +1141,93 @@ export function makeGisProject() {
       return { ok: true, key: key, engine: engine };
     }
 
-    function payloadBytes(payload) {
-      if (!payload) return 0;
-      if (payload.kind === 'raster') {
-        let bin = 0;
-        for (const a of (payload.samples || [])) {
-          if (a && typeof a.byteLength === 'number') bin += a.byteLength;
-          else if (Array.isArray(a)) bin += a.length * 8;
+    async function cacheDigest(rec) {
+      try {
+        const recovered = rec.recoveryFingerprint;
+        if (recovered?.algorithm && recovered?.sha256) return recovered.algorithm + ':' + recovered.sha256;
+        // A recovery asset ID names one immutable saved version.
+        if (rec.recoveryBodyId) return sha256Hex(canonical({ recoveryBody: rec.recoveryBodyId }));
+        if (!rec.checkpointChunk) {
+          const text = payloadText(rec);
+          return text == null ? null : sha256Hex(text);
         }
-        return bin + (byteSize({ width: payload.width, height: payload.height, grid: payload.grid, bands: payload.bands }) || 0);
-      }
-      if (payload.kind === 'value') return byteSize(payload.value) || 0;
-      return byteSize(payload.features) || 0;
+        const chunks = [];
+        for (let i = 0; i < rec.chunkedCount; i++) {
+          const { body, extent, resident, ...header } = await rec.checkpointChunk(i);
+          const binary = await sha256Hex(body);
+          const attributes = await sha256Hex(canonical(header));
+          if (binary == null || attributes == null) return null;
+          chunks.push([attributes, binary]);
+        }
+        return sha256Hex(canonical({ kind: 'packed-vector', chunks }));
+      } catch (_) { return null; }
     }
 
-    /* The payload, COPIED. The registry hands back the array it holds; keeping that reference would let
-       anything that edits a record edit the remembered answer with it, and a cache that can be written
-       through is not a record of what was computed. */
-    function payloadCopy(rec) {
-      if (String(rec.kind || 'vector') === 'raster') {
-        const bands = Array.isArray(rec.bands) ? rec.bands : [];
-        const samples = [];
-        for (let i = 0; i < bands.length; i++) {
-          let v = null;
-          try { v = rec.read(i); } catch (_) { return null; }
-          if (!v) return null;
-          samples.push(deepCopy(v));
+    // Account for the structured-clone representation before calling it.
+    // Typed sample buffers have their exact byte length. For JS rows, keys
+    // and values are charged a conservative UTF-16 and slot estimate.
+    function cacheFootprint(value, budget) {
+      let bytes = 0;
+      const seen = new WeakSet();
+      const buffers = new WeakSet();
+      function addBuffer(buffer) {
+        if (!buffers.has(buffer)) {
+          bytes += buffer.byteLength;
+          buffers.add(buffer);
         }
-        return { kind: 'raster', width: rec.width, height: rec.height, grid: deepCopy(rec.grid), bands: deepCopy(bands), samples: samples };
       }
-      let f = null;
-      try { f = rec.features(); } catch (_) { return null; }
-      if (!Array.isArray(f)) return null;
-      const copy = deepCopy(f);
-      return copy ? { kind: 'vector', features: copy } : null;
+      function visit(v) {
+        bytes += 8;
+        if (bytes > budget || v == null) return;
+        if (typeof v === 'string') bytes += 2 * v.length;
+        else if (typeof v === 'bigint') bytes += 2 * String(v).length;
+        else if (typeof v === 'object' && !seen.has(v)) {
+          seen.add(v);
+          bytes += 24;
+          if (typeof Blob === 'function' && v instanceof Blob) bytes += v.size;
+          else if (ArrayBuffer.isView(v)) addBuffer(v.buffer);
+          else if (v instanceof ArrayBuffer) addBuffer(v);
+          else if (v instanceof Map || v instanceof Set) {
+            for (const item of v) { visit(item); if (bytes > budget) break; }
+          } else {
+            for (const key in v) {
+              if (!Object.hasOwn(v, key)) continue;
+              if (!Array.isArray(v)) bytes += 2 * key.length;
+              visit(v[key]);
+              if (bytes > budget) break;
+            }
+          }
+        }
+      }
+      try { visit(value); } catch (_) { return Infinity; }
+      return bytes;
+    }
+
+    function cachePayload(rec) {
+      if (String(rec.kind || 'vector') !== 'raster') {
+        if ((rec.positions || 0) * 16 > cacheLimits.maxBytes) return { oversized: true };
+        try {
+          const features = rec.features();
+          return Array.isArray(features) ? { kind: 'vector', features } : null;
+        } catch (_) { return null; }
+      }
+      const bands = Array.isArray(rec.bands) ? rec.bands : [], samples = [];
+      let binary = 0;
+      for (let i = 0; i < bands.length; i++) {
+        let values;
+        try { values = rec.read(i); } catch (_) { return null; }
+        if (!values) return null;
+        binary += values.byteLength ?? values.length * 8;
+        if (binary > cacheLimits.maxBytes) return { oversized: true };
+        samples.push(values);
+      }
+      return { kind: 'raster', width: rec.width, height: rec.height, grid: rec.grid, bands, samples };
+    }
+
+    function admits(bytes) {
+      if (cacheLimits.maxEntries > 0 && bytes <= cacheLimits.maxBytes) return true;
+      cacheLedger.tooLarge++;
+      return false;
     }
 
     function cacheBytesTotal() {
@@ -1108,12 +1268,14 @@ export function makeGisProject() {
 
     function remember(key, rec, stats, reg) {
       if (!cacheOn || key == null || !rec || !reg) return;
-      const payload = payloadCopy(rec);
-      if (!payload) return;
+      const source = cachePayload(rec);
+      if (!source) return;
       const desc = stableDescription((typeof reg.describe === 'function') ? reg.describe(rec.id) : null);
       if (!desc) return;
-      const bytes = payloadBytes(payload);
-      if (bytes > cacheLimits.maxBytes) { cacheLedger.tooLarge++; return; }
+      const bytes = source.oversized ? Infinity : cacheFootprint({ source, desc, stats }, cacheLimits.maxBytes);
+      if (!admits(bytes)) return;
+      const payload = deepCopy(source);
+      if (!payload) return;
       const at = Date.now();
       CACHE.delete(key);
       CACHE.set(key, { key: key, kind: payload.kind, payload: payload, describe: desc, stats: (stats == null) ? null : deepCopy(stats), bytes: bytes, at: at, usedAt: at });
@@ -1238,7 +1400,7 @@ export function makeGisProject() {
       try {
         const c = (typeof globalThis !== 'undefined') ? globalThis.crypto : null;
         if (!c || !c.subtle || typeof c.subtle.digest !== 'function') return null;
-        const bytes = new TextEncoder().encode(text);
+        const bytes = typeof text === 'string' ? new TextEncoder().encode(text) : text;
         const buf = await c.subtle.digest('SHA-256', bytes);
         return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
       } catch (_) { return null; }
@@ -1282,8 +1444,10 @@ export function makeGisProject() {
       return canonical({ kind: 'vector', features: feats });
     }
 
-    async function payloadFingerprint(rec) {
-      try { if (rec.loadBand) await loadProjectBands(rec); } catch (_) { return null; }
+    const canonicalFingerprint = 'sha256/canonical-json';
+    async function payloadFingerprint(rec, algorithm) {
+      const recovered = rec.recoveryFingerprint;
+      if (algorithm !== canonicalFingerprint) return recovered?.algorithm === algorithm ? recovered.sha256 : null;
       const text = payloadText(rec);
       return text == null ? null : sha256Hex(text);
     }
@@ -1458,8 +1622,8 @@ export function makeGisProject() {
       step.provenance = (function () { try { return JSON.parse(JSON.stringify(prov)); } catch (_) { return null; } })();
 
       if (!(opts && opts.fingerprint === false)) {
-        step.fingerprint = await payloadFingerprint(rec);
-        step.fingerprintOf = 'sha256/canonical-json';
+        step.fingerprintOf = rec.recoveryFingerprint?.algorithm || canonicalFingerprint;
+        step.fingerprint = await payloadFingerprint(rec, step.fingerprintOf);
       }
       return step;
     }
@@ -1583,6 +1747,7 @@ export function makeGisProject() {
         steps: steps,
         answer: {
           fingerprint: steps.length ? steps[steps.length - 1].fingerprint : null,
+          ...(steps.at(-1)?.fingerprintOf && { fingerprintOf: steps.at(-1).fingerprintOf }),
           count: target.count == null ? null : target.count,
           kind: String(target.kind || 'vector'),
         },
@@ -1610,7 +1775,8 @@ export function makeGisProject() {
       const want = (saved && typeof saved === 'object')
         ? (saved.answer ? saved.answer.fingerprint : saved.fingerprint)
         : saved;
-      const got = await payloadFingerprint(rec);
+      const algorithm = saved?.answer?.fingerprintOf ?? saved?.fingerprintOf ?? canonicalFingerprint;
+      const got = await payloadFingerprint(rec, algorithm);
       /* ⚠ (#R783) THE OTHER HALF OF 「同じ結果か」 IS 「同じ環境か」, and a caller holding a manifest
          has the answer to it in their hand. Asked through the same compareEngine the load path uses —
          three answers, and 「測れなかった」 never reported as 「同じ」 — so this file has one opinion
@@ -1650,11 +1816,11 @@ export function makeGisProject() {
         keyFor: (step, part) => cacheKey(step || {}, part),
         putValue: (key, value) => {
           if (!cacheOn || key == null) return false;
+          const bytes = cacheFootprint(value, cacheLimits.maxBytes);
+          if (!admits(bytes)) return false;
           const copy = deepCopy(value);
           if (copy === null && value !== null) return false;
           const payload = { kind: 'value', value: copy };
-          const bytes = payloadBytes(payload);
-          if (bytes > cacheLimits.maxBytes) { cacheLedger.tooLarge++; return false; }
           const at = Date.now();
           CACHE.delete(String(key));
           CACHE.set(String(key), { key: String(key), kind: 'value', payload: payload, describe: null, stats: null, bytes: bytes, at: at, usedAt: at });

@@ -105,7 +105,9 @@ test('a packed GIS result follows the camera beyond the whole-array limit', asyn
       const engine = window.IntMapGeoEngine;
       const visible = sid => Array.from(new Set(engine.coords.queryRenderedFeatures(undefined,{layers:[sid+'-fill']})
         .map(f => f.properties.key))).sort();
-      const select = sid => engine.layers.sourceData(sid)?.features.filter(f => ['east','west'].includes(f.properties.key));
+      const select = sid => engine.layers.sourceData(sid)?.features
+        .filter(f => ['east','west'].includes(f.properties.key))
+        .map(f => ({ geometry: f.geometry, properties: f.properties }));
       return {control:visible(control), drawn:visible(drawn), same:JSON.stringify(select(control))===JSON.stringify(select(drawn))};
     },fixture)).toMatchObject({control:expect.arrayContaining(['east']),drawn:expect.arrayContaining(['east']),same:true});
     await page.evaluate(() => window.IntMapGeoEngine.camera.jumpTo({center:[60,-20],zoom:8}));
@@ -178,4 +180,47 @@ test('the first draw from outside the dataset reports the fitted view', async ({
   });
   expect(result).toMatchObject({state:'drawn',drawn:true});
   expect(result.loaded).toBeGreaterThan(0);
+});
+
+test('a saved packed input can be reopened and read after its saved project is deleted', async ({ app }) => {
+  const result = await app.page.evaluate(async () => {
+    await window.IntMapLazy.need('gisCore');
+    const gis = window.IntMapGis;
+    const previous = globalThis.IntMapGisScale;
+    const source = gis.data.add({ features: Array.from({ length: 1700 }, (_, index) => ({
+      type: 'Feature', properties: { sequence: index }, geometry: { type: 'Point', coordinates: [index / 100, 3] },
+    })) });
+    let projectId, outputId;
+    try {
+      globalThis.IntMapGisScale = { chunkAbovePositions: 1, materializeMaxPositions: 5, residentBytes: 4096 };
+      const buffered = await gis.ops.run({ op: 'buffer', inputs: [source.id], params: { radiusKm: 1, steps: 64 } });
+      if (!buffered.ok) throw new Error(buffered.why);
+      outputId = buffered.dataset.id;
+      // Save this packed record as an input body. A derived result would be saved as its recipe.
+      buffered.dataset.provenance = { kind: 'import', format: 'geojson' };
+      const expected = await buffered.dataset.geometryAt(100);
+      gis.data.remove(source.id);
+      const saved = await gis.project.save('Packed body');
+      if (!saved.ok) throw new Error(JSON.stringify(saved));
+      projectId = saved.id;
+      const listing = await gis.project.list();
+      gis.data.remove(outputId);
+      const loaded = await gis.project.load(projectId);
+      if (!loaded.ok) throw new Error(JSON.stringify(loaded));
+      const removed = await gis.project.remove(projectId);
+      if (!removed.ok) throw new Error(JSON.stringify(removed));
+      projectId = null;
+      const record = gis.data.get(outputId);
+      return { listed: listing.some(item => item.id === saved.id), spilled: record.spilled(),
+        count: record.count, attributes: record.attributeRows(99, 3).map(f => f.properties.sequence),
+        geometry: JSON.stringify(await record.geometryAt(100)) === JSON.stringify(expected) };
+    } finally {
+      if (projectId) await gis.project.remove(projectId);
+      if (outputId) gis.data.remove(outputId);
+      gis.data.remove(source.id);
+      globalThis.IntMapGisScale = previous;
+    }
+  });
+  expect(result).toMatchObject({ listed: true, count: 1700, attributes: [99, 100, 101], geometry: true });
+  expect(result.spilled).toBeGreaterThan(0);
 });

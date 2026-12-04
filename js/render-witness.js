@@ -396,7 +396,7 @@ export function makeRenderWitness(deps) {
    * `a` is the adapter, `drawn` is `render.drawn(q)`'s answer (the first question stays the renderer's own),
    * `errors(ids)` returns what the renderer reported against those ids, `frame(fn)` runs fn inside a tick.
    */
-  async function look(a, drawn, q, errors, frame) {
+  async function look(a, drawn, q, errors, frame, readViewport) {
     q = q || {};
     const out = { observable: !!(drawn && drawn.observable), surfaces: {}, seen: [], notSeen: [], unconfirmed: [] };
     if (!out.observable || !a) return out;
@@ -404,6 +404,7 @@ export function makeRenderWitness(deps) {
     for (const id of ids) {
       const s = drawn.surfaces[id];
       const rec = { owners: (s.owners || []).slice(), state: s.state, rev: s.rev, features: s.features, verdict: 'unconfirmed', reason: 'no_frame', opacity: null, inZoom: null, inView: null, rendered: null, pixels: null, errors: [] };
+      if (s.viewport) rec.viewport = { ...s.viewport, observedGeneration: null };
       if (s.state === 'unknown') rec.reason = 'could_not_ask';
       else if (s.state !== 'drawn') { rec.verdict = 'not_drawn'; rec.reason = s.state; }
       out.surfaces[id] = rec;
@@ -426,6 +427,14 @@ export function makeRenderWitness(deps) {
       for (const id of ids) {
         const rec = out.surfaces[id];
         if (rec.state !== 'drawn') continue;
+        if (rec.viewport) {
+          const live = readViewport?.(id);
+          if (!live?.ready || live.version !== rec.viewport.version || live.generation !== rec.viewport.generation) {
+            rec.reason = 'viewport_pending';
+            continue;
+          }
+          rec.viewport = { ...live, observedGeneration: live.generation };
+        }
         const readers = layers.filter(l => { try { return l?.source === id && a.isVisible(l.id); } catch (_) { return false; } });
         rec.errors = errors ? errors([id, ...readers.map(l => l.id)]) : [];
         const ops = readers.map(l => opacityOf(a, l));

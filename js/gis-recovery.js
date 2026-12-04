@@ -27,7 +27,7 @@ const rasterTypes = new Map([
 /* A 4,000 × 4,000 double plane is 128 MB (docs/GIS-CORE.md §1.4). Use 8 MiB slices so
    encrypt/decrypt and IndexedDB clone a fraction of such a plane at a time. This is also
    the vector coordinate and attribute target, including within a single oversized feature. */
-const PART_BYTES = 8 * 1024 * 1024;
+export const PART_BYTES = 8 * 1024 * 1024;
 
 async function putFragments(body, put) {
   const fragments = [];
@@ -39,7 +39,7 @@ async function putFragments(body, put) {
 
 const putPart = (body, put) => body.size <= PART_BYTES ? put(body) : putFragments(body, put);
 
-async function vectorParts(record, put) {
+export async function vectorParts(record, put) {
   const features = record.features();
   const refs = [];
   let rows = [], size = 0;
@@ -71,7 +71,7 @@ async function vectorParts(record, put) {
   return refs;
 }
 
-async function packedParts(record, put) {
+export async function packedParts(record, put) {
   const refs = [];
   for (let i = 0; i < record.chunkedCount; i++) {
     const {body, ...info} = await record.checkpointChunk(i);
@@ -162,26 +162,35 @@ async function read(ref) {
 
 const fragmentRefs = part => part.fragments || [part];
 
-async function readPart(part) {
-  if (!part.fragments) return read(part);
+async function readPart(part, get = read) {
+  if (!part.fragments) return get(part);
   const blobs = [];
-  for (const ref of fragmentRefs(part)) blobs.push(await read(ref));
+  for (const ref of fragmentRefs(part)) blobs.push(await get(ref));
   return new Blob(blobs);
 }
 
 const partJson = async part => parse(await (await readPart(part)).text());
 const partBytes = async part => (await readPart(part)).arrayBuffer();
 
-async function restorePacked(parts) {
+export async function restorePacked(parts, { get = read, local = false, signal } = {}) {
   const store = makeChunkStore();
-  if (!await keepRecoveryAssets(parts.flatMap(part => fragmentRefs(part.body)))) throw new Error('recovery-part-missing');
-  for (const part of parts) {
-    const info = await partJson(part.info);
-    store.restoreChunk(info, info.resident ? await partBytes(part.body) : async () => {
-      try { return await partBytes(part.body); } catch (_) { return null; }
-    });
+  if (!local && !await keepRecoveryAssets(parts.flatMap(part => fragmentRefs(part.body)))) throw new Error('recovery-part-missing');
+  const bytes = async part => (await readPart(part, get)).arrayBuffer();
+  try {
+    for (const part of parts) {
+      signal?.throwIfAborted();
+      const info = parse(await (await readPart(part.info, get)).text());
+      store.restoreChunk(info, local || info.resident ? await bytes(part.body) : async () => {
+        try { return await bytes(part.body); } catch (_) { return null; }
+      });
+      if (local) await store.settle();
+    }
+    signal?.throwIfAborted();
+    return store;
+  } catch (error) {
+    await store.dispose();
+    throw error;
   }
-  return store;
 }
 
 function restoreRaster(planes, source) {
@@ -214,14 +223,35 @@ function restoreRaster(planes, source) {
   };
 }
 
+async function* readVectorParts(parts, get, signal) {
+  for (const part of parts) {
+    signal?.throwIfAborted();
+    const value = parse(await (await readPart(part, get)).text());
+    yield part.fragments ? [value] : value;
+  }
+  signal?.throwIfAborted();
+}
+
 async function restoreVector(parts) {
   const features = [];
-  for (const part of parts) {
-    const value = await partJson(part);
-    if (part.fragments) features.push(value);
-    else for (const feature of value) features.push(feature);
+  for await (const rows of readVectorParts(parts)) {
+    for (const feature of rows) features.push(feature);
   }
   return features;
+}
+
+export async function restoreVectorStore(parts, { get, signal }) {
+  const store = makeChunkStore();
+  try {
+    for await (const rows of readVectorParts(parts, get, signal)) {
+      store.addFeatures(rows);
+      await store.settle();
+    }
+    return store;
+  } catch (error) {
+    await store.dispose();
+    throw error;
+  }
 }
 
 function partIds(format, parts) {

@@ -109,15 +109,23 @@ test('chunk store: positions spilled to a backend read back whole, in order, and
   } finally { delete globalThis.IntMapGisScale; }
 });
 
-test('chunk store: a backend that refuses a write leaves the result in memory and says so', async () => {
+test('chunk store: a refused write stops admission and retains the accepted rows until disposal', async () => {
   const bad = { name: 'bad', put: async () => { throw new Error('quota'); }, get: async () => null, del: async () => { } };
   globalThis.IntMapGisScale = { residentBytes: 10, backend: bad };
   try {
     const st = PACKED.makeChunkStore();
-    for (let c = 0; c < 3; c++) { st.addFeatures([{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [c, c] } }]); await st.settle(); }
+    const rows = (c) => [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [c, c] } }];
+    st.addFeatures(rows(0)); await st.settle();
+    st.addFeatures(rows(1));
+    await assert.rejects(st.settle(), error => error.why === 'chunk-spill-failed' && error.detail.reason === 'quota');
+    const bytes = st.residentBytes;
+    assert.throws(() => st.addFeatures(rows(2)), { why: 'chunk-spill-failed' });
+    assert.equal(st.residentBytes, bytes);
     assert.equal(st.spilledCount, 0);
     assert.match(String(st.spillError), /quota/);
     assert.equal(st.chunk(0)[0].geometry.coordinates[0], 0);
+    await st.dispose();
+    assert.equal(st.residentBytes, 0);
   } finally { delete globalThis.IntMapGisScale; }
 });
 

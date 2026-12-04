@@ -176,35 +176,58 @@ export function makeGisPipeline(deps) {
       const force = new Set(Array.isArray(o.force) ? o.force.map(String) : []);
       const R = registry();
       const done = new Map(); const report = { ok: true, ran: [], reused: [], failed: [], skipped: [] };
-      for (const st of p.steps) {
-        if (o.signal?.aborted) { report.ok = false; report.aborted = true; report.why = 'cancelled'; break; }
+      async function runStep(st) {
         const bad = st.refs.find((r) => !done.get(r));
         if (bad) {
           st.status = 'skipped'; st.why = 'upstream-failed';
           if (R && st.datasetId && alive(st.datasetId) && typeof R.invalidate === 'function') R.invalidate(st.datasetId, 'upstream-failed');
-          report.skipped.push({ id: st.id, why: 'upstream-failed', upstream: bad }); report.ok = false; continue;
+          report.skipped.push({ id: st.id, why: 'upstream-failed', upstream: bad }); report.ok = false; return;
         }
         const refreshed = !!o.refresh || force.has(st.id);
         const action = resolve(st.action, p.region, done);
         const key = keyFor(action, st, done);
         if (!refreshed && current(st, key)) {
-          st.status = 'reused'; done.set(st.id, st.datasetId); report.reused.push(st.id); continue;
+          st.status = 'reused'; done.set(st.id, st.datasetId); report.reused.push(st.id); return;
         }
         if (o.signal) action.signal = o.signal;
         let r = null;
         try { r = await X(action); } catch (e) { r = { ok: false, why: 'exec-threw', detail: String((e && e.message) || e).slice(0, 200) }; }
-        if (o.signal?.aborted) { report.ok = false; report.aborted = true; report.why = 'cancelled'; break; }
+        if (o.signal?.aborted) return;
         const made = r && r.ok ? ((r.dataset && r.dataset.id) || (r.acquired && r.acquired[0] && r.acquired[0].id) || null) : null;
         if (!made) {
           st.status = 'failed'; st.why = (r && r.why) || 'dataset-missing';
           if (R && st.datasetId && alive(st.datasetId) && typeof R.invalidate === 'function') R.invalidate(st.datasetId, st.why);
-          report.failed.push({ id: st.id, why: st.why, detail: (r && r.detail) || null }); report.ok = false; continue;
+          report.failed.push({ id: st.id, why: st.why, detail: (r && r.detail) || null }); report.ok = false; return;
         }
         /* the old result leaves only now that the new one exists; a failed rebuild keeps the old, marked */
         if (R && st.datasetId && st.datasetId !== made && alive(st.datasetId)) R.remove(st.datasetId);
         st.datasetId = made; st.key = key; st.version = versionOf(made); st.status = 'ran'; st.why = null;
         done.set(st.id, made); report.ran.push(st.id);
       }
+      const pending = new Set(p.steps);
+      const finished = new Set();
+      const parallel = Math.max(1, D.concurrency ?? WIN()?.IntMapGisWorker?.maxConcurrency?.() ?? 1);
+      const acquisition = ({ action }) => !action.op && (action.acquire || action.action === 'acquire');
+      while (pending.size && !o.signal?.aborted) {
+        const ready = [];
+        for (const step of pending) {
+          if (step.refs.every(ref => finished.has(ref))) ready.push(step);
+        }
+        // The validated graph has a ready step until every step is settled.
+        // Only acquisitions share a wave. Geometric runners retain their own worker budget.
+        const wave = acquisition(ready[0]) ? ready.filter(acquisition).slice(0, parallel) : ready.slice(0, 1);
+        await Promise.all(wave.map(runStep));
+        for (const step of wave) {
+          pending.delete(step);
+          finished.add(step.id);
+        }
+      }
+      if (o.signal?.aborted) {
+        report.ok = false; report.aborted = true; report.why = 'cancelled';
+      }
+      const order = new Map(p.steps.map((step, index) => [step.id, index]));
+      const byStep = (a, b) => order.get(a.id || a) - order.get(b.id || b);
+      for (const key of ['ran', 'reused', 'failed', 'skipped']) report[key].sort(byStep);
       report.datasets = Object.fromEntries(p.steps.map((x) => [x.id, x.datasetId]));
       return report;
     }

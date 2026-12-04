@@ -969,7 +969,7 @@ function _redrawLocalGlyphs(m,cover){
   /* (#R322) this view's renderer-command tally and its per-source memory — both PER ADAPTER, for the
      same reason everything else here is (#R179): the compare pane must not answer for the main map.
      What they hold and why is in js/geo-command-log.js. */
-  const _cmd=makeCommandLog(), _sd=makeSourceMemory();
+  const _cmd=makeCommandLog(), _sd=makeSourceMemory(), _diffLatest=new WeakMap();
   /* (#R202) …and the same, for layers.addOrbit (js/orbit-points.js) */
   const _orbits={};
   const _aircraft={};   /* (#R341) id → the custom aircraft-cloud layer object */
@@ -1923,19 +1923,28 @@ function _redrawLocalGlyphs(m,cover){
     queryRenderedFeatures(g,o){ const m=_m(); return (m&&m.queryRenderedFeatures)?m.queryRenderedFeatures(g,o):[]; }, /* (map-a11y-structure) a primary press at a screen point, as the renderer's own click event — so every click owner, claim and popup runs exactly as for a pointer (js/map-narrator.js walks features with it) */ pressAt(pt){ const m=_m(); if(!m||!pt) return false; try{ const r=m.getCanvas().getBoundingClientRect(); m.fire(new maplibregl.MapMouseEvent('click',m,new MouseEvent('click',{clientX:r.left+pt.x,clientY:r.top+pt.y,bubbles:true,cancelable:true}))); return true; }catch(_){ return false; } },
     /* ⚠ (#R730) A PREDICATE ANSWERS, IT DOES NOT THROW: `m.getSource`/`getLayer` read `this.style`, null
        until the first style loads, so these threw instead of saying «no» (tests/monitors.spec.js). */
-    hasSource(id){ try{ const m=_m(); return !!(m&&m.getSource(id)); }catch(_){ return false; } }, addSource(id,d){ const m=_m(); if(m&&!m.getSource(id)){ _sd.forget(id); _addSourceCarryingCredit(m,id,d); } },
+    hasSource(id){ try{ const m=_m(); return !!(m&&m.getSource(id)); }catch(_){ return false; } }, addSource(id,d,opts){ const m=_m(); if(m&&!m.getSource(id)){ _sd.forget(id); _addSourceCarryingCredit(m,id,d); if(opts?.diffable) _sd.diff[id]=true; } },
     /* (#R322) the one operation MapLibre does NOT deduplicate: setData posts the whole collection
        to the worker for a full reparse, with no comparison anywhere. The decision is skipData in
        js/geo-command-log.js; `opts.revision` is how a caller says it reuses one object. */
     setSourceData(id,data,opts){ const m=_m(); const s=m&&m.getSource(id);
       if(!(s&&s.setData)) return absent(_cmd,'sourceData',id);
       if((CMD.on||CMD.skip.sourceData)&&skipData(_cmd,id,s,data,opts,_sd)) return;
+      if(_sd.diff[id]||opts?.diffable||opts?.diff) _diffLatest.set(s,data);
       /* ⚠⚠ (#R344) {add,remove} INSTEAD OF THE WHOLE COLLECTION, when the caller can identify its
          own features. `data` stays the truth — a source that never took a `diffable` whole write, an
          adapter without `updateData`, or a throw all fall back to it. See tests/layer-warnings-drawing-checks.test.mjs (#R344).mjs. */
       const _d=(opts&&opts.diff&&_sd.diff[id]&&s.updateData
-        &&((opts.diff.add?opts.diff.add.length:0)+(opts.diff.remove?opts.diff.remove.length:0)))?opts.diff:null;
-      if(_d){ const _td=t0(); try{ s.updateData(_d); _cmd.diffed('sourceData'); t1(_cmd,'sourceData',_td); return; }catch(_){} }
+        &&((opts.diff.add?.length||0)+(opts.diff.remove?.length||0)+(opts.diff.update?.length||0)))?opts.diff:null;
+      if(_d){ const _td=t0(); try{
+        const sent=s.updateData(_d);
+        // MapLibre errors can arrive after another viewport was submitted.
+        // Re-establish the full source from the most recent write in that case.
+        void sent?.catch?.(()=>{
+          try { if(m.getSource(id)===s) void s.setData(_diffLatest.get(s))?.catch?.(()=>{}); } catch(_){}
+        });
+        _cmd.diffed('sourceData'); t1(_cmd,'sourceData',_td); return;
+      }catch(_){} }
       _sd.diff[id]=!!(opts&&(opts.diffable||opts.diff));   /* a diff that had to fall back keeps the permission */
       const _t=t0(); s.setData(data); t1(_cmd,'sourceData',_t); }, removeSource(id){ const m=_m(); _sd.forget(id); try{ if(m&&m.getSource(id)) m.removeSource(id); }catch(_){} },
     /* ══ (#R193) A PICTURE OVER A GEOGRAPHIC QUAD THAT CHANGES EVERY FRAME ══════════════════════
@@ -2764,7 +2773,7 @@ function _redrawLocalGlyphs(m,cover){
      to hide and show it, beside its `clear`. Without it a switch that flips the layers behind the painter's back is undone at the next styledata (measured: Isolate's mask
      came back the moment the Atlas chip hid it). `showSurface` below takes that door when there is one, and sets the readers' visibility when there is not. */
   function claimSurfaces(claims,ids,owner,o){ const own=[].concat(owner||[]).map(String).filter(Boolean), clear=(o&&typeof o.clear==='function')?o.clear:null, show=(o&&typeof o.show==='function')?o.show:null;
-    [].concat(ids||[]).forEach(id=>{ if(!id) return; const k=String(id), c=claims.get(k)||{owners:[],clear:null,show:null}; own.forEach(w=>{ if(c.owners.indexOf(w)<0) c.owners.push(w); }); if(clear) c.clear=clear; if(show) c.show=show; claims.set(k,c); }); return true; }
+    [].concat(ids||[]).forEach(id=>{ if(!id) return; const k=String(id), c=claims.get(k)||{owners:[],clear:null,show:null}; own.forEach(w=>{ if(c.owners.indexOf(w)<0) c.owners.push(w); }); if(clear) c.clear=clear; if(show) c.show=show; if(o?.viewport) c.viewport=o.viewport; claims.set(k,c); }); return true; }
   /* (atlas-controls-receipts) `rev`: which content the source holds — the identity of the data object the renderer keeps (setData replaces it), numbered here.
      A feature COUNT was the only fingerprint, so redrawing two other countries over two countries, or drawing into a surface an earlier switch had hidden, read as 「nothing
      changed」 and the turn's record of what it drew lost it. */
@@ -2790,6 +2799,13 @@ function _redrawLocalGlyphs(m,cover){
     const out={observable, surfaces:{}, drawn:[], gone:[]}; let byLayer=null;
     const readers=id=>{ if(!byLayer){ byLayer={}; try{ const st=a.getStyle(); ((st&&st.layers)||[]).forEach(l=>{ if(l&&l.source) (byLayer[l.source]||(byLayer[l.source]=[])).push(l.id); }); }catch(_){} } return byLayer[id]||[]; };
     ids.forEach(id=>{ const c=claims.get(id), rec={owners:c?c.owners.slice():[], state:'unknown', features:null};
+      if(c?.viewport){
+        const {version,generation,pending,loaded}=c.viewport;
+        const raw=a.raw?.();
+        let ready=false;
+        try{ ready=!pending&&a.hasSource(id)&&(typeof raw?.isSourceLoaded!=='function'||raw.isSourceLoaded(id)); }catch(_){}
+        rec.viewport={version,generation,loaded,ready};
+      }
       if(observable){ try{ if(!a.hasSource(id)) rec.state='absent';
         else { const d=a.sourceData(id), n=(d&&Array.isArray(d.features))?d.features.length:null; rec.features=n; if(d&&typeof d==='object'){ let r=_revOf.get(d); if(!r){ r=++_revN; _revOf.set(d,r); } rec.rev=r; }
           if(n===0) rec.state='empty'; else { const ls=readers(id); rec.state=!ls.length?'unlayered':(ls.some(l=>{ try{ return !!a.isVisible(l); }catch(_){ return false; } })?'drawn':'hidden'); } } }catch(_){ rec.state='unknown'; } }
@@ -2810,7 +2826,8 @@ function _redrawLocalGlyphs(m,cover){
        const timer=setTimeout(done,1200); try{ a.on('moveend',done); if(!a.isAnimating()) done(); }catch(_){ done(); }
      });
      const w=m.makeRenderWitness({ makeCanvas:(cw,ch)=>{ const c=document.createElement('canvas'); c.width=cw; c.height=ch; return c; } });
-     return w.look(A(),surfacesDrawn(A,_claims,q),q,ids=>_errLog.filter(x=>ids.indexOf(x.source)>=0||ids.indexOf(x.layer)>=0).map(x=>x.message),fn=>{ try{ _F.render.onNextFrame(1200,fn); }catch(_){ fn(false); } }); };
+     return w.look(A(),surfacesDrawn(A,_claims,q),q,ids=>_errLog.filter(x=>ids.indexOf(x.source)>=0||ids.indexOf(x.layer)>=0).map(x=>x.message),fn=>{ try{ _F.render.onNextFrame(1200,fn); }catch(_){ fn(false); } },
+       id=>surfacesDrawn(A,_claims,{sources:[id]}).surfaces[id]?.viewport); };
    const _drawWaiters=[];     /* this view's whenCanDraw() callers still waiting — see whenCanDraw below */
    let _looking=null;         /* the layers.witness() pass running now, told every layer id it asks about — see there */
    const _shownBy=new Set();  /* layers.onVisibility() subscribers — told every write that shows or hides a layer, see there */
@@ -2921,7 +2938,7 @@ function _redrawLocalGlyphs(m,cover){
         (function poll(){ if(!_drawWaiters.length) return; listen(); if(!drain()) setTimeout(poll,150); })();
       });
     },
-    layers:{ hasSource:id=>A().hasSource(id), addSource:(id,d)=>A().addSource(id,d), setSourceData:(id,d,o)=>A().setSourceData(id,d,o), removeSource:id=>A().removeSource(id), has:id=>{ if(_looking) _looking(id); return A().hasLayer(id); }, add:(d,b)=>{ const w=_was(d&&d.id); const r=A().addLayer(d,b); try{ if(d) _shown(d.id,!(d.layout&&d.layout.visibility==='none'),w); }catch(_){} return r; }, remove:id=>{ const w=_was(id); const r=A().removeLayer(id); _shown(id,false,w); return r; }, setVisible:(id,v)=>{ const w=_was(id); const r=A().setVisible(id,v); _shown(id,!!v,w); return r; }, isVisible:id=>A().isVisible(id), setPaint:(id,p,v,o)=>A().setPaint(id,p,v,o), setLayout:(id,p,v,o)=>{ const w=p==='visibility'&&_was(id); const r=A().setLayout(id,p,v,o); if(p==='visibility') _shown(id,v!=='none',w); return r; }, setOpacity:(id,v)=>A().setOpacity(id,v),
+    layers:{ hasSource:id=>A().hasSource(id), addSource:(id,d,o)=>A().addSource(id,d,o), setSourceData:(id,d,o)=>A().setSourceData(id,d,o), removeSource:id=>A().removeSource(id), has:id=>{ if(_looking) _looking(id); return A().hasLayer(id); }, add:(d,b)=>{ const w=_was(d&&d.id); const r=A().addLayer(d,b); try{ if(d) _shown(d.id,!(d.layout&&d.layout.visibility==='none'),w); }catch(_){} return r; }, remove:id=>{ const w=_was(id); const r=A().removeLayer(id); _shown(id,false,w); return r; }, setVisible:(id,v)=>{ const w=_was(id); const r=A().setVisible(id,v); _shown(id,!!v,w); return r; }, isVisible:id=>A().isVisible(id), setPaint:(id,p,v,o)=>A().setPaint(id,p,v,o), setLayout:(id,p,v,o)=>{ const w=p==='visibility'&&_was(id); const r=A().setLayout(id,p,v,o); if(p==='visibility') _shown(id,v!=='none',w); return r; }, setOpacity:(id,v)=>A().setOpacity(id,v),
       /* (#R170) real-scale 3-D volumes (metres above ground) */
       addExtrusion:(d,b)=>A().addExtrusion(d,b), setExtrusionRange:(id,a,b)=>A().setExtrusionRange(id,a,b),
       /* (#R173) a CLOSED body (floor + filled interior), which an extrusion cannot be */

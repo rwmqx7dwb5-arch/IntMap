@@ -117,10 +117,40 @@ function xyExtent(xy, from, to) {
   for (let j = from; j < to; j += 2) include(extent, xy[j], xy[j + 1]);
   return extent;
 }
-function chunkExtent(packed) {
-  const extent = xyExtent(packed.xy, 0, packed.xy.length);
-  for (const g of Object.values(packed.odd || {})) oddExtent(g, extent);
-  return longitudeExtent(extent, packed.type.some(t => t >= T.LineString));
+function indexRows(packed) {
+  const scan = reader(packed), extent = emptyExtent();
+  const west = new Float64Array(packed.n), east = new Float64Array(packed.n);
+  const south = new Float64Array(packed.n), north = new Float64Array(packed.n);
+  const part = new Uint32Array(packed.n), coordinate = new Uint32Array(packed.n);
+  const positions = new Uint32Array(packed.n);
+  const order = new Uint32Array(packed.n);
+  let n = 0;
+  for (let i = 0; i < packed.n; i++) {
+    part[i] = scan.partOffset;
+    coordinate[i] = scan.coordinateOffset;
+    const row = scan.measure();
+    if (!row?.extent) continue;
+    positions[i] = row.positions;
+    const { w, s, e, n: top } = row.extent;
+    west[i] = w; south[i] = s; east[i] = e; north[i] = top;
+    mergeExtent(extent, row.extent);
+    order[n++] = i;
+  }
+  const sorted = order.subarray(0, n).sort((a, b) => west[a] - west[b]);
+  return { west, south, east, north, part, coordinate, positions, sorted, extent: longitudeExtent(extent, false) };
+}
+function visibleRows(index, windows) {
+  const selected = new Set();
+  for (const window of windows) {
+    // Preserve the +/-180 alias used by touchesView for the renderer's seam.
+    const maxWest = window.w === -180 ? 180 : window.e;
+    for (const row of index.sorted) {
+      const w = index.west[row];
+      if (w > maxWest) break;
+      if (touchesView({ w, s: index.south[row], e: index.east[row], n: index.north[row] }, [window])) selected.add(row);
+    }
+  }
+  return [...selected].sort((a, b) => a - b);
 }
 function touchesView(extent, windows) {
   return !!extent && windows.some(w => intersectBox(w, extent) ||
@@ -150,6 +180,9 @@ export function reader(packed) {
   }
   return {
     get done() { return i >= packed.n; },
+    seek(row, part, coordinate) { i = row; a = part; b = coordinate; },
+    get partOffset() { return a; },
+    get coordinateOffset() { return b; },
     skip,
     measure() {
       const at = i, k = type[at], from = b;
@@ -177,6 +210,34 @@ export function reader(packed) {
 }
 
 export function unpackAll(packed) { const r = reader(packed), out = new Array(packed.n); for (let i = 0; i < packed.n; i++) out[i] = r.next(); return out; }
+
+function selectPacked(packed, rows) {
+  if (rows.length === packed.n) return packed;
+  const type = new Uint8Array(rows.length);
+  const ranges = [];
+  let nParts = 0, nCoordinates = 0, previous = 0, odd = null;
+  const scan = reader(packed);
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    scan.skip(row - previous);
+    const part = scan.partOffset, coordinate = scan.coordinateOffset;
+    scan.skip(1);
+    ranges.push([part, scan.partOffset, coordinate, scan.coordinateOffset]);
+    nParts += scan.partOffset - part;
+    nCoordinates += scan.coordinateOffset - coordinate;
+    type[i] = packed.type[row];
+    if (type[i] === 255) (odd ||= {})[i] = packed.odd[row];
+    previous = row + 1;
+  }
+  const parts = new Uint32Array(nParts), xy = new Float64Array(nCoordinates);
+  let part = 0, coordinate = 0;
+  for (const [fromPart, toPart, fromCoordinate, toCoordinate] of ranges) {
+    const p = packed.parts.subarray(fromPart, toPart), span = packed.xy.subarray(fromCoordinate, toCoordinate);
+    parts.set(p, part); xy.set(span, coordinate);
+    part += p.length; coordinate += span.length;
+  }
+  return { n: rows.length, type, parts, xy, odd };
+}
 
 /* the geometry type of feature i without unpacking it — what a registry needs to say `geometryType` */
 export function typeOf(packed, i) {
@@ -308,11 +369,15 @@ export function makeChunkStore() {
   const chunks = [];
   let count = 0, positions = 0, bytes = 0, resident = 0, cursor = 0, spilled = 0, shellsCompacted = 0;
   let spillError = null, backend, opening, settling, disposing;
-  const owner = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-  function append(shells, packed, nParts, nXy, readSaved = null, extent = packed.xy ? chunkExtent(packed) : undefined) {
+  const owner = 'owner-' + (globalThis.crypto?.randomUUID?.() || (Date.now().toString(36) + Math.random().toString(36).slice(2)));
+  function append(shells, packed, nParts, nXy, readSaved = null, extent) {
+    if (spillError) throw spillError;
+    if (disposing) throw new Error('chunk-store-disposed');
     const b = packed.type.byteLength + nParts * Uint32Array.BYTES_PER_ELEMENT + nXy * Float64Array.BYTES_PER_ELEMENT;
     const cm = compactShells(shells);
-    chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, packed, key: null, bytes: b, n: packed.n, nParts, nXy, readSaved, extent });
+    const rowIndex = packed.xy ? indexRows(packed) : null;
+    chunks.push({ shells: cm ? null : shells, cshells: cm, nShells: shells.length, firstRow: count, packed, key: null,
+      bytes: b, n: packed.n, nParts, nXy, readSaved, rowIndex, extent: rowIndex ? rowIndex.extent : extent });
     if (cm) shellsCompacted++;
     count += shells.length; positions += nXy / 2; bytes += b;
     if (readSaved) spilled++; else resident += b;
@@ -336,7 +401,7 @@ export function makeChunkStore() {
     const body = packed.xy ? encodeBody(packed) : await spilledBody(c, i);
     if (!packed.xy) {
       const verified = decodeBody(body, c);
-      if (c.extent === undefined) c.extent = chunkExtent(verified);
+      if (c.extent === undefined) c.extent = indexRows(verified).extent;
     }
     return { shells: shellsOf(c), type: Array.from(packed.type), odd: packed.odd, nParts, nXy, extent: c.extent, resident: !!packed.xy, body };
   }
@@ -353,8 +418,21 @@ export function makeChunkStore() {
      and the refusal is named in `spillError`. Already spilled chunks remain readable and can still be removed. */
   async function spill() {
     const L = limits();
-    const be = backend || await (opening ||= Promise.resolve(L.backend || pickBackend()).then(value => { backend = value; return value; }));
-    if (!be) return;
+    const setSpillError = cause => {
+      spillError = Object.assign(new Error('chunk-spill-failed', { cause }), {
+        why: 'chunk-spill-failed',
+        detail: { reason: cause?.name === 'Error' ? cause.message : cause?.name || 'storage-unavailable',
+          residentBytes: resident, budgetBytes: L.residentBytes, chunksWritten: spilled },
+      });
+      throw spillError;
+    };
+    let be;
+    try {
+      be = backend || await (opening ||= Promise.resolve(L.backend || pickBackend())
+        .then(value => value?.openOwner ? value.openOwner(owner) : value)
+        .then(value => { backend = value; return value; }));
+    } catch (error) { setSpillError(error); }
+    if (!be) setSpillError();
     /* the newest chunk stays: the next op reads front to back, and the one just written is not read first */
     while (!disposing && resident > L.residentBytes && cursor < chunks.length - 1) {
       const c = chunks[cursor++];
@@ -362,16 +440,16 @@ export function makeChunkStore() {
       const key = owner + '-' + (cursor - 1);
       try { await be.put(key, encodeBody(c.packed)); }
       catch (e) {
-        spillError = String((e && e.message) || e);
         try { await be.del(key); } catch (_) { }
-        return;
+        setSpillError(e);
       }
       c.key = key; resident -= c.bytes; spilled++;
       c.packed = { n: c.packed.n, type: c.packed.type, parts: null, xy: null, odd: c.packed.odd };
     }
   }
   function settle() {
-    if (!disposing && spillError === null && resident > limits().residentBytes) {
+    if (spillError) return Promise.reject(spillError);
+    if (!disposing && resident > limits().residentBytes && cursor < chunks.length - 1) {
       settling ||= spill().finally(() => { settling = null; });
       return settling;
     }
@@ -389,8 +467,8 @@ export function makeChunkStore() {
     const packed = await packedAt(i);
     return packed ? build(chunks[i], packed) : null;
   }
-  async function readWindow(box, signal) {
-    const windows = splitBox(box), features = [];
+  async function readWindow(box, signal, fitGeometry) {
+    const windows = splitBox(box), features = [], rowIds = [], simplified = [];
     const L = limits(), max = Math.min(L.materializeMaxPositions, L.mapGroupPositions);
     let positions = 0, chunksRead = 0, complete = true, extent = emptyExtent(), last = Date.now();
     for (let i = 0; i < chunks.length; i++) {
@@ -402,30 +480,49 @@ export function makeChunkStore() {
         packed = await packedAt(i);
         chunksRead++;
         signal?.throwIfAborted();
-        c.extent = chunkExtent(packed);
+        c.rowIndex = indexRows(packed);
+        c.extent = c.rowIndex.extent;
       }
       mergeExtent(extent, c.extent);
       if (!touchesView(c.extent, windows)) continue;
-      if (!packed) { packed = await packedAt(i); chunksRead++; }
-      signal?.throwIfAborted();
-      const measure = reader(packed), read = reader(packed);
-      let at = 0;
-      for (let j = 0; j < packed.n; j++) {
+      if (!c.rowIndex) {
+        if (!packed) { packed = await packedAt(i); chunksRead++; }
+        signal?.throwIfAborted();
+        c.rowIndex = indexRows(packed);
+      }
+      const index = c.rowIndex;
+      let read;
+      for (const j of visibleRows(index, windows)) {
         if (Date.now() - last >= 16) { await new Promise(resolve => setTimeout(resolve, 0)); last = Date.now(); signal?.throwIfAborted(); }
-        const row = measure.measure();
-        if (!row || !touchesView(row.extent, windows)) continue;
-        if (positions + row.positions > max) { complete = false; continue; }
-        read.skip(j - at);
-        const geometry = read.next();
-        at = j + 1;
+        let n = index.positions[j];
+        const needsLOD = n > max;
+        if (positions + n > max && (!fitGeometry || !needsLOD || positions === max)) { complete = false; continue; }
+        if (!read) {
+          if (!packed) { packed = await packedAt(i); chunksRead++; }
+          signal?.throwIfAborted();
+          read = reader(packed);
+        }
+        read.seek(j, index.part[j], index.coordinate[j]);
+        let geometry = read.next();
+        if (needsLOD) {
+          const reduced = await fitGeometry(geometry, windows, n, max - positions);
+          signal?.throwIfAborted();
+          if (!reduced?.ok) { complete = false; continue; }
+          if (!reduced.geometry) continue;
+          geometry = reduced.geometry;
+          n = oddExtent(geometry, emptyExtent());
+          if (positions + n > max) { complete = false; continue; }
+        }
         const shell = c.cshells ? expandShells(c.cshells, j, j + 1)[0] : c.shells[j];
         if (!shell || typeof shell !== 'object' || !('geometry' in shell)) continue;
         features.push({ ...shell, geometry });
-        positions += row.positions;
+        rowIds.push(c.firstRow + j);
+        if (needsLOD) simplified.push(c.firstRow + j);
+        positions += n;
       }
     }
     signal?.throwIfAborted();
-    return { features, positions, complete, chunksRead, chunksTotal: chunks.length, extent: longitudeExtent(extent, false) };
+    return { features, rowIds, simplified, positions, complete, chunksRead, chunksTotal: chunks.length, extent: longitudeExtent(extent, false) };
   }
   async function mapValues(field, includeUnmapped, signal) {
     const values = [];
@@ -447,7 +544,8 @@ export function makeChunkStore() {
       const c = chunks[i];
       if (index < c.nShells) {
         const rd = reader(await packedAt(i));
-        rd.skip(index);
+        if (c.rowIndex) rd.seek(index, c.rowIndex.part[index], c.rowIndex.coordinate[index]);
+        else rd.skip(index);
         return rd.next();
       }
       index -= c.nShells;
@@ -456,8 +554,9 @@ export function makeChunkStore() {
   }
   function dispose() {
     disposing ||= (async () => {
-      if (settling) await settling;
-      for (const c of chunks) if (c.key && backend) { try { await backend.del(c.key); } catch (_) { } }
+      if (settling) await settling.catch(() => {});
+      if (backend?.closeOwner) await backend.closeOwner();
+      else for (const c of chunks) if (c.key && backend) { try { await backend.del(c.key); } catch (_) { } }
       chunks.length = 0;
       resident = 0; spilled = 0; count = 0; positions = 0; bytes = 0; shellsCompacted = 0;
     })();
@@ -465,6 +564,8 @@ export function makeChunkStore() {
   }
   /* features whose geometry is still on them: the geometry leaves the shell and is packed */
   function addFeatures(features) {
+    if (spillError) throw spillError;
+    if (disposing) throw new Error('chunk-store-disposed');
     const shells = new Array(features.length), gs = new Array(features.length);
     for (let i = 0; i < features.length; i++) {
       const f = features[i];
@@ -514,6 +615,44 @@ export function makeChunkStore() {
     }
     return out;
   }
+  async function filterRows(keep, tick) {
+    const output = makeChunkStore();
+    let complete = false;
+    try {
+      for (let i = 0; i < chunks.length; i++) {
+        const c = chunks[i], shells = shellsOf(c), selected = [], rows = [];
+        for (let j = 0; j < shells.length; j++) {
+          if (!(await tick())) return null;
+          if (!keep(shells[j])) continue;
+          rows.push(j);
+          selected.push(shells[j]);
+        }
+        if (!rows.length) continue;
+        output.add(selected, selectPacked(await packedAt(i), rows));
+        await output.settle();
+      }
+      complete = true;
+      return output;
+    } finally {
+      if (!complete) await output.dispose();
+    }
+  }
+  function* attributeChunks() {
+    for (const c of chunks) yield shellsOf(c);
+  }
+  function geometrySummary() {
+    const types = new Set();
+    let withGeometry = 0;
+    for (const { packed } of chunks) for (let i = 0; i < packed.n; i++) {
+      const type = typeOf(packed, i);
+      if (!type) continue;
+      types.add(type);
+      withGeometry++;
+    }
+    return { types: [...types], withGeometry };
+  }
+  /* Compatibility reader for callers that need the entire set of stubs.
+     The registry measures each chunk without creating these rows. */
   /* what a registry measures a record by — type and properties, never the coordinates */
   function stubs() {
     const out = [];
@@ -524,11 +663,11 @@ export function makeChunkStore() {
     return out;
   }
   return {
-    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows, checkpointChunk, restoreChunk, readWindow, mapValues,
+    add, addFeatures, chunk, chunkAsync, geometryAt, stubs, settle, dispose, attributeRows, attributeChunks, geometrySummary, filterRows, checkpointChunk, restoreChunk, readWindow, mapValues,
     get chunkCount() { return chunks.length; },
     get spilledCount() { return spilled; },
     get residentBytes() { return resident; },
-    get spillError() { return spillError; },
+    get spillError() { return spillError?.detail.reason || null; },
     /* how many chunks hold their rows as columns, and the weight of those columns */
     get shellsCompacted() { return shellsCompacted; },
     get shellBytes() { let b = 0; for (const c of chunks) if (c.cshells) b += shellBytes(c.cshells); return b; },
@@ -570,35 +709,69 @@ function decodeBody(raw, c) {
    store keeps the result in memory. Files older than STALE_MS left by a tab that died are removed when OPFS is first
    opened (a chunk written a day ago belongs to no live result: a result lives as long as its tab). */
 const SPILL_DIR = 'intmap-gis-spill';
-const STALE_MS = 24 * 3600 * 1000;
 export function memoryBackend() {
   const m = new Map();
   return { name: 'memory', size: () => m.size, keys: () => Array.from(m.keys()), put: async (k, b) => { m.set(k, b); }, get: async (k) => (m.has(k) ? m.get(k) : null), del: async (k) => { m.delete(k); } };
 }
-async function opfsBackend() {
-  const nav = (typeof navigator !== 'undefined') ? navigator : null;
-  if (!nav || !nav.storage || typeof nav.storage.getDirectory !== 'function') return null;
-  const root = await nav.storage.getDirectory();
-  const dir = await root.getDirectoryHandle(SPILL_DIR, { create: true });
-  /* prove a write works here before promising it */
-  const probe = await dir.getFileHandle('probe-' + Math.random().toString(36).slice(2), { create: true });
-  if (typeof probe.createWritable !== 'function') { try { await dir.removeEntry(probe.name); } catch (_) { } return null; }
-  const w = await probe.createWritable(); await w.write(new Uint8Array(8)); await w.close();
-  try { await dir.removeEntry(probe.name); } catch (_) { }
-  try {
-    const now = Date.now();
-    for await (const [name, h] of dir.entries()) {
-      if (h.kind !== 'file') continue;
-      const f = await h.getFile();
-      if (now - f.lastModified > STALE_MS) { try { await dir.removeEntry(name); } catch (_) { } }
-    }
-  } catch (_) { }
+async function openSpillOwner(dir, locks, owner, lockName) {
+  let finish;
+  const held = new Promise(resolve => { finish = resolve; });
+  let acquired, reject;
+  const ready = new Promise((resolve, fail) => { acquired = resolve; reject = fail; });
+  const locked = locks.request(lockName(owner), {}, async () => {
+    const files = await dir.getDirectoryHandle(owner, { create: true });
+    acquired(files);
+    await held;
+  }).catch(reject);
+  const files = await ready;
   return {
     name: 'opfs',
-    put: async (k, b) => { const fh = await dir.getFileHandle(k, { create: true }); const w2 = await fh.createWritable(); await w2.write(b); await w2.close(); },
-    get: async (k) => { try { const fh = await dir.getFileHandle(k); return await (await fh.getFile()).arrayBuffer(); } catch (_) { return null; } },
-    del: async (k) => { try { await dir.removeEntry(k); } catch (_) { } },
+    async put(key, body) {
+      const handle = await files.getFileHandle(key, { create: true });
+      const writer = await handle.createWritable();
+      try { await writer.write(body); await writer.close(); }
+      catch (error) { try { await writer.abort(); } catch (_) { } throw error; }
+    },
+    async get(key) {
+      try { return await (await (await files.getFileHandle(key)).getFile()).arrayBuffer(); }
+      catch (error) { if (error?.name === 'NotFoundError') return null; throw error; }
+    },
+    async del(key) {
+      try { await files.removeEntry(key); }
+      catch (error) { if (error?.name !== 'NotFoundError') throw error; }
+    },
+    async closeOwner() {
+      try { await dir.removeEntry(owner, { recursive: true }); }
+      catch (_) { /* A subsequent opener can collect the unlocked directory. */ }
+      finally { finish(); await locked; }
+    },
   };
+}
+
+async function opfsBackend() {
+  const nav = globalThis.navigator;
+  const locks = nav?.locks;
+  if (typeof nav?.storage?.getDirectory !== 'function' || typeof locks?.request !== 'function') return null;
+  const root = await nav.storage.getDirectory();
+  const dir = await root.getDirectoryHandle(SPILL_DIR, { create: true });
+  const lockName = owner => SPILL_DIR + ':' + owner;
+  // Older code only sweeps files in this root. Each current store creates its
+  // directory while holding the same exclusive lock the collector must acquire.
+  for await (const [name, handle] of dir.entries()) {
+    if (handle.kind !== 'directory' || !name.startsWith('owner-')) continue;
+    await locks.request(lockName(name), { ifAvailable: true }, async lock => {
+      if (lock) try { await dir.removeEntry(name, { recursive: true }); } catch (_) { }
+    });
+  }
+  const probe = await dir.getFileHandle('probe-' + Math.random().toString(36).slice(2), { create: true });
+  try {
+    const writer = await probe.createWritable();
+    try { await writer.write(new Uint8Array(8)); await writer.close(); }
+    catch (error) { try { await writer.abort(); } catch (_) { } throw error; }
+  } finally {
+    try { await dir.removeEntry(probe.name); } catch (_) { }
+  }
+  return { openOwner: owner => openSpillOwner(dir, locks, owner, lockName) };
 }
 async function idbBackend() {
   if (typeof indexedDB === 'undefined') return null;
