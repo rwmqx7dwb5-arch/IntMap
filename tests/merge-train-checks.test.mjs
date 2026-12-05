@@ -59,7 +59,7 @@ test('⑤ the regression shards pack by what main last measured: main folds and 
   assert.equal(LEDGER, process.env.IM_CHECKS_COST || committed);
 });
 
-import { checkTrainSnapshot, checkedTrain, savedDraftUrl } from '../scripts/merge-train-cloud.mjs';
+import { checkTrainSnapshot, checkedTrain, savedDraftUrl, trainOutputs } from '../scripts/merge-train-cloud.mjs';
 
 test('a cloud train requires every named check and remains tied to the verified inputs', () => {
   const expected = { head: 'train-head', base: 'main-head', candidates: [{ n: 12, sha: 'candidate-head' }] };
@@ -82,4 +82,10 @@ test('a resumed publication adopts only the exact existing draft', () => {
   assert.throws(() => savedDraftUrl({ ...draft, isDraft: false }, draft.headRefOid, draft.body), /does not match/);
   assert.throws(() => savedDraftUrl(draft, 'other-head', draft.body), /does not match/);
   assert.throws(() => savedDraftUrl(draft, draft.headRefOid, 'other body'), /does not match/);
+});
+
+test('cloud regeneration leaves generators that read an unfixed external source to explicit refreshes', () => {
+  const outputs = trainOutputs();
+  assert.ok(outputs.includes('data/border-provenance-gaps.json'));
+  assert.ok(!outputs.includes('js/public-suffix-data.js'));
 });
