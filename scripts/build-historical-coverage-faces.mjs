@@ -11,6 +11,7 @@ import { gzipSync } from 'node:zlib';
 import { IntMapBorderCoast } from '../js/border-coast.js';
 import { detailPolys, sourcePolys } from './build-hist-admin1.mjs';
 import { HISTORICAL_COVERAGE_FACES_FACTS } from './lib/historical-coverage-faces-facts.mjs';
+import { coverageFaceBounds } from '../js/historical-coverage-faces.js';
 
 export const GOVERNANCE = {
   'data/historical-coverage-faces/index.json': HISTORICAL_COVERAGE_FACES_FACTS,
@@ -128,7 +129,7 @@ export function writeCoverageFaces(entries, refused, outDir, generatedAt, retrie
     archive[9] = 255;
     const file = digest(archive) + '.json.gz';
     writeFileSync(resolve(outDir, file), archive);
-    for (const { geometry, ...info } of group) index.entries.push({ ...info, file });
+    for (const { geometry, ...info } of group) index.entries.push({ ...info, file, bounds:coverageFaceBounds(geometry) });
     group = [];
     bytes = 0;
   }

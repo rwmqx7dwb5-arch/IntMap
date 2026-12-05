@@ -25,4 +25,6 @@ python scripts/compile-historical-surface.py survey.geojson data/historical-surf
 
 簡略化で国境や州境の両側にできた細片を、年代付きの行政区分データ不足と区別する。同じ OpenHistoricalMap 関係、同じ階級と有効期間で、原輪郭を配布版と同じ処理で簡略化した結果が完全に一致する場合、被覆計算は原輪郭を読む。元の出典、日付、描線、クリックの記録を保つ。別版や原資料を確認できない地物は、配信済みの輪郭を使う。斜線は境界からの距離や被覆率のしきい値で消さない。
 
+地点の履歴と境界の出典も、同じ手順で確認した原輪郭を使う。地点の全時代の履歴では、原輪郭の位置から候補を絞り、各資料の有効期間と配信輪郭を照合する。原輪郭に含まれる地点を履歴に加え、同じ版の原輪郭から外れる地点は除く。国境と行政区分の描線は、それぞれが読んでいる資料の出典を表示する。
+
 `node scripts/build-historical-coverage-faces.mjs --generated-at <UTCビルド時刻> --retrieved-at <最後に原資料を取得したUTC時刻> Extract.json [OtherExtract.json …]` は固定した OpenHistoricalMap の Overpass JSON を受け取る。登録索引に関係 ID、原資料の SHA-256 と取得元の時刻、原文の開始・終了、対象の輪郭指紋を保存する。ブラウザは日付が合う同梱の圧縮ファイルを同じ配信元から読む。既存のクラウド生成が残した `ohm-adm34-cache/rel` を再利用する場合は、入力にそのディレクトリを渡し、取り込み元が記録したスナップショット時刻を `--source-observed-at` で指定する。[OpenHistoricalMap のデータライセンス](https://www.openhistoricalmap.org/copyright)

@@ -284,6 +284,12 @@ export function timeAdmin1(HOST) {
       const upper = T1.when();
       return upper && _ymd(...partsOfDay(upper)) === day ? T1.fc() : null;
     }
+    const facePolys = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    function archivedCoverageFaces(features, day) {
+      return import('./historical-coverage-faces.js').then(faces => faces.loadCoverageFaces(
+        features, day, { geometryKey:BC().geometryKey, polysOf:facePolys },
+      )).catch(() => null);
+    }
     const readerFont = () => { try { return window.IntMapMapTypography.readerFont(); } catch (_) { return ['Noto Sans SC']; } };
     const _dec = (y, m, d) => HS().decYear(y, m, d);
     const _vtFilter = (lo, hi, t, rev) => HS().ohmFilter(lo, hi, t, rev);
@@ -1442,6 +1448,17 @@ export function timeAdmin1(HOST) {
         contains
       };
 
+      function originalPointRows(lng, lat, overview) {
+        return import('./historical-coverage-faces.js').then(loader => loader.locateCoverageFacesAtPoint(lng, lat, overview, {
+          windowAt: async day => {
+            const indices = await _H.at(day, 'exclusive');
+            return {indices,view:_H.view?.(indices) || _D};
+          },
+          geometryOf:geomOf, geometryKey:BC().geometryKey, polysOf:facePolys,
+          pointInside:(face,x,y) => !!shapesAt([face], {lng:x,lat:y}, 0).length,
+        }));
+      }
+
       /* (place-through-time) every row of this tier, of all time — the gap records spliced in included — whose polygon
          holds [lng, lat], asked of the thread that holds every row (js/hist-bundles.js `contains`: exact rings). Each comes
          back as what the row SAYS: its name as this tier writes it (`nameOf`), its span (END EXCLUSIVE), the record's own
@@ -1454,14 +1471,22 @@ export function timeAdmin1(HOST) {
         if (!d || !_H) { const e = new Error('the ' + cfg.key + ' record could not be read'); e.reason = 'unreadable'; throw e; }
         const v = await _H.contains(lng, lat);
         const dated = new Map(v.dates || []);
+        const originals = cfg.key === 'a1' ? await originalPointRows(lng, lat, v.rows).catch(() => new Map()) : new Map();
+        const candidates = new Map(v.rows);
+        for (const [ix, result] of originals) {
+          if (result.inside) candidates.set(ix, result.row);
+          else candidates.delete(ix);
+        }
         const edge = (x, open) => open ? 'open' : !x ? 'undocumented' : (x.raw ? 'stated' : (x.derived ? 'derived' : 'unstated'));
-        const rows = v.rows.map(([i, f]) => {
+        const rows = [...candidates].sort(([a],[b]) => a-b).map(([i, f]) => {
           const gap = (f[10] == null && f[12] != null && cfg.gaps) ? cfg.gaps[f[12]] : null;
           const gd = (gap && d.gapDates) ? d.gapDates[f[12]] : null;
-          const dates = (f[10] != null) ? (dated.get(f[10]) || (d.dates && d.dates[f[10]]) || null) : (gd && f[11] != null ? gd[f[11]] : null);
+          const original = originals.get(i);
+          const dates = (f[10] != null) ? (original?.dates || dated.get(f[10]) || (d.dates && d.dates[f[10]]) || null) : (gd && f[11] != null ? gd[f[11]] : null);
           const s = _ymd(f[2], f[3], f[4]), e = _ymd(f[5], f[6], f[7]);
           return { tier: cfg.key, file: gap ? gap.file : cfg.file, ix: i, level: f[1],
-            record: gap ? { gap: true, derived: !!gap.derived, reconstructed: !!gap.reconstructed, nonCommercial: !!gap.nonCommercial } : { gap: false, derived: false },
+            record: gap ? { gap: true, derived: !!gap.derived, reconstructed: !!gap.reconstructed, nonCommercial: !!gap.nonCommercial }
+              : { gap: false, derived: false, ...(original ? {geometrySource:original.source} : {}) },
             id: Object.assign(f[10] != null ? { relation: f[10] } : { row: f[11] }, dates && dates.wikidata ? { qid: dates.wikidata } : {}),
             name: (f[9] && f[9].en) || f[0] || anyLabel(f[9]), label: nameOf(f), names: f[9] || null, s, e,
             sEdge: edge(dates && dates.start, false), eEdge: edge(dates && dates.end, f[5] >= 9999), dates };
@@ -1686,9 +1711,7 @@ export function timeAdmin1(HOST) {
           const evidenceP = needsLand ? import('./historical-surface-loader.js').then(surfaces => current()
             ? surfaces.loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))) : []).catch(() => []) : [];
           const facesP = needsLand ? modulesP.then(modules => modules && current()
-            ? import('./historical-coverage-faces.js').then(faces => current() ? faces.loadCoverageFaces(
-              fc.features, _ymd(...partsOfDay(when)), { geometryKey: BC().geometryKey, polysOf: modules[0].polysOf },
-            ) : null) : null).catch(() => null) : null;
+            ? archivedCoverageFaces(fc.features, _ymd(...partsOfDay(when))) : null) : null;
           const [modules, earth, evidence, faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP, facesP]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
@@ -2123,9 +2146,17 @@ export function timeAdmin1(HOST) {
         return Number.isFinite(id) ? id : null;
       } catch (_) { return null; }
     }
-    function geomFullAt(props) {
+    async function geomFullAt(props) {
       const id = idAt(props);
-      if (id == null) return Promise.resolve(null);
+      if (id == null) return null;
+      if (props._tier === 'a1' && T1.when()) {
+        const feature = T1.fc()?.features.find(f => f.properties._ix === props._ix && f.properties._ck === 'r' + id);
+        if (feature) {
+          const originals = await archivedCoverageFaces([feature], _ymd(...partsOfDay(T1.when())));
+          const geometry = originals?.shapes.get(feature);
+          if (geometry) return geometry;
+        }
+      }
       let p = _fullGeom.get(id); if (p) return p;
       p = (async function () {
         try {
@@ -2163,11 +2194,13 @@ export function timeAdmin1(HOST) {
       let dates = p.dates; if (typeof dates === 'string') { try { dates = JSON.parse(dates); } catch (_) { dates = null; } }
       side.dates = dates || null; side.dateSemantics = p.dateSemantics || d.dateSemantics || null;
       if (dates && dates.wikidata) side.ids.push({ kind: 'wikidata', value: dates.wikidata });
-      side.geometry = decimalsOf(r[8].map(poly => poly.map(ri => d.rings[ri])));
+      side.geometry = decimalsOf(p.geometrySource ? facePolys(f.geometry) : r[8].map(poly => poly.map(ri => d.rings[ri])));
+      if (p.geometrySource) side.geometry.source = p.geometrySource;
       if (r[10] != null) {
         side.rec = 'ohm-admin'; side.src = d.src || null;
         side.ids.unshift({ kind: 'ohm-relation', value: r[10] });
-        side.geometry.tolerance = (d.precision && d.precision.targetTolerance != null) ? d.precision.targetTolerance : (d.tolerance != null ? d.tolerance : null);
+        side.geometry.tolerance = p.geometrySource ? null :
+          ((d.precision && d.precision.targetTolerance != null) ? d.precision.targetTolerance : (d.tolerance != null ? d.tolerance : null));
         try { side.detail = BC().detailState(d, p._ix); } catch (_) {}
         side.tiles = t.vtState();
       } else {
@@ -2177,6 +2210,17 @@ export function timeAdmin1(HOST) {
         if (e) side.index = { name: 'gaps', file: e.file, i: r[11], key: rowKey(r) };
       }
       return side;
+    }
+    async function provenanceSides(t, fc, point, radius, day) {
+      if (!fc?.features.length) return [];
+      const archived = t === T1 ? await archivedCoverageFaces(fc.features, day) : null;
+      const features = archived?.shapes.size ? fc.features.map(f => {
+        const geometry = archived.shapes.get(f);
+        if (!geometry) return f;
+        const source = archived.sourceByFeature.get(f);
+        return source ? {...f,geometry,properties:{...f.properties,geometrySource:source}} : f;
+      }) : fc.features;
+      return shapesAt(features, point, radius).map(f => _provSide(t, f, fc));
     }
     /* what the pressed line feature itself states — only the tiles state anything; the other two are outlines */
     function _provLine(t, features, point) {
@@ -2219,17 +2263,15 @@ export function timeAdmin1(HOST) {
         const [records, fc] = await Promise.all([reviewed.catch(() => null), collections]);
         return {
           date,
-          sides: tiers.flatMap((t, i) => shapesAt(fc[i]?.features, point, rDeg).map(f => _provSide(t, f, fc[i]))),
+          sides: (await Promise.all(tiers.map((t,i) => provenanceSides(t, fc[i], point, rDeg, _ymd(y,m,d))))).flat(),
           continuity: records?.evidenceAt(_ymd(y, m, d), point) || null,
         };
       },
       layers: () => active ? TIERS.filter(t => t.isActive() && t.fc()).flatMap(t => [t.cfg.vtLine, t.cfg.now?.vtoLine, t.cfg.now?.nowLine, t.cfg.line, t.cfg.gapLine].filter(Boolean).flatMap(t.lineIds)) : [],
-      sidesAt: (lngLat, rDeg) => {
+      sidesAt: async (lngLat, rDeg) => {
         if (!active) return [];
-        const out = [];
-        for (const t of TIERS) { const fc = t.fc(); if (!t.isActive() || !fc || !fc.features) continue;
-          for (const f of shapesAt(fc.features, lngLat, rDeg)) out.push(_provSide(t, f)); }
-        return out;
+        return (await Promise.all(TIERS.filter(t => t.isActive() && t.when()).map(t =>
+          provenanceSides(t, t.fc(), lngLat, rDeg, _ymd(...partsOfDay(t.when())))))).flat();
       },
       lineFacts: (features, point) => {
         const ids = new Set((features || []).map(f => f && f.layer && f.layer.id));

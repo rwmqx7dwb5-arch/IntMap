@@ -27,6 +27,19 @@ function indexById(value) {
   return index;
 }
 
+/** Each original polygon has its own box, including on either side of the date line. */
+export function coverageFaceBounds(geometry) {
+  const parts = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
+  return parts.map(([outer]) => {
+    const box = [Infinity,Infinity,-Infinity,-Infinity];
+    for (const [x,y] of outer) {
+      box[0] = Math.min(box[0],x); box[1] = Math.min(box[1],y);
+      box[2] = Math.max(box[2],x); box[3] = Math.max(box[3],y);
+    }
+    return box;
+  });
+}
+
 function readFaces(file) {
   if (!files.has(file)) {
     const request = import('./data-door.js').then(({ loadData }) => loadData('data/historical-coverage-faces/' + file)).then(value =>
@@ -51,7 +64,7 @@ export async function resolveCoverageFaces(features, day, index, { geometryKey, 
     if (!requests.has(entry.file)) requests.set(entry.file, []);
     requests.get(entry.file).push([f, entry]);
   }
-  const shapes = new Map(), sources = [];
+  const shapes = new Map(), sourceByFeature = new Map(), sources = [];
   const groups = [...requests];
   // The border-detail reader has the same four simultaneous requests.
   let next = 0;
@@ -63,19 +76,62 @@ export async function resolveCoverageFaces(features, day, index, { geometryKey, 
         const original = rows?.find(row => sameEntry(entry, row));
         if (!original || !polysOf(original.geometry).length) continue;
         shapes.set(feature, original.geometry);
+        sourceByFeature.set(feature, entry.source);
         sources.push(entry.source);
       }
     }
   }
   await Promise.all(groups.slice(0, 4).map(readGroup));
-  return { shapes, sources };
+  return { shapes, sources, sourceByFeature };
 }
 
-export async function loadCoverageFaces(features, day, geometry) {
+function faceIndex() {
   if (!indexPromise) {
     const read = readIndex();
     indexPromise = read ? read.then(indexById).catch(error => { indexPromise = null; throw error; })
       : Promise.resolve(new Map());
   }
-  return resolveCoverageFaces(features, day, await indexPromise, geometry);
+  return indexPromise;
+}
+
+export async function loadCoverageFaces(features, day, geometry) {
+  return resolveCoverageFaces(features, day, await faceIndex(), geometry);
+}
+
+const dateKey = ([y,m,d]) => y*10000+m*100+d;
+
+/** Reconcile the all-time lookup with originals through the same edition check as the map. */
+export async function locateCoverageFacesAtPoint(lng, lat, overview, options) {
+  const { index=faceIndex(), windowAt, geometryOf, pointInside } = options;
+  const recordedIds = new Set(overview.map(([,row]) => row[10]));
+  const starts = new Map(), corrections = new Map();
+  for (const entry of [...(await index).values()].flat()) {
+    if (!recordedIds.has(entry.id) && !entry.bounds?.some(([w,s,e,n]) => w <= lng && lng <= e && s <= lat && lat <= n)) continue;
+    if (!starts.has(entry.from)) starts.set(entry.from, new Map());
+    const group = starts.get(entry.from);
+    if (!group.has(entry.id)) group.set(entry.id, []);
+    group.get(entry.id).push(entry);
+  }
+  for (const [day,group] of starts) {
+    try {
+      const {indices,view} = await windowAt(day);
+      const candidates = [];
+      for (const ix of indices) {
+        const row = view.feats[ix];
+        const edition = group.get(row[10])?.find(entry => entry.level === row[1] &&
+          entry.from === dateKey(row.slice(2,5)) && entry.until === dateKey(row.slice(5,8)));
+        if (!edition) continue;
+        const face = { type:'Feature', geometry:geometryOf(view,ix), properties:{_ck:'r'+row[10],_lvl:row[1]} };
+        candidates.push({ix,row,face});
+      }
+      const result = await resolveCoverageFaces(candidates.map(candidate => candidate.face), day, group, options);
+      for (const {ix,row,face} of candidates) {
+        const geometry = result.shapes.get(face);
+        if (!geometry) continue;
+        corrections.set(ix, {row, inside:pointInside({...face,geometry},lng,lat),
+          source:result.sourceByFeature.get(face), dates:view.dates?.[row[10]]});
+      }
+    } catch (_) { /* An unavailable original leaves the overview answer in place. */ }
+  }
+  return corrections;
 }
