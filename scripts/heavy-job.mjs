@@ -46,6 +46,20 @@ const JOBS = Object.freeze({
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
+  'hist-newberry-release-receipt': {
+    script: 'scripts/hist-line-precision.mjs',
+    before: [
+      ['scripts/build-border-provenance.mjs', '--gaps'],
+      ['scripts/hist-fidelity.mjs', '--update'],
+      ['scripts/data-governance.mjs', '--update'],
+    ],
+    steps: [['--update']],
+    outputs: [
+      'data/border-provenance-gaps.json', 'data/hist-fidelity.json', 'data/hist-claims.json',
+      'data/hist-coverage-holes.json', 'data/data-facts.json', 'data/governance-ledger.json',
+      'tests/hist-line-precision-ledger.json',
+    ],
+  },
   'hist-derived': {
     script: 'scripts/build-hist-derived.mjs',
     outputs: [
