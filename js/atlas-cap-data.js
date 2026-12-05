@@ -1001,11 +1001,11 @@ export default [
     },
   },
   {
-    row: ['data.classify', 'dataClassify', '', 'data', 'none', 'gis.dataset', 'explanation', 'read', 'none', '', 'gisCore'],
+    row: ['data.classify', 'dataClassify', '', 'data', 'none', 'gis.dataset', 'explanation', 'session', 'none', '', 'gisCore'],
     ui: { none: '2026-12-04' },
     phrases: () => ['意味で分類', '本文を分類', '文章にラベルを付ける'].concat(['classify text', 'label rows by meaning', 'categorize records']),
-    doc: [{ in: 'spatial-analysis', at: 51, text: 'CLASSIFY DATASET ROWS BY MEANING (データセットの行を意味で分類、本文を分類、文章にラベルを付ける): {"type":"dataClassify","dataset":"DATASET_ID","fields":["textColumn"],"question":"the criterion and any time/place scope","labels":["first meaning","second meaning"],"outputColumn":"category"} 本文の意味分類。行ごとのラベル付け・分類別件数を返す。 Adds a model classification to a derived dataset, retaining original geometry and fields. Choose actual columns and state how to distinguish labels in the question. Do exact date/numeric/spatial filters with GIS first. Each call advances up to 12 rows and returns the latest derived dataset id, per-label counts, and classified/insufficient/failed/too_large/pending counts. Repeat the same arguments on the original dataset to continue if needed. Use the output status column to distinguish unavailable rows, and use the derived dataset id for GIS operations. Never describe incomplete coverage as complete. Parent Atlas runs this action.\n' }],
-    schema: () => ({ type: 'object', properties: { dataset: str(), fields: list(str(), 1), question: str(), labels: list(str(), 2), outputColumn: str() }, required: ['dataset', 'fields', 'question', 'labels', 'outputColumn'] }),
+    doc: [{ in: 'spatial-analysis', at: 51, text: 'CLASSIFY DATASET ROWS BY MEANING (データセットの行を意味で分類、本文を分類、文章にラベルを付ける): {"type":"dataClassify","dataset":"DATASET_ID","fields":["textColumn"],"question":"the criterion and any time/place scope","labels":["first meaning","second meaning"],"outputColumn":"category"} 本文の意味分類。行ごとのラベル付け・分類別件数を返す。 Adds a model classification to a derived dataset, retaining original geometry and fields. Choose actual columns and state how to distinguish labels in the question. Do exact date/numeric/spatial filters with GIS first. One call advances through the available rows until it finishes or can no longer proceed. Use asOf (ISO date or UTC timestamp) for relative time criteria. The result reports processing and coverage separately, plus the derived dataset id and counts of classified, insufficient, failed, too_large and pending rows. When partial and retryable, repeat on the original dataset after the reported wait if any. In compute.run pass classification.continuation as resume to continue, and grant state. Use the output status column to distinguish unavailable rows, and use the derived dataset id for GIS operations. Never describe incomplete coverage as complete. Parent Atlas runs this action.\n' }],
+    schema: () => ({ type: 'object', properties: { dataset: str(), fields: list(str(), 1), question: str(), labels: list(str(), 2), outputColumn: str(), asOf: str(), resume: str() }, required: ['dataset', 'fields', 'question', 'labels', 'outputColumn'] }),
     async run(a, dctx, K) {
       const { L, esc } = K;
       const turn = modelCallKey(dctx, K);
@@ -1013,8 +1013,11 @@ export default [
       if (turn.parentTurnId) return R(false, warn(L('Ask the parent Atlas turn to classify the dataset.', '親のAtlasターンでデータセットを分類してください。')));
       const { classifyDataset } = await import('./atlas-data-classify.js');
       const D = await decisionRegistry();
-      const result = await classifyDataset({ ...a, registry: D, signal,
-        ask: (prompt) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, signal, task: 'atlas_classify', webMode: 'off' }) });
+      const onProgress = dctx?.progress && (({ done, total }) => dctx.progress({ done, total,
+        text: L('Processed {done} of {total} rows', '{total} 行中 {done} 行を処理').replace('{done}', done).replace('{total}', total),
+      }));
+      const result = await classifyDataset({ ...a, registry: D, signal, deadlineAt: dctx?.deadlineAt, onProgress,
+        ask: (prompt, request) => K.askAIJSONEnvelope(prompt, '', null, { ...turn, ...request, turnId: turn.turnId || dctx?.operationId, task: 'atlas_classify', webMode: 'off' }) });
       if (!result.record) {
         const message = {
           CLASSIFY_SOURCE: L('Choose a current, nonempty vector dataset.', '有効な行を持つベクターデータセットを選んでください。'),
@@ -1022,16 +1025,23 @@ export default [
           CLASSIFY_RUNNING: L('Classification of these rows is already running.', 'この分類はすでに実行中です。'),
           CLASSIFY_SOURCE_READ: L('Atlas could not read the rows. Filter the source dataset and try again.', '行を読み込めませんでした。元のデータセットを絞り込んで再試行してください。'),
           CLASSIFY_SOURCE_CHANGED: L('The source dataset changed during classification. Retry with the current version.', '分類中に元データが変わりました。現在の版で再試行してください。'),
+          CLASSIFY_RESUME: L('This continuation does not match the current classification. Use its latest result or start again with the current data.', 'この再開情報は現在の分類と一致しません。最新の分類結果を使うか、現在のデータで分類を始めてください。'),
         }[result.code];
         return R(false, warn(message), { meta: { code: result.code, userGoalSatisfied: false } });
       }
-      const { record, counts, labels, outputColumn } = result;
-      const complete = counts.pending + counts.failed + counts.too_large === 0;
-      return R(true, note(esc(L('Prepared classification dataset ', '分類データセットを作成しました ') + record.id)), {
-        meta: { code: complete ? 'OK' : 'CLASSIFICATION_PARTIAL', category: complete ? 'ok' : 'partial', retryable: !!(counts.pending || counts.failed),
-          produced: ['explanation'], userGoalSatisfied: complete,
-          classification: { dataset: record.id, counts, labels, column: outputColumn, statusColumn: outputColumn + '_status', probabilityColumn: outputColumn + '_probability' },
-          datasetsCreated: [{ id: record.id, version: D.versionOf(record.id) }],
+      const { record, counts, labels, outputColumn, complete, retryable, halt, progressKey, issues, continuation, published } = result;
+      const covered = complete && counts.insufficient + counts.too_large === 0;
+      const message = complete
+        ? L('Prepared classification dataset ', '分類データセットを作成しました ')
+        : L('Prepared partial classification dataset ', '途中までの分類データセットを作成しました ');
+      return R(true, note(esc(message + record.id)), {
+        exec: { status: complete ? 'completed' : 'partial' },
+        meta: { code: complete ? 'OK' : 'CLASSIFICATION_PARTIAL', category: complete ? 'ok' : 'partial', retryable, progressKey,
+          produced: ['explanation'], userGoalSatisfied: covered,
+          classification: { dataset: record.id, version: D.versionOf(record.id), counts, labels, column: outputColumn,
+            statusColumn: outputColumn + '_status', probabilityColumn: outputColumn + '_probability',
+            complete, covered, retryable, halt, issues, continuation },
+          ...(published ? { datasetsCreated: [{ id: record.id, version: D.versionOf(record.id) }] } : {}),
         },
       });
     },
@@ -1039,9 +1049,19 @@ export default [
   {
     row: ['data.decide', 'dataDecide', '', 'data', 'none', '', 'explanation', 'read', 'none', '', 'gisCore'],
     ui: { none: '2026-12-04' },
-    phrases: () => ['候補を選別', '原文の箇所を抽出', '該当する文章を探す'].concat(['select a relevant candidate', 'extract original passages']),
-    doc: [{ in: 'spatial-analysis', at: 58, text: 'SEMANTIC SELECTION OR EXACT EXTRACTION (候補を選別、原文の箇所を抽出、該当する文章を探す): {"type":"dataDecide","question":"…","candidates":[{"id":"…","description":"…"},…]} selects one existing id or reports no match (2–24 candidates, descriptions up to 400 characters). 要件に合う候補を選別し、該当候補がなければ空で返す。 Use for an ambiguous choice from tools, datasets, or evidence already found. With question, dataset, one-based row and field it returns exact passages from a held text column, Unicode code point offsets, the source dataset/version/row and whether the result was truncated. テキスト列から原文の箇所を抽出し、引用の始点と終点を返す。 Pass a single mode. Only use when it helps a real comparison or source-reading step. The parent Atlas turn runs this action.\n' }],
-    schema: () => ({ type: 'object', properties: { question: str(), candidates: list({ type: 'object', properties: { id: str(), description: str() }, required: ['id', 'description'] }, 2, 24), dataset: str(), row: int(1), field: str() }, required: ['question'] }),
+    phrases: () => ['候補を選別', '原文の箇所を抽出', '該当する文章を探す', '添付の原文', '列を選ぶ'].concat(['select relevant candidates', 'extract original passages', 'choose dataset fields', 'extract from held web evidence']),
+    doc: [{ in: 'spatial-analysis', at: 58, text: '{"type":"dataDecide","question":str} — select relevant candidates or extract original passages (候補を選別、原文の箇所を抽出). Pass a question and exactly one input. For selection, candidatesRef {kind:"datasets"|"capabilities",ids?:[id],version?:str} reads existing entries, or {kind:"dataset-fields",dataset:id,version:str,ids?:[field]} reads a held column list. An exact ID or unique name resolves directly. Use multiple:true to select several, or pass explicit candidates [{id,description}] as before. Selection reports its basis, matched IDs and any gap. For extraction, sourceRef {kind:"web"|"attachment"|"result",id:str,version:str,range?:{start,end}} uses the edition printed by its store. For PDF attachments specify one-based page; for tool results path can name one text field. A dataset cell is sourceRef {kind:"dataset-text",dataset:id,version:str,row:int,field:str,range?:{start,end}}, or the existing dataset,row,field arguments. Ranges are half-open UTF-16. Pass extraction.nextSourceRef for the remaining window. Literal quotes are checked against the edition; model positions are window-relative Unicode code points and sourceRange is absolute UTF-16. 本文を転記せず、保持元が示す版を参照します。PDF はページ番号を、表は行と列を渡します。抽出範囲と未処理分が結果に入ります。 The parent Atlas turn runs this action.\n' }],
+    schema: () => ({ type: 'object', properties: {
+      question: str(), multiple: bool(),
+      candidates: list({ type: 'object', properties: { id: str(), description: str() }, required: ['id', 'description'] }, 2, 24),
+      candidatesRef: { type: 'object', properties: { kind: one('datasets', 'dataset-fields', 'capabilities'),
+        dataset: str(), version: str(), category: str(), ids: list(str(), 1) }, required: ['kind'] },
+      sourceRef: { type: 'object', properties: { kind: one('web', 'attachment', 'result', 'dataset-text'),
+        id: str(), dataset: str(), version: str(), row: int(1), field: str(), page: int(1), path: str(),
+        range: { type: 'object', properties: { start: int(0), end: int(1) }, required: ['start', 'end'] },
+      }, required: ['kind', 'version'] },
+      dataset: str(), row: int(1), field: str(),
+    }, required: ['question'] }),
     async run(a, dctx, K) {
       const { decideFromData } = await import('./atlas-data-decide.js');
       return decideFromData(a, dctx, K, decisionRegistry);

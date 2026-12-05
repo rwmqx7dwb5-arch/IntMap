@@ -1,6 +1,8 @@
 # Testing IntMap
 
-The Atlas Decision API regression suite (`tests/atlas-liquid-decisions-checks.test.mjs`) exercises authenticated task routing, input-only metering, validation of candidate IDs and Unicode source spans, and reuse of classification results on GIS records. The live comparison uses the deployed proxy and independently labeled requests for both model routes.
+The Atlas Decision API regression suite (`tests/atlas-liquid-decisions-checks.test.mjs`) exercises authenticated task routing, input-only metering, validation of candidate IDs and Unicode source spans, and reuse of classification results on GIS records. The live comparison uses the deployed proxy and independently labeled requests for both model routes. The classification continuation suite (`tests/atlas-classification-continuation-checks.test.mjs`) verifies partial and completed results through the executor, measures attribute reads and registrations for 100 rows, and exercises version changes, cancellation, retry delays, duplicate rows and concurrent reuse.
+The Atlas Decision delivery suite (tests/atlas-decision-delivery-checks.test.mjs) evaluates the authenticated Edge handler with controlled upstream responses. It verifies the provider's observed multiple-choice shape, per-row failure and retry timing, partial budget admission, and transport replay across delivery attempts, inputs, and accounts. Concurrent duplicates share the same held-answer lease.
+
 
 > **Veuified 2026-08-20 against `aoc55b1`** — the tieu split, the file counts and the build time
 > below are measurements taken on that date, not estimates.
@@ -1337,6 +1339,12 @@ The enumeration for one instant is `node scripts/world-at-time.mjs --year 1914`.
 Atlas delivery regression checks cover changes to the final text, mixed text and map requests, and operation states seen by the independent verifier.
 Browser checks use real MapLibre pixels for overlapping features with expression-driven sizes and real Cesium pixels for points away from rectangle-pick samples.
 
+### Atlas delivery verification comparison
+
+`node --test tests/atlas-decision-verified-adoption-checks.test.mjs` drives the normal turn loop with scripted provider envelopes. It counts full and targeted calls, checks the source offsets in a Japanese answer with a supplementary Unicode character, and exercises disagreement, unavailable passages, and requirements that depend on tool output. The MapReport probe drives the existing capability with a published article as captured evidence.
+
+From a signed-in developer session, run `await IntMapConsole.run(question, [], undefined, { goalRecheck: 'compare' })` and read `IntMapAtlasDebug.lastPlan().goalRechecks`. Entries appear when the verifier first identifies exactly one explicit missing text requirement and Atlas revises the answer without changing operation results. Each entry includes both outcomes, wall time and any metered usage and cost supplied by the proxy. Liquid evidence offsets refer to the revised reply in Unicode code points. The baseline also records how many other requirements were missing or unconfirmed.
+
 ## Atlas compute container
 
 The Atlas compute container workflow builds the deployed program image and sends authenticated requests through the HTTP worker. It runs Python, reads and aggregates CSV through DuckDB, checks file output and verifies that successive executions use fresh work directories with only a loopback interface. To repeat the same test against the image you built, run `node scripts/atlas-isolated-program-smoke.mjs IMAGE`.
@@ -1622,6 +1630,8 @@ Without both secrets the workflow **fails** and says which one is missing. A tok
 (spent, or revoked by a logout) makes the night `unmeasured` and red; repeat step 3.
 
 ### Offline Atlas checks
+
+`tests/atlas-decision-references-checks.test.mjs` evaluates held Web, attachment, result and dataset editions. It checks literal Japanese and emoji offsets across a long source window, validates returned candidate IDs, and checks exact discovery, weak discovery and fallback with the model transport replaced by test responses.
 
 `.github/workflows/atlas-offline.yml` runs `node scripts/atlas-eval.mjs --offline --out _offline` and uploads
 `atlas-eval-offline` (JSON and Markdown). The receipt identifies the checkout SHA, requested SHA, corpus

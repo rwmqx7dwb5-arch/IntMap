@@ -18,6 +18,7 @@ import { MAX_PROMPT } from '../supabase/functions/ai-proxy/config.ts';
 //  Run: node --test tests/security-logic.test.mjs   (also part of `npm test`).
 // ============================================================================
 import { aiProxySource } from './helpers/ai-proxy-source.mjs';
+import { runCase } from './helpers/ai-proxy-contract-cases.mjs';
 /* (atlas-core-split) the task registry, evaluated — what a task is, is each tasks/<task>.ts */
 const { TASKS } = await import('../supabase/functions/ai-proxy/tasks/index.ts');
 import { test } from 'node:test';
@@ -106,9 +107,15 @@ test('refresh-news only runs on POST (GET/others rejected)', () => {
   assert.match(refreshNews, /method_not_allowed/);
 });
 
-test('ai-proxy REQUIRES a valid JWT (login) before doing any work', () => {
-  assert.match(aiProxy, /auth\.getUser\(\)/);
-  assert.match(aiProxy, /if \(!user\) return json\(\{ error: "auth"/);
+test('ai-proxy requires a valid JWT before any replay or paid work', async () => {
+  const [refused] = await runCase(new URL('../supabase/functions/ai-proxy/index.ts', import.meta.url).href, {
+    env: { SUPABASE_URL: 'https://sb.test', SUPABASE_ANON_KEY: 'anon-key', SUPABASE_SERVICE_ROLE_KEY: 'service-key' },
+    requests: [{ user: null, headers: { authorization: 'Bearer rejected', 'x-intmap-turn': 'test-turn-unknown',
+      'x-intmap-replay': 'test-receipt-key' }, body: { task: 'atlas_classify', prompt: 'unauthenticated request' } }],
+  });
+  assert.equal(refused.status, 401);
+  assert.equal(refused.body.error, 'auth');
+  assert.ok(refused.calls.every(call => call.url.startsWith('https://sb.test/') && !call.url.includes('/rpc/')));
 });
 
 test('ai-proxy enforces the per-user daily quota via the SECURITY DEFINER RPC', () => {

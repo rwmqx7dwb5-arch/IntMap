@@ -1196,7 +1196,7 @@ atlas-cap-compute.js              Atlas の能力 — Python の隔離実行（c
 atlas-cap-jobs.js                 Atlas の能力 — 永続ジョブの入口（`jobs.start` / `jobs.status` / `jobs.cancel` / `jobs.amend`）。ターンを閉じてもサーバ側で続く仕事を始め・見て・止め・指示を足す
 atlas-cap-data.js                 Atlas の能力 — データの問い合わせ・分析・読み取り（data.*）
 atlas-data-classify.js            意味分類と処理状態を持つ派生データセットを登録する。
-atlas-data-decide.js              候補IDの選別と、登録済みテキスト列からの原文抽出を扱う。
+atlas-data-decide.js              実在候補の選別と、版付きの Web・添付・ツール結果・テキスト列からの原文抽出。
 atlas-cap-dialog.js               Atlas の能力 — 回答と問い返し（dialog.*）
 atlas-cap-geo.js                  Atlas の能力 — 似た地域を探す（geo.similar）／複数年の変化・地域の分類・変化の解釈・予測モデル（geo.ml。js/geo-ml-run.js の扉と引数の束縛）・行政区分の人口（geo.regionStat。js/admin-stats.js）
 atlas-cap-model.js                Atlas の能力 — 専門モデルを探す・実行する（model.find / model.run。js/specialist-models.js の扉）・2 時点の画像の変化（geo.imageChange。本体は js/imagery-change-atlas.js）
@@ -1227,6 +1227,7 @@ atlas-cap-ui.js                   Atlas の能力 — 返答の中の UI（ui.*�
                                   操作の行の描画は 1 か所（controlRows）で、両方が使う
 atlas-cap-view.js                 Atlas の能力 — カメラと表示（view.*）
 gis-map-source.js                 原図ファイル・添付をブラウザで読み、プレビュー・抽出と GIS 登録をつなぐ
+pdf-document.js                   PDF.js の遅延読み込み・文書の後片付けと、版付き添付のページテキスト。
 gis-map-source-store.js           原図の版、ページ別の途中経過、復元済み地物をブラウザ内に保存する
 gis-map-registration.js           原図のアフィン・二次座標変換、検証点の空間配置、分類、既存 GIS を使った面の比較
 gis-map-raster-linework.js        原図画像の色を選択した線の細線化、未観測の途切れと補間の記録

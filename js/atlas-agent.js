@@ -1217,17 +1217,29 @@ export function makeAtlasAgent() {
               if (!goalIds.some((known) => goalIdentity(known) === goalIdentity(entry))) goalIds.push(entry);
             }
           }
+          const answerOnlyRevision = goalRounds > 0 && goalVerified && goalRecord.text !== goalVerified.text
+            && goalRecord.outputs === goalVerified.outputs && !goalVerified.unfinished && !goalRecord.unfinished;
           goalVerified = goalRecord; goalRounds++;
           let v = null;
-          let usage;
+          const calls = [];
           const verifyT0 = wallNow();
           try {
             v = await opts.verify({ request: opts.request || opts.resume?.request || lastUserText(opts.messages), text: answerHere, answerMode, produced: outputModes(deliverableResults, producedBy), results: results.slice(), deliverables: selected, visibility: deliveryObservedAt === goalRecord.outputs ? deliveryVisibility : null, previous: goalPrev, round: goalRounds,
-              onUsage: (meta) => { usage = proxyUsage(meta); },
+              answerOnlyRevision,
+              onUsage: (meta, { task, ms } = {}) => {
+                const usage = proxyUsage(meta);
+                calls.push({ ...usage, model: usage?.model || task || 'atlas_verify', ms: ms ?? wallNow() - verifyT0 });
+              },
+              onComparison: (comparison) => { (trace.goalRechecks ??= []).push(comparison); },
               context: verifierContext, finish,
               plan: goalPlan });
           } catch (_) { v = null; }
-          try { if (!opts.runLedger) ledger.model({ ...usage, model: usage?.model || 'atlas_verify', ms: wallNow() - verifyT0 }); } catch (_) { /* see preCalls */ }
+          try {
+            if (!opts.runLedger) {
+              if (!calls.length) calls.push({ model: 'atlas_verify', ms: wallNow() - verifyT0 });
+              calls.forEach((call) => ledger.model(call));
+            }
+          } catch (_) { /* see preCalls */ }
           const identifyNeed = (u) => {
             const { id, planId } = goalOf(u, goalPlan);
             const need = String(u.need);
@@ -1420,6 +1432,7 @@ export function makeAtlasAgent() {
         let tm = null, timeout, timedOut;
         const arm = () => {
           if (!(lim.toolTimeoutMs > 0) || (callAbort && callAbort.signal.aborted)) return;
+          facts.deadlineAt = Date.now() + lim.toolTimeoutMs;
           tm = setTimeout(() => {
             let cancelled = false;
             if (callAbort) { try { callAbort.abort(); cancelled = true; } catch (_) { /* could not signal */ } }
@@ -2196,6 +2209,7 @@ export function makeAtlasAgent() {
           let ref;
           if (MEM && r.readResult !== true && r.name !== 'find_capability' && r.name !== 'plan') {
             try { ref = MEM.noteResult(MEM_TURN, r.id, r.name, allCalls[i]?.arguments, r); } catch (_) { /* A memory fault never takes the turn down. */ }
+            if (ref && MEM.resultReference) r.resultSourceRef = MEM.resultReference(ref);
           }
           if (ref && p?.ckey && (p.fp.readOnly || p.fp.pure) && !p.ownsReuse && r.ok === true
               && !['partial', 'running', 'needs_input', 'unobserved', 'cancelled'].includes(r.status)) {
