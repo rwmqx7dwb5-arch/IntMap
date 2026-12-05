@@ -12,6 +12,11 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histhawaiitaxdistricts": {
+   "generationKm": 0,
+   "sourceKm": 924,
+   "doubledKm": 0
+  },
   "histnewberrycounties": {
    "generationKm": 0,
    "sourceKm": 0,
@@ -42,6 +47,16 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histadmsurveyapostleislands": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmsurveybourbonspain": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
   "histadmsurveync": {
    "generationKm": 0,
    "sourceKm": 0,
@@ -52,12 +67,22 @@
    "sourceKm": 0,
    "doubledKm": 0
   },
+  "histadmsurveyqing1898": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
   "histadmsurveyristatrsfsr": {
    "generationKm": 0,
    "sourceKm": 0,
    "doubledKm": 0
   },
   "histadmsurveyrusmap": {
+   "generationKm": 0,
+   "sourceKm": 0,
+   "doubledKm": 0
+  },
+  "histadmsurveysaintdomingue": {
    "generationKm": 0,
    "sourceKm": 0,
    "doubledKm": 0

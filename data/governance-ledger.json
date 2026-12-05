@@ -1,7 +1,7 @@
 {
   "gov": {
     "note": "これは「まだ果たしていない義務」の台帳であって、免責ではない。 Every entry is a bundle or a builder that does not yet state its own provenance as a value. The gate fails on anything NOT in here, and fails again when the counts are larger than reality — so a repair always shrinks this file, and nothing may be added to it except by a round that says in DEV-NOTES.md why the structure could not state it instead (.agents/rules/no-ad-hoc-hardcoding.md §6).",
-    "generatedAt": "2026-12-04T22:10:42.483Z",
+    "generatedAt": "2026-12-05T08:58:50.579Z",
     "declaredBy": "scripts/data-governance.mjs",
     "cadence": "static"
   },
@@ -992,6 +992,20 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "data/hist-admin-surveys-apostle-islands",
+      "facets": [
+        "freshness.asOf"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "data/hist-admin-surveys-bourbon-spain",
+      "facets": [
+        "freshness.asOf"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "data/hist-admin-surveys-nc",
       "facets": [
         "origin.publisher",
@@ -1014,6 +1028,20 @@
         "describes.resolution",
         "describes.completeness",
         "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "data/hist-admin-surveys-qing-1898",
+      "facets": [
+        "freshness.asOf"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "data/hist-admin-surveys-saint-domingue",
+      "facets": [
+        "freshness.asOf"
       ],
       "why": "facet-undeclared"
     },
@@ -3693,6 +3721,22 @@
       "why": "facet-undeclared"
     },
     {
+      "subject": "scripts/build-hist-admin-surveys.mjs → data/hist-admin-surveys-apostle-islands.js",
+      "facets": [
+        "freshness.generatedAt",
+        "freshness.asOf"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "scripts/build-hist-admin-surveys.mjs → data/hist-admin-surveys-bourbon-spain.js",
+      "facets": [
+        "freshness.generatedAt",
+        "freshness.asOf"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
       "subject": "scripts/build-hist-admin-surveys.mjs → data/hist-admin-surveys-nc.js",
       "facets": [
         "origin.retrievedAt",
@@ -3705,6 +3749,22 @@
         "integrity.outOfRange",
         "integrity.duplicates",
         "describes.accuracy"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "scripts/build-hist-admin-surveys.mjs → data/hist-admin-surveys-qing-1898.js",
+      "facets": [
+        "freshness.generatedAt",
+        "freshness.asOf"
+      ],
+      "why": "facet-undeclared"
+    },
+    {
+      "subject": "scripts/build-hist-admin-surveys.mjs → data/hist-admin-surveys-saint-domingue.js",
+      "facets": [
+        "freshness.generatedAt",
+        "freshness.asOf"
       ],
       "why": "facet-undeclared"
     },
@@ -5811,8 +5871,8 @@
   "shardsWithoutIndex": [],
   "unreadableDeclaration": [],
   "counts": {
-    "undeclared": 278,
-    "undeclaredFacets": 4105,
+    "undeclared": 286,
+    "undeclaredFacets": 4117,
     "updateFailureExposed": 0,
     "shardsWithoutIndex": 0,
     "unreadableDeclaration": 0

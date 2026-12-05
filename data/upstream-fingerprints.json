@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T22:10:35.443Z",
+ "generatedAt": "2026-12-05T08:59:13.900Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -14,6 +14,15 @@
    "subjects": [
     "data/stars.bin",
     "data/stars.json"
+   ]
+  },
+  "https://americana.jcblibrary.org/projects/the-other-revolution-haiti-1789-1804-digital-catalogue-167/annotations/": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-05T08:59:13.900Z",
+   "subjects": [
+    "data/hist-admin-surveys-saint-domingue.js"
    ]
   },
   "https://api.github.com/repos/aourednik/historical-basemaps/contents/geojson": {
@@ -1230,6 +1239,18 @@
    "observedAt": "2026-12-04T22:10:35.443Z",
    "subjects": [
     "data/hist-admin-hawaii-tax-districts.js"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=e1489a48819e4db0a252262ed56afbf3": {
+   "state": "observed",
+   "etag": "\"dc411d22ec6549d85e255fc82762007b\"",
+   "lastModified": "Sat, 05 Dec 2026 02:43:31 GMT",
+   "contentLength": 256,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T08:59:13.900Z",
+   "subjects": [
+    "data/hist-admin-surveys-apostle-islands.js"
    ]
   },
   "https://www.argomaps.org/maps/commonwealth:6t053n77m/": {

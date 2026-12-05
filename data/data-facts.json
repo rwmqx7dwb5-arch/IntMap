@@ -609,7 +609,7 @@
      "start": "-0059",
      "end": "1950"
     },
-    "extent": "284 first-level unit rows from eleven sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Bourbon Spain in 1787 (27), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Qing Jiangxi in 1898 (1), Republican China (39); dates reach 1950",
+    "extent": "256 first-level unit rows from nine sources: Roman Republic in 60 BCE (3), later Roman provinces (28), Brabant in 1374 (6), France in 1789 (25), Canada (9), France 1870–1940 (95), Palestine and Syria–Lebanon (6), Russian Empire in 1897 (45), Republican China (39); dates reach 1950",
     "method": "Published outlines of first-level units or reconstructions from a dated source, with the evidence for the dates and geometry carried beside the rows; identical consecutive snapshot rows are collapsed into one span; nothing is interpolated; every row yields to OpenHistoricalMap wherever an in-force OpenHistoricalMap unit already covers a quarter of its ground",
     "resolution": "unit outlines simplified to a 0.004 degree tolerance with four decimals; dates as the publisher gave them, with exclusive ends",
     "completeness": "Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence"
@@ -701,6 +701,74 @@
     "resolution": "Original member-way coordinates without rounding or simplification; day-precision spans",
     "completeness": "The three reviewed relations only",
     "accuracy": "Positions exactly as published for each reviewed OHM relation; dates checked against the reorganization decrees."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-qing-1898.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1898",
+     "end": "1898"
+    },
+    "extent": "Jiangxi in the Qing Empire on Stanford’s Map of China",
+    "method": "Georeference the full measured provincial outline using the printed Greenwich graticule and check the affiliations against the Qing gazetteer and a separate 1896 map.",
+    "resolution": "Source map at approximately 1:3,168,000, without an additional overview simplification.",
+    "completeness": "The one province reviewed on the map.",
+    "accuracy": "Approximate provincial boundary. The source scale and a separate 1896 edition constrain local precision."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-bourbon-spain.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1787",
+     "end": "1787"
+    },
+    "extent": "Civil provinces and chartered territories on Spanish national atlas sheet 14003",
+    "method": "Join the atlas fragments keyed by the map labels and check the assignments against the Floridablanca census and the royal register.",
+    "resolution": "Source map at 1:6,500,000, without an additional overview simplification.",
+    "completeness": "Twenty-seven admissible units on the atlas. The generalized outline for Seville and the unidentified North African aggregate were withheld.",
+    "accuracy": "Generalized administrative outlines on the source map. Dates represent the reference year."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-saint-domingue.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1777-06-03",
+     "end": "1778-01-01"
+    },
+    "extent": "The three provincial commands of French Saint-Domingue and the named islands",
+    "method": "Trace the manuscript’s two internal divisions, confirm the 1777 jurisdictions in the ordinance, and preserve the historical outer colonial outline after comparison with the 1776 treaty survey.",
+    "resolution": "Registered manuscript; check points withheld from registration averaged 7.7 km of error, reaching 19 km. Modern shoreline from geoBoundaries.",
+    "completeness": "Three provincial commands recorded in the manuscript and checked for 1777.",
+    "accuracy": "Manuscript division lines are approximate; the treaty date identifies the reviewed version. The shoreline is modern."
+   },
+   "unstated": []
+  },
+  "data/hist-admin-surveys-apostle-islands.js": {
+   "cadence": "static",
+   "cadenceBasis": "measured",
+   "asOf": null,
+   "describes": {
+    "period": {
+     "start": "1848",
+     "end": "1947"
+    },
+    "extent": "Sixteen Apostle Islands in Ashland County, Wisconsin",
+    "method": "Use the reviewed island holes of the Lake Superior water polygon as land rings. State membership follows the 1848 admission act and yields wherever the existing state record contains the islands.",
+    "resolution": "The source’s 1:24,000 modern shorelines, without rounding or simplification",
+    "completeness": "Only the reviewed islands omitted from the state record. The existing county records retain their own coverage.",
+    "accuracy": "Modern shoreline. State membership follows the admission act and the historical counties; no nineteenth-century waterline precision is asserted."
    },
    "unstated": []
   },
