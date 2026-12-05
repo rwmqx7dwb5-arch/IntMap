@@ -244,7 +244,7 @@ export const KERNELS = {
      east/south edges as closed, so positions that answered `outside` now answer a value. */
   /* (atlas-gis-coordinate-integrity) The raster kernel keeps pixel and projected axes non-periodic and preserves band declarations through masks and compatible merges. */
   /* Component windows let the same split zone answer with pixels where its raw envelope was refused. */
-  'js/gis-raster.js': { version: 'raster-10', sha256: '56cb88c1cffbc684a563dd55cab27be89d8aba5401a8d4abff1d55e76af606aa' },
+  'js/gis-raster.js': { version: 'raster-10', sha256: '8827ad96b84bf44fee7d39de3cbbe1dcc28a0aad6e56730fc54f00f8cc076118' },
   /* (#R774) A FIRST DECLARATION. js/gis-units.js decides whether two quantities may be combined and
      what the conversion is; every caller above asks it, so a change to the table or to the
      expression walk changes what a replayed recipe answers or refuses. */

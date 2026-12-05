@@ -148,7 +148,7 @@ export function categoricalRasterBand(band) {
   return band?.categorical === true || band?.quantity?.kind === 'category' || band?.classification != null;
 }
 
-export const statedVerticalCode = code => Number.isInteger(code) && code > 0 && code < 32767;
+const statedVerticalCode = code => Number.isInteger(code) && code > 0 && code < 32767;
 
 export function rasterVerticalEvidence(bands) {
   const evidence = bands.map(band => {
