@@ -22,6 +22,7 @@ import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
 import { requireModule } from './lib/import-module.mjs';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { isNonCommercial } from '../js/gis-catalog-search.js';
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
    npm run check:datagov（scripts/data-governance.mjs）。この宣言は少なくとも「どの bundle を書くか」と
@@ -269,10 +270,9 @@ async function build(names = null, appendSurveySources = false) {
   const W = water();
   for (const [file, global, cacheDir, gap] of selected) {
     const d = read(join(ROOT, 'data', file + '.js')), cache = cacheDir ? join(tmpdir(), cacheDir) : null;
-    /* a surveyed record's fragments state the record's own licence when it has one (the non-commercial
-       record: CC BY-NC-SA, read from the bundle) — and its index entry says the same */
+    /* Keep the surveyed bundle's declared licence on its index and fragments. */
     const licence = gap ? (d.licence || null) : null;
-    if (gap && !!gap.nonCommercial !== !!licence) throw new Error(file + ': HIST_ADMIN_GAPS (js/border-coast.js) says nonCommercial=' + !!gap.nonCommercial + ' but the bundle states licence ' + licence);
+    if (gap && !!gap.nonCommercial !== isNonCommercial(licence)) throw new Error(file + ': HIST_ADMIN_GAPS (js/border-coast.js) says nonCommercial=' + !!gap.nonCommercial + ' but the bundle states licence ' + licence);
     const wanted = new Map();
     const rowKeys = d.feats.map((f, i) => { const p = geometryOf(d, f), key = fp(p); if (!wanted.has(key)) wanted.set(key, { p, rows: [] }); wanted.get(key).rows.push(i); return key; });
     const entries = index.sets[global] = {}, stats = index.stats[global] = { records: d.feats.length, refined: 0, retained: 0, vertices: 0, bytes: 0, chunks: 0 };
@@ -442,7 +442,7 @@ export function check(root = ROOT) {
     const pub = gap ? index.publishers && index.publishers[global] : null;
     if (gap) {
       ok(pub && pub.file==='data/'+file+'.js' && pub.targetTolerance===0 && pub.inlandKm===INLAND_KM && Number.isInteger(pub.decimals),global+' publisher provenance missing or not the publisher\'s precision');
-      ok((pub.licence||null)===(data.licence||null) && !!gap.nonCommercial===!!pub.licence,global+' index licence «'+pub.licence+'» is not the record\'s own «'+data.licence+'»');
+      ok((pub.licence||null)===(data.licence||null) && !!gap.nonCommercial===isNonCommercial(pub.licence),global+' index licence «'+pub.licence+'» is not the record\'s own «'+data.licence+'»');
       for (const k of Object.keys(data.sources||{})) ok(pub.sources && pub.sources[k] && pub.sources[k].publisher===data.sources[k].publisher,global+' does not name publisher '+k);
     }
     const relOf = (row) => gap ? (row ? (gap.todayOutline ? NE_KEY+'\u0001'+row[10] : row[10]+'\u0001'+row[11]) : undefined) : row?.[10];
