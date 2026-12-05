@@ -443,10 +443,13 @@ async function runPartitionedGis(ctx, task, inputs, lane, cp) {
           for (const f of dataset.fields) if (!fields.has(f.name)) fields.set(f.name, f);
           state.dataset.fields = [...fields.values()];
         }
-        resources.wallMs = (resources.wallMs || 0) + (out.data.resources?.wallMs ?? elapsed);
-        if (out.data.resources) {
-          resources.cpuMs = (resources.cpuMs || 0) + out.data.resources.cpuMs;
-          resources.maxRssBytes = Math.max(resources.maxRssBytes || 0, out.data.resources.rssBytes);
+        const usage = out.data.resources;
+        resources.wallMs = (resources.wallMs || 0) + (usage?.wallMs ?? elapsed);
+        if (usage) {
+          for (const phase of ["cpuMs", "registryWaitMs", "prepareMs", "runMs", "publishMs"]) {
+            if (Number.isFinite(usage[phase])) resources[phase] = (resources[phase] || 0) + usage[phase];
+          }
+          if (Number.isFinite(usage.rssBytes)) resources.maxRssBytes = Math.max(resources.maxRssBytes || 0, usage.rssBytes);
         }
         state.index = index;
         state.offset = Math.min(rows.length, offset + spec.rows);
