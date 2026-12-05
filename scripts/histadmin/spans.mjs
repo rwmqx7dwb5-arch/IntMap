@@ -14,13 +14,14 @@
  *  ══ WHAT IS JUDGED, AND WHERE IT LIVES ═════════════════════════════════════════════════════════════
  *  The machine cannot tell when a dispute began (.agents/rules/historical-verification.md §2-2), so
  *  each correction is a reviewed entry of data/hist-admin-edges.json `spans`:
- *    { id, name, level, edge: 'start'|'end', raw, at, history, sources, ways, tiles }
+ *    { id, name, level, edge: 'start'|'end', raw, at, precision?, history, sources, ways, tiles }
  *  — the relation, the edge moved, upstream's own string (`raw`, kept beside the correction in the row's
  *  `dates`), the reviewed day, the `history` sentence that names its year, the cited `sources`, and the
  *  member `ways` and the date in the tile (`tileRaw` when the tiles expand the relation's `raw`; `tiles` says
  *  what was measured there). Both readers are corrected (§2b): the shipped row by `applySpans`, the
  *  tile line by the tier's `lines` (scripts/histadmin/calendar.mjs `tierLines` → js/hist-scale.js
  *  `revisedClause`, which revises a feature only where its way AND its string match).
+ *  `precision: 'circa-year'` uses the year's first day for the time filter and labels the year as approximate.
  *  ⚠ A way listed here must carry the relation's own dates in the tiles and no other relation's at the
  *  same level with the same string — the revision is keyed by way and string, not by relation.
  * ==========================================================================*/
@@ -28,7 +29,8 @@ export const LEDGER = 'data/hist-admin-edges.json';
 
 const DAY = /^-?\d{1,6}-\d{2}-\d{2}$/;
 const dayOf = (at) => { const m = /^(-?\d+)-(\d+)-(\d+)$/.exec(at); return [+m[1], +m[2], +m[3]]; };
-const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] || {}).cite });
+const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] || {}).cite,
+  ...(r.precision ? { precision: r.precision } : {}) });
 
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
@@ -70,6 +72,8 @@ export function spanProblems(bundles, ledger, historyNames) {
   for (const r of ledger.spans || []) {
     const tag = 'r' + r.id + ' «' + r.name + '» ' + r.edge + ' at ' + r.at;
     if (!(Number.isInteger(r.id) && r.name && (r.edge === 'start' || r.edge === 'end') && DAY.test(String(r.at)) && r.raw)) { out.push(['span-malformed', tag + ': needs id, name, edge (start|end), at (a day) and upstream\'s raw string']); continue; }
+    if (r.precision != null && (r.precision !== 'circa-year' || !r.at.endsWith('-01-01')))
+      out.push(['span-precision', tag + ': a circa-year uses the calendar boundary and cannot assert a month or day']);
     if (!(r.history && historyNames(r.history, dayOf(r.at)[0]))) out.push(['span-unreviewed', tag + ': the `history` sentence does not name the year']);
     if (!(Array.isArray(r.sources) && r.sources.length && r.sources.every((s) => s && s.cite))) out.push(['span-unsourced', tag + ': cite the sources that date it']);
     if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
@@ -83,7 +87,7 @@ export function spanProblems(bundles, ledger, historyNames) {
       if (f[1] !== r.level && f[1] !== r.tileLevel) out.push(['span-level', tag + ': the row in ' + file + ' is level ' + f[1] + ', the entry says ' + r.level]);
       if (f[k] !== y || f[k + 1] !== m || f[k + 2] !== d) out.push(['span-not-applied', tag + ': «' + f[0] + '» in ' + file + ' still has its ' + r.edge + ' at ' + [f[k], f[k + 1], f[k + 2]].join('-') + ' — node scripts/build-hist-admin1.mjs --withdrawn']);
       const e = ((b.dates || {})[r.id] || {})[r.edge] || {};
-      if (!(e.corrected && e.corrected.at === r.at && e.raw)) out.push(['span-unmarked', tag + ': the row in ' + file + ' does not carry the correction beside upstream\'s own date']);
+      if (!(e.corrected && e.corrected.at === r.at && e.corrected.precision === r.precision && e.raw)) out.push(['span-unmarked', tag + ': the row in ' + file + ' does not carry the correction and its precision beside upstream\'s own date']);
     }
     if (!seen) out.push(['span-row-missing', tag + ': no tier ships the row it corrects — the record changed; re-judge or remove it']);
   }

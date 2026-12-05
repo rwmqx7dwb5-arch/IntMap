@@ -126,14 +126,18 @@ export const BorderProvenanceCard = (function () {
     if (side.rec === 'ohm-admin' || side.rec === 'gap') {
       const d = side.dates && side.dates[which];
       if (!d) return isEnd ? T('No end stated', '終わりは述べられていない') : T('No start stated', '始まりは述べられていない');
+      const approximate = d.corrected?.precision === 'circa-year';
+      const display = approximate ? w.ceYear(Number(d.corrected.at.slice(0, -6))) : shown;
       const bits = [];
       if (d.raw) bits.push((d.derived ? T('derived', '導出') : T('as the record states', '記録が述べるとおり')) + ' «' + d.raw + '»' + (d.precision ? ' (' + d.precision + ')' : ''));
       else if (d.derived && d.bound) bits.push(T('not stated upstream; drawn from ' + d.bound + ', taken from other units of the same system', '上流は述べていない。同じ制度の他の単位が述べる ' + d.bound + ' から描いている'));
       else bits.push(T('not stated', '述べられていない'));
       if (d.derived && d.basis) bits.push(T('basis: ', '根拠: ') + d.basis);
-      if (d.corrected && d.corrected.at) bits.push(T('drawn from the reviewed date ' + d.corrected.at + (d.corrected.wareki ? ' (' + d.corrected.wareki + ')' : ''), '査読済みの日付 ' + d.corrected.at + (d.corrected.wareki ? '（' + d.corrected.wareki + '）' : '') + ' で描いている'));
-      const boundary = isEnd ? T(' (exclusive)', '（この日を含まない）') : '';
-      return lab + ' ' + shown + boundary + ' — ' + bits.join(' · ');
+      if (approximate) bits.push(T('the sources give an approximate year; the map switches at the start of that year', '史料が示すのは概略の年です。地図はその年の初めに切り替えます'));
+      else if (d.corrected && d.corrected.at) bits.push(T('drawn from the reviewed date ' + d.corrected.at + (d.corrected.wareki ? ' (' + d.corrected.wareki + ')' : ''), '査読済みの日付 ' + d.corrected.at + (d.corrected.wareki ? '（' + d.corrected.wareki + '）' : '') + ' で描いている'));
+      const boundary = isEnd && !approximate ? T(' (exclusive)', '（この日を含まない）') : '';
+      const dated = approximate ? T('around ' + display, display + 'ごろ') : display;
+      return lab + ' ' + dated + boundary + ' — ' + bits.join(' · ');
     }
     if (side.index && ixr && (ixr.missing || (ixr.row && ixr.row[1] == null))) return lab + ' ' + shown + ' — ' + T('who stated this day is not known: ', 'この日を誰が述べたかは分からない: ') + missingText(ixr, w, side);
     return lab + ' ' + shown;

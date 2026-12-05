@@ -3272,6 +3272,152 @@
  ],
  "spans": [
   {
+   "id": 2697836,
+   "name": "Hispania Tarraconensis (before the division)",
+   "level": 4,
+   "edge": "end",
+   "raw": "0295",
+   "at": "0298-01-01",
+   "precision": "circa-year",
+   "history": "Diocletian's reorganization divided Hispania Citerior into Gallaecia, Tarraconensis and Carthaginiensis. The sources date it approximately, and by 298 attest a diocesan official. The map uses circa 298 as one reference year for the old outline and its three successors.",
+   "sources": [
+    {
+     "cite": "Kulikowski, The End of Roman Spain, pp. 10–11. The Diocletianic division lacks a precise date; the diocesan official is documented in 298.",
+     "url": "https://www.collectionscanada.gc.ca/obj/s4/f2/dsk2/tape17/PQDD_0013/NQ33907.pdf#page=20"
+    },
+    {
+     "cite": "Seeck, Laterculus Veronensis, pp. 249–250, diocesis Hispaniarum. The list names Gallaecia, Tarraconensis and Carthaginiensis.",
+     "url": "https://archive.org/details/notitiadignitat00seecgoog/page/250/mode/2up"
+    },
+    {
+     "cite": "Atlas Nacional de España, map 13987, administrative organization under Diocletian, sources and printed map.",
+     "url": "https://www.ign.es/web/resources/docs/IGNCnig/ANE/Capitulos/06_Referenciashistoricas.pdf"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2697836, raw end_date 0295",
+     "url": "https://www.openhistoricalmap.org/relation/2697836"
+    }
+   ],
+   "ways": [
+    200085726,
+    200085740,
+    200923615,
+    200933698,
+    200933700,
+    200933735,
+    200933779,
+    200933782,
+    202024027
+   ],
+   "tiles": "Measured occupied level-4 boundary lines in OpenHistoricalMap z7 on 5 December 2026. The 9 listed ways carry the dated clause 0198-01-01 to 0295-12-31. Other dated clauses shared with adjacent provinces or from other periods are preserved.",
+   "tileLevel": 4,
+   "tileRaw": "0295-12-31",
+   "tileOpposite": "0198-01-01"
+  },
+  {
+   "id": 2697837,
+   "name": "Hispania Gallaecia",
+   "level": 4,
+   "edge": "start",
+   "raw": "0295",
+   "at": "0298-01-01",
+   "precision": "circa-year",
+   "history": "Diocletian's reorganization divided Hispania Citerior into Gallaecia, Tarraconensis and Carthaginiensis. The sources date it approximately, and by 298 attest a diocesan official. The map uses circa 298 as one reference year for the old outline and its three successors.",
+   "sources": [
+    {
+     "cite": "Kulikowski, The End of Roman Spain, pp. 10–11. The Diocletianic division lacks a precise date; the diocesan official is documented in 298.",
+     "url": "https://www.collectionscanada.gc.ca/obj/s4/f2/dsk2/tape17/PQDD_0013/NQ33907.pdf#page=20"
+    },
+    {
+     "cite": "Seeck, Laterculus Veronensis, pp. 249–250, diocesis Hispaniarum. The list names Gallaecia, Tarraconensis and Carthaginiensis.",
+     "url": "https://archive.org/details/notitiadignitat00seecgoog/page/250/mode/2up"
+    },
+    {
+     "cite": "Atlas Nacional de España, map 13987, administrative organization under Diocletian, sources and printed map.",
+     "url": "https://www.ign.es/web/resources/docs/IGNCnig/ANE/Capitulos/06_Referenciashistoricas.pdf"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2697837, raw start_date 0295",
+     "url": "https://www.openhistoricalmap.org/relation/2697837"
+    }
+   ],
+   "ways": [
+    5076621,
+    52967031,
+    52967041,
+    81603948,
+    82234515,
+    164002895,
+    186361673,
+    186964541,
+    186964542,
+    190734069,
+    192125509,
+    192125510,
+    192125511,
+    192125512,
+    198793769,
+    198793773,
+    200084079
+   ],
+   "tiles": "Measured occupied level-4 boundary lines in OpenHistoricalMap z7 on 5 December 2026. The 17 listed ways carry the dated clause 0295-01-01 to 0459-12-31. Other dated clauses shared with adjacent provinces or from other periods are preserved.",
+   "tileLevel": 4,
+   "tileRaw": "0295-01-01",
+   "tileOpposite": "0459-12-31"
+  },
+  {
+   "id": 2697841,
+   "name": "Hispania Tarraconensis (after the division)",
+   "level": 4,
+   "edge": "start",
+   "raw": "0295",
+   "at": "0298-01-01",
+   "precision": "circa-year",
+   "history": "Diocletian's reorganization divided Hispania Citerior into Gallaecia, Tarraconensis and Carthaginiensis. The sources date it approximately, and by 298 attest a diocesan official. The map uses circa 298 as one reference year for the old outline and its three successors.",
+   "sources": [
+    {
+     "cite": "Kulikowski, The End of Roman Spain, pp. 10–11. The Diocletianic division lacks a precise date; the diocesan official is documented in 298.",
+     "url": "https://www.collectionscanada.gc.ca/obj/s4/f2/dsk2/tape17/PQDD_0013/NQ33907.pdf#page=20"
+    },
+    {
+     "cite": "Seeck, Laterculus Veronensis, pp. 249–250, diocesis Hispaniarum. The list names Gallaecia, Tarraconensis and Carthaginiensis.",
+     "url": "https://archive.org/details/notitiadignitat00seecgoog/page/250/mode/2up"
+    },
+    {
+     "cite": "Atlas Nacional de España, map 13987, administrative organization under Diocletian, sources and printed map.",
+     "url": "https://www.ign.es/web/resources/docs/IGNCnig/ANE/Capitulos/06_Referenciashistoricas.pdf"
+    },
+    {
+     "cite": "OpenHistoricalMap relation 2697841, raw start_date 0295",
+     "url": "https://www.openhistoricalmap.org/relation/2697841"
+    }
+   ],
+   "ways": [
+    5076621,
+    52967031,
+    52967041,
+    81603948,
+    82234515,
+    164002895,
+    186361673,
+    186964541,
+    186964542,
+    190734069,
+    192125509,
+    192125510,
+    192125511,
+    192125512,
+    198793769,
+    198793773,
+    198793774,
+    200084079
+   ],
+   "tiles": "Measured occupied level-4 boundary lines in OpenHistoricalMap z7 on 5 December 2026. The 18 listed ways carry the dated clause 0295-01-01 to 0459-12-31. Other dated clauses shared with adjacent provinces or from other periods are preserved.",
+   "tileLevel": 4,
+   "tileRaw": "0295-01-01",
+   "tileOpposite": "0459-12-31"
+  },
+  {
    "id": 2889972,
    "name": "Bolshoy Ussuriysky Island dispute",
    "level": 4,

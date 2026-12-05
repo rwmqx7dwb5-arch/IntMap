@@ -94,3 +94,40 @@ test('⑤ every dispute row the first tier ships is either judged or left as ups
   const judged = new Set((ledger.spans || []).map((r) => r.id));
   assert.ok(judged.has(B));
 });
+
+test('Hispania Citerior and its three successor provinces use one approximate transition', () => {
+  const ids = [2697836, 2697837, 2697840, 2697841];
+  const measured = tier('data/hist-admin1.js');
+  const rows = measured.feats.filter(row => ids.includes(row[10]));
+  const reviewed = { spans: ledger.spans.filter(s => ids.includes(s.id)) };
+  assert.equal(rows.length, 4);
+  assert.equal(reviewed.spans.length, 3);
+  const data = { feats: rows, dates: measured.dates };
+  applySpans([{ file: 'data/hist-admin1.js', data }], reviewed);
+  assert.deepEqual(spanProblems([{ file: 'data/hist-admin1.js', b: data }], reviewed, historyNames), []);
+  const day = (year, month, date) => year * 10000 + month * 100 + date;
+  const at = through => rows.filter(f => day(...f.slice(2, 5)) <= through && through < day(...f.slice(5, 8)))
+    .map(f => f[10]).sort((a, b) => a - b);
+  assert.deepEqual(at(2971231), [2697836]);
+  assert.deepEqual(at(2980101), [2697837, 2697840, 2697841]);
+  for (const span of reviewed.spans) {
+    assert.equal(data.dates[span.id][span.edge].corrected.precision, 'circa-year');
+  }
+  const compiled = spanLines([4], reviewed);
+  const old = compiled.find(line => line.id === 2697836);
+  const newer = compiled.find(line => line.id === 2697841);
+  const native = (way, from, until) => ({
+    type: 'administrative', admin_level: 4, group_id: 0, osm_id: way,
+    start_date: from, end_date: until, start_decdate: HS.decYear(+from.slice(0, 4), 1, 1),
+    end_decdate: HS.decYear(+until.slice(0, 4), 12, 31),
+  });
+  const oldWay = native(old.ways[0], old.opposite, old.raw);
+  const newWay = native(newer.ways[0], newer.raw, newer.opposite);
+  const sameWayOtherDate = native(newer.ways[0], '0291-01-01', newer.opposite);
+  const draws = (f, y, m, d) => HS.inForce(f, 3, 4, HS.decYear(y, m, d), compiled);
+  assert.equal(draws(oldWay, 297, 12, 31), true);
+  assert.equal(draws(oldWay, 298, 1, 1), false);
+  assert.equal(draws(newWay, 297, 12, 31), false);
+  assert.equal(draws(newWay, 298, 1, 1), true);
+  assert.equal(draws(sameWayOtherDate, 297, 12, 31), true);
+});
