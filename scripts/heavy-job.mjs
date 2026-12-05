@@ -117,6 +117,12 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'hist-qing-1900-source': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    steps: [['--only', 'stanford-qing-1900', '--fetch']],
+    verify: ['--only', 'stanford-qing-1900', '--check'],
+    outputs: ['data/hist-admin-surveys-qing-1900.js'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
   'newberry-county-shards': {
