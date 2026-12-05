@@ -225,6 +225,7 @@ window.IntMapLegalText = (function () {
     <p>アイスランド国土測量局の歴史行政区分を加工したデータには CC BY 4.0 が適用されます。</p>
     <p>コソボの自治体境界の出典はコソボ地籍庁の公刊地籍図です。</p>
     <p>NOVA FCSH の1849年ポルトガル本土行政図は、利用条件の明記がない歴史地図として出典ページに掲載します。</p>
+    <p>イタリアの歴史州境には、Istat の CC BY 4.0 の公刊資料を使います。</p>
     <p>歴史地図に含まれる金門・馬祖の島の輪郭には、台湾の政府開放資料利用許諾 1.0 が適用されます。配布元と使用した版は<a href="./sources.html">出典ページ</a>に記載します。</p>
     <p><b>8. 免責</b> — データは不正確・遅延・利用不可となる場合があり、いかなる保証も行いません。</p>
     <p><b>9. 責任の制限</b> — 法律で認められる範囲で、本サービス利用に起因する損害について当方は責任を負いません。</p>
@@ -247,6 +248,7 @@ window.IntMapLegalText = (function () {
     <p>The adapted historical subdivisions from the National Land Survey of Iceland are available under CC BY 4.0.</p>
     <p>Kosovo’s municipal boundaries come from the Kosovo Cadastral Agency’s published cadastral map.</p>
     <p>The Sources page credits the NOVA FCSH 1849 mainland Portugal map and identifies its unstated reuse terms.</p>
+    <p>Italy’s historical regional boundaries use Istat’s published CC BY 4.0 records.</p>
     <p>The outlines of islands in Kinmen and Matsu used in the historical map come from data under Taiwan’s Open Government Data License 1.0. The <a href="./sources.html">sources page</a> identifies the provider and edition.</p>
     <p><b>8. Disclaimers.</b> Data may be inaccurate, delayed or unavailable; no warranties are given.</p>
     <p><b>9. Limitation of liability.</b> To the maximum extent permitted by law, we are not liable for damages arising from your use of the Service.</p>
@@ -266,6 +268,7 @@ window.IntMapLegalText = (function () {
     <p>アイスランドの歴史行政区分は、国土測量局の公開資料から事前に作成して IntMap が配信します。</p>
     <p>コソボ地籍庁の資料から作成した自治体境界は IntMap が配信します。</p>
     <p>NOVA FCSH の1849年ポルトガル本土行政区分は IntMap が配信します。</p>
+    <p>Istat の公刊資料から作成したイタリアの歴史州境は IntMap が配信します。</p>
     <p><b>公共交通の徒歩接続</b> — 地図上の接続は OpenStreetMap の公開抽出データから生成し、IntMap が配信します。接続の計算はブラウザ内で行い、経路の地点を抽出データの配布元へ送信しません。</p>
     <p><b>公開地理ファイル</b> — Atlas が公開の GTFS や GeoJSON を読み込む際は、当方の <code>ai-proxy</code> 中継がファイルの URL を使って公開ファイルを取得し、ブラウザへ返します。便・停留所・方向などによる地物の選択と描画はブラウザ内で行います。取得済みのファイルと地物は、続けて使うためにブラウザ内に保持されることがあります。</p>
     <p><b>公共交通の配布情報</b> — フランスの交通データ公開窓口（transport.data.gouv.fr）の公開メタデータはサイトのデータを生成する際に取得します。時刻表の候補選びと乗換計算はブラウザ内で行い、出発地・目的地・日時を公表元へ送信しません。公開時刻表の原本を開く場合は、上記のファイル中継に公開の配布 URL を渡します。</p>
@@ -288,6 +291,7 @@ window.IntMapLegalText = (function () {
     <p>IntMap serves Iceland’s historical subdivisions prepared in advance from National Land Survey records.</p>
     <p>IntMap serves Kosovo’s historic municipal boundaries prepared from the Cadastral Agency records.</p>
     <p>IntMap serves the NOVA FCSH 1849 mainland Portugal outlines directly.</p>
+    <p>IntMap serves Italy’s historical regional boundaries prepared from Istat’s published records.</p>
     <p><b>Walking connections for public transit.</b> IntMap serves mapped connections built from public OpenStreetMap extracts. The browser computes the connections without sending the journey locations to the extract provider.</p>
     <p><b>Public geographic files.</b> When Atlas reads a public GTFS or GeoJSON file, our <code>ai-proxy</code> relay uses the file URL to retrieve it and returns it to your browser. The browser selects and draws features by trip, stop, direction, or other fields. Your browser may keep retrieved files and features for reuse.</p>
     <p><b>Public transport catalogue.</b> We read the French National Access Point (transport.data.gouv.fr) public metadata when we build the data served with IntMap. Timetable discovery and transfer calculation take place in your browser without sending your origin, destination or travel time to the publisher. To open a public timetable archive, IntMap passes the public download URL to the file relay described above.</p>

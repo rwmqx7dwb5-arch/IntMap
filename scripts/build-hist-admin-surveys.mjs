@@ -64,7 +64,7 @@ export const GOVERNANCE = {
   'data/hist-admin-surveys.js': {
     /* Each survey or reconstruction carries its own source, measurement and limits. */
     period: { start: '-0059', end: '2026' },
-    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland, Czechoslovakia, Finland, Estonia, the Azores, Poland and North Macedonia',
+    extent: 'Dated records including the Roman Republic, Brabant, the French généralités, Canada, Palestine, Syria and Lebanon, the Russian Empire, Republican China, Sweden, Switzerland, Romania, Ireland, Czechoslovakia, Finland, Estonia, the Azores, Poland, North Macedonia, Norway, Iceland, Kosovo, mainland Portugal and Italy',
     method: 'Published outlines or documented reconstructions of first-level units, with dating evidence and precision beside each row; identical consecutive snapshot rows are collapsed into one span and every row yields to OpenHistoricalMap where its in-force geometry already covers a quarter of its ground',
     resolution: 'Unit outlines simplified to a 0.004 degree tolerance with four decimals, with exclusive end dates',
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',

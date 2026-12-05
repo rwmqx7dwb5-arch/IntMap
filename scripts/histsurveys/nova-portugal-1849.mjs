@@ -20,10 +20,15 @@ export const SOURCE = {
   citation: 'NOVA FCSH / Instituto de História Contemporânea, Atlas, Cartografia Histórica, Portugal Continental, 1849, Distritos. IntMap traced the seams of the rendered atlas at 100 m per pixel. The atlas does not state reuse terms for this map layer.',
 };
 
-export async function harvest() {
+export function fetchRaw() {
+  // The fixed edition is bundled with the converter.
   if (createHash('sha256').update(readFileSync(TILES)).digest('hex') !== SHA256) {
     throw new Error('The preserved 1849 NOVA atlas map tiles do not match their reviewed SHA-256');
   }
+}
+
+export async function harvest() {
+  fetchRaw();
   const geometry = JSON.parse(execFileSync(process.env.PYTHON || 'python',
     ['-X', 'utf8', '-B', CONVERTER, TILES], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }));
   const units = Object.entries(geometry).map(([name, coords]) => ({
