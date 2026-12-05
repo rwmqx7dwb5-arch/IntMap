@@ -28,6 +28,8 @@ export const GOVERNANCE = {
       {publisher:CSHAPES_SOURCE.publisher,url:CSHAPES_SOURCE.url,licence:CSHAPES_SOURCE.licence,
         licenceUrl:CSHAPES_SOURCE.licenceUrl,attribution:true,paidBy:CSHAPES_SOURCE.paidBy,cite:CSHAPES_SOURCE.cite,
         retrievedAt:CSHAPES_SOURCE.retrievedAt},
+      {publisher:'F. P. Moreno · Annales de géographie',url:'https://www.persee.fr/doc/geo_0003-4010_1903_num_12_61_6000',licence:'Public domain',
+        attribution:false,paidBy:'Lucien Gallois — Carte comparative de la frontière argentino-chilienne',fields:'Plate I, the red-cross course of the November 1902 award before the survey.'},
       {publisher:'OpenHistoricalMap',url:'https://www.openhistoricalmap.org/',licence:'CC0 1.0',
         licenceUrl:'https://creativecommons.org/publicdomain/zero/1.0/',attribution:false,fields:'Geometry used by the reviewed cuts in the local CShapes input.'},
       {publisher:'United States Statutes at Large',url:'https://www.govinfo.gov/content/pkg/STATUTE-44/pdf/STATUTE-44-Pg2102.pdf',
