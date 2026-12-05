@@ -1306,29 +1306,18 @@ export function atlasConsole(HOST){
     const TOOLS=makeAtlasToolSurface({ capabilities:CAPS, schemas:SCHEMAS, independentReads:INDEPENDENT_READS,
       parseColor,
       decideCapabilities: async (question, ids, facts) => {
-        if (!_curTurnKey || !facts.callSignal || ids.length < 2) return null;
-        const { decideFromData, DECISION_CANDIDATE_LIMIT } = await import('./atlas-data-decide.js');
-        const scoped = ids.slice(0, DECISION_CANDIDATE_LIMIT);
-        const result = await decideFromData({ question, multiple: true, candidatesRef: { kind: 'capabilities', ids: scoped } },
-          { turnKey: _curTurnKey, signal: facts.callSignal }, { CAPS, L, esc, askAIJSONEnvelope });
-        const selection = result.meta?.selection;
-        return selection ? { ...selection, availableCandidates: ids.length } : null;
+        const turnKey = _curTurnKey;
+        if (!turnKey || !facts.callSignal || ids.length < 2) return null;
+        const { chooseSearchCapabilities } = await import('./atlas-data-decide.js');
+        return chooseSearchCapabilities(question, ids, { turnKey, signal: facts.callSignal }, { CAPS, L, esc, askAIJSONEnvelope });
       },
       decideHeldDatasets: async (action, bounds, facts) => {
+        const turnKey = _curTurnKey;
         const registry = datasetRegistry();
         const gis = gisEngine()?.atlas;
-        if (!_curTurnKey || !facts.callSignal || !gis || !registry || registry.get(action.q.trim()) || (action.inView && !bounds)) return null;
-        const { decideFromData, DECISION_CANDIDATE_LIMIT } = await import('./atlas-data-decide.js');
-        // Reuse the catalogue's filters to find eligible held records before asking about wording.
-        const scope = await gis.remote({ ...action, bounds: bounds || action.bounds, q: undefined, limit: DECISION_CANDIDATE_LIMIT },
-          { signal: facts.callSignal });
-        const records = (scope?.entries || []).filter(entry => registry.get(entry.id) && !registry.stale(entry.id));
-        if (records.length < 2) return null;
-        const result = await decideFromData({ question: action.q, candidatesRef: { kind: 'datasets', ids: records.map(entry => entry.id) } },
-          { turnKey: _curTurnKey, signal: facts.callSignal }, { CAPS, L, esc, askAIJSONEnvelope }, () => registry);
-        const selection = result.meta?.selection;
-        if (!selection) return null;
-        return { ...selection, availableCandidates: scope.total, candidate: records.find(entry => entry.id === selection.id) };
+        if (!turnKey || !facts.callSignal || !gis || !registry || registry.get(action.q.trim()) || (action.inView && !bounds)) return null;
+        const { chooseHeldDatasets } = await import('./atlas-data-decide.js');
+        return chooseHeldDatasets(action, bounds, { turnKey, signal: facts.callSignal }, { L, esc, askAIJSONEnvelope }, registry, gis);
       },
       focusedObjects:()=>ASTATE.focusObjects(ASTATE.snapshot({only:['objects']}).objects),
       objectById:id=>{ const item=atlasObjects()?.getObj?.(id); return item?ASTATE.describeMapObject(item):null; },

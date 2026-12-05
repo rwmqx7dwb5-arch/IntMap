@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decideFromData } from '../js/atlas-data-decide.js';
+import { chooseHeldDatasets, chooseSearchCapabilities, decideFromData } from '../js/atlas-data-decide.js';
 import { ATTACH_LOG } from '../js/atlas-attach-log.js';
 import { webEvidence } from '../js/atlas-web-evidence.js';
 import { makeAtlasWorkingMemory } from '../js/atlas-working-memory.js';
@@ -168,8 +168,9 @@ test('weak discovery adds descriptions for selected real tools while exact and u
   };
   const calls = [];
   let choice = ['data.gamma', 'data.beta'];
+  const K = { ...kitchen(() => choice && { choices: choice }), CAPS: capabilities };
   const surface = makeAtlasToolSurface({ capabilities, schemas: { get: () => schema },
-    decideCapabilities: async (q, ids) => { calls.push(ids); return choice && { choices: choice, status: 'matched' }; },
+    decideCapabilities: (q, ids) => { calls.push(ids); return chooseSearchCapabilities(q, ids, turn, K); },
   });
   const execute = surface.makeExecute({}, {});
   const find = (query, facts) => execute({ name: 'find_capability', arguments: { query } }, facts);
@@ -182,7 +183,7 @@ test('weak discovery adds descriptions for selected real tools while exact and u
   assert.deepEqual(weak.documentedIds, ['data.beta', 'data.gamma']);
   assert.ok(weak.matches.slice(1).every(row => row.detail === undefined));
   choice = null;
-  assert.deepEqual(await find('未確定の地図操作', {}), await find('未確定の地図操作'));
+  assert.deepEqual(await find('別の地図操作', {}), await find('別の地図操作'));
   const unknown = await find('data.unknown', {});
   assert.equal(unknown.decision, undefined);
   assert.equal(calls.length, 2);
@@ -192,11 +193,15 @@ test('held search uses a semantic decision only after lexical results are empty 
   const cap = { id: 'data.gisRemote', legacy: 'gisRemote' };
   let held = [];
   const invocations = [];
+  const rows = ['roads', 'parks'].map(id => ({ id, title: id }));
+  const registry = { get: id => rows.find(row => row.id === id), list: () => rows, versionOf: () => 'v1', stale: () => false };
+  const K = kitchen(() => ({ index: 1, probability: 0.97 }));
+  const gis = { remote: async action => ({ entries: rows.filter(row => action.bounds && !action.q), total: rows.length }) };
   const surface = makeAtlasToolSurface({
     capabilities: { resolve: id => id === cap.id ? cap : null }, schemas: {},
-    decideHeldDatasets: async (action, bounds) => {
+    decideHeldDatasets: (action, bounds) => {
       invocations.push({ action, bounds });
-      return { id: 'parks', basis: 'liquid', status: 'matched' };
+      return chooseHeldDatasets(action, bounds, turn, K, registry, gis);
     },
   });
   const bounds = [130, 35, 140, 45];
@@ -208,6 +213,7 @@ test('held search uses a semantic decision only after lexical results are empty 
   const weak = await search();
   assert.deepEqual(weak.details.gisRemote.held, []);
   assert.equal(weak.details.gisRemote.decision.id, 'parks');
+  assert.deepEqual(weak.details.gisRemote.decision.candidate, rows[1]);
   assert.equal(invocations[0].action.time, '2020');
   assert.deepEqual(invocations[0].bounds, bounds);
   held = [{ id: 'current' }];

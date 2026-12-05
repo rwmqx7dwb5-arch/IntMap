@@ -226,6 +226,25 @@ function selectionArgumentsValid(rows) {
       && typeof row.description === 'string' && row.description.trim() && row.description.length <= DESCRIPTION_LIMIT);
 }
 
+export async function chooseSearchCapabilities(question, ids, context, K) {
+  const scoped = ids.slice(0, DECISION_CANDIDATE_LIMIT);
+  const result = await decideFromData({ question, multiple: true, candidatesRef: { kind: 'capabilities', ids: scoped } }, context, K);
+  const selection = result.meta?.selection;
+  return selection ? { ...selection, availableCandidates: ids.length } : null;
+}
+
+export async function chooseHeldDatasets(action, bounds, context, K, registry, gis) {
+  // Apply the catalogue's filters before asking which eligible held record matches the wording.
+  const scope = await gis.remote({ ...action, bounds: bounds || action.bounds, q: undefined, limit: DECISION_CANDIDATE_LIMIT },
+    { signal: context.signal });
+  const records = (scope?.entries || []).filter(entry => registry.get(entry.id) && !registry.stale(entry.id));
+  if (records.length < 2) return null;
+  const result = await decideFromData({ question: action.q, candidatesRef: { kind: 'datasets', ids: records.map(entry => entry.id) } },
+    context, K, () => registry);
+  const selection = result.meta?.selection;
+  return selection ? { ...selection, availableCandidates: scope.total, candidate: records.find(entry => entry.id === selection.id) } : null;
+}
+
 export async function decideFromData(action, dctx, K, getRegistry) {
   const { L, esc } = K;
   const fail = (code, message, details) => R(false, warn(esc(message)),
