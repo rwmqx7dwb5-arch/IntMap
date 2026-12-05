@@ -16,6 +16,7 @@ import { pieceIn, sheetEpoch, pickSheet, sheetReach, nearestSheet } from '../js/
 import { politiesAt, polityLandAt, repoFetch } from '../scripts/hist-fidelity.mjs';
 import { grid, scan } from '../js/hist-knowledge.js';
 import { timeBorders } from '../scripts/histeras/time-borders.mjs';
+import { clioCoverageOnly } from '../js/border-coast.js';
 import { pointInRing } from '../scripts/histborders/geom.mjs';
 import { identityOf } from '../scripts/build-hist-clio.mjs';
 
@@ -151,6 +152,21 @@ test('the Han succeeds Gojoseon at Pyongyang in 108 BCE and reaches the Xuantu f
   assert.ok(!at(xuantu, fallYearStart).includes('Han Dynasty'));
   assert.ok(at(xuantu, xuantuYearStart).includes('Han Dynasty'));
   assert.ok(!at(seoul, xuantuYearStart).includes('Han Dynasty'));
+});
+
+test('the Han coverage inferred from commanderies adds no stroked national frontier', () => {
+  const target = {};
+  new Function('window', fs.readFileSync(new URL('../data/hist-clio.js', import.meta.url), 'utf8'))(target);
+  const rows = target.__HISTCLIO.feats;
+  const coverage = clioCoverageOnly(rows);
+  const survivors = rows.filter(row => row[1] === 'Q28405');
+  const han = rows.filter(row => row[1] === 'Q7209' && row[9]?.ha);
+  const residual = rows.filter(row => row[9]?.wn === 'Gojoseon');
+  assert.equal(han.length, 2);
+  assert.equal(residual.length, 2);
+  assert.ok([...han, ...residual].every(row => coverage.has(row)));
+  assert.ok(survivors.length && survivors.every(row => !coverage.has(row)));
+  assert.ok(rows.some(row => row[1] === 'Q7209' && !coverage.has(row)));
 });
 
 test('⑧ Okinawa Island retains the Ryukyu polity across the false Maynila and Tokugawa assignments', () => {

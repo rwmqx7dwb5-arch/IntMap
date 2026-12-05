@@ -31,6 +31,32 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { clockFor } from './proxy-fetch.js';
 
+// An administrative record supports a polity's presence where the records overlap.
+// The cut against its predecessor does not establish a frontier for either piece.
+export function clioCoverageOnly(feats) {
+  const byPredecessor = new Map();
+  const rows = new Set();
+  const start = row => row[2] * 10000 + row[3] * 100 + row[4];
+  const end = row => row[5] * 10000 + row[6] * 100 + row[7];
+  for (const row of feats) {
+    const { ha, ho } = row?.[9] || {};
+    if (!ha?.length) continue;
+    rows.add(row);
+    for (const name of (ho || '').split(', ')) {
+      if (!byPredecessor.has(name)) byPredecessor.set(name, []);
+      byPredecessor.get(name).push(row);
+    }
+  }
+  for (const row of feats) {
+    const { wn, ws } = row?.[9] || {};
+    if (ws !== 'end') continue;
+    if (byPredecessor.get(wn)?.some(reassigned => start(reassigned) <= start(row) && end(reassigned) >= end(row))) {
+      rows.add(row);
+    }
+  }
+  return rows;
+}
+
 /* ══ (hist-coverage-depth) THE RECORDS THE FIRST SUBDIVISION TIER SPLICES IN BESIDE OPENHISTORICALMAP ══
    ⚠ ONE LIST, READ BY EVERY READER. js/time-admin1.js draws these rows, scripts/hist-fidelity.mjs
    measures them, scripts/build-hist-admin-fill.mjs and scripts/build-hist-admin-surveys.mjs yield to

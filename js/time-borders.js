@@ -16,7 +16,7 @@
 import { IntMapTime } from './chronos.js';
 import { IntMapGeoEngine } from './geo-engine.js';
 import { IntMapLang } from './lang-registry.js';
-import { IntMapBorderCoast } from './border-coast.js';
+import { clioCoverageOnly, IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
 import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews, reviewedClioTitle } from './hist-sheet-pick.js';
@@ -714,7 +714,7 @@ export function timeBorders(HOST){
       const feats=[],other=[];
       for(const f of (fc.features||[])){
         /* (coast-snap-gaps) never stroked: every edge of a snap piece is the sea or its parent's own line */
-        if(f.properties&&f.properties._coastSnap) continue;
+        if(f.properties?._coastSnap || f.properties?._coverageOnly) continue;
         const rec=f.geometry&&_lineRecordOf.get(f.geometry);
         if(rec){ const g=_lineGeom(rec[0],rec[1],_bcMarks(rec[2])); if(g) feats.push(_lineFeat(g,f.properties?._gw,rec[2]==='cs'?'cshapes':'ohm',f.properties?._qid)); }
         else other.push(f);
@@ -1345,7 +1345,12 @@ export function timeBorders(HOST){
        answer for each by its own name. */
     async function clFC(d,year,mon,day){ const feats=[];
       const ix=await _clH.at(_ymd(year,mon,day),'exclusive'); d=_clH.view?.(ix)||d;
-      for(const i of ix) feats.push({type:'Feature',geometry:_clGeomOf(d,i),properties:_clProps(d.feats[i],d)});
+      const coverage=clioCoverageOnly(Array.from(ix,i=>d.feats[i]));
+      for(const i of ix) {
+        const properties=_clProps(d.feats[i],d);
+        if(coverage.has(d.feats[i])) properties._coverageOnly=1;
+        feats.push({type:'Feature',geometry:_clGeomOf(d,i),properties});
+      }
       return {type:'FeatureCollection',features:feats}; }
     /* one Cliopatria row's properties — the map's (`clFC`) and the place timeline's (`placeRecords`), so the two cannot
        disagree about which name a row carries, which it withholds, or which realm it belongs to */

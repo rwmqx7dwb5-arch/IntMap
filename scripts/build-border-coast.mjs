@@ -54,6 +54,7 @@ import { fileURLToPath } from 'node:url';
 import { buildWater } from './bordercoast/water.mjs';
 import { ringArea } from './histborders/geom.mjs';
 import { OPENHISTORICALMAP } from './lib/upstream-cadence.mjs';
+import { clioCoverageOnly } from '../js/border-coast.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data', 'border-coast.js');
@@ -295,12 +296,25 @@ export function discoverBundles(dir = join(ROOT, 'data')) {
   return out;
 }
 
+function clioRingsWithoutFrontier(d, global) {
+  if (global !== '__HISTCLIO') return new Set();
+  const coverage = clioCoverageOnly(d.feats);
+  const withheld = new Set(), evidenced = new Set();
+  for (const row of d.feats) {
+    const rings = coverage.has(row) ? withheld : evidenced;
+    for (const poly of row[8]) for (const ri of poly) rings.add(ri);
+  }
+  for (const ri of evidenced) withheld.delete(ri);
+  return withheld;
+}
+
 function markAll(W, cut, sets) {
   const out = {};
   for (const s of sets) {
     const d = loadBundle(s.file, s.global);
     const c = cut == null ? inlandKmFor(s.global) : cut;
-    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((r) => markRing(W, r, c)) };
+    const noFrontier = clioRingsWithoutFrontier(d, s.global);
+    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((r, i) => noFrontier.has(i) ? 0 : markRing(W, r, c)) };
     const zero = d.rings.reduce((a, r) => a + (ringArea(closedRing(r)) === 0 ? 1 : 0), 0);
     console.log('  ' + s.key + ': ' + d.rings.length + ' rings, ' + zero + ' of them enclosing no area at the stored precision (not stroked)');
   }
@@ -443,6 +457,7 @@ function check(step) {
     ok(got && (got.inlandKm || INLAND_KM) === inlandKmFor(s.global), s.key + ': marked with a band of ' + (got && (got.inlandKm || INLAND_KM)) + ' km, but the record band is ' + inlandKmFor(s.global));
     ok(got && got.draw.length === d.rings.length, s.key + ': one entry per ring');
     if (!got || got.draw.length !== d.rings.length) continue;
+    const noFrontier = clioRingsWithoutFrontier(d, s.global);
     let mism = 0, badShape = 0, tried = 0;
     for (let i = 0; i < d.rings.length; i++) {
       const V = closedRing(d.rings[i]), E = V.length - 1, v = got.draw[i];
@@ -456,7 +471,7 @@ function check(step) {
       }
       if (i % step) continue;
       tried++;
-      const re = markRing(W, d.rings[i], inlandKmFor(s.global));
+      const re = noFrontier.has(i) ? 0 : markRing(W, d.rings[i], inlandKmFor(s.global));
       if (JSON.stringify(re) !== JSON.stringify(v)) mism++;
     }
     ok(badShape === 0, s.key + ': every entry is 0, 1 or ordered in-range runs (' + badShape + ' bad)');
