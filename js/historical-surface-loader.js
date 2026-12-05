@@ -5,6 +5,7 @@ const index = import.meta.glob('../data/historical-surface/index.json', { import
 const readIndex = index['../data/historical-surface/index.json'];
 let entries;
 const downloads = new Map();
+let reference;
 
 function readSurface(entry, read) {
   const url = 'data/historical-surface/' + entry.file;
@@ -23,4 +24,14 @@ export async function loadHistoricalSurfaces(day, exact, read) {
   entries ||= readIndex().then(surfaceIndex).catch(error => { entries = null; throw error; });
   const selected = datedSurfaces(await entries, day, exact);
   return (await Promise.all(selected.map(entry => readSurface(entry, read)))).filter(Boolean);
+}
+
+export function loadMarineReference(read) {
+  return reference ||= read('data/historical-marine-reference.json.gz').then(doc => {
+    if (doc?.version !== 1 || !Array.isArray(doc.features) || !doc.source?.attribution ||
+        !/^[a-f0-9]{64}$/.test(doc.baseline) || !/^[a-f0-9]{64}$/.test(doc.source.sha256)) {
+      throw new Error('Invalid marine reference');
+    }
+    return { priority: 0, source: {...doc.source, baseline:doc.baseline}, features: doc.features };
+  }).catch(error => { reference = null; throw error; });
 }

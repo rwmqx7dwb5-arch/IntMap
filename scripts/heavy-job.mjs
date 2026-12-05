@@ -33,6 +33,11 @@ const adminDerivedOutputs = [
 ];
 
 const JOBS = Object.freeze({
+  'hist-coverage-marine-reference': {
+    script: 'scripts/build-historical-marine-reference.mjs',
+    outputs: ['data/historical-marine-reference.json.gz'],
+    steps: [[]],
+  },
   'hist-clio': {
     script: 'scripts/build-hist-clio.mjs',
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json'],

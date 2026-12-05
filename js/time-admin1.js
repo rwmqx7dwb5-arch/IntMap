@@ -1683,13 +1683,15 @@ export function timeAdmin1(HOST) {
           const modulesP = load();
           // Original outlines and dated surface observations supplement the base coverage.
           // A missing optional chunk must leave the archived outlines and reference land usable.
-          const evidenceP = needsLand ? import('./historical-surface-loader.js').then(surfaces => current()
-            ? surfaces.loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))) : []).catch(() => []) : [];
+          const surfaceP = needsLand ? import('./historical-surface-loader.js').then(surfaces => current() ? Promise.all([
+            surfaces.loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))).catch(() => []),
+            surfaces.loadMarineReference(url => import('./data-door.js').then(m => m.loadData(url))).catch(() => null),
+          ]) : [[],null]).catch(() => [[],null]) : [[],null];
           const facesP = needsLand ? modulesP.then(modules => modules && current()
             ? import('./historical-coverage-faces.js').then(faces => current() ? faces.loadCoverageFaces(
               fc.features, _ymd(...partsOfDay(when)), { geometryKey: BC().geometryKey, polysOf: modules[0].polysOf },
             ) : null) : null).catch(() => null) : null;
-          const [modules, earth, evidence, faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP, facesP]);
+          const [modules, earth, [evidence,marineReference], faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], surfaceP, facesP]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
           const land = earth.flatMap(f => M.polysOf(f.geometry)).concat((coast || []).flatMap(M.polysOf));
@@ -1706,7 +1708,7 @@ export function timeAdmin1(HOST) {
             g.polys.push(...polys);
           }
           const units = fc.features.map(f => ({ polys: M.polysOf(faces?.shapes.get(f) || f.geometry) }));
-          const request = startHistoricalCoverage(pol, units, M.unknownGround, { land, evidence });
+          const request = startHistoricalCoverage(pol, units, M.unknownGround, { land, evidence, marineReference });
           ticket.cancel = request.cancel;
           const [r, by] = await Promise.all([request.promise, claims()]);
           if (!r || !current()) return;
@@ -1727,6 +1729,7 @@ export function timeAdmin1(HOST) {
           if (!current() || !L.has(FILL) || !L.has(LBL)) return;
           const stats = m => ({ pct: m.pct, pctArea: m.pctArea, none: m.zero, partial: m.partial, full: m.full });
           last = { ...stats(r.measure), dated: r.datedMeasure && stats(r.datedMeasure), claims: k, surfaceSources: r.surfaceSources,
+            referenceSurfaceSources:r.referenceSurfaceSources,
             faceSources: faces?.sources || [] };
           sig = [fc, newer, lang, unknown, coast, when];
           declare();
@@ -2048,7 +2051,8 @@ export function timeAdmin1(HOST) {
         kn = (scope.none + scope.partial) ? ' ' + _LT.arr(LA('For ' + N + ' present-day countries no source shows their subdivisions on this date, and for ' + Q + ' only partly; records of the time cover ' + P + '% of that ground, and the rest is hatched.',
                                'この日付の地方区分をどの資料も示していない今日の国が ' + N + '、一部だけの国が ' + Q + '。その土地のうち当時の記録があるのは ' + P + '% で、残りには斜線を引いている。')) : '';
         if (scope.none + scope.partial) {
-          const credits = [...new Set((K.surfaceSources || []).map(({ source }) => source.attribution))].join(' · ');
+          const credits = [...new Set([...(K.referenceSurfaceSources || []), ...(K.surfaceSources || [])]
+            .map(({ source }) => source.attribution))].join(' · ');
           kn += ' ' + _LT.arr(LA('Land is measured against today’s coastline, with dated observations where available.',
                                  '陸域は現在の海岸線を基準とし、年代付きの観測がある範囲ではその記録を使う。'));
           if (credits) kn += ' ' + credits;

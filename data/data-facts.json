@@ -999,6 +999,21 @@
    },
    "unstated": []
   },
+  "data/historical-marine-reference.json.gz": {
+   "cadence": "static",
+   "cadenceBasis": "derived",
+   "asOf": null,
+   "describes": {
+    "extent": "Global marine shore corrections where Natural Earth 1:10m reference land overlaps a pinned OpenStreetMap land exterior",
+    "method": "Subtract the matching OSM exterior land from the coarse Natural Earth land. Do not cut enclosed waters or coarse islands without matching land in the reference tile.",
+    "resolution": "Natural Earth 1:10m and the OSM coastline supplied at 10 m simplification, with polygon intersection coordinates retained",
+    "completeness": "Only coastal disagreements with matching land are retained",
+    "accuracy": "A present reference for the coverage calculation. Dated land and water evidence can override it."
+   },
+   "unstated": [
+    "period"
+   ]
+  },
   "data/land-mask.png": {
    "cadence": "P1Y",
    "cadenceBasis": "measured",

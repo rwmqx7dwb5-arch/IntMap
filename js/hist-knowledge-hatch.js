@@ -24,12 +24,14 @@ const collection = features => ({ type: 'FeatureCollection', features });
 /* Coverage targets are today's comparison ground. Political outlines can
    contain territorial waters; use the coast before measuring or shading them.
    Keep the dated source geometries themselves as the inputs for known ground. */
-function restrictToLand(polities, land, evidence) {
+function restrictToLand(polities, land, evidence, marineReference) {
   const masks = land.map(polygon => ({
     polygon, box: bboxOf([polygon]), shape: feature({ type: 'Polygon', coordinates: polygon }),
   }));
   const observations = indexObservations(evidence);
+  const ocean = indexObservations(marineReference ? [marineReference] : []);
   const sources = new Set();
+  const referenceSources = new Set();
   const referencePolities = [];
   const clipped = polities.map(pol => {
     const baseline = [];
@@ -49,13 +51,14 @@ function restrictToLand(polities, land, evidence) {
         const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
         if (mask) reference = polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry);
       }
+      reference = applyObservations(polygon, box, reference, ocean, referenceSources);
       for (const part of reference) baseline.push(part);
       return applyObservations(polygon, box, reference, observations, sources);
     });
     referencePolities.push({ ...pol, polys: baseline });
     return { ...pol, polys };
   });
-  return { polities: clipped, referencePolities, sources: [...sources] };
+  return { polities: clipped, referencePolities, sources: [...sources], referenceSources:[...referenceSources] };
 }
 
 function indexObservations(evidence) {
@@ -171,8 +174,8 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  const surface = opts.land ? restrictToLand(polities, opts.land, opts.evidence)
-    : { polities, referencePolities: polities, sources: [] };
+  const surface = opts.land ? restrictToLand(polities, opts.land, opts.evidence, opts.marineReference)
+    : { polities, referencePolities: polities, sources: [], referenceSources:[] };
   polities = surface.polities;
   const res = opts.res || KNOW.res;
   const m = measure(surface.referencePolities, units, res);
@@ -202,5 +205,6 @@ export function unknownGround(polities, units, opts = {}) {
     const label = gapLabel(missing, resolution);
     if (label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: label }, properties });
   }
-  return { measure: m, datedMeasure, surfaceSources: surface.sources, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
+  return { measure: m, datedMeasure, surfaceSources: surface.sources, referenceSurfaceSources:surface.referenceSources,
+    areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
 }
