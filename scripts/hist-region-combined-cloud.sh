@@ -38,4 +38,3 @@ node --test tests/hist-region-americas-chile-checks.test.mjs tests/hist-region-a
   tests/hist-coverage-depth-checks.test.mjs tests/hist-admin-shared-frontiers-checks.test.mjs \
   tests/reviewed-admin-geometry-checks.test.mjs tests/hist-dispute-spans-checks.test.mjs
 printf '%s\n' "$GITHUB_SHA" > "$out/verified-revision.txt"
-\n
