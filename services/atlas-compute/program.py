@@ -12,6 +12,9 @@ from pathlib import Path
 
 WORK = Path("/work")
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
+EXTENSIONS = Path("/opt/intmap/extensions")
+# Leave room for base64, columns, provenance, and the worker's response envelope.
+SQL_FILE_MAX = 5 * 1024 * 1024
 
 
 def checked_name(name):
@@ -55,19 +58,119 @@ def run_python(req, directory, inputs, filenames):
     return {"result": values.get("result"), "stdout": stream.getvalue()}
 
 
+def position_widths(geometry):
+    if not isinstance(geometry, dict):
+        return set()
+    if geometry.get("type") == "GeometryCollection":
+        children = geometry.get("geometries")
+        return set().union(*(position_widths(child) for child in children)) if isinstance(children, list) else set()
+    widths = set()
+    pending = [geometry.get("coordinates")]
+    while pending:
+        coordinates = pending.pop()
+        if not isinstance(coordinates, list) or not coordinates:
+            continue
+        if all(type(value) in (int, float) for value in coordinates):
+            widths.add(len(coordinates))
+        else:
+            pending.extend(coordinates)
+    return widths
+
+
+def load_spatial_input(connection, index, value, directory):
+    if not isinstance(value, dict) or value.get("type") != "FeatureCollection":
+        return None
+    intmap = value.get("intmap")
+    dataset = intmap.get("dataset") if isinstance(intmap, dict) else None
+    dataset = dataset if isinstance(dataset, dict) else {}
+    table = f"input_{index}_geo"
+    path = directory / f"{table}.ndjson"
+    with path.open("w", encoding="utf-8") as stream:
+        for row, feature in enumerate(value["features"]):
+            geometry = feature.get("geometry")
+            widths = position_widths(geometry)
+            input_dimension = feature.get("coordinateLayout", dataset.get("coordinateLayout"))
+            keeps_ordinates = len(widths) <= 1 and widths <= {2, 3} and input_dimension not in ("XYM", "XYZM")
+            stream.write(json.dumps({
+                "row_index": row, "feature_id": feature.get("id"), "properties": feature.get("properties"),
+                "raw_geometry": geometry, "keeps_ordinates": keeps_ordinates,
+            }) + "\n")
+    connection.execute(f"""
+        CREATE TABLE {table} AS
+        WITH parsed AS (
+            SELECT *, CASE WHEN keeps_ordinates THEN TRY(ST_GeomFromGeoJSON(raw_geometry)) END AS decoded
+            FROM read_json(?, format = 'newline_delimited', columns = {{
+                row_index: 'BIGINT', feature_id: 'JSON', properties: 'JSON',
+                raw_geometry: 'JSON', keeps_ordinates: 'BOOLEAN'
+            }})
+        ), checked AS (
+            SELECT *, TRY(ST_IsValid(decoded)) IS TRUE AS valid FROM parsed
+        )
+        SELECT row_index, feature_id, properties, raw_geometry,
+            CASE WHEN valid THEN decoded END AS geometry,
+            CASE WHEN raw_geometry IS NULL THEN 'missing'
+                 WHEN NOT keeps_ordinates THEN 'unsupported_dimensions'
+                 WHEN NOT valid THEN 'invalid'
+                 ELSE 'available' END AS geometry_status
+        FROM checked
+    """, [str(path)])
+    coordinate_reference = dataset.get("crs") or value.get("crs") or "EPSG:4326"
+    coverage = dict(connection.execute(f"SELECT geometry_status, count(*) FROM {table} GROUP BY geometry_status").fetchall())
+    return {"table": table, "crs": coordinate_reference, "sourceCrs": dataset.get("sourceCrs"), "coverage": coverage,
+            "time": dataset.get("time"), "fields": dataset.get("fieldStatements", dataset.get("fields")),
+            "provenance": dataset.get("provenance"), "model": "planar"}
+
+
+def sql_batches(result, names):
+    written = 0
+    while batch := result.fetchmany(1024):
+        for row in batch:
+            value = json_value(dict(zip(names, row)))
+            line = (json.dumps(value, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+            written += len(line)
+            if written > SQL_FILE_MAX:
+                raise ValueError("SQL output exceeded the transfer envelope. Partition the query with a stable key.")
+            yield value, line
+
+
+def spatial_rows(result, names, output):
+    if output is None:
+        return [value for value, _ in sql_batches(result, names)]
+    with output.open("wb") as stream:
+        count = 0
+        for _, line in sql_batches(result, names):
+            stream.write(line)
+            count += 1
+    return {"file": output.name, "format": "ndjson", "rows": count}
+
+
 def run_sql(req, directory, inputs, filenames):
     import duckdb
 
+    spatial = req["engine"] == "duckdb-spatial"
     connection = duckdb.connect(config={
         "autoinstall_known_extensions": "false", "autoload_known_extensions": "false",
         "allow_community_extensions": "false", "allow_unsigned_extensions": "false",
         "threads": "2", "memory_limit": "384 MiB", "temp_directory": str(directory),
+        **({"extension_directories": [str(EXTENSIONS)]} if spatial else {}),
     })
     try:
+        spatial_inputs = []
+        if spatial:
+            connection.execute("LOAD spatial")
         for i, data in enumerate(inputs):
+            data_rows = rows(data)
+            if spatial:
+                observation = load_spatial_input(connection, i, data, directory)
+                if observation:
+                    spatial_inputs.append(observation)
+                    if not any(data_rows):
+                        connection.execute(f"CREATE TABLE input_{i} (row_index BIGINT)")
+                        connection.execute(f"INSERT INTO input_{i} SELECT row_index FROM input_{i}_geo")
+                        continue
             path = str(directory / f"input_{i}.json")
             with open(path, "w", encoding="utf-8") as stream:
-                json.dump(rows(data), stream)
+                json.dump(data_rows, stream)
             connection.read_json(path, format="array").create(f"input_{i}")
         readers = {".json": connection.read_json, ".csv": connection.read_csv, ".parquet": connection.read_parquet}
         for i, (name, path) in enumerate(filenames.items()):
@@ -85,14 +188,20 @@ def run_sql(req, directory, inputs, filenames):
         names = [column["name"] for column in columns]
         if len(set(names)) != len(names):
             raise ValueError("Give each selected column a unique name")
-        return {"result": [dict(zip(names, row)) for row in result.fetchall()],
-                "columns": columns, "fileTables": list(filenames)}
+        output = None
+        if spatial and req.get("outputs"):
+            if len(req["outputs"]) != 1 or not (name := checked_name(req["outputs"][0])).endswith(".ndjson"):
+                raise ValueError("Declare one .ndjson output file for a spatial SELECT")
+            output = directory / name
+        rows_out = spatial_rows(result, names, output) if spatial else [dict(zip(names, row)) for row in result.fetchall()]
+        return {"result": rows_out, "columns": columns, "fileTables": list(filenames),
+                **({"spatialInputs": spatial_inputs} if spatial else {})}
     finally:
         connection.close()
 
 
 def execute(req, directory=WORK):
-    runner = {"python": run_python, "duckdb": run_sql}.get(req.get("engine"))
+    runner = {"python": run_python, "duckdb": run_sql, "duckdb-spatial": run_sql}.get(req.get("engine"))
     if runner is None:
         raise ValueError("Unknown program engine")
     filenames = {}
@@ -119,7 +228,7 @@ def execute(req, directory=WORK):
             raise ValueError(f"Output file {name!r} is missing")
         files.append({"name": name, "encoding": "base64", "content": base64.b64encode(path.read_bytes()).decode("ascii")})
     metrics = {"python": sys.version.split()[0]}
-    if req["engine"] == "duckdb":
+    if req["engine"] in ("duckdb", "duckdb-spatial"):
         import duckdb
         metrics["duckdb"] = duckdb.__version__
     if sys.platform.startswith("linux"):
