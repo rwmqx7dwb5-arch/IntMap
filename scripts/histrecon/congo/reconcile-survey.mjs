@@ -7,6 +7,31 @@ import { archivalEdges } from '../../../js/hist-archival-territory.js';
 import { answeredSpans, recordUnits, samplePoints } from '../../build-hist-admin-fill.mjs';
 import { territory } from '../../histsurveys/congo.mjs';
 
+export const GOVERNANCE = {
+  'data/hist-admin-recon.js': {
+    publisher: 'IntMap',
+    url: 'https://github.com/rwmqx7dwb5-arch/IntMap/tree/main/scripts/histrecon',
+    licence: 'IntMap licence and original per-record third-party terms (LICENSE §5)',
+    licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/LICENSE',
+    attribution: true,
+    paidBy: 'IntMap — reconstructed historical first-level divisions: dossiers of cited facts',
+    retrievedAt: '2026-12-05', generatedAt: '2026-12-05', asOf: '1940–1960',
+    period: { start: '1940-01-01', end: '1960-06-30' },
+    extent: 'Reconstructed Équateur and Katanga periods in Belgian Congo',
+    method: 'Apply the existing survey-coverage test and split the reconstructed date intervals around the dated survey.',
+    resolution: 'All reconstruction coordinates are preserved at the original precision; split dates keep the survey date precision.',
+    completeness: 'Every reconstructed Congo row is checked against the dated surveys. All other rows, dates, rings and sources are preserved.',
+    accuracy: 'The unchanged rows, rings and provenance are verified by digest; a split is checked against the actual survey interval.',
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'verified the published reconstruction and archived survey windows on 2026-12-05',
+      expires: 'when the reconstruction or the dated survey changes', canon: 'scripts/histrecon/congo/reconcile-survey.mjs' },
+    schema: 'scripts/build-hist-admin-recon.mjs --check',
+    quality: { rows: 6, missing: 0, outOfRange: 0, duplicates: 0 },
+    priority: { rank: 'dated survey', over: 'reconstructed Congo units with enough of their ground answered by the survey' },
+    builtBy: 'scripts/histrecon/congo/reconcile-survey.mjs',
+  },
+};
+
 const legacy = new URL('../../../data/hist-admin-recon.js', import.meta.url);
 const survey = 'data/hist-admin-surveys-congo.js';
 const prefix = 'window.__HISTADMRECON=';

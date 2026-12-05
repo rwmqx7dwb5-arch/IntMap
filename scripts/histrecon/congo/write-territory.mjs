@@ -16,7 +16,7 @@ export const GOVERNANCE = {
         "url": "https://libcatalog.ugent.be/view/iiif/presentation/32RUG_INST/12295196860009161/canvas/13295196070009161?iiifVersion=3",
         "licence": "unknown",
         "licenceUrl": "https://libcatalog.ugent.be/view/iiif/presentation/32RUG_INST/12295196860009161/canvas/13295196070009161?iiifVersion=3",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "A.-J. Wauters — Carte de l’État indépendant du Congo (1889)"
       },
@@ -25,7 +25,7 @@ export const GOVERNANCE = {
         "url": "https://research.dial.uclouvain.be/server/api/core/bitstreams/42dd30f6-e4d3-4c15-bdc0-486f4e2b6b14/content#page=56",
         "licence": "Public domain",
         "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "A.-J. Wauters — Croquis politique de l’État indépendant du Congo (1895)"
       },
@@ -34,7 +34,7 @@ export const GOVERNANCE = {
         "url": "https://www.dekamer.be/FLWB/PDF/digidoc/DPS/K3040/K30400005/K30400005.pdf#page=176",
         "licence": "Public domain",
         "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "J.-L. Goffart — Carte politique de l’État indépendant du Congo (1907)"
       },
@@ -43,7 +43,7 @@ export const GOVERNANCE = {
         "url": "https://www.bimcc.org/mih66",
         "licence": "unknown",
         "licenceUrl": "https://www.bimcc.org/mih66",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "Hector d’Espouy — Congo Belge, Carte Politique (1910)"
       },
@@ -52,7 +52,7 @@ export const GOVERNANCE = {
         "url": "https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28",
         "licence": "unknown",
         "licenceUrl": "https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "J. Dosseray — Nouvelle carte officielle du Congo belge (1912)"
       },
@@ -61,7 +61,7 @@ export const GOVERNANCE = {
         "url": "https://collections.lib.uwm.edu/digital/collection/agdm/id/34222",
         "licence": "unknown",
         "licenceUrl": "https://collections.lib.uwm.edu/digital/collection/agdm/id/34222",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "Belgian Ministry of Colonies — Congo belge, four sheets (1926)"
       },
@@ -70,7 +70,7 @@ export const GOVERNANCE = {
         "url": "https://hdl.handle.net/2268.1/2707",
         "licence": "Public domain",
         "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "Belgian Ministry of Colonies — Congo belge, carte politique et administrative (1940)"
       },
@@ -79,7 +79,7 @@ export const GOVERNANCE = {
         "url": "https://donum.uliege.be/handle/2268.1/10600?locale=en",
         "licence": "Public domain",
         "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "Belgian Ministry of Colonies — Le Congo belge, Les transports publics (1957 base map)"
       },
@@ -88,7 +88,7 @@ export const GOVERNANCE = {
         "url": "https://esmis.nal.usda.gov/sites/default/release-files/jq085j963/sf2688339/z603r1764/ERSF-03-07-1962_The_Agricultural_Economy_of_the_Belgian_Congo_and_Ruanda-Urundi.pdf#page=5",
         "licence": "Public domain",
         "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
-        "attribution": true,
+        "attribution": false,
         "creditRequired": false,
         "paidBy": "U.S. Department of Agriculture — Belgian Congo and Ruanda-Urundi (1960)"
       }
@@ -96,8 +96,13 @@ export const GOVERNANCE = {
     accuracy: 'The boundary follows each source at its resolution. Coastline and segments withheld by the source review are omitted from the national and subdivision strokes.',
     cadence: 'static',
     cadenceBasis: { kind: 'measured', observed: 'archival outlines and their documented dates checked on 2026-12-05', expires: 'when a finer dated exterior becomes available', canon: 'scripts/histsurveys/congo.mjs territory' },
-    retrievedAt: '2026-12-05', generatedAt: '2026-12-05',
+    retrievedAt: '2026-12-05', generatedAt: '2026-12-05', asOf: '1888–1960',
     schema: 'scripts/histrecon/congo/topology.mjs',
+    priority: { disjoint: [
+      '1888–1891 exterior', '1895–1906 exterior', '1907 exterior', '1910 exterior',
+      '1912 and 1914 exterior', '1926 exterior', '1940 exterior', '1957 exterior', 'June 1960 exterior',
+    ] },
+    quality: { rows: 13, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/histrecon/congo/write-territory.mjs',
   },
 };
