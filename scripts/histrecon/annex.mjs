@@ -41,12 +41,20 @@ export function annexPolys(ax, features) {
   return round6(out);
 }
 
-/** the assembler's candidate list with every annex entry of `key` applied (the list itself when there is none) */
-export function applyAnnex(key, list, log = () => {}, readAtoms = (file) => JSON.parse(fs.readFileSync(path.join(cacheDir(), file), 'utf8')).features) {
+function annexAtoms(file) {
+  if (path.basename(file) !== file) throw new Error('An annex atom must be a file name');
+  const tracked = new URL('./annex-atoms/' + encodeURIComponent(file), import.meta.url);
+  return JSON.parse(fs.readFileSync(fs.existsSync(tracked) ? tracked : path.join(cacheDir(), file), 'utf8')).features;
+}
+
+/** A dossier tests disjoint pieces on their own merits. A mainland survey
+ *  may answer the mainland on a date without answering an outlying island. */
+export function applyAnnex(key, list, log = () => {}, readAtoms = annexAtoms, independent = false) {
   const f = annexFile(key);
   if (!fs.existsSync(f)) return list;
   let out = list;
   for (const ax of JSON.parse(fs.readFileSync(f, 'utf8')).annex || []) {
+    if (independent && !out.some(c => c.unit.id === ax.unit)) continue;
     const add = annexPolys(ax, readAtoms(ax.atoms.file));
     const S = ymd(ax.from), E = ymd(addDays(ax.to, 1)), next = [];
     let hit = 0;
@@ -55,8 +63,14 @@ export function applyAnnex(key, list, log = () => {}, readAtoms = (file) => JSON
       hit++;
       const a = Math.max(c.from, S), b = Math.min(c.to, E);
       const iso = (n) => String(n).replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3');
+      const span = { ...c.span, from: iso(a), to: b === c.to ? c.span.to : iso(b) };
+      const annex = (c.annex || []).concat(ax.id);
+      if (independent) {
+        next.push(c, { ...c, from: a, to: b, span, polys: () => add, annex });
+        continue;
+      }
       if (c.from < a) next.push({ ...c, to: a, span: { ...c.span, to: iso(a) } });
-      next.push({ ...c, from: a, to: b, span: { ...c.span, from: iso(a), to: b === c.to ? c.span.to : iso(b) }, polys: c.polys.concat(add), annex: (c.annex || []).concat(ax.id) });
+      next.push({ ...c, from: a, to: b, span, polys: c.polys.concat(add), annex });
       if (c.to > b) next.push({ ...c, from: b, span: { ...c.span, from: iso(b) } });
     }
     if (!hit) throw new Error('annex ' + ax.id + ': the record ' + key + ' has no span of «' + ax.unit + '» between ' + ax.from + ' and ' + ax.to);
@@ -80,7 +94,7 @@ export function annexProblems(key, stated) {
     if (!(ax.atoms && ax.atoms.file && ax.atoms.dataset && Array.isArray(ax.atoms.names) && ax.atoms.names.length)) out.push(tag + ': name the atom set (file, dataset) and the atoms');
     if (!(typeof ax.fact === 'string' && ax.fact.length > 60 && Array.isArray(ax.cite) && ax.cite.length && ax.cite.every((c) => c && typeof c.cite === 'string'))) out.push(tag + ': state the fact and cite it');
     if (stated && !stated.units.has(ax.unit)) out.push(tag + ': the assembler states no unit «' + ax.unit + '»');
-    if (stated && (ax.to >= stated.scopeEnd)) out.push(tag + ': ' + ax.to + ' is outside the assembler’s scope (ends before ' + stated.scopeEnd + ')');
+    if (stated && ax.to >= stated.scopeEnd) out.push(tag + ': ' + ax.to + ' is outside the assembler’s scope (ends before ' + stated.scopeEnd + ')');
   }
   return out;
 }

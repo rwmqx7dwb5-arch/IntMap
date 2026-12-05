@@ -657,7 +657,10 @@ async function build(region = TOP) {
         polys: () => spanOutline(s, ids => unionOf(D.atomSet, ids), u.id + ' span ' + k,
           s.edge ? polys => edgePolys(polys, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : undefined) });
     }
-    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
+    const key = path.basename(file, '.json');
+    groups.push({ key, country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length,
+      unresolved: (D.unresolved || []).length, list: applyAnnex(key, list, x => console.error('    ' + x), undefined, true),
+      parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
   }
   for (const m of await assemblers(region)) {
     if (ONLY && m.COUNTRY !== ONLY) continue;
@@ -873,12 +876,14 @@ export async function fineUnits(recordKey) {
       const cats = new Map([[D.atomSet, await am.catalogue(atomCountriesOf(D))], [D.clipTo.atomSet, await em.catalogue([D.clipTo.country])]]);
       ectx = edgeContext(D, geomOf, (set) => cats.get(set));
     }
+    const scopeEnd = addDay(norm(D.scope.to)), candidates = [];
     for (const u of D.units) for (const [k, s] of u.spans.entries()) {
       if (gapOfRegion(spanRegion(f, s))?.fullGeometry) continue;
-      const coords = spanOutline(s, ids => cachedUnion(D.atomSet, ids, geom), u.id + ' span ' + k,
-        s.edge && ectx ? polys => edgePolys(polys, s, ectx) : undefined);
-      out.push({ id: u.id, coords });
+      candidates.push({unit: u, span: s, from: ymd(norm(s.from)), to: ymd(s.to != null ? norm(s.to) : scopeEnd),
+        polys: () => spanOutline(s, ids => cachedUnion(D.atomSet, ids, geom), u.id + ' span ' + k,
+          s.edge && ectx ? polys => edgePolys(polys, s, ectx) : undefined)});
     }
+    for (const c of applyAnnex(recordKey, candidates, undefined, undefined, true)) out.push({ id: c.unit.id, coords: c.polys() });
   }
   for (const m of await assemblers()) {
     if (m.KEY !== recordKey) continue;
@@ -1049,6 +1054,11 @@ async function check() {
   const asmSpans = new Map();
   for (const m of asmAll) if (typeof m.statedSpans === 'function') asmSpans.set(m.KEY, m.statedSpans());
   for (const m of asmAll) for (const p of annexProblems(m.KEY, asmSpans.get(m.KEY))) F(p);
+  for (const file of dossierFiles()) {
+    const D = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const stated = { units: new Map(D.units.map(u => [u.id, u.spans])), scopeEnd: addDay(norm(D.scope.to)) };
+    for (const p of annexProblems(path.basename(file, '.json'), stated)) F(p);
+  }
   for (const n of (fs.existsSync(path.join(ROOT, 'scripts', 'histrecon', 'annex')) ? fs.readdirSync(path.join(ROOT, 'scripts', 'histrecon', 'annex')) : []))
     if (!asmSpans.has(n.replace(/\.json$/, ''))) F('scripts/histrecon/annex/' + n + ' names no assembler KEY');
   /* every file of the record — the one without a region and each region's — against the dossiers of ITS region only:

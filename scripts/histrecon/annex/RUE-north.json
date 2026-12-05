@@ -1,0 +1,58 @@
+{
+ "annex": [
+  {
+   "id": "novaya-zemlya-imperial-governorate",
+   "unit": "RUE:Arkhangelsk",
+   "from": "1891-11-28",
+   "to": "1917-11-06",
+   "atoms": {
+    "file": "novaya-zemlya-ne10m.geojson",
+    "dataset": "Natural Earth Admin 1 1:10m ca96624 / Arkhangelsk RUS-2354, six complete island polygons",
+    "names": [
+     "Novaya Zemlya archipelago"
+    ]
+   },
+   "within": [
+    [
+     50.9,
+     70.36
+    ],
+    [
+     69.75,
+     70.36
+    ],
+    [
+     69.75,
+     77.21
+    ],
+    [
+     50.9,
+     77.21
+    ],
+    [
+     50.9,
+     70.36
+    ]
+   ],
+   "fact": "The archive records direct administration by the Arkhangelsk governor and transfer of the same commission to the provincial zemstvo. The Provisional Government statute expressly names Novaya Zemlya within Arkhangelsk Governorate. No county assignment is inferred. Bounds only select whole islands; Natural Earth supplies their reference coastline.",
+   "cite": [
+    {
+     "cite": "State Archive of Arkhangelsk Oblast, Administrative Territorial Division, p. 87",
+     "url": "https://gaao29.ru/fondy/%D0%90%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%B8%D0%B2%D0%BD%D0%BE-%D1%82%D0%B5%D1%80%D1%80%D0%B8%D1%82%D0%BE%D1%80%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%B4%D0%B5%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%2018-20%20%D0%B2%D0%B2.pdf#page=87"
+    },
+    {
+     "cite": "Provisional Government, Special Journal 10b, annex to section V, 17 June 1917 O.S.",
+     "url": "https://docs.historyrussia.org/ru/nodes/33901"
+    },
+    {
+     "cite": "A. P. Engelhardt, Russian North, 1897 (governor’s firsthand account)",
+     "url": "https://www.prlib.ru/item/442560"
+    },
+    {
+     "cite": "Imperial Russian hydrographic chart of Novaya Zemlya, 1909 (cross-check for the island group)",
+     "url": "https://geoportal.rgo.ru/record/22733"
+    }
+   ]
+  }
+ ]
+}
