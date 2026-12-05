@@ -135,8 +135,8 @@ test('deep-tier-reds ③ every showcase example\'s drawn.admin is a first-level 
  *    reconstruction it walks. It now walks them in ~50 ms. ⚠ That alone did not move the throttled end-to-end time out
  *    of its noise (27–30 s after): the rest of the competition is the subdivisions' other page work and rendering.
  *    This holds the new walk to the old one's ANSWER on the real
- *    records at the instant the spec uses: the old rule restated (first stroke of every undirected segment on the
- *    1e-5° grid, a run split where a stroke was dropped, a zero-length step skipped) must give the identical collection. */
+ *    records at the instant the spec uses: the first stroke of every exact undirected segment,
+ *    a run split where a stroke was dropped, and a zero-length step skipped. */
 test('deep-tier-reds ④ strokedOnce strikes exactly the first copy of every shared edge, on the 1916 subdivisions', async () => {
   globalThis.window = globalThis.window || {};
   const { IntMapBorderCoast: BC } = await import('../js/border-coast.js');
@@ -149,9 +149,9 @@ test('deep-tier-reds ④ strokedOnce strikes exactly the first copy of every sha
     for (const poly of f[8]) for (const ri of poly) features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: b.rings[ri] }, properties: { r: ri } });
   }
   assert.ok(features.length > 1000, 'the discovery finds the subdivisions of 1916: ' + features.length);
-  /* the rule as #1020 wrote it, with a string per edge — slow, and only here */
+  /* Independent reference, with a string per edge. */
   const seen = new Set(), want = [];
-  const k = (p) => Math.round((p[0] + 360) * 1e5) + ',' + Math.round((p[1] + 90) * 1e5);
+  const k = ([x, y]) => x + ',' + y;
   for (const f of features) {
     const c = f.geometry.coordinates, out = []; let run = null;
     for (let i = 0; i + 1 < c.length; i++) {

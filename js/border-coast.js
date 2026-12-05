@@ -250,17 +250,20 @@ export const IntMapBorderCoast = (function () {
   // when the source's collinear vertices become available.
   const nodeTables=new WeakMap();
   const Y=33554432;
-  const vk=p=>Math.round((p[0]+360)*1e5)*Y+Math.round((p[1]+90)*1e5);
+  function vertexKey([lon, lat]) {
+    const x = Math.round(lon * 1e5), y = Math.round(lat * 1e5);
+    return lon === x / 1e5 && lat === y / 1e5 ? (x + 36000000) * Y + y + 9000000 : lon + ',' + lat;
+  }
   function strokeNodes(rows){
     let table=nodeTables.get(rows);
     if(table) return table;
     const edges=new Map();
     let extra=0;
     for(const [a,b,...cuts] of rows){
-      const key=vk(a);
+      const key=vertexKey(a);
       let ends=edges.get(key);
       if(!ends) edges.set(key,ends=new Map());
-      ends.set(vk(b),cuts);
+      ends.set(vertexKey(b),cuts);
       extra+=cuts.length;
     }
     table={edges,extra,results:new WeakMap()};
@@ -272,19 +275,27 @@ export const IntMapBorderCoast = (function () {
     const table=nodes?.length?strokeNodes(nodes):null;
     const cache=table?table.results:_once;
     const hit=cache.get(fc); if(hit) return hit;
-    /* a vertex is named by its position on a 1e-5° grid (~1 m — every bundle is written at 5 decimals or
-       coarser, so this is the exact coordinate as stored), packed into one integer: x·2^25 + y, exact in a
-       double (x < 72,000,000 < 2^27, y < 18,000,000 < 2^25, so the key is below 2^52). An undirected edge is the
+    /* Grid vertices pack into one exact integer below 2^52. Vertices at finer source precision
+       (surveys and cut points) get exact keys above that range. An undirected edge is the
        ordered pair of its two vertex keys, held in an open-addressed table of two Float64Arrays sized to
-       twice the segment count — no Map, no Set, no string per vertex or edge.
+       twice the segment count.
        ⚠ (deep-tier-reds) MEASURED 2026-10-08 (Node 24, this machine) on the first-level subdivisions in force at
        1916-07-01 (data/hist-admin1.js with its gap records, 3,857 rings, 387,993 segments — the reconstruction
        data/hist-admin-recon.js had grown from 6.8 MB to 17.9 MB): the previous walk (a Map from vertex to a
        small integer, looked up twice per vertex, and a Set of edges) took 490–534 ms, one long task on the
        thread that paints, per tier per instant; this walk takes 50 ms and returns the identical collection
        (tests/deep-tier-reds-checks.test.mjs ④). Under a 3× CPU throttle the old walk alone was ~1.6 s of the
-       window in which the 1916 era country borders were waiting to be drawn (tests/r410-late.spec.js).
-       LAPSES if a bundle is written finer than 1e-5° (two distinct stored points would share a key). */
+       window in which the 1916 era country borders were waiting to be drawn (tests/r410-late.spec.js). */
+    const precise = new Map();
+    function vertexId(key) {
+      if (typeof key === 'number') return key;
+      let id = precise.get(key);
+      if (id === undefined) {
+        id = 2 ** 52 + precise.size;
+        precise.set(key, id);
+      }
+      return id;
+    }
     let nSeg = 0;
     const linesOf = (g) => (g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : null);
     for (const f of fc.features) { const g = f && f.geometry; const L = g ? linesOf(g) : null; if (L) for (const c of L) nSeg += (c && c.length > 1) ? c.length - 1 : 0; }
@@ -310,16 +321,19 @@ export const IntMapBorderCoast = (function () {
       const out = [];
       for (const c of lines) {
         const m = c ? c.length : 0; if (m < 2) continue;
-        let run = null, pk = vk(c[0]);
+        let run = null, key = vertexKey(c[0]), pk = vertexId(key);
         for (let i = 0; i + 1 < m; i++) {
-          const p = c[i], q = c[i + 1], qk = vk(q);
-          if (p[0] === q[0] && p[1] === q[1]) { pk = qk; continue; }
-          const cuts=table?.edges.get(Math.min(pk,qk))?.get(Math.max(pk,qk));
+          const p = c[i], q = c[i + 1], to = vertexKey(q), qk = vertexId(to);
+          if (pk === qk) continue;
+          const direct = table?.edges.get(key)?.get(to);
+          const cuts = direct ?? table?.edges.get(to)?.get(key);
+          key = to;
           if(cuts){
-            const forward=pk<qk;
             let last=p;
             for(let j=0;j<=cuts.length;j++){
-              const next=j===cuts.length?q:cuts[forward?j:cuts.length-1-j], nk=vk(next);
+              const next=j===cuts.length?q:cuts[direct?j:cuts.length-1-j];
+              const nk=j===cuts.length?qk:vertexId(vertexKey(next));
+              if (pk === nk) continue;
               if(fresh(pk,nk)){
                 if(!run) run=[last];
                 run.push(next);
