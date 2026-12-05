@@ -191,7 +191,7 @@ test('district and village sources keep their own licences and visible credits',
   const licenses = (record) => GOVERNANCE[record.file].upstreams.filter((u) => u.creditRequired);
   const county = licenses(DEEP), village = licenses(VILLAGES);
   assert.deepEqual(county.map((u) => u.licence), ['ODbL 1.0', 'ODbL 1.0']);
-  assert.deepEqual(village.map((u) => u.licence), ['CC BY 4.0']);
+  assert.deepEqual(village.map((u) => u.licence), ['CC BY-SA 4.0']);
   for (const u of [...county, ...village]) {
     const row = sources.find((r) => r.n === u.paidBy);
     assert.ok(row?.credit && row.cite, u.paidBy);
