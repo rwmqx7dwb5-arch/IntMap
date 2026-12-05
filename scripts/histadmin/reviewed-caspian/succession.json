@@ -53,6 +53,22 @@
       "change": "The oblast was restored as Mangistau. The government's implementing decree refers to the reinstatement."
     }
   ],
+  "independentCartographicChecks": [
+    {
+      "date": "1954",
+      "scale": 7500000,
+      "source": "https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~346165~90128166:55--Kazakhskaia-SSR-",
+      "rasterSha256": "13b5cf56323d68e8245a6c54e325540386a1ba53761c2773e4761a1fcfe9ced9",
+      "finding": "The western administrative line encloses Azgir after the 1952 transfer. The generalized shoreline puts eleven of fourteen 1950 reference centres inside and the other three near the shore. Use the detailed 1950 naval plate at its own observation year."
+    },
+    {
+      "date": "1971-03",
+      "scale": 7500000,
+      "source": "https://etomesto.com/map-kazakhstan_atyrau_guryevskaya-oblast-bse/",
+      "rasterSha256": "306bc3af44d3c665c865f773af7d5b789963940019a64699475136fcc502b105",
+      "finding": "The March 1971 atlas also places all fourteen review centres in Guryev Oblast. Its preliminary geodesic outline is about five percent larger than the printed statistical area. Reconcile the outline and the scope of the printed area before using this as a full replacement."
+    }
+  ],
   "rejectedDates": {
     "1939-10-14": "The OHM west Kazakhstan relations explicitly describe this as an arbitrary mapping cut. Use the individual council decrees to date the real land changes."
   }
