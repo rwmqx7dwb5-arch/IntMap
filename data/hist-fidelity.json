@@ -156,12 +156,12 @@
     },
     {
       "year": 1975,
-      "pct": 88.24,
-      "pctArea": 86.6,
+      "pct": 88.59,
+      "pctArea": 87.05,
       "polityLand": 91.51,
-      "unitLand": 80.66,
-      "zero": 72,
-      "partial": 34,
+      "unitLand": 81.08,
+      "zero": 70,
+      "partial": 36,
       "full": 138
     },
     {
@@ -187,7 +187,7 @@
   ],
   "claims": {
     "seam": 1991,
-    "duplicate": 149,
-    "contested": 1749
+    "duplicate": 157,
+    "contested": 1753
   }
 }
