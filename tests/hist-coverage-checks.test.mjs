@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAP_RECORDS, HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -296,7 +296,7 @@ test('⑤ travelled to 1900, the page hatches only the ground it cannot answer f
       'js/border-coast.js': { IntMapBorderCoast: { marks: () => null, lineGeom: () => null, load: () => Promise.resolve(null),
                                                    onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) },
                               /* (hist-coverage-depth) the gap list is this module's other export: the real one */
-                              HIST_ADMIN_GAPS },
+                              HIST_ADMIN_GAP_RECORDS, HIST_ADMIN_GAPS },
       /* (hist-admin-continuity) the tracking ledger and its outline set: none of today's outlines here, so the only ground the
          page cannot answer for is what the records themselves say began later */
       'js/fetch-deadline.js': { jsonWithin: async (u) => {

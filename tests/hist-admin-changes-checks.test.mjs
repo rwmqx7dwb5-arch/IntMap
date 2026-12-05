@@ -102,7 +102,7 @@ test('a later survey and reverse transfer on the same ground supersede the earli
   assert.deepEqual(latest.map(f=>f.properties.transfer),[second.id]);
 });
 
-test('the reviewed Tarfaya parallel clips only the dated OHM way and only where the replacement is present', () => {
+test('the reviewed Tarfaya parallel clips the dated OHM way and its offshore tail', () => {
   const changes = administrativeTransfers({ changes: [], parents: {} });
   const lo = -13.172764, hi = -10.028817, latitude = 27.6667;
   const rows = ['MAR:Tarfaya@1958', 'MAR:Southern@1971'].map(id =>
@@ -121,14 +121,26 @@ test('the reviewed Tarfaya parallel clips only the dated OHM way and only where 
     const fc = changes.shapes([replacement(ix)], day, [], pools);
     assert.equal(changes.touches(way.geometry, fc, way.properties), true);
     assert.equal(changes.touches(other.geometry, fc, other.properties), false);
+    const offshore = { ...way, geometry: { type: 'LineString', coordinates: [[-13.18, 27.6128], [-13.2598, 27.6117]] } };
+    assert.equal(changes.touches(offshore.geometry, fc, offshore.properties), true);
+    assert.deepEqual(changes.upstreamLines([offshore], fc), []);
     const [clipped, intact, nextEdition] = changes.upstreamLines(inputs, fc);
     assert.equal(intact, other);
     assert.equal(nextEdition, revised);
-    assert.deepEqual(clipped.geometry.coordinates.map(r => r.map(p => p[0])), [[-8.8110696, hi], [lo, -13.2594688]]);
+    assert.deepEqual(clipped.geometry.coordinates.map(r => r.map(p => p[0])), [[-8.8110696, hi]]);
+    const nationalCopy = { ...way, properties: { ...way.properties, admin_level: 2 } };
+    const { ways, surveyed } = changes.frontierWitnesses([nationalCopy, other, revised], fc);
+    assert.deepEqual(ways[0].geometry, clipped.geometry);
+    assert.deepEqual(changes.frontierWitnesses([offshore], fc).ways, []);
+    assert.equal(ways[1], other);
+    assert.equal(ways[2], revised);
+    assert.deepEqual(surveyed[0].geometry.coordinates, [[lo, 27 + 40 / 60], [hi, 27 + 40 / 60]]);
+    assert.match(surveyed[0].properties.frontierSurvey, /ma1904\.htm$/);
   }
   for (const [day, features] of [[19580409, [replacement(0)]], [19760228, [replacement(1)]], [19580410, []]]) {
     const fc = changes.shapes(features, day, [], pools);
     assert.equal(changes.touches(way.geometry, fc, way.properties), false);
     assert.equal(changes.upstreamLines(inputs, fc), inputs);
+    assert.deepEqual(changes.frontierWitnesses(inputs, fc), { ways: inputs, surveyed: [] });
   }
 });

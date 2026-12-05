@@ -176,25 +176,9 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/east-asia/CHN-provinces-1958.json",
-  "field": "unresolved",
-  "count": 35,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/east-asia/CHN-provinces-2008.json",
-  "field": "unresolved",
-  "count": 2,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/east-asia/CHN.json",
   "field": "unresolved",
-  "count": 5,
+  "count": 1,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -512,14 +496,6 @@
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
  },
  {
-  "file": "scripts/histrecon/dossiers/east-asia/MNG.json",
-  "field": "unresolved",
-  "count": 5,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
   "file": "scripts/histrecon/dossiers/MOZ-distritos-1954.json",
   "field": "unresolved",
   "count": 1,
@@ -643,14 +619,6 @@
   "file": "scripts/histrecon/dossiers/PHL.json",
   "field": "unresolved",
   "count": 6,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/dossiers/east-asia/PRK.json",
-  "field": "unresolved",
-  "count": 8,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
@@ -947,30 +915,6 @@
   "file": "scripts/histrecon/fuken1891-changes.json",
   "field": "unresolved",
   "count": 8,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-prefectures.json",
-  "field": "unresolved",
-  "count": 26,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-resolutions.json",
-  "field": "stillUnresolved",
-  "count": 26,
-  "measured": "2026-12-03",
-  "expires": "2026-12-17",
-  "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."
- },
- {
-  "file": "scripts/histrecon/meiji-v2-ops.json",
-  "field": "skip",
-  "count": 3,
   "measured": "2026-12-03",
   "expires": "2026-12-17",
   "why": "written before .agents/rules/history-coverage.md §3: no reason code / no searched list of {source, url, lacks}. The session that owns this record restructures each entry, or draws the ground."

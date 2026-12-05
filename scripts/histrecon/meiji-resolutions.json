@@ -95,7 +95,7 @@
     "cluster": "A1",
     "key": "1887 海西郡 (愛知県)",
     "date": "1887-07-12",
-    "date_basis": "Four independent Wikipedia articles (海西郡 愛知/岐阜, 松山中島村, 海津郡 table) give 明治20年7月12日 (solar). No primary 告示 found; the day is repeated consistently.",
+    "date_basis": "Four independent Wikipedia articles (海西郡 愛知/岐阜, 松山中島村, 海津郡 table) give 明治20年7月12日 (solar). No primary 告示 found; the day is repeated consistently. The act: 明治20年勅令第34号 (Wikisource), dated 1887-07-12.",
     "from_pref": "愛知県",
     "to_pref": "岐阜県",
     "from_gun": "海西郡 (尾張)",
@@ -127,6 +127,10 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E6%B5%B7%E8%A5%BF%E9%83%A1%20(%E5%B2%90%E9%98%9C%E7%9C%8C)&oldid=110730484",
       "quote": "明治20年（1887年）7月12日 - 愛知県海西郡松山中島村の所属郡が本郡に変更。（25村）"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%84%9B%E7%9F%A5%E5%B2%90%E9%98%9C%E5%85%A9%E7%B8%A3%E5%86%85%E7%AE%A1%E8%BD%84%E6%9B%BF%E3%83%8E%E4%BB%B6&oldid=208174",
+      "quote": "愛知縣下尾張國海西郡松山中島村ヲ美濃國海西郡ヘ組替岐阜縣管轄トシ"
      }
     ],
     "notes": "Sweep direction \"unclear\" resolved: Aichi -> Gifu. The Gifu 海西郡 article parsed as \"out 25村\" is the same event seen from the Gifu side (mirror).",
@@ -136,7 +140,7 @@
     "cluster": "A1",
     "key": "1887 中島郡 (愛知県)",
     "date": "1887-07-12",
-    "date_basis": "INFERRED. Sources give only \"明治20年\" (Gifu 中島郡/馬飼村/拾町野村) and \"明治20年7月\" (祐賀村: 東加賀野井村); the day is not attested. 7月12日 is the attested day of the paired 松山中島村 exchange of the same year/month and is used as best estimate. For the map any day in July 1887 is equivalent: it only matters at 1887-07.",
+    "date_basis": "明治20年勅令第34号「愛知岐阜兩縣内管轄替ノ件」(Wikisource), dated 明治20年7月12日: ONE ordinance moves 松山中島村 (愛知→岐阜) and 東加賀野井村・三拾町村・拾町野村・馬飼村 (岐阜→愛知). Wikisource gives 公布 1887-07-13; no 施行 day is stated, so the act's date is used (as for the 松山中島村 side). Earlier only 明治20年7月 was found (祐賀村 article) and 07-12 was an inference from the paired exchange — now stated.",
     "from_pref": "岐阜県",
     "to_pref": "愛知県",
     "from_gun": "中島郡 (美濃)",
@@ -197,6 +201,10 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E4%B8%AD%E5%B3%B6%E9%83%A1%20(%E6%84%9B%E7%9F%A5%E7%9C%8C)&oldid=98753063",
       "quote": "'''[[朝日村 (愛知県)|朝日村]]''' ← 祐賀村、上祖父江村、明地村、玉野村、大徳村［西萩原・蓮池］"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%84%9B%E7%9F%A5%E5%B2%90%E9%98%9C%E5%85%A9%E7%B8%A3%E5%86%85%E7%AE%A1%E8%BD%84%E6%9B%BF%E3%83%8E%E4%BB%B6&oldid=208174",
+      "quote": "岐阜縣下美濃國中島郡東加賀野井村三拾町村拾町野村馬飼村ノ四箇村ヲ尾張國中島郡ヘ組替愛知縣管轄トス"
      }
     ],
     "notes": "Sweep direction \"out\" with 中島郡->中島郡 is correct only as Gifu->Aichi; Aichi article = IN. Same-named 郡 on both sides of the Kiso; the 1889 町村制 in Aichi was 10-01 vs Gifu 07-01. The 三拾町村 appears as 三拾町野村 in 旧高旧領. Note also 1889-07-01: 大須村 字寺島 (Gifu 中島郡) -> Gifu 海西郡 幡長村 (both Gifu; irrelevant to prefecture intervals).",
@@ -248,7 +256,7 @@
     "cluster": "A1",
     "key": "1887 海西郡 (岐阜県)",
     "date": "1887-07-12",
-    "date_basis": "Four independent Wikipedia articles (海西郡 愛知/岐阜, 松山中島村, 海津郡 table) give 明治20年7月12日 (solar). No primary 告示 found; the day is repeated consistently.",
+    "date_basis": "Four independent Wikipedia articles (海西郡 愛知/岐阜, 松山中島村, 海津郡 table) give 明治20年7月12日 (solar). No primary 告示 found; the day is repeated consistently. The act: 明治20年勅令第34号 (Wikisource), dated 1887-07-12.",
     "from_pref": "愛知県",
     "to_pref": "岐阜県",
     "from_gun": "海西郡 (尾張)",
@@ -280,6 +288,10 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E6%B5%B7%E8%A5%BF%E9%83%A1%20(%E5%B2%90%E9%98%9C%E7%9C%8C)&oldid=110730484",
       "quote": "明治20年（1887年）7月12日 - 愛知県海西郡松山中島村の所属郡が本郡に変更。（25村）"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%84%9B%E7%9F%A5%E5%B2%90%E9%98%9C%E5%85%A9%E7%B8%A3%E5%86%85%E7%AE%A1%E8%BD%84%E6%9B%BF%E3%83%8E%E4%BB%B6&oldid=208174",
+      "quote": "愛知縣下尾張國海西郡松山中島村ヲ美濃國海西郡ヘ組替岐阜縣管轄トシ"
      }
     ],
     "notes": "Mirror of \"1887 海西郡 (愛知県)\": the Gifu-side article describes the same 1887-07-12 transfer of 松山中島村 (parsed by the sweep as out of 25 villages). See T2. Direction: Aichi -> Gifu, so the Gifu 海津郡 町村 gain, they do not lose.",
@@ -289,7 +301,7 @@
     "cluster": "A1",
     "key": "1887 中島郡 (岐阜県)",
     "date": "1887-07-12",
-    "date_basis": "INFERRED. Sources give only \"明治20年\" (Gifu 中島郡/馬飼村/拾町野村) and \"明治20年7月\" (祐賀村: 東加賀野井村); the day is not attested. 7月12日 is the attested day of the paired 松山中島村 exchange of the same year/month and is used as best estimate. For the map any day in July 1887 is equivalent: it only matters at 1887-07.",
+    "date_basis": "明治20年勅令第34号「愛知岐阜兩縣内管轄替ノ件」(Wikisource), dated 明治20年7月12日: ONE ordinance moves 松山中島村 (愛知→岐阜) and 東加賀野井村・三拾町村・拾町野村・馬飼村 (岐阜→愛知). Wikisource gives 公布 1887-07-13; no 施行 day is stated, so the act's date is used (as for the 松山中島村 side). Earlier only 明治20年7月 was found (祐賀村 article) and 07-12 was an inference from the paired exchange — now stated.",
     "from_pref": "岐阜県",
     "to_pref": "愛知県",
     "from_gun": "中島郡 (美濃)",
@@ -350,6 +362,10 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E4%B8%AD%E5%B3%B6%E9%83%A1%20(%E6%84%9B%E7%9F%A5%E7%9C%8C)&oldid=98753063",
       "quote": "'''[[朝日村 (愛知県)|朝日村]]''' ← 祐賀村、上祖父江村、明地村、玉野村、大徳村［西萩原・蓮池］"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%84%9B%E7%9F%A5%E5%B2%90%E9%98%9C%E5%85%A9%E7%B8%A3%E5%86%85%E7%AE%A1%E8%BD%84%E6%9B%BF%E3%83%8E%E4%BB%B6&oldid=208174",
+      "quote": "岐阜縣下美濃國中島郡東加賀野井村三拾町村拾町野村馬飼村ノ四箇村ヲ尾張國中島郡ヘ組替愛知縣管轄トス"
      }
     ],
     "notes": "Mirror of \"1887 中島郡 (愛知県)\": Gifu-side article of the same transfer (parsed \"unclear\"); direction Gifu -> Aichi. Gifu 羽島郡 1920 町村 lose nothing at 町村 level (the four villages are Aichi 町村 in 1920 N03). See T3.",
@@ -1711,7 +1727,7 @@
     "from_gun": "鹿島郡",
     "to_gun": "東茨城郡",
     "crosses_prefecture_at_time": false,
-    "matters_for_intervals": "新治県 1871-12-25..1875-05-07 と 茨城県 同期間: 鹿島郡は全域が新治県(鹿島郡記事)、旧茨城郡(東茨城郡)は茨城県。よって1920東茨城郡の磯浜町・大貫町は1875-05-07まで新治県(水戸藩領の飛地なので水戸県→茨城県だった可能性が残る→stillUnresolved)。1875-05-07以後は茨城県で差なし。",
+    "matters_for_intervals": "新治県 1871-12-25..1875-05-07 と 茨城県 同期間: 鹿島郡は全域が新治県(鹿島郡記事)、旧茨城郡(東茨城郡)は茨城県。よって1920東茨城郡の磯浜町・大貫町は1875-05-07まで新治県(settled 2026-12-03: 三浜志・大洗町解説が「磯浜村も大貫村も新治県の管轄」と述べる。1871年以前は若森県)。1875-05-07以後は茨城県で差なし。",
     "villages_pre1889": [
      "磯浜村",
      "大貫村"
@@ -1749,6 +1765,14 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E8%8C%A8%E5%9F%8E%E9%83%A1&oldid=106799645",
       "quote": "磯浜町'''（磯浜村が単独町制。現・大洗町）"
+     },
+     {
+      "url": "https://rockwave.my.coocan.jp/46data/siryo/sanpin_kaisetu.pdf",
+      "quote": "磯浜村も大貫村も新治県の管轄するところとなりました"
+     },
+     {
+      "url": "https://rockwave.my.coocan.jp/46data/siryo/sanpin_kaisetu.pdf",
+      "quote": "既ニシテ新治県ノ所轄トナル 同八年五月五日新治県廃止セラレ茨城県ノ所轄トナル"
      }
     ],
     "notes": "自動走査の『鹿島→東茨城 121村』は転出後の鹿島郡の村数の誤読で、移ったのは磯浜・大貫の2村のみ。東茨城郡/鹿島郡の2行は同一事象。",
@@ -10157,7 +10181,7 @@
           "gun": "東置賜郡",
           "name": "中川村",
           "whole_or_part": "part",
-          "part_detail": "山形県 attested in 1876: 中山村 (旧高 掛入石中山村, now 上山市中山) and 川樋村 (+川樋新田, merged 1881). Undetermined: 元中山村 and 小岩沢村 (see stillUnresolved)."
+          "part_detail": "中山村 (the 酒田民政局 中山; renamed 元中山 1886-03-05; 南陽市元中山)・小岩沢村・川樋村・川樋新田 — 山形県 from 明治3年 (南陽市 2024). 1876 attestations 「山形縣管下置賜郡中山村」「同 川樋村」 are this 中山. The 掛入石中山 land is on the 置賜県 side."
          },
          {
           "pref1920": "山形県",
@@ -10204,9 +10228,10 @@
          "下新田",
          "浅川",
          "金谷",
-         "中山(掛入石中山)",
+         "中山(1886 元中山)",
          "川樋",
-         "川樋新田"
+         "川樋新田",
+         "小岩沢"
         ]
        },
        {
@@ -10315,7 +10340,7 @@
           "gun": "東置賜郡",
           "name": "中川村",
           "whole_or_part": "part",
-          "part_detail": "元中山村・小岩沢村 if they were NOT part of the 中山方面 confiscation — undetermined"
+          "part_detail": "釜渡戸 only (掛入石中山之在釜渡戸; 掛入石中山 = 米沢藩 → 米沢県 → 置賜県, 南陽市 2024). The rest of 掛入石中山 (上山市中山 since 1957) lies outside the N03 1920 中川村 polygon (measured 2026-12-03: 中山桐町 0 km², 中山新町 0.01 km² inside)."
          },
          {
           "pref1920": "山形県",
@@ -10520,6 +10545,9 @@
           "whole_or_part": "whole",
           "part_detail": ""
          }
+        ],
+        "villages_pre1889": [
+         "掛入石中山 (釜渡戸)"
         ]
        }
       ],
@@ -10608,9 +10636,21 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%97%E7%BD%AE%E8%B3%9C%E9%83%A1&oldid=105523301",
       "quote": "*** '''[[万世村]]''' ← ●片子村、梓山村、桑山村、堂森村、[[東置賜郡]]金谷村"
+     },
+     {
+      "url": "https://sitereports.nabunken.go.jp/files/attach/62/62079/138742_1_%E5%8D%97%E9%99%BD%E5%B8%82%E5%AD%97%E9%99%90%E5%9B%B3%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
+      "quote": "明治三年以降、小岩沢村、川樋村、川樋新田村、中山村（現在の元中山）は山形県に属し"
+     },
+     {
+      "url": "https://sitereports.nabunken.go.jp/files/attach/62/62079/138742_1_%E5%8D%97%E9%99%BD%E5%B8%82%E5%AD%97%E9%99%90%E5%9B%B3%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
+      "quote": "「掛入石中山」は米沢藩、米沢県を経て置賜県に属している"
+     },
+     {
+      "url": "https://sitereports.nabunken.go.jp/files/attach/62/62079/138742_1_%E5%8D%97%E9%99%BD%E5%B8%82%E5%AD%97%E9%99%90%E5%9B%B3%E8%AA%BF%E6%9F%BB%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
+      "quote": "1957 分町し、中山は釜渡戸を除いて上山市に編入"
      }
     ],
-    "notes": "RESOLVED (the sweep had it as \"part unidentified\"): the 山形県 portion of 置賜郡 in 1871-1876 is the land 米沢藩 forfeited in 1868-12 — 旧屋代郷 (today 高畠町 except 糠野目, plus the 上郷 villages now in 米沢市, plus 金谷) and the 中山 area. The 置賜郡/置賜県/東置賜郡 articles' \"全域が置賜県\" is wrong: the primary 布告第566 says 置賜郡之內 for BOTH 山形縣 and 置賜縣, and contemporary documents put 中和田 (1873), 上和田 (1874), 中山・川樋 (1876) under 山形縣管下. Confidence: high for the 屋代郷 core (named villages); medium for 川沼 (unnamed, enclosed); 和田村史 says 山形縣所轄 only from 明治6年, but the 1871 布告 and the 1873 筑摩県達書 already put it in 山形縣 — 明治6年 in 和田村史 is taken as imprecise. Before 1871-12-13 these lands were 酒田県 → 山形県(第1次, from 1870-09-28), not 米沢県 — relevant if the 1871-08-29 → 1871-12-13 interval is drawn. 1878 郡分割 puts all of them in 東置賜郡 (金谷 too, until 1889). Article error: 置賜郡/東置賜郡/南置賜郡 give 廃藩置県 7月14日 as 1871-08-19 (should be 1871-08-29)."
+    "notes": "RESOLVED (the sweep had it as \"part unidentified\"): the 山形県 portion of 置賜郡 in 1871-1876 is the land 米沢藩 forfeited in 1868-12 — 旧屋代郷 (today 高畠町 except 糠野目, plus the 上郷 villages now in 米沢市, plus 金谷) and the 中山 area. The 置賜郡/置賜県/東置賜郡 articles' \"全域が置賜県\" is wrong: the primary 布告第566 says 置賜郡之內 for BOTH 山形縣 and 置賜縣, and contemporary documents put 中和田 (1873), 上和田 (1874), 中山・川樋 (1876) under 山形縣管下. Confidence: high for the 屋代郷 core (named villages); medium for 川沼 (unnamed, enclosed); 和田村史 says 山形縣所轄 only from 明治6年, but the 1871 布告 and the 1873 筑摩県達書 already put it in 山形縣 — 明治6年 in 和田村史 is taken as imprecise. Before 1871-12-13 these lands were 酒田県 → 山形県(第1次, from 1870-09-28), not 米沢県 — relevant if the 1871-08-29 → 1871-12-13 interval is drawn. 1878 郡分割 puts all of them in 東置賜郡 (金谷 too, until 1889). Article error: 置賜郡/東置賜郡/南置賜郡 give 廃藩置県 7月14日 as 1871-08-19 (should be 1871-08-29). SETTLED 2026-12-03 (南陽市教育委員会『南陽市字限図調査報告書(4) 中川』2024): there were two 中山 until 1886 — the 酒田民政局 中山 (today 南陽市元中山, 山形県) and 掛入石中山 (today 上山市中山 + 南陽市釜渡戸, 米沢藩 → 置賜県). The earlier reading «中山村 = 掛入石中山, 山形県» had them swapped; 元中山・小岩沢 are 山形県, and inside the N03 1920 中川村 only 釜渡戸 is 置賜県."
    },
    {
     "cluster": "C",
@@ -16061,9 +16101,17 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C&oldid=111207931",
       "quote": "1873年（明治6年）1月15日 - 宮崎県（初代）の設置に伴い、都城県のうち大隅国の部分を鹿児島県に移管。"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E5%B0%8F%E5%80%89%E7%B8%A3%E4%BB%A5%E4%B8%8B%E5%8D%81%E4%B8%80%E7%B8%A3%E3%83%B2%E7%BD%AE%E3%82%AD%E7%AE%A1%E5%9C%B0%E3%83%B2%E5%AE%9A%E3%83%A0&oldid=207904",
+      "quote": "都城縣 … 大隅國 … 大隅郡"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E9%B9%BF%E5%85%92%E5%B3%B6%E7%B8%A3%E5%8F%B2%20%E7%AC%AC%E4%B8%89%E5%B7%BB%2F%E5%BA%8F%E8%AA%AC&oldid=203384",
+      "quote": "島嶼二郡を除く大隅國…を都城縣に入れ"
      }
     ],
-    "notes": "谷山村 (谿山郡) and 宇宿村 (谿山郡→鹿児島郡 in 1871, in 中郡宇村) are 薩摩国 and stay 鹿児島県. INFERENCE: 桜島 is on the 都城県 side because the 廃藩置県 article lists 大隅郡 without restriction (the same list marks 那珂・宮崎・諸県 as 一部) and the 鹿児島県 article describes 都城県 as 大隅国 excluding islands (熊毛・馭謨); 桜島 is not one of those. No source in hand states 桜島 by name for the period; see stillUnresolved."
+    "notes": "谷山村 (谿山郡) and 宇宿村 (谿山郡→鹿児島郡 in 1871, in 中郡宇村) are 薩摩国 and stay 鹿児島県. INFERENCE: 桜島 is on the 都城県 side because the 廃藩置県 article lists 大隅郡 without restriction (the same list marks 那珂・宮崎・諸県 as 一部) and the 鹿児島県 article describes 都城県 as 大隅国 excluding islands (熊毛・馭謨); 桜島 is not one of those. No source in hand states 桜島 by name for the period; see stillUnresolved. 桜島 (2026-12-03): 明治4年太政官布告第595号 gives 大隅郡 whole to 都城縣 and, of 大隅国, only 熊毛郡・馭謨郡 to 鹿兒島縣; 桜島郷 is part of 大隅郡 (北大隅郡 = 大隅郡のうち桜島郷), so 東桜島村・西桜島村 are 都城県 1871-12-25..1873-01-15 by the 布告 itself — not an inference from neighbours."
    },
    {
     "cluster": "E",
@@ -16640,25 +16688,33 @@
     "cluster": "A1",
     "key": "1887 海西郡 (愛知県)",
     "date": "1887-07-12",
-    "act": "not found (官報/内務省告示 presumably)",
+    "act": "明治20年勅令第34号 (1887-07-12)",
     "reasoning": "Solar. Stated identically in 4 articles.",
     "sources": [
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%BE%E5%B1%B1%E4%B8%AD%E5%B3%B6%E6%9D%91%20(%E5%B2%90%E9%98%9C%E7%9C%8C)&oldid=100738564",
       "quote": "1887年（明治20年）7月12日 - 愛知県海西郡から岐阜県海西郡に編入される。"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%84%9B%E7%9F%A5%E5%B2%90%E9%98%9C%E5%85%A9%E7%B8%A3%E5%86%85%E7%AE%A1%E8%BD%84%E6%9B%BF%E3%83%8E%E4%BB%B6&oldid=208174",
+      "quote": "愛知縣下尾張國海西郡松山中島村ヲ美濃國海西郡ヘ組替岐阜縣管轄トシ"
      }
     ]
    },
    {
     "cluster": "A1",
     "key": "1887 中島郡 (愛知県)",
-    "date": "1887-07-12 (inferred)",
-    "act": "not found",
-    "reasoning": "Only month (7月) attested for 東加賀野井村; same-month paired exchange 07-12 used as estimate.",
+    "date": "1887-07-12",
+    "act": "明治20年勅令第34号「愛知岐阜兩縣内管轄替ノ件」(1887-07-12; 公布 07-13 per Wikisource)",
+    "reasoning": "Stated: one ordinance for both 1887 exchanges (松山中島村 and the 4 中島郡 villages).",
     "sources": [
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E7%A5%90%E8%B3%80%E6%9D%91&oldid=98763523",
       "quote": "1887年（明治20年）7月 - 岐阜県中島郡東加賀野井村が、愛知県中島郡に編入される。"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%84%9B%E7%9F%A5%E5%B2%90%E9%98%9C%E5%85%A9%E7%B8%A3%E5%86%85%E7%AE%A1%E8%BD%84%E6%9B%BF%E3%83%8E%E4%BB%B6&oldid=208174",
+      "quote": "岐阜縣下美濃國中島郡東加賀野井村三拾町村拾町野村馬飼村ノ四箇村ヲ尾張國中島郡ヘ組替愛知縣管轄トス"
      }
     ]
    },
@@ -17176,7 +17232,7 @@
     "key": "大東諸島 北大東島・南大東島 領有",
     "date": "1885-08-31",
     "act": "沖縄県令西村捨三が内務省の命で調査し国標を建てる (formal 閣議決定/告示 not found)",
-    "reasoning": "大東諸島 article: 「1885年（明治18年）…8月31日、調査を終え国標を建てて両島を「大東諸島」と公称」 and the 領有 was declared to other powers and the islands incorporated into 沖縄県. Both islands were uninhabited and never part of 琉球王国. 1885-08-31 is the survey-completion / 国標建設 date as given by that article; the 内務省 act itself was not found. They joined 島尻郡 only on 1896-04-01 (明治29年勅令第13号; 島尻郡 article: 大東島 \"この時点で南大東島・北大東島\"). 沖大東島 was NOT included in 1885 (沖大東島 article).",
+    "reasoning": "大東諸島 article: 「1885年（明治18年）…8月31日、調査を終え国標を建てて両島を「大東諸島」と公称」 and the 領有 was declared to other powers and the islands incorporated into 沖縄県. Both islands were uninhabited and never part of 琉球王国. 1885-08-31 is the survey-completion / 国標建設 date as given by that article; the 内務省 act itself was not found. They joined 島尻郡 only on 1896-04-01 (明治29年勅令第13号; 島尻郡 article: 大東島 \"この時点で南大東島・北大東島\"). 沖大東島 was NOT included in 1885 (沖大東島 article). Re-checked 2026-12-03: the 北大東島 国標 inscription reads 明治十八年八月三十一日 建立; one transcription page gives 8月29日 for 南大東島 (not in the article, which gives 8月31日 for both). The act is the 内務省 order to the 沖縄県令 (no 布告/達 number exists for it).",
     "sources": [
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E5%A4%A7%E6%9D%B1%E8%AB%B8%E5%B3%B6&oldid=110989056",
@@ -17189,6 +17245,10 @@
      {
       "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B3%B6%E5%B0%BB%E9%83%A1&oldid=101471344",
       "quote": "大東島（この時点で南大東島・北大東島）の地域をもって行政区画としての島尻郡が発足（17間切7諸島）"
+     },
+     {
+      "url": "https://ja.monumen.to/spots/7165",
+      "quote": "沖縄県管轄北大東島 … 明治十八年八月三十一日 建立"
      }
     ]
    },
@@ -17229,57 +17289,143 @@
       "quote": "5月15日（6月20日）"
      }
     ]
+   },
+   {
+    "cluster": "E",
+    "key": "北千島（占守・新知・得撫）の日本領化と開拓使の管轄",
+    "date": "1875-11-28",
+    "act": "明治8年太政官布告第180号「クリル諸島ヲ開拓使ニ於テ管ス」(1875-11-28); 樺太・千島交換条約 批准交換 1875-08-22 (第三欵: 批准交換の日から新領主に属する); 郡 1876-01-14 (明治9年太政官布告第2号)",
+    "reasoning": "Russian before 1875-08-22; Japanese without a holder 1875-08-22..1875-11-28 (handover ceremony on 占守島 in 1875-10); 開拓使 from 1875-11-28. The 1920 blocks 占守郡・新知郡・得撫郡 are 開拓使 from 1875-11-28 (ops rowOps D35), not from the 郡 date 1876-01-14.",
+    "sources": [
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%A8%BA%E5%A4%AA%E5%8D%83%E5%B3%B6%E4%BA%A4%E6%8F%9B%E6%A2%9D%E7%B4%84&oldid=206734",
+      "quote": "此條約批准爲取換ノ日ヨリシテ直ニ全ク新領主ニ屬スル"
+     },
+     {
+      "url": "https://ja.wikipedia.org/w/index.php?title=%E6%A8%BA%E5%A4%AA%E3%83%BB%E5%8D%83%E5%B3%B6%E4%BA%A4%E6%8F%9B%E6%9D%A1%E7%B4%84&oldid=111819534",
+      "quote": "効力発生 1875年8月22日"
+     },
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E3%82%AF%E3%83%AA%E3%83%AB%E8%AB%B8%E5%B3%B6%E3%83%B2%E9%96%8B%E6%8B%93%E4%BD%BF%E3%83%8B%E6%96%BC%E3%83%86%E7%AE%A1%E3%82%B9&oldid=207979",
+      "quote": "クリル諸島開拓使管轄被仰付候"
+     },
+     {
+      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%83%E5%B3%B6%E5%9B%BD&oldid=111165169",
+      "quote": "11月28日…暫定的に「開拓使管下クリル列島」となる"
+     },
+     {
+      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%A0%E5%AE%88%E9%83%A1&oldid=111811379",
+      "quote": "明治9年（1876年）1月14日 - 占守郡が設置され"
+     }
+    ]
+   },
+   {
+    "cluster": "E",
+    "key": "那覇区・首里区 — 郡ではない区 (1896-04-01)",
+    "date": "1896-04-01",
+    "act": "明治29年勅令第13号「沖繩縣ノ郡編制ニ關スル件」(5郡; 那覇・首里の区域を除く) and 沖縄県区制 (same day)",
+    "reasoning": "No 郡 existed in 沖縄県 before 1896-04-01 (間切・島); the 勅令 drew the five 郡 around the two 区, so the 区 have no parent 郡. Their land is 沖縄県 from 1879-04-04 throughout this record.",
+    "sources": [
+     {
+      "url": "https://ja.wikisource.org/w/index.php?title=%E6%B2%96%E7%B9%A9%E7%B8%A3%E3%83%8E%E9%83%A1%E7%B7%A8%E5%88%B6%E3%83%8B%E9%97%9C%E3%82%B9%E3%83%AB%E4%BB%B6&oldid=100863",
+      "quote": "那覇首里兩區ノ區域ヲ除ク外沖繩縣ヲ畫シテ左ノ五郡トス"
+     },
+     {
+      "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B3%B6%E5%B0%BB%E9%83%A1&oldid=101471344",
+      "quote": "1896年（明治29年）に行政区画として発足"
+     },
+     {
+      "url": "https://ja.wikipedia.org/w/index.php?title=%E4%B8%AD%E9%A0%AD%E9%83%A1&oldid=102133187",
+      "quote": "明治29年（1896年）4月1日…中頭郡が発足"
+     }
+    ]
    }
   ]
  },
  "stillUnresolved": [
   {
    "cluster": "A1",
-   "what": "Exact day of the 1887 中島郡 (Gifu->Aichi) transfer (4 villages)",
-   "searched": [
-    "海西郡/中島郡 (愛知・岐阜)",
-    "祐賀村",
-    "拾町野村",
-    "馬飼村",
-    "祖父江町",
-    "himuka.blue.coocan.jp nakashima",
-    "pref.gifu.lg.jp 251589.pdf (unreadable)",
-    "WebSearch 官報/告示"
-   ],
-   "why": "No source states a day; only 1887 / 1887-07. 07-12 inferred from the paired 松山中島村 exchange. Effect: only the 1887-07 map frame."
-  },
-  {
-   "cluster": "A1",
    "what": "Date of the 相川 boundary decision (垂水・藤方・伊予町・八幡町) and whether these four were ever effectively 度会県 in early 1872",
    "searched": [
-    "一志郡",
-    "安濃郡 (三重県)",
-    "度会県",
-    "三重県",
-    "津市",
-    "藤水村",
-    "bunka.pref.mie.lg.jp chronology (no detail)"
+    {
+     "source": "ja.wikipedia 一志郡",
+     "url": "https://ja.wikipedia.org/wiki/%E4%B8%80%E5%BF%97%E9%83%A1",
+     "lacks": "gives only 明治5年 for the 垂水・藤方・伊予町・八幡町 change; no day and no statement on 度会県 vs 安濃津県 for the four"
+    },
+    {
+     "source": "ja.wikipedia 安濃郡 (三重県)",
+     "url": "https://ja.wikipedia.org/wiki/%E5%AE%89%E6%BF%83%E9%83%A1_(%E4%B8%89%E9%87%8D%E7%9C%8C)",
+     "lacks": "puts the change in the same item as the 三重県 rename, without its own day or a cited act"
+    },
+    {
+     "source": "コトバンク 垂水村 (日本歴史地名大系)",
+     "url": "https://kotobank.jp/word/%E5%9E%82%E6%B0%B4%E6%9D%91-3068257",
+     "lacks": "no Meiji administrative history"
+    },
+    {
+     "source": "コトバンク 藤方村 (日本歴史地名大系)",
+     "url": "https://kotobank.jp/word/%E8%97%A4%E6%96%B9%E6%9D%91-3068259",
+     "lacks": "only the 文禄検地 under 一志郡; nothing for 1872"
+    }
    ],
-   "why": "Sources give only 明治5年. Resolved de facto as 安濃津県/三重県; the nominal 度会県 window (<=~3 months of 1872) is not provable either way without the 三重県/度会県 引継 records."
+   "why": "Sources give only 明治5年. Resolved de facto as 安濃津県/三重県; the nominal 度会県 window (<=~3 months of 1872) is not provable either way without the 三重県/度会県 引継 records.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "A1",
    "what": "Effective date of the 1883 桑名郡->下石津郡 transfer (11-01 notice vs 12-27)",
    "searched": [
-    "桑名郡",
-    "金廻村",
-    "下石津郡"
+    {
+     "source": "ja.wikipedia 桑名郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E6%A1%91%E5%90%8D%E9%83%A1&oldid=105801262",
+     "lacks": "prints the 三重県令 notice of 明治16年11月1日 but not the day the villages passed to 岐阜県"
+    },
+    {
+     "source": "ja.wikipedia 油島村 (岐阜県)",
+     "url": "https://ja.wikipedia.org/wiki/%E6%B2%B9%E5%B3%B6%E6%9D%91_(%E5%B2%90%E9%98%9C%E7%9C%8C)",
+     "lacks": "says 1883-12-27 岐阜県に編入 with no citation for the day"
+    },
+    {
+     "source": "岐阜県歴史資料館 明治期岐阜県庁事務文書33 目録",
+     "url": "https://www.pref.gifu.lg.jp/page/1345.html",
+     "lacks": "lists 「金廻村江内村油島新田引渡演説書」 and 「内務卿ヨリ三重県ト管轄建替達ノ件」 (明16) with year only, no day or number"
+    },
+    {
+     "source": "Wikisource 太政官布告 一覧",
+     "url": "https://ja.wikisource.org/wiki/Wikisource:%E5%A4%AA%E6%94%BF%E5%AE%98%E5%B8%83%E5%91%8A",
+     "lacks": "no 明治16年 entry concerning 三重・岐阜"
+    },
+    {
+     "source": "uub.jp 岐阜県 市町村変遷",
+     "url": "https://uub.jp/upd/s_gifu.html",
+     "lacks": "starts at 1889"
+    }
    ],
-   "why": "Two articles differ; no primary text for the Gifu side."
+   "why": "Two articles differ; no primary text for the Gifu side. The map draws the act date 1883-11-01; the land is drawn on one side or the other on every day.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "A1",
    "what": "Whether the 1920 N03 polygon 東江村 contains the 松山中島村 tract (it was river bed by 1895)",
    "searched": [
-    "松山中島村 (岐阜県)",
-    "海津郡"
+    {
+     "source": "ja.wikipedia 松山中島村 (岐阜県)",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%BE%E5%B1%B1%E4%B8%AD%E5%B3%B6%E6%9D%91%20(%E5%B2%90%E9%98%9C%E7%9C%8C)&oldid=100738564",
+     "lacks": "states the whole village became the 木曽川・長良川 channel in 1892–95, between 海津町駒ヶ江 and 愛西市高畑町, but gives no outline of the village land"
+    },
+    {
+     "source": "木曽川下流河川事務所 KISSO Vol.83 (2010)",
+     "url": "https://www.cbr.mlit.go.jp/kisokaryu/KISSO/pdf/kisso-VOL83.pdf",
+     "lacks": "reproduces a sketch map (三鱗集) and the 全村移転; no surveyed outline"
+    },
+    {
+     "source": "ja.wikipedia 海津郡",
+     "url": "https://ja.wikipedia.org/wiki/%E6%B5%B7%E6%B4%A5%E9%83%A1",
+     "lacks": "composition of 東江村 only; nothing on where 松山中島村 lay"
+    }
    ],
-   "why": "Needs the N03 geometry; names alone cannot show it."
+   "why": "Measured 2026-12-03: the point midway between 海津町駒ケ江 and 愛西市高畑町 (≈35.214N 136.679E, an estimate from the article's two named places) falls inside the N03 1920 東江村 polygon, and points 0.004° east fall inside 愛知県八開村 — the old village site straddles the 1920 line. Without an outline of the village land the 1872–1887 Aichi-side tract cannot be cut out of 東江村.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "A2",
@@ -17291,7 +17437,9 @@
     "hmtマガジン",
     "Web検索数回"
    ],
-   "why": "石川県史第4編の該当ページを機械可読で入手できなかった。布達日1872-12-17(法令日)は確定。地図は法令日を採るか実施日(1873-02以降)を採るかで足羽県→敦賀県の区間が3町村に付く。日の確定には国立国会図書館デジタルコレクションの当該頁の目視が要る。"
+   "why": "石川県史第4編の該当ページを機械可読で入手できなかった。布達日1872-12-17(法令日)は確定。地図は法令日を採るか実施日(1873-02以降)を採るかで足羽県→敦賀県の区間が3町村に付く。日の確定には国立国会図書館デジタルコレクションの当該頁の目視が要る。",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.transfers «1872-12-17 能美郡» — the ground is drawn on the order's date 1872-12-17 (policy.deJureVsCustody); the custody day is a note"
   },
   {
    "cluster": "A2",
@@ -17302,7 +17450,9 @@
     "新潟県立図書館 越後佐渡ヒストリア第76話",
     "wikisource(404)"
    ],
-   "why": "事務引継完了=5月25日は確定。勅令本文(官報第856号)の画像を機械可読で取得できず、5月26/27日と書くarticleがあるのは未確定。地図の境は1886-05-25で差し支えない(1日の差)。"
+   "why": "事務引継完了=5月25日は確定。勅令本文(官報第856号)の画像を機械可読で取得できず、5月26/27日と書くarticleがあるのは未確定。地図の境は1886-05-25で差し支えない(1日の差)。",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-prefectures.json membership rows of 東蒲原郡 (dates D7: 1886-05-25, the 事務引継 day)"
   },
   {
    "cluster": "A2",
@@ -17311,7 +17461,9 @@
     "三島/西蒲原/中蒲原/古志/南条/敦賀/丹生 article",
     "福井県史年表"
    ],
-   "why": "典拠が年のみ。いずれも保留区間(柏崎県・新潟県〜1873-06-10、滋賀県/石川県〜1881-02-07)より後で、日は判定に影響しない。"
+   "why": "典拠が年のみ。いずれも保留区間(柏崎県・新潟県〜1873-06-10、滋賀県/石川県〜1881-02-07)より後で、日は判定に影響しない。",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.transfers «1879 三島郡 …», «1885 南条郡 / 1885 敦賀郡 菅谷村…», «1884 丹生郡 三尾野出作村…» — one prefecture on both sides on every day of those years (新潟県 / 福井県), so the ground is drawn whatever the day"
   },
   {
    "cluster": "A2",
@@ -17319,7 +17471,9 @@
    "searched": [
     "射水郡/婦負郡/礪波郡/般若野村/海老江村/本江村 article"
    ],
-   "why": "郡所属の変更は1889の町村制記事のみが根拠。射水郡articleの旧高旧領の表で円池又新村を直接は照合していない（表は省略している）。"
+   "why": "郡所属の変更は1889の町村制記事のみが根拠。射水郡articleの旧高旧領の表で円池又新村を直接は照合していない（表は省略している）。",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-parts.json 般若野村 (円池又新村 = 山下, meiji-v3-research.json via 平凡社 地名大系)・海老江村 (練合)・本江村 (婦負郡針山新村 = 本江針山新, meiji-v3-research.json)"
   },
   {
    "cluster": "B1",
@@ -17339,7 +17493,9 @@
     "神奈川県立公文書館 生涯学習講座 H30/R1",
     "tama-100.or.jp No116 (text not extractable)"
    ],
-   "why": "Sources disagree on hand-over dates (東京府→神奈川 明治5年1月22日 vs 5月22日; 入間→神奈川 1月29日 vs staged 明治4年11月〜明治5年5月; 南多摩 品川県 lands to 入間 vs straight to 神奈川) and many villages were 相給 (two administrators in one village). Primary lists (東京市史稿 市街編52 pp.316-331, 安藤1989) are not online. Recommend drawing the de jure intervals instead."
+   "why": "Sources disagree on hand-over dates (東京府→神奈川 明治5年1月22日 vs 5月22日; 入間→神奈川 1月29日 vs staged 明治4年11月〜明治5年5月; 南多摩 品川県 lands to 入間 vs straight to 神奈川) and many villages were 相給 (two administrators in one village). Primary lists (東京市史稿 市街編52 pp.316-331, 安藤1989) are not online. Recommend drawing the de jure intervals instead.",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.splits «多摩郡 1871-12-25 → 1872-03-08» — drawn de jure by the dated orders (policy.deJureVsCustody)"
   },
   {
    "cluster": "B1",
@@ -17348,39 +17504,67 @@
     "多摩郡",
     "北多摩郡"
    ],
-   "why": "多摩郡 article says 調布市域の一部 went to 東京府; 北多摩郡 article lists all 調布市域 villages as 入間県 in 明治5年正月. The 1868 第1次東京府 list footnote says 旧高旧領取調帳 includes 入間村. Affects 1920 神代村 (maybe part) in 1871-12-25→1872-01-03 only."
+   "why": "多摩郡 article says 調布市域の一部 went to 東京府; 北多摩郡 article lists all 調布市域 villages as 入間県 in 明治5年正月. The 1868 第1次東京府 list footnote says 旧高旧領取調帳 includes 入間村. Affects 1920 神代村 (maybe part) in 1871-12-25→1872-01-03 only.",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.splits «多摩郡 1871-12-25 → 1872-03-08» (1920 神代村 whole on one side, after the 北多摩郡 article)",
+   "conflict": [
+    {
+     "source": "ja.wikipedia 品川県",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%93%81%E5%B7%9D%E7%9C%8C&oldid=107421434",
+     "states": "番組7 table (citing 『品川県史料』・安藤1989) puts 入間村 under 東京府→神奈川県 (transfer 明治4年12月5日 = 1872-01-14)"
+    },
+    {
+     "source": "ja.wikipedia 北多摩郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8C%97%E5%A4%9A%E6%91%A9%E9%83%A1&oldid=110139460",
+     "states": "puts 入間村・下仙川村 etc. (現調布市域) under 入間県 in 明治5年正月"
+    }
+   ]
   },
   {
    "cluster": "B1",
    "what": "Pre-1871-12-25 status of 旧韮山県 多摩 lands",
    "searched": [
-    "齊藤2024 kiyou704.pdf",
-    "韮山県",
-    "北多摩郡",
-    "南多摩郡"
+    {
+     "source": "ja.wikipedia 韮山県",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E9%9F%AE%E5%B1%B1%E7%9C%8C&oldid=109723655",
+     "lacks": "keeps the 多摩 lands under 韮山県 until 1871 without citing a 1868 order either way"
+    },
+    {
+     "source": "ja.wikipedia 南多摩郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%97%E5%A4%9A%E6%91%A9%E9%83%A1&oldid=105292242",
+     "lacks": "gives the 1869 move of part to 品川県, not the remaining 韮山県 lands"
+    }
    ],
-   "why": "齊藤 (神奈川県立公文書館) says 韮山県所管の多摩郡地域 was moved to 神奈川県 in 明治元年11-12月; Wikipedia 韮山県/郡 articles keep them under 韮山県 (1869 partly to 品川県) until 1871. Outside this cluster interval but affects the preceding one."
+   "why": "齊藤 (神奈川県立公文書館) says 韮山県所管の多摩郡地域 was moved to 神奈川県 in 明治元年11-12月; Wikipedia 韮山県/郡 articles keep them under 韮山県 (1869 partly to 品川県) until 1871. Outside this cluster interval but affects the preceding one. The rows of this record for 多摩 start 1871-12-25, so the answer changes no ground drawn here. 齊藤達也 (神奈川県立公文書館紀要, kiyou704.pdf, read by the earlier research) states 神奈川県 from 明治元年11–12月 but names no village and quotes no order.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "B1",
    "what": "舎人村 1920 part detail: were 古千谷村・入谷村 東京府 1871-12-25→1875-12-24?",
    "searched": [
-    "南足立郡",
-    "舎人村 (東京府)"
+    {
+     "source": "ja.wikipedia 南足立郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%8D%97%E8%B6%B3%E7%AB%8B%E9%83%A1&oldid=107012739",
+     "lacks": "names only 舎人村 (山田政則 → 大宮県 → 浦和県 → 埼玉県, to 東京府 1875-12-24); 古千谷・入谷 are not named"
+    },
+    {
+     "source": "ja.wikipedia 小菅県",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E5%B0%8F%E8%8F%85%E7%9C%8C&oldid=107421394",
+     "lacks": "gives 足立郡の一部 to 東京府 on 明治5年2月8日 (1872-03-16) without naming villages"
+    },
+    {
+     "source": "ja.wikipedia 舎人村 (東京府)",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E8%88%8E%E4%BA%BA%E6%9D%91%20(%E6%9D%B1%E4%BA%AC%E5%BA%9C)&oldid=103472067",
+     "lacks": "nothing before 1889"
+    },
+    {
+     "source": "コトバンク 古千谷村",
+     "url": "https://kotobank.jp/word/%E5%8F%A4%E5%8D%83%E8%B0%B7%E6%9D%91",
+     "lacks": "the excerpt has no Meiji administrative history"
+    }
    ],
-   "why": "Only 舎人村 is named as transferred in 1875; lords of 古千谷・入谷 not stated in fetched text."
-  },
-  {
-   "cluster": "B2",
-   "what": "磯浜村・大貫村が1871-12-25..1875-05-07に実際に新治県か茨城県か",
-   "searched": [
-    "鹿島郡 (茨城県)",
-    "東茨城郡",
-    "磯浜町",
-    "大貫町 (茨城県)",
-    "WebSearch 2件"
-   ],
-   "why": "鹿島郡記事は郡全域を新治県とし、旧高旧領は2村を鹿島郡(水戸藩領)に記載。水戸藩飛地の県帰属を直接述べる一次史料を取得できず、新治県とするのは郡記事からの推論。1875-05-07以後は影響無し"
+   "why": "Only 舎人村 is named as transferred in 1875; lords of 古千谷・入谷 not stated in fetched text.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "B2",
@@ -17389,7 +17573,9 @@
     "東茨城郡",
     "鹿島郡 (茨城県)"
    ],
-   "why": "『同年』としか書かれず12月2日と推定のみ。県界には無関係"
+   "why": "『同年』としか書かれず12月2日と推定のみ。県界には無関係",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.transfers «1878 東茨城郡 / 鹿島郡 (磯浜村・大貫村)» — 茨城県 on both sides in 1878, the ground is drawn whatever the day"
   },
   {
    "cluster": "B2",
@@ -17399,17 +17585,9 @@
     "東葛飾郡",
     "南相馬郡"
    ],
-   "why": "記事は年のみ。常に同一県なので決定不要"
-  },
-  {
-   "cluster": "C",
-   "what": "置賜郡: were 元中山村 and 小岩沢村 (1920 東置賜郡中川村) in 山形県 or 置賜県 1871-12-13 → 1876-08-21?",
-   "searched": [
-    "NDL 次世代デジタルライブラリー full text: 置賜郡元中山村, 置賜郡小岩澤村, 山形縣管下置賜郡, 中山方面, 屋代郷 (all hits read)",
-    "ja.wikipedia 東置賜郡, 中川村 (山形県東置賜郡), 置賜郡, 米沢藩",
-    "和田村史 巻1, 出羽百姓一揆録, 山形県地誌"
-   ],
-   "why": "和田村史 says the 4万石 forfeited = 屋代郷3万石 + 中山方面1万石 without naming villages; contemporary documents attest only 中山村 and 川樋村 under 山形縣管下 (1876). 元中山 (split from 中山 in 1869) and 小岩沢 have no 1872-1876 attestation found. Geographically they lie between 中山/川樋 and 置賜県 land, so neither side can be inferred. 中川村 is therefore \"part\" with these two villages open. A 旧高旧領/明治初年 村高帳 or 山形県史 (1871 引渡目録) would settle it."
+   "why": "記事は年のみ。常に同一県なので決定不要",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.transfers «1887 印旛郡 / 東葛飾郡・南相馬郡», «1878 印旛郡 / 南相馬郡 (染井入新田) ほか» — 千葉県 on both sides"
   },
   {
    "cluster": "C",
@@ -17418,28 +17596,60 @@
     "東置賜郡/南置賜郡 1889 compositions (ja.wikipedia)",
     "geoshape 幕末期近世村 米沢藩 list"
    ],
-   "why": "Not a named pre-1889 village in any 1889 composition read; probably a hamlet absorbed before 1889. It does not change any 1920 assignment (all candidate neighbours are already assigned to 山形県)."
+   "why": "Not a named pre-1889 village in any 1889 composition read; probably a hamlet absorbed before 1889. It does not change any 1920 assignment (all candidate neighbours are already assigned to 山形県).",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.splits «置賜郡 …» — every candidate 1920 町村 is assigned 山形県 there"
   },
   {
    "cluster": "D",
    "what": "風早郡の旧大洲藩領 (睦月・宇和間・上怒和・元怒和・大浦の一部) の 1872-06-20 以降の所属 (宇和島県/神山県 か 石鉄県 か)",
    "searched": [
-    "風早郡記事",
-    "睦月島・怒和島・睦野村記事",
-    "えひめの記憶 愛媛県史近代上『石鐡県政と神山県政』",
-    "Web 検索"
+    {
+     "source": "ja.wikipedia 風早郡",
+     "url": "https://ja.wikipedia.org/wiki/%E9%A2%A8%E6%97%A9%E9%83%A1",
+     "lacks": "gives 宇和島県 on 1871-12-26 and no later change for the 大洲藩 villages"
+    },
+    {
+     "source": "えひめの記憶 『美川村二十年誌』",
+     "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:3/59/view/13786",
+     "lacks": "prefecture-level only (「大洲以西の四県を合せて宇和島県」); no islands"
+    },
+    {
+     "source": "えひめの記憶 愛媛県史 社会経済5",
+     "url": "https://i-manabi.jp/system/regionals/regionals/ecode:2/47/view/6183",
+     "lacks": "does not mention the 風早 islands"
+    },
+    {
+     "source": "えひめの記憶 双海町誌",
+     "url": "https://www.i-manabi.jp/system/regionals/regionals/ecode:3/40/view/11603",
+     "lacks": "does not mention the 風早 islands"
+    }
    ],
-   "why": "風早郡記事は 12-26 に宇和島県とのみ述べ以後の転属は無し。愛媛県史は 5/15 後の宇和島県を『宇和・喜多・伊予・浮穴の 4 郡』とし風早を石鉄県の 12 郡に数えるが村単位の記述が無い。どちらとも決められず assignments では provisional に風早郡記事の連鎖 (宇和島→神山) を採用。"
+   "why": "風早郡記事は 12-26 に宇和島県とのみ述べ以後の転属は無し。愛媛県史は 5/15 後の宇和島県を『宇和・喜多・伊予・浮穴の 4 郡』とし風早を石鉄県の 12 郡に数えるが村単位の記述が無い。どちらとも決められず assignments では provisional に風早郡記事の連鎖 (宇和島→神山) を採用。 Lead (2026-12-03, a search snippet of えひめの記憶, page not opened): 大洲藩領 = 睦月島・怒和島・中島の大浦・小浜・粟井・宇和間の6か村 — 小浜 and 粟井 too.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "D",
    "what": "磯島村の管轄が大阪府から堺県へ移った日が 1874-08-04 だったか",
    "searched": [
-    "島上郡・交野郡・枚方市・牧野村記事",
-    "枚方の磯島の解説",
-    "Web 検索"
+    {
+     "source": "ja.wikipedia 交野郡",
+     "url": "https://ja.wikipedia.org/w/index.php?title=%E4%BA%A4%E9%87%8E%E9%83%A1&oldid=109867392",
+     "lacks": "gives 1874-08-04 for the 郡 change (島上郡→交野郡) only, no 府県 change for the village"
+    },
+    {
+     "source": "コトバンク 磯島村",
+     "url": "https://kotobank.jp/word/%E7%A3%AF%E5%B3%B6%E6%9D%91-3076448",
+     "lacks": "nothing on the Meiji period"
+    },
+    {
+     "source": "枚方の地域情報 (枚方市史を引く)",
+     "url": "https://old.shoai.ne.jp/hirakata-n/jyouhou/nw180705/nw180705.html",
+     "lacks": "「明治７年に摂津国島上郡から河内国交野郡に編入」 — no 府県"
+    }
    ],
-   "why": "国郡の所属変更日は 2 記事が一致するが管轄府県の付け替えを述べる文が見つからない。河内国は堺県、摂津国島上郡は大阪府なので同日の管轄替と推論するが、事前から堺県管轄だった可能性は排除できない。"
+   "why": "国郡の所属変更日は 2 記事が一致するが管轄府県の付け替えを述べる文が見つからない。河内国は堺県、摂津国島上郡は大阪府なので同日の管轄替と推論するが、事前から堺県管轄だった可能性は排除できない。",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "D",
@@ -17447,43 +17657,60 @@
    "searched": [
     "上浮穴郡記事"
    ],
-   "why": "野尻村 1 村内で領主が分かれていたため、1920 町村の中を分けて描けない (part として記載)。"
+   "why": "野尻村 1 村内で領主が分かれていたため、1920 町村の中を分けて描けない (part として記載)。",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-v2-parts.json 久万町 — cut on the 大字 line of 上野尻/下野尻 (the 1878 division of 野尻村), drawn on both sides"
   },
   {
    "cluster": "D",
    "what": "大浦村 (東中島村) の幕府領分と大洲藩領分の面積比",
    "searched": [
-    "風早郡記事"
+    {
+     "source": "コトバンク 大浦村 (愛媛)",
+     "url": "https://kotobank.jp/word/%E5%A4%A7%E6%B5%A6%E6%9D%91-3021398",
+     "lacks": "村高 total only (四八五石余), no split by 領主 or place"
+    },
+    {
+     "source": "コトバンク 中島町",
+     "url": "https://kotobank.jp/word/%E4%B8%AD%E5%B3%B6%E7%94%BA-3017476",
+     "lacks": "no 藩領 detail inside 大浦"
+    },
+    {
+     "source": "ja.wikipedia 風早郡 (旧高旧領)",
+     "url": "https://ja.wikipedia.org/wiki/%E9%A2%A8%E6%97%A9%E9%83%A1",
+     "lacks": "幕府領(松山藩預)と大洲藩の相給 — 石高 shares, not land"
+    }
    ],
-   "why": "同上。村内混在で境が不明。"
+   "why": "同上。村内混在で境が不明。",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "E",
    "what": "The prefecture on 1871-12-25 of 東諸県郡 villages that were NOT 鹿児島藩 land (須志田・森永・本庄・竹田・塚原・岩知野・吉野・嵐田・木脇・三名・伊佐生): 美々津県 (my inference) vs 都城県",
    "searched": [
-    "東諸県郡",
-    "諸県郡",
-    "美々津県",
-    "都城県",
-    "国富町",
-    "本庄町 (宮崎県)",
-    "木脇村",
-    "八代村 (宮崎県)",
-    "web search for 国富町 美々津県/都城県 (no village-level statement)"
+    {
+     "source": "明治4年太政官布告第595号 (Wikisource)",
+     "url": "https://ja.wikisource.org/w/index.php?title=%E5%B0%8F%E5%80%89%E7%B8%A3%E4%BB%A5%E4%B8%8B%E5%8D%81%E4%B8%80%E7%B8%A3%E3%83%B2%E7%BD%AE%E3%82%AD%E7%AE%A1%E5%9C%B0%E3%83%B2%E5%AE%9A%E3%83%A0&oldid=207904",
+     "lacks": "gives only 「諸縣郡ノ内」 for both 美々津縣 and 都城縣, no village list"
+    },
+    {
+     "source": "鹿兒島縣史 第三巻 序説 (Wikisource)",
+     "url": "https://ja.wikisource.org/w/index.php?title=%E9%B9%BF%E5%85%92%E5%B3%B6%E7%B8%A3%E5%8F%B2%20%E7%AC%AC%E4%B8%89%E5%B7%BB%2F%E5%BA%8F%E8%AA%AC&oldid=203384",
+     "lacks": "「諸縣郡の大部分を都城縣に入れ、一部を美々津縣」 — no villages named"
+    },
+    {
+     "source": "角川日本地名大辞典 延岡藩(近世)",
+     "url": "https://jlogos.com/ausp/word.html?id=7460667",
+     "lacks": "names 本庄・塚原・竹田・森永 as 幕府領 → 延岡県 but not 美々津県 or 都城県"
+    },
+    {
+     "source": "ja.wikipedia 東諸県郡",
+     "url": "https://ja.wikipedia.org/wiki/%E6%9D%B1%E8%AB%B8%E7%9C%8C%E9%83%A1",
+     "lacks": "states the 美々津 side only as （高岡郷）"
+    }
    ],
-   "why": "The 東諸県郡 article states the 美々津 side only as \"（高岡郷）\"; the 延岡/高鍋-held villages are never named. My assignment (美々津) rests on: 美々津県 merged 延岡県・高鍋県; 都城県 inherited only 12 延岡県宮崎郡 villages plus 飫肥県 and 鹿児島県 land. A primary text (日向国史 第三章 第一節/第二節; 宮崎県史 第一項) would settle it; not retrievable here. Geography (国富 on the 本庄川, north of 大淀川) is also consistent. Affects 1920 本庄町・木脇村・八代村 and part of 倉岡村 for 1871-12-25..1873-01-15."
-  },
-  {
-   "cluster": "E",
-   "what": "桜島 (大隅郡桜島郷 → 1920 東桜島村/西桜島村) prefecture 1871-12-25..1873-01-15: 都城県 (inference) vs 鹿児島県",
-   "searched": [
-    "廃藩置県",
-    "都城県",
-    "鹿児島県",
-    "北大隅郡",
-    "鹿児島郡"
-   ],
-   "why": "Sources list 大隅郡 under 都城県 without qualification and the 鹿児島県 article says 都城県 held 大隅国 excluding islands (熊毛・馭謨). 桜島 is an island by geography but part of 大隅郡; no source names 桜島. Low risk but unproven."
+   "why": "The 東諸県郡 article states the 美々津 side only as \"（高岡郷）\"; the 延岡/高鍋-held villages are never named. My assignment (美々津) rests on: 美々津県 merged 延岡県・高鍋県; 都城県 inherited only 12 延岡県宮崎郡 villages plus 飫肥県 and 鹿児島県 land. A primary text (日向国史 第三章 第一節/第二節; 宮崎県史 第一項) would settle it; not retrievable here. Geography (国富 on the 本庄川, north of 大淀川) is also consistent. Affects 1920 本庄町・木脇村・八代村 and part of 倉岡村 for 1871-12-25..1873-01-15.",
+   "reason": "unstated-in-every-source"
   },
   {
    "cluster": "E",
@@ -17494,7 +17721,9 @@
     "東囎唹郡",
     "財部町 (web)"
    ],
-   "why": "All sources give only 明治5年4月. No effect on any interval (both 都城県 then)."
+   "why": "All sources give only 明治5年4月. No effect on any interval (both 都城県 then).",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.transfers «1872 曽於郡» — 都城県 on both sides in 明治5年4月"
   },
   {
    "cluster": "E",
@@ -17503,19 +17732,9 @@
     "飽田郡",
     "下益城郡"
    ],
-   "why": "角川 (452頁) says 明治14年, 下益城郡誌 says 明治13年. Irrelevant to prefecture intervals (both 熊本県); would matter only for a 郡-level map between 1880 and 1881."
-  },
-  {
-   "cluster": "E",
-   "what": "Exact calendar date of 北大東島・南大東島 領有 in 1885 (国標建設) and any 内務省/太政官 act",
-   "searched": [
-    "大東諸島",
-    "南大東島",
-    "北大東島",
-    "沖大東島",
-    "web search"
-   ],
-   "why": "Only the 大東諸島 article statement \"8月31日…国標を建てて\" was found; no formal act located. Both islands uninhabited, no 郡 until 1896-04-01."
+   "why": "角川 (452頁) says 明治14年, 下益城郡誌 says 明治13年. Irrelevant to prefecture intervals (both 熊本県); would matter only for a 郡-level map between 1880 and 1881.",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "meiji-resolutions.json resolved.transfers «1880 飽田郡» / «1881 下益城郡» — 熊本県 on both sides in 1880 and 1881"
   }
  ],
  "corrections": [
@@ -17738,6 +17957,42 @@
   {
    "cluster": "E",
    "correction": "In the 宮崎郡 article the 美々津 list contains 松山町, which appears in 旧高旧領 only as an 1881 offshoot of 瀬頭村 (北那珂郡); harmless since 宮崎町 is entirely on the north bank."
+  },
+  {
+   "cluster": "C",
+   "correction": "置賜郡: the research had the two 中山 swapped. 掛入石中山 (上山市中山・南陽市釜渡戸) was 米沢藩 → 置賜県; the 中山 that went to 酒田民政局 → 山形県 is today 南陽市元中山 (南陽市『字限図調査報告書(4) 中川』2024). 1920 中川村 is 山形県 except 釜渡戸."
+  }
+ ],
+ "settledFromStillUnresolved": [
+  {
+   "cluster": "A1",
+   "what": "Exact day of the 1887 中島郡 (Gifu->Aichi) transfer (4 villages)",
+   "settled": "2026-12-03",
+   "by": "resolved.transfers «1887 中島郡 (愛知県)»/«(岐阜県)» and dates D2: 明治20年勅令第34号, 1887-07-12"
+  },
+  {
+   "cluster": "B2",
+   "what": "磯浜村・大貫村が1871-12-25..1875-05-07に実際に新治県か茨城県か",
+   "settled": "2026-12-03",
+   "by": "resolved.transfers «1878 東茨城郡 / 鹿島郡 (磯浜村・大貫村)»: 新治県 (三浜志・大洗町解説)"
+  },
+  {
+   "cluster": "C",
+   "what": "置賜郡: were 元中山村 and 小岩沢村 (1920 東置賜郡中川村) in 山形県 or 置賜県 1871-12-13 → 1876-08-21?",
+   "settled": "2026-12-03",
+   "by": "resolved.splits «置賜郡 …» + meiji-v2-parts.json 中川村: 山形県 (南陽市 2024); inside 1920 中川村 only 釜渡戸 is 置賜県"
+  },
+  {
+   "cluster": "E",
+   "what": "桜島 (大隅郡桜島郷 → 1920 東桜島村/西桜島村) prefecture 1871-12-25..1873-01-15: 都城県 (inference) vs 鹿児島県",
+   "settled": "2026-12-03",
+   "by": "resolved.splits «block 鹿児島郡 …»: 都城県 by 布告第595号 (大隅郡 whole to 都城縣)"
+  },
+  {
+   "cluster": "E",
+   "what": "Exact calendar date of 北大東島・南大東島 領有 in 1885 (国標建設) and any 内務省/太政官 act",
+   "settled": "2026-12-03",
+   "by": "resolved.dates D33: 1885-08-31 (国標 inscription, 大東諸島 article; 内務省 order, no 布告 number)"
   }
  ]
 }

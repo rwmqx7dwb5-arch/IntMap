@@ -21,6 +21,7 @@ import { cacheDir } from '../atoms/ne-admin1.mjs';
 
 export const KEY = 'JPN-meiji';
 export const COUNTRY = 'JPN';
+export const REGION = 'east-asia';   /* its rows are built into data/hist-admin-recon-east-asia.js (scripts/build-hist-admin-recon.mjs) */
 const HERE = path.dirname(path.dirname(fileURLToPath(import.meta.url)));     // scripts/histrecon
 const ROOT = path.resolve(HERE, '..', '..');
 const INPUTS = ['build-meiji-v2.mjs', 'build-meiji.mjs', 'blocks-n03-1920.mjs', 'munis-n03-1920.mjs', 'estat-koaza.mjs', 'locate-parts-v2.mjs',

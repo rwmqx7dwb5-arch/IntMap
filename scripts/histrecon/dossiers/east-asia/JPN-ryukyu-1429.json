@@ -1,0 +1,2023 @@
+{
+ "country": "JPN",
+ "atomSet": "gb-adm2@2026-10-06",
+ "atomIds": [
+  "JPN-ADM2-22064153B12662900476516",
+  "JPN-ADM2-22064153B1320154413470",
+  "JPN-ADM2-22064153B13215881329963",
+  "JPN-ADM2-22064153B15197878860903",
+  "JPN-ADM2-22064153B17786192900668",
+  "JPN-ADM2-22064153B18872085958488",
+  "JPN-ADM2-22064153B23299113779671",
+  "JPN-ADM2-22064153B26513167275722",
+  "JPN-ADM2-22064153B26884354260890",
+  "JPN-ADM2-22064153B32144271118289",
+  "JPN-ADM2-22064153B3414994926035",
+  "JPN-ADM2-22064153B36899747691995",
+  "JPN-ADM2-22064153B38003203294123",
+  "JPN-ADM2-22064153B38280459687635",
+  "JPN-ADM2-22064153B39173666137461",
+  "JPN-ADM2-22064153B42217323909789",
+  "JPN-ADM2-22064153B44267984628031",
+  "JPN-ADM2-22064153B46764438077406",
+  "JPN-ADM2-22064153B48099706637709",
+  "JPN-ADM2-22064153B48342484050891",
+  "JPN-ADM2-22064153B49276333720668",
+  "JPN-ADM2-22064153B49815970658587",
+  "JPN-ADM2-22064153B50498119246525",
+  "JPN-ADM2-22064153B51420190401517",
+  "JPN-ADM2-22064153B52648905753653",
+  "JPN-ADM2-22064153B56938477027476",
+  "JPN-ADM2-22064153B57554253448105",
+  "JPN-ADM2-22064153B57698371148493",
+  "JPN-ADM2-22064153B58298111838793",
+  "JPN-ADM2-22064153B61048147512310",
+  "JPN-ADM2-22064153B65083387274460",
+  "JPN-ADM2-22064153B65355185007631",
+  "JPN-ADM2-22064153B67091834306400",
+  "JPN-ADM2-22064153B71321460612085",
+  "JPN-ADM2-22064153B72557409137783",
+  "JPN-ADM2-22064153B74370220833750",
+  "JPN-ADM2-22064153B76525796154688",
+  "JPN-ADM2-22064153B76748152087135",
+  "JPN-ADM2-22064153B77103081434651",
+  "JPN-ADM2-22064153B78193536381763",
+  "JPN-ADM2-22064153B80640640435871",
+  "JPN-ADM2-22064153B81163718541362",
+  "JPN-ADM2-22064153B82911662838779",
+  "JPN-ADM2-22064153B83011890767677",
+  "JPN-ADM2-22064153B833454751178",
+  "JPN-ADM2-22064153B84687278012023",
+  "JPN-ADM2-22064153B85000886785239",
+  "JPN-ADM2-22064153B86211377030233",
+  "JPN-ADM2-22064153B86521976602525",
+  "JPN-ADM2-22064153B89218276356736",
+  "JPN-ADM2-22064153B94546008893",
+  "JPN-ADM2-22064153B95692403593429",
+  "JPN-ADM2-22064153B98586949773081",
+  "JPN-ADM2-22064153B99767339475906"
+ ],
+ "scope": {
+  "from": "1429-01-01",
+  "to": "1972-05-14"
+ },
+ "polityNote": "The first-level units of the Ryukyu Islands and of the Amami and Tokara islands from the unification of the Ryukyu Kingdom (1429) to the reversion of Okinawa (1972-05-15), as unions of the present municipalities geoBoundaries publishes for Japan (JPN ADM2 = municipalities; OpenStreetMap/Wambacher 2017, CC BY-SA 2.0): the 41 municipalities of Okinawa Prefecture, the 12 of the Amami Islands and Toshima village (Tokara south of 30°N) of Kagoshima Prefecture. Kingdom: the three districts (hō) of Okinawa Island, Miyako, Yaeyama and the Amami islands one by one. Satsuma period: Amami as Satsuma Domain's directly ruled Michinoshima, Tokara in Satsuma Province. Meiji to 1945 is answered by OpenHistoricalMap (Ryukyu Domain, Okinawa Prefecture) and the reconstructed Meiji prefectures (Kagoshima) and is named here as drawn elsewhere. US period: the military-government districts, the four gunto governments and the Government of the Ryukyu Islands, with the returns of Tokara (1952-02-10) and Amami (1953-12-25). Today's municipalities do not carry the magiri lines, so the kingdom-period outlines are approximate. Only these 54 atoms of JPN ADM2 are in this regional dossier; the rest of Japan is not.",
+ "events": [],
+ "counts": [
+  {
+   "date": "1951-01-01",
+   "n": 4,
+   "sources": [
+    {
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+     "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+     "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+     "accessed": "2026-12-03"
+    }
+   ]
+  }
+ ],
+ "units": [
+  {
+   "id": "RYU:kunigami-ho",
+   "names": {
+    "en": "Kunigami District (Kunigami-hō)",
+    "ja": "国頭方"
+   },
+   "spans": [
+    {
+     "from": "1429",
+     "precision": "year",
+     "to": "1609-04",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587",
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109544483",
+       "title": "国頭郡 (ja.wikipedia, permanent revision)",
+       "says": "1896-04-01 国頭郡は国頭方（名護・恩納・金武・久志・国頭・大宜味・羽地・今帰仁・本部の各間切）と伊江島の区域で発足した。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The district lines followed magiri boundaries that today's municipalities do not carry; each present municipality is assigned to the district its magiri belonged to, so the outline is approximate."
+     },
+     "dateNote": "From the unification of Okinawa Island (1429; year only). The sources trace the three-fold division to the Sanzan kingdoms and do not date the formal naming of the hō. Okinoerabu (China, Wadomari) and Yoron were incorporated in 1429 and are listed under Kunigami in both magiri lists; they left with the Satsuma invasion (April 1609). Ie and Iheya/Izena are listed under Kunigami by the ja magiri list (in 1896 Ie was attached to Kunigami District as a separate island and Iheya to Shimajiri District)."
+    },
+    {
+     "from": "1609-04",
+     "precision": "month",
+     "to": "1872-10-16",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109544483",
+       "title": "国頭郡 (ja.wikipedia, permanent revision)",
+       "says": "1896-04-01 国頭郡は国頭方（名護・恩納・金武・久志・国頭・大宜味・羽地・今帰仁・本部の各間切）と伊江島の区域で発足した。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111899027",
+       "title": "琉球王国 (ja.wikipedia, permanent revision)",
+       "says": "1429年に沖縄本島を統一。尚真王は1500年に石垣島のオヤケアカハチの乱を制し、1522年に与那国島の鬼虎の乱を鎮圧して先島全域を支配下に置いた。1609年の島津侵攻後、奄美群島は薩摩藩直轄地として王府から分離された（名目上は琉球領）。1872年に琉球藩。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The district lines followed magiri boundaries that today's municipalities do not carry; each present municipality is assigned to the district its magiri belonged to, so the outline is approximate."
+     },
+     "dateNote": "Ends when the kingdom became the Ryukyu Domain (1872-10-16), from which OpenHistoricalMap draws the domain and then Okinawa Prefecture."
+    }
+   ]
+  },
+  {
+   "id": "RYU:nakagami-ho",
+   "names": {
+    "en": "Nakagami District (Nakagami-hō)",
+    "ja": "中頭方"
+   },
+   "spans": [
+    {
+     "from": "1429",
+     "precision": "year",
+     "to": "1872-10-16",
+     "atoms": [
+      "JPN-ADM2-22064153B12662900476516",
+      "JPN-ADM2-22064153B84687278012023",
+      "JPN-ADM2-22064153B26884354260890",
+      "JPN-ADM2-22064153B99767339475906",
+      "JPN-ADM2-22064153B48342484050891",
+      "JPN-ADM2-22064153B15197878860903",
+      "JPN-ADM2-22064153B67091834306400",
+      "JPN-ADM2-22064153B86211377030233",
+      "JPN-ADM2-22064153B58298111838793",
+      "JPN-ADM2-22064153B48099706637709"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102133187",
+       "title": "中頭郡 (ja.wikipedia, permanent revision)",
+       "says": "1896-04-01 中頭郡は中頭方（西原・浦添・宜野湾・中城・北谷・読谷山・越来・美里・具志川・与那城・勝連の各間切）の区域で発足し、那覇市の首里の一部を含む。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The district lines followed magiri boundaries that today's municipalities do not carry; each present municipality is assigned to the district its magiri belonged to, so the outline is approximate."
+     },
+     "dateNote": "From the unification (1429; year only); the division derives from the Sanzan kingdoms (Nakagami ≈ Chūzan). Onna (created 1673) and Kumejima are withheld: the sources put them in different districts."
+    }
+   ]
+  },
+  {
+   "id": "RYU:shimajiri-ho",
+   "names": {
+    "en": "Shimajiri District (Shimajiri-hō)",
+    "ja": "島尻方"
+   },
+   "spans": [
+    {
+     "from": "1429",
+     "precision": "year",
+     "to": "1872-10-16",
+     "atoms": [
+      "JPN-ADM2-22064153B38003203294123",
+      "JPN-ADM2-22064153B42217323909789",
+      "JPN-ADM2-22064153B44267984628031",
+      "JPN-ADM2-22064153B85000886785239",
+      "JPN-ADM2-22064153B76748152087135",
+      "JPN-ADM2-22064153B65083387274460",
+      "JPN-ADM2-22064153B17786192900668"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=101471344",
+       "title": "島尻郡 (ja.wikipedia, permanent revision)",
+       "says": "1896-04-01 島尻郡は島尻方（南風原・真和志・小禄・具志川・仲里ほか17間切）と久米島・慶良間・渡名喜・粟国・伊平屋諸島・鳥島・大東島の区域で発足。郡域は那覇市の小禄・真和志を含む。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Today's Naha joins Oroku and Mawashi magiri (Shimajiri) with the royal cities Shuri, Naha, Tomari and Kume and small Nakagami parts; it is assigned to Shimajiri, and other magiri lines are carried only approximately."
+     },
+     "dateNote": "From the unification (1429; year only); the division derives from the Sanzan kingdoms (Shimajiri ≈ Nanzan). Haebaru and Mawashi magiri belonged to Shimajiri per the 1896 district composition."
+    }
+   ]
+  },
+  {
+   "id": "RYU:miyako",
+   "names": {
+    "en": "Miyako Islands (Ryukyu Kingdom)",
+    "ja": "宮古"
+   },
+   "spans": [
+    {
+     "from": "1429",
+     "precision": "year",
+     "to": "1872-10-16",
+     "atoms": [
+      "JPN-ADM2-22064153B81163718541362",
+      "JPN-ADM2-22064153B78193536381763"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=110264415",
+       "title": "宮古島 (ja.wikipedia, permanent revision)",
+       "says": "1388年に宮古の豪族与那覇勢頭豊見親が中山に上り、宮古は中山に服属した。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The island group is drawn as today's Miyakojima and Tarama municipalities; the kingdom's three Miyako magiri (Hirara, Shimoji, Sunakawa) are not separated here."
+     },
+     "dateNote": "Miyako had submitted to Chūzan in 1388, before the unification; the span starts at the unification (1429)."
+    }
+   ]
+  },
+  {
+   "id": "RYU:yaeyama",
+   "names": {
+    "en": "Yaeyama Islands (Ryukyu Kingdom)",
+    "ja": "八重山"
+   },
+   "spans": [
+    {
+     "from": "1500",
+     "precision": "year",
+     "to": "1522",
+     "atoms": [
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111899027",
+       "title": "琉球王国 (ja.wikipedia, permanent revision)",
+       "says": "1429年に沖縄本島を統一。尚真王は1500年に石垣島のオヤケアカハチの乱を制し、1522年に与那国島の鬼虎の乱を鎮圧して先島全域を支配下に置いた。1609年の島津侵攻後、奄美群島は薩摩藩直轄地として王府から分離された（名目上は琉球領）。1872年に琉球藩。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1388922561",
+       "title": "Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Shō Shin sent troops to conquer Yaeyama in 1500 after the Oyake Akahachi rebellion, invaded Kume Island in 1507 and suppressed a rebellion on Yonaguni in 1522.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From the conquest after the Oyake Akahachi rebellion (1500; year only). Yonaguni is added in 1522."
+    },
+    {
+     "from": "1522",
+     "precision": "year",
+     "to": "1872-10-16",
+     "atoms": [
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035",
+      "JPN-ADM2-22064153B57554253448105"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111899027",
+       "title": "琉球王国 (ja.wikipedia, permanent revision)",
+       "says": "1429年に沖縄本島を統一。尚真王は1500年に石垣島のオヤケアカハチの乱を制し、1522年に与那国島の鬼虎の乱を鎮圧して先島全域を支配下に置いた。1609年の島津侵攻後、奄美群島は薩摩藩直轄地として王府から分離された（名目上は琉球領）。1872年に琉球藩。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1388922561",
+       "title": "Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Shō Shin sent troops to conquer Yaeyama in 1500 after the Oyake Akahachi rebellion, invaded Kume Island in 1507 and suppressed a rebellion on Yonaguni in 1522.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From the suppression of the Yonaguni rebellion (1522; year only), after which the kingdom held all of the Sakishima islands."
+    }
+   ]
+  },
+  {
+   "id": "RYU:oshima",
+   "names": {
+    "en": "Ōshima (Amami Ōshima, Ryukyu Kingdom)",
+    "ja": "大島"
+   },
+   "spans": [
+    {
+     "from": "1447",
+     "precision": "year",
+     "to": "1609-04",
+     "atoms": [
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+       "title": "Administrative divisions of the Ryukyu Kingdom (en.wikipedia, permanent revision)",
+       "says": "Okinawa Island was split into Kunigami, Nakagami and Shimajiri districts after the Sanzan kingdoms; Erabu and Yoron sit under Kunigami, Kumejima under Nakagami, Tokashiki/Zamami with Naha city; Miyako, Yaeyama and northern Amami are listed by island.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn as today's municipalities of Amami Ōshima and its neighbouring islands; the seven Ryukyuan magiri of the island are not separated here."
+     },
+     "dateNote": "Conquered by Shō Shitatsu in 1447 (year only); rebellions in 1537 and 1571 were suppressed. Taken by Satsuma in April 1609."
+    }
+   ]
+  },
+  {
+   "id": "RYU:kikai",
+   "names": {
+    "en": "Kikai Island (Ryukyu Kingdom)",
+    "ja": "喜界島"
+   },
+   "spans": [
+    {
+     "from": "1466",
+     "precision": "year",
+     "to": "1609-04",
+     "atoms": [
+      "JPN-ADM2-22064153B74370220833750"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1389163894",
+       "title": "Amami Islands (en.wikipedia, permanent revision)",
+       "says": "Ryukyu expanded into Amami in the 1430s–40s and by 1450 had conquered all but Kikai, invaded in 1466. Ryukyu ceded the islands to Satsuma in 1611; Satsuma ruled them directly from 1613 through a daikan, while nominally they stayed Ryukyuan.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Conquered by Shō Toku in 1466 (year only); passed to Satsuma after the April 1609 invasion."
+    }
+   ]
+  },
+  {
+   "id": "RYU:tokunoshima",
+   "names": {
+    "en": "Tokunoshima (Ryukyu Kingdom)",
+    "ja": "徳之島"
+   },
+   "spans": [
+    {
+     "from": "1450",
+     "precision": "year",
+     "to": "1609-04",
+     "atoms": [
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1389163894",
+       "title": "Amami Islands (en.wikipedia, permanent revision)",
+       "says": "Ryukyu expanded into Amami in the 1430s–40s and by 1450 had conquered all but Kikai, invaded in 1466. Ryukyu ceded the islands to Satsuma in 1611; Satsuma ruled them directly from 1613 through a daikan, while nominally they stayed Ryukyuan.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111742101",
+       "title": "徳之島 (ja.wikipedia, permanent revision)",
+       "says": "1429年に沖永良部・与論が第一尚氏に臣従し、次いで徳之島も服属した（年は記さない）。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+       "title": "間切 (ja.wikipedia, permanent revision)",
+       "says": "国頭・中頭・島尻の三分は三山時代に由来し、尚真王の代に間切制が成立。国頭方に国頭・大宜味・伊平屋・伊江島・羽地・今帰仁・本部・名護・久志・金武と沖永良部・与論、中頭方に恩納・読谷山・越来・美里・具志川・勝連・与那城・北谷・中城・宜野湾・浦添・仲里・上江洲、島尻方に豊見城・小禄・島尻大里ほかを挙げ、宮古・八重山・奄美大島・喜界島・徳之島は島ごとに列挙する。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The submission followed Okinoerabu and Yoron (1429) and is not dated; by 1450 Ryukyu had conquered all of Amami but Kikai, so the span starts at 1450 (year only). Taken by Satsuma in April 1609."
+    }
+   ]
+  },
+  {
+   "id": "JPN:michinoshima",
+   "names": {
+    "en": "Michinoshima — Amami Islands under Satsuma Domain direct rule",
+    "ja": "道之島（薩摩藩直轄の奄美群島）"
+   },
+   "spans": [
+    {
+     "from": "1609-04",
+     "precision": "month",
+     "to": "1871-08-29",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111751788",
+       "title": "琉球侵攻 (ja.wikipedia, permanent revision)",
+       "says": "侵攻当時トカラ列島は薩摩国寄りの日琉両属で、奄美群島は琉球の支配下にあった。侵攻後は与論島までが薩摩藩直轄領となり（名目上は琉球の一部）、正式には1613年の代官所設置で直轄。1610年に奄美を割譲させたとも記す。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1370624098",
+       "title": "Invasion of Ryukyu (en.wikipedia, permanent revision)",
+       "says": "The Satsuma fleet reached Amami Ōshima in early April 1609 and took Tokunoshima and Okinoerabu later that month; Amami and other northern islands were annexed into Satsuma Domain.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1389163894",
+       "title": "Amami Islands (en.wikipedia, permanent revision)",
+       "says": "Ryukyu expanded into Amami in the 1430s–40s and by 1450 had conquered all but Kikai, invaded in 1466. Ryukyu ceded the islands to Satsuma in 1611; Satsuma ruled them directly from 1613 through a daikan, while nominally they stayed Ryukyuan.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Satsuma occupied the islands in April 1609 and ruled them directly (daikan offices from 1613) while nominally they remained Ryukyuan. The sources date the formal cession differently (1610 in ja «琉球侵攻», 1611 in en «Amami Islands», formal direct rule 1613); all agree Satsuma held them from the 1609 invasion. They became part of Ōsumi Province only by the 1879 order."
+    }
+   ]
+  },
+  {
+   "id": "JPN:satsuma-kawabe",
+   "names": {
+    "en": "Satsuma Province (Kawabe District: the Tokara Seven Islands)",
+    "ja": "薩摩国（川辺郡十島のうち下七島）"
+   },
+   "spans": [
+    {
+     "from": "1609-04",
+     "precision": "month",
+     "to": "1871-08-29",
+     "atoms": [
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111751788",
+       "title": "琉球侵攻 (ja.wikipedia, permanent revision)",
+       "says": "侵攻当時トカラ列島は薩摩国寄りの日琉両属で、奄美群島は琉球の支配下にあった。侵攻後は与論島までが薩摩藩直轄領となり（名目上は琉球の一部）、正式には1613年の代官所設置で直轄。1610年に奄美を割譲させたとも記す。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The Tokara islands belonged to Kawabe District of Satsuma Province (the «Kawabe ten islands»); before the 1609 invasion they were in a dual Japanese–Ryukyuan relationship, after it the islands down to Yoron came under Satsuma. The span starts in April 1609. Drawn apart from the Satsuma Province outline of the province record, which does not reach the islands."
+    }
+   ]
+  },
+  {
+   "id": "JPN:kagoshima",
+   "names": {
+    "en": "Kagoshima Prefecture (Amami and Tokara)",
+    "ja": "鹿児島県（奄美群島・トカラ列島）"
+   },
+   "spans": [
+    {
+     "from": "1871-08-29",
+     "precision": "day",
+     "to": "1871-12-25",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963",
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "From the abolition of the domains (1871-08-29). From 1871-12-25 to 1943-07-01 the reconstructed Meiji prefectures draw Kagoshima Prefecture including these islands."
+    },
+    {
+     "from": "1943-07-01",
+     "precision": "day",
+     "to": "1945-11-26",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963",
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Kagoshima Prefecture until the 1945–46 separation; the start is where the reconstructed Meiji record ends."
+    },
+    {
+     "from": "1952-02-10",
+     "precision": "day",
+     "to": "1953-12-25",
+     "atoms": [
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Tokara returned to Japan on 1952-02-10 as Toshima village of Ōshima District."
+    },
+    {
+     "from": "1953-12-25",
+     "precision": "day",
+     "to": "1972-05-15",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963",
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+       "title": "奄美群島の歴史 (ja.wikipedia, permanent revision)",
+       "says": "与論・沖永良部は1429年に琉球王国に組み込まれ、次いで徳之島も服属。大島は1447年、喜界島は1466年に征服。1609年の侵攻後薩摩藩直轄地（名目上は琉球の一部）、1613年に代官所、道之島と呼ばれた。1871-08-29の廃藩置県で鹿児島県へ、1879年4月の太政官通達で大隅国大島郡に編入。1946-02-02に行政分離が発表され、1953-12-25に返還。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387591737",
+       "title": "United States Civil Administration of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "The Amami group was returned to Japan effective 25 December 1953; the remaining Ryukyu and Daitō islands were returned on 15 May 1972.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109454807",
+       "title": "大島支庁 (鹿児島県) (ja.wikipedia, permanent revision)",
+       "says": "北緯30度以南の大島郡で鹿児島県の行政権を継承した米国海軍軍政府監督下の大島支庁（1946-03-16）が、臨時北部南西諸島政庁・奄美群島政府・琉球政府奄美地方庁を経て1953-12-25の復帰で鹿児島県大島支庁に戻った。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The Amami Islands returned at 00:00 on 1953-12-25."
+    }
+   ]
+  },
+  {
+   "id": "RYU:okinawa-mg",
+   "names": {
+    "en": "Okinawa Islands under US Military Government (Okinawa Advisory Council)",
+    "ja": "米軍政下の沖縄諸島（沖縄諮詢会）"
+   },
+   "spans": [
+    {
+     "from": "1945-11-26",
+     "precision": "day",
+     "to": "1946-04-24",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587",
+      "JPN-ADM2-22064153B12662900476516",
+      "JPN-ADM2-22064153B84687278012023",
+      "JPN-ADM2-22064153B26884354260890",
+      "JPN-ADM2-22064153B99767339475906",
+      "JPN-ADM2-22064153B48342484050891",
+      "JPN-ADM2-22064153B15197878860903",
+      "JPN-ADM2-22064153B67091834306400",
+      "JPN-ADM2-22064153B86211377030233",
+      "JPN-ADM2-22064153B58298111838793",
+      "JPN-ADM2-22064153B48099706637709",
+      "JPN-ADM2-22064153B38003203294123",
+      "JPN-ADM2-22064153B42217323909789",
+      "JPN-ADM2-22064153B44267984628031",
+      "JPN-ADM2-22064153B85000886785239",
+      "JPN-ADM2-22064153B76748152087135",
+      "JPN-ADM2-22064153B65083387274460",
+      "JPN-ADM2-22064153B17786192900668",
+      "JPN-ADM2-22064153B98586949773081",
+      "JPN-ADM2-22064153B95692403593429",
+      "JPN-ADM2-22064153B52648905753653",
+      "JPN-ADM2-22064153B26513167275722",
+      "JPN-ADM2-22064153B82911662838779",
+      "JPN-ADM2-22064153B38280459687635"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106760174",
+       "title": "沖縄諮詢会 (ja.wikipedia, permanent revision)",
+       "says": "1945-08-20 に石川で軍政府の諮問機関として沖縄諮詢会が発足した。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "On 1945-11-26 the US Navy Military Government proclaimed the suspension of Japanese administration south of 30°N; the Okinawa Advisory Council (from 1945-08-20) advised the military government for the Okinawa group."
+    }
+   ]
+  },
+  {
+   "id": "RYU:okinawa-civil",
+   "names": {
+    "en": "Okinawa Civil Administration",
+    "ja": "沖縄民政府"
+   },
+   "spans": [
+    {
+     "from": "1946-04-24",
+     "precision": "day",
+     "to": "1950-11-04",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587",
+      "JPN-ADM2-22064153B12662900476516",
+      "JPN-ADM2-22064153B84687278012023",
+      "JPN-ADM2-22064153B26884354260890",
+      "JPN-ADM2-22064153B99767339475906",
+      "JPN-ADM2-22064153B48342484050891",
+      "JPN-ADM2-22064153B15197878860903",
+      "JPN-ADM2-22064153B67091834306400",
+      "JPN-ADM2-22064153B86211377030233",
+      "JPN-ADM2-22064153B58298111838793",
+      "JPN-ADM2-22064153B48099706637709",
+      "JPN-ADM2-22064153B38003203294123",
+      "JPN-ADM2-22064153B42217323909789",
+      "JPN-ADM2-22064153B44267984628031",
+      "JPN-ADM2-22064153B85000886785239",
+      "JPN-ADM2-22064153B76748152087135",
+      "JPN-ADM2-22064153B65083387274460",
+      "JPN-ADM2-22064153B17786192900668",
+      "JPN-ADM2-22064153B98586949773081",
+      "JPN-ADM2-22064153B95692403593429",
+      "JPN-ADM2-22064153B52648905753653",
+      "JPN-ADM2-22064153B26513167275722",
+      "JPN-ADM2-22064153B82911662838779",
+      "JPN-ADM2-22064153B38280459687635"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106760173",
+       "title": "沖縄民政府 (ja.wikipedia, permanent revision)",
+       "says": "1946-04-22 の指令第156号により、1946-04-24 沖縄諮詢会を改組して沖縄民政府（当初沖縄中央政府）が設立された。1950年11月に群島政府が代わった。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Directive 156 of 1946-04-22; established 1946-04-24 (first named Okinawa Central Government, renamed 1946-12-01)."
+    }
+   ]
+  },
+  {
+   "id": "RYU:okinawa-gunto",
+   "names": {
+    "en": "Okinawa Gunto Government",
+    "ja": "沖縄群島政府"
+   },
+   "spans": [
+    {
+     "from": "1950-11-04",
+     "precision": "day",
+     "to": "1952-04-01",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587",
+      "JPN-ADM2-22064153B12662900476516",
+      "JPN-ADM2-22064153B84687278012023",
+      "JPN-ADM2-22064153B26884354260890",
+      "JPN-ADM2-22064153B99767339475906",
+      "JPN-ADM2-22064153B48342484050891",
+      "JPN-ADM2-22064153B15197878860903",
+      "JPN-ADM2-22064153B67091834306400",
+      "JPN-ADM2-22064153B86211377030233",
+      "JPN-ADM2-22064153B58298111838793",
+      "JPN-ADM2-22064153B48099706637709",
+      "JPN-ADM2-22064153B38003203294123",
+      "JPN-ADM2-22064153B42217323909789",
+      "JPN-ADM2-22064153B44267984628031",
+      "JPN-ADM2-22064153B85000886785239",
+      "JPN-ADM2-22064153B76748152087135",
+      "JPN-ADM2-22064153B65083387274460",
+      "JPN-ADM2-22064153B17786192900668",
+      "JPN-ADM2-22064153B98586949773081",
+      "JPN-ADM2-22064153B95692403593429",
+      "JPN-ADM2-22064153B52648905753653",
+      "JPN-ADM2-22064153B26513167275722",
+      "JPN-ADM2-22064153B82911662838779",
+      "JPN-ADM2-22064153B38280459687635"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106760173",
+       "title": "沖縄民政府 (ja.wikipedia, permanent revision)",
+       "says": "1946-04-22 の指令第156号により、1946-04-24 沖縄諮詢会を改組して沖縄民政府（当初沖縄中央政府）が設立された。1950年11月に群島政府が代わった。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Set up under Ordinance 22 of 1950-08-04; the ja «沖縄民政府» article gives 1950-11-03, the list of establishment dates 1950-11-04."
+    }
+   ]
+  },
+  {
+   "id": "RYU:miyako-branch",
+   "names": {
+    "en": "Miyako Branch Office (Miyako Shichō)",
+    "ja": "宮古支庁"
+   },
+   "spans": [
+    {
+     "from": "1945-11-26",
+     "precision": "day",
+     "to": "1947-03-21",
+     "atoms": [
+      "JPN-ADM2-22064153B81163718541362",
+      "JPN-ADM2-22064153B78193536381763"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=105978833",
+       "title": "宮古民政府 (ja.wikipedia, permanent revision)",
+       "says": "1945-12-08 米軍政府は宮古支庁に日本政府と沖縄県庁の権限の代行を命じ、1947-03-21 宮古民政府が設立された。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The Okinawa Prefecture branch office continued after the 1945-11-26 suspension; on 1945-12-08 the military government ordered it to exercise the powers of the Japanese government and the prefecture."
+    }
+   ]
+  },
+  {
+   "id": "RYU:miyako-civil",
+   "names": {
+    "en": "Miyako Civil Government",
+    "ja": "宮古民政府"
+   },
+   "spans": [
+    {
+     "from": "1947-03-21",
+     "precision": "day",
+     "to": "1950-11-18",
+     "atoms": [
+      "JPN-ADM2-22064153B81163718541362",
+      "JPN-ADM2-22064153B78193536381763"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=105978833",
+       "title": "宮古民政府 (ja.wikipedia, permanent revision)",
+       "says": "1945-12-08 米軍政府は宮古支庁に日本政府と沖縄県庁の権限の代行を命じ、1947-03-21 宮古民政府が設立された。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RYU:miyako-gunto",
+   "names": {
+    "en": "Miyako Gunto Government",
+    "ja": "宮古群島政府"
+   },
+   "spans": [
+    {
+     "from": "1950-11-18",
+     "precision": "day",
+     "to": "1952-04-01",
+     "atoms": [
+      "JPN-ADM2-22064153B81163718541362",
+      "JPN-ADM2-22064153B78193536381763"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RYU:yaeyama-branch",
+   "names": {
+    "en": "Yaeyama Branch Office (Yaeyama Shichō)",
+    "ja": "八重山支庁"
+   },
+   "spans": [
+    {
+     "from": "1945-11-26",
+     "precision": "day",
+     "to": "1947-03-21",
+     "atoms": [
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035",
+      "JPN-ADM2-22064153B57554253448105"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106759656",
+       "title": "八重山民政府 (ja.wikipedia, permanent revision)",
+       "says": "八重山支庁は沖縄戦で機能を失い、米軍政府が1945-12-28に支庁を復活させた。1947-03-21 八重山民政府が設立され、1950年11月に八重山群島政府に改組。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106656357",
+       "title": "八重山自治会 (ja.wikipedia, permanent revision)",
+       "says": "機能を停止した八重山支庁に代わり、1945-12-15 石垣で住民の自治組織八重山自治会が設立された。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "The branch office had ceased to function after the war; the Yaeyama Autonomous Association (1945-12-15) acted until the military government revived the branch office on 1945-12-28 (renamed Yaeyama Provisional Branch Office 1947-01-24)."
+    }
+   ]
+  },
+  {
+   "id": "RYU:yaeyama-civil",
+   "names": {
+    "en": "Yaeyama Civil Government",
+    "ja": "八重山民政府"
+   },
+   "spans": [
+    {
+     "from": "1947-03-21",
+     "precision": "day",
+     "to": "1950-11-07",
+     "atoms": [
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035",
+      "JPN-ADM2-22064153B57554253448105"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106759656",
+       "title": "八重山民政府 (ja.wikipedia, permanent revision)",
+       "says": "八重山支庁は沖縄戦で機能を失い、米軍政府が1945-12-28に支庁を復活させた。1947-03-21 八重山民政府が設立され、1950年11月に八重山群島政府に改組。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RYU:yaeyama-gunto",
+   "names": {
+    "en": "Yaeyama Gunto Government",
+    "ja": "八重山群島政府"
+   },
+   "spans": [
+    {
+     "from": "1950-11-07",
+     "precision": "day",
+     "to": "1952-04-01",
+     "atoms": [
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035",
+      "JPN-ADM2-22064153B57554253448105"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=106759656",
+       "title": "八重山民政府 (ja.wikipedia, permanent revision)",
+       "says": "八重山支庁は沖縄戦で機能を失い、米軍政府が1945-12-28に支庁を復活させた。1947-03-21 八重山民政府が設立され、1950年11月に八重山群島政府に改組。",
+       "accessed": "2026-12-03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RYU:oshima-branch",
+   "names": {
+    "en": "Ōshima Branch Office under US Military Government",
+    "ja": "大島支庁（米軍政下）"
+   },
+   "spans": [
+    {
+     "from": "1946-02-02",
+     "precision": "day",
+     "to": "1946-10-03",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963",
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=99959838",
+       "title": "臨時北部南西諸島政庁 (ja.wikipedia, permanent revision)",
+       "says": "奄美群島とトカラ列島の行政機構として1946-10-03に設立。1946-02-02の行政分離の発表後、3月30日に大島支庁は上級庁を持たない支庁となった。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109454807",
+       "title": "大島支庁 (鹿児島県) (ja.wikipedia, permanent revision)",
+       "says": "北緯30度以南の大島郡で鹿児島県の行政権を継承した米国海軍軍政府監督下の大島支庁（1946-03-16）が、臨時北部南西諸島政庁・奄美群島政府・琉球政府奄美地方庁を経て1953-12-25の復帰で鹿児島県大島支庁に戻った。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Separated from Kagoshima Prefecture on 1946-02-02 (SCAPIN-677); the ja sources date its standing as a branch office under the military government without a superior office to 1946-03-16 / 1946-03-30."
+    }
+   ]
+  },
+  {
+   "id": "RYU:northern-ryukyu",
+   "names": {
+    "en": "Provisional Government of Northern Ryukyu Islands",
+    "ja": "臨時北部南西諸島政庁"
+   },
+   "spans": [
+    {
+     "from": "1946-10-03",
+     "precision": "day",
+     "to": "1950-11-25",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963",
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=99959838",
+       "title": "臨時北部南西諸島政庁 (ja.wikipedia, permanent revision)",
+       "says": "奄美群島とトカラ列島の行政機構として1946-10-03に設立。1946-02-02の行政分離の発表後、3月30日に大島支庁は上級庁を持たない支庁となった。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RYU:amami-gunto",
+   "names": {
+    "en": "Amami Gunto Government",
+    "ja": "奄美群島政府"
+   },
+   "spans": [
+    {
+     "from": "1950-11-25",
+     "precision": "day",
+     "to": "1952-02-10",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963",
+      "JPN-ADM2-22064153B49276333720668"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109454807",
+       "title": "大島支庁 (鹿児島県) (ja.wikipedia, permanent revision)",
+       "says": "北緯30度以南の大島郡で鹿児島県の行政権を継承した米国海軍軍政府監督下の大島支庁（1946-03-16）が、臨時北部南西諸島政庁・奄美群島政府・琉球政府奄美地方庁を経て1953-12-25の復帰で鹿児島県大島支庁に戻った。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111856021",
+       "title": "十島村 (ja.wikipedia, permanent revision)",
+       "says": "トカラの下七島は上三島とともに薩摩国川辺郡に属した（1897年に大島郡へ）。1946-02-02のSCAPIN677で北緯30度以南は米国統治下の大島支庁、10月から臨時北部南西諸島政庁、1950年から奄美群島政府に属し、1952-02-10に復帰して鹿児島県大島郡十島村となった。",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Tokara belonged to the Amami Gunto Government until its return on 1952-02-10."
+    },
+    {
+     "from": "1952-02-10",
+     "precision": "day",
+     "to": "1952-04-01",
+     "atoms": [
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109454807",
+       "title": "大島支庁 (鹿児島県) (ja.wikipedia, permanent revision)",
+       "says": "北緯30度以南の大島郡で鹿児島県の行政権を継承した米国海軍軍政府監督下の大島支庁（1946-03-16）が、臨時北部南西諸島政庁・奄美群島政府・琉球政府奄美地方庁を経て1953-12-25の復帰で鹿児島県大島支庁に戻った。",
+       "accessed": "2026-12-03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RYU:gri",
+   "names": {
+    "en": "Government of the Ryukyu Islands",
+    "ja": "琉球政府"
+   },
+   "spans": [
+    {
+     "from": "1952-04-01",
+     "precision": "day",
+     "to": "1953-12-25",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587",
+      "JPN-ADM2-22064153B12662900476516",
+      "JPN-ADM2-22064153B84687278012023",
+      "JPN-ADM2-22064153B26884354260890",
+      "JPN-ADM2-22064153B99767339475906",
+      "JPN-ADM2-22064153B48342484050891",
+      "JPN-ADM2-22064153B15197878860903",
+      "JPN-ADM2-22064153B67091834306400",
+      "JPN-ADM2-22064153B86211377030233",
+      "JPN-ADM2-22064153B58298111838793",
+      "JPN-ADM2-22064153B48099706637709",
+      "JPN-ADM2-22064153B38003203294123",
+      "JPN-ADM2-22064153B42217323909789",
+      "JPN-ADM2-22064153B44267984628031",
+      "JPN-ADM2-22064153B85000886785239",
+      "JPN-ADM2-22064153B76748152087135",
+      "JPN-ADM2-22064153B65083387274460",
+      "JPN-ADM2-22064153B17786192900668",
+      "JPN-ADM2-22064153B98586949773081",
+      "JPN-ADM2-22064153B95692403593429",
+      "JPN-ADM2-22064153B52648905753653",
+      "JPN-ADM2-22064153B26513167275722",
+      "JPN-ADM2-22064153B82911662838779",
+      "JPN-ADM2-22064153B38280459687635",
+      "JPN-ADM2-22064153B81163718541362",
+      "JPN-ADM2-22064153B78193536381763",
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035",
+      "JPN-ADM2-22064153B57554253448105",
+      "JPN-ADM2-22064153B76525796154688",
+      "JPN-ADM2-22064153B50498119246525",
+      "JPN-ADM2-22064153B72557409137783",
+      "JPN-ADM2-22064153B77103081434651",
+      "JPN-ADM2-22064153B83011890767677",
+      "JPN-ADM2-22064153B61048147512310",
+      "JPN-ADM2-22064153B57698371148493",
+      "JPN-ADM2-22064153B80640640435871",
+      "JPN-ADM2-22064153B51420190401517",
+      "JPN-ADM2-22064153B56938477027476",
+      "JPN-ADM2-22064153B74370220833750",
+      "JPN-ADM2-22064153B1320154413470",
+      "JPN-ADM2-22064153B89218276356736",
+      "JPN-ADM2-22064153B13215881329963"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111855919",
+       "title": "琉球政府 (ja.wikipedia, permanent revision)",
+       "says": "琉球政府は1952-04-01に創設され、1972-05-14に解散した。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+       "title": "群島 (沖縄) (ja.wikipedia, permanent revision)",
+       "says": "1945-11-26 米国海軍政府が北緯30度以南の南西諸島で日本の行政権行使の停止を布告し、宮古・八重山には12月、奄美には1946年2月に軍政。1950-08-04の群島政府組織法で4群島を置き、奄美1950-11-25、沖縄1950-11-04、宮古1950-11-18、八重山1950-11-07に群島政府を設置。1952-04-01の琉球政府発足で解消。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387591737",
+       "title": "United States Civil Administration of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "The Amami group was returned to Japan effective 25 December 1953; the remaining Ryukyu and Daitō islands were returned on 15 May 1972.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Established 1952-04-01, absorbing the four gunto governments; Amami (through the Amami regional office) until its return on 1953-12-25."
+    },
+    {
+     "from": "1953-12-25",
+     "precision": "day",
+     "to": "1972-05-15",
+     "atoms": [
+      "JPN-ADM2-22064153B32144271118289",
+      "JPN-ADM2-22064153B94546008893",
+      "JPN-ADM2-22064153B833454751178",
+      "JPN-ADM2-22064153B86521976602525",
+      "JPN-ADM2-22064153B39173666137461",
+      "JPN-ADM2-22064153B18872085958488",
+      "JPN-ADM2-22064153B36899747691995",
+      "JPN-ADM2-22064153B71321460612085",
+      "JPN-ADM2-22064153B23299113779671",
+      "JPN-ADM2-22064153B65355185007631",
+      "JPN-ADM2-22064153B49815970658587",
+      "JPN-ADM2-22064153B12662900476516",
+      "JPN-ADM2-22064153B84687278012023",
+      "JPN-ADM2-22064153B26884354260890",
+      "JPN-ADM2-22064153B99767339475906",
+      "JPN-ADM2-22064153B48342484050891",
+      "JPN-ADM2-22064153B15197878860903",
+      "JPN-ADM2-22064153B67091834306400",
+      "JPN-ADM2-22064153B86211377030233",
+      "JPN-ADM2-22064153B58298111838793",
+      "JPN-ADM2-22064153B48099706637709",
+      "JPN-ADM2-22064153B38003203294123",
+      "JPN-ADM2-22064153B42217323909789",
+      "JPN-ADM2-22064153B44267984628031",
+      "JPN-ADM2-22064153B85000886785239",
+      "JPN-ADM2-22064153B76748152087135",
+      "JPN-ADM2-22064153B65083387274460",
+      "JPN-ADM2-22064153B17786192900668",
+      "JPN-ADM2-22064153B98586949773081",
+      "JPN-ADM2-22064153B95692403593429",
+      "JPN-ADM2-22064153B52648905753653",
+      "JPN-ADM2-22064153B26513167275722",
+      "JPN-ADM2-22064153B82911662838779",
+      "JPN-ADM2-22064153B38280459687635",
+      "JPN-ADM2-22064153B81163718541362",
+      "JPN-ADM2-22064153B78193536381763",
+      "JPN-ADM2-22064153B46764438077406",
+      "JPN-ADM2-22064153B3414994926035",
+      "JPN-ADM2-22064153B57554253448105",
+      "JPN-ADM2-22064153B76525796154688",
+      "JPN-ADM2-22064153B50498119246525"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+       "title": "Government of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "Created by USCAR on 1 April 1952, abolished 14 May 1972; on 2 February 1946 Ōshima subprefecture (Amami, Tokara) left Kagoshima; the Miyako and Yaeyama branch offices governed themselves after 1945.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111855919",
+       "title": "琉球政府 (ja.wikipedia, permanent revision)",
+       "says": "琉球政府は1952-04-01に創設され、1972-05-14に解散した。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=111684228",
+       "title": "沖縄返還 (ja.wikipedia, permanent revision)",
+       "says": "1972-05-15 に琉球諸島と大東諸島の施政権が日本に返還された。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1387591737",
+       "title": "United States Civil Administration of the Ryukyu Islands (en.wikipedia, permanent revision)",
+       "says": "The Amami group was returned to Japan effective 25 December 1953; the remaining Ryukyu and Daitō islands were returned on 15 May 1972.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Dissolved 1972-05-14; administration returned to Japan on 1972-05-15."
+    }
+   ]
+  },
+  {
+   "id": "JPN:okinawa-daito-1885",
+   "names": {
+    "en": "Okinawa Prefecture (Daitō Islands)",
+    "ja": "沖縄県（大東諸島）"
+   },
+   "spans": [
+    {
+     "from": "1885-08-31",
+     "precision": "day",
+     "to": "1886-01-01",
+     "atoms": [
+      "JPN-ADM2-22064153B76525796154688",
+      "JPN-ADM2-22064153B50498119246525"
+     ],
+     "sources": [
+      {
+       "url": "https://ja.wikipedia.org/w/index.php?oldid=110989056",
+       "title": "大東諸島 (ja.wikipedia, permanent revision)",
+       "says": "1885-08-31 沖縄県令が調査を終えて国標を建て、南北大東島を沖縄県に編入した。沖大東島は1900年に編入。戦後の米軍政下で1946年に村制が施行された。",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363953503",
+       "title": "Daitō Islands (en.wikipedia, permanent revision)",
+       "says": "The islands were uninhabited until claimed by Japan in 1885; after the war they were occupied by the United States, administered under USCAR from 1950, and returned to Japan in 1972.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Today's Kitadaito municipality includes Oki-Daitō island, which was annexed only in 1900; it is drawn with Kitadaito from 1885."
+     },
+     "dateNote": "Annexed to Okinawa Prefecture on 1885-08-31; from 1886-01-01 OpenHistoricalMap draws Okinawa Prefecture including these islands."
+    }
+   ]
+  }
+ ],
+ "atomsOutside": [
+  {
+   "atom": "JPN-ADM2-22064153B61048147512310",
+   "from": "1429",
+   "to": "1447",
+   "why": "Amami Ōshima was ruled by local chieftains (aji) and was not under the Ryukyu Kingdom until conquered in 1447 (ja 奄美群島の歴史; en Amami Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B57698371148493",
+   "from": "1429",
+   "to": "1447",
+   "why": "Amami Ōshima was ruled by local chieftains (aji) and was not under the Ryukyu Kingdom until conquered in 1447 (ja 奄美群島の歴史; en Amami Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B80640640435871",
+   "from": "1429",
+   "to": "1447",
+   "why": "Amami Ōshima was ruled by local chieftains (aji) and was not under the Ryukyu Kingdom until conquered in 1447 (ja 奄美群島の歴史; en Amami Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B51420190401517",
+   "from": "1429",
+   "to": "1447",
+   "why": "Amami Ōshima was ruled by local chieftains (aji) and was not under the Ryukyu Kingdom until conquered in 1447 (ja 奄美群島の歴史; en Amami Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B56938477027476",
+   "from": "1429",
+   "to": "1447",
+   "why": "Amami Ōshima was ruled by local chieftains (aji) and was not under the Ryukyu Kingdom until conquered in 1447 (ja 奄美群島の歴史; en Amami Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B74370220833750",
+   "from": "1429",
+   "to": "1466",
+   "why": "Kikai resisted the kingdom until conquered in 1466 (ja 奄美群島の歴史; en Amami Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B76525796154688",
+   "from": "1429",
+   "to": "1885-08-31",
+   "why": "The Daitō Islands were uninhabited and under no administration until annexed to Okinawa Prefecture on 1885-08-31 (ja 大東諸島; en Daitō Islands)."
+  },
+  {
+   "atom": "JPN-ADM2-22064153B50498119246525",
+   "from": "1429",
+   "to": "1885-08-31",
+   "why": "The Daitō Islands were uninhabited and under no administration until annexed to Okinawa Prefecture on 1885-08-31 (ja 大東諸島; en Daitō Islands)."
+  }
+ ],
+ "unresolved": [
+  {
+   "what": "Okinawa group, Miyako and Yaeyama from the Ryukyu Domain to the end of Okinawa Prefecture",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "data/hist-admin1.js (OpenHistoricalMap): Ryukyu Domain 1872-10-16→1879-04-04 and Okinawa Prefecture 1879-04-04→1945-11-26",
+   "atoms": [
+    "JPN-ADM2-22064153B32144271118289",
+    "JPN-ADM2-22064153B94546008893",
+    "JPN-ADM2-22064153B833454751178",
+    "JPN-ADM2-22064153B86521976602525",
+    "JPN-ADM2-22064153B39173666137461",
+    "JPN-ADM2-22064153B18872085958488",
+    "JPN-ADM2-22064153B36899747691995",
+    "JPN-ADM2-22064153B71321460612085",
+    "JPN-ADM2-22064153B23299113779671",
+    "JPN-ADM2-22064153B65355185007631",
+    "JPN-ADM2-22064153B49815970658587",
+    "JPN-ADM2-22064153B12662900476516",
+    "JPN-ADM2-22064153B84687278012023",
+    "JPN-ADM2-22064153B26884354260890",
+    "JPN-ADM2-22064153B99767339475906",
+    "JPN-ADM2-22064153B48342484050891",
+    "JPN-ADM2-22064153B15197878860903",
+    "JPN-ADM2-22064153B67091834306400",
+    "JPN-ADM2-22064153B86211377030233",
+    "JPN-ADM2-22064153B58298111838793",
+    "JPN-ADM2-22064153B48099706637709",
+    "JPN-ADM2-22064153B38003203294123",
+    "JPN-ADM2-22064153B42217323909789",
+    "JPN-ADM2-22064153B44267984628031",
+    "JPN-ADM2-22064153B85000886785239",
+    "JPN-ADM2-22064153B76748152087135",
+    "JPN-ADM2-22064153B65083387274460",
+    "JPN-ADM2-22064153B17786192900668",
+    "JPN-ADM2-22064153B98586949773081",
+    "JPN-ADM2-22064153B95692403593429",
+    "JPN-ADM2-22064153B52648905753653",
+    "JPN-ADM2-22064153B26513167275722",
+    "JPN-ADM2-22064153B82911662838779",
+    "JPN-ADM2-22064153B38280459687635",
+    "JPN-ADM2-22064153B81163718541362",
+    "JPN-ADM2-22064153B78193536381763",
+    "JPN-ADM2-22064153B46764438077406",
+    "JPN-ADM2-22064153B3414994926035",
+    "JPN-ADM2-22064153B57554253448105"
+   ],
+   "from": "1872-10-16",
+   "to": "1945-11-26",
+   "why": "OpenHistoricalMap draws the domain and the prefecture over these islands; the reconstruction yields to it.",
+   "checked": [
+    "node scripts/hist-fidelity.mjs --year 1880 / 1900 and a point probe of every atom centroid (2026-12-03)"
+   ]
+  },
+  {
+   "what": "Daitō Islands as part of Okinawa Prefecture",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "data/hist-admin1.js (OpenHistoricalMap): Ryukyu Domain 1872-10-16→1879-04-04 and Okinawa Prefecture 1879-04-04→1945-11-26",
+   "atoms": [
+    "JPN-ADM2-22064153B76525796154688",
+    "JPN-ADM2-22064153B50498119246525"
+   ],
+   "from": "1886-01-01",
+   "to": "1945-11-26",
+   "why": "OpenHistoricalMap draws Okinawa Prefecture including the Daitō Islands from 1886-01-01.",
+   "checked": [
+    "point probe of the Minamidaito and Kitadaito centroids against data/hist-admin1.js (2026-12-03)"
+   ]
+  },
+  {
+   "what": "Amami and Tokara in Kagoshima Prefecture (Meiji to 1943)",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "data/hist-admin-recon.js (reconstructed Meiji prefectures, scripts/histrecon/assembled/meiji.mjs): Kagoshima Prefecture 1871-12-25→1943-07-01",
+   "atoms": [
+    "JPN-ADM2-22064153B72557409137783",
+    "JPN-ADM2-22064153B77103081434651",
+    "JPN-ADM2-22064153B83011890767677",
+    "JPN-ADM2-22064153B61048147512310",
+    "JPN-ADM2-22064153B57698371148493",
+    "JPN-ADM2-22064153B80640640435871",
+    "JPN-ADM2-22064153B51420190401517",
+    "JPN-ADM2-22064153B56938477027476",
+    "JPN-ADM2-22064153B74370220833750",
+    "JPN-ADM2-22064153B1320154413470",
+    "JPN-ADM2-22064153B89218276356736",
+    "JPN-ADM2-22064153B13215881329963",
+    "JPN-ADM2-22064153B49276333720668"
+   ],
+   "from": "1871-12-25",
+   "to": "1943-07-01",
+   "why": "The reconstructed Meiji prefectures draw Kagoshima Prefecture including these islands in this window.",
+   "checked": [
+    "point probe of every Amami atom centroid and Toshima against data/hist-admin-recon.js (2026-12-03)"
+   ]
+  },
+  {
+   "what": "Onna under the kingdom: Kunigami or Nakagami district",
+   "reason": "stated-otherwise",
+   "atoms": [
+    "JPN-ADM2-22064153B98586949773081"
+   ],
+   "from": "1429",
+   "to": "1872-10-16",
+   "why": "The sources name two different districts for Onna magiri (created 1673 from parts of Yomitanzan and Kin); before 1673 the land was split between those two magiri.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 間切",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+     "states": "lists 恩納間切 under 中頭方"
+    },
+    {
+     "source": "en.wikipedia Administrative divisions of the Ryukyu Kingdom",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+     "states": "lists Onna magiri under Nakagami District"
+    },
+    {
+     "source": "ja.wikipedia 国頭郡",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=109544483",
+     "states": "names 恩納間切 among the magiri of 国頭方 that formed Kunigami District in 1896"
+    }
+   ],
+   "checked": [
+    "ja 間切",
+    "en Administrative divisions of the Ryukyu Kingdom",
+    "ja 国頭郡",
+    "ja 中頭郡"
+   ]
+  },
+  {
+   "what": "Kumejima under the kingdom: date of conquest and district",
+   "reason": "stated-otherwise",
+   "atoms": [
+    "JPN-ADM2-22064153B95692403593429"
+   ],
+   "from": "1429",
+   "to": "1872-10-16",
+   "why": "The conquest is dated 1506, 1507 or 1510 by different sources, and the two Kumejima magiri are put in Nakagami District by the magiri lists but in Shimajiri District by the 1896 district composition.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 久米島",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111020514",
+     "states": "conquest in 1510, or 1506 by another account"
+    },
+    {
+     "source": "en.wikipedia Ryukyu Kingdom",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1388922561",
+     "states": "Shō Shin invaded Kume Island in 1507"
+    },
+    {
+     "source": "ja.wikipedia 間切",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+     "states": "仲里間切・上江洲間切 under 中頭方"
+    },
+    {
+     "source": "ja.wikipedia 島尻郡",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=101471344",
+     "states": "具志川間切・仲里間切 counted in 島尻方 in 1896"
+    }
+   ],
+   "checked": [
+    "ja 久米島",
+    "en Ryukyu Kingdom",
+    "ja 間切",
+    "ja 島尻郡"
+   ]
+  },
+  {
+   "what": "Kerama, Aguni and Tonaki under the kingdom: which district",
+   "reason": "unstated-in-every-source",
+   "atoms": [
+    "JPN-ADM2-22064153B52648905753653",
+    "JPN-ADM2-22064153B26513167275722",
+    "JPN-ADM2-22064153B82911662838779",
+    "JPN-ADM2-22064153B38280459687635"
+   ],
+   "from": "1429",
+   "to": "1872-10-16",
+   "why": "These outlying islands (shima) are not placed in any of the three districts by the sources read; the en list attaches Tokashiki and Zamami to the city of Naha, whose own district is not stated.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 間切",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=102904505",
+     "lacks": "no Kerama, Aguni or Tonaki entry under any 方"
+    },
+    {
+     "source": "en.wikipedia Administrative divisions of the Ryukyu Kingdom",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1383805748",
+     "lacks": "Tokashiki and Zamami only as part of the city of Naha; Aguni and Tonaki not listed"
+    },
+    {
+     "source": "ja.wikipedia 島尻郡",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=101471344",
+     "lacks": "lists 慶良間・渡名喜・粟国 as islands added beside 島尻方 in 1896, not as part of it"
+    },
+    {
+     "source": "ja.wikipedia 慶良間諸島",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=108948979",
+     "lacks": "no district of the kingdom for the islands"
+    }
+   ],
+   "checked": [
+    "ja 間切",
+    "en Administrative divisions of the Ryukyu Kingdom",
+    "ja 島尻郡",
+    "ja 慶良間諸島",
+    "ja 粟国島",
+    "ja 渡名喜島"
+   ]
+  },
+  {
+   "what": "Yaeyama (Ishigaki, Taketomi) before the 1500 campaign",
+   "reason": "stated-otherwise",
+   "atoms": [
+    "JPN-ADM2-22064153B46764438077406",
+    "JPN-ADM2-22064153B3414994926035"
+   ],
+   "from": "1429",
+   "to": "1500",
+   "why": "One source calls the 1500 campaign a conquest, the other the suppression of a rebellion (implying earlier subjection); neither states an earlier administration.",
+   "searched": [
+    {
+     "source": "en.wikipedia Ryukyu Kingdom",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1388922561",
+     "states": "troops were sent in 1500 to conquer the region"
+    },
+    {
+     "source": "ja.wikipedia 琉球王国",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111899027",
+     "states": "1500 オヤケアカハチの乱を制し"
+    }
+   ],
+   "checked": [
+    "en Ryukyu Kingdom",
+    "ja 琉球王国",
+    "ja 八重山列島"
+   ]
+  },
+  {
+   "what": "Yonaguni before 1522",
+   "reason": "stated-otherwise",
+   "atoms": [
+    "JPN-ADM2-22064153B57554253448105"
+   ],
+   "from": "1429",
+   "to": "1522",
+   "why": "The 1522 campaign is called the suppression of a rebellion, while ja «琉球王国» says the kingdom held all of Sakishima only after it; no source states when Yonaguni was first administered.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 琉球王国",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111899027",
+     "states": "1522 鬼虎の乱を鎮圧し先島全域を支配下に治めた"
+    },
+    {
+     "source": "en.wikipedia Ryukyu Kingdom",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1388922561",
+     "states": "in 1522 Shō Shin suppressed the rebellion of Onikō in Yonaguni"
+    }
+   ],
+   "checked": [
+    "ja 琉球王国",
+    "en Ryukyu Kingdom"
+   ]
+  },
+  {
+   "what": "Tokunoshima between the unification and 1450",
+   "reason": "unstated-in-every-source",
+   "atoms": [
+    "JPN-ADM2-22064153B1320154413470",
+    "JPN-ADM2-22064153B89218276356736",
+    "JPN-ADM2-22064153B13215881329963"
+   ],
+   "from": "1429",
+   "to": "1450",
+   "why": "The sources say Tokunoshima submitted after Okinoerabu and Yoron (1429) and that by 1450 all of Amami but Kikai was conquered, but give no year for Tokunoshima itself.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 奄美群島の歴史",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+     "lacks": "says 次いで徳之島も服属 without a year"
+    },
+    {
+     "source": "ja.wikipedia 徳之島",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111742101",
+     "lacks": "no year for the submission"
+    },
+    {
+     "source": "en.wikipedia Amami Islands",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1389163894",
+     "lacks": "only «during the 1430s and 1440s» and «by 1450»"
+    }
+   ],
+   "checked": [
+    "ja 奄美群島の歴史",
+    "ja 徳之島",
+    "en Amami Islands"
+   ]
+  },
+  {
+   "what": "Tokara before the 1609 invasion",
+   "reason": "stated-otherwise",
+   "atoms": [
+    "JPN-ADM2-22064153B49276333720668"
+   ],
+   "from": "1429",
+   "to": "1609-04",
+   "why": "The sources describe Tokara as belonging to Kawabe District of Satsuma, as in a dual Japanese–Ryukyuan relationship, and as reached by Ryukyuan forces by 1450 — not one unit.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 琉球侵攻",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111751788",
+     "states": "トカラ列島はこの時期、薩摩国寄りの日琉両属関係"
+    },
+    {
+     "source": "en.wikipedia Amami Islands",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1389163894",
+     "states": "by 1450 Ryukyuan forces had reached deep into the Tokara Islands"
+    },
+    {
+     "source": "ja.wikipedia 奄美群島の歴史",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+     "states": "河邊郡（河邊十二島を含む）was a Hōjō estate under the Chikama in the Kamakura period"
+    }
+   ],
+   "checked": [
+    "ja 琉球侵攻",
+    "en Amami Islands",
+    "ja 奄美群島の歴史",
+    "ja 十島村"
+   ]
+  },
+  {
+   "what": "Amami and Tokara between the 1945-11-26 proclamation and the 1946-02-02 separation",
+   "reason": "stated-otherwise",
+   "atoms": [
+    "JPN-ADM2-22064153B72557409137783",
+    "JPN-ADM2-22064153B77103081434651",
+    "JPN-ADM2-22064153B83011890767677",
+    "JPN-ADM2-22064153B61048147512310",
+    "JPN-ADM2-22064153B57698371148493",
+    "JPN-ADM2-22064153B80640640435871",
+    "JPN-ADM2-22064153B51420190401517",
+    "JPN-ADM2-22064153B56938477027476",
+    "JPN-ADM2-22064153B74370220833750",
+    "JPN-ADM2-22064153B1320154413470",
+    "JPN-ADM2-22064153B89218276356736",
+    "JPN-ADM2-22064153B13215881329963",
+    "JPN-ADM2-22064153B49276333720668"
+   ],
+   "from": "1945-11-26",
+   "to": "1946-02-02",
+   "why": "One source puts all islands south of 30°N under the suspension of Japanese administration from 1945-11-26; others keep the Ōshima branch under Kagoshima Prefecture until the separation announced on 1946-02-02.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 群島 (沖縄)",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+     "states": "1945-11-26 北緯30度以南の南西諸島に対する日本の行政権行使の停止を布告"
+    },
+    {
+     "source": "en.wikipedia Government of the Ryukyu Islands",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1332375961",
+     "states": "on 2 February 1946 Ōshima subprefecture separated from the jurisdiction of Kagoshima Prefecture"
+    },
+    {
+     "source": "ja.wikipedia 奄美群島の歴史",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=111844521",
+     "states": "1946-02-02 正式に日本からの行政分離が発表"
+    }
+   ],
+   "checked": [
+    "ja 群島 (沖縄)",
+    "en Government of the Ryukyu Islands",
+    "ja 奄美群島の歴史",
+    "ja 十島村",
+    "ja 大島支庁 (鹿児島県)"
+   ]
+  },
+  {
+   "what": "Daitō Islands under US administration before the Government of the Ryukyu Islands",
+   "reason": "unstated-in-every-source",
+   "atoms": [
+    "JPN-ADM2-22064153B76525796154688",
+    "JPN-ADM2-22064153B50498119246525"
+   ],
+   "from": "1945-11-26",
+   "to": "1952-04-01",
+   "why": "No source read says which of the four island groups (or the Okinawa civil administration) governed the Daitō Islands.",
+   "searched": [
+    {
+     "source": "ja.wikipedia 群島 (沖縄)",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=109486282",
+     "lacks": "the four gunto are named without their islands"
+    },
+    {
+     "source": "ja.wikipedia 大東諸島",
+     "url": "https://ja.wikipedia.org/w/index.php?oldid=110989056",
+     "lacks": "only that village government began under US rule in 1946"
+    },
+    {
+     "source": "en.wikipedia Daitō Islands",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=1363953503",
+     "lacks": "only USCAR administration from 1950"
+    },
+    {
+     "source": "Cabinet Secretariat Senkaku research material on Ordinance 22",
+     "url": "https://www.cas.go.jp/jp/ryodo/kenkyu/senkaku/shiryo_vol002-03.html",
+     "lacks": "the search summary quotes only the Miyako and Yaeyama bounds; the page itself returned HTTP 404 on 2026-12-03"
+    }
+   ],
+   "checked": [
+    "ja 群島 (沖縄)",
+    "ja 大東諸島",
+    "en Daitō Islands",
+    "web search for the Ordinance 22 bounds"
+   ]
+  }
+ ]
+}
