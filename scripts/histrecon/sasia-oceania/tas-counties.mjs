@@ -45,7 +45,7 @@ for (const c of dated) if (c.proclaimed !== START) throw new Error(c.name + ': a
 
 const units = dated.map((c) => ({
   id: 'AUS:TAS-county:' + c.name,
-  names: { en: 'County of ' + c.name + ' (Van Diemen\'s Land)', ja: c.ja },
+  names: { en: 'County of ' + c.name, ja: c.ja },
   spans: [{ from: START, precision: 'day', to: END, atoms: [atomOf.get((c.layerName || c.name).toUpperCase())],
     sources: [{ url: c.source.url, title: c.source.title + (c.source.primary ? ', quoting ' + c.source.primary : ''),
       says: 'Governor Arthur proclaimed the county, with its boundary, in The Hobart Town Courier of 15 January 1836.', accessed: ACCESSED }, S_OVER, S_LINE],
@@ -62,7 +62,7 @@ const articleOf = (c) => 'https://en.wikipedia.org/w/index.php?oldid=' + c.artic
 for (const c of WEST) if (!c.articleRevid) throw new Error(c.name + ': no articleRevid in tas-county-dates.json');
 units.push(...WEST.map((c) => ({
   id: 'AUS:TAS-county:' + c.name,
-  names: { en: 'County of ' + c.name + ' (Tasmania)', ja: c.ja },
+  names: { en: 'County of ' + c.name, ja: c.ja },
   spans: [{ from: WEST_FROM, precision: 'year', to: END, atoms: [atomOf.get((c.layerName || c.name).toUpperCase())],
     sources: [S_OVER, { url: articleOf(c), title: c.name + ' Land District (en.wikipedia, revision ' + c.articleRevid + ')',
       says: 'One of the 18 counties of Tasmania, today a land district of the same name.', accessed: ACCESSED }, S_WEST_MAP, S_WEST_LIST, S_LINE],
