@@ -209,6 +209,7 @@ jobs:
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
       - name: Derive the East Asian candidate with the published precision archive
+        id: east_derivatives
         if: inputs.job == 'hist-east-derivatives' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
         timeout-minutes: 65
         env:
@@ -218,8 +219,6 @@ jobs:
           [[ "$REQUEST" =~ ^[0-9a-f]{24}$ && "$REVISION" =~ ^[0-9a-f]{40}$ && "$(git rev-parse HEAD)" = "$REVISION" ]]
           node scripts/build-hist-derived.mjs
           node scripts/hist-line-precision.mjs --update
-          node scripts/build-hist-admin-recon.mjs --check
-          node --test tests/hist-mongolia-aimags-checks.test.mjs tests/hist-admin-shared-frontiers-checks.test.mjs tests/history-admin-tiers-checks.test.mjs
           out="$RUNNER_TEMP/intmap-dev-job"
           mkdir -p "$out"
           git diff --name-only > "$out/files.txt"
@@ -233,7 +232,10 @@ jobs:
             --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+          printf 'recoverable=true\n' >> "$GITHUB_OUTPUT"
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
+          node scripts/build-hist-admin-recon.mjs --check
+          node --test tests/hist-mongolia-aimags-checks.test.mjs tests/hist-admin-shared-frontiers-checks.test.mjs tests/history-admin-tiers-checks.test.mjs
       - name: Build the verified southern Chishima district and polity inputs
         if: inputs.job == 'hist-district-south-chishima' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
         timeout-minutes: 80
@@ -293,6 +295,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/intmap-dev-job"
           node "$RUNNER_TEMP/compare-fill-coverage.mjs" "$baseline_dir" "$PWD" "$RUNNER_TEMP/intmap-dev-job/coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        if: success() || (failure() && inputs.job == 'hist-east-derivatives' && steps.east_derivatives.outputs.recoverable == 'true')
         with:
           name: developer-build
           path: ${{ runner.temp }}/intmap-dev-job
