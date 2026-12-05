@@ -70,6 +70,15 @@ export const GOVERNANCE = {
     completeness: 'The regions and dates covered by the named sources, with sufficient OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Istituto nazionale di statistica (Istat)",
+        "url": "https://www.istat.it/notizia/confini-statistico-amministrativi-analisi-storica/",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Istat — Historic regional boundaries of Italy, 1971 and 1981 (CC BY 4.0)"
+      },
+      {
         "publisher": "Atlas, Cartografia Histórica (NOVA FCSH / Instituto de História Contemporânea)",
         "url": "http://atlas.fcsh.unl.pt/cartoweb35/atlas.php?lang=en",
         "licence": "unknown",
