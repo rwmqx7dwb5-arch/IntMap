@@ -35,7 +35,7 @@ import { createExpression } from '@maplibre/maplibre-gl-style-spec';
 import { asClassicScript } from './app-source.mjs';
 import { importModule, langRegistry } from './helpers/import-module.mjs';
 import { clockStub } from './helpers/clock-stub.mjs';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS } from '../js/border-coast.js';
 import { administrativeTransfers } from '../js/hist-admin-changes.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -329,7 +329,7 @@ function tierHarness(opts = {}) {
   const win = {}; win.window = win; win.addEventListener = () => {};
   win.IntMapGeoEngine = GE;
   Object.assign(win, { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, displayHierarchy, booleanPointInPolygon });
-  win.HIST_ADMIN_GAPS = HIST_ADMIN_GAPS;   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
+  Object.assign(win, { HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS });   /* the HIST_ADMIN_GAPS import edge of js/border-coast.js, handed in like the others */
   win.IntMapTime = clockStub({ on: (f) => { win.__clock = f; }, min: 1 });
   win.IntMapLang = { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' };
   win.IntMapMemBudget = { deviceIsPhone: () => true };
@@ -658,7 +658,7 @@ async function orderHarness(n, counted) {
       'js/border-coast.js': { IntMapBorderCoast: { marks: () => null, lineGeom: () => null, load: () => Promise.resolve(null),
                                                    onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) },
                               /* (hist-coverage-depth) the gap list is this module's other export: the real one */
-                              HIST_ADMIN_GAPS },
+                              HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS },
     },
   });
   const mod = timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });

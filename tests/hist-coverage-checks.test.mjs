@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
+import { HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS } from '../js/border-coast.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -298,7 +298,7 @@ test('⑤ travelled to 1900, the page hatches only the ground it cannot answer f
       'js/border-coast.js': { IntMapBorderCoast: { marks: () => null, lineGeom: () => null, load: () => Promise.resolve(null),
                                                    onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) },
                               /* (hist-coverage-depth) the gap list is this module's other export: the real one */
-                              HIST_ADMIN_GAPS },
+                              HIST_ADMIN_GAPS, HIST_ADMIN_COUNTY_GAPS },
       /* (hist-admin-continuity) the tracking ledger and its outline set: none of today's outlines here, so the only ground the
          page cannot answer for is what the records themselves say began later */
       'js/fetch-deadline.js': { jsonWithin: async (u) => {
@@ -308,7 +308,13 @@ test('⑤ travelled to 1900, the page hatches only the ground it cannot answer f
       'js/proxy-fetch.js': { clockFor: () => 9000 },
     },
   });
-  const mod = timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
+  const mod = timeAdmin1({
+    canDraw: () => true, lang: 'en', isMobile: () => true,
+    loadNECountries: async scale => {
+      assert.equal(scale, '10m');
+      return { features: [{ geometry: { type: 'Polygon', coordinates: [ring(-1, -1, 60)] } }] };
+    },
+  });
   mod._go(new Date(Date.UTC(1900, 5, 15)));
   let areas = null;
   for (let i = 0; i < 60 && !(areas && areas.features && areas.features.length); i++) { await sleep(50); areas = sources.has('imta-know-src') ? sources.get('imta-know-src').data : null; }

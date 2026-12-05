@@ -1,8 +1,9 @@
 /* The map's exact missing surface, independent of the audit's cell ownership. */
 import { KNOW, measure, polysOf, scan } from './hist-knowledge.js';
 import area from '@turf/area';
+import bboxClip from '@turf/bbox-clip';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import { difference as preciseDifference } from '@turf/turf';
+import { difference as preciseDifference, intersect as preciseIntersection } from '@turf/turf';
 import preciseUnion from '@turf/union';
 import polygonClipping from 'polygon-clipping';
 
@@ -17,6 +18,37 @@ function bboxOf(polys) {
 }
 const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 const multi = coordinates => ({ type: 'MultiPolygon', coordinates });
+const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
+const collection = features => ({ type: 'FeatureCollection', features });
+
+/* Coverage targets are today's comparison ground. Political outlines can
+   contain territorial waters; use the coast before measuring or shading them.
+   Keep the dated source geometries themselves as the inputs for known ground. */
+function restrictToLand(polities, land) {
+  const masks = land.map(polygon => ({
+    polygon, box: bboxOf([polygon]), shape: feature({ type: 'Polygon', coordinates: polygon }),
+  }));
+  return polities.map(pol => ({
+    ...pol,
+    polys: pol.polys.flatMap(polygon => {
+      const box = bboxOf([polygon]);
+      const candidates = masks.filter(mask => overlaps(box, mask.box));
+      if (!candidates.length) return [];
+      try {
+        // Trim distant edges before the intersection. The rectangular cut lies
+        // outside the target, including where a target edge spans its own box.
+        const frame = box.map((value, index) => value + (index < 2 ? -1e-6 : 1e-6));
+        const nearby = candidates.map(({ shape }) =>
+          bboxClip(shape, frame).geometry.coordinates).filter(poly => poly.length);
+        return nearby.length ? polygonClipping.intersection([polygon], nearby) : [];
+      } catch (_) {
+        const boundaries = candidates.map(mask => mask.shape);
+        const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
+        return mask ? polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry) : [];
+      }
+    }),
+  }));
+}
 
 function subtractKnown(polys, records) {
   const cuts = records.map(record => record.polygon);
@@ -29,8 +61,6 @@ function subtractKnown(polys, records) {
   } catch (_) {
     // Coincident and nearly collinear historic edges can defeat the floating
     // point sweep. Repeat the same operation with Turf's decimal clipper.
-    const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
-    const collection = features => ({ type: 'FeatureCollection', features });
     const subject = feature(multi(polys));
     const land = preciseUnion(collection([subject, subject]));
     if (!land) return { land: [], missing: [] };
@@ -73,6 +103,7 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
+  if (opts.land) polities = restrictToLand(polities, opts.land);
   const m = measure(polities, units, opts.res || KNOW.res);
   const resolution = opts.fineRes || KNOW.fineRes;
   const records = units.flatMap(unit => unit.polys.map(polygon => ({ polygon, box: bboxOf([polygon]) })));

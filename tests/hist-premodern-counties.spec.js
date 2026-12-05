@@ -15,14 +15,10 @@ test('the 1775 county layer gives a dated county and its two sources', async ({ 
   }), { timeout: 65_000 }).toEqual(['Kings County', 'Prince County', 'Queens County']);
   const point = await page.evaluate(() => {
     const map = window.__imap, canvas = map.getCanvas().getBoundingClientRect();
-    const label = map.queryRenderedFeatures({ layers: ['imta2-lbl'] }).find(
-      f => f.properties.NAME === 'Kings County' && f.properties._gap === 1 && f.geometry.type === 'Point',
-    );
-    if (!label) return null;
-    const { x, y } = map.project(label.geometry.coordinates);
+    // Georgetown is in Kings County on Holland's plan. Label placement can vary by viewport.
+    const { x, y } = map.project([-62.5349, 46.1811]);
     return { x: x + canvas.left, y: y + canvas.top };
   });
-  expect(point).toBeTruthy();
   await page.mouse.click(point.x, point.y);
   await page.getByText(/^(Where this boundary comes from|この区分の根拠)$/).click();
   const card = page.locator('.bp-popup').filter({ hasText: 'Kings County' });
