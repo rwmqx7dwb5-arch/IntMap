@@ -7,7 +7,7 @@ import { INPUT_LIMITS, LIQUID_DECISION_MODEL } from '../supabase/functions/_shar
 // The bounds of the Atlas Decision API request. Source ranges and their continuation
 // are explicit rather than relying on the provider to silently shorten the input.
 const TEXT_LIMIT = 10500;
-export const DECISION_CANDIDATE_LIMIT = 24;
+const DECISION_CANDIDATE_LIMIT = 24;
 const DESCRIPTION_LIMIT = 400;
 const selectionCache = new WeakMap();
 
