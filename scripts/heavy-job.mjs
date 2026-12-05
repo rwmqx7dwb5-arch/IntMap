@@ -117,6 +117,12 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'hist-hispania-source': {
+    script: 'scripts/build-hist-admin1.mjs',
+    steps: [['--withdrawn']],
+    after: [['--test', '--test-reporter=dot', 'tests/hist-dispute-spans-checks.test.mjs']],
+    outputs: ['data/hist-admin1.js', 'data/hist-admin2.js'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
   'newberry-county-shards': {
