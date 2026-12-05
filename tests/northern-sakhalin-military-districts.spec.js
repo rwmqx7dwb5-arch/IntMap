@@ -41,14 +41,23 @@ test('Chronos renders the two Northern Sakhalin military districts within the oc
   const boundary = await page.evaluate(async () => {
     const map = window.__imap;
     const canvas = map.getCanvas();
+    const origin = canvas.getBoundingClientRect();
     const layers = map.getStyle().layers.filter(layer => layer.source === 'imta2-gap-src').map(layer => layer.id);
+    const owners = window.IntMapGeoEngine.events.clickLayers({ ownersOnly: true })
+      .filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none');
     const data = await map.getSource('imta2-gap-src').getData();
     for (const feature of data.features) {
       const lines = feature.geometry.type === 'LineString' ? [feature.geometry.coordinates] : feature.geometry.coordinates;
-      for (const line of lines) for (const coordinate of line) {
-        const { x, y } = map.project(coordinate);
-        if (document.elementFromPoint(x, y) !== canvas) continue;
-        if (map.queryRenderedFeatures([[x - 2, y - 2], [x + 2, y + 2]], { layers }).length) return { x, y };
+      for (const line of lines) for (let i = 1; i < line.length; i++) {
+        const midpoint = line[i].map((value, axis) => (line[i - 1][axis] + value) / 2);
+        const [longitude, latitude] = midpoint;
+        if (latitude < 50.45 || latitude > 51.10 || longitude < 142.35 || longitude > 142.95) continue;
+        const { x, y } = map.project(midpoint);
+        const viewportPoint = { x: origin.left + x, y: origin.top + y };
+        if (document.elementFromPoint(viewportPoint.x, viewportPoint.y) !== canvas) continue;
+        const box = pad => [[x - pad, y - pad], [x + pad, y + pad]];
+        if (owners.length && map.queryRenderedFeatures(box(6), { layers: owners }).length) continue;
+        if (map.queryRenderedFeatures(box(2), { layers }).length) return { ...viewportPoint, longitude, latitude };
       }
     }
     return null;
@@ -60,8 +69,10 @@ test('Chronos renders the two Northern Sakhalin military districts within the oc
   await expect(provenance).toContainText('Sovereignty');
   await expect(provenance).toContainText('Military Administration District');
   await expect(provenance).toContainText('Approximate historical map trace');
-  if (process.env.INTMAP_DISTRICT_EVIDENCE)
+  if (process.env.INTMAP_DISTRICT_EVIDENCE) {
+    await testInfo.attach('northern-sakhalin-1924-click.json', { body: JSON.stringify(boundary), contentType: 'application/json' });
     await page.screenshot({ path: testInfo.outputPath('northern-sakhalin-1924-source.png') });
+  }
   await provenance.locator('button.maplibregl-popup-close-button').click();
 
   await move('1925-04-14', [142.54, 50.79]);
