@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish' && inputs.job != 'hist-1658-reconcile-main' && inputs.job != 'hist-1658-publish-reconciled' && inputs.job != 'hist-1658-bri-proof'
+    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish' && inputs.job != 'hist-1658-reconcile-main' && inputs.job != 'hist-1658-publish-reconciled' && inputs.job != 'hist-1658-bri-proof' && inputs.job != 'hist-1658-award-proof'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -217,5 +217,58 @@ jobs:
         with:
           name: historical-1658-bri-proof
           path: ${{ runner.temp }}/1658-bri-proof
+          if-no-files-found: warn
+          retention-days: 3
+
+  award-proof-1658:
+    if: inputs.job == 'hist-1658-award-proof'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 85
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Rebuild only the source-reviewed Argentine district
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --max-old-space-size=9000
+        run: |
+          python -m pip install --only-binary=:all: pyproj==3.8.0 shapely==2.2.0 pyshp==3.1.4
+          root="$RUNNER_TEMP/1658-award-proof"
+          mkdir -p "$root"
+          export INTMAP_NE_ADMIN1="$RUNNER_TEMP/1658-award-ne.geojson"
+          export INTMAP_HISTRECON_CACHE="$RUNNER_TEMP/1658-award-cache"
+          node scripts/build-admin1.mjs --fetch-raw
+          printf '%s  %s\n' 22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5 "$INTMAP_NE_ADMIN1" | sha256sum -c -
+          printf '%s  %s\n' 5a6613d975592cae9ded9ac71d7c9c5babd892dd1e407b6bcd5d2b73991d6ced .cloud-input-lacar/ohm-2941568.json | sha256sum -c -
+          cache="$(node -p "require('node:path').join(require('node:os').tmpdir(),'ohm-adm34-cache','rel')")"
+          mkdir -p "$cache"
+          cp .cloud-input-lacar/ohm-2941568.json "$cache/2941568.json"
+          node scripts/build-border-continuity.mjs
+          cp data/cshapes-continuity.json "$root/"
+          node scripts/build-hist-admin-recon.mjs --region top-level --only ARG --scope-out "$root/reconstruction.js" --scope-withheld "$root/withheld.json" --report "$root/report.json"
+          cp "$root/reconstruction.js" data/hist-admin-recon.js
+          node --test --test-name-pattern 'Hua Hum' tests/hist-admin-shared-frontiers-checks.test.mjs
+          node scripts/data-assets.mjs materialize border-detail
+          node scripts/build-border-detail.mjs --sets hist-admin-recon
+          mkdir -p "$root/detail"
+          node scripts/hist-1658-merge-cloud.mjs select-detail data/border-detail "$root/detail"
+          (cd "$root"; sha256sum reconstruction.js withheld.json report.json cshapes-continuity.json detail/*.json > sha256.txt)
+          git rev-parse HEAD > "$root/revision.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: historical-1658-award-proof
+          path: ${{ runner.temp }}/1658-award-proof
           if-no-files-found: warn
           retention-days: 3
