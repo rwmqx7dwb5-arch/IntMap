@@ -1412,6 +1412,11 @@
       "link": "the source citation of a data-centre record, shown as a hyperlink (<a href>) in the data-centre popup (js/datacenters.js p.src); never fetched"
     },
     {
+      "host": "mjp.univ-perp.fr",
+      "what": "Article 6 of the 1904 Franco-Spanish Convention cited for the Tarfaya boundary",
+      "link": "a reader-opened source link on the boundary provenance card; the map does not fetch the treaty"
+    },
+    {
       "host": "mts*.google.com",
       "what": "Google Street View coverage tiles (mts0-mts3)",
       "whatJp": "Google ストリートビューの範囲タイル（mts0〜mts3）",
