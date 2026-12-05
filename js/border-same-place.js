@@ -165,13 +165,25 @@ function pieceIndex(pieces, eps) {
     return best;
   }
   function nearest(x, y) { const c = closest(x, y, eps); return c && c.p; }
-  function any(x, y) { let hit = false; visit(x, y, () => (hit = true), eps); return hit; }
+  function any(x, y, radius = eps) { let hit = false; visit(x, y, () => (hit = true), radius); return hit; }
+  const projectHit = (x, y, filter) => closest(x, y, 2 * eps, filter);
   function project(x, y, filter) {
-    const c = closest(x, y, 2 * eps, filter); if (!c) return null;
+    const c = projectHit(x, y, filter); if (!c) return null;
     const { p, t } = c;
     return [p.a[0] + (p.b[0] - p.a[0]) * t, p.a[1] + (p.b[1] - p.a[1]) * t];
   }
-  return { nearest, any, project };
+  function follows(a, b) {
+    const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+    const match = closest(x, y, eps);
+    if (!match) return false;
+    const p = match.p, kx = kxAt(y);
+    const vx = (b[0] - a[0]) * kx, vy = (b[1] - a[1]) * KM_LAT;
+    const wx = (p.b[0] - p.a[0]) * kx, wy = (p.b[1] - p.a[1]) * KM_LAT;
+    const parallel = Math.abs(vx * wx + vy * wy) >= ALONG_RATIO * Math.hypot(vx, vy) * Math.hypot(wx, wy);
+    const along = (x - p.a[0]) * kx * wx + (y - p.a[1]) * KM_LAT * wy;
+    return parallel && along >= 0 && along <= wx * wx + wy * wy;
+  }
+  return { nearest, any, project, projectHit, follows };
 }
 
 /* ⚠ ALONG, NOT ONLY NEAR. A line that crosses another, or a third border that leaves a matched one at a tripoint,
@@ -213,7 +225,7 @@ function along(win, ix, filter) {
    a group shorter than `min` is dropped. Fragments of one border (a shared edge struck once is cut where the
    neighbour drew it) are one group; a stretch that touches the matched border only at a junction is not
    `on`, because it does not run along it. */
-function keepLongGroups(pieces, on, min) {
+function keepLongGroups(pieces, on, min, anchors) {
   const parent = pieces.map((_, i) => i);
   const find = (i) => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
   const ends = new Map();
@@ -222,37 +234,129 @@ function keepLongGroups(pieces, on, min) {
     if (!on[i]) return;
     for (const q of [p.a, p.b]) { const k = key(q), j = ends.get(k); if (j == null) ends.set(k, i); else { const r = find(i), t = find(j); if (r !== t) parent[r] = t; } }
   });
-  const total = new Map();
-  pieces.forEach((p, i) => { if (on[i]) { const r = find(i); total.set(r, (total.get(r) || 0) + p.len); } });
-  return pieces.map((_, i) => on[i] && total.get(find(i)) >= min);
+  const total = new Map(), anchored = new Map();
+  pieces.forEach((p, i) => {
+    if (!on[i]) return;
+    const r = find(i);
+    total.set(r, (total.get(r) || 0) + p.len);
+    if (anchors?.[i]) anchored.set(r, (anchored.get(r) || 0) + 1);
+  });
+  return pieces.map((_, i) => {
+    if (!on[i]) return false;
+    const root = find(i);
+    return total.get(root) >= min && (!anchors || anchored.get(root) >= 2);
+  });
 }
 
 /* runs of pieces back into features: the source feature's properties, the line cut where `keep` changes */
-function rebuild(features, pieces, keep, passThrough) {
+function rebuild(features, pieces, keep, passThrough, changed, alignedProperties) {
   const out = [];
-  let run = null, at = null;
+  let run = null, at = null, origin = null;
   const flush = () => {
-    if (run && run.length > 1) out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: run }, properties: Object.assign({}, features[at.f].properties || {}) });
-    run = null;
+    if (run && run.length > 1) {
+      const properties = { ...(alignedProperties ? alignedProperties(at) : features[at.f].properties) };
+      if (origin) properties._frontierOrigin = JSON.stringify(origin);
+      out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: run }, properties });
+    }
+    run = origin = null;
   };
   pieces.forEach((p, i) => {
-    if (!keep[i] || (run && (at.f !== p.f || at.l !== p.l || p.first))) flush();
-    if (!keep[i]) return;
-    if (!run) { run = [p.a]; at = p; }
+    if (!keep[i] || (run && (at.f !== p.f || at.l !== p.l || p.first || run.at(-1) !== p.a))) flush();
+    if (!keep[i] || (changed && !changed.has(p.f))) return;
+    if (!run) { run = [p.a]; at = p; origin = p.origin ? [p.origin[0]] : null; }
     run.push(p.b);
+    if (origin) origin.push(p.origin[1]);
   });
   flush();
-  if (passThrough) for (const { f, line } of pieces.skipped || []) out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: line }, properties: Object.assign({}, features[f].properties || {}) });
+  if (passThrough) for (const { f, line } of pieces.skipped || []) if (!changed || changed.has(f)) out.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: line }, properties: Object.assign({}, features[f].properties || {}) });
+  if (changed) features.forEach((feature, index) => { if (!changed.has(index)) out.push(feature); });
   return out;
+}
+
+function corroboratedOverlap(features, visible, epsKm, requireDirection = false) {
+  const step = epsKm / 4;
+  const index = pieceIndex(densify(visible, step), epsKm);
+  const pieces = densify(features, step);
+  const matched = pieces.map(({ a, b }) => requireDirection ? index.follows(a, b) : index.any((a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+  return { pieces, matched };
 }
 
 /** Both supplies are already known to be the same frontier. Keep the first wherever the second has no ink within its stated error. */
 export function withoutCorroboratedOverlap(features, visible, epsKm) {
-  const step = epsKm / 4;
-  const index = pieceIndex(densify(visible, step), epsKm);
-  const pieces = densify(features, step);
-  const keep = pieces.map(({ a, b }) => !index.any((a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
-  return keep.every(Boolean) ? features : rebuild(features, pieces, keep, true);
+  const { pieces, matched } = corroboratedOverlap(features, visible, epsKm);
+  return matched.some(Boolean) ? rebuild(features, pieces, matched.map(hit => !hit), true) : features;
+}
+
+/** A dated way's own published coordinates can witness its representations at
+ * multiple administrative levels. Cut only the extent covered by the witness. */
+export function partitionCorroboratedOverlap(features, visible, epsKm) {
+  const { pieces, matched } = corroboratedOverlap(features, visible, epsKm, true);
+  const changed = new Set(pieces.filter((_, i) => matched[i]).map(piece => piece.f));
+  return {
+    leftover: changed.size ? rebuild(features, pieces, matched.map(hit => !hit), true, changed) : features,
+    shared: rebuild(features, pieces, matched),
+  };
+}
+
+/* Match extent along the source course, including the space between source
+ * vertices. An angular test on the old course alone can leave its straight
+ * chords beside the accepted river bends. Each projected interval is tied
+ * to the source path named by the reciprocal match. */
+function projectAlignment(era, pieces, index, target, sourceOf, eps) {
+  const locations = new Map(pieces.map((p, i) => [p, i]));
+  const cumulative = new Float64Array(pieces.length + 1);
+  pieces.forEach((p, i) => { cumulative[i + 1] = cumulative[i] + p.len; });
+  const intervals = [], used = new Map();
+  const coordinatesAt = ({ p, t }) => [
+    p.a[0] + (p.b[0] - p.a[0]) * t,
+    p.a[1] + (p.b[1] - p.a[1]) * t,
+  ];
+  for (const p of target) {
+    const owner = sourceOf.get(p);
+    const accepts = q => q.f === owner.f && q.l === owner.l;
+    const head = index.projectHit(...p.a, accepts), tail = index.projectHit(...p.b, accepts);
+    if (!head || !tail) continue;
+    const h = locations.get(head.p), t = locations.get(tail.p);
+    const span = Math.abs(cumulative[h] + head.t * head.p.len - cumulative[t] - tail.t * tail.p.len);
+    if (span > p.len + 2 * eps) continue;
+    const a = h + head.t, b = t + tail.t;
+    used.set(p, [coordinatesAt(head), coordinatesAt(tail)]);
+    if (a === b) continue;
+    intervals.push({ a: Math.min(a, b), b: Math.max(a, b), f: owner.f, l: owner.l,
+      head: a < b ? p.a : p.b, tail: a < b ? p.b : p.a });
+  }
+  intervals.sort((u, v) => u.a - v.a);
+  const cuts = [];
+  for (const cut of intervals) {
+    const last = cuts.at(-1);
+    if (last && last.f === cut.f && last.l === cut.l && cut.a <= last.b) {
+      if (cut.b > last.b) { last.b = cut.b; last.tail = cut.tail; }
+    } else cuts.push(cut);
+  }
+  const remainder = [], changed = new Set();
+  remainder.skipped = pieces.skipped;
+  let pos = 0, distance = 0;
+  pieces.forEach((p, i) => {
+    let start = i, anchor = p.a;
+    while (pos < cuts.length && cuts[pos].b <= i) {
+      const cut = cuts[pos++];
+      if (cut.b === i && cut.f === p.f && cut.l === p.l) anchor = cut.tail;
+    }
+    let j = pos;
+    while (j < cuts.length && cuts[j].a < i + 1) {
+      const cut = cuts[j];
+      if (cut.a > start) remainder.push({ ...p, a: anchor, b: cut.head, first: p.first || start > i });
+      distance += (Math.min(cut.b, i + 1) - Math.max(cut.a, i)) * p.len;
+      changed.add(p.f);
+      start = cut.b; anchor = cut.tail;
+      if (start >= i + 1) break;
+      j++;
+    }
+    if (anchor !== p.a) changed.add(p.f);
+    if (start < i + 1) remainder.push({ ...p, a: anchor, first: p.first || start > i });
+  });
+  const remaining = used.size ? rebuild(era, remainder, remainder.map(() => true), true, changed) : era;
+  return { remaining, used, distance };
 }
 
 /**
@@ -267,6 +371,10 @@ export function withoutCorroboratedOverlap(features, visible, epsKm) {
  *              (`unresolved: true`). That is a property of the screen, not of the border.
  *   excluded(x,y) — true where a dated change the geometry cannot see is stated (never handed over)
  *   eligible(feature) — false for a line whose record cannot state its position to that tolerance
+ *   anchorKm — require near-coincident points along a run before treating a source without a shared way ID as a copy.
+ *   align — build a replacement from the target coordinates with the source properties.
+ *   exclusive — each witness point can identify only its closest candidate path.
+ *   preserveUnmatched — reuse whole features that lost no ink, including their original vertices.
  *   corroboratingToleranceKm — a finer independent guide has already identified the first supply as the
  *     same named boundary. Use its precision for the minimum run only. Proximity and the reciprocal
  *     direction checks still use epsKm against the actual lines being compared.
@@ -303,31 +411,60 @@ export function samePlace(era, modern, opts) {
     if (!close[i] || !along(eWin[i], mIx)) return false;
     const [x, y] = mid(p); return !excluded(x, y);
   });
-  const eRun = keepLongGroups(E, eNear, min);
+  const anchors = opts.anchorKm > 0 ? E.map((p, i) => eNear[i] && mIx.any(...mid(p), opts.anchorKm)) : null;
+  const eRun = keepLongGroups(E, eNear, min, anchors);
   const accepted = new Set(); E.forEach((p, i) => { if (eRun[i]) accepted.add(p); });
   /* 2. today's pieces whose nearest record piece is one of those, running along them */
+  const sourceOf = opts.align ? new Map() : null;
   const mNear = M.map((p, j) => {
     const [x, y] = mid(p), n = eIx.nearest(x, y);
     if (!n || !accepted.has(n) || excluded(x, y)) return false;
-    return along(mWin[j], eIx, (q) => accepted.has(q));
+    if (!along(mWin[j], eIx, q => accepted.has(q))) return false;
+    sourceOf?.set(p, n);
+    return true;
   });
   const mKeep = keepLongGroups(M, mNear, min);
+  const kept = M.filter((_, i) => mKeep[i]);
+  let eraKm = 0, candidateKm = 0;
+  E.forEach((p, i) => { eraKm += p.len; if (close[i]) candidateKm += p.len; });
+  if (sourceOf) {
+    const projected = projectAlignment(eraFeats, E, eIx, kept, sourceOf, eps);
+    // Keep the target course with the original source feature's attributes.
+    const assigned = kept.filter(p => projected.used.has(p)).map(p => {
+      const source = sourceOf.get(p);
+      return { ...p, f: source.f, l: p.f + ':' + p.l + ':' + source.l, target: p.f, origin: projected.used.get(p) };
+    });
+    const restyle = opts.alignProperties && (p => opts.alignProperties(eraFeats[p.f], modFeats[p.target]));
+    return {
+      era: projected.remaining,
+      modern: rebuild(modFeats, M, M.map(p => projected.used.has(p))),
+      aligned: rebuild(eraFeats, assigned, assigned.map(() => true), false, null, restyle),
+      matchedKm: projected.distance, candidateKm, comparableKm: projected.distance, eraKm,
+    };
+  }
   /* 3. the record's piece goes only where an accepted piece of today's line runs along it */
-  const kept = M.filter((_, i) => mKeep[i]), kIx = pieceIndex(kept, eps);
-  const besideKept = (p, i) => { const [x, y] = mid(p); return !!kIx.nearest(x, y) && along(eWin[i], kIx); };
+  const kIx = pieceIndex(kept, eps);
+  const besideKept = (p, i) => {
+    const [x, y] = mid(p);
+    if (!kIx.nearest(x, y) || !along(eWin[i], kIx)) return false;
+    if (!opts.exclusive) return true;
+    const point = kIx.project(x, y);
+    const candidate = eIx.nearest(point[0], point[1]);
+    return candidate?.f === p.f && candidate.l === p.l;
+  };
   /* a line of a record that cannot state position (Cliopatria, a historical-basemaps sheet) drawn on the same
      date along a stretch another record handed over is a second copy of that border: it never decides a hand-over,
      but it does not stay beside today's line as a doubled stroke either */
   const copy = eligible ? keepLongGroups(E, E.map((p, i) => !eligible[p.f] && besideKept(p, i) && !excluded(...mid(p))), min) : null;
   const eGone = E.map((p, i) => (eRun[i] && besideKept(p, i)) || !!copy?.[i]);
-  let matchedKm = 0, eraKm = 0, candidateKm = 0, comparableKm = 0;
+  const changed = opts.preserveUnmatched ? new Set() : null;
+  let matchedKm = 0, comparableKm = 0;
   E.forEach((p, i) => {
-    eraKm += p.len;
-    if (close[i]) candidateKm += p.len;
     if (eRun[i] || copy?.[i]) comparableKm += p.len;
-    if (eGone[i]) matchedKm += p.len;
+    if (eGone[i]) { matchedKm += p.len; changed?.add(p.f); }
   });
-  const result = { era: rebuild(eraFeats, E, eGone.map((g) => !g), true), modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, comparableKm, eraKm };
+  const result = { era: rebuild(eraFeats, E, eGone.map(g => !g), true, changed),
+    modern: rebuild(modFeats, M, mKeep), matchedKm, candidateKm, comparableKm, eraKm };
   if (opts.captureEra) result.eraMatched = rebuild(eraFeats, E, eGone);
   return result;
 }
