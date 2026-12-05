@@ -69,10 +69,13 @@ jobs:
   # run executes as before. The build ALWAYS runs (the bytes published are the bytes built here), the nightly
   # runs everything on main whatever this says, and the publish still needs the same aggregates to be green:
   # `static`, `checks-gate` and `browser-gate` accept «skipped» only when this job found the receipt.
+  # For other events, the empty output has the same meaning as false. Skip before requesting a
+  # runner so the PR's gates and regression jobs do not wait for an unnecessary lookup.
   reuse:
     name: Was this exact tree already green on its pull request?
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5   # ci-job-timeouts: one API call
+    timeout-minutes: 5   # ci-job-timeouts: one small receipt lookup and download
     permissions:
       contents: read
       actions: read
@@ -89,12 +92,20 @@ jobs:
         run: |
           set -euo pipefail
           green=false
-          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
-            tree=$(git rev-parse 'HEAD^{tree}')
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=green-tree-$tree&per_page=10" --jq '[.artifacts[] | select(.expired == false)] | length')
-            echo "tree $tree: $n receipt(s)"
-            if [ "${n:-0}" -gt 0 ]; then green=true; fi
+          tree=$(git rev-parse 'HEAD^{tree}')
+          name="green-tree-v2-$tree"
+          dir=$(mktemp -d)
+          node scripts/ci-green-receipt.mjs > "$dir/expected.json"
+          if run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=10" \
+            --jq '[.artifacts[] | select(.expired == false) | .workflow_run.id][0] // empty') &&
+            [[ "$run" =~ ^[1-9][0-9]*$ ]] &&
+            source=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '[.event, (.path | split("@")[0])] | @tsv') &&
+            [[ "$source" == $'pull_request\t.github/workflows/ci.yml' ]] &&
+            gh run download "$run" --name "$name" --dir "$dir/receipt" &&
+            cmp -s "$dir/expected.json" "$dir/receipt/green-tree.json"; then
+            green=true
           fi
+          echo "tree $tree: matching receipt $green"
           echo "green=$green" >> "$GITHUB_OUTPUT"
 
   # ══ (ci-build-once) THE SITE IS BUILT ONCE PER RUN, HERE ═══════════════════════════════════════
@@ -852,12 +863,16 @@ jobs:
 
   # One check, whatever the shard count is — so the PR still reports a single browser result and any
   # required-check configuration keeps matching. It carries the name the single job used to have.
+  # A main push with the matching green PR receipt and no failed browser tier has the same verdict
+  # already. The publishers require that exact receipt and those tier results when this job is skipped.
   browser-gate:
     name: Browser smoke + internal QA
     runs-on: ubuntu-latest
     timeout-minutes: 15   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     needs: [browser, browser-deep, reuse]
-    if: ${{ always() }}
+    if: ${{ always() && !(!cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.reuse.outputs.green == 'true' && needs.browser.result == 'skipped'
+      && needs.browser-deep.result == 'skipped') }}
     steps:
       # ⚠ (#R203) 'skipped' IS A PASS FOR THE DEEP TIER AND ONLY FOR IT. On a pull request that job
       #   does not run at all, and a gate that demanded 'success' from it would make every PR red;
@@ -962,11 +977,11 @@ jobs:
         run: |
           tree=$(git rev-parse 'HEAD^{tree}')
           echo "tree=$tree" >> "$GITHUB_OUTPUT"
-          echo "$tree" > green-tree.txt
+          node scripts/ci-green-receipt.mjs > green-tree.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: green-tree-${{ steps.tree.outputs.tree }}
-          path: green-tree.txt
+          name: green-tree-v2-${{ steps.tree.outputs.tree }}
+          path: green-tree.json
           retention-days: 7
           if-no-files-found: error
 
@@ -1028,11 +1043,14 @@ jobs:
 
   pages:
     name: Deploy to Pages
-    needs: [build, static, checks, reuse, browser-gate, server-ready]
+    needs: [build, static, checks, reuse, browser, browser-deep, browser-gate, server-ready]
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && vars.ENABLE_PAGES_DEPLOY == 'true' && needs.build.result == 'success' && needs.static.result == 'success'
       && (needs.checks.result == 'success' || (needs.checks.result == 'skipped' && needs.reuse.outputs.green == 'true'))
-      && needs.browser-gate.result == 'success' && needs.server-ready.result == 'success' }}
+      && (needs.browser-gate.result == 'success' || (needs.browser-gate.result == 'skipped'
+        && needs.reuse.outputs.green == 'true' && needs.browser.result == 'skipped'
+        && needs.browser-deep.result == 'skipped'))
+      && needs.server-ready.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     permissions:
@@ -1075,11 +1093,14 @@ jobs:
   # (the `if:` reads vars.AWS_PUBLISH_ROLE_ARN — declared green-skip-by-design at the top of this file)
   aws:
     name: Publish to AWS (S3 + CloudFront)
-    needs: [build, static, checks, reuse, browser-gate, server-ready]
+    needs: [build, static, checks, reuse, browser, browser-deep, browser-gate, server-ready]
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
       && vars.AWS_PUBLISH_ROLE_ARN != '' && needs.build.result == 'success' && needs.static.result == 'success'
       && (needs.checks.result == 'success' || (needs.checks.result == 'skipped' && needs.reuse.outputs.green == 'true'))
-      && needs.browser-gate.result == 'success' && needs.server-ready.result == 'success' }}
+      && (needs.browser-gate.result == 'success' || (needs.browser-gate.result == 'skipped'
+        && needs.reuse.outputs.green == 'true' && needs.browser.result == 'skipped'
+        && needs.browser-deep.result == 'skipped'))
+      && needs.server-ready.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30   # ci-job-timeouts: ~3× the longest measured run (docs/TESTING.md)
     permissions:

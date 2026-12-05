@@ -251,7 +251,7 @@ export function makeGisGeotiff() {
     const TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8, 17: 8, 18: 8 };
 
     const T = {
-      NEW_SUBFILE: 254, WIDTH: 256, HEIGHT: 257, BITS: 258, COMPRESSION: 259, PHOTOMETRIC: 262,
+      NEW_SUBFILE: 254, WIDTH: 256, HEIGHT: 257, BITS: 258, COMPRESSION: 259, PHOTOMETRIC: 262, FILL_ORDER: 266,
       STRIP_OFFSETS: 273, SAMPLES: 277, ROWS_PER_STRIP: 278, STRIP_COUNTS: 279,
       PLANAR: 284, PREDICTOR: 317, TILE_WIDTH: 322, TILE_HEIGHT: 323,
       TILE_OFFSETS: 324, TILE_COUNTS: 325, SAMPLE_FORMAT: 339,
@@ -686,13 +686,18 @@ export function makeGisGeotiff() {
     const epsgOf = (n) => (typeof n === 'number' && isFinite(n) && n > 0 && n < 32767) ? ('EPSG:' + n) : null;
 
     function crsFromKeys(keys) {
-      if (!keys) return { crs: null, crsText: null, rasterType: null };
+      if (!keys) return { crs: null, crsText: null, rasterType: null, verticalReference: null };
       const proj = epsgOf(keys.get(3072));                       /* ProjectedCSTypeGeoKey  */
       const geog = epsgOf(keys.get(2048));                       /* GeographicTypeGeoKey   */
       const cite = keys.get(3073) || keys.get(2049) || keys.get(1026) || null;  /* the citations */
       const rt = keys.get(1025);                                 /* RasterTypeGeoKey       */
+      const vertical = {
+        crsCode: keys.get(4096), citation: keys.get(4097), datumCode: keys.get(4098), unitCode: keys.get(4099),
+      };
+      const verticalReference = Object.fromEntries(Object.entries(vertical).filter(([, value]) => value != null));
       return {
         crs: proj || geog || null,
+        verticalReference: Object.keys(verticalReference).length ? verticalReference : null,
         crsText: (typeof cite === 'string' && cite.trim()) ? cite.trim() : null,
         rasterType: rt === 1 ? 'area' : (rt === 2 ? 'point' : null),
       };
@@ -911,29 +916,56 @@ export function makeGisGeotiff() {
        is there, `null` when it is not — the alternative is a band called 「band1」 that claims to be
        the file's own word for it (the shape .agents/rules/... and #R730 keep recording). */
     function gdalMetadata(tags, count) {
-      const out = [];
-      for (let i = 0; i < count; i++) out.push({});
+      const bands = Array.from({ length: count }, () => ({}));
+      const provenance = {};
+      const meta = { bands, provenance, time: null };
       const f = tags.get(T.GDAL_METADATA);
-      const xml = f && typeof f.ascii === 'string' ? f.ascii : '';
-      if (!xml) return out;
+      const xml = f ? new TextDecoder().decode(Uint8Array.from(f.values)).replace(/\0+$/, '') : '';
+      const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+      const decode = body => body.replace(/&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (entity, code) => {
+        if (Object.hasOwn(entities, code)) return entities[code];
+        if (!code.startsWith('#')) return entity;
+        const n = code[1]?.toLowerCase() === 'x' ? Number.parseInt(code.slice(2), 16) : Number(code.slice(1));
+        return n <= 0x10ffff ? String.fromCodePoint(n) : entity;
+      });
+      const jsonObject = body => {
+        try {
+          const value = JSON.parse(body);
+          return value && typeof value === 'object' && !Array.isArray(value) ? value : undefined;
+        } catch (_) { return undefined; }
+      };
+      const provenanceKeys = {
+        INTMAP_DATASET_ID: 'datasetId', INTMAP_LICENCE: 'license', INTMAP_ATTRIBUTION: 'attribution',
+        INTMAP_SOURCE: 'source', INTMAP_RETRIEVED_AT: 'retrievedAt',
+      };
       const re = /<Item\b([^>]*)>([\s\S]*?)<\/Item>/g;
       let m;
       while ((m = re.exec(xml))) {
-        const attrs = m[1], body = m[2].trim();
+        const attrs = m[1], body = decode(m[2].trim());
         const nameAt = /\bname\s*=\s*["']([^"']*)["']/i.exec(attrs);
         const roleAt = /\brole\s*=\s*["']([^"']*)["']/i.exec(attrs);
         const sampleAt = /\bsample\s*=\s*["'](\d+)["']/i.exec(attrs);
-        if (!sampleAt) continue;
+        const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
+        if (!sampleAt) {
+          if (Object.hasOwn(provenanceKeys, name) && body) provenance[provenanceKeys[name]] = body;
+          else if (name === 'INTMAP_PROVENANCE') provenance.raw = jsonObject(body);
+          else if (name === 'INTMAP_TIME') meta.time = jsonObject(body) ?? null;
+          continue;
+        }
         const i = Number(sampleAt[1]);
         if (!(i >= 0 && i < count)) continue;
-        const name = (nameAt?.[1] || '').toUpperCase(), role = (roleAt?.[1] || '').toUpperCase();
+        const band = bands[i];
         const key = ['DESCRIPTION', 'UNITTYPE', 'SCALE', 'OFFSET'].includes(name) ? name : role;
-        if (key === 'DESCRIPTION' && body) out[i].name = body;
-        else if (key === 'UNITTYPE' && body) out[i].unit = body;
-        else if (name === 'INTMAP_TEMPERATURE' && ['absolute', 'difference', 'anomaly'].includes(body)) out[i].temperature = body;
-        else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) out[i][key.toLowerCase()] = Number(body);
+        if (key === 'DESCRIPTION' && body) band.name = body;
+        else if (key === 'UNITTYPE' && body) band.unit = body;
+        else if (name === 'INTMAP_TEMPERATURE' && ['absolute', 'difference', 'anomaly'].includes(body)) band.temperature = body;
+        else if (name === 'INTMAP_QUANTITY') band.quantity = jsonObject(body);
+        else if (name === 'INTMAP_CLASSIFICATION') band.classification = jsonObject(body);
+        else if (name === 'INTMAP_CATEGORICAL' && body === 'true') band.categorical = true;
+        else if (name === 'INTMAP_VERTICAL_REFERENCE') band.verticalReference = jsonObject(body);
+        else if ((key === 'SCALE' || key === 'OFFSET') && body && Number.isFinite(Number(body))) band[key.toLowerCase()] = Number(body);
       }
-      return out;
+      return meta;
     }
 
     /* ══ 7 · THE ONE QUESTION A CALLER ASKS ════════════════════════════════════════════════════ */
@@ -942,8 +974,9 @@ export function makeGisGeotiff() {
        refusals below are the IMAGE's, so an overview that is compressed in a way this reader cannot
        decode is refused when that overview is opened — not at open of the file, where it would make
        a readable full-resolution grid unreachable for a reason about a picture nobody asked for. */
-    async function buildImage(rd, src, le, ctx, chain, index, base) {
-      const tags = chain[index].tags;
+    async function buildImage(rd, src, le, ctx, chain, index, base, maskIndex) {
+      const entry = chain[index], tags = entry.tags;
+      const isMask = !!(entry.subfile & 4);
       const len = rd.size;
 
       const width = one(tags.get(T.WIDTH), 0);
@@ -963,7 +996,11 @@ export function makeGisGeotiff() {
       if (bitsList.length !== 1 && bitsList.length !== spp) return bad('tiff-corrupt', { bitsPerSample: bitsList.length, samples: spp });
       const bits = bitsList[0];
       for (const b of bitsList) if (b !== bits) return bad('bits-unsupported', { bitsPerSample: bitsList.slice(), reason: 'unequal' });
-      if (!(bits === 8 || bits === 16 || bits === 32 || bits === 64)) return bad('bits-unsupported', { bits: bits });
+      if (isMask ? bits !== 1 || spp !== 1 : ![8, 16, 32, 64].includes(bits)) {
+        return bad('bits-unsupported', { bits, samplesPerPixel: spp, internalMask: isMask });
+      }
+      const fillOrder = one(tags.get(T.FILL_ORDER), 1);
+      if (isMask && fillOrder !== 1 && fillOrder !== 2) return bad('tiff-corrupt', { fillOrder, internalMask: true });
 
       const fmtField = tags.get(T.SAMPLE_FORMAT);
       const fmtList = fmtField ? fmtField.values : [1];
@@ -1004,7 +1041,7 @@ export function makeGisGeotiff() {
       }
 
       const predictor = one(tags.get(T.PREDICTOR), 1);
-      if (predictor !== 1 && predictor !== 2 && predictor !== 3) return bad('predictor-unsupported', { predictor: predictor });
+      if (isMask ? predictor !== 1 : ![1, 2, 3].includes(predictor)) return bad('predictor-unsupported', { predictor });
       /* Horizontal differencing on 64-bit samples would have to wrap in a 64-bit integer domain
          this reader does not carry, so it is still named rather than approximated. */
       if (predictor === 2 && bits === 64) return bad('predictor-unsupported', { predictor: 2, bits: 64 });
@@ -1026,6 +1063,7 @@ export function makeGisGeotiff() {
         return bad('tiff-corrupt', { offsets: offsets.values.length, byteCounts: counts.values.length });
       }
       const bytesPer = bits >> 3;
+      const rowBytes = cols => isMask ? Math.ceil(cols / 8) : cols * chunkSpp * bytesPer;
       const rps = tiled ? 0 : one(tags.get(T.ROWS_PER_STRIP), height);
       if (!tiled && !(rps > 0)) return bad('tiff-corrupt', { rowsPerStrip: rps });
 
@@ -1111,17 +1149,23 @@ export function makeGisGeotiff() {
         if (/^nan$/i.test(t)) nodata = NaN;
         else { const n = Number(t); if (isFinite(n)) nodata = n; }
       }
-      if (nodata === null && base) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
+      if (nodata === null && base && !isMask) nodata = base.bands[0]?.rawNodata ?? base.bands[0]?.nodata ?? null;
       const meta = gdalMetadata(tags, spp);
+      const verticalReference = crs.verticalReference ?? base?.verticalReference ?? null;
       const bands = [];
       for (let i = 0; i < spp; i++) {
         const previous = base?.bands[i] || {};
-        const scale = meta[i].scale ?? (previous.scaleApplied ? previous.scale : undefined);
-        const offset = meta[i].offset ?? (previous.scaleApplied ? previous.offset : undefined);
+        const stated = meta.bands[i];
+        const scale = stated.scale ?? (previous.scaleApplied ? previous.scale : undefined);
+        const offset = stated.offset ?? (previous.scaleApplied ? previous.offset : undefined);
         const scaleApplied = scale != null || offset != null;
-        const temperature = meta[i].temperature ?? previous.temperature;
-        bands.push({ name: meta[i].name ?? previous.name ?? null, unit: meta[i].unit ?? previous.unit ?? null,
-          ...(temperature && { temperature }),
+        const meaning = {};
+        for (const field of ['temperature', 'quantity', 'classification', 'categorical', 'verticalReference']) {
+          const value = stated[field] ?? previous[field] ?? (field === 'verticalReference' ? verticalReference : null);
+          if (value != null) meaning[field] = value;
+        }
+        bands.push({ name: stated.name ?? previous.name ?? null, unit: stated.unit ?? previous.unit ?? null,
+          ...meaning,
           nodata: scaleApplied ? null : nodata,
           ...(scaleApplied ? { rawNodata: nodata, scale: scale ?? 1, offset: offset ?? 0, scaleApplied } : {}),
           sampleFormat: fmt === 3 ? 'float' : (fmt === 2 ? 'int' : 'uint'), bits });
@@ -1163,12 +1207,12 @@ export function makeGisGeotiff() {
             band: band, x0: cx * tileW, y0: cy * tileH, rows: tileH, chunkWidth: tileW,
             cols: Math.min(tileW, width - cx * tileW),
             validRows: Math.min(tileH, height - cy * tileH),
-            expected: tileW * tileH * chunkSpp * bytesPer,
+            expected: rowBytes(tileW) * tileH,
           };
         }
         const y0 = k * rps;
         const rows = Math.min(rps, height - y0);
-        return { band: band, x0: 0, y0: y0, rows: rows, chunkWidth: width, cols: width, validRows: rows, expected: rows * width * chunkSpp * bytesPer };
+        return { band: band, x0: 0, y0: y0, rows: rows, chunkWidth: width, cols: width, validRows: rows, expected: rowBytes(width) * rows };
       }
 
       /* ⚠ WHICH CHUNKS COVER THIS WINDOW — the sentence that makes the tiling worth having. A COG
@@ -1191,49 +1235,31 @@ export function makeGisGeotiff() {
         return list.map((k) => base + k);
       }
 
-      /* The chunk store, for a ranged supply: what has been fetched and not yet released. Bounded
-         by the same ceiling as the block cache, and released as a sweep finishes with it. */
-      const store = new Map();
-      let storeHeld = 0;
-      function keep(i, bytes, decoded) {
-        if (store.has(i)) drop(i);
-        store.set(i, { bytes: bytes, decoded: decoded });
-        storeHeld += bytes.length;
-        while (storeHeld > HOLD_BYTES && store.size > 1) {
-          const k = store.keys().next().value;
-          if (k === i) break;
-          drop(k);
-        }
-      }
-      function drop(i) {
-        const e = store.get(i);
-        if (!e) return;
-        storeHeld -= e.bytes.length;
-        store.delete(i);
-      }
-
       /* Up to FETCH_PARALLEL chunks are asked for at once. Observed 2026-11-20: a 64-plane embedding window is 130
          separate range reads, and asked one after another they took 73 s (0.56 s each) from source.coop. The reads
          are independent (every chunk is its own byte range), so the only thing parallelism changes is the wait. */
       async function fetchChunks(list, c) {
-        const todo = list.filter((k) => !store.has(k));
+        // Each sweep owns its payload until blitting. Another overlapping
+        // request cannot evict or mutate it.
+        const fetched = new Map();
         let next = 0, failure = null;
         async function lane() {
-          while (failure === null && next < todo.length) {
+          while (failure === null && next < list.length) {
             if (c.aborted?.()) return;
-            const k = todo[next++];
+            const k = list[next++];
             const off = offsets.values[k], n = counts.values[k];
             const got = await rd.need(off, n, c.signal);
             if (!got) { failure = { chunk: k, at: off, need: n, have: rd.size }; return; }
             if (isDeflate) {
               const outBytes = await inflate(got);
               if (!outBytes) { failure = { corrupt: k }; return; }
-              keep(k, outBytes, true);
-            } else keep(k, got, false);
+              fetched.set(k, outBytes);
+            } else fetched.set(k, got);
           }
         }
-        await Promise.all(Array.from({ length: Math.min(FETCH_PARALLEL, todo.length) }, lane));
+        await Promise.all(Array.from({ length: Math.min(FETCH_PARALLEL, list.length) }, lane));
         if (failure) return failure.corrupt !== undefined ? raise('tiff-corrupt', { chunk: failure.corrupt, codec: 'deflate' }) : raise('tiff-truncated', failure);
+        return fetched;
       }
 
       /* Fetch, decode, release — in batches, so that a window whose tiles are larger than the
@@ -1243,12 +1269,17 @@ export function makeGisGeotiff() {
         while (i < list.length) {
           if (c.aborted?.()) return false;
           let j = i, bytes = 0;
-          while (j < list.length && (j === i || bytes + counts.values[list[j]] <= BATCH_BYTES)) { bytes += counts.values[list[j]]; j++; }
+          while (j < list.length) {
+            const k = list[j];
+            const workBytes = counts.values[k] + chunkAt(k).expected;
+            if (j > i && bytes + workBytes > BATCH_BYTES) break;
+            bytes += workBytes;
+            j++;
+          }
           const batch = list.slice(i, j);
-          if (!src.resident) await fetchChunks(batch, c);
+          const payload = src.resident ? null : await fetchChunks(batch, c);
           if (c.aborted?.()) return false;
-          for (const k of batch) onChunk(k);
-          if (!src.resident) for (const k of batch) drop(k);
+          for (const k of batch) onChunk(k, payload?.get(k));
           if (!(await c.tick(batch.length, list.length))) return false;
           i = j;
         }
@@ -1272,8 +1303,8 @@ export function makeGisGeotiff() {
         return packBitsDecode(srcBytes, plan.expected);
       }
 
-      function chunkBytes(i, plan) {
-        const done = inflated ? inflated[i] : (store.has(i) && store.get(i).decoded ? store.get(i).bytes : null);
+      function chunkBytes(i, plan, payload) {
+        const done = inflated ? inflated[i] : (isDeflate ? payload : null);
         if (done) {
           if (done.length < plan.expected) return raise('chunk-short', { chunk: i, got: done.length, expected: plan.expected, codec: 'deflate' });
           /* ⚠ COPIED for the same reason as the uncompressed branch, and for one more: these bytes
@@ -1281,7 +1312,7 @@ export function makeGisGeotiff() {
              an already-differenced buffer. */
           return done.slice(0, plan.expected);
         }
-        if (store.has(i)) return decodeChunk(i, store.get(i).bytes, plan);
+        if (payload) return decodeChunk(i, payload, plan);
         if (src.resident) return decodeChunk(i, src.resident.subarray(offsets.values[i], offsets.values[i] + counts.values[i]), plan);
         /* ⚠ THE BYTES ARE NOT HERE, AND THAT IS NOT AN EMPTY CHUNK. Over a ranged supply the
            synchronous door cannot fetch; it says so by name instead of returning zeros. */
@@ -1290,7 +1321,7 @@ export function makeGisGeotiff() {
 
       const physicalSample = (raw, band, missing, rawSamples) => raw === missing ? NaN
         : !rawSamples && bands[band].scaleApplied ? raw * bands[band].scale + bands[band].offset : raw;
-      function blitInto(out, i, b, R, missing = nodata, rawSamples = false) {
+      function blitInto(out, i, b, R, missing = nodata, rawSamples = false, payload) {
         /* b is one band index, or an ARRAY of them with out an array of the same length: the chunk is decoded ONCE
            and every wanted band is taken from it (a 64-channel embedding tile would otherwise be decoded 64 times). */
         const multi = Array.isArray(b);
@@ -1302,7 +1333,19 @@ export function makeGisGeotiff() {
         const y0 = Math.max(plan.y0, R.y), y1 = Math.min(plan.y0 + plan.validRows, R.y + R.h);
         const x0 = Math.max(plan.x0, R.x), x1 = Math.min(plan.x0 + plan.cols, R.x + R.w);
         if (!(y1 > y0) || !(x1 > x0)) return;
-        const raw = chunkBytes(i, plan);
+        const raw = chunkBytes(i, plan, payload);
+        if (isMask) {
+          const stride = rowBytes(plan.chunkWidth);
+          for (let yy = y0; yy < y1; yy++) {
+            const rowBase = (yy - plan.y0) * stride;
+            const dstBase = (yy - R.y) * R.w - R.x;
+            for (let xx = x0; xx < x1; xx++) {
+              const col = xx - plan.x0, bit = col & 7;
+              out[dstBase + xx] = (raw[rowBase + (col >> 3)] >> (fillOrder === 1 ? 7 - bit : bit)) & 1;
+            }
+          }
+          return;
+        }
         const rdv = dvOf(raw);
         /* ⚠ THE WHOLE CHUNK IS UN-PREDICTED, even for a window that wants three of its columns:
            horizontal differencing accumulates from column 0, so a partial pass would answer with
@@ -1338,12 +1381,19 @@ export function makeGisGeotiff() {
         }
       }
 
+      let internalMask;
+      function applyMask(values, validity) {
+        for (const band of values) {
+          for (let i = 0; i < band.length; i++) if (!validity[i]) band[i] = NaN;
+        }
+      }
+
       const bandOf = (bandIndex) => (typeof bandIndex === 'number' && isFinite(bandIndex)) ? Math.floor(bandIndex) : 0;
 
       function readBand(bandIndex) {
         const b = bandOf(bandIndex);
         if (!(b >= 0 && b < spp)) return raise('band-out-of-range', { band: bandIndex, bands: spp });
-        const out = new Float64Array(width * height);
+        const out = isMask ? new Uint8Array(width * height) : new Float64Array(width * height);
         const R = { x: 0, y: 0, w: width, h: height };
         /* ⚠ THIS BAND'S CHUNKS, not every chunk in the file. Over separate planes the other planes
            hold other bands, and walking them would decompress five sixths of a six-band file to
@@ -1358,6 +1408,7 @@ export function makeGisGeotiff() {
             out.set(row, r1 * width);
           }
         }
+        if (internalMask) applyMask([out], internalMask.read(0));
         return out;
       }
 
@@ -1395,7 +1446,7 @@ export function makeGisGeotiff() {
         /* a bottom-up file stores its rows south-first: ask for the file's rows, turn them over afterwards */
         const R = { x: x, y: flipY ? height - (y + rh) : y, w: rw, h: rh };
         const outs = many ? many.map(() => new Float64Array(rw * rh)) : null;
-        const out = outs ? outs[0] : new Float64Array(rw * rh);
+        const out = outs ? outs[0] : isMask ? new Uint8Array(rw * rh) : new Float64Array(rw * rh);
         const c = ctxOf(q);
         if (c.aborted?.()) return bad('cancelled');
         const missing = nodata ?? (typeof q.rawNodata === 'number' ? q.rawNodata : null);
@@ -1406,9 +1457,10 @@ export function makeGisGeotiff() {
             /* every band's chunks in ONE sweep, so the fetches of different planes overlap */
             const all = [], bandOfChunk = new Map();
             many.forEach((mb, m) => { for (const k of chunksFor(R, mb)) { all.push(k); bandOfChunk.set(k, m); } });
-            done = await sweep(all, c, (k) => { const m = bandOfChunk.get(k); blitInto(outs[m], k, many[m], R, missing, q.rawSamples); });
+            done = await sweep(all, c, (k, bytes) => { const m = bandOfChunk.get(k); blitInto(outs[m], k, many[m], R, missing, q.rawSamples, bytes); });
           } else {
-            done = await sweep(list, c, (k) => (outs ? blitInto(outs, k, many, R, missing, q.rawSamples) : blitInto(out, k, b, R, missing, q.rawSamples)));
+            done = await sweep(list, c, (k, bytes) => outs ? blitInto(outs, k, many, R, missing, q.rawSamples, bytes)
+              : blitInto(out, k, b, R, missing, q.rawSamples, bytes));
           }
           if (!done) return bad('cancelled', { done: c.done(), total: list.length });
         } catch (e) {
@@ -1422,6 +1474,11 @@ export function makeGisGeotiff() {
             arr.copyWithin(r0 * rw, r1 * rw, (r1 + 1) * rw);
             arr.set(row, r1 * rw);
           }
+        }
+        if (internalMask) {
+          const validity = await internalMask.readRegion({ x, y, width: rw, height: rh, signal: c.signal });
+          if (!validity.ok) return validity;
+          applyMask(outs || [out], validity.region.values);
         }
         return {
           ok: true,
@@ -1450,6 +1507,9 @@ export function makeGisGeotiff() {
         bands: bands,
         crs: crs.crs, crsText: crs.crsText,
         model: geo.model,
+        verticalReference,
+        fileProvenance: { ...base?.fileProvenance, ...meta.provenance },
+        time: meta.time ?? base?.time ?? null,
         affine: A, pixelToModel,
         georeference: georeference,
         layout: tiled ? 'tile' : 'strip',
@@ -1467,9 +1527,14 @@ export function makeGisGeotiff() {
           wholeFile: !!src.wholeFile, rangeSupported: src.rangeSupported === undefined ? null : src.rangeSupported,
           requests: () => (src.requests || 0),
         },
-        level: index, isOverview: index > 0, flipY: flipY,
+        level: index, isOverview: index > 0, flipY: flipY, internalMask: maskIndex !== undefined,
         read: readBand, readAll: readAll, readRegion: readRegion,
       };
+      if (maskIndex !== undefined) {
+        const mask = await buildImage(rd, src, le, ctx, chain, maskIndex, grid);
+        if (!mask.ok) return mask;
+        internalMask = mask.grid;
+      }
       return { ok: true, grid: grid };
     }
 
@@ -1519,10 +1584,24 @@ export function makeGisGeotiff() {
         chain.push({ at: at, tags: nx.tags, subfile: one(nx.tags.get(T.NEW_SUBFILE), 0) });
         at = nx.next;
       }
-      let overviews = 0;
-      for (let i = 1; i < chain.length; i++) if (chain[i].subfile & 1) overviews++;
+      const isMask = entry => !!(entry.subfile & 4);
+      const isOverview = entry => !!(entry.subfile & 1) && !isMask(entry);
+      const dimensions = entry => [one(entry.tags.get(T.WIDTH), 0), one(entry.tags.get(T.HEIGHT), 0)];
+      const maskBySize = new Map();
+      for (let i = 1; i < chain.length; i++) {
+        if (!isMask(chain[i])) continue;
+        const key = [!!(chain[i].subfile & 1), ...dimensions(chain[i])].join('/');
+        if (maskBySize.has(key)) return bad('tiff-corrupt', { internalMask: 'ambiguous', ifd: i });
+        maskBySize.set(key, i);
+      }
+      const maskFor = entry => maskBySize.get([isOverview(entry), ...dimensions(entry)].join('/'));
+      const fullMask = maskFor(chain[0]);
+      if (isMask(chain[0]) || (fullMask === undefined && [...maskBySize.keys()].some(k => k.startsWith('false/')))) {
+        return bad('tiff-corrupt', { internalMask: 'no-matching-image' });
+      }
+      const overviews = chain.slice(1).filter(isOverview).length;
 
-      const built = await buildImage(rd, src, le, ctx, chain, 0, null);
+      const built = await buildImage(rd, src, le, ctx, chain, 0, null, fullMask);
       if (!built.ok) return built;
       const grid = built.grid;
 
@@ -1539,7 +1618,8 @@ export function makeGisGeotiff() {
         const dy = i === 0 ? grid.affine.dy : (stated ? own.affine.dy : (h > 0 ? grid.affine.dy * (grid.height / h) : null));
         return {
           index: i, width: w, height: h, dx: dx, dy: dy,
-          reduced: !!(c.subfile & 1), isOverview: i > 0,
+          reduced: !!(c.subfile & 1), isOverview: i > 0 && isOverview(c),
+          internalMask: isMask(c), hasMask: maskFor(c) !== undefined,
           georeference: i === 0 ? grid.georeference : (stated ? 'stated' : 'derived'),
         };
       });
@@ -1549,8 +1629,10 @@ export function makeGisGeotiff() {
         const k = (typeof i === 'number' && isFinite(i)) ? Math.floor(i) : -1;
         if (!(k >= 0 && k < chain.length)) return bad('level-out-of-range', { level: i, levels: chain.length });
         if (opened.has(k)) return { ok: true, grid: opened.get(k) };
+        if (!levels[k].isOverview) return bad('level-out-of-range', { level: k, reason: 'not-image-overview' });
+        if (grid.internalMask && !levels[k].hasMask) return bad('level-out-of-range', { level: k, reason: 'mask-overview-missing' });
         let b;
-        try { b = await buildImage(rd, src, le, ctxOf(opts), chain, k, grid); }
+        try { b = await buildImage(rd, src, le, ctxOf(opts), chain, k, grid, maskFor(chain[k])); }
         catch (e) {
           if (e && typeof e.why === 'string') return bad(e.why, e.detail === null ? undefined : e.detail);
           throw e;
@@ -1573,6 +1655,7 @@ export function makeGisGeotiff() {
         let best = 0, meets = false;
         for (let i = 0; i < levels.length; i++) {
           const L = levels[i];
+          if (i > 0 && (!L.isOverview || r.fullResolution || (grid.internalMask && !L.hasMask))) continue;
           if (!(L.dx > 0) || !(L.dy > 0) || !(L.width > 0) || !(L.height > 0)) continue;
           if (!(L.dx <= wantX + (r.toleranceX || 0) && L.dy <= wantY + (r.toleranceY || 0))) continue;
           if (!meets || L.dx > levels[best].dx) { best = i; meets = true; }
@@ -1625,13 +1708,29 @@ export function makeGisGeotiff() {
       return openWith(source, opts);
     }
 
+    function readBlob(blob, opts) {
+      let requests = 0;
+      const source = {
+        size: blob.size,
+        get requests() { return requests; },
+        async read(offset, length, signal) {
+          if (signal?.aborted) return raise('cancelled');
+          requests++;
+          const bytes = await blob.slice(offset, offset + length).arrayBuffer();
+          if (signal?.aborted) return raise('cancelled');
+          return new Uint8Array(bytes);
+        },
+      };
+      return readSource(source, opts);
+    }
+
     async function readUrl(url, opts) {
       const made = await httpSource(url, opts);
       if (!made.ok) return made;
       return readSource(made.source, opts);
     }
 
-    const API = { sniff, read, readSource, readUrl, httpSource, refusals: () => REFUSALS.slice() };
+    const API = { sniff, read, readSource, readBlob, readUrl, httpSource, refusals: () => REFUSALS.slice() };
     try { window.IntMapGisGeotiff = API; } catch (_) { }
     return API;
   })();

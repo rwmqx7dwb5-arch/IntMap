@@ -9,6 +9,7 @@ import { heavySlot } from './heavy-lock.mjs';
 import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
 import { withheldFile, withheldPartFile } from './histrecon/withheld-file.mjs';
 import { topShards, topCountryJob, shardFile } from './histrecon/top-shards.mjs';
+import { regenerateTrain, trainOutputs } from './merge-train-cloud.mjs';
 
 const RECON = 'hist-recon';
 const RECON_SCRIPT = 'scripts/build-hist-admin-recon.mjs';
@@ -157,7 +158,7 @@ export function jobMatrix(name, previous) {
     if (previous && !reuse.size) throw new Error('The previous run has no reusable group under the current tracked inputs.');
     return jobs.filter(job => !reuse.has(job));
   }
-  if (!Object.hasOwn(JOBS, name) && !topCountryJob(name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  if (name !== 'train-regen' && !Object.hasOwn(JOBS, name) && !topCountryJob(name)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
   return [name];
 }
 
@@ -347,6 +348,11 @@ async function produce(name, out, request, revision) {
       cacheKey, withheldSha256: await digestFile(withheld), elapsedMs: Date.now() - started,
     });
   }
+  if (name === 'train-regen') {
+    const outputs = trainOutputs();
+    await regenerateTrain();
+    return writeArtifact(name, out, request, outputs);
+  }
   const job = JOBS[name];
   if (!job || name === RECON) throw new Error('Unknown standalone build ' + name);
   build(job);
@@ -469,7 +475,7 @@ function downloadReuse(directory, sources) {
   }
 }
 
-async function remoteBuild(name, job, reuseRun) {
+async function remoteBuild(name, job, reuseRun, queueOnly = false) {
   const ref = git('symbolic-ref', '--short', 'HEAD');
   const expected = input();
   if (git('ls-remote', 'origin', 'refs/heads/' + ref).split(/\s+/u)[0] !== expected.revision) {
@@ -481,6 +487,11 @@ async function remoteBuild(name, job, reuseRun) {
   if (reuseRun) args.push('--raw-field', 'reuse_run=' + reuseRun);
   const response = gh(...args);
   let id = response.match(/\/actions\/runs\/(\d+)/u)?.[1];
+  if (queueOnly) {
+    console.log(id ? `Queued developer build ${id}. Collect with: node scripts/heavy-job.mjs ${name} --resume ${id}` :
+      'Queued Developer build ' + request + '. Select its run on the Actions page before collecting.');
+    return;
+  }
   const started = Date.now();
   while (!id && Date.now() - started < 60_000) {
     const runs = JSON.parse(gh('run', 'list', '--workflow', WORKFLOW, '--commit', expected.revision, '--event',
@@ -505,7 +516,7 @@ async function collectRemoteBuild(name, job, id, request, expected, status, conc
   console.log('Waiting for developer build ' + id + ' at ' + expected.revision);
   if (status !== 'completed') {
     try {
-      execFileSync('gh', ['run', 'watch', String(id), '--exit-status', '--interval', '60'], { stdio: 'inherit' });
+      execFileSync('gh', ['run', 'watch', String(id), '--exit-status', '--interval', '180'], { stdio: 'inherit' });
     } catch (error) {
       throw new Error(error.message + '\nInspect the run or retry collection with: node scripts/heavy-job.mjs ' + name + ' --resume ' + id);
     }
@@ -561,7 +572,7 @@ async function main([name, option, out, request, revision]) {
   if (name === 'produce') return produce(option, out, request, revision);
   if (name === 'assemble') return assemble(option, out, request, revision);
   jobMatrix(name);
-  const job = JOBS[name] ?? { outputs: [] };
+  const job = JOBS[name] ?? { outputs: name === 'train-regen' ? trainOutputs() : [] };
   const shard = topCountryJob(name);
 
   dedicatedCheckout();
@@ -578,9 +589,10 @@ async function main([name, option, out, request, revision]) {
     }
     return remoteBuild(name, job, out);
   }
-  if (option === '--remote' || ((name === RECON || shard) && !option)) return remoteBuild(name, job);
-  if (option && option !== '--local') throw new Error('Select --local, --remote, --resume <run-id>, --reuse <run-id> or omit the option for automatic placement.');
-  if (shard) throw new Error('Country shards use a cloud runner.');
+  if (option === '--queue') return remoteBuild(name, job, undefined, true);
+  if (option === '--remote' || ((name === RECON || name === 'train-regen' || shard) && !option)) return remoteBuild(name, job);
+  if (option && option !== '--local') throw new Error('Select --local, --remote, --queue, --resume <run-id>, --reuse <run-id> or omit the option for automatic placement.');
+  if (shard || name === 'train-regen') throw new Error('This job uses a cloud runner.');
   const slot = await heavySlot({ key: job.script, elastic: true, ...(option ? {} : { maxWaitMs: 5_000 }) })
     .catch(error => {
       if (option || error.code !== 'HEAVY_ADMISSION') throw error;

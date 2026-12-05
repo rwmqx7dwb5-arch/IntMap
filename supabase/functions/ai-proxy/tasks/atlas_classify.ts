@@ -21,8 +21,8 @@ function prepare(prompt: string): DecisionPlan | null {
     jobs: rows.map((row: string) => ({ state: row, questions: { category } })),
     timeoutMs: 12000,
     partial: true,
-    result: (answers, attempted) => ({ rows: answers.map((a, i) => {
-      if (!a) return { status: attempted[i] ? "failed" : "pending" };
+    result: (answers, failures) => ({ rows: answers.map((a, i) => {
+      if (!a) return failures?.[i] || { status: "pending", reason: "deadline", retryable: true };
       const decision = a.choices.category;
       return decision.value === "insufficient"
         ? { status: "insufficient", probability: decision.probability }
@@ -35,5 +35,5 @@ export default defineTask({
   name: "atlas_classify",
   reasoning: "low",
   maxOutput: 0,
-  decision: { required: true, prepare },
+  decision: { required: true, replay: true, prepare },
 });

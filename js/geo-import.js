@@ -965,10 +965,9 @@ export const GEO_IMPORT = (function () {
        bytes, not by ".pmtiles", like every other format here, and read through the same range
        machinery as a remote file (a Blob is a byte supply). Which zoom was read, how many tiles, and
        that a feature crossing a tile edge arrives in pieces all travel in `stats`. */
-    let pm = null;
+    let pm = null, head = null;
     if (file && typeof file.slice === 'function' && size >= 7) {
-      let head = null;
-      try { head = new Uint8Array(await file.slice(0, 7).arrayBuffer()); } catch (_) { head = null; }
+      try { head = new Uint8Array(await file.slice(0, 8).arrayBuffer()); } catch (_) { head = null; }
       if (head && head[0] === 0x50 && head[1] === 0x4d && head[2] === 0x54 && head[3] === 0x69 && head[4] === 0x6c && head[5] === 0x65 && head[6] === 0x73) {
         let PM = null;
         try { PM = (await import('./gis-pmtiles.js')).makeGisPmtiles(); } catch (_) { PM = null; }
@@ -978,39 +977,34 @@ export const GEO_IMPORT = (function () {
         if (!pm.ok) return pm;
       }
     }
-    if (!pm && size > GEO_IMPORT_LIMITS.readBytes) return { ok: false, why: 'too-big', detail: { size: size, limit: GEO_IMPORT_LIMITS.readBytes } };
     const name = String((file && file.name) || 'data');
-    let bytes = new Uint8Array(0);   /* a PMTiles archive is never held whole: `pm` already carries what was read */
-    if (!pm) {
+    const tiffHeader = input => (input?.[0] === 0x49 && input?.[1] === 0x49)
+      || (input?.[0] === 0x4d && input?.[1] === 0x4d);
+    // Local TIFFs use the same range reader as COGs. Keep the byte-based
+    // path for small files and callers that supply an arrayBuffer-only object.
+    const rangeTiff = tiffHeader(head) && size > GEO_IMPORT_LIMITS.readBytes;
+    if (!pm && !rangeTiff && size > GEO_IMPORT_LIMITS.readBytes) {
+      return { ok: false, why: 'too-big', detail: { size, limit: GEO_IMPORT_LIMITS.readBytes } };
+    }
+    let bytes = new Uint8Array(0);
+    if (!pm && !rangeTiff) {
       try { bytes = new Uint8Array(await file.arrayBuffer()); } catch (_) { return { ok: false, why: 'unreadable' }; }
       if (!bytes.length) return { ok: false, why: 'empty' };
     }
-
-    /* ══ (#R749) A GeoTIFF IS NOT FEATURES, AND IT LEAVES BEFORE THE FEATURE MACHINERY ═════════
-       Every path below this point works on r.fc — the coordinate repair, the feature cap, the CRS
-       settlement — and a grid has none of those things. Handed to decodeBytes a TIFF comes back
-       'not-text', which is true and useless, exactly as a GeoPackage did before #R738.
-       ⚠ RECOGNISED BY ITS BYTES, not by ".tif". The picker states no accept list on purpose (see
-       js/map-ui.js), so the name is not evidence; the four-byte header is. ⚠ The reader is fetched
-       only when such a file actually lands — a session that never drops a raster downloads none of
-       it. Its own CRS is carried OUT of here untouched: warping is a choice with a method attached,
-       and js/map-ui.js makes it where it can say so to the reader. */
-    if (!pm) {
-      const b0 = bytes[0], b1 = bytes[1];
-      if ((b0 === 0x49 && b1 === 0x49) || (b0 === 0x4d && b1 === 0x4d)) {
-        let TIF = null;
-        try { TIF = (await import('./gis-geotiff.js')).makeGisGeotiff(); } catch (_) { TIF = null; }
-        if (TIF && TIF.sniff(bytes)) {
-          if (select?.gtfs != null) return { ok: false, why: 'gtfs-format-required' };
-          if (select) return { ok: false, why: 'feature-selection-needs-vector' };
-          const g = await TIF.read(bytes, null);
-          if (!g || !g.ok) return g || { ok: false, why: 'unreadable' };
-          return { ok: true, format: 'geotiff', grid: g.grid, sourceCrs: (g.grid && g.grid.crs) || null,
-            crsText: (g.grid && g.grid.crsText) || null,
-            stats: { width: g.grid.width, height: g.grid.height, bands: g.grid.bands.length,
-              compression: g.grid.compression, layout: g.grid.layout, overviews: g.grid.overviews } };
-        }
+    if (!pm && (rangeTiff || tiffHeader(bytes))) {
+      let TIF;
+      try { TIF = (await import('./gis-geotiff.js')).makeGisGeotiff(); } catch (_) { return { ok: false, why: 'unreadable' }; }
+      if (TIF.sniff(rangeTiff ? head : bytes)) {
+        if (select?.gtfs != null) return { ok: false, why: 'gtfs-format-required' };
+        if (select) return { ok: false, why: 'feature-selection-needs-vector' };
+        const result = await (rangeTiff ? TIF.readBlob(file, opts) : TIF.read(bytes, opts));
+        if (!result.ok) return result;
+        const { grid } = result;
+        return { ok: true, format: 'geotiff', grid, sourceCrs: grid.crs || null, crsText: grid.crsText || null,
+          stats: { width: grid.width, height: grid.height, bands: grid.bands.length, compression: grid.compression,
+            layout: grid.layout, overviews: grid.overviews } };
       }
+      if (rangeTiff) return { ok: false, why: 'too-big', detail: { size, limit: GEO_IMPORT_LIMITS.readBytes } };
     }
 
     const sig = ATL_FILE.sniff(bytes.subarray(0, ATL_FILE.LIMITS.sniff));

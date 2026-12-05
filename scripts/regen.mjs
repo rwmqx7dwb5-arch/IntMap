@@ -90,15 +90,15 @@ const runNode = (c, cwd) => new Promise((done) => {
 });
 const tail = (r) => String(r.out || '').trim().split(NL).slice(-5).map((l) => '      ' + l).join(NL);
 
-export async function regen(cwd, { log = (s) => process.stdout.write(s + NL), decls = null } = {}) {
+export async function regen(cwd, { log = (s) => process.stdout.write(s + NL), decls = null, concurrency = Infinity } = {}) {
   const p = plan(decls || declarations(cwd));
   let ok = true;
   const tightened = [], refused = [];
-  const gens = p.generators.map(async (c) => {
+  const gens = p.generators.map(c => async () => {
     const r = await runNode(c, cwd);
     if (r.status !== 0) { ok = false; log(`  ✗ ${c.text}${NL}${tail(r)}`); }
   });
-  const ledgers = p.ledgers.map(async (l) => {
+  const ledgers = p.ledgers.map(l => async () => {
     const file = resolve(cwd, l.path);
     const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
     let failed = false;
@@ -117,7 +117,11 @@ export async function regen(cwd, { log = (s) => process.stdout.write(s + NL), de
       if (!failed) refused.push({ path: l.path, moves });
     } else tightened.push(l.path);
   });
-  await Promise.all([...gens, ...ledgers]);
+  const tasks = [...gens, ...ledgers];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(concurrency, tasks.length) }, async () => {
+    while (next < tasks.length) await tasks[next++]();
+  }));
 
   log(`regen: 生成物 ${p.generators.length} 本を再生成・台帳 ${p.ledgers.length} 本を確認`);
   for (const t of tightened) log(`  ↓ ${t}: 締める方向だけだったので書き換えた`);

@@ -4642,6 +4642,65 @@ export function makeGisOps() {
       return null;
     }
 
+    // Same-cell operations can keep only the requested source rows in
+    // memory. Their numerical rules remain in the raster kernel.
+    async function rasterStrips(RK, inputs, ctx, operation) {
+      const base = inputs[0][0], {width, height} = base;
+      for (const [ds] of inputs) {
+        const validity = RK.validate(ds);
+        if (!validity.ok) return validity;
+        const delta = RK.gridDelta(base, ds);
+        if (delta) return fail('grid-mismatch', delta);
+      }
+      const sources = [];
+      for (const [ds, band] of inputs) {
+        if (ds.readRegion) sources.push({ds, band});
+        else {
+          const error = await prepareRaster(ctx, [ds, [band]]);
+          if (error) return error;
+          const read = RK.values(ds, band);
+          if (!read.ok) return read;
+          sources.push({ds, band, values:read.values});
+        }
+      }
+      const bytes = Math.min(budgetBytesNow() ?? 8 * 1024 * 1024, 8 * 1024 * 1024);
+      const rows = Math.max(1, Math.floor(bytes / (width * (sources.length + 1) * 8)));
+      const total = (ctx?.done?.() ?? 0) + width * height;
+      const progress = ctx ? {...ctx, tick: units => ctx.tick(units, total)} : null;
+      let out;
+      try { out = new Float64Array(width * height); }
+      catch (_) { return fail('raster-too-large', {cells:width * height}); }
+      let result, count = 0, nodataCount = 0, failed = 0, failedError = null, kept = 0, dropped = 0;
+      for (let y = 0; y < height; y += rows) {
+        if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled', {done:ctx?.done?.(), total});
+        const h = Math.min(rows, height - y);
+        const grid = {...base.grid, north:base.grid.north - base.grid.pixelLat * y};
+        if (base.grid.latAxis?.edges) grid.latAxis = {...base.grid.latAxis, edges:base.grid.latAxis.edges.slice(y, y + h + 1)};
+        const inputsNow = [];
+        for (const {ds, band, values} of sources) {
+          let cells;
+          if (values) cells = values.subarray ? values.subarray(y * width, (y + h) * width) : values.slice(y * width, (y + h) * width);
+          else {
+            const block = await ds.readRegion({band, x:0, y, width, height:h, signal:ctx?.signal});
+            if (!block.ok) return block;
+            cells = block.region.values;
+          }
+          inputsNow.push({width, height:h, grid, bands:[ds.bands[band]], read:() => cells});
+        }
+        result = await operation(inputsNow, progress);
+        if (!result?.ok) return result;
+        out.set(result.raster.read(0), y * width);
+        count += result.count ?? 0;
+        nodataCount += result.nodataCount ?? 0;
+        failed += result.failed ?? 0;
+        failedError ??= result.failedError ?? null;
+        kept += result.kept ?? 0;
+        dropped += result.dropped ?? 0;
+      }
+      return {...result, count, nodataCount, failed, failedError, kept, dropped,
+        raster:{...result.raster, width, height, grid:base.grid, read:(i = 0) => i === 0 ? out : null}};
+    }
+
     async function runSample(ptDs, rasDs, params, R, ctx) {
       const RK = rasterKernel();
       const b = bandIndexOf(rasDs, params.band);
@@ -4870,9 +4929,15 @@ export function makeGisOps() {
          working cancel. A grid large enough to be worth cancelling was exactly the one that could
          not be. The kernels stay synchronous when `ctx` is absent, so a caller with no cancel path
          is not made to await -- the shape that would have been two implementations of one walk. */
-      const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
-      if (unreadable) return unreadable;
-      const r = await RK.mask(rasDs, b.index, { op: op, value: value }, { ctx: ctx });
+      let r;
+      if (rasDs.readRegion) {
+        r = await rasterStrips(RK, [[rasDs, b.index]], ctx,
+          ([window], progress) => RK.mask(window, 0, {op, value}, {ctx:progress}));
+      } else {
+        const unreadable = await prepareRaster(ctx, [rasDs, [b.index]]);
+        if (unreadable) return unreadable;
+        r = await RK.mask(rasDs, b.index, {op, value}, {ctx});
+      }
       if (!r || !r.ok) return r || fail('mask-failed');
       return { ok: true, raster: r.raster, stats: { kept: r.kept, dropped: r.dropped, nodata: r.nodataCount } };
     }
@@ -4922,31 +4987,31 @@ export function makeGisOps() {
        cache.keyFor が持っていて、`part` が足すのは「その段のどの断片か」だけである。 */
     function warpWindowPart(attempt, row0, rows) { return { warp: 'window', attempt: attempt, row0: row0, rows: rows }; }
 
-    /* 覚えてある窓から格子を組み直す。⚠ 1 枚でも欠けていれば null——半分の答えを完成した答えと
-       して返さない。欠けていれば warp が普通に走る。 */
-    async function warpFromWindows(C, step, plan, cells) {
-      if (!plan || !Array.isArray(plan.windows) || !plan.windows.length) return null;
-      const bandCount = plan.bands | 0;
-      if (!(bandCount > 0)) return null;
+    // A completed plan proves that all rows were once computed for this
+    // input and kernel version. A missing cache value is a repairable hole.
+    async function warpFromWindows(C, step, plan, target, bandCount) {
+      if (!plan || plan.width !== target.width || plan.height !== target.height ||
+          plan.bands !== bandCount || !plan.written || !Array.isArray(plan.windows)) return null;
       const held = [];
       for (let i = 0; i < bandCount; i++) {
-        try { held.push(new Float64Array(cells)); } catch (_) { return null; }
+        try { held.push(new Float64Array(target.width * target.height)); } catch (_) { return null; }
       }
-      let filled = 0;
+      const missing = [];
+      let nextRow = 0;
       for (const w of plan.windows) {
+        if (w.row0 !== nextRow || !Number.isInteger(w.rows) || w.rows < 1 || w.row0 + w.rows > target.height) return null;
         const k = await C.keyFor(step, warpWindowPart(w.attempt, w.row0, w.rows));
-        if (!k || !k.ok) return null;
-        const v = C.getValue(k.key);
-        if (!v || !Array.isArray(v.bands) || v.bands.length !== bandCount) return null;
-        for (let b = 0; b < bandCount; b++) {
-          const src = v.bands[b];
-          if (!src || src.length !== w.rows * plan.width) return null;
-          held[b].set(src, w.row0 * plan.width);
+        const v = k?.ok ? C.getValue(k.key) : null;
+        if (!Array.isArray(v?.bands) || v.bands.length !== bandCount ||
+          v.bands.some(src => !src || src.length !== w.rows * target.width)) {
+          missing.push(w);
+        } else {
+          v.bands.forEach((src, b) => held[b].set(src, w.row0 * target.width));
         }
-        filled += w.rows;
+        nextRow += w.rows;
       }
-      if (filled !== plan.height) return null;
-      return held;
+      if (nextRow !== target.height) return null;
+      return { held, missing };
     }
 
     /* ── resample: where `grid-mismatch` has been pointing since #R749 (#R752) ─────────────────── */
@@ -5013,13 +5078,34 @@ export function makeGisOps() {
              同じ答えを返すのが、この repository の反復の直し方である
              （.agents/rules/one-pass-or-a-reason.md §1）。 */
           const plan = C.getValue(planKey);
-          const held = plan ? await warpFromWindows(C, step || {}, plan, cells) : null;
-          if (held) {
-            windowing.windowed = true; windowing.reused = true;
+          const saved = await warpFromWindows(C, step || {}, plan, target, bandCount);
+          if (saved && saved.missing.length < plan.windows.length) {
+            if (ctx?.aborted?.() || ctx?.signal?.aborted) return fail('cancelled');
+            windowing.windowed = true;
+            windowing.reused = true;
+            windowing.reusedWindows = plan.windows.length - saved.missing.length;
+            windowing.recomputedWindows = saved.missing.length;
+            if (saved.missing.length) {
+              const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+              if (unreadable) return unreadable;
+              const byRow = new Map(saved.missing.map(w => [w.row0, w]));
+              windowing.stored = true;
+              const repair = await WK.resample(aDs, target, { method, ctx, signal: ctx?.signal, budgetBytes: budget,
+                outputRows: saved.missing, windowSource: !!aDs.readRegion, sink: {
+                  write: async w => {
+                    w.bands.forEach((src, b) => saved.held[b].set(src, w.row0 * w.width));
+                    const prior = byRow.get(w.row0);
+                    const key = await C.keyFor(step || {}, warpWindowPart(prior.attempt, w.row0, w.rows));
+                    if (!key?.ok || !C.putValue(key.key, w)) windowing.stored = false;
+                  },
+                },
+              });
+              if (!repair?.ok) return repair || fail('resample-failed');
+            }
             const rep = Object.assign({}, plan.report || {}, { windows: windowing });
             return {
               ok: true,
-              raster: Object.assign({}, plan.written, { read: (i) => { const k = (i == null) ? 0 : i; return (k >= 0 && k < held.length) ? held[k] : null; } }),
+              raster: { ...plan.written, read: (i = 0) => saved.held[i] ?? null },
               stats: rep, integrity: warpIntegrity(rep), shapeOnly: [1],
             };
           }
@@ -5058,7 +5144,7 @@ export function makeGisOps() {
         end: () => undefined,
       } : null;
 
-      const unreadable = await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
+      const unreadable = aDs.readRegion ? null : await prepareRaster(ctx, [aDs, aDs.bands.keys()]);
       if (unreadable) return unreadable;
       const r = await WK.resample(aDs, target, {
         method: method,
@@ -5074,6 +5160,7 @@ export function makeGisOps() {
            「まだ選べたもの」（窓の高さ・別スレッドの塊）だけで、ここではそのどちらも無い。 */
         budgetBytes: (budget == null) ? undefined : budget,
         sink: sink || undefined,
+        windowSource: !!aDs.readRegion,
       });
       if (!r || !r.ok) return r || fail('resample-failed');
       /* ⚠ (#R763) b LENT ITS LATTICE AND NOTHING ELSE. Said here because this is where it was decided
@@ -5322,6 +5409,14 @@ export function makeGisOps() {
 
       if (!(await ctx.tick(1, 1))) return fail('cancelled', { done: ctx.done(), total: 1 });
 
+      if (aDs.readRegion || bDs.readRegion) {
+        const r = await rasterStrips(RK, [[aDs, ba.index], [bDs, bb.index]], ctx,
+          ([a, b], progress) => RK.combine(a, b, 0, 0, here, {name, unit, temperature, nodata:band.nodata, ctx:progress}));
+        if (!r?.ok) return r || fail('calc-failed');
+        if (r.failed > 0 && r.count === 0) return fail('expr-failed-every-pixel', {pixels:r.failed, error:firstError || r.failedError || null});
+        return {ok:true, raster:r.raster,
+          stats:{count:r.count, nodata:r.nodataCount, failed:r.failed, error:r.failedError || null, worker:'not-used: windowed-input'}};
+      }
       const unreadable = await prepareRaster(ctx, [aDs, [ba.index]], [bDs, [bb.index]]);
       if (unreadable) return unreadable;
       /* ══ (#R819) もう一方のスレッドへ運ぶ。運べなければ、ここで同じ答えを出す ══════════════
@@ -6774,11 +6869,16 @@ export function makeGisOps() {
       const RK = rasterKernel();
       const b = bandIndexOf(aDs, params.band);
       if (!b.ok) return b.res;
-      const unreadable = await prepareRaster(ctx, [aDs, [b.index]], [bDs, [b.index]]);
-      if (unreadable) return unreadable;
-      /* (#R759) 口を渡すのはここである。The kernel decides whether it can be used and says so in the
-         result; this layer's whole part is to HAND IT OVER, which is the part that was missing. */
-      const r = await RK.diff(aDs, bDs, b.index, { ctx: ctx, worker: workerKernel() });
+      let r;
+      if (aDs.readRegion || bDs.readRegion) {
+        r = await rasterStrips(RK, [[aDs, b.index], [bDs, b.index]], ctx,
+          ([a, b], progress) => RK.diff(a, b, 0, {ctx:progress}));
+        if (r?.ok) r.worker = {used:false, reason:'windowed-input'};
+      } else {
+        const unreadable = await prepareRaster(ctx, [aDs, [b.index]], [bDs, [b.index]]);
+        if (unreadable) return unreadable;
+        r = await RK.diff(aDs, bDs, b.index, {ctx, worker:workerKernel()});
+      }
       if (!r || !r.ok) return r || fail('diff-failed');
       /* ⚠ WHICH THREAD ANSWERED IS PART OF THE ANSWER, not a log line. `stats` is what js/gis-panel.js
          and js/gis-atlas.js print as the runner wrote it, so a run that fell back to the main thread
@@ -7715,7 +7815,8 @@ export function makeGisOps() {
     /* (gov-gis-terms) ops-12 -> ops-13: a replayed step registers a record that says more (`provenance.upstreams`, inheritTerms); no cell or geometry changes. */
     /* (spatiotemporal-join) ops-13 -> ops-14: every pairing op (join / spatialJoin / nearestJoin / timeJoin / aggregate / intersect) derives its result's period from BOTH inputs by one rule (makeTimeKit) and accepts the same time condition `when`; a row-wise result carries `_validFrom` / `_validTo` per row and declares them as its axis; `provenance.warnings` and `provenance.geoBasis` are recorded. Geometry and the cells an existing call produced are unchanged; the period a record states, and two columns on row-wise inputs, are not. */
     // A replay can select a different row or carry a different unit and input lineage.
-    const KERNEL_VERSION = 'ops-19';
+    // Windowed raster arithmetic also preserves the localized reads of the registered input.
+    const KERNEL_VERSION = 'ops-20';
     const API = {
       /* The implementation a saved recipe replays through (see KERNEL_VERSION above). */
       version: () => KERNEL_VERSION,

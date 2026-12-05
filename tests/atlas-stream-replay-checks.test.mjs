@@ -253,8 +253,8 @@ test('atlas-stream-replay ③ a run whose isolate stopped beating is run again, 
 test('atlas-stream-replay ③ a running request renews its lease, so a slow answer is not mistaken for a dead one', () => {
   const fn = aiProxySource();
   assert.match(fn, /const ANSWER_LEASE_S = Math\.ceil\(\(2 \* HEARTBEAT_MS\) \/ 1000\);/, 'the lease is two heartbeats');
-  assert.match(fn, /setInterval\(\(\) => \{ beatAnswer\(db, user\.id, turnId, replayKey, c\.attempts\); \}, HEARTBEAT_MS\)/);
-  assert.match(fn, /try \{ a = await answer\(sink\); \} finally \{ clearInterval\(beat\); \}/);
+  assert.match(fn, /setInterval\(\(\) => \{ beatAnswer\(db, user, turn, key, claim\.attempts\); \}, HEARTBEAT_MS\)/);
+  assert.match(fn, /stored = await finishAnswer\(db, user, turn, key, claim\.attempts, a\);[\s\S]+?\} finally \{\s*clearInterval\(beat\);/);
 });
 
 /* ══ ④ ═══════════════════════════════════════════════════════════════════════════════════════ */

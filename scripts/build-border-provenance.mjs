@@ -284,6 +284,16 @@ export function check(read = (p) => readFileSync(join(ROOT, p), 'utf8'), has = (
   return bad;
 }
 
+function writeGaps() {
+  const gaps = gapsIndex();
+  if (existsSync(OUT_GAPS)) {
+    const prior = JSON.parse(readFileSync(OUT_GAPS, 'utf8'));
+    if (JSON.stringify({ ...gaps, built: prior.built }) === JSON.stringify(prior)) return;
+  }
+  gaps.built = process.env.INTMAP_HISTRECON_BUILD_DATE || gaps.built;
+  writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n');
+}
+
 const arg = process.argv.slice(2);
 if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.url))) {
   if (arg.includes('--check')) {
@@ -293,13 +303,13 @@ if (process.argv[1] && join(process.argv[1]) === join(fileURLToPath(import.meta.
   } else if (arg.includes('--gaps')) {
     /* the gap-record index reads only the committed bundles (no builder cache), so a round that rebuilt only
        those records re-derives only it — the OHM and Cliopatria indexes stay byte for byte as committed */
-    const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n');
+    writeGaps();
     console.error(OUT_GAPS + ' ' + readFileSync(OUT_GAPS).length + ' B');
   } else {
     const clioOnly = arg.includes('--clio');
     if (!clioOnly) { const ohm = await ohmIndex(); writeFileSync(OUT_OHM, JSON.stringify(ohm) + '\n'); }
     const clio = await clioIndex(); writeFileSync(OUT_CLIO, JSON.stringify(clio) + '\n');
-    if (!clioOnly) { const gaps = gapsIndex(); writeFileSync(OUT_GAPS, JSON.stringify(gaps) + '\n'); }
+    if (!clioOnly) writeGaps();
     for (const k of clioOnly ? [OUT_CLIO] : Object.values(OUTS)) console.error(k + ' ' + readFileSync(k).length + ' B');
   }
 }

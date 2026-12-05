@@ -138,6 +138,7 @@ export function atlasConsole(HOST){
     const L=IntMapLang.pick(()=>_mirrorLang()), LA=IntMapLang.pickArgs();   /* (#R241) LA = the ARRAY form; see `pickArgs` in js/lang-registry.js. ONE statement: this file is under a shrink-only ceiling (tests/atlas-console-kernel-checks.test.mjs #R199 ⑤), and the rule is that a feature moves out, never that the ceiling moves up. */
     const safeUrl=value=>IntMapSafe.url(value);
     const datasetRegistry=()=>window.IntMapData;
+    const gisEngine=()=>window.IntMapGis;
     const needModule=name=>window.IntMapLazy?.need(name);
     const esc=s=>IntMapSafe.html(s);   /* the one encoder (js/safe-html.js); the local copy did not encode ' */
     const lx=arr=>L.arr(arr);   /* (#R241) through `pick()` itself, so a language past the arguments given gets its inline-table entry instead of English at index 0 */
@@ -1304,10 +1305,24 @@ export function atlasConsole(HOST){
     const atlasObjects=()=>window.IntMapObjects||null;
     const TOOLS=makeAtlasToolSurface({ capabilities:CAPS, schemas:SCHEMAS, independentReads:INDEPENDENT_READS,
       parseColor,
+      decideCapabilities: async (question, ids, facts) => {
+        const turnKey = _curTurnKey;
+        if (!turnKey || !facts.callSignal || ids.length < 2) return null;
+        const { chooseSearchCapabilities } = await import('./atlas-data-decide.js');
+        return chooseSearchCapabilities(question, ids, { turnKey, signal: facts.callSignal }, { CAPS, L, esc, askAIJSONEnvelope });
+      },
+      decideHeldDatasets: async (action, bounds, facts) => {
+        const turnKey = _curTurnKey;
+        const registry = datasetRegistry();
+        const gis = gisEngine()?.atlas;
+        if (!turnKey || !facts.callSignal || !gis || !registry || registry.get(action.q.trim()) || (action.inView && !bounds)) return null;
+        const { chooseHeldDatasets } = await import('./atlas-data-decide.js');
+        return chooseHeldDatasets(action, bounds, { turnKey, signal: facts.callSignal }, { L, esc, askAIJSONEnvelope }, registry, gis);
+      },
       focusedObjects:()=>ASTATE.focusObjects(ASTATE.snapshot({only:['objects']}).objects),
       objectById:id=>{ const item=atlasObjects()?.getObj?.(id); return item?ASTATE.describeMapObject(item):null; },
       external:{ has:()=>{ try{ const v=JSON.parse(localStorage.getItem('intmap.mcp.servers.v1')||'[]'); return Array.isArray(v)&&v.length>0; }catch(_){ return false; } }, search:(q)=>import('./atlas-mcp-client.js').then(m=>m.pageClient(HOST).searchTools(q)) },   /* (mcp-client) the reader's MCP servers — a lazy chunk, loaded only once a server is registered */
-      runAction:(action,turn)=>(_turnRunAction?_turnRunAction(action,turn):_kernelRun(action)),
+      runAction:(action,turn)=>(_turnRunAction?_turnRunAction(action,turn):_kernelRun(action,turn)),
       /* (atlas-skills) what a skill's work needs, asked of the page: an observation handed to Atlas beside the skill's text, never a gate (js/atlas-skills.js skillReadiness) */
       probes:{
         layer:ref=>{ try{ const r=resolveLayer(ref); return r?{ available:true, label:r.label }:{ available:false, reason:'no-such-layer' }; }catch(_){ return { available:null, reason:'layer-register-unreadable' }; } },
@@ -1319,9 +1334,10 @@ export function atlasConsole(HOST){
     /* (exec-platform) NO ATLAS TURN IS OPEN — a background job's saved operation applied when the reader comes back, or a program run from the compute card. The call goes through the kernel
        itself (IntMapOS.execute: resolve, validate, run, verify, the undo ledger), the same door a turn's own call reaches, with no turn id. It answered 'no_turn' before, so those paths could
        never run a capability outside a live question (the browser spec of the Python bridge failed on exactly that). A turn-only capability (research.delegate) still says so for itself. */
-    async function _kernelRun(action){ try{ const type=action&&action.type; const args=Object.assign({},action); delete args.type; for(const k of Object.keys(args)) if(k.slice(0,2)==='__') delete args[k];
+    async function _kernelRun(action,turn){ try{ const type=action&&action.type; const args=Object.assign({},action); delete args.type; for(const k of Object.keys(args)) if(k.slice(0,2)==='__') delete args[k];
       const OS=_OSK; if(!OS||typeof OS.execute!=='function') return { ok:false, error:'no_turn', message:'no turn is running' };
-      const r=await OS.execute(type,args,{ source:'program' }); const st=r&&r.status; const ok=st==='completed'||st==='partial';
+      const r=await OS.execute(type,args,{ source:'program', turnKey:turn?.turnKey||turn?.operationId,
+        signal:turn?.callSignal, deadlineAt:turn?.deadlineAt, externalContent:turn?.externalContentSeen===true }); const st=r&&r.status; const ok=st==='completed'||st==='partial';
       return { ok:ok, html:(r&&r.html)||'', meta:Object.assign({ status:st, code:r&&r.code, produced:(r&&r.produced)||[] },(r&&r.meta)||(r&&r.rawResult&&r.rawResult.meta)||{}) }; }
       catch(e){ return { ok:false, error:'execution_failed', message:String((e&&e.message)||e) }; } }
     /* ---- (#R43) CHOROPLETH — genuine "data + map" combined output ("データやレイヤー、地図を組み合わせた複合的な
@@ -1475,7 +1491,7 @@ export function atlasConsole(HOST){
       const map= snap && { lastPlace:snap.selection?.lastPlace, countryCard:snap.selection?.countryCard, pinnedPoint:snap.pinnedPoint, comparison:snap.comparison, objects:snap.objects };
       return {text:p, state:ctx, mem:(function(){ try{ return WM.block(); }catch(_){ return ''; } })(), verifierContext:{ map, workingContext:wc } }; }   /* (atlas-working-memory) taken ONCE per turn, before this turn's own goal is filed, so the request item and this block are the same bytes on every step */
     function _agentInput(req, q, c0, sentNames){ let tail=''; try{ const now=stateContext(); if(now&&now!==c0.state) tail+='[CURRENT MAP STATE — now, after the calls above]\n'+now+'\n\n'; }catch(_){}
-      try{ tail+=ATTACH_LOG.declare(_curTurn,sentNames,true); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
+      try{ tail+=ATTACH_LOG.declare(_curTurn,sentNames,true)+ATTACH_LOG.decisionRefs(_curTurn,sentNames); }catch(_){} try{ tail+=VFRAMES.promptBlock().replace(/^\[VIEW FRAMES[^\n]*\]/,'[VIEW FRAME RECORDS — match their names to the server’s image receipt for this call]').replace(/^image (\d+) =/gm,'view frame $1 ='); }catch(_){}
       try{ tail+=PLAN.promptBlock(); }catch(_){}   /* (atlas-plan-on-map) Atlas's own plan with each step's OBSERVED state, on every step and every later turn — js/atlas-plan.js */
       if(req?.hasNumberEvidence) tail+='When using a value from details.numberEvidence, write its value and unit followed by [[num:ID]] with that record’s exact id. Match the subject, period and source version.\n'; if(req&&req.final) tail+='[Answer the reader now. Do not call any more tools.]\n';
       if(tail.trim()===c0.sentContext) tail='';
@@ -2667,7 +2683,7 @@ export function atlasConsole(HOST){
                 if(surfaces.has(drawing.source)&&GE().layers.hasSource(surfaces.get(drawing.source))) continue;
                 const sid=await replyRecovery.restoreReplyGisDrawing(delivered,drawing,datasetRegistry(),async(id,options)=>{
                   const start=performance.now();
-                  try { return answer.isConnected&&mapAvailable()?await window.IntMapGis?.draw(id,options):null; }
+                  try { return answer.isConnected&&mapAvailable()?await gisEngine()?.draw(id,options):null; }
                   finally { recoveryTiming('map-generate',start); }
                 });
                 if(sid) surfaces.set(drawing.source,sid);
@@ -3352,9 +3368,9 @@ export function atlasConsole(HOST){
         const beforeRemoval=removing?mapIds():null;
         const signal=_linkSignals(turnSignal,a.__callSignal);
         try{ const _cap=CAPS.resolve(a.type); const _args={}; Object.keys(a).forEach(k=>{ if(k!=='type'&&k.slice(0,2)!=='__') _args[k]=a[k]; });
-          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:'atlas', turnId, turnKey, externalContent:a.__externalContent===true, signal});
+          _ar=await EXEC.execute(_cap?_cap.id:a.type, _args, {source:a.__fromProgram?'program':'atlas', turnId, turnKey:a.__programTurnKey||turnKey, deadlineAt:a.__deadlineAt, externalContent:a.__externalContent===true, signal});
           if(superseded()||signal?.aborted) return fails;
-          if(_ar?.status==='needs_input'&&_ar.code==='needs_confirm'){
+          if(!a.__fromProgram&&_ar?.status==='needs_input'&&_ar.code==='needs_confirm'){
             confirmation=_requestConfirmation(ai,_ar,signal);
             const decision=await (awaitInput?awaitInput(confirmation.decision):confirmation.decision);
             _mark0=_surfaceMark();
@@ -3371,7 +3387,7 @@ export function atlasConsole(HOST){
            model has been shown for the thing that was actually asked for. So it is rendered, it is
            REMEMBERED (askHere() resumes it when the map is clicked), and it stays out of `fails`. */
         if(_ar&&(confirmation||_ar.status==='needs_input'||_ar.status==='running')){ r.html=IntMapSafe.markup`${r.html}${RESULTS.render(_ar,{L,esc,atlas:true})}`; }
-        if(_ar?.status==='needs_input'&&_ar.inputRequest) _pendingInput={ result:_ar, bubble:ai, at:Date.now() };
+        if(!a.__fromProgram&&_ar?.status==='needs_input'&&_ar.inputRequest) _pendingInput={ result:_ar, bubble:ai, at:Date.now() };
         if(confirmation) r.meta=Object.assign({},r.meta,{confirmation:confirmation.choice});
         if(r.ok===false&&!(_ar&&(_ar.status==='needs_input'||_ar.status==='running'))) fails.push(a);
         const _drew=(!readOnly&&(r.ok!==false||_ar?.status==='partial'))?_drewSince(_mark0):[];
@@ -3733,7 +3749,7 @@ export function atlasConsole(HOST){
       const _ranActions=[];
       const readerLayerEdits=new Map();
       stopLayerWatch=watchReaderLayers(id=>readerLayerEdits.set(id,ASTATE.turn(turn)?.writeIntervals?.length||0));
-      const _runOne=async(action,turn)=>{ if(gen!==_runGen||_turnSignal?.aborted||turn?.callSignal?.aborted) return {ok:false,error:'aborted'}; const debug=_atlasDbg; action.__externalContent=!!(turn&&turn.externalContentSeen); action.__callSignal=(turn&&turn.callSignal)||undefined; action.__deliveryId=turn?.callId; let _asked=null; try{ if(_atlasDbg) _asked=JSON.parse(JSON.stringify(action,(k,v)=>String(k).slice(0,2)==='__'?undefined:v)); }catch(_){}   /* (atlas-quality-lab) the action AS THE SURFACE BUILT IT, before the dispatch adds its own stamps — the key a replay answers it by */   /* (#R801) stamped UNCONDITIONALLY from the agent's turn record, so a `__externalContent` the model wrote into its arguments is overwritten rather than read; `__` keys never reach the executor's arguments (below) nor `callKey` */ const before=((ai.__atlResults||[]).length);
+      const _runOne=async(action,turn)=>{ if(gen!==_runGen||_turnSignal?.aborted||turn?.callSignal?.aborted) return {ok:false,error:'aborted'}; const debug=_atlasDbg; action.__externalContent=!!(turn&&turn.externalContentSeen); action.__callSignal=(turn&&turn.callSignal)||undefined; action.__deadlineAt=turn?.deadlineAt; action.__fromProgram=turn?.fromProgram===true; action.__programTurnKey=action.__fromProgram?turn.turnKey:undefined; action.__deliveryId=turn?.callId; let _asked=null; try{ if(_atlasDbg) _asked=JSON.parse(JSON.stringify(action,(k,v)=>String(k).slice(0,2)==='__'?undefined:v)); }catch(_){}   /* (atlas-quality-lab) the action AS THE SURFACE BUILT IT, before the dispatch adds its own stamps — the key a replay answers it by */   /* (#R801) stamped UNCONDITIONALLY from the agent's turn record, so a `__externalContent` the model wrote into its arguments is overwritten rather than read; `__` keys never reach the executor's arguments (below) nor `callKey` */ const before=((ai.__atlResults||[]).length);
         /* Alternative answers for one declared deliverable share a card. Separate targets can share a plan step. */
         if(!action.__goalKey&&TRES.ANSWER_TYPES[action.type]&&turn?.planTarget) action.__goalKey='goal:'+_turnKey+':'+turn.planStep+':'+turn.planTarget;
         _ranActions.push(action);
@@ -3806,11 +3822,13 @@ export function atlasConsole(HOST){
           verify:makeGoalVerify({ observe:((since)=>{ const a=makeTurnObserver(since, undefined, _turnKey, { turn, initial:ASTATE.focusObjects(initialMap.objects), describe:ASTATE.describeMapObject }), b=makeHeldObserver(since); return (ctx)=>{
             const routeGeometry=ASTATE.snapshot({only:['routeGeometry']}).routeGeometry;
             return a(ctx).concat(b(ctx),routeReceiptLines(routeGeometry,ctx));
-          }; })(ASTATE.turn(turn)?.at ?? Date.now()), ask:askAIJSONEnvelope, system:personaPrompt('checking a request against what an IntMap turn produced',{mode:'internal'})+GOAL_VERIFY_RULES, turnId:_turnKey, signal:_turnSignal }),   /* (atlas-goal-verifier) */   /* (atlas-plan-on-map) the `plan` tool and the step each call serves — js/atlas-agent.js */
+          }; })(ASTATE.turn(turn)?.at ?? Date.now()), ask:askAIJSONEnvelope, system:personaPrompt('checking a request against what an IntMap turn produced',{mode:'internal'})+GOAL_VERIFY_RULES, turnId:_turnKey, signal:_turnSignal,
+            compareRecheck:options?.goalRecheck === 'compare' && _isDevView() }),   /* (atlas-goal-verifier) */
           observeDelivery:({deliverables})=>_witnessDrew(adoptedDrawings(TRES.delivery(ai.__atlResults,deliverables).answer),true),
           onCheckpoint:out=>{ for (const r of out.results) if (r.id && (r.ok || r.recovery)) { const ref='t'+turn+'.'+r.id; results.set(ref,{ref,capability:r.capability||r.name,version:r.recovery?.version,subject:r.recovery?.subject,...results.get(ref)}); } keepProgress(out); },
           onStep:(s)=>{ try{ _mrec.step(s); }catch(_){} try{ LIVE.stepDone(ai,s); }catch(_){} try{ PROG.plan(ai,s); }catch(_){} try{ if(_atlasDbg){ _atlasDbg.steps.push(s); _atlasDbg.toolCalls=_atlasDbg.toolCalls.concat(s.calls||[]); } }catch(_){} } });   /* ⚠ (#R723) THE SECOND CALL IS THE ONE THAT WAS HERE ALONE — the only consumer of the turn's own trace was a developer diagnostics object. The reader's turn is now told to the reader. */
         if(gen!==_runGen){ try{ ASTATE.endTurn(turn,{status:'cancelled'}); }catch(_){} _markCancelled(ai); return; }
+        if (_atlasDbg && out.trace?.goalRechecks) _atlasDbg.goalRechecks = out.trace.goalRechecks;
         try{ if(_atlasDbg){ _atlasDbg.rejected=(out.trace&&out.trace.rejected)||0; _atlasDbg.stopped=out.stopped; _atlasDbg.answerMode=out.answerMode||''; _atlasDbg.mapDrawn=!!out.mapDrawn; _atlasDbg.produced=(out.produced||[]).join(',')||'-'; _atlasDbg.outputGate=(out.trace&&out.trace.outputGate)||0; _atlasDbg.inputTrims=(out.trace&&out.trace.inputTrims)||[]; _atlasDbg.inputTransformations=out.trace?.inputTransformations||[]; _atlasDbg.discovery=out.trace?.discovery||null; _atlasDbg.promoted=out.trace?.promoted||null; } }catch(_){}   /* (atlas-native-tools) inputTrims: what the composer or the proxy's fence gave up on each step — js/atlas-agent.js */   /* (#R511) what Atlas declared vs what the machine drew, and how often the final was handed back */
         /* (#R733) the two stops that are a LIMIT rather than Atlas deciding it was done — _atlCompose
            renders the note. Read off `out.stopped`, which js/atlas-agent.js sets from the guard that
@@ -4246,4 +4264,3 @@ export function atlasConsole(HOST){
     return { open, toggle, close:_atlClose, mountTab, panel:ensure, run, runDirect, openBriefing:(p)=>{ try{ open(); }catch(_){} return BRIEFING.openPacked(p); }, closeBriefing:()=>BRIEFING.close(), askHere, askReading:()=>READ.askReading(), dispatch:a=>dispatch(a), wctx:()=>{ try{ return JSON.parse(JSON.stringify(_wctx)); }catch(_){ return null; } }, state:()=>{ try{ return stateContext(); }catch(_){ return ''; } } };
   })();
 }
-

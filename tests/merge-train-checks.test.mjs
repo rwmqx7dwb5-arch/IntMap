@@ -58,3 +58,28 @@ test('⑤ the regression shards pack by what main last measured: main folds and 
   const committed = fileURLToPath(new URL('../.github/checks-cost.json', import.meta.url));
   assert.equal(LEDGER, process.env.IM_CHECKS_COST || committed);
 });
+
+import { checkTrainSnapshot, checkedTrain, savedDraftUrl } from '../scripts/merge-train-cloud.mjs';
+
+test('a cloud train requires every named check and remains tied to the verified inputs', () => {
+  const expected = { head: 'train-head', base: 'main-head', candidates: [{ n: 12, sha: 'candidate-head' }] };
+  const actual = { ...expected, candidates: [{ n: 12, sha: 'candidate-head', state: 'OPEN' }] };
+  assert.doesNotThrow(() => checkTrainSnapshot(expected, actual));
+  assert.throws(() => checkTrainSnapshot(expected, { ...actual, base: 'advanced-main' }), /does not match/);
+  assert.throws(() => checkTrainSnapshot(expected, { ...actual, candidates: [{ n: 12, sha: 'changed-head', state: 'OPEN' }] }), /changed/);
+  assert.throws(() => checkTrainSnapshot(expected, { ...actual, candidates: [{ n: 12, sha: 'candidate-head', state: 'MERGED' }] }), /changed/);
+  const names = ['Static checks', 'Browser smoke'];
+  const success = name => ({ name, status: 'COMPLETED', conclusion: 'SUCCESS' });
+  assert.equal(checkedTrain(names, [success(names[0])]), false);
+  assert.equal(checkedTrain(names, [success(names[0]), { ...success(names[1]), status: 'QUEUED' }]), false);
+  assert.equal(checkedTrain(names, names.map(success)), true);
+});
+
+test('a resumed publication adopts only the exact existing draft', () => {
+  const draft = { isDraft: true, headRefOid: 'checked-head', body: 'integration\n', url: 'https://example.com/pull/1' };
+  assert.equal(savedDraftUrl(undefined, draft.headRefOid, draft.body), undefined);
+  assert.equal(savedDraftUrl(draft, 'checked-head', 'integration'), draft.url);
+  assert.throws(() => savedDraftUrl({ ...draft, isDraft: false }, draft.headRefOid, draft.body), /does not match/);
+  assert.throws(() => savedDraftUrl(draft, 'other-head', draft.body), /does not match/);
+  assert.throws(() => savedDraftUrl(draft, draft.headRefOid, 'other body'), /does not match/);
+});
