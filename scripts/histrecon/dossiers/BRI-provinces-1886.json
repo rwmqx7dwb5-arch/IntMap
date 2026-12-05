@@ -12059,7 +12059,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Andaman and Nicobar Islands"
   },
   {
    "what": "Bagepalli taluk and its Andhra neighbours",
@@ -12216,12 +12218,25 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "The line follows shifting rivers and was re-fixed by the Bihar and Uttar Pradesh (Alteration of Boundaries) Act 1968, which moved riverine villages both ways; today's blocks on either bank therefore do not carry the 1886–1947 line.",
+   "why": "The colonial line followed shifting rivers. The Ganga and Ghaghra sectors were fixed on 1970-06-10 by Act 24/1968, transferring land across the rivers in both directions. Today’s blocks do not carry the earlier line.",
    "checked": [
     "scripts/histrecon/dossiers/IND.json unresolved (Act 24 of 1968)",
     "adjacency of today's blocks/tehsils along the Bihar–UP line"
    ],
-   "needs": "village (mauza) boundaries of the riverine diara before 1968"
+   "needs": "Dated village (mauza) or river-survey boundaries of the Ganga and Ghaghra diara before 1970-06-10, and a contemporary Gandak boundary",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Bihar and Uttar Pradesh (Alteration of Boundaries) Act, 1968 and notification G.S.R. 901",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1501/1/196824.pdf#page=3",
+     "lacks": "The appointed day and the transfer mechanism are given. The Act describes the new alignment and calls for survey maps of the old deep stream and transferred villages without including a colonial series of those maps."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the changing Ganga and Ghaghra deep streams as the old boundary without showing the changing lines or village outlines in 1886–1950."
+    }
+   ]
   },
   {
    "what": "Bombay Presidency (Gujarat, Konkan, Deccan, Karnatak) and the Bombay States (Kathiawar, Gujarat, Deccan and Southern Maratha states), Portuguese Goa, Daman, Diu, Dadra and Nagar Haveli",
@@ -13648,7 +13663,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Coorg Province"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Coorg"
   },
   {
    "what": "Hyderabad state (Telangana, Marathwada not included here, Hyderabad Karnataka)",
@@ -14253,7 +14270,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Princely State of Hyderabad"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Hyderabad state (Telangana, Marathwada not included here, Hyderabad Karnataka)"
   },
   {
    "what": "Karandighi block (Uttar Dinajpur)",
@@ -14269,7 +14288,7 @@
    "needs": "the 1956 transfer schedule (Bihar and West Bengal (Transfer of Territories) Act 1956)"
   },
   {
-   "what": "Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar)",
+   "what": "Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar) — ground covered by the dated outline",
    "atoms": [
     "IND-ADM3-7132399B10141947280792",
     "IND-ADM3-7132399B10643169270357",
@@ -14287,10 +14306,7 @@
     "IND-ADM3-7132399B15663151802947",
     "IND-ADM3-7132399B15695222888446",
     "IND-ADM3-7132399B16930896438916",
-    "IND-ADM3-7132399B17222111543741",
-    "IND-ADM3-7132399B17260566251954",
     "IND-ADM3-7132399B17635188379810",
-    "IND-ADM3-7132399B18240146482088",
     "IND-ADM3-7132399B18481725700314",
     "IND-ADM3-7132399B18710367675278",
     "IND-ADM3-7132399B19241259705167",
@@ -14315,7 +14331,6 @@
     "IND-ADM3-7132399B26513078128314",
     "IND-ADM3-7132399B26909731937366",
     "IND-ADM3-7132399B27437861138631",
-    "IND-ADM3-7132399B27478161261959",
     "IND-ADM3-7132399B27601148242902",
     "IND-ADM3-7132399B27839167810793",
     "IND-ADM3-7132399B27882421917114",
@@ -14338,7 +14353,6 @@
     "IND-ADM3-7132399B32827555975836",
     "IND-ADM3-7132399B33252253521946",
     "IND-ADM3-7132399B33464367196124",
-    "IND-ADM3-7132399B33578886011161",
     "IND-ADM3-7132399B34074450848944",
     "IND-ADM3-7132399B34809003927171",
     "IND-ADM3-7132399B34833570132413",
@@ -14364,7 +14378,6 @@
     "IND-ADM3-7132399B47055937990702",
     "IND-ADM3-7132399B47175061653073",
     "IND-ADM3-7132399B47407865676679",
-    "IND-ADM3-7132399B4762075332386",
     "IND-ADM3-7132399B48516551699667",
     "IND-ADM3-7132399B48575611878587",
     "IND-ADM3-7132399B49030870468248",
@@ -14397,7 +14410,6 @@
     "IND-ADM3-7132399B60359653147706",
     "IND-ADM3-7132399B60642068446506",
     "IND-ADM3-7132399B60843861630569",
-    "IND-ADM3-7132399B62175314830559",
     "IND-ADM3-7132399B62214856843674",
     "IND-ADM3-7132399B62331817788306",
     "IND-ADM3-7132399B64542701392092",
@@ -14429,7 +14441,6 @@
     "IND-ADM3-7132399B76039888446862",
     "IND-ADM3-7132399B76650163582820",
     "IND-ADM3-7132399B76715713872684",
-    "IND-ADM3-7132399B77027273228273",
     "IND-ADM3-7132399B77201151452314",
     "IND-ADM3-7132399B77376328194346",
     "IND-ADM3-7132399B77483908440587",
@@ -14465,7 +14476,6 @@
     "IND-ADM3-7132399B94286512807654",
     "IND-ADM3-7132399B94302138360608",
     "IND-ADM3-7132399B95005963286914",
-    "IND-ADM3-7132399B95058495275029",
     "IND-ADM3-7132399B95219697400826",
     "IND-ADM3-7132399B95336928800989",
     "IND-ADM3-7132399B96013575304043",
@@ -14478,13 +14488,11 @@
     "IND-ADM3-7132399B99270399956752",
     "IND-ADM3-7132399B99663163041606",
     "IND-ADM3-7132399B99708069294165",
-    "PAK-ADM3-9618217B11035459557122",
     "PAK-ADM3-9618217B13486207754369",
     "PAK-ADM3-9618217B15093186041287",
     "PAK-ADM3-9618217B15965056410830",
     "PAK-ADM3-9618217B18607943062555",
     "PAK-ADM3-9618217B20972596228202",
-    "PAK-ADM3-9618217B24239170098361",
     "PAK-ADM3-9618217B25754962135590",
     "PAK-ADM3-9618217B26900800837648",
     "PAK-ADM3-9618217B37808039502792",
@@ -14514,19 +14522,60 @@
     "PAK-ADM3-9618217B88498185372954",
     "PAK-ADM3-9618217B90015961408219",
     "PAK-ADM3-9618217B93166287325125",
-    "PAK-ADM3-9618217B94086344698677",
     "PAK-ADM3-9618217B97675599580596"
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed.",
+   "why": "The named dated records show this group of parts. These are the parts that intersect the published ground over nearly all of their area.",
    "checked": [
-    "hist-fidelity 1890–1940"
+    "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js",
+    "Polygon intersections with the pinned geoBoundaries IND and PAK ADM3 parts, using both published Hunza outlines that occur in the dossier years. 88.0% of the combined coordinate area intersects the historical outlines. The mapped group has at least 95% overlap per part."
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js"
   },
   {
-   "what": "Khariar (today's Nuapada district)",
+   "what": "Jammu and Kashmir state (incl. Gilgit, Hunza, Nagar) — parts outside the published footprint",
+   "atoms": [
+    "IND-ADM3-7132399B17222111543741",
+    "IND-ADM3-7132399B17260566251954",
+    "IND-ADM3-7132399B18240146482088",
+    "IND-ADM3-7132399B27478161261959",
+    "IND-ADM3-7132399B33578886011161",
+    "IND-ADM3-7132399B4762075332386",
+    "IND-ADM3-7132399B62175314830559",
+    "IND-ADM3-7132399B77027273228273",
+    "IND-ADM3-7132399B95058495275029",
+    "PAK-ADM3-9618217B11035459557122",
+    "PAK-ADM3-9618217B24239170098361",
+    "PAK-ADM3-9618217B94086344698677"
+   ],
+   "from": "1886-01-01",
+   "to": null,
+   "why": "The published outlines omit ground in these parts during the claimed period. The GILGIT part and one modern New Jammu & Kashmir part each have less than two percent of their area within the combined historical outlines.",
+   "checked": [
+    "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js",
+    "Polygon intersections with the pinned geoBoundaries IND and PAK ADM3 parts, using both published Hunza outlines that occur in the dossier years. 88.0% of the combined coordinate area intersects the historical outlines. The mapped group has at least 95% overlap per part.",
+    "Census of India 1941, Jammu and Kashmir, Part III, territorial map and district tables"
+   ],
+   "needs": "Dated boundaries for the omitted localities and their historical assignment among Jammu and Kashmir, the Gilgit Agency, Hunza and Nagar",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap relations 2922316 (Jammu and Kashmir), 2926488 then 2926487 (Hunza), and 2926492 (Nagar), data/hist-admin1.js",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "Each listed polygon has more than five percent of its area outside the dated outlines; those outlines do not say that the omitted ground belongs to another unit."
+    },
+    {
+     "source": "Census of India 1941, Jammu and Kashmir, Part III, territorial map and district tables",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/31017",
+     "lacks": "Identifies historical districts and the Gilgit Agency at the census date. Those district boundaries have not been matched to the areas outside the named historical outlines throughout both dossiers."
+    }
+   ]
+  },
+  {
+   "what": "Khariar zamindari and nearby villages transferred in 1936",
    "atoms": [
     "IND-ADM3-7132399B32192910846799",
     "IND-ADM3-7132399B46900657271043",
@@ -14537,11 +14586,35 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "Khariar zamindari was in the Central Provinces (drawn by OpenHistoricalMap) until 1936 and then in Orissa; its extent against today's Nuapada district is not established.",
+   "why": "Khariar zamindari was in the Central Provinces until the transfer to Orissa on 1 April 1936. The gazette forms Nawapara from the estate and lists 83 villages transferred from the Deobhog police jurisdiction. The historical outer perimeter has not been matched to the present district.",
    "checked": [
-    "Wikipedia Orissa Province rev 1373381545"
+    "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
+    "Orissa Review, Census Special, December 2010, Nuapada"
    ],
-   "needs": "the 1936 transfer schedule"
+   "needs": "A dated cadastral or transfer plan connecting the surveyed sections and establishing the perimeters of the villages listed in the 1936 schedule.",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Orissa Gazette, 1 April 1936, Part III, notices 15 and 19",
+     "url": "https://law.odisha.gov.in/sites/default/files/2021-01/No.1%20of%20April%201%2C1936_0.pdf#page=8",
+     "lacks": "States the administrative transfer and names the villages without mapping their perimeters."
+    },
+    {
+     "source": "Orissa Review, Census Special, December 2010, Nuapada",
+     "url": "https://magazines.odisha.gov.in/Orissareview/2010/December/engpdf/december.pdf#page=173",
+     "lacks": "Records the 1993 district inheriting the subdivision then in force, without a comparison to the 1936 perimeter."
+    },
+    {
+     "source": "Fort St. George Gazette, 7 April 1936, Schedule A(c) of the railway jurisdiction notification dated 1 April",
+     "url": "https://law.odisha.gov.in/sites/default/files/2021-01/No.14%20of%20April%207%2C1936.pdf#page=28",
+     "lacks": "Locates the start of the Khariar railway section at the middle of the Jonk River, at mile 63.996 R. The notification specifies railway jurisdiction without mapping the whole estate boundary."
+    },
+    {
+     "source": "Survey of India 64 L/9 and 64 L/12, Raipur District, surveyed in 1937–39",
+     "url": "https://zenodo.org/records/6522383",
+     "lacks": "The 1938 and 1940 sheets show the Raipur–Sambalpur boundary at the Jonk railway crossing and around 20° N. The southern sheet locates transfer-schedule settlements including Chalna, Singjhar and Barpadar. The Survey of India sheets do not carry the full perimeters of the 83 villages on the date of the 1936 transfer."
+    }
+   ]
   },
   {
    "what": "Khasi and Jaintia Hills (the Khasi states and British villages)",
@@ -14579,7 +14652,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Princely State of Khasi & Jaintia Hills"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Khasi and Jaintia Hills (the Khasi states and British villages)"
   },
   {
    "what": "Laccadive islands and Minicoy (Arakkal's islands)",
@@ -14635,6 +14710,100 @@
     "Wikipedia British rule in the Lushai Hills rev 1370175540"
    ],
    "needs": "the North/South Lushai district line"
+  },
+  {
+   "what": "Manipur before the OpenHistoricalMap princely-state row",
+   "atoms": [
+    "IND-ADM3-7132399B1361568750919",
+    "IND-ADM3-7132399B13835639055113",
+    "IND-ADM3-7132399B14139725898605",
+    "IND-ADM3-7132399B1519019131956",
+    "IND-ADM3-7132399B16454599499490",
+    "IND-ADM3-7132399B20270288089512",
+    "IND-ADM3-7132399B27124384279940",
+    "IND-ADM3-7132399B27490372166864",
+    "IND-ADM3-7132399B28338186095792",
+    "IND-ADM3-7132399B28412839772798",
+    "IND-ADM3-7132399B28602423500830",
+    "IND-ADM3-7132399B28722421626299",
+    "IND-ADM3-7132399B31514811958412",
+    "IND-ADM3-7132399B33024180546916",
+    "IND-ADM3-7132399B38077432869970",
+    "IND-ADM3-7132399B38654332313205",
+    "IND-ADM3-7132399B3879085981588",
+    "IND-ADM3-7132399B40542233260701",
+    "IND-ADM3-7132399B41816690088775",
+    "IND-ADM3-7132399B43703357658556",
+    "IND-ADM3-7132399B44571536428857",
+    "IND-ADM3-7132399B45581084631453",
+    "IND-ADM3-7132399B46776941140110",
+    "IND-ADM3-7132399B4757442739224",
+    "IND-ADM3-7132399B49335899069862",
+    "IND-ADM3-7132399B49846761574186",
+    "IND-ADM3-7132399B50904181461602",
+    "IND-ADM3-7132399B51738606879316",
+    "IND-ADM3-7132399B51774811565673",
+    "IND-ADM3-7132399B52763022337312",
+    "IND-ADM3-7132399B53894387814986",
+    "IND-ADM3-7132399B54249129236749",
+    "IND-ADM3-7132399B56562170414655",
+    "IND-ADM3-7132399B5801191922371",
+    "IND-ADM3-7132399B58530720630657",
+    "IND-ADM3-7132399B58740844888644",
+    "IND-ADM3-7132399B58809350347603",
+    "IND-ADM3-7132399B60463291515117",
+    "IND-ADM3-7132399B62468942037632",
+    "IND-ADM3-7132399B69144438511063",
+    "IND-ADM3-7132399B70266115999716",
+    "IND-ADM3-7132399B72080551137752",
+    "IND-ADM3-7132399B72315835180750",
+    "IND-ADM3-7132399B73127519139207",
+    "IND-ADM3-7132399B78343505951625",
+    "IND-ADM3-7132399B80445583535621",
+    "IND-ADM3-7132399B82784065513812",
+    "IND-ADM3-7132399B84851103518495",
+    "IND-ADM3-7132399B85480027890060",
+    "IND-ADM3-7132399B86941943117637",
+    "IND-ADM3-7132399B87703908721191",
+    "IND-ADM3-7132399B88490942146613",
+    "IND-ADM3-7132399B90211391378374",
+    "IND-ADM3-7132399B92210712381951",
+    "IND-ADM3-7132399B92898490330585",
+    "IND-ADM3-7132399B94423397599898",
+    "IND-ADM3-7132399B95520583078410",
+    "IND-ADM3-7132399B95835594708970",
+    "IND-ADM3-7132399B95923158827621",
+    "IND-ADM3-7132399B96622241738402",
+    "IND-ADM3-7132399B97409303979340",
+    "IND-ADM3-7132399B98200235599618"
+   ],
+   "from": "1886-01-01",
+   "to": "1891",
+   "why": "This earlier part of the dossier predates the 1891 start of the OpenHistoricalMap princely-state row. Manipur’s own pre-takeover outline is needed for these dates.",
+   "checked": [
+    "OpenHistoricalMap row 2923681 (raw starting year 1891)",
+    "State of Manipur, Economic Survey 2019–20, §1.1",
+    "Chronos uses hist-borders-late.js and CShapes rather than the earlier hist-borders.js window after the start of 1886"
+   ],
+   "needs": "The dated outline of Manipur before the British takeover",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap row 2923681 as bundled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The dated first-level Manipur outline starts in 1891."
+    },
+    {
+     "source": "Government of Manipur, Economic Survey 2019–20, §1.1",
+     "url": "https://static.investindia.gov.in/s3fs-public/2020-08/Manipur%20Economic%20Survey%202019-20.pdf#page=7",
+     "lacks": "Distinguishes the pre-British kingdom from the later princely state without delimiting the earlier state on a dated map."
+    },
+    {
+     "source": "IntMap OHM polity bundle and Chronos source selection",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/js/time-borders.js",
+     "lacks": "The Manipur polity row in the earlier bundle is outside its normal display window from 1886; no post-1885 first-level row covers the stated five years."
+    }
+   ]
   },
   {
    "what": "Manipur state",
@@ -14702,13 +14871,16 @@
     "IND-ADM3-7132399B97409303979340",
     "IND-ADM3-7132399B98200235599618"
    ],
-   "from": "1886-01-01",
+   "from": "1891",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed.",
+   "why": "The OpenHistoricalMap Princely State of Manipur outline has a stated starting year of 1891 and covers the remaining dossier period. All 62 present-day parts intersect that historical outline.",
    "checked": [
-    "hist-fidelity 1910–1940"
+    "OpenHistoricalMap row 2923681 (1891 to 1947-08-15)",
+    "Pinned geoBoundaries IND ADM3 footprint comparison"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap relation 2923681, Princely State of Manipur (1891 to 15 August 1947), data/hist-admin1.js"
   },
   {
    "what": "Munagala pargana (a Krishna-district enclave in Nalgonda)",
@@ -15783,11 +15955,25 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed. (Sind before 1936 belongs to the Bombay Presidency, not reconstructed here.)",
+   "why": "The atoms cover a group of British territories and princely states whose boundaries and status changed separately. Individual dated rows do not establish that all the units and ground in this group are drawn throughout the dossier.",
    "checked": [
-    "hist-fidelity 1890–1940"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Government of Punjab, History of Punjab"
    ],
-   "needs": "—"
+   "needs": "Dated outlines by province, agency and princely state, including Sind before and after separation from Bombay",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "No record links all 516 atoms to the claimed historical units at every date. Individual published rows need to be compared separately."
+    },
+    {
+     "source": "Government of Punjab, History of Punjab",
+     "url": "https://punjab.gov.in/know-punjab/history/",
+     "lacks": "Describes the partition of the former Punjab province without giving separate dated outlines for the colonial provinces and princely states across the group."
+    }
+   ]
   },
   {
    "what": "Pudukkottai state and Aranthangi taluk (today's Pudukkottai district)",
@@ -15815,7 +16001,7 @@
    "needs": "the 1948 merger schedule"
   },
   {
-   "what": "Punjab province, Punjab States and the Delhi territory before October 1912",
+   "what": "Delhi Tahsil and the Mehrauli area before the October 1912 separation from Punjab",
    "atoms": [
     "IND-ADM3-7132399B1702903600735",
     "IND-ADM3-7132399B26804271309069",
@@ -15844,14 +16030,34 @@
    ],
    "from": "1886-01-01",
    "to": "1912-10-01",
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed. Punjab States (Patiala, Simla Hill States …) are interleaved with British districts.",
+   "why": "Notification No. 911 transferred Delhi Tahsil and the Mehrauli police-station area from Punjab into the new Chief Commissionership of Delhi on 1 October 1912. The modern Delhi-area tehsils identify the ground investigated. The coded scope does not establish the earlier Punjab line around it.",
    "checked": [
-    "hist-fidelity 1890/1910/1925/1940: Punjab Province, Bilaspur …"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Gazette of India, Proclamation Notification No. 911 of 17 September 1912",
+    "Delhi Laws Act, 1912, section 1 and Schedule A"
    ],
-   "needs": "—"
+   "needs": "A dated outline of Punjab before the Delhi Tahsil and Mehrauli transfer",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The cited Punjab row does not establish the pre-transfer outline for the whole 1886–1912 period."
+    },
+    {
+     "source": "Gazette of India, Proclamation Notification No. 911 of 17 September 1912",
+     "url": "https://session.delhi.gov.in/sites/default/files/session/generic_multiple_files/2003.pdf#page=3",
+     "lacks": "Names the two transferred areas and the effective date without a map of Punjab before the separation."
+    },
+    {
+     "source": "Delhi Laws Act, 1912, section 1 and Schedule A",
+     "url": "https://www.indiacode.nic.in/repealedfileopen?rfilename=A1912-13.pdf#page=2",
+     "lacks": "Sets the same commencement day and names the territory subject to the new province's laws without supplying the former provincial outline."
+    }
+   ]
   },
   {
-   "what": "Punjab province, Punjab States and the Delhi territory before October 1912",
+   "what": "British Punjab districts and interleaved princely states on the present-day Indian side",
    "atoms": [
     "IND-ADM3-7132399B10408186972359",
     "IND-ADM3-7132399B10426604843866",
@@ -16262,11 +16468,25 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "OpenHistoricalMap already draws this ground for these years (data/hist-admin1.js, checked with scripts/hist-fidelity.mjs --year 1890/1910/1925/1940); BRIEF §1: not reconstructed. Punjab States (Patiala, Simla Hill States …) are interleaved with British districts.",
+   "why": "The Punjab census distinguishes British districts such as Ambala, Karnal and Simla from states such as Patiala, Nabha and Bilaspur. The cited maps do not delimit the full district and state mosaic within these modern tehsils over the 1886–1937 dossier period.",
    "checked": [
-    "hist-fidelity 1890/1910/1925/1940: Punjab Province, Bilaspur …"
+    "OpenHistoricalMap records compiled in IntMap",
+    "Census of India 1931, vol. XVII, Punjab, part IV, p. 27"
    ],
-   "needs": "—"
+   "needs": "Dated maps of the British districts and interleaved princely states with a crosswalk to the present-day tehsil atoms",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "OpenHistoricalMap records compiled in IntMap",
+     "url": "https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/data/hist-admin1.js",
+     "lacks": "The Punjab and Bilaspur rows previously cited do not establish which of the listed territories and dates are covered."
+    },
+    {
+     "source": "Census of India 1931, vol. XVII, Punjab, part IV, p. 27",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28272/download/31454/20300_1931_AMP.pdf",
+     "lacks": "Identifies districts and states separately without delimiting their boundaries or following changes back to 1886."
+    }
+   ]
   },
   {
    "what": "Rajputana Agency and Ajmer-Merwara",
@@ -16616,7 +16836,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Rajputana Agency and Ajmer-Merwara"
   },
   {
    "what": "Ramnagar (Benares State) inside Varanasi Sadar tehsil",
@@ -16708,7 +16930,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Sikkim"
   },
   {
    "what": "Travancore state (southern Kerala, Kanyakumari, Shenkottai)",
@@ -16761,7 +16985,9 @@
    "checked": [
     "hist-fidelity 1890–1940: Kingdom of Travancore"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Travancore state (southern Kerala, Kanyakumari, Shenkottai)"
   },
   {
    "what": "Hill Tippera state",
@@ -16796,7 +17022,9 @@
    "checked": [
     "hist-fidelity 1890–1940"
    ],
-   "needs": "—"
+   "needs": "—",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "OpenHistoricalMap, the dated record in data/hist-admin1.js — Hill Tippera state"
   },
   {
    "what": "Uttarkashi district",
@@ -16839,11 +17067,24 @@
    ],
    "from": "1886-01-01",
    "to": null,
-   "why": "The Haryana and Uttar Pradesh (Alteration of Boundaries) Act 1979 re-fixed the Yamuna line; tehsils on the UP bank no longer carry the colonial line.",
+   "why": "The colonial boundary followed the Yamuna. Act 31/1979 replaced the shifting boundary with the demarcated line on 1983-09-15. Today’s tehsils do not establish the earlier line.",
    "checked": [
     "scripts/histrecon/dossiers/IND.json unresolved (Act 31 of 1979)"
    ],
-   "needs": "village boundaries along the Yamuna before 1979"
+   "needs": "Dated village boundaries or river surveys of the colonial Yamuna line",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Haryana and Uttar Pradesh (Alteration of Boundaries) Act, 1979, sections 2–4 and Schedule",
+     "url": "https://www.indiacode.nic.in/bitstream/123456789/1751/1/197931.pdf#page=3",
+     "lacks": "Describes the reference to the 1974–75 deep-stream survey and requires maps under section 3(4). It does not include those maps or an earlier series of river courses."
+    },
+    {
+     "source": "Census of India 1961, Uttar Pradesh Administration Report on Enumeration, §11",
+     "url": "https://censusindia.gov.in/nada/index.php/catalog/28050/download/31232/22285_1961_ADM.pdf#page=32",
+     "lacks": "Identifies the deep stream of the Yamuna as the boundary on parts of the Uttar Pradesh side, without delineating the different historical courses."
+    }
+   ]
   }
  ]
 }

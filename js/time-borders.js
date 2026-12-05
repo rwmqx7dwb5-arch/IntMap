@@ -19,7 +19,7 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
-import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews } from './hist-sheet-pick.js';
+import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews, reviewedClioTitle } from './hist-sheet-pick.js';
 import { ptInPoly } from './routing-ops.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
@@ -1349,7 +1349,7 @@ export function timeBorders(HOST){
       return {type:'FeatureCollection',features:feats}; }
     /* one Cliopatria row's properties — the map's (`clFC`) and the place timeline's (`placeRecords`), so the two cannot
        disagree about which name a row carries, which it withholds, or which realm it belongs to */
-    function _clProps(f,head){ const m=f[9]||{}, NAME=f[0].en||'';   /* `head`: the bundle's head (its `places` sentences) */
+    function _clProps(f,head){ const m=f[9]||{}, title=reviewedClioTitle(f), own=title?{en:title.nameEn,jp:title.nameJp}:f[0], NAME=own.en||'', qid=title?.qid||f[1];   /* `head`: the bundle's head (its `places` sentences) */
         /* (hist-coverage-expansion) a name scripts/histclio/review.json withholds — the shape is Cliopatria's,
            the name is not drawn before the year history places the polity's beginning or after its end
            (clio-lifespan-review: `ws` says which, `wc` that the year is approximate), or between two lives
@@ -1365,8 +1365,8 @@ export function timeBorders(HOST){
            a derivation, so the card says so (`typeNote`). (clio-year-page-findings) `he`: the ground was the polity's
            from `hs` to `he` between two of its own rows, and the outline is its row of `hy` drawn back over those years */
         const H=m.hy!=null?Object.assign({_heldFrom:m.hs,_heldShape:m.hy,_heldOver:m.ho||''},m.he!=null?{_heldTo:m.he}:{}):null;
-        return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,f[1],f[0])||f[0],_rec:'clio'},W||{},H||{},
-          f[1]?{_qid:f[1]}:{},(m.w&&!W)?{_wiki:m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
+        return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,qid,own)||own,_rec:'clio'},W||{},H||{},
+          qid?{_qid:qid}:{},((title?.wiki||m.w)&&!W)?{_wiki:title?.wiki||m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
     /* ══ (coast-snap-gaps) THE LAND A RECORD'S COAST LEFT OUT, DRAWN UNDER THE ONE POLITY THAT BOUNDS IT ══════════════
        data/hist-coast-snap.js (scripts/histclio/coast-snap.mjs): at each instant, the pieces of land between a row's copy
        of the coast and the real coast (OpenStreetMap's, the base map's own, for a record whose terms allow it; Natural Earth
@@ -1607,7 +1607,7 @@ export function timeBorders(HOST){
         const s=Math.max(rs,clB[0]), e=Math.min(re,clB[1]); if(!(e>s)) return;
         const w=within(snap,s,e,rs<=clB[0]?'reach':'stated',re>=clB[1]?'reach':'stated');
         const en=(f[0]&&f[0].en)||'';
-        const base={ tier:L[3].tier, file:L[3].file, id:Object.assign({},f[1]?{qid:f[1]}:{},p._wiki?{wiki:p._wiki}:{}), name:p.NAME||'', i18n:p._i18n||null, rawS:rs, rawE:re,
+        const base={ tier:L[3].tier, file:L[3].file, id:Object.assign({},p._qid?{qid:p._qid}:{},p._wiki?{wiki:p._wiki}:{}), name:p.NAME||'', i18n:p._i18n||null, rawS:rs, rawE:re,
           realm:!!p._realm, of:p._of||null, life:(cld&&cld.ids&&en&&cld.ids[en])||null };
         if(p._wName) base.withheld={ name:p._wName, lines:(blankNote({properties:p})||{}).lines||[] };
         if(p._heldShape!=null){ const tn=typeNote({properties:p}); if(tn) base.notes=[tn]; }
@@ -1915,8 +1915,8 @@ export function timeBorders(HOST){
               if(!mid||!kept.every(k=>{ const km=_partMid(k); return km&&_gcKm(mid,km)>_discKm(it.part.km)+_discKm(_partKm2(k)); })) continue;
             }
             /* (hist-fidelity-sweep) `asParts`: hand back the chosen PART as a polygon instead of its pole —
-               the renderer finds the pole itself, in its own worker, once per outer ring, and a part is one
-               ring. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
+               the subdivision reader can choose its own anchor before the renderer splits the shape
+               into tiles. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
                took 391 ms for the 794 units in force at 1950-07-01 and 512 ms for the 688 of 1900, on the
                thread that paints; choosing the parts is the cheap half of this function. */
             const pt=asParts?null:_anchor(it.part,i===0?it.geom:null); if(!asParts&&!pt) continue;
@@ -3698,8 +3698,17 @@ export function timeBorders(HOST){
       side.recordName=(typeof r[0]==='string')?r[0]:((r[0]&&r[0].en)||'');
       side.start=[r[2],r[3],r[4]]; side.end=[r[5],r[6],r[7]]; side.endInclusive=row.rec==='cshapes';
       if(row.rec==='cshapes') side.ids.push({kind:'gw',value:r[1]});
-      else if(r[1]) side.ids.push({kind:'wikidata',value:r[1]});
-      if(row.rec==='clio'){ const m=r[9]||{}; if(m.w) side.wiki=m.w; if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq}); }
+      else if(r[1]&&row.rec!=='clio') side.ids.push({kind:'wikidata',value:r[1]});
+      if(row.rec==='clio'){
+        const m=r[9]||{}, title=reviewedClioTitle(r);
+        if(title){
+          side.wiki=title.wiki;
+          side.nameReview={ originalWiki:m.w, originalQid:r[1]||null, sources:title.evidence };
+        }else if(m.w) side.wiki=m.w;
+        const qid=title?.qid||r[1];
+        if(qid) side.ids.push({kind:'wikidata',value:qid});
+        if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq});
+      }
       side.geometry=Object.assign(decimalsOf(r[8].map(poly=>poly.map(ri=>d.rings[ri]))),{tolerance:(d.precision&&d.precision.targetTolerance!=null)?d.precision.targetTolerance:null});
       try{ side.detail=_BC().detailState(d,row.i); }catch(_){}
       try{ const t=at??_tOf.get(_drawnFC()); side.courses=_BC().coursesAt(d,row.i,t!=null?t:_whenYmd()); }catch(_){}

@@ -193,7 +193,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     if (!result.ok) throw Object.assign(new Error(result.message), { code: result.code });
     return result;
   };
-  const engines = async () => [...(await isolated?.probe() ? ['python', 'duckdb'] : []), ...(mcp ? ['mcp'] : [])];
+  const engines = async () => [...(await isolated?.engines() || []), ...(mcp ? ['mcp'] : [])];
   createComputeWorker({ secret: process.env.ATLAS_COMPUTE_SECRET, program, engines, revision: process.env.ATLAS_COMPUTE_REVISION || null }).listen(port, host, function () {
     process.stdout.write('Atlas compute worker listening on ' + this.address().port + '\n');
   });
