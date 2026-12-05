@@ -64,7 +64,7 @@
  * ==========================================================================*/
 
 import { reachingFetch } from './gis-fetch.js';
-import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacAssetRelease, stacContinuation, readStacContinuation } from './gis-http.js';
+import { explainFetchFailure, describeResponse, looksLikeAPage, stacItemPages, stacRasterBands, stacAssetTime, stacAssetResolution, stacAssetRelease, pixelQualityPolicies, stacContinuation, readStacContinuation } from './gis-http.js';
 import { toRecord, localRecord, searchRecords, resolutionRelation, modalitiesOf, isNonCommercial, MODALITIES,
   asBox, boundsOf, splitBox, hasArea, intersectBox, subtractBox, extentIntersections, spatialRelation, ms, timeSpan, temporalRelation } from './gis-catalog-search.js';
 
@@ -971,21 +971,24 @@ export function makeGisRemote(deps) {
         const ledgerKey = P.begin(uk, selection);
         const part = newPart(label, window, ledgerKey);
         Object.assign(part, { item: item.id, asset: asset.key, ref: uk, datetime: asset.datetime, datetimeSource: asset.datetimeSource, cloud: item.cloud, gsd: matches.gsd, sceneGsd: item.gsd, matches: { cloud: matches.cloud, resolution: matches.resolution, temporal: matches.temporal } });
-        const qualityKey = o.quality?.assetKey;
-        const companion = qualityKey == null ? null : item.assets.find(a => a.key === qualityKey);
-        if (qualityKey != null && (!companion?.href || !companion.tiff || companion.needsSigning)) {
-          P.recordFailure(ledgerKey, 'access', 'quality-asset-unresolved', { item: item.id, asset: qualityKey });
-          return part;
+        const qualityKeys = new Set(pixelQualityPolicies(o.quality).map(policy => policy?.assetKey).filter(key => key != null));
+        const qualityAssets = [];
+        for (const qualityKey of qualityKeys) {
+          const companion = item.assets.find(a => a.key === qualityKey);
+          if (!companion?.href || !companion.tiff || companion.needsSigning) {
+            P.recordFailure(ledgerKey, 'access', 'quality-asset-unresolved', { item: item.id, asset: qualityKey });
+            return part;
+          }
+          qualityAssets.push({ href: companion.href, asset: companion.key, item: item.id,
+            collection: key, bands: companion.bands, release: companion.release });
         }
-        const qualityAsset = companion && { href: companion.href, asset: companion.key, item: item.id,
-          collection: key, bands: companion.bands, release: companion.release };
         /* may an anonymous reader take it? asked of the file itself, in the host's words */
         const pr = await probeAsset(url, { signal: o.signal || null });
         if (!pr.ok) {
           P.recordFailure(ledgerKey, 'access', pr.why, pr.detail);
           return part;
         }
-        const r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands, qualityAsset });
+        const r = await D.readGrid(url, { ...selection, signal, ledgerKey, measurementBands: asset.bands, qualityAssets });
         if (!r?.ok && P.verdict(ledgerKey).stages.fetched.status === 'pending') P.readFailed(ledgerKey, r?.why || 'no-window-read', r?.detail);
         const state = P.verdict(ledgerKey);
         const coverage = r?.ok && r.id ? D.data?.get?.(r.id)?.provenance?.coverage : null;

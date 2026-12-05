@@ -184,6 +184,10 @@ export function stacAssetResolution(asset, item) {
   return { gsd: value, gsdSource: own != null ? 'asset' : value != null ? 'item' : null };
 }
 
+export function pixelQualityPolicies(quality) {
+  return quality == null ? [] : Array.isArray(quality.all) ? quality.all : [quality];
+}
+
 export function stacAssetRelease(asset, item) {
   const release = record => Object.fromEntries(Object.entries(record || {}).filter(([name, value]) =>
     /^(?:version|(?:[\w-]+:)?(?:product_version|processing_version|processing_baseline)|(?:product|processing):version)$/.test(name) &&

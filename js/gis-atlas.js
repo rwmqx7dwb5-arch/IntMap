@@ -35,6 +35,7 @@
 import { FACETS, account, temporalMismatch } from './data-governance.js';
 import { jsonWithin } from './fetch-deadline.js';
 import { datasetPlanningDetails } from './gis-catalog-search.js';
+import { pixelQualityPolicies } from './gis-http.js';
 /* (safe-output-single-module) the ONE output encoder — js/safe-html.js publishes globalThis.IntMapSafe
    (window.IntMapSafe in the browser) when imported, in Node as in the app, so this file keeps no copy. */
 import { IntMapSafe } from './safe-html-module.js';
@@ -862,7 +863,7 @@ export function makeGisAtlas(core) {
       if (!C) return fail('map-unavailable', { needs: 'IntMapGisCog' });
       const P = await pipeline(), ref = 'url:' + url;
       const { ledgerKey } = readContext || {};
-      let { observation, measurementBands, qualityAsset = null } = readContext || {};
+      let { observation, measurementBands, qualityAssets = [] } = readContext || {};
       const source = a.opts.assetSource;
       if (source != null) {
         const catalogue = data.get(source.dataset);
@@ -886,14 +887,16 @@ export function makeGisAtlas(core) {
         } catch (_) { return fail('stac-asset-source-unresolved', { assetSource: source, url }); }
         observation = { collection: props.stac_collection, item: props.stac_id, asset: source.key, ...assetTime, ...(release && { release }),
           catalogue: { dataset: source.dataset, version, url: catalogue.provenance?.url } };
-        if (a.opts.quality?.assetKey != null) {
-          const key = a.opts.quality.assetKey, href = props['asset:' + key];
+        qualityAssets = [];
+        const keys = new Set(pixelQualityPolicies(a.opts.quality).map(policy => policy?.assetKey).filter(key => key != null));
+        for (const key of keys) {
+          const href = props['asset:' + key];
           try {
             const bands = props['asset-bands:' + key];
             const version = props['asset-release:' + key];
-            if (typeof href === 'string') qualityAsset = { href, asset: key, item: observation.item,
+            if (typeof href === 'string') qualityAssets.push({ href, asset: key, item: observation.item,
               collection: observation.collection, bands: typeof bands === 'string' ? JSON.parse(bands) : null,
-              release: typeof version === 'string' ? JSON.parse(version) : null };
+              release: typeof version === 'string' ? JSON.parse(version) : null });
           } catch (_) { return fail('quality-asset-unresolved', { item: observation.item, asset: key }); }
         }
       }
@@ -903,12 +906,13 @@ export function makeGisAtlas(core) {
         band: a.opts.band ?? null, unit: a.opts.unit ?? null, method: a.opts.method ?? 'nearest',
         footprint: a.opts.footprint ?? null, footprintTolerance: a.opts.footprintTolerance ?? null,
         measurementBands: measurementBands ?? null, observation: observation ?? null, ...(a.opts.quality != null && { quality: a.opts.quality }),
-        ...(qualityAsset && { qualityAsset }), ...(a.opts.verticalCorrection && { verticalCorrection: a.opts.verticalCorrection }),
+        ...(qualityAssets.length && { qualityAssets }), ...(a.opts.verticalCorrection && { verticalCorrection: a.opts.verticalCorrection }),
         title: action?.title || null });
-      const findHeld = (etag, qaTag, gridTag) => data.list().find(ds => {
-        const p = ds.provenance;
+      const findHeld = (etag, qaTags, gridTag) => data.list().find(ds => {
+        const p = ds.provenance, quality = p?.coverage?.quality;
+        const recorded = (quality?.all || [quality]).map(policy => policy?.source);
         return !ds.stale && p?.kind === 'url-raster' && p.url === url && p.source?.etag === etag &&
-          (!qualityAsset || (qaTag && p.coverage?.quality?.source?.etag === qaTag)) &&
+          qaTags.every(({ asset, etag }) => recorded.some(source => source?.asset === asset && source.etag === etag)) &&
           (!a.opts.verticalCorrection || (gridTag && p.coverage?.vertical?.transformation?.etag === gridTag)) &&
           !p.edits && !p.semanticRevision && data.sameMeaning?.(p.acquisitionRequest, requested);
       })?.id;

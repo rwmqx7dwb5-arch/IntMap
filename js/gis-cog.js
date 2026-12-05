@@ -33,6 +33,7 @@
  * ==========================================================================*/
 
 import { rasterVerticalEvidence } from './gis-raster.js';
+import { pixelQualityPolicies } from './gis-http.js';
 import { continuousBounds, wrapLongitude } from './gis-catalog-search.js';
 
 export function makeGisCog(deps) {
@@ -78,19 +79,27 @@ export function makeGisCog(deps) {
   async function readWindow(url, o) {
     let q = o || {};
     if (q.signal?.aborted) return bad('cancelled');
-    if (q.quality?.assetKey != null) {
-      const asset = q.qualityAsset;
-      if (typeof q.quality.assetKey !== 'string' || !q.quality.assetKey || asset?.asset !== q.quality.assetKey || !asset.item ||
-          asset.item !== q.observation?.item || asset.collection !== q.observation?.collection) {
-        return bad('quality-asset-unresolved', { item: q.observation?.item, asset: q.quality.assetKey });
-      }
-      const urlCheck = checkUrl(asset.href);
-      if (!urlCheck.ok) return urlCheck;
-      const opened = await openUrl(urlCheck.url, { ...q, assetVersion: null });
-      if (!opened.ok) return opened;
-      if (!opened.grid.source?.etag) return bad('source-unreadable', { url: urlCheck.url, reason: 'quality-asset-version-unverified' });
-      q = { ...q, qualityGrid: opened.grid };
+    const policies = pixelQualityPolicies(q.quality);
+    if ((q.quality?.all != null && (!Array.isArray(q.quality.all) || !policies.length)) ||
+        policies.some(policy => !policy || typeof policy !== 'object' || Array.isArray(policy) || policy.all != null ||
+          (policy.assetKey != null && (typeof policy.assetKey !== 'string' || !policy.assetKey)))) {
+      return bad('bad-param', { param: 'quality', needs: ['quality policy or nonempty all list'] });
     }
+    const qualitySources = new Map();
+    for (const { assetKey } of policies) {
+      if (assetKey == null || qualitySources.has(assetKey)) continue;
+      const asset = (q.qualityAssets || [q.qualityAsset]).find(candidate => candidate?.asset === assetKey);
+      if (!asset?.item || asset.item !== q.observation?.item || asset.collection !== q.observation?.collection) {
+        return bad('quality-asset-unresolved', { item: q.observation?.item, asset: assetKey });
+      }
+      const checked = checkUrl(asset.href);
+      if (!checked.ok) return checked;
+      const opened = await openUrl(checked.url, { ...q, assetVersion: null });
+      if (!opened.ok) return opened;
+      if (!opened.grid.source?.etag) return bad('source-unreadable', { url: checked.url, reason: 'quality-asset-version-unverified' });
+      qualitySources.set(assetKey, { asset, grid: opened.grid });
+    }
+    q = { ...q, policies, qualitySources };
     if (q.verticalCorrection != null) {
       const request = q.verticalCorrection, checked = checkUrl(request.url);
       if (!checked.ok) return checked;
@@ -207,7 +216,8 @@ export function makeGisCog(deps) {
   function reuseOpened(opened, options) {
     const etag = opened.grid.source?.etag;
     if (etag && !options.signal?.aborted) {
-      const id = options.findHeld?.(etag, options.qualityGrid?.source?.etag ?? null, options.correction?.evidence.etag ?? null);
+      const qaTags = Array.from(options.qualitySources, ([asset, { grid }]) => ({ asset, etag: grid.source.etag }));
+      const id = options.findHeld?.(etag, qaTags, options.correction?.evidence.etag ?? null);
       if (id) return { ok: true, reused: id };
     }
     return null;
@@ -347,7 +357,7 @@ export function makeGisCog(deps) {
     }
     const g = opened.grid;
 
-    if ((q.qualityGrid || q.correction) && !g.source?.etag) return bad('source-unreadable', { url: u.url, reason: 'measurement-asset-version-unverified' });
+    if ((q.qualitySources.size || q.correction) && !g.source?.etag) return bad('source-unreadable', { url: u.url, reason: 'measurement-asset-version-unverified' });
     if (g.crs == null || String(g.crs).trim() === '') return bad('crs-not-stated', { url: u.url });
     const wgs = C.isWgs84(g.crs);
     const pixelLng = (b[2] - b[0]) / q.width, pixelLat = (b[3] - b[1]) / q.height;
@@ -406,7 +416,8 @@ export function makeGisCog(deps) {
        four or five bands, and each plane's tiles are fetched side by side — and answers `rasters` (one per band, same lattice). */
     const many = Array.isArray(q.bands) && q.bands.length ? q.bands.filter((v) => Number.isInteger(v) && v >= 0) : null;
     if (Array.isArray(q.bands) && (!many || many.length !== q.bands.length)) return bad('bad-param', { param: 'bands', value: q.bands });
-    const quality = q.quality;
+    const { policies, qualitySources } = q;
+    const quality = policies.length > 0;
     const selected = many || [bandIndex];
     const catalogueBands = q.measurementBands;
     const noBandArray = catalogueBands?.[0]?.defaultsOnly === true;
@@ -415,10 +426,13 @@ export function makeGisCog(deps) {
     const bitRules = rules => Array.isArray(rules) && rules.length > 0 && rules.every(r =>
       r && Number.isInteger(r.offset) && Number.isInteger(r.length) && r.offset >= 0 && r.length > 0 && r.offset + r.length <= 53
       && rawValues(r.acceptedValues) && r.acceptedValues.every(v => Number.isSafeInteger(v) && v >= 0 && v < 2 ** r.length));
-    const qualityGrid = q.qualityGrid;
-    if (quality != null && (!Number.isInteger(quality.band) || quality.band < 0 || quality.band >= (qualityGrid || g).bands.length ||
-        (quality.rules == null ? !rawValues(quality.acceptedValues) : quality.acceptedValues != null || !bitRules(quality.rules)))) {
-      return bad('bad-param', { param: 'quality', needs: ['band', 'acceptedValues or rules[{offset,length,acceptedValues}]'] });
+    for (const policy of policies) {
+      const { band, rules, acceptedValues, assetKey } = policy;
+      const grid = qualitySources.get(assetKey)?.grid ?? g;
+      if (!Number.isInteger(band) || band < 0 || band >= grid.bands.length ||
+          (rules == null ? !rawValues(acceptedValues) : acceptedValues != null || !bitRules(rules))) {
+        return bad('bad-param', { param: 'quality', needs: ['band', 'acceptedValues or rules[{offset,length,acceptedValues}]'] });
+      }
     }
     // Overview generation can discard cell sums and validity weights. Read
     // original samples whenever the analysis needs counts or a cell total.
@@ -436,11 +450,15 @@ export function makeGisCog(deps) {
     if (!pick.ok) return pick;
     const lv = await g.levelAt(pick.level);
     if (!lv.ok) return lv;
-    const companion = qualityGrid && companionSampler(lv.grid, qualityGrid, C);
-    if (companion && !companion.ok) return companion;
+    const companions = new Map();
+    for (const [key, { grid }] of qualitySources) {
+      const sampler = companionSampler(lv.grid, grid, C);
+      if (!sampler.ok) return sampler;
+      companions.set(key, sampler);
+    }
     const verticalSampler = correction && companionSampler(lv.grid, correction.grid, C, 'bilinear');
     if (verticalSampler && !verticalSampler.ok) return verticalSampler;
-    const readBands = [...new Set(quality && !qualityGrid ? [...selected, quality.band] : selected)];
+    const readBands = [...new Set([...selected, ...policies.filter(policy => policy.assetKey == null).map(policy => policy.band)])];
     const A = lv.grid.affine;
     const pad = q.method === 'cubic' ? 2 : q.method === 'bilinear' ? 1 : 0;
     const bbox = pad ? [readBox[0] - pad * A.dx, readBox[1] - pad * A.dy,
@@ -470,42 +488,50 @@ export function makeGisCog(deps) {
           ...(stated.sources ? { stac: stated.sources } : {}) },
         ...(stated.spatial_resolution != null ? { statedResolutionM: stated.spatial_resolution } : {}) };
     };
-    const companionCatalogue = q.qualityAsset?.bands;
-    const qualityStatement = qualityGrid ? companionCatalogue?.[companionCatalogue?.[0]?.defaultsOnly ? 0 : quality.band] : catalogueBand(quality?.band);
-    const qualityBand = !quality ? null : !qualityGrid ? bandOf(quality.band) : { ...qualityGrid.bands[quality.band],
-      ...(qualityStatement?.classification && !qualityGrid.bands[quality.band].classification &&
-        { classification: qualityStatement.classification, measurementSource: { classification: 'stac' } }) };
-    const allowedCodes = quality?.acceptedValues ? new Set(quality.acceptedValues) : null;
-    const rules = quality?.rules?.map(rule => {
-      const {offset, length} = rule;
-      const fields = qualityBand?.classification?.bitfields;
-      const field = Array.isArray(fields) ? fields.find(f => f?.offset === offset && f?.length === length) : null;
-      return { offset, length, divisor: 2 ** offset, modulus: 2 ** length, accepts: new Set(rule.acceptedValues), field };
+    const filters = policies.map(policy => {
+      const { band, assetKey } = policy;
+      const external = qualitySources.get(assetKey);
+      const grid = external?.grid, asset = external?.asset;
+      const catalogue = asset?.bands;
+      const statement = grid ? catalogue?.[catalogue?.[0]?.defaultsOnly ? 0 : band] : catalogueBand(band);
+      const descriptor = grid ? grid.bands[band] : bandOf(band);
+      const classification = descriptor.classification ?? statement?.classification;
+      const classificationSource = descriptor.measurementSource?.classification ?? (descriptor.classification ? 'geotiff' : 'stac');
+      const allowedCodes = policy.acceptedValues ? new Set(policy.acceptedValues) : null;
+      const rules = policy.rules?.map(rule => {
+        const { offset, length } = rule;
+        const fields = classification?.bitfields;
+        const field = Array.isArray(fields) ? fields.find(f => f?.offset === offset && f?.length === length) : null;
+        return { offset, length, divisor: 2 ** offset, modulus: 2 ** length, accepts: new Set(rule.acceptedValues), field };
+      });
+      const nodata = descriptor.rawNodata ?? descriptor.nodata ?? statement?.nodata ?? null;
+      const status = raw => {
+        if (!Number.isFinite(raw) || raw === nodata || (!allowedCodes && (!Number.isSafeInteger(raw) || raw < 0))) return 2;
+        const accepted = allowedCodes ? allowedCodes.has(raw) :
+          rules.every(({ divisor, modulus, accepts }) => accepts.has(Math.floor(raw / divisor) % modulus));
+        return accepted ? 0 : 1;
+      };
+      const evidence = { band,
+        ...(grid && { source: { url: grid.source.url, item: asset.item, asset: asset.asset,
+          collection: asset.collection, etag: grid.source.etag,
+          productVersion: asset.release?.asset?.version ?? asset.release?.item?.version ?? null,
+          ...(asset.release && { release: asset.release }),
+          grid: { crs: grid.crs, width: grid.width, height: grid.height, pixelToModel: grid.pixelToModel },
+          alignment: 'nearest-quality-cell-at-native-measurement-centre' } }),
+        ...(classification && { classification, classificationSource }),
+        ...(allowedCodes ? { acceptedValues: Array.from(allowedCodes) } : {
+          rules: rules.map(({ offset, length, accepts, field }) => ({
+            offset, length, acceptedValues: Array.from(accepts),
+            ...(field ? { meaning: field } : { meaningStatus: 'not-stated-by-provider' }),
+          })),
+        }),
+      };
+      return { band, sampler: companions.get(assetKey), status, evidence };
     });
-    const qaNodata = qualityBand?.rawNodata ?? qualityBand?.nodata ?? qualityStatement?.nodata ?? null;
-    const status = raw => {
-      if (!Number.isFinite(raw) || raw === qaNodata || (!allowedCodes && (!Number.isSafeInteger(raw) || raw < 0))) return 2;
-      const accepted = allowedCodes ? allowedCodes.has(raw) :
-        rules.every(({divisor, modulus, accepts}) => accepts.has(Math.floor(raw / divisor) % modulus));
-      return accepted ? 0 : 1;
-    };
     const counts = quality && qualityCounts();
     const qualityEvidence = !quality ? { status: 'not-assessed', reason: 'pixel-quality-policy-not-stated' } : {
-      status: 'applied', band: quality.band, policySource: 'caller',
-      ...(qualityGrid && { source: { url: qualityGrid.source.url, item: q.qualityAsset.item, asset: q.qualityAsset.asset,
-        collection: q.qualityAsset.collection, etag: qualityGrid.source.etag,
-        productVersion: q.qualityAsset.release?.asset?.version ?? q.qualityAsset.release?.item?.version ?? null,
-        ...(q.qualityAsset.release && { release: q.qualityAsset.release }),
-        grid: { crs: qualityGrid.crs, width: qualityGrid.width, height: qualityGrid.height, pixelToModel: qualityGrid.pixelToModel },
-        alignment: 'nearest-quality-cell-at-native-measurement-centre' } }),
-      ...(qualityBand?.classification && { classification: qualityBand.classification,
-        classificationSource: qualityBand.measurementSource?.classification ?? 'geotiff' }),
-      ...(allowedCodes ? { acceptedValues: Array.from(allowedCodes) } : {
-        rules: rules.map(({offset, length, accepts, field}) => ({
-          offset, length, acceptedValues: Array.from(accepts),
-          ...(field ? { meaning: field } : { meaningStatus: 'not-stated-by-provider' }),
-        })),
-      }),
+      status: 'applied', policySource: 'caller',
+      ...(Array.isArray(q.quality.all) ? { all: filters.map(filter => filter.evidence) } : filters[0].evidence),
     };
     function decodedValues(region, index, band) {
       const values = region.valuesByBand || [region.values];
@@ -556,11 +582,17 @@ export function makeGisCog(deps) {
       const valuesByBand = selected.map((index, i) => decodedValues(region, index, metadata[i]));
       if (quality) {
         const measured = region.valuesByBand || [region.values];
-        const qa = companion ? await companion.read(region, quality.band, q.signal) :
-          { ok: true, get: i => measured[readBands.indexOf(quality.band)][i] };
-        if (!qa.ok) return qa;
         const statuses = new Uint8Array(valuesByBand[0].length);
-        for (let i = 0; i < statuses.length; i++) statuses[i] = status(qa.get(i));
+        for (const { band, sampler, status } of filters) {
+          const qa = sampler ? await sampler.read(region, band, q.signal) :
+            { ok: true, get: i => measured[readBands.indexOf(band)][i] };
+          if (!qa.ok) return qa;
+          for (let i = 0; i < statuses.length; i++) {
+            const outcome = status(qa.get(i));
+            // A known rejection is decisive even if another asset cannot assess the cell.
+            if (outcome === 1 || statuses[i] === 0) statuses[i] = outcome;
+          }
+        }
         counts.count(region, statuses, valuesByBand[0]);
         for (const values of valuesByBand) {
           for (let i = 0; i < values.length; i++) if (statuses[i]) values[i] = NaN;

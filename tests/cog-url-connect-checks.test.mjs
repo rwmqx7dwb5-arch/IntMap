@@ -272,12 +272,15 @@ test('STAC acquires the same item’s separate QA on its own versioned grid', as
   const bounds = [130, 39.99, 130.04, 40];
   const main = server(buildCog(), { etag: '"measure-v1"' });
   let qa = server(buildCog(null, { x0: 130.01, y0: 40, px: 2 * PX }), { etag: '"qa-v1"' });
+  let saturation = server(buildCog(), { etag: '"sat-v1"' });
   let omitQa = false;
   const scene = { type: 'Feature', id: 'one', collection: 'imagery', bbox: bounds,
     geometry: { type: 'Point', coordinates: [130.02, 39.995] },
     properties: { datetime: '2024-05-01T12:00:00Z', gsd: 1000, 'quality:processing_baseline': '05.10' },
     assets: { data: { href: href + '/value.tif', type }, quality: { href: href + '/qa.tif', type, version: 'L2-1',
-      'classification:classes': [{ value: 0, name: 'clear' }, { value: 1, name: 'cloud' }] } } };
+      'classification:classes': [{ value: 0, name: 'clear' }, { value: 1, name: 'cloud' }] },
+      saturation: { href: href + '/sat.tif', type, version: 'L2-2',
+        'classification:bitfields': [{ offset: 0, length: 1, name: 'saturation' }] } } };
   const savedFetch = globalThis.fetch;
   globalThis.fetch = (url, init) => {
     const path = new URL(url).pathname;
@@ -286,6 +289,7 @@ test('STAC acquires the same item’s separate QA on its own versioned grid', as
       { ...scene, assets: { data: scene.assets.data } }, { ...scene, id: 'other', assets: { quality: scene.assets.quality } },
     ] : [scene] });
     if (path === '/value.tif') return main.fetch(url, init);
+    if (path === '/sat.tif') return saturation.fetch(url, init);
     assert.equal(path, '/qa.tif');
     return qa.fetch(url, init);
   };
@@ -317,6 +321,35 @@ test('STAC acquires the same item’s separate QA on its own versioned grid', as
     assert.equal(total.ok, true, JSON.stringify(total));
     assert.ok(Math.abs(data.get(total.id).read(0)[0] - 3) < 1e-8);
     assert.equal(data.get(total.id).provenance.coverage.quality.source.productVersion, 'L2-1');
+    const quality = { all: [req.quality, { assetKey: 'saturation', band: 0, rules: [{ offset: 0, length: 1, acceptedValues: [0] }] }] };
+    const combined = await atlas.remote({ ...req, quality });
+    assert.equal(combined.datasets.length, 1, JSON.stringify(combined.parts));
+    const joint = data.get(combined.datasets[0]);
+    assert.deepEqual([...joint.read(0)], [NaN, NaN, 2, NaN]);
+    const assessed = joint.provenance.coverage.quality;
+    assert.deepEqual(assessed.all.map(p => [p.source.asset, p.source.etag, p.source.productVersion]),
+      [['quality', '"qa-v1"', 'L2-1'], ['saturation', '"sat-v1"', 'L2-2']]);
+    assert.equal(assessed.all[1].rules[0].meaning.name, 'saturation');
+    assert.equal(assessed.exclusion.rejected, 2);
+    assert.equal(assessed.exclusion.unknown, 1);
+    assert.equal(assessed.exclusion.fraction, 0.75);
+    assert.ok(saturation.sent < buildCog().byteLength);
+
+    const readBoth = () => atlas.resolve('url:' + scene.assets.data.href, 0, { kinds: ['raster'] }, { acquire: {
+      bounds, width: 1, height: 1, method: 'sum', quality,
+      assetSource: { dataset: catalogue.id, item: 'one', collection: 'imagery', key: 'data' },
+    } });
+    const both = await readBoth();
+    assert.equal(both.ok, true, JSON.stringify(both));
+    assert.ok(Math.abs(data.get(both.id).read(0)[0] - 2) < 1e-8);
+    assert.equal((await readBoth()).id, both.id, 'same validators reuse the matching dataset');
+    saturation = server(buildCog(null, { x0: 130.01, y0: 40, px: PX }), { etag: '"sat-v2"' });
+    const changedSecond = await readBoth();
+    assert.equal(changedSecond.ok, true, JSON.stringify(changedSecond));
+    assert.notEqual(changedSecond.id, both.id, 'changing only the second validator must force a new read');
+    assert.ok(Math.abs(data.get(changedSecond.id).read(0)[0] - 1) < 1e-8);
+    assert.equal(data.get(changedSecond.id).provenance.coverage.quality.all[1].source.etag, '"sat-v2"');
+
     qa = server(buildCog(null, { x0: 130.02, y0: 40, px: 2 * PX }), { etag: '"qa-v2"' });
     const refreshed = await atlas.remote(req);
     assert.equal(refreshed.datasets.length, 1, JSON.stringify(refreshed.parts));
