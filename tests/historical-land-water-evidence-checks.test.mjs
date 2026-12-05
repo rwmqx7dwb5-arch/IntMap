@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import polygonClipping from 'polygon-clipping';
-import { unknownGround } from '../js/hist-knowledge-hatch.js';
+import { polysOf, unknownGround } from '../js/hist-knowledge-hatch.js';
 import { datedSurfaces, surfaceEvidence, surfaceIndex } from '../js/historical-surface.js';
 import { resolveCoverageFaces } from '../js/historical-coverage-faces.js';
 import { IntMapBorderCoast } from '../js/border-coast.js';
@@ -85,10 +85,11 @@ test('original faces replace only the exact active edition and do not erase a se
   const index = new Map([[42, [entry]]]);
   let reads = 0;
   const load = async () => { reads++; return [{ ...entry, geometry: detailed }]; };
-  const face = await resolveCoverageFaces([coarse, changed, wrongLevel, otherSource], 19060101, index, load);
+  const geometry = { geometryKey: IntMapBorderCoast.geometryKey, polysOf, load };
+  const face = await resolveCoverageFaces([coarse, changed, wrongLevel, otherSource], 19060101, index, geometry);
   assert.deepEqual([...face.shapes], [[coarse, detailed]]);
   assert.deepEqual(face.sources, [source]);
-  assert.equal((await resolveCoverageFaces([coarse], 19100101, index, load)).shapes.size, 0);
+  assert.equal((await resolveCoverageFaces([coarse], 19100101, index, geometry)).shapes.size, 0);
   assert.equal(reads, 1);
   const target = [{ polys: [rect(0, 3)] }];
   const after = unknownGround(target, [{ polys: [face.shapes.get(coarse).coordinates] }]);
@@ -96,7 +97,7 @@ test('original faces replace only the exact active edition and do not erase a se
   assert.equal(drawn(after, [2.5, 1]), true);
   assert.deepEqual(coarse.geometry.coordinates, rect(0, 1));
   const invalid = await resolveCoverageFaces([coarse], 19060101, index,
-    async () => [{ ...entry, source: { sha256: 'b'.repeat(64) }, geometry: detailed }]);
+    { ...geometry, load: async () => [{ ...entry, source: { sha256: 'b'.repeat(64) }, geometry: detailed }] });
   assert.equal(invalid.shapes.size, 0);
 });
 

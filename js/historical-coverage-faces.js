@@ -1,6 +1,4 @@
-import { IntMapBorderCoast } from './border-coast.js';
-import { loadData } from './data-door.js';
-import { polysOf } from './hist-knowledge.js';
+/* The historical map supplies the existing geometry readers. */
 
 function readIndex() {
   const registry = import.meta.glob('../data/historical-coverage-faces/index.json', { import: 'default' });
@@ -31,7 +29,7 @@ function indexById(value) {
 
 function readFaces(file) {
   if (!files.has(file)) {
-    const request = loadData('data/historical-coverage-faces/' + file).then(value =>
+    const request = import('./data-door.js').then(({ loadData }) => loadData('data/historical-coverage-faces/' + file)).then(value =>
       value?.version === 1 && Array.isArray(value.entries) ? value.entries : null).catch(() => null);
     files.set(file, request);
     request.then(value => { if (!value && files.get(file) === request) files.delete(file); });
@@ -41,13 +39,13 @@ function readFaces(file) {
   return files.get(file);
 }
 
-export async function resolveCoverageFaces(features, day, index, load = readFaces) {
+export async function resolveCoverageFaces(features, day, index, { geometryKey, polysOf, load = readFaces }) {
   const requests = new Map();
   for (const f of features) {
     const matches = index.get(idFrom(f))?.filter(({ level, from, until }) =>
       level === f.properties._lvl && from <= day && day < until);
     if (!matches?.length) continue;
-    const fp = IntMapBorderCoast.geometryKey(polysOf(f.geometry));
+    const fp = geometryKey(polysOf(f.geometry));
     const entry = matches.find(({ coarse }) => coarse === fp);
     if (!entry) continue;
     if (!requests.has(entry.file)) requests.set(entry.file, []);
@@ -73,11 +71,11 @@ export async function resolveCoverageFaces(features, day, index, load = readFace
   return { shapes, sources };
 }
 
-export async function loadCoverageFaces(features, day) {
+export async function loadCoverageFaces(features, day, geometry) {
   if (!indexPromise) {
     const read = readIndex();
     indexPromise = read ? read.then(indexById).catch(error => { indexPromise = null; throw error; })
       : Promise.resolve(new Map());
   }
-  return resolveCoverageFaces(features, day, await indexPromise);
+  return resolveCoverageFaces(features, day, await indexPromise, geometry);
 }

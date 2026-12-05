@@ -1683,9 +1683,11 @@ export function timeAdmin1(HOST) {
           const needsLand = newer.length > 0 || !!unknown?.length;
           const modulesP = load();
           const evidenceP = needsLand ? modulesP.then(modules => current() && modules
-            ? modules[2].loadHistoricalSurfaces(partsOfDay(when), exact).catch(() => []) : []) : [];
+            ? modules[2].loadHistoricalSurfaces(partsOfDay(when), exact, url => jsonWithin(url, clockFor(url))).catch(() => []) : []) : [];
           const facesP = needsLand ? modulesP.then(modules => current() && modules
-            ? modules[3].loadCoverageFaces(fc.features, _ymd(...partsOfDay(when))).catch(() => null) : null) : null;
+            ? modules[3].loadCoverageFaces(fc.features, _ymd(...partsOfDay(when)), {
+              geometryKey: BC().geometryKey, polysOf: modules[0].polysOf,
+            }).catch(() => null) : null) : null;
           const [modules, earth, evidence, faces] = await Promise.all([modulesP, needsLand ? loadLand() : [], evidenceP, facesP]);
           if (!modules || (needsLand && !earth?.length) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
