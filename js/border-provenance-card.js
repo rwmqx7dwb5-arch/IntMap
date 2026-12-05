@@ -22,7 +22,7 @@ import { IntMapGeoEngine } from './geo-engine.js';
 import { highlight, clearHighlight } from './feature-highlight.js';
 import { IntMapTime } from './chronos.js';
 import { distM } from './routing-ops.js';
-import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource } from './border-provenance.js';
+import { PROVENANCE_INDEX, remember, last, borderLookup, boundaryWords, observeBoundarySource, frontierSourcePoint } from './border-provenance.js';
 import { R, note, warn } from './atlas-legacy-result.js';   /* (atlas-result-module) the capability reply and its two sentences, imported rather than handed in as K.R / K.note / K.warn */
 
 export const BorderProvenanceCard = (function () {
@@ -172,7 +172,7 @@ export const BorderProvenanceCard = (function () {
     return T('the build found no upstream relation with this row\'s name and dates (OpenHistoricalMap has changed since the bundle was built)', 'この行の名前と日付を持つ上流のリレーションをビルドが見つけられなかった（バンドルを作った後に OpenHistoricalMap が変わった）');
   }
 
-  function geometryLines(side, set, w) {
+  function geometryLines(side, set, w, sharedFrontier) {
     const T = w.T, g = side.geometry, out = [];
     if (g) {
       out.push(T('Outline: ' + g.vertices + ' vertices, written to ' + g.decimals + ' decimal places (about ' + metres(g.decimals) + ')', '輪郭: 頂点 ' + g.vertices + ' 個、小数 ' + g.decimals + ' 桁で記録（約 ' + metres(g.decimals) + '）'));
@@ -186,8 +186,10 @@ export const BorderProvenanceCard = (function () {
     else if (d && d.state === 'none') out.push(T('No finer zoomed-in outline exists for this row', 'この行には拡大時のより細かい輪郭がない'));
     else if (d && d.state === 'mismatch') out.push(T('A finer outline exists for a different version of this shape, so it is not used', 'この形の別版の細かい輪郭はあるが、一致しないので使っていない'));
     else if (d && d.state === 'unread') out.push(T('Whether a finer zoomed-in outline exists is read only when you zoom in', '拡大時の細かい輪郭があるかは、拡大したときに読み込む'));
-    if (side.tiles === 'live') out.push(T('The subdivision line you see is OpenHistoricalMap\'s own vector-tile geometry, not simplified by IntMap', '見えている区分線は OpenHistoricalMap 自身のベクタタイルの形で、IntMap は簡略化していない'));
-    else if (side.tiles === 'absent') out.push(T('OpenHistoricalMap\'s tiles did not arrive, so the line is this record\'s outline', 'OpenHistoricalMap のタイルが届かなかったので、線はこの記録の輪郭'));
+    if (!sharedFrontier) {
+      if (side.tiles === 'live') out.push(T('The subdivision line you see is OpenHistoricalMap\'s own vector-tile geometry, not simplified by IntMap', '見えている区分線は OpenHistoricalMap 自身のベクタタイルの形で、IntMap は簡略化していない'));
+      else if (side.tiles === 'absent') out.push(T('OpenHistoricalMap\'s tiles did not arrive, so the line is this record\'s outline', 'OpenHistoricalMap のタイルが届かなかったので、線はこの記録の輪郭'));
+    }
     return out;
   }
   function courseHtml(side, w) {
@@ -200,7 +202,7 @@ export const BorderProvenanceCard = (function () {
     return out;
   }
 
-  async function sideHtml(side, w, HOST, indexReads) {
+  async function sideHtml(side, w, HOST, indexReads, sharedFrontier) {
     const T = w.T;
     const ixr = await indexRow(side, indexReads);
     const set = ixr && ixr.set;
@@ -222,7 +224,7 @@ export const BorderProvenanceCard = (function () {
     const ids = idsHtml(side, ixr, w); if (ids.length) row(T('Identifiers', '識別子'), br(ids));
     if (side.sheet != null) row(T('Dates', '日付'), T('none — this shape belongs to the sheet for ' + w.year(side.sheet) + '; the map shows the sheet nearest to the date', 'なし — この形は ' + w.year(side.sheet) + ' の年代図のもので、地図はその日付に最も近い年代図を示している'));
     else if (side.start) { row(T('From', 'から'), edgeText(side, 'start', ixr, w)); row(T('Until', 'まで'), edgeText(side, 'end', ixr, w)); }
-    const geo = geometryLines(side, set, w); if (geo.length) row(T('Geometry', '幾何'), br(geo));
+    const geo = geometryLines(side, set, w, sharedFrontier); if (geo.length) row(T('Geometry', '幾何'), br(geo));
     /* (hist-coverage-approx-line) a span whose dossier says the unit is stated but its LINE is today's carried back */
     if (side.dates && side.dates.line && side.dates.line.certainty === 'approximate') row(T('Outline', '輪郭'), br([T('approximate — the unit and its dates are stated; the line is today\'s outline carried back and is not established as it ran then', '近似 — 単位と日付は述べられているが、線は今日の輪郭を遡らせたもので、当時の線としては確定していない'), side.dates.line.note]));
     /* (coast-snap-gaps) the press fell on the land between this row's copy of the coast and the real coastline */
@@ -282,9 +284,11 @@ export const BorderProvenanceCard = (function () {
   function lineHtml(sec, w, GE) {
     const T = w.T, lf = sec.line;
     if (!lf) return '';
+    const shared = lf.sharedFrontier ? T('This subdivision boundary follows the same documented course as the country border.', 'この行政区分の境界は、史料で確認できる国境と同じ経路を通ります。') : '';
     const attr = (src) => { try { const st = GE().scene.getStyle(); const a = st && st.sources && st.sources[src] && st.sources[src].attribution; return a ? _textOf(a) : null; } catch (_) { return null; } };
     if (lf.supply === 'modern') {
       const p = lf.props || {}, a = attr(lf.source), bits = [];
+      if (shared) return html`<div style="font-size:10.5px;margin-top:4px;">${shared} ${T('Subdivision source: ', '行政区分の出典: ') + (a || lf.source || '?')}</div>`;
       if (p.adm0_l || p.adm0_r) bits.push(T('the tile names the two sides: ', 'タイルは両側を次のように名指している: ') + [p.adm0_l, p.adm0_r].filter(Boolean).join(' / '));
       bits.push(p.disputed ? T('marked disputed in the tile', 'タイルでは係争中と記されている') : T('not marked disputed in the tile', 'タイルでは係争中と記されていない'));
       if (p.claimed_by) bits.push(T('claimed by ', '主張: ') + p.claimed_by);
@@ -296,8 +300,9 @@ export const BorderProvenanceCard = (function () {
         const rv = (x.reviewed || []).map((r) => T(' · ' + r.edge + ' drawn from the reviewed date ' + r.at + (r.wareki ? ' (' + r.wareki + ')' : '') + '; the tile says «' + r.raw + '»', ' · ' + (r.edge === 'start' ? '始まり' : '終わり') + 'は査読済みの日付 ' + r.at + (r.wareki ? '（' + r.wareki + '）' : '') + ' で描いている（タイルは「' + r.raw + '」）')).join('');
         return html`${link('https://www.openhistoricalmap.org/way/' + encodeURIComponent(x.way), 'OpenHistoricalMap way ' + x.way)}${(x.level != null ? ' (admin_level ' + x.level + ')' : '') + ' · start_date ' + (x.start_date != null ? '«' + x.start_date + '»' : T('not stated', '述べられていない')) + ' · end_date ' + (x.end_date != null ? '«' + x.end_date + '»' : T('not stated', '述べられていない')) + rv}`;
       });
-      return html`<div style="font-size:10.5px;line-height:1.45;margin-top:4px;">${T('This line is drawn from OpenHistoricalMap\'s vector tiles, at upstream\'s own geometry:', 'この線は OpenHistoricalMap のベクタタイルから、上流自身の形で描いている:')}<br>${br(ways)}</div>`;
+      return html`<div style="font-size:10.5px;line-height:1.45;margin-top:4px;">${shared || T('This line is drawn from OpenHistoricalMap\'s vector tiles, at upstream\'s own geometry:', 'この線は OpenHistoricalMap のベクタタイルから、上流自身の形で描いている:')}<br>${br(ways)}</div>`;
     }
+    if (shared) return html`<div style="font-size:10.5px;margin-top:4px;">${shared}</div>`;
     if (lf.continuity && lf.continuity.survey) return '';
     if (lf.supply === 'bundle') return html`<div style="font-size:10.5px;margin-top:4px;">${T('OpenHistoricalMap\'s tiles did not arrive, so this line is the bundled outline of the units below.', 'OpenHistoricalMap のタイルが届かなかったので、この線は下の単位の同梱の輪郭。')}</div>`;
     if (lf.supply === 'gap') return html`<div style="font-size:10.5px;margin-top:4px;">${T('OpenHistoricalMap holds no relation here, so this line is the outline of the record below.', 'OpenHistoricalMap にはここのリレーションがないので、この線は下の記録の輪郭。')}</div>`;
@@ -335,7 +340,7 @@ export const BorderProvenanceCard = (function () {
           : names.length === 1 ? T('The edge of ' + names[0] + ' — no shape of this kind is drawn on the other side at this date', names[0] + ' の縁 — この日付では反対側にこの種類の形は描かれていない')
             : (sec.line ? '' : T('No shape of this kind is drawn under the press', '押した場所にこの種類の形は描かれていない'));
       } else lead = sides.length || sec.line ? '' : T('No shape of this kind is drawn here at this date', 'この日付ではここにこの種類の形は描かれていない');
-      const sh = []; for (const s of sides) sh.push(await sideHtml(s, w, HOST, indexReads));
+      const sh = []; for (const s of sides) sh.push(await sideHtml(s, w, HOST, indexReads, sec.line?.sharedFrontier));
       const evidence = sec.line && sec.line.continuity, review = evidence && evidence.review;
       body.push(html`<div style="margin-top:10px;"><div style="font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--text-muted);text-transform:uppercase;">${fam}</div>${lead ? html`<div style="font-size:12px;margin-top:3px;color:var(--text-main);">${lead}</div>` : ''}${evidence ? html`<div class="bp-continuity">${prov.kind === 'radius' ? T('At the search centre · ', '検索の中心点 · ') : ''}${boundaryWords(evidence, HOST.lang)}${evidence.survey ? html` · ${link(evidence.survey, T('Boundary data', '境界データ'))}` : ''}${evidence.dateSource ? html` · ${link(evidence.dateSource, T('Transfer record', '編入の記録'))}` : ''}${review && review.url ? html` · ${link(review.url, T('Read the source', '資料を読む'))}` : ''}</div>` : ''}${lineHtml(sec, w, GE)}${sh}</div>`);
     }
@@ -438,7 +443,7 @@ export const BorderProvenanceCard = (function () {
       const id = h.reader.id;
       const read = (kind, fn) => observeBoundarySource(sources, { id, kind, reader: id }, Promise.resolve().then(fn), () => true);
       const [sides, line] = await Promise.all([
-        read('shapes', () => h.reader.sidesAt(lngLat, r)).catch(() => null),
+        read('shapes', () => h.reader.sidesAt(frontierSourcePoint(lngLat, h.features), r)).catch(() => null),
         h.reader.lineFacts ? read('line', () => h.reader.lineFacts(h.features, lngLat)).catch(() => null) : null,
       ]);
       if (!date && h.reader.date) date = h.reader.date();
