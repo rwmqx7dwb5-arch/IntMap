@@ -537,6 +537,8 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
 資料の精度を保った全頂点を収録する束には詳細境界の追加ファイルを用意しない。出典別の採用基準は
 [`docs/MAP-LAYERS.md`](../MAP-LAYERS.md) の歴史地方区分を参照。
 
+国境と行政区分の表示は時刻にかかわらず独立して切り替えられる。同じ歴史的境界と確認した区間の座標選択は、どちらの表示設定からも独立する。
+共有区間の根拠と描線は [地図レイヤーの正本](../MAP-LAYERS.md) を参照。
 - **歴史データは起動時に読まない。読むのは「過去へ行こうとしている」ときだけ。** 国境の束（`data/cshapes.js`・印 `data/border-coast.js`・
   名前 `data/histnames.json`。失敗時は `data/hist-eras.js`）と第 1 層の歴史的行政区分（`data/hist-admin1.js` と `js/border-coast.js` の
   `HIST_ADMIN_GAPS` が列挙する継ぎ足しの記録）の**先読み**は、`window.IntMapTime.onIntent(fn)`（`js/chronos.js`）が呼ばれてから始まる。
