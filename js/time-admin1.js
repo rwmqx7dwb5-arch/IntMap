@@ -683,7 +683,7 @@ export function timeAdmin1(HOST) {
         const eligible = new Set(records.flatMap(({ source, claim }) =>
           (memberWayModule.memberSpansFor(source, claim) || []).map(([id]) => id)));
         if (!eligible.size) return null;
-        const visibleLayers = [cfg.vtLine, cfg.now.vtoLine].filter(id => layers.has(id) && layers.getLayout(id, 'visibility') !== 'none');
+        const visibleLayers = [cfg.vtLine, cfg.now.vtoLine].flatMap(lineIds).filter(id => layers.has(id) && layers.getLayout(id, 'visibility') !== 'none');
         const filter = ['in', ['get', 'osm_id'], ['literal', [...eligible]]];
         const tiles = visibleLayers.length ? coords.queryRenderedFeatures(undefined, { layers: visibleLayers, filter }) : [];
         const date = _dec(Math.trunc(day / 10000), Math.trunc(day / 100) % 100, day % 100);
