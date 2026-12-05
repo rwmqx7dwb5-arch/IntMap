@@ -147,18 +147,24 @@ export const GOVERNANCE = (() => {
     paidBy: 'National Land Surveying and Mapping Center (Taiwan) — county and city boundaries',
     cite: 'National Land Surveying and Mapping Center, Ministry of the Interior (2020). Direct-controlled municipality, county and city boundaries (TWD97 longitude and latitude), COUNTY_MOI_1090820. Available under the Open Government Data License, version 1.0.',
     contributes: 'the outlines of selected islands in Kinmen and Matsu (COUNTY_MOI_1090820)' };
+  const codh = { publisher: 'ROIS-DS Center for Open Data in the Humanities (CODH)',
+    url: 'https://geoshape.ex.nii.ac.jp/city/', licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/', attribution: true,
+    paidBy: 'CODH — Historical Administrative Areas Dataset Beta',
+    cite: 'ROIS-DS Center for Open Data in the Humanities, Historical Administrative Areas Dataset Beta, doi:10.20676/00000447.',
+    contributes: 'independently licensed Habomai land polygons from the 1924-12-31 and 1920-01-01 editions' };
   return {
-  'data/cshapes.js': { ...own, upstreams: [cshapes, ohm, nlsc],
+  'data/cshapes.js': { ...own, upstreams: [cshapes, ohm, nlsc, codh],
     /* (describes.*) what the publisher's page (icr.ethz.ch/data/cshapes, read 2026-11-20) states, and the span MEASURED on the
        committed bundle (first start 1886-01-01, last end 2019-12-31). The page gives no positional accuracy, scale or resolution, so none is declared. */
     period: { start: '1886-01-01', end: '2019-12-31', note: 'the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31' },
     asOf: '2019-12-31',
-    completeness: { records: 742, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
-    extent: 'the borders of independent states and dependent territories (publisher statement); 742 records in the committed bundle (measured)',
+    completeness: { records: 744, polityCodes: 254, note: 'Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle.' },
+    extent: 'the borders of independent states and dependent territories (publisher statement); 744 records in the committed bundle (measured)',
     method: 'border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher',
     /* which record's line stands where both speak: CShapes everywhere, except the regions a reviewed cut names */
-    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'National Land Surveying and Mapping Center'],
-      over: 'CShapes 2.0 supplies the general outlines. Reviewed cuts in scripts/cshapes/review.json use OpenHistoricalMap lines or NLSC island outlines for the places and spans stated in the review.' } },
+    priority: { rank: ['CShapes 2.0', 'OpenHistoricalMap', 'National Land Surveying and Mapping Center', 'CODH'],
+      over: 'CShapes 2.0 supplies the general outlines. Reviewed cuts in scripts/cshapes/review.json use OpenHistoricalMap, NLSC, or CODH outlines for the places and spans stated in the review.' } },
   };
 })();
 
@@ -819,6 +825,27 @@ async function nlscCounties() {
   const { features } = shapefileToGeoJSON(entries, { stem: version, encoding: 'utf-8' });
   return { features, sha256, version, retrievedAt: new Date().toISOString().slice(0, 10) };
 }
+function archivedGeojson({ path, feature, sha256 }) {
+  if (!/^scripts\/histrecon\/districts\/[a-z0-9-]+\.geojson$/.test(path) ||
+      !/^[A-Za-z0-9-]+$/.test(feature) || !/^[a-f0-9]{64}$/.test(sha256)) {
+    throw new Error('An archived region needs a repository GeoJSON path, feature ID and SHA-256');
+  }
+  const bytes = readFileSync(resolve(ROOT, path));
+  if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+    throw new Error(`Archived region ${path} does not match its pinned bytes`);
+  }
+  const edition = JSON.parse(bytes);
+  const matches = edition.features.filter(item => item.properties.id === feature);
+  const shape = matches[0]?.geometry;
+  if (matches.length !== 1 || (shape?.type !== 'Polygon' && shape?.type !== 'MultiPolygon')) {
+    throw new Error(`Archived region ${path} needs one polygonal feature ${feature}`);
+  }
+  if (!edition.source?.url || !edition.source.licence) throw new Error(`An archived region needs source terms: ${path}`);
+  return { mp: shape.type === 'Polygon' ? [shape.coordinates] : shape.coordinates,
+    source: { ...edition.source, path, feature, archiveSha256: sha256,
+      ...(edition.shorelineRevision ? { shorelineRevision: edition.shorelineRevision } : {}) } };
+}
+
 async function regionsMode() {
   const review = readReview();
   const { ringsOf } = await import('./build-hist-borders.mjs');
@@ -854,7 +881,8 @@ async function regionsMode() {
         source: { ...NLSC_COUNTIES, countyCode: x.nlscCounty, name: properties.COUNTYENG, sha256, version, retrievedAt },
       };
     }
-    throw new Error('a region leaf is none of ohm / cshapes / line / nlscCounty: ' + JSON.stringify(x));
+    if (x.geojson) return archivedGeojson(x.geojson);
+    throw new Error('a region leaf is none of ohm / cshapes / line / nlscCounty / geojson: ' + JSON.stringify(x));
   };
   const regions = {};
   /* (hist-polity-gaps) a region whose expression the photograph already holds is kept as photographed — its sources are

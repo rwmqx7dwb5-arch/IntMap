@@ -707,6 +707,78 @@
      "url": "https://data.gov.tw/en/datasets/7442"
     }
    ]
+  },
+  {
+   "id": "habomai-historical-japan",
+   "from": [],
+   "to": 740,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1945,
+    9,
+    2
+   ],
+   "region": "habomai-historical-offshore",
+   "absent": true,
+   "history": "The Habomai islands belonged to the eastern Nemuro villages administered by Japan before the six villages joined Habomai Village in 1915. The first day is the start of CShapes coverage. The whole group is evidenced before Soviet occupation operations reached the islands in September 1945.",
+   "sources": [
+    {
+     "cite": "Cabinet Secretariat, history and administration of the Northern Territories.",
+     "url": "https://www.cas.go.jp/jp/ryodo/taiou/hoppou/hoppou01-02.html"
+    },
+    {
+     "cite": "Japanese Official Gazette no. 784, 16 March 1915, Home Ministry notice no. 11, p. 469. Habomai Village in Hanasaki District from 1 April 1915.",
+     "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+    },
+    {
+     "cite": "Nemuro City, site of the former Habomai village office and history of the six constituent villages.",
+     "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+    },
+    {
+     "cite": "Northern Territories Issue Association, Soviet occupation, 3–5 September 1945 for the Habomai group.",
+     "url": "https://www.hoppou.go.jp/archives/history3.html"
+    },
+    {
+     "cite": "ROIS-DS CODH, Historical Administrative Areas Dataset, Habomai Village, edition 1924-12-31, CC BY-SA 4.0.",
+     "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0110001.geojson"
+    }
+   ]
+  },
+  {
+   "id": "shibotsu-taraku-1945",
+   "from": [],
+   "to": 740,
+   "s": [
+    1945,
+    9,
+    3
+   ],
+   "e": [
+    1945,
+    9,
+    3
+   ],
+   "region": "shibotsu-taraku-historical",
+   "absent": true,
+   "history": "The island landing chronology places the arrival of Soviet forces on Shibotsu and Taraku proper on 4 September. The surviving Japanese administration is sourced through 3 September for these two main islands; adjacent small islands have no individually verified date.",
+   "sources": [
+    {
+     "cite": "Northern Territories Issue Association, Soviet occupation, 3–5 September 1945 for the Habomai group.",
+     "url": "https://www.hoppou.go.jp/archives/history3.html"
+    },
+    {
+     "cite": "Chronology of detachments in the published account by Boris Slavinsky; landings on Shibotsu and Taraku on 4 September.",
+     "url": "https://hoppou.blog/2020-09-03-105413/"
+    },
+    {
+     "cite": "ROIS-DS CODH, Historical Administrative Areas Dataset, Habomai Village, edition 1924-12-31, CC BY-SA 4.0.",
+     "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0110001.geojson"
+    }
+   ]
   }
  ],
  "regions": {
@@ -834,9 +906,137 @@
     ]
    ],
    "is": "The source polygons containing the interiors of Dadan and Erdan. The coordinate anchors select existing separate islands in the modern county row."
+  },
+  "habomai-historical-offshore": {
+   "of": {
+    "geojson": {
+     "path": "scripts/histrecon/districts/habomai-1924.geojson",
+     "feature": "codh-01b0110001-all",
+     "sha256": "bcff6c9e4d5909547f84ceffaac02c5407ba57140f3972c5cff49396942ae668"
+    }
+   },
+   "containing": [
+    [
+     146.4371926,
+     43.5717481
+    ],
+    [
+     146.4317713,
+     43.5738364
+    ],
+    [
+     146.4042207,
+     43.5662275
+    ],
+    [
+     146.3680796,
+     43.6162741
+    ],
+    [
+     146.3276275,
+     43.6340786
+    ],
+    [
+     146.3196822,
+     43.6487937
+    ],
+    [
+     146.143055,
+     43.5100905
+    ],
+    [
+     146.1652983,
+     43.4164643
+    ],
+    [
+     146.1564557,
+     43.408153
+    ],
+    [
+     146.0844571,
+     43.4239806
+    ],
+    [
+     146.0004281,
+     43.3685713
+    ],
+    [
+     145.9150622,
+     43.4403214
+    ],
+    [
+     145.8927509,
+     43.3827501
+    ],
+    [
+     145.8760895,
+     43.3890215
+    ],
+    [
+     145.8597778,
+     43.3952886
+    ]
+   ],
+   "is": "The fifteen offshore polygons from CODH’s 1924 Habomai village record, with Shibotsu proper from the 1920 N03-derived edition corroborated by the historical hydrographic survey. Interior anchors select each complete island shape and exclude the three polygons around the Nemuro Peninsula."
+  },
+  "shibotsu-taraku-historical": {
+   "of": {
+    "geojson": {
+     "path": "scripts/histrecon/districts/habomai-1924.geojson",
+     "feature": "codh-01b0110001-all",
+     "sha256": "bcff6c9e4d5909547f84ceffaac02c5407ba57140f3972c5cff49396942ae668"
+    }
+   },
+   "containing": [
+    [
+     146.3276275,
+     43.6340786
+    ],
+    [
+     146.143055,
+     43.5100905
+    ]
+   ],
+   "is": "The main islands of Shibotsu and Taraku from the same fixed shoreline; the anchors select the two islands directly named in the landing chronology."
   }
  },
  "notes": [
+  {
+   "about": [
+    "habomai-historical-japan"
+   ],
+   "gw": 740,
+   "s": [
+    1886,
+    1,
+    1
+   ],
+   "e": [
+    1945,
+    9,
+    2
+   ],
+   "en": "The fifteen mapped Habomai land polygons are shown under Japanese administration. The 1924 municipal record and the 1920 N03 shoreline of Shibotsu supply the geographic outlines; the group was part of Hanasaki District before the 1915 establishment of Habomai Village.",
+   "jp": "歯舞群島の史料で確認できる15の陸地を、日本の当時の行政範囲として表示しています。海岸は1924年の歴史的行政区域データと志発本島の1920年版に基づきます。1915年の歯舞村発足以前も群島は花咲郡に属していました。"
+  },
+  {
+   "about": [
+    "shibotsu-taraku-1945"
+   ],
+   "gw": 740,
+   "s": [
+    1945,
+    9,
+    3
+   ],
+   "e": [
+    1945,
+    9,
+    3
+   ],
+   "en": "The Soviet island-landing chronology records landings on Shibotsu and Taraku proper on 4 September 1945. The two islands are shown in their last sourced day of Japanese administration.",
+   "jp": "島別の記録でソ連軍は1945年9月4日に志発島・多楽島の本島へ上陸しました。日本の行政が確認できる最後の日の両島を表示しています。"
+  },
   {
    "about": ["kuril-1875"],
    "gw": 740,
@@ -1134,9 +1334,9 @@
  "examined": [
   {
    "id": "southern-kurils-absent",
-   "finding": "Iturup, Kunashir, Shikotan and the Habomai islands (and Urup) have no polygon in CShapes 2.0 in any year, in Japan or in Russia/the Soviet Union.",
+   "finding": "Iturup, Kunashir, Shikotan, the Habomai islands and Urup are absent from the upstream CShapes 2.0 Japan and Russia/Soviet Union outlines.",
    "verdict": "kept",
-   "why": "Nothing is claimed there, so nothing is wrong to correct: data/hist-borders-late.js (OpenHistoricalMap on CShapes' days) draws them in the Empire of Japan to 1923, and from 1924 the ground is drawn by no record. Filling it needs a source for the shape, not a move between two CShapes records."
+   "why": "The Habomai islands have backed pre-occupation cuts above. The remaining islands require independently sourced land outlines wherever the existing OpenHistoricalMap and Cliopatria composition leaves gaps; Iturup is covered by the existing dated composition in 1924."
   },
   {
    "id": "bonin-volcano-daito-tokara-absent",

@@ -21,6 +21,8 @@
  *                         (the fiftieth parallel of the Treaty of Portsmouth) — the same evidence `within` rests on;
  *    · {nlscCounty:'…'} a TWD97 county outline from the National Land Surveying and Mapping Center, identified
  *                         by source COUNTYCODE. The shape selects coastal islands; dated ownership is a separate verdict.
+ *    · {geojson:{path,feature,sha256}} a SHA-pinned polygon set with its original editions recorded.
+ *                         Whole land polygons can be selected independently of the dated assignment.
  *    · {minus|and|or:[…]} set operations on those, so «what Czechoslovakia gained on 4 February 1920» is the
  *                         difference of two dated records, not a hand-traced outline.
  *  `--regions` (network) derives every region and writes the photograph; `--review` and `--check` read only it.
@@ -87,7 +89,7 @@ export function linesOf(expr) {
   if (expr.ohm != null) return 'ohm';
   if (expr.cshapes) return 'cshapes';
   if (expr.line) return 'treaty';
-  if (expr.nlscCounty) return 'shape';
+  if (expr.nlscCounty || expr.geojson) return 'shape';
   const kids = expr.minus || expr.and || expr.or || [];
   const ls = kids.map(linesOf);
   return ls.includes('ohm') ? 'ohm' : ls.includes('shape') ? 'shape' : ls.includes('treaty') ? 'treaty' : 'cshapes';

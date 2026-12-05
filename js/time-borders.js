@@ -29,7 +29,7 @@ import { makeRegion, segmentEvidence, detailedLineCoverage, clipLines, ownPieces
 /* (then-now-card) THE CREDIT OF THE ERA BORDER RECORDS — the chain collectionAt() reads (CShapes 2.0 → OpenHistoricalMap →
    Cliopatria → historical-basemaps, with OSM under OHM). Written once: the main map's two sources below carry it, and so does
    the comparison window's own copy of the borders (js/compare.js `histb`), so a picture of either map credits the same records. */
-export const ERA_BORDER_CREDIT='CShapes 2.0 (Schvitz et al.) · OpenHistoricalMap (CC0) · Cliopatria (Seshat Global History Databank, CC BY 4.0) · historical-basemaps (aourednik, GPL-3.0) · © OpenStreetMap contributors (ODbL)';
+export const ERA_BORDER_CREDIT='CShapes 2.0 (Schvitz et al.) · OpenHistoricalMap (CC0) · Cliopatria (Seshat Global History Databank, CC BY 4.0) · historical-basemaps (aourednik, GPL-3.0) · © OpenStreetMap contributors (ODbL) · CODH Historical Administrative Areas Dataset (CC BY-SA 4.0)';
 
 /* ══ (#R700) `Base (Gloss)` — ONE DECOMPOSITION, READ BY THE PAGE AND BY THE BUILD ═════════════
    ⚠⚠⚠ THE BRACKET IS NOT DROPPED HERE, AND THAT IS THE WHOLE POINT. Two records write a trailing

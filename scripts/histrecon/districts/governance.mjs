@@ -13,8 +13,8 @@ const NORTHERN_COAST = {
 const CODH = {
   publisher: 'ROIS-DS Center for Open Data in the Humanities (CODH)',
   url: 'https://geoshape.ex.nii.ac.jp/city/',
-  licence: 'CC BY 4.0',
-  licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  licence: 'CC BY-SA 4.0',
+  licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
   attribution: true,
   creditRequired: true,
   paidBy: 'CODH — Historical Administrative Areas Dataset Beta',
@@ -26,6 +26,14 @@ const TSUKUBA = {
 const N03 = {
   publisher: 'Ministry of Land, Infrastructure, Transport and Tourism (Japan)',
   url: 'https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html',
+};
+const GSI_WATER = {
+  publisher: 'Geospatial Information Authority of Japan',
+  url: 'https://maps.gsi.go.jp/development/vt_expt.html',
+  licence: 'Japan Public Data License 1.0',
+  licenceUrl: 'https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html',
+  attribution: true,
+  paidBy: 'Geospatial Information Authority of Japan — experimental vector tiles (water areas)',
 };
 const GAZETTE = {
   publisher: 'National Diet Library Digital Collections',
@@ -135,25 +143,27 @@ const WA_ROAD_DISTRICTS = {
 export const GOVERNANCE = {
   'data/hist-admin-recon-east-asia-a2.js': {
     ...CHISHIMA,
-    ...ODBL,
+    licence: 'Per component',
+    licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/docs/HIST-RECONSTRUCTION.md',
+    creditRequired: true,
     ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-east-asia-a2.js'],
     paidBy: 'IntMap — Chishima district data',
     extent: 'Source-supported historical county divisions of Chishima.',
     method: 'IntMap reconstructs local divisions from documented island membership and period boundaries. Each record gives the applicable licence for its geometry and cites the administrative documents separately.',
     accuracy: 'The northern island outlines show physical coasts, while the period documents establish historical membership. Boundary traces and reconstructed extents identify their own sources.',
-    upstreams: [NORTHERN_COAST, OSM_COAST, CHISHIMA_PROCLAMATION],
+    upstreams: [NORTHERN_COAST, OSM_COAST, CHISHIMA_PROCLAMATION, CODH, TSUKUBA, N03, GAZETTE, GSI_WATER],
   },
   'data/hist-admin-recon-east-asia-a3.js': {
     ...CHISHIMA,
     ...DISTRICT_GOVERNANCE_FACTS['data/hist-admin-recon-east-asia-a3.js'],
-    licence: 'CC BY 4.0',
-    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
     creditRequired: true,
     paidBy: 'IntMap — Chishima village data',
     extent: 'Source-supported historical municipal divisions of the southern Chishima Islands.',
     method: 'The CODH Historical Administrative Areas Dataset Beta supplies outlines. Dated Japanese government records establish the municipal status and applicable periods.',
     accuracy: 'The municipal outlines are historical reconstructions and cite the geographic dataset used for the applicable edition.',
-    upstreams: [CODH, TSUKUBA, N03, GAZETTE],
+    upstreams: [CODH, TSUKUBA, N03, GAZETTE, GSI_WATER],
   },
   'data/hist-admin-recon-karafuto-a2.js': {
     ...KARAFUTO,

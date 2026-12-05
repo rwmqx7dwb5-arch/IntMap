@@ -22,9 +22,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 斜古丹村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0380001.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -36,7 +36,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 斜古丹村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01696a1968": {
@@ -46,9 +46,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 泊村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01696A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -60,7 +60,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 泊村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01697a1968": {
@@ -70,9 +70,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 留夜別村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01697A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -84,7 +84,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 留夜別村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01698a1968": {
@@ -94,9 +94,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 留別村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01698A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -108,19 +108,19 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 留別村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01699a1968": {
       "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson",
-      "sha256": "b1412a7eb708f6ff564ef317ae4c81b45c9abeb1fe857c225d186782f986cdeb",
+      "sha256": "b62041285d536ec29723fbbf5fd09daaadda5c60aec145e4a54bfb697407528b",
       "attribution": {
         "title": "GeoShape Historical Administrative Area Dataset — 紗那村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates and retained the dated inland boundaries. The Shana Bay shore uses the independent 1920 edition and removes water mapped in GSI experimental vector tiles. IntMap processed the GSI data.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -129,11 +129,28 @@
           {
             "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstructions",
             "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          },
+          {
+            "dataset": "CODH GeoShape Historical Administrative Areas Dataset, December 1924",
+            "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01699A1968.geojson",
+            "editionSha256": "b1412a7eb708f6ff564ef317ae4c81b45c9abeb1fe857c225d186782f986cdeb"
+          },
+          {
+            "dataset": "CODH N03-derived edition, January 1920",
+            "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01699A1968.geojson",
+            "editionSha256": "0a87c35ab353e8a0914857e9e85c0b984e66dae9b6e27a619b2c6d5ed2cc9ebc"
+          },
+          {
+            "dataset": "GSI experimental vector tiles: water areas",
+            "url": "https://maps.gsi.go.jp/development/vt_expt.html",
+            "licence": "Japan Public Data License 1.0",
+            "licenceUrl": "https://www.gsi.go.jp/kikakuchousei/kikakuchousei40182.html"
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 紗那村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
-      }
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、陸上境界を維持しました。紗那湾では独立した1920年版から、国土地理院ベクトルタイルの水域を除いて陸地を補いました。地理院タイルを加工して作成。"
+      },
+      "path": "scripts/histrecon/districts/shana-codh-historical-coast.geojson"
     },
     "codh-01700a1968": {
       "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01700A1968.geojson",
@@ -142,9 +159,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 蘂取村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01700A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -156,7 +173,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 蘂取村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "codh-01695a1968": {
@@ -166,9 +183,9 @@
         "title": "GeoShape Historical Administrative Area Dataset — 色丹村",
         "publisher": "Center for Open Data in the Humanities, ROIS-DS",
         "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19331231/01/01695A1968.geojson",
-        "licence": "Creative Commons Attribution 4.0 International",
-        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
-        "citation": "Historical Administrative Area Dataset (Center for Open Data in the Humanities, data DOI 10.20676/00000447), CC BY 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447), adapted from the Administrative Boundaries Transition Database (Yuji Murayama Laboratory, University of Tsukuba), CC BY-SA 4.0. IntMap assigned independently documented effective dates, retained the published municipality geometry, and repacked its rings.",
         "parts": [
           {
             "dataset": "GeoShape Historical Administrative Area Dataset",
@@ -180,7 +197,7 @@
           }
         ],
         "titleJp": "CODH 歴史的行政区域データセット — 色丹村",
-        "citationJp": "人文学オープンデータ共同利用センターの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
+        "citationJp": "筑波大学大学院・村山祐司研究室「行政界変遷データベース（地図データ）」を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。IntMapが官報の施行期間を付け、公開形状を維持して格納形式を変更しました。"
       }
     },
     "south-kuril-coast": {
@@ -240,6 +257,42 @@
         "url": "https://www1.kaiho.mlit.go.jp/ryokai/chokusen.html",
         "citation": "IntMap retained the closed coastlines from OpenStreetMap contributors, ODbL 1.0. The Japanese government charts establish the island identities. The OSM editions and WGS84 check points are recorded with the rings.",
         "citationJp": "付属島の海岸は OpenStreetMap contributors（ODbL 1.0）の固定版。資料別の版と島の照合地点を入力に保全しています。"
+      }
+    },
+    "codh-01b0110001": {
+      "path": "scripts/histrecon/districts/habomai-1924.geojson",
+      "key": "id",
+      "sha256": "bcff6c9e4d5909547f84ceffaac02c5407ba57140f3972c5cff49396942ae668",
+      "attribution": {
+        "title": "GeoShape Historical Administrative Area Dataset — Habomai Village",
+        "titleJp": "CODH 歴史的行政区域データセット — 歯舞村",
+        "publisher": "Center for Open Data in the Humanities, ROIS-DS",
+        "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0110001.geojson",
+        "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+        "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "citation": "Historical Administrative Areas Dataset (CODH/NII, DOI 10.20676/00000447; Tsukuba University and the Ministry of Land, Infrastructure, Transport and Tourism). CC BY-SA 4.0. IntMap retains the 1924 village reconstruction and uses the independent 1920 N03 edition for the coast of Shibotsu proper.",
+        "citationJp": "筑波大学・村山祐司研究室の行政界変遷地図と国土交通省の国土数値情報を国立情報学研究所が加工したCODHの歴史的行政区域データセット（DOI 10.20676/00000447、CC BY-SA 4.0）。1924年版を基礎とし、志発本島の海岸は1920年のN03由来版で照合して採用。",
+        "parts": [
+          {
+            "dataset": "GeoShape Historical Administrative Area Dataset, 1924-12-31",
+            "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0110001.geojson",
+            "editionSha256": "c457d2f36ec672603f7645f74a4278f5184f2d28e2754abe611d49d28eb83df2",
+            "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          },
+          {
+            "dataset": "University of Tsukuba, Administrative Boundaries Transition Database, source of the reconstruction",
+            "url": "https://giswin.geo.tsukuba.ac.jp/teacher/murayama/data_map.html"
+          },
+          {
+            "dataset": "CODH 1920-01-01 edition derived from MLIT N03, Shibotsu",
+            "publisher": "Ministry of Land, Infrastructure, Transport and Tourism; NII/CODH",
+            "editionSha256": "7e23ee7200a1f1f0a570285eb266a2086e1af483bf90fda25877ffd78fab960a",
+            "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0110001.geojson",
+            "licence": "Creative Commons Attribution-ShareAlike 4.0 International",
+            "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+          }
+        ]
       }
     }
   },
@@ -794,7 +847,8 @@
         }
       ],
       "noteJp": "1923年の告示では択捉郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
-      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。",
+      "boundaryFrom": "JPN:Chishima:Etorofu"
     },
     {
       "id": "JPN:Chishima:Shana:municipality",
@@ -809,7 +863,7 @@
       "from": "1923-04-01",
       "to": "1945-08-28",
       "endBasis": "Last unambiguous pre-occupation interval ends on the island’s dated Soviet occupation. The source does not separately date the change in municipal administration.",
-      "note": "The 1923 order placed the municipality in 紗那郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation.",
+      "note": "The 1923 order placed the municipality in 紗那郡. The displayed geometry is a later reconstruction verified against the contemporary record and an independent historical map compilation. The Shana Bay correction restores the older mapped coastal land after removing water shown by the independent geographic detail.",
       "evidence": [
         {
           "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
@@ -838,7 +892,8 @@
         }
       ],
       "noteJp": "1923年の告示では紗那郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
-      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。",
+      "boundaryFrom": "JPN:Chishima:Shana"
     },
     {
       "id": "JPN:Chishima:Shibetoro:municipality",
@@ -882,7 +937,8 @@
         }
       ],
       "noteJp": "1923年の告示では蘂取郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
-      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+      "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。",
+      "boundaryFrom": "JPN:Chishima:Shibetoro"
     },
     {
       "id": "JPN:Chishima:Shikotan:municipality",
@@ -934,6 +990,812 @@
       "noteJp": "1923年の告示では色丹郡に属します。図形は後年の復元資料で、当時の資料と別系統の旧版地図に照合しました。",
       "startBasisJp": "CODHの行政区域履歴は1933年10月1日を示します。内閣府の資料でも同年10月の改称を確認できます。",
       "endBasisJp": "内閣官房が記録した島の占領日まで表示します。町村ごとの行政引継ぎ日は史料に記載されていません。"
+    },
+    {
+      "id": "JPN:Chishima:Etorofu",
+      "names": {
+        "en": "Etorofu District",
+        "ja": "択捉郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-etorofu-county",
+      "geometry": "codh-01698a1968",
+      "from": "1923-04-01",
+      "to": "1945-08-28",
+      "startBasis": "The 1923 reform establishes the one-village district extent represented here.",
+      "endBasis": "Dated Soviet landing on Etorofu. An independent county-specific administrative transfer date has not been established.",
+      "note": "The 1923 Gazette names one municipality in each contemporaneous district. The county footprint uses the corresponding existing reconstructed village geometry.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01698A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Cabinet Secretariat, the 1923 reform of the three Etorofu Island districts",
+          "titleJp": "内閣官房「北方四島の行政区画の変遷」1923年の改編",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/contents/past-exhibitions/pdf/kikaku_210316/panel_01.pdf#page=18"
+        }
+      ],
+      "noteJp": "1923年の官報は各郡に一村を指定しています。郡の形状には、対応する村の既存の復元形状を使用します。",
+      "startBasisJp": "各郡を一村が構成する、ここで示した区域は1923年の改編に基づきます。",
+      "endBasisJp": "択捉島へのソ連軍の上陸日を表示の終点とします。郡ごとの行政引継ぎ日は確認できていません。"
+    },
+    {
+      "id": "JPN:Chishima:Shana",
+      "names": {
+        "en": "Shana District",
+        "ja": "紗那郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-shana-county",
+      "geometry": "codh-01699a1968",
+      "from": "1923-04-01",
+      "to": "1945-08-28",
+      "startBasis": "The 1923 reform establishes the one-village district extent represented here.",
+      "endBasis": "Dated Soviet landing on Etorofu. An independent county-specific administrative transfer date has not been established.",
+      "note": "The 1923 Gazette names one municipality in each contemporaneous district. The county footprint uses the corresponding existing reconstructed village geometry.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01699A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Cabinet Secretariat, the 1923 reform of the three Etorofu Island districts",
+          "titleJp": "内閣官房「北方四島の行政区画の変遷」1923年の改編",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/contents/past-exhibitions/pdf/kikaku_210316/panel_01.pdf#page=18"
+        }
+      ],
+      "noteJp": "1923年の官報は各郡に一村を指定しています。郡の形状には、対応する村の既存の復元形状を使用します。",
+      "startBasisJp": "各郡を一村が構成する、ここで示した区域は1923年の改編に基づきます。",
+      "endBasisJp": "択捉島へのソ連軍の上陸日を表示の終点とします。郡ごとの行政引継ぎ日は確認できていません。"
+    },
+    {
+      "id": "JPN:Chishima:Shibetoro",
+      "names": {
+        "en": "Shibetoro District",
+        "ja": "蘂取郡"
+      },
+      "level": 6,
+      "country": "JPN",
+      "source": "district:JPN-chishima-shibetoro-county",
+      "geometry": "codh-01700a1968",
+      "from": "1923-04-01",
+      "to": "1945-08-28",
+      "startBasis": "The 1923 reform establishes the one-village district extent represented here.",
+      "endBasis": "Dated Soviet landing on Etorofu. An independent county-specific administrative transfer date has not been established.",
+      "note": "The 1923 Gazette names one municipality in each contemporaneous district. The county footprint uses the corresponding existing reconstructed village geometry.",
+      "evidence": [
+        {
+          "title": "Official Gazette, Hokkaido government order no. 80, 30 March 1923, p. 775",
+          "url": "https://dl.ndl.go.jp/pid/2955319/1/8",
+          "titleJp": "内務省告示第80号（官報第3197号、775頁）"
+        },
+        {
+          "title": "Hokkaido Government, 1924 statistical handbook, pp. 2–3",
+          "url": "https://dl.ndl.go.jp/pid/972535/1/17",
+          "titleJp": "北海道庁『北海道道勢一班』大正13年、2–3頁"
+        },
+        {
+          "title": "CODH, dated municipality dataset and boundary reconstruction",
+          "url": "https://geoshape.ex.nii.ac.jp/city/resource/01700A1968.html",
+          "titleJp": "ROIS-DS CODH 歴史的行政区域データセット"
+        },
+        {
+          "title": "MLIT, National Land Numerical Information, 1920 administrative geometry from historical topographic maps; comparison edition",
+          "url": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2015.html",
+          "titleJp": "国土交通省「国土数値情報 行政区域データ」1920年版（旧版地図からの復元、比較資料）"
+        },
+        {
+          "title": "Cabinet Secretariat, map of the island-by-island Soviet occupation in 1945",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/pdf/hoppou_210316.pdf#page=1",
+          "titleJp": "内閣官房「北方四島の占領経過」"
+        },
+        {
+          "title": "Cabinet Secretariat, the 1923 reform of the three Etorofu Island districts",
+          "titleJp": "内閣官房「北方四島の行政区画の変遷」1923年の改編",
+          "url": "https://www.cas.go.jp/jp/ryodo/tenjikan/contents/past-exhibitions/pdf/kikaku_210316/panel_01.pdf#page=18"
+        }
+      ],
+      "noteJp": "1923年の官報は各郡に一村を指定しています。郡の形状には、対応する村の既存の復元形状を使用します。",
+      "startBasisJp": "各郡を一村が構成する、ここで示した区域は1923年の改編に基づきます。",
+      "endBasisJp": "択捉島へのソ連軍の上陸日を表示の終点とします。郡ごとの行政引継ぎ日は確認できていません。"
+    },
+    {
+      "id": "JPN:Nemuro:Hanasaki",
+      "names": {
+        "en": "Hanasaki District",
+        "ja": "花咲郡"
+      },
+      "country": "JPN",
+      "level": 6,
+      "source": "district:JPN-hanasaki",
+      "geometry": "codh-01b0110001",
+      "feature": "codh-01b0110001-all",
+      "from": "1915-04-01",
+      "to": "1945-09-03",
+      "startBasis": "The 1915 reform begins the documented interval when Habomai Village and Hanasaki District were coextensive.",
+      "startBasisJp": "1915年の町村制施行により、確認できる範囲で歯舞村と花咲郡の区域が一致した時点です。",
+      "endBasis": "The Northern Territories Issue Association dates Soviet operations reaching the group to 3 September with completion by 5 September. Smaller outlying polygons lack separately established first-landing dates.",
+      "note": "The geometry preserves the original 1924 reconstruction. Periods distinguish documented pre-occupation islands from the mainland district and village that remained in operation. The mainland land boundary is the 9.011 km line shared with neighboring Nemuro in the 1924 reconstruction. Year-end CODH editions reproduce the same 73 edges from 1920 through 1958, initially with Nemuro Town and with Nemuro City following its establishment on 1 August 1957. The separate January 1920 edition confirms the same neighbors with a somewhat different outline. The 1915 notice and 1959 incorporation establish the interval for mainland administration. The coordinates come from the later reconstruction.",
+      "evidence": [
+        {
+          "title": "Official Gazette no. 784, Home Ministry notice no. 11, 16 March 1915, p. 469",
+          "titleJp": "官報第784号469頁、内務省告示第11号",
+          "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+        },
+        {
+          "title": "Home Ministry order no. 1 of 22 February 1906, including Wada Village in Nemuro District",
+          "titleJp": "明治39年2月22日内務省令第1号（根室郡和田村の区域を含む）",
+          "url": "https://hourei.ndl.go.jp/simple/detail?current=-1&lawId=0000008756"
+        },
+        {
+          "title": "National census, population by municipality, 1935, p. 42, including the 1920 counts",
+          "titleJp": "昭和10年国勢調査 市町村別人口、42頁（大正9年人口も収録）",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000007914014#page=3"
+        },
+        {
+          "title": "Nemuro City Museum, Habomai village office and the six former villages",
+          "titleJp": "根室市歴史と自然の資料館「歯舞村役場跡」",
+          "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+        },
+        {
+          "title": "1917 government record identifying Shibotsu and Suisho within Hanasaki District, Habomai Village",
+          "titleJp": "1917年「北海道花咲郡志発島水晶島仮要塞地帯設定」",
+          "url": "https://www.jacar.archives.go.jp/das/meta/C02030809100"
+        },
+        {
+          "title": "Northern Territories Issue Association, chronology of Soviet occupation",
+          "titleJp": "北方領土問題対策協会「ソ連の占拠」",
+          "url": "https://www.hoppou.go.jp/archives/history3.html"
+        },
+        {
+          "title": "Map of the dates of Soviet landings by island",
+          "titleJp": "「北方四島のソ連軍上陸年月日」図",
+          "url": "https://justice.skr.jp/ukishima/20011023d.pdf#page=57"
+        },
+        {
+          "title": "Slavinsky’s Soviet unit chronology, including the September 4 landings",
+          "titleJp": "スラヴィンスキー『千島占領1945年夏』に基づくソ連軍の行動経過",
+          "url": "https://hoppou.blog/2020-09-03-105413/"
+        },
+        {
+          "title": "Nemuro City chronology, amalgamation on 1 August 1957 and incorporation of Habomai on 1 April 1959",
+          "titleJp": "根室市「根室市のあゆみ」昭和32年8月1日の根室市成立と昭和34年4月1日の歯舞村編入",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/7/citywalk.pdf#page=2",
+          "editionSha256": "e7b23137bb673ea40f62f889f83608d8de4e5221f7ebb9600cd01e7862e6692f"
+        },
+        {
+          "title": "CODH, Nemuro Town in the separate 1 January 1920 MLIT reconstruction",
+          "titleJp": "CODH 1920年1月1日 根室町（国土数値情報版）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0220001.geojson",
+          "editionSha256": "6f2f565ce9b3d2e3792daaf9ee6aa1928223315edbcf8cc3fdbd2be685d60ad9"
+        },
+        {
+          "title": "CODH, Nemuro Town, 31 December 1924, shared mainland ring edges",
+          "titleJp": "CODH 1924年12月31日 根室町（陸上の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220001.geojson",
+          "editionSha256": "21715e1bbb741e685908fc7ab01e92aecf58d8cdfcebc601a990efe4ec13cfc5"
+        },
+        {
+          "title": "CODH, Wada Village, 31 December 1924, separate from Habomai",
+          "titleJp": "CODH 1924年12月31日 和田村（歯舞村と非隣接）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220004.geojson",
+          "editionSha256": "b7e6f9810e23ed3afd108d96cf5f5b22f6abeed8993e8843cab80b7d11a9102f"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1957, unchanged boundary after the amalgamation",
+          "titleJp": "CODH 1957年12月31日 根室市（合併後の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19571231/01/01223A1968.geojson",
+          "editionSha256": "33933b56a7342e410c91d31e9288c446a91cc77c81198e344c7204659f14ae80"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1958, boundary before absorption of Habomai",
+          "titleJp": "CODH 1958年12月31日 根室市（歯舞村編入前の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19581231/01/01223A1968.geojson",
+          "editionSha256": "037fcf2ed6d2b10b43076f697d4635c8bffebb94995a356b19912d4b6b6a1cf0"
+        },
+        {
+          "title": "Nemuro City school reader, map of the former municipalities and their amalgamation",
+          "titleJp": "根室市『社会科副読本ねむろ』127頁、根室市の合併区域図",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/31/bun3.pdf#page=41",
+          "editionSha256": "150d1833de2ca9f02649358039ba2a81074fa9218448f3887f210c2f48297297"
+        }
+      ],
+      "noteJp": "1924年版の復元形状を維持します。占領前までを史料で確認できる島と、その後も存続した根室半島側の郡・村を期間ごとに区別します。半島上の陸境は、1924年の復元資料で根室側と共有する9.011kmです。1920〜1958年のCODH年末版は同じ73辺を記録し、1957年8月1日の合併後は根室市との境界です。別系統の1920年1月版でも隣接関係は一致しますが、座標には差があります。表示期間は1915年の町村制施行と1959年の市編入に基づき、座標は測図からの復元です。",
+      "endBasisJp": "北方領土問題対策協会によると、ソ連軍は9月3日に歯舞群島に及び、5日までに占領しました。周辺の小島・岩礁それぞれの上陸日は確認できていません。",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              73
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JPN:Nemuro:Hanasaki",
+      "names": {
+        "en": "Hanasaki District",
+        "ja": "花咲郡"
+      },
+      "country": "JPN",
+      "level": 6,
+      "source": "district:JPN-hanasaki",
+      "geometry": "codh-01b0110001",
+      "feature": "codh-01b0110001-mainland-shibotsu-taraku",
+      "from": "1945-09-03",
+      "to": "1945-09-04",
+      "endBasis": "An island-by-island landing map and the Slavinsky chronology date the landings on Shibotsu and Taraku proper to 4 September. Separate landing dates for adjacent small islands are unverified.",
+      "note": "The geometry preserves the original 1924 reconstruction. Periods distinguish documented pre-occupation islands from the mainland district and village that remained in operation. The mainland land boundary is the 9.011 km line shared with neighboring Nemuro in the 1924 reconstruction. Year-end CODH editions reproduce the same 73 edges from 1920 through 1958, initially with Nemuro Town and with Nemuro City following its establishment on 1 August 1957. The separate January 1920 edition confirms the same neighbors with a somewhat different outline. The 1915 notice and 1959 incorporation establish the interval for mainland administration. The coordinates come from the later reconstruction.",
+      "evidence": [
+        {
+          "title": "Official Gazette no. 784, Home Ministry notice no. 11, 16 March 1915, p. 469",
+          "titleJp": "官報第784号469頁、内務省告示第11号",
+          "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+        },
+        {
+          "title": "Home Ministry order no. 1 of 22 February 1906, including Wada Village in Nemuro District",
+          "titleJp": "明治39年2月22日内務省令第1号（根室郡和田村の区域を含む）",
+          "url": "https://hourei.ndl.go.jp/simple/detail?current=-1&lawId=0000008756"
+        },
+        {
+          "title": "National census, population by municipality, 1935, p. 42, including the 1920 counts",
+          "titleJp": "昭和10年国勢調査 市町村別人口、42頁（大正9年人口も収録）",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000007914014#page=3"
+        },
+        {
+          "title": "Nemuro City Museum, Habomai village office and the six former villages",
+          "titleJp": "根室市歴史と自然の資料館「歯舞村役場跡」",
+          "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+        },
+        {
+          "title": "1917 government record identifying Shibotsu and Suisho within Hanasaki District, Habomai Village",
+          "titleJp": "1917年「北海道花咲郡志発島水晶島仮要塞地帯設定」",
+          "url": "https://www.jacar.archives.go.jp/das/meta/C02030809100"
+        },
+        {
+          "title": "Northern Territories Issue Association, chronology of Soviet occupation",
+          "titleJp": "北方領土問題対策協会「ソ連の占拠」",
+          "url": "https://www.hoppou.go.jp/archives/history3.html"
+        },
+        {
+          "title": "Map of the dates of Soviet landings by island",
+          "titleJp": "「北方四島のソ連軍上陸年月日」図",
+          "url": "https://justice.skr.jp/ukishima/20011023d.pdf#page=57"
+        },
+        {
+          "title": "Slavinsky’s Soviet unit chronology, including the September 4 landings",
+          "titleJp": "スラヴィンスキー『千島占領1945年夏』に基づくソ連軍の行動経過",
+          "url": "https://hoppou.blog/2020-09-03-105413/"
+        },
+        {
+          "title": "Nemuro City chronology, amalgamation on 1 August 1957 and incorporation of Habomai on 1 April 1959",
+          "titleJp": "根室市「根室市のあゆみ」昭和32年8月1日の根室市成立と昭和34年4月1日の歯舞村編入",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/7/citywalk.pdf#page=2",
+          "editionSha256": "e7b23137bb673ea40f62f889f83608d8de4e5221f7ebb9600cd01e7862e6692f"
+        },
+        {
+          "title": "CODH, Nemuro Town in the separate 1 January 1920 MLIT reconstruction",
+          "titleJp": "CODH 1920年1月1日 根室町（国土数値情報版）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0220001.geojson",
+          "editionSha256": "6f2f565ce9b3d2e3792daaf9ee6aa1928223315edbcf8cc3fdbd2be685d60ad9"
+        },
+        {
+          "title": "CODH, Nemuro Town, 31 December 1924, shared mainland ring edges",
+          "titleJp": "CODH 1924年12月31日 根室町（陸上の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220001.geojson",
+          "editionSha256": "21715e1bbb741e685908fc7ab01e92aecf58d8cdfcebc601a990efe4ec13cfc5"
+        },
+        {
+          "title": "CODH, Wada Village, 31 December 1924, separate from Habomai",
+          "titleJp": "CODH 1924年12月31日 和田村（歯舞村と非隣接）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220004.geojson",
+          "editionSha256": "b7e6f9810e23ed3afd108d96cf5f5b22f6abeed8993e8843cab80b7d11a9102f"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1957, unchanged boundary after the amalgamation",
+          "titleJp": "CODH 1957年12月31日 根室市（合併後の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19571231/01/01223A1968.geojson",
+          "editionSha256": "33933b56a7342e410c91d31e9288c446a91cc77c81198e344c7204659f14ae80"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1958, boundary before absorption of Habomai",
+          "titleJp": "CODH 1958年12月31日 根室市（歯舞村編入前の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19581231/01/01223A1968.geojson",
+          "editionSha256": "037fcf2ed6d2b10b43076f697d4635c8bffebb94995a356b19912d4b6b6a1cf0"
+        },
+        {
+          "title": "Nemuro City school reader, map of the former municipalities and their amalgamation",
+          "titleJp": "根室市『社会科副読本ねむろ』127頁、根室市の合併区域図",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/31/bun3.pdf#page=41",
+          "editionSha256": "150d1833de2ca9f02649358039ba2a81074fa9218448f3887f210c2f48297297"
+        }
+      ],
+      "noteJp": "1924年版の復元形状を維持します。占領前までを史料で確認できる島と、その後も存続した根室半島側の郡・村を期間ごとに区別します。半島上の陸境は、1924年の復元資料で根室側と共有する9.011kmです。1920〜1958年のCODH年末版は同じ73辺を記録し、1957年8月1日の合併後は根室市との境界です。別系統の1920年1月版でも隣接関係は一致しますが、座標には差があります。表示期間は1915年の町村制施行と1959年の市編入に基づき、座標は測図からの復元です。",
+      "endBasisJp": "島ごとの上陸図とスラヴィンスキーの行動記録で、志発島と多楽島の本島への上陸が9月4日と一致します。周囲の小島は上陸日を確認できていません。",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              73
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JPN:Nemuro:Hanasaki",
+      "names": {
+        "en": "Hanasaki District",
+        "ja": "花咲郡"
+      },
+      "country": "JPN",
+      "level": 6,
+      "source": "district:JPN-hanasaki",
+      "geometry": "codh-01b0110001",
+      "feature": "codh-01b0110001-mainland",
+      "from": "1945-09-04",
+      "to": "1959-04-01",
+      "endBasis": "Mainland administration continued until Nemuro City incorporated Habomai on 1 April 1959.",
+      "note": "The geometry preserves the original 1924 reconstruction. Periods distinguish documented pre-occupation islands from the mainland district and village that remained in operation. The mainland land boundary is the 9.011 km line shared with neighboring Nemuro in the 1924 reconstruction. Year-end CODH editions reproduce the same 73 edges from 1920 through 1958, initially with Nemuro Town and with Nemuro City following its establishment on 1 August 1957. The separate January 1920 edition confirms the same neighbors with a somewhat different outline. The 1915 notice and 1959 incorporation establish the interval for mainland administration. The coordinates come from the later reconstruction.",
+      "evidence": [
+        {
+          "title": "Official Gazette no. 784, Home Ministry notice no. 11, 16 March 1915, p. 469",
+          "titleJp": "官報第784号469頁、内務省告示第11号",
+          "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+        },
+        {
+          "title": "Home Ministry order no. 1 of 22 February 1906, including Wada Village in Nemuro District",
+          "titleJp": "明治39年2月22日内務省令第1号（根室郡和田村の区域を含む）",
+          "url": "https://hourei.ndl.go.jp/simple/detail?current=-1&lawId=0000008756"
+        },
+        {
+          "title": "National census, population by municipality, 1935, p. 42, including the 1920 counts",
+          "titleJp": "昭和10年国勢調査 市町村別人口、42頁（大正9年人口も収録）",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000007914014#page=3"
+        },
+        {
+          "title": "Nemuro City Museum, Habomai village office and the six former villages",
+          "titleJp": "根室市歴史と自然の資料館「歯舞村役場跡」",
+          "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+        },
+        {
+          "title": "1917 government record identifying Shibotsu and Suisho within Hanasaki District, Habomai Village",
+          "titleJp": "1917年「北海道花咲郡志発島水晶島仮要塞地帯設定」",
+          "url": "https://www.jacar.archives.go.jp/das/meta/C02030809100"
+        },
+        {
+          "title": "Northern Territories Issue Association, chronology of Soviet occupation",
+          "titleJp": "北方領土問題対策協会「ソ連の占拠」",
+          "url": "https://www.hoppou.go.jp/archives/history3.html"
+        },
+        {
+          "title": "Map of the dates of Soviet landings by island",
+          "titleJp": "「北方四島のソ連軍上陸年月日」図",
+          "url": "https://justice.skr.jp/ukishima/20011023d.pdf#page=57"
+        },
+        {
+          "title": "Slavinsky’s Soviet unit chronology, including the September 4 landings",
+          "titleJp": "スラヴィンスキー『千島占領1945年夏』に基づくソ連軍の行動経過",
+          "url": "https://hoppou.blog/2020-09-03-105413/"
+        },
+        {
+          "title": "Nemuro City chronology, amalgamation on 1 August 1957 and incorporation of Habomai on 1 April 1959",
+          "titleJp": "根室市「根室市のあゆみ」昭和32年8月1日の根室市成立と昭和34年4月1日の歯舞村編入",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/7/citywalk.pdf#page=2",
+          "editionSha256": "e7b23137bb673ea40f62f889f83608d8de4e5221f7ebb9600cd01e7862e6692f"
+        },
+        {
+          "title": "CODH, Nemuro Town in the separate 1 January 1920 MLIT reconstruction",
+          "titleJp": "CODH 1920年1月1日 根室町（国土数値情報版）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0220001.geojson",
+          "editionSha256": "6f2f565ce9b3d2e3792daaf9ee6aa1928223315edbcf8cc3fdbd2be685d60ad9"
+        },
+        {
+          "title": "CODH, Nemuro Town, 31 December 1924, shared mainland ring edges",
+          "titleJp": "CODH 1924年12月31日 根室町（陸上の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220001.geojson",
+          "editionSha256": "21715e1bbb741e685908fc7ab01e92aecf58d8cdfcebc601a990efe4ec13cfc5"
+        },
+        {
+          "title": "CODH, Wada Village, 31 December 1924, separate from Habomai",
+          "titleJp": "CODH 1924年12月31日 和田村（歯舞村と非隣接）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220004.geojson",
+          "editionSha256": "b7e6f9810e23ed3afd108d96cf5f5b22f6abeed8993e8843cab80b7d11a9102f"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1957, unchanged boundary after the amalgamation",
+          "titleJp": "CODH 1957年12月31日 根室市（合併後の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19571231/01/01223A1968.geojson",
+          "editionSha256": "33933b56a7342e410c91d31e9288c446a91cc77c81198e344c7204659f14ae80"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1958, boundary before absorption of Habomai",
+          "titleJp": "CODH 1958年12月31日 根室市（歯舞村編入前の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19581231/01/01223A1968.geojson",
+          "editionSha256": "037fcf2ed6d2b10b43076f697d4635c8bffebb94995a356b19912d4b6b6a1cf0"
+        },
+        {
+          "title": "Nemuro City school reader, map of the former municipalities and their amalgamation",
+          "titleJp": "根室市『社会科副読本ねむろ』127頁、根室市の合併区域図",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/31/bun3.pdf#page=41",
+          "editionSha256": "150d1833de2ca9f02649358039ba2a81074fa9218448f3887f210c2f48297297"
+        }
+      ],
+      "noteJp": "1924年版の復元形状を維持します。占領前までを史料で確認できる島と、その後も存続した根室半島側の郡・村を期間ごとに区別します。半島上の陸境は、1924年の復元資料で根室側と共有する9.011kmです。1920〜1958年のCODH年末版は同じ73辺を記録し、1957年8月1日の合併後は根室市との境界です。別系統の1920年1月版でも隣接関係は一致しますが、座標には差があります。表示期間は1915年の町村制施行と1959年の市編入に基づき、座標は測図からの復元です。",
+      "endBasisJp": "本土側では、1959年4月1日に根室市へ編入されるまで歯舞村が存続しました。",
+      "landEdges": [
+        {
+          "part": 0,
+          "ring": 0,
+          "runs": [
+            [
+              0,
+              73
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "JPN:Nemuro:Habomai:municipality",
+      "names": {
+        "en": "Habomai Village",
+        "ja": "歯舞村"
+      },
+      "country": "JPN",
+      "level": 7,
+      "source": "district:JPN-habomai-municipality",
+      "geometry": "codh-01b0110001",
+      "feature": "codh-01b0110001-all",
+      "boundaryFrom": "JPN:Nemuro:Hanasaki",
+      "from": "1915-04-01",
+      "to": "1945-09-03",
+      "endBasis": "The Northern Territories Issue Association dates Soviet operations reaching the group to 3 September with completion by 5 September. Smaller outlying polygons lack separately established first-landing dates.",
+      "note": "The geometry preserves the original 1924 reconstruction. Periods distinguish documented pre-occupation islands from the mainland district and village that remained in operation. The mainland land boundary is the 9.011 km line shared with neighboring Nemuro in the 1924 reconstruction. Year-end CODH editions reproduce the same 73 edges from 1920 through 1958, initially with Nemuro Town and with Nemuro City following its establishment on 1 August 1957. The separate January 1920 edition confirms the same neighbors with a somewhat different outline. The 1915 notice and 1959 incorporation establish the interval for mainland administration. The coordinates come from the later reconstruction.",
+      "evidence": [
+        {
+          "title": "Official Gazette no. 784, Home Ministry notice no. 11, 16 March 1915, p. 469",
+          "titleJp": "官報第784号469頁、内務省告示第11号",
+          "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+        },
+        {
+          "title": "Home Ministry order no. 1 of 22 February 1906, including Wada Village in Nemuro District",
+          "titleJp": "明治39年2月22日内務省令第1号（根室郡和田村の区域を含む）",
+          "url": "https://hourei.ndl.go.jp/simple/detail?current=-1&lawId=0000008756"
+        },
+        {
+          "title": "National census, population by municipality, 1935, p. 42, including the 1920 counts",
+          "titleJp": "昭和10年国勢調査 市町村別人口、42頁（大正9年人口も収録）",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000007914014#page=3"
+        },
+        {
+          "title": "Nemuro City Museum, Habomai village office and the six former villages",
+          "titleJp": "根室市歴史と自然の資料館「歯舞村役場跡」",
+          "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+        },
+        {
+          "title": "1917 government record identifying Shibotsu and Suisho within Hanasaki District, Habomai Village",
+          "titleJp": "1917年「北海道花咲郡志発島水晶島仮要塞地帯設定」",
+          "url": "https://www.jacar.archives.go.jp/das/meta/C02030809100"
+        },
+        {
+          "title": "Northern Territories Issue Association, chronology of Soviet occupation",
+          "titleJp": "北方領土問題対策協会「ソ連の占拠」",
+          "url": "https://www.hoppou.go.jp/archives/history3.html"
+        },
+        {
+          "title": "Map of the dates of Soviet landings by island",
+          "titleJp": "「北方四島のソ連軍上陸年月日」図",
+          "url": "https://justice.skr.jp/ukishima/20011023d.pdf#page=57"
+        },
+        {
+          "title": "Slavinsky’s Soviet unit chronology, including the September 4 landings",
+          "titleJp": "スラヴィンスキー『千島占領1945年夏』に基づくソ連軍の行動経過",
+          "url": "https://hoppou.blog/2020-09-03-105413/"
+        },
+        {
+          "title": "Nemuro City chronology, amalgamation on 1 August 1957 and incorporation of Habomai on 1 April 1959",
+          "titleJp": "根室市「根室市のあゆみ」昭和32年8月1日の根室市成立と昭和34年4月1日の歯舞村編入",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/7/citywalk.pdf#page=2",
+          "editionSha256": "e7b23137bb673ea40f62f889f83608d8de4e5221f7ebb9600cd01e7862e6692f"
+        },
+        {
+          "title": "CODH, Nemuro Town in the separate 1 January 1920 MLIT reconstruction",
+          "titleJp": "CODH 1920年1月1日 根室町（国土数値情報版）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0220001.geojson",
+          "editionSha256": "6f2f565ce9b3d2e3792daaf9ee6aa1928223315edbcf8cc3fdbd2be685d60ad9"
+        },
+        {
+          "title": "CODH, Nemuro Town, 31 December 1924, shared mainland ring edges",
+          "titleJp": "CODH 1924年12月31日 根室町（陸上の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220001.geojson",
+          "editionSha256": "21715e1bbb741e685908fc7ab01e92aecf58d8cdfcebc601a990efe4ec13cfc5"
+        },
+        {
+          "title": "CODH, Wada Village, 31 December 1924, separate from Habomai",
+          "titleJp": "CODH 1924年12月31日 和田村（歯舞村と非隣接）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220004.geojson",
+          "editionSha256": "b7e6f9810e23ed3afd108d96cf5f5b22f6abeed8993e8843cab80b7d11a9102f"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1957, unchanged boundary after the amalgamation",
+          "titleJp": "CODH 1957年12月31日 根室市（合併後の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19571231/01/01223A1968.geojson",
+          "editionSha256": "33933b56a7342e410c91d31e9288c446a91cc77c81198e344c7204659f14ae80"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1958, boundary before absorption of Habomai",
+          "titleJp": "CODH 1958年12月31日 根室市（歯舞村編入前の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19581231/01/01223A1968.geojson",
+          "editionSha256": "037fcf2ed6d2b10b43076f697d4635c8bffebb94995a356b19912d4b6b6a1cf0"
+        },
+        {
+          "title": "Nemuro City school reader, map of the former municipalities and their amalgamation",
+          "titleJp": "根室市『社会科副読本ねむろ』127頁、根室市の合併区域図",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/31/bun3.pdf#page=41",
+          "editionSha256": "150d1833de2ca9f02649358039ba2a81074fa9218448f3887f210c2f48297297"
+        }
+      ],
+      "noteJp": "1924年版の復元形状を維持します。占領前までを史料で確認できる島と、その後も存続した根室半島側の郡・村を期間ごとに区別します。半島上の陸境は、1924年の復元資料で根室側と共有する9.011kmです。1920〜1958年のCODH年末版は同じ73辺を記録し、1957年8月1日の合併後は根室市との境界です。別系統の1920年1月版でも隣接関係は一致しますが、座標には差があります。表示期間は1915年の町村制施行と1959年の市編入に基づき、座標は測図からの復元です。",
+      "endBasisJp": "北方領土問題対策協会によると、ソ連軍は9月3日に歯舞群島に及び、5日までに占領しました。周辺の小島・岩礁それぞれの上陸日は確認できていません。"
+    },
+    {
+      "id": "JPN:Nemuro:Habomai:municipality",
+      "names": {
+        "en": "Habomai Village",
+        "ja": "歯舞村"
+      },
+      "country": "JPN",
+      "level": 7,
+      "source": "district:JPN-habomai-municipality",
+      "geometry": "codh-01b0110001",
+      "feature": "codh-01b0110001-mainland-shibotsu-taraku",
+      "boundaryFrom": "JPN:Nemuro:Hanasaki",
+      "from": "1945-09-03",
+      "to": "1945-09-04",
+      "endBasis": "An island-by-island landing map and the Slavinsky chronology date the landings on Shibotsu and Taraku proper to 4 September. Separate landing dates for adjacent small islands are unverified.",
+      "note": "The geometry preserves the original 1924 reconstruction. Periods distinguish documented pre-occupation islands from the mainland district and village that remained in operation. The mainland land boundary is the 9.011 km line shared with neighboring Nemuro in the 1924 reconstruction. Year-end CODH editions reproduce the same 73 edges from 1920 through 1958, initially with Nemuro Town and with Nemuro City following its establishment on 1 August 1957. The separate January 1920 edition confirms the same neighbors with a somewhat different outline. The 1915 notice and 1959 incorporation establish the interval for mainland administration. The coordinates come from the later reconstruction.",
+      "evidence": [
+        {
+          "title": "Official Gazette no. 784, Home Ministry notice no. 11, 16 March 1915, p. 469",
+          "titleJp": "官報第784号469頁、内務省告示第11号",
+          "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+        },
+        {
+          "title": "Home Ministry order no. 1 of 22 February 1906, including Wada Village in Nemuro District",
+          "titleJp": "明治39年2月22日内務省令第1号（根室郡和田村の区域を含む）",
+          "url": "https://hourei.ndl.go.jp/simple/detail?current=-1&lawId=0000008756"
+        },
+        {
+          "title": "National census, population by municipality, 1935, p. 42, including the 1920 counts",
+          "titleJp": "昭和10年国勢調査 市町村別人口、42頁（大正9年人口も収録）",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000007914014#page=3"
+        },
+        {
+          "title": "Nemuro City Museum, Habomai village office and the six former villages",
+          "titleJp": "根室市歴史と自然の資料館「歯舞村役場跡」",
+          "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+        },
+        {
+          "title": "1917 government record identifying Shibotsu and Suisho within Hanasaki District, Habomai Village",
+          "titleJp": "1917年「北海道花咲郡志発島水晶島仮要塞地帯設定」",
+          "url": "https://www.jacar.archives.go.jp/das/meta/C02030809100"
+        },
+        {
+          "title": "Northern Territories Issue Association, chronology of Soviet occupation",
+          "titleJp": "北方領土問題対策協会「ソ連の占拠」",
+          "url": "https://www.hoppou.go.jp/archives/history3.html"
+        },
+        {
+          "title": "Map of the dates of Soviet landings by island",
+          "titleJp": "「北方四島のソ連軍上陸年月日」図",
+          "url": "https://justice.skr.jp/ukishima/20011023d.pdf#page=57"
+        },
+        {
+          "title": "Slavinsky’s Soviet unit chronology, including the September 4 landings",
+          "titleJp": "スラヴィンスキー『千島占領1945年夏』に基づくソ連軍の行動経過",
+          "url": "https://hoppou.blog/2020-09-03-105413/"
+        },
+        {
+          "title": "Nemuro City chronology, amalgamation on 1 August 1957 and incorporation of Habomai on 1 April 1959",
+          "titleJp": "根室市「根室市のあゆみ」昭和32年8月1日の根室市成立と昭和34年4月1日の歯舞村編入",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/7/citywalk.pdf#page=2",
+          "editionSha256": "e7b23137bb673ea40f62f889f83608d8de4e5221f7ebb9600cd01e7862e6692f"
+        },
+        {
+          "title": "CODH, Nemuro Town in the separate 1 January 1920 MLIT reconstruction",
+          "titleJp": "CODH 1920年1月1日 根室町（国土数値情報版）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0220001.geojson",
+          "editionSha256": "6f2f565ce9b3d2e3792daaf9ee6aa1928223315edbcf8cc3fdbd2be685d60ad9"
+        },
+        {
+          "title": "CODH, Nemuro Town, 31 December 1924, shared mainland ring edges",
+          "titleJp": "CODH 1924年12月31日 根室町（陸上の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220001.geojson",
+          "editionSha256": "21715e1bbb741e685908fc7ab01e92aecf58d8cdfcebc601a990efe4ec13cfc5"
+        },
+        {
+          "title": "CODH, Wada Village, 31 December 1924, separate from Habomai",
+          "titleJp": "CODH 1924年12月31日 和田村（歯舞村と非隣接）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220004.geojson",
+          "editionSha256": "b7e6f9810e23ed3afd108d96cf5f5b22f6abeed8993e8843cab80b7d11a9102f"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1957, unchanged boundary after the amalgamation",
+          "titleJp": "CODH 1957年12月31日 根室市（合併後の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19571231/01/01223A1968.geojson",
+          "editionSha256": "33933b56a7342e410c91d31e9288c446a91cc77c81198e344c7204659f14ae80"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1958, boundary before absorption of Habomai",
+          "titleJp": "CODH 1958年12月31日 根室市（歯舞村編入前の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19581231/01/01223A1968.geojson",
+          "editionSha256": "037fcf2ed6d2b10b43076f697d4635c8bffebb94995a356b19912d4b6b6a1cf0"
+        },
+        {
+          "title": "Nemuro City school reader, map of the former municipalities and their amalgamation",
+          "titleJp": "根室市『社会科副読本ねむろ』127頁、根室市の合併区域図",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/31/bun3.pdf#page=41",
+          "editionSha256": "150d1833de2ca9f02649358039ba2a81074fa9218448f3887f210c2f48297297"
+        }
+      ],
+      "noteJp": "1924年版の復元形状を維持します。占領前までを史料で確認できる島と、その後も存続した根室半島側の郡・村を期間ごとに区別します。半島上の陸境は、1924年の復元資料で根室側と共有する9.011kmです。1920〜1958年のCODH年末版は同じ73辺を記録し、1957年8月1日の合併後は根室市との境界です。別系統の1920年1月版でも隣接関係は一致しますが、座標には差があります。表示期間は1915年の町村制施行と1959年の市編入に基づき、座標は測図からの復元です。",
+      "endBasisJp": "島ごとの上陸図とスラヴィンスキーの行動記録で、志発島と多楽島の本島への上陸が9月4日と一致します。周囲の小島は上陸日を確認できていません。"
+    },
+    {
+      "id": "JPN:Nemuro:Habomai:municipality",
+      "names": {
+        "en": "Habomai Village",
+        "ja": "歯舞村"
+      },
+      "country": "JPN",
+      "level": 7,
+      "source": "district:JPN-habomai-municipality",
+      "geometry": "codh-01b0110001",
+      "feature": "codh-01b0110001-mainland",
+      "boundaryFrom": "JPN:Nemuro:Hanasaki",
+      "from": "1945-09-04",
+      "to": "1959-04-01",
+      "endBasis": "Mainland administration continued until Nemuro City incorporated Habomai on 1 April 1959.",
+      "note": "The geometry preserves the original 1924 reconstruction. Periods distinguish documented pre-occupation islands from the mainland district and village that remained in operation. The mainland land boundary is the 9.011 km line shared with neighboring Nemuro in the 1924 reconstruction. Year-end CODH editions reproduce the same 73 edges from 1920 through 1958, initially with Nemuro Town and with Nemuro City following its establishment on 1 August 1957. The separate January 1920 edition confirms the same neighbors with a somewhat different outline. The 1915 notice and 1959 incorporation establish the interval for mainland administration. The coordinates come from the later reconstruction.",
+      "evidence": [
+        {
+          "title": "Official Gazette no. 784, Home Ministry notice no. 11, 16 March 1915, p. 469",
+          "titleJp": "官報第784号469頁、内務省告示第11号",
+          "url": "https://dl.ndl.go.jp/pid/2952891/1/3"
+        },
+        {
+          "title": "Home Ministry order no. 1 of 22 February 1906, including Wada Village in Nemuro District",
+          "titleJp": "明治39年2月22日内務省令第1号（根室郡和田村の区域を含む）",
+          "url": "https://hourei.ndl.go.jp/simple/detail?current=-1&lawId=0000008756"
+        },
+        {
+          "title": "National census, population by municipality, 1935, p. 42, including the 1920 counts",
+          "titleJp": "昭和10年国勢調査 市町村別人口、42頁（大正9年人口も収録）",
+          "url": "https://www.e-stat.go.jp/stat-search/file-download?fileKind=2&statInfId=000007914014#page=3"
+        },
+        {
+          "title": "Nemuro City Museum, Habomai village office and the six former villages",
+          "titleJp": "根室市歴史と自然の資料館「歯舞村役場跡」",
+          "url": "https://www.city.nemuro.hokkaido.jp/lifeinfo/kakuka/kyoikuiinkai/kyoikushiryokan/siryoukann/shisekihyochu/6694.html"
+        },
+        {
+          "title": "1917 government record identifying Shibotsu and Suisho within Hanasaki District, Habomai Village",
+          "titleJp": "1917年「北海道花咲郡志発島水晶島仮要塞地帯設定」",
+          "url": "https://www.jacar.archives.go.jp/das/meta/C02030809100"
+        },
+        {
+          "title": "Northern Territories Issue Association, chronology of Soviet occupation",
+          "titleJp": "北方領土問題対策協会「ソ連の占拠」",
+          "url": "https://www.hoppou.go.jp/archives/history3.html"
+        },
+        {
+          "title": "Map of the dates of Soviet landings by island",
+          "titleJp": "「北方四島のソ連軍上陸年月日」図",
+          "url": "https://justice.skr.jp/ukishima/20011023d.pdf#page=57"
+        },
+        {
+          "title": "Slavinsky’s Soviet unit chronology, including the September 4 landings",
+          "titleJp": "スラヴィンスキー『千島占領1945年夏』に基づくソ連軍の行動経過",
+          "url": "https://hoppou.blog/2020-09-03-105413/"
+        },
+        {
+          "title": "Nemuro City chronology, amalgamation on 1 August 1957 and incorporation of Habomai on 1 April 1959",
+          "titleJp": "根室市「根室市のあゆみ」昭和32年8月1日の根室市成立と昭和34年4月1日の歯舞村編入",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/7/citywalk.pdf#page=2",
+          "editionSha256": "e7b23137bb673ea40f62f889f83608d8de4e5221f7ebb9600cd01e7862e6692f"
+        },
+        {
+          "title": "CODH, Nemuro Town in the separate 1 January 1920 MLIT reconstruction",
+          "titleJp": "CODH 1920年1月1日 根室町（国土数値情報版）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19200101/01/01B0220001.geojson",
+          "editionSha256": "6f2f565ce9b3d2e3792daaf9ee6aa1928223315edbcf8cc3fdbd2be685d60ad9"
+        },
+        {
+          "title": "CODH, Nemuro Town, 31 December 1924, shared mainland ring edges",
+          "titleJp": "CODH 1924年12月31日 根室町（陸上の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220001.geojson",
+          "editionSha256": "21715e1bbb741e685908fc7ab01e92aecf58d8cdfcebc601a990efe4ec13cfc5"
+        },
+        {
+          "title": "CODH, Wada Village, 31 December 1924, separate from Habomai",
+          "titleJp": "CODH 1924年12月31日 和田村（歯舞村と非隣接）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19241231/01/01B0220004.geojson",
+          "editionSha256": "b7e6f9810e23ed3afd108d96cf5f5b22f6abeed8993e8843cab80b7d11a9102f"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1957, unchanged boundary after the amalgamation",
+          "titleJp": "CODH 1957年12月31日 根室市（合併後の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19571231/01/01223A1968.geojson",
+          "editionSha256": "33933b56a7342e410c91d31e9288c446a91cc77c81198e344c7204659f14ae80"
+        },
+        {
+          "title": "CODH, Nemuro City, 31 December 1958, boundary before absorption of Habomai",
+          "titleJp": "CODH 1958年12月31日 根室市（歯舞村編入前の共有辺）",
+          "url": "https://geoshape.ex.nii.ac.jp/city/geojson/19581231/01/01223A1968.geojson",
+          "editionSha256": "037fcf2ed6d2b10b43076f697d4635c8bffebb94995a356b19912d4b6b6a1cf0"
+        },
+        {
+          "title": "Nemuro City school reader, map of the former municipalities and their amalgamation",
+          "titleJp": "根室市『社会科副読本ねむろ』127頁、根室市の合併区域図",
+          "url": "https://www.city.nemuro.hokkaido.jp/material/files/group/31/bun3.pdf#page=41",
+          "editionSha256": "150d1833de2ca9f02649358039ba2a81074fa9218448f3887f210c2f48297297"
+        }
+      ],
+      "noteJp": "1924年版の復元形状を維持します。占領前までを史料で確認できる島と、その後も存続した根室半島側の郡・村を期間ごとに区別します。半島上の陸境は、1924年の復元資料で根室側と共有する9.011kmです。1920〜1958年のCODH年末版は同じ73辺を記録し、1957年8月1日の合併後は根室市との境界です。別系統の1920年1月版でも隣接関係は一致しますが、座標には差があります。表示期間は1915年の町村制施行と1959年の市編入に基づき、座標は測図からの復元です。",
+      "endBasisJp": "本土側では、1959年4月1日に根室市へ編入されるまで歯舞村が存続しました。"
     }
   ]
 }

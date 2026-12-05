@@ -2161,7 +2161,7 @@ data/cshapes.js                   歴史的国境（CShapes 2.0・1886-01-01〜2
                                   持ち主と期間・CShapes に無い単位）は `scripts/cshapes/review.json` が述べ、
                                   `scripts/build-cshapes.mjs --review` が束に当てる（冪等。読者への註は束の
                                   `review.notes`＝カードの説明行）。地域を切る線（`regions`）は CShapes 自身の行・
-                                  OpenHistoricalMap の版を固定した関係・条約が座標で述べる線から導き、`--regions` が
+                                  OpenHistoricalMap の版を固定した関係・条約が座標で述べる線・版を固定したNLSCとCODHの陸地から導き、`--regions` が
                                   `scripts/cshapes/regions.json` に撮る（切り方は `scripts/cshapes/cuts.mjs`）。調印日で記録された変化の
                                   候補は `--effective` が Wikidata に訊いて `scripts/cshapes/effective.json` に撮り
                                   （`scripts/cshapes/effective.mjs`）、`--check` が全候補の判定を求める
