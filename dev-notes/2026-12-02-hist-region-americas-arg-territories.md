@@ -109,3 +109,7 @@ PR のサイトビルドは合格した。依存関係監査では main と同�
 ## コロンビアの再編発効日
 
 カリの地点履歴は1910年4月30日に Valle del Cauca を返していた。元データが年精度の1910年から1月1日に正規化されていたため、政令340の適用を確認できる8県の開始日を5月1日にそろえた。61タイルを読み、開始日と同じ階層を持つ線の関係を照合した。前の資料を別の期間を持つ線に転用しないよう、日付を補正するタイルの識別で終了日の記載なしを区別した。 [コロンビア最高裁が収録した政令340](https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15)
+
+### ナヤ川の沿岸区分
+
+1908年10月1日に同時に発効した政令916号と995号を照合し、カリ県とポパヤン県の太平洋沿岸部をナヤ川の両側に配置する。政令1181号がナヤ川をブエナベントゥラの南境と確認する。ロペス・デ・ミカイとティンビキに対応する現行部品は計5,425 km²。グアピに対応する2,568 km²も史料に従ってポパヤン県の復元に含める。河口周辺の各時点の流路は測量図で確認できていないため、現行の行政部品に基づく概略形状とする。1910年5月1日にカリとブガはバジェ県に、ポパヤンはカウカ県に移る。 [政令995号](https://www.bibliotecadigitaldebogota.gov.co/resources/2095158/) [政令1181号](https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=10) [政令340号](https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15)

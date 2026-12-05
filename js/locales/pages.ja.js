@@ -550,6 +550,7 @@ window.IntMapPageI18N.define('ja', {
      js/reference-data.js の `use:{en,jp}` から移設。英語版と同じ場所に置くことで
      scripts/i18n-pages-audit.mjs の測定対象（＝英語文書の全パス）に入る。 */
   sourceUse: {
+    "Instituto Geográfico Nacional (Argentina) — Límite internacional and Hitos internacionales": "アルゼンチン国立地理院が測量した国境線と標柱をもとに、照合済みのウア・ウムの境界を描きます。",
     "PLATEAU 3D city models (MLIT Japan)": "PLATEAU カタログが公開する日本の市区（約450。手書きでなくカタログから導出）の建物モデル（屋根・壁・テクスチャ。公開されていれば LOD2、なければ LOD1）。視界の近くのものだけを、その土地のジオイド高（国土地理院）で下げて地面に合わせて表示します。レイヤーがオンの間、国土交通省 Project PLATEAU から 3D Tiles として読み込みます。3D地球儀エンジンでのみ表示されます。",
     "3D BAG (Netherlands 3D buildings)": "オランダ全土の LoD2.2 建物モデル。国の建物登録（BAG）と標高データから TU Delft の 3D geoinformation グループと 3DGI が作成。3D都市モデルのレイヤーがオンでオランダの都市を表示している間、3D Tiles として読み込み、その土地のジオイド高（EGM2008）で下げて地面に合わせます。CC BY 4.0。3D地球儀エンジンでのみ表示されます。",
     "Re:Earth Buildings (worldwide 3D buildings)": "Eukarya Inc.（Re:Earth）が Overture Maps と OpenStreetMap から作った、世界の建物の押し出しモデル。3D都市モデルのレイヤーがオンで都市を拡大している間、3D Tiles として読み込み、その土地のジオイド高（EGM2008）で下げて地面に合わせます。より良い地域モデル（PLATEAU・3D BAG）が開いている範囲では描きません。高さは出典が述べていればその値、なければ推定です。ODbL 1.0。稼働保証のないベストエフォートのサービスなので、足跡の押し出しレイヤーが代替として残ります。3D地球儀エンジンでのみ表示されます。",
@@ -763,6 +764,7 @@ window.IntMapPageI18N.define('ja', {
     "Nejjar (University of Oxford) — Palestine 1896 and Syria and Lebanon 1926 administrative boundaries (CC0 1.0)": "1896 年のオスマン帝国のエルサレムとレバノン山の自治県、および 1926 年のフランス委任統治下の諸国。その年に限り、OpenHistoricalMap に記録が無い土地で描く。",
     "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)": "ローマの属州。バリントン・アトラスが描く西暦 117 年の姿と、ヴェローナ表が示す 303〜324 年ごろの姿の 2 時点に限って描く。",
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "紀元前60年の共和政ローマの一部の属州を描いた概略境界です。属州の編成は共和政の行政史研究と照合しました。",
+    "Belgian State Archives — 1374 charters of Brabant": "ベルギー国立公文書館の文書目録が記録するブラバントの公爵称号を、Chronos で当時の政体名を確認する典拠に使います。",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "1374年の成人数調査に基づく研究で、所属が確認できる地方区分を結合して復元したブラバント公領の6課税管区です。",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "著者らが作成した1789年フランスの地方裁判管区の図を結合して復元した財務管区と関連地域です。",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "スペイン領アメリカの州（1701–1808 年、年ごとに）。CC BY-NC-SA のため、非商用の別ファイルに分けて持つ。",

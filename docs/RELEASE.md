@@ -163,7 +163,7 @@ after enabling.
 
 永続ジョブは、独立ワーカーへ投入した演算をジョブと入力版から導いた同じ識別子で照会する。待ち行列から実行に移るまでの時間はプログラムの実行期限に含めない。Edge 側の接続が切れても同じワーカープロセスから結果を取得できる。ワーカーの再起動で未回収の状態が失われたときは、版を照合した入力から再実行する。DB が成果物を確定してから、ワーカー上の一時結果を解放する。Python と DuckDB は実際のインタープリターとコンテナイメージの版を結果に残す。
 
-Python と DuckDB を提供するホストでは `docker build -t intmap-atlas-program services/atlas-compute` で実行イメージを作り、ワーカーの `ATLAS_COMPUTE_IMAGE` に配備したイメージ名を設定する。各実行はネットワークなし、ホストのファイルのマウントなし、読み取り専用のルートと使い捨て作業領域で動く。外部計算を追加する場合は、ワーカー側に `ATLAS_COMPUTE_MCP_URL`、`ATLAS_COMPUTE_MCP_TOOLS`（読み取り専用を確認したツール名のカンマ区切り）、必要なら `ATLAS_COMPUTE_MCP_TOKEN` を設定する。Supabase 側の `ATLAS_COMPUTE_PROGRAMS` には接続先で稼働を確認できた方式だけをカンマ区切りで指定する（`python`、`duckdb`、`mcp`）。
+Python と DuckDB を提供するホストでは `docker build -t intmap-atlas-program services/atlas-compute` で実行イメージを作り、ワーカーの `ATLAS_COMPUTE_IMAGE` に配備したイメージ名を設定する。このイメージは固定版 DuckDB 用の署名済み Spatial 拡張を同梱する。各実行はネットワークなし、ホストのファイルのマウントなし、読み取り専用のルートと使い捨て作業領域で動く。外部計算を追加する場合は、ワーカー側に `ATLAS_COMPUTE_MCP_URL`、`ATLAS_COMPUTE_MCP_TOOLS`（読み取り専用を確認したツール名のカンマ区切り）、必要なら `ATLAS_COMPUTE_MCP_TOKEN` を設定する。Supabase 側の `ATLAS_COMPUTE_PROGRAMS` には接続先で稼働を確認できた方式だけをカンマ区切りで指定する（`python`、`duckdb`、`duckdb-spatial`、`mcp`）。
 
 ## Supabase: Edge Functions and migrations
 

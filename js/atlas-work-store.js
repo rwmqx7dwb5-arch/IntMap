@@ -294,7 +294,7 @@ const unmet = (ws, needs) => {
   if (p.language.indexOf(lang) < 0) out.push('language:' + lang);
   if (n.binaryFiles && !p.binaryFiles) out.push('binaryFiles');
   if (n.network && !p.network) out.push('network');
-  if (n.geometry && !p.geometry) out.push('geometry');
+  if (n.geometry && (!p.geometry || (lang !== 'none' && Array.isArray(p.geometryLanguages) && !p.geometryLanguages.includes(lang)))) out.push('geometry');
   if (n.persistFiles && !p.persistFiles) out.push('persistFiles');
   const packages = arr(n.packages);
   if (packages.length && lang === 'python' && (!p.packages

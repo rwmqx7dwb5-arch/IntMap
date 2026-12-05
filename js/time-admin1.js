@@ -214,7 +214,7 @@ export function timeAdmin1(HOST) {
          of which 1,142 and 1,600 end before 1800.
 
        The fallback geometry now uses 0.004° / 4 decimals in both tiers. Measured
-       2026-09-15: data/hist-admin1.js is 41,460,688 B (2026-12-04, after the reviewed handover, calendar dates and dispute spans
+       2026-09-15: data/hist-admin1.js is 41,463,967 B (2026-12-04, after the reviewed handover, calendar dates and dispute spans
        were written into its `dates` and its tile `lines`, and one withdrawn relation left it; the rings did not move) and 2,180,014 vertices;
        data/hist-admin2.js is 40,660,646 B and 1,871,841 vertices (LF bytes); and (#R719)
        data/hist-admin3.js is 1,165,187 B and 39,725 vertices.
@@ -1563,14 +1563,31 @@ export function timeAdmin1(HOST) {
        when both are drawn, so the count at the reader's date is the pairs whose two rows are on the map. */
     const _know = (function () {
       const SRC = 'imta-know-src', LSRC = 'imta-know-lbl-src', FILL = 'imta-know-fill', LBL = 'imta-know-lbl', IMG = 'imta-know-hatch';
-      let mod = null, seq = 0, timer = 0, sig = null, last = null, published = null, ledger = null, ledgerP = null, img = false, pending = null;
+      let mod = null, seq = 0, timer = 0, sig = null, last = null, published = null, ledger = null, ledgerP = null, img = false, pending = null, landP = null;
+      let coastFrame = null, coastShapes = null;
+      function coastSnapshot() {
+        const borders = eraBorders(), when = borders?.drawnAt?.();
+        if (!when || !lastWhen || _ymd(when.y, when.m, when.d) !== _ymd(...partsOfDay(lastWhen))) return null;
+        const frame = borders.currentFC();
+        if (frame !== coastFrame) {
+          coastFrame = frame;
+          // The Natural Earth supplements reuse the reference land below.
+          // OSM supplements can include smaller islands outside that reference.
+          const shapes = (frame?.features || [])
+            .filter(f => f.properties?._coastSnap && f.properties._coastSrc === 'osm').map(f => f.geometry);
+          if (shapes.length !== (coastShapes?.length || 0) || shapes.some((shape, i) => shape !== coastShapes?.[i]))
+            coastShapes = shapes.length ? shapes : null;
+        }
+        return coastShapes;
+      }
       function currentCollection() {
         const fc = T1.sent();
         // The dated rows arrive before continuity evidence. Computing with its lists still
         // undefined turns that intermediate frame into an apparently completed 0% result.
         return active && fc?.newer ? fc : null;
       }
-      const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang && sig[3] === fc.unknown;
+      const measured = fc => !!fc && sig?.[0] === fc && sig[1] === fc.newer && sig[2] === HOST.lang &&
+        sig[3] === fc.unknown && sig[4] === coastSnapshot();
       const ready = () => published === lastWhen && measured(currentCollection());
       function declare() {
         published = lastWhen;
@@ -1580,6 +1597,9 @@ export function timeAdmin1(HOST) {
       const load = () => mod || (mod = Promise.all([
         import('./hist-knowledge-hatch.js'), import('../src/hist-knowledge-worker-client.js'),
       ]).catch(() => { mod = null; return null; }));
+      function loadLand() {
+        return landP ||= HOST.loadNECountries('10m').then(fc => fc.features, () => { landP = null; return null; });
+      }
       function claims() {
         if (ledger) return Promise.resolve(ledger);
         if (ledgerP) return ledgerP;
@@ -1649,17 +1669,20 @@ export function timeAdmin1(HOST) {
         if (!fc) { cancelPending(); return; }
         if (ready()) return;
         if (measured(fc)) { declare(); return; }
-        const { newer, unknown } = fc, lang = HOST.lang;
-        if (pending?.fc === fc && pending.newer === newer && pending.unknown === unknown && pending.lang === lang) return;
+        const { newer, unknown } = fc, lang = HOST.lang, coast = coastSnapshot();
+        if (pending?.fc === fc && pending.newer === newer && pending.unknown === unknown &&
+            pending.lang === lang && pending.coast === coast) return;
         cancelPending();
         const my = ++seq;
-        const ticket = pending = { fc, newer, unknown, lang };
+        const ticket = pending = { fc, newer, unknown, lang, coast };
         const current = () => my === seq && currentCollection() === fc &&
-          fc.newer === newer && fc.unknown === unknown && HOST.lang === lang;
+          fc.newer === newer && fc.unknown === unknown && HOST.lang === lang && coast === coastSnapshot();
         try {
-          const modules = await load();
-          if (!modules || !current()) return;
+          const needsLand = newer.length > 0 || !!unknown?.length;
+          const [modules, earth] = await Promise.all([load(), needsLand ? loadLand() : []]);
+          if (!modules || (needsLand && !earth?.length) || !current()) return;
           const [M, { startHistoricalCoverage }] = modules;
+          const land = earth.flatMap(f => M.polysOf(f.geometry)).concat((coast || []).flatMap(M.polysOf));
           /* (hist-admin-continuity) THE GROUND THE MAP CANNOT ANSWER FOR is no longer «every polity without a unit»: where a
              tracking source covers today's units unchanged, today's are drawn (js/admin-continuity.js). What is unanswered is
              the ground of today's units no source covers at this date, or that are stated to have begun later, where no unit
@@ -1673,7 +1696,7 @@ export function timeAdmin1(HOST) {
             g.polys.push(...polys);
           }
           const units = fc.features.map(f => ({ polys: M.polysOf(f.geometry) }));
-          const request = startHistoricalCoverage(pol, units, M.unknownGround);
+          const request = startHistoricalCoverage(pol, units, M.unknownGround, land);
           ticket.cancel = request.cancel;
           const [r, by] = await Promise.all([request.promise, claims()]);
           if (!r || !current()) return;
@@ -1693,7 +1716,7 @@ export function timeAdmin1(HOST) {
           L.setSourceData(LSRC, r.labels);
           if (!current() || !L.has(FILL) || !L.has(LBL)) return;
           last = { pct: r.measure.pct, pctArea: r.measure.pctArea, none: r.measure.zero, partial: r.measure.partial, full: r.measure.full, claims: k };
-          sig = [fc, newer, lang, unknown];
+          sig = [fc, newer, lang, unknown, coast];
           declare();
         } finally {
           if (pending === ticket) pending = null;
