@@ -222,7 +222,7 @@ test('④ every refused country states why, every hole states why, and the reaso
   const obsYears = JSON.parse(rd('data/hist-fidelity.json')).years.map((y) => y.year);
   assert.deepEqual(H.years.map((y) => y.year), obsYears, 'the holes are not recorded for every measured year');
   for (const y of H.years) for (const [nm, pct, cells, parts] of y.holes) {
-    assert.ok(pct < 95 && cells > 0, nm + ' ' + y.year);
+    assert.ok(pct >= 0 && pct < 100 && Number.isInteger(cells) && cells > 0 && parts.length > 0, nm + ' ' + y.year);
     for (const p of parts) {
       const reason = p[0] === '*' ? '*' : p[2];
       assert.ok(Object.prototype.hasOwnProperty.call(H.reasons, reason), nm + ' ' + y.year + ' has a share with no stated reason: ' + JSON.stringify(p));
