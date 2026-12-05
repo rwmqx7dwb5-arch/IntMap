@@ -460,6 +460,16 @@ test('a date-ranked tile replaces only its painted interval and cannot erase a f
   assert.equal(H.sides(10.25, 40).find(f => f.recordName === 'U0').tiles, 'absent');
 });
 
+test('rendered multiline fragments certify each component without filling the gaps', () => {
+  const drawn = { type: 'Feature', geometry: { type: 'MultiLineString',
+    coordinates: [[[10, 40], [10.2, 40]], [[10.4, 40], [10.6, 40]]] } };
+  const index = detailedLineCoverage([drawn]);
+  assert.equal(index(10.1, 40), true);
+  assert.equal(index(10.3, 40), false);
+  assert.equal(index(10.5, 40), true);
+  assert.equal(index.mayCover([10.4, 40], [10.55, 40]), true);
+});
+
 test('#R700 ③ 深い層は縮尺で閉じている——2本の束の線が同時に出る条件の一つ', async () => {
   const T = tiers(), deep = T.filter((t) => t.displayLevel > 1);
   assert.ok(deep.length, '深い層が1つも見つからない');

@@ -368,7 +368,12 @@ test('地方区分の境界が Chronos に従う — 現在・1900年・スイ�
      取りに行くことは、この旅行の最後（Now へ戻る直前）に読む——そのころには十分な時間が経っている
      ので、15 MB の解決をこの1本の律速にしない。 */
   await page.waitForFunction(() => {
-    try { return window.__imap.queryRenderedFeatures({ layers: ["imta2-vt-line", "imta2-vto-line"] }).length > 0; } catch (_) { return false; }
+    try {
+      const m = window.__imap;
+      // The dated hierarchy may draw these same tile supplies on a rank layer.
+      const layers = m.getStyle().layers.filter(({id}) => /^imta2-vt(?:o)?-line(?:-rank-\d+)?$/.test(id)).map(({id}) => id);
+      return layers.length > 0 && m.queryRenderedFeatures({ layers }).length > 0;
+    } catch (_) { return false; }
   }, null, { timeout: 60000, polling: 250 });
   await eraDrawn(page);
 

@@ -1155,7 +1155,11 @@ export function timeAdmin1(HOST) {
         return Math.min(PRESENT_EPS_KM, Math.max(0.0001, d?.precision?.targetTolerance || d?.tolerance || 0) * 111.32);
       };
       function projectOn(nearest, point, tolerance) {
-        const kx = 111.32 * Math.cos(point[1] * Math.PI / 180);
+        const cos = Math.cos(point[1] * Math.PI / 180);
+        const kx = 111.32 * cos;
+        // Search only as far as the accepted projection. Allow for the index's
+        // clamped longitude metric near the poles and rounding of kilometre scales.
+        const search = Math.min(PRESENT_EPS_KM, tolerance * Math.max(1.01, 0.05 / cos));
         let best = null, distance = tolerance;
         nearest(point[0], point[1], (x, y) => {
           const test = Math.hypot((x - point[0]) * kx, (y - point[1]) * 110.57);
@@ -1163,7 +1167,7 @@ export function timeAdmin1(HOST) {
           distance = test;
           best = [x, y];
           return true;
-        });
+        }, search);
         return best;
       }
       function coveredInterval(nearest, a, b, tolerance) {
