@@ -2227,7 +2227,7 @@ data/border-detail/               拡大表示用の境界線。OHM の 3 層は
                                   ⚠ **git の外**（`data-assets.json`）。`npm run data:pull` が共有ストアへの
                                   リンクを置く。再生成の前に `node scripts/data-assets.mjs materialize border-detail`
 data/hist-admin1.js               歴史的な第1級行政区分（OpenHistoricalMap・CC0 1.0・`window.__HISTADM1`・
-                                  4,836件／rings 8,278・41.47 MB）。上と**同じリングプール形式の
+                                  4,836件／rings 8,278・41.48 MB）。上と**同じリングプール形式の
                                   JS リテラル**で、既知の日付は日単位・開始日を含み終了日を含まない。
                                   生成は scripts/build-hist-admin1.mjs。
                                   ⚠ **各行の列 10 は OHM の relation id**——クリックしたとき、その 1 件だけを
