@@ -3,6 +3,16 @@
   "sendsCodes": "nothing | coordinates | area | query-text | url | identifier | credential-prefix | content | page-visit (scripts/outbound-hosts.mjs SENDS)",
   "hosts": [
     {
+      "host": "agatha.arch.be",
+      "what": "Belgian State Archives charter inventory",
+      "link": "Only a reader-opened citation in the historical polity provenance card; the map does not fetch archive records."
+    },
+    {
+      "host": "pure.uva.nl",
+      "what": "University of Amsterdam research publications",
+      "link": "Only a reader-opened citation in the historical polity provenance card; the map does not fetch the publication."
+    },
+    {
       "host": "transport.data.gouv.fr",
       "what": "French public timetable catalogue and schedule credits",
       "link": "publisher links in the timetable results and dataset credits. The catalogue is built offline, and public archive retrieval uses the existing file relay."
@@ -1400,6 +1410,11 @@
       "host": "mistral.ai",
       "what": "data-centre source citation",
       "link": "the source citation of a data-centre record, shown as a hyperlink (<a href>) in the data-centre popup (js/datacenters.js p.src); never fetched"
+    },
+    {
+      "host": "mjp.univ-perp.fr",
+      "what": "Article 6 of the 1904 Franco-Spanish Convention cited for the Tarfaya boundary",
+      "link": "a reader-opened source link on the boundary provenance card; the map does not fetch the treaty"
     },
     {
       "host": "mts*.google.com",

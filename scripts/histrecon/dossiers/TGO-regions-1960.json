@@ -5,7 +5,7 @@
   "from": "1960-04-27",
   "to": "1981-06-22"
  },
- "polityNote": "Togo from independence 1960-04-27 to the eve of Loi 81-9 (in force 1981-06-23; from then TGO.json draws the five regions on finer region atoms). Atoms: the prefectures of 2017 (OpenStreetMap via geoBoundaries TGO ADM2, 37 units with Lomé commune separate). Regions are unions of whole circonscriptions (Loi 60-4, Décret 65-148); every prefecture created later was cut from circonscriptions of one region except Sotouboua (1968), which is withheld before 1968. From 1965 the regions were the five « régions économiques » of Décret 65-148, the first level above the circonscriptions. ① Areas (union of atoms / published): Plateaux 1968– (c.1970 16,975; 2015 16,975): 17249/16975 km² = 1.016; Centrale 1968–81 (c.1970): 20270/20450 km² = 0.991; Kara 1965–81 (c.1970): 4562/4362 km² = 1.046; Savanes 1965– (c.1970 8,602): 8698/8602 km² = 1.011; Maritime (c.1970 6,395): 6226/6395 km² = 0.974; Kara 1981– (2015 11,738): 11502/11738 km² = 0.980; Centrale 1981– (2015 13,317): 13329/13317 km² = 1.001; Sotouboua+Blitta+Mô vs Sotouboua circonscription (c.1970): 7686/7490 km² = 1.026; Bassar+Dankpen vs Bassari circonscription (c.1970): 5947/6330 km² = 0.940.",
+ "polityNote": "Togo from independence 1960-04-27 to the eve of Loi 81-9 (in force 1981-06-23; from then TGO.json draws the five regions on finer region atoms). Atoms: the prefectures of 2017 (OpenStreetMap via geoBoundaries TGO ADM2, 37 units with Lomé commune separate). Regions are unions of whole circonscriptions (Loi 60-4, Décret 65-148); every prefecture created later was cut from circonscriptions of one region except Sotouboua (1968), whose pre-1968 parts are drawn approximately (Blitta with Plateaux, Sotouboua and Plaine du Mô with Centrale). From 1965 the regions were the five « régions économiques » of Décret 65-148, the first level above the circonscriptions. ① Areas (union of atoms / published): Plateaux 1968– (c.1970 16,975; 2015 16,975): 17249/16975 km² = 1.016; Centrale 1968–81 (c.1970): 20270/20450 km² = 0.991; Kara 1965–81 (c.1970): 4562/4362 km² = 1.046; Savanes 1965– (c.1970 8,602): 8698/8602 km² = 1.011; Maritime (c.1970 6,395): 6226/6395 km² = 0.974; Kara 1981– (2015 11,738): 11502/11738 km² = 0.980; Centrale 1981– (2015 13,317): 13329/13317 km² = 1.001; Sotouboua+Blitta+Mô vs Sotouboua circonscription (c.1970): 7686/7490 km² = 1.026; Bassar+Dankpen vs Bassari circonscription (c.1970): 5947/6330 km² = 0.940.",
  "units": [
   {
    "id": "TGO:Maritime@1960",
@@ -63,6 +63,69 @@
     {
      "from": "1960-04-27",
      "precision": "day",
+     "to": "1968-01-26",
+     "atoms": [
+      "TGO-ADM2-56601680B28886338508193",
+      "TGO-ADM2-56601680B4042875560778",
+      "TGO-ADM2-56601680B43372711183576",
+      "TGO-ADM2-56601680B48376088277440",
+      "TGO-ADM2-56601680B48471181858151",
+      "TGO-ADM2-56601680B49010054481747",
+      "TGO-ADM2-56601680B64184766281932",
+      "TGO-ADM2-56601680B67578860005589",
+      "TGO-ADM2-56601680B83789166363061",
+      "TGO-ADM2-56601680B91306020007274",
+      "TGO-ADM2-56601680B95177776630805",
+      "TGO-ADM2-56601680B97066679611380",
+      "TGO-ADM2-56601680B98633254865748"
+     ],
+     "sources": [
+      {
+       "url": "https://publication.lecames.org/index.php/hum/article/download/483/328",
+       "title": "T. A. Noyoulewa (Université de Kara), « Le couple population / territoire dans les découpages administratifs au Togo », Revue CAMES",
+       "says": "Loi 60-4 (10 Feb 1960): four regions, 17 circonscriptions. Décret 65-148 (18 Sep 1965): five economic regions, Kara taken from three Centrale and one Savanes circonscription. Loi 81-9 (23 Jun 1981) moved Bassar and Bafilo to Kara.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://publication.lecames.org/index.php/hum/article/download/483/328",
+       "title": "T. A. Noyoulewa, « Le couple population / territoire … au Togo », Revue CAMES — sub-prefectures and the 2009 law",
+       "says": "Loi 81-9 made 9 posts sub-prefectures inside their prefectures (raised to prefectures in 1992); Loi 2009-027 created Anié from five Ogou cantons and the Plaine du Mô from Sotouboua cantons.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/ytg.html",
+       "title": "Statoids — Prefectures of Togo (change history and c. 1970 table)",
+       "says": "Sotouboua created 1968-01-26 from parts of Atakpamé and Sokodé; later splits stay inside regions. Its c. 1970 table gives each circonscription a region and area (Sotouboua in Centrale; Kandé, Lama-Kara, Niamtougou, Pagouda in Kara).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Prefectures_of_Togo&oldid=1363685402",
+       "title": "Wikipedia — Prefectures of Togo (oldid 1363685402)",
+       "says": "Lists the prefectures of each of the five regions (Savanes, Kara, Centrale, Plateaux, Maritime).",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/utg.html",
+       "title": "Statoids — Regions of Togo",
+       "says": "Gives the four regions about 1960 with areas: Centrale 19,940 km², Plateaux 20,430 km², Maritime 6,100, Savanes 10,130.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/ytg.html",
+       "title": "Statoids — Prefectures of Togo (change history and c. 1970 table)",
+       "says": "Sotouboua circonscription formed 1968-01-26 from parts of Atakpamé and Sokodé and placed in Centrale; in the c. 1970 table Plateaux measures 16,975 km² and Sotouboua 7,490 km².",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "dateNote": "Until 1968-01-26 the region also held the part of Atakpamé circonscription that went into Sotouboua; drawn as today's Blitta prefecture (see line).",
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1960–68 Atakpamé/Sokodé line inside today's Sotouboua, Blitta and Plaine du Mô is not stated canton by canton; Blitta is given to Plateaux and the other two to Centrale because the areas fit: Plateaux lost about 3,455 km² in 1968 (Blitta atom 3,227 km²) and the 1960 Centrale (19,940 km²) matches its atoms plus Sotouboua and Mô (19,897 km²), Plateaux 1960 (20,430 km²) its atoms plus Blitta (20,475 km²)."
+     }
+    },
+    {
+     "from": "1968-01-26",
+     "precision": "day",
      "to": "1981-06-23",
      "atoms": [
       "TGO-ADM2-56601680B28886338508193",
@@ -104,7 +167,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Until 1968-01-26 the region also held the Atakpamé part of today's Sotouboua/Blitta/Plaine du Mô (withheld, see unresolved). Since 1968 its outer line is the c. 1970 Plateaux: 16,975 km² then and in 2015."
+     "dateNote": "Since 1968 its outer line is the c. 1970 Plateaux: 16,975 km² then and in 2015."
     }
    ]
   },
@@ -125,8 +188,10 @@
       "TGO-ADM2-56601680B12598387573686",
       "TGO-ADM2-56601680B14222633765071",
       "TGO-ADM2-56601680B17532793096074",
+      "TGO-ADM2-56601680B24632394959352",
       "TGO-ADM2-56601680B44378348729827",
       "TGO-ADM2-56601680B44914344892125",
+      "TGO-ADM2-56601680B47682688566924",
       "TGO-ADM2-56601680B59731994726086",
       "TGO-ADM2-56601680B89390870579143"
      ],
@@ -142,9 +207,25 @@
        "title": "Statoids — Regions of Togo",
        "says": "Four regions about 1960 (Centrale 19,940 km², Maritime 6,100, Plateaux 20,430, Savanes 10,130); Kara region formed from parts of Centrale and Savanes; five regions since.",
        "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/utg.html",
+       "title": "Statoids — Regions of Togo",
+       "says": "Gives the four regions about 1960 with areas: Centrale 19,940 km², Plateaux 20,430 km², Maritime 6,100, Savanes 10,130.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/ytg.html",
+       "title": "Statoids — Prefectures of Togo (change history and c. 1970 table)",
+       "says": "Sotouboua circonscription formed 1968-01-26 from parts of Atakpamé and Sokodé and placed in Centrale; in the c. 1970 table Plateaux measures 16,975 km² and Sotouboua 7,490 km².",
+       "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Without the part of today's Sotouboua/Blitta/Plaine du Mô that was Sokodé circonscription before 1968 (see unresolved)."
+     "dateNote": "With the part of Sokodé circonscription that went into Sotouboua in 1968, drawn as today's Sotouboua and Plaine du Mô prefectures (see line).",
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1960–68 Atakpamé/Sokodé line inside today's Sotouboua, Blitta and Plaine du Mô is not stated canton by canton; Blitta is given to Plateaux and the other two to Centrale because the areas fit: Plateaux lost about 3,455 km² in 1968 (Blitta atom 3,227 km²) and the 1960 Centrale (19,940 km²) matches its atoms plus Sotouboua and Mô (19,897 km²), Plateaux 1960 (20,430 km²) its atoms plus Blitta (20,475 km²)."
+     }
     }
    ]
   },
@@ -165,6 +246,8 @@
       "TGO-ADM2-56601680B12598387573686",
       "TGO-ADM2-56601680B14222633765071",
       "TGO-ADM2-56601680B17532793096074",
+      "TGO-ADM2-56601680B24632394959352",
+      "TGO-ADM2-56601680B47682688566924",
       "TGO-ADM2-56601680B59731994726086"
      ],
      "sources": [
@@ -173,9 +256,25 @@
        "title": "T. A. Noyoulewa (Université de Kara), « Le couple population / territoire dans les découpages administratifs au Togo », Revue CAMES",
        "says": "Loi 60-4 (10 Feb 1960): four regions, 17 circonscriptions. Décret 65-148 (18 Sep 1965): five economic regions, Kara taken from three Centrale and one Savanes circonscription. Loi 81-9 (23 Jun 1981) moved Bassar and Bafilo to Kara.",
        "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.statoids.com/utg.html",
+       "title": "Statoids — Regions of Togo",
+       "says": "Gives the four regions about 1960 with areas: Centrale 19,940 km², Plateaux 20,430 km², Maritime 6,100, Savanes 10,130.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/ytg.html",
+       "title": "Statoids — Prefectures of Togo (change history and c. 1970 table)",
+       "says": "Sotouboua circonscription formed 1968-01-26 from parts of Atakpamé and Sokodé and placed in Centrale; in the c. 1970 table Plateaux measures 16,975 km² and Sotouboua 7,490 km².",
+       "accessed": "2026-12-03"
       }
      ],
-     "dateNote": "Without the Sokodé part of today's Sotouboua/Blitta/Plaine du Mô (see unresolved). Décret 65-148 of 18 Sep 1965, published JORT 16 Oct 1965."
+     "dateNote": "With the part of Sokodé circonscription that went into Sotouboua in 1968, drawn as today's Sotouboua and Plaine du Mô prefectures (see line).",
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1960–68 Atakpamé/Sokodé line inside today's Sotouboua, Blitta and Plaine du Mô is not stated canton by canton; Blitta is given to Plateaux and the other two to Centrale because the areas fit: Plateaux lost about 3,455 km² in 1968 (Blitta atom 3,227 km²) and the 1960 Centrale (19,940 km²) matches its atoms plus Sotouboua and Mô (19,897 km²), Plateaux 1960 (20,430 km²) its atoms plus Blitta (20,475 km²)."
+     }
     },
     {
      "from": "1968-01-26",
@@ -406,24 +505,5 @@
   }
  ],
  "atomsOutside": [],
- "unresolved": [
-  {
-   "what": "Line between Centrale (Sokodé circonscription) and Plateaux (Atakpamé circonscription) before Sotouboua was created",
-   "atoms": [
-    "TGO-ADM2-56601680B24632394959352",
-    "TGO-ADM2-56601680B47682688566924",
-    "TGO-ADM2-56601680B83789166363061"
-   ],
-   "from": "1960-04-27",
-   "to": "1968-01-26",
-   "why": "Sotouboua (1968-01-26) was cut from parts of both Atakpamé and Sokodé; today's Sotouboua, Blitta and Plaine du Mô prefectures straddle the 1960–68 Centrale/Plateaux line, and no source states which cantons came from which circonscription.",
-   "checked": [
-    "statoids ytg.html (change list and c. 1970 table)",
-    "Noyoulewa, Revue CAMES (1960, 1965, 1981, 2009 laws; Plaine du Mô = cantons Djarkpanga and Tindjassi)",
-    "Wikipedia Prefectures/Regions of Togo",
-    "geoBoundaries TGO: no ADM3 (canton) layer"
-   ],
-   "needs": "canton atoms (TGO ADM3) plus the canton list of the 1968 Sotouboua decree"
-  }
- ]
+ "unresolved": []
 }

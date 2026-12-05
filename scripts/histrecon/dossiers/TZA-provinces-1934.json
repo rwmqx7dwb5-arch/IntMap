@@ -1,0 +1,3191 @@
+{
+ "country": "TZA",
+ "atomSet": "gb-adm2@2026-10-06",
+ "scope": {
+  "from": "1934-01-01",
+  "to": "1975-12-31"
+ },
+ "polityNote": "German East Africa (mainland from 1891-01-01), the Tanganyika Territory (British, civil government 1920-07-22) and the Zanzibar Protectorate (1890-11-04), to the start of TZA.json (1976). First level: the districts (the German Bezirke, carried over as 22 British districts) until the provinces of Proclamation No. 2 of 1926 (1926-03-02, eleven provinces), eight provinces from 1932, renamed regions by Act No. 2 of 1962 without change of extent, seventeen regions from 1963. Drawn on the Müller-Crepon 1920 polygons (the district table of the 1920 report with 1913 population figures matches them) for 1913–1926, on the Müller-Crepon 1933 polygons for 1928–1934 (province areas within −6.7% … +2.5% of the stated ones), and on today's districts from 1934 (province areas against the 1947–58 UN reports: Lake +0.1%, Western −1.6%, Southern Highlands +0.1%, Southern +2.1%, Tanga +1.4%, West Lake +2.7%, Eastern −4.5%, Central −3.7%, Northern +6.6%). Six districts crossed by the historical Central–Northern line are assigned in the corresponding approximate spans. Drawn on today's districts.",
+ "units": [
+  {
+   "id": "TZA:IringaProvince@1926",
+   "names": {
+    "en": "Iringa Province",
+    "ja": "イリンガ州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1936",
+     "atoms": [
+      "TZA-ADM2-72390352B33528420406675",
+      "TZA-ADM2-72390352B34261430797900",
+      "TZA-ADM2-72390352B38467377597679",
+      "TZA-ADM2-72390352B43391507115191",
+      "TZA-ADM2-72390352B51873582002434",
+      "TZA-ADM2-72390352B52349151211707",
+      "TZA-ADM2-72390352B55502751216619",
+      "TZA-ADM2-72390352B62498272724852",
+      "TZA-ADM2-72390352B92646008536074",
+      "TZA-ADM2-72390352B92677179016540",
+      "TZA-ADM2-72390352B98765493528957",
+      "TZA-ADM2-72390352B1593050996578",
+      "TZA-ADM2-72390352B17520994539919",
+      "TZA-ADM2-72390352B25057310038558",
+      "TZA-ADM2-72390352B36245556910711",
+      "TZA-ADM2-72390352B41643980878870",
+      "TZA-ADM2-72390352B44769786141856",
+      "TZA-ADM2-72390352B69788666323478",
+      "TZA-ADM2-72390352B82808491826054",
+      "TZA-ADM2-72390352B86695961679763",
+      "TZA-ADM2-72390352B92011686492741",
+      "TZA-ADM2-72390352B95240342657452"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411083",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1935 (archive.org b31411083)",
+       "says": "During 1935 the provinces were Central, Eastern, Iringa, Lake, Northern, Southern, Tanga, Western.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. Renamed Southern Highlands between the report for 1935 (Iringa) and the report for 1936. · stated area 117772 km², union of the atoms 117861 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:EasternProvince@1926",
+   "names": {
+    "en": "Eastern Province",
+    "ja": "東部州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1959",
+     "atoms": [
+      "TZA-ADM2-72390352B24110633153516",
+      "TZA-ADM2-72390352B25590445201102",
+      "TZA-ADM2-72390352B53131574128845",
+      "TZA-ADM2-72390352B62121337619186",
+      "TZA-ADM2-72390352B71030681800047",
+      "TZA-ADM2-72390352B88942039906388",
+      "TZA-ADM2-72390352B93515871634078",
+      "TZA-ADM2-72390352B25336426084217",
+      "TZA-ADM2-72390352B29680200356010",
+      "TZA-ADM2-72390352B52983476562666",
+      "TZA-ADM2-72390352B56720706839933",
+      "TZA-ADM2-72390352B74532147136856",
+      "TZA-ADM2-72390352B76192804660906",
+      "TZA-ADM2-72390352B89793068246762",
+      "TZA-ADM2-72390352B40584164885098",
+      "TZA-ADM2-72390352B66429416458525",
+      "TZA-ADM2-72390352B94835751472469"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. Includes Dar es Salaam (district until 1959) and Mafia. Area -4.5%: the weakest of the province checks. · stated area 109023 km², union of the atoms 104112 km²"
+    },
+    {
+     "from": "1959",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B24110633153516",
+      "TZA-ADM2-72390352B25590445201102",
+      "TZA-ADM2-72390352B53131574128845",
+      "TZA-ADM2-72390352B62121337619186",
+      "TZA-ADM2-72390352B71030681800047",
+      "TZA-ADM2-72390352B88942039906388",
+      "TZA-ADM2-72390352B93515871634078",
+      "TZA-ADM2-72390352B25336426084217",
+      "TZA-ADM2-72390352B29680200356010",
+      "TZA-ADM2-72390352B52983476562666",
+      "TZA-ADM2-72390352B56720706839933",
+      "TZA-ADM2-72390352B74532147136856",
+      "TZA-ADM2-72390352B76192804660906",
+      "TZA-ADM2-72390352B89793068246762"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141610x",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1959 (archive.org b3141610x)",
+       "says": "Nine provinces at end of 1959: West Lake (Biharamulo, Bukoba, Ngara, Karagwe) 11,150 sq mi, Lake 27,984; Dar es Salaam district excised from Eastern Province in 1959 as the Dar es Salaam Extra-Provincial District; other land areas unchanged.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Dar es Salaam district excised in 1959 (its atoms unresolved). Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. · stated area 109023 km², union of the atoms 102472 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:CentralProvince@1926",
+   "names": {
+    "en": "Central Province",
+    "ja": "中央州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B24669678050336",
+      "TZA-ADM2-72390352B28140161055022",
+      "TZA-ADM2-72390352B30961702846084",
+      "TZA-ADM2-72390352B62044183520375",
+      "TZA-ADM2-72390352B66245716936383",
+      "TZA-ADM2-72390352B69303654086019",
+      "TZA-ADM2-72390352B74757309381442",
+      "TZA-ADM2-72390352B53166842903656",
+      "TZA-ADM2-72390352B5494870713744",
+      "TZA-ADM2-72390352B6504298719524",
+      "TZA-ADM2-72390352B66961871173396",
+      "TZA-ADM2-72390352B67063144918279",
+      "TZA-ADM2-72390352B73180368039512"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The colonial Central/Northern line cut present Kiteto, Babati, Hanang, Karatu and Mbulu; each atom is given wholly to Northern/Arusha, which held most of it on the Müller-Crepon 1933 map. Share on the Central side: Kiteto 17.3% (Kondoa 9.4%, Dodoma 7.9%); Babati 18.5% (Kondoa); Babati Urban 0%; Hanang 11.0% (Kondoa 5.9%, Singida 5.1%); Karatu 10.9% (Singida); Mbulu 6.2% (Singida). About 4,300 km2 in all, consistent with Central -3.7% / Northern +6.6% against the 1947-58 land areas; when the line was moved to today's district lines is not known."
+     },
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. The province also held parts of present Kiteto, Babati, Hanang, Karatu and Mbulu (given to Northern); hence -3.7%. · stated area 94301 km², union of the atoms 90819 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:TangaProvince@1926",
+   "names": {
+    "en": "Tanga Province",
+    "ja": "タンガ州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B10610893489740",
+      "TZA-ADM2-72390352B29030119078393",
+      "TZA-ADM2-72390352B30242417713864",
+      "TZA-ADM2-72390352B3133588656991",
+      "TZA-ADM2-72390352B38372573514065",
+      "TZA-ADM2-72390352B38576032693201",
+      "TZA-ADM2-72390352B41893572728253",
+      "TZA-ADM2-72390352B54290670955979",
+      "TZA-ADM2-72390352B73978463558570",
+      "TZA-ADM2-72390352B98761165374808",
+      "TZA-ADM2-72390352B83063272545753",
+      "TZA-ADM2-72390352B15719315121224"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. Includes Pare district (present Same and Mwanga). · stated area 35750 km², union of the atoms 36235 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:NorthernProvince@1926",
+   "names": {
+    "en": "Northern Province",
+    "ja": "北部州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B11439822404473",
+      "TZA-ADM2-72390352B2790991966076",
+      "TZA-ADM2-72390352B32479700182608",
+      "TZA-ADM2-72390352B42279830137418",
+      "TZA-ADM2-72390352B90906351205470",
+      "TZA-ADM2-72390352B95731720096997",
+      "TZA-ADM2-72390352B99598192663387",
+      "TZA-ADM2-72390352B4446234130359",
+      "TZA-ADM2-72390352B49231532539034",
+      "TZA-ADM2-72390352B52159147893976",
+      "TZA-ADM2-72390352B76512132105243",
+      "TZA-ADM2-72390352B77483544974211",
+      "TZA-ADM2-72390352B80776151350042",
+      "TZA-ADM2-72390352B12207219772126",
+      "TZA-ADM2-72390352B90089128995390",
+      "TZA-ADM2-72390352B73734578830609",
+      "TZA-ADM2-72390352B22674606658861",
+      "TZA-ADM2-72390352B2366371930573"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The colonial Central/Northern line cut present Kiteto, Babati, Hanang, Karatu and Mbulu; each atom is given wholly to Northern/Arusha, which held most of it on the Müller-Crepon 1933 map. Share on the Central side: Kiteto 17.3% (Kondoa 9.4%, Dodoma 7.9%); Babati 18.5% (Kondoa); Babati Urban 0%; Hanang 11.0% (Kondoa 5.9%, Singida 5.1%); Karatu 10.9% (Singida); Mbulu 6.2% (Singida). About 4,300 km2 in all, consistent with Central -3.7% / Northern +6.6% against the 1947-58 land areas; when the line was moved to today's district lines is not known."
+     },
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. · stated area 83307 km², union of the atoms 88817 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:LakeProvince@1932",
+   "names": {
+    "en": "Lake Province (Lake Region 1962-1963)",
+    "ja": "湖州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1959",
+     "atoms": [
+      "TZA-ADM2-72390352B17873975087440",
+      "TZA-ADM2-72390352B3687042598615",
+      "TZA-ADM2-72390352B45509194301574",
+      "TZA-ADM2-72390352B65036310172855",
+      "TZA-ADM2-72390352B70559618037175",
+      "TZA-ADM2-72390352B80484439449184",
+      "TZA-ADM2-72390352B90588253427027",
+      "TZA-ADM2-72390352B95612948822264",
+      "TZA-ADM2-72390352B96686223722654",
+      "TZA-ADM2-72390352B97667671873629",
+      "TZA-ADM2-72390352B17164070988815",
+      "TZA-ADM2-72390352B35299561044003",
+      "TZA-ADM2-72390352B35806479810351",
+      "TZA-ADM2-72390352B48676394939092",
+      "TZA-ADM2-72390352B68648514157418",
+      "TZA-ADM2-72390352B7456768278221",
+      "TZA-ADM2-72390352B9041864776563",
+      "TZA-ADM2-72390352B27931879401730",
+      "TZA-ADM2-72390352B32869277898143",
+      "TZA-ADM2-72390352B3732768371218",
+      "TZA-ADM2-72390352B56378812232391",
+      "TZA-ADM2-72390352B64411652351957",
+      "TZA-ADM2-72390352B92057106188413",
+      "TZA-ADM2-72390352B93356288072561",
+      "TZA-ADM2-72390352B12398012816015",
+      "TZA-ADM2-72390352B46245922571369",
+      "TZA-ADM2-72390352B49618457772181",
+      "TZA-ADM2-72390352B63706364179884",
+      "TZA-ADM2-72390352B65686612592635",
+      "TZA-ADM2-72390352B68293795880239",
+      "TZA-ADM2-72390352B68533256720623",
+      "TZA-ADM2-72390352B77165247512892",
+      "TZA-ADM2-72390352B90711717616381"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. · stated area 101357 km², union of the atoms 101429 km²"
+    },
+    {
+     "from": "1959",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B17873975087440",
+      "TZA-ADM2-72390352B3687042598615",
+      "TZA-ADM2-72390352B45509194301574",
+      "TZA-ADM2-72390352B65036310172855",
+      "TZA-ADM2-72390352B70559618037175",
+      "TZA-ADM2-72390352B80484439449184",
+      "TZA-ADM2-72390352B90588253427027",
+      "TZA-ADM2-72390352B95612948822264",
+      "TZA-ADM2-72390352B96686223722654",
+      "TZA-ADM2-72390352B97667671873629",
+      "TZA-ADM2-72390352B17164070988815",
+      "TZA-ADM2-72390352B35299561044003",
+      "TZA-ADM2-72390352B35806479810351",
+      "TZA-ADM2-72390352B48676394939092",
+      "TZA-ADM2-72390352B68648514157418",
+      "TZA-ADM2-72390352B7456768278221",
+      "TZA-ADM2-72390352B9041864776563",
+      "TZA-ADM2-72390352B27931879401730",
+      "TZA-ADM2-72390352B32869277898143",
+      "TZA-ADM2-72390352B3732768371218",
+      "TZA-ADM2-72390352B56378812232391",
+      "TZA-ADM2-72390352B64411652351957",
+      "TZA-ADM2-72390352B92057106188413",
+      "TZA-ADM2-72390352B93356288072561"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141610x",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1959 (archive.org b3141610x)",
+       "says": "Nine provinces at end of 1959: West Lake (Biharamulo, Bukoba, Ngara, Karagwe) 11,150 sq mi, Lake 27,984; Dar es Salaam district excised from Eastern Province in 1959 as the Dar es Salaam Extra-Provincial District; other land areas unchanged.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-10-26-no-54.pdf",
+       "title": "Tanganyika Gazette, 26 October 1962",
+       "says": "Notices name the West Lake, Lake, Southern and Southern Highlands Regions and the Dar es Salaam Extra-Regional area.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "West Lake Province split off in 1959 (absent at end 1958, present at end 1959; month not found; statoids says ~1961). Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. · stated area 72478 km², union of the atoms 71785 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:WesternProvince@1932",
+   "names": {
+    "en": "Western Province (Western Region 1962-1963)",
+    "ja": "西部州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B28683809474818",
+      "TZA-ADM2-72390352B29601163251764",
+      "TZA-ADM2-72390352B4567455644907",
+      "TZA-ADM2-72390352B54001884070734",
+      "TZA-ADM2-72390352B58709749757029",
+      "TZA-ADM2-72390352B61754038708822",
+      "TZA-ADM2-72390352B96655451787370",
+      "TZA-ADM2-72390352B1364689767312",
+      "TZA-ADM2-72390352B15676475935925",
+      "TZA-ADM2-72390352B17759889395693",
+      "TZA-ADM2-72390352B21750015500578",
+      "TZA-ADM2-72390352B30674118715659",
+      "TZA-ADM2-72390352B43433883631580",
+      "TZA-ADM2-72390352B58332556482444",
+      "TZA-ADM2-72390352B60593007856017",
+      "TZA-ADM2-72390352B12905062635487",
+      "TZA-ADM2-72390352B27717411944051",
+      "TZA-ADM2-72390352B28587760392267",
+      "TZA-ADM2-72390352B31642859672055",
+      "TZA-ADM2-72390352B34861075189695",
+      "TZA-ADM2-72390352B60773938386935",
+      "TZA-ADM2-72390352B91916326383066",
+      "TZA-ADM2-72390352B22692962057204",
+      "TZA-ADM2-72390352B16659808480234",
+      "TZA-ADM2-72390352B18842274411831",
+      "TZA-ADM2-72390352B61326482335333"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. Includes Ufipa, Mpanda (from 1949) and Kahama districts (Kahama = present Kahama, Kahama TA, Bukombe, Mbogwe). · stated area 203068 km², union of the atoms 199858 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:SouthernProvince@1934",
+   "names": {
+    "en": "Southern Province (Southern Region 1962-1963)",
+    "ja": "南部州"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B27431607141265",
+      "TZA-ADM2-72390352B56058142056871",
+      "TZA-ADM2-72390352B76468761426294",
+      "TZA-ADM2-72390352B85678020314776",
+      "TZA-ADM2-72390352B87015028421250",
+      "TZA-ADM2-72390352B92435052932896",
+      "TZA-ADM2-72390352B96178710336492",
+      "TZA-ADM2-72390352B35310074637090",
+      "TZA-ADM2-72390352B58883595926721",
+      "TZA-ADM2-72390352B76457855664867",
+      "TZA-ADM2-72390352B7713188541433",
+      "TZA-ADM2-72390352B7880721655308",
+      "TZA-ADM2-72390352B80391364217442",
+      "TZA-ADM2-72390352B4837835329020",
+      "TZA-ADM2-72390352B51604936414420",
+      "TZA-ADM2-72390352B58168894275482",
+      "TZA-ADM2-72390352B68324313293973",
+      "TZA-ADM2-72390352B83796809810419",
+      "TZA-ADM2-72390352B96762734199587"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411071",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+       "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. Lindi Province renamed Southern during 1934. · stated area 143027 km², union of the atoms 145963 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarDistrict@1934",
+   "names": {
+    "en": "Zanzibar District (Zanzibar Island / Unguja)",
+    "ja": "ザンジバル県"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1953",
+     "atoms": [
+      "TZA-ADM2-72390352B15073652071238",
+      "TZA-ADM2-72390352B77186952625716",
+      "TZA-ADM2-72390352B36829534131483",
+      "TZA-ADM2-72390352B68738670078554",
+      "TZA-ADM2-72390352B70436774950451",
+      "TZA-ADM2-72390352B88201413510937"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-reports-1934-1706",
+       "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate 1934 (archive.org)",
+       "says": "During 1934 Zanzibar island, formerly two districts, became one district; the three Pemba districts were amalgamated into one (HQ Wete); districts under the Provincial Commissioner, divided into mudirias and shehias.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+       "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports up to 1951-52",
+       "says": "Protectorate divided into the two island districts of Zanzibar and Pemba under the Provincial (from 1 Jan 1948 Senior) Commissioner.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Island district under the Provincial (Senior from 1948) Commissioner; the island coast is its boundary, so the atoms carry it. From: reorganization during 1934. To: by the report for 1953-54 the island was split into Urban and Rural districts (the 1951-52 report still has one)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:PembaDistrict@1934",
+   "names": {
+    "en": "Pemba District",
+    "ja": "ペンバ県"
+   },
+   "spans": [
+    {
+     "from": "1934",
+     "precision": "year",
+     "to": "1964",
+     "atoms": [
+      "TZA-ADM2-72390352B10041948883658",
+      "TZA-ADM2-72390352B34611789685005",
+      "TZA-ADM2-72390352B74660811526984",
+      "TZA-ADM2-72390352B13842693360807"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-reports-1934-1706",
+       "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate 1934 (archive.org)",
+       "says": "During 1934 Zanzibar island, formerly two districts, became one district; the three Pemba districts were amalgamated into one (HQ Wete); districts under the Provincial Commissioner, divided into mudirias and shehias.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+       "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports up to 1951-52",
+       "says": "Protectorate divided into the two island districts of Zanzibar and Pemba under the Provincial (from 1 Jan 1948 Senior) Commissioner.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+       "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports 1953-54 to 1957-58",
+       "says": "Protectorate divided into the District of Pemba and the Urban and Rural Districts of Zanzibar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: 1934 amalgamation of the three Pemba districts. To: the 1964 revolution/union; Pemba after 1964 is unresolved."
+    }
+   ]
+  },
+  {
+   "id": "TZA:SouthernHighlandsProvince@1936",
+   "names": {
+    "en": "Southern Highlands Province (Southern Highlands Region 1962-1963)",
+    "ja": "南部高地州"
+   },
+   "spans": [
+    {
+     "from": "1936",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B33528420406675",
+      "TZA-ADM2-72390352B34261430797900",
+      "TZA-ADM2-72390352B38467377597679",
+      "TZA-ADM2-72390352B43391507115191",
+      "TZA-ADM2-72390352B51873582002434",
+      "TZA-ADM2-72390352B52349151211707",
+      "TZA-ADM2-72390352B55502751216619",
+      "TZA-ADM2-72390352B62498272724852",
+      "TZA-ADM2-72390352B92646008536074",
+      "TZA-ADM2-72390352B92677179016540",
+      "TZA-ADM2-72390352B98765493528957",
+      "TZA-ADM2-72390352B1593050996578",
+      "TZA-ADM2-72390352B17520994539919",
+      "TZA-ADM2-72390352B25057310038558",
+      "TZA-ADM2-72390352B36245556910711",
+      "TZA-ADM2-72390352B41643980878870",
+      "TZA-ADM2-72390352B44769786141856",
+      "TZA-ADM2-72390352B69788666323478",
+      "TZA-ADM2-72390352B82808491826054",
+      "TZA-ADM2-72390352B86695961679763",
+      "TZA-ADM2-72390352B92011686492741",
+      "TZA-ADM2-72390352B95240342657452"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411113",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+       "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1947",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1947 (archive.org report-tanganyika-1947)",
+       "says": "Eight provinces at end of 1947 with land areas (sq mi): Central 36,410; Eastern 42,094; Lake 39,134; Northern 32,165; Southern 55,223; Southern Highlands 45,472; Tanga 13,803; Western 78,405.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/report-tanganyika-1948",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+       "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31415635",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1954 (archive.org b31415635)",
+       "says": "Eight provinces at end of 1954 with their districts.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31416093",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1958 (archive.org b31416093)",
+       "says": "Eight provinces at end of 1958 (Central incl. Iramba; Lake incl. Karagwe) with the 1947 land areas.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+       "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+       "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b31411095",
+       "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1936 (archive.org b31411095)",
+       "says": "During 1936 the provinces were Central, Eastern, Lake, Northern, Southern, Southern Highlands (Iringa, Mbeya, Njombe, Rungwe), Tanga, Western.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. Includes Chunya (Lupa area plus the land south of the Rungwa from 1934). · stated area 117772 km², union of the atoms 117861 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarUrbanDistrict@1953",
+   "names": {
+    "en": "Zanzibar Urban District",
+    "ja": "ザンジバル市街県"
+   },
+   "spans": [
+    {
+     "from": "1953",
+     "precision": "year",
+     "to": "1964",
+     "atoms": [
+      "TZA-ADM2-72390352B88201413510937"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+       "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports 1953-54 to 1957-58",
+       "says": "Protectorate divided into the District of Pemba and the Urban and Rural Districts of Zanzibar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Urban district (Zanzibar town: Stone Town and Ngambo) drawn as present Mjini district; its exact line and the split year (1953 or 1954) are not known."
+     },
+     "dateNote": "Urban and Rural districts of Zanzibar attested from the report for 1953-54 (one district in the report for 1951-52). To: the 1964 revolution/union."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarRuralDistrict@1953",
+   "names": {
+    "en": "Zanzibar Rural District",
+    "ja": "ザンジバル農村県"
+   },
+   "spans": [
+    {
+     "from": "1953",
+     "precision": "year",
+     "to": "1964",
+     "atoms": [
+      "TZA-ADM2-72390352B70436774950451",
+      "TZA-ADM2-72390352B15073652071238",
+      "TZA-ADM2-72390352B77186952625716",
+      "TZA-ADM2-72390352B36829534131483",
+      "TZA-ADM2-72390352B68738670078554"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+       "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports 1953-54 to 1957-58",
+       "says": "Protectorate divided into the District of Pemba and the Urban and Rural Districts of Zanzibar.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Rest of Zanzibar island outside the town, drawn as all present districts except Mjini; line with the town and split year approximate."
+     },
+     "dateNote": "As Zanzibar Urban District."
+    }
+   ]
+  },
+  {
+   "id": "TZA:WestLakeProvince@1959",
+   "names": {
+    "en": "West Lake Province (West Lake Region 1962-1963)",
+    "ja": "西湖州"
+   },
+   "spans": [
+    {
+     "from": "1959",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B12398012816015",
+      "TZA-ADM2-72390352B46245922571369",
+      "TZA-ADM2-72390352B49618457772181",
+      "TZA-ADM2-72390352B63706364179884",
+      "TZA-ADM2-72390352B65686612592635",
+      "TZA-ADM2-72390352B68293795880239",
+      "TZA-ADM2-72390352B68533256720623",
+      "TZA-ADM2-72390352B77165247512892",
+      "TZA-ADM2-72390352B90711717616381"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141610x",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1959 (archive.org b3141610x)",
+       "says": "Nine provinces at end of 1959: West Lake (Biharamulo, Bukoba, Ngara, Karagwe) 11,150 sq mi, Lake 27,984; Dar es Salaam district excised from Eastern Province in 1959 as the Dar es Salaam Extra-Provincial District; other land areas unchanged.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-10-26-no-54.pdf",
+       "title": "Tanganyika Gazette, 26 October 1962",
+       "says": "Notices name the West Lake, Lake, Southern and Southern Highlands Regions and the Dar es Salaam Extra-Regional area.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Biharamulo, Bukoba, Ngara, Karagwe districts. Present-day district atoms. Evidence: land areas in the reports for 1947-1958 (unchanged throughout) against the atom union; no transfer between provinces is reported in the reports for 1934-1938 and 1947-1959 other than the 1934 Rungwa transfer and the 1959 West Lake / Dar es Salaam changes (reports for 1939-1946 not read). Provinces re-styled Regions by Act No. 2 of 1962 (gazetted 23 Feb 1962) without change of extent. To: 1963, when 17 regions replaced them. · stated area 28878 km², union of the atoms 29644 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:DarEsSalaamExtraProvincialDistrict@1959",
+   "names": {
+    "en": "Dar es Salaam Extra-Provincial District",
+    "ja": "ダルエスサラーム州外区"
+   },
+   "spans": [
+    {
+     "from": "1959",
+     "precision": "year",
+     "to": "1963",
+     "atoms": [
+      "TZA-ADM2-72390352B40584164885098",
+      "TZA-ADM2-72390352B66429416458525",
+      "TZA-ADM2-72390352B94835751472469"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.org/details/b3141610x",
+       "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1959 (archive.org b3141610x)",
+       "says": "Nine provinces at end of 1959: West Lake (Biharamulo, Bukoba, Ngara, Karagwe) 11,150 sq mi, Lake 27,984; Dar es Salaam district excised from Eastern Province in 1959 as the Dar es Salaam Extra-Provincial District; other land areas unchanged.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-10-26-no-54.pdf",
+       "title": "Tanganyika Gazette, 26 October 1962",
+       "says": "Notices name the West Lake, Lake, Southern and Southern Highlands Regions and the Dar es Salaam Extra-Regional area.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Drawn as the three present Dar es Salaam districts; statoids gives 1,393 km2 against 1,640 km2 for the atoms, so the line against Kisarawe is approximate."
+     },
+     "dateNote": "Excised from Eastern Province in 1959 (month not found), outside any province; named Dar es Salaam Extra-Regional in 1962. To: 1963 (Coast Region). · stated area 1393 km², union of the atoms 1640 km²"
+    }
+   ]
+  },
+  {
+   "id": "TZA:ArushaRegion@1963",
+   "names": {
+    "en": "Arusha Region",
+    "ja": "アルーシャ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B11439822404473",
+      "TZA-ADM2-72390352B12207219772126",
+      "TZA-ADM2-72390352B22674606658861",
+      "TZA-ADM2-72390352B2366371930573",
+      "TZA-ADM2-72390352B2790991966076",
+      "TZA-ADM2-72390352B32479700182608",
+      "TZA-ADM2-72390352B42279830137418",
+      "TZA-ADM2-72390352B73734578830609",
+      "TZA-ADM2-72390352B80776151350042",
+      "TZA-ADM2-72390352B90089128995390",
+      "TZA-ADM2-72390352B90906351205470",
+      "TZA-ADM2-72390352B95731720096997",
+      "TZA-ADM2-72390352B99598192663387"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The colonial Central/Northern line cut present Kiteto, Babati, Hanang, Karatu and Mbulu; each atom is given wholly to Northern/Arusha, which held most of it on the Müller-Crepon 1933 map. Share on the Central side: Kiteto 17.3% (Kondoa 9.4%, Dodoma 7.9%); Babati 18.5% (Kondoa); Babati Urban 0%; Hanang 11.0% (Kondoa 5.9%, Singida 5.1%); Karatu 10.9% (Singida); Mbulu 6.2% (Singida). About 4,300 km2 in all, consistent with Central -3.7% / Northern +6.6% against the 1947-58 land areas; when the line was moved to today's district lines is not known."
+     },
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Northern Province minus Moshi; all present districts of the 1976 region."
+    }
+   ]
+  },
+  {
+   "id": "TZA:KilimanjaroRegion@1963",
+   "names": {
+    "en": "Kilimanjaro Region",
+    "ja": "キリマンジャロ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B15719315121224",
+      "TZA-ADM2-72390352B4446234130359",
+      "TZA-ADM2-72390352B49231532539034",
+      "TZA-ADM2-72390352B52159147893976",
+      "TZA-ADM2-72390352B76512132105243",
+      "TZA-ADM2-72390352B77483544974211",
+      "TZA-ADM2-72390352B83063272545753"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Kilimanjaro_Region&oldid=1384009012",
+       "title": "Wikipedia: Kilimanjaro Region (rev 1384009012)",
+       "says": "Kilimanjaro Region was established in 1963 with two districts, Kilimanjaro and Pare; formerly Northern Province.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Kilimanjaro (Moshi) and Pare districts."
+    }
+   ]
+  },
+  {
+   "id": "TZA:TangaRegion@1963",
+   "names": {
+    "en": "Tanga Region",
+    "ja": "タンガ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B10610893489740",
+      "TZA-ADM2-72390352B29030119078393",
+      "TZA-ADM2-72390352B30242417713864",
+      "TZA-ADM2-72390352B3133588656991",
+      "TZA-ADM2-72390352B38372573514065",
+      "TZA-ADM2-72390352B38576032693201",
+      "TZA-ADM2-72390352B41893572728253",
+      "TZA-ADM2-72390352B54290670955979",
+      "TZA-ADM2-72390352B73978463558570",
+      "TZA-ADM2-72390352B98761165374808"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MorogoroRegion@1963",
+   "names": {
+    "en": "Morogoro Region",
+    "ja": "モロゴロ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B24110633153516",
+      "TZA-ADM2-72390352B25590445201102",
+      "TZA-ADM2-72390352B53131574128845",
+      "TZA-ADM2-72390352B62121337619186",
+      "TZA-ADM2-72390352B71030681800047",
+      "TZA-ADM2-72390352B88942039906388",
+      "TZA-ADM2-72390352B93515871634078"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:DodomaRegion@1963",
+   "names": {
+    "en": "Dodoma Region",
+    "ja": "ドドマ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B24669678050336",
+      "TZA-ADM2-72390352B28140161055022",
+      "TZA-ADM2-72390352B30961702846084",
+      "TZA-ADM2-72390352B62044183520375",
+      "TZA-ADM2-72390352B66245716936383",
+      "TZA-ADM2-72390352B69303654086019",
+      "TZA-ADM2-72390352B74757309381442"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The colonial Central/Northern line cut present Kiteto, Babati, Hanang, Karatu and Mbulu; each atom is given wholly to Northern/Arusha, which held most of it on the Müller-Crepon 1933 map. Share on the Central side: Kiteto 17.3% (Kondoa 9.4%, Dodoma 7.9%); Babati 18.5% (Kondoa); Babati Urban 0%; Hanang 11.0% (Kondoa 5.9%, Singida 5.1%); Karatu 10.9% (Singida); Mbulu 6.2% (Singida). About 4,300 km2 in all, consistent with Central -3.7% / Northern +6.6% against the 1947-58 land areas; when the line was moved to today's district lines is not known."
+     },
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:SingidaRegion@1963",
+   "names": {
+    "en": "Singida Region",
+    "ja": "シンギダ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B53166842903656",
+      "TZA-ADM2-72390352B5494870713744",
+      "TZA-ADM2-72390352B6504298719524",
+      "TZA-ADM2-72390352B66961871173396",
+      "TZA-ADM2-72390352B67063144918279",
+      "TZA-ADM2-72390352B73180368039512"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The colonial Central/Northern line cut present Kiteto, Babati, Hanang, Karatu and Mbulu; each atom is given wholly to Northern/Arusha, which held most of it on the Müller-Crepon 1933 map. Share on the Central side: Kiteto 17.3% (Kondoa 9.4%, Dodoma 7.9%); Babati 18.5% (Kondoa); Babati Urban 0%; Hanang 11.0% (Kondoa 5.9%, Singida 5.1%); Karatu 10.9% (Singida); Mbulu 6.2% (Singida). About 4,300 km2 in all, consistent with Central -3.7% / Northern +6.6% against the 1947-58 land areas; when the line was moved to today's district lines is not known."
+     },
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MwanzaRegion@1963",
+   "names": {
+    "en": "Mwanza Region",
+    "ja": "ムワンザ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B17873975087440",
+      "TZA-ADM2-72390352B3687042598615",
+      "TZA-ADM2-72390352B45509194301574",
+      "TZA-ADM2-72390352B65036310172855",
+      "TZA-ADM2-72390352B70559618037175",
+      "TZA-ADM2-72390352B80484439449184",
+      "TZA-ADM2-72390352B90588253427027",
+      "TZA-ADM2-72390352B95612948822264",
+      "TZA-ADM2-72390352B96686223722654",
+      "TZA-ADM2-72390352B97667671873629"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MaraRegion@1963",
+   "names": {
+    "en": "Mara Region",
+    "ja": "マラ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B17164070988815",
+      "TZA-ADM2-72390352B35299561044003",
+      "TZA-ADM2-72390352B35806479810351",
+      "TZA-ADM2-72390352B48676394939092",
+      "TZA-ADM2-72390352B68648514157418",
+      "TZA-ADM2-72390352B7456768278221",
+      "TZA-ADM2-72390352B9041864776563"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ShinyangaRegion@1963",
+   "names": {
+    "en": "Shinyanga Region",
+    "ja": "シニャンガ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B16659808480234",
+      "TZA-ADM2-72390352B18842274411831",
+      "TZA-ADM2-72390352B22692962057204",
+      "TZA-ADM2-72390352B27931879401730",
+      "TZA-ADM2-72390352B32869277898143",
+      "TZA-ADM2-72390352B3732768371218",
+      "TZA-ADM2-72390352B56378812232391",
+      "TZA-ADM2-72390352B61326482335333",
+      "TZA-ADM2-72390352B64411652351957",
+      "TZA-ADM2-72390352B92057106188413",
+      "TZA-ADM2-72390352B93356288072561"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Shinyanga and Maswa districts (Lake) and Kahama (Western)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:WestLakeRegion@1963",
+   "names": {
+    "en": "West Lake Region (Ziwa Magharibi)",
+    "ja": "西湖州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B12398012816015",
+      "TZA-ADM2-72390352B46245922571369",
+      "TZA-ADM2-72390352B49618457772181",
+      "TZA-ADM2-72390352B63706364179884",
+      "TZA-ADM2-72390352B65686612592635",
+      "TZA-ADM2-72390352B68293795880239",
+      "TZA-ADM2-72390352B68533256720623",
+      "TZA-ADM2-72390352B77165247512892",
+      "TZA-ADM2-72390352B90711717616381"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:KigomaRegion@1963",
+   "names": {
+    "en": "Kigoma Region",
+    "ja": "キゴマ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B1364689767312",
+      "TZA-ADM2-72390352B15676475935925",
+      "TZA-ADM2-72390352B17759889395693",
+      "TZA-ADM2-72390352B21750015500578",
+      "TZA-ADM2-72390352B30674118715659",
+      "TZA-ADM2-72390352B43433883631580",
+      "TZA-ADM2-72390352B58332556482444",
+      "TZA-ADM2-72390352B60593007856017"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:IringaRegion@1963",
+   "names": {
+    "en": "Iringa Region",
+    "ja": "イリンガ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B33528420406675",
+      "TZA-ADM2-72390352B34261430797900",
+      "TZA-ADM2-72390352B38467377597679",
+      "TZA-ADM2-72390352B43391507115191",
+      "TZA-ADM2-72390352B51873582002434",
+      "TZA-ADM2-72390352B52349151211707",
+      "TZA-ADM2-72390352B55502751216619",
+      "TZA-ADM2-72390352B62498272724852",
+      "TZA-ADM2-72390352B92646008536074",
+      "TZA-ADM2-72390352B92677179016540",
+      "TZA-ADM2-72390352B98765493528957"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:RuvumaRegion@1963",
+   "names": {
+    "en": "Ruvuma Region",
+    "ja": "ルヴマ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B4837835329020",
+      "TZA-ADM2-72390352B51604936414420",
+      "TZA-ADM2-72390352B58168894275482",
+      "TZA-ADM2-72390352B68324313293973",
+      "TZA-ADM2-72390352B83796809810419",
+      "TZA-ADM2-72390352B96762734199587"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:CoastRegion@1963",
+   "names": {
+    "en": "Coast Region (Pwani)",
+    "ja": "海岸州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1974-01-01",
+     "atoms": [
+      "TZA-ADM2-72390352B25336426084217",
+      "TZA-ADM2-72390352B29680200356010",
+      "TZA-ADM2-72390352B52983476562666",
+      "TZA-ADM2-72390352B56720706839933",
+      "TZA-ADM2-72390352B74532147136856",
+      "TZA-ADM2-72390352B76192804660906",
+      "TZA-ADM2-72390352B89793068246762",
+      "TZA-ADM2-72390352B40584164885098",
+      "TZA-ADM2-72390352B66429416458525",
+      "TZA-ADM2-72390352B94835751472469"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Includes Dar es Salaam until 1974-01-01 (statoids; its 1964 table maps Dar es Salaam province to Coast)."
+    },
+    {
+     "from": "1974-01-01",
+     "precision": "day",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B25336426084217",
+      "TZA-ADM2-72390352B29680200356010",
+      "TZA-ADM2-72390352B52983476562666",
+      "TZA-ADM2-72390352B56720706839933",
+      "TZA-ADM2-72390352B74532147136856",
+      "TZA-ADM2-72390352B76192804660906",
+      "TZA-ADM2-72390352B89793068246762"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "Dar es Salaam Region split off 1974-01-01 (statoids; not checked in a gazette)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:TaboraRegion@1963",
+   "names": {
+    "en": "Tabora Region",
+    "ja": "タボラ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1971",
+     "atoms": [
+      "TZA-ADM2-72390352B28683809474818",
+      "TZA-ADM2-72390352B29601163251764",
+      "TZA-ADM2-72390352B4567455644907",
+      "TZA-ADM2-72390352B54001884070734",
+      "TZA-ADM2-72390352B58709749757029",
+      "TZA-ADM2-72390352B61754038708822",
+      "TZA-ADM2-72390352B96655451787370",
+      "TZA-ADM2-72390352B12905062635487",
+      "TZA-ADM2-72390352B28587760392267",
+      "TZA-ADM2-72390352B31642859672055"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Includes Mpanda district until it went to Rukwa (between ~1971 and 1975)."
+    },
+    {
+     "from": "1971",
+     "precision": "year",
+     "to": "1975",
+     "atoms": [
+      "TZA-ADM2-72390352B28683809474818",
+      "TZA-ADM2-72390352B29601163251764",
+      "TZA-ADM2-72390352B4567455644907",
+      "TZA-ADM2-72390352B54001884070734",
+      "TZA-ADM2-72390352B58709749757029",
+      "TZA-ADM2-72390352B61754038708822",
+      "TZA-ADM2-72390352B96655451787370",
+      "TZA-ADM2-72390352B12905062635487",
+      "TZA-ADM2-72390352B28587760392267",
+      "TZA-ADM2-72390352B31642859672055"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+       "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+       "says": "In 1975 Tanzania had 25 regions.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Rukwa Region is dated ~1971 by statoids and 1975 by Wikipedia (also counted among 25 regions in 1975); the older layout is drawn to 1975, so 1971-1975 is approximate."
+     },
+     "dateNote": "Continuation of the 1963 layout."
+    },
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B28683809474818",
+      "TZA-ADM2-72390352B29601163251764",
+      "TZA-ADM2-72390352B4567455644907",
+      "TZA-ADM2-72390352B54001884070734",
+      "TZA-ADM2-72390352B58709749757029",
+      "TZA-ADM2-72390352B61754038708822",
+      "TZA-ADM2-72390352B96655451787370"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+       "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+       "says": "In 1975 Tanzania had 25 regions.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Rukwa creation year taken from Wikipedia (1975); statoids gives ~1971, so the switch year is approximate."
+     },
+     "dateNote": "After Rukwa Region was formed."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MbeyaRegion@1963",
+   "names": {
+    "en": "Mbeya Region",
+    "ja": "ムベヤ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1971",
+     "atoms": [
+      "TZA-ADM2-72390352B1593050996578",
+      "TZA-ADM2-72390352B17520994539919",
+      "TZA-ADM2-72390352B25057310038558",
+      "TZA-ADM2-72390352B36245556910711",
+      "TZA-ADM2-72390352B41643980878870",
+      "TZA-ADM2-72390352B44769786141856",
+      "TZA-ADM2-72390352B69788666323478",
+      "TZA-ADM2-72390352B82808491826054",
+      "TZA-ADM2-72390352B86695961679763",
+      "TZA-ADM2-72390352B92011686492741",
+      "TZA-ADM2-72390352B95240342657452",
+      "TZA-ADM2-72390352B27717411944051",
+      "TZA-ADM2-72390352B60773938386935",
+      "TZA-ADM2-72390352B34861075189695",
+      "TZA-ADM2-72390352B91916326383066"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Includes Ufipa (Sumbawanga) district, Western Province before 1963, until it went to Rukwa."
+    },
+    {
+     "from": "1971",
+     "precision": "year",
+     "to": "1975",
+     "atoms": [
+      "TZA-ADM2-72390352B1593050996578",
+      "TZA-ADM2-72390352B17520994539919",
+      "TZA-ADM2-72390352B25057310038558",
+      "TZA-ADM2-72390352B36245556910711",
+      "TZA-ADM2-72390352B41643980878870",
+      "TZA-ADM2-72390352B44769786141856",
+      "TZA-ADM2-72390352B69788666323478",
+      "TZA-ADM2-72390352B82808491826054",
+      "TZA-ADM2-72390352B86695961679763",
+      "TZA-ADM2-72390352B92011686492741",
+      "TZA-ADM2-72390352B95240342657452",
+      "TZA-ADM2-72390352B27717411944051",
+      "TZA-ADM2-72390352B60773938386935",
+      "TZA-ADM2-72390352B34861075189695",
+      "TZA-ADM2-72390352B91916326383066"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+       "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+       "says": "In 1975 Tanzania had 25 regions.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Rukwa Region is dated ~1971 by statoids and 1975 by Wikipedia (also counted among 25 regions in 1975); the older layout is drawn to 1975, so 1971-1975 is approximate."
+     },
+     "dateNote": "Continuation of the 1963 layout."
+    },
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B1593050996578",
+      "TZA-ADM2-72390352B17520994539919",
+      "TZA-ADM2-72390352B25057310038558",
+      "TZA-ADM2-72390352B36245556910711",
+      "TZA-ADM2-72390352B41643980878870",
+      "TZA-ADM2-72390352B44769786141856",
+      "TZA-ADM2-72390352B69788666323478",
+      "TZA-ADM2-72390352B82808491826054",
+      "TZA-ADM2-72390352B86695961679763",
+      "TZA-ADM2-72390352B92011686492741",
+      "TZA-ADM2-72390352B95240342657452"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+       "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+       "says": "In 1975 Tanzania had 25 regions.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Rukwa creation year taken from Wikipedia (1975); statoids gives ~1971, so the switch year is approximate."
+     },
+     "dateNote": "After Rukwa Region was formed."
+    }
+   ]
+  },
+  {
+   "id": "TZA:MtwaraRegion@1963",
+   "names": {
+    "en": "Mtwara Region",
+    "ja": "ムトワラ州"
+   },
+   "spans": [
+    {
+     "from": "1963",
+     "precision": "year",
+     "to": "1971-07-01",
+     "atoms": [
+      "TZA-ADM2-72390352B27431607141265",
+      "TZA-ADM2-72390352B56058142056871",
+      "TZA-ADM2-72390352B76468761426294",
+      "TZA-ADM2-72390352B85678020314776",
+      "TZA-ADM2-72390352B87015028421250",
+      "TZA-ADM2-72390352B92435052932896",
+      "TZA-ADM2-72390352B96178710336492",
+      "TZA-ADM2-72390352B35310074637090",
+      "TZA-ADM2-72390352B58883595926721",
+      "TZA-ADM2-72390352B76457855664867",
+      "TZA-ADM2-72390352B7713188541433",
+      "TZA-ADM2-72390352B7880721655308",
+      "TZA-ADM2-72390352B80391364217442"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+       "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+       "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+       "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+       "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://portal.sido.go.tz/en/kigoma-region",
+       "title": "SIDO Tanzania, Kigoma Region profile",
+       "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://archive.gazettes.africa/archive/tz/1964/tz-government-gazette-dated-1964-01-03-no-1.pdf",
+       "title": "Tanganyika Gazette, 3 January 1964",
+       "says": "Notices name Mwanza, Kilimanjaro, Arusha, Tanga, Dodoma, Singida, Shinyanga, Mara and Kigoma Regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lindi_Region&oldid=1376609826",
+       "title": "Wikipedia: Lindi Region (rev 1376609826)",
+       "says": "Infobox gives establishment 1 July 1971.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "From: provinces replaced by 17 regions in 1963 (five new regions May 1963 per JMAS; Establishment of Regions Proclamation GN 450 of 1963; 17 regions per SIDO; new region names in the Gazette of 3 Jan 1964). Year precision because the date of legal effect could not be read. Districts as in the existing 1976 dossier: no inter-regional transfer before 1976 other than Lindi, Rukwa and Dar es Salaam was found (absence of evidence, not a check). Includes the later Lindi Region."
+    },
+    {
+     "from": "1971-07-01",
+     "precision": "day",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B27431607141265",
+      "TZA-ADM2-72390352B56058142056871",
+      "TZA-ADM2-72390352B76468761426294",
+      "TZA-ADM2-72390352B85678020314776",
+      "TZA-ADM2-72390352B87015028421250",
+      "TZA-ADM2-72390352B92435052932896",
+      "TZA-ADM2-72390352B96178710336492"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lindi_Region&oldid=1376609826",
+       "title": "Wikipedia: Lindi Region (rev 1376609826)",
+       "says": "Infobox gives establishment 1 July 1971.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Split date taken as 1 July 1971; statoids gives 1 July 1972, so the first year is approximate."
+     },
+     "dateNote": "Lindi split on 1 July 1971 (Wikipedia, from the Lindi regional website) or 1 July 1972 (statoids)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarUrbanWestRegion@1964",
+   "names": {
+    "en": "Zanzibar Urban/West Region",
+    "ja": "ザンジバル都市西州"
+   },
+   "spans": [
+    {
+     "from": "1964",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B88201413510937",
+      "TZA-ADM2-72390352B70436774950451"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Region layout dated only ~1966 by statoids; drawn from the 1964 union, and the town district of 1953-64 may not have included present Magharibi."
+     },
+     "dateNote": "statoids: ~1966 twenty regions incl. Zanzibar West (Urban/West); continues as Mjini Magharibi in the 1976 dossier."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarRuralRegion@1964",
+   "names": {
+    "en": "Zanzibar Rural Region",
+    "ja": "ザンジバル農村州"
+   },
+   "spans": [
+    {
+     "from": "1964",
+     "precision": "year",
+     "to": "1967",
+     "atoms": [
+      "TZA-ADM2-72390352B15073652071238",
+      "TZA-ADM2-72390352B77186952625716",
+      "TZA-ADM2-72390352B36829534131483",
+      "TZA-ADM2-72390352B68738670078554"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Dates ~1966 (creation as a region) and ~1967 (split) are statoids approximations; extent is the island outside the Urban/West region."
+     },
+     "dateNote": "statoids: Zanzibar Shambani (Rural) split ~1967 into North and South."
+    }
+   ]
+  },
+  {
+   "id": "TZA:PembaRegion@1964",
+   "names": {
+    "en": "Pemba Region",
+    "ja": "ペンバ州"
+   },
+   "spans": [
+    {
+     "from": "1964",
+     "precision": "year",
+     "to": "1975",
+     "atoms": [
+      "TZA-ADM2-72390352B10041948883658",
+      "TZA-ADM2-72390352B34611789685005",
+      "TZA-ADM2-72390352B74660811526984",
+      "TZA-ADM2-72390352B13842693360807"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+       "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+       "says": "In 1975 Tanzania had 25 regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+       "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, “Kuhusu Sisi”",
+       "says": "Zanzibar’s official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Zanzibar government dates the North–South division to the early 1970s. The 1975 date follows the national region count; the exact effective date is not stated."
+     },
+     "dateNote": "One region for the whole island after the 1964 union (statoids: split only ~1982)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarNorthRegion@1967",
+   "names": {
+    "en": "Zanzibar North Region",
+    "ja": "ザンジバル北州"
+   },
+   "spans": [
+    {
+     "from": "1967",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B15073652071238",
+      "TZA-ADM2-72390352B77186952625716"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Split year ~1967 is a statoids approximation; extent equals the 1976 region."
+     },
+     "dateNote": "Split from Zanzibar Rural ~1967 (statoids)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:ZanzibarSouthRegion@1967",
+   "names": {
+    "en": "Zanzibar South and Central Region",
+    "ja": "ザンジバル南・中央州"
+   },
+   "spans": [
+    {
+     "from": "1967",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B36829534131483",
+      "TZA-ADM2-72390352B68738670078554"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Split year ~1967 is a statoids approximation; extent equals the 1976 region."
+     },
+     "dateNote": "Split from Zanzibar Rural ~1967 (statoids)."
+    }
+   ]
+  },
+  {
+   "id": "TZA:LindiRegion@1971",
+   "names": {
+    "en": "Lindi Region",
+    "ja": "リンディ州"
+   },
+   "spans": [
+    {
+     "from": "1971-07-01",
+     "precision": "day",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B35310074637090",
+      "TZA-ADM2-72390352B58883595926721",
+      "TZA-ADM2-72390352B76457855664867",
+      "TZA-ADM2-72390352B7713188541433",
+      "TZA-ADM2-72390352B7880721655308",
+      "TZA-ADM2-72390352B80391364217442"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Lindi_Region&oldid=1376609826",
+       "title": "Wikipedia: Lindi Region (rev 1376609826)",
+       "says": "Infobox gives establishment 1 July 1971.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Split date taken as 1 July 1971; statoids gives 1 July 1972, so the first year is approximate."
+     },
+     "dateNote": "See Mtwara Region."
+    }
+   ]
+  },
+  {
+   "id": "TZA:DarEsSalaamRegion@1974",
+   "names": {
+    "en": "Dar es Salaam Region",
+    "ja": "ダルエスサラーム州"
+   },
+   "spans": [
+    {
+     "from": "1974-01-01",
+     "precision": "day",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B40584164885098",
+      "TZA-ADM2-72390352B66429416458525",
+      "TZA-ADM2-72390352B94835751472469"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "dateNote": "statoids date; the existing dossier continues from 1976."
+    }
+   ]
+  },
+  {
+   "id": "TZA:RukwaRegion@1975",
+   "names": {
+    "en": "Rukwa Region",
+    "ja": "ルクワ州"
+   },
+   "spans": [
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B12905062635487",
+      "TZA-ADM2-72390352B27717411944051",
+      "TZA-ADM2-72390352B28587760392267",
+      "TZA-ADM2-72390352B31642859672055",
+      "TZA-ADM2-72390352B34861075189695",
+      "TZA-ADM2-72390352B60773938386935",
+      "TZA-ADM2-72390352B91916326383066"
+     ],
+     "sources": [
+      {
+       "url": "https://www.geoboundaries.org/",
+       "title": "geoBoundaries TZA ADM2 (2021 districts, CC BY 3.0 IGO)",
+       "says": "170 present-day districts used as atoms.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Rukwa_Region&oldid=1378936542",
+       "title": "Wikipedia: Rukwa Region (rev 1378936542)",
+       "says": "Established in 1975 from Mpanda District (Tabora Region) and Sumbawanga District (Mbeya Region).",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?title=Regions_of_Tanzania&oldid=1375229043",
+       "title": "Wikipedia: Regions of Tanzania (rev 1375229043)",
+       "says": "In 1975 Tanzania had 25 regions.",
+       "accessed": "2026-12-02"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+       "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+       "accessed": "2026-12-02"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Creation year 1975 (Wikipedia) against ~1971 (statoids); the start year is approximate though the extent (Mpanda + Sumbawanga) is known."
+     },
+     "dateNote": "Formed from Mpanda (Tabora) and Sumbawanga (Mbeya) districts; the existing dossier continues from 1976."
+    }
+   ]
+  },
+  {
+   "id": "TZA:PembaNorthRegion@1975",
+   "names": {
+    "en": "Pemba North Region (Pemba Kaskazini)",
+    "ja": "北ペンバ州",
+    "local": "Kaskazini Pemba"
+   },
+   "spans": [
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B10041948883658",
+      "TZA-ADM2-72390352B34611789685005"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Regions_of_Tanzania",
+       "title": "Wikipedia: Regions of Tanzania",
+       "says": "In 1975, Tanzania had 25 regions; the present regions include Pemba North and Pemba South.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law)",
+       "says": "~1982: Pemba region split into Pemba North and Pemba South (date given as approximate).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/mapambanoyaukomb0000mrin",
+       "title": "Mapambano ya ukombozi Zanzibar (Dar es Salaam, 1980)",
+       "says": "Refers to Pemba Kaskazini (Pemba North) and Pemba Kusini (Pemba South) as existing divisions in a book published in 1980.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Pemba_North_Region",
+       "title": "Wikipedia: Pemba North Region",
+       "says": "Pemba North Region (capital Wete) is divided into two districts, Micheweni and Wete.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+       "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, “Kuhusu Sisi”",
+       "says": "Zanzibar’s official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Zanzibar government dates the North–South division to the early 1970s. The 1975 date follows the national region count; the exact effective date is not stated."
+     }
+    }
+   ]
+  },
+  {
+   "id": "TZA:PembaSouthRegion@1975",
+   "names": {
+    "en": "Pemba South Region (Pemba Kusini)",
+    "ja": "南ペンバ州",
+    "local": "Kusini Pemba"
+   },
+   "spans": [
+    {
+     "from": "1975",
+     "precision": "year",
+     "to": "1976",
+     "atoms": [
+      "TZA-ADM2-72390352B74660811526984",
+      "TZA-ADM2-72390352B13842693360807"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Regions_of_Tanzania",
+       "title": "Wikipedia: Regions of Tanzania",
+       "says": "In 1975, Tanzania had 25 regions; the present regions include Pemba North and Pemba South.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.statoids.com/utz.html",
+       "title": "Statoids: Regions of Tanzania (Gwillim Law)",
+       "says": "~1982: Pemba region split into Pemba North and Pemba South (date given as approximate).",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://archive.org/details/mapambanoyaukomb0000mrin",
+       "title": "Mapambano ya ukombozi Zanzibar (Dar es Salaam, 1980)",
+       "says": "Refers to Pemba Kaskazini (Pemba North) and Pemba Kusini (Pemba South) as existing divisions in a book published in 1980.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Pemba_South_Region",
+       "title": "Wikipedia: Pemba South Region",
+       "says": "Pemba South Region (capital Chake Chake) is divided into two districts, Chake Chake and Mkoani.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://tamisemim.go.tz/kuhusu-sisi-zaidi",
+       "title": "Revolutionary Government of Zanzibar, Regional Administration and Local Government, “Kuhusu Sisi”",
+       "says": "Zanzibar’s official account places the division of Pemba into North and South in the early 1970s and names both among the five Zanzibar regions.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Zanzibar government dates the North–South division to the early 1970s. The 1975 date follows the national region count; the exact effective date is not stated."
+     }
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "date": "1934",
+   "what": "Lindi Province renamed Southern; land south of the Rungwa moved from Tabora (Western) to Mbeya district (Iringa); Zanzibar and Pemba each made one district.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31411071",
+     "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1934 (archive.org b31411071)",
+     "says": "During 1934 Lindi Province renamed Southern; Liwale made a district; Pangani merged into Tanga district; the part of Tabora district (Western) south of the Rungwa River added to Mbeya district (Iringa Province), run from Chunya. Re-measured areas incl. water (sq mi): Lake 51,200; Western 85,165; Iringa 43,985; Southern 54,970; Eastern 41,970; Central 36,320; Tanga 13,530; Northern 32,860.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/colonial-reports-1934-1706",
+     "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate 1934 (archive.org)",
+     "says": "During 1934 Zanzibar island, formerly two districts, became one district; the three Pemba districts were amalgamated into one (HQ Wete); districts under the Provincial Commissioner, divided into mudirias and shehias.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1936",
+   "what": "Iringa Province appears as Southern Highlands Province.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31411083",
+     "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1935 (archive.org b31411083)",
+     "says": "During 1935 the provinces were Central, Eastern, Iringa, Lake, Northern, Southern, Tanga, Western.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://archive.org/details/b31411095",
+     "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1936 (archive.org b31411095)",
+     "says": "During 1936 the provinces were Central, Eastern, Lake, Northern, Southern, Southern Highlands (Iringa, Mbeya, Njombe, Rungwe), Tanga, Western.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1949-01-01",
+   "what": "Mpanda, Kongwa, Ruponda districts (inside Western, Central, Southern).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/report-tanganyika-1948",
+     "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1948 (archive.org report-tanganyika-1948)",
+     "says": "Same provinces and land areas; Mpanda (from Kigoma, Tabora, Ufipa, all Western), Kongwa (Central), Ruponda (Southern) districts from 1 January 1949; Tanganyika Order in Council 1948 lets the Governor alter province and district boundaries.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1953",
+   "what": "Zanzibar island split into Urban and Rural districts (by the 1953-54 report).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+     "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports 1953-54 to 1957-58",
+     "says": "Protectorate divided into the District of Pemba and the Urban and Rural Districts of Zanzibar.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1959",
+   "what": "West Lake Province from Lake; Dar es Salaam Extra-Provincial District from Eastern.",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b3141610x",
+     "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1959 (archive.org b3141610x)",
+     "says": "Nine provinces at end of 1959: West Lake (Biharamulo, Bukoba, Ngara, Karagwe) 11,150 sq mi, Lake 27,984; Dar es Salaam district excised from Eastern Province in 1959 as the Dar es Salaam Extra-Provincial District; other land areas unchanged.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1962-02-23",
+   "what": "Act No. 2 of 1962 re-styles provinces as regions (gazetted).",
+   "sources": [
+    {
+     "url": "https://archive.gazettes.africa/archive/tz/1962/tz-government-gazette-dated-1962-02-23-no-10.pdf",
+     "title": "Tanganyika Gazette, 23 February 1962, General Notice 451",
+     "says": "Act No. 2 of 1962 re-styles the Provinces of Tanganyika as Regions (Regions and Regional Commissioners Act 1962).",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1963",
+   "what": "17 regions replace the provinces (May 1963 per JMAS; GN 450 of 1963).",
+   "sources": [
+    {
+     "url": "https://resolve.cambridge.org/core/journals/journal-of-modern-african-studies/article/regional-administration-in-tanzania/E4462AE93A3AAB6CE4A8E6742C784CED",
+     "title": "\"Regional administration in Tanzania\", Journal of Modern African Studies",
+     "says": "Five new regions were created in May 1963 (footnote, seen only in a search extract).",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://media.tanzlii.org/media/legislation/316635/source_file/1b4366c7ef1d5d2e/1963-450.pdf",
+     "title": "Establishment of Regions Proclamation, 1963 (GN 450 of 1963), TanzLII",
+     "says": "Divides the country into the regions of its Schedule, each consisting of the districts set opposite it. Could not be opened on 2026-12-02 (host not resolving); known only from a search-engine extract of the consolidated text.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://portal.sido.go.tz/en/kigoma-region",
+     "title": "SIDO Tanzania, Kigoma Region profile",
+     "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1964-04-26",
+   "what": "Union of Tanganyika and Zanzibar.",
+   "sources": [
+    {
+     "url": "https://www.statoids.com/utz.html",
+     "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+     "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1971-07-01",
+   "what": "Lindi Region from Mtwara (Wikipedia; statoids 1972-07-01).",
+   "sources": [
+    {
+     "url": "https://en.wikipedia.org/w/index.php?title=Lindi_Region&oldid=1376609826",
+     "title": "Wikipedia: Lindi Region (rev 1376609826)",
+     "says": "Infobox gives establishment 1 July 1971.",
+     "accessed": "2026-12-02"
+    },
+    {
+     "url": "https://www.statoids.com/utz.html",
+     "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+     "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1974-01-01",
+   "what": "Dar es Salaam Region from Coast.",
+   "sources": [
+    {
+     "url": "https://www.statoids.com/utz.html",
+     "title": "Statoids: Regions of Tanzania (Gwillim Law, updated 2015-06-30)",
+     "says": "1922: 22 divisions; 1948: eight provinces; ~1961 Dar es Salaam and West Lake split; 1964 table of provinces with areas and approximate successor regions; ~1966 twenty regions; ~1967 Zanzibar Rural split; ~1971 Rukwa; 1972-07-01 Lindi from Mtwara; 1974-01-01 Dar es Salaam from Coast; ~1982 Pemba split.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1934",
+   "what": "Zanzibar district administration reorganized: the two districts of Zanzibar island merged into one Zanzibar District, the three of Pemba into one Pemba District (HQ Wete).",
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-reports-1934-1706",
+     "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate, Report for 1934",
+     "says": "During 1934 the district administration in both islands was reorganized: the island of Zanzibar is now administered by a District Commissioner with headquarters in Zanzibar town; \"formerly there were two Districts, each with its District Officer\". In Pemba the three former districts were amalgamated into one with headquarters at Wete.",
+     "accessed": "2026-12-03"
+    }
+   ]
+  },
+  {
+   "date": "1938",
+   "what": "The sources state 8 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b31411113",
+     "title": "Report by H.M. Government to the Council of the League of Nations on the administration of Tanganyika Territory for the year 1938 (archive.org b31411113)",
+     "says": "Eight provinces in 1938 with districts and areas incl. water: Central (Dodoma, Kondoa, Singida) 36,320 sq mi; Eastern (Bagamoyo, Dar es Salaam, Kilosa, Morogoro, Rufiji, Ulanga, Temeke) 41,970; Lake (Biharamulo, Bukoba, Kwimba, Maswa, Musoma, Mwanza, Shinyanga) 51,200; Northern (Arusha, Masai, Mbulu, Moshi) 32,860; Southern (Kilwa, Lindi, Liwale, Masasi, Mikindani, Newala, Songea, Tunduru) 54,970; Southern Highlands (Iringa, Mbeya, Njombe, Rungwe) 43,985; Tanga (Korogwe, Pare, Tanga, Pangani) 13,530; Western (Kahama, Kigoma, Tabora, Ufipa) 85,165. Mafia is a tax area of Rufiji district.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1959",
+   "what": "The sources state 10 first-level units on this date for the polity as a whole; this dossier draws 13 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/b3141610x",
+     "title": "Report by H.M. Government to the General Assembly of the United Nations on the administration of Tanganyika Territory for the year 1959 (archive.org b3141610x)",
+     "says": "Nine provinces at end of 1959: West Lake (Biharamulo, Bukoba, Ngara, Karagwe) 11,150 sq mi, Lake 27,984; Dar es Salaam district excised from Eastern Province in 1959 as the Dar es Salaam Extra-Provincial District; other land areas unchanged.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1963",
+   "what": "The sources state 17 first-level units on this date for the polity as a whole; this dossier draws 20 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://portal.sido.go.tz/en/kigoma-region",
+     "title": "SIDO Tanzania, Kigoma Region profile",
+     "says": "Kigoma Region was formed when the former eight colonial provinces were split into 17 regions in 1963.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1934",
+   "what": "The sources state 2 first-level units on this date for the polity as a whole; this dossier draws 10 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-reports-1934-1706",
+     "title": "Colonial Reports - Annual No. 1706: Zanzibar Protectorate 1934 (archive.org)",
+     "says": "During 1934 Zanzibar island, formerly two districts, became one district; the three Pemba districts were amalgamated into one (HQ Wete); districts under the Provincial Commissioner, divided into mudirias and shehias.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "date": "1954",
+   "what": "The sources state 3 first-level units on this date for the polity as a whole; this dossier draws 11 of them on its atoms (the others lie on another atom set, outside today's country, or have no outline of their own here)",
+   "sources": [
+    {
+     "url": "https://archive.org/details/colonial-report-zanzibar-1946",
+     "title": "Colonial Office Annual Reports on Zanzibar 1946-1958, bound (archive.org), reports 1953-54 to 1957-58",
+     "says": "Protectorate divided into the District of Pemba and the Urban and Rural Districts of Zanzibar.",
+     "accessed": "2026-12-02"
+    }
+   ]
+  }
+ ],
+ "counts": [],
+ "atomsOutside": [],
+ "unresolved": []
+}

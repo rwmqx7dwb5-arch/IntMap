@@ -30,7 +30,7 @@ import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const t615 = (y) => y * 10000 + 615;
-const GAPS = HIST_ADMIN_GAPS.filter((g) => existsSync(join(ROOT, g.file)));
+const GAPS = HIST_ADMIN_GAPS.filter((g) => g.tier !== 2 && existsSync(join(ROOT, g.file)));
 const CS = { file: 'data/cshapes.js', global: '__CSHAPES', end: 'inclusive' };
 const A1 = { file: 'data/hist-admin1.js', global: '__HISTADM1', end: 'exclusive', gaps: GAPS };
 

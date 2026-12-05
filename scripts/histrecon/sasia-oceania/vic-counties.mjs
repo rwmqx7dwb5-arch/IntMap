@@ -110,7 +110,7 @@ export function dossierOf(vicRows) {
     });
     units.push({
       id: 'AUS:VIC-county:' + c.name.replace(/ /g, '_'),
-      names: { en: 'County of ' + c.name + ' (Victoria)', ja: JA[c.name] + '郡' },
+      names: { en: 'County of ' + c.name, ja: JA[c.name] + '郡' },
       spans,
     });
     if (begins !== START) before.push({ c, proclaimed, a });

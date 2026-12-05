@@ -38,11 +38,12 @@ import { loadDoor } from '../scripts/build-hist-tiles.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8');
 const TA = rd('js/time-admin1.js');
+const firstLevelGaps = HIST_ADMIN_GAPS.filter(g => g.tier !== 2);
 
 test('① js/time-admin1.js imports HIST_ADMIN_GAPS and writes no second list', () => {
   const code = codeOnly(TA);
   assert.match(code, /^\s*import\s*\{[^}]*\bHIST_ADMIN_GAPS\b[^}]*\}\s*from\s*'\.\/border-coast\.js';/m, 'the layer imports the one list');
-  assert.match(code, /const GAPS = HIST_ADMIN_GAPS;/, 'and its GAPS is that list, not a copy of it');
+  assert.match(code, /HIST_ADMIN_GAPS\.filter\(/, 'tiers read the records directly from that list');
   /* no file a gap record lives in is spelled in the layer's code — a second list would have to */
   for (const g of HIST_ADMIN_GAPS) {
     assert.ok(!code.includes("'" + g.file + "'"), g.file + ' is spelled in js/time-admin1.js — a second copy of the list');
@@ -77,8 +78,7 @@ test('③ every surveyed gap record that is built passes its builder\'s offline 
 function noteWith(features, slot) {
   const ctx = vm.createContext({
     coverage: () => ({ active: true, units: features.length + 3, known: null }),
-    T1: { fc: () => ({ type: 'FeatureCollection', features }) },
-    GAPS: HIST_ADMIN_GAPS,
+    T1: { cfg: { gaps: firstLevelGaps }, fc: () => ({ type: 'FeatureCollection', features }) },
     LA: (...a) => a,
     _LT: { arr: (a) => (Array.isArray(a) ? (a[slot] || a[0]) : String(a)) },
   });
@@ -89,8 +89,8 @@ const gapRow = (set) => ({ properties: { _gap: 1, _gapSet: set } });
 const ohmRow = () => ({ properties: { _gap: 0, _gapSet: -1 } });
 
 test('④ the note counts derived and surveyed rows apart, and says of each what is true', () => {
-  const D = HIST_ADMIN_GAPS.map((g, i) => [g, i]).filter(([g]) => g.derived === true).map(([, i]) => i);
-  const S = HIST_ADMIN_GAPS.map((g, i) => [g, i]).filter(([g]) => g.derived === false).map(([, i]) => i);
+  const D = firstLevelGaps.map((g, i) => [g, i]).filter(([g]) => g.derived === true).map(([, i]) => i);
+  const S = firstLevelGaps.map((g, i) => [g, i]).filter(([g]) => g.derived === false).map(([, i]) => i);
   assert.ok(D.length && S.length, 'the list holds both kinds');
   /* 2 derived, 3 surveyed, 1 OpenHistoricalMap row */
   const feats = [gapRow(D[0]), gapRow(D[D.length - 1]), gapRow(S[0]), gapRow(S[0]), gapRow(S[S.length - 1]), ohmRow()];

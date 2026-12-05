@@ -76,6 +76,35 @@ test('④ every record a reader can name has words on the card', () => {
   for (const r of named) assert.match(card, new RegExp("case '" + r + "':"), 'the card has words for «' + r + '»');
 });
 
+test('an aligned subdivision keeps its source way and reports the shared course', async () => {
+  const { BorderProvenanceCard } = await import('../js/border-provenance-card.js');
+  let markup = '';
+  const popup = {
+    setLngLat() { return this; },
+    setHTML(body) { markup = String(body); return this; },
+    getElement() { return { querySelectorAll: () => [], querySelector: () => null }; },
+    remove() {},
+  };
+  const GE = () => ({ ui: { popup: () => popup, attach: () => popup } });
+  const line = { supply: 'tiles', ways: [{ way: 199596234, level: 4, start_date: '1920-01-10' }] };
+  const reader = {
+    id: 'shared-subdivision', family: 'subdivision',
+    lineFacts: () => line,
+    sidesAt: () => [{ name: 'A county', rec: 'ohm-admin', tiles: 'live' }],
+  };
+  const input = { GE, HOST: { lang: 'en' }, lngLat: { lng:18.28, lat:51.14 },
+    point: { x:20,y:20 }, hits:[{ reader, features:[] }], pad:6 };
+  await BorderProvenanceCard.openAt(input);
+  assert.match(markup, /upstream.*own geometry/);
+  line.sharedFrontier = true;
+  await BorderProvenanceCard.openAt(input);
+  assert.match(markup, /same documented course as the country border/);
+  assert.match(markup, /openhistoricalmap\.org\/way\/199596234/);
+  assert.match(markup, /1920-01-10/);
+  assert.match(markup, /A county/);
+  assert.doesNotMatch(markup, /own geometry|own vector-tile geometry/);
+});
+
 /* ── ⑤ the real records ─────────────────────────────────────────────────────────────────────── */
 const geom = (d, f) => { const polys = f[8].map((p) => p.map((ri) => d.rings[ri])); return polys.length === 1 ? { type: 'Polygon', coordinates: polys[0] } : { type: 'MultiPolygon', coordinates: polys }; };
 const drawn = (d, t, incl) => d.feats.map((f, i) => ({ f, i })).filter(({ f }) => ymd(f[2], f[3], f[4]) <= t && (incl ? t <= ymd(f[5], f[6], f[7]) : t < ymd(f[5], f[6], f[7])))

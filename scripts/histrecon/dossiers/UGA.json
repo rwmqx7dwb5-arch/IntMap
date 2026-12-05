@@ -173,7 +173,8 @@
           "precision": "day",
           "to": null,
           "atoms": [
-            "UGA-ADM3-73843447B52689292711800"
+            "UGA-ADM3-73843447B52689292711800",
+            "UGA-ADM3-73843447B4000080097508"
           ],
           "sources": [
             {
@@ -181,9 +182,19 @@
               "title": "Statoids — Districts of Uganda (Gwillim Law, updated 2016-04-01)",
               "says": "1997-03-20: Adjumani from Moyo, Bugiri from Iganga, Busia from Tororo, Katakwi from Soroti, Nakasongola from Luwero, Sembabule from Masaka; 45 districts.",
               "accessed": "2026-10-06"
+            },
+            {
+              "url": "https://en.wikipedia.org/wiki/Kalangala_District",
+              "title": "Wikipedia: Kalangala District",
+              "says": "The district covers 9,103 km², of which 8,634.7 km² is water in Lake Victoria and 468.3 km² land.",
+              "accessed": "2026-12-03"
             }
           ],
-          "dateNote": "Scope start: the 45 districts after the 1997-03-20 creations; earlier layouts are in UGA-districts-1962.json."
+          "dateNote": "Scope start: the 45 districts after the 1997-03-20 creations; earlier layouts are in UGA-districts-1962.json.",
+          "line": {
+            "certainty": "approximate",
+            "note": "The Ugandan open water of Lake Victoria (one atom of about 28,600 km²) is divided in law among the lakeshore and island districts; it is drawn whole with Kalangala, whose 8,635 km² of water is the largest single share."
+          }
         }
       ]
     },
@@ -6353,21 +6364,5 @@
     }
   ],
   "atomsOutside": [],
-  "unresolved": [
-    {
-      "what": "Open water of Lake Victoria (Ugandan part)",
-      "atoms": [
-        "UGA-ADM3-73843447B4000080097508"
-      ],
-      "from": "1997-03-20",
-      "to": null,
-      "why": "The atom set carries the Ugandan waters of Lake Victoria as one polygon outside every district. In law the waters belong to the lakeshore and island districts (Kalangala, Buvuma, Mukono, Mayuge, Namayingo, Busia, Kyotera/Rakai, Masaka, Wakiso, Kampala and others), but no line dividing them is in this atom set, so the water is assigned to no district rather than to an invented one.",
-      "checked": [
-        "geoBoundaries UGA ADM3 (2020): one feature «Lake Victoria», about 28,600 km²",
-        "geoBoundaries UGA ADM2 (2006 counties): divides the lake differently (another publisher; one level per dossier)",
-        "Natural Earth admin-1: assigns lake water to districts (another publisher)"
-      ],
-      "needs": "a division of the Ugandan waters of Lake Victoria between districts from the same publisher as the district atoms (UBOS)"
-    }
-  ]
+  "unresolved": []
 }

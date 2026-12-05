@@ -17,6 +17,74 @@
    "wikidata": "Q988104",
    "spans": [
     {
+     "from": "1914-07-28",
+     "precision": "day",
+     "to": "1933-10-01",
+     "atoms": [
+      "COD-ADM2-63176286B10859728267394",
+      "COD-ADM2-63176286B12311619160810",
+      "COD-ADM2-63176286B14204108243102",
+      "COD-ADM2-63176286B16264123188485",
+      "COD-ADM2-63176286B16720510237815",
+      "COD-ADM2-63176286B21856672762157",
+      "COD-ADM2-63176286B30356596276779",
+      "COD-ADM2-63176286B3271137171664",
+      "COD-ADM2-63176286B36806520086654",
+      "COD-ADM2-63176286B37259268611319",
+      "COD-ADM2-63176286B4112889633509",
+      "COD-ADM2-63176286B4133354906354",
+      "COD-ADM2-63176286B4277783159614",
+      "COD-ADM2-63176286B43464771754704",
+      "COD-ADM2-63176286B49430673132917",
+      "COD-ADM2-63176286B50098701443330",
+      "COD-ADM2-63176286B53001735211155",
+      "COD-ADM2-63176286B53648445078824",
+      "COD-ADM2-63176286B53748739739840",
+      "COD-ADM2-63176286B54443714119434",
+      "COD-ADM2-63176286B55618881730154",
+      "COD-ADM2-63176286B55786633055845",
+      "COD-ADM2-63176286B56364191841329",
+      "COD-ADM2-63176286B59505490488503",
+      "COD-ADM2-63176286B59821830207387",
+      "COD-ADM2-63176286B68262610189121",
+      "COD-ADM2-63176286B68796769615290",
+      "COD-ADM2-63176286B71096802464930",
+      "COD-ADM2-63176286B72804638257173",
+      "COD-ADM2-63176286B75913983063727",
+      "COD-ADM2-63176286B7674321742221",
+      "COD-ADM2-63176286B77587123851522",
+      "COD-ADM2-63176286B77918114228452",
+      "COD-ADM2-63176286B82661241826895",
+      "COD-ADM2-63176286B86504731111535",
+      "COD-ADM2-63176286B98421000452360"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=983617775",
+       "title": "Districts of the Belgian Congo — en.wikipedia, oldid 983617775",
+       "says": "Four provinces by the arrêté royal of 28 July 1914 (Congo-Kasaï, Équateur, Orientale, Katanga); in 1926 Équateur held Ubangi, Bangala, Lulonga, Équateur and Lac Léopold II, Orientale held Kivu and Maniema, Katanga held Lomami.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1914–1933 provinces are drawn as unions of later territories by their 1926 districts: Lac Léopold II (today's Mai-Ndombe) with Équateur, Kivu and Maniema with Orientale, the Lomami district (taken as today's Lomami and Kasaï-Oriental provinces) with Katanga; the district lines were redrawn in 1926 and 1932 and are not followed territory by territory."
+     },
+     "dateNote": "Équateur province of 1914 with the Lac Léopold II district, which went to Léopoldville in 1933."
+    },
+    {
      "from": "1933-10-01",
      "precision": "day",
      "to": "1962-08-14",
@@ -84,6 +152,48 @@
      "dateNote": "Arrêté royal of 25 Sep 1933, in force 1 Oct 1933. The 1933 area (403,290 km² for Coquilhatville / 496,962 for Élisabethville, statoids) equals the 1960 figure (403,292 / 496,877) within 0.02%, while the provinces whose boundary moved show the moves (Kivu +26,594 and Orientale −25,686: Lubutu and Beni–Lubero; Léopoldville −3,252 and Kasaï +3,649); the province monographs record no later transfer on its perimeter. The 1960 province is the union of the 2015 provinces carved from it; the 2015 provinces are the former districts (sub-regions), and the territories (gb-adm2) nest in them."
     },
     {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1963-02-05",
+     "atoms": [
+      "COD-ADM2-63176286B10859728267394",
+      "COD-ADM2-63176286B14204108243102",
+      "COD-ADM2-63176286B16264123188485",
+      "COD-ADM2-63176286B30356596276779",
+      "COD-ADM2-63176286B36806520086654",
+      "COD-ADM2-63176286B53001735211155",
+      "COD-ADM2-63176286B55618881730154",
+      "COD-ADM2-63176286B55786633055845",
+      "COD-ADM2-63176286B7674321742221",
+      "COD-ADM2-63176286B86504731111535"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf",
+       "title": "Omasombo (dir.), Équateur — Monographies des provinces de la RDC, MRAC 2013",
+       "says": "Ordinance 83 of 29 Sep 1933: Équateur becomes Coquilhatville province with two districts; renamed Équateur 27 May 1947.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962–63 laws split territories by sector; each territory goes whole to the provincette that held most of it: Bongandanga, Bolomba, Businga, Budjala and Kungu to Moyen-Congo (Cuvette-Centrale took only the Bongandanga sector, Ubangi only the Ngbaka-Mbanza regions), Banzyville (Mobayi-Mbongo, Gbadolite) to Ubangi, and the Bolobo-Yumbi regions of Mushie are drawn as today's Bolobo and Yumbi."
+     },
+     "dateNote": "The rest of Équateur under central administration until Moyen-Congo was created on 5 Feb 1963."
+    },
+    {
      "from": "1966-04-25",
      "precision": "day",
      "to": "2015-07-11",
@@ -148,6 +258,76 @@
     "local": "Province de Léopoldville"
    },
    "spans": [
+    {
+     "from": "1933-10-01",
+     "precision": "day",
+     "to": "1960-06-30",
+     "atoms": [
+      "COD-ADM2-63176286B11990771214401",
+      "COD-ADM2-63176286B12311619160810",
+      "COD-ADM2-63176286B18264844623742",
+      "COD-ADM2-63176286B20425932648522",
+      "COD-ADM2-63176286B21856672762157",
+      "COD-ADM2-63176286B22382339186814",
+      "COD-ADM2-63176286B25992661497472",
+      "COD-ADM2-63176286B29097498682851",
+      "COD-ADM2-63176286B31425721317411",
+      "COD-ADM2-63176286B32367911689095",
+      "COD-ADM2-63176286B37251946319002",
+      "COD-ADM2-63176286B37254158064276",
+      "COD-ADM2-63176286B37259268611319",
+      "COD-ADM2-63176286B40063645047483",
+      "COD-ADM2-63176286B4112889633509",
+      "COD-ADM2-63176286B47015384768636",
+      "COD-ADM2-63176286B47421332346835",
+      "COD-ADM2-63176286B53648445078824",
+      "COD-ADM2-63176286B538038850114",
+      "COD-ADM2-63176286B53815785774290",
+      "COD-ADM2-63176286B54443714119434",
+      "COD-ADM2-63176286B5937777491698",
+      "COD-ADM2-63176286B59505490488503",
+      "COD-ADM2-63176286B65126745094635",
+      "COD-ADM2-63176286B68796769615290",
+      "COD-ADM2-63176286B69853523616594",
+      "COD-ADM2-63176286B7026545207042",
+      "COD-ADM2-63176286B71096802464930",
+      "COD-ADM2-63176286B71176382547280",
+      "COD-ADM2-63176286B76945459106625",
+      "COD-ADM2-63176286B79360907689545",
+      "COD-ADM2-63176286B82592558575614",
+      "COD-ADM2-63176286B8336769847246",
+      "COD-ADM2-63176286B83971453832478",
+      "COD-ADM2-63176286B88277060419996",
+      "COD-ADM2-63176286B93121803325272",
+      "COD-ADM2-63176286B94968684087840",
+      "COD-ADM2-63176286B98008703469616"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=237766489",
+       "title": "Provinces de la république démocratique du Congo — fr.wikipedia, oldid 237766489",
+       "says": "Areas of the six provinces of 1960: Équateur 403,292 km², Kasaï 325,183, Katanga 496,877, Kivu 256,803, Léopoldville 359,701, Orientale 503,239.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/vol12_Mai_Ndombe.pdf",
+       "title": "Omasombo (dir.), Mai-Ndombe — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Mai-Ndombe = territories of Mushie, Kutu, Oshwe, Inongo and Kiri in their limits of 30 Jun 1960.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "Léopoldville province from 1933 (with Lac Léopold II), drawn at its 1960 extent."
+    },
     {
      "from": "1960-06-30",
      "precision": "day",
@@ -214,7 +394,7 @@
    "id": "COD:Kwango@1962",
    "names": {
     "en": "Kwango (province 1962–1966)",
-    "ja": "クワンゴ州 (1962–66)",
+    "ja": "クワンゴ州",
     "local": "Province du Kwango"
    },
    "spans": [
@@ -251,7 +431,7 @@
    "id": "COD:Kwilu@1962",
    "names": {
     "en": "Kwilu (province 1962–1966)",
-    "ja": "クウィル州 (1962–66)",
+    "ja": "クウィル州",
     "local": "Province du Kwilu"
    },
    "spans": [
@@ -298,7 +478,7 @@
    "id": "COD:MaiNdombe@1962",
    "names": {
     "en": "Mai-Ndombe (Lac Léopold II province 1962–1966)",
-    "ja": "マイ＝ンドンベ州 (1962–66)",
+    "ja": "マイ＝ンドンベ州",
     "local": "Province du Mai-Ndombe"
    },
    "spans": [
@@ -360,7 +540,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Without Bolobo and Yumbi (their regions were attached to Moyen-Congo; extent and later status unresolved)."
+     "dateNote": "Without Bolobo and Yumbi (their regions were attached to Moyen-Congo and are drawn there)."
     }
    ]
   },
@@ -641,6 +821,78 @@
    },
    "spans": [
     {
+     "from": "1933-10-01",
+     "precision": "day",
+     "to": "1960-06-30",
+     "atoms": [
+      "COD-ADM2-63176286B12881144084902",
+      "COD-ADM2-63176286B13611321695248",
+      "COD-ADM2-63176286B19501088760626",
+      "COD-ADM2-63176286B23528212594514",
+      "COD-ADM2-63176286B23998883625218",
+      "COD-ADM2-63176286B2433914913285",
+      "COD-ADM2-63176286B24830189223330",
+      "COD-ADM2-63176286B28359889537852",
+      "COD-ADM2-63176286B30844666641598",
+      "COD-ADM2-63176286B35852451405101",
+      "COD-ADM2-63176286B37681851712476",
+      "COD-ADM2-63176286B40120828568077",
+      "COD-ADM2-63176286B49230128630829",
+      "COD-ADM2-63176286B5322857834849",
+      "COD-ADM2-63176286B62322725812229",
+      "COD-ADM2-63176286B63969135863157",
+      "COD-ADM2-63176286B65160793690884",
+      "COD-ADM2-63176286B65571818133367",
+      "COD-ADM2-63176286B66669834222633",
+      "COD-ADM2-63176286B69668932062204",
+      "COD-ADM2-63176286B70348427219396",
+      "COD-ADM2-63176286B7058717383424",
+      "COD-ADM2-63176286B74390580243640",
+      "COD-ADM2-63176286B75664078742838",
+      "COD-ADM2-63176286B77592742780307",
+      "COD-ADM2-63176286B78021290688444",
+      "COD-ADM2-63176286B79011641071296",
+      "COD-ADM2-63176286B80144027802447",
+      "COD-ADM2-63176286B81146580347594",
+      "COD-ADM2-63176286B83227238071318",
+      "COD-ADM2-63176286B85649689551019",
+      "COD-ADM2-63176286B89784390033972",
+      "COD-ADM2-63176286B9358277012481",
+      "COD-ADM2-63176286B97272919542005"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=237766489",
+       "title": "Provinces de la république démocratique du Congo — fr.wikipedia, oldid 237766489",
+       "says": "Areas of the six provinces of 1960: Équateur 403,292 km², Kasaï 325,183, Katanga 496,877, Kivu 256,803, Léopoldville 359,701, Orientale 503,239.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/Haut-Katanga_Tome%201_WEB.pdf",
+       "title": "Omasombo (dir.), Haut-Katanga t. 1 — Monographies des provinces de la RDC, MRAC",
+       "says": "From October 1933 the reform took the Lomami district (with Kanda-Kanda) from Katanga to Kasaï.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "Lusambo (Kasaï from 1947) province with the Lomami district from 1933, drawn at its 1960 extent."
+    },
+    {
      "from": "1960-06-30",
      "precision": "day",
      "to": "1962-08-14",
@@ -800,7 +1052,7 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Lomami + Sankuru + Sud-Kasaï (Mwene-Ditu annexed 18 Feb 1966); Kamiji and Kashindji fall inside the 2015 Lomami/Sankuru/Kasaï-Oriental. Kibombo (in Lomami 1962–66) is held in the Kivu unresolved window until 1966-12-28. Split on the day rulers.org gives (15 Jul 2015)."
+     "dateNote": "Lomami + Sankuru + Sud-Kasaï (Mwene-Ditu annexed 18 Feb 1966); Kamiji and Kashindji fall inside the 2015 Lomami/Sankuru/Kasaï-Oriental. Kibombo (in Lomami 1962–66) is drawn with Sud-Kivu from April to December 1966. Split on the day rulers.org gives (15 Jul 2015)."
     }
    ]
   },
@@ -884,8 +1136,8 @@
   {
    "id": "COD:KasaiOriental@2015",
    "names": {
-    "en": "Kasaï-Oriental (2015)",
-    "ja": "東カサイ州 (2015)",
+    "en": "Kasaï-Oriental",
+    "ja": "東カサイ州",
     "local": "Kasaï-Oriental"
    },
    "spans": [
@@ -1007,6 +1259,78 @@
    },
    "wikidata": "Q217242",
    "spans": [
+    {
+     "from": "1914-07-28",
+     "precision": "day",
+     "to": "1933-10-01",
+     "atoms": [
+      "COD-ADM2-63176286B11863220768150",
+      "COD-ADM2-63176286B12691977822681",
+      "COD-ADM2-63176286B12881144084902",
+      "COD-ADM2-63176286B13611321695248",
+      "COD-ADM2-63176286B16885288794784",
+      "COD-ADM2-63176286B2433914913285",
+      "COD-ADM2-63176286B25314267977171",
+      "COD-ADM2-63176286B26674316015082",
+      "COD-ADM2-63176286B28359889537852",
+      "COD-ADM2-63176286B31000864957103",
+      "COD-ADM2-63176286B33518015273847",
+      "COD-ADM2-63176286B34424841963647",
+      "COD-ADM2-63176286B35852451405101",
+      "COD-ADM2-63176286B41140464701712",
+      "COD-ADM2-63176286B47747519497786",
+      "COD-ADM2-63176286B50481715267247",
+      "COD-ADM2-63176286B52056185132037",
+      "COD-ADM2-63176286B52782039621830",
+      "COD-ADM2-63176286B531915432051",
+      "COD-ADM2-63176286B5322857834849",
+      "COD-ADM2-63176286B57018267641486",
+      "COD-ADM2-63176286B58583497580401",
+      "COD-ADM2-63176286B59059722008658",
+      "COD-ADM2-63176286B62322725812229",
+      "COD-ADM2-63176286B63969135863157",
+      "COD-ADM2-63176286B64695958976401",
+      "COD-ADM2-63176286B66669834222633",
+      "COD-ADM2-63176286B6958016734749",
+      "COD-ADM2-63176286B7033307846906",
+      "COD-ADM2-63176286B70348427219396",
+      "COD-ADM2-63176286B74212537268608",
+      "COD-ADM2-63176286B75279003671986",
+      "COD-ADM2-63176286B76187105234082",
+      "COD-ADM2-63176286B77262619841164",
+      "COD-ADM2-63176286B78021290688444",
+      "COD-ADM2-63176286B79011641071296",
+      "COD-ADM2-63176286B83227238071318",
+      "COD-ADM2-63176286B84034630662614",
+      "COD-ADM2-63176286B90330150002289",
+      "COD-ADM2-63176286B96753486418064"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=983617775",
+       "title": "Districts of the Belgian Congo — en.wikipedia, oldid 983617775",
+       "says": "Four provinces by the arrêté royal of 28 July 1914 (Congo-Kasaï, Équateur, Orientale, Katanga); in 1926 Équateur held Ubangi, Bangala, Lulonga, Équateur and Lac Léopold II, Orientale held Kivu and Maniema, Katanga held Lomami.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/Haut-Katanga_Tome%201_WEB.pdf",
+       "title": "Omasombo (dir.), Haut-Katanga t. 1 — Monographies des provinces de la RDC, MRAC",
+       "says": "From October 1933 the reform took the Lomami district (with Kanda-Kanda) from Katanga to Kasaï.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1914–1933 provinces are drawn as unions of later territories by their 1926 districts: Lac Léopold II (today's Mai-Ndombe) with Équateur, Kivu and Maniema with Orientale, the Lomami district (taken as today's Lomami and Kasaï-Oriental provinces) with Katanga; the district lines were redrawn in 1926 and 1932 and are not followed territory by territory."
+     },
+     "dateNote": "Katanga with the Lomami district (and Kanda-Kanda), moved to Kasaï in October 1933."
+    },
     {
      "from": "1933-10-01",
      "precision": "day",
@@ -1266,7 +1590,7 @@
    "id": "COD:Lualaba@1963",
    "names": {
     "en": "Lualaba (province 1963–1966)",
-    "ja": "ルアラバ州 (1963–66)",
+    "ja": "ルアラバ州",
     "local": "Province du Lualaba"
    },
    "spans": [
@@ -1560,6 +1884,187 @@
    },
    "spans": [
     {
+     "from": "1933-10-01",
+     "precision": "day",
+     "to": "1935-03-15",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B25642850349509",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B33968238717987",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B45383896961526",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B62559292775761",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B84996923503616",
+      "COD-ADM2-63176286B8564391110970",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/ituri.pdf",
+       "title": "Omasombo (dir.), Ituri — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Kibali-Ituri = territories of Aru, Mahagi, Djugu, Mambasa and Bunia (Irumu), with Faradje and Watsa of Haut-Uele subject to a referendum; Uele = the two Uele districts.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "Costermansville province with Lubutu and without Beni and Lubero until 15 Mar 1935."
+    },
+    {
+     "from": "1935-03-15",
+     "precision": "day",
+     "to": "1951-07-01",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B12710938610069",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B17770065929195",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B25642850349509",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B33968238717987",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B45383896961526",
+      "COD-ADM2-63176286B45916106821058",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B62559292775761",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B84996923503616",
+      "COD-ADM2-63176286B8564391110970",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B86170870415972",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/ituri.pdf",
+       "title": "Omasombo (dir.), Ituri — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Kibali-Ituri = territories of Aru, Mahagi, Djugu, Mambasa and Bunia (Irumu), with Faradje and Watsa of Haut-Uele subject to a referendum; Uele = the two Uele districts.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/tshopo.pdf",
+       "title": "Omasombo (dir.), Tshopo — Monographies des provinces de la RDC, MRAC",
+       "says": "Ordinances 56 and 57 of 19 Mar 1963 ended the state of exception in the former Province-Orientale; the law of 27 Mar 1963 created Haut-Congo.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "With Beni and Lubero, without Lubutu, until 1 Jul 1951."
+    },
+    {
+     "from": "1951-07-01",
+     "precision": "day",
+     "to": "1960-06-30",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B12710938610069",
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B17770065929195",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B25642850349509",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B33968238717987",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B45383896961526",
+      "COD-ADM2-63176286B45916106821058",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B62559292775761",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B84996923503616",
+      "COD-ADM2-63176286B8564391110970",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B86170870415972",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/tshopo.pdf",
+       "title": "Omasombo (dir.), Tshopo — Monographies des provinces de la RDC, MRAC",
+       "says": "Ordinances 56 and 57 of 19 Mar 1963 ended the state of exception in the former Province-Orientale; the law of 27 Mar 1963 created Haut-Congo.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=237766489",
+       "title": "Provinces de la république démocratique du Congo — fr.wikipedia, oldid 237766489",
+       "says": "Areas of the six provinces of 1960: Équateur 403,292 km², Kasaï 325,183, Katanga 496,877, Kivu 256,803, Léopoldville 359,701, Orientale 503,239.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "At its 1960 extent (Bukavu from 1952)."
+    },
+    {
      "from": "1960-06-30",
      "precision": "day",
      "to": "1962-05-10",
@@ -1616,6 +2121,102 @@
       }
      ],
      "dateNote": "The 1960 province is the union of the 2015 provinces carved from it; the 2015 provinces are the former districts (sub-regions), and the territories (gb-adm2) nest in them. Ended at the earlier of two dates given for the 1962 split."
+    },
+    {
+     "from": "1962-05-10",
+     "precision": "day",
+     "to": "1962-08-14",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B8564391110970",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363142404",
+       "title": "Kivu Province — en.wikipedia, oldid 1363142404",
+       "says": "Between 1962 and 1966 Kivu was temporarily broken into Maniema, North Kivu and South Kivu; in 1988 it was again broken into these provinces.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maniema took the Itombwe sector of Mwenga, which stays with Mwenga in Kivu-Central; Fizi and Shabunda, left to a referendum, are drawn with Kivu-Central; Kibombo is with Lomami until April 1966. Nord-Kivu is drawn from 10 May 1962, the earlier of the two dates given for the split (10 May or 14 Aug 1962)."
+     },
+     "dateNote": "The rest of Kivu after Nord-Kivu was split off, until Maniema was created."
+    },
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1963-05-18",
+     "atoms": [
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B8564391110970"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363142404",
+       "title": "Kivu Province — en.wikipedia, oldid 1363142404",
+       "says": "Between 1962 and 1966 Kivu was temporarily broken into Maniema, North Kivu and South Kivu; in 1988 it was again broken into these provinces.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maniema took the Itombwe sector of Mwenga, which stays with Mwenga in Kivu-Central; Fizi and Shabunda, left to a referendum, are drawn with Kivu-Central; Kibombo is with Lomami until April 1966. Nord-Kivu is drawn from 10 May 1962, the earlier of the two dates given for the split (10 May or 14 Aug 1962)."
+     },
+     "dateNote": "The rest of Kivu under central administration until Kivu-Central was created (18 May 1963)."
     },
     {
      "from": "1966-12-28",
@@ -1828,6 +2429,301 @@
    "wikidata": "Q831370",
    "spans": [
     {
+     "from": "1914-07-28",
+     "precision": "day",
+     "to": "1933-10-01",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B12710938610069",
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B14719092717616",
+      "COD-ADM2-63176286B15680618396169",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B17770065929195",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20411552692002",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B24678106401017",
+      "COD-ADM2-63176286B25642850349509",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B30130216174864",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B33291186627226",
+      "COD-ADM2-63176286B33968238717987",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B43218121140485",
+      "COD-ADM2-63176286B45383896961526",
+      "COD-ADM2-63176286B45916106821058",
+      "COD-ADM2-63176286B47500153281287",
+      "COD-ADM2-63176286B48725841971461",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B49026377824569",
+      "COD-ADM2-63176286B50174012793828",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B5401694360976",
+      "COD-ADM2-63176286B55213243416233",
+      "COD-ADM2-63176286B55306571020797",
+      "COD-ADM2-63176286B62559292775761",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B65133649587609",
+      "COD-ADM2-63176286B65216379244562",
+      "COD-ADM2-63176286B68044599971787",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B69142293994365",
+      "COD-ADM2-63176286B6974395638231",
+      "COD-ADM2-63176286B70684258400559",
+      "COD-ADM2-63176286B70830242214620",
+      "COD-ADM2-63176286B75372177576839",
+      "COD-ADM2-63176286B77771623677962",
+      "COD-ADM2-63176286B77989779607321",
+      "COD-ADM2-63176286B79209138861399",
+      "COD-ADM2-63176286B80368275017521",
+      "COD-ADM2-63176286B83726148102259",
+      "COD-ADM2-63176286B83745324886444",
+      "COD-ADM2-63176286B84996923503616",
+      "COD-ADM2-63176286B8564391110970",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B86170870415972",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B9060730940258",
+      "COD-ADM2-63176286B90733061522477",
+      "COD-ADM2-63176286B93910554563220",
+      "COD-ADM2-63176286B94121502354965",
+      "COD-ADM2-63176286B98159467986291",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=983617775",
+       "title": "Districts of the Belgian Congo — en.wikipedia, oldid 983617775",
+       "says": "Four provinces by the arrêté royal of 28 July 1914 (Congo-Kasaï, Équateur, Orientale, Katanga); in 1926 Équateur held Ubangi, Bangala, Lulonga, Équateur and Lac Léopold II, Orientale held Kivu and Maniema, Katanga held Lomami.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/tshopo.pdf",
+       "title": "Omasombo (dir.), Tshopo — Monographies des provinces de la RDC, MRAC",
+       "says": "Ordinances 56 and 57 of 19 Mar 1963 ended the state of exception in the former Province-Orientale; the law of 27 Mar 1963 created Haut-Congo.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1914–1933 provinces are drawn as unions of later territories by their 1926 districts: Lac Léopold II (today's Mai-Ndombe) with Équateur, Kivu and Maniema with Orientale, the Lomami district (taken as today's Lomami and Kasaï-Oriental provinces) with Katanga; the district lines were redrawn in 1926 and 1932 and are not followed territory by territory."
+     },
+     "dateNote": "Orientale province of 1914 with the Kivu and Maniema districts, which became Costermansville province in 1933."
+    },
+    {
+     "from": "1933-10-01",
+     "precision": "day",
+     "to": "1935-03-15",
+     "atoms": [
+      "COD-ADM2-63176286B12710938610069",
+      "COD-ADM2-63176286B14719092717616",
+      "COD-ADM2-63176286B15680618396169",
+      "COD-ADM2-63176286B17770065929195",
+      "COD-ADM2-63176286B20411552692002",
+      "COD-ADM2-63176286B24678106401017",
+      "COD-ADM2-63176286B30130216174864",
+      "COD-ADM2-63176286B33291186627226",
+      "COD-ADM2-63176286B43218121140485",
+      "COD-ADM2-63176286B45916106821058",
+      "COD-ADM2-63176286B47500153281287",
+      "COD-ADM2-63176286B48725841971461",
+      "COD-ADM2-63176286B49026377824569",
+      "COD-ADM2-63176286B50174012793828",
+      "COD-ADM2-63176286B5401694360976",
+      "COD-ADM2-63176286B55213243416233",
+      "COD-ADM2-63176286B55306571020797",
+      "COD-ADM2-63176286B65133649587609",
+      "COD-ADM2-63176286B65216379244562",
+      "COD-ADM2-63176286B68044599971787",
+      "COD-ADM2-63176286B69142293994365",
+      "COD-ADM2-63176286B6974395638231",
+      "COD-ADM2-63176286B70684258400559",
+      "COD-ADM2-63176286B70830242214620",
+      "COD-ADM2-63176286B75372177576839",
+      "COD-ADM2-63176286B77771623677962",
+      "COD-ADM2-63176286B77989779607321",
+      "COD-ADM2-63176286B79209138861399",
+      "COD-ADM2-63176286B80368275017521",
+      "COD-ADM2-63176286B83726148102259",
+      "COD-ADM2-63176286B83745324886444",
+      "COD-ADM2-63176286B86170870415972",
+      "COD-ADM2-63176286B9060730940258",
+      "COD-ADM2-63176286B90733061522477",
+      "COD-ADM2-63176286B93910554563220",
+      "COD-ADM2-63176286B94121502354965",
+      "COD-ADM2-63176286B98159467986291"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/ituri.pdf",
+       "title": "Omasombo (dir.), Ituri — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Kibali-Ituri = territories of Aru, Mahagi, Djugu, Mambasa and Bunia (Irumu), with Faradje and Watsa of Haut-Uele subject to a referendum; Uele = the two Uele districts.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/tshopo.pdf",
+       "title": "Omasombo (dir.), Tshopo — Monographies des provinces de la RDC, MRAC",
+       "says": "Ordinances 56 and 57 of 19 Mar 1963 ended the state of exception in the former Province-Orientale; the law of 27 Mar 1963 created Haut-Congo.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "Stanleyville province with Beni and Lubero (Kibali-Ituri district) until ordinance 42/AIMO of 15 Mar 1935; Lubutu in Costermansville."
+    },
+    {
+     "from": "1935-03-15",
+     "precision": "day",
+     "to": "1951-07-01",
+     "atoms": [
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B14719092717616",
+      "COD-ADM2-63176286B15680618396169",
+      "COD-ADM2-63176286B20411552692002",
+      "COD-ADM2-63176286B24678106401017",
+      "COD-ADM2-63176286B30130216174864",
+      "COD-ADM2-63176286B33291186627226",
+      "COD-ADM2-63176286B43218121140485",
+      "COD-ADM2-63176286B47500153281287",
+      "COD-ADM2-63176286B48725841971461",
+      "COD-ADM2-63176286B49026377824569",
+      "COD-ADM2-63176286B50174012793828",
+      "COD-ADM2-63176286B5401694360976",
+      "COD-ADM2-63176286B55213243416233",
+      "COD-ADM2-63176286B55306571020797",
+      "COD-ADM2-63176286B65133649587609",
+      "COD-ADM2-63176286B65216379244562",
+      "COD-ADM2-63176286B68044599971787",
+      "COD-ADM2-63176286B69142293994365",
+      "COD-ADM2-63176286B6974395638231",
+      "COD-ADM2-63176286B70684258400559",
+      "COD-ADM2-63176286B70830242214620",
+      "COD-ADM2-63176286B75372177576839",
+      "COD-ADM2-63176286B77771623677962",
+      "COD-ADM2-63176286B77989779607321",
+      "COD-ADM2-63176286B79209138861399",
+      "COD-ADM2-63176286B80368275017521",
+      "COD-ADM2-63176286B83726148102259",
+      "COD-ADM2-63176286B83745324886444",
+      "COD-ADM2-63176286B9060730940258",
+      "COD-ADM2-63176286B90733061522477",
+      "COD-ADM2-63176286B93910554563220",
+      "COD-ADM2-63176286B94121502354965",
+      "COD-ADM2-63176286B98159467986291"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/ituri.pdf",
+       "title": "Omasombo (dir.), Ituri — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Kibali-Ituri = territories of Aru, Mahagi, Djugu, Mambasa and Bunia (Irumu), with Faradje and Watsa of Haut-Uele subject to a referendum; Uele = the two Uele districts.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/tshopo.pdf",
+       "title": "Omasombo (dir.), Tshopo — Monographies des provinces de la RDC, MRAC",
+       "says": "Ordinances 56 and 57 of 19 Mar 1963 ended the state of exception in the former Province-Orientale; the law of 27 Mar 1963 created Haut-Congo.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "With Lubutu (Stanleyville district, ordinance 40/AIMO of 15 Mar 1935) until ordinance 21/279 of 1 Jul 1951."
+    },
+    {
+     "from": "1951-07-01",
+     "precision": "day",
+     "to": "1960-06-30",
+     "atoms": [
+      "COD-ADM2-63176286B14719092717616",
+      "COD-ADM2-63176286B15680618396169",
+      "COD-ADM2-63176286B20411552692002",
+      "COD-ADM2-63176286B24678106401017",
+      "COD-ADM2-63176286B30130216174864",
+      "COD-ADM2-63176286B33291186627226",
+      "COD-ADM2-63176286B43218121140485",
+      "COD-ADM2-63176286B47500153281287",
+      "COD-ADM2-63176286B48725841971461",
+      "COD-ADM2-63176286B49026377824569",
+      "COD-ADM2-63176286B50174012793828",
+      "COD-ADM2-63176286B5401694360976",
+      "COD-ADM2-63176286B55213243416233",
+      "COD-ADM2-63176286B55306571020797",
+      "COD-ADM2-63176286B65133649587609",
+      "COD-ADM2-63176286B65216379244562",
+      "COD-ADM2-63176286B68044599971787",
+      "COD-ADM2-63176286B69142293994365",
+      "COD-ADM2-63176286B6974395638231",
+      "COD-ADM2-63176286B70684258400559",
+      "COD-ADM2-63176286B70830242214620",
+      "COD-ADM2-63176286B75372177576839",
+      "COD-ADM2-63176286B77771623677962",
+      "COD-ADM2-63176286B77989779607321",
+      "COD-ADM2-63176286B79209138861399",
+      "COD-ADM2-63176286B80368275017521",
+      "COD-ADM2-63176286B83726148102259",
+      "COD-ADM2-63176286B83745324886444",
+      "COD-ADM2-63176286B9060730940258",
+      "COD-ADM2-63176286B90733061522477",
+      "COD-ADM2-63176286B93910554563220",
+      "COD-ADM2-63176286B94121502354965",
+      "COD-ADM2-63176286B98159467986291"
+     ],
+     "sources": [
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/tshopo.pdf",
+       "title": "Omasombo (dir.), Tshopo — Monographies des provinces de la RDC, MRAC",
+       "says": "Ordinances 56 and 57 of 19 Mar 1963 ended the state of exception in the former Province-Orientale; the law of 27 Mar 1963 created Haut-Congo.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=237766489",
+       "title": "Provinces de la république démocratique du Congo — fr.wikipedia, oldid 237766489",
+       "says": "Areas of the six provinces of 1960: Équateur 403,292 km², Kasaï 325,183, Katanga 496,877, Kivu 256,803, Léopoldville 359,701, Orientale 503,239.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The Léopoldville–Kasaï line moved by about 3,400 km² between 1933 and 1960 at a place not identified, so both are drawn at their 1960 extent; Lubutu and Beni–Lubero are moved on the ordinance dates, and the 1954 Wassa/Bafwasende pieces that cut Walikale, Punia and Bafwasende are left with the 1960 holder."
+     },
+     "dateNote": "At its 1960 extent after Lubutu went to Maniema in 1951."
+    },
+    {
      "from": "1960-06-30",
      "precision": "day",
      "to": "1962-08-14",
@@ -1995,15 +2891,17 @@
      "precision": "day",
      "to": "1966-12-28",
      "atoms": [
-      "COD-ADM2-63176286B65133649587609",
-      "COD-ADM2-63176286B15680618396169",
-      "COD-ADM2-63176286B75372177576839",
-      "COD-ADM2-63176286B5401694360976",
       "COD-ADM2-63176286B14719092717616",
+      "COD-ADM2-63176286B15680618396169",
+      "COD-ADM2-63176286B20411552692002",
+      "COD-ADM2-63176286B5401694360976",
       "COD-ADM2-63176286B55306571020797",
+      "COD-ADM2-63176286B65133649587609",
       "COD-ADM2-63176286B65216379244562",
+      "COD-ADM2-63176286B75372177576839",
+      "COD-ADM2-63176286B9060730940258",
       "COD-ADM2-63176286B90733061522477",
-      "COD-ADM2-63176286B9060730940258"
+      "COD-ADM2-63176286B94121502354965"
      ],
      "sources": [
       {
@@ -2019,7 +2917,11 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Undisputed territories; Faradje (with Aba) and Watsa are held unresolved for the whole life of the province."
+     "dateNote": "Undisputed territories Faradje and Watsa by the referendum (see line).",
+     "line": {
+      "certainty": "approximate",
+      "note": "Faradje (with Aba) and Watsa were claimed by both provinces and put to a referendum dated 1962 in one place and 1964 in another; they are drawn with the side the vote gave them (Faradje to Kibali-Ituri, Watsa to Uele) for the whole life of the provinces."
+     }
     }
    ]
   },
@@ -2036,18 +2938,19 @@
      "precision": "day",
      "to": "1966-12-28",
      "atoms": [
-      "COD-ADM2-63176286B77771623677962",
-      "COD-ADM2-63176286B68044599971787",
       "COD-ADM2-63176286B24678106401017",
-      "COD-ADM2-63176286B80368275017521",
+      "COD-ADM2-63176286B33291186627226",
+      "COD-ADM2-63176286B47500153281287",
+      "COD-ADM2-63176286B55213243416233",
+      "COD-ADM2-63176286B68044599971787",
       "COD-ADM2-63176286B69142293994365",
+      "COD-ADM2-63176286B6974395638231",
       "COD-ADM2-63176286B70684258400559",
       "COD-ADM2-63176286B70830242214620",
-      "COD-ADM2-63176286B98159467986291",
+      "COD-ADM2-63176286B77771623677962",
       "COD-ADM2-63176286B79209138861399",
-      "COD-ADM2-63176286B33291186627226",
-      "COD-ADM2-63176286B6974395638231",
-      "COD-ADM2-63176286B55213243416233"
+      "COD-ADM2-63176286B80368275017521",
+      "COD-ADM2-63176286B98159467986291"
      ],
      "sources": [
       {
@@ -2069,7 +2972,11 @@
        "accessed": "2026-10-06"
       }
      ],
-     "dateNote": "Bas-Uele + Haut-Uele districts; Faradje (with Aba) and Watsa unresolved."
+     "dateNote": "Bas-Uele + Haut-Uele districts Faradje and Watsa by the referendum (see line).",
+     "line": {
+      "certainty": "approximate",
+      "note": "Faradje (with Aba) and Watsa were claimed by both provinces and put to a referendum dated 1962 in one place and 1964 in another; they are drawn with the side the vote gave them (Faradje to Kibali-Ituri, Watsa to Uele) for the whole life of the provinces."
+     }
     }
    ]
   },
@@ -2278,8 +3185,8 @@
   {
    "id": "COD:Equateur@2015",
    "names": {
-    "en": "Équateur (2015)",
-    "ja": "赤道州 (2015)",
+    "en": "Équateur",
+    "ja": "赤道州",
     "local": "Équateur"
    },
    "spans": [
@@ -2459,6 +3366,946 @@
       }
      ],
      "dateNote": "From the day rulers.org gives for the split along the former district limits."
+    }
+   ]
+  },
+  {
+   "id": "COD:CongoKasai@1914",
+   "names": {
+    "en": "Congo-Kasaï Province",
+    "ja": "コンゴ＝カサイ州",
+    "local": "Province du Congo-Kasaï"
+   },
+   "spans": [
+    {
+     "from": "1914-07-28",
+     "precision": "day",
+     "to": "1933-10-01",
+     "atoms": [
+      "COD-ADM2-63176286B11990771214401",
+      "COD-ADM2-63176286B18264844623742",
+      "COD-ADM2-63176286B19501088760626",
+      "COD-ADM2-63176286B20425932648522",
+      "COD-ADM2-63176286B22382339186814",
+      "COD-ADM2-63176286B23528212594514",
+      "COD-ADM2-63176286B23998883625218",
+      "COD-ADM2-63176286B24830189223330",
+      "COD-ADM2-63176286B25992661497472",
+      "COD-ADM2-63176286B29097498682851",
+      "COD-ADM2-63176286B30844666641598",
+      "COD-ADM2-63176286B31425721317411",
+      "COD-ADM2-63176286B32367911689095",
+      "COD-ADM2-63176286B37251946319002",
+      "COD-ADM2-63176286B37254158064276",
+      "COD-ADM2-63176286B37681851712476",
+      "COD-ADM2-63176286B40063645047483",
+      "COD-ADM2-63176286B40120828568077",
+      "COD-ADM2-63176286B47015384768636",
+      "COD-ADM2-63176286B47421332346835",
+      "COD-ADM2-63176286B49230128630829",
+      "COD-ADM2-63176286B538038850114",
+      "COD-ADM2-63176286B53815785774290",
+      "COD-ADM2-63176286B5937777491698",
+      "COD-ADM2-63176286B65126745094635",
+      "COD-ADM2-63176286B65160793690884",
+      "COD-ADM2-63176286B65571818133367",
+      "COD-ADM2-63176286B69668932062204",
+      "COD-ADM2-63176286B69853523616594",
+      "COD-ADM2-63176286B7026545207042",
+      "COD-ADM2-63176286B7058717383424",
+      "COD-ADM2-63176286B71176382547280",
+      "COD-ADM2-63176286B74390580243640",
+      "COD-ADM2-63176286B75664078742838",
+      "COD-ADM2-63176286B76945459106625",
+      "COD-ADM2-63176286B77592742780307",
+      "COD-ADM2-63176286B79360907689545",
+      "COD-ADM2-63176286B80144027802447",
+      "COD-ADM2-63176286B81146580347594",
+      "COD-ADM2-63176286B82592558575614",
+      "COD-ADM2-63176286B8336769847246",
+      "COD-ADM2-63176286B83971453832478",
+      "COD-ADM2-63176286B85649689551019",
+      "COD-ADM2-63176286B88277060419996",
+      "COD-ADM2-63176286B89784390033972",
+      "COD-ADM2-63176286B93121803325272",
+      "COD-ADM2-63176286B9358277012481",
+      "COD-ADM2-63176286B94968684087840",
+      "COD-ADM2-63176286B97272919542005",
+      "COD-ADM2-63176286B98008703469616"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=983617775",
+       "title": "Districts of the Belgian Congo — en.wikipedia, oldid 983617775",
+       "says": "Four provinces by the arrêté royal of 28 July 1914 (Congo-Kasaï, Équateur, Orientale, Katanga); in 1926 Équateur held Ubangi, Bangala, Lulonga, Équateur and Lac Léopold II, Orientale held Kivu and Maniema, Katanga held Lomami.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "http://www.statoids.com/ucd.html",
+       "title": "Provinces of the Democratic Republic of Congo — Statoids",
+       "says": "On 1933-10-01 the four provinces (Congo-Kasaï, Équateur, Katanga, Orientale) were reorganised into six; 1938 areas Léopoldville 362,953 km², Lusambo 321,534, Costermansville 230,209, Stanleyville 528,925.",
+       "accessed": "2026-12-03"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1914–1933 provinces are drawn as unions of later territories by their 1926 districts: Lac Léopold II (today's Mai-Ndombe) with Équateur, Kivu and Maniema with Orientale, the Lomami district (taken as today's Lomami and Kasaï-Oriental provinces) with Katanga; the district lines were redrawn in 1926 and 1932 and are not followed territory by territory."
+     },
+     "dateNote": "Vice-government of the arrêté royal of 28 July 1914 (Léopoldville, Bas-Congo, Kwango, Kasai and Sankuru districts in 1926) until the six provinces of 1933."
+    }
+   ]
+  },
+  {
+   "id": "COD:CuvetteCentrale@1962",
+   "names": {
+    "en": "Cuvette-Centrale Province",
+    "ja": "キュヴェット・サントラル州",
+    "local": "Province de la Cuvette-Centrale"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1965-03-23",
+     "atoms": [
+      "COD-ADM2-63176286B3271137171664",
+      "COD-ADM2-63176286B4133354906354",
+      "COD-ADM2-63176286B4277783159614",
+      "COD-ADM2-63176286B49430673132917",
+      "COD-ADM2-63176286B56364191841329",
+      "COD-ADM2-63176286B59821830207387",
+      "COD-ADM2-63176286B68262610189121",
+      "COD-ADM2-63176286B75913983063727",
+      "COD-ADM2-63176286B77918114228452",
+      "COD-ADM2-63176286B82661241826895"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf",
+       "title": "Omasombo (dir.), Équateur — Monographies des provinces de la RDC, MRAC 2013",
+       "says": "Ordinance 83 of 29 Sep 1933: Équateur becomes Coquilhatville province with two districts; renamed Équateur 27 May 1947.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962–63 laws split territories by sector; each territory goes whole to the provincette that held most of it: Bongandanga, Bolomba, Businga, Budjala and Kungu to Moyen-Congo (Cuvette-Centrale took only the Bongandanga sector, Ubangi only the Ngbaka-Mbanza regions), Banzyville (Mobayi-Mbongo, Gbadolite) to Ubangi, and the Bolobo-Yumbi regions of Mushie are drawn as today's Bolobo and Yumbi."
+     },
+     "dateNote": "Provincette of the law of 14 Aug 1962; Lukolela with Moyen-Congo until the ruling of 23 Mar 1965."
+    },
+    {
+     "from": "1965-03-23",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B14204108243102",
+      "COD-ADM2-63176286B3271137171664",
+      "COD-ADM2-63176286B4133354906354",
+      "COD-ADM2-63176286B4277783159614",
+      "COD-ADM2-63176286B49430673132917",
+      "COD-ADM2-63176286B56364191841329",
+      "COD-ADM2-63176286B59821830207387",
+      "COD-ADM2-63176286B68262610189121",
+      "COD-ADM2-63176286B75913983063727",
+      "COD-ADM2-63176286B77918114228452",
+      "COD-ADM2-63176286B82661241826895"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf",
+       "title": "Omasombo (dir.), Équateur — Monographies des provinces de la RDC, MRAC 2013",
+       "says": "Ordinance 83 of 29 Sep 1933: Équateur becomes Coquilhatville province with two districts; renamed Équateur 27 May 1947.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962–63 laws split territories by sector; each territory goes whole to the provincette that held most of it: Bongandanga, Bolomba, Businga, Budjala and Kungu to Moyen-Congo (Cuvette-Centrale took only the Bongandanga sector, Ubangi only the Ngbaka-Mbanza regions), Banzyville (Mobayi-Mbongo, Gbadolite) to Ubangi, and the Bolobo-Yumbi regions of Mushie are drawn as today's Bolobo and Yumbi."
+     },
+     "dateNote": "With Lukolela after the ruling of 23 Mar 1965."
+    }
+   ]
+  },
+  {
+   "id": "COD:Ubangi@1962",
+   "names": {
+    "en": "Ubangi Province",
+    "ja": "ウバンギ州",
+    "local": "Province de l'Ubangi"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B16720510237815",
+      "COD-ADM2-63176286B43464771754704",
+      "COD-ADM2-63176286B50098701443330",
+      "COD-ADM2-63176286B53748739739840",
+      "COD-ADM2-63176286B72804638257173",
+      "COD-ADM2-63176286B77587123851522",
+      "COD-ADM2-63176286B98421000452360"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf",
+       "title": "Omasombo (dir.), Équateur — Monographies des provinces de la RDC, MRAC 2013",
+       "says": "Ordinance 83 of 29 Sep 1933: Équateur becomes Coquilhatville province with two districts; renamed Équateur 27 May 1947.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962–63 laws split territories by sector; each territory goes whole to the provincette that held most of it: Bongandanga, Bolomba, Businga, Budjala and Kungu to Moyen-Congo (Cuvette-Centrale took only the Bongandanga sector, Ubangi only the Ngbaka-Mbanza regions), Banzyville (Mobayi-Mbongo, Gbadolite) to Ubangi, and the Bolobo-Yumbi regions of Mushie are drawn as today's Bolobo and Yumbi."
+     },
+     "dateNote": "Provincette of the law of 14 Aug 1962 (capital Gemena)."
+    }
+   ]
+  },
+  {
+   "id": "COD:MoyenCongo@1963",
+   "names": {
+    "en": "Moyen-Congo Province",
+    "ja": "中コンゴ州",
+    "local": "Province du Moyen-Congo"
+   },
+   "spans": [
+    {
+     "from": "1963-02-05",
+     "precision": "day",
+     "to": "1965-03-23",
+     "atoms": [
+      "COD-ADM2-63176286B10859728267394",
+      "COD-ADM2-63176286B14204108243102",
+      "COD-ADM2-63176286B16264123188485",
+      "COD-ADM2-63176286B21856672762157",
+      "COD-ADM2-63176286B30356596276779",
+      "COD-ADM2-63176286B36806520086654",
+      "COD-ADM2-63176286B53001735211155",
+      "COD-ADM2-63176286B53648445078824",
+      "COD-ADM2-63176286B55618881730154",
+      "COD-ADM2-63176286B55786633055845",
+      "COD-ADM2-63176286B7674321742221",
+      "COD-ADM2-63176286B86504731111535"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf",
+       "title": "Omasombo (dir.), Équateur — Monographies des provinces de la RDC, MRAC 2013",
+       "says": "Ordinance 83 of 29 Sep 1933: Équateur becomes Coquilhatville province with two districts; renamed Équateur 27 May 1947.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/vol12_Mai_Ndombe.pdf",
+       "title": "Omasombo (dir.), Mai-Ndombe — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Mai-Ndombe = territories of Mushie, Kutu, Oshwe, Inongo and Kiri in their limits of 30 Jun 1960.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962–63 laws split territories by sector; each territory goes whole to the provincette that held most of it: Bongandanga, Bolomba, Businga, Budjala and Kungu to Moyen-Congo (Cuvette-Centrale took only the Bongandanga sector, Ubangi only the Ngbaka-Mbanza regions), Banzyville (Mobayi-Mbongo, Gbadolite) to Ubangi, and the Bolobo-Yumbi regions of Mushie are drawn as today's Bolobo and Yumbi."
+     },
+     "dateNote": "Provincette of the law of 5 Feb 1963 (capital Lisala), with Lukolela and the Bolobo-Yumbi regions."
+    },
+    {
+     "from": "1965-03-23",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B10859728267394",
+      "COD-ADM2-63176286B16264123188485",
+      "COD-ADM2-63176286B21856672762157",
+      "COD-ADM2-63176286B30356596276779",
+      "COD-ADM2-63176286B36806520086654",
+      "COD-ADM2-63176286B53001735211155",
+      "COD-ADM2-63176286B53648445078824",
+      "COD-ADM2-63176286B55618881730154",
+      "COD-ADM2-63176286B55786633055845",
+      "COD-ADM2-63176286B7674321742221",
+      "COD-ADM2-63176286B86504731111535"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/equateur-pdf.pdf",
+       "title": "Omasombo (dir.), Équateur — Monographies des provinces de la RDC, MRAC 2013",
+       "says": "Ordinance 83 of 29 Sep 1933: Équateur becomes Coquilhatville province with two districts; renamed Équateur 27 May 1947.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/mongala.pdf",
+       "title": "Omasombo (dir.), Mongala — Monographies des provinces de la RDC, MRAC 2015",
+       "says": "Ordinance of 29 Sep 1933: Coquilhatville province reduced to the Congo-Ubangi and Tshuapa districts, Lac Léopold II going to Léopoldville.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/vol12_Mai_Ndombe.pdf",
+       "title": "Omasombo (dir.), Mai-Ndombe — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962: Mai-Ndombe = territories of Mushie, Kutu, Oshwe, Inongo and Kiri in their limits of 30 Jun 1960.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962–63 laws split territories by sector; each territory goes whole to the provincette that held most of it: Bongandanga, Bolomba, Businga, Budjala and Kungu to Moyen-Congo (Cuvette-Centrale took only the Bongandanga sector, Ubangi only the Ngbaka-Mbanza regions), Banzyville (Mobayi-Mbongo, Gbadolite) to Ubangi, and the Bolobo-Yumbi regions of Mushie are drawn as today's Bolobo and Yumbi. Whether the Bolobo-Yumbi regions returned to Mai-Ndombe before 1966 is not stated; they are kept with Moyen-Congo."
+     },
+     "dateNote": "After Lukolela went to Cuvette-Centrale (23 Mar 1965)."
+    }
+   ]
+  },
+  {
+   "id": "COD:UniteKasaienne@1962",
+   "names": {
+    "en": "Unité Kasaïenne Province",
+    "ja": "ユニテ・カサイエンヌ州",
+    "local": "Province de l'Unité Kasaïenne"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B19501088760626",
+      "COD-ADM2-63176286B23528212594514",
+      "COD-ADM2-63176286B37681851712476",
+      "COD-ADM2-63176286B40120828568077",
+      "COD-ADM2-63176286B69668932062204",
+      "COD-ADM2-63176286B85649689551019"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 laws split territories by region; each territory goes whole to the provincette that held most of it: the Kashindji region of Lusambo stays with Sankuru, the Kamiji region of Dibaya is drawn as today's Kamiji with Sud-Kasaï, and Lomami holds Kibombo but not the Songye regions of Kasongo. Unité Kasaïenne and Luluabourg are drawn as today's Kasaï and Kasaï-Central."
+     },
+     "dateNote": "Provincette of 1962 (capital Tshikapa)."
+    }
+   ]
+  },
+  {
+   "id": "COD:Luluabourg@1962",
+   "names": {
+    "en": "Luluabourg Province",
+    "ja": "ルルアブール州",
+    "local": "Province de Luluabourg"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B23998883625218",
+      "COD-ADM2-63176286B65160793690884",
+      "COD-ADM2-63176286B7058717383424",
+      "COD-ADM2-63176286B74390580243640",
+      "COD-ADM2-63176286B75664078742838",
+      "COD-ADM2-63176286B81146580347594",
+      "COD-ADM2-63176286B97272919542005"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 laws split territories by region; each territory goes whole to the provincette that held most of it: the Kashindji region of Lusambo stays with Sankuru, the Kamiji region of Dibaya is drawn as today's Kamiji with Sud-Kasaï, and Lomami holds Kibombo but not the Songye regions of Kasongo. Unité Kasaïenne and Luluabourg are drawn as today's Kasaï and Kasaï-Central."
+     },
+     "dateNote": "Provincette of 1962 (capital Luluabourg)."
+    }
+   ]
+  },
+  {
+   "id": "COD:Sankuru@1962",
+   "names": {
+    "en": "Sankuru Province",
+    "ja": "サンクル州",
+    "local": "Province du Sankuru"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B24830189223330",
+      "COD-ADM2-63176286B30844666641598",
+      "COD-ADM2-63176286B49230128630829",
+      "COD-ADM2-63176286B65571818133367",
+      "COD-ADM2-63176286B77592742780307",
+      "COD-ADM2-63176286B80144027802447",
+      "COD-ADM2-63176286B89784390033972",
+      "COD-ADM2-63176286B9358277012481"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 laws split territories by region; each territory goes whole to the provincette that held most of it: the Kashindji region of Lusambo stays with Sankuru, the Kamiji region of Dibaya is drawn as today's Kamiji with Sud-Kasaï, and Lomami holds Kibombo but not the Songye regions of Kasongo. Unité Kasaïenne and Luluabourg are drawn as today's Kasaï and Kasaï-Central."
+     },
+     "dateNote": "Provincette of 1962 (capital Lodja)."
+    }
+   ]
+  },
+  {
+   "id": "COD:Lomami@1962",
+   "names": {
+    "en": "Lomami Province",
+    "ja": "ロマミ州",
+    "local": "Province du Lomami"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B12881144084902",
+      "COD-ADM2-63176286B78021290688444"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 laws split territories by region; each territory goes whole to the provincette that held most of it: the Kashindji region of Lusambo stays with Sankuru, the Kamiji region of Dibaya is drawn as today's Kamiji with Sud-Kasaï, and Lomami holds Kibombo but not the Songye regions of Kasongo. Unité Kasaïenne and Luluabourg are drawn as today's Kasaï and Kasaï-Central."
+     },
+     "dateNote": "Provincette of 1962 (capital Kabinda), with Kibombo taken from Kivu."
+    }
+   ]
+  },
+  {
+   "id": "COD:SudKasai@1962",
+   "names": {
+    "en": "Sud-Kasaï Province",
+    "ja": "南カサイ州",
+    "local": "Province du Sud-Kasaï"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-02-18",
+     "atoms": [
+      "COD-ADM2-63176286B13611321695248",
+      "COD-ADM2-63176286B2433914913285",
+      "COD-ADM2-63176286B35852451405101",
+      "COD-ADM2-63176286B5322857834849",
+      "COD-ADM2-63176286B62322725812229",
+      "COD-ADM2-63176286B63969135863157",
+      "COD-ADM2-63176286B66669834222633",
+      "COD-ADM2-63176286B79011641071296",
+      "COD-ADM2-63176286B83227238071318"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 laws split territories by region; each territory goes whole to the provincette that held most of it: the Kashindji region of Lusambo stays with Sankuru, the Kamiji region of Dibaya is drawn as today's Kamiji with Sud-Kasaï, and Lomami holds Kibombo but not the Songye regions of Kasongo. Unité Kasaïenne and Luluabourg are drawn as today's Kasaï and Kasaï-Central."
+     },
+     "dateNote": "Provincette of 1962 (capital Bakwanga), without the neutralised Mwene-Ditu territory."
+    },
+    {
+     "from": "1966-02-18",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B13611321695248",
+      "COD-ADM2-63176286B2433914913285",
+      "COD-ADM2-63176286B28359889537852",
+      "COD-ADM2-63176286B35852451405101",
+      "COD-ADM2-63176286B5322857834849",
+      "COD-ADM2-63176286B62322725812229",
+      "COD-ADM2-63176286B63969135863157",
+      "COD-ADM2-63176286B66669834222633",
+      "COD-ADM2-63176286B70348427219396",
+      "COD-ADM2-63176286B79011641071296",
+      "COD-ADM2-63176286B83227238071318"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+       "title": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+       "says": "The 1962 Sud-Kasaï limits took in Ngandajika, Bakwanga, and the Kashindji (Lusambo) and Kamiji (Dibaya) regions; Mwene-Ditu was neutralised until 1966.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The 1962 laws split territories by region; each territory goes whole to the provincette that held most of it: the Kashindji region of Lusambo stays with Sankuru, the Kamiji region of Dibaya is drawn as today's Kamiji with Sud-Kasaï, and Lomami holds Kibombo but not the Songye regions of Kasongo. Unité Kasaïenne and Luluabourg are drawn as today's Kasaï and Kasaï-Central."
+     },
+     "dateNote": "With Mwene-Ditu, annexed on 18 Feb 1966."
+    }
+   ]
+  },
+  {
+   "id": "COD:NordKivu@1962",
+   "names": {
+    "en": "Nord-Kivu Province",
+    "ja": "北キヴ州",
+    "local": "Province du Nord-Kivu"
+   },
+   "spans": [
+    {
+     "from": "1962-05-10",
+     "precision": "day",
+     "to": "1966-12-28",
+     "atoms": [
+      "COD-ADM2-63176286B12710938610069",
+      "COD-ADM2-63176286B17770065929195",
+      "COD-ADM2-63176286B25642850349509",
+      "COD-ADM2-63176286B33968238717987",
+      "COD-ADM2-63176286B45383896961526",
+      "COD-ADM2-63176286B45916106821058",
+      "COD-ADM2-63176286B62559292775761",
+      "COD-ADM2-63176286B84996923503616",
+      "COD-ADM2-63176286B86170870415972"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363142404",
+       "title": "Kivu Province — en.wikipedia, oldid 1363142404",
+       "says": "Between 1962 and 1966 Kivu was temporarily broken into Maniema, North Kivu and South Kivu; in 1988 it was again broken into these provinces.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maniema took the Itombwe sector of Mwenga, which stays with Mwenga in Kivu-Central; Fizi and Shabunda, left to a referendum, are drawn with Kivu-Central; Kibombo is with Lomami until April 1966. Nord-Kivu is drawn from 10 May 1962, the earlier of the two dates given for the split (10 May or 14 Aug 1962)."
+     },
+     "dateNote": "Provincette (capital Goma) until Kivu was reconstituted on 28 Dec 1966."
+    }
+   ]
+  },
+  {
+   "id": "COD:Maniema@1962",
+   "names": {
+    "en": "Maniema Province",
+    "ja": "マニエマ州",
+    "local": "Province du Maniema"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363142404",
+       "title": "Kivu Province — en.wikipedia, oldid 1363142404",
+       "says": "Between 1962 and 1966 Kivu was temporarily broken into Maniema, North Kivu and South Kivu; in 1988 it was again broken into these provinces.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maniema took the Itombwe sector of Mwenga, which stays with Mwenga in Kivu-Central; Fizi and Shabunda, left to a referendum, are drawn with Kivu-Central; Kibombo is with Lomami until April 1966. Nord-Kivu is drawn from 10 May 1962, the earlier of the two dates given for the split (10 May or 14 Aug 1962)."
+     },
+     "dateNote": "Provincette of the law of 14 Aug 1962 (capital Kindu)."
+    }
+   ]
+  },
+  {
+   "id": "COD:KivuCentral@1963",
+   "names": {
+    "en": "Kivu-Central Province",
+    "ja": "中央キヴ州",
+    "local": "Province du Kivu-Central"
+   },
+   "spans": [
+    {
+     "from": "1963-05-18",
+     "precision": "day",
+     "to": "1966-04-25",
+     "atoms": [
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B8564391110970"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363142404",
+       "title": "Kivu Province — en.wikipedia, oldid 1363142404",
+       "says": "Between 1962 and 1966 Kivu was temporarily broken into Maniema, North Kivu and South Kivu; in 1988 it was again broken into these provinces.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maniema took the Itombwe sector of Mwenga, which stays with Mwenga in Kivu-Central; Fizi and Shabunda, left to a referendum, are drawn with Kivu-Central; Kibombo is with Lomami until April 1966. Nord-Kivu is drawn from 10 May 1962, the earlier of the two dates given for the split (10 May or 14 Aug 1962)."
+     },
+     "dateNote": "Provincette (capital Bukavu) until merged with Maniema in April 1966."
+    }
+   ]
+  },
+  {
+   "id": "COD:SudKivu@1966",
+   "names": {
+    "en": "Sud-Kivu Province",
+    "ja": "南キヴ州",
+    "local": "Province du Sud-Kivu"
+   },
+   "spans": [
+    {
+     "from": "1966-04-25",
+     "precision": "day",
+     "to": "1966-12-28",
+     "atoms": [
+      "COD-ADM2-63176286B11141066261470",
+      "COD-ADM2-63176286B14336347527587",
+      "COD-ADM2-63176286B17504702690240",
+      "COD-ADM2-63176286B1925057871065",
+      "COD-ADM2-63176286B20601319898864",
+      "COD-ADM2-63176286B21708239892428",
+      "COD-ADM2-63176286B28648737127916",
+      "COD-ADM2-63176286B3160723083670",
+      "COD-ADM2-63176286B33283671139480",
+      "COD-ADM2-63176286B35677174574617",
+      "COD-ADM2-63176286B36790783393673",
+      "COD-ADM2-63176286B42701779698156",
+      "COD-ADM2-63176286B48907865482387",
+      "COD-ADM2-63176286B52252759567832",
+      "COD-ADM2-63176286B62585085359897",
+      "COD-ADM2-63176286B64827262038855",
+      "COD-ADM2-63176286B68411895895174",
+      "COD-ADM2-63176286B8564391110970",
+      "COD-ADM2-63176286B85957320837216",
+      "COD-ADM2-63176286B88012685356826",
+      "COD-ADM2-63176286B98681964412172"
+     ],
+     "sources": [
+      {
+       "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/maniema.pdf",
+       "title": "Omasombo (dir.), Maniema — Monographies des provinces de la RDC, MRAC",
+       "says": "Law of 14 Aug 1962 created Maniema with the Itombwe sector of Mwenga; Kibombo and the Songye regions of Kasongo went to Lomami; Fizi and Shabunda were left to a referendum; Lubutu was moved in 1933, 1935 and 1951.",
+       "accessed": "2026-12-03"
+      },
+      {
+       "url": "https://en.wikipedia.org/w/index.php?oldid=1363142404",
+       "title": "Kivu Province — en.wikipedia, oldid 1363142404",
+       "says": "Between 1962 and 1966 Kivu was temporarily broken into Maniema, North Kivu and South Kivu; in 1988 it was again broken into these provinces.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maniema took the Itombwe sector of Mwenga, which stays with Mwenga in Kivu-Central; Fizi and Shabunda, left to a referendum, are drawn with Kivu-Central; Kibombo is with Lomami until April 1966. Nord-Kivu is drawn from 10 May 1962, the earlier of the two dates given for the split (10 May or 14 Aug 1962)."
+     },
+     "dateNote": "Kivu-Central and Maniema joined (with Kibombo) until Kivu was reconstituted on 28 Dec 1966."
+    }
+   ]
+  },
+  {
+   "id": "COD:KongoCentral@1962",
+   "names": {
+    "en": "Kongo Central Province",
+    "ja": "コンゴ・セントラル州",
+    "local": "Province du Kongo Central"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1969-01-25",
+     "atoms": [
+      "COD-ADM2-63176286B22382339186814",
+      "COD-ADM2-63176286B29097498682851",
+      "COD-ADM2-63176286B31425721317411",
+      "COD-ADM2-63176286B40063645047483",
+      "COD-ADM2-63176286B47015384768636",
+      "COD-ADM2-63176286B538038850114",
+      "COD-ADM2-63176286B65126745094635",
+      "COD-ADM2-63176286B69853523616594",
+      "COD-ADM2-63176286B7026545207042",
+      "COD-ADM2-63176286B82592558575614",
+      "COD-ADM2-63176286B8336769847246",
+      "COD-ADM2-63176286B83971453832478",
+      "COD-ADM2-63176286B88277060419996",
+      "COD-ADM2-63176286B98008703469616"
+     ],
+     "sources": [
+      {
+       "url": "https://orbi.uliege.be/bitstream/2268/243692/1/Krossy_Th%C3%A8se_Gouvernance%20et%20services%20publics%20dans%20le%20territoire%20p%C3%A9riurbain%20de%20Maluku%20%C3%A0%20Kinshasa.pdf",
+       "title": "Krossy, Gouvernance et services publics dans le territoire périurbain de Maluku (PhD thesis, ULiège), pp. 17–20",
+       "says": "Maluku, a post of Kasa-Ngulu territory, became Kinshasa's 24th commune by ordinance 068-024 of 20 Feb 1968; its limits were fixed by arrêté 69-042 of 25 Jan 1969.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=232244891",
+       "title": "Maluku (Kinshasa) — fr.wikipedia, oldid 232244891",
+       "says": "Maluku covers 7,948.8 km², 79% of the city-province; created as a commune by ordonnance-loi in early 1968.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "Maluku, 79 % of the Kinshasa atom, belonged to Kasa-Ngulu territory of Kongo Central until arrêté 69-042 of 25 Jan 1969, so the Kinshasa atom is drawn with Kongo Central; the city of Léopoldville/Kinshasa has no outline of its own here."
+     },
+     "dateNote": "Kongo Central provincette (from 1966 the province, Bas-Congo) with Maluku, until Maluku became part of Kinshasa."
+    }
+   ]
+  },
+  {
+   "id": "COD:LeopoldvilleMaluku@1962",
+   "names": {
+    "en": "Léopoldville city and the Maluku territory of Kongo Central",
+    "ja": "レオポルドヴィル市とコンゴ・セントラル州のマルク地域"
+   },
+   "spans": [
+    {
+     "from": "1962-08-14",
+     "precision": "day",
+     "to": "1969-01-25",
+     "atoms": [
+      "COD-ADM2-63176286B79360907689545"
+     ],
+     "sources": [
+      {
+       "url": "https://orbi.uliege.be/bitstream/2268/243692/1/Krossy_Th%C3%A8se_Gouvernance%20et%20services%20publics%20dans%20le%20territoire%20p%C3%A9riurbain%20de%20Maluku%20%C3%A0%20Kinshasa.pdf",
+       "title": "Krossy, Gouvernance et services publics dans le territoire périurbain de Maluku (PhD thesis, ULiège), pp. 17–20",
+       "says": "Maluku, a post of Kasa-Ngulu territory, became Kinshasa's 24th commune by ordinance 068-024 of 20 Feb 1968; its limits were fixed by arrêté 69-042 of 25 Jan 1969.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://fr.wikipedia.org/w/index.php?oldid=232244891",
+       "title": "Maluku (Kinshasa) — fr.wikipedia, oldid 232244891",
+       "says": "Maluku covers 7,948.8 km², 79% of the city-province; created as a commune by ordonnance-loi in early 1968.",
+       "accessed": "2026-10-06"
+      },
+      {
+       "url": "https://rulers.org/cngkprov.html",
+       "title": "Congo (Kinshasa) provinces — rulers.org (B. Schemmel)",
+       "says": "Équateur: 14 Aug 1962 Cuvette Centrale and Ubangi separated; 25 Apr 1966 reunited; 11 Jul 2015 split into Équateur, Mongala, Nord-Ubangi, Sud-Ubangi, Tshuapa.",
+       "accessed": "2026-10-06"
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "The atom of the later Kinshasa holds the city of Léopoldville and the Maluku territory (about 79% of it), which lay in Kongo Central until 1969; the two are drawn together as one area."
+     }
     }
    ]
   }
@@ -2700,7 +4547,7 @@
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Congo Free State and Belgian Congo before the 1933 reform (districts 1888–1914; four provinces / vice-governments 1914–1933)",
+   "what": "Congo Free State and Belgian Congo districts before the four provinces (1885-08-01 → 1914-07-28)",
    "atoms": [
     "COD-ADM2-63176286B7026545207042",
     "COD-ADM2-63176286B88277060419996",
@@ -2893,522 +4740,64 @@
     "COD-ADM2-63176286B49026377824569"
    ],
    "from": "1885-08-01",
-   "to": "1933-10-01",
-   "why": "The first-level units were districts (11 in 1888, 15 in 1895, 12 in 1910, 22 in 1912) and then four provinces whose lines were redrawn in 1912, 1926, 1932 and 1933 (e.g. Lomami district in Katanga until 1933); none is shown to follow today's territory lines.",
+   "to": "1914-07-28",
+   "why": "The first-level units were districts (11 in 1888, 15 in 1895, 12 in 1910, 22 in 1912) whose lines were redrawn at each step; the sources name the districts but none says which of today's territories each district held at those dates, so a drawing would assign territories to districts on no stated ground.",
    "checked": [
     "en.wikipedia Districts of the Belgian Congo oldid 983617775 (1910/1912/1926/1933 district lists from the Atlas général du Congo)",
     "statoids ucd change history",
     "rulers.org",
     "MRAC monographs: Haut-Katanga, Kasaï-Oriental, Tshopo, Mongala, Ituri, Haut-Uele (1912–1933 district changes)"
    ],
-   "needs": "georeferenced district maps of 1888–1933 (Atlas général du Congo 1950, carte 611) or the Bulletin officiel delimitation texts mapped to sector-level atoms"
+   "needs": "georeferenced district maps of 1888–1933 (Atlas général du Congo 1950, carte 611) or the Bulletin officiel delimitation texts mapped to sector-level atoms",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Statoids — Provinces of the Democratic Republic of Congo",
+     "url": "http://www.statoids.com/ucd.html",
+     "lacks": "names the 22 districts of 1912 and the two vice-governments but gives no district lists for 1888 or 1895 and no territories or limits for any district"
+    },
+    {
+     "source": "Districts of the Belgian Congo — en.wikipedia, oldid 983617775",
+     "url": "https://en.wikipedia.org/w/index.php?oldid=983617775",
+     "lacks": "lists the district names of 1910 and 1912 (from the Atlas général du Congo) but not the territories or posts each district held, nor a map of their limits"
+    }
+   ]
   },
   {
-   "what": "Léopoldville province 1933–1960",
-   "unit": "COD:Leopoldville@1960",
+   "what": "Mwene-Ditu territory (today's Luilu and Mwene-Ditu) between Lomami and Sud-Kasaï, 1962-08-14 → 1966-02-18",
    "atoms": [
-    "COD-ADM2-63176286B7026545207042",
-    "COD-ADM2-63176286B88277060419996",
-    "COD-ADM2-63176286B98008703469616",
-    "COD-ADM2-63176286B83971453832478",
-    "COD-ADM2-63176286B65126745094635",
-    "COD-ADM2-63176286B47015384768636",
-    "COD-ADM2-63176286B29097498682851",
-    "COD-ADM2-63176286B8336769847246",
-    "COD-ADM2-63176286B40063645047483",
-    "COD-ADM2-63176286B538038850114",
-    "COD-ADM2-63176286B82592558575614",
-    "COD-ADM2-63176286B31425721317411",
-    "COD-ADM2-63176286B22382339186814",
-    "COD-ADM2-63176286B69853523616594",
-    "COD-ADM2-63176286B79360907689545",
-    "COD-ADM2-63176286B18264844623742",
-    "COD-ADM2-63176286B93121803325272",
-    "COD-ADM2-63176286B47421332346835",
-    "COD-ADM2-63176286B37251946319002",
-    "COD-ADM2-63176286B94968684087840",
-    "COD-ADM2-63176286B25992661497472",
-    "COD-ADM2-63176286B76945459106625",
-    "COD-ADM2-63176286B20425932648522",
-    "COD-ADM2-63176286B53815785774290",
-    "COD-ADM2-63176286B71176382547280",
-    "COD-ADM2-63176286B37254158064276",
-    "COD-ADM2-63176286B11990771214401",
-    "COD-ADM2-63176286B32367911689095",
-    "COD-ADM2-63176286B5937777491698",
-    "COD-ADM2-63176286B37259268611319",
-    "COD-ADM2-63176286B4112889633509",
-    "COD-ADM2-63176286B68796769615290",
-    "COD-ADM2-63176286B53648445078824",
-    "COD-ADM2-63176286B12311619160810",
-    "COD-ADM2-63176286B21856672762157",
-    "COD-ADM2-63176286B54443714119434",
-    "COD-ADM2-63176286B59505490488503",
-    "COD-ADM2-63176286B71096802464930"
-   ],
-   "from": "1933-10-01",
-   "to": "1960-06-30",
-   "why": "The Léopoldville–Kasaï line moved between 1933 and 1960 (official area 362,953 → 359,701 km² while Kasaï grew 321,534 → 325,183); the transfer and its date are not found. Inside the province, Banningville passed between districts (1940, 1954).",
-   "checked": [
-    "statoids ucd (1933 areas)",
-    "fr.wikipedia Provinces de la RDC oldid 237766489 (1960 areas)",
-    "MRAC monographs Kwango and Mai-Ndombe (district history 1933–1960)",
-    "en.wikipedia Districts of the Belgian Congo oldid 983617775"
-   ],
-   "needs": "the ordinance moving the ~3,400 km² between Léopoldville and Kasaï (Bulletin administratif du Congo belge) — whole territories or sectors"
-  },
-  {
-   "what": "Kasaï (Lusambo) province 1933–1960",
-   "unit": "COD:Kasai@1960",
-   "atoms": [
-    "COD-ADM2-63176286B23528212594514",
-    "COD-ADM2-63176286B40120828568077",
-    "COD-ADM2-63176286B85649689551019",
-    "COD-ADM2-63176286B69668932062204",
-    "COD-ADM2-63176286B19501088760626",
-    "COD-ADM2-63176286B37681851712476",
-    "COD-ADM2-63176286B65160793690884",
-    "COD-ADM2-63176286B75664078742838",
-    "COD-ADM2-63176286B23998883625218",
-    "COD-ADM2-63176286B97272919542005",
-    "COD-ADM2-63176286B81146580347594",
-    "COD-ADM2-63176286B7058717383424",
-    "COD-ADM2-63176286B74390580243640",
-    "COD-ADM2-63176286B62322725812229",
-    "COD-ADM2-63176286B66669834222633",
-    "COD-ADM2-63176286B13611321695248",
-    "COD-ADM2-63176286B83227238071318",
-    "COD-ADM2-63176286B2433914913285",
-    "COD-ADM2-63176286B63969135863157",
-    "COD-ADM2-63176286B79011641071296",
-    "COD-ADM2-63176286B78021290688444",
-    "COD-ADM2-63176286B12881144084902",
-    "COD-ADM2-63176286B35852451405101",
-    "COD-ADM2-63176286B5322857834849",
     "COD-ADM2-63176286B70348427219396",
-    "COD-ADM2-63176286B28359889537852",
-    "COD-ADM2-63176286B89784390033972",
-    "COD-ADM2-63176286B30844666641598",
-    "COD-ADM2-63176286B77592742780307",
-    "COD-ADM2-63176286B65571818133367",
-    "COD-ADM2-63176286B49230128630829",
-    "COD-ADM2-63176286B9358277012481",
-    "COD-ADM2-63176286B24830189223330",
-    "COD-ADM2-63176286B80144027802447"
-   ],
-   "from": "1933-10-01",
-   "to": "1960-06-30",
-   "why": "Same unidentified Léopoldville–Kasaï transfer (Kasaï +3,649 km² between the 1933 and 1960 official areas).",
-   "checked": [
-    "statoids ucd (1933 areas)",
-    "fr.wikipedia oldid 237766489 (1960 areas)",
-    "MRAC monograph Kasaï-Oriental (1933 transfer of the Lomami district from Katanga; 1945 Kabinda district)"
-   ],
-   "needs": "as for Léopoldville"
-  },
-  {
-   "what": "Kivu (Costermansville) province 1933–1960",
-   "unit": "COD:Kivu",
-   "atoms": [
-    "COD-ADM2-63176286B45916106821058",
-    "COD-ADM2-63176286B84996923503616",
-    "COD-ADM2-63176286B86170870415972",
-    "COD-ADM2-63176286B45383896961526",
-    "COD-ADM2-63176286B25642850349509",
-    "COD-ADM2-63176286B33968238717987",
-    "COD-ADM2-63176286B12710938610069",
-    "COD-ADM2-63176286B17770065929195",
-    "COD-ADM2-63176286B62559292775761",
-    "COD-ADM2-63176286B52252759567832",
-    "COD-ADM2-63176286B21708239892428",
-    "COD-ADM2-63176286B68411895895174",
-    "COD-ADM2-63176286B42701779698156",
-    "COD-ADM2-63176286B3160723083670",
-    "COD-ADM2-63176286B48907865482387",
-    "COD-ADM2-63176286B64827262038855",
-    "COD-ADM2-63176286B28648737127916",
-    "COD-ADM2-63176286B35677174574617",
-    "COD-ADM2-63176286B33283671139480",
-    "COD-ADM2-63176286B8564391110970",
-    "COD-ADM2-63176286B14336347527587",
-    "COD-ADM2-63176286B1925057871065",
-    "COD-ADM2-63176286B85957320837216",
-    "COD-ADM2-63176286B17504702690240",
-    "COD-ADM2-63176286B11141066261470",
-    "COD-ADM2-63176286B20601319898864",
-    "COD-ADM2-63176286B88012685356826",
-    "COD-ADM2-63176286B62585085359897",
-    "COD-ADM2-63176286B36790783393673",
-    "COD-ADM2-63176286B98681964412172"
-   ],
-   "from": "1933-10-01",
-   "to": "1960-06-30",
-   "why": "The Kivu–Orientale line moved repeatedly: Lubutu to Kivu in 1933, back to Stanleyville district by ordinance 40/AIMO of 15 Mar 1935, to Maniema by ordinance 21/279 of 1 Jul 1951; Beni and Lubero passed from Kibali-Ituri to Nord-Kivu by ordinance 42/AIMO of 15 Mar 1935; on 1 Jan 1954 Wassa went from Lubutu to Walikale and another part of Lubutu to Bafwasende (date of the latter not stated). The pre-1954 lines cut today's Walikale, Punia and Bafwasende; the date of the last move is not established.",
-   "checked": [
-    "MRAC monograph Maniema (Lubutu, Punia history)",
-    "MRAC monograph Tshopo (Lubutu ordinances 1935, 1951)",
-    "MRAC monograph Ituri (Beni–Lubero 1935)",
-    "statoids ucd / fr.wikipedia oldid 237766489 (areas 230,209 → 256,803 km²)"
-   ],
-   "needs": "date of the Lubutu → Bafwasende cession and a check that no later move followed; sector atoms for Walikale (Wassa) and Punia (Ulindi)"
-  },
-  {
-   "what": "Orientale (Stanleyville) province 1933–1960",
-   "unit": "COD:Orientale",
-   "atoms": [
-    "COD-ADM2-63176286B65133649587609",
-    "COD-ADM2-63176286B15680618396169",
-    "COD-ADM2-63176286B75372177576839",
-    "COD-ADM2-63176286B5401694360976",
-    "COD-ADM2-63176286B14719092717616",
-    "COD-ADM2-63176286B55306571020797",
-    "COD-ADM2-63176286B65216379244562",
-    "COD-ADM2-63176286B90733061522477",
-    "COD-ADM2-63176286B9060730940258",
-    "COD-ADM2-63176286B77771623677962",
-    "COD-ADM2-63176286B68044599971787",
-    "COD-ADM2-63176286B24678106401017",
-    "COD-ADM2-63176286B80368275017521",
-    "COD-ADM2-63176286B69142293994365",
-    "COD-ADM2-63176286B70684258400559",
-    "COD-ADM2-63176286B70830242214620",
-    "COD-ADM2-63176286B98159467986291",
-    "COD-ADM2-63176286B94121502354965",
-    "COD-ADM2-63176286B47500153281287",
-    "COD-ADM2-63176286B79209138861399",
-    "COD-ADM2-63176286B33291186627226",
-    "COD-ADM2-63176286B6974395638231",
-    "COD-ADM2-63176286B20411552692002",
-    "COD-ADM2-63176286B55213243416233",
-    "COD-ADM2-63176286B48725841971461",
-    "COD-ADM2-63176286B43218121140485",
-    "COD-ADM2-63176286B50174012793828",
-    "COD-ADM2-63176286B77989779607321",
-    "COD-ADM2-63176286B83726148102259",
-    "COD-ADM2-63176286B83745324886444",
-    "COD-ADM2-63176286B30130216174864",
-    "COD-ADM2-63176286B93910554563220",
-    "COD-ADM2-63176286B49026377824569"
-   ],
-   "from": "1933-10-01",
-   "to": "1960-06-30",
-   "why": "Counterpart of the Kivu–Orientale moves (Lubutu 1933/1935/1951/1954, Beni–Lubero 1935).",
-   "checked": [
-    "MRAC monographs Tshopo, Ituri, Maniema, Bas-Uele, Haut-Uele"
-   ],
-   "needs": "as for Kivu"
-  },
-  {
-   "what": "Équateur provincettes 1962–1966 (Cuvette-Centrale, Ubangi, Moyen-Congo; residual Équateur under central administration 14 Aug 1962 – 5 Feb 1963)",
-   "unit": "COD:CuvetteCentrale@1962",
-   "atoms": [
-    "COD-ADM2-63176286B36806520086654",
-    "COD-ADM2-63176286B16264123188485",
-    "COD-ADM2-63176286B3271137171664",
-    "COD-ADM2-63176286B14204108243102",
-    "COD-ADM2-63176286B53001735211155",
-    "COD-ADM2-63176286B59821830207387",
-    "COD-ADM2-63176286B68262610189121",
-    "COD-ADM2-63176286B82661241826895",
-    "COD-ADM2-63176286B77918114228452",
-    "COD-ADM2-63176286B4277783159614",
-    "COD-ADM2-63176286B4133354906354",
-    "COD-ADM2-63176286B75913983063727",
-    "COD-ADM2-63176286B56364191841329",
-    "COD-ADM2-63176286B49430673132917",
-    "COD-ADM2-63176286B86504731111535",
-    "COD-ADM2-63176286B7674321742221",
-    "COD-ADM2-63176286B55618881730154",
-    "COD-ADM2-63176286B10859728267394",
-    "COD-ADM2-63176286B50098701443330",
-    "COD-ADM2-63176286B72804638257173",
-    "COD-ADM2-63176286B77587123851522",
-    "COD-ADM2-63176286B98421000452360",
-    "COD-ADM2-63176286B30356596276779",
-    "COD-ADM2-63176286B53748739739840",
-    "COD-ADM2-63176286B16720510237815",
-    "COD-ADM2-63176286B55786633055845",
-    "COD-ADM2-63176286B43464771754704"
+    "COD-ADM2-63176286B28359889537852"
    ],
    "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "The laws split territories by sector: Cuvette-Centrale took the Bongandanga sector of Bongandanga territory; Moyen-Congo took Lisala, Bumba, Bomongo plus Businga, Budjala and Kungu without their Ngbaka-Mbanza regions, the Bolomba and Mompoko sectors, Lukolela (Bikoro) until the ruling of 23 Mar 1965, and Banzyville subject to referendum.",
-   "checked": [
-    "en.wikipedia Cuvette Centrale Province oldid 1374300881 (law of 14 Aug 1962)",
-    "MRAC monograph Équateur (Moyen-Congo composition, Lukolela 1963–65)",
-    "MRAC monograph Mongala (law of 5 Feb 1963)",
-    "rulers.org"
+   "to": "1966-02-18",
+   "why": "Mwene-Ditu was a contested territory claimed by Lomami and Sud-Kasaï and was neutralised under the central government in December 1962 until its annexation to Sud-Kasaï on 18 Feb 1966; the source states it belonged to neither provincette.",
+   "reason": "stated-otherwise",
+   "searched": [
+    {
+     "source": "Omasombo (dir.), Kasaï-Oriental — Monographies des provinces de la RDC, MRAC",
+     "url": "https://www.africamuseum.be/sites/default/files/media/docs/research/publications/rmca/online/monographies-provinces/kasai-oriental.pdf",
+     "states": "Mwene-Ditu was neutralised as a contested territory until it was annexed to Sud-Kasaï in 1966, so it was in no provincette"
+    }
    ],
-   "needs": "sector (secteur/chefferie) atoms for Équateur — none published with a reusable licence that we found"
-  },
-  {
-   "what": "Ubangi province 1962–1966",
-   "unit": "COD:Ubangi@1962",
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Équateur provincettes entry (sector-level splits).",
-   "checked": [
-    "as for Cuvette-Centrale"
-   ],
-   "needs": "as for Cuvette-Centrale"
-  },
-  {
-   "what": "Moyen-Congo province 1963–1966",
-   "unit": "COD:MoyenCongo@1963",
-   "from": "1963-02-05",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Équateur provincettes entry (sector-level splits; Bolobo-Yumbi and Lukolela regions).",
-   "checked": [
-    "as for Cuvette-Centrale",
-    "MRAC monograph Mai-Ndombe (Bolobo-Yumbi)"
-   ],
-   "needs": "as for Cuvette-Centrale"
-  },
-  {
-   "what": "Bolobo-Yumbi regions attached to Moyen-Congo",
-   "atoms": [
-    "COD-ADM2-63176286B21856672762157",
-    "COD-ADM2-63176286B53648445078824"
-   ],
-   "from": "1963-02-05",
-   "to": "1966-04-25",
-   "why": "The law of 5 Feb 1963 attached the \"regions\" of Bolobo-Yumbi (then part of Mushie territory) to Moyen-Congo; their exact extent and whether the Luluabourg Constitution art. 201 returned them before 1966 are not established.",
-   "checked": [
-    "MRAC monograph Mai-Ndombe (law of 5 Feb 1963, Senate vote of 26 Jun 1963, state of emergency 30 Jan 1965)",
-    "MRAC monograph Équateur"
-   ],
-   "needs": "the text of the law of 5 Feb 1963 and of any later return; sector atoms of Mushie"
-  },
-  {
-   "what": "Kasaï provincettes 1962–1966 (Lomami, Luluabourg, Sankuru, Sud-Kasaï, Unité Kasaïenne)",
-   "unit": "COD:Lomami@1962",
-   "atoms": [
-    "COD-ADM2-63176286B23528212594514",
-    "COD-ADM2-63176286B40120828568077",
-    "COD-ADM2-63176286B85649689551019",
-    "COD-ADM2-63176286B69668932062204",
-    "COD-ADM2-63176286B19501088760626",
-    "COD-ADM2-63176286B37681851712476",
-    "COD-ADM2-63176286B65160793690884",
-    "COD-ADM2-63176286B75664078742838",
-    "COD-ADM2-63176286B23998883625218",
-    "COD-ADM2-63176286B97272919542005",
-    "COD-ADM2-63176286B81146580347594",
-    "COD-ADM2-63176286B7058717383424",
-    "COD-ADM2-63176286B74390580243640",
-    "COD-ADM2-63176286B62322725812229",
-    "COD-ADM2-63176286B66669834222633",
-    "COD-ADM2-63176286B13611321695248",
-    "COD-ADM2-63176286B83227238071318",
-    "COD-ADM2-63176286B2433914913285",
-    "COD-ADM2-63176286B63969135863157",
-    "COD-ADM2-63176286B79011641071296",
-    "COD-ADM2-63176286B78021290688444",
-    "COD-ADM2-63176286B12881144084902",
-    "COD-ADM2-63176286B35852451405101",
-    "COD-ADM2-63176286B5322857834849",
-    "COD-ADM2-63176286B70348427219396",
-    "COD-ADM2-63176286B28359889537852",
-    "COD-ADM2-63176286B89784390033972",
-    "COD-ADM2-63176286B30844666641598",
-    "COD-ADM2-63176286B77592742780307",
-    "COD-ADM2-63176286B65571818133367",
-    "COD-ADM2-63176286B49230128630829",
-    "COD-ADM2-63176286B9358277012481",
-    "COD-ADM2-63176286B24830189223330",
-    "COD-ADM2-63176286B80144027802447"
-   ],
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Sud-Kasaï took the Kashindji region of Lusambo territory and the Kamiji region of Dibaya territory; Mwene-Ditu was a neutralised contested territory (Dec 1962 – annexed to Sud-Kasaï 18 Feb 1966); Lomami took Kibombo and the Songye regions of Kasongo from Kivu.",
    "checked": [
     "MRAC monograph Kasaï-Oriental (Sud-Kasaï limits, Mwene-Ditu)",
-    "MRAC monograph Maniema (law of 14 Aug 1962)",
-    "rulers.org",
-    "en.wikipedia South Kasai oldid 1368477168"
+    "rulers.org"
    ],
-   "needs": "sector atoms for Lusambo, Dibaya and Kasongo; the laws of 14 Aug 1962 for Luluabourg, Unité Kasaïenne and Sankuru"
-  },
-  {
-   "what": "Luluabourg province 1962–1966",
-   "unit": "COD:Luluabourg@1962",
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Kasaï provincettes entry.",
-   "checked": [
-    "as for the Kasaï provincettes"
-   ],
-   "needs": "as for the Kasaï provincettes"
-  },
-  {
-   "what": "Sankuru province 1962–1966",
-   "unit": "COD:Sankuru@1962",
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Kasaï provincettes entry.",
-   "checked": [
-    "as for the Kasaï provincettes"
-   ],
-   "needs": "as for the Kasaï provincettes"
-  },
-  {
-   "what": "Sud-Kasaï province 1962–1966",
-   "unit": "COD:SudKasai@1962",
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Kasaï provincettes entry.",
-   "checked": [
-    "as for the Kasaï provincettes"
-   ],
-   "needs": "as for the Kasaï provincettes"
-  },
-  {
-   "what": "Unité Kasaïenne province 1962–1966",
-   "unit": "COD:UniteKasaienne@1962",
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Kasaï provincettes entry.",
-   "checked": [
-    "as for the Kasaï provincettes"
-   ],
-   "needs": "as for the Kasaï provincettes"
-  },
-  {
-   "what": "Kivu provinces 1962–1966 (Nord-Kivu, Maniema, Kivu-Central; Sud-Kivu Apr–Dec 1966)",
-   "unit": "COD:NordKivu@1962",
-   "atoms": [
-    "COD-ADM2-63176286B45916106821058",
-    "COD-ADM2-63176286B84996923503616",
-    "COD-ADM2-63176286B86170870415972",
-    "COD-ADM2-63176286B45383896961526",
-    "COD-ADM2-63176286B25642850349509",
-    "COD-ADM2-63176286B33968238717987",
-    "COD-ADM2-63176286B12710938610069",
-    "COD-ADM2-63176286B17770065929195",
-    "COD-ADM2-63176286B62559292775761",
-    "COD-ADM2-63176286B52252759567832",
-    "COD-ADM2-63176286B21708239892428",
-    "COD-ADM2-63176286B68411895895174",
-    "COD-ADM2-63176286B42701779698156",
-    "COD-ADM2-63176286B3160723083670",
-    "COD-ADM2-63176286B48907865482387",
-    "COD-ADM2-63176286B64827262038855",
-    "COD-ADM2-63176286B28648737127916",
-    "COD-ADM2-63176286B35677174574617",
-    "COD-ADM2-63176286B33283671139480",
-    "COD-ADM2-63176286B8564391110970",
-    "COD-ADM2-63176286B14336347527587",
-    "COD-ADM2-63176286B1925057871065",
-    "COD-ADM2-63176286B85957320837216",
-    "COD-ADM2-63176286B17504702690240",
-    "COD-ADM2-63176286B11141066261470",
-    "COD-ADM2-63176286B20601319898864",
-    "COD-ADM2-63176286B88012685356826",
-    "COD-ADM2-63176286B62585085359897",
-    "COD-ADM2-63176286B36790783393673",
-    "COD-ADM2-63176286B98681964412172"
-   ],
-   "from": "1962-05-10",
-   "to": "1966-12-28",
-   "why": "Maniema (law of 14 Aug 1962) took the Itombwe sector of Mwenga, lost Kibombo and the Songye regions of Kasongo to Lomami, and Fizi and Shabunda were left to a referendum; the date of the split is given as 10 May or 14 Aug 1962.",
-   "checked": [
-    "MRAC monograph Maniema",
-    "en.wikipedia Kivu Province oldid 1363142404",
-    "rulers.org",
-    "MRAC monograph Sud-Kivu t.1 (downloaded, not exhausted)"
-   ],
-   "needs": "sector atoms for Mwenga and Kasongo; the referendum results for Fizi and Shabunda; the return date of Kibombo"
-  },
-  {
-   "what": "Maniema province",
-   "unit": "COD:Maniema@1962",
-   "from": "1962-08-14",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Kivu 1962–66 entry.",
-   "checked": [
-    "as for the Kivu 1962–66 entry"
-   ],
-   "needs": "as for the Kivu 1962–66 entry"
-  },
-  {
-   "what": "Kivu-Central province",
-   "unit": "COD:KivuCentral@1963",
-   "from": "1963-05-18",
-   "to": "1966-04-25",
-   "why": "Atoms held by the Kivu 1962–66 entry.",
-   "checked": [
-    "as for the Kivu 1962–66 entry"
-   ],
-   "needs": "as for the Kivu 1962–66 entry"
-  },
-  {
-   "what": "Sud-Kivu (Kivu-Central + Maniema) province",
-   "unit": "COD:SudKivu@1966",
-   "from": "1966-04-25",
-   "to": "1966-12-28",
-   "why": "Atoms held by the Kivu 1962–66 entry.",
-   "checked": [
-    "as for the Kivu 1962–66 entry"
-   ],
-   "needs": "as for the Kivu 1962–66 entry"
-  },
-  {
-   "what": "Kongo Central and the capital 1962–1969 (Léopoldville/Kinshasa city before and after 1966; Maluku in Kongo Central until 1969)",
-   "unit": "COD:KongoCentral@1962",
-   "atoms": [
-    "COD-ADM2-63176286B7026545207042",
-    "COD-ADM2-63176286B88277060419996",
-    "COD-ADM2-63176286B98008703469616",
-    "COD-ADM2-63176286B83971453832478",
-    "COD-ADM2-63176286B65126745094635",
-    "COD-ADM2-63176286B47015384768636",
-    "COD-ADM2-63176286B29097498682851",
-    "COD-ADM2-63176286B8336769847246",
-    "COD-ADM2-63176286B40063645047483",
-    "COD-ADM2-63176286B538038850114",
-    "COD-ADM2-63176286B82592558575614",
-    "COD-ADM2-63176286B31425721317411",
-    "COD-ADM2-63176286B22382339186814",
-    "COD-ADM2-63176286B69853523616594",
-    "COD-ADM2-63176286B79360907689545"
-   ],
-   "from": "1962-08-14",
-   "to": "1969-01-25",
-   "why": "The union is the 1960 Kongo Central + Léopoldville city, but Maluku (79% of today's Kinshasa atom) belonged to Kasa-Ngulu territory of Kongo Central until arrêté 69-042 of 25 Jan 1969; the gb atom for Kinshasa includes it.",
-   "checked": [
-    "Krossy thesis (ULiège) pp. 17–20",
-    "fr.wikipedia Maluku oldid 232244891",
-    "rulers.org",
-    "statoids ucd"
-   ],
-   "needs": "a Kinshasa atom split into the 23 pre-1968 communes and Maluku"
+   "needs": "nothing: the ground was in no province"
   },
   {
    "what": "Léopoldville / Kinshasa city 1962–1969",
    "unit": "COD:LeopoldvilleCity@1962",
    "from": "1962-08-14",
    "to": "1969-01-25",
-   "why": "Atoms held by the Kongo Central and capital entry.",
+   "why": "The city of Léopoldville/Kinshasa has no atom of its own: the Kinshasa atom is 79 % Maluku, part of Kongo Central until 25 Jan 1969, so that ground is drawn by the Kongo Central unit.",
    "checked": [
     "as above"
    ],
-   "needs": "as above"
-  },
-  {
-   "what": "Faradje (with Aba) and Watsa between Kibali-Ituri and Uele",
-   "atoms": [
-    "COD-ADM2-63176286B94121502354965",
-    "COD-ADM2-63176286B20411552692002",
-    "COD-ADM2-63176286B47500153281287"
-   ],
-   "from": "1962-08-14",
-   "to": "1966-12-28",
-   "why": "Both territories were claimed by both provinces and put to a referendum (Faradje → Kibali-Ituri, Watsa → Uele); the monograph dates the vote 1962 in one place and 1964 in another.",
-   "checked": [
-    "MRAC monograph Ituri (law of 14 Aug 1962, referendum results)",
-    "MRAC monograph Haut-Uele"
-   ],
-   "needs": "the date of the referendum and of its implementation (Gérard-Libois & Verhaegen, Congo 1962/1964, CRISP)"
+   "needs": "an atom for the 23 pre-1968 communes of the city alone",
+   "reason": "drawn-elsewhere",
+   "drawnBy": "COD.json COD:LeopoldvilleMaluku@1962"
   }
  ]
 }

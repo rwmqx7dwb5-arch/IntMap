@@ -9,8 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkDossier, atomCountriesOf, catalogueView } from '../scripts/histrecon/dossier-check.mjs';
-import { sameLandClaims, gbDatasetsOf, licenceUrlOf, isShareAlike, GOVERNANCE, GB_ROW, gbUpstreams, moduleUpstreams } from '../scripts/build-hist-admin-recon.mjs';
+import { sameLandClaims, gbDatasetsOf, dossierPartMetadata, licenceUrlOf, isShareAlike, GOVERNANCE, GB_ROW, gbUpstreams, moduleUpstreams } from '../scripts/build-hist-admin-recon.mjs';
 import { MANIFEST } from '../scripts/histrecon/atoms/geoboundaries.mjs';
+import { MAP_ATTRIBUTION, SET as DATED_PARTS, subtractPart } from '../scripts/histrecon/atoms/dated-subdivision-parts.mjs';
 import pc from 'polygon-clipping';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,6 +71,21 @@ test('same land, same day: two dossiers may not both answer — on one atom set 
   assert.deepEqual(sameLandClaims([{ file: 'a', D: D('s', '1800-01-01', '1917-12-31', { atomGroups: ['g1'] }), atoms }, { file: 'b', D: D('s', '1800-01-01', '1917-12-31', { atomGroups: ['g2'] }), atoms }]), []);
   /* refused across sets when a cross-border dossier names the country */
   assert.equal(sameLandClaims([{ file: 'ott', D: { country: 'OTX', atomCountries: ['XXB', 'XXA'], atomSet: 'gb-adm2@x', scope: { from: '1870-01-01', to: '1922-10-31' } }, atoms }, { file: 'xxa', D: D('ne-admin1@x', '1920-01-01', '2019-12-31'), atoms }]).length, 1);
+
+  const federation = {
+    file: 'federation', atoms, byCountry: { XXA: [{ id: 'GA1' }, { id: 'GA2' }], XXB: [{ id: 'GB1' }] },
+    D: { country: 'XXF', atomCountries: ['XXB', 'XXA'], atomSet: 'gb-adm1@x', scope: { from: '1952-09-15', to: '1995-08-20' } },
+  };
+  const successor = { file: 'xxa', D: D('ne-admin1@x', '1993-05-24', '2019-12-31'), atoms };
+  const outside = (day, end) => [{ atom: 'GA1', from: day, to: null }, { atom: 'GA2', from: day, to: end }];
+  for (const [day, end] of [['1993-05-24', null], ['1952-09-15', null]]) {
+    federation.D.atomsOutside = outside(day, end);
+    assert.deepEqual(sameLandClaims([federation, successor]), []);
+  }
+  for (const [day, end] of [['1993-05-25', null], ['1993-05-24', '1994-01-01']]) {
+    federation.D.atomsOutside = outside(day, end);
+    assert.equal(sameLandClaims([federation, successor]).length, 1);
+  }
 });
 
 test('geoBoundaries parts: every dataset is pinned to a commit, and every licence a dossier relies on is a value with a URL', () => {
@@ -105,6 +121,24 @@ test('share-alike: an ODbL or CC BY-SA part makes its record carry that licence;
   for (const d of declared.filter((x) => x.paidBy)) assert.ok(ref.includes("n:'" + d.paidBy + "'") || ref.includes('n:"' + d.paidBy + '"'), 'js/reference-data.js has the row «' + d.paidBy + '»');
   const lic = fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8');
   assert.match(lic, /share-alike licenses[\s\S]*made\s+available under the license of the source/);
+});
+
+test('an archived subdivision splits its parent without a gap or overlap and keeps its source terms', () => {
+  const archive = JSON.parse(fs.readFileSync(new URL('../scripts/histrecon/atoms/shymkent-2018.geojson', import.meta.url), 'utf8'));
+  const city = [archive.features[0].geometry.coordinates];
+  const parent = [[[[69, 42], [70, 42], [70, 43], [69, 43], [69, 42]]]];
+  const remainder = subtractPart(parent, city, 'KAZ-OSM-3389772');
+  assert.deepEqual(pc.intersection(remainder, city), []);
+  assert.deepEqual(pc.xor(pc.union(remainder, city), parent), []);
+  assert.throws(() => subtractPart(remainder, city, 'overlap'), /outside its remaining parent/);
+
+  const metadata = dossierPartMetadata({ country: 'KAZ', atomSet: DATED_PARTS });
+  assert.deepEqual(metadata.offeredUnder, ['Open Database License 1.0']);
+  assert.equal(metadata.parts[0].url, 'https://www.openstreetmap.org/relation/3389772/history');
+  assert.equal(metadata.parts[0].source, 'OpenStreetMap contributors');
+  assert.match(MAP_ATTRIBUTION, /https:\/\/www\.openstreetmap\.org\/copyright[^>]*>© OpenStreetMap contributors/);
+  assert.match(MAP_ATTRIBUTION, /https:\/\/opendatacommons\.org\/licenses\/odbl\/1-0\//);
+  assert.deepEqual(dossierPartMetadata({ country: 'XXA', atomSet: DATED_PARTS }), {});
 });
 
 test('union: a union the library refuses in one shot is computed pairwise, then on a sub-millimetre grid, and the step is reported', async () => {
