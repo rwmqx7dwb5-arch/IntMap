@@ -28,7 +28,7 @@ jobs:
   archival-polity:
     if: inputs.job == 'hist-archival-polity'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -58,7 +58,18 @@ jobs:
           node scripts/build-cshapes.mjs --review
           node scripts/stage-los-composition.mjs "$BASIS"
           node scripts/build-border-continuity.mjs
+      - name: Regenerate coastline decisions for the complete composition
+        env:
+          NODE_OPTIONS: --max-old-space-size=10000
+          INTMAP_SNAP_WORKERS: '2'
+        run: |
+          printf 'Available CPUs: '; nproc
+          free -m
           node scripts/build-hist-clio.mjs --coast-snap
+      - name: Verify the complete composition and archival island cases
+        env:
+          NODE_OPTIONS: --max-old-space-size=10000
+        run: |
           node scripts/build-cshapes.mjs --check
           node scripts/build-border-continuity.mjs --check
           node scripts/build-hist-clio.mjs --check
