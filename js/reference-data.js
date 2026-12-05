@@ -695,6 +695,8 @@ export const IntMapRefData = (function(){
      cite:'Electronic Repository of Russian Historical Statistics, 18th - 21st centuries, https://ristat.org/, Version I (2020): Russian Empire Historical GIS Maps (1897). DataverseNL, https://doi.org/10.34894/NQOASN.'},
     {n:'Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)',u:'https://rusmap.org/data/',lic:'ODbL 1.0',licUrl:'https://opendatacommons.org/licenses/odbl/1-0/',credit:true,
      cite:'Historical Map of Russia, rusmap.org. Selected administrative outlines.'},
+    {n:'Great Lakes Aquatic Habitat Framework — Apostle Islands shoreline',u:'https://www.arcgis.com/home/item.html?id=e1489a48819e4db0a252262ed56afbf3',lic:'Terms not stated',licUrl:'https://www.arcgis.com/home/item.html?id=e1489a48819e4db0a252262ed56afbf3',credit:false,
+     note:{en:'The 1848 Wisconsin admission act establishes state membership. The 1:24,000 modern shoreline supplies the land outlines.', jp:'州の所属は1848年のウィスコンシン州昇格法、島の輪郭は縮尺1:24,000の現代の湖岸資料に基づきます。'}},
     {n:'Transcultural Empire project — first-level subdivisions of the RSFSR in the 1926 census (CC BY 4.0)',u:'https://doi.org/10.11588/data/10064',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
      cite:'Sablin, Ivan; Zhidkov, Gleb; et al., Transcultural Empire: GIS of the 1897 and 1926 censuses, heiDATA, https://doi.org/10.11588/data/10064. Licensed under Creative Commons Attribution 4.0 International.'},
     {n:'Victor Gay, TRF-GIS — Départements of metropolitan France, 1870–1940 (CC BY 4.0)',u:'https://doi.org/10.7910/DVN/ULQYM5',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',credit:true,
