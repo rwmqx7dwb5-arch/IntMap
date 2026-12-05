@@ -113,7 +113,15 @@ test('Victoria: the 37 counties, one county polygon each, checked against the in
   assert.ok(spans.every((s) => s.sources.some((x) => x.url === layer.url)), 'each span cites its county geometry');
   const drawn = spans.flatMap((s) => s.atoms);
   assert.equal(new Set(drawn).size, 37, 'one polygon per county, none shared');
+  const bundleWindow = {};
+  new Function('window', fs.readFileSync(path.join(ROOT, 'data/hist-admin-recon-sasia-oceania.js'), 'utf8'))(bundleWindow);
+  const shipped = bundleWindow.__HISTADMRECON_SASIA_OCEANIA.feats.filter(f => f[10] === 'recon:AUS-vic-counties-1849');
+  assert.equal(shipped.length, spans.length);
   for (const u of V.units) {
+    assert.equal(u.names.en, 'County of ' + u.id.split(':').pop().replaceAll('_', ' '));
+    const rows = shipped.filter(f => f[11] === u.id);
+    assert.equal(rows.length, u.spans.length, u.id);
+    assert.ok(rows.every(f => f[0] === u.names.en && f[9].en === u.names.en), u.id);
     assert.ok(u.spans[0].from >= '1849-01-10', u.id);
     assert.equal(u.spans.at(-1).to, '1901-01-01');
     for (const [i, s] of u.spans.entries()) {
