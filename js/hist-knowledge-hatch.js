@@ -3,7 +3,7 @@ import { KNOW, measure, polysOf, scan } from './hist-knowledge.js';
 import area from '@turf/area';
 import bboxClip from '@turf/bbox-clip';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
-import { difference as preciseDifference, geojsonRbush, intersect as preciseIntersection } from '@turf/turf';
+import { difference as preciseDifference, intersect as preciseIntersection } from '@turf/turf';
 import preciseUnion from '@turf/union';
 import polygonClipping from 'polygon-clipping';
 
@@ -21,16 +21,17 @@ const multi = coordinates => ({ type: 'MultiPolygon', coordinates });
 const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
 const collection = features => ({ type: 'FeatureCollection', features });
 
+export const hatchGeometry = { bboxOf, overlaps, polysOf, multi, feature, collection, polygonClipping,
+  preciseIntersection, preciseDifference, preciseUnion };
+
 /* Coverage targets are today's comparison ground. Political outlines can
    contain territorial waters; use the coast before measuring or shading them.
    Keep the dated source geometries themselves as the inputs for known ground. */
-function restrictToLand(polities, land, evidence) {
+function restrictToLand(polities, land, surface) {
   const masks = land.map(polygon => ({
     polygon, box: bboxOf([polygon]), shape: feature({ type: 'Polygon', coordinates: polygon }),
   }));
-  const observations = indexObservations(evidence);
-  const sources = new Set();
-  const referencePolities = [];
+  const referencePolities = surface ? [] : null;
   const clipped = polities.map(pol => {
     const baseline = [];
     const polys = pol.polys.flatMap(polygon => {
@@ -49,73 +50,14 @@ function restrictToLand(polities, land, evidence) {
         const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
         if (mask) reference = polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry);
       }
+      if (!surface) return reference;
       for (const part of reference) baseline.push(part);
-      return applyObservations(polygon, box, reference, observations, sources);
+      return surface.clip(polygon, box, reference);
     });
-    referencePolities.push({ ...pol, polys: baseline });
+    referencePolities?.push({ ...pol, polys: baseline });
     return { ...pol, polys };
   });
-  return { polities: clipped, referencePolities, sources: [...sources] };
-}
-
-function indexObservations(evidence) {
-  const levels = new Map();
-  for (const { priority, features, ...receipt } of evidence || []) {
-    if (!levels.has(priority)) levels.set(priority, []);
-    for (const row of features) {
-      const kind = row.properties?.surface;
-      if (kind !== 'land' && kind !== 'water') continue;
-      for (const poly of polysOf(row.geometry)) {
-        levels.get(priority).push({
-          type: 'Feature', geometry: { type: 'Polygon', coordinates: poly }, bbox: bboxOf([poly]),
-          properties: { kind, receipt },
-        });
-      }
-    }
-  }
-  return [...levels].sort(([a], [b]) => a - b).map(([, rows]) => geojsonRbush().load(rows));
-}
-
-const decimalClipper = {
-  intersection: (...shapes) => polysOf(preciseIntersection(collection(shapes.map(shape => feature(multi(shape)))))?.geometry),
-  difference: (...shapes) => polysOf(preciseDifference(collection(shapes.map(shape => feature(multi(shape)))))?.geometry),
-  union: (...shapes) => {
-    const populated = shapes.filter(shape => shape.length);
-    if (populated.length <= 1) return populated[0] || [];
-    return polysOf(preciseUnion(collection(populated.map(shape => feature(multi(shape)))))?.geometry);
-  },
-};
-
-function applyObservationLevel(clipper, polygon, reference, rows) {
-  const land = [], water = [], sources = new Set();
-  for (const row of rows) {
-    const inside = clipper.intersection([polygon], [row.geometry.coordinates]);
-    if (!inside.length) continue;
-    (row.properties.kind === 'land' ? land : water).push(inside);
-    sources.add(row.properties.receipt);
-  }
-  if (!sources.size) return { reference, sources };
-  // Equal-precision disagreements leave the lower-precision/reference surface in place.
-  const dry = land.length ? clipper.union(...land) : [];
-  const wet = water.length ? clipper.union(...water) : [];
-  const confirmedDry = wet.length && dry.length ? clipper.difference(dry, wet) : dry;
-  const confirmedWet = wet.length && dry.length ? clipper.difference(wet, dry) : wet;
-  if (confirmedDry.length) reference = clipper.union(reference, confirmedDry);
-  if (confirmedWet.length && reference.length) reference = clipper.difference(reference, confirmedWet);
-  return { reference, sources: confirmedDry.length || confirmedWet.length ? sources : [] };
-}
-
-function applyObservations(polygon, box, reference, observations, sources) {
-  for (const index of observations) {
-    const nearby = index.search(box).features.filter(row => overlaps(box, row.bbox));
-    if (!nearby.length) continue;
-    let result;
-    try { result = applyObservationLevel(polygonClipping, polygon, reference, nearby); }
-    catch (_) { result = applyObservationLevel(decimalClipper, polygon, reference, nearby); }
-    reference = result.reference;
-    for (const receipt of result.sources) sources.add(receipt);
-  }
-  return reference;
+  return { polities: clipped, referencePolities: referencePolities || clipped, sources: surface ? [...surface.sources] : [] };
 }
 
 function subtractKnown(polys, records) {
@@ -171,7 +113,7 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  const surface = opts.land ? restrictToLand(polities, opts.land, opts.evidence)
+  const surface = opts.land ? restrictToLand(polities, opts.land, opts.surface)
     : { polities, referencePolities: polities, sources: [] };
   polities = surface.polities;
   const res = opts.res || KNOW.res;
