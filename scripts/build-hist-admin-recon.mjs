@@ -142,6 +142,13 @@ const SETS_USED = new Set([...DOSSIERS_BY_URL.values()].map((D) => D.atomSet));
    each shaped like SOURCE); the others state the one credit of SOURCE */
 const creditsOf = (m) => (Array.isArray(m.CREDITS) ? m.CREDITS : m.SOURCE && m.SOURCE.creditRow ? [m.SOURCE] : []);
 const OWN_CREDIT_MODULES = ATOM_MODULES.filter((m) => m.SET && SETS_USED.has(m.SET) && creditsOf(m).length);
+export function dossierPartMetadata(D) {
+  const module = ATOM_MODULES.find((m) => m.SET === D.atomSet);
+  const parts = gbDatasetsOf(D).map((d) => ({ dataset: 'geoBoundaries ' + d.iso + ' ' + d.level, url: d.url, year: d.year, source: d.source, licence: d.licence }));
+  if (module?.sourceParts) parts.push(...module.sourceParts(atomCountriesOf(D)));
+  const offeredUnder = [...new Set(parts.map((p) => p.licence).filter(isShareAlike))];
+  return { ...(parts.length ? { parts } : {}), ...(offeredUnder.length ? { offeredUnder } : {}) };
+}
 export function moduleUpstreams() {
   return OWN_CREDIT_MODULES.flatMap((m) => creditsOf(m).map((c) => ({ publisher: c.publisher, url: c.url, licence: c.licence, licenceUrl: c.licenceUrl,
     attribution: !!c.attribution, creditRequired: !!c.creditRequired, paidBy: c.creditRow })));
@@ -169,14 +176,17 @@ export const GOVERNANCE = (() => {
        ⚠ THIS IS IntMap'S OWN RECONSTRUCTION and the method says so; no accuracy figure is stated because none has been
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
-    extent: '3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
-    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
+    extent: '4,646 first-level unit rows from 159 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
+    method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, archived OpenStreetMap subdivisions, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, screened Müller-Crepon colonial districts, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
     upstreams: [
       { publisher: 'Natural Earth', url: 'https://www.naturalearthdata.com/', licence: 'Public domain',
         licenceUrl: 'https://www.naturalearthdata.com/about/terms-of-use/', attribution: false, creditRequired: false,
         paidBy: 'Natural Earth' },
+      { publisher: 'OpenStreetMap contributors', url: 'https://www.openstreetmap.org/copyright', licence: 'Open Database License 1.0',
+        licenceUrl: 'https://opendatacommons.org/licenses/odbl/1-0/', attribution: true, creditRequired: true,
+        paidBy: 'OpenStreetMap contributors — archived administrative boundaries used in dated subdivisions (ODbL 1.0)' },
       { publisher: 'IntMap', url: 'https://github.com/rwmqx7dwb5-arch/IntMap/tree/main/scripts/histrecon', licence: 'IntMap licence (LICENSE)',
         licenceUrl: 'https://github.com/rwmqx7dwb5-arch/IntMap/blob/main/LICENSE', attribution: false, creditRequired: false,
         paidBy: 'IntMap — reconstructed historical first-level divisions: dossiers of cited facts' },
@@ -205,6 +215,9 @@ export const GOVERNANCE = (() => {
       { publisher: 'Emre Amasyalı (McGill University)', url: 'https://github.com/emreamasyali/ottoman-anatolia-schooling-hgis', licence: 'CC BY 4.0',
         licenceUrl: 'https://creativecommons.org/licenses/by/4.0/', attribution: true, creditRequired: true,
         paidBy: 'Emre Amasyalı (McGill University) — Ottoman Anatolia Schooling HGIS: kaza boundaries c. 1893 (CC BY 4.0), parts of the reconstructed Ottoman provinces' },
+      { publisher: 'Carl Müller-Crepon (London School of Economics), via Harvard Dataverse', url: 'https://doi.org/10.7910/DVN/9JI06R', licence: 'CC0 1.0',
+        licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/', attribution: false, creditRequired: false,
+        paidBy: 'Carl Müller-Crepon (LSE) — Colonial administrative units of Sub-Saharan Africa, 1895–1964 (CC0 1.0; frames after CShapes 2.0, CC BY-NC-SA 4.0)' },
     ],
     priority: { rank: 'per-dossier',
       over: 'IntMap states the dossier facts (membership, dates); the other upstreams are geometry atom sets, one per dossier, and two dossiers on the same land and day are refused (sameLandClaims), so atom sets do not compete; for an optional clipTo edge toward a foreign country the whole-world edge set (Natural Earth) wins, the dossier atoms win interior lines and coast' },
@@ -315,7 +328,22 @@ async function atomModule(set) {
 export function sameLandClaims(entries) {
   const bad = [];
   const win = (D) => [norm(D.scope.from), D.scope.to ? addDay(norm(D.scope.to)) : '9999-12-31'];
-  const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
+  const meet = (p, q) => p[0] < p[1] && q[0] < q[1] && p[0] < q[1] && q[0] < p[1];
+  /* A cross-border dossier can permanently release one present-day country's atoms while its other units continue.
+     Eritrea's independence in 1993 ended its part of the federation dossier, which runs to 1995 for Ethiopia. */
+  const held = ({ D, byCountry }, country) => {
+    const scope = win(D);
+    const atoms = (byCountry?.[country] || []).filter((a) => !D.atomGroups || D.atomGroups.includes(a.group));
+    if (!atoms.length) return scope;
+    let end = scope[0];
+    for (const { id } of atoms) {
+      const outside = (D.atomsOutside || []).find((row) => row.atom === id && row.to == null);
+      if (!outside) return scope;
+      const release = norm(outside.from ?? D.scope.from);
+      if (release > end) end = release;
+    }
+    return [scope[0], end < scope[1] ? end : scope[1]];
+  };
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
     const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
@@ -330,8 +358,8 @@ export function sameLandClaims(entries) {
   for (let i = 0; i < entries.length; i++) for (let j = i + 1; j < entries.length; j++) {
     const P = entries[i].D, Q = entries[j].D;
     if (P.atomSet === Q.atomSet) continue;
-    const shared = atomCountriesOf(P).filter((c) => atomCountriesOf(Q).includes(c));
-    if (shared.length && meet(win(P), win(Q))) bad.push(entries[i].file + ' and ' + entries[j].file + ' both describe ' + shared.join(',') + ' in overlapping scopes on different atom sets');
+    const shared = atomCountriesOf(P).filter((c) => atomCountriesOf(Q).includes(c) && meet(held(entries[i], c), held(entries[j], c)));
+    if (shared.length) bad.push(entries[i].file + ' and ' + entries[j].file + ' both describe ' + shared.join(',') + ' in overlapping scopes on different atom sets');
   }
   return bad;
 }
@@ -407,7 +435,10 @@ export async function loadDossiers({ fromLock = false, region } = {}) {
     for (const p of edgeProblems(D, (set) => (mods.get(set) || {}).cat)) bad.push(path.basename(f) + ': ' + p);
     out.push({ file: f, D });
   }
-  bad.push(...sameLandClaims(out.map(({ file, D }) => ({ file: path.basename(file), D, atoms: catalogueView(D, mods.get(D.atomSet).cat)[D.country] || [] }))));
+  bad.push(...sameLandClaims(out.map(({ file, D }) => {
+    const byCountry = mods.get(D.atomSet).cat;
+    return { file: path.basename(file), D, atoms: catalogueView(D, byCountry)[D.country] || [], byCountry };
+  })));
   return { dossiers: out, mods, bad };
 }
 
@@ -667,7 +698,8 @@ async function build(region = TOP) {
         polys: () => spanOutline(s, ids => unionOf(D.atomSet, ids), u.id + ' span ' + k,
           s.edge ? polys => edgePolys(polys, s, ectx ??= edgeContext(D, geomOf, (set) => mods.get(set).cat)) : undefined) });
     }
-    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list, parts: gbDatasetsOf(D), edge: D.clipTo ? D.clipTo.atomSet : null });
+    groups.push({ key: path.basename(file, '.json'), country: D.country, file: path.relative(ROOT, file).split(path.sep).join('/'), units: D.units.length, unresolved: (D.unresolved || []).length, list,
+      partMetadata: dossierPartMetadata(D), mapAttribution: mods.get(D.atomSet).m.MAP_ATTRIBUTION, edge: D.clipTo ? D.clipTo.atomSet : null });
   }
   for (const m of await assemblers(region)) {
     if (!includesCountry(m.COUNTRY)) continue;
@@ -800,7 +832,8 @@ async function build(region = TOP) {
           atom: evidence.atom, gw: evidence.gw, sourceUrls: evidence.sourceUrls, from: isoOf(Math.max(a, p)), to: isoOf(Math.min(b, q)),
         }));
         if (polityEvidence.length) (R.polityEvidence ??= []).push({ unit: u.id, span: k, evidence: polityEvidence });
-        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file, parts: grp.parts || [], edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null,
+        rows.push({ country: grp.country, key: grp.key, unit: u, span: s, k, a: p, b: q, polys: shown, dossier: grp.file,
+          partMetadata: grp.partMetadata, mapAttribution: grp.mapAttribution, edge: s.edge ? grp.edge : null, dates: c.dates || null, startStated: p === from, endStated: q === to && s.to != null,
           ...(polityEvidence.length ? { polityEvidence } : {}) });
         R.drawn++;
       }
@@ -1009,18 +1042,19 @@ function refreshRegionGovernance() {
 function write(rows, file, tol, dec, gap = G) {
   rows = rows.slice().sort((p, q) => p.a - q.a || (p.country < q.country ? -1 : p.country > q.country ? 1 : p.unit.id < q.unit.id ? -1 : 1));
   const rings = [], ringKey = new Map(), feats = [], dates = {}, sources = {};
+  const mapCredits = new Set();
   const pool = (r) => { const k = JSON.stringify(r); let i = ringKey.get(k); if (i == null) { i = rings.push(r) - 1; ringKey.set(k, i); } return i; };
   if (tol !== OVERVIEW.tol || dec !== OVERVIEW.dec) throw new Error('write(): rows were simplified at ' + OVERVIEW.tol + '/' + OVERVIEW.dec + ', asked to write at ' + tol + '/' + dec);
   rows.forEach((r, i) => {
     const polys = r.polys;   /* already the overview outline (build() → overviewPolys) */
     const key = 'recon:' + r.key;
     if (!sources[key]) {
-      const parts = (r.parts || []).map((d) => ({ dataset: 'geoBoundaries ' + d.iso + ' ' + d.level, url: d.url, year: d.year, source: d.source, licence: d.licence }));
-      const sa = [...new Set(parts.map((p) => p.licence).filter(isShareAlike))];
+      const parts = r.partMetadata?.parts || [];
+      if (r.mapAttribution) mapCredits.add(r.mapAttribution);
       sources[key] = { publisher: 'IntMap', title: 'Reconstructed first-level divisions — ' + r.key + ' (one cited fact per membership)', url: REPO + r.dossier,
         citation: 'IntMap reconstruction from cited facts (' + r.dossier + ')' + (parts.length ? '; parts: ' + parts.map((p) => p.dataset + ' (' + p.source + ', ' + p.licence + ')').join('; ') : '') + '.'
           + (rows.some((x) => x.key === r.key && x.edge) ? ' Where a span declares it, the edge toward other countries is derived from ' + rows.find((x) => x.key === r.key && x.edge).edge + ' (Natural Earth, public domain) — docs/HIST-RECONSTRUCTION.md §1.' : ''),
-        ...(parts.length ? { parts } : {}), ...(sa.length ? { offeredUnder: sa } : {}) };
+        ...r.partMetadata };
     }
     const [sy, sm, sd] = isoOf(r.a).split('-').map(Number), [ey, em, ed] = isoOf(r.b).split('-').map(Number);
     const names = { en: r.unit.names.en, ...(r.unit.names.ja ? { ja: r.unit.names.ja } : {}), ...(r.unit.names.local ? { local: r.unit.names.local } : {}) };
@@ -1038,7 +1072,7 @@ function write(rows, file, tol, dec, gap = G) {
       ...(r.span.authorities ? { authorities: r.span.authorities } : {}),
     };
   });
-  const data = { v: 1, src: 'IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs',
+  const data = { v: 1, src: ['IntMap reconstruction: first-level units as unions of finer units — Natural Earth admin-1 (public domain), RISTAT 1897 uyezds (CC0 1.0), geoBoundaries (per dataset: public domain, CC0, CC BY, CC BY IGO, ODbL 1.0, CC BY-SA), Amasyalı kazas (CC BY 4.0), screened Müller-Crepon colonial units (CC0 1.0), N03 and e-Stat for Japan (CC BY 4.0 compatible) — one cited fact per membership (scripts/histrecon/dossiers); a record derived from a share-alike source is offered under that licence, named in its sources entry (LICENSE §5) · assembled by scripts/build-hist-admin-recon.mjs', ...mapCredits].join(' · '),
     built: buildDate(), tolerance: gap.fullGeometry ? 0 : tol, ...(gap.fullGeometry ? {} : { decimals: dec }),
     levels: [LEVEL], dateSemantics: 'exclusive-end', reconstructed: true, sources, dates, rings, feats };
   const stamp = gap.region ? regionFacts(data, gap) : null;

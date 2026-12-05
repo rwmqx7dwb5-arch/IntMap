@@ -2,10 +2,10 @@
   "country": "SYC",
   "atomSet": "gb-adm1@2026-10-06",
   "scope": {
-    "from": "1998",
+    "from": "1979",
     "to": "2019-12-31"
   },
-  "polityNote": "Republic of Seychelles from the 1998 redistricting (Les Mamelles and Roche Caïman created, Anse Louis renamed Au Cap) to 2019. Atoms are geoBoundaries SYC ADM1 (2018, CC BY-SA 3.0), 25 districts plus the Outer Islands. Earlier districts (1979/1991: 23, La Digue and Silhouette merged 1994) are not drawn: Plaisance lost part of its land to the two 1998 districts along a line no atom carries.",
+  "polityNote": "Republic of Seychelles from the 1979 division into 23 districts to 2019; the 1998 redistricting created Les Mamelles and Roche Caïman (mostly from Plaisance and reclaimed land) and renamed Anse Louis Au Cap. Atoms are geoBoundaries SYC ADM1 (2018, CC BY-SA 3.0), 25 districts plus the Outer Islands. 1979–1998 the Mahé and Praslin districts are drawn on their 1998 atoms (Plaisance with the two 1998 districts, approximate); La Digue and Inner Islands is drawn from its 1994 creation; before 1994 its atom and the Outer Islands before 2008 are not drawn (see unresolved).",
   "units": [
     {
       "id": "SYC:AnseAuxPins@1998",
@@ -15,6 +15,26 @@
         "local": "Anse aux Pins"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B37030743125890"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -49,6 +69,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B33324691861484"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -81,6 +121,26 @@
         "local": "Anse Étoile"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B87843643892528"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -115,6 +175,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B89376585633127"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -147,6 +227,26 @@
         "local": "Au Cap (Anse Louis until 1998)"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B21107318630465"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Anse Louis district (renamed Au Cap in 1998), drawn on its 1998 atom; offshore islets now inside it may have lain outside the 1979 districts."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -181,6 +281,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B38530476923333"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -213,6 +333,26 @@
         "local": "Baie Sainte Anne"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B68430641477456"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -247,6 +387,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B88598061182448"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -279,6 +439,26 @@
         "local": "Bel Air"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B54769404218422"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -313,6 +493,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B26716977032117"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -345,6 +545,26 @@
         "local": "Cascade"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B24501722208733"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -379,6 +599,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B70505016322555"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -411,6 +651,26 @@
         "local": "Grand' Anse (Mahé)"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B44273626822256"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -445,6 +705,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B30823539589951"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -478,6 +758,32 @@
       },
       "spans": [
         {
+          "from": "1994",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B61373702137462"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "La Digue and Inner Islands district from its 1994 creation (La Digue and Silhouette districts united), drawn on its 2018 atom; which smaller inner islands it held before 1998 is not recorded."
+          },
+          "sources": [
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1364043198",
+              "title": "Wikipedia: La Digue and Inner Islands, rev. 1364043198",
+              "says": "The district was created in 1994 when the government united the former La Digue District and Silhouette District.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -510,6 +816,26 @@
         "local": "English River (La Rivière Anglaise)"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B99498664822858"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -583,6 +909,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B48375430986897"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -615,6 +961,26 @@
         "local": "Mont Fleuri"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B90252608075096"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -649,6 +1015,34 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B73485441343177",
+            "SYC-ADM1-4304713B85899211000067",
+            "SYC-ADM1-4304713B64732243105598"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "Plaisance before 1998 drawn with the Les Mamelles and Roche Caïman atoms, which were carved mostly from its land and from land reclaimed from the sea; the reclaimed parts were water for some of these years."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            },
+            {
+              "url": "https://en.wikipedia.org/w/index.php?oldid=1359363125",
+              "title": "Wikipedia: Districts of Seychelles, rev. 1359363125",
+              "says": "The original 23 districts had elected councils 1991–1993; in 1998 Roche Caiman and Les Mamelles were created, mostly from reclaimed land and parts of Plaisance.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -682,6 +1076,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B83277674209167"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -714,6 +1128,26 @@
         "local": "Port Glaud"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B13397871657541"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -787,6 +1221,26 @@
       },
       "spans": [
         {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B99490362371976"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
+        {
           "from": "1998",
           "precision": "year",
           "to": null,
@@ -819,6 +1273,26 @@
         "local": "Takamaka"
       },
       "spans": [
+        {
+          "from": "1979",
+          "precision": "year",
+          "to": "1998",
+          "atoms": [
+            "SYC-ADM1-4304713B51488395510296"
+          ],
+          "line": {
+            "certainty": "approximate",
+            "note": "One of the 23 districts of 1979, drawn on its 1998 atom; offshore islets now inside the atom may have lain outside the 1979 districts, and lines may have moved before the 1998 redistricting."
+          },
+          "sources": [
+            {
+              "url": "https://www.statoids.com/usc.html",
+              "title": "Statoids — Districts of Seychelles (Gwillim Law)",
+              "says": "1979: Seychelles divided into 23 districts, named one by one (incl. Anse Louis, Plaisance, La Digue), apparently not covering the Inner and Outer Islands; 1998: Au Cap renamed, Les Mamelles and Roche Caïman created.",
+              "accessed": "2026-12-03"
+            }
+          ]
+        },
         {
           "from": "1998",
           "precision": "year",
@@ -914,28 +1388,85 @@
       "atoms": [
         "SYC-ADM1-4304713B25967812410873"
       ],
-      "from": "1998",
+      "from": "1979",
       "to": "2008",
       "why": "Part of Seychelles but outside every district until 2008: no first-level unit existed to draw.",
       "checked": [
         "en.wikipedia Outer Islands (Seychelles) rev. 1376645629",
-        "statoids usc.html"
+        "statoids usc.html",
+        "Wikipedia Outer Islands (Seychelles) rev. 1387505103"
       ],
-      "needs": "nothing — no unit existed (kept unresolved rather than invented)"
+      "reason": "stated-otherwise",
+      "searched": [
+        {
+          "source": "Wikipedia: Outer Islands (Seychelles), rev. 1387505103",
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1387505103",
+          "states": "Until 2008 the islands were outside the administrative and electoral districts of Seychelles."
+        },
+        {
+          "source": "Statoids — Districts of Seychelles",
+          "url": "https://www.statoids.com/usc.html",
+          "states": "The 1979 districts apparently did not cover the Inner and Outer Islands."
+        }
+      ],
+      "needs": "nothing — no unit existed"
     },
     {
-      "what": "Districts of Seychelles 1976–1998",
-      "from": "1976-06-29",
-      "to": "1998",
-      "why": "Plaisance gave land to Les Mamelles and Roche Caïman in 1998 along a line inside today's atoms; Inner and Outer Islands lay outside the 1979 districts; La Digue and Silhouette districts merged in 1994.",
+      "what": "La Digue and the other inner islands 1979–1994",
+      "atoms": [
+        "SYC-ADM1-4304713B61373702137462"
+      ],
+      "from": "1979",
+      "to": "1994",
+      "why": "The atom of today's La Digue and Inner Islands district held, before 1994, La Digue District, a Silhouette District whose creation date is not recorded (it is not among the 23 districts of 1979), and inner islands that lay outside the 1979 districts. Silhouette (about 20 km²) is the largest island in the atom, so which unit held most of it cannot be told.",
       "checked": [
         "statoids usc.html",
-        "en.wikipedia Districts of Seychelles rev. 1359363125",
-        "Les Mamelles rev. 1376604553",
-        "Roche Caiman rev. 1376601110",
-        "La Digue and Inner Islands rev. 1364043198"
+        "Wikipedia La Digue and Inner Islands rev. 1364043198",
+        "Wikipedia Districts of Seychelles rev. 1359363125"
       ],
-      "needs": "a pre-1998 district map of Mahé (e.g. the 1993 electoral districts) or finer atoms"
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids — Districts of Seychelles",
+          "url": "https://www.statoids.com/usc.html",
+          "lacks": "names La Digue among the 1979 districts but no Silhouette District and no islands of La Digue District"
+        },
+        {
+          "source": "Wikipedia: La Digue and Inner Islands, rev. 1364043198",
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1364043198",
+          "lacks": "names the former La Digue and Silhouette districts but not when Silhouette District was created or which islands each held"
+        },
+        {
+          "source": "Wikipedia: Districts of Seychelles, rev. 1359363125",
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1359363125",
+          "lacks": "no Silhouette District and no island membership of the districts before 1998"
+        }
+      ],
+      "needs": "the order creating Silhouette District and the island membership of La Digue District before 1994"
+    },
+    {
+      "what": "Seychelles districts between independence (1976-06-29) and the 1979 division",
+      "from": "1976-06-29",
+      "to": "1979",
+      "why": "Before this dossier's scope (it starts with the 1979 districts); no source read records any first-level division in force between independence and 1979.",
+      "checked": [
+        "statoids usc.html",
+        "Wikipedia Districts of Seychelles rev. 1359363125"
+      ],
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Statoids — Districts of Seychelles",
+          "url": "https://www.statoids.com/usc.html",
+          "lacks": "its change history goes from the 1976 return of Aldabra, Desroches and Farquhar to the 1979 division into 23 districts, with no division in between"
+        },
+        {
+          "source": "Wikipedia: Districts of Seychelles, rev. 1359363125",
+          "url": "https://en.wikipedia.org/w/index.php?oldid=1359363125",
+          "lacks": "no district or other first-level division before the original 23 districts"
+        }
+      ],
+      "needs": "a 1976–1979 administrative division of Seychelles, if any existed"
     }
   ]
 }

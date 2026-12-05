@@ -416,7 +416,7 @@
       "what": "Niger before 1964-07-17 (16 colonial cercles, 31 circonscriptions from 1961-12-31)",
       "from": "1960-08-03",
       "to": "1964-07-17",
-      "why": "First level 1960-08-03 → 1964-07-17 = the 16 colonial cercles (Agadez, Birni N'Konni, Dogondoutchi, Dosso, Filingué, Gouré, Madaoua, Magaria, Maradi, N'Guigmi, Niamey, Tahoua, Téra, Tessaoua, Tillabéry, Zinder), kept de facto above the 31 circonscriptions of law 61-50 (1961-12-31). The 1964 arrondissements «corresponded to the former circonscriptions», so each cercle is a union of 1964 arrondissements and hence of geoBoundaries NER ADM2 2018 departments (63 departments of 2011 + 4 city departments, all carved inside a 2001 department) — but no source found lists which circonscriptions formed each cercle (only that Dogondoutchi, Filingué, N'Guigmi and Téra had one each), e.g. whether Diffa and Maïné-Soroa lay in Gouré or N'Guigmi cercle.",
+      "why": "First level 1960-08-03 → 1964-07-17 = the 16 colonial cercles (Agadez, Birni N'Konni, Dogondoutchi, Dosso, Filingué, Gouré, Madaoua, Magaria, Maradi, N'Guigmi, Niamey, Tahoua, Téra, Tessaoua, Tillabéry, Zinder), kept de facto above the 31 circonscriptions of law 61-50 (1961-12-31). Every 1964 department holds two to four of these cercles, so naming a department's ground after one cercle would place towns such as Magaria, Tessaoua or Téra in a cercle they were not in. No source read gives the line between cercles inside a department, nor which circonscription lay in which cercle (only that Dogondoutchi, Filingué, N'Guigmi and Téra had one each); e.g. whether Diffa and Maïné-Soroa lay in Gouré or N'Guigmi cercle is stated nowhere.",
       "checked": [
         "statoids.com/une.html",
         "fr.wikipedia Régions du Niger",
@@ -426,7 +426,25 @@
         "Müller-Crepon DVN/9JI06R col_units_full (Niger only to 1937)",
         "geoBoundaries NER ADM2 2018 (67 departments; usable as atoms once the cercle lists are known)"
       ],
-      "needs": "the annex of law 61-50 of 31 Dec 1961 (circonscriptions by cercle); then geoBoundaries NER ADM2 2018 departments carry the cercles"
+      "needs": "the annex of law 61-50 of 31 Dec 1961 (circonscriptions by cercle) or a dated map of the cercles; with it the cercles can be drawn from the 1964 arrondissements",
+      "reason": "unstated-in-every-source",
+      "searched": [
+        {
+          "source": "Wikipedia — Administrative divisions of Niger",
+          "url": "https://en.wikipedia.org/wiki/Administrative_divisions_of_Niger",
+          "lacks": "Names the 16 cercles and says four had a single circonscription, but neither names the 31 circonscriptions nor says which cercle each belonged to; no cercle map."
+        },
+        {
+          "source": "Statoids — Departments of Niger",
+          "url": "https://www.statoids.com/yne.html",
+          "lacks": "Change history starts with the 32 arrondissements of law 64-039 (1964-11-05); cercles and their composition are not mentioned."
+        },
+        {
+          "source": "Statoids — Regions of Niger",
+          "url": "https://www.statoids.com/une.html",
+          "lacks": "Says Niger had 16 cercles kept de facto above the 31 circonscriptions of 1961, and that the 1964 arrondissements matched the circonscriptions, but not which cercle held which circonscription or where the cercle lines ran."
+        }
+      ]
     }
   ]
 }

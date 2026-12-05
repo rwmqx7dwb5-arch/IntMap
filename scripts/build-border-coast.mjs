@@ -210,6 +210,12 @@ export function markRing(W, ring, cut) {
   return runs;
 }
 
+/* A closed archival partition knows where its shared land edges end at the coast.
+   Its measured shore is kept for the fill alone. */
+export function markRecordRing(W, record, index, cut) {
+  return record.reviewedInteriorRuns?.[index] ?? markRing(W, record.rings[index], cut);
+}
+
 export function water() {
   return buildWater(JSON.parse(gunzipSync(readFileSync(join(ROOT, 'data', 'coastline.json.gz')))));
 }
@@ -300,7 +306,7 @@ function markAll(W, cut, sets) {
   for (const s of sets) {
     const d = loadBundle(s.file, s.global);
     const c = cut == null ? inlandKmFor(s.global) : cut;
-    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((r) => markRing(W, r, c)) };
+    out[s.key] = { file: 'data/' + s.file, global: s.global, rings: d.rings.length, ...(c !== INLAND_KM ? { inlandKm: c } : {}), draw: d.rings.map((_, i) => markRecordRing(W, d, i, c)) };
     const zero = d.rings.reduce((a, r) => a + (ringArea(closedRing(r)) === 0 ? 1 : 0), 0);
     console.log('  ' + s.key + ': ' + d.rings.length + ' rings, ' + zero + ' of them enclosing no area at the stored precision (not stroked)');
   }
@@ -447,7 +453,7 @@ function check(step) {
       }
       if (i % step) continue;
       tried++;
-      const re = markRing(W, d.rings[i], inlandKmFor(s.global));
+      const re = markRecordRing(W, d, i, inlandKmFor(s.global));
       if (JSON.stringify(re) !== JSON.stringify(v)) mism++;
     }
     ok(badShape === 0, s.key + ': every entry is 0, 1 or ordered in-range runs (' + badShape + ' bad)');

@@ -505,23 +505,33 @@ const rs = {
   /** @type {string|null} */ reason: null, /** @type {string|null} */ error: null,
   bytes: 0, /** @type {string[]} */ credits: [], /** @type {string[]} */ instants: [],
   /** @type {string|null} */ url: null, /** @type {string|null} */ name: null,
-  /** where the last frame's credit band and its lines are, in frame pixels — what a check of the decoded file looks at
+  /** Positions of the last frame's credit band in frame pixels.
       @type {{y:number,h:number,lines:{x:number,y:number,w:number,h:number}[]}|null} */ band: null,
+  /** Positions of the first frame's credit band in frame pixels.
+      @type {{y:number,h:number,lines:{x:number,y:number,w:number,h:number}[]}|null} */ firstBand: null,
 };
 /** @type {Blob|null} */ let blob = null;
 let lang = 'en';
 /** @type {Set<(s:any)=>void>} */ const subs = new Set();
 /** what the recorder is doing — the panel, Atlas and the specs read this */
-export function recorderState() { const s = Object.assign({}, rs); s.credits = rs.credits.slice(); s.instants = rs.instants.slice(); s.band = rs.band ? JSON.parse(JSON.stringify(rs.band)) : null; return s; }
+export function recorderState() {
+  return { ...rs, credits: rs.credits.slice(), instants: rs.instants.slice(),
+    band: structuredClone(rs.band), firstBand: structuredClone(rs.firstBand) };
+}
 const emit = () => { const s = recorderState(); subs.forEach((f) => { try { f(s); } catch (_) { /* a reader */ } }); };
 function reset(kind) {
   if (rs.url) { try { URL.revokeObjectURL(rs.url); } catch (_) { /* gone */ } }
   blob = null;
-  Object.assign(rs, { phase: 'idle', kind, frames: 0, encoded: 0, total: null, at: null, reason: null, error: null, bytes: 0, credits: [], instants: [], url: null, name: null, band: null, via: '' });
+  Object.assign(rs, { phase: 'idle', kind, frames: 0, encoded: 0, total: null, at: null, reason: null, error: null, bytes: 0, credits: [], instants: [], url: null, name: null, band: null, firstBand: null, via: '' });
 }
 const busy = () => rs.phase === 'starting' || rs.phase === 'recording' || rs.phase === 'finishing';
 const slug = (s) => String(s || '').replace(/[^0-9A-Za-z-]+/g, '').slice(0, 24) || 'now';
-function noteBand(L) { rs.band = { y: L.band.y, h: L.band.h, lines: L.credit.lines.map((l) => ({ x: l.x, y: l.y, w: Math.round(l.w), h: l.h })) }; }
+function noteBand(L) {
+  const band = { y: L.band.y, h: L.band.h,
+    lines: L.credit.lines.map((l) => ({ x: l.x, y: l.y, w: Math.round(l.w), h: l.h })) };
+  rs.firstBand ??= band;
+  rs.band = band;
+}
 function addCredits(list) { list.forEach((c) => { if (!rs.credits.includes(c)) rs.credits.push(c); }); }
 
 /* ══ THE VIDEO WRITERS — WebCodecs where the browser has it, MediaRecorder where it has not ═════════════════════

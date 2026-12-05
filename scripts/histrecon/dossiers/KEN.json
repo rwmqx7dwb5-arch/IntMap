@@ -2360,12 +2360,13 @@
       "what": "Colonial provinces before independence (1902–1963)",
       "from": "1902",
       "to": "1963-12-12",
-      "why": "Before scope; colonial provinces (Northern Frontier, Southern, Masai district etc.) were redrawn in 1962–63 along lines that do not coincide with the NE provinces.",
+      "why": "Before this record's scope. The colonial provinces are drawn by the Kenya records of 1895–1920, 1921–1929, 1929–1956 and 1956–1963 and the regions of 1963 (KEN-regions-1963.json, to 1963-12-11).",
       "checked": [
         "statoids uke.html",
         "statoids yke.html"
       ],
-      "needs": "colonial district atoms"
+      "reason": "drawn-elsewhere",
+      "drawnBy": "scripts/histrecon/dossiers/KEN-provinces-1895.json; KEN-provinces-1921.json; KEN-provinces-1929.json; KEN-provinces-1956.json; KEN-regions-1963.json"
     }
   ]
 }
