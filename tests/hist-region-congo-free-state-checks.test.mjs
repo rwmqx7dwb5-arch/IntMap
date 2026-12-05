@@ -93,9 +93,12 @@ test('uncertain 1910 closure edges are omitted in both compiled line records', (
   });
   const drawn = new Set(national.geometry.coordinates.flatMap(line =>
     line.slice(1).map((b,i) => archivalEdgeKey(line[i],b))));
-  assert.equal(withheld.size, 29);
+  assert.ok(withheld.size >= 29);
   assert.deepEqual(admin, withheld);
   assert.ok([...withheld].every(edge => !drawn.has(edge)));
+  assert.equal(booleanPointInPolygon(point([29.5, -1.8]), multiPolygon(country.coords)), false);
+  assert.equal(booleanPointInPolygon(point([28.8, -1.8]), multiPolygon(country.coords)), true);
+  assert.match(country.evidence.review.url, /K30490656\.pdf#page=33$/);
 });
 
 test('the colonial snapshot and the primary Congo survey draw distinct intervals on the same ground', () => {

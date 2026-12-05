@@ -48,6 +48,16 @@ export const GOVERNANCE = {
         "paidBy": "Hector d’Espouy — Congo Belge, Carte Politique (1910)"
       },
       {
+        "publisher": "Belgian Chamber of Representatives",
+        "url": "https://www.dekamer.be/digidoc/DPS/K3049/K30490656/K30490656.pdf#page=33",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": false,
+        "creditRequired": false,
+        "paidBy": "Belgian Chamber of Representatives — Ruzizi–Kivu frontier map (1910–1911)",
+        "role": "geometry-limit"
+      },
+      {
         "publisher": "J. Dosseray, Royal Museum for Central Africa",
         "url": "https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28",
         "licence": "unknown",
@@ -98,10 +108,7 @@ export const GOVERNANCE = {
     cadenceBasis: { kind: 'measured', observed: 'archival outlines and their documented dates checked on 2026-12-05', expires: 'when a finer dated exterior becomes available', canon: 'scripts/histsurveys/congo.mjs territory' },
     retrievedAt: '2026-12-05', generatedAt: '2026-12-05', asOf: '1888–1960',
     schema: 'scripts/histrecon/congo/topology.mjs',
-    priority: { disjoint: [
-      '1888–1891 exterior', '1895–1906 exterior', '1907 exterior', '1910 exterior',
-      '1912 and 1914 exterior', '1926 exterior', '1940 exterior', '1957 exterior', 'June 1960 exterior',
-    ] },
+    priority: { rank: 'dated archival map', over: 'The 1910 parliamentary map limits uncertain territory without supplying a national boundary stroke.' },
     quality: { rows: 13, missing: 0, outOfRange: 0, duplicates: 0 },
     builtBy: 'scripts/histrecon/congo/write-territory.mjs',
   },

@@ -105,6 +105,16 @@ export const GOVERNANCE = {
         "paidBy": "Hector d’Espouy — Congo Belge, Carte Politique (1910)"
       },
       {
+        "publisher": "Belgian Chamber of Representatives",
+        "url": "https://www.dekamer.be/digidoc/DPS/K3049/K30490656/K30490656.pdf#page=33",
+        "licence": "Public domain",
+        "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "attribution": false,
+        "creditRequired": false,
+        "paidBy": "Belgian Chamber of Representatives — Ruzizi–Kivu frontier map (1910–1911)",
+        "role": "geometry-limit"
+      },
+      {
         "publisher": "J. Dosseray, Royal Museum for Central Africa",
         "url": "https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28",
         "licence": "unknown",
@@ -746,7 +756,12 @@ async function checkGovernance(fail) {
   for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
     if (!fs.existsSync(path.join(ROOT, G.file))) continue;
     const d = loadBundle(G.file), record = GOVERNANCE[G.file] || {};
-    const decl = record.upstreams || (record.publisher ? [record] : []);
+    const upstreams = record.upstreams || (record.publisher ? [record] : []);
+    const decl = upstreams.filter(u => u.role !== 'geometry-limit');
+    for (const u of upstreams.filter(u => u.role === 'geometry-limit')) {
+      if (!u.licence || !u.licenceUrl || rows.get(u.url) !== u.paidBy)
+        fail.push(G.file + ': a geometric limit has no matching source and licence at ' + u.url);
+    }
     if (record.quality && (record.quality.rows !== d.feats.length || d.quality?.rows !== d.feats.length))
       fail.push(G.file + ': the published row count changed — record the actual measurement in GOVERNANCE');
     const want = Object.keys(d.sources || {}).map((k) => S[k]).filter(Boolean);

@@ -557,7 +557,7 @@ export function timeBorders(HOST){
     const isArchivalStroke=f=>f.properties?._rec===ARCHIVAL_TERRITORY;
     const archivalCredit=source=>[source.title,source.licence].filter(Boolean).join(' · ');
     const archivalEvidence=({source,evidence})=>({kind:'era',precision:'approximate',source:archivalCredit(source),
-      survey:source.url,...(evidence?.url&&{dateSource:evidence.url})});
+      survey:source.url,...(evidence?.url&&{dateSource:evidence.url}),...(evidence?.review&&{review:evidence.review})});
     function readArchival(entries,sources){
       return Promise.all(entries.map(({id,file,read})=>
         observeBoundarySource(sources,{id,file,kind:'shapes'},read)

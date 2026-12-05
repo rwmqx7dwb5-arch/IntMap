@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import clipping from 'polygon-clipping';
-import { georeference, nodeExterior, partition } from '../histrecon/congo/topology.mjs';
+import { clipUnsettledExterior, georeference, nodeExterior, partition } from '../histrecon/congo/topology.mjs';
 
 const load = name => JSON.parse(fs.readFileSync(new URL(`../histrecon/congo/${name}.json`, import.meta.url), 'utf8'));
 const freeState = load('free-state-1895-wauters');
@@ -8,6 +8,7 @@ const freeState1888 = load('free-state-1888-wauters');
 const freeState1907 = load('free-state-1907-trace');
 const katangaChange = load('free-state-1897-change');
 const colony1910 = load('colonial-1910-despouy');
+const ruziziKivu1910 = load('ruzizi-kivu-1910');
 const colony1912 = load('colonial-1912-dosseray');
 const colony1926 = load('colonial-1926-schaepmeester');
 const colony1940 = load('colonial-1940-liege');
@@ -30,22 +31,26 @@ const lateNames = {
 const publication1910 = '1910-03-23';
 const ugandaBoundaryConfirmation = '1915-02-03';
 const independence = 'https://www.dekamer.be/digidoc/DPS/K3169/K31690243/K31690243.pdf#page=78';
+const kivuEvidence = { title: 'Belgian Chamber of Representatives — Ruzizi–Kivu frontier map', url: ruziziKivu1910.source.url };
+const kivuClaim = ' In the Ruzizi–Kivu region the map depicts the Free State’s contemporary territorial claim. The Belgian parliamentary map documents the competing claims and the 1910 agreement.';
 
-function mapSource(key, trace, publisher, licence = 'Public domain', rights = trace.source.url) {
+function mapSource(key, trace, publisher, licence = 'Public domain', rights = trace.source.url, claim = '') {
   const { title, url, scan = url, scale } = trace.source;
   return { key, publisher, title, url, scan, licence,
     licenceUrl: licence === 'Public domain' ? 'https://creativecommons.org/publicdomain/mark/1.0/' : rights,
-    licenceStatedAt: rights, citation: `${publisher}. ${title}. Scale ${scale}; digitized from the printed map and dated against the official records.${trace.withheldExterior?.length ? ' The eastern dispute, the gap at Dilolo and an indistinct northern link are omitted from the boundary strokes.' : ''}`,
+    licenceStatedAt: rights, citation: `${publisher}. ${title}. Scale ${scale}; digitized from the printed map and dated against the official records.${trace.withheldExterior?.length ? ' The eastern dispute, the gap at Dilolo and an indistinct northern link are omitted from the boundary strokes.' : ''}${claim}`,
     retrievedAt: '2026-12-05', sourceCoordinates: true };
 }
 
-export const SOURCE = mapSource('congo', freeState, 'A.-J. Wauters, Le Mouvement géographique');
-const earlySource = mapSource('congo-wauters-1889', freeState1888, 'A.-J. Wauters, Le Mouvement géographique', 'unknown');
+export const SOURCE = mapSource('congo', freeState, 'A.-J. Wauters, Le Mouvement géographique', 'Public domain', freeState.source.url, kivuClaim);
+const earlySource = mapSource('congo-wauters-1889', freeState1888, 'A.-J. Wauters, Le Mouvement géographique',
+  'unknown', freeState1888.source.url, kivuClaim);
 const goffartSource = { ...mapSource('congo-goffart', freeState1907, 'J.-L. Goffart'), scan: freeState1907.source.east };
 const colonial = [
   // Each edition supplies its own geometry. The instrument register only dates it.
   { trace: colony1910, source: mapSource('congo-despouy', colony1910, 'Hector d’Espouy, Royal Museum for Central Africa', 'unknown'),
-    frontier: [publication1910, '1910-05-14', acts.sources.gazette1910.url] },
+    frontier: [publication1910, '1910-05-14', acts.sources.gazette1910.url], exteriorLimit: ruziziKivu1910,
+    review: kivuEvidence },
   { trace: colony1912, source: mapSource('congo-dosseray', colony1912, 'J. Dosseray, Royal Museum for Central Africa', 'unknown'),
     frontier: ['1912-07-08', ugandaBoundaryConfirmation, acts.sources.gazette1912.url] },
   { trace: colony1926, source: mapSource('congo-schaepmeester', colony1926, ministry, 'unknown'),
@@ -236,7 +241,23 @@ function withheldExterior(trace) {
   return trace.withheldExterior.flatMap(({edges}) => edges.map(i => [project(exterior[i]),project(exterior[i+1])]));
 }
 
-function colonialRows({ trace, source, frontier, startBasis, endBasis: recordedEnd, names = sixNames }, part) {
+function surveyPartition(trace, exteriorLimit) {
+  const part = partition({ ...trace, exterior: trace.exterior ?? trace.outline });
+  const withheld = withheldExterior(trace);
+  if (!exteriorLimit) return { ...part, withheld };
+  const claim = exteriorLimit.traces.find(({id}) => id === 'german-claim-west-limit');
+  const parts = claim.parts.map(({longitudeLatitude}) => longitudeLatitude);
+  const line = parts.flatMap((piece, i) => {
+    if (!i) return piece;
+    const [lon, lat] = parts[i - 1].at(-1);
+    if (lon !== piece[0][0] || lat !== piece[0][1])
+      throw new Error('The traced Ruzizi–Kivu limit has a gap between source segments');
+    return piece.slice(1);
+  });
+  return clipUnsettledExterior(part, withheld, line);
+}
+
+function colonialRows({ trace, source, frontier, startBasis, endBasis: recordedEnd, names = sixNames, review }, part) {
   if (startBasis) {
     const [start, end, evidence, precision, endPrecision] = frontier;
     return Object.entries(names).map(([key, name]) => {
@@ -272,12 +293,12 @@ function colonialRows({ trace, source, frontier, startBasis, endBasis: recordedE
     ];
   }
   const endBasis = `Aruwimi limits revised 27 February 1911. ${notice}#page=5`;
-  const unstroked = withheldExterior(trace);
+  const reviewBasis = `The annexed frontier map limits the administrative fill to ground supported by the two sources in the observed latitude band. The former German western limit and the closing links are excluded from the boundary strokes. ${review.url}`;
   return [...part.units].map(([name, coords]) => {
     if (!panel.units.includes(name) || !japanese[name]) throw new Error(`Unknown district in ${trace.date}: ${name}`);
     return surveyRow(`${source.key}:${name}`, [name, japanese[name]], coords, publication1910, '1911-02-27', {
       sovereign: 'BEL', source: source.key, startDerived: true,
-      startBasis: `${panel.notes} ${acts.sources.gazette1910.url}`, endBasis, unstroked,
+      startBasis: `${panel.notes} ${acts.sources.gazette1910.url} · ${reviewBasis}`, endBasis, unstroked: part.withheld,
     });
   });
 }
@@ -291,8 +312,8 @@ export async function harvest() {
   units.push(...freeStateRows(partition(freeState)));
   units.push(...rows1907(freeState1907, partition({ ...freeState1907, exterior: freeState1907.outline })));
   for (const record of colonial) {
-    const { trace } = record;
-    units.push(...colonialRows(record, partition({ ...trace, exterior: trace.exterior ?? trace.outline })));
+    const { trace, exteriorLimit } = record;
+    units.push(...colonialRows(record, surveyPartition(trace, exteriorLimit)));
   }
   return { source: SOURCE, units, dropped: [] };
 }
@@ -302,12 +323,13 @@ const day = iso => Number(iso.replaceAll('-', ''));
 export function territory() {
   const freeLabel = { en: 'Congo Free State', jp: 'コンゴ自由国' };
   const colonyLabel = { en: 'Belgian Congo', jp: 'ベルギー領コンゴ' };
-  const epoch = (from, to, trace, free, evidence, precision = 'day', pieces = [], source = SOURCE) => ({
+  const epoch = (from, to, trace, free, evidence, precision = 'day', pieces = [], source = SOURCE,
+    part = surveyPartition(trace), review = trace === freeState || trace === freeState1888 ? kivuEvidence : undefined) => ({
     from: day(from), to: day(to), gw: 490,
-    coords: nodeExterior(partition({ ...trace, exterior: trace.exterior ?? trace.outline }).parent, pieces),
+    coords: pieces.length ? nodeExterior(part.parent, pieces) : part.parent,
     label: free ? freeLabel : colonyLabel, sovereign: free ? 'COD' : 'BEL',
-    evidence: { url: evidence }, precision, source,
-    ...(trace.withheldExterior?.length && { withheld:withheldExterior(trace) }),
+    evidence: { url: evidence, ...(review && { review }) }, precision, source,
+    ...(part.withheld?.length && { withheld: part.withheld }),
   });
   const base = freeStateRows(partition(freeState));
   const pieces = date => base.filter(record => record.start <= date && date < record.end).map(record => record.coords);
@@ -320,7 +342,8 @@ export function territory() {
     epoch(map1907Start, map1907End, freeState1907, true, freeState1907.source.url, 'year', pieces1907, goffartSource),
     epoch(map1907End, annexation, freeState, true, gazette1895, 'day', pieces(map1907End)),
     epoch(annexation, publication1910, freeState, false, 'https://www.dekamer.be/FLWB/PDF/digidoc/DPS/K3040/K30400005/K30400005.pdf', 'day', pieces(annexation)),
-    ...colonial.map(({trace, source, frontier:[from, to, evidence, precision, endPrecision]}) =>
-      ({ ...epoch(from, to, trace, false, evidence, precision, [], source), ...(endPrecision && { endPrecision }) })),
+    ...colonial.map(({trace, source, frontier:[from, to, evidence, precision, endPrecision], exteriorLimit, review}) =>
+      ({ ...epoch(from, to, trace, false, evidence, precision, [], source, surveyPartition(trace, exteriorLimit), review),
+        ...(endPrecision && { endPrecision }) })),
   ] };
 }

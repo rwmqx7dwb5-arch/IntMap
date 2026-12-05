@@ -709,6 +709,8 @@ export const IntMapRefData = (function(){
      cite:'Belgian Chamber of Representatives, Congo Free State political map published by J.-L. Goffart. Scale 1:4,000,000. The west and east maps are on PDF pages 176–177. IntMap digitizes the maps and reads the relevant historical administrative instruments.'},
     {n:'Hector d’Espouy — Congo Belge, Carte Politique (1910)',u:'https://www.bimcc.org/mih66',lic:'unknown',credit:false,
      cite:'Royal Museum for Central Africa, RMCA 2018.3.415. Photograph J. Van de Vyver in Maps in History 66, PDF page 11. The eastern dispute and two incomplete edges in the photographed wall map are left uninked.'},
+    {n:'Belgian Chamber of Representatives — Ruzizi–Kivu frontier map (1910–1911)',u:'https://www.dekamer.be/digidoc/DPS/K3049/K30490656/K30490656.pdf#page=33',lic:'Public domain',licUrl:'https://creativecommons.org/publicdomain/mark/1.0/',credit:false,
+     cite:'Parliamentary paper no. 59, 1910–1911, folding map at 1:750,000. The pre-agreement German claim identifies the western limit of the disputed strip. The map uses that evidence to withhold uncertain administrative ground.'},
     {n:'J. Dosseray — Nouvelle carte officielle du Congo belge (1912)',u:'https://www.enseignons.be/media/app/uploads/BELvue_dossier_-_La_colonisation_belge_en_Afrique_centrale_4.pdf#page=28',lic:'unknown',credit:false,
      cite:'Royal Museum for Central Africa, HO.1946.1058.31, scale 1:8,000,000. Reproduced in the BELvue dossier. IntMap dates the depicted district arrangement by the implementing instruments.'},
     {n:'Belgian Ministry of Colonies — Congo belge, four sheets (1926)',u:'https://collections.lib.uwm.edu/digital/collection/agdm/id/34222',lic:'unknown',credit:false,

@@ -1,5 +1,6 @@
 import { area, booleanPointInPolygon, featureCollection, lineString, point, polygonize } from '@turf/turf';
 import clipping from 'polygon-clipping';
+import { archivalEdgeKey } from '../../../js/hist-archival-territory.js';
 
 const packPoint = ([x, y]) => [x, y].map(value => Math.round(value * 1e5) / 1e5);
 const basis = ([x, y]) => [1, x / 1000, y / 1000, x * y / 1e6];
@@ -75,4 +76,66 @@ export function nodeExterior(parent, pieces) {
     }
     return [start, ...[...cuts].sort(([a], [b]) => a - b).map(([, point]) => point)];
   }).concat([ring.at(-1)])));
+}
+
+
+const ringEdges = ring => ring.slice(1).map((end, i) => [ring[i], end]);
+const polygonEdges = coordinates => coordinates.flatMap(polygon => polygon.flatMap(ringEdges));
+
+function coversPoint([a, b], p) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const px = p[0] - a[0];
+  const py = p[1] - a[1];
+  const lengthSquared = dx * dx + dy * dy;
+  const along = dx * px + dy * py;
+  return lengthSquared > 0 && Math.abs(px * dy - py * dx) <= 1e-11 && along >= -1e-11 && along <= lengthSquared + 1e-11;
+}
+
+// The opposite party's documented limit constrains the fill only where the source observes it.
+export function clipUnsettledExterior(part, withheld, line) {
+  if (line.length < 2) throw new Error('The dated exterior limit needs at least two points');
+  const first = line[0];
+  const last = line.at(-1);
+  const south = Math.min(first[1], last[1]);
+  const north = Math.max(first[1], last[1]);
+  if (south === north || line.some(([, lat]) => lat < south || lat > north))
+    throw new Error('The dated exterior limit must end at the extremes of its observed latitude band');
+  const east = Math.max(...part.parent.flat(2).map(([lon]) => lon), ...line.map(([lon]) => lon)) + 1;
+  const mask = [...line, [east, last[1]], [east, first[1]], first];
+  const cut = [[mask]];
+  const units = new Map();
+  let changed = false;
+  for (const [id, coords] of part.units) {
+    if (!clipping.intersection(coords, cut).length) {
+      units.set(id, coords);
+      continue;
+    }
+    const inside = clipping.difference(coords, cut);
+    if (!inside.length) throw new Error(`The dated exterior limit removed the entire district ${id}`);
+    units.set(id, inside);
+    changed = true;
+  }
+  if (!changed) throw new Error('The dated exterior limit did not trim the archival exterior');
+
+  const pieces = [...units.values()];
+  const parent = nodeExterior(clipping.union(...pieces), [part.parent, ...pieces, cut]);
+  for (const [id, coords] of units) units.set(id, nodeExterior(coords, [parent, ...pieces]));
+
+  const oldOmissions = new Set(withheld.map(edge => archivalEdgeKey(...edge)));
+  const oldStrokes = polygonEdges(part.parent).filter(edge => !oldOmissions.has(archivalEdgeKey(...edge)));
+  const strokes = new Set(oldStrokes.map(edge => archivalEdgeKey(...edge)));
+  const border = polygonEdges(parent);
+  const keys = new Set(border.map(edge => archivalEdgeKey(...edge)));
+  if (oldStrokes.some(edge => !keys.has(archivalEdgeKey(...edge))))
+    throw new Error('The dated exterior limit cut an ordinary archival frontier edge');
+  const districtEdges = new Set([...units.values()].flatMap(polygonEdges).map(edge => archivalEdgeKey(...edge)));
+  if (border.some(edge => !districtEdges.has(archivalEdgeKey(...edge))))
+    throw new Error('The trimmed country and districts have different exterior vertices');
+  const omissions = border.filter(edge => !strokes.has(archivalEdgeKey(...edge)));
+  const unconfirmed = [...withheld, ...ringEdges(mask)];
+  if (omissions.some(edge => !unconfirmed.some(segment => edge.every(p => coversPoint(segment, p)))))
+    throw new Error('The trimmed exterior introduced an unsupported segment');
+
+  return { parent, units, withheld: omissions, areaKm2: area({ type: 'MultiPolygon', coordinates: parent }) / 1e6 };
 }
