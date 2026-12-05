@@ -33,6 +33,7 @@ const adminDerivedOutputs = [
 ];
 
 const JOBS = Object.freeze({
+  'russia-live-render': { script: 'cloud-input/russia-live/verify.mjs', outputs: [], steps: [[]] },
   'hist-clio': {
     script: 'scripts/build-hist-clio.mjs',
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json'],
