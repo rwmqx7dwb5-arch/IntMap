@@ -69,6 +69,15 @@ export const GOVERNANCE = {
     completeness: 'Regions and reference years covered by the named sources, with existing OpenHistoricalMap coverage taking precedence',
     upstreams: [
       {
+        "publisher": "Istituto nazionale di statistica (Istat)",
+        "url": "https://www.istat.it/notizia/confini-statistico-amministrativi-analisi-storica/",
+        "licence": "CC BY 4.0",
+        "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "attribution": true,
+        "creditRequired": true,
+        "paidBy": "Istat — Historic regional boundaries of Italy, 1971 and 1981 (CC BY 4.0)"
+      },
+      {
         "publisher": "Ancient World Mapping Center, University of North Carolina at Chapel Hill",
         "url": "https://services1.arcgis.com/GWbDzXVIBphv2Dgx/ArcGIS/rest/services/Roman_Empire_Cultural_Shapefiles/FeatureServer/26",
         "licence": "ODbL 1.0",

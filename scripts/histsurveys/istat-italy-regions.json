@@ -1,0 +1,35 @@
+{
+  "reference": "Population legally resident on 24 October 1971, regional and provincial legal table, pages 195–196",
+  "referenceUrl": "https://www.gazzettaufficiale.it/eli/gu/1973/03/30/83/so/0/sg/pdf#page=196",
+  "referenceSha256": "9071424e9e6036bce16144aec1cf9e6a608583fc4804d7b0aa3eb5be5333c4a3",
+  "editions": [
+    {"year": 1971, "day": "1971-10-24", "sha256": "50916f27f04f2c111bfe0bd2e153b5dcf2986a24b1f805a623aba828aaffeed7"},
+    {"year": 1981, "day": "1981-10-25", "sha256": "4cb180f3d2894e51bb04cfdffe8a2d66988da1caeb759283cad224cc14d247a2"}
+  ],
+  "regions": [
+    ["piemonte", "Piemonte", [1, 2, 3, 4, 5, 6]],
+    ["valle-aosta", "Valle d’Aosta", [7]],
+    ["lombardia", "Lombardia", [12, 13, 14, 15, 16, 17, 18, 19, 20]],
+    ["trentino-alto-adige", "Trentino-Alto Adige", [21, 22]],
+    ["veneto", "Veneto", [23, 24, 25, 26, 27, 28, 29]],
+    ["friuli-venezia-giulia", "Friuli-Venezia Giulia", [30, 31, 32, 93]],
+    ["liguria", "Liguria", [8, 9, 10, 11]],
+    ["emilia-romagna", "Emilia-Romagna", [33, 34, 35, 36, 37, 38, 39, 40]],
+    ["toscana", "Toscana", [45, 46, 47, 48, 49, 50, 51, 52, 53]],
+    ["umbria", "Umbria", [54, 55]],
+    ["marche", "Marche", [41, 42, 43, 44]],
+    ["lazio", "Lazio", [56, 57, 58, 59, 60]],
+    ["abruzzo", "Abruzzi", [66, 67, 68, 69]],
+    ["molise", "Molise", [70, 94]],
+    ["campania", "Campania", [61, 62, 63, 64, 65]],
+    ["puglia", "Puglia", [71, 72, 73, 74, 75]],
+    ["basilicata", "Basilicata", [76, 77]],
+    ["calabria", "Calabria", [78, 79, 80]],
+    ["sicilia", "Sicilia", [81, 82, 83, 84, 85, 86, 87, 88, 89]],
+    ["sardegna", "Sardegna", [90, 91, 92]]
+  ],
+  "addedProvinces": [
+    {"from": 1981, "region": "sardegna", "code": 95, "name": "Oristano"}
+  ],
+  "end": "1981-10-26"
+}
