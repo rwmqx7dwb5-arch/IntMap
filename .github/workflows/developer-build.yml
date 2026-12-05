@@ -30,6 +30,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
+      - name: Install the historical survey converters' dependencies
+        if: startsWith(inputs.job, 'hist-surveys-')
+        run: |
+          python -m venv "$RUNNER_TEMP/historical-survey-python"
+          converter="$RUNNER_TEMP/historical-survey-python/bin/python"
+          "$converter" -m pip install 'rdata==1.1.0' 'pyproj==3.8.0' 'shapely==2.2.0' 'pyogrio==0.12.1' 'svg.path==7.0'
+          printf 'PYTHON=%s\n' "$converter" >> "$GITHUB_ENV"
       - name: Build and verify the versioned inputs
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:

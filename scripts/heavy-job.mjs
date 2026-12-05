@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { setTimeout } from 'node:timers/promises';
 import { heavySlot } from './heavy-lock.mjs';
+import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 const adminDerived = {
   script: 'scripts/hist-fidelity.mjs',
@@ -31,6 +32,8 @@ const adminDerivedOutputs = [
   'data/hist-coverage-holes.json', 'data/hist-claims.json', 'data/data-facts.json', 'data/governance-ledger.json',
   'data/upstream-fingerprints.json', 'data/border-provenance-gaps.json', 'tests/hist-line-precision-ledger.json',
 ];
+
+const deeperSurveys = HIST_ADMIN_GAPS.filter(gap => gap.derived === false && gap.level > 4 && gap.surveyPublisher);
 
 const JOBS = Object.freeze({
   'hist-clio': {
@@ -100,6 +103,12 @@ const JOBS = Object.freeze({
     outputs: ['data/hist-admin-recon-siberia.js', 'scripts/histrecon/atoms/catalogue-lock-siberia.json',
       'scripts/histrecon/region-governance-facts.mjs'],
     steps: [['--region', 'siberia', '--records-only']],
+    verify: ['--check'],
+  },
+  'hist-surveys-deeper': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    outputs: deeperSurveys.map(gap => gap.file),
+    steps: [['--only', deeperSurveys.map(gap => gap.surveyPublisher).join(','), '--fetch']],
     verify: ['--check'],
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
