@@ -12,6 +12,10 @@ on:
         description: Request identifier from the local build command
         required: true
         type: string
+      survey_sources:
+        description: Comma-separated publisher keys for a historical survey build
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -42,7 +46,8 @@ jobs:
         env:
           JOB: ${{ inputs.job }}
           REQUEST: ${{ inputs.request }}
-        run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST"
+          SURVEY_SOURCES: ${{ inputs.survey_sources }}
+        run: node scripts/heavy-job.mjs produce "$JOB" "$RUNNER_TEMP/intmap-dev-job" "$REQUEST" "$SURVEY_SOURCES"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build

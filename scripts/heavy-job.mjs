@@ -107,9 +107,7 @@ const JOBS = Object.freeze({
   },
   'hist-surveys-deeper': {
     script: 'scripts/build-hist-admin-surveys.mjs',
-    outputs: deeperSurveys.map(gap => gap.file),
-    steps: [['--only', deeperSurveys.map(gap => gap.surveyPublisher).join(','), '--fetch']],
-    verify: ['--check'],
+    selectPublishers: true,
   },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
 });
@@ -126,6 +124,26 @@ const input = () => ({
 
 function receipt(name, request, patch) {
   return { version: 1, name, request, ...input(), patchSha256: digest(patch), runtime: process.version, platform: process.platform };
+}
+
+function selectSurveySources(job, keys) {
+  if (!job.selectPublishers) {
+    if (keys) throw new Error('This build does not select survey publishers.');
+    return job;
+  }
+  const publishers = keys ? keys.split(',') : deeperSurveys.map(gap => gap.surveyPublisher);
+  const selected = deeperSurveys.filter(gap => publishers.includes(gap.surveyPublisher));
+  if (!selected.length || selected.length !== publishers.length) {
+    throw new Error('Select distinct publishers that each have a deeper survey bundle.');
+  }
+  const surveySources = selected.map(gap => gap.surveyPublisher).join(',');
+  return {
+    ...job,
+    surveySources,
+    outputs: selected.map(gap => gap.file),
+    steps: [['--only', surveySources, '--fetch']],
+    verify: ['--check', '--only', surveySources],
+  };
 }
 
 export function verifyReceipt(result, name, request, expected, patch) {
@@ -174,17 +192,21 @@ function produce(name, job, out, request) {
     ? execFileSync('git', ['diff', '--binary', 'HEAD', '--', ...job.outputs], { maxBuffer: 256 * 1024 * 1024 })
     : Buffer.alloc(0);
   writeFileSync(join(out, 'result.patch'), patch);
-  writeFileSync(join(out, 'receipt.json'), JSON.stringify(receipt(name, request, patch), null, 2) + '\n');
+  const result = receipt(name, request, patch);
+  if (job.surveySources) result.surveySources = job.surveySources;
+  writeFileSync(join(out, 'receipt.json'), JSON.stringify(result, null, 2) + '\n');
 }
 
 async function remoteBuild(name, job) {
   const ref = git('symbolic-ref', '--short', 'HEAD');
-  const expected = input();
+  const expected = {...input(), ...(job.surveySources ? {surveySources: job.surveySources} : {})};
   if (git('ls-remote', 'origin', 'refs/heads/' + ref).split(/\s+/u)[0] !== expected.revision) {
     throw new Error('Push the exact worktree commit before moving the build to a runner.');
   }
   const request = randomBytes(12).toString('hex');
-  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, '--raw-field', 'job=' + name, '--raw-field', 'request=' + request);
+  const fields = ['--raw-field', 'job=' + name, '--raw-field', 'request=' + request];
+  if (job.surveySources) fields.push('--raw-field', 'survey_sources=' + job.surveySources);
+  const response = gh('workflow', 'run', WORKFLOW, '--ref', ref, ...fields);
   let id = response.match(/\/actions\/runs\/(\d+)/u)?.[1];
   const started = Date.now();
   while (!id && Date.now() - started < 60_000) {
@@ -202,7 +224,7 @@ async function remoteBuild(name, job) {
   const patch = readFileSync(patchPath);
   const result = JSON.parse(readFileSync(join(out, 'receipt.json'), 'utf8'));
   dedicatedCheckout();
-  if (!verifyReceipt(result, name, request, input(), patch) || expected.revision !== result.revision) {
+  if (!verifyReceipt(result, name, request, expected, patch) || input().revision !== result.revision) {
     throw new Error('The returned build does not match the local revision or input digests.');
   }
   if (!patch.length) {
@@ -216,11 +238,11 @@ async function remoteBuild(name, job) {
   console.log('Verified and applied outputs from developer build ' + id + '.');
 }
 
-async function main([name, option, out, request]) {
+async function main([name, option, out, request, surveySources]) {
   const producing = name === 'produce';
   const jobName = producing ? option : name;
-  const job = Object.hasOwn(JOBS, jobName) ? JOBS[jobName] : null;
-  if (!job) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  if (!Object.hasOwn(JOBS, jobName)) throw new Error('Available builds are ' + Object.keys(JOBS).join(', '));
+  const job = selectSurveySources(JOBS[jobName], producing ? surveySources : out);
   if (producing) return produce(jobName, job, out, request);
 
   dedicatedCheckout();

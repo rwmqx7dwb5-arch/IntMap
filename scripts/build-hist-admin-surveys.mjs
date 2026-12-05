@@ -47,6 +47,8 @@ import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
+const onlyAt = args.indexOf('--only');
+const onlyPublishers = onlyAt === -1 ? null : (args[onlyAt + 1] || '').split(',');
 const LEVEL = 4;
 
 /* ⚠ (upstream-liveness) 出自は値である。読むのは js/data-governance.js の read() と
@@ -388,9 +390,7 @@ async function harvesters() {
     if (!mod.SOURCE || typeof mod.harvest !== 'function') continue;
     out.push({ file: 'scripts/histsurveys/' + f, mod });
   }
-  /* --only newberry,nrcan — a trial build of some publishers (never committed: --check names every one) */
-  const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
-  return only ? out.filter((h) => only.includes(h.mod.SOURCE.key)) : out;
+  return onlyPublishers ? out.filter((h) => onlyPublishers.includes(h.mod.SOURCE.key)) : out;
 }
 
 /* ⚠ A SNAPSHOT RECORD STATES THE SAME UNIT AGAIN AT EVERY SNAPSHOT. NRCan's territorial evolution is
@@ -610,13 +610,13 @@ function write(G, rows, sources, TOL, DEC, sourceCoordinates) {
 /* ── --check: the committed bytes, offline ─────────────────────────────────────────────── */
 /* the js/reference-data.js row naming each URL — the row that pays a publisher's credit */
 const ROW_BY_URL = new Map([...fs.readFileSync(path.join(ROOT, 'js', 'reference-data.js'), 'utf8').matchAll(/\{n:'((?:[^'\\]|\\.)*)',u:'([^']*)'/g)].map((m) => [m[2], m[1].replace(/\\'/g, "'")]));
-async function checkGovernance(fail) {
+async function checkGovernance(fail, gaps) {
   const S = {};
   for (const f of fs.readdirSync(path.join(ROOT, 'scripts', 'histsurveys')).filter((n) => n.endsWith('.mjs'))) {
     const m = await import(pathToFileURL(path.join(ROOT, 'scripts', 'histsurveys', f)).href); if (m.SOURCE) S[m.SOURCE.key] = m.SOURCE;
   }
   const rows = ROW_BY_URL;
-  for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
+  for (const G of gaps) {
     if (!fs.existsSync(path.join(ROOT, G.file))) continue;
     const d = loadBundle(G.file), record = GOVERNANCE[G.file] || {};
     const decl = record.upstreams || (record.publisher ? [record] : []);
@@ -634,8 +634,13 @@ async function checkGovernance(fail) {
 }
 async function check() {
   const fail = [], said = [];
-  await checkGovernance(fail);
-  for (const G of HIST_ADMIN_GAPS.filter((g) => g.derived === false)) {
+  const gaps = HIST_ADMIN_GAPS.filter(g => g.derived === false &&
+    (!onlyPublishers || onlyPublishers.includes(g.surveyPublisher)));
+  if (onlyPublishers && (new Set(onlyPublishers).size !== onlyPublishers.length || gaps.length !== onlyPublishers.length)) {
+    throw new Error('--check --only requires distinct publisher keys with separate survey bundles');
+  }
+  await checkGovernance(fail, gaps);
+  for (const G of gaps) {
     const n0 = fail.length;
     checkOne(G, fail);
     if (fail.length === n0) said.push(G.file);
