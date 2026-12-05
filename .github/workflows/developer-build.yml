@@ -12,13 +12,17 @@ on:
         description: Request identifier from the local build command
         required: true
         type: string
+      revision:
+        description: Exact product revision for the browser proof
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   build:
-    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish' && inputs.job != 'hist-1658-reconcile-main' && inputs.job != 'hist-1658-publish-reconciled' && inputs.job != 'hist-1658-bri-proof' && inputs.job != 'hist-1658-award-proof' && inputs.job != 'hist-1658-final-compose'
+    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish' && inputs.job != 'hist-1658-reconcile-main' && inputs.job != 'hist-1658-publish-reconciled' && inputs.job != 'hist-1658-bri-proof' && inputs.job != 'hist-1658-award-proof' && inputs.job != 'hist-1658-final-compose' && inputs.job != 'historical-browser-proof'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -305,4 +309,63 @@ jobs:
           name: historical-final-1658
           path: ${{ runner.temp }}/1658-final-result
           if-no-files-found: warn
+          retention-days: 3
+
+  historical-browser-proof:
+    if: inputs.job == 'historical-browser-proof'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Pin the product revision and preserve the browser harness
+        id: product
+        env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          IFS=: read -r revision phase <<< "$REQUEST"
+          [[ "$revision" =~ ^[a-f0-9]{40}$ ]]
+          [[ -z "$REVISION" || "$REVISION" == "$revision" ]]
+          [[ "$phase" =~ ^(dates|places|region|all)$ ]]
+          printf '%s\n' "revision=$revision" "phase=$phase" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/historical-browser-proof"
+          cp scripts/historical-browser-proof.cjs "$RUNNER_TEMP/historical-browser-proof/"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ steps.product.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - run: npx playwright install --with-deps chromium
+      - name: Run the map through its published build and normal controls
+        env:
+          REVISION: ${{ steps.product.outputs.revision }}
+          PHASE: ${{ steps.product.outputs.phase }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$REVISION"
+          npm run build
+          stamp=$(node --input-type=module -e 'import { buildStamp } from "./scripts/build-stamp.mjs"; console.log(buildStamp());')
+          bash -c 'exec node scripts/serve.mjs --root dist --port 4588' > "$RUNNER_TEMP/historical-browser-proof/server.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fs http://127.0.0.1:4588/ --output "$RUNNER_TEMP/historical-browser-index.html"; then break; fi
+            sleep 1
+          done
+          grep -Fq "$stamp" "$RUNNER_TEMP/historical-browser-index.html"
+          node "$RUNNER_TEMP/historical-browser-proof/historical-browser-proof.cjs" http://127.0.0.1:4588/ "$stamp" "$PHASE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: historical-browser-proof
+          path: ${{ runner.temp }}/historical-browser-proof
+          if-no-files-found: error
           retention-days: 3
