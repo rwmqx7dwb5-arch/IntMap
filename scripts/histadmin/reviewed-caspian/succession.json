@@ -1,0 +1,59 @@
+{
+  "series": "Guryev–Mangyshlak administrative succession",
+  "events": [
+    {
+      "date": "1938-01-15",
+      "source": "https://dspace.nplg.gov.ge/bitstream/1234/466289/1/Zaria_Vostoka_1938_N14.pdf#page=2",
+      "change": "The Supreme Soviet recorded the division of West Kazakhstan Oblast into West Kazakhstan and Guryev oblasts."
+    },
+    {
+      "date": "1940-11-30",
+      "source": "https://m.bigenc.ru/vault/abf1ed2f4b9f22cab045da8e7e14c0de.pdf#page=1",
+      "change": "Kzyl-Kugin village council moved from Taipak, West Kazakhstan, to Makat, Guryev."
+    },
+    {
+      "date": "1944-05-11",
+      "source": "https://pubhtml5.com/poge/bdgd/basic/151-200",
+      "locator": "printed page 164",
+      "change": "Creation of Kzyl-Kugin District in Guryev brought over two Uil councils from Aktobe and councils from Taipak in West Kazakhstan."
+    },
+    {
+      "date": "1952",
+      "precision": "year",
+      "source": "https://zhaikpress.kz/kk/news/azgyr-auyly-da-koshten-kalmady/",
+      "crossCheck": [
+        "https://muragat-bko.gov.kz/ru/archive/catalog?fond=1073",
+        "https://pubhtml5.com/poge/bdgd/basic/551-600"
+      ],
+      "change": "Azgir rural council moved from Urda District in West Kazakhstan Oblast to Dengiz District in Guryev Oblast. The donor archive confirms prior jurisdiction and the 1957 decree confirms the receiving jurisdiction. The precise effective day and complete geographic extent still require the transfer instrument."
+    },
+    {
+      "date": "1962-05-03",
+      "source": "https://docs.historyrussia.org/ru/nodes/450980",
+      "change": "Aktobe, Guryev and West Kazakhstan oblasts were placed under West Kazakhstan Krai. West Kazakhstan Oblast was renamed Uralsk."
+    },
+    {
+      "date": "1964-12-01",
+      "source": "https://archive.president.kz/upload/fayly/Ot-sostavitelej.pdf#page=2",
+      "change": "West Kazakhstan Krai ended and its oblasts were again administered directly by the republic."
+    },
+    {
+      "date": "1973-03-20",
+      "source": "https://old-site.karlib.kz/saryarka/karaganda/book/Saduakasov_Kazakstannyn%20inzhu%20marzhany.pdf#page=54",
+      "change": "The separate Mangyshlak Oblast was created from the southern civil districts of Guryev."
+    },
+    {
+      "date": "1988-06-02",
+      "source": "https://arkalyk-ounb2.kz/ru/o-nas/o-nas-2.html",
+      "change": "Mangyshlak Oblast was abolished. Its territory was transferred back to Guryev."
+    },
+    {
+      "date": "1990-08-17",
+      "source": "https://www.adilet.zan.kz/rus/docs/P900000350_",
+      "change": "The oblast was restored as Mangistau. The government's implementing decree refers to the reinstatement."
+    }
+  ],
+  "rejectedDates": {
+    "1939-10-14": "The OHM west Kazakhstan relations explicitly describe this as an arbitrary mapping cut. Use the individual council decrees to date the real land changes."
+  }
+}
