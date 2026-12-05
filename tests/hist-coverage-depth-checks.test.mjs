@@ -33,6 +33,7 @@ import { codeOnly } from '../scripts/code-only.mjs';
 import { liftFunction } from './helpers/lift-function.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 import { bundles } from '../scripts/hist-fidelity.mjs';
+import { eraIndex } from '../scripts/build-hist-admin-fill.mjs';
 import { loadDoor } from '../scripts/build-hist-tiles.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -254,38 +255,23 @@ test('⑨ the fill answers Russia, Greenland and Australia on 2020-07-01', (t) =
   for (const iso of ['RUS', 'GRL', 'AUS']) assert.ok(inForce.get(iso) > 0, iso + ' has no fill row in force on 2020-07-01');
 });
 
-/* ⑩ evaluated, not read (#R505). `eraIndex` is not exported, so it is lifted from the shipped source and run
-   with its own free names supplied: `loadBundle` records which files it is asked for and hands back
-   synthetic records, `fs.existsSync` says which of them are present. (Running the builder itself,
-   `--only GRL --diagnose`, needs Wikidata's cache and the whole outline set — minutes, and not offline.) */
-function runEraIndex(present) {
-  const code = codeOnly(rd('scripts/build-hist-admin-fill.mjs'));
+/* Give the remainder and the whole sheets distinct floors so the returned index identifies the source. */
+function runEraIndex(composed) {
   const ring = [[0, 0], [10, 0], [10, 10], [0, 0]];
-  const synth = {
-    'data/cshapes.js': { rings: [ring], feats: [['C', 0, 1886, 1, 1, 2020, 1, 1, [[0]], {}]] },
-    'data/hist-borders.js': { window: [1689, 1886], rings: [ring], feats: [['H', 0, 1700, 1, 1, 1886, 1, 1, [[0]], {}]] },
-    'data/hist-clio.js': { rings: [ring], feats: [['L', 0, -3000, 1, 1, 2025, 1, 1, [[0]], {}], ['R', 0, -3000, 1, 1, 2025, 1, 1, [[0]], { r: 1 }]] },
-    'data/hist-eras-rest.js': { rings: [ring], snaps: [{ y: -2000, feats: [['S', 0, [[0]]]] }] },
-    'data/hist-eras.js': { rings: [ring], snaps: [{ y: -2000, feats: [['S', 0, [[0]]]] }] },
-  };
-  const asked = [];
-  const ctx = vm.createContext({
-    ROOT: '/r', path: { join: (...a) => a.join('/') },
-    fs: { existsSync: (p) => present.some((f) => p.endsWith('/' + f)) },
-    loadBundle: (rel) => { asked.push(rel); return { global: 'x', data: synth[rel] }; },
-    ymd: (y, m, d) => y * 10000 + m * 100 + d,
-    meets: (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]),
-  });
-  vm.runInContext(liftFunction(code, 'bbox') + '\n' + liftFunction(code, 'eraIndex'), ctx, { filename: 'build-hist-admin-fill.mjs#eraIndex' });
-  const idx = vm.runInContext('eraIndex()', ctx);
+  const cs = { rings: [ring], feats: [['C', 0, 1886, 1, 1, 2020, 1, 1, [[0]], {}]] };
+  const hb = { window: [1689, 1886], rings: [ring], feats: [['H', 0, 1700, 1, 1, 1886, 1, 1, [[0]], {}]] };
+  const cl = { rings: [ring], feats: [['L', 0, -3000, 1, 1, 2025, 1, 1, [[0]], {}], ['R', 0, -3000, 1, 1, 2025, 1, 1, [[0]], { r: 1 }]] };
+  const sheets = (y) => ({ rings: [ring], snaps: [{ y, feats: [['S', 0, [[0]]]] }] });
+  const idx = composed
+    ? eraIndex({ cs, hb, cl, rs: sheets(-2000), ol: null })
+    : eraIndex({ cs, hb, cl: null, rs: null, ol: null, sheets: sheets(-2100) });
   const here = idx.meeting([1, 1, 2, 2]);
-  return { asked, idx, here, recs: new Set(here.map((u) => u.rec)), cshapes: synth['data/cshapes.js'] };
+  return { idx, here, recs: new Set(here.map((u) => u.rec)), cshapes: cs };
 }
 test('⑩ the fill\'s era record is the composition the reader sees: Cliopatria and the sheet remainder when present', () => {
-  const both = runEraIndex(['data/hist-clio.js', 'data/hist-eras-rest.js']);
-  assert.ok(both.asked.includes('data/hist-clio.js'), 'eraIndex did not read data/hist-clio.js');
-  assert.ok(both.asked.includes('data/hist-eras-rest.js'), 'eraIndex did not read data/hist-eras-rest.js');
-  assert.ok(!both.asked.includes('data/hist-eras.js'), 'eraIndex read the whole sheets beside their remainder — the band chain, not the composition');
+  const both = runEraIndex(true);
+  assert.equal(both.idx.floor, -2000, 'the sheet remainder determines the starting year');
+  assert.ok(both.recs.has('he'), 'a remaining sheet polity answers «which polity is here»');
   assert.ok(both.recs.has('cl'), 'a Cliopatria polity does not answer «which polity is here»');
   /* a realm row is the union of the member rows drawn beside it, not a polity of its own */
   assert.equal(both.here.filter((u) => u.rec === 'cl').length, 1, 'a Cliopatria realm row answered as a polity');
@@ -297,8 +283,9 @@ test('⑩ the fill\'s era record is the composition the reader sees: Cliopatria 
   const csMax = Math.max(...both.cshapes.feats.map((f) => f[5]));
   assert.equal(both.idx.present, (csMax + 1) * 10000 + 1 * 100 + 1, 'the present-day map answers from 1 January after CShapes\' last year');
   /* without the composed files, the band chain answers */
-  const chain = runEraIndex([]);
-  assert.ok(chain.asked.includes('data/hist-eras.js') && !chain.asked.includes('data/hist-clio.js'), 'with no composed files the sheets themselves must answer');
+  const chain = runEraIndex(false);
+  assert.equal(chain.idx.floor, -2100, 'the whole sheets determine the starting year without the composition');
+  assert.ok(chain.recs.has('he'), 'a whole sheet polity answers «which polity is here»');
   assert.ok(!chain.recs.has('cl'));
 });
 

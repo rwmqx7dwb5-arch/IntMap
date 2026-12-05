@@ -306,7 +306,13 @@ test('⑤ travelled to 1900, the page hatches only the ground it cannot answer f
       'js/proxy-fetch.js': { clockFor: () => 9000 },
     },
   });
-  const mod = timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
+  const mod = timeAdmin1({
+    canDraw: () => true, lang: 'en', isMobile: () => true,
+    loadNECountries: async scale => {
+      assert.equal(scale, '10m');
+      return { features: [{ geometry: { type: 'Polygon', coordinates: [ring(-1, -1, 60)] } }] };
+    },
+  });
   mod._go(new Date(Date.UTC(1900, 5, 15)));
   let areas = null;
   for (let i = 0; i < 60 && !(areas && areas.features && areas.features.length); i++) { await sleep(50); areas = sources.has('imta-know-src') ? sources.get('imta-know-src').data : null; }
