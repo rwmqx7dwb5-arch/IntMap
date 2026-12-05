@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import { grid, KNOW, measure, status } from '../js/hist-knowledge.js';
+import { makeContinuity } from '../js/admin-continuity.js';
 import { holes } from '../scripts/hist-fidelity.mjs';
 
 const run = () => execFileSync(process.execPath, ['scripts/hist-fidelity.mjs', '--gaps', '--from', '1800', '--top', '8'], { encoding: 'utf8', maxBuffer: 1 << 24 });
@@ -45,4 +46,15 @@ test('a remaining land gap above 95% coverage still appears in the ledger', () =
   assert.equal(pct, 96);
   assert.equal(cells, 100);
   assert.equal(places.reduce((sum, place) => sum + place[1], 0), 100);
+});
+
+test('continuity covers only the unchanged portion of a present-day unit', () => {
+  const rectangle = (west, east) => [[[west, 48], [east, 48], [east, 49], [west, 49], [west, 48]]];
+  const tracked = { geometry: { type: 'Polygon', coordinates: rectangle(2, 8.25) }, properties: { code: 'TEST' } };
+  const changed = { geometry: { type: 'Polygon', coordinates: rectangle(8, 8.25) } };
+  const continuity = makeContinuity({ tracked: [tracked], newer: [changed] });
+  const polys = [tracked.geometry.coordinates];
+  const result = measure([{ nm: 'Measured outline', polys }], [{ polys, coversAt: continuity.todayAt }]);
+  assert.equal(result.per[0].pct, 96);
+  assert.equal(holes([], 1900, result)[0][1], 96);
 });

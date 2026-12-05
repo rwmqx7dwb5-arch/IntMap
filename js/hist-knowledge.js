@@ -102,7 +102,8 @@ function buffers(G) {
 }
 
 /**
- * The measure. `polities` = [{ nm, polys }], `units` = [{ polys }] (polys = polygons of rings).
+ * The measure. `polities` = [{ nm, polys }], `units` = [{ polys, coversAt? }] (polys = polygons of rings).
+ * A unit with a date-dependent footprint contributes only where its predicate accepts a cell centre.
  * Returns the world share, per-polity rows in descending size, and the per-cell arrays
  * used by the audit (valid until the next call at the same resolution).
  */
@@ -112,7 +113,12 @@ export function measure(polities, units, res = KNOW.res) {
   polities.forEach((c, ix) => {
     for (const poly of c.polys) scan(win, poly, (j, i0, i1) => { const base = j * G.NX; for (let i = i0; i <= i1; i++) cid[base + i] = ix; });
   });
-  for (const u of units) for (const poly of u.polys) scan(win, poly, (j, i0, i1) => { const base = j * G.NX; for (let i = i0; i <= i1; i++) cov[base + i] = 1; });
+  for (const { polys, coversAt } of units) for (const poly of polys) scan(win, poly, (j, i0, i1) => {
+    const base = j * G.NX;
+    if (!coversAt) { cov.fill(1, base + i0, base + i1 + 1); return; }
+    const lat = G.latC(j);
+    for (let i = i0; i <= i1; i++) if (!cov[base + i] && coversAt(G.lonC(i), lat)) cov[base + i] = 1;
+  });
   const tot = new Float64Array(polities.length), hit = new Float64Array(polities.length);
   const at = new Float64Array(polities.length), ah = new Float64Array(polities.length);
   let T = 0, H = 0, TA = 0, HA = 0;

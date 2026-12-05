@@ -366,19 +366,13 @@ export function firstLevelAt(bs, y) {
    at the date, AND the ground where a tracking source covers today's units unchanged (js/admin-continuity.js «T» —
    ISO 3166-2's history, Wikidata's stated inception, a researched system date, a record saying its unit is still
    today's), because there today's subdivisions ARE the date's (利用者の規則 (C), 2026-12-02). A present-day unit is
-   counted when its outline's own centre lies on «T»; a unit on changed or unknown ground is not. */
+   counted cell by cell on «T», including where a current unit is only partly unchanged. */
 function continuityUnits(bs, y) {
-  try {
-    const { r, g } = continuityAt(bs, y * 10000 + 701);
-    const out = [];
-    for (const f of g.tracked) {
-      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
-      let w = Infinity, s2 = Infinity, e = -Infinity, n = -Infinity;
-      for (const p of polys[0][0]) { w = Math.min(w, p[0]); e = Math.max(e, p[0]); s2 = Math.min(s2, p[1]); n = Math.max(n, p[1]); }
-      if (r.todayAt((w + e) / 2, (s2 + n) / 2) || r.todayAt(polys[0][0][0][0], polys[0][0][0][1])) out.push({ polys });
-    }
-    return out;
-  } catch (_) { return []; }
+  const { r, g } = continuityAt(bs, y * 10000 + 701);
+  return g.tracked.map(({ geometry }) => ({
+    polys: geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates,
+    coversAt: r.todayAt,
+  }));
 }
 export function coverage(bs, y) {
   const m = measure(politiesAt(y), firstLevelAt(bs, y).concat(continuityUnits(bs, y)), RES);
