@@ -122,7 +122,7 @@ const JOBS = Object.freeze({
     before: [
       ['scripts/build-hist-admin-surveys.mjs', '--only', 'congo'],
       ['scripts/histrecon/congo/write-territory.mjs'],
-      ['scripts/histrecon/congo/reconcile-survey.mjs'],
+      ['scripts/build-hist-admin-recon.mjs', '--reconcile-congo-survey'],
       ['scripts/build-hist-admin-recon.mjs', '--check'],
       ...adminDerivedSteps,
     ],

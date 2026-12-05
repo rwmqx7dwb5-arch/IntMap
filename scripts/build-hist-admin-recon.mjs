@@ -169,7 +169,7 @@ export const GOVERNANCE = (() => {
        ⚠ THIS IS IntMap'S OWN RECONSTRUCTION and the method says so; no accuracy figure is stated because none has been
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
-    extent: '3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
+    extent: '3,914 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records, including six continuations after a dated Congo survey. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
     method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
@@ -1180,6 +1180,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     fs.writeFileSync(argOf('--shard-file', null), JSON.stringify({ rows, withheld, catalogue, records }) + '\n');
   }
   else if (args.includes('--join-top-shards')) await joinTopShards(argOf('--join-top-shards', null));
+  else if (args.includes('--reconcile-congo-survey')) {
+    const { reconcileCongoSurvey } = await import('./histrecon/congo/reconcile-survey.mjs');
+    const file = path.join(ROOT, G.file);
+    const raw = fs.readFileSync(file, 'utf8');
+    const { output, ...receipt } = reconcileCongoSurvey(raw);
+    if (output !== raw) fs.writeFileSync(file, output);
+    console.log(JSON.stringify(receipt));
+  }
   else if (args.includes('--check')) await check();
   else if (args.includes('--assemble-parts')) {
     if (REGION_ARG || ONLY || PART_ONLY) throw new Error('--assemble-parts requires all regions');
