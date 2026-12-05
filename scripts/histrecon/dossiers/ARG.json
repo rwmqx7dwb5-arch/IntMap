@@ -3188,9 +3188,10 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The award states the local watershed and the crossing of the Hua Hum. This general outline is approximate and the field demarcation was still to come."
+      "note": "The award states the local watershed and the crossing of the Hua Hum. Both national sides and Neuquén use the approximate award course drawn on Moreno’s plate until the field demarcation."
      },
-     "dateNote": "The 20 November 1902 award allocated the Lácar basin to Argentina. The Hua Hum demarcation on the ground was completed on 3 February 1903."
+     "dateNote": "The 20 November 1902 award allocated the Lácar basin to Argentina. The Hua Hum demarcation on the ground was completed on 3 February 1903.",
+     "surveyedCourse": "hua-hum-1902-award"
     },
     {
      "from": "1903-02-03",

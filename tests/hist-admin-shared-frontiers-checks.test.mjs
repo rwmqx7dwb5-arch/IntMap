@@ -54,6 +54,7 @@ test('the Hua Hum survey gives both countries and Neuquén one measured course f
     coordinates: row[8].map(poly => poly.map(i => data.rings[i])),
   });
   const ledger = JSON.parse(read('scripts/cshapes/review.json'));
+  const award = ledger.localCourses.find(x => x.id === 'hua-hum-1902-award');
   const local = ledger.localCourses.find(x => x.id === 'hua-hum-1903-survey');
   const documented = ledger.sharedCourses.find(x => x.id === local.continuationOf);
   const day = documented.effective;
@@ -74,8 +75,28 @@ test('the Hua Hum survey gives both countries and Neuquén one measured course f
     assert.ok(local.stable.every(point => points.includes(point)));
   }
 
+  const legalCourses = countryCourses([award, { ...local, sides: documented.sides, since: day }]);
+  assert.equal(legalCourses.apply(features, 19021119).applied.length, 0);
+  for (const instant of [19021120, 19030202]) {
+    const { applied, features: owners } = legalCourses.apply(features, instant);
+    assert.deepEqual(applied.map(({ proof }) => proof.review.id), [award.id]);
+    assert.equal(applied[0].proof.kind, 'era');
+    const frontier = applied[0].strokes.find(f => f.geometry.coordinates === award.stable);
+    assert.equal(frontier.properties.precision, 'approximate');
+    assert.equal(frontier.properties.BORDERPRECISION, 1);
+    for (const owner of owners) {
+      const points = owner.geometry.coordinates.flat(2);
+      assert.ok(award.stable.every(point => points.includes(point)));
+    }
+  }
+  assert.deepEqual(legalCourses.apply(features, day).applied.map(({ proof }) => proof.review.id), [local.id]);
+
   const divisions = bundle('data/hist-admin-recon.js');
-  const neuquen = divisions.feats.find(row => row[11] === 'ARG:NeuquenTerritory@1884' && row[2] >= 1902);
+  const isNeuquen = row => row[11] === 'ARG:NeuquenTerritory@1884';
+  const duringAward = divisions.feats.find(row => isNeuquen(row) && row[2] === 1902 && row[3] === 11 && row[4] === 20);
+  const countyPoints = geometry(divisions, duringAward).coordinates.flat(2);
+  assert.ok(award.stable.every(([x,y]) => countyPoints.some(([a,b]) => x === a && y === b)), 'Neuquén must show the same approximate award course');
+  const neuquen = divisions.feats.find(row => isNeuquen(row) && row[2] === 1903 && row[3] === 2 && row[4] === 3);
   const corrected = surveyedOutline(geometry(divisions, neuquen), local.bbox, local.stable, local.subdivisionJoinDegrees);
   assert.ok(corrected, 'the surveyed route attaches to the independent subdivision outline');
   const points = corrected.coordinates.flat(2);

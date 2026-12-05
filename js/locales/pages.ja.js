@@ -550,6 +550,7 @@ window.IntMapPageI18N.define('ja', {
      js/reference-data.js の `use:{en,jp}` から移設。英語版と同じ場所に置くことで
      scripts/i18n-pages-audit.mjs の測定対象（＝英語文書の全パス）に入る。 */
   sourceUse: {
+    "Lucien Gallois — Carte comparative de la frontière argentino-chilienne": "1903年1月に掲載されたモレノの比較図から、現地測量までの裁定境界を概略で復元し、両国とネウケンの同じ境界に使います。",
     "Instituto Geográfico Nacional (Argentina) — Límite internacional and Hitos internacionales": "アルゼンチン国立地理院が測量した国境線と標柱をもとに、照合済みのウア・ウムの境界を描きます。",
     "PLATEAU 3D city models (MLIT Japan)": "PLATEAU カタログが公開する日本の市区（約450。手書きでなくカタログから導出）の建物モデル（屋根・壁・テクスチャ。公開されていれば LOD2、なければ LOD1）。視界の近くのものだけを、その土地のジオイド高（国土地理院）で下げて地面に合わせて表示します。レイヤーがオンの間、国土交通省 Project PLATEAU から 3D Tiles として読み込みます。3D地球儀エンジンでのみ表示されます。",
     "3D BAG (Netherlands 3D buildings)": "オランダ全土の LoD2.2 建物モデル。国の建物登録（BAG）と標高データから TU Delft の 3D geoinformation グループと 3DGI が作成。3D都市モデルのレイヤーがオンでオランダの都市を表示している間、3D Tiles として読み込み、その土地のジオイド高（EGM2008）で下げて地面に合わせます。CC BY 4.0。3D地球儀エンジンでのみ表示されます。",

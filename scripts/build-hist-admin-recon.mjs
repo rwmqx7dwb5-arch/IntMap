@@ -648,9 +648,13 @@ function applySurveyedCourse(outline, span, label) {
   reviewedCourses ??= JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/cshapes/review.json'), 'utf8'));
   const review = reviewedCourses.localCourses.find(c => c.id === span.surveyedCourse);
   const continuation = reviewedCourses.sharedCourses.find(c => c.id === review?.continuationOf);
-  if (!review?.stable || !continuation || !Number.isFinite(review.subdivisionJoinDegrees) ||
-      review.subdivisionJoinDegrees <= 0 || ymd(norm(span.from)) < continuation.effective) {
-    throw new Error(label + ': the reviewed boundary course is unavailable or later than this span');
+  const since = continuation?.effective ?? review?.since;
+  const until = continuation ? Infinity : review?.until;
+  const spanStart = ymd(norm(span.from));
+  const spanEnd = span.to == null ? Infinity : ymd(norm(span.to));
+  if (!review?.stable || !Number.isInteger(since) || !(since < until) || !Number.isFinite(review.subdivisionJoinDegrees) ||
+      review.subdivisionJoinDegrees <= 0 || spanStart < since || spanEnd > until) {
+    throw new Error(label + ': the reviewed boundary course does not cover this span');
   }
   const revised = surveyedOutline({type:'MultiPolygon',coordinates:outline}, review.bbox, review.stable, review.subdivisionJoinDegrees);
   if (!revised) throw new Error(label + ': cannot join the surveyed course to the original outline');
