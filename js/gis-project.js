@@ -1423,7 +1423,8 @@ export function makeGisProject() {
       const sig = (opts && opts.signal) || null;
       /* ⚠ A STOP ALREADY PRESSED IS THE OP'S ANSWER TO GIVE. Serving a remembered result here would
          turn 「中止しました」 into a rebuilt step, which is a different thing to tell a reader. */
-      const k = (reg && !(sig && sig.aborted)) ? await cacheKey(step, null) : { ok: false, reason: 'not-consulted' };
+      // Durable job partitions already have a verified version and checkpoint.
+      const k = (reg && !opts?.carry && !sig?.aborted) ? await cacheKey(step, null) : { ok: false, reason: 'not-consulted' };
       let key = null;
       if (k.ok && !sig?.aborted) {
         key = k.key;
@@ -1439,7 +1440,7 @@ export function makeGisProject() {
          one function makes the call. */
       const res = await O.run({
         id: step.id, op: step.op, inputs: step.inputs || [], params: step.params || {}, title: step.title,
-      }, { signal: sig, resume: opts?.resume, onProgress: (opts && typeof opts.onProgress === 'function') ? opts.onProgress : null });
+      }, { signal: sig, resume: opts?.resume, carry: opts?.carry, onProgress: typeof opts?.onProgress === 'function' ? opts.onProgress : null });
       if (res && res.ok && res.dataset && key) { try { remember(key, res.dataset, res.stats, reg); } catch (_) { } }
       return res;
     }

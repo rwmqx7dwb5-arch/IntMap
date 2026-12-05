@@ -222,16 +222,16 @@ test('chunked nearest joins add event counts but keep the original search limits
   }
 });
 
-test('a cancelled headless request leaves the registry queue before the previous run ends', async () => {
+test('headless jobs cancel while queued and count one registry wait per fixed-input lease', async () => {
   const { promise: gate, resolve: finish } = Promise.withResolvers();
   const { promise: busy, resolve: start } = Promise.withResolvers();
   const registry = makeGisDatasets();
   let runs = 0;
   const headless = makeHeadlessGis({ now: () => 0, loadGis: async () => ({
     data: registry,
+    ops: { ops: () => [{ id: 'filter', inputs: 1 }, { id: 'spatialJoin', inputs: 2 }] },
     geometry: { ready: async () => {} },
     flow: {
-      find: () => ({ ops: [{ id: 'filter', inputs: 1 }] }),
       runsWithoutScreen: () => true,
       async run(step) {
         runs++;
@@ -247,6 +247,18 @@ test('a cancelled headless request leaves the registry queue before the previous
   const controller = new AbortController();
   const cancelled = headless.run({ op: 'filter', inputs: [[feature(2)]], signal: controller.signal });
   const following = headless.run({ op: 'filter', inputs: [[feature(3)]] });
+  const fixed = headless.withFixedRight(undefined, async run => {
+    const right = [feature(4)];
+    const params = {};
+    const first = await run({ op: 'spatialJoin', partition: true, params, inputs: [[feature(5)], right] });
+    const retained = registry.get('in2');
+    assert.ok(retained);
+    const second = await run({ op: 'spatialJoin', partition: true, params, inputs: [[feature(6)], right] });
+    assert.equal(registry.get('in2'), retained);
+    assert.ok(first.resources.registryWaitMs > 0);
+    assert.equal(second.resources.registryWaitMs, 0);
+    assert.deepEqual(second.features, [feature(6)]);
+  });
   const state = cancelled.then(() => 'computed', error => error.code);
   try {
     controller.abort();
@@ -254,10 +266,12 @@ test('a cancelled headless request leaves the registry queue before the previous
     assert.equal(runs, 1);
   } finally {
     finish();
-    await Promise.allSettled([pending, cancelled, following]);
+    await Promise.allSettled([pending, cancelled, following, fixed]);
   }
   assert.deepEqual((await following).features, [feature(3)]);
-  assert.equal(runs, 2);
+  await fixed;
+  assert.equal(runs, 4);
+  assert.deepEqual(registry.ids(), []);
 });
 
 test('a narrow rendering window avoids every spilled body when only its chunk extents overlap', async () => {

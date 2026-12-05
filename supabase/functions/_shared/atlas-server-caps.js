@@ -325,9 +325,13 @@ export function makeServerCaps(o) {
   const executor = o?.executor;
   const engines = (executor?.programs || []).filter((name) => PROGRAM_ENGINES.includes(name));
   const registry = engines.length ? { ...SERVER_CAPS, "compute.run": computeTwin(engines) } : SERVER_CAPS;
-  return {
+  const lane = {
     partitionedGis: !!gis,
     independentCompute: typeof executor?.gis === "function",
+    ...(typeof gis?.withFixedRight === "function" && {
+      withFixedRight: (signal, run) => gis.withFixedRight(signal, (execute) =>
+        run((args, context) => lane.run("data.gis", args, { ...context, partitionGis: execute }))),
+    }),
     cancelCompute: executor?.cancel,
     catalogue: () => Object.values(registry).map(({ id, args, placement }) => ({ id, args, ...(placement ? { placement } : {}) })),
     has: (id) => Object.prototype.hasOwnProperty.call(registry, String(id || '')),
@@ -344,9 +348,11 @@ export function makeServerCaps(o) {
       if ((t.needs || []).includes('db') && !(db && typeof db.rpc === 'function')) return { ok: false, code: 'no_db', text: 'This runtime has no database lane for "' + t.id + '".' };
       /* a twin never waits on an upstream without a clock: 20 s (observation: NOAA SWPC answers in under 2 s; this only has to stay inside the 150 s lease). Expires with the lease. */
       const signal = (ctx && ctx.signal) || (typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined);
-      try { return await t.run(args || {}, { fetch: f, signal, db, gis, fetchGeoJson, executor,
+      const runtime = id === "data.gis" && ctx?.partitionGis ? { run: ctx.partitionGis } : gis;
+      try { return await t.run(args || {}, { fetch: f, signal, db, gis: runtime, fetchGeoJson, executor,
         remoteTaskId: ctx?.remoteTaskId, workerJobId: ctx?.workerJobId, partition: ctx?.partition, outputs: (ctx && ctx.outputs) || null }); }
       catch (e) { return { ok: false, code: e?.code || 'twin_threw', text: String(e && e.message || e).slice(0, 300) }; }
     },
   };
+  return lane;
 }
