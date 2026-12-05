@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T22:53:07.645Z",
+ "generatedAt": "2026-12-05T09:55:14.673Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -776,6 +776,32 @@
    "subjects": [
     "data/language-tree.json",
     "data/language.json"
+   ]
+  },
+  "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113102&Option=View": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 3705,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:55:14.673Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
+   ]
+  },
+  "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": null,
+   "contentLength": 4122,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:55:14.502Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://gtfs-data.jp/search?target_feed=chitetsu/chitetsubus": {
@@ -1599,6 +1625,19 @@
    "subjects": [
     "data/hist-admin-recon-western-australia-kimberley-a1.js",
     "data/hist-admin-recon-western-australia-kimberley-a2.js"
+   ]
+  },
+  "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9": {
+   "state": "observed",
+   "etag": "W/\"MTAtMDAwMi0wLTQ4MjU4NjFBMDA1RDQ2NTItQzA1MjE4RjI5NEZBQTI4QTQ4MjU4NjFBMDAzMDczM0U=\"",
+   "lastModified": "Sun, 08 Nov 2020 16:58:49 GMT",
+   "contentLength": 4798066,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T09:55:13.735Z",
+   "subjects": [
+    "data/hist-admin-recon-western-australia-nullagine-a1.js",
+    "data/hist-admin-recon-western-australia-nullagine-a2.js"
    ]
   },
   "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27": {
