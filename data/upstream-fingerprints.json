@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-04T18:04:43.344Z",
+ "generatedAt": "2026-12-04T23:14:50.357Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -128,6 +128,18 @@
     "data/precip-mm.json"
    ]
   },
+  "https://civgraph.net/api/v1/catalogue?slug=eds-roi-1936": {
+   "state": "observed",
+   "etag": "W/\"catalogue-records-1-d2a5684afd7299d7\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:42:42.582Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21Agg": {
    "state": "observed",
    "etag": null,
@@ -142,6 +154,18 @@
     "data/ocean-currents.json"
    ]
   },
+  "https://commons.wikimedia.org/wiki/File:Poland_(1975%E2%80%931991)_location_map.svg": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Fri, 20 Nov 2026 23:14:29 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://data.europa.eu/data/datasets/consolidated-list-of-persons-groups-and-entities-subject-to-eu-financial-sanctions": {
    "state": "observed",
    "etag": "W/\"6ab64aea-63f\"",
@@ -152,6 +176,15 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/sanctions.json"
+   ]
+  },
+  "https://data.gov.mk/dataset/42e75d58-0d06-493f-be5f-cf94476e1d63/resource/bb355b9a-29f8-40e8-9d7c-96b92e76ea00": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://data.gov.tw/en/datasets/7442": {
@@ -170,6 +203,15 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/transit-lu.json"
+   ]
+  },
+  "https://data.sazp.sk/atlas-krajiny-slovenskej-republiky/ogc-open-web-services-w3s": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://datacatalog.worldbank.org/search/dataset/0041426": {
@@ -464,6 +506,18 @@
     "data/geoid-egm2008.bin.gz"
    ]
   },
+  "https://geoportaal.maaruum.ee/est/ruumiandmed/haldus-ja-asustusjaotus/ajalooline-haldusjaotus-p827.html": {
+   "state": "observed",
+   "etag": null,
+   "lastModified": "Mon, 09 Nov 2026 12:06:58 GMT",
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://ghoapi.azureedge.net/api/": {
    "state": "unprobeable",
    "why": "server-states-no-validator",
@@ -557,6 +611,18 @@
    "observedAt": "2026-11-24T05:57:40.764Z",
    "subjects": [
     "data/border-crossings.json"
+   ]
+  },
+  "https://github.com/junkka/histmaps/blob/1f8878ccf8ac6b2179568267a80ad1d4232fbfb8/man/geom_sp.Rd": {
+   "state": "observed",
+   "etag": "W/\"2b8e9237ab8e5fdd92d9631aad8dfb48\"",
+   "lastModified": null,
+   "contentLength": null,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:00:09.403Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://github.com/mledoze/countries": {
@@ -752,6 +818,15 @@
     "data/cshapes-continuity.json"
    ]
   },
+  "https://kunnat.pihkala.info/lahteet": {
+   "state": "unprobeable",
+   "why": "server-states-no-validator",
+   "status": 200,
+   "observedAt": "2026-12-04T17:23:41.571Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://laws.e-gov.go.jp/": {
    "state": "observed",
    "etag": "\"513f981a1611414483ae026e1a6dec7f\"",
@@ -860,6 +935,18 @@
     "data/hist-admin1.js",
     "data/hist-admin2.js",
     "data/hist-admin3.js"
+   ]
+  },
+  "https://paituli.csc.fi/download?data_id=kotus_pitajat_1milj_1938_shape_euref": {
+   "state": "observed",
+   "etag": "\"6aba6920-298\"",
+   "lastModified": "Mon, 28 Sep 2026 13:18:24 GMT",
+   "contentLength": 664,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T17:23:41.571Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://planetarynames.wr.usgs.gov/": {
@@ -1028,6 +1115,18 @@
     "data/us-elections.json"
    ]
   },
+  "https://rohgis.ro/judete_plasi_1930/": {
+   "state": "observed",
+   "etag": "\"3cc9cc29c897f59486a10ef2f8b8a193abf53b8542e40270fde4c01ae9729da9\"",
+   "lastModified": "Thu, 27 Aug 2026 09:13:00 GMT",
+   "contentLength": 25090,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:00:09.403Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://rusmap.org/data/": {
    "state": "observed",
    "etag": "\"6b0d8772-e7c\"",
@@ -1130,6 +1229,18 @@
     "data/moons.json"
    ]
   },
+  "https://statistik.admin.ch/en/asset/33807929": {
+   "state": "observed",
+   "etag": "W/\"1796389117\"",
+   "lastModified": "Fri, 04 Dec 2026 12:58:37 GMT",
+   "contentLength": 24990,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:00:09.403Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
   "https://transport.data.gouv.fr/api/datasets": {
    "state": "observed",
    "etag": "649D1D7DA3352529A1010C51A2A2B98E16980F68",
@@ -1184,6 +1295,42 @@
    "subjects": [
     "data/whc-detail.{locale}.json.gz",
     "data/whc-sites.json"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=1cee7c92caf44a12a6883ef3c0dd87b1": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:42:42.582Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=5ba58173a6e94832a204fd9559fdc013": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T23:14:50.357Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
+   ]
+  },
+  "https://www.arcgis.com/home/item.html?id=df32702b981b4521ac3b1f481190525f": {
+   "state": "observed",
+   "etag": "\"a054afb0e4aaf0f845aa992366172bde\"",
+   "lastModified": "Fri, 04 Dec 2026 02:45:34 GMT",
+   "contentLength": 249,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-04T16:42:42.582Z",
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://www.basiclaw.gov.hk/en/basiclaw/preamble.html": {
@@ -1303,6 +1450,14 @@
    "observedAt": "2026-11-23T16:49:59.039Z",
    "subjects": [
     "data/transit-fr-rennes.json"
+   ]
+  },
+  "https://www.dgterritorio.gov.pt/atividades/cartografia/cartografia-tematica/caop#2024": {
+   "state": "unobserved",
+   "why": "no-answer",
+   "observedAt": null,
+   "subjects": [
+    "data/hist-admin-surveys.js"
    ]
   },
   "https://www.e-stat.go.jp/gis": {

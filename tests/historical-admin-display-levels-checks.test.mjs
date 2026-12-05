@@ -124,7 +124,7 @@ test('dated labels take over where a reused modern label has an ambiguous displa
   const context = vm.createContext({
     cfg: { displayLevel: 1, lo: 3, hi: 4, now: { names: true } }, displayRules: rules,
     hierarchy: { administrativeAnchor, displayLevelAt }, booleanPointInPolygon,
-    presentOn: () => true,
+    presentOn: () => true, surveyed: () => false,
     eraBorders: () => ({ labelFC: fc => structuredClone(fc) }),
     GE: () => ({ coords: { querySourceFeatures: () => features } }),
   });
