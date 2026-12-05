@@ -2102,6 +2102,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   | Transcultural Empire / heiDATA（CC BY 4.0） | RSFSR 直轄の県・州・地方・自治共和国など | 1926 年の調査。年内の成立・変更が分かる行はその日以降。オレンブルクは別の史料でも確かめた二期間 |
   | OpenHistoricalMap（CC0） | 照合したウラル州とシベリア地方の二つの輪郭 | 1923–1934、各 relation の有効期間 |
   | TRF-GIS（Victor Gay・Harvard Dataverse・CC BY 4.0） | フランス本土の県と、1922 年に正式に県となったベルフォール領 | 1870–1940 の年次配置。ベルフォール領は 1871 年から県に相当する行政単位として掲載 |
+  | IGN BD CARTO État-major（Licence Ouverte 2.0） | バス・ピレネー県、オート・ピレネー県の飛び地 | 1851年の原図から県面と隣県の二つの飛び地を描く |
   | Nejjar（Oxford・Harvard Dataverse・CC0） | オスマンの mutasarrifate／フランス委任統治の国々 | 1896 年／1926 年 |
   | Pelagios MAGIS（AWMC & Foss・CC BY、日付と名前は Pleiades CC BY 3.0） | ローマの属州 | 117 年と 303–324 年頃（Barrington Atlas の図の時点） |
   | Ancient World Mapping Center（ODbL 1.0） | 共和政ローマの属州の概略境界。史料で広域の地名と行政単位の対応を確認したもの | 紀元前 60 年の図 |
