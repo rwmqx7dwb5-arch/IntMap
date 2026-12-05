@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('Chronos renders the two Northern Sakhalin military districts within the occupation', async ({ page }) => {
+test('Chronos renders the two Northern Sakhalin military districts within the occupation', async ({ page }, testInfo) => {
   test.setTimeout(150000);
   await page.goto('/', { waitUntil: 'commit' });
   await page.waitForFunction(() => window.IntMapTimeAdmin1 && window.__imap?.isStyleLoaded());
@@ -39,7 +39,11 @@ test('Chronos renders the two Northern Sakhalin military districts within the oc
     return map.queryRenderedFeatures(undefined, { layers: related }).length;
   });
   expect(lines).toBeGreaterThan(0);
+  if (process.env.INTMAP_DISTRICT_EVIDENCE)
+    await page.screenshot({ path: testInfo.outputPath('northern-sakhalin-1924-drawn.png') });
   await move('1925-04-14', [142.54, 50.79]);
   expect(await districtsAt(rykovskoye, '1925-04-14')).toEqual([]);
   expect(await districtsAt(aleksandrovsk, '1925-04-14')).toHaveLength(1);
+  if (process.env.INTMAP_DISTRICT_EVIDENCE)
+    await page.screenshot({ path: testInfo.outputPath('northern-sakhalin-1925-04-14-drawn.png') });
 });
