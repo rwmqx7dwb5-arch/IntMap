@@ -336,6 +336,10 @@ function tierHarness(opts = {}) {
   win.IntMapBorderCoast = { marks: () => null, lineGeom: () => null, load: () => Promise.resolve(null),
                             onArrive: () => {}, wholeLines: () => ({ type: 'FeatureCollection', features: [] }) };
   for (const t of tiers()) win[t.global] = synth(3);
+  if (opts.reviewed) {
+    const tier = tiers().find(t => t.displayLevel === 1);
+    win[tier.global].dates = { 1000: { variants: { '1800-01-01': { drawReviewedLine: true } } } };
+  }
   const box = () => ({ checked: opts.layerOff ? false : true, closest: () => null });
   const ctx = {
     window: win, console, navigator: {},
@@ -358,7 +362,7 @@ function tierHarness(opts = {}) {
   assert.equal(typeof ctx.timeAdmin1, 'function', 'js/time-admin1.js must export its factory timeAdmin1');
   const mod = ctx.timeAdmin1({ canDraw: () => true, lang: 'en', isMobile: () => true });
   return {
-    mod, bus, state, layers,
+    mod, bus, state, layers, sources,
     travel: (y) => mod._go(vm.runInContext(`new Date(Date.UTC(${y}, 5, 15))`, ctx)),
     advance: (ms) => vm.runInContext(`globalThis.__NOW += ${ms};`, ctx),
     vis: (id) => (layers.has(id) ? layers.get(id).visibility : null),
@@ -386,6 +390,20 @@ test('#R700 ② 束の線は「タイルが来ない」と実証されるまで�
   await settle();
   assert.equal(H.mod.tileState(), 'live');
   for (const t of T) assert.equal(H.vis(t.line), 'none', `${t.line}: タイルが戻っても粗い線が残る`);
+});
+
+test('a reviewed outline draws from its published row while native tiles are live', async () => {
+  const harness = tierHarness({ reviewed: true });
+  harness.state.painted = 3;
+  harness.travel(1900);
+  await settle();
+  harness.bus.emit('idle');
+  await settle();
+  assert.equal(harness.mod.tileState(), 'live');
+  assert.equal(harness.vis('imta-line'), 'none');
+  const fromReview = harness.sources.get('imta-gap-src')?.data?.features || [];
+  assert.equal(fromReview.length, 1);
+  assert.deepEqual(Array.from(fromReview[0].geometry.coordinates[0]), [10, 40]);
 });
 
 test('#R700 ③ 深い層は縮尺で閉じている——2本の束の線が同時に出る条件の一つ', async () => {

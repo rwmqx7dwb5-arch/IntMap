@@ -4,7 +4,8 @@ import test from 'node:test';
 import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { surveyAnswers } from '../scripts/build-hist-admin-surveys.mjs';
 import { histScale } from '../scripts/hist-fidelity.mjs';
-import { spanLines } from '../scripts/histadmin/spans.mjs';
+import { spanLines, spanProblems } from '../scripts/histadmin/spans.mjs';
+import { applyReviewedSuccession } from '../scripts/histadmin/geometry-reviews.mjs';
 import { ptInPoly } from '../js/routing-ops.js';
 
 const box = [0, 0, 10, 10];
@@ -104,4 +105,28 @@ test('the surveyed Orenburg geometry replaces only the dated native way claim', 
   assert.deepEqual(results(feature, scale.decYear(1917, 11, 7)), [true, true]);
   assert.deepEqual(results({ ...feature, admin_level: 3 }, scale.decYear(1900, 7, 1)), [true, true]);
   assert.deepEqual(results({ ...feature, end_date: '1929-01-01' }, scale.decYear(1900, 7, 1)), [true, true]);
+});
+
+test('Orenburg draws one province with the surveyed five-district outline at the 1900 date', () => {
+  const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
+  const window = {};
+  new Function('window', read('../data/hist-admin1.js'))(window);
+  const bundle = window.__HISTADM1;
+  const review = JSON.parse(read('../scripts/histadmin/geometry-reviews/imperial-orenburg.json'));
+  applyReviewedSuccession(bundle, review);
+  const rows = bundle.feats.filter(row => row[10] === 2854637);
+  assert.equal(rows.length, 3);
+  const day = (row, i) => row[i] * 10000 + row[i + 1] * 100 + row[i + 2];
+  const [current] = rows.filter(row => day(row, 2) <= 19000701 && 19000701 < day(row, 5));
+  const geometry = { type: 'MultiPolygon', coordinates: current[8].map(poly => poly.map(i => bundle.rings[i])) };
+  for (const point of [[55.09883, 51.76712], [58.553, 51.232], [59.21651, 53.87897], [61.56756, 54.09224], [61.42877, 55.1611]]) {
+    assert.ok(ptInPoly(point, geometry));
+  }
+  for (const point of [[59.65471, 55.17182], [51.37, 51.23]]) assert.ok(!ptInPoly(point, geometry));
+  const dates = bundle.dates[2854637].variants['1897-01-01'];
+  assert.equal(dates.start.precision, 'year');
+  assert.equal(dates.drawReviewedLine, true);
+  assert.equal(dates.geometrySources[0].url, 'https://doi.org/10.34894/NQOASN');
+  const ledger = JSON.parse(read('../data/hist-admin-edges.json'));
+  assert.deepEqual(spanProblems([{ file: 'hist-admin1', b: bundle }], { spans: ledger.spans.filter(r => r.id === 2854637) }, () => true), []);
 });

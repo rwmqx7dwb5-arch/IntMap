@@ -30,6 +30,16 @@ const DAY = /^-?\d{1,6}-\d{2}-\d{2}$/;
 const dayOf = (at) => { const m = /^(-?\d+)-(\d+)-(\d+)$/.exec(at); return [+m[1], +m[2], +m[3]]; };
 const mark = (r) => ({ at: r.at, by: LEDGER + ' spans', source: (r.sources[0] || {}).cite });
 
+const stamp = (row, at) => row[at] * 10000 + row[at + 1] * 100 + row[at + 2];
+function rowsAtEdge(data, id, edge) {
+  const rows = data.feats.filter(row => row[10] === id);
+  if (rows.length < 2 || !data.dates?.[id]?.variants) return rows;
+  const offset = edge === 'start' ? 2 : 5;
+  const direction = edge === 'start' ? 1 : -1;
+  return [rows.reduce((best, row) => direction * (stamp(row, offset) - stamp(best, offset)) < 0 ? row : best)];
+}
+
+
 /** the tile lines a tier must carry for the reviewed spans of the levels it draws */
 export function spanLines(levels, ledger) {
   return (ledger.spans || []).filter((r) => levels.includes(r.tileLevel ?? r.level))
@@ -48,8 +58,7 @@ export function applySpans(bundles, ledger) {
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     for (const b of bundles) {
       const D = b.data, dates = D.dates || (D.dates = {});
-      for (const f of D.feats) {
-        if (f[10] !== r.id) continue;
+      for (const f of rowsAtEdge(D, r.id, r.edge)) {
         if (f[k] !== y || f[k + 1] !== m || f[k + 2] !== d) { f[k] = y; f[k + 1] = m; f[k + 2] = d; touched.add(b.file); }
         const e = dates[f[10]] || (dates[f[10]] = {}), c = mark(r);
         if (!(e[r.edge] && e[r.edge].raw)) { e[r.edge] = { ...(e[r.edge] || {}), raw: r.raw }; touched.add(b.file); }
@@ -77,8 +86,7 @@ export function spanProblems(bundles, ledger, historyNames) {
       out.push(['span-tile-identity', tag + ': a separate tile identity needs its observed level and opposite date']);
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     let seen = false;
-    for (const { file, b } of bundles) for (const f of b.feats) {
-      if (f[10] !== r.id) continue;
+    for (const { file, b } of bundles) for (const f of rowsAtEdge(b, r.id, r.edge)) {
       seen = true;
       if (f[1] !== r.level && f[1] !== r.tileLevel) out.push(['span-level', tag + ': the row in ' + file + ' is level ' + f[1] + ', the entry says ' + r.level]);
       if (f[k] !== y || f[k + 1] !== m || f[k + 2] !== d) out.push(['span-not-applied', tag + ': «' + f[0] + '» in ' + file + ' still has its ' + r.edge + ' at ' + [f[k], f[k + 1], f[k + 2]].join('-') + ' — node scripts/build-hist-admin1.mjs --withdrawn']);

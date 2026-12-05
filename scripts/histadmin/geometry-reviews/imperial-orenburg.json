@@ -46,7 +46,8 @@
       },
       "to": {
         "raw": "1917-11-07",
-        "at": "1917-11-07"
+        "at": "1917-11-07",
+        "basis": "Scope boundary for the reviewed imperial outline."
       },
       "components": [
         "censusOutline"
@@ -72,7 +73,8 @@
       "base": 2854637,
       "from": {
         "raw": "1917-11-07",
-        "at": "1917-11-07"
+        "at": "1917-11-07",
+        "basis": "Scope boundary for the reviewed imperial outline."
       },
       "to": {
         "raw": "1928-05-14",

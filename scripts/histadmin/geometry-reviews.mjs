@@ -10,9 +10,10 @@ const day = value => value.split('-').map(Number);
 const samePoint = (a, b) => a[0] === b[0] && a[1] === b[1];
 const rounded = (coordinates, decimals) => coordinates.map(p => p.map(x => Number(x.toFixed(decimals))))
   .filter((p, i, all) => !i || !samePoint(p, all[i - 1]));
-const edge = ({ raw, at, source }) => ({
+const edge = ({ raw, at, source, basis }) => ({
   raw, precision: raw.length === 4 ? 'year' : 'day', qualified: false,
   ...(source ? { corrected: { at, by: 'reviewed administrative geometry', source } } : {}),
+  ...(basis ? { derived: true, basis } : {}),
 });
 
 export function spliceReviewedRing(ring, spans, decimals = 4) {
