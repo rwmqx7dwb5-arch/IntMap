@@ -139,23 +139,28 @@ function jumpOf(E) {
   return { k: E.from.k };
 }
 
-/** composeAdmin(rows) — the first-level rows of js/time-admin1.js `placeRecords` → entries, oldest first */
+/** The subdivision rows of js/time-admin1.js `placeRecords` → entries, oldest first. */
 function composeAdmin(rows) {
   const list = (rows || []).slice().sort((a, b) => a.s - b.s || a.e - b.e);
   const out = [];
   for (const r of list) {
+    const tier = r.tier || 'a1';
     const k = (r.id && r.id.relation != null) ? 'r:' + r.id.relation : (r.id && r.id.qid) ? 'q:' + r.id.qid : 'n:' + r.file + ':' + r.name;
-    const prev = out.find((x) => x.key === k && x.to.k >= r.s);
+    const prev = out.find((x) => x.key === k && x.tier === tier && x.to.k >= r.s);
     const ln = (r.dates && r.dates.line && r.dates.line.certainty === 'approximate') ? [{ from: r.s, to: r.e, note: r.dates.line.note }] : [];
     if (prev) { if (r.e > prev.to.k) prev.to = { k: r.e, edge: r.eEdge, dates: r.dates && r.dates.end }; prev.approx.push(...ln); continue; }
-    out.push({ approx: ln, key: k, name: r.name, label: r.label || r.name, names: r.names, level: r.level, file: r.file, record: r.record, id: r.id,
+    out.push({ approx: ln, key: k, tier, name: r.name, label: r.label || r.name, names: r.names, level: r.level, file: r.file, record: r.record, id: r.id,
       from: { k: r.s, edge: r.sEdge, dates: r.dates && r.dates.start }, to: { k: r.e, edge: r.eEdge, dates: r.dates && r.dates.end }, jump: { k: r.s } });
   }
   /* the spans no row covers between the first and the last — listed, never closed over */
-  const gaps = [];
-  let reach = null;
-  for (const r of list) { if (reach != null && r.s > reach) gaps.push({ from: reach, to: r.s }); reach = reach == null ? r.e : Math.max(reach, r.e); }
-  out.gaps = gaps;
+  const reaches = new Map(), gapsByTier = {};
+  for (const r of list) {
+    const tier = r.tier || 'a1', reach = reaches.get(tier);
+    if (reach != null && r.s > reach) (gapsByTier[tier] ||= []).push({from: reach, to: r.s});
+    reaches.set(tier, reach == null ? r.e : Math.max(reach, r.e));
+  }
+  out.gaps = gapsByTier.a1 || [];
+  out.gapsByTier = gapsByTier;
   return out;
 }
 
@@ -182,7 +187,11 @@ export async function placeHistory(pt, when) {
   if (nat.e) out.nation = { status: 'unavailable', reason: String(nat.e.reason || 'failed'), entries: [], gaps: [], records: [], missing: [] };
   else { const c = compose(Object.assign({}, nat.v, { now: today() })); out.nation = Object.assign({ status: (c.entries.length ? 'ok' : (c.records.length ? 'none' : 'unavailable')), reason: c.records.length ? null : 'no-record-readable' }, c); }
   if (adm.e) out.admin = { status: 'unavailable', reason: String(adm.e.reason || 'failed'), entries: [] };
-  else { const a = composeAdmin(adm.v); out.admin = { status: a.length ? 'ok' : 'none', entries: a, gaps: a.gaps || [] }; }
+  else {
+    const a = composeAdmin(adm.v);
+    out.admin = {status: a.length ? 'ok' : 'none', entries: a, gaps: a.gaps,
+      gapsByTier: a.gapsByTier, missingTiers: adm.v.missingTiers || []};
+  }
   if (TB && typeof TB.boundaryEvidenceAt === 'function') {
     // A missing geometry source must not hide the dated records that did load.
     const evidenceAt = async (instant, options) => {
@@ -460,13 +469,26 @@ export function historyMarkup(rec, lang, opts) {
   if (N.missing && N.missing.length) parts.push(html`<div class="hn-why">${L('Not read: ', '読めなかった記録: ') + N.missing.map((m) => m.file + ' (' + m.reason + ')').join(', ')}</div>`);
   const A = rec.admin;
   if (A && A.status === 'ok') {
-    const noUnit = L('No record draws a first-level division here', 'この期間、ここに第1級区分を描く記録はない');
-    const rows = A.entries.map((E, i) => ({ k: E.from.k, m: row('pha:' + i, html`<span class="ph-n">${E.label || E.name}</span><span class="ph-when">${adminEdgeText('from', E.from, W) + ' – ' + adminEdgeText('to', E.to, W)}</span>`,
+    const noUnit = L('No record draws a division at this level here', 'この期間、ここにこの階層の区分を描く記録はない');
+    const titles = {
+      a1: L('First-level divisions here', 'この地点の第1級区分'),
+      a2: L('Second-level divisions here', 'この地点の第2級区分'),
+      a3: L('Third-level divisions here', 'この地点の第3級区分'),
+    };
+    const rows = A.entries.map((E, i) => ({ tier: E.tier || 'a1', k: E.from.k, m: row('pha:' + i, html`<span class="ph-n">${E.label || E.name}</span><span class="ph-when">${adminEdgeText('from', E.from, W) + ' – ' + adminEdgeText('to', E.to, W)}</span>`,
       html`<span class="ph-src">${W.recordName(E.record && E.record.gap ? null : 'ohm', E.record)}${E.record && E.record.survey ? sourceLink(E.record.survey, L('Boundary data', '境界データ')) : ''}${E.record && E.record.transfer ? sourceLink(E.record.transfer, L('Transfer record', '編入の記録')) : ''}${E.id && E.id.relation != null ? html` · <a href="${'https://www.openhistoricalmap.org/relation/' + encodeURIComponent(E.id.relation)}" target="_blank" rel="noopener">${L('relation ', 'リレーション ') + E.id.relation}</a>` : ''}${E.id && E.id.row != null ? ' · ' + E.file + ' #' + E.id.row : ''}${E.id && E.id.qid ? html` · <a href="${'https://www.wikidata.org/wiki/' + encodeURIComponent(E.id.qid)}" target="_blank" rel="noopener">${E.id.qid}</a>` : ''}</span>`, '', false) }))
-      .concat((A.gaps || []).map((g) => ({ k: g.from, m: gapRow(g, noUnit) })));
+      .concat(Object.entries(A.gapsByTier || {a1: A.gaps || []}).flatMap(([tier, gaps]) =>
+        gaps.map(g => ({tier, k: g.from, m: gapRow(g, noUnit)}))));
     rows.sort((x, y) => x.k - y.k);
-    parts.push(html`<div class="ph-sub">${L('First-level divisions here', 'この地点の第1級区分')}</div><div class="ph-list">${rows.map((r) => r.m)}</div>`);
+    for (const [tier, title] of Object.entries(titles)) {
+      const entries = rows.filter(r => r.tier === tier);
+      if (entries.length) parts.push(html`<div class="ph-sub">${title}</div><div class="ph-list">${entries.map(r => r.m)}</div>`);
+    }
   } else if (A && A.status === 'unavailable') parts.push(html`<div class="hn-why">${L('The subdivision record could not be read (' + A.reason + ').', '地方区分の記録を読み込めませんでした（' + A.reason + '）。')}</div>`);
+  if (A?.missingTiers?.length) {
+    const missing = A.missingTiers.map(tier => tier.slice(1)).join(', ');
+    parts.push(html`<div class="hn-why">${L('Subdivision levels that could not be read: ' + missing, '読み込めなかった行政区分の階層は ' + missing + ' です。')}</div>`);
+  }
   /* who said it — each record in its own words */
   const srcs = (N.records || []).map((r) => r.src).filter(Boolean);
   if (srcs.length) parts.push(html`<div class="acp-src">${L('Records: ', '記録: ') + srcs.join(' · ')}</div>`);
@@ -581,15 +603,16 @@ const ROW_ZOOM = 7;
 /** (exploration-flows) the camera a place is looked at through time with — { center:[lng,lat], zoom } — the one rule for a
     timeline row's press (`historyGo`) and the place card's «Compare two times here» (js/compare.js `thenNow` framing).
     `zoom` is null when no renderer can say how close the reader already is. */
-export function rowCamera(at) {
+export function rowCamera(at, tier) {
   let z = null;
-  try { const E = IntMapGeoEngine; if (E && E.hasRenderer()) z = Math.max(ROW_ZOOM, Math.min(E.camera.getZoom(), ROW_ZOOM + 2)); } catch (_) { z = null; }
+  const floor = Math.max(ROW_ZOOM, window.IntMapTimeAdmin1?.minZoomForTier?.(tier) ?? 0);
+  try { const E = IntMapGeoEngine; if (E && E.hasRenderer()) z = Math.max(floor, Math.min(E.camera.getZoom(), floor + 2)); } catch (_) { z = null; }
   return { center: [+at.lng, +at.lat], zoom: (typeof z === 'number' && isFinite(z)) ? z : null };
 }
-function bringTo(at) {
+function bringTo(at, tier) {
   try {
     const E = IntMapGeoEngine; if (!E || !E.hasRenderer()) return;
-    const c = rowCamera(at);
+    const c = rowCamera(at, tier);
     E.camera.flyTo(Object.assign({ center: c.center, duration: 1000 }, c.zoom != null ? { zoom: c.zoom } : {}));
   } catch (_) { /* no renderer: the clock still moved */ }
 }
@@ -602,8 +625,9 @@ export function historyGo(rec, key, lang, at) {
   const action = historyAction(rec, key, lang);
   let then = null;
   if (action === 'clock') {
-    then = thenOfEntry(entryOfKey(rec, String(key)));
-    if (at && isFinite(+at.lng) && isFinite(+at.lat)) bringTo(at);
+    const entry = entryOfKey(rec, String(key));
+    then = thenOfEntry(entry);
+    if (at && isFinite(+at.lng) && isFinite(+at.lat)) bringTo(at, entry?.tier);
   }
   return { action, then };
 }

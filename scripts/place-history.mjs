@@ -56,8 +56,8 @@ export function printable(rec) {
   }
   for (const g of rec.nation.gaps) lines.push(`  GAP ${k2s(g.from)} – ${k2s(g.to)}${g.toNow ? " (today)" : ""}`);
   if (rec.nation.missing.length) lines.push('  MISSING ' + JSON.stringify(rec.nation.missing));
-  lines.push('  -- first-level --');
-  for (const E of rec.admin.entries || []) lines.push(`  ${k2s(E.from.k)} [${E.from.edge}${E.from.dates && E.from.dates.raw ? ' raw ' + E.from.dates.raw : ''}] – ${k2s(E.to.k)} [${E.to.edge}${E.to.dates && E.to.dates.raw ? ' raw ' + E.to.dates.raw : ''}]  ${E.label}  ${E.file} ${JSON.stringify(E.id)}`);
+  lines.push('  -- administrative levels --');
+  for (const E of rec.admin.entries || []) lines.push(`  ${k2s(E.from.k)} [${E.from.edge}${E.from.dates && E.from.dates.raw ? ' raw ' + E.from.dates.raw : ''}] – ${k2s(E.to.k)} [${E.to.edge}${E.to.dates && E.to.dates.raw ? ' raw ' + E.to.dates.raw : ''}]  ${E.label}  {${E.tier || 'a1'}} ${E.file} ${JSON.stringify(E.id)}`);
   if (rec.admin.status !== 'ok') lines.push('  admin: ' + rec.admin.status + ' ' + (rec.admin.reason || ''));
   return lines.join('\n');
 }

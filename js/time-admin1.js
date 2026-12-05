@@ -2212,8 +2212,17 @@ export function timeAdmin1(HOST) {
       _clear: () => { active = false; lastWhen = null; for (const t of TIERS) t.clear(); _know.clear(); _applyNow(); },
       active: () => active, current: () => T1.key(),
       currentFC: () => T1.fc(), deepFC: () => T2.fc(), refresh: _applyNow, coverage, note, geomAt, idAt, geomFullAt,
-      /* (place-through-time) the first-level units of all time that held one point — js/place-history.js's lower band */
-      placeRecords: (lng, lat) => T1.contains(lng, lat),
+      async placeRecords(lng, lat) {
+        const tiers = await Promise.allSettled(TIERS.map(t => t.contains(lng, lat)));
+        const rows = [], missingTiers = [];
+        tiers.forEach((result, index) => {
+          if (result.status === 'fulfilled') rows.push(...result.value);
+          else missingTiers.push(TIERS[index].cfg.key);
+        });
+        if (missingTiers.length === tiers.length) throw tiers[0].reason;
+        rows.missingTiers = missingTiers;
+        return rows;
+      },
       /* (#R604) which supply is drawing the era line: 'unknown' (tiles asked, not yet seen),
          'live' (tiles measured painting) or 'absent' (the grace period passed with nothing, so the
          bundle's coarse line stands in). Read by tests/r530.spec.js, which cannot see a closure. */
@@ -2222,6 +2231,7 @@ export function timeAdmin1(HOST) {
       tileState: () => (T1.vtState() === 'live' || T2.vtState() === 'live') ? 'live'
                      : (T1.vtState() === 'absent' ? 'absent' : T1.vtState()),
       deepZoom: () => DEEP_Z,
+      minZoomForTier: key => TIERS.find(t => t.cfg.key === key)?.cfg.minZ,
       /* ⚠ (#R604) THE FLOOR IS THE KERNEL'S WHEN THE BUNDLE HAS NOT LANDED, NOT A TYPED 1850. The
          drawn line is the tiles now, and they reach every century upstream holds, so a `range()`
          that answered 1850 while the label bundle was still downloading would understate the layer
