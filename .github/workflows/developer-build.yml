@@ -113,6 +113,20 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+
+      - name: Check Northern Sakhalin browser verification
+        if: inputs.job == 'northern-sakhalin-district-browser'
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync } from 'node:fs';
+          import { join } from 'node:path';
+          const root = join(process.env.RUNNER_TEMP, 'intmap-dev-job', 'northern-sakhalin-browser');
+          const verification = JSON.parse(readFileSync(join(root, 'verification.json'), 'utf8'));
+          assert.deepEqual(verification, { state: 'passed', commit: process.env.GITHUB_SHA });
+          NODE
+
   assemble:
     if: ${{ !cancelled() && inputs.job == 'hist-recon' && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     needs: [plan, build]
