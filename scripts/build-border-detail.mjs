@@ -11,6 +11,7 @@ import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
 import { readLF } from './eol.mjs';
 import { detailPolys, sourcePolys } from './build-hist-admin1.mjs';
 import { ringsOf, round } from './build-hist-borders.mjs';
@@ -247,9 +248,44 @@ function neUnits() {
   return out;
 }
 
-async function build(names = null) {
+function reuseSurveyEntries(was, current, previousEntries, entries, wanted) {
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(was.sources).map(([key, source]) => [key, current.sources[key]])),
+    was.sources, 'Existing survey sources changed',
+  );
+  const rowIdentity = (data, row, i) => JSON.stringify([
+    ...row.slice(0, 8), geometryOf(data, row), ...row.slice(9), data.dates[i],
+  ]);
+  const currentPositions = new Map();
+  current.feats.forEach((row, i) => {
+    const identity = rowIdentity(current, row, i);
+    assert.ok(!currentPositions.has(identity), 'Duplicate survey row');
+    currentPositions.set(identity, i);
+  });
+  const kept = new Set();
+  was.feats.forEach((row, oldPosition) => {
+    const newPosition = currentPositions.get(rowIdentity(was, row, oldPosition));
+    assert.ok(newPosition !== undefined, 'Existing survey row changed');
+    kept.add(newPosition);
+    const key = fp(geometryOf(was, row));
+    const entry = previousEntries[oldPosition];
+    if (entry) {
+      assert.equal(entry[0], key, 'Existing detail fingerprint differs from the published survey row');
+      entries[newPosition] = structuredClone(entry);
+    }
+  });
+  for (const [key, group] of wanted) {
+    if (!group.rows.some(i => kept.has(i))) continue;
+    assert.ok(group.rows.every(i => kept.has(i)), 'An added survey row shares published geometry');
+    wanted.delete(key);
+  }
+}
+
+async function build(names = null, reuseSurvey = null) {
   const previous = names === null ? null : existsSync(join(OUT, 'index.json')) ? loadIndex(OUT) : null;
   const { index, selected } = planDetailBuild(previous, names);
+  if (reuseSurvey) assert.ok(selected.some(([file, , , gap]) => file === reuseSurvey.file && gap?.derived === false),
+    '--reuse-survey requires a selected surveyed set and its previous bundle');
   mkdirSync(OUT, { recursive: true });
   const W = water();
   for (const [file, global, cacheDir, gap] of selected) {
@@ -261,6 +297,15 @@ async function build(names = null) {
     const wanted = new Map();
     const rowKeys = d.feats.map((f, i) => { const p = geometryOf(d, f), key = fp(p); if (!wanted.has(key)) wanted.set(key, { p, rows: [] }); wanted.get(key).rows.push(i); return key; });
     const entries = index.sets[global] = {}, stats = index.stats[global] = { records: d.feats.length, refined: 0, retained: 0, vertices: 0, bytes: 0, chunks: 0 };
+    const oldStats = reuseSurvey?.file === file ? previous.stats[global] : null;
+    if (oldStats) {
+      const was = read(reuseSurvey.path);
+      assert.equal(oldStats.records, was.feats.length, 'Published index and previous survey bundle differ');
+      for (const field of ['tolerance', 'decimals', 'licence']) assert.equal(d[field], was[field], field);
+      reuseSurveyEntries(was, d, previous.sets[global], entries, wanted);
+      const { refined, vertices, bytes, chunks } = oldStats;
+      Object.assign(stats, { refined, vertices, bytes, chunks });
+    }
     const buffers = new Map();
     function flush(cell) {
       const chunk = buffers.get(cell); if (!chunk) return; buffers.delete(cell);
@@ -334,7 +379,7 @@ async function build(names = null) {
         }
         return harvested.get(key);
       };
-      let decimals = 0;
+      let decimals = oldStats ? previous.publishers[global].decimals : 0;
       if (gap.todayOutline) {
         /* the row's column 10 is its ISO 3166-2 code; the outline it was cut from is the Natural Earth unit with that
            code, simplified exactly as scripts/build-admin1.mjs does (`simplifyGeom`, the bundle's own tolerance) */
@@ -621,6 +666,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   if(process.argv.includes('--reindex')){outsideGit();const a=process.argv.indexOf('--reindex'),w=process.argv.indexOf('--was');reindexRemoved(process.argv[a+1],process.argv[w+1]);}else if(process.argv.includes('--repair-source')){outsideGit();await checkSource(true);}else if(process.argv.includes('--check-source'))await checkSource();else if(process.argv.includes('--check')){requireData(ROOT,'data/border-detail');check();}else {
     outsideGit();
     const at = process.argv.indexOf('--sets');
-    await build(at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim()));
+    const reuse = process.argv.indexOf('--reuse-survey');
+    const names = at < 0 ? null : String(process.argv[at + 1] || '').split(',').map(s => s.trim());
+    const survey = reuse < 0 ? null : { file: process.argv[reuse + 1], path: process.argv[reuse + 2] };
+    await build(names, survey);
   }
 }
