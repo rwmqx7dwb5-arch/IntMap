@@ -127,7 +127,7 @@ export function makeWebEvidence(opt) {
       });
     }
     const reader = readerOf(c);
-    if (document && reader) {
+    if (document && reader && range !== false) {
       if (!used.windows.has(reader)) used.windows.set(reader, new Map());
       const windows = used.windows.get(reader);
       const next = range || receipt(e, e.text.length);
@@ -264,7 +264,8 @@ export function makeWebEvidence(opt) {
     return added;
   }
 
-  const brief = (e) => ({ id: e.id, shortId: e.shortId, kind: e.kind, url: e.url || undefined, title: e.title || undefined, query: e.query || undefined, lang: e.lang || undefined, fetchedAt: new Date(e.fetchedAt).toISOString(), fetchedTurn: e.fetchedTurn || undefined, usedBy: e.usedBy.length ? e.usedBy.slice() : undefined, ageSec: Math.round(age(e) / 1000), fresh: fresh(e), sources: e.sources.length || undefined });
+  const brief = (e) => ({ id: e.id, shortId: e.shortId, kind: e.kind, url: e.url || undefined, title: e.title || undefined, query: e.query || undefined, lang: e.lang || undefined, fetchedAt: new Date(e.fetchedAt).toISOString(), fetchedTurn: e.fetchedTurn || undefined, usedBy: e.usedBy.length ? e.usedBy.slice() : undefined, ageSec: Math.round(age(e) / 1000), fresh: fresh(e), sources: e.sources.length || undefined,
+    ...(isDocument(e) && { sourceRef: { kind: 'web', id: e.id, version: e.id } }) });
 
   const resolveId = (ref, turn) => usesByTurn.get(String(turn || ''))?.aliases.get(ref) ?? ref;
 
@@ -278,6 +279,16 @@ export function makeWebEvidence(opt) {
     if (uk) { for (const kind of ['page', 'render', 'cited']) { const id = byKey.get(slot(kind, uk)); if (id) return byId.get(id); } return null; }
     const id = byKey.get(slot('search', queryKey(s)));
     return id ? byId.get(id) : null;
+  }
+
+  // A decision reads an exact edition and reports its own (possibly non-prefix) range.
+  function decisionDocument(id, ctx) {
+    const e = byId.get(id);
+    if (!e || !isDocument(e) || !canRead(e, ctx)) return null;
+    const current = () => byId.get(id) === e && canRead(e, ctx);
+    return { text: e.text, url: e.url, title: e.title, external: true,
+      upstreamIncomplete: totalChars(e) !== e.text.length, current,
+      used: () => { if (current()) { touch(e); use(e, ctx, false); } } };
   }
 
   /** read(ref, chars, ctx?) — what the record holds, as the model may re-read it; the sources are never dropped. ctx {turn, worker}: that turn re-read it, so used it */
@@ -461,7 +472,7 @@ export function makeWebEvidence(opt) {
     evict();
   }
   return { shown, acquire, find, rememberDocument, checkpoint, restore, fileId, rememberFile, continuedFile, fileCheckpoint, restoreFileAssets, restoreFileCheckpoint, readFile,
-    forgetFile:id=>files.delete(id), clearFiles:()=>files.clear(), note, lookup, read, list, turnSources, documentForTurn, documentForReader, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); usesByTurn.clear(); } };
+    forgetFile:id=>files.delete(id), clearFiles:()=>files.clear(), note, lookup, read, decisionDocument, list, turnSources, documentForTurn, documentForReader, promptBlock, brief, size: () => byId.size, clear() { byId.clear(); byKey.clear(); inflight.clear(); usesByTurn.clear(); } };
 }
 
 /** the page's ONE store (the parent turn and every delegated child run in this page) */

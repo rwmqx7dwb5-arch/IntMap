@@ -691,6 +691,7 @@ export function makeComputeSandbox(opts) {
           settled = true;
           if (timer) clearTimeout(timer);
           if (entry) disposeWorker(entry);
+          if (bridge?.bridge?.summary().inFlight) bridge.bridge.cancel('the interpreter ended');
           if (signal) { try { signal.removeEventListener('abort', onAbort); } catch (_) { } }
           res.phase = phase; res.elapsedMs = Date.now() - t0;
           res.host = { readyMs, runObservedMs, postMs, preinitialized: readyMs === 0, workerRoundTripMs: performance.now() - clockStart };
@@ -719,7 +720,12 @@ export function makeComputeSandbox(opts) {
              fence — that would let code keep itself alive by announcing it is still starting. */
           if (m.t === 'ready' && phase === 'boot' && readyMs == null) { readyMs = performance.now() - clockStart; return; }
           if (m.t === 'phase' && m.phase === 'run') {
-            if (phase !== 'run') { phase = 'run'; runObservedMs = performance.now() - clockStart; arm(job.execMs, 'timeout'); }
+            if (phase !== 'run') {
+              phase = 'run';
+              runObservedMs = performance.now() - clockStart;
+              bridge?.bridge?.setDeadline?.(Date.now() + job.execMs);
+              arm(job.execMs, 'timeout');
+            }
             return;
           }
           if (m.t === 'phase' && m.phase === 'packages') { if (phase === 'boot') phase = 'packages'; return; }
@@ -804,7 +810,9 @@ export function makeComputeSandbox(opts) {
       if (job.reuse === 'previous') return no('previous-result-unavailable');
       const fingerprintMs = performance.now() - fingerprintAt;
       inputsJson = null;
-      const raw = await execute(job, ro.signal || null, ro.bridge || null, inputBytes);
+      const interpret = () => execute(job, ro.signal || null, ro.bridge || null, inputBytes);
+      const raw = await (ro.runWithoutWriteLock ? ro.runWithoutWriteLock(interpret) : interpret());
+      if (ro.signal?.aborted) return no('cancelled');
       const readAt = performance.now();
       const base = { stdout: raw.stdout || '', stderr: raw.stderr || '', stdoutCut: raw.stdoutCut || 0, stderrCut: raw.stderrCut || 0,
         timings: { ...raw.timings, ...raw.host, mode: 'executed', inputPrepareMs, inputCodeUnits, inputEncodingMs,
@@ -837,6 +845,12 @@ export function makeComputeSandbox(opts) {
         made.push({ name: name, features: c.features, nonFinite: parsed.nf || 0 });
       }
       if (made.length && !reg) return Object.assign(base, no('registry-missing'));
+      if (ro.signal?.aborted) return Object.assign(base, no('cancelled'));
+      if (ro.runWithoutWriteLock) {
+        const changed = job.inputs.find((rec, index) => rec.stale || reg?.get(rec.id) !== rec
+          || reg.versionOf?.(rec.id) !== job.inputVersions[index].version);
+        if (changed) return Object.assign(base, { bridge: bridgeOut }, no('input-stale', { input: changed.id }));
+      }
       for (const m of made) {
         if (ro.only && ro.only !== m.name) continue;
         const want = ro.fixedIds && ro.fixedIds[m.name];

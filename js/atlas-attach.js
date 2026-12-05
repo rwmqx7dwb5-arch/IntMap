@@ -655,7 +655,7 @@ export const ATL_FILE = (function () {
   function textDesc(name, size, t, from, cut) {
     const text = t.text;
     if (!text.trim()) return { kind: 'unsupported', name: name, size: size, why: 'empty' };
-    return { kind: 'text', name: name, size: size, text: text, truncated: text.length > LIMITS.textPerFile || !!cut, encoding: t.encoding, from: from };
+    return { kind: 'text', name: name, size: size, text: text, truncated: text.length > LIMITS.textPerFile || !!cut, incompleteText: !!cut, encoding: t.encoding, from: from };
   }
 
   /* ── THE ONE QUESTION THE UI ASKS ────────────────────────────────────────────────────────── */

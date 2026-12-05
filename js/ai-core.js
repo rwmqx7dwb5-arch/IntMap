@@ -364,6 +364,7 @@ export function aiCore(HOST){
     /* Attach the Supabase session JWT + anon apikey so the function can identify the user + enforce quota. */
     const headers=await aiAuthHeaders();
     const body={ prompt, system:system||'', images:(imgs||[]), lang:(typeof HOST.lang!=='undefined'?HOST.lang:'en') };
+    const decisionReceipt = !!opts?.turnId && (opts.task === 'atlas_classify' || opts.task === 'atlas_decide');
     /* (#R113) task-aware contract: tell the proxy WHICH feature this is (output budget / JSON+structured-output
        mode / web policy are chosen per-task server-side) instead of one MAX_TOKENS + one boolean for everything. */
     if(opts){
@@ -418,6 +419,7 @@ export function aiCore(HOST){
       /* …and the key its answer is held under (ai-proxy replayKeyFor): a SECOND executor starting the same worker request — a reloaded page,
          a server resuming the delegation — receives the first one's answer instead of buying another. A worker call only; every other body/header is unchanged. */
       if(opts.parentTurnId&&opts.replayKey) headers['x-intmap-replay']=String(opts.replayKey).slice(0,120);
+      if (decisionReceipt) headers['x-intmap-replay'] = aiNewReplayKey();
       /* (#R491) …and the LANE, for the identical reason: which counter pays is decided before the
          body is read. The server verifies this header against `task` once it HAS read the body. */
       if(opts.lane) headers['x-intmap-lane']=String(opts.lane).slice(0,16);
@@ -430,7 +432,18 @@ export function aiCore(HOST){
     { const mp=aiModelPick(); if(mp){ body.model=mp.model; if(mp.provider) body.provider=mp.provider; } }
     const fetchOpts={method:'POST',headers,body:JSON.stringify(body)};
     if(opts&&opts.signal) fetchOpts.signal=opts.signal;   /* (#R132) real Abort */
-    let r; try{ r=await fetch(cfg.url,fetchOpts); }catch(e){ throw aiNetFail(e); }
+    let r, decisionBody;
+    // One receipt retry after transport loss uses the same key and the same request. A continuation
+    // asking for unresolved rows makes its own request and receives a different key.
+    for (let receive = 0; ; receive++) {
+      try {
+        r = await fetch(cfg.url, fetchOpts);
+        if (decisionReceipt && r.ok) decisionBody = await r.json();
+        break;
+      } catch (error) {
+        if (!decisionReceipt || receive || opts?.signal?.aborted || error?.name === 'AbortError') throw aiNetFail(error);
+      }
+    }
     /* ══ (atlas-live-stream) A STREAMED ANSWER IS THE SAME ANSWER, READ AS IT IS MADE ══════════════════
        ai-proxy sends previews (think / text / call / search / reset) and ends with ONE `done` event whose
        {status, body} is exactly what it would have answered without streaming. aiReadStream hands the
@@ -497,7 +510,7 @@ export function aiCore(HOST){
         throw aiFail(aiProviderErrMsg(ej.error, ej.message, info), String(ej.error), r.status, info.retryable, info.meta); }   /* (atlas-native-tools) the proxy's own code travels with the message · (atlas-completion) and its retryable, status and meta */
       throw aiFail('AI '+r.status+': '+aiErrSnippet(raw), 'http_'+r.status, r.status);
     }
-    const j=await r.json().catch(()=>null);
+    const j=decisionReceipt ? decisionBody : await r.json().catch(()=>null);
     /* ⚠ (atlas-legacy-protocol-removal) A TURN THAT ASKED FOR PROTOCOL 2 AND DID NOT GET IT DID NOT GET AN ANSWER. The
        Atlas turn used to read this as «an ai-proxy older than protocol 2» and switch the session to a
        one-string transport; every deployed ai-proxy speaks protocol 2, so what reaches here now is a
@@ -566,10 +579,10 @@ export function aiCore(HOST){
      real AbortController cancellation. Used by the region resolver so one resolve reads exactly its own meta/citations. */
   async function askAIEnvelope(prompt, systemPrompt, imageDatas, opts){
     const imgs=(imageDatas||[]).filter(Boolean);
-    if(!HOST.user){ try{ HOST.openAuthModal(aiLoginMsg()); }catch(_){} throw new Error(aiLoginMsg()); }
-    if(await aiQuotaBlocked()){ aiLimitReached(); throw new Error(aiLimitMsg()); }   /* (#R447) the same one answer */
+    if(!HOST.user){ try{ HOST.openAuthModal(aiLoginMsg()); }catch(_){} throw aiFail(aiLoginMsg(),'auth_required',401,false); }
+    if(await aiQuotaBlocked()){ aiLimitReached(); throw aiFail(aiLimitMsg(),'limit',429,false); }   /* (#R447) the same one answer */
     if(aiProxyOn()) return aiCallServerFull(prompt, systemPrompt, imgs, opts);
-    throw new Error(aiLimitMsg()); }
+    throw aiFail(aiLimitMsg(),'proxy_unconfigured',0,false); }
   async function askAIJSONEnvelope(prompt, systemPrompt, imageDatas, opts){ opts=opts||{}; if(!opts.task) opts.task='json_extract';
     const env=await askAIEnvelope(prompt, systemPrompt, imageDatas, opts);
     /* (#R350) …and the CALL IDENTITY travels with it. Without callId the caller cannot tell its own

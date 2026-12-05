@@ -362,7 +362,7 @@ function makeAtlasExecutor(HOST, CTX) {
            find_capability, and the one message key for it ('atlas.code.needs_confirm', nine languages)
            had no issuer. This is the issuer, and the rule is about PROVENANCE, not about the request:
              'always'   — never on anyone's say-so without the reader's token (`opts.confirmed`);
-             'explicit' — on the model's say-so (source 'atlas') only while nothing from outside the
+             'explicit' — on an Atlas or program call only while nothing from outside the
                           conversation has been in front of it this turn (`opts.externalContent`,
                           js/atlas-agent.js `turn.externalContentSeen`). A UI button (source 'ui'),
                           a map click that resumes an operation ('atlas-resume') and a plain request
@@ -389,7 +389,7 @@ function makeAtlasExecutor(HOST, CTX) {
            'explicit' rule above — the model's say-so, after outside content, this turn. Nothing is refused and
            no capability is withdrawn: the reader answers, and the same call runs. ⚠ ASKED HERE, BEFORE step 5:
            a confirmation after the press is a report, not a question. */
-        var mayAsk = !opts.confirmed && op.source === 'atlas' && !!opts.externalContent;
+        var mayAsk = !opts.confirmed && (op.source === 'atlas' || op.source === 'program') && !!opts.externalContent;
         var eff = '';
         /* only asked when its answer can change the outcome — a button press from the UI, a plain turn and an
            'explicit' row (which asks anyway) never pay for resolving the target twice */
@@ -419,7 +419,27 @@ function makeAtlasExecutor(HOST, CTX) {
 
         /* 5 — the lock, then the BEFORE observation. In that order: a snapshot taken before the
                lock describes a world another operation is still allowed to change. */
-        var releaseLock = await acquire((cap.effects && cap.effects.conflictKeys) || [], op);
+        var conflictKeys = cap.effects?.conflictKeys || [];
+        var releaseLock = await acquire(conflictKeys, op);
+        var finishWrites = null;
+        const observeWrites = () => State?.observeWrites?.(op.turnId, cap.effects?.writes, operationId);
+        // An interpreter can call another capability that owns these same write keys.
+        // Record writes only while this operation holds the lock, including the final commit.
+        const runWithoutWriteLock = async run => {
+          if (!releaseLock) throw new Error('Atlas operation already released its write lock');
+          finishWrites?.();
+          finishWrites = null;
+          releaseLock();
+          releaseLock = null;
+          try {
+            return await run();
+          } finally {
+            if (!signal.aborted) {
+              releaseLock = await acquire(conflictKeys, op);
+              if (!signal.aborted) finishWrites = observeWrites();
+            }
+          }
+        };
         try {
           if (signal.aborted) return stopped();
 
@@ -436,7 +456,7 @@ function makeAtlasExecutor(HOST, CTX) {
           if (signal.aborted) return stopped();
           op.beforeState = State ? State.snapshot({ only: sectionsFor(cap) }) : null;
 
-          var finishWrites = State?.observeWrites?.(op.turnId, cap.effects?.writes, operationId);
+          finishWrites = observeWrites();
 
           /* 6/7 — run, and AWAIT. A thrown error and a rejected promise are the same failure. */
           phase(op, 'started');
@@ -454,7 +474,8 @@ function makeAtlasExecutor(HOST, CTX) {
               turnId: op.turnId, source: op.source,
               /* (atlas-verify-metrics) the KEY the model calls of this run are made under: a delegated worker's own child key, else absent (the capability uses the reader's turn key) */
               turnKey: op.turnKey, requestKey,
-              signal: signal, operationId: operationId,
+              signal: signal, operationId: operationId, deadlineAt: opts.deadlineAt, runWithoutWriteLock,
+              externalContentSeen: opts.externalContent === true,
               progress: function (p) { op.progress = p; phase(op, 'progress', { progress: p }); }
             });
             if (raw && typeof raw.then === 'function') raw = await raw;
@@ -559,7 +580,7 @@ function makeAtlasExecutor(HOST, CTX) {
           var r = Results.make(_base);
           return settle(r);
         } finally {
-          try { if (finishWrites) finishWrites(); } finally { releaseLock(); }
+          try { if (finishWrites) finishWrites(); } finally { releaseLock?.(); }
         }
       })().catch(function (e) {
         if (signal.aborted) return stopped();

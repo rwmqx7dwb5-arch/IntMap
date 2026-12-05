@@ -1,5 +1,6 @@
 /* Atlas's document-map input. The browser decodes or renders public bytes
  * locally. The GIS registry receives only georeferenced, validated features. */
+import { withPdfDocument } from './pdf-document.js';
 import { KERNEL_VERSION as REGISTRATION_VERSION, mapRegistration, mapPixelExtent, symbolShapes, validLegendIdentity, classifyOutput, referenceLandmarks, matchMapLandmarks, legendPixels, traceMapPixels, placeMapShapes, compareMapAreas } from './gis-map-registration.js';
 import { KERNEL_VERSION as LINEWORK_VERSION, pdfLinework, svgLinework, svgLandmarks, svgLegendText } from './gis-map-linework.js';
 import { getOriginal, putOriginal, getMapCheckpoint, putMapCheckpoint, listMapCheckpoints, mapAttachmentScope } from './gis-map-source-store.js';
@@ -212,17 +213,7 @@ const scaleFor = (w, h) => Math.min(1, MAX_SIDE / Math.max(w, h));
 function context(c) { return c.getContext('2d', { willReadFrequently: true }); }
 
 async function withPdf(file, spec, signal, consume) {
-  // Load PDF.js and its own worker as prebuilt modules. Compiling the library
-  // into the app moved seven private-field helpers into the boot chunk.
-  const [{ default: engineUrl }, { default: workerUrl }] = await Promise.all([
-    import('pdfjs-dist/build/pdf.min.mjs?url'), import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-  ]);
-  const { getDocument, GlobalWorkerOptions, OPS, AnnotationMode } = await import(/* @vite-ignore */ engineUrl);
-  GlobalWorkerOptions.workerSrc = workerUrl;
-  const get = getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, useWasm: false,
-    useWorkerFetch: false, disableFontFace: true, maxImageSize: MAX_SIDE**2, stopAtErrors: true });
-  try {
-    const pdf = await get.promise;
+  return withPdfDocument(new Uint8Array(await file.arrayBuffer()), { maxImageSize: MAX_SIDE**2 }, signal, async (pdf, { OPS, AnnotationMode }) => {
     const number = spec.page ?? 1;
     if (!Number.isInteger(number) || number < 1 || number > pdf.numPages) return fail('map-page-out-of-range', { pages: pdf.numPages });
     const page = await pdf.getPage(number);
@@ -244,7 +235,7 @@ async function withPdf(file, spec, signal, consume) {
       }, null, async () => (await page.getTextContent()).items.filter(item => item.str?.trim()).map(item => ({
         text: item.str, pixel: viewport.convertToViewportPoint(item.transform[4], item.transform[5]),
       })));
-  } finally { await get.destroy(); }
+  });
 }
 
 async function parseSvg(file) {
