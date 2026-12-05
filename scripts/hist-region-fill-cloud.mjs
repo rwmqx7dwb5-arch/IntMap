@@ -6,7 +6,7 @@ const file = 'data/hist-admin-fill.js';
 const parse = raw => JSON.parse(raw.slice(raw.indexOf('=') + 1, raw.lastIndexOf(';')));
 const prior = parse(execFileSync('git', ['show', 'HEAD:' + file], { encoding:'utf8', maxBuffer:96 * 1024 * 1024 }));
 const fresh = parse(readFileSync(file, 'utf8'));
-const targets = new Set(['ARG','COL','RUS','RUE','JPN']);
+const targets = new Set(['ARG','COL','RUS','RUE','JPN','IND','THA','VNM','BRI']);
 function expanded(data, row) {
   const copy = row.slice();
   copy[8] = row[8].map(poly => poly.map(i => data.rings[i]));

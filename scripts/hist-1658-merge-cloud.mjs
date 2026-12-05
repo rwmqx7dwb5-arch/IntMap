@@ -40,7 +40,11 @@ if (mode === 'withheld') {
       name: 'recon-withheld.' + region + '.json', path: '.cloud-input-lacar/recon-withheld.' + region + '.json.gz',
       digest, compressed: true,
     })),
-    replacement: scopes.map(({dir, report}) => ({
+    replacement: (process.argv.length > 4 ? process.argv.slice(4).map(code => {
+      assert.match(code, /^[A-Z]{3}$/);
+      const dir = join(root, code);
+      return {dir, report: read(join(dir, 'report.json'))};
+    }) : scopes).map(({dir, report}) => ({
       path: join(dir, 'withheld.json'), keys: Object.keys(report.records), digest: sha(join(dir, 'withheld.json')),
     })),
   });
