@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { heavyEntry } from './heavy-lock.mjs';
 import { norm } from './histrecon/dossier-check.mjs';
 
 export const GOVERNANCE = {
@@ -184,18 +185,21 @@ function assemble({ directory, field, level, decimals }, built) {
   };
 }
 
-for (const spec of bundles) {
-  const output = join(ROOT, 'data', spec.file);
-  const encode = data => 'window.' + spec.global + '=' + JSON.stringify(data) + ';\n';
-  if (process.argv.includes('--check')) {
-    const actual = readFileSync(output, 'utf8');
-    const bundle = JSON.parse(actual.slice(actual.indexOf('=') + 1, actual.lastIndexOf(';')));
-    assert.match(bundle.built, /^\d{4}-\d{2}-\d{2}$/u);
-    assert.equal(actual, encode(assemble(spec, bundle.built)), spec.file + ' differs from the reviewed dossiers');
-    console.log('✓ ' + spec.file + ' — ' + bundle.feats.length + ' reviewed rows');
-  } else {
-    const bundle = assemble(spec, new Date().toISOString().slice(0, 10));
-    writeFileSync(output, encode(bundle));
-    console.log('· wrote ' + spec.file + ' — ' + bundle.feats.length + ' reviewed rows');
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await heavyEntry(import.meta.url);
+  for (const spec of bundles) {
+    const output = join(ROOT, 'data', spec.file);
+    const encode = data => 'window.' + spec.global + '=' + JSON.stringify(data) + ';\n';
+    if (process.argv.includes('--check')) {
+      const actual = readFileSync(output, 'utf8');
+      const bundle = JSON.parse(actual.slice(actual.indexOf('=') + 1, actual.lastIndexOf(';')));
+      assert.match(bundle.built, /^\d{4}-\d{2}-\d{2}$/u);
+      assert.equal(actual, encode(assemble(spec, bundle.built)), spec.file + ' differs from the reviewed dossiers');
+      console.log('✓ ' + spec.file + ' — ' + bundle.feats.length + ' reviewed rows');
+    } else {
+      const bundle = assemble(spec, new Date().toISOString().slice(0, 10));
+      writeFileSync(output, encode(bundle));
+      console.log('· wrote ' + spec.file + ' — ' + bundle.feats.length + ' reviewed rows');
+    }
   }
 }
