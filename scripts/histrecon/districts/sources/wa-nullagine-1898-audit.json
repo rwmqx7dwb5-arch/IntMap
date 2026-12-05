@@ -1,0 +1,1096 @@
+{
+  "files": {
+    "plate-trace": {
+      "file": "nullagine-1898-plate-trace.geojson",
+      "sha256": "2f662f8eee555e26ab48af810f897079fc325bf09950077dd00ea2ed01ca8741",
+      "areaKm2": 225356.291,
+      "vertices": 120
+    },
+    "fixed-129-and-tropic": {
+      "file": "nullagine-1898-fixed-129-and-tropic.geojson",
+      "sha256": "03e6e34c9a75d2f7dad6be952b98888c7e0a3ae215c8abf53618fae722c3c82b",
+      "areaKm2": 227573.52,
+      "vertices": 106
+    },
+    "fixed-axes-and-due-east-sensitivity": {
+      "file": "nullagine-1898-fixed-axes-and-due-east-sensitivity.geojson",
+      "sha256": "f332243b31184e8f15d4d8ef80102bebac85a1bf969a8d2e622b28e6b48e7600",
+      "areaKm2": 229004.676,
+      "vertices": 98
+    }
+  },
+  "comparisons": {
+    "plate-trace versus fixed-129-and-tropic": {
+      "symmetricDifferenceKm2": 2356.899,
+      "hausdorffKm": 4.958,
+      "netAreaChangeKm2": 2217.229
+    },
+    "plate-trace versus fixed-axes-and-due-east-sensitivity": {
+      "symmetricDifferenceKm2": 4232.634,
+      "hausdorffKm": 4.958,
+      "netAreaChangeKm2": 3648.384
+    },
+    "fixed-129-and-tropic versus fixed-axes-and-due-east-sensitivity": {
+      "symmetricDifferenceKm2": 1876.817,
+      "hausdorffKm": 3.595,
+      "netAreaChangeKm2": 1431.155
+    }
+  },
+  "pixelGraticule": {
+    "-20": {
+      "119": [
+        2049.5,
+        2721
+      ],
+      "121": [
+        2697,
+        2721
+      ],
+      "123": [
+        3345.5,
+        2724
+      ],
+      "125": [
+        3992.5,
+        2735.5
+      ],
+      "127": [
+        4635.5,
+        2753.5
+      ],
+      "129": [
+        5285,
+        2775
+      ]
+    },
+    "-22": {
+      "119": [
+        2058,
+        3412
+      ],
+      "121": [
+        2696,
+        3412
+      ],
+      "123": [
+        3334.8,
+        3417.5
+      ],
+      "125": [
+        3972,
+        3430.5
+      ],
+      "127": [
+        4608.5,
+        3451.7
+      ],
+      "129": [
+        5247,
+        3473.5
+      ]
+    },
+    "-24": {
+      "119": [
+        2064,
+        4105
+      ],
+      "121": [
+        2693.3,
+        4102.5
+      ],
+      "123": [
+        3325.6,
+        4109.5
+      ],
+      "125": [
+        3952.2,
+        4126.3
+      ],
+      "127": [
+        4580,
+        4149.1
+      ],
+      "129": [
+        5209.6,
+        4182.1
+      ]
+    }
+  },
+  "readGeoPoints": {
+    "B1 plate reading": [
+      119.5540402708268,
+      -21.748191027496382
+    ],
+    "stair lower elbow plate reading": [
+      120.21840524766516,
+      -21.50506512301013
+    ],
+    "Mount Edgar plate corner reading": [
+      120.2192622095352,
+      -21.30246020260492
+    ],
+    "east north plate end": [
+      128.99788025695108,
+      -21.279951297710426
+    ],
+    "east south plate end": [
+      128.9953358042802,
+      -23.418485364930216
+    ],
+    "west south plate end": [
+      119.56555713309169,
+      -23.461808687464668
+    ]
+  },
+  "pixelPaths": {
+    "northWest": [
+      [
+        2234,
+        3325
+      ],
+      [
+        2286,
+        3301.5
+      ],
+      [
+        2340,
+        3280.5
+      ],
+      [
+        2394,
+        3259.5
+      ],
+      [
+        2446,
+        3241
+      ],
+      [
+        2446,
+        3171
+      ]
+    ],
+    "northEast": [
+      [
+        2446,
+        3171
+      ],
+      [
+        2512,
+        3172.0
+      ],
+      [
+        2576,
+        3172.0
+      ],
+      [
+        2640,
+        3173.0
+      ],
+      [
+        2704,
+        3175.0
+      ],
+      [
+        2768,
+        3176.0
+      ],
+      [
+        2832,
+        3177.0
+      ],
+      [
+        2896,
+        3178.5
+      ],
+      [
+        2960,
+        3179.0
+      ],
+      [
+        3024,
+        3180.5
+      ],
+      [
+        3088,
+        3181.5
+      ],
+      [
+        3152,
+        3183.5
+      ],
+      [
+        3216,
+        3184.5
+      ],
+      [
+        3280,
+        3185.5
+      ],
+      [
+        3344,
+        3187.0
+      ],
+      [
+        3408,
+        3188.0
+      ],
+      [
+        3472,
+        3189.0
+      ],
+      [
+        3536,
+        3190.5
+      ],
+      [
+        3600,
+        3191.5
+      ],
+      [
+        3664,
+        3193.0
+      ],
+      [
+        3728,
+        3193.5
+      ],
+      [
+        3792,
+        3195.5
+      ],
+      [
+        3856,
+        3195.5
+      ],
+      [
+        3920,
+        3197.5
+      ],
+      [
+        3984,
+        3198.5
+      ],
+      [
+        4048,
+        3199.5
+      ],
+      [
+        4112,
+        3201.5
+      ],
+      [
+        4176,
+        3202.0
+      ],
+      [
+        4240,
+        3203.5
+      ],
+      [
+        4304,
+        3204.5
+      ],
+      [
+        4368,
+        3205.5
+      ],
+      [
+        4432,
+        3206.5
+      ],
+      [
+        4496,
+        3208.0
+      ],
+      [
+        4560,
+        3209.5
+      ],
+      [
+        4624,
+        3210.5
+      ],
+      [
+        4688,
+        3211.5
+      ],
+      [
+        4752,
+        3213.0
+      ],
+      [
+        4816,
+        3214.0
+      ],
+      [
+        4880,
+        3215.0
+      ],
+      [
+        4944,
+        3216.5
+      ],
+      [
+        5012,
+        3216.5
+      ],
+      [
+        5072,
+        3218.5
+      ],
+      [
+        5136,
+        3218.0
+      ],
+      [
+        5200,
+        3220.5
+      ],
+      [
+        5260,
+        3222
+      ]
+    ],
+    "east": [
+      [
+        5260,
+        3222
+      ],
+      [
+        5257.5,
+        3270
+      ],
+      [
+        5255.5,
+        3334
+      ],
+      [
+        5250.0,
+        3398
+      ],
+      [
+        5246.0,
+        3462
+      ],
+      [
+        5242.5,
+        3526
+      ],
+      [
+        5241.5,
+        3590
+      ],
+      [
+        5235.0,
+        3654
+      ],
+      [
+        5232.0,
+        3718
+      ],
+      [
+        5229.5,
+        3782
+      ],
+      [
+        5225.0,
+        3846
+      ],
+      [
+        5223.5,
+        3910
+      ],
+      [
+        5219,
+        3976
+      ]
+    ],
+    "south": [
+      [
+        2241,
+        3918
+      ],
+      [
+        2257,
+        3918.5
+      ],
+      [
+        2321,
+        3917.5
+      ],
+      [
+        2385,
+        3916.0
+      ],
+      [
+        2449,
+        3915.5
+      ],
+      [
+        2513,
+        3915.0
+      ],
+      [
+        2577,
+        3914.0
+      ],
+      [
+        2641,
+        3912.5
+      ],
+      [
+        2705,
+        3912.0
+      ],
+      [
+        2769,
+        3911.5
+      ],
+      [
+        2833,
+        3911.0
+      ],
+      [
+        2897,
+        3909.5
+      ],
+      [
+        2961,
+        3909.0
+      ],
+      [
+        3025,
+        3908.0
+      ],
+      [
+        3089,
+        3907.5
+      ],
+      [
+        3153,
+        3906.5
+      ],
+      [
+        3217,
+        3907.5
+      ],
+      [
+        3281,
+        3907.0
+      ],
+      [
+        3330,
+        3906.5
+      ],
+      [
+        3346,
+        3905.0
+      ],
+      [
+        3410,
+        3908.5
+      ],
+      [
+        3474,
+        3910.0
+      ],
+      [
+        3538,
+        3913.0
+      ],
+      [
+        3602,
+        3915.0
+      ],
+      [
+        3666,
+        3918.0
+      ],
+      [
+        3730,
+        3921.0
+      ],
+      [
+        3794,
+        3923.0
+      ],
+      [
+        3858,
+        3925.5
+      ],
+      [
+        3922,
+        3927.5
+      ],
+      [
+        3986,
+        3930.0
+      ],
+      [
+        4050,
+        3932.5
+      ],
+      [
+        4114,
+        3935.0
+      ],
+      [
+        4178,
+        3937.5
+      ],
+      [
+        4242,
+        3939.5
+      ],
+      [
+        4306,
+        3942.0
+      ],
+      [
+        4370,
+        3944.5
+      ],
+      [
+        4434,
+        3947.0
+      ],
+      [
+        4498,
+        3949.5
+      ],
+      [
+        4562,
+        3952.0
+      ],
+      [
+        4626,
+        3954.5
+      ],
+      [
+        4690,
+        3954.5
+      ],
+      [
+        4754,
+        3959.0
+      ],
+      [
+        4818,
+        3961.5
+      ],
+      [
+        4882,
+        3964.0
+      ],
+      [
+        4946,
+        3966.5
+      ],
+      [
+        5010,
+        3968.0
+      ],
+      [
+        5070,
+        3969.0
+      ],
+      [
+        5138,
+        3975.0
+      ],
+      [
+        5202,
+        3975.5
+      ],
+      [
+        5219,
+        3976
+      ]
+    ],
+    "west": [
+      [
+        2241,
+        3918
+      ],
+      [
+        2242.5,
+        3860
+      ],
+      [
+        2241.0,
+        3796
+      ],
+      [
+        2240.0,
+        3732
+      ],
+      [
+        2239.0,
+        3668
+      ],
+      [
+        2237.5,
+        3604
+      ],
+      [
+        2237.0,
+        3540
+      ],
+      [
+        2235.5,
+        3476
+      ],
+      [
+        2236.5,
+        3412
+      ],
+      [
+        2234.5,
+        3348
+      ],
+      [
+        2234,
+        3325
+      ]
+    ]
+  },
+  "mapTileCount": 98,
+  "rawInputSha256": {
+    "1898-gazette.pdf": "50574b3c2b26db9613eb547e9d26ea3a1a46ef9005a160f7e31a740f829d7f84",
+    "2011-register.pdf": "4b9872edf1a78dc00f1e934706f15b0cc3634864d42310b7b5aea8d8e3f19a1f",
+    "wa-nullagine-1898-tiles.json": "23ca170d3f7dd8b5daef1850999c29a682f12ba73a0bb59d8e70af0a34bdf579"
+  },
+  "mapCanvasPixels": [
+    5735,
+    8874
+  ],
+  "independentPointCoordinates": {
+    "B1 1892 plate reading": [
+      119.409,
+      -21.707
+    ],
+    "Mount Edgar Gazetteer": [
+      120.16661,
+      -21.24253
+    ],
+    "Yandicoogina early township": [
+      120.17972,
+      -21.40612
+    ]
+  },
+  "linearTests": {
+    "B1 1892 to road district map corner km": 15.68344190837729,
+    "Mount Edgar Gazetteer to road district map corner km": 8.595827048494284,
+    "historic Yandicoogina one-mile-south point": [
+      120.17972,
+      -21.420654939473014
+    ],
+    "historic Yandicoogina one-mile-south point to read-out ENE line km": 10.149340015041112,
+    "historical township one-mile-south VERSUS Mount Edgar longitude order degrees": 0.013109999999997513,
+    "east published meridian": 129,
+    "mean tropical parallel 1898-12-31": -23.45241922382961
+  },
+  "notes": {
+    "en": "Approximate outline traced from the red roads-board lines on the Western Australian government map for 31 December 1898. The published 129° E meridian and the Tropic of Capricorn govern the long east and south limits. On this chart the red southern line is visibly offset from the dashed Tropic in places. The estimated 1898 mean astronomical parallel is an independent sensitivity check. Historical sources place B1 and Mount Edgar away from the mapped bends. The independently identified old Yandicoogina town is east of the modern Mount Edgar meridian, which conflicts with the sequence in the gazette. The trace neither relocates these controls nor establishes a resolved legal line at survey accuracy.",
+    "ja": "西オーストラリア官庁の1898年12月31日道路区図の赤線を転記した概略。東の法定境は東経129度、南の法定境は南回帰線。赤の区界は地図の南回帰線の破線と一部離れ、1898年末の天文平均回帰線は別の比較に用いた。別史料のB1とマウント・エドガーは原図の屈曲とずれ、当時のヤンディクージナ集落は現在のマウント・エドガー経線より東にあるため官報に書かれた順序と整合しない。通過点を補正しておらず、測量精度を主張しない。"
+  },
+  "existingWAOverlap": {
+    "wa-augusta-1900.geojson": {
+      "sha256": "2e585947016e3f4f0dd553c1fd6ba86cfd1ba0424e7be0fb80430c408db4a108",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    },
+    "wa-cottesloe-1900.geojson": {
+      "sha256": "038351c90cfb63c150e30f2dec3fe461b885019424a5fc5c5042e7b3c355ce37",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    },
+    "wa-kimberley-goldfield.geojson": {
+      "sha256": "e2cd6bae8705d767dbe70a4bba6168573e2537f7f47a61dfa462a675d0fc9ac9",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    },
+    "wa-minilya-1900.geojson": {
+      "sha256": "70d333fe88070a6c20eb8583777ac57ca6ddb9509edfb9a43b08c576dbdc4b36",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    },
+    "wa-south-perth-1900.geojson": {
+      "sha256": "1c6d1ba154c613da99e40ee494434d86a161cb49068784078c45091ead88901e",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    },
+    "wa-west-kimberley.geojson": {
+      "sha256": "312998539df249ec0bf65b4c303535461151d7cff6c705c6bf164ccbab47f8a0",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    },
+    "wa-wyndham.geojson": {
+      "sha256": "57bd52de3aace49cb269694ebae305c670037eb554da53e40c726dea4ca63059",
+      "overlapKm2": {
+        "plate-trace": 0.0,
+        "fixed-129-and-tropic": 0.0,
+        "fixed-axes-and-due-east-sensitivity": 0.0
+      }
+    }
+  },
+  "sourceUrls": {
+    "1898-07-08 Gazette p1993": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27",
+    "1898 State Library road board map": "https://purl.slwa.wa.gov.au/slwa_b1785522_3",
+    "1901 state Letters Patent p5": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1901_001.pdf/%24FILE/Gg1901_001.pdf?OpenElement=#page=5",
+    "boundary amendment register Nullagine": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg2011_191.pdf/%24FILE/Gg2011_191.pdf?OpenElement=#page=99",
+    "USNO Circular 179 mean obliquity formula": "https://aa.usno.navy.mil/downloads/Circular_179.pdf"
+  },
+  "plateSouthLatitudeRange": [
+    -23.463387002997457,
+    -23.40768800295298
+  ],
+  "tropicRedVersusDash": {
+    "rawPixelStations": [
+      [
+        2418,
+        3915.5,
+        3909.5
+      ],
+      [
+        2462,
+        3915.5,
+        3908
+      ],
+      [
+        2506,
+        3915,
+        3906.5
+      ],
+      [
+        2557,
+        3914,
+        3904.5
+      ],
+      [
+        2611,
+        3913,
+        3903.5
+      ],
+      [
+        2649,
+        3913,
+        3902.5
+      ],
+      [
+        2730,
+        3911.5,
+        3901.5
+      ],
+      [
+        2790,
+        3911.5,
+        3902
+      ],
+      [
+        2890,
+        3910,
+        3903
+      ],
+      [
+        2958,
+        3909,
+        3902.5
+      ],
+      [
+        3000,
+        3908.5,
+        3902.5
+      ],
+      [
+        3112,
+        3907.5,
+        3902
+      ],
+      [
+        3190,
+        3907,
+        3902.5
+      ],
+      [
+        3330,
+        3906.5,
+        3902
+      ],
+      [
+        3448,
+        3910,
+        3906
+      ],
+      [
+        3542,
+        3913.5,
+        3908.5
+      ],
+      [
+        3750,
+        3921,
+        3915.5
+      ],
+      [
+        3800,
+        3923,
+        3917
+      ],
+      [
+        3928,
+        3928,
+        3920
+      ],
+      [
+        4030,
+        3932,
+        3923.5
+      ],
+      [
+        4160,
+        3937,
+        3929.5
+      ],
+      [
+        4268,
+        3940.5,
+        3934.5
+      ],
+      [
+        4392,
+        3945.5,
+        3939.5
+      ],
+      [
+        4505,
+        3949.5,
+        3944.5
+      ],
+      [
+        4619,
+        3954.5,
+        3947.5
+      ],
+      [
+        4805,
+        3961.5,
+        3957.5
+      ],
+      [
+        4899,
+        3965,
+        3961
+      ],
+      [
+        5165,
+        3975.5,
+        3972
+      ]
+    ],
+    "verifiedLongitudeSpan": [
+      120.126012,
+      128.824834
+    ],
+    "cameraLayer": "Red district line and black dashed Tropic sampled independently",
+    "redJunctionsClosedAt": {
+      "westPixel": [
+        2241,
+        3918
+      ],
+      "eastPixel": [
+        5219,
+        3976
+      ]
+    },
+    "blackDashJunctions": "The dashed line passes those limits on the sheet. The western red upright and eastern drawn edge close against the red line. No administrative enclosure is inferred from black dashes under printed labels or lake hatching.",
+    "maxSourcePixelOffset": 10.5,
+    "minSourcePixelOffset": 3.5,
+    "sourceGroundKmApproxRange": [
+      1.094,
+      3.367
+    ],
+    "interpolatedBandOverSampledSpanKm2": 1740.702,
+    "scientificCaveat": "The band approximates area between measured pairs over their sampled longitude span. Black dashes under map print are interpolated only to estimate this difference. It is independent of the full-polygon difference against the astronomical parallel."
+  },
+  "pointQA": {
+    "Nullagine centre": {
+      "xy": [
+        120.108,
+        -21.887
+      ],
+      "inside": {
+        "plate-trace": true,
+        "fixed-129-and-tropic": true,
+        "fixed-axes-and-due-east-sensitivity": true
+      }
+    },
+    "Marble Bar centre": {
+      "xy": [
+        119.746,
+        -21.177
+      ],
+      "inside": {
+        "plate-trace": false,
+        "fixed-129-and-tropic": false,
+        "fixed-axes-and-due-east-sensitivity": false
+      }
+    },
+    "B1 1892 reading of uncertain identity": {
+      "xy": [
+        119.409,
+        -21.707
+      ],
+      "inside": {
+        "plate-trace": false,
+        "fixed-129-and-tropic": false,
+        "fixed-axes-and-due-east-sensitivity": false
+      }
+    },
+    "Mount Edgar Gazetteer": {
+      "xy": [
+        120.16661,
+        -21.24253
+      ],
+      "inside": {
+        "plate-trace": false,
+        "fixed-129-and-tropic": false,
+        "fixed-axes-and-due-east-sensitivity": false
+      }
+    },
+    "early Yandicoogina one statute mile south": {
+      "xy": [
+        120.17972,
+        -21.420654939473014
+      ],
+      "inside": {
+        "plate-trace": false,
+        "fixed-129-and-tropic": false,
+        "fixed-axes-and-due-east-sensitivity": false
+      }
+    },
+    "border-interior 128.5E 23.2S": {
+      "xy": [
+        128.5,
+        -23.2
+      ],
+      "inside": {
+        "plate-trace": true,
+        "fixed-129-and-tropic": true,
+        "fixed-axes-and-due-east-sensitivity": true
+      }
+    },
+    "southern negative control 125E 23.6S": {
+      "xy": [
+        125,
+        -23.6
+      ],
+      "inside": {
+        "plate-trace": false,
+        "fixed-129-and-tropic": false,
+        "fixed-axes-and-due-east-sensitivity": false
+      }
+    },
+    "eastern negative control 129.01E 22.2S": {
+      "xy": [
+        129.01,
+        -22.2
+      ],
+      "inside": {
+        "plate-trace": false,
+        "fixed-129-and-tropic": false,
+        "fixed-axes-and-due-east-sensitivity": false
+      }
+    }
+  },
+  "closedCandidates": {
+    "plate-trace": {
+      "closed": true,
+      "simple": true,
+      "valid": true
+    },
+    "fixed-129-and-tropic": {
+      "closed": true,
+      "simple": true,
+      "valid": true
+    },
+    "fixed-axes-and-due-east-sensitivity": {
+      "closed": true,
+      "simple": true,
+      "valid": true
+    }
+  },
+  "sharedBambooBoundary": {
+    "sourceSHA256": "03e6e34c9a75d2f7dad6be952b98888c7e0a3ae215c8abf53618fae722c3c82b",
+    "candidateSHA256": "d42bed2324b5164be3f9d66e31e83fca4610f61eef48789ca1d289a34b97ebe7",
+    "sharedKm": 916.8827273521439,
+    "areaKm2": 235252.89960180648,
+    "previousKm2": 227572.11823540172,
+    "differenceKm2": 7680.781520467324,
+    "overlapKm2": 0,
+    "preservedWestOfEdgar": true,
+    "northAxisCoordinates": [
+      120.16698606,
+      -21.24213416,
+      129,
+      -21.24213416
+    ],
+    "method": "WGS84 ellipsoid with reported straight lon-lat edges subdivided at maximum 0.025 degrees, preserving parallels",
+    "gainedKm2": 7680.781520467324,
+    "reducedKm2": 0,
+    "bambooKm2": 178854.76598039354,
+    "geometrySha256": "f8b4a4adfb6615d9dd962ebb88a1152606d7355fe5d65b7ef9bc5a574c11dc1e",
+    "vertices": 22,
+    "northMeridian": {
+      "title": "Landgate survey control register, Edgar, station 113770 (GDA2020)",
+      "titleJp": "Landgate測量点台帳、エドガー113770（GDA2020）",
+      "url": "https://gola.es.landgate.wa.gov.au/gola/gola.exe/stationsummary?PointNo=113770&Option=View"
+    },
+    "endsAtMeridian": 129,
+    "references": [
+      {
+        "title": "Western Australia Government Gazette, 8 July 1898, p. 1993, Nullagine district designation and limits",
+        "titleJp": "西オーストラリア官報、1898年7月8日1993頁、ヌラジン道路区の指定と境界",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_039.pdf/%24FILE/Gg1898_039.pdf?OpenElement=#page=27"
+      },
+      {
+        "title": "Western Australia Government Gazette, 22 July 1898, p. 2140, Nullagine limits reprinted",
+        "titleJp": "西オーストラリア官報、1898年7月22日2140頁、ヌラジン境界の再掲",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_041.pdf/%24FILE/Gg1898_041.pdf?OpenElement=#page=24"
+      },
+      {
+        "title": "Western Australia Government Gazette, 29 July 1898, p. 2183, Nullagine limits reprinted",
+        "titleJp": "西オーストラリア官報、1898年7月29日2183頁、ヌラジン境界の再掲",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1898_042a.pdf/%24FILE/Gg1898_042a.pdf?OpenElement=#page=3"
+      },
+      {
+        "title": "Western Australia Government Gazette, 4 September 1896, p. 1477, Bamboo district designation and limits",
+        "titleJp": "西オーストラリア官報、1896年9月4日1477頁、バンブー道路区の指定と境界",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1896_046.pdf/%24FILE/Gg1896_046.pdf?OpenElement=#page=9"
+      },
+      {
+        "title": "Western Australia Government Gazette, 18 March 1904, p. 763, new Marble Bar and Nullagine boundaries (Schedules 2–3)",
+        "titleJp": "西オーストラリア官報、1904年3月18日763頁、マーブルバーとヌラジンの新境界（第2・3附表）",
+        "url": "https://www.legislation.wa.gov.au/legislation/prod/gazettestore.nsf/FileURL/gg1904_016a.pdf/%24FILE/Gg1904_016a.pdf?OpenElement=#page=13"
+      }
+    ]
+  }
+}

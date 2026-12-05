@@ -221,7 +221,7 @@ test('district and village sources keep their own licences and visible credits',
 });
 
 test('gazetted Western Australian road districts switch tiers at federation and retain their verified boundary edges', async () => {
-  const records = HIST_ADMIN_GAP_RECORDS.filter(({ file }) => file.includes('western-australia'));
+  const records = HIST_ADMIN_GAP_RECORDS.filter(({ file }) => /hist-admin-recon-western-australia-a[12]\.js$/u.test(file));
   assert.deepEqual(records.map(({ tier }) => tier), [1, 2]);
   assert.ok(HIST_ADMIN_GAPS.includes(records[0]));
   assert.ok(!HIST_ADMIN_GAPS.includes(records[1]));
