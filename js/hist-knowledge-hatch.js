@@ -21,39 +21,50 @@ const multi = coordinates => ({ type: 'MultiPolygon', coordinates });
 const feature = geometry => ({ type: 'Feature', properties: {}, geometry });
 const collection = features => ({ type: 'FeatureCollection', features });
 
+export const hatchGeometry = { bboxOf, overlaps, polysOf, multi, feature, collection, polygonClipping,
+  preciseIntersection, preciseDifference, preciseUnion };
+
 /* Coverage targets are today's comparison ground. Political outlines can
    contain territorial waters; use the coast before measuring or shading them.
    Keep the dated source geometries themselves as the inputs for known ground. */
-function restrictToLand(polities, land) {
+function restrictToLand(polities, land, surface) {
   const masks = land.map(polygon => ({
     polygon, box: bboxOf([polygon]), shape: feature({ type: 'Polygon', coordinates: polygon }),
   }));
-  return polities.map(pol => ({
-    ...pol,
-    polys: pol.polys.flatMap(polygon => {
+  const referencePolities = surface ? [] : null;
+  const clipped = polities.map(pol => {
+    const baseline = [];
+    const polys = pol.polys.flatMap(polygon => {
       const box = bboxOf([polygon]);
       const candidates = masks.filter(mask => overlaps(box, mask.box));
-      if (!candidates.length) return [];
+      let reference = [];
       try {
         // Trim distant edges before the intersection. The rectangular cut lies
         // outside the target, including where a target edge spans its own box.
         const frame = box.map((value, index) => value + (index < 2 ? -1e-6 : 1e-6));
         const nearby = candidates.map(({ shape }) =>
           bboxClip(shape, frame).geometry.coordinates).filter(poly => poly.length);
-        return nearby.length ? polygonClipping.intersection([polygon], nearby) : [];
+        if (nearby.length) reference = polygonClipping.intersection([polygon], nearby);
       } catch (_) {
         const boundaries = candidates.map(mask => mask.shape);
         const mask = boundaries.length === 1 ? boundaries[0] : preciseUnion(collection(boundaries));
-        return mask ? polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry) : [];
+        if (mask) reference = polysOf(preciseIntersection(collection([feature(multi([polygon])), mask]))?.geometry);
       }
-    }),
-  }));
+      if (!surface) return reference;
+      for (const part of reference) baseline.push(part);
+      return surface.clip(polygon, box, reference);
+    });
+    referencePolities?.push({ ...pol, polys: baseline });
+    return { ...pol, polys };
+  });
+  return { polities: clipped, referencePolities: referencePolities || clipped, sources: surface ? [...surface.sources] : [] };
 }
 
-function subtractKnown(polys, records) {
+function subtractKnown(polys, records, clippedToLand) {
   const cuts = records.map(record => record.polygon);
   try {
-    const land = polygonClipping.union(polys);
+    // A single polygon from the land intersection is already normalized by the clipper.
+    const land = clippedToLand && polys.length === 1 ? polys : polygonClipping.union(polys);
     let missing;
     try { missing = polygonClipping.difference(land, ...cuts); }
     catch (_) { missing = polygonClipping.difference(land, polygonClipping.union(...cuts)); }
@@ -103,8 +114,13 @@ function gapLabel(polygons, resolution) {
  * The separately returned world measure retains exclusive cell ownership.
  */
 export function unknownGround(polities, units, opts = {}) {
-  if (opts.land) polities = restrictToLand(polities, opts.land);
-  const m = measure(polities, units, opts.res || KNOW.res);
+  const clippedToLand = !!opts.land;
+  const surface = clippedToLand ? restrictToLand(polities, opts.land, opts.surface)
+    : { polities, referencePolities: polities, sources: [] };
+  polities = surface.polities;
+  const res = opts.res || KNOW.res;
+  const m = measure(surface.referencePolities, units, res);
+  const datedMeasure = surface.sources.length ? measure(polities, units, res) : null;
   const resolution = opts.fineRes || KNOW.fineRes;
   const records = units.flatMap(unit => unit.polys.map(polygon => ({ polygon, box: bboxOf([polygon]) })));
   const areas = [], labels = [];
@@ -114,7 +130,7 @@ export function unknownGround(polities, units, opts = {}) {
     const covered = records.filter(record => boxes.some(box => overlaps(box, record.box)));
     let missing = pol.polys, fraction = 0;
     if (covered.length) {
-      const result = subtractKnown(pol.polys, covered);
+      const result = subtractKnown(pol.polys, covered, clippedToLand);
       missing = result.missing;
       if (!missing.length) continue;
       const total = area(multi(result.land));
@@ -130,5 +146,5 @@ export function unknownGround(polities, units, opts = {}) {
     const label = gapLabel(missing, resolution);
     if (label) labels.push({ type: 'Feature', geometry: { type: 'Point', coordinates: label }, properties });
   }
-  return { measure: m, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
+  return { measure: m, datedMeasure, surfaceSources: surface.sources, areas: { type: 'FeatureCollection', features: areas }, labels: { type: 'FeatureCollection', features: labels } };
 }

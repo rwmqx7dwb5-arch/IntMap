@@ -325,7 +325,9 @@ export function adminBrief(E) {
   const side = (x) => Object.assign({ date: isoOf(x.k), edge: x.edge }, x.dates && x.dates.raw ? { recordWrites: x.dates.raw } : {}, x.dates && x.dates.source ? { source: x.dates.source } : {}, x.dates && x.dates.derived ? { derived: x.dates.derived === true ? (x.dates.basis || true) : x.dates.derived } : {});
   /* (hist-coverage-approx-line) the record says the unit is stated but its outline is approximate — Atlas must not state the line as surveyed */
   const lineOf = (E.approx && E.approx.length) ? { approximateOutline: E.approx.map((x) => ({ from: isoOf(x.from), to: isoOf(x.to), note: x.note })) } : {};
-  return { ...lineOf, ...(E.record && E.record.survey ? { geometrySource: E.record.survey, transferSource: E.record.transfer } : {}), name: E.name, label: E.label, level: E.level, record: E.file, id: E.id, kind: E.record && E.record.survey ? 'official administrative boundaries' : E.record && E.record.reconstructed ? 'reconstructed by IntMap' : E.record && E.record.derived ? 'derived by IntMap' : E.record && E.record.gap ? 'surveyed atlas' : 'OpenHistoricalMap', from: side(E.from), to: side(E.to) };
+  const geometrySource = E.record?.survey || E.record?.geometrySource;
+  return { ...lineOf, ...(geometrySource ? { geometrySource } : {}), ...(E.record?.survey ? { transferSource:E.record.transfer } : {}),
+    name: E.name, label: E.label, level: E.level, record: E.file, id: E.id, kind: E.record && E.record.survey ? 'official administrative boundaries' : E.record && E.record.reconstructed ? 'reconstructed by IntMap' : E.record && E.record.derived ? 'derived by IntMap' : E.record && E.record.gap ? 'surveyed atlas' : 'OpenHistoricalMap', from: side(E.from), to: side(E.to) };
 }
 export function forAtlas(rec) {
   const N = rec.nation || {}, A = rec.admin || {};

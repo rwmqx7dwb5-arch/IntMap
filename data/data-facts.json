@@ -982,6 +982,23 @@
     "accuracy"
    ]
   },
+  "data/historical-coverage-faces/index.json": {
+   "cadence": "static",
+   "cadenceBasis": "derived",
+   "asOf": "2026-12-04T22:56:33Z",
+   "describes": {
+    "period": {
+     "start": "0701-01-01",
+     "end": "2007-10-07"
+    },
+    "extent": "World sample of first-tier administrative boundary relations from the supplied extracts",
+    "method": "Reuse OpenHistoricalMap member coordinates only when the overview simplifier, relation, tier and source date tags agree",
+    "resolution": "Original WGS84 source coordinates retained at their supplied precision",
+    "completeness": "Only reproducible first-tier source editions in the supplied extracts are packaged (35 retained; 11 refused)",
+    "accuracy": "Overview matching is exact. The compiler does not estimate historical surveying accuracy."
+   },
+   "unstated": []
+  },
   "data/land-mask.png": {
    "cadence": "P1Y",
    "cadenceBasis": "measured",
