@@ -1,0 +1,20 @@
+import { build } from '../scripts/build-hist-admin-recon.mjs';
+import { area } from '@turf/area';
+import { ptInPoly } from '../js/routing-ops.js';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import assert from 'node:assert/strict';
+
+const report=await build('top-level');
+const day=19000615;
+const northern=[60.1,75.2], southern=[54.88,72.03], water=[54,74.55];
+const rows=report.rows.filter(row=>row.unit.id==='RUE:Arkhangelsk');
+const geometry=row=>({type:'MultiPolygon',coordinates:row.polys});
+const sees=(row,point)=>ptInPoly(point,geometry(row));
+const island=rows.filter(row=>sees(row,northern));
+assert.equal(island.filter(row=>row.a<=day&&day<row.b).length,1,'exactly one record owns the island at 1900');
+assert.ok(island.every(row=>sees(row,southern)&&!sees(row,water)), 'the other island and Barents Sea stay distinct');
+assert.ok(island.some(row=>row.a<=18970615&&18970615<row.b),'the mainland census row cannot displace an unmatched offshore part');
+const dir=join(process.env.RUNNER_TEMP,'intmap-dev-job','novaya-zemlya');
+mkdirSync(dir,{recursive:true});
+writeFileSync(join(dir,'review.json'),JSON.stringify({report:report.report.records['RUE-north'],island:island.map(row=>({from:row.a,to:row.b,areaSqKm:area(geometry(row))/1e6,geometry:geometry(row)}))},null,2));

@@ -33,6 +33,7 @@ const adminDerivedOutputs = [
 ];
 
 const JOBS = Object.freeze({
+  'novaya-zemlya-review': { script: 'cloud-input/verify-novaya-zemlya.mjs', outputs: [], steps: [['--only', 'RUE']] },
   'hist-clio': {
     script: 'scripts/build-hist-clio.mjs',
     outputs: ['data/hist-clio.js', 'data/hist-eras-rest.js', 'scripts/histclio/review.json'],

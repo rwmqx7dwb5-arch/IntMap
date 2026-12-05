@@ -622,7 +622,7 @@ export function documentedPolityAt(evidence, rows, { from, to, located, nearby }
     rows.some((r) => r.rec === 'cs' && r.gw === evidence.gw && r.s <= from && r.e >= to);
 }
 
-async function build(region = TOP) {
+export async function build(region = TOP) {
   const regionKey = region === TOP ? null : region;
   const gap = gapOfRegion(region);
   const { dossiers, mods, bad } = await loadDossiers({ region });
