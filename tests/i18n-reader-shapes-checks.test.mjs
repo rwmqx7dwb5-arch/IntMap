@@ -46,9 +46,10 @@ const body = read('js/app-body.js');
 
 const CODES = new Set(['en', 'jp', 'ja', 'de', 'ru', 'es', 'fr', 'ko', 'zh', 'zh-hans']);
 function indexChains(src) {
+  const syntax = { ecmaVersion: 2025, locations: true };
   let ast;
-  try { ast = parse(src, { ecmaVersion: 2022, sourceType: 'script', locations: true }); }
-  catch { ast = parse(src, { ecmaVersion: 2022, sourceType: 'module', locations: true }); }
+  try { ast = parse(src, { ...syntax, sourceType: 'script' }); }
+  catch { ast = parse(src, { ...syntax, sourceType: 'module' }); }
   const intish = (x) => x && x.type === 'Literal' && typeof x.value === 'number' && Number.isInteger(x.value);
   const langTest = (x) => x && x.type === 'BinaryExpression' && (x.operator === '===' || x.operator === '==')
     && [x.left, x.right].some((s) => s.type === 'Literal' && typeof s.value === 'string' && CODES.has(s.value));
@@ -86,6 +87,7 @@ test('#R248 ① …and that test FIRES on the shape it was written for (#R228)',
      NOT be reported — a single language ternary with numeric arms is an offset, not a table. */
   const defect = "const specLabel=(f)=>f.lbl[HOST.lang==='jp'?1:HOST.lang==='de'?2:HOST.lang==='ru'?3:HOST.lang==='es'?4:0];";
   assert.ok(indexChains(defect).length > 0, 'the fourteenth-shape detector must fire on the shape');
+  assert.deepEqual(indexChains("import lines from './lines.json' with {type:'json'};\nconst n=lang==='jp'?1:lang==='de'?2:0;"), [2]);
   assert.equal(indexChains("const pad=(lang==='jp'?2:0);").length, 0, 'one ternary is an offset, not a language table');
   assert.equal(indexChains("const w=lang==='jp'?'A':'B';").length, 0, 'string arms are the two-branch audit\'s subject');
   /* ⚠ ONE hit, not two: the detector reports the OUTERMOST node of a chain (the inner ternary's own
