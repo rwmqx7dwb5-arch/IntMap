@@ -732,6 +732,8 @@ export const IntMapRefData = (function(){
      cite:"Famine Early Warning Systems Network (FEWS NET), Ethiopia Administrative Boundaries, geographic unit set version 298."},
     {n:"CIA — Ethiopia: provincial boundaries, January 1979",u:"https://maps-prod.lib.utexas.edu/maps/africa/txu-pclmaps-oclc-11302687-ethiopia_pol-1979.jpg",lic:"Public domain",credit:false,
      cite:"CIA, Ethiopia, Base 504020 1-79, Perry-Castañeda Library Map Collection, University of Texas Libraries."},
+    {n:"CIA — Ethiopia: western provincial boundaries, 1977",u:"https://www.loc.gov/item/94686091/",lic:"Public domain",credit:false,
+     cite:"CIA, Ethiopia, administrative divisions, Library of Congress no. 94686091. The 1976 and 1977 World Bank maps and the 1975 statistical returns corroborate the western divisions."},
     {n:"Directorate of Overseas Surveys — Kenya administrative boundaries in 1924",u:"https://iebc.or.ke/uploads/resources/oep20PEuYn.pdf#page=44",lic:"Terms not stated for the map reproduction",credit:false,
      cite:"D.O.S. (Misc) 3504, reproduced as map 4 in the 2010 report of the Interim Independent Boundaries Review Commission. Kenya Proclamation No. 54 of 1924."},
     {n:"Stiffe — survey of Hormuz Island, 1874",u:"https://www.qdl.qa/en/archive/81055/vdc_100023320860.0x000002",lic:"Public domain",credit:false,
