@@ -313,10 +313,10 @@
      "end": "2019-12-31",
      "note": "the publisher states 1886 to 2019 (1816 for CShapes-Europe, which this bundle does not carry); measured on the bundle: first start 1886-01-01, last end 2019-12-31"
     },
-    "extent": "the borders of independent states and dependent territories (publisher statement); 742 records in the committed bundle (measured)",
+    "extent": "the borders of independent states and dependent territories (publisher statement); 744 records in the committed bundle (measured)",
     "method": "border changes coded from published sources: the Territorial Change Dataset (Tir et al. 1998), with the boundary encyclopedias of Biger (1995) and Brownlie (1979) named by the publisher",
     "completeness": {
-     "records": 742,
+     "records": 744,
      "polityCodes": 254,
      "note": "Each geometry applies only during its recorded interval. Unmapped places and dates have no territorial assignment from this bundle."
     }
@@ -488,13 +488,13 @@
    "asOf": null,
    "describes": {
     "period": {
-     "start": "1937",
-     "end": "1952-01-01"
+     "start": "1900",
+     "end": "2000"
     },
-    "extent": "First-level regions of Madagascar in 1937 and the five provinces documented in 1947–1952",
-    "method": "Join reviewed interior lines between historically attested units to an independent physical coastline. Use the contemporary gazettes for membership, and distinguish the 1932 organization from the provinces established in 1947.",
+    "extent": "First-level archival subdivisions of Ethiopia, Kenya, Madagascar, Persia and Iran, and Saudi Arabia, in their individually documented periods",
+    "method": "Trace reviewed internal boundaries on the contemporary maps and check administrative rank and membership in the official records. For coastal subdivisions, close the reviewed interior joins on an independently documented coastline.",
     "resolution": "Shared archival lines at the scale of each source and the independent Natural Earth 1:10,000,000 coast",
-    "completeness": "Madagascar and the verified coastal islands. In 1937, only closed regions with a unique historical assignment are included. The later provinces cover the principal island, Nossi-Bé and Sainte-Marie."
+    "completeness": "Arsi in 1975–1976, Arsi and Shewa in 1979, nine federal Ethiopian regions and two city administrations in 1995–2000, the 1924 Northern Frontier Province, Hormuz in 1900–1908 and the documented 1910 mainland of Astarabad, two Iranian subdivisions, three Saudi mainland provinces and the two main Farasan Islands of Jazan during their reviewed dates, reviewed Malagasy regions and provinces in 1937 and 1947–1951, and Madagascar’s six provinces including both main offshore islands in 1957–1960."
    },
    "unstated": [
     "accuracy"
@@ -507,12 +507,12 @@
    "describes": {
     "period": {
      "start": "1937",
-     "end": "1937"
+     "end": "1976"
     },
-    "extent": "Reviewed districts of Madagascar in the 1937 snapshot",
-    "method": "Read published district borders that close on shared interior lines and match the historical district names in dated official records. The source footprint and its coastline contribute no coordinates. The date is the documented snapshot year.",
+    "extent": "Reviewed districts in Madagascar in 1937, 1948–1951 and 1957–1960 and the three Awrajas of Arsi in 1976",
+    "method": "Read district borders on shared interior lines and match the names to dated official records. The 1937 source perimeter contributes no coordinates. For the two later island districts the official maps establish membership and the provincial coastline supplies the geometry.",
     "resolution": "Full reviewed interior coordinates as stored, with no further simplification. The source digitization remains approximate.",
-    "completeness": "Only districts whose names, tier and closed outlines have been independently reviewed are included."
+    "completeness": "Closed districts whose names and tier have been independently reviewed, including the main islands of Nossi-Bé and Sainte-Marie in 1948–1951 and 1957–1960 and Arsi’s three Awrajas in 1976."
    },
    "unstated": [
     "accuracy"
