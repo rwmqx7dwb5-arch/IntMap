@@ -14,11 +14,28 @@
   "landReview": {
     "detail": "The georeferenced chart shows salt flats on the Buzachi land side of the shore at all fourteen inspected grid-cell centres. The atlas legend distinguishes solonchak and wetlands from waters.",
     "administrativeCrossCheck": {
-      "title": "СССР. Административная карта",
+      "title": "Союз ССР. Политико-административная карта",
       "publisher": "Главное управление геодезии и картографии",
       "year": 1950,
-      "record": "https://elib.rgo.ru/bitstream/123456789/236718/1/AII_6_12_k_008725.pdf#page=3",
-      "finding": "The administrative line puts Buzachi and Mangyshlak in Guryev Oblast. Use the detailed naval plate for the shoreline."
+      "scale": 5000000,
+      "record": "https://elib.rgo.ru/handle/123456789/236718",
+      "sheet": "https://elib.rgo.ru/bitstream/123456789/236718/1/AII_6_12_k_008725.pdf#page=3",
+      "pdfSha256": "e3607a108785ee3dc0573401c9dfe550428a06e05e82d1f6c9cbb866ce250f01",
+      "finding": "The administrative line puts Buzachi and Mangyshlak in Guryev Oblast. The detailed naval plate supplies the shoreline.",
+      "registrationCheck": {
+        "graticuleCrossings": 11,
+        "leaveOneOutRmsPixels": 1.571,
+        "controlCentresInside": 13,
+        "controlCentresTested": 14,
+        "sheetOutlineAreaKm2": 276055
+      },
+      "officialRegister": {
+        "record": "https://djvu.online/file/Fz1iogeqIFyU6",
+        "printedPage": 31,
+        "asOf": "1951-01-01",
+        "declaredOblastAreaKm2": 261300,
+        "finding": "Mangistausky and Shevchenkovsky districts are in Guryev Oblast. The coarser 1950 whole-oblast line remains an independent check because its trace exceeds the declared area by about 5.6 percent."
+      }
     },
     "confirmedCentres": [
       [54.125, 45.125],

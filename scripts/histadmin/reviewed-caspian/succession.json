@@ -4,6 +4,8 @@
     {
       "date": "1938-01-15",
       "source": "https://dspace.nplg.gov.ge/bitstream/1234/466289/1/Zaria_Vostoka_1938_N14.pdf#page=2",
+      "archiveLocator": "Атырауский областной государственный архив, ф. 855, оп. 1, д. 32, л. 8 (Kazakh CEC implementation resolution of 14 February 1938)",
+      "registerCrossCheck": "https://djvu.online/file/Fz1iogeqIFyU6",
       "change": "The Supreme Soviet recorded the division of West Kazakhstan Oblast into West Kazakhstan and Guryev oblasts."
     },
     {
@@ -15,6 +17,7 @@
       "date": "1944-05-11",
       "source": "https://pubhtml5.com/poge/bdgd/basic/151-200",
       "locator": "printed page 164",
+      "archiveLocator": "Атырауский областной государственный архив, ф. 855, оп. 2, д. 61, л. 296",
       "change": "Creation of Kzyl-Kugin District in Guryev brought over two Uil councils from Aktobe and councils from Taipak in West Kazakhstan."
     },
     {
@@ -45,6 +48,8 @@
     {
       "date": "1988-06-02",
       "source": "https://arkalyk-ounb2.kz/ru/o-nas/o-nas-2.html",
+      "archiveIndex": "https://www.atyrau-city.kz/index.php?l=r&rn=47&sl=1&uid=division",
+      "archiveLocator": "Прикаспийская коммуна, 12 July 1988, item 35 in the state archive repertory",
       "change": "Mangyshlak Oblast was abolished. Its territory was transferred back to Guryev."
     },
     {
