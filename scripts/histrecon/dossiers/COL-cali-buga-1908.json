@@ -11,6 +11,7 @@
   "COL-ADM2-7082276B32366816455434",
   "COL-ADM2-7082276B32711967571175",
   "COL-ADM2-7082276B33285563238152",
+  "COL-ADM2-7082276B333930671770",
   "COL-ADM2-7082276B33539636068872",
   "COL-ADM2-7082276B34643153596427",
   "COL-ADM2-7082276B37421860048311",
@@ -37,7 +38,7 @@
   "from": "1908-10-01",
   "to": "1910-04-30"
  },
- "polityNote": "The Republic of Colombia. The departments of Cali and Buga were in force from Decree 916 on 1 October 1908 until their merger into Valle on 1 May 1910. Present-day municipalities approximate the documented membership where their local jurisdiction can be followed.",
+ "polityNote": "The Republic of Colombia. Decrees 916 and 995 were both in force from 1 October 1908. This dossier locates Cali, Buga and the Pacific tract of Popayán until the reorganisation of 1 May 1910, where contemporary membership can be traced to present-day districts.",
  "units": [
   {
    "id": "COL:CaliDepartment@1908",
@@ -56,12 +57,10 @@
       "COL-ADM2-7082276B28574289150765",
       "COL-ADM2-7082276B32711967571175",
       "COL-ADM2-7082276B33285563238152",
-      "COL-ADM2-7082276B33539636068872",
       "COL-ADM2-7082276B34643153596427",
       "COL-ADM2-7082276B37421860048311",
       "COL-ADM2-7082276B49686436836196",
       "COL-ADM2-7082276B51677864129735",
-      "COL-ADM2-7082276B54920381077672",
       "COL-ADM2-7082276B61798378462298",
       "COL-ADM2-7082276B72857503251060",
       "COL-ADM2-7082276B82326475607220"
@@ -71,6 +70,16 @@
        "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=9",
        "title": "Diario Oficial — Decreto 916 de 1908, articles 19, 20 and 27",
        "says": "Article 19 names the municipalities of Cali, Jamundí, Pavas, Dagua, Vijes, Yumbo, Palmira, Candelaria, Florida, Pradera, Buenaventura, Anchicayá, Centro, Micay, Naya and Timbiquí in the department of Cali."
+      },
+      {
+       "url": "https://www.bibliotecadigitaldebogota.gov.co/resources/2095158/",
+       "title": "Diario Oficial 13,399 — Decreto 995 de 1908, artículos 2 y 8",
+       "says": "Article 2 assigns the Pacific tract to Popayán, bounded from the mouth of the Naya along the river to the Western Cordillera, then south along the divide to the headwaters of the Guapi. Article 8 makes it effective on 1 October 1908."
+      },
+      {
+       "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=10",
+       "title": "Diario Oficial — Decreto 1181 de 1908, artículos 14 y 16",
+       "says": "Article 14 confirms Guapi, Timbiquí and Naya within Popayán. Article 16 places the southern edge of Buenaventura in Cali at the Naya river and records its corregimientos."
       },
       {
        "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15",
@@ -90,9 +99,9 @@
      ],
      "line": {
       "certainty": "approximate",
-      "note": "The legal membership is documented. Present-day municipal geometry approximates the historical extent. The department’s finer coastal and rural boundaries are not verified."
+      "note": "The Naya is documented as the southern boundary of Cali on the coast. Present-day municipal outlines approximate the territorial assignments and follow the bounds of the represented districts."
      },
-     "dateNote": "Decree 916 took effect on 1 October 1908. Decree 340 created Valle on 1 May 1910."
+     "dateNote": "Decrees 916 and 995 took effect on 1 October 1908. Decree 1181 confirms the Naya boundary and Pacific jurisdiction. Decree 340 created Valle on 1 May 1910."
     }
    ]
   },
@@ -161,17 +170,72 @@
      "dateNote": "Decree 916 took effect on 1 October 1908. Decree 340 created Valle on 1 May 1910."
     }
    ]
+  },
+  {
+   "id": "COL:PopayanDepartment@1908-Pacific",
+   "names": {
+    "en": "Popayán Department",
+    "ja": "ポパヤン県",
+    "local": "Departamento de Popayán"
+   },
+   "spans": [
+    {
+     "from": "1908-10-01",
+     "to": "1910-05-01",
+     "precision": "day",
+     "atoms": [
+      "COL-ADM2-7082276B333930671770",
+      "COL-ADM2-7082276B33539636068872",
+      "COL-ADM2-7082276B54920381077672"
+     ],
+     "sources": [
+      {
+       "url": "https://www.bibliotecadigitaldebogota.gov.co/resources/2095158/",
+       "title": "Diario Oficial 13,399 — Decreto 995 de 1908, artículos 2 y 8",
+       "says": "Article 2 assigns the Pacific tract to Popayán, bounded from the mouth of the Naya along the river to the Western Cordillera, then south along the divide to the headwaters of the Guapi. Article 8 makes it effective on 1 October 1908."
+      },
+      {
+       "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=10",
+       "title": "Diario Oficial — Decreto 1181 de 1908, artículos 14 y 16",
+       "says": "Article 14 confirms Guapi, Timbiquí and Naya within Popayán. Article 16 places the southern edge of Buenaventura in Cali at the Naya river and records its corregimientos."
+      },
+      {
+       "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15",
+       "title": "Decree 340 of 1910, articles 2 and 7",
+       "says": "Cali and Buga join into the new Departamento del Valle from 1 May 1910."
+      }
+     ],
+     "line": {
+      "certainty": "approximate",
+      "note": "This reconstruction depicts the documented Pacific part of Popayán. Modern municipal outlines locate the Guapi, Timbiquí and Micay tract. Other parts of the department require independent geographical evidence."
+     },
+     "dateNote": "Decree 995 is effective from 1 October 1908. The Department of Cauca replaces this department when the territorial reorganisation takes effect on 1 May 1910."
+    }
+   ]
   }
  ],
  "atomsOutside": [],
  "unresolved": [
   {
-   "what": "Precise municipal outlines for Anchicayá, Centro and Naya in the 1908 department of Cali",
+   "what": "The internal bounds of Anchicayá and Centro within the coastal administration",
    "checked": [
-    "Diario Oficial, Decreto 916 article 19 and Archivo General de la Nación, Decreto 4 de 1908 on Naya",
+    "Decrees 916, 995 and 1181",
     "geoBoundaries gbOpen Colombia ADM2 release 9469f09"
    ],
-   "why": "The contemporary decree names these municipalities. Their full 1908 boundaries are not independently mapped in the present-day municipal fabric."
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Diario Oficial 13,399 — Decreto 995 de 1908, artículos 2 y 8",
+     "url": "https://www.bibliotecadigitaldebogota.gov.co/resources/2095158/",
+     "lacks": "Article 2 describes the outer Pacific tract without single-district boundary courses within Buenaventura."
+    },
+    {
+     "source": "Diario Oficial — Decreto 1181 de 1908, artículos 14 y 16",
+     "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=10",
+     "lacks": "Article 16 gives the district names, the seat and the outer Naya but no bounds between the subdivisions."
+    }
+   ],
+   "why": "The territorial division identifies the outer departmental jurisdiction; the internal boundary records for these smaller districts remain unlocated."
   },
   {
    "what": "The full footprints of 1908 districts now divided among later districts of Buga and its neighbours",
@@ -179,7 +243,20 @@
     "Diario Oficial, Decreto 916 article 20 and DANE historical municipal tables",
     "geoBoundaries gbOpen Colombia ADM2 release 9469f09"
    ],
-   "why": "The old names identify the principal areas. Some subsequent transfers and rural boundaries are not spatially resolved by the surviving evidence."
+   "why": "The old names identify the principal areas. Some subsequent transfers and rural boundaries are not spatially resolved by the surviving evidence.",
+   "reason": "unstated-in-every-source",
+   "searched": [
+    {
+     "source": "Diario Oficial — Decreto 916 de 1908, artículo 20",
+     "url": "https://www.camara.gov.co/wp-content/uploads/2025/06/Normatividad-vigente.pdf#page=9",
+     "lacks": "The departmental list names the municipalities without the internal courses of the individually listed districts."
+    },
+    {
+     "source": "DANE, Municipios y cabeceras municipales",
+     "url": "https://biblioteca.dane.gov.co/media/libros/LD_70129_1985_EJ_3.PDF#page=11",
+     "lacks": "The municipal tables state the municipal successions and provide no boundary coordinates along the parcels subsequently split."
+    }
+   ]
   }
  ]
 }

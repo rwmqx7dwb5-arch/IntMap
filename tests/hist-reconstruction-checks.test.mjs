@@ -12,6 +12,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkDossier, norm } from '../scripts/histrecon/dossier-check.mjs';
+import * as reconBuild from '../scripts/build-hist-admin-recon.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -61,6 +62,48 @@ test('③ an atom withheld for a window is accepted only when an unresolved entr
   assert.ok(checkDossier(d, CAT).err.some((m) => /checked/.test(m)));
 });
 
+test('documented polity evidence is confined to one whole atom, a dated span and its cited documents', () => {
+  const fixture = () => {
+    const d = structuredClone(good());
+    const span = d.units[2].spans[0];
+    span.to = '2010-01-01';
+    d.units[2].spans.push({ ...span, from: span.to, to: null });
+    span.polityEvidence = { atom: 'A3', gw: 123, sourceUrls: [src[0].url] };
+    return { d, span };
+  };
+  assert.deepEqual(checkDossier(fixture().d, CAT).err, []);
+  const invalid = [
+    (s) => { s.polityEvidence.atom = 'A1'; },
+    (s) => { s.atoms.push('A1'); },
+    (s) => { s.to = null; },
+    (s) => { s.from = '2000-02-30'; },
+    (s) => { s.polityEvidence.gw = '123'; },
+    (s) => { s.polityEvidence.sourceUrls = []; },
+    (s) => { s.polityEvidence.sourceUrls = ['https://example.org/unlisted']; },
+    (s) => { s.clipBounds = [0, 0, 1, 1]; },
+  ];
+  for (const change of invalid) {
+    const { d, span } = fixture();
+    change(span);
+    assert.ok(checkDossier(d, CAT).err.some((m) => m.includes('polityEvidence')));
+  }
+});
+
+test('documented polity evidence answers only within its span, without direct or nearby era observations', () => {
+  const interval = { from: 19910812, to: 19911101 };
+  const evidence = { ...interval, gw: 816 };
+  const era = [{ rec: 'cs', gw: 816, s: 19750501, e: 20191231 }];
+  const observed = { ...interval, located: 0, nearby: 0 };
+  const admits = (query, rows = era, proof = evidence) => reconBuild.documentedPolityAt(proof, rows, query);
+  assert.equal(admits(observed), true);
+  for (const outside of [{ from: 19910811 }, { to: 19911102 }, { located: 1 }, { nearby: 1 }, { nearby: 2 }]) {
+    assert.equal(admits({ ...observed, ...outside }), false);
+  }
+  assert.equal(admits(observed, [{ ...era[0], gw: 811 }]), false);
+  assert.equal(admits(observed, [{ ...era[0], e: 19911031 }]), false);
+  assert.equal(admits(observed, [], null), false);
+});
+
 test('dates: a year-precision date means its first day and never a day nobody stated', () => {
   assert.equal(norm('1984'), '1984-01-01');
   assert.equal(norm('1984-02'), '1984-02-01');
@@ -97,4 +140,44 @@ test('the shipped rows carry a date record, an English name and a dossier source
     assert.ok(s && s.raw && s.precision, 'row ' + i + ' has a start');
     if (!s.derived) assert.equal(String(s.raw).length, s.precision === 'year' ? 4 : s.precision === 'month' ? 7 : 10, 'row ' + i + ' writes its start at the precision it was stated');
   });
+});
+
+test('the Naya separates the two documented coastal departments up to the 1910 reorganisation', async () => {
+  const { shapesAt } = await import('../js/border-provenance.js');
+  function bundle(file, key) {
+    const scope = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8'), scope);
+    return scope[key] || scope.window[key];
+  }
+  function observed(bundle, property, id) {
+    const row = bundle.feats.find(feature => feature[property] === id);
+    assert.ok(row, id);
+    return {
+      from: row[2] * 10000 + row[3] * 100 + row[4],
+      until: row[5] * 10000 + row[6] * 100 + row[7],
+      feature: { geometry: { type: 'MultiPolygon', coordinates: row[8].map(part => part.map(ref => bundle.rings[ref])) } },
+    };
+  }
+  const reconstruction = bundle('hist-admin-recon.js', '__HISTADMRECON');
+  const ohm = bundle('hist-admin1.js', '__HISTADM1');
+  const original = [
+    observed(reconstruction, 11, 'COL:CaliDepartment@1908'),
+    observed(reconstruction, 11, 'COL:PopayanDepartment@1908-Pacific'),
+  ];
+  const succession = [observed(ohm, 10, 2898414), observed(ohm, 10, 2898587)];
+  for (const record of original) {
+    assert.equal(record.from, 19081001);
+    assert.equal(record.until, 19100501);
+  }
+  for (const record of succession) assert.equal(record.from, 19100501);
+  for (const [lng, lat, side] of [
+    [-77.0296, 3.8801, 0], // Buenaventura
+    [-77.2465, 2.8466, 1], // López de Micay
+    [-77.6655, 2.7734, 1], // Timbiquí
+    [-77.8869, 2.5717, 1], // Guapi
+  ]) {
+    const position = { lng, lat };
+    for (const [index, record] of original.entries()) assert.equal(shapesAt([record.feature], position, 0).length, Number(side === index));
+    for (const [index, record] of succession.entries()) assert.equal(shapesAt([record.feature], position, 0).length, Number(side === index));
+  }
 });

@@ -6,6 +6,7 @@
    the merge of every part, rewritten after each region build (scripts/build-hist-admin-recon.mjs mergeWithheld). */
 import path from 'node:path';
 import { cacheDir } from './atoms/ne-admin1.mjs';
-export const withheldFile = () => path.join(cacheDir(), 'recon-withheld.json');
+const withheldDir = () => process.env.INTMAP_HISTRECON_WITHHELD_DIR || cacheDir();
+export const withheldFile = () => path.join(withheldDir(), 'recon-withheld.json');
 /** one region's part — `region` null for the dossiers without a region */
-export const withheldPartFile = (region) => path.join(cacheDir(), 'recon-withheld.' + (region || 'top-level') + '.json');
+export const withheldPartFile = (region) => path.join(withheldDir(), 'recon-withheld.' + (region || 'top-level') + '.json');
