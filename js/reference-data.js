@@ -642,6 +642,7 @@ export const IntMapRefData = (function(){
        no subdivision line in a past year is one the record is still silent about, not one that had
        no subdivisions. */
     {n:'OpenHistoricalMap (CC0 1.0)',u:'https://www.openhistoricalmap.org/',lic:'CC0 1.0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',credit:false},
+    {n:'Polish official gazette — 1919 voivodeship names',u:'https://eli.gov.pl/api/acts/DU/1919/395/text.html',lic:'Official legislation (Polish Copyright Act, Art. 4)',licUrl:'https://www.wipo.int/wipolex/en/legislation/details/22307',credit:false},
     /* ⚠ (#R669) AND WHERE OHM IS SILENT, THE MAP SAYS WHOSE RECORD IT USED INSTEAD. Measured
        2026-09-10, OHM holds 53 of the 68 classical provinces of Japan and no relation at all for
        the other fifteen — 陸奥 出羽 信濃 越後 上野 下野 美濃 飛騨 若狭 越前 加賀 能登 越中 佐渡

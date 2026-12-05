@@ -79,7 +79,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { registry, harvestTags, shipTags } from './histadmin/langs.mjs';
 import { classesOf, membersOf, resolve as resolveClassSpans } from './histadmin/class-dates.mjs';
-import { itemVerdicts, fillNames, chineseTags, missingByTag } from './histadmin/names.mjs';
+import { itemVerdicts, fillNames, chineseTags, missingByTag, reviewedLabels } from './histadmin/names.mjs';
 import { labelsFor, labelsByTag } from './histadmin/wikidata.mjs';
 import { plainLabel } from './histeras/match.mjs';
 import { geometryOf, repoolGeometry, generatedPrecision } from './histborders/precision.mjs';
@@ -675,6 +675,7 @@ function check() {
     bad.push(nameless + ' features carry no name in any language, over the ceiling of ' + NAMELESS_MAX
       + ' — a unit with no name has no label and answers a click with a blank');
 
+  bad.push(...reviewedLabels(allFeats, readEdges(ROOT)).problems);
   if (bad.length) {
     console.error('hist-admin: ' + bad.length + ' problem(s)');
     for (const b of bad.slice(0, 25)) console.error('  ' + b);
@@ -741,6 +742,8 @@ function upstreamNames(t) {
  */
 async function nameStage(units) {
   await converters();   /* (#R695) the Chinese rule below is sync; this is where its dependency is settled */
+  const ledger = readEdges(ROOT);
+  for (const u of units) if (u.write) reviewedLabels(u.feats, ledger, {apply: true});
   const claims = [];
   for (const u of units) for (const f of u.feats) {
     const t = u.tagsById.get(f[10]); if (!t) continue;
@@ -1308,6 +1311,25 @@ function withdrawnOnly() {
   }
 }
 
+function refreshReviewedLabels() {
+  const ledger = readEdges(ROOT);
+  const units = tiers().map(tier => {
+    const file = path.join(ROOT, tier.file);
+    const w = {};
+    new Function('window', fs.readFileSync(file, 'utf8'))(w);
+    const data = w[tier.global];
+    const {changed} = reviewedLabels(data.feats, ledger, {apply: true});
+    return {tier, file, data, changed};
+  });
+  const {problems} = reviewedLabels(units.flatMap(u => u.data.feats), ledger);
+  if (problems.length) throw new Error(problems.join('\n'));
+  for (const {tier, file, data, changed} of units) {
+    if (!changed) continue;
+    fs.writeFileSync(file, 'window.' + tier.global + '=' + JSON.stringify(data) + ';\n');
+    console.error('· wrote ' + tier.file + ' — ' + changed + ' reviewed label column(s)');
+  }
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
 if (args.includes('--check')) check();
 else if (args.includes('--withdrawn')) withdrawnOnly();
@@ -1315,6 +1337,7 @@ else if (args.includes('--edges')) refreshEdges().catch(e => { console.error('FA
 else if (args.includes('--topology-only')) topologyOnly();
 else if (args.includes('--precision-only')) precisionOnly();
 else if (args.includes('--dates')) refreshDates().catch(e => { console.error('FAILED', e); process.exit(1); });
+else if (args.includes('--reviewed-labels')) refreshReviewedLabels();
 else if (args.includes('--names')) refreshNames().catch(e => { console.error('FAILED', e); process.exit(1); });
 else main().catch(e => { console.error('FAILED', e); process.exit(1); });
 }

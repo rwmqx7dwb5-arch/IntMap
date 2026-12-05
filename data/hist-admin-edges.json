@@ -1,6 +1,34 @@
 {
  "v": 1,
  "note": "Reviewed handovers for the subdivision record (data/hist-admin{1,2,3}.js). `found` is every succession OpenHistoricalMap ties by ONE event (the last row of one unit and the first row of another carry the same end_date:event / start_date:event) whose two statements name different years — refreshed by node scripts/build-hist-admin1.mjs --edges. `reviewed` moves both edges to a day Wikidata states for one of the two units AND the historical record (`history`) agrees with; the rows keep upstream's own words and carry the correction beside them (`dates[id].<edge>.corrected`). `refuted` leaves a finding as upstream wrote it, with the reason. `facts` is what Wikidata states at day precision for the reviewed units. Gate: npm run check:histfidelity. See scripts/histadmin/edges.mjs. `withdrawn` (hist-findings-sweep) lists relations upstream draws as a subdivision that the historical record shows was no unit of government; each is taken out of the tier that ships it, with the history that refutes it and what the OpenHistoricalMap tiles draw for it.",
+ "labels": [
+  {
+   "id": 2741463,
+   "source": "https://eli.gov.pl/api/acts/DU/1919/395/text.html",
+   "cite": "Dz.Pr.P.P. 1919 nr 65 poz. 395, art. 1 and annex IV",
+   "fields": {
+    "name": [
+     "Wojewodztwo lubelskie",
+     "Województwo Lubelskie"
+    ]
+   }
+  },
+  {
+   "id": 2741475,
+   "source": "https://eli.gov.pl/api/acts/DU/1919/395/text.html",
+   "cite": "Dz.Pr.P.P. 1919 nr 65 poz. 395, art. 1 and annex II (which also spells the city Łódź)",
+   "fields": {
+    "name": [
+     "Wojewodztwo łódzkie",
+     "Województwo Łódzkie"
+    ],
+    "en": [
+     "Łódz Voivodeship",
+     "Łódź Voivodeship"
+    ]
+   }
+  }
+ ],
  "reviewed": [
   {
    "end": 2890077,
