@@ -141,3 +141,43 @@ test('the shipped rows carry a date record, an English name and a dossier source
     if (!s.derived) assert.equal(String(s.raw).length, s.precision === 'year' ? 4 : s.precision === 'month' ? 7 : 10, 'row ' + i + ' writes its start at the precision it was stated');
   });
 });
+
+test('the Naya separates the two documented coastal departments up to the 1910 reorganisation', async () => {
+  const { shapesAt } = await import('../js/border-provenance.js');
+  function bundle(file, key) {
+    const scope = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data', file), 'utf8'), scope);
+    return scope[key] || scope.window[key];
+  }
+  function observed(bundle, property, id) {
+    const row = bundle.feats.find(feature => feature[property] === id);
+    assert.ok(row, id);
+    return {
+      from: row[2] * 10000 + row[3] * 100 + row[4],
+      until: row[5] * 10000 + row[6] * 100 + row[7],
+      feature: { geometry: { type: 'MultiPolygon', coordinates: row[8].map(part => part.map(ref => bundle.rings[ref])) } },
+    };
+  }
+  const reconstruction = bundle('hist-admin-recon.js', '__HISTADMRECON');
+  const ohm = bundle('hist-admin1.js', '__HISTADM1');
+  const original = [
+    observed(reconstruction, 11, 'COL:CaliDepartment@1908'),
+    observed(reconstruction, 11, 'COL:PopayanDepartment@1908-Pacific'),
+  ];
+  const succession = [observed(ohm, 10, 2898414), observed(ohm, 10, 2898587)];
+  for (const record of original) {
+    assert.equal(record.from, 19081001);
+    assert.equal(record.until, 19100501);
+  }
+  for (const record of succession) assert.equal(record.from, 19100501);
+  for (const [lng, lat, side] of [
+    [-77.0296, 3.8801, 0], // Buenaventura
+    [-77.2465, 2.8466, 1], // López de Micay
+    [-77.6655, 2.7734, 1], // Timbiquí
+    [-77.8869, 2.5717, 1], // Guapi
+  ]) {
+    const position = { lng, lat };
+    for (const [index, record] of original.entries()) assert.equal(shapesAt([record.feature], position, 0).length, Number(side === index));
+    for (const [index, record] of succession.entries()) assert.equal(shapesAt([record.feature], position, 0).length, Number(side === index));
+  }
+});
