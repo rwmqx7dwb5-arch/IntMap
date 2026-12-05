@@ -82,6 +82,28 @@ const JOBS = Object.freeze({
     ],
     steps: [[]],
   },
+  'hist-regional-archives': {
+    script: 'scripts/build-hist-derived.mjs',
+    before: [['scripts/build-hist-admin-archives.mjs']],
+    steps: [[]],
+    after: [
+      ['scripts/build-hist-admin-archives.mjs', '--check'],
+      ['scripts/build-border-coast.mjs', '--check'],
+      ['scripts/build-border-provenance.mjs', '--check'],
+      ['scripts/doc-facts.mjs', '--check'],
+      ['--test', 'tests/hist-region-africa-ethiopia-1979-checks.test.mjs', 'tests/hist-region-africa-ethiopia-arsi-checks.test.mjs', 'tests/hist-region-africa-ethiopia-federal-checks.test.mjs', 'tests/hist-region-africa-kenya-1924-checks.test.mjs', 'tests/hist-region-africa-madagascar-districts-1948-checks.test.mjs', 'tests/hist-region-mena-astarabad-1910-checks.test.mjs', 'tests/hist-region-mena-hormuz-1900-checks.test.mjs', 'tests/hist-region-mena-iran-1975-checks.test.mjs', 'tests/hist-region-mena-saudi-1975-checks.test.mjs'],
+    ],
+    outputs: [
+      'data/hist-admin-archival-regions.js',
+      'data/hist-admin-districts.js',
+      'data/border-coast.js', 'data/border-provenance-gaps.json', 'data/data-facts.json',
+      'data/governance-ledger.json', 'data/hist-admin-recon-east-asia.js',
+      'data/hist-admin-recon-sasia-oceania.js', 'data/hist-admin-recon-siberia.js',
+      'data/hist-claims.json', 'data/hist-continuity.json', 'data/hist-courses.js',
+      'data/hist-coverage-holes.json', 'data/hist-fidelity.json', 'scripts/hist-not-drawn-loans.json',
+      'scripts/hist-region-cover-ledger.json', 'scripts/histrecon/region-governance-facts.mjs',
+    ],
+  },
   'hist-admin-dates': {
     script: 'scripts/hist-fidelity.mjs',
     before: [['scripts/build-hist-admin1.mjs', '--withdrawn']],
