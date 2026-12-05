@@ -55,6 +55,22 @@ if (mode === 'inputs') {
   for (const line of corrected.lines) {
     if (!audited.has(line.id)) assert.ok(baseline.lines.some(entry => JSON.stringify(entry) === JSON.stringify(line)));
   }
+} else if (mode === 'verify-colombia') {
+  const country = 'COL', base = bundle('data/hist-admin-recon.js');
+  const checked = bundle(join(dir(country), 'reconstruction.js'));
+  const fresh = bundle(work('hist-colombia-reconstruction.js'));
+  const accepted = new Set(Object.keys(json(join(dir(country), 'report.json')).records).map(id => 'recon:' + id));
+  const prior = new Set(base.feats.filter(row => row[12] === country).map(row => row[10]));
+  function expanded(data, use) {
+    return data.feats.filter(use).map(row => [
+      ...row.slice(0, 8), row[8].map(polygon => polygon.map(index => data.rings[index])), ...row.slice(9),
+    ]);
+  }
+  const expected = [...expanded(base, row => prior.has(row[10]) && !accepted.has(row[10])), ...expanded(checked, () => true)];
+  const orderFree = rows => rows.map(row => sha(JSON.stringify(row))).sort();
+  assert.deepEqual(orderFree(expanded(fresh, () => true)), orderFree(expected),
+    'Latest COL must reproduce every previously checked outline, ownership date and source ID before reusing detail');
+  console.log(JSON.stringify({ country, exactRows: expected.length, carriedDossiers: [...prior].filter(id => !accepted.has(id)) }));
 } else if (mode === 'withheld') {
   const known = [
     ['top-level','6df5b138e0872df4b0854798d90ba6f93bb8ab2e8a608928c63a9df6b61133b9'],
@@ -65,7 +81,7 @@ if (mode === 'inputs') {
     const name = 'recon-withheld.' + part + '.json';
     return { name, digest, path: join('.cloud-input-regions', name+'.gz'), compressed: true };
   });
-  const replacement = scope.map(([country]) => {
+  const replacement = scope.filter(([country]) => country !== 'COL').map(([country]) => {
     const provenance = json(join(dir(country),'receipt.json'));
     const report = json(join(dir(country),'report.json'));
     return { path:join(dir(country),'withheld.json'), digest: provenance.inputs['withheld.json'], keys:Object.keys(report.records) };
@@ -75,6 +91,9 @@ if (mode === 'inputs') {
     const report = json(work('hist-report-'+country+'.json'));
     replacement.push({ path, digest:sha(read(path)), keys:Object.keys(report.records) });
   }
+  const colPath = work('hist-colombia-withheld.json');
+  const colReport = json(work('hist-colombia-report.json'));
+  replacement.push({ path: colPath, digest: sha(read(colPath)), keys: Object.keys(colReport.records) });
   const regenerated = bundle(work('hist-chile-reconstruction.js'));
   const proved = bundle(join(dir('CHL'),'reconstruction.js'));
   for (const field of ['feats','rings','dates','sources']) assert.deepEqual(regenerated[field], proved[field], 'CHL ' + field);

@@ -23,10 +23,16 @@ node scripts/hist-region-compose-cloud.mjs "$RUNNER_TEMP/hist-compose.json"
 node scripts/build-hist-admin-recon.mjs --region top-level --only CHL \
   --scope-out "$RUNNER_TEMP/hist-chile-reconstruction.js" --scope-withheld "$RUNNER_TEMP/hist-chile-withheld.json" \
   --report "$RUNNER_TEMP/hist-chile-report.json"
+node scripts/build-hist-admin-recon.mjs --region top-level --only COL \
+  --scope-out "$RUNNER_TEMP/hist-colombia-reconstruction.js" --scope-withheld "$RUNNER_TEMP/hist-colombia-withheld.json" \
+  --report "$RUNNER_TEMP/hist-colombia-report.json"
+cp "$RUNNER_TEMP/hist-colombia-report.json" "$out/"
+node scripts/hist-region-inputs-cloud.mjs verify-colombia "$RUNNER_TEMP"
 node scripts/hist-region-inputs-cloud.mjs withheld "$RUNNER_TEMP"
 node scripts/hist-region-withheld-cloud.mjs "$RUNNER_TEMP/hist-withheld-config.json" "$INTMAP_HISTRECON_CACHE/recon-withheld.json"
 cp "$RUNNER_TEMP/hist-recon-combined/reconstruction.js" data/hist-admin-recon.js
 cp "$RUNNER_TEMP/hist-recon-combined/merge-receipt.json" "$out/merge-receipt.json"
+node scripts/build-hist-admin-recon.mjs --refresh-governance
 node scripts/build-hist-admin-recon.mjs --check
 node scripts/build-hist-admin-fill.mjs --only FRA,CHL,COL --out "$RUNNER_TEMP/hist-scoped-fill.js"
 node scripts/hist-region-fill-compose-cloud.mjs "$RUNNER_TEMP/hist-scoped-fill.js" FRA,CHL,COL

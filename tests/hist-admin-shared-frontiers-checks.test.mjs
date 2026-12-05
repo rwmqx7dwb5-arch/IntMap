@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { withoutModernSharedFrontierInk, withoutSharedFrontierInk } from '../js/hist-admin-frontiers.js';
 import { sharedFrontierGuides } from '../js/hist-admin-frontier-paths.js';
 import { countryCourses, surveyedOutline } from '../js/hist-country-courses.js';
+import { segmentEvidence, PRESENT_EPS_KM } from '../js/admin-present.js';
+import { statedOtherwise } from '../js/border-same-place.js';
 
 const line = (x, properties = {}) => ({
   type: 'Feature',
@@ -19,6 +21,31 @@ const interior = line(141.03, admin);
 const anotherRecord = line(141, { ...admin, _frontierSource: 'other-survey' });
 const evidence = { polities: new Set([1, 2]), strokes: [line(140.93, { _gw: 1, _rec: 'cshapes' })] };
 
+test('the source-backed Lácar review blocks modern ink before the award and keeps adjacent country edges', () => {
+  const read = file => readFileSync(new URL('../data/' + file, import.meta.url), 'utf8');
+  const w = {};
+  new Function('window', read('cshapes.js'))(w);
+  const data = Object.values(w)[0];
+  const ledger = JSON.parse(read('cshapes-continuity.json'));
+  const when = 19000701;
+  const parts = data.feats.filter(row => [155, 160].includes(row[1]) &&
+    when >= row[2] * 10000 + row[3] * 100 + row[4] &&
+    when < row[5] * 10000 + row[6] * 100 + row[7]).map(row => ({
+    properties: { _gw: row[1] }, rings: row[8], geometry: {
+      type:'MultiPolygon', coordinates:row[8].map(poly => poly.map(i => data.rings[i])),
+    },
+  }));
+  assert.equal(new Set(parts.map(f => f.properties._gw)).size, 2);
+  const at = segmentEvidence(parts, ledger, when, f => f.rings);
+  const blocked = statedOtherwise(at, null, when, PRESENT_EPS_KM);
+  const reviewed = parts.flatMap(f => f.geometry.coordinates.flat(2)).filter(([x,y]) =>
+    at(x,y)?.review?.effective === 19021120 && at(x,y).precision === 'approximate');
+  assert.ok(reviewed.length > 2, 'the primary award controls actual historical ring edges');
+  assert.ok(reviewed.every(([x,y]) => blocked(x,y)));
+  assert.ok(parts.flatMap(f => f.geometry.coordinates.flat(2)).some(([x,y]) =>
+    x < -70 && y < -41 && at(x,y)?.kind === 'continuous' && !blocked(x,y)));
+});
+
 test('the Hua Hum survey gives both countries and Neuquén one measured course from the demarcation day', () => {
   const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
   const bundle = file => { const w = {}; new Function('window', read(file))(w); return Object.values(w)[0]; };
@@ -27,6 +54,7 @@ test('the Hua Hum survey gives both countries and Neuquén one measured course f
     coordinates: row[8].map(poly => poly.map(i => data.rings[i])),
   });
   const ledger = JSON.parse(read('scripts/cshapes/review.json'));
+  const award = ledger.localCourses.find(x => x.id === 'hua-hum-1902-award');
   const local = ledger.localCourses.find(x => x.id === 'hua-hum-1903-survey');
   const documented = ledger.sharedCourses.find(x => x.id === local.continuationOf);
   const day = documented.effective;
@@ -47,8 +75,28 @@ test('the Hua Hum survey gives both countries and Neuquén one measured course f
     assert.ok(local.stable.every(point => points.includes(point)));
   }
 
+  const legalCourses = countryCourses([award, { ...local, sides: documented.sides, since: day }]);
+  assert.equal(legalCourses.apply(features, 19021119).applied.length, 0);
+  for (const instant of [19021120, 19030202]) {
+    const { applied, features: owners } = legalCourses.apply(features, instant);
+    assert.deepEqual(applied.map(({ proof }) => proof.review.id), [award.id]);
+    assert.equal(applied[0].proof.kind, 'era');
+    const frontier = applied[0].strokes.find(f => f.geometry.coordinates === award.stable);
+    assert.equal(frontier.properties.precision, 'approximate');
+    assert.equal(frontier.properties.BORDERPRECISION, 1);
+    for (const owner of owners) {
+      const points = owner.geometry.coordinates.flat(2);
+      assert.ok(award.stable.every(point => points.includes(point)));
+    }
+  }
+  assert.deepEqual(legalCourses.apply(features, day).applied.map(({ proof }) => proof.review.id), [local.id]);
+
   const divisions = bundle('data/hist-admin-recon.js');
-  const neuquen = divisions.feats.find(row => row[11] === 'ARG:NeuquenTerritory@1884' && row[2] >= 1902);
+  const isNeuquen = row => row[11] === 'ARG:NeuquenTerritory@1884';
+  const duringAward = divisions.feats.find(row => isNeuquen(row) && row[2] === 1902 && row[3] === 11 && row[4] === 20);
+  const countyPoints = geometry(divisions, duringAward).coordinates.flat(2);
+  assert.ok(award.stable.every(([x,y]) => countyPoints.some(([a,b]) => x === a && y === b)), 'Neuquén must show the same approximate award course');
+  const neuquen = divisions.feats.find(row => isNeuquen(row) && row[2] === 1903 && row[3] === 2 && row[4] === 3);
   const corrected = surveyedOutline(geometry(divisions, neuquen), local.bbox, local.stable, local.subdivisionJoinDegrees);
   assert.ok(corrected, 'the surveyed route attaches to the independent subdivision outline');
   const points = corrected.coordinates.flat(2);

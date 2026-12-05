@@ -3,6 +3,16 @@
  "reviewedOn": "2026-10-13",
  "sharedCourses": [
   {
+   "id": "lacar-basin-1902-award",
+   "sides": [155, 160],
+   "within": [-71.8312, -40.3285, -71.1765, -40.0275],
+   "effective": 19021120,
+   "source": "Cordillera of the Andes arbitration award, Article II and report paragraph 21",
+   "url": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=6",
+   "locationSource": "https://www.openhistoricalmap.org/relation/2941568",
+   "basis": "The claims diverged south of the northern bifurcation (about 40°02′ S) until rejoining the previously determined boundary. The OHM Lake Lácar dispute envelope selects the affected country edges. It supplies no settled line. The 20 November 1902 award assigns the upper Hua Hum basin to Argentina and sets an approximate course. The narrower 1903 field survey governs the surveyed section from completion."
+  },
+  {
    "id": "hua-hum-1903-demarcation",
    "sides": [
     155,
@@ -1330,6 +1340,301 @@
  ],
   "localCourses": [
    {
+    "id": "hua-hum-1902-award",
+    "trace": {
+      "method": "Second-order least-squares fit to 12 printed Greenwich graticule intersections; no modern boundary or marker constrained the fit. Hand tracing of red award crosses; line simplified at source scale.",
+      "sourcePixels": [
+        [
+          1828,
+          1126
+        ],
+        [
+          1829,
+          1138
+        ],
+        [
+          1833,
+          1153
+        ],
+        [
+          1836,
+          1166
+        ],
+        [
+          1840,
+          1182
+        ],
+        [
+          1835,
+          1193
+        ],
+        [
+          1823,
+          1200
+        ],
+        [
+          1810,
+          1202
+        ],
+        [
+          1792,
+          1200
+        ],
+        [
+          1777,
+          1206
+        ],
+        [
+          1768,
+          1218
+        ],
+        [
+          1760,
+          1229
+        ],
+        [
+          1759,
+          1242
+        ],
+        [
+          1754,
+          1253
+        ],
+        [
+          1753,
+          1263
+        ],
+        [
+          1756,
+          1276
+        ],
+        [
+          1761,
+          1289
+        ],
+        [
+          1768,
+          1301
+        ],
+        [
+          1777,
+          1310
+        ],
+        [
+          1784,
+          1318
+        ],
+        [
+          1793,
+          1318
+        ],
+        [
+          1802,
+          1312
+        ],
+        [
+          1812,
+          1313
+        ],
+        [
+          1821,
+          1320
+        ],
+        [
+          1826,
+          1326
+        ]
+      ],
+      "hydrographicTranslationLonLat": [
+        -0.021972318956635206,
+        -0.008792631581112431
+      ],
+      "controlResidualsMetres": [
+        [
+          "Pirihueico NW (westernmost exit end)",
+          false,
+          2777
+        ],
+        [
+          "Pirihueico SE (easternmost inlet end)",
+          false,
+          2906
+        ],
+        [
+          "Lolog west end",
+          false,
+          629
+        ],
+        [
+          "Nonthue north end (Hua Hum outlet area)",
+          false,
+          192
+        ],
+        [
+          "Lacar east end near San Martin",
+          false,
+          1022
+        ],
+        [
+          "Lanin summit symbol",
+          false,
+          1156
+        ],
+        [
+          "Queni north end",
+          true,
+          2620
+        ],
+        [
+          "Maihue east end",
+          true,
+          4436
+        ],
+        [
+          "Huechulafquen east end near river outlet",
+          true,
+          3021
+        ],
+        [
+          "Rinihue east end",
+          true,
+          6760
+        ]
+      ],
+      "legend": "https://archive.org/download/annalesdegogra12soci/page/n125.jpg",
+      "legendSha256": "4c38e78d9c6de188f37a7e3c7f666f92444288cd9f22f39afcd8f57da4c7b099"
+    },
+    "sides": [
+      155,
+      160
+    ],
+    "since": 19021120,
+    "until": 19030203,
+    "bbox": [
+      -71.8500543,
+      -40.3314106,
+      -71.6450513,
+      -40.0044996
+    ],
+    "stable": [
+      [
+        -71.6577963,
+        -40.0046996
+      ],
+      [
+        -71.6584553,
+        -40.0244226
+      ],
+      [
+        -71.6534273,
+        -40.0494376
+      ],
+      [
+        -71.6500583,
+        -40.0710586
+      ],
+      [
+        -71.6452513,
+        -40.0977116
+      ],
+      [
+        -71.6584603,
+        -40.1150246
+      ],
+      [
+        -71.6856673,
+        -40.1248876
+      ],
+      [
+        -71.7138423,
+        -40.1264466
+      ],
+      [
+        -71.7517303,
+        -40.1208036
+      ],
+      [
+        -71.7851093,
+        -40.1286176
+      ],
+      [
+        -71.8071353,
+        -40.1470266
+      ],
+      [
+        -71.8268063,
+        -40.1639346
+      ],
+      [
+        -71.8320373,
+        -40.1850466
+      ],
+      [
+        -71.8453293,
+        -40.2023566
+      ],
+      [
+        -71.8498543,
+        -40.2185686
+      ],
+      [
+        -71.8465593,
+        -40.2402206
+      ],
+      [
+        -71.8389873,
+        -40.2621396
+      ],
+      [
+        -71.8268953,
+        -40.2826906
+      ],
+      [
+        -71.8098013,
+        -40.2986006
+      ],
+      [
+        -71.7967353,
+        -40.3126086
+      ],
+      [
+        -71.7774853,
+        -40.3137976
+      ],
+      [
+        -71.7568143,
+        -40.3051726
+      ],
+      [
+        -71.7356613,
+        -40.3081216
+      ],
+      [
+        -71.7180553,
+        -40.3207466
+      ],
+      [
+        -71.7087653,
+        -40.3312106
+      ]
+    ],
+    "stablePrecision": "approximate",
+    "subdivisionJoinDegrees": 0.05,
+    "source": "F. P. Moreno’s comparative map in Lucien Gallois, La frontière argentino-chilienne, plate I",
+    "url": "https://www.persee.fr/doc/geo_0003-4010_1903_num_12_61_6000",
+    "annex": "https://archive.org/download/annalesdegogra12soci/page/n114.jpg",
+    "dateSource": "https://legal.un.org/riaa/cases/vol_ix/37-49.pdf#page=6",
+    "licence": "Public domain",
+    "geometryArchive": {
+      "publisher": "F. P. Moreno · Annales de géographie",
+      "url": "https://archive.org/download/annalesdegogra12soci/page/n114.jpg",
+      "crs": "EPSG:4326",
+      "sha256": "0c86e5a34bc4be690d89f0acbdd0f1ce8bcd58ae58eb0addb075bc1cb69a327e"
+    },
+    "continuationBasis": "The award of 20 November 1902 assigns the upper Hua Hum basin to Argentina. The red crosses printed in Gallois’s January 1903 plate give the award course before the joint field demarcation of 3 February 1903. The map uses the plate’s red crosses and the legal date window.",
+    "positionAccuracy": "Scale 1:1,500,000. Twelve printed Greenwich graticule intersections give a 0.92 km leave-one-out RMS. A local translation uses six hydrographic and topographic controls, independent of the demarcated frontier. Four held-out features are 2.6–6.8 km away. The approximate seam connectors are limited to the extent of the published trace."
+  },
+  {
     "id": "hua-hum-1903-survey",
     "continuationOf": "hua-hum-1903-demarcation",
     "subdivisionJoinDegrees": 0.003,

@@ -59,7 +59,9 @@ test('the Meuse treaty feeds both country faces, the point history, and exact ro
     .localCourses.find(c=>c.effective===20180101 && c.sides.includes(210));
   assert.equal(instrument.surveyPointIds.length,29);
   for(const [result,expected,precision] of [[a,instrument.before,'annex-map'],[b,instrument.after,'surveyed']]){
-    const stroke=result.boundaryCourses.find(f=>f.proof.precision===precision);
+    const strokes=result.boundaryCourses.filter(f=>f.proof.review?.id===instrument.id&&f.proof.precision===precision);
+    assert.equal(strokes.length,1);
+    const [stroke]=strokes;
     assert.deepEqual(stroke.geometry.coordinates,expected);
     for(const gw of instrument.sides){
       const f=result.fc.features.find(f=>f.properties._gw===gw&&!f.properties._coastSnap);

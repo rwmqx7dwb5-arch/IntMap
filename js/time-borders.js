@@ -19,7 +19,8 @@ import { IntMapLang } from './lang-registry.js';
 import { IntMapBorderCoast } from './border-coast.js';
 import { jsonWithin, isUnobserved } from './fetch-deadline.js';   /* (hist-era-span-fidelity) the reviewed spans, read under a clock */
 import { clockFor } from './proxy-fetch.js';
-import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch } from './hist-sheet-pick.js';
+import { nearestSheet, pickSheet, sheetReach as _reachOf, pieceIn, sheetEpoch, sheetReviews, reviewedClioTitle } from './hist-sheet-pick.js';
+import { ptInPoly } from './routing-ops.js';
 import * as bus from './bus.js';
 import { registerReader, wireLineClick, lineNear, decimalsOf, rowKey, shapesAt, observeBoundarySource } from './border-provenance.js';
 /* (hist-modern-admin) where a past date's borders are today's borders, today's line draws them — js/admin-present.js */
@@ -109,7 +110,8 @@ export function timeBorders(HOST){
   /* (hist-border-same-look) every layer this module draws the era with — ONE list, read by `clear()` below
      and by js/app-body.js `_applyBorders` (via `layerIds`), which each kept a hand-typed copy; a casing
      added to one copy and not the other would have stayed on screen after the clock returned to Now. */
-  const _DRAWN_LAYERS=['imtb-fill','imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label','imtb-lbl','imtb-lbl2'];
+  const _STROKE_LAYERS=['imtb-casing','imtb-line','imtb-now-casing','imtb-now-line','imtb-approx-label'];
+  const _DRAWN_LAYERS=['imtb-fill',..._STROKE_LAYERS,'imtb-lbl','imtb-lbl2'];
   return (function(){
     if(!GE().hasRenderer()||!GE().hasRenderer()||!IntMapTime) return {};
     /* (#R349) 1815 and 1880 are new. The clock's floor moved to 1850 (js/chronos.js) and CShapes —
@@ -1178,6 +1180,38 @@ export function timeBorders(HOST){
         const j=await jsonWithin(u,clockFor(u),undefined,{idle:true}); if(!j||!Array.isArray(j.features)) continue;
         await _union(); const cj=_correctEra(_asSheet(j),year); cache.set(year,cj); try{ window.IntMapCache&&window.IntMapCache.set('hb_'+year,cj); }catch(_){} return cj;
       }catch(_){} } return null; }
+    /* The whole fallback sheet must respect the same dated reviews as the generated residual.
+       Match the selected polygon against the pinned reference before adopting its label. */
+    const _sheetPolygons=g=>g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];
+    const _reviewPolygons=(fc,name,anchor)=>fc.features.flatMap(f=>f.properties?.NAME===name&&f.geometry
+      ?_sheetPolygons(f.geometry).filter(p=>ptInPoly(anchor,{type:'Polygon',coordinates:p})).map(p=>({f,p})):[]);
+    async function _reviewFallback(fc,d,t){
+      let result=fc; const applied=[];
+      for(const rule of sheetReviews){
+        if(t<rule.start||t>=rule.end) continue;
+        const hits=_reviewPolygons(result,rule.from,rule.anchor);
+        if(hits.length!==1) continue;
+        const {f,p}=hits[0], rest=_sheetPolygons(f.geometry).filter(r=>r!==p);
+        const ref=d?await erFC(d,Number(rule.reference)).catch(()=>null):null;
+        const candidates=ref?_reviewPolygons(ref,rule.name,rule.anchor):[];
+        const match=candidates.length===1&&JSON.stringify(candidates[0].p)===JSON.stringify(p)?candidates[0]:null;
+        const part=(polys,properties,row)=>{
+          const geometry=polys.length===1?{type:'Polygon',coordinates:polys[0]}:{type:'MultiPolygon',coordinates:polys};
+          if(row) _rowOf.set(geometry,{...row,polys});
+          return {...f,properties,geometry};
+        };
+        const parts=[];
+        if(rest.length) parts.push(part(rest,f.properties,_rowOf.get(f.geometry)));
+        if(match) {
+          const row=_rowOf.get(match.f.geometry);
+          parts.push(part([p],match.f.properties,row?{...row,review:rule}:null));
+        }
+        else parts.push(part([p],{NAME:'',_rec:'sheet',_sheetNameUnavailable:rule.from,BORDERPRECISION:f.properties.BORDERPRECISION},null));
+        result={...result,features:result.features.flatMap(x=>x===f?parts:[x])};
+        applied.push(rule.id+(match?'':'-unresolved'));
+      }
+      return {fc:result,key:applied.join(',')};
+    }
     /* ══ ⚠⚠⚠ (hist-coverage-expansion) BELOW 1886 THE WORLD IS A COMPOSITION, NOT A BAND ══════════════
        「歴史地図の coverage を徹底的に増強しろ。より広く、より正確に。」 Until this round one record answered
        each instant, chosen by the band the year fell in — OpenHistoricalMap 1689–1885, else the nearest
@@ -1316,7 +1350,7 @@ export function timeBorders(HOST){
       return {type:'FeatureCollection',features:feats}; }
     /* one Cliopatria row's properties — the map's (`clFC`) and the place timeline's (`placeRecords`), so the two cannot
        disagree about which name a row carries, which it withholds, or which realm it belongs to */
-    function _clProps(f,head){ const m=f[9]||{}, NAME=f[0].en||'';   /* `head`: the bundle's head (its `places` sentences) */
+    function _clProps(f,head){ const m=f[9]||{}, title=reviewedClioTitle(f), own=title?{en:title.nameEn,jp:title.nameJp}:f[0], NAME=own.en||'', qid=title?.qid||f[1];   /* `head`: the bundle's head (its `places` sentences) */
         /* (hist-coverage-expansion) a name scripts/histclio/review.json withholds — the shape is Cliopatria's,
            the name is not drawn before the year history places the polity's beginning or after its end
            (clio-lifespan-review: `ws` says which, `wc` that the year is approximate), or between two lives
@@ -1332,8 +1366,8 @@ export function timeBorders(HOST){
            a derivation, so the card says so (`typeNote`). (clio-year-page-findings) `he`: the ground was the polity's
            from `hs` to `he` between two of its own rows, and the outline is its row of `hy` drawn back over those years */
         const H=m.hy!=null?Object.assign({_heldFrom:m.hs,_heldShape:m.hy,_heldOver:m.ho||''},m.he!=null?{_heldTo:m.he}:{}):null;
-        return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,f[1],f[0])||f[0],_rec:'clio'},W||{},H||{},
-          f[1]?{_qid:f[1]}:{},(m.w&&!W)?{_wiki:m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
+        return Object.assign(W?{NAME:'',_rec:'clio'}:{NAME:NAME,name:NAME,_i18n:hnFor('clio',NAME,qid,own)||own,_rec:'clio'},W||{},H||{},
+          qid?{_qid:qid}:{},((title?.wiki||m.w)&&!W)?{_wiki:title?.wiki||m.w}:{},m.of?{_of:m.of,PARTOF:m.of}:{},m.r?{_realm:1}:{}); }
     /* ══ (coast-snap-gaps) THE LAND A RECORD'S COAST LEFT OUT, DRAWN UNDER THE ONE POLITY THAT BOUNDS IT ══════════════
        data/hist-coast-snap.js (scripts/histclio/coast-snap.mjs): at each instant, the pieces of land between a row's copy
        of the coast and the real coast (OpenStreetMap's, the base map's own, for a record whose terms allow it; Natural Earth
@@ -1574,7 +1608,7 @@ export function timeBorders(HOST){
         const s=Math.max(rs,clB[0]), e=Math.min(re,clB[1]); if(!(e>s)) return;
         const w=within(snap,s,e,rs<=clB[0]?'reach':'stated',re>=clB[1]?'reach':'stated');
         const en=(f[0]&&f[0].en)||'';
-        const base={ tier:L[3].tier, file:L[3].file, id:Object.assign({},f[1]?{qid:f[1]}:{},p._wiki?{wiki:p._wiki}:{}), name:p.NAME||'', i18n:p._i18n||null, rawS:rs, rawE:re,
+        const base={ tier:L[3].tier, file:L[3].file, id:Object.assign({},p._qid?{qid:p._qid}:{},p._wiki?{wiki:p._wiki}:{}), name:p.NAME||'', i18n:p._i18n||null, rawS:rs, rawE:re,
           realm:!!p._realm, of:p._of||null, life:(cld&&cld.ids&&en&&cld.ids[en])||null };
         if(p._wName) base.withheld={ name:p._wName, lines:(blankNote({properties:p})||{}).lines||[] };
         if(p._heldShape!=null){ const tn=typeNote({properties:p}); if(tn) base.notes=[tn]; }
@@ -1882,8 +1916,8 @@ export function timeBorders(HOST){
               if(!mid||!kept.every(k=>{ const km=_partMid(k); return km&&_gcKm(mid,km)>_discKm(it.part.km)+_discKm(_partKm2(k)); })) continue;
             }
             /* (hist-fidelity-sweep) `asParts`: hand back the chosen PART as a polygon instead of its pole —
-               the renderer finds the pole itself, in its own worker, once per outer ring, and a part is one
-               ring. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
+               the subdivision reader can choose its own anchor before the renderer splits the shape
+               into tiles. The subdivisions ask this way: MEASURED on the shipped tier 1, searching the poles here
                took 391 ms for the 794 units in force at 1950-07-01 and 512 ms for the 688 of 1900, on the
                thread that paints; choosing the parts is the cheap half of this function. */
             const pt=asParts?null:_anchor(it.part,i===0?it.geom:null); if(!asParts&&!pt) continue;
@@ -2764,7 +2798,10 @@ export function timeBorders(HOST){
       const fc=await fetchFC(ny);
       if(!_erd || !fc) o.sources?.push({id:'snapshot-fallback',kind:'shapes',status:fc?'read':'unavailable',...(!fc?{reason:'unreadable'}:{})});
       if(!fc) return null;
-      return { key:ny, base:fc, fc:_eraShow(fc,year), corr:_eraState(fc,year), tier:'snapshot', ...(fallbackMissing?{missing:fallbackMissing}:{}) }; }
+      const reviewed=await _reviewFallback(fc,_erd,_ymd(year,mon,day));
+      const corr=_eraState(reviewed.fc,year);
+      return { key:ny, base:reviewed.fc, fc:_eraShow(reviewed.fc,year),
+        corr:reviewed.key?corr+'|'+reviewed.key:corr, tier:'snapshot', ...(fallbackMissing?{missing:fallbackMissing}:{}) }; }
     /* (#R421) `go` takes the INSTANT now, not the year. Callers that still hand it a number keep the old
        meaning (that year's July 1) so nothing that predates this round has to change.
        (time-compare-lapse) It draws what `collectionAt` answers; the choice of record is no longer here. */
@@ -3416,11 +3453,11 @@ export function timeBorders(HOST){
       if(!active||(typeof shownY!=='number'&&!comp)||!shownFC||!shownFC.features) return {active:false,era:false};
       const feats=comp?shownFC.features.filter(f=>(f.properties||{})._rec==='sheet'):shownFC.features;
       const sy=comp?shownSheet:shownY;
-      let named=0,blank=0; const ty=new Map(), wh=new Map();
+      let named=0,blank=0,unconfirmed=0; const ty=new Map(), wh=new Map();
       for(const f of feats){ const p=f.properties||{};
         /* (hist-era-span-fidelity) a name THIS map withheld is not a shape upstream left unnamed — the
            sentence below says «upstream leaves unnamed», so the two are counted apart */
-        if(p.NAME||p.name) named++; else if(p._wName){ if(!wh.has(p._wName)) wh.set(p._wName,Object.assign({name:String(p._wName),side:p._wSide,year:+p._wYear},p._wSide==='gap'?{year2:+p._wYear2}:{})); } else blank++;
+        if(p.NAME||p.name) named++; else if(p._sheetNameUnavailable) unconfirmed++; else if(p._wName){ if(!wh.has(p._wName)) wh.set(p._wName,Object.assign({name:String(p._wName),side:p._wSide,year:+p._wYear},p._wSide==='gap'?{year2:+p._wYear2}:{})); } else blank++;
         /* ⚠ upstream spells the same field both ways across its own files (48 `TYPE` / 93 `type`,
            measured in scripts/build-hist-eras.mjs). The bundle folds them to one; the remote
            fallback hands them over as upstream wrote them, so both are read here. */
@@ -3428,7 +3465,7 @@ export function timeBorders(HOST){
       const ys=(comp?rsYears(_rsD):erYears(_erD))||[], i=ys.indexOf(sy);
       return { active:true, era:sy!=null, year:sy, asked:shownYear, feats:feats.length,
                composite:comp?Object.assign({},_made.get(shownFC)||{}):null,
-               named, blank, withheld:[...wh.values()], types:[...ty.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),
+               named, blank, unconfirmed, withheld:[...wh.values()], types:[...ty.entries()].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1)),
                prev:(i>0)?ys[i-1]:null, next:(i>=0&&i<ys.length-1)?ys[i+1]:null };
     }catch(_){ return {active:false,era:false}; } }
     /* the reader's-language year, through the platform — js/hist-scale.js owns the era convention and
@@ -3444,7 +3481,10 @@ export function timeBorders(HOST){
       const Y=_yTxt(c.year), nb=[c.prev,c.next].filter(y=>y!=null).map(_yTxt).join(' / ');
       const n=String(c.feats), b=String(c.blank);
       const tn=c.types.reduce((s,e)=>s+e[1],0), t=String(tn), lst=c.types.map(e=>e[0]+' ×'+e[1]).join(' · ');
-      return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c); }
+      const reviewed=c.unconfirmed?' '+_LTB.arr(LA(
+        'A reviewed outline has no label because its match to the reference sheet could not be confirmed.',
+        '参照図との輪郭の一致を確認できないため、史料を照合した領域には名前を表示していない。')):'';
+      return head+_sheetNote(c,Y,nb,n,b,tn,t,lst)+_withheldNote(c)+reviewed; }
     /* (hist-coverage-expansion) what a composed world is made of, counted off the collection on the source.
        New text: en + jp (CONSTITUTION §7). */
     function _compNote(m){ const o=+m.ohm||0, c=+m.cs||0, k=String(+m.clio||0), sh=(m.sheet!=null)?_yTxt(m.sheet):null;
@@ -3547,6 +3587,12 @@ export function timeBorders(HOST){
        The nine-language tuples already in this file are frozen, not withdrawn, and `typeNote`'s
        nine reach this card unchanged. */
     function blankNote(f){ const p=(f&&f.properties)||{}, lines=[];
+      if(p._sheetNameUnavailable) return {
+        title:_LTB.arr(LA('Historical label unavailable','歴史上の名前を表示していない領域')),
+        lines:[_LTB.arr(LA(
+          'The fallback sheet uses the name «'+p._sheetNameUnavailable+'». The outline has no label because its match to the reference sheet could not be confirmed.',
+          '代替図では「'+p._sheetNameUnavailable+'」と記されている。参照図との輪郭の一致を確認できないため、この領域には名前を表示していない。'))]
+      };
       /* ══ (hist-era-span-fidelity) A SHAPE WHOSE NAME THE READER'S YEAR WITHHOLDS ══════════════════
          Upstream DID name it — so the card must not say «upstream draws this without a name», which
          would be false. It says which name upstream gave, which unit that name is bound to, and the
@@ -3644,13 +3690,26 @@ export function timeBorders(HOST){
       const d=row.d; side.src=(d&&d.src)||null; side.citation=(d&&d.citation)||null; side.upstream=(d&&d.upstream)||null;
       /* (sales-pro-audiences) the shipped file the row is in — the key the open-data catalogue states the file's terms under (js/border-extract.js) */
       side.bundle=row.file||row.bundle||null;
-      if(row.rec==='sheet'||row.rec==='sheet-rest'){ side.sheet=row.sheet; side.geometry=Object.assign(decimalsOf(row.polys),{tolerance:null}); return side; }
+      if(row.rec==='sheet'||row.rec==='sheet-rest'){
+        side.sheet=row.sheet; side.geometry=Object.assign(decimalsOf(row.polys),{tolerance:null});
+        if(row.review) side.notes.push(...row.review.sources.map(s=>s.publisher+' · '+s.url));
+        return side;
+      }
       const r=d&&d.feats&&d.feats[row.i]; if(!r){ side.unattributed=true; return side; }
       side.recordName=(typeof r[0]==='string')?r[0]:((r[0]&&r[0].en)||'');
       side.start=[r[2],r[3],r[4]]; side.end=[r[5],r[6],r[7]]; side.endInclusive=row.rec==='cshapes';
       if(row.rec==='cshapes') side.ids.push({kind:'gw',value:r[1]});
-      else if(r[1]) side.ids.push({kind:'wikidata',value:r[1]});
-      if(row.rec==='clio'){ const m=r[9]||{}; if(m.w) side.wiki=m.w; if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq}); }
+      else if(r[1]&&row.rec!=='clio') side.ids.push({kind:'wikidata',value:r[1]});
+      if(row.rec==='clio'){
+        const m=r[9]||{}, title=reviewedClioTitle(r);
+        if(title){
+          side.wiki=title.wiki;
+          side.nameReview={ originalWiki:m.w, originalQid:r[1]||null, sources:title.evidence };
+        }else if(m.w) side.wiki=m.w;
+        const qid=title?.qid||r[1];
+        if(qid) side.ids.push({kind:'wikidata',value:qid});
+        if(m.wq) side.ids.push({kind:'wikidata-withheld',value:m.wq});
+      }
       side.geometry=Object.assign(decimalsOf(r[8].map(poly=>poly.map(ri=>d.rings[ri]))),{tolerance:(d.precision&&d.precision.targetTolerance!=null)?d.precision.targetTolerance:null});
       try{ side.detail=_BC().detailState(d,row.i); }catch(_){}
       try{ const t=at??_tOf.get(_drawnFC()); side.courses=_BC().coursesAt(d,row.i,t!=null?t:_whenYmd()); }catch(_){}
@@ -3756,7 +3815,15 @@ export function timeBorders(HOST){
        already answer?» had no answer — the shape #R575 and #R673 each paid for. It is published
        here so tests/history-era-names-checks.test.mjs (#R686) can hold the bundled table and this one
        apart: a name answered by both would be one judgement in two places (#R536). */
-    return { layerIds:_DRAWN_LAYERS.slice(), settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
+    function showLayers(traveling, bordersOn){
+      const L=GE().layers;
+      for(const id of _DRAWN_LAYERS){
+        if(!L.has(id)) continue;
+        const visible=traveling&&(bordersOn||!_STROKE_LAYERS.includes(id));
+        L.setLayout(id,'visibility',visible?'visible':'none');
+      }
+    }
+    return { layerIds:_DRAWN_LAYERS.slice(), showLayers, settled:()=>_turnP, frontierStrokesAt, onFrontierStrokes, _go:go, _clear:clear, collectionAt, modernAt, boundaryEvidenceAt, current:()=>shownY, active:()=>active, presentCountries, countryNames, coverage, note, typeNote, blankNote, refresh:()=>{ try{ window._applyBorders(); }catch(_){} }, currentFC:()=>_drawnFC(), shapesHolding:(lngLat)=>{ const fc=active?_drawnFC():null; return (fc&&fc.features)?shapesAt(fc.features,lngLat,0):[]; },   /* (exploration-flows) the drawn era shapes holding a point — js/border-provenance.js `shapesAt`, handed out by the layer that draws them so the place card asks the owner of the drawing (js/place-dossier.js `eraPolityAt`). ⚠ Its own name: this object already has `drawnAt` (the instant drawn, for js/map-cite.js), and a second key of that name was overwritten by it. */
       geomFor, geomForCode, resolveHist, featureAt, _nearest:nearest, _pickSheet:(y,sheets)=>{ const p=pickSheet(y,sheets,CS_MIN); return p?p.y:null; }, eraLocName:_eraLocName, histNames:histNames, histNameFor:hnFor, histNameForGloss:hnEraGloss, loadHistNames:hnLoad,
              /* (hist-era-span-fidelity) a sheet as the reader's year draws it, and the reviewed spans it is
                 drawn under — a real question about the record («which names does 1600 withhold?»), the same
