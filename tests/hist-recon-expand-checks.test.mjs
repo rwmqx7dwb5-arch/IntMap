@@ -57,6 +57,39 @@ test('a cited geographic extent cuts the span at the stated parallel and preserv
   }
 });
 
+test('Neuquén yields the dated Lácar dispute without losing the rest of the territory', async () => {
+  const { datedClaimOverview, yieldToDatedClaims } = await import('../scripts/build-hist-admin-recon.mjs');
+  const raw = fs.readFileSync(path.join(ROOT, 'data/hist-admin1.js'), 'utf8');
+  const data = JSON.parse(raw.slice(raw.indexOf('=') + 1, raw.lastIndexOf(';')));
+  const dispute = data.feats.find((row) => row[10] === 2941568);
+  const area = dispute[8].map((p) => p.map((r) => data.rings[r]));
+  const outline = [[[[-73, -41], [-70, -41], [-70, -39], [-73, -39], [-73, -41]]]];
+  const facts = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/histrecon/dossiers/ARG.json'), 'utf8'));
+  const territory = facts.units.find((unit) => unit.id === 'ARG:NeuquenTerritory@1884');
+  const [before, disputed, after] = territory.spans;
+  assert.equal(before.to, disputed.from);
+  assert.equal(disputed.to, after.from);
+  assert.equal(after.from, '1902-11-20');
+
+  const remainder = yieldToDatedClaims(outline, disputed, territory.id);
+  assert.deepEqual(pc.intersection(remainder, area), []);
+  assert.deepEqual(pc.xor(pc.union(remainder, area), outline), []);
+  const overview = datedClaimOverview(outline, disputed, territory.id);
+  assert.deepEqual(pc.intersection(overview, area), []);
+  assert.deepEqual(pc.xor(pc.union(overview, area), outline), []);
+  const fineArea = area.map(poly => poly.map(ring => ring.map(([x, y]) => [x + 0.001, y])));
+  const detail = yieldToDatedClaims(outline, disputed, territory.id, (id, coarse) => {
+    assert.equal(id, 2941568);
+    assert.equal(JSON.stringify(coarse), JSON.stringify(area));
+    return fineArea;
+  });
+  assert.deepEqual(pc.intersection(detail, fineArea), []);
+  assert.deepEqual(pc.xor(pc.union(detail, fineArea), outline), []);
+  assert.strictEqual(yieldToDatedClaims(outline, before, territory.id), outline);
+  assert.strictEqual(yieldToDatedClaims(outline, after, territory.id), outline);
+  assert.throws(() => yieldToDatedClaims(outline, { ...disputed, to: '1902-11-21' }, territory.id), /no first-level OHM relation 2941568 covers this span/);
+});
+
 test('same land, same day: two dossiers may not both answer — on one atom set by atom, across sets by country', () => {
   const D = (atomSet, from, to, extra = {}) => ({ country: 'XXA', atomSet, scope: { from, to }, ...extra });
   const atoms = [{ id: 'A1', group: 'g1' }, { id: 'A2', group: 'g2' }];

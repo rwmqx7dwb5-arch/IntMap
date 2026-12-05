@@ -110,6 +110,29 @@ export function catalogueView(D, cat) {
   return { ...cat, [D.country]: merged.length ? merged : undefined };
 }
 
+/** Catalogue rows this dossier claims, shared by partition and inter-dossier overlap checks. */
+export function scopedAtoms(D, cat, report = () => {}) {
+  if (D.atomIds !== undefined) {
+    if (D.atomGroups !== undefined) report('atomIds and atomGroups cannot be combined');
+    if (!Array.isArray(D.atomIds) || D.atomIds.length === 0) {
+      report('atomIds must be a nonempty list');
+      return [];
+    }
+    const ids = new Set(D.atomIds);
+    if (ids.size !== D.atomIds.length) report('atomIds contains duplicate ids');
+    const selected = cat.filter((a) => ids.has(a.id));
+    const found = new Set(selected.map((a) => a.id));
+    for (const id of ids) if (!found.has(id)) report('atomIds: unknown atom ' + id);
+    return selected;
+  }
+  if (!D.atomGroups) return cat;
+  const groups = new Set(D.atomGroups);
+  for (const group of groups) {
+    if (!cat.some((a) => a.group === group)) report('atomGroups: no atom belongs to group ' + group);
+  }
+  return cat.filter((a) => groups.has(a.group));
+}
+
 export function checkDossier(D, atomsByCountryIn) {
   const atomsByCountry = catalogueView(D, atomsByCountryIn);
   const err = [], warn = [];
@@ -119,14 +142,7 @@ export function checkDossier(D, atomsByCountryIn) {
   if (D.atomCountries) for (const c of D.atomCountries) if (!/^[A-Z]{3}$/.test(c) || !atomsByCountryIn[c]) E('atomCountries: no atoms for ' + c + ' in atom set ' + D.atomSet);
   const catAll = atomsByCountry[D.country];
   if (!catAll) { E('no atoms for country ' + D.country + ' in atom set ' + D.atomSet); return { err, warn }; }
-  /* a dossier may cover only some groups of a polity's atoms (e.g. the 1897 guberniyas of one region of the
-     Russian Empire); then ③ is judged over those atoms only, and no two dossiers may share a group */
-  let cat = catAll;
-  if (D.atomGroups) {
-    const g = new Set(D.atomGroups);
-    for (const x of g) if (!catAll.some((a) => a.group === x)) E('atomGroups: no atom belongs to group ' + x);
-    cat = catAll.filter((a) => g.has(a.group));
-  }
+  const cat = scopedAtoms(D, catAll, E);
   const known = new Set(cat.map((a) => a.id));
   const sc = D.scope || {};
   let scope;
@@ -184,6 +200,14 @@ export function checkDossier(D, atomsByCountryIn) {
       }
       const clipProblem = clipBoundsProblem(s.clipBounds);
       if (clipProblem) E(tag + ': ' + clipProblem);
+      if (s.surveyedCourse !== undefined && (typeof s.surveyedCourse !== 'string' || !/^[a-z0-9-]+$/.test(s.surveyedCourse))) {
+        E(tag + ': surveyedCourse must name a reviewed boundary course');
+      }
+      const relations = s.yieldToRelations;
+      if (relations !== undefined && (!Array.isArray(relations) || !relations.length ||
+          new Set(relations).size !== relations.length || relations.some((id) => !Number.isSafeInteger(id) || id <= 0))) {
+        E(tag + ': yieldToRelations must give distinct positive OpenHistoricalMap relation IDs');
+      }
       if (s.clipAtoms !== undefined && (s.clipBounds === undefined ||
           !Array.isArray(s.clipAtoms) || !s.clipAtoms.length ||
           new Set(s.clipAtoms).size !== s.clipAtoms.length ||

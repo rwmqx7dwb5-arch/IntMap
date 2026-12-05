@@ -3420,6 +3420,275 @@
    "tiles": "Measured 4 December 2026 on seventeen z7 tiles traversed by the relation. Only way 200930131 carries the full level-4 date identity 1865-01-01 through 1928-05-14. The ten ways with that end and a 1708 start belong to a distinct tile claim and are excluded from this revision.",
    "tileLevel": 4,
    "tileOpposite": "1865-01-01"
+  },
+  {
+   "id": 2898353,
+   "name": "Tolima",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Tolima from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898353 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898353"
+    }
+   ],
+   "ways": [
+    200175354,
+    200175363,
+    201937767,
+    201938305,
+    201938307,
+    201938308,
+    201938309
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201937676) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2898414,
+   "name": "Valle del Cauca",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 2, 3 and 7, joined Cali and Buga into the Departamento del Valle from 1 May 1910.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898414 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898414"
+    }
+   ],
+   "ways": [
+    200175363,
+    201938315,
+    201938316,
+    201938317,
+    201985375,
+    201985377
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201938304, 201938318) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2898587,
+   "name": "Cauca",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Cauca from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898587 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898587"
+    }
+   ],
+   "ways": [
+    54044807,
+    200820772,
+    201501134,
+    201938305,
+    201938317,
+    201939532,
+    201939533,
+    201939546,
+    201985357,
+    201985373,
+    201985377
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201937671) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2898593,
+   "name": "Santander",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Santander from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2898593 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2898593"
+    }
+   ],
+   "ways": [
+    47997603,
+    54450699,
+    200175375,
+    200175378,
+    200175382,
+    200175383,
+    201939577,
+    201939602,
+    201941502
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201939601) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901207,
+   "name": "Magdalena",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Magdalena from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901207 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901207"
+    }
+   ],
+   "ways": [
+    200175269,
+    201939602,
+    201941501,
+    201941502,
+    201941505,
+    201941514,
+    201941515,
+    201951163
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201939578, 200175385) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901226,
+   "name": "Caldas",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 1, 3 and 7, preserved the limits of Manizales and restored the name Caldas from 1 May 1910.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901226 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901226"
+    }
+   ],
+   "ways": [
+    200175353,
+    200175362,
+    201937765,
+    201937767,
+    201938307,
+    201938308,
+    201938309,
+    201938311,
+    201938315,
+    201938316,
+    201939582
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201938319) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901444,
+   "name": "Cundinamarca",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Cundinamarca from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901444 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901444"
+    }
+   ],
+   "ways": [
+    200175354,
+    201937675,
+    201937764,
+    201937765,
+    201937766
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201937670, 201937672) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
+  },
+  {
+   "id": 2901480,
+   "name": "Bolívar",
+   "level": 4,
+   "edge": "start",
+   "raw": "1910",
+   "at": "1910-05-01",
+   "history": "Decree 340, articles 3, 6 and 7, reconstituted Bolívar from 1 May 1910. This row carries the restored department.",
+   "sources": [
+    {
+     "cite": "Colombian Supreme Court reproduction of Decree 340 of 16 April 1910, Diario Oficial 13,969. Article 7 sets the date of the reorganization.",
+     "url": "https://sidn.ramajudicial.gov.co/SIDN/PUBLICACIONES%20PERIODICAS/TEXTO%20COMPLETO%20Y%20TABLAS%20DE%20CONTENIDO%20PP/GACETA%20JUDICIAL/GJ%20CLVII%20n.%C2%BA%202397%20%281978%29.pdf#page=15"
+    },
+    {
+     "cite": "OpenHistoricalMap, relation 2901480 with Natural Earth geometry and a year-only start.",
+     "url": "https://www.openhistoricalmap.org/relation/2901480"
+    }
+   ],
+   "ways": [
+    200175268,
+    200175269,
+    200175369,
+    200175375,
+    201939577,
+    201939587,
+    201939589,
+    201941505,
+    201951150,
+    201951165,
+    201951167,
+    201951168
+   ],
+   "tiles": "Measured in 61 OpenHistoricalMap land_ohm_lines tiles at zooms 8 and 10 on 5 December 2026. The listed ways carry a level-4 start of 1910-01-01 with no end. Reverse relation memberships confirm that any co-owner with the same start is covered by the same decree. The other ways (201941512) carry an independent date or also belong to Atlántico or Norte de Santander and are left as dated by the tiles.",
+   "tileLevel": 4,
+   "tileRaw": "1910-01-01",
+   "tileOpposite": null
   }
  ]
 }

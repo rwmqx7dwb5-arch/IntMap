@@ -180,6 +180,9 @@ test('#R711 detail builder rejects corrected geometry and any lost hole/island',
   assert.equal(eligible([[ring],[ring]],[[ring],[ring]],[[fine]]),false);
   const shifted = ring.map(p=>[p[0]+10,p[1]]);
   assert.equal(eligible([[ring,ring],[shifted,shifted]],[[ring,ring],[shifted,shifted]],[[fine],[shifted,shifted,shifted]]),false);
+  assert.equal(eligible([[ring]], [[ring]], [[fine], [shifted]], true), true);
+  assert.equal(eligible([[shifted]], [[ring]], [[fine], [shifted]], true), false);
+  assert.equal(eligible([[ring]], [[ring]], [], true), false);
 });
 
 test('#R711 the real Florida small hole cannot disappear behind an increased total hole count', () => {

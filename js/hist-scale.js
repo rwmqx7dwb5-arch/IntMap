@@ -320,7 +320,8 @@ window.IntMapHistScale = (function () {
     const id = Number(p.osm_id), raw = String(p[edge + '_date'] == null ? '' : p[edge + '_date']);
     const other = edge === 'start' ? 'end_date' : 'start_date';
     for (const r of rev) if (r.edge === edge && r.raw === raw && r.ways.indexOf(id) >= 0 &&
-      (r.level == null || r.level === Number(p.admin_level)) && (r.opposite == null || r.opposite === p[other])) return r;
+      (r.level == null || r.level === Number(p.admin_level)) &&
+      (r.opposite === undefined || (r.opposite === null ? p[other] == null : r.opposite === p[other]))) return r;
     return null;
   }
   const decAt = (at) => { const [y, m, d] = String(at).split('-').map(Number); return decYear(y, m, d); };
@@ -332,7 +333,8 @@ window.IntMapHistScale = (function () {
       const now = edge === 'start' ? decAt(r.at) <= t : decAt(r.at) > t;
       const match = ['all', ['in', ['get', 'osm_id'], ['literal', r.ways]], ['==', ['to-string', ['get', edge + '_date']], r.raw]];
       if (r.level != null) match.push(['==', ['to-number', ['get', 'admin_level'], -1], r.level]);
-      if (r.opposite != null) match.push(['==', ['to-string', ['get', other]], r.opposite]);
+      if (r.opposite === null) match.push(['==', ['get', other], null]);
+      else if (r.opposite !== undefined) match.push(['==', ['to-string', ['get', other]], r.opposite]);
       out = ['case', match, now, out];
     }
     return out;

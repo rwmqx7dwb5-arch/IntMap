@@ -73,7 +73,8 @@ export function spanProblems(bundles, ledger, historyNames) {
     if (!(r.history && historyNames(r.history, dayOf(r.at)[0]))) out.push(['span-unreviewed', tag + ': the `history` sentence does not name the year']);
     if (!(Array.isArray(r.sources) && r.sources.length && r.sources.every((s) => s && s.cite))) out.push(['span-unsourced', tag + ': cite the sources that date it']);
     if (!(Array.isArray(r.ways) && r.ways.length && r.ways.every(Number.isInteger) && typeof r.tiles === 'string' && r.tiles.length > 30)) out.push(['span-tiles', tag + ': name the member ways the tiles draw it with and say what was measured there (historical-verification.md §2b)']);
-    if ((r.tileLevel != null || r.tileRaw != null) && (!Number.isInteger(r.tileLevel) || !r.tileOpposite))
+    if ((r.tileLevel != null || r.tileRaw != null) && (!Number.isInteger(r.tileLevel) ||
+        !(r.tileOpposite === null || (typeof r.tileOpposite === 'string' && r.tileOpposite.length))))
       out.push(['span-tile-identity', tag + ': a separate tile identity needs its observed level and opposite date']);
     const [y, m, d] = dayOf(r.at), k = r.edge === 'start' ? 2 : 5;
     let seen = false;

@@ -51,9 +51,10 @@ import pc from 'polygon-clipping';
 import turfUnion from '@turf/union';
 import { simplifyGeoJSON } from './lib/elections-geo.mjs';
 import { HIST_ADMIN_GAPS, RECON_REGIONS } from '../js/border-coast.js';
+import { surveyedOutline } from '../js/hist-country-courses.js';
 import { measureQuality } from '../js/data-governance.js';
 import { REGION_GOVERNANCE_FACTS } from './histrecon/region-governance-facts.mjs';
-import { checkDossier, norm, atomCountriesOf, catalogueView, clipBoundsProblem } from './histrecon/dossier-check.mjs';
+import { checkDossier, norm, atomCountriesOf, catalogueView, scopedAtoms, clipBoundsProblem } from './histrecon/dossier-check.mjs';
 import { datasetOf, MANIFEST } from './histrecon/atoms/geoboundaries.mjs';
 import { hitMask, answeredSpans, eraIndex, recordUnits, recordFiles, LOCATED_MIN, STRADDLE_MAX, OVERLAP_MIN } from './build-hist-admin-fill.mjs';
 import { applyAnnex, annexProblems } from './histrecon/annex.mjs';   /* (hist-findings-sweep) ground an assembler's atoms do not hold — scripts/histrecon/annex/<KEY>.json */
@@ -69,6 +70,8 @@ const ATOMS = path.join(ROOT, 'scripts', 'histrecon', 'atoms');
 const args = process.argv.slice(2);
 const argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const ONLY = argOf('--only', null);
+const SCOPE_OUT = argOf('--scope-out', null);
+const SCOPE_WITHHELD = argOf('--scope-withheld', null);
 const SHARD = argOf('--top-shard', null);
 const SHARD_COUNTRIES = SHARD ? new Set(topCountryJob(SHARD)?.countries ?? []) : null;
 const includesCountry = country => (!ONLY || country === ONLY) && (!SHARD_COUNTRIES || SHARD_COUNTRIES.has(country));
@@ -169,7 +172,7 @@ export const GOVERNANCE = (() => {
        ⚠ THIS IS IntMap'S OWN RECONSTRUCTION and the method says so; no accuracy figure is stated because none has been
        measured across the whole record (the dossiers are checked for internal consistency, not scored against a survey). */
     period: { start: '1727', end: '2020' },
-    extent: '3,908 first-level unit rows from 138 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
+    extent: '3,940 first-level unit rows from 140 top-level reconstruction dossiers and two assembled records. The earliest row starts in 1727 and the latest ends in 2020 (measured on the bundle).',
     method: 'Reconstruction by IntMap, not a surveyed record: a unit on a span is a union of finer atoms (Natural Earth admin-1, RISTAT 1897 uyezds, geoBoundaries, Japanese N03 1920 and e-Stat 2020 areas, Amasyali kazas, colonial Australian county layers) that carry the line for the period, with unverified geometry marked approximate. Each membership is a stated fact with a citation in a dossier; nothing is drawn by hand, smoothed or interpolated. A span draws ground in one polity of the era map on that date, or records the documented affiliation of an island outside its polygons under the cited evidence; it yields to OpenHistoricalMap and to every publisher\'s dated record',
     resolution: 'the precision of each atom set as its publisher released it, simplified to a 0.004 degree tolerance with four decimals for the overview; spans are dated to the day, with exclusive ends',
     completeness: 'Only units whose membership could be established from cited facts on atoms with a documented basis for the line; a line no supported atom carries is not drawn and is listed as unresolved in the dossier, and a span withheld by a test is reported with its reason, so absence here is not a statement that the unit did not exist',
@@ -212,7 +215,12 @@ export const GOVERNANCE = (() => {
     cadenceBasis: { kind: 'measured', observed: 'on 2026-10-05 every atom set is pinned (Natural Earth commit ca96624, RISTAT version 3, N03 1920, e-Stat 2020); the record changes only when the research in a dossier changes', expires: 'when a dossier is revised or an atom set is re-pinned', canon: 'scripts/histrecon/atoms/*.mjs SET and scripts/histrecon/dossiers/[<region>/]*.json' },
     builtBy: 'scripts/build-hist-admin-recon.mjs',
   };
-  const out = { 'data/hist-admin-recon.js': rec };
+  const out = {
+    'data/hist-admin-recon.js': {
+      ...rec,
+      resolution: rec.resolution + '. Reviewed cuts against dated claims retain up to nine decimals at calculated intersections.',
+    },
+  };
   for (const r of RECON_REGIONS) {
     const file = 'data/hist-admin-recon-' + r + '.js';
     out[file] = {
@@ -308,7 +316,7 @@ async function atomModule(set) {
 }
 
 /** no two dossiers may describe the same land on the same day. On one atom set that is the same atom in
-    overlapping scopes (two regions of the Russian Empire split its 1897 uyezds by group); across atom sets it is
+    overlapping scopes (scoped by groups or explicit atom ids); across atom sets it is
     the same present-day country in overlapping scopes — a 1967 dossier on geoBoundaries districts must end where
     the Natural Earth one begins, or the map would carry two answers with seams between them.
     entries: [{ file, D, atoms: the catalogue rows D draws on }] → the refusals, as sentences */
@@ -318,9 +326,8 @@ export function sameLandClaims(entries) {
   const meet = (p, q) => p[0] < q[1] && q[0] < p[1];
   const claim = new Map();
   for (const { file, D, atoms } of entries) {
-    const mine = D.atomGroups ? atoms.filter((x) => D.atomGroups.includes(x.group)) : atoms;
     const w = win(D);
-    for (const x of mine) {
+    for (const x of scopedAtoms(D, atoms)) {
       const k = D.atomSet + '|' + x.id;
       for (const prev of claim.get(k) || []) if (meet(prev.w, w)) bad.push(file + ': atom ' + x.id + ' is also covered by ' + prev.file + ' in an overlapping scope');
       if (!claim.has(k)) claim.set(k, []);
@@ -613,6 +620,57 @@ export function clipSpanBounds(polys, bounds, label) {
   return clipped;
 }
 
+/* A dated disputed area already has a first-level record. Reserve exactly that ground
+   when the dossier cites it, while still drawing the rest of the contemporary unit. */
+let OHM_CLAIMS;
+export function yieldToDatedClaims(outline, span, label, claimDetail) {
+  if (!span.yieldToRelations) return outline;
+  if (!OHM_CLAIMS) {
+    const window = {};
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'data/hist-admin1.js'), 'utf8'), { window });
+    OHM_CLAIMS = window.__HISTADM1;
+  }
+  const from = ymd(norm(span.from)), to = span.to == null ? Infinity : ymd(norm(span.to));
+  const claimAreas = span.yieldToRelations.map((id) => {
+    const row = OHM_CLAIMS.feats.find((f) => f[10] === id &&
+      f[2] * 10000 + f[3] * 100 + f[4] <= from && f[5] * 10000 + f[6] * 100 + f[7] >= to);
+    if (!row) throw new Error(label + ': no first-level OHM relation ' + id + ' covers this span');
+    const overview = row[8].map(poly => poly.map(i => OHM_CLAIMS.rings[i]));
+    return withUsableRings(claimDetail ? claimDetail(id, overview, OHM_CLAIMS.tolerance, OHM_CLAIMS.decimals) : overview);
+  });
+  const remaining = pcSafe('difference', withUsableRings(outline), claimAreas, label + ' dated claims');
+  if (!remaining.length) throw new Error(label + ': dated claims remove the whole outline');
+  return remaining;
+}
+
+export function datedClaimOverview(outline, span, label) {
+  const coarse = overviewPolys(outline, OVERVIEW.tol, OVERVIEW.dec);
+  if (!span.yieldToRelations) return coarse;
+  // Simplifying the result of the cut can move the shared line back into the claim.
+  // Keep the claim's own vertices and quantize only the computed intersections at tile precision.
+  return yieldToDatedClaims(coarse, span, label).map(poly => poly.map(ring =>
+    ring.map(point => point.map(value => Math.round(value * 1e9) / 1e9))));
+}
+
+let reviewedCourses;
+function applySurveyedCourse(outline, span, label) {
+  if (!span.surveyedCourse) return outline;
+  reviewedCourses ??= JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/cshapes/review.json'), 'utf8'));
+  const review = reviewedCourses.localCourses.find(c => c.id === span.surveyedCourse);
+  const continuation = reviewedCourses.sharedCourses.find(c => c.id === review?.continuationOf);
+  const since = continuation?.effective ?? review?.since;
+  const until = continuation ? Infinity : review?.until;
+  const spanStart = ymd(norm(span.from));
+  const spanEnd = span.to == null ? Infinity : ymd(norm(span.to));
+  if (!review?.stable || !Number.isInteger(since) || !(since < until) || !Number.isFinite(review.subdivisionJoinDegrees) ||
+      review.subdivisionJoinDegrees <= 0 || spanStart < since || spanEnd > until) {
+    throw new Error(label + ': the reviewed boundary course does not cover this span');
+  }
+  const revised = surveyedOutline({type:'MultiPolygon',coordinates:outline}, review.bbox, review.stable, review.subdivisionJoinDegrees);
+  if (!revised) throw new Error(label + ': cannot join the surveyed course to the original outline');
+  return revised.coordinates;
+}
+
 export function spanOutline(span, union, label, applyEdge = polys => polys) {
   if (!span.clipAtoms) return clipSpanBounds(applyEdge(withUsableRings(union(span.atoms))), span.clipBounds, label);
   const selected = new Set(span.clipAtoms);
@@ -684,7 +742,9 @@ async function build(region = TOP) {
     for (const c of grp.list) {
       R.spans++;
       const { unit: u, span: s, k, from, to } = c;
-      const polys = c.polys();
+      const original = c.polys();
+      const label = u.id + ' span ' + k;
+      const polys = applySurveyedCourse(yieldToDatedClaims(original, s, label), s, label);
       const pts = samplePoints(polys);
       const box = bboxOf(polys);
       /* test 3 — the era map must place this ground in one polity on the span */
@@ -794,7 +854,8 @@ async function build(region = TOP) {
         });
       }
       /* the overview outline, simplified once here so the full-precision union is not held until write() (see unionMemo) */
-      const shown = alive.length ? (gap.fullGeometry ? polys : overviewPolys(polys, OVERVIEW.tol, OVERVIEW.dec)) : null;
+      const shown = alive.length ? (gap.fullGeometry ? polys :
+        applySurveyedCourse(datedClaimOverview(original, s, label), s, label)) : null;
       for (const [p, q] of alive) {
         const polityEvidence = documentaryWindows.filter(([a, b]) => a < q && b > p).map(([a, b]) => ({
           atom: evidence.atom, gw: evidence.gw, sourceUrls: evidence.sourceUrls, from: isoOf(Math.max(a, p)), to: isoOf(Math.min(b, q)),
@@ -869,7 +930,7 @@ function mergeWithheld() {
 /** the full-precision outlines of one record (a dossier's basename or an assembler's KEY), for
     scripts/build-border-detail.mjs: [{ id: unit id, coords: MultiPolygon }] — every span's union, so the
     detail builder can take the one whose simplification IS the shipped row (its byte-for-byte proof). */
-export async function fineUnits(recordKey) {
+export async function fineUnits(recordKey, claimDetail) {
   const out = [];
   for (const f of dossierFiles()) {
     if (path.basename(f, '.json') !== recordKey) continue;
@@ -885,9 +946,13 @@ export async function fineUnits(recordKey) {
     }
     for (const u of D.units) for (const [k, s] of u.spans.entries()) {
       if (gapOfRegion(spanRegion(f, s))?.fullGeometry) continue;
-      const coords = spanOutline(s, ids => cachedUnion(D.atomSet, ids, geom), u.id + ' span ' + k,
+      const label = u.id + ' span ' + k;
+      const original = spanOutline(s, ids => cachedUnion(D.atomSet, ids, geom), label,
         s.edge && ectx ? polys => edgePolys(polys, s, ectx) : undefined);
-      out.push({ id: u.id, coords });
+      const coords = applySurveyedCourse(yieldToDatedClaims(original, s, label, claimDetail), s, label);
+      const overview = s.yieldToRelations || s.surveyedCourse
+        ? applySurveyedCourse(datedClaimOverview(original, s, label), s, label) : null;
+      out.push({ id: u.id, coords, ...(overview && { overview }) });
     }
   }
   for (const m of await assemblers()) {
@@ -1168,7 +1233,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!G) { console.error('HIST_ADMIN_GAPS has no `reconstructed` record (js/border-coast.js)'); process.exit(2); }
   if (PART_ONLY && (!REGION_ARG || ONLY)) throw new Error('--part-only requires a complete named region');
   if (PART_ONLY && RECORDS_ONLY) throw new Error('--part-only and --records-only produce different outputs');
-  if (SHARD && (!SHARD_COUNTRIES.size || ONLY || REGION_ARG || PART_ONLY || RECORDS_ONLY || !argOf('--shard-file', null))) {
+  if (SHARD && (!SHARD_COUNTRIES.size || ONLY || REGION_ARG || PART_ONLY || RECORDS_ONLY || SCOPE_OUT || SCOPE_WITHHELD || !argOf('--shard-file', null))) {
     throw new Error('--top-shard requires a valid shard and --shard-file');
   }
   if (SHARD) {
@@ -1197,6 +1262,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else {
     /* every region, or the one named — each writes its own file, lock and withheld part */
     const regions = REGION_ARG ? [REGION_ARG] : [TOP, ...regionDirs()];
+    if ((SCOPE_OUT || SCOPE_WITHHELD) && (!ONLY || !REGION_ARG)) throw new Error('Scoped output requires --only and --region');
     for (const r of regions) if (r !== TOP && !gapOfRegion(r)) { console.error('✖ no file for region ' + r + ' — add it to RECON_REGIONS (js/border-coast.js)'); process.exit(2); }
     const { tol, dec } = readTol();
     const report = { built: buildDate(), records: {} };
@@ -1204,7 +1270,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const { rows, report: rep1, withheld } = await build(r);
       Object.assign(report.records, rep1.records);
       if (!ONLY) write(rows, path.join(ROOT, gapOfRegion(r).file), tol, dec, gapOfRegion(r));
+      if (SCOPE_OUT) write(rows, SCOPE_OUT, tol, dec, gapOfRegion(r));
       if (!ONLY && !RECORDS_ONLY) writeWithheld(withheld, withheldPartFile(r === TOP ? null : r), tol, dec);
+      if (SCOPE_WITHHELD) writeWithheld(withheld, SCOPE_WITHHELD, tol, dec);
     }
     if (!ONLY && !PART_ONLY) {
       if (regions.some((r) => r !== TOP)) writeRegionFacts();

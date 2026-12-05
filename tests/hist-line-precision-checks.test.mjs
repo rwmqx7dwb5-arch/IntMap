@@ -34,6 +34,18 @@ async function reader(global) {
 }
 const flat = (feats) => feats.flatMap((f) => f.geometry.coordinates);
 
+test('shared strokes retain exact surveyed vertices finer than five decimal places', async () => {
+  const { BC } = await reader('__HISTCLIO');
+  const a = [20, 45], b = [20.00000005, 45], c = [20.0000001, 45], d = [20.01, 45];
+  const feature = coordinates => ({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: {} });
+  const paint = (features, nodes) => BC.strokedOnce({ type: 'FeatureCollection', features }, nodes).features;
+  const path = [a, b, c, d];
+  assert.deepEqual(paint([feature(path), feature(path.slice().reverse())]), [feature(path)]);
+  assert.deepEqual(paint([feature([d, a]), feature(path)], [[a, d, b, c]]), [feature([d, c, b, a])]);
+  const offset = [a, [b[0], 45.00000001], c, d];
+  assert.deepEqual(paint([feature(path), feature(offset)]), [feature(path), feature(offset.slice(0, 3))]);
+});
+
 test('the pieces of a run with a course spliced in are the spliced run, cut where the course begins and ends', async () => {
   const { BC } = await reader('__HISTCLIO');
   const H = await importModule('js/hist-courses.js', { globals: {} });

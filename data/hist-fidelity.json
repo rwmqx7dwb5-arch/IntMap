@@ -1,6 +1,6 @@
 {
   "note": "Targets, not observations. Coverage is a target of 100% of the land whose history is known, in every measured year; the recorded numbers are the floor reached so far, and npm run check:histfidelity fails if any year, or any polity, covers less than recorded. Ground that is today’s and unchanged must have no hole at all (npm run check:histcontinuity). What remains to fill is data/hist-coverage-holes.json. --update re-records the floor after a round raises it.",
-  "measured": "2026-12-04",
+  "measured": "2026-12-05",
   "res": 0.25,
   "unsourcedSpans": 0,
   "years": [
@@ -106,63 +106,63 @@
     },
     {
       "year": 1886,
-      "pct": 60.89,
-      "pctArea": 53.76,
+      "pct": 61.55,
+      "pctArea": 54.47,
       "polityLand": 86.07,
-      "unitLand": 46.97,
+      "unitLand": 47.58,
       "zero": 191,
       "partial": 47,
       "full": 61
     },
     {
       "year": 1900,
-      "pct": 66.96,
-      "pctArea": 58.39,
+      "pct": 67.58,
+      "pctArea": 59.03,
       "polityLand": 91.45,
-      "unitLand": 54.11,
+      "unitLand": 54.69,
       "zero": 136,
       "partial": 46,
       "full": 81
     },
     {
       "year": 1914,
-      "pct": 76.83,
-      "pctArea": 71.62,
+      "pct": 77.72,
+      "pctArea": 72.66,
       "polityLand": 91.48,
-      "unitLand": 66.33,
+      "unitLand": 67.28,
       "zero": 117,
-      "partial": 59,
-      "full": 85
+      "partial": 57,
+      "full": 87
     },
     {
       "year": 1938,
-      "pct": 75.45,
-      "pctArea": 70.1,
+      "pct": 76.32,
+      "pctArea": 71.11,
       "polityLand": 91.52,
-      "unitLand": 65.53,
+      "unitLand": 66.45,
       "zero": 120,
-      "partial": 50,
-      "full": 97
+      "partial": 47,
+      "full": 100
     },
     {
       "year": 1950,
-      "pct": 74.18,
-      "pctArea": 69.1,
+      "pct": 74.53,
+      "pctArea": 69.53,
       "polityLand": 91.51,
-      "unitLand": 64.6,
+      "unitLand": 64.99,
       "zero": 110,
-      "partial": 46,
-      "full": 105
+      "partial": 44,
+      "full": 107
     },
     {
       "year": 1975,
-      "pct": 84.85,
-      "pctArea": 81.97,
+      "pct": 85.19,
+      "pctArea": 82.36,
       "polityLand": 91.51,
-      "unitLand": 76.41,
+      "unitLand": 76.77,
       "zero": 78,
-      "partial": 43,
-      "full": 123
+      "partial": 40,
+      "full": 126
     },
     {
       "year": 2000,
