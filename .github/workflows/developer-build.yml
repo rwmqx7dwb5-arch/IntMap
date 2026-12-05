@@ -113,6 +113,7 @@ jobs:
             --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+          set -o pipefail
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
       - name: Build and verify the dated Nullagine outlines
         if: inputs.job == 'hist-district-nullagine' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
@@ -207,6 +208,7 @@ jobs:
             --arg manifest "$(sha256sum data-assets.json | cut -d' ' -f1)" \
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+          set -o pipefail
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
       - name: Derive the East Asian candidate with the published precision archive
         id: east_derivatives
@@ -233,6 +235,7 @@ jobs:
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
           printf 'recoverable=true\n' >> "$GITHUB_OUTPUT"
+          set -o pipefail
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
           node scripts/build-hist-admin-recon.mjs --check
           node --test tests/hist-mongolia-aimags-checks.test.mjs tests/hist-admin-shared-frontiers-checks.test.mjs tests/history-admin-tiers-checks.test.mjs
@@ -272,6 +275,7 @@ jobs:
             --arg manifest "$(sha256sum data-assets.json | cut -d ' ' -f1)" \
             --arg lock "$(sha256sum package-lock.json | cut -d ' ' -f1)" \
             '{request:$request,revision:$revision,baseline:$baseline,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
+          set -o pipefail
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
       - name: Compare baseline and candidate historical coverage on the same cells
         if: inputs.job == 'hist-fill-coverage' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
