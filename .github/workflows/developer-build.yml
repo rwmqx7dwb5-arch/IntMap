@@ -16,6 +16,10 @@ on:
         description: Exact product commit for a district derivatives request
         required: false
         type: string
+      baseline:
+        description: Exact published commit to compare for historical coverage
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -28,16 +32,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          ref: ${{ (startsWith(inputs.job, 'hist-district-') || inputs.job == 'hist-fill-candidate') && inputs.revision || github.sha }}
+          ref: ${{ (startsWith(inputs.job, 'hist-district-') || inputs.job == 'hist-fill-candidate' || inputs.job == 'hist-fill-coverage') && inputs.revision || github.sha }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --ignore-scripts
       - uses: ./.github/actions/data-assets
-        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-district-nullagine'
+        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-district-nullagine' && inputs.job != 'hist-fill-coverage'
       - name: Build and verify the versioned inputs
-        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-fill-candidate' && !startsWith(inputs.job, 'hist-district-')
+        if: inputs.job != 'hist-chishima-districts' && inputs.job != 'hist-karafuto-districts' && inputs.job != 'hist-western-australia-roads' && inputs.job != 'hist-kimberley-districts' && inputs.job != 'hist-fill-candidate' && inputs.job != 'hist-fill-coverage' && !startsWith(inputs.job, 'hist-district-')
         timeout-minutes: ${{ inputs.job == 'hist-polity' && 90 || 60 }}
         env:
           JOB: ${{ inputs.job }}
@@ -204,6 +208,24 @@ jobs:
             --arg lock "$(sha256sum package-lock.json | cut -d' ' -f1)" \
             '{request:$request,revision:$revision,manifestSha256:$manifest,lockSha256:$lock}' > "$out/receipt.json"
           node scripts/doc-facts.mjs --rule=bordercoast-rings | tee "$out/border-coast-docs.log"
+      - name: Compare baseline and candidate historical coverage on the same cells
+        if: inputs.job == 'hist-fill-coverage' && github.ref == 'refs/heads/feat/hist-chishima-district-cloud'
+        timeout-minutes: 20
+        env:
+          REQUEST: ${{ inputs.request }}
+          REVISION: ${{ inputs.revision }}
+          BASELINE: ${{ inputs.baseline }}
+          WORKFLOW_REVISION: ${{ github.sha }}
+        run: |
+          [[ "$REQUEST" =~ ^[0-9a-f]{24}$ && "$REVISION" =~ ^[0-9a-f]{40}$ && "$BASELINE" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$(git rev-parse HEAD)" == "$REVISION" ]]
+          git fetch --no-tags --depth=1 origin "$BASELINE" "$WORKFLOW_REVISION"
+          baseline_dir="$RUNNER_TEMP/intmap-coverage-baseline"
+          git worktree add --detach "$baseline_dir" "$BASELINE"
+          ln -s "$PWD/node_modules" "$baseline_dir/node_modules"
+          git show "$WORKFLOW_REVISION:cloud-input/compare-fill-coverage.mjs" > "$RUNNER_TEMP/compare-fill-coverage.mjs"
+          mkdir -p "$RUNNER_TEMP/intmap-dev-job"
+          node "$RUNNER_TEMP/compare-fill-coverage.mjs" "$baseline_dir" "$PWD" "$RUNNER_TEMP/intmap-dev-job/coverage.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: developer-build
