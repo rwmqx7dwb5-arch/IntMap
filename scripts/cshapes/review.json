@@ -308,6 +308,74 @@
   }
  ],
  "cuts": [
+ {
+  "id": "los-islands-sierra-leone",
+  "from": [],
+  "to": 451,
+  "s": [
+   1886,
+   1,
+   1
+  ],
+  "e": [
+   1905,
+   5,
+   1
+  ],
+  "region": "los-islands",
+  "absent": true,
+  "history": "The archipelago off Conakry was administered from British Sierra Leone following the 1818 cession by Baga rulers. This correction begins with the available Sierra Leone record in 1886 and ends on the day before the handover to French Guinea.",
+  "sources": [
+   {
+    "cite": "House of Commons, Anglo-French Convention Bill (1 June 1904), British annexation from the Baga in 1818 and the continuing British position in 1882",
+    "url": "https://api.parliament.uk/historic-hansard/commons/1904/jun/01/the-anglo-french-convention-bill"
+   },
+   {
+    "cite": "Anglo-French Convention of 8 April 1904, article VI",
+    "url": "https://history.state.gov/historicaldocuments/frus1904/d306"
+   },
+   {
+    "cite": "La Politique coloniale (2 June 1905), handover of the Los Islands on 2 May with signed minutes",
+    "url": "https://entreprises-coloniales.fr/afrique-occidentale/Guinee_sous-Frezouls.pdf#page=10"
+   },
+   {
+    "cite": "Desbuissons, Esquisse géologique de l'archipel de Los (1911), Figure 3",
+    "url": "https://archive.org/details/nouvellesarch53191112musu/page/n24/mode/1up"
+   }
+  ]
+ },
+ {
+  "id": "los-islands-guinea",
+  "from": [],
+  "to": 438,
+  "s": [
+   1905,
+   5,
+   2
+  ],
+  "e": [
+   2019,
+   12,
+   31
+  ],
+  "region": "los-islands",
+  "absent": true,
+  "history": "The 1904 convention provided for the islands to pass to France. Representatives signed the transfer record at the islands on 2 May 1905, and the archipelago then belonged to French Guinea and later the independent Republic of Guinea.",
+  "sources": [
+   {
+    "cite": "Anglo-French Convention of 8 April 1904, article VI",
+    "url": "https://history.state.gov/historicaldocuments/frus1904/d306"
+   },
+   {
+    "cite": "La Politique coloniale (2 June 1905), handover of the Los Islands on 2 May with signed minutes",
+    "url": "https://entreprises-coloniales.fr/afrique-occidentale/Guinee_sous-Frezouls.pdf#page=10"
+   },
+   {
+    "cite": "Desbuissons, Esquisse géologique de l'archipel de Los (1911), Figure 3",
+    "url": "https://archive.org/details/nouvellesarch53191112musu/page/n24/mode/1up"
+   }
+  ]
+ },
   {
    "id": "danzig-1938-1939",
    "from": 255,
@@ -710,6 +778,15 @@
   }
  ],
  "regions": {
+ "los-islands": {
+  "of": {
+   "archivalShape": {
+    "id": "los-islands",
+    "sha256": "b24e1d806211766be60f223223d857d8f117b51f644b76bdaefafdab78c7bc79"
+   }
+  },
+  "is": "Seven dry-land outlines in the Desbuissons 1911 map of the Los archipelago, registered against persistent named rocky capes and independently corroborated by the 1892 Reclus chart. The outline of Conakry and any drying banks are outside this archive."
+ },
   "danzig-free-city": {
    "of": { "cshapes": { "gw": 291, "on": [1930, 1, 1] } },
    "is": "The Free City of Danzig as CShapes 2.0 itself draws it (code 291, 1919-06-28 to 1938-08-31): the line is the bundle's own, so cutting along it adds no new line."
@@ -837,6 +914,42 @@
   }
  },
  "notes": [
+ {
+  "about": [
+   "los-islands-sierra-leone"
+  ],
+  "gw": 451,
+  "s": [
+   1886,
+   1,
+   1
+  ],
+  "e": [
+   1905,
+   5,
+   1
+  ],
+  "en": "Britain administered the Los Islands from Sierra Leone. Under the 1904 convention they passed to French Guinea at the local handover on 2 May 1905. The islands use the approximate coastline of the Desbuissons map.",
+  "jp": "ロス諸島は英領シエラレオネから統治されました。1904年の条約に基づき、1905年5月2日の現地引き渡しで仏領ギニアに移りました。島の輪郭はデビュイソンの地図に基づく概略です。"
+ },
+ {
+  "about": [
+   "los-islands-guinea"
+  ],
+  "gw": 438,
+  "s": [
+   1905,
+   5,
+   2
+  ],
+  "e": [
+   2019,
+   12,
+   31
+  ],
+  "en": "The Los Islands became part of French Guinea at the local handover on 2 May 1905 and remain in Guinea. The islands use the approximate coastline of the Desbuissons map.",
+  "jp": "ロス諸島は1905年5月2日の現地引き渡しで仏領ギニアに移り、独立後もギニアに属します。島の輪郭はデビュイソンの地図に基づく概略です。"
+ },
   {
    "about": ["kuril-1875"],
    "gw": 740,
