@@ -75,6 +75,7 @@ export const HIST_ADMIN_GAPS = [
   { file: 'data/hist-kuni.js',             global: '__HISTKUNI',        set: 'hk',              derived: true },
   { file: 'data/hist-admin-surveys.js',    global: '__HISTADMSURVEY',   set: 'histadmsurvey',   derived: false },
   { file: 'data/hist-admin-surveys-nc.js', global: '__HISTADMSURVEYNC', set: 'histadmsurveync', derived: false, nonCommercial: true },
+  { file: 'data/hist-admin-surveys-cape-1798.js', global: '__HISTADMSURVEYCAPE1798', set: 'histadmsurveycape1798', derived: false, surveyPublisher: 'reinecke-cape-1798', fullGeometry: true },
   { file: 'data/hist-admin-fill.js',       global: '__HISTADMFILL',     set: 'histadmfill',     derived: true, todayOutline: true },
   { file: 'data/hist-admin-recon.js',      global: '__HISTADMRECON',    set: 'histadmrecon',    derived: true, reconstructed: true, withheld: true },
   /* one line per region, spelled out (each page reader names its files); the global is __HISTADMRECON_<REGION> and the coast-mark key

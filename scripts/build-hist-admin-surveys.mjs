@@ -61,6 +61,26 @@ const LEVEL = 4;
    `attribution`/`creditRequired` follow the licence (CC0 imposes none; RISTAT's attribution is a request);
    `paidBy` is the js/reference-data.js row naming the same URL. */
 export const GOVERNANCE = {
+  'data/hist-admin-surveys-cape-1798.js': {
+    period: { start: '1798', end: '1798' },
+    extent: 'The four districts named by the 1798 Cape Colony survey and district returns',
+    method: 'Trace the historic district lines, register the printed graticule, reconcile four river mouths with written evidence, then close coastal faces on Natural Earth land.',
+    resolution: 'Full measured outlines. The graticule holdout error averaged 4.1 km and reached 10.8 km.',
+    completeness: 'The four surveyed districts for the reference period after 14 July 1798.',
+    publisher: 'I. C. M. Reinecke; Princeton University Library, Historic Maps Collection',
+    url: 'https://static-prod.lib.princeton.edu/visual_materials/maps/websites/africa/maps-southern/southern.html',
+    licence: 'Public domain',
+    licenceUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
+    attribution: false, creditRequired: false,
+    paidBy: 'Reinecke and Barrow — four districts of the Cape Colony, 1798',
+    cadence: 'static',
+    cadenceBasis: { kind: 'measured', observed: 'the 1804 engraving and the 1797–1798 survey were cross-checked on 2026-12-05', expires: 'when a more precise, verified 1798 map becomes available', canon: 'scripts/histsurveys/reinecke-cape-1798.mjs' },
+    retrievedAt: '2026-12-05',
+    accuracy: 'Approximate administrative lines. The proclaimed range of Graaff-Reinet includes the contested Zuurveld, where Xhosa polities were in place.',
+    schema: 'scripts/build-hist-admin-surveys.mjs --check',
+    quality: { rows: 4, missing: 0, outOfRange: 0, duplicates: 0 },
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
   'data/hist-admin-surveys.js': {
     /* (describes.*) The method in this file's header, and the committed bundle measured. The claim is each
        publisher's own; no accuracy figure is declared because each publisher's survey states its own and none is restated here. */

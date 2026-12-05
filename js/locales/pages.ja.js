@@ -762,6 +762,7 @@ window.IntMapPageI18N.define('ja', {
     "Pelagios MAGIS — Pleiades Regions (Roman provinces digitised by Pedar Foss from the Barrington Atlas; CC BY) with Pleiades (CC BY 3.0)": "ローマの属州。バリントン・アトラスが描く西暦 117 年の姿と、ヴェローナ表が示す 303〜324 年ごろの姿の 2 時点に限って描く。",
     "Ancient World Mapping Center — Roman Republic, 60 BCE (ODbL 1.0)": "紀元前60年の共和政ローマの一部の属州を描いた概略境界です。属州の編成は共和政の行政史研究と照合しました。",
     "Oostindiër and Stapel — Fiscal quarters of Brabant in 1374 (CC BY-SA 4.0)": "1374年の成人数調査に基づく研究で、所属が確認できる地方区分を結合して復元したブラバント公領の6課税管区です。",
+    "Reinecke and Barrow — four districts of the Cape Colony, 1798": "1797〜1798年の調査図と地区別の徴税記録から復元した4地区です。布告上のグラーフ＝ライネットには係争地ズールフェルトが入ります。",
     "Gay, Gobbi and Goñi — Généralités and associated territories of France in 1789 (CC BY 4.0)": "著者らが作成した1789年フランスの地方裁判管区の図を結合して復元した財務管区と関連地域です。",
     "HGIS de las Indias (Werner Stangl, University of Graz) — Territorial gazetteer for Spanish America, 1701-1808": "スペイン領アメリカの州（1701–1808 年、年ごとに）。CC BY-NC-SA のため、非商用の別ファイルに分けて持つ。",
     "MLIT Japan — National Land Numerical Information (N03), dated administrative boundaries": "国土数値情報（行政区域データ）の2000年10月時点の市町村境から、IntMapが旧山口村と隣村の共有区間を抽出し、編入前後の県境を復元しました。",
