@@ -46,6 +46,22 @@ const JOBS = Object.freeze({
     steps: [['--fetch-shapes'], [], ['--coast-snap']],
     verify: ['--check'],
   },
+  'hist-premodern-full-outlines': {
+    script: 'scripts/build-hist-derived.mjs',
+    before: [['scripts/build-hist-admin-surveys.mjs', '--only', 'stanford-qing-1898,cnig-bourbon-spain,jcb-saint-domingue-1777', '--fetch']],
+    steps: [[]],
+    after: [
+      ['scripts/build-hist-admin-surveys.mjs', '--check'],
+      ['scripts/hist-line-precision.mjs', '--update'],
+      ['scripts/upstream-change.mjs', '--update', '--missing-only'],
+    ],
+    outputs: [
+      'data/hist-admin-surveys-qing-1898.js', 'data/hist-admin-surveys-bourbon-spain.js', 'data/hist-admin-surveys-saint-domingue.js',
+      ...adminDerivedOutputs,
+      'data/hist-admin-recon-east-asia.js', 'data/hist-admin-recon-sasia-oceania.js', 'data/hist-admin-recon-siberia.js',
+      'scripts/hist-not-drawn-loans.json', 'scripts/hist-region-cover-ledger.json', 'scripts/histrecon/region-governance-facts.mjs',
+    ],
+  },
   'hist-derived': {
     script: 'scripts/build-hist-derived.mjs',
     outputs: [
