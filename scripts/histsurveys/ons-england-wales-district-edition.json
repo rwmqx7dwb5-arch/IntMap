@@ -1,0 +1,62 @@
+{
+  "referenceGrid": {
+    "file": "uk_os_OSTN15_NTv2_OSGBtoETRS.tif",
+    "url": "https://cdn.proj.org/uk_os_OSTN15_NTv2_OSGBtoETRS.tif",
+    "sha256": "5d6ed64d2119952c4c559fa1fccbc594b6520fc3ec3ef2fc10be13202c4384fa"
+  },
+  "geometry": {
+    "service": "Districts_1981_Boundaries_EW",
+    "file": "ons-district1981-native.json",
+    "id": "LAD81CDO",
+    "name": "LAD81NM",
+    "count": 403,
+    "sha256": "357cfe9e7922143b25d6795cdf28bc5a286c3620c7a86839ca6b294a95843755"
+  },
+  "start": "1974-04-01",
+  "end": "1982-04-01",
+  "maxOverlapM2": 8,
+  "independent": ["16FD"],
+  "earliest": {
+    "03BN": ["1981-04-01", "S.I. 1980/1920"],
+    "03BU": ["1981-04-01", "S.I. 1980/1920"],
+    "11DQ": ["1977-04-01", "S.I. 1977/218 and 1977/381"],
+    "11DR": ["1977-04-01", "S.I. 1977/219"],
+    "12DY": ["1977-04-01", "S.I. 1977/219"],
+    "16FA": ["1977-04-01", "S.I. 1977/299"],
+    "19GE": ["1977-04-01", "S.I. 1977/299"],
+    "21GR": ["1976-04-01", "S.I. 1976/187"],
+    "21GW": ["1976-04-01", "S.I. 1976/187"],
+    "22GZ": ["1977-11-30", "Brighton Marina Act 1968 commencement recorded by Ordnance Survey"],
+    "25JL": ["1978-04-01", "S.I. 1978/129"],
+    "25JP": ["1978-04-01", "S.I. 1978/129"],
+    "28KS": ["1976-04-01", "S.I. 1976/188"],
+    "28KX": ["1976-04-01", "S.I. 1976/188"],
+    "39PR": ["1977-04-01", "S.I. 1977/218 and 1977/381"],
+    "39PS": ["1981-04-01", "S.I. 1980/1919"],
+    "44RC": ["1976-08-19", "Surrey County Council Westlands Farm correction recorded by Ordnance Survey"],
+    "44RE": ["1977-04-01", "S.I. 1977/382"],
+    "44RK": ["1977-04-01", "S.I. 1977/382"],
+    "46RU": ["1976-08-19", "Surrey County Council Westlands Farm correction recorded by Ordnance Survey"],
+    "47SA": ["1981-04-01", "S.I. 1980/1558 and 1980/1919"],
+    "47SC": ["1981-04-01", "S.I. 1980/1558 and 1980/1919"],
+    "49SL": ["1981-04-01", "S.I. 1981/146"],
+    "49SQ": ["1981-04-01", "S.I. 1981/145"],
+    "49SR": ["1981-04-01", "S.I. 1981/145 and 1981/146"],
+    "50ST": ["1981-04-01", "S.I. 1981/113"],
+    "52TH": ["1981-04-01", "S.I. 1981/113"]
+  },
+  "names": {
+    "01AD": ["HAMMERSMITH", "1979-04-01"],
+    "02AQ": ["BARKING", "1980-01-01"],
+    "10DL": ["BEDFORD", "1975-10-16"],
+    "12DY": ["BEACONSFIELD", "1980-04-01"],
+    "14EM": ["ELLESMERE PORT", "1976-06-21"],
+    "19FY": ["TIVERTON", "1978-02-06"],
+    "25JD": ["BASINGSTOKE", "1978-01-20"],
+    "28KR": ["NORTH WOLDS", "1981-02-01"],
+    "28KT": ["GRIMSBY", "1979-01-01"],
+    "30LK": ["MEDWAY", "1979-12-03"],
+    "40PY": ["SHREWSBURY", "1974-05-17"],
+    "45RM": ["NUNEATON", "1980-10-01"]
+  }
+}

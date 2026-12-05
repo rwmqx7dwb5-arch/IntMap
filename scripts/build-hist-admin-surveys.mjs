@@ -208,6 +208,22 @@ export const GOVERNANCE = {
     cadenceBasis: {kind: 'measured', observed: 'Compared the four pinned Census editions and the 1973–1982 statutory change register in December 2026', expires: 'when a publisher corrects a Census edition or an additional legal boundary edition is used', canon: 'scripts/histsurveys/ons-england-wales-editions.json'},
     builtBy: 'scripts/build-hist-admin-surveys.mjs',
   },
+  'data/hist-admin-surveys-districts.js': {
+    period: { start: '1974', end: '1982' },
+    extent: 'The legal district tier of England and Wales in the 1981 Census boundary edition',
+    method: 'Use the ONS district geometry and date the territorial and name changes against the founding Acts and the Ordnance Survey register.',
+    resolution: 'Native EPSG:27700 geometry transformed with OSTN15 and retained for the survey detail index.',
+    completeness: 'Districts from the 1981 ONS edition with dates constrained by the boundary orders.',
+    publisher: 'Office for National Statistics and Ordnance Survey',
+    url: 'https://www.data.gov.uk/dataset/5a4103a9-a9e7-4c5f-9840-a6ff9c8f1b8b/districts-1981-boundaries-ew',
+    licence: 'Open Government Licence v3.0',
+    licenceUrl: 'https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/',
+    attribution: true, creditRequired: true,
+    paidBy: 'Office for National Statistics and Ordnance Survey — Historic district boundaries of England and Wales',
+    cadence: 'static',
+    cadenceBasis: {kind: 'measured', observed: 'Compared the 1981 Census edition with the district orders and statutory change register in December 2026', expires: 'when a publisher corrects the edition or another boundary edition is used', canon: 'scripts/histsurveys/ons-england-wales-district-edition.json'},
+    builtBy: 'scripts/build-hist-admin-surveys.mjs',
+  },
   'data/hist-admin-surveys-rusmap.js': {
     period: { start: '1914', end: '1925' },
     extent: 'Selected governorates in European Russia and central Siberia, checked against interval-specific records',
@@ -403,10 +419,18 @@ async function main() {
      is computed from the records, not written here. */
   const sharp = (r) => { const n = r.units.length || 1; let d = 0, m = 0; for (const u of r.units) { if (u.startPrecision === 'day') d++; else if (u.startPrecision === 'month') m++; } return d / n + m / n / 1000; };
   got.sort((p, q) => sharp(q.r) - sharp(p.r) || (p.h.mod.SOURCE.key < q.h.mod.SOURCE.key ? -1 : 1));
-  const needsCountyTier = got.some(({r}) => r.units.some(unit => unit.peerLevels?.some(level => level >= 5 && level <= 6)));
-  const secondTier = needsCountyTier ? recordUnits('data/hist-admin2.js').units : [];
-  const pool = rec.units.slice();
-  const countyPool = secondTier.slice();
+  const tierForLevel = level => level >= 7 ? 3 : level >= 5 ? 2 : 1;
+  const pools = new Map([[1, rec.units.slice()]]);
+  for (const {r} of got) {
+    for (const unit of r.units) {
+      if (!unit.peerLevels) continue;
+      const tier = tierForLevel(unit.peerLevels[0]);
+      if (unit.peerLevels.some(level => tierForLevel(level) !== tier)) {
+        throw new Error('Survey peers must share one administrative tier: ' + unit.name);
+      }
+      if (!pools.has(tier)) pools.set(tier, recordUnits('data/hist-admin' + tier + '.js').units);
+    }
+  }
 
   for (const { h, r: harvested } of got) {
     const S = h.mod.SOURCE;
@@ -434,7 +458,7 @@ async function main() {
       /* a record already answers this ground on its own spans: yield them */
       let alive = [[s, e]];
       /* the record's units together, on each interval between their own change dates (answeredSpans) */
-      const targetPool = u.peerLevels ? countyPool : pool;
+      const targetPool = pools.get(tierForLevel(u.peerLevels?.[0] ?? LEVEL));
       const ans = surveyAnswers(u, pts, bb, targetPool, s, e);
       for (const iv of ans.spans) alive = subtract(alive, iv);
       const by = ans.who.map((r) => r.who || 'OpenHistoricalMap');

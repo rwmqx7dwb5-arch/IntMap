@@ -55,20 +55,27 @@ async function fetchPinned(input) {
   renameSync(temporary, path);
 }
 
-export async function fetchRaw() {
+export async function fetchOnsInputs(inputs) {
   mkdirSync(CACHE, {recursive: true});
-  const inputs = [config.referenceGrid, ...layers];
   for (let offset = 0; offset < inputs.length; offset += 3) {
     await Promise.all(inputs.slice(offset, offset + 3).map(fetchPinned));
   }
 }
 
-export async function harvest() {
-  for (const input of [config.referenceGrid, ...layers]) verify(readFileSync(join(CACHE, input.file)), input);
-  const converted = execFileSync(process.env.PYTHON || 'python', ['-X', 'utf8', '-B', CONVERTER, CACHE, fileURLToPath(EDITIONS)], {
-    encoding: 'utf8', maxBuffer: 120 * 1024 * 1024,
+export function convertOnsInputs(inputs, editionFile, ...options) {
+  for (const input of inputs) verify(readFileSync(join(CACHE, input.file)), input);
+  const converted = execFileSync(process.env.PYTHON || 'python', ['-X', 'utf8', '-B', CONVERTER, CACHE, fileURLToPath(editionFile), ...options], {
+    encoding: 'utf8', maxBuffer: 160 * 1024 * 1024,
   });
-  const editions = JSON.parse(converted);
+  return JSON.parse(converted);
+}
+
+const countyInputs = [config.referenceGrid, ...layers];
+
+export const fetchRaw = () => fetchOnsInputs(countyInputs);
+
+export async function harvest() {
+  const editions = convertOnsInputs(countyInputs, EDITIONS);
   return {
     units: editions.flatMap(({units, extent}, index) => {
       const period = config.periods[index];

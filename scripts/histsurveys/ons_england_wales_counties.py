@@ -99,8 +99,31 @@ def convert_period(folder, period, to_wgs):
             'areaKm2': union.area / 1_000_000}
 
 
+def convert_districts(folder, config, to_wgs):
+    rows = list(read_layer(folder, config['geometry']))
+    for key in config['independent']:
+        if sum(code == key for code, _, _ in rows) != 1:
+            raise ValueError('Missing independently administered unit: ' + key)
+    rows = remove_conflicting_strips(
+        [(code, name, area) for code, name, area in rows if code not in config['independent']],
+        config['maxOverlapM2'],
+    )
+    codes = {code for code, _, _ in rows}
+    if len(codes) != len(rows) or not (config['earliest'].keys() | config['names'].keys()) <= codes:
+        raise ValueError('District codes differ from the reviewed edition')
+    extent = union_all([geom for _, _, geom in rows])
+    regions = []
+    for code, name, geom in sorted(rows):
+        if not geom.is_valid or geom.is_empty:
+            raise ValueError('Invalid district boundary: ' + code)
+        projection = transform(normalize(MultiPolygon(faces(geom))), to_wgs, interleaved=False)
+        regions.append({'id': code, 'name': name, 'coordinates': mapping(projection)['coordinates']})
+    return {'units': regions, 'extent': transform(extent, to_wgs, interleaved=False).bounds,
+            'areaKm2': extent.area / 1_000_000}
+
+
 if __name__ == '__main__':
-    root, config_path = map(Path, sys.argv[1:])
+    root, config_path = map(Path, sys.argv[1:3])
     config = json.loads(config_path.read_text(encoding='utf8'))
     datadir.append_data_dir(root)
     projection = Transformer.from_crs(27700, 4326, always_xy=True, allow_ballpark=False, only_best=True)
@@ -109,5 +132,6 @@ if __name__ == '__main__':
         lon, lat = projection.transform(easting, northing, errcheck=True)
         return np.round(lon, 8), np.round(lat, 8)
 
-    result = [convert_period(root, period, wgs84) for period in config['periods']]
+    result = (convert_districts(root, config, wgs84) if sys.argv[3:] == ['--districts']
+              else [convert_period(root, period, wgs84) for period in config['periods']])
     sys.stdout.write(json.dumps(result, ensure_ascii=True, separators=(',', ':')))

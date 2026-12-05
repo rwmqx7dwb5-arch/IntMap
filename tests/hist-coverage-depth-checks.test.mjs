@@ -44,11 +44,12 @@ test('① js/time-admin1.js imports HIST_ADMIN_GAPS and writes no second list', 
   const code = codeOnly(TA);
   assert.match(code, /^\s*import\s*\{[^}]*\bHIST_ADMIN_GAPS\b[^}]*\}\s*from\s*'\.\/border-coast\.js';/m, 'the layer imports the one list');
   const select = code.match(/const gapsFor = ([^;]+);/);
-  assert.ok(select, 'the shared list supplies both tiers');
+  assert.ok(select, 'the shared list supplies all tiers');
   const gapsFor = vm.runInNewContext(select[1], {HIST_ADMIN_GAPS});
   assert.deepEqual(Array.from(gapsFor(3, 4)), firstTierGaps);
   assert.deepEqual(Array.from(gapsFor(5, 6)), HIST_ADMIN_GAPS.filter(g => g.level >= 5 && g.level <= 6));
   assert.ok(gapsFor(5, 6).some(g => g.derived === false), 'the second tier receives surveyed county boundaries');
+  assert.ok(gapsFor(7, 7).some(g => g.derived === false), 'the third tier receives surveyed district boundaries');
   /* no file a gap record lives in is spelled in the layer's code — a second list would have to */
   for (const g of HIST_ADMIN_GAPS) {
     assert.ok(!code.includes("'" + g.file + "'"), g.file + ' is spelled in js/time-admin1.js — a second copy of the list');
