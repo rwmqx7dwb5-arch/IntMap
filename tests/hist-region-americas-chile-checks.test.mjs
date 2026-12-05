@@ -54,10 +54,15 @@ test('Biobío retains Ñuble until the law takes effect on 6 September 2018', ()
   assert.equal(active(nuble.spans, '2018-09-05'), undefined);
   assert.equal(active(nuble.spans, '2018-09-06').from, '2018-09-06');
 
-  const tile = spanLines([4], ledger).find(line => line.id === relation);
+  const lines = spanLines([4], ledger).filter(line => line.id === relation);
+  assert.equal(lines.length, 9);
+  assert.equal(new Set(lines.flatMap(line => line.ways)).size, 132);
+  assert.ok(lines.every(line => line.level === 4 && typeof line.opposite === 'string'));
+  const tile = lines.find(line => line.ways.includes(11427522));
   assert.equal(tile.edge, 'end');
   assert.equal(tile.raw, '2018-02-14');
   assert.equal(tile.at, '2018-09-06');
+  assert.equal(tile.opposite, '1974-07-13');
   assert.ok(tile.ways.includes(11427522));
-  assert.ok(!tile.ways.includes(200817010));
+  assert.ok(lines.every(line => !line.ways.includes(200817010)));
 });

@@ -184,21 +184,20 @@ jobs:
         env:
           REVISION: ${{ inputs.revision }}
         run: test "$GITHUB_SHA" = "$REVISION"
-      - name: Recover the verified regional results
+      - name: Recover both verified detail scopes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 47410146219 --name historical-scope-FRA --dir "$RUNNER_TEMP/hist-scopes/FRA"
-          gh run download 47410146219 --name historical-scope-CHL --dir "$RUNNER_TEMP/hist-scopes/CHL"
-          gh run download 47419737679 --name historical-scope-COL --dir "$RUNNER_TEMP/hist-scopes/COL"
           root="$RUNNER_TEMP/hist-scopes"
-          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15927487830/zip" > "$root/shared-record.zip"
-          printf '%s  %s\n' b605a40dffd5c045ad79c12feb958ae645417541d5b30d0d10937d2f26021bd9 "$root/shared-record.zip" | sha256sum -c -
-          unzip -q "$root/shared-record.zip" result.patch merge-receipt.json hist-colombia-report.json -d "$root/checkpoint"
-          printf '%s\n' "REGION_CHECKPOINT=$root/checkpoint" >> "$GITHUB_ENV"
-          git fetch --no-tags --depth=1 origin f1d35af29a10dc7533b58c2ca9f87f0b8fb98745
-      - name: Reuse verified geometry and derive the shared record
-        run: bash scripts/hist-region-derived-cloud.sh
+          mkdir -p "$root"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15928237782/zip" > "$root/regional.zip"
+          printf '%s  %s\n' 04435d89e03426b1ea9941caa443b237d039541d6a67a1b5425cd69ea7907e5b "$root/regional.zip" | sha256sum -c -
+          unzip -q "$root/regional.zip" 'detail/*' detail-files.txt detail-sha256.txt -d "$root/regional"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15926964722/zip" > "$root/brazil.zip"
+          printf '%s  %s\n' a34da6ad60e89d6f9ac080abcf8d2eed40b6acc9fd191f3ed245629a9bb15d3f "$root/brazil.zip" | sha256sum -c -
+          unzip -q "$root/brazil.zip" 'detail/*' detail-files.txt detail-sha256.txt -d "$root/brazil"
+      - name: Compose verified detail and validate the combined record
+        run: bash scripts/hist-region-combined-cloud.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

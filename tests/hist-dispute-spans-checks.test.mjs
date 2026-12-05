@@ -28,6 +28,32 @@ function evalGlobal(file) {
 }
 const HS = evalGlobal('js/hist-scale.js').IntMapHistScale;
 function tier(file) { const w = {}; new Function('window', read(file))(w); return Object.values(w)[0]; }
+
+test('the verified Ponta Porã ways start at the creation of the federal territory', () => {
+  const revisions = spanLines([4], ledger).filter(r => r.id === 2905414);
+  const day = (iso) => HS.decYear(...iso.split('-').map(Number));
+  const properties = (osm_id, start_date, end_date, admin_level = 4) => ({
+    type:'administrative', admin_level, osm_id, start_date, end_date,
+    start_decdate:day(start_date), ...(end_date && { end_decdate:day(end_date) }),
+  });
+  const both = (p, iso, shown) => {
+    const t = day(iso);
+    const program = featureFilter(HS.ohmFilter(3, 4, t, revisions), 'layers[imta-vt-line].filter');
+    assert.equal(program.filter({ zoom:9 }, { type:2, properties:p }), shown);
+    assert.equal(HS.inForce(p, 3, 4, t, revisions), shown);
+  };
+  const earlier = properties(201144984, '1815-12-16', '1946-09-18');
+  both(earlier, '1871-07-01', true);
+  both(earlier, '1872-01-09', false);
+  both(earlier, '1900-07-01', false);
+  both(earlier, '1943-10-01', true);
+  both(earlier, '1946-09-18', false);
+  const independent = properties(201144984, '1815-12-16', '1890-01-01');
+  both(independent, '1872-07-01', true);
+  const late = properties(199845426, '1943-09-13', null);
+  both(late, '1943-09-13', false);
+  both(late, '1943-10-01', true);
+});
 const B = 2889972;
 const span = (ledger.spans || []).find((r) => r.id === B);
 

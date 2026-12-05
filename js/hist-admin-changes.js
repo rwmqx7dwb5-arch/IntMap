@@ -26,6 +26,10 @@ function rectangle([w, s, e, n]) {
 function polygon(g) {
   return g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
 }
+
+export function combineReviewedOutlines(geometries) {
+  return { type:'MultiPolygon', coordinates:clipping.union(...geometries.map(polygon)) };
+}
 function version(c, day) {
   return c.versions[day < c.effective ? 0 : 1];
 }

@@ -3308,12 +3308,37 @@
    "at": "1923-12-19",
    "history": "The 19 October 1918 decree created a labour commune (autonomous oblast). The 22 June 1922 decree added several uezds and volosts, and the OHM geometry uses a map of the expanded territory. VTsIK approved its transformation into the Volga German ASSR on 19 December 1923.",
    "sources": [
-    {"cite": "RSFSR Sovnarkom, decree forming the Volga German autonomous oblast, 19 October 1918", "url": "https://docs.historyrussia.org/ru/nodes/73446"},
-    {"cite": "VTsIK, decree on changes in the territory of the Volga German Labour Commune, 22 June 1922", "url": "https://docs.historyrussia.org/ru/nodes/351309"},
-    {"cite": "Presidential Library, Volga German Labour Commune and conversion to ASSR on 19 December 1923", "url": "https://www.prlib.ru/node/619645"},
-    {"cite": "OpenHistoricalMap 2854609, checked on 4 December 2026; geometry traced from a 1922 map", "url": "https://www.openhistoricalmap.org/relation/2854609"}
+    {
+     "cite": "RSFSR Sovnarkom, decree forming the Volga German autonomous oblast, 19 October 1918",
+     "url": "https://docs.historyrussia.org/ru/nodes/73446"
+    },
+    {
+     "cite": "VTsIK, decree on changes in the territory of the Volga German Labour Commune, 22 June 1922",
+     "url": "https://docs.historyrussia.org/ru/nodes/351309"
+    },
+    {
+     "cite": "Presidential Library, Volga German Labour Commune and conversion to ASSR on 19 December 1923",
+     "url": "https://www.prlib.ru/node/619645"
+    },
+    {
+     "cite": "OpenHistoricalMap 2854609, checked on 4 December 2026; geometry traced from a 1922 map",
+     "url": "https://www.openhistoricalmap.org/relation/2854609"
+    }
    ],
-   "ways": [205139534, 205139535, 205139536, 205139537, 205139539, 205139540, 205139541, 205139543, 205139545, 205153554, 205153558, 205382862],
+   "ways": [
+    205139534,
+    205139535,
+    205139536,
+    205139537,
+    205139539,
+    205139540,
+    205139541,
+    205139543,
+    205139545,
+    205153554,
+    205153558,
+    205382862
+   ],
    "tiles": "Decoded all relation member ways on occupied OpenHistoricalMap tiles at zooms 7 and 9 on 4 December 2026. The 12 ways carry a level-5 line with the start 1918-10-19 and end 1936-12-05. Some also carry adjacent level-4 claims with a different end. Start, end and level isolate the ASSR line.",
    "tileLevel": 5,
    "tileOpposite": "1936-12-05"
@@ -3693,7 +3718,7 @@
   {
    "id": 2857927,
    "name": "VIII Región del Bio-Bío",
-   "level": 4,
+   "level": 3,
    "edge": "end",
    "raw": "2018-02-14",
    "at": "2018-09-06",
@@ -3846,7 +3871,204 @@
     201142232,
     202497664
    ],
-   "tiles": "Measured 2026-12-05. Across eight OHM zoom-8 tiles, 132 member ways carry a level-4 line with end 2018-02-14. No other level-4 parent declares that end. The other ten ways lie on the Argentina frontier and carry no such level-4 end across eighteen zoom-11 tiles. Start dates, other levels and the country line retain their existing tags."
+   "tiles": "Measured 2026-12-05. Across eight OHM zoom-8 tiles, 132 member ways carry a level-4 line with end 2018-02-14. No other level-4 parent declares that end. The other ten ways lie on the Argentina frontier and carry no such level-4 end across eighteen zoom-11 tiles. The nine observed start dates are bound separately. Other dates, levels and the country line retain their existing tags.",
+   "tileBindings": [
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1848-02-02",
+     "ways": [
+      54519571,
+      173111360,
+      201051396,
+      201051398,
+      201065171
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1875-10-13",
+     "ways": [
+      201053902,
+      201059337,
+      201128372
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1887-03-12",
+     "ways": [
+      92481061
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1925-05-08",
+     "ways": [
+      201128726
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1928-02-01",
+     "ways": [
+      11459388,
+      29252021,
+      42233467,
+      110282395,
+      201051399,
+      201051401,
+      201051407,
+      201051408,
+      201051409,
+      201051411,
+      201051414,
+      201051416,
+      201051417,
+      201051419,
+      201051420,
+      201051423,
+      201060521,
+      201065178
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1929-06-03",
+     "ways": [
+      201051331,
+      201051333
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1937-04-13",
+     "ways": [
+      52473807,
+      52473837,
+      201051105,
+      201051111,
+      201051112,
+      201051113,
+      201051117,
+      201051118,
+      201051119,
+      201051120,
+      201051124,
+      201051126,
+      201051128,
+      201053783,
+      201053904,
+      201060527,
+      201060528,
+      201060535,
+      201128724,
+      201131489,
+      201142232
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1974-07-13",
+     "ways": [
+      11427522,
+      11427537,
+      11427561,
+      11427585,
+      11427598,
+      11427613,
+      11427645,
+      11427653,
+      11427828,
+      11427834,
+      11427840,
+      11427844,
+      11427868,
+      11427961,
+      11427963,
+      11427989,
+      11427991,
+      11457120,
+      11457145,
+      11459364,
+      11459369,
+      11459383,
+      11459463,
+      23158480,
+      23158482,
+      27727579,
+      27727594,
+      27727601,
+      27823947,
+      27824010,
+      27824082,
+      27824524,
+      27824761,
+      30929736,
+      30929763,
+      30929768,
+      30929770,
+      30929771,
+      51708475,
+      51710148,
+      51801211,
+      51801213,
+      51801215,
+      51801220,
+      52050339,
+      110341807,
+      110341810,
+      113605217,
+      113605221,
+      113751371,
+      116660558,
+      116661463,
+      116662830,
+      117435979,
+      117435983,
+      120721047,
+      120829835,
+      142107787,
+      148462262,
+      149985084,
+      150582628,
+      172620001,
+      188512506,
+      201042809,
+      201051104,
+      201051403,
+      201051404,
+      201051405,
+      201053756,
+      201053757,
+      201062674,
+      201062675,
+      202497664
+     ]
+    },
+    {
+     "raw": "2018-02-14",
+     "level": 4,
+     "opposite": "1975-11-04",
+     "ways": [
+      11457068,
+      11457163,
+      201051108,
+      201051109,
+      201051110,
+      201051327,
+      201051328,
+      201051329
+     ]
+    }
+   ]
   },
   {
    "id": 2898350,
@@ -3887,6 +4109,133 @@
     201937760
    ],
    "tiles": "Observed 2026-12-05 in OHM land_ohm_lines at zoom 7 across four tiles. All seven outer ways carry a level-4 1905-01-01 start without an end. An Overpass reverse membership query found no other level-4 relation with a 1905 start on these ways. Other observed start dates and the level-2 lines remain independent."
+  },
+  {
+   "id": 2905414,
+   "name": "Território Federal de Ponta Porã",
+   "level": 4,
+   "edge": "start",
+   "raw": "1943-09-13",
+   "at": "1943-10-01",
+   "history": "Article 1 of Decree-Law 5812 established the Federal Territory of Ponta Porã from part of Mato Grosso. Article 4 made the change effective on 1 October 1943. The internal seam was not a first-level boundary of Mato Grosso in the earlier reviewed period.",
+   "sources": [
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ],
+   "ways": [
+    46428488,
+    199845426,
+    199845438,
+    200042850,
+    200816116,
+    200920943,
+    201144984,
+    201525936,
+    202025953,
+    202027793
+   ],
+   "tiles": "Decoded the OHM level-4 tile spans and checked reverse membership. The five joined interior ways show the 1946 dissolution date beside 1872 or an earlier start. Clip the revision to the first reviewed Mato Grosso outline in 1872; the early spans and distinct adjacent levels survive.",
+   "tileBindings": [
+    {
+     "raw": "1943-09-13",
+     "level": 4,
+     "opposite": null,
+     "ways": [
+      199845426,
+      199845438,
+      200042850,
+      200816116,
+      200920943
+     ]
+    },
+    {
+     "raw": "1872-01-09",
+     "level": 4,
+     "opposite": "1946-09-18",
+     "ways": [
+      46428488,
+      201525936,
+      202025953,
+      202027793
+     ]
+    },
+    {
+     "raw": "1815-12-16",
+     "level": 4,
+     "opposite": "1946-09-18",
+     "from": "1872-01-09",
+     "ways": [
+      201144984
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2905827,
+   "name": "Matto Grosso before the federal territories",
+   "level": 4,
+   "edge": "end",
+   "raw": "1943-09-13",
+   "at": "1943-10-01",
+   "history": "Decree-Law 5812 detached parts of Mato Grosso on its stated effective day of 1 October 1943.",
+   "sources": [
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ],
+   "ways": [
+    35583015,
+    201502691
+   ],
+   "tiles": "These level-4 ways end on the old date and start on 1802-07-15. The same line is shared with the older Amazonas outline, whose territory was also reduced by the same decree.",
+   "tileLevel": 4,
+   "tileOpposite": "1802-07-15"
+  },
+  {
+   "id": 2905828,
+   "name": "Mato Grosso after the federal territories",
+   "level": 4,
+   "edge": "start",
+   "raw": "1943-09-13",
+   "at": "1943-10-01",
+   "history": "Decree-Law 5812 detached parts of Mato Grosso on its stated effective day of 1 October 1943.",
+   "sources": [
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ],
+   "ways": [
+    202025963,
+    202031723
+   ],
+   "tiles": "The shared level-4 ways used by Mato Grosso and the newly established Guaporé use the old start and have no end in these tiles. These particular spans first applied on the same effective date.",
+   "tileLevel": 4,
+   "tileOpposite": null
+  }
+ ],
+ "shapeJoins": [
+  {
+   "recipients": [
+    2905825,
+    2905826,
+    2905827
+   ],
+   "donor": 2905414,
+   "history": "IBGE's 1872, 1900, 1911, 1920, 1933 and 1940 editions show southern Mato Grosso in the same province or state. Decree-Law 5812 created Ponta Porã from Mato Grosso on 1 October 1943. The three previous OHM records reuse its internal perimeter, wrongly cutting the future territory out of the state. Joining the parts restores the province or state without borrowing the post-1946 outer boundary.",
+   "sources": [
+    {
+     "cite": "IBGE, Evolução da Divisão Territorial do Brasil, 1872–1940 editions",
+     "url": "https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15771-evolucao-da-divisao-territorial-do-brasil.html"
+    },
+    {
+     "cite": "Brazil, Decree-Law 5812 of 1943, articles 1 and 4",
+     "url": "https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-5812-13-setembro-1943-415787-publicacaooriginal-1-pe.html"
+    }
+   ]
   }
  ]
 }

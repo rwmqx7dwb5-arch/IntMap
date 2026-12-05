@@ -1831,7 +1831,7 @@ API ホストを含むか目録を import するファイルの行表（`{id:'<k
   分は `data/hist-admin-fill.js` が埋める（下）。
   生成は**1本の** `scripts/build-hist-admin1.mjs`（`--levels` が引数。Overpass の
   `admin_level~"^(3|4)$"` の関係を Douglas–Peucker 0.004°≒0.44 km・
-  座標4桁で簡略化して **4,836件／rings 8,269**、`--levels 5,6 --tol 0.004 --dec 4` で
+  座標4桁で簡略化して **4,836件／rings 8,278**、`--levels 5,6 --tol 0.004 --dec 4` で
   **22,691件／rings 23,416**）。
   生成対象の既定下限は `js/hist-scale.js` の `FLOOR` を読み、`--since` は明示的な範囲指定として残す。紀元前に終了した記録も、出典が有効な期間と形状を持つ限り収録する。⚠ **`--global` は出力ファイル名から導く**——渡し忘れると
   `data/hist-admin2.js` が `window.__HISTADM1=` を名乗り、**第1級の記録を無言で置き換える**

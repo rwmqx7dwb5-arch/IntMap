@@ -315,21 +315,22 @@ window.IntMapHistScale = (function () {
      drawn with, the edge, upstream's exact string and the reviewed day. A feature is revised only where BOTH
      its way and its string match — a way shared with another relation carries that relation's own dates
      (`group_id`) and is left as it is. With no `rev` the rule is exactly what it was. */
-  function revisedAt(rev, edge, p) {
+  function revisedAt(rev, edge, p, t) {
     if (!rev || !rev.length) return null;
     const id = Number(p.osm_id), raw = String(p[edge + '_date'] == null ? '' : p[edge + '_date']);
     const other = edge === 'start' ? 'end_date' : 'start_date';
-    for (const r of rev) if (r.edge === edge && r.raw === raw && r.ways.indexOf(id) >= 0 &&
+    for (const r of rev) if (r.edge === edge && revisionApplies(r, t) && r.raw === raw && r.ways.indexOf(id) >= 0 &&
       (r.level == null || r.level === Number(p.admin_level)) &&
-      (r.opposite === undefined || (r.opposite === null ? p[other] == null : r.opposite === p[other]))) return r;
+      (r.opposite === undefined || (p[other] ?? null) === r.opposite)) return r;
     return null;
   }
   const decAt = (at) => { const [y, m, d] = String(at).split('-').map(Number); return decYear(y, m, d); };
+  const revisionApplies = (r, t) => r.from == null || decAt(r.from) <= t;
   function revisedClause(rev, edge, t, clause) {
     let out = clause;
     const other = edge === 'start' ? 'end_date' : 'start_date';
     for (const r of (rev || [])) {
-      if (r.edge !== edge) continue;
+      if (r.edge !== edge || !revisionApplies(r, t)) continue;
       const now = edge === 'start' ? decAt(r.at) <= t : decAt(r.at) > t;
       const match = ['all', ['in', ['get', 'osm_id'], ['literal', r.ways]], ['==', ['to-string', ['get', edge + '_date']], r.raw]];
       if (r.level != null) match.push(['==', ['to-number', ['get', 'admin_level'], -1], r.level]);
@@ -407,7 +408,7 @@ window.IntMapHistScale = (function () {
     /* (#R730) the same start rule the expression above carries: a record states a start, or it is
        not placed in time at all. A `*_decdate` this cannot order still counts as a stated start
        when the `*_date` string beside it exists. */
-    const rs = revisedAt(rev, 'start', p), re = revisedAt(rev, 'end', p);
+    const rs = revisedAt(rev, 'start', p, t), re = revisedAt(rev, 'end', p, t);
     if (rs) { if (decAt(rs.at) > t) return false; }
     else if (p.start_decdate != null && yr(p.start_decdate)) { if (Number(p.start_decdate) > t) return false; }
     else if (p.start_date == null || p.start_date === '') return false;

@@ -758,6 +758,7 @@ window.IntMapPageI18N.define('ja', {
     "geoBoundaries (William & Mary geoLab) — national boundary datasets used as parts of the reconstructed historical divisions": "多くの国の現在の郡・市町村（geoBoundaries、データセットごとに元の出版元のライセンス）——IntMap が過去の州・県を復元するときの部品です。1960 年の州は、変更の一覧でその線が変わっていないと示せる限り、当時それを構成していた郡の和集合として描きます。",
     "国土交通省 国土数値情報 行政区域データ（N03・1920 年 1 月 1 日時点）— 明治の府県の復元の部品": "1920 年 1 月 1 日時点の日本の市町村と郡——明治の府県（1871〜1890 年）を復元する部品。",
     "政府統計の総合窓口（e-Stat）国勢調査 2020 年 小地域（町丁・字等別）境界データ — 明治の府県の復元で旧村を切り分ける部品": "国勢調査 2020 年の小地域の境界——明治の府県の間を移った 1889 年以前の旧村を切り分けるのに使う。",
+    "IBGE — Evolução da Divisão Territorial do Brasil": "歴史行政区分図と1943年の政令を照合し、ポンタ・ポラン準州設置前のマトグロッソ州南部の所属を復元します。",
     "Virtual Shanghai (ENP-China Project) — Provinces in Republican China, 1912-1949 (CC0 1.0)": "中華民国の省（1912–49 年）。出典が述べる期間のとおりに、OpenHistoricalMap に記録が無い土地で描く。",
     "Electronic Repository of Russian Historical Statistics (RISTAT) — Russian Empire Historical GIS Maps, 1897 (CC0 1.0)": "1897 年の国勢調査時点の県・州・郡。ウラリスク州とクルスク県は、境界の連続を当時の記録で確認できる期間にも同じ輪郭を使用します。北樺太では条約や引継ぎ記録の境に沿って郡の輪郭を結合・切り分けています。",
     "Historical Map of Russia (Rusmap) — historical governorates (ODbL 1.0)": "当時の地図・行政記録と照合した県の概略境界。Rusmap の抽出データと配信する境界データを、独立した ODbL 1.0 のデータベースとして提供します。境界は IntMap から配信します。",
