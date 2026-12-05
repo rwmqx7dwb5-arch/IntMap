@@ -1,4 +1,5 @@
 import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
+import { sheetReviews } from '../js/hist-sheet-pick.js';
 /* ============================================================================
  *  IntMap · what the historical border layer puts on screen — its layers and sources, one name per
  *  country, the sentence that says what is drawn, and how a source's precision is shown
@@ -402,7 +403,12 @@ test('#R682 ② the numbers are counted off the collection on the source, not ty
     const fc = mod.currentFC();
     assert.equal(c.feats, fc.features.length, `${snap.key}: shape count is the drawn collection's`);
     assert.equal(c.named + c.blank, c.feats, `${snap.key}: every shape is either named or not`);
-    assert.equal(c.named, snap.feats.length, `${snap.key}: named count is upstream's own`);
+    const named = fc.features.filter(({ properties }) => properties.NAME || properties.name).length;
+    assert.equal(c.named, named, `${snap.key}: names are counted on the sheet as drawn`);
+    const when = snap.y * 10000 + 701;
+    if (!sheetReviews.some(({ start, end }) => start <= when && when < end)) {
+      assert.equal(c.named, snap.feats.length, `${snap.key}: unchanged sheets retain the upstream name count`);
+    }
     assert.equal(c.blank, (snap.blank || []).length, `${snap.key}: unnamed count is upstream's own`);
     assert.ok(c.blank > 0, `${snap.key}: upstream leaves shapes unnamed in every sheet it publishes`);
   }
@@ -603,7 +609,7 @@ test('#R705 Cesium preserves dash ratios and represents zero gaps with solid mat
    Placement with real era bundles is measured by r707-chronos-labelplacement. */
 function definitions() {
   const result = [];
-  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => 20 - 3 * level, halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, A1_RANK: true, before: undefined });
+  const ctx = vm.createContext({ GE: () => ({ layers: { has: () => false, add: x => result.push(x) } }), window: { IntMapLabelScale: { place: () => 12, admin: (level) => ['interpolate', ['linear'], ['zoom'], 1, 15 - 3 * level, 4, 20 - 3 * level], halo: (w) => w } }, LS: { place: () => 12, halo: (w) => w }, _LS: { place: () => 12, halo: (w) => w }, MT: () => ({ placeFont: () => ['Arial'] }), FONT: ['Arial'], _ERAFONT: ['Arial'], _ERAVAR: { 'text-variable-anchor': ['center', 'top', 'bottom', 'left', 'right'] }, ADMIN1_COLOR, ADMIN_PAINT, A1_RANK: true, before: undefined });
   for (const [file, id] of [['js/time-borders.js', 'imtb-lbl'], ['js/time-borders.js', 'imtb-lbl2'], ['js/place-labels.js', 'ofm-country']]) {
     const line = rd(file).split('\n').find(l => l.includes("has('" + id + "')") && l.includes('layers.add('));
     assert.ok(line, 'definition exists: ' + id); vm.runInContext(line, ctx);
@@ -627,7 +633,7 @@ function definitions() {
   };
   let outdated;
   Object.assign(ctx, {
-    GE: () => engine, _imCanDraw: () => true, sentFC: null,
+    GE: () => engine, addRankedLine: def => engine.layers.add(def), _imCanDraw: () => true, sentFC: null,
     ensureVTSource: () => false, labelsOutdated: () => outdated,
     readerFont: () => ['Arial'], SORT_PROP: '_sort',
   });
@@ -636,6 +642,8 @@ function definitions() {
   for (const [displayLevel, minZ] of [[1, 0], [2, 6], [3, 8]]) {
     const lbl = displayLevel === 1 ? 'imta-lbl' : 'imta' + displayLevel + '-lbl';
     ctx.cfg = { lbl, src: lbl + '-src', lnSrc: lbl + '-line-src', line: lbl + '-line', minZ, displayLevel };
+    ctx.lineDisplay = ctx.fallbackDisplay = displayLevel;
+    ctx.labelDisplay = ['number', ['get', '_displayLevel'], displayLevel];
     ctx.sources = [ctx.cfg.src, ctx.cfg.lnSrc];
     ctx.layers = [ctx.cfg.line];
     outdated = true;
@@ -644,8 +652,12 @@ function definitions() {
     outdated = false;
     assert.equal(vm.runInContext('ensure()', ctx), true, lbl + ' attaches when its source is current');
     const definition = defs.get(lbl);
-    assert.equal(definition.paint['text-color'], ADMIN_PAINT(displayLevel)['line-color']);
-    assert.equal(definition.layout['text-size'], 20 - 3 * displayLevel);
+    const color = createExpression(plain(definition.paint['text-color']), 'layers[0].paint.text-color');
+    assert.equal(color.result, 'success');
+    const size = createExpression(plain(definition.layout['text-size']), 'layers[0].layout.text-size');
+    assert.equal(size.result, 'success');
+    const feature = { properties: { _displayLevel: displayLevel } };
+    assert.equal(size.value.evaluate({ zoom: 8 }, feature), 20 - 3 * displayLevel);
     assert.deepEqual(plain(defs.get(ctx.cfg.line).paint), ADMIN_PAINT(displayLevel));
     const opacity = createExpression(plain(definition.paint['text-opacity']), 'layers[0].paint.text-opacity');
     assert.equal(opacity.result, 'success', lbl + ' has a valid opacity expression');

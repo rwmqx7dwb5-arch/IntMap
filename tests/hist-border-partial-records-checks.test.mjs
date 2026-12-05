@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { setImmediate as nextTask } from 'node:timers/promises';
 import { timeBorders } from '../scripts/histeras/time-borders.mjs';
 import { repoFetch } from '../scripts/hist-fidelity.mjs';
+import { ptInPoly } from '../js/routing-ops.js';
 
 /* the repository's files, except those of the records named — as a dropped Range or a refused request looks */
 const failing = (names) => async (u) => {
@@ -45,6 +46,45 @@ test('every record read: the answer is complete and names nothing missing', asyn
   const r = recs(c);
   assert.ok(r.has('ohm') && r.has('clio') && r.has('sheet'));
   assert.equal(c.missing, undefined);
+});
+
+test('the whole-sheet fallback applies Ezo’s dated review before the composition arrives', async () => {
+  let down = true;
+  const { api } = await timeBorders({ lang: 'en', fetch: u =>
+    (down ? failing(['hist-clio', 'hist-eras-rest']) : repoFetch)(u) });
+  const hold = (frame, point) => frame.fc.features.filter(f => ptInPoly(point, f.geometry)).map(f => f.properties.NAME);
+  const day = new Date('1500-01-01T12:00:00Z');
+  const frame = await api.collectionAt(day);
+  assert.equal(frame.tier, 'snapshot');
+  assert.deepEqual(hold(frame, [141.35, 43.06]), ['Ainu']);
+  assert.deepEqual(hold(frame, [135.77, 35.01]), ['Japan']);
+  const earlier = await api.collectionAt(new Date('1499-12-31T12:00:00Z'));
+  assert.deepEqual(hold(earlier, [141.35, 43.06]), ['Japan']);
+  down = false;
+  const composite = await api.collectionAt(day);
+  assert.equal(composite.tier, 'composite');
+  assert.ok(hold(composite, [141.35, 43.06]).includes('Ainu'));
+});
+
+test('an upstream fallback without the pinned reference leaves the reviewed place unnamed', async () => {
+  const square = (x,y) => [[[x,y],[x+1,y],[x+1,y+1],[x,y+1],[x,y]]];
+  const source = { type:'FeatureCollection', features:[
+    { type:'Feature', properties:{NAME:'Japan'}, geometry:{type:'MultiPolygon',coordinates:[square(141,42.5),square(135,34.5)]} },
+  ] };
+  const { api } = await timeBorders({lang:'en',fetch:u=>String(u).includes('world_1500.geojson')
+    ? Promise.resolve(new Response(JSON.stringify(source))) : failing(['hist-clio','hist-eras-rest','hist-eras.js'])(u) });
+  const frame = await api.collectionAt(new Date('1500-07-01T12:00:00Z'));
+  assert.equal(frame.tier, 'snapshot');
+  const names = point=>frame.fc.features.filter(f=>ptInPoly(point,f.geometry)).map(f=>f.properties.NAME);
+  assert.deepEqual(names([141.35,43.06]), ['']);
+  assert.deepEqual(names([135.77,35.01]), ['Japan']);
+  const reviewed = frame.fc.features.find(f=>ptInPoly([141.35,43.06],f.geometry));
+  assert.match(api.blankNote(reviewed).title, /Historical label unavailable/);
+  assert.match(api.blankNote(reviewed).lines.join(' '), /match to the reference sheet could not be confirmed/);
+  await api._go(1500);
+  assert.equal(api.coverage().named, 1);
+  assert.equal(api.coverage().blank, 0);
+  assert.equal(api.coverage().unconfirmed, 1);
 });
 
 test('1900 with both of CShapes\' side records unreadable: CShapes is drawn and both are named missing', async () => {

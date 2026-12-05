@@ -398,7 +398,7 @@ OpenHistoricalMap・OHM の 1886 年以降の植民地の土地・Cliopatria・h
 記録と記録 ID（gwcode・Wikidata・Cliopatria の記事・OHM のリレーション・IntMap 復元の行）で、押すと Chronos をその行の最初の日へ動かす。
 **何も新しく決めない**: 含む行は扉の `contains`（§7.4）、描く記録と名前は `js/time-borders.js` の `placeRecords`（`collectionAt`・
 `_csName`・`_clProps`・`_sheetFC`＋`_eraShow`・`tagSame`）、地方区分は `js/time-admin1.js` の `placeRecords`（`nameOf` と出典日付）。
-記録どうしは互いを差し引いて作られている（`scripts/build-hist-clio.mjs`）ので、全記録の行の並びが地図の描くものと一致する。
+記録どうしは互いを差し引いて作られている（`scripts/build-hist-clio.mjs`）ので、全記録の行の並びが地図の描くものと一致する。Cliopatria の原文が当時と異なる称号を使う場合は、史料で確認した期間・名称・識別先を地図と年代記に適用し、出自カードで原文と訂正の典拠を確認できる。
 **端は種類つきで述べる**: `stated`・`reach`（記録の範囲の端——CShapes の 2019-12-31、OHM 帯の 1689-01-01）・`handover`（より精密な記録が
 その日に引き継ぐ）・`rename`・`sheet`・`review`・`snap`（`data/hist-coast-snap.js` の陸が決め直される日。註が「記録の海岸を本物の海岸線に
 合わせた」と述べる）。地方区分は `stated`・`derived`・`unstated`・`undocumented`・`open`。どの記録も描かない期間は空白の行（最後の行の後も
@@ -745,7 +745,7 @@ M5 以上の実際の地震について、今後 1 日・1 週間・1 か月・1
   `hist-borders` / `hist-borders-late` / `hist-clio` / `hist-coast-snap` / `hist-eras-rest` / `hist-admin1` / `hist-admin2` / `hist-admin3` / `hist-eras` /
   `hist-kuni` / `hist-admin-fill` / `hist-admin-surveys` / `hist-admin-surveys-nc` /
   `hist-admin-surveys-rusmap` / `hist-admin-surveys-ristat-rsfsr` / `hist-admin-surveys-transcultural` / `hist-admin-surveys-ohm-rsfsr` /
-  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **146,997 本**について「描く run」を
+  `hist-admin-recon` / `hist-admin-recon-east-asia` / `hist-admin-recon-sasia-oceania` / `hist-admin-recon-siberia`）の全リング **147,009 本**について「描く run」を
   印す。束は `data/` を走査して発見し（`discoverBundles()`）、`--check` は印された束の集合が `data/` の束の集合と厳密に一致することを要求する。各
   エントリは自分のグローバル名（`global`）を持つ。面積 0 のリングは描かない（束からは削らない）。印の**読み手は `js/border-coast.js`** ただ1つで、
   `js/time-borders.js` と `js/time-admin1.js` が呼び、run だけをつないだ MultiLineString を線用の source（`imtb-ln-src` / `imta-ln-src` /

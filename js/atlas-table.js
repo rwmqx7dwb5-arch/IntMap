@@ -77,7 +77,7 @@ export function toSpec(a) {
   const spec = {
     title: String(a.title || 'Atlas table'),
     features,
-    time: a.time || null,
+    time: typeof a.time === 'string' ? { kind: 'constant', start: a.time } : (a.time || null),
     provenance: { kind: 'import', file: String(a.title || 'atlas-table'), origin: 'atlas-rows', url: a.source ? String(a.source) : null, licence: a.licence ? String(a.licence) : null },
     fieldStatements,
   };

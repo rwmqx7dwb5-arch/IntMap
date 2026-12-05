@@ -28,7 +28,9 @@
  *       the door (the records are DISCOVERED from data/border-coast.js's own registry of pools).
  * ==========================================================================*/
 import { test } from 'node:test';
-import { ADMIN1_COLOR, ADMIN_PAINT } from '../js/border-style.js';
+import { ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM } from '../js/border-style.js';
+import { administrativeDisplayRules, displayLevelAt, displayLevelExpression } from '../js/admin-display-hierarchy.js';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import { clockStub } from './helpers/clock-stub.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -322,6 +324,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
     has: (id) => layers.has(id), add: (spec) => layers.set(spec.id, spec),
     remove: (id) => layers.delete(id),
     getLayout: (id, prop) => layers.get(id)?.layout[prop],
+    setPaint: (id, prop, value) => { if (layers.has(id)) layers.get(id).paint[prop] = value; },
     setLayout: (id, prop, value) => { if (layers.has(id)) layers.get(id).layout[prop] = value; }, setFilter: () => {},
   };
   const GE = { hasRenderer: () => true, ready: canDraw, whenCanDraw, layers: L,
@@ -331,7 +334,7 @@ function adminHarness({ publish, timers, drawn, gaps = GAPS, coast = bundle('bor
   const win = { IntMapGeoEngine: GE, clipLines, ownPieces, rowIsToday, addEventListener: () => {},
     IntMapTime: clockStub({ on: (fn) => clockListeners.push(fn), onIntent: () => {}, min: 1, drawn }),
     IntMapLang: { pickArgs: () => ((...a) => a), pick: () => ({ arr: (a) => a[0] }), htmlTag: () => 'en' },
-    IntMapMemBudget: { maySpeculate: () => false }, ADMIN1_COLOR, ADMIN_PAINT };
+    IntMapMemBudget: { maySpeculate: () => false }, ADMIN1_COLOR, ADMIN_PAINT, ADMIN_MIN_ZOOM, administrativeDisplayRules, displayLevelAt, displayLevelExpression, booleanPointInPolygon };
   win.window = win;
   win.IntMapFetchWithin = FW;
   const ctx = vm.createContext({ window: win, console, navigator: {}, fetch: serve, Response, TextDecoder,

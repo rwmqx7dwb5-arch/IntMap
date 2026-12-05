@@ -54,6 +54,33 @@ function windowOf(e, scope) {
   return [a < scope.from ? scope.from : a, b > scope.end ? scope.end : b];
 }
 
+function isCalendarDay(value) {
+  if (typeof value !== 'string' || !ISO_DAY.test(value)) return false;
+  const time = Date.parse(value + 'T00:00:00Z');
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value;
+}
+
+/* Dated documentary placement of an atom omitted by the country outlines. It uses the span's own
+   dates and sources, so it cannot expand the territory or outlast the subdivision the dossier states. */
+function polityEvidenceProblem(span, scope) {
+  const proof = span.polityEvidence;
+  if (proof === undefined) return null;
+  if (!proof || typeof proof !== 'object' || Array.isArray(proof)) return 'must be an object';
+  if (typeof proof.atom !== 'string' || !proof.atom || span.atoms?.length !== 1 || span.atoms[0] !== proof.atom || span.edge || span.clipBounds !== undefined) {
+    return 'must name the span’s single, whole atom';
+  }
+  if (!isCalendarDay(span.from) || !isCalendarDay(span.to) || span.from >= span.to || span.from < scope.from || span.to > scope.end) {
+    return 'needs explicit start and end days within the dossier’s scope';
+  }
+  if (!Number.isSafeInteger(proof.gw) || proof.gw <= 0) return 'needs a positive integer CShapes polity code';
+  const urls = proof.sourceUrls;
+  if (!Array.isArray(urls) || !urls.length || new Set(urls).size !== urls.length ||
+      urls.some((url) => typeof url !== 'string' || !/^https?:\/\//.test(url) || !span.sources?.some((s) => s?.url === url && s.says))) {
+    return 'must cite one or more distinct, documented URLs from this span’s sources';
+  }
+  return null;
+}
+
 /** the atom catalogues a dossier draws on: its own country's, or — for a unit that crosses today's borders (an
     Ottoman vilayet, a Qing province) — every country it names in `atomCountries`, read under its polity key */
 export function atomCountriesOf(D) { return Array.isArray(D.atomCountries) && D.atomCountries.length ? D.atomCountries : [D.country]; }
@@ -119,6 +146,8 @@ export function checkDossier(D, atomsByCountryIn) {
     const ws = [];
     spans.forEach((s, k) => {
       const tag = u.id + ' span ' + k;
+      const polityProblem = polityEvidenceProblem(s, scope);
+      if (polityProblem) E(tag + ': polityEvidence ' + polityProblem);
       try {
         if (s.from == null) throw new Error('from missing');
         if (!ISO_ANY.test(String(s.from)) || (s.to != null && !ISO_ANY.test(String(s.to)))) throw new Error('dates must be YYYY, YYYY-MM or YYYY-MM-DD');
