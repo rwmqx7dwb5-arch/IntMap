@@ -12,6 +12,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { checkDossier, norm } from '../scripts/histrecon/dossier-check.mjs';
+import * as reconBuild from '../scripts/build-hist-admin-recon.mjs';
 import { HIST_ADMIN_GAPS } from '../js/border-coast.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -59,6 +60,48 @@ test('③ an atom withheld for a window is accepted only when an unresolved entr
   assert.deepEqual(checkDossier(d, CAT).err, []);
   delete d.unresolved[0].checked;
   assert.ok(checkDossier(d, CAT).err.some((m) => /checked/.test(m)));
+});
+
+test('documented polity evidence is confined to one whole atom, a dated span and its cited documents', () => {
+  const fixture = () => {
+    const d = structuredClone(good());
+    const span = d.units[2].spans[0];
+    span.to = '2010-01-01';
+    d.units[2].spans.push({ ...span, from: span.to, to: null });
+    span.polityEvidence = { atom: 'A3', gw: 123, sourceUrls: [src[0].url] };
+    return { d, span };
+  };
+  assert.deepEqual(checkDossier(fixture().d, CAT).err, []);
+  const invalid = [
+    (s) => { s.polityEvidence.atom = 'A1'; },
+    (s) => { s.atoms.push('A1'); },
+    (s) => { s.to = null; },
+    (s) => { s.from = '2000-02-30'; },
+    (s) => { s.polityEvidence.gw = '123'; },
+    (s) => { s.polityEvidence.sourceUrls = []; },
+    (s) => { s.polityEvidence.sourceUrls = ['https://example.org/unlisted']; },
+    (s) => { s.clipBounds = [0, 0, 1, 1]; },
+  ];
+  for (const change of invalid) {
+    const { d, span } = fixture();
+    change(span);
+    assert.ok(checkDossier(d, CAT).err.some((m) => m.includes('polityEvidence')));
+  }
+});
+
+test('documented polity evidence answers only within its span, without direct or nearby era observations', () => {
+  const interval = { from: 19910812, to: 19911101 };
+  const evidence = { ...interval, gw: 816 };
+  const era = [{ rec: 'cs', gw: 816, s: 19750501, e: 20191231 }];
+  const observed = { ...interval, located: 0, nearby: 0 };
+  const admits = (query, rows = era, proof = evidence) => reconBuild.documentedPolityAt(proof, rows, query);
+  assert.equal(admits(observed), true);
+  for (const outside of [{ from: 19910811 }, { to: 19911102 }, { located: 1 }, { nearby: 1 }, { nearby: 2 }]) {
+    assert.equal(admits({ ...observed, ...outside }), false);
+  }
+  assert.equal(admits(observed, [{ ...era[0], gw: 811 }]), false);
+  assert.equal(admits(observed, [{ ...era[0], e: 19911031 }]), false);
+  assert.equal(admits(observed, [], null), false);
 });
 
 test('dates: a year-precision date means its first day and never a day nobody stated', () => {
