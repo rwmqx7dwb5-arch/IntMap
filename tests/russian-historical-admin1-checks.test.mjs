@@ -84,3 +84,24 @@ test('reviewed closures replace an expanded year only for the tile claim that st
     assert.equal(drawn({ ...feature, start_date: '1717-01-01', start_decdate: 1717 }, at), true);
   }
 });
+
+test('the surveyed Orenburg geometry replaces only the dated native way claim', () => {
+  const path = new URL('../scripts/histadmin/geometry-reviews/imperial-orenburg.json', import.meta.url);
+  const { tileReviews } = JSON.parse(fs.readFileSync(path, 'utf8'));
+  const scale = histScale();
+  const feature = {
+    type: 'administrative', admin_level: 4, osm_id: 200930131, group_id: 0,
+    start_date: '1865-01-01', start_decdate: 1865.00137, end_date: '1928-05-14', end_decdate: 1928.36749,
+  };
+  const results = (properties, day) => [
+    scale.inForce(properties, 3, 4, day, tileReviews),
+    featureFilter(scale.ohmFilter(3, 4, day, tileReviews), 'historical subdivisions')
+      .filter({ zoom: 9 }, { type: 2, properties }),
+  ];
+  assert.deepEqual(results(feature, scale.decYear(1896, 12, 31)), [true, true]);
+  assert.deepEqual(results(feature, scale.decYear(1897, 1, 1)), [false, false]);
+  assert.deepEqual(results(feature, scale.decYear(1900, 7, 1)), [false, false]);
+  assert.deepEqual(results(feature, scale.decYear(1917, 11, 7)), [true, true]);
+  assert.deepEqual(results({ ...feature, admin_level: 3 }, scale.decYear(1900, 7, 1)), [true, true]);
+  assert.deepEqual(results({ ...feature, end_date: '1929-01-01' }, scale.decYear(1900, 7, 1)), [true, true]);
+});

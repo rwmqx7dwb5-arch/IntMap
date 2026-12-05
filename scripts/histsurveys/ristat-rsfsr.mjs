@@ -31,16 +31,7 @@ const continuity = {
     startBasis: 'Continuity after the 1897 census: the 1912 survey, the 1914 Atlas of Asiatic Russia (sheet 34), and the 1914 Uralsk district calendar place the same four districts inside the province.',
     endBasis: 'End of the reviewed imperial series at the November Revolution. The province did not cease to exist on this date.',
   },
-  // The five districts are listed in the provincial yearbooks. The Brockhaus
-  // and Efron province plate and the government 1914 atlas distinguish the
-  // civil boundary from the Outer Ural oblasts and the Cossack land pattern.
-  'ristat:1897:83': {
-    start: '1898-01-01',
-    startPrecision: 'year',
-    end: '1917-11-07',
-    startBasis: 'The 1897 census survey, the provincial address book for 1912, and sheet 34 of the 1914 Atlas of Asiatic Russia corroborate the extent of the five-district civil governorate.',
-    endBasis: 'End of the reviewed imperial series at the November Revolution. The date does not imply that the civil governorate ended then.',
-  },
+
 };
 
 export async function harvest() {

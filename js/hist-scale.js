@@ -315,34 +315,40 @@ window.IntMapHistScale = (function () {
      drawn with, the edge, upstream's exact string and the reviewed day. A feature is revised only where BOTH
      its way and its string match — a way shared with another relation carries that relation's own dates
      (`group_id`) and is left as it is. With no `rev` the rule is exactly what it was. */
-  function revisedAt(rev, edge, p) {
-    if (!rev || !rev.length) return null;
-    const id = Number(p.osm_id), raw = String(p[edge + '_date'] == null ? '' : p[edge + '_date']);
-    const other = edge === 'start' ? 'end_date' : 'start_date';
-    for (const r of rev) if (r.edge === edge && r.raw === raw && r.ways.indexOf(id) >= 0 &&
-      (r.level == null || r.level === Number(p.admin_level)) && (r.opposite == null || r.opposite === p[other])) return r;
-    return null;
+  function revisionMatches(r, edge, p) {
+    const other = edge === 'start' ? 'end' : 'start';
+    return r.raw === String(p[edge + '_date'] ?? '') && r.ways.includes(Number(p.osm_id)) &&
+      (r.level == null || r.level === Number(p.admin_level)) && (r.opposite == null || r.opposite === p[other + '_date']);
   }
+  const revisedAt = (rev, edge, p) => (rev || []).find(r => r.edge === edge && revisionMatches(r, edge, p));
   const decAt = (at) => { const [y, m, d] = String(at).split('-').map(Number); return decYear(y, m, d); };
+  function revisionFilter(r, edge) {
+    const other = edge === 'start' ? 'end' : 'start';
+    const match = ['all', ['in', ['get', 'osm_id'], ['literal', r.ways]], ['==', ['to-string', ['get', edge + '_date']], r.raw]];
+    if (r.level != null) match.push(['==', ['to-number', ['get', 'admin_level'], -1], r.level]);
+    if (r.opposite != null) match.push(['==', ['to-string', ['get', other + '_date']], r.opposite]);
+    return match;
+  }
   function revisedClause(rev, edge, t, clause) {
     let out = clause;
-    const other = edge === 'start' ? 'end_date' : 'start_date';
     for (const r of (rev || [])) {
       if (r.edge !== edge) continue;
       const now = edge === 'start' ? decAt(r.at) <= t : decAt(r.at) > t;
-      const match = ['all', ['in', ['get', 'osm_id'], ['literal', r.ways]], ['==', ['to-string', ['get', edge + '_date']], r.raw]];
-      if (r.level != null) match.push(['==', ['to-number', ['get', 'admin_level'], -1], r.level]);
-      if (r.opposite != null) match.push(['==', ['to-string', ['get', other]], r.opposite]);
-      out = ['case', match, now, out];
+      out = ['case', revisionFilter(r, edge), now, out];
     }
     return out;
   }
+  // During a reviewed survey's window the source polygon supplies its own line.
+  // Match the dated way claim so other relations using the same way still draw.
+  const surveyGeometryAt = (rev, t) => (rev || []).filter(r =>
+    r.edge === 'survey-geometry' && decAt(r.at) <= t && t < decAt(r.until));
   function ohmFilter(lo, hi, t, rev) {
     return ['all',
       ['==', ['get', 'type'], 'administrative'],
       ['>=', ['to-number', ['get', 'admin_level'], -1], lo],
       ['<=', ['to-number', ['get', 'admin_level'], -1], hi],
       ['!=', ['to-string', ['get', 'maritime']], 'yes'],
+      ...surveyGeometryAt(rev, t).map(r => ['!', revisionFilter(r, 'start')]),
       /* ══ ⚠⚠⚠ (#R730) A RECORD THAT STATES NO START IS NOT A RECORD OF EVERY YEAR ═══════════
          The start clause used to begin `['!', ['has','start_decdate']]`, so a tile feature with
          no stated start was drawn at EVERY date the clock can reach. #R669 wrote that down as
@@ -400,6 +406,7 @@ window.IntMapHistScale = (function () {
     const lv = Number(p.admin_level);
     if (!(lv >= lo && lv <= hi)) return false;
     if (String(p.maritime == null ? '' : p.maritime) === 'yes') return false;
+    if (surveyGeometryAt(rev, t).some(r => revisionMatches(r, 'start', p))) return false;
     if (p.start_date === p.end_date && dayDates(t).includes(p.start_date)) return true;
     const yr = v => { const n = Math.abs(Number(v)); return Number.isFinite(n) && n >= YEAR_LO && n <= YEAR_HI; };
     /* (#R730) the same start rule the expression above carries: a record states a start, or it is
