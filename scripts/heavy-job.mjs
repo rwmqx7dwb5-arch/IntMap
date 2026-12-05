@@ -117,6 +117,12 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'hist-cape-1798-source': {
+    script: 'scripts/build-hist-admin-surveys.mjs',
+    steps: [['--only', 'reinecke-cape-1798', '--fetch']],
+    verify: ['--only', 'reinecke-cape-1798', '--check'],
+    outputs: ['data/hist-admin-surveys-cape-1798.js'],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
   'newberry-county-shards': {
