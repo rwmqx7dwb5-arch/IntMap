@@ -762,6 +762,7 @@ window.IntMapPageI18N.define('ja', {
     "Cohen — Arsi administrative and development divisions": "現地調査図はアルシ州と1976年に確認できる三郡を描いています。位置精度は出典情報に記載しています。",
     "FEWS NET — Ethiopia administrative boundaries, 1994–2000": "公開データと連邦憲法により、1995年8月の憲法施行から2000年末までの九州と二つの都市行政を描きます。再配信にも同じ出典表示条件が適用されます。",
     "CIA — Ethiopia: provincial boundaries, January 1979": "1979年の官製図でアルシとシェワの地域界を復元し、当時アディスアベバがシェワに属したことを照合しています。",
+    "CIA — Ethiopia: western provincial boundaries, 1977": "当時の地図と記録からゴジャム、ウェレガ、イルバボール、ベゲムデルを復元します。原図が州境として描いた区間では青ナイル川とバロ川に沿います。",
     "Directorate of Overseas Surveys — Kenya administrative boundaries in 1924": "官製図と官報の境界記載を照合し、隣接するジュバランドの移管前の北部辺境州を復元します。",
     "Stiffe — survey of Hormuz Island, 1874": "1874年の実測図から島の海岸線を復元し、1900〜1908年のペルシャ湾岸管区への所属を官製地誌などで照合しています。",
     "Rabino — Māzandarān and Astarābād, folding map": "1908年と1909〜1910年の踏査図を使い、1910年の官製地誌で所属を照合した州本体の境界を復元します。",

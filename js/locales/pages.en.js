@@ -773,6 +773,7 @@ window.IntMapPageI18N.define('en', {
     "Cohen — Arsi administrative and development divisions": "The field map shows the Arsi Region and the three Awrajas documented in 1976. Source details show the positional uncertainty.",
     "FEWS NET — Ethiopia administrative boundaries, 1994–2000": "The public dataset supports the nine federal regions and two city administrations from the constitutional commencement in August 1995 through December 2000. Redistribution carries the same attribution terms.",
     "CIA — Ethiopia: provincial boundaries, January 1979": "The dated map supplies the administrative boundaries of Arsi and Shewa, including Addis Ababa within Shewa.",
+    "CIA — Ethiopia: western provincial boundaries, 1977": "The map and contemporary records locate Gojam, Welega, Ilubabor and Begemdir. Blue Nile and Baro are followed where the map shows them as province boundaries.",
     "Directorate of Overseas Surveys — Kenya administrative boundaries in 1924": "The government map and gazetted district boundaries locate the Northern Frontier Province before the cession of adjoining Jubaland.",
     "Stiffe — survey of Hormuz Island, 1874": "The 1874 survey supplies the island shoreline. Government records document Hormuz in the Persian Gulf Ports administration in 1900–1908.",
     "Rabino — Māzandarān and Astarābād, folding map": "The historic map supplies the outline of the mainland province recorded in the 1910 government gazetteer.",

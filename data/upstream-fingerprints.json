@@ -1,6 +1,6 @@
 {
  "note": "The last fingerprint of each upstream URL the builders declare (scripts/upstream-change.mjs). Validators are what the SERVER stated; nothing here is a hash of a body or an inferred value. `unobserved` means no run has yet been able to look. A recorded row is the answer of the last time somebody looked, not a claim about today.",
- "generatedAt": "2026-12-05T10:20:59.540Z",
+ "generatedAt": "2026-12-05T10:51:28.554Z",
  "declaredBy": "scripts/upstream-change.mjs",
  "upstreams": {
   "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz": {
@@ -1287,6 +1287,18 @@
    "via": "head",
    "status": 200,
    "observedAt": "2026-12-05T09:56:25.688Z",
+   "subjects": [
+    "data/hist-admin-archival-regions.js"
+   ]
+  },
+  "https://upload.wikimedia.org/wikipedia/commons/e/e2/Ethiopia%2C_administrative_divisions._LOC_94686091.jpg": {
+   "state": "observed",
+   "etag": "921003c0ccd1134a74c460fee7f40632",
+   "lastModified": "Wed, 26 Sep 2018 23:13:28 GMT",
+   "contentLength": 1298667,
+   "via": "head",
+   "status": 200,
+   "observedAt": "2026-12-05T10:51:28.554Z",
    "subjects": [
     "data/hist-admin-archival-regions.js"
    ]
