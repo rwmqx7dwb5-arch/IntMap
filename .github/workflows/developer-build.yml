@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   build:
-    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish' && inputs.job != 'hist-1658-reconcile-main'
+    if: inputs.job != 'hist-1658-merge' && inputs.job != 'hist-1658-publish' && inputs.job != 'hist-1658-reconcile-main' && inputs.job != 'hist-1658-publish-reconciled' && inputs.job != 'hist-1658-bri-proof'
     runs-on: ubuntu-latest
     timeout-minutes: 90  # hard ceiling for checkout, generation and artifact upload
     steps:
@@ -145,5 +145,77 @@ jobs:
         with:
           name: historical-reconciled-1658
           path: ${{ runner.temp }}/1658-result
+          if-no-files-found: warn
+          retention-days: 3
+
+  publish-reconciled-1658:
+    if: inputs.job == 'hist-1658-publish-reconciled'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Publish the checked detail and verify the reader's download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --max-old-space-size=9000
+          REQUEST: ${{ inputs.request }}
+        run: bash scripts/hist-1658-publish-reconciled.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: historical-reconciled-publication
+          path: ${{ runner.temp }}/reconciled-publication
+          if-no-files-found: error
+          retention-days: 3
+
+  bri-proof-1658:
+    if: inputs.job == 'hist-1658-bri-proof'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 85
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/data-assets
+      - name: Rebuild the historical BRI withholding guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --max-old-space-size=9000
+        run: |
+          python -m pip install --only-binary=:all: pyproj==3.8.0 shapely==2.2.0 pyshp==3.1.4
+          root="$RUNNER_TEMP/1658-bri-proof"
+          mkdir -p "$root"
+          export INTMAP_NE_ADMIN1="$root/ne-admin1.geojson"
+          export INTMAP_HISTRECON_CACHE="$RUNNER_TEMP/1658-bri-cache"
+          node scripts/build-admin1.mjs --fetch-raw
+          printf '%s  %s\n' 22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5 "$INTMAP_NE_ADMIN1" | sha256sum -c -
+          node scripts/build-hist-admin-recon.mjs --region top-level --only BRI --scope-out "$root/reconstruction.js" --scope-withheld "$root/withheld.json" --report "$root/report.json"
+          (cd "$root"; sha256sum reconstruction.js withheld.json report.json > sha256.txt)
+          git rev-parse HEAD > "$root/revision.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: historical-1658-bri-proof
+          path: ${{ runner.temp }}/1658-bri-proof
           if-no-files-found: warn
           retention-days: 3
