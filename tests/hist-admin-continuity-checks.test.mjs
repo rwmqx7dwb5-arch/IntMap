@@ -8,6 +8,8 @@ import { featureFilter } from '@maplibre/maplibre-gl-style-spec';
 import { makeContinuity, evidenceOf, statedEdge, nearLines, linesOf, pieces, trackedGround, CONTINUITY_TOL_KM } from '../js/admin-continuity.js';
 import { clipLines } from '../js/admin-present.js';
 import { classify } from '../scripts/build-hist-admin-continuity.mjs';
+import { codeOnly } from '../scripts/code-only.mjs';
+import { liftFunction } from './helpers/lift-function.mjs';
 
 const sq = (w, s, e, n) => ({ type: 'Polygon', coordinates: [[[w, s], [e, s], [e, n], [w, n], [w, s]]] });
 const unit = (g, open) => ({ type: 'Feature', geometry: g, properties: { _open: open ? 1 : 0 } });
@@ -144,14 +146,21 @@ test('⑨ the indexes are built lazily and answer exactly what a brute-force sca
   assert.ok(insides > 100 && nears > 100, 'the sample reaches both answers');
   /* presentNow hands a line set to the map only when its shape changed (an idle → render → idle loop held CI's page) */
   const src = fs.readFileSync(new URL('../js/time-admin1.js', import.meta.url), 'utf8');
-  const body = src.match(/function shapeKey\(fs\) \{([\s\S]*?)\n      \}/);
-  assert.ok(body, 'shapeKey is defined');
-  const shapeKey = new Function('fs', body[1]);
+  const code = codeOnly(src);
+  const shapeKey = new Function(`return (${liftFunction(code, 'shapeKey')});`)();
   const A = [line([[1, 1], [2, 2]])], B = [line([[1, 1], [2, 2.0001]])];
   assert.equal(shapeKey(A), shapeKey([line([[1, 1], [2, 2]])]), 'the same lines are the same key');
   assert.notEqual(shapeKey(A), shapeKey(B), 'a moved vertex is a different key');
   assert.match(src, /if \(nowKey !== _nowKey\)/);
-  assert.match(src, /if \(vtoKey !== _vtoKey\)/);
+  const written = [];
+  const writeTileRemainder = new Function('shapeKey', 'GE', 'writeSource', 'tileRemainderSrc',
+    `let _vtoKey; return (${liftFunction(code, 'writeTileRemainder')});`)(
+    shapeKey, () => ({ layers: { hasSource: id => id === 'remainder' } }),
+    (id, data) => written.push([id, data.features]), 'remainder');
+  writeTileRemainder(A);
+  writeTileRemainder([line([[1, 1], [2, 2]])]);
+  writeTileRemainder(B);
+  assert.deepEqual(written, [['remainder', A], ['remainder', B]]);
 });
 
 test('⑩ eraWhole answers for a whole box only when keepEra would keep every point of it — and the clip is worked out once per unit', () => {
