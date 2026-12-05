@@ -81,6 +81,14 @@ const JOBS = Object.freeze({
     steps: [['--region', 'siberia', '--records-only']],
     verify: ['--check'],
   },
+  'hist-premodern-release-integration': {
+    ...adminDerived,
+    before: [
+      ['scripts/build-hist-admin-surveys.mjs', '--only', 'jcb-saint-domingue-1777', '--fetch'],
+      ...adminDerivedSteps,
+    ],
+    outputs: ['data/hist-admin-surveys-saint-domingue.js', ...adminDerivedOutputs],
+  },
   'static-checks': { script: 'scripts/static-checks.mjs', outputs: [], steps: [[]] },
   'newberry-county-audit': { script: 'scripts/audit-newberry-counties.mjs', outputs: [], steps: [[]] },
   'newberry-county-shards': {
